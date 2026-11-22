@@ -33,3 +33,4 @@ Superseded 2026-11-22: as the worker showed, the claim, setup and check cannot b
 - 2026-11-22T04:27:15Z honest-silver-badger: changed owner, notes
 - 2026-11-22T04:27:15Z honest-silver-badger doing → planning
 - 2026-11-22T04:28:19Z lively-zinc-newt: changed notes
+- 2026-11-22T04:28:22Z lively-zinc-newt planning → archived
