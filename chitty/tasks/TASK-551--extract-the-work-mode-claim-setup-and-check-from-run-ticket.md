@@ -1,6 +1,6 @@
 ---
 title: Extract the work-mode claim, setup and check from `_run_ticket_with_log`
-status: todo
+status: doing
 parent: TASK-370
 created: 2026-11-22
 ---
@@ -25,3 +25,4 @@ Dependency on `TASK-540` removed 2026-11-22: its code is on `main` (commit `9027
 
 - 2026-11-22T03:43:00Z lively-zinc-newt → todo
 - 2026-11-22T04:23:46Z lively-zinc-newt: changed dependencies, notes
+- 2026-11-22T04:24:31Z honest-silver-badger todo → doing
