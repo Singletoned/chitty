@@ -1,6 +1,6 @@
 ---
 title: Read a ticket from the current branch when that branch changed it
-status: doing
+status: planning
 priority: high
 created: 2026-11-22
 ---
@@ -43,6 +43,12 @@ Tests:
 - [ ] The extended property, the eight-row enumeration and the six real-Git cases pass; before the change the property, the enumeration, the edit and show steps of (a), cases (c) and (f), and the edit step of (e) fail; record both runs in a note
 - [ ] All existing `ticket_source` and source-copy tests pass unchanged; `make check` passes
 
+## Notes
+
+Planning blocker: the table requires a `current_changed` + K case to report the ref that today's logic would choose, but K means only that at least one candidate remains. With divergent local `task-3` and `origin/task-3` candidates, neither contains the other: `src/chitty/ticket_source.py` raises `has diverged refs` before choosing any ref, as covered by `test_rule_5_divergence_names_generated_remaining_candidates` and `tests/test_source_copy_errors.py`. Thus no such chosen ref exists, yet the table requires a both-changed message naming it. Decide whether divergence takes precedence in this case or specify another deterministic conflict message and its test fixture and assertions. The existing priority instruction only resolves ordering against `changed_on_both`, not divergence.
+
+I inspected the remaining table, source selection and existing property and source-copy tests; the prescribed single-candidate real-Git scenarios do not resolve this multi-candidate case. No implementation or regression runs were performed because the policy for this valid graph is unresolved. No code changes were made.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -51,3 +57,5 @@ Tests:
 - 2026-11-22T22:57:16Z plucky-umber-wren: changed description, acceptance criteria
 - 2026-11-22T22:57:16Z plucky-umber-wren cold-read → todo
 - 2026-11-22T22:59:45Z zesty-ochre-adder todo → doing
+- 2026-11-22T23:02:17Z zesty-ochre-adder: changed owner, notes
+- 2026-11-22T23:02:17Z zesty-ochre-adder doing → planning
