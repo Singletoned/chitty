@@ -1,6 +1,6 @@
 ---
 title: Read a ticket from the current branch when that branch changed it
-status: todo
+status: doing
 priority: high
 created: 2026-11-22
 ---
@@ -50,3 +50,4 @@ Tests:
 - 2026-11-22T22:56:25Z plucky-umber-wren: changed description, acceptance criteria
 - 2026-11-22T22:57:16Z plucky-umber-wren: changed description, acceptance criteria
 - 2026-11-22T22:57:16Z plucky-umber-wren cold-read → todo
+- 2026-11-22T22:59:45Z zesty-ochre-adder todo → doing
