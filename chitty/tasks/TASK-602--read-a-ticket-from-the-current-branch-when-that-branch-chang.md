@@ -63,6 +63,8 @@ Cold read 2026-11-23 found that `TASK-521` (done, commit `b80348dd`) already cov
 
 Decided with the person, 2026-11-23: an out-of-date copy on the branch is never refused. The command proceeds and prints a strong warning, which does not tell the agent to rebase. The agent instructions (the plan and cold-read guides) say to rebase when the warning appears. `chitty note`, like `edit`, writes to the branch's copy. Still open: whether this replaces `TASK-521`'s refusal in `edit` too, and whether it applies only to `plan/...` branches or to every branch.
 
+Decided with the person, 2026-11-23 (later): every edit, note and other write to a ticket goes to the branch the checkout is on, with the same rules on every branch (only small exceptions; if the rules do not work, fix the rules first). Chitty should avoid refusing: warn instead, and warn generously. It can be made stricter once we see the need. So the `plan/` special case from `TASK-521`, including its edit refusal, gives way to the general rule. Exceptions under discussion: a ticket being worked on its own `task-<n>` branch, edited from another checkout; tickets filed from a ticket branch.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -78,3 +80,4 @@ Decided with the person, 2026-11-23: an out-of-date copy on the branch is never 
 - 2026-11-23T08:24:25Z plucky-umber-wren: changed notes
 - 2026-11-23T08:24:25Z plucky-umber-wren cold-read → planning
 - 2026-11-23T08:29:51Z plucky-umber-wren: changed notes
+- 2026-11-23T08:34:09Z plucky-umber-wren: changed notes
