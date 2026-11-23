@@ -38,6 +38,8 @@ Decided with the person, 2026-11-23: an out-of-date copy on the branch is never 
 
 Decided with the person, 2026-11-23 (later): every edit, note and other write to a ticket goes to the branch the checkout is on, with the same rules on every branch (only small exceptions; if the rules do not work, fix the rules first). Chitty should avoid refusing: warn instead, and warn generously. It can be made stricter once we see the need. So the `plan/` special case from `TASK-521`, including its edit refusal, gives way to the general rule. Exceptions under discussion: a ticket being worked on its own `task-<n>` branch, edited from another checkout; tickets filed from a ticket branch.
 
+Planner, 2026-11-23: the write-guard tickets built on the 2026-11-22 "refuse" decision are parked in `backlog` as superseded by this ticket: `TASK-385` (refuse only when a different copy exists, `write_refusal`), `TASK-397` (multi-ticket writes refusing too late), `TASK-647` (`Edit.skip_current_version`, `allow_stale`), `TASK-648` (`_prepare_write` before the guard) and `TASK-387` (docs). When planning this ticket, decide what replaces each: removing `Repo._require_current_version` (`src/chitty/store.py`) probably makes `skip_current_version` and `allow_stale` dead, so their removal may belong here or in one small follow-up. `TASK-547`'s `src/chitty/write_guard.py` (done) will have no caller and can be deleted. A real example of the refusal, 2026-11-23: `chitty edit TASK-385` in the main checkout failed with `TASK-385's latest committed version is on branch task-385; run Chitty in worktree .worktrees/task-385`.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -55,3 +57,4 @@ Decided with the person, 2026-11-23 (later): every edit, note and other write to
 - 2026-11-23T08:29:51Z plucky-umber-wren: changed notes
 - 2026-11-23T08:34:09Z plucky-umber-wren: changed notes
 - 2026-11-23T08:47:32Z plucky-umber-wren: changed title, dependencies, description
+- 2026-11-23T16:07:58Z youthful-quartz-zander: changed notes
