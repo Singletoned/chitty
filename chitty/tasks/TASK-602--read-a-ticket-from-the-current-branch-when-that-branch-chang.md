@@ -1,6 +1,6 @@
 ---
 title: Read a ticket from the current branch when that branch changed it
-status: planning
+status: cold-read
 priority: high
 created: 2026-11-22
 ---
@@ -70,3 +70,4 @@ Resolved the planning blocker above, with the person (2026-11-23): `ticket_sourc
 - 2026-11-22T23:02:17Z zesty-ochre-adder: changed owner, notes
 - 2026-11-22T23:02:17Z zesty-ochre-adder doing → planning
 - 2026-11-23T08:22:27Z plucky-umber-wren: changed description, acceptance criteria, notes
+- 2026-11-23T08:22:40Z plucky-umber-wren planning → cold-read
