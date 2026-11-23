@@ -61,6 +61,8 @@ Resolved the planning blocker above, with the person (2026-11-23): `ticket_sourc
 
 Cold read 2026-11-23 found that `TASK-521` (done, commit `b80348dd`) already covers most of this ticket, for branches named `plan/...` only. In that checkout, `chitty show ID` and `chitty edit ID` use the checkout's copy (`Repo.planning_branch`, `Repo.find_for_show`, `Repo.edit_planning`). The edit refuses with `planning edit for <id> conflicts with <ref>` when any other visible branch, `main` included, changed the ticket since the split (`Repo._reject_planning_conflicts`). Gaps against the person's 2026-11-23 rule: `show` does not refuse on such a conflict, the message does not say to rebase, and `note` and other single-ticket commands are not covered. The rewrite above duplicates `TASK-521` with a second mechanism, so it should not be built as written. Waiting for the person to decide: stay with `plan/` branches, or extend to every branch.
 
+Decided with the person, 2026-11-23: an out-of-date copy on the branch is never refused. The command proceeds and prints a strong warning, which does not tell the agent to rebase. The agent instructions (the plan and cold-read guides) say to rebase when the warning appears. `chitty note`, like `edit`, writes to the branch's copy. Still open: whether this replaces `TASK-521`'s refusal in `edit` too, and whether it applies only to `plan/...` branches or to every branch.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -75,3 +77,4 @@ Cold read 2026-11-23 found that `TASK-521` (done, commit `b80348dd`) already cov
 - 2026-11-23T08:22:40Z plucky-umber-wren planning → cold-read
 - 2026-11-23T08:24:25Z plucky-umber-wren: changed notes
 - 2026-11-23T08:24:25Z plucky-umber-wren cold-read → planning
+- 2026-11-23T08:29:51Z plucky-umber-wren: changed notes
