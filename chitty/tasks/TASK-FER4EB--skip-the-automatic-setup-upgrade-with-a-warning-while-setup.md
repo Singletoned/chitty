@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -115,6 +115,8 @@ Planning blocker: acceptance criterion 1 still requires the suite to fail agains
 Planning blocker: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not define each variant as an exact mutation or give a procedure to run it. Behavioral shorthand is insufficient for repeatable evidence, and inventing mutations would make the results arbitrary. Please either define exact W1–W4 edits and run commands, or remove that requirement and specify replacement evidence. The test matrix and main-baseline requirement are otherwise actionable. No implementation or test changes were made; baseline/variant results could not be verified because the test file is absent and the variants are undefined.
 
 Planning blocker remains: criterion 1 requires reproducible test runs against W1–W4, but their exact mutations and run procedure are still undefined. Please define them or remove this evidence requirement and specify replacement evidence. The prescribed regression matrix and main-baseline check are otherwise actionable. The required test file is absent; src/chitty/store.py already contains the helper and both call sites. I made no code changes and could not verify baseline/variant results without the test suite and variant definitions.
+
+Planning blocker remains in acceptance criterion 1: it requires reproducible suite runs against W1–W4 but does not define exact code mutations or a run procedure. The behavioral shorthand is insufficient to reproduce evidence without inventing variants. Please either specify exact mutations and commands for each variant, or remove the W1–W4 requirement and state replacement evidence. The explicit matrix and main-baseline requirements are otherwise actionable. I confirmed the regression test file is absent; the implementation helper and both call sites are present. No code changes were made, and baseline/variant results could not be verified without the suite and definitions.
 
 ## Summary
 
@@ -242,3 +244,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:56:46Z vivid-indigo-falcon: changed owner, notes
 - 2026-11-24T11:56:46Z vivid-indigo-falcon doing → planning
 - 2026-11-24T11:58:20Z zesty-ebony-adder planning → doing
+- 2026-11-24T12:00:45Z zesty-ebony-adder: changed owner, notes
+- 2026-11-24T12:00:45Z zesty-ebony-adder doing → planning
