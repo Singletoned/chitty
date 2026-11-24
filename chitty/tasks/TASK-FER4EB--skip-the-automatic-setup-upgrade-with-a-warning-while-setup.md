@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -150,9 +150,11 @@ Planning blocker: acceptance criterion 1 requires regression-suite failures agai
 
 Planning defect: criterion 1 requires the test to fail against W1–W4, but exact mutations and reproducible commands are absent. The description only gives behavior-level hints (and does not itself fully define the variants); implementing arbitrary versions would make the required evidence non-reproducible. Decision needed: remove W1–W4 from the criterion and accept the specified main-baseline and regression-matrix evidence, or provide exact mutations and run procedure for each. The other matrix cases are concrete. No implementation or tests were changed; baseline/variant runs remain unverified because the required regression suite is absent and variants are not precisely defined.
 
+Planning blocker: acceptance criterion 1 requires reproducible suite runs against W1–W4, but the ticket does not define exact mutations or execution steps. Please either define each variant precisely with a run procedure, or remove that requirement and state replacement evidence. The test matrix and main-baseline requirement are otherwise actionable. I confirmed the worktree is clean; no implementation or tests were changed. Baseline/variant outcomes remain unverified because the regression suite is absent and the variants cannot be reproduced.
+
 ## Summary
 
-Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
+Returned to planning: acceptance criterion 1 requires W1–W4 regression runs without exact variant definitions or procedures. Requested precise definitions or removal of the requirement and replacement evidence. No code/tests changed; baseline/variant results remain unverified.
 
 ## History
 
@@ -327,3 +329,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T13:20:48Z kind-dusky-puffin: changed owner, notes
 - 2026-11-24T13:20:48Z kind-dusky-puffin doing → planning
 - 2026-11-24T13:22:19Z jolly-violet-adder planning → doing
+- 2026-11-24T13:24:36Z jolly-violet-adder: changed owner, notes, summary
+- 2026-11-24T13:24:36Z jolly-violet-adder doing → planning
