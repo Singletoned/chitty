@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -79,3 +79,4 @@ Planning blocker: the acceptance criteria require the 16-subset regression matri
 - 2026-11-24T09:53:01Z friendly-silver-falcon: wrote the plan
 - 2026-11-24T09:55:21Z friendly-silver-falcon: changed owner, notes
 - 2026-11-24T09:55:21Z friendly-silver-falcon doing → planning
+- 2026-11-24T09:56:57Z lively-maroon-marten planning → doing
