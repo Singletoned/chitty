@@ -58,6 +58,10 @@ Ticket defect: acceptance criterion 1 requires rerunning the regression suite ag
 
 The existing ticket notes identify an unresolved criterion: W1–W4 are not defined as exact mutations, so the required variant runs cannot be reproduced. I confirmed tests/test_setup_upgrade_dirty.py is absent; src/chitty/store.py has the helper and calls in _prepare_write and refresh_setup. I did not change implementation or tests. Please define W1–W4 or remove the variant-run requirement and state the evidence expected. I could not verify main/variant failure counts because the variants are undefined.
 
+## Summary
+
+Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs but defines no mutations or commands. Confirmed test file is absent and implementation helper/calls exist. No code changes; requested variant definitions or removal of requirement.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -89,3 +93,4 @@ The existing ticket notes identify an unresolved criterion: W1–W4 are not defi
 - 2026-11-24T10:00:56Z rosy-navy-dormouse planning → doing
 - 2026-11-24T10:03:06Z rosy-navy-dormouse: changed owner, notes
 - 2026-11-24T10:03:06Z rosy-navy-dormouse doing → planning
+- 2026-11-24T10:03:11Z rosy-navy-dormouse: changed summary
