@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -191,3 +191,4 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:15:37Z golden-ginger-quail planning → doing
 - 2026-11-24T11:18:09Z golden-ginger-quail: changed owner, notes
 - 2026-11-24T11:18:09Z golden-ginger-quail doing → planning
+- 2026-11-24T11:19:45Z brisk-bronze-toad planning → doing
