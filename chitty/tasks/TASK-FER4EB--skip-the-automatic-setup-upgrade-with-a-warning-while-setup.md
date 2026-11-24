@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -50,6 +50,8 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 
 -
 
+-
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -69,3 +71,5 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 - 2026-11-24T09:46:13Z daring-teal-jay planning → doing
 - 2026-11-24T09:48:33Z daring-teal-jay: wrote the plan
 - 2026-11-24T09:48:39Z daring-teal-jay: changed notes
+- 2026-11-24T09:48:58Z daring-teal-jay: changed owner, notes
+- 2026-11-24T09:48:58Z daring-teal-jay doing → planning
