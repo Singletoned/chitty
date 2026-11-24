@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -197,6 +197,8 @@ Planning defect: acceptance criterion 1 still requires regression-suite runs aga
 Planning blocker: acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket does not define exact code mutations or execution steps for those variants. The behavior labels in the description do not uniquely specify reproducible variants, so producing the required evidence would require inventing implementations. Please either define each W1–W4 mutation and its run procedure, or remove that requirement and state replacement evidence. The explicit regression matrix and main-baseline checks are otherwise actionable. No implementation changes were made; the required regression test file is absent, so baseline/variant outcomes could not be verified.
 
 Planning blocker: acceptance criterion 1 requires runs against W1–W4 but does not define precise mutations or reproducible run procedures. Please define each variant and how to execute it, or remove the variant-run requirement and specify replacement evidence. The prescribed regression matrix remains actionable; I could not verify baseline or variant results because the required test file is absent and the variants are undefined. No implementation changes made.
+
+Planning defect: acceptance criterion 1 requires regression-suite runs against W1–W4, but the ticket does not give exact code mutations or reproducible execution procedures. Behavioral labels do not uniquely define the variants, so producing the required evidence would require inventing them. Decision needed: either define each exact mutation and run procedure, or remove the W1–W4 requirement and specify replacement evidence. The explicit regression matrix and main-baseline checks are otherwise actionable. No implementation changes were made; the regression test file is absent, so baseline and variant results could not be verified.
 
 ## Summary
 
@@ -447,3 +449,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:54:33Z calm-fawn-gannet: changed owner, notes
 - 2026-11-24T14:54:33Z calm-fawn-gannet doing → planning
 - 2026-11-24T14:56:10Z eager-ginger-heron planning → doing
+- 2026-11-24T14:58:25Z eager-ginger-heron: changed owner, notes
+- 2026-11-24T14:58:25Z eager-ginger-heron doing → planning
