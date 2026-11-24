@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: todo
+status: doing
 labels:
   - bug
 depends_on:
@@ -52,3 +52,4 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 - 2026-11-24T09:13:40Z kind-navy-toad planning → cold-read
 - 2026-11-24T09:14:56Z kind-navy-toad: changed description, acceptance criteria
 - 2026-11-24T09:14:56Z kind-navy-toad cold-read → todo
+- 2026-11-24T09:39:52Z kind-khaki-toad todo → doing
