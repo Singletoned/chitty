@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: todo
+status: doing
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -58,3 +58,4 @@ Planner, 2026-11-24: requeued. The last worker found no ticket defect (its own n
 - 2026-11-24T09:17:01Z honest-hazel-dormouse doing → planning
 - 2026-11-24T09:26:54Z sunny-hazel-gannet: changed owner, notes
 - 2026-11-24T09:26:54Z sunny-hazel-gannet planning → todo
+- 2026-11-24T09:31:49Z honest-coral-dormouse todo → doing
