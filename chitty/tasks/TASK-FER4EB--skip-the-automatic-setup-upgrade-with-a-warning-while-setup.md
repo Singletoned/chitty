@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -183,6 +183,8 @@ Planning blocker: acceptance criterion 1 requires repeatable test runs against W
 Planning defect: acceptance criterion 1 requires failing test runs against W1–W4, but specifies only behavioral shorthand, not exact code mutations or reproducible execution steps. Those runs cannot be reproduced without inventing variants. Decision needed: define each variant precisely with its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. No code or tests were changed; baseline and variant results remain unverified because the required test file is absent and variants are undefined.
 
 Planning blocker: acceptance criterion 1 requires regression-suite failures against W1–W4, but these variants are not defined as exact code mutations or reproducible commands. Please either define each variant precisely with its run procedure, or remove the variant-run requirement and state replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. The regression test file remains absent; the implementation helper and both call sites already exist. No code changes were made; baseline and variant outcomes could not be verified.
+
+Planning blocker confirmed: acceptance criterion 1 requires reproducible test-suite runs against W1–W4, but the ticket defines only behavior-level shorthand, not exact code mutations or run procedures. Those runs cannot be verified consistently without inventing variants. Please either specify the exact mutation and execution procedure for each variant, or remove the W1–W4 requirement and state acceptable replacement evidence. The prescribed regression matrix and main-baseline evidence are otherwise actionable. I confirmed the worktree is clean; the test file tests/test_setup_upgrade_dirty.py is absent, while src/chitty/store.py already has the helper and both call sites. No implementation changes were made, and baseline/variant outcomes could not be verified without the suite and variant definitions.
 
 ## Summary
 
@@ -412,3 +414,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:26:07Z honest-teal-falcon: changed owner, notes
 - 2026-11-24T14:26:07Z honest-teal-falcon doing → planning
 - 2026-11-24T14:27:40Z quick-ochre-falcon planning → doing
+- 2026-11-24T14:30:17Z quick-ochre-falcon: changed owner, notes
+- 2026-11-24T14:30:17Z quick-ochre-falcon doing → planning
