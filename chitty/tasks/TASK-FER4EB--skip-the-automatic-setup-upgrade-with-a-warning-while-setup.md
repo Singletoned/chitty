@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -88,6 +88,8 @@ Planning blocker: acceptance criterion 1 still requires the regression suite to 
 
 Planning blocker: criterion 1 requires repeatable runs against W1–W4, but these are not defined as exact mutations or commands. The description's behavioral labels do not specify reproducible variants. Please define each variant and its verification procedure, or remove the variant-run requirement and state replacement evidence. Implementation and tests remain absent, so I did not start them or claim the required baseline results.
 
+Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does not define exact executable variants or a reproducible procedure. It also does not define W3/W4 mutations in the description; only some shorthand behavioral labels appear in prior notes. Please remove the W1–W4 run requirement (the explicit matrix and main baseline are sufficient) or specify exact mutations and commands. Existing implementation helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No code changes made; baseline/variant results cannot be verified without the test and definitions.
+
 ## Summary
 
 Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
@@ -172,3 +174,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:02:15Z lively-khaki-eel: changed owner, notes
 - 2026-11-24T11:02:15Z lively-khaki-eel doing → planning
 - 2026-11-24T11:03:48Z upbeat-fawn-crane planning → doing
+- 2026-11-24T11:06:07Z upbeat-fawn-crane: changed owner, notes
+- 2026-11-24T11:06:07Z upbeat-fawn-crane doing → planning
