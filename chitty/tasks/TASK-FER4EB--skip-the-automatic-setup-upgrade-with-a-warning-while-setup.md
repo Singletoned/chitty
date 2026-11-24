@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -44,6 +44,10 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 
 Extract setup dirty check and test the specified cases.
 
+## Notes
+
+Implementation is incomplete: the requested regression suite and W1–W4 baseline runs were not completed. make check passes on the helper and upgrade guard changes, but no test currently covers the acceptance criteria. This ticket requires those tests before it can be reviewed.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -58,3 +62,5 @@ Extract setup dirty check and test the specified cases.
 - 2026-11-24T09:14:56Z kind-navy-toad cold-read → todo
 - 2026-11-24T09:39:52Z kind-khaki-toad todo → doing
 - 2026-11-24T09:42:09Z kind-khaki-toad: wrote the plan
+- 2026-11-24T09:44:33Z kind-khaki-toad: changed owner, notes
+- 2026-11-24T09:44:33Z kind-khaki-toad doing → planning
