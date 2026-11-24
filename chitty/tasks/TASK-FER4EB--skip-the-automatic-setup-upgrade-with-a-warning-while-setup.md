@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -90,6 +90,8 @@ Planning blocker: criterion 1 requires repeatable runs against W1–W4, but thes
 
 Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does not define exact executable variants or a reproducible procedure. It also does not define W3/W4 mutations in the description; only some shorthand behavioral labels appear in prior notes. Please remove the W1–W4 run requirement (the explicit matrix and main baseline are sufficient) or specify exact mutations and commands. Existing implementation helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No code changes made; baseline/variant results cannot be verified without the test and definitions.
 
+Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does not define all four variants as exact code changes or give a reproducible run procedure. Its prose gives partial behavioral labels, yet no executable variant setup; reporting those results would require inventing evidence. Please either define precise W1–W4 mutations and commands, or remove that requirement and specify replacement evidence. The existing implementation helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No code or tests were changed; baseline and variant runs could not be verified.
+
 ## Summary
 
 Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
@@ -177,3 +179,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:06:07Z upbeat-fawn-crane: changed owner, notes
 - 2026-11-24T11:06:07Z upbeat-fawn-crane doing → planning
 - 2026-11-24T11:07:39Z rosy-dusky-dormouse planning → doing
+- 2026-11-24T11:10:00Z rosy-dusky-dormouse: changed owner, notes
+- 2026-11-24T11:10:00Z rosy-dusky-dormouse doing → planning
