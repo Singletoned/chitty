@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -236,3 +236,4 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:50:47Z kind-yellow-falcon planning → doing
 - 2026-11-24T11:52:59Z kind-yellow-falcon: changed owner, notes
 - 2026-11-24T11:52:59Z kind-yellow-falcon doing → planning
+- 2026-11-24T11:54:31Z vivid-indigo-falcon planning → doing
