@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -169,6 +169,8 @@ Planning defect: criterion 1 requires W1–W4 runs, but the ticket provides no p
 Planning blocker confirmed from the full ticket. Acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket gives only behavioral shorthand, not exact mutations and commands. Please either define each variant precisely with a reproducible run procedure, or remove the W1–W4 requirement and state replacement evidence. The matrix and main-baseline checks are otherwise actionable. The required test file is absent, while the helper and both call sites exist in src/chitty/store.py. No code/tests changed; baseline and variant results could not be verified.
 
 Planning defect: acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket does not define exact mutations or execution procedures. The description provides behavior-level labels only; arbitrary implementations would make the evidence non-reproducible. Decision needed: remove the W1–W4 run requirement and accept the specified main-baseline/matrix evidence, or define each variant's precise mutation and how to run it. The remaining regression matrix is actionable. No implementation changes were made; baseline/variant results remain unverified because the required test file is absent and variants are not reproducibly defined.
+
+Planning blocker: acceptance criterion 1 requires reproducible test runs against W1–W4, but the ticket does not define exact code mutations or execution procedures. The behavioral labels in prior notes still leave variant implementations and commands ambiguous; generating results would require inventing evidence. Please either define exact mutations and run commands for all four variants, or remove the W1–W4 requirement and state replacement evidence (the explicit regression matrix and main-baseline checks are otherwise actionable). The regression test file remains absent and no implementation or tests were changed. I could not verify baseline or variant outcomes without the suite and reproducible variants.
 
 ## Summary
 
@@ -377,3 +379,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:58:40Z jolly-russet-crane: changed owner, notes
 - 2026-11-24T13:58:40Z jolly-russet-crane doing → planning
 - 2026-11-24T14:00:15Z able-fawn-puffin planning → doing
+- 2026-11-24T14:02:30Z able-fawn-puffin: changed owner, notes
+- 2026-11-24T14:02:30Z able-fawn-puffin doing → planning
