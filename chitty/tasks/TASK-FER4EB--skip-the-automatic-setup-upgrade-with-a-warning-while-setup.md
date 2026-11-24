@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -173,6 +173,8 @@ Planning defect: acceptance criterion 1 requires repeatable regression-suite run
 Planning blocker: acceptance criterion 1 requires reproducible test runs against W1–W4, but the ticket does not define exact code mutations or execution procedures. The behavioral labels in prior notes still leave variant implementations and commands ambiguous; generating results would require inventing evidence. Please either define exact mutations and run commands for all four variants, or remove the W1–W4 requirement and state replacement evidence (the explicit regression matrix and main-baseline checks are otherwise actionable). The regression test file remains absent and no implementation or tests were changed. I could not verify baseline or variant outcomes without the suite and reproducible variants.
 
 Planning blocker remains in acceptance criterion 1: it requires regression-suite failures against W1–W4, but the ticket does not define exact code mutations or reproducible execution steps for those variants. The behavioral labels leave variant details open, so satisfying the criterion would require inventing evidence. Please either remove the W1–W4 requirement and accept the specified main-baseline/matrix evidence, or define each exact mutation and run procedure. The explicit regression matrix is otherwise actionable. `tests/test_setup_upgrade_dirty.py` is absent; `src/chitty/store.py` already contains `_dirty_setup_files` and both call sites. No implementation changes were made. Baseline/variant outcomes could not be verified without the suite and reproducible variant definitions.
+
+Planning blocker confirmed from the complete ticket. Acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket provides only behavior labels (AGENTS-only check, raise instead of warn, skip on any dirty repository file, tracked-only check), not exact code mutations or reproducible execution steps. Thus the required runs cannot be performed consistently without inventing variants. Please either define each exact mutation and run procedure, or remove W1–W4 from the criterion and state replacement evidence. The prescribed matrix and main-baseline checks otherwise guide implementation. The worktree is clean; I made no code or test changes. I could not verify main or variant failure counts because the regression test file is absent and the variants are not reproducibly defined.
 
 ## Summary
 
@@ -387,3 +389,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T14:06:24Z golden-quartz-yellowhammer: changed owner, notes
 - 2026-11-24T14:06:24Z golden-quartz-yellowhammer doing → planning
 - 2026-11-24T14:07:56Z zesty-ebony-vole planning → doing
+- 2026-11-24T14:10:28Z zesty-ebony-vole: changed owner, notes
+- 2026-11-24T14:10:28Z zesty-ebony-vole doing → planning
