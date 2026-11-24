@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -60,6 +60,8 @@ The existing ticket notes identify an unresolved criterion: W1–W4 are not defi
 
 Implementation cannot proceed until the ticket is made actionable. The prior notes identify that acceptance criterion 1 requires runs against W1–W4, but the ticket supplies neither their exact mutations nor reproducible commands. I confirmed `tests/test_setup_upgrade_dirty.py` is absent and `src/chitty/store.py` already contains the helper and both calls. Please define W1–W4 or remove that run requirement and state the evidence expected. I did not modify code or tests, and could not verify baseline/variant failure counts.
 
+Planning blocker remains: acceptance criterion 1 requires the regression test to fail against W1–W4, but the ticket never defines these variants. The description gives partial behavior for W1 (checking only AGENTS.md), W2 (raising instead of warning), W3 (skip if any repository file is dirty), and W4 (tracked-only check), but does not define exact mutations/commands, and the criterion requires repeatable runs against each. Please either specify exact variant mutations and verification procedure, or remove the variant-run requirement and define acceptable evidence. Existing implementation has the helper and both call sites (`grep -n _dirty_setup_files src/chitty/store.py`); the required test file is absent. I did not change code or tests. Main/variant failure runs remain unverified because the test and variant procedure are not available.
+
 ## Summary
 
 Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs but defines no mutations or commands. Confirmed test file is absent and implementation helper/calls exist. No code changes; requested variant definitions or removal of requirement.
@@ -100,3 +102,5 @@ Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs 
 - 2026-11-24T10:06:52Z upbeat-bronze-raven: changed owner, notes
 - 2026-11-24T10:06:52Z upbeat-bronze-raven doing → planning
 - 2026-11-24T10:08:26Z youthful-khaki-vole planning → doing
+- 2026-11-24T10:10:58Z youthful-khaki-vole: changed owner, notes
+- 2026-11-24T10:10:58Z youthful-khaki-vole doing → planning
