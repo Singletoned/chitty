@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -84,6 +84,8 @@ Planning blocker remains: acceptance criterion 1 requires test runs against W1�
 
 The unresolved planning blocker remains. No test or implementation work was started because the ticket's required W1–W4 runs do not have exact executable variant definitions. Please define those mutations and verification procedure, or remove that requirement. Existing helper/call sites are present; the requested test file is absent. Baseline/variant results cannot be verified until the suite and variants are defined.
 
+Planning blocker: acceptance criterion 1 still requires the regression suite to fail against W1–W4. The ticket describes their intended behaviors but gives no exact mutations or reproducible procedure; moreover, W1–W4 are not all described in the ticket. Please remove this variant-run requirement (the explicit matrix and main-baseline runs already provide concrete evidence) or define exact variants and commands. I cannot finish implementation without inventing evidence beyond the ticket. No code/tests changed; the worktree is clean. The existing helper and call sites are present, but tests/test_setup_upgrade_dirty.py is absent.
+
 ## Summary
 
 Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
@@ -162,3 +164,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T10:54:23Z vivid-teal-eel doing → planning
 - 2026-11-24T10:54:29Z vivid-teal-eel: changed summary
 - 2026-11-24T10:56:01Z zesty-coral-vole planning → doing
+- 2026-11-24T10:58:20Z zesty-coral-vole: changed owner, notes
+- 2026-11-24T10:58:20Z zesty-coral-vole doing → planning
