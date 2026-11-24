@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -145,6 +145,8 @@ Planning blocker remains: acceptance criterion 1 requires reproducible runs agai
 Planning blocker: acceptance criterion 1 requires failures against W1–W4, but only behavioral shorthand is provided and there are no exact mutations or commands to reproduce those variants. Please either define each variant and its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The prescribed regression matrix and main-baseline checks are otherwise actionable. No implementation/test changes were made; the required test file is absent, so baseline and variant failures could not be verified.
 
 Planning defect remains: acceptance criterion 1 requires reproducible runs against W1–W4, but no exact code mutations or execution procedure are specified. The description only gives behavioral labels (W1 AGENTS-only check, W2 raise instead of warn, W3 skip on any dirty repository file, W4 tracked-only check); those labels still leave implementation choices open, so reported runs would not be reproducible. Decision needed: remove the W1–W4 run requirement and accept the explicit main-baseline/regression-matrix evidence, or define precise mutations and commands for all four. The remaining test matrix is actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py contains _dirty_setup_files and both call sites. No code or test changes were made; baseline/variant results could not be verified without the suite and reproducible variants.
+
+Planning blocker: acceptance criterion 1 requires regression-suite failures against W1–W4, but the ticket does not specify exact code mutations or reproducible commands for those variants. The behavioral shorthand is insufficient to produce repeatable evidence without inventing test variants. Decision needed: remove the W1–W4 requirement and accept the specified main-baseline/matrix evidence, or define precise mutations and execution steps for each. The remaining regression matrix is actionable. I confirmed the worktree is clean; I made no code or test changes. I could not verify baseline or variant results because the required test file is absent and the variants are not reproducibly defined.
 
 ## Summary
 
@@ -317,3 +319,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T13:13:12Z daring-navy-badger: changed owner, notes
 - 2026-11-24T13:13:12Z daring-navy-badger doing → planning
 - 2026-11-24T13:14:46Z brisk-russet-dormouse planning → doing
+- 2026-11-24T13:16:56Z brisk-russet-dormouse: changed owner, notes
+- 2026-11-24T13:16:56Z brisk-russet-dormouse doing → planning
