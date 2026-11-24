@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -203,6 +203,8 @@ Planning defect: acceptance criterion 1 requires regression-suite runs against W
 Planning blocker: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but it does not specify exact code mutations or execution procedures. The behavior-level labels do not uniquely define the variants, so completing this criterion would require inventing evidence. Please either define each exact mutation and run procedure, or remove the W1–W4 requirement and specify replacement evidence. The explicit regression matrix and main-baseline checks are otherwise actionable. No implementation or tests were changed; the required test file is absent, so baseline and variant outcomes could not be verified.
 
 Planning blocker remains: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but exact code mutations and execution procedures are not specified. The behavior-level labels do not define unique variants, so producing the required evidence would require inventing implementations. Decision needed: either define each precise mutation and its run procedure, or remove the W1–W4 run requirement and state replacement evidence. The explicit regression matrix and main-baseline checks are otherwise actionable. No implementation or tests were changed; the required test file is absent, so baseline and variant outcomes could not be verified.
+
+Planning blocker: acceptance criterion 1 still requires reproducible suite runs against W1–W4, but the ticket gives no exact mutations or execution procedures. Behavioral labels do not uniquely define reproducible variants. Decision needed: define exact mutations and run steps for all four, or remove that requirement and specify replacement evidence. The remaining test matrix is actionable. No implementation or tests were changed; baseline/variant outcomes are unverified because the required test file is absent and variants are undefined.
 
 ## Summary
 
@@ -462,3 +464,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T15:06:16Z mellow-umber-vole: changed owner, notes
 - 2026-11-24T15:06:16Z mellow-umber-vole doing → planning
 - 2026-11-24T15:07:50Z rosy-dusky-puffin planning → doing
+- 2026-11-24T15:10:07Z rosy-dusky-puffin: changed owner, notes
+- 2026-11-24T15:10:07Z rosy-dusky-puffin doing → planning
