@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -76,6 +76,8 @@ Planning blocker confirmed. Acceptance criterion 1 requires test runs against W1
 
 Planning blocker: acceptance criterion 1 requires the regression suite to fail against W1–W4, but these variants are not specified as exact mutations or reproducible procedures. The description gives behavioral shorthand, which is not enough to establish consistent runs. Please either define precise mutations and how to run each variant, or remove the variant-run requirement and state the replacement evidence. I confirmed the test file is absent and the existing helper/call sites are present; no code or tests were changed. Baseline and variant runs remain unverified because the test and variant procedures are unavailable.
 
+Planning blocker confirmed from the full ticket: acceptance criterion 1 requires reproducible test runs against W1–W4, but those variants are not defined as exact mutations or commands. The prose gives shorthand behaviors for W1–W4, but leaves implementation details and run procedure open, so any claimed results would depend on invented variants. Please either define exact W1–W4 edits and commands, or remove the variant-run requirement and specify replacement evidence. The implementation helper/call sites exist, but the required test file is absent. I made no code or test changes; main and variant failures could not be verified. The separate test-matrix requirements are sufficiently specified once this blocker is resolved.
+
 ## Summary
 
 Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
@@ -140,3 +142,5 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:38:34Z vivid-bronze-puffin: changed owner, notes
 - 2026-11-24T10:38:34Z vivid-bronze-puffin doing → planning
 - 2026-11-24T10:40:06Z lively-ochre-vole planning → doing
+- 2026-11-24T10:42:34Z lively-ochre-vole: changed owner, notes
+- 2026-11-24T10:42:34Z lively-ochre-vole doing → planning
