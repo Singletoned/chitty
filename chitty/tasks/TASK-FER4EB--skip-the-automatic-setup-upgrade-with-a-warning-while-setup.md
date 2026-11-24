@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -107,6 +107,8 @@ Planning blocker remains: acceptance criterion 1 requires runs against W1–W4, 
 Planning blocker remains in acceptance criterion 1: it requires rerunning the suite against W1–W4, but the ticket gives only behavioral shorthand and no exact mutations or reproducible run procedure. Please either define each mutation and its command, or remove the W1–W4 requirement and state replacement evidence. The prescribed regression matrix and main-baseline runs are otherwise actionable. No implementation or tests were changed; the test file is absent, so baseline/variant failures remain unverified.
 
 Planning blocker: acceptance criterion 1 requires reproducible test runs against W1–W4, but the ticket does not define exact mutations or a run procedure. The description provides behavioral shorthand, not sufficiently precise variants; producing the required evidence would require inventing them. Please either remove the W1–W4 requirement and specify replacement evidence, or define each mutation and how to run it. The prescribed test matrix and main-baseline requirement are otherwise actionable. No implementation or test changes were made; the required test file is absent, so baseline/variant results could not be verified.
+
+Planning blocker: acceptance criterion 1 requires repeatable runs against W1–W4, but the ticket does not define all four as exact mutations and commands. The prose describes only behavioral shorthand, and the variants cannot be reproduced without inventing implementations. Please either specify each mutation and run procedure, or remove the W1–W4 requirement and state replacement evidence. The regression matrix and main-baseline requirements are otherwise actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent, while src/chitty/store.py already has _dirty_setup_files and both required call sites. No code or test changes were made; baseline and variant results could not be verified.
 
 ## Summary
 
@@ -222,3 +224,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:41:26Z intrepid-silver-newt: changed owner, notes
 - 2026-11-24T11:41:26Z intrepid-silver-newt doing → planning
 - 2026-11-24T11:43:05Z jolly-coral-jay planning → doing
+- 2026-11-24T11:45:22Z jolly-coral-jay: changed owner, notes
+- 2026-11-24T11:45:22Z jolly-coral-jay doing → planning
