@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -78,6 +78,8 @@ Planning blocker: acceptance criterion 1 requires the regression suite to fail a
 
 Planning blocker confirmed from the full ticket: acceptance criterion 1 requires reproducible test runs against W1–W4, but those variants are not defined as exact mutations or commands. The prose gives shorthand behaviors for W1–W4, but leaves implementation details and run procedure open, so any claimed results would depend on invented variants. Please either define exact W1–W4 edits and commands, or remove the variant-run requirement and specify replacement evidence. The implementation helper/call sites exist, but the required test file is absent. I made no code or test changes; main and variant failures could not be verified. The separate test-matrix requirements are sufficiently specified once this blocker is resolved.
 
+Planning blocker confirmed: acceptance criterion 1 requires the regression suite to fail against W1–W4, but the ticket does not define exact mutations or a reproducible procedure. It only gives behavioral shorthand; implementing and reporting runs would require inventing variants. Please either define each variant precisely with its run procedure, or remove that requirement and specify replacement evidence. The existing implementation/helper is present, but tests/test_setup_upgrade_dirty.py is absent. No code changes were made; baseline and variant failures could not be verified.
+
 ## Summary
 
 Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproducible variant definitions. Requested exact edits/commands or removal of that evidence requirement. No implementation/test changes; main and variant failures remain unverified.
@@ -146,3 +148,5 @@ Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproduci
 - 2026-11-24T10:42:34Z lively-ochre-vole doing → planning
 - 2026-11-24T10:42:39Z lively-ochre-vole: changed summary
 - 2026-11-24T10:44:10Z zesty-lilac-wren planning → doing
+- 2026-11-24T10:46:38Z zesty-lilac-wren: changed owner, notes
+- 2026-11-24T10:46:38Z zesty-lilac-wren doing → planning
