@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -251,3 +251,4 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T12:02:16Z nimble-white-ibis planning → doing
 - 2026-11-24T12:04:43Z nimble-white-ibis: changed owner, notes
 - 2026-11-24T12:04:43Z nimble-white-ibis doing → planning
+- 2026-11-24T12:06:17Z sunny-ebony-toad planning → doing
