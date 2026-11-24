@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -371,3 +371,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:52:35Z witty-jade-dormouse planning → doing
 - 2026-11-24T13:54:49Z witty-jade-dormouse: changed owner, notes
 - 2026-11-24T13:54:49Z witty-jade-dormouse doing → planning
+- 2026-11-24T13:56:20Z jolly-russet-crane planning → doing
