@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -92,6 +92,8 @@ Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does
 
 Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does not define all four variants as exact code changes or give a reproducible run procedure. Its prose gives partial behavioral labels, yet no executable variant setup; reporting those results would require inventing evidence. Please either define precise W1–W4 mutations and commands, or remove that requirement and specify replacement evidence. The existing implementation helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No code or tests were changed; baseline and variant runs could not be verified.
 
+Planning blocker remains in acceptance criterion 1. It requires runs against W1–W4, but the ticket does not provide exact mutations or a reproducible way to execute those variants; the behavioral shorthand is not enough to make the required evidence reproducible. Please either define each variant precisely, including the mutation and run procedure, or remove that requirement and specify replacement evidence. The explicit regression matrix and main-baseline requirement are otherwise actionable. I confirmed `tests/test_setup_upgrade_dirty.py` is absent and `src/chitty/store.py` already contains `_dirty_setup_files` and calls from `_prepare_write` and `refresh_setup`. I made no implementation changes; baseline and variant runs could not be verified without the test and variant definitions.
+
 ## Summary
 
 Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
@@ -182,3 +184,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:10:00Z rosy-dusky-dormouse: changed owner, notes
 - 2026-11-24T11:10:00Z rosy-dusky-dormouse doing → planning
 - 2026-11-24T11:11:39Z eager-khaki-stoat planning → doing
+- 2026-11-24T11:14:05Z eager-khaki-stoat: changed owner, notes
+- 2026-11-24T11:14:05Z eager-khaki-stoat doing → planning
