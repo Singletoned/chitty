@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -219,6 +219,8 @@ Planning defect confirmed: acceptance criterion 1 requires reproducible regressi
 Planning defect: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but it gives no exact code mutations or execution procedure. The behavior-level labels do not uniquely specify variants, so producing the required evidence would require inventing them. Decision needed: either define each precise mutation and its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The concrete regression matrix and main-baseline checks are otherwise actionable. No implementation or tests were changed; baseline/variant outcomes remain unverified because the required test file is absent and the variants are not reproducibly defined.
 
 Planning blocker confirmed. Criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not provide precise mutations and procedures. Please define exact variants and execution steps, or remove that evidence requirement and specify replacement evidence. The regression matrix is otherwise actionable. No code or tests were changed; the required test file is absent, so baseline and variant results could not be verified.
+
+Planning blocker: acceptance criterion 1 requires reproducible runs against W1–W4, but no exact mutations or run procedures are defined. Please define each variant precisely or remove that requirement and state replacement evidence. The test matrix and main-baseline cases are otherwise actionable. No implementation changes made; the required test file is absent, so baseline/variant results remain unverified.
 
 ## Summary
 
@@ -502,3 +504,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T15:38:34Z zesty-dusky-stoat: changed owner, notes
 - 2026-11-24T15:38:34Z zesty-dusky-stoat doing → planning
 - 2026-11-24T15:40:04Z eager-white-dormouse planning → doing
+- 2026-11-24T15:42:33Z eager-white-dormouse: changed owner, notes
+- 2026-11-24T15:42:33Z eager-white-dormouse doing → planning
