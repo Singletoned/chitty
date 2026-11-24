@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -161,6 +161,8 @@ Planning blocker remains: acceptance criterion 1 requires reproducible runs agai
 Planning defect confirmed from the ticket. Acceptance criterion 1 requires the test suite to fail against W1–W4, but the ticket does not define exact code mutations or a reproducible execution procedure for these variants. The behavioral shorthand does not determine unique variants; claiming these runs would require inventing evidence. Decision needed: remove the W1–W4 requirement and specify acceptable replacement evidence, or define each exact mutation and how to run it. The specified regression matrix and main-baseline runs are otherwise actionable. I made no code or test changes; the required test file is absent, so baseline and variant results could not be verified.
 
 Planning blocker: acceptance criterion 1 requires rerunning the regression suite against W1–W4, but the ticket does not define exact mutations or a reproducible procedure for those variants. The prose gives only behavioral shorthand (AGENTS-only checking, raising instead of warning, skipping on unrelated dirty files, and checking tracked files only), which leaves the actual variants and run commands unspecified. Please either define each exact code mutation and its execution procedure, or remove the W1–W4 requirement and state the replacement evidence expected. The prescribed regression matrix and main-baseline checks are otherwise actionable. The required tests/test_setup_upgrade_dirty.py is absent; src/chitty/store.py already contains _dirty_setup_files and both required call sites. No code or tests were changed. Baseline and variant results could not be verified without the suite and reproducible variant definitions.
+
+Planning defect: acceptance criterion 1 requires reproducible test runs against W1–W4, but the ticket does not define exact mutations or commands for those variants. The behavioral descriptions are insufficient to reproduce them consistently. Please either specify each variant's exact code mutation and run procedure, or remove the W1–W4 requirement and state the replacement evidence expected. The specified regression matrix and main-baseline runs are otherwise actionable. No code or tests were changed; baseline and variant results remain unverified because the required test file is absent and the variants are not reproducibly defined.
 
 ## Summary
 
@@ -357,3 +359,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:43:25Z calm-pearl-ibis: changed owner, notes
 - 2026-11-24T13:43:25Z calm-pearl-ibis doing → planning
 - 2026-11-24T13:44:56Z calm-zinc-falcon planning → doing
+- 2026-11-24T13:47:18Z calm-zinc-falcon: changed owner, notes
+- 2026-11-24T13:47:18Z calm-zinc-falcon doing → planning
