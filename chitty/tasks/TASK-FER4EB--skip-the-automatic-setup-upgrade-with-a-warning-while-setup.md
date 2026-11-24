@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -141,6 +141,8 @@ Planning blocker remains: acceptance criterion 1 requires the regression suite t
 Acceptance criterion 1 is not reproducible as written: it requires the test suite to fail against W1–W4, but the ticket does not define exact code mutations or a run procedure for those variants. Behavioral shorthand is not enough to produce repeatable evidence. Decision needed: remove the W1–W4 requirement and accept the specified main-baseline/matrix evidence, or define each variant's precise mutation and execution procedure. The remaining regression matrix is actionable. No implementation changes made; baseline/variant evidence remains unverified.
 
 Planning blocker remains: acceptance criterion 1 requires reproducible runs against W1–W4, but exact mutations and commands are still unspecified. The ticket's behavioral shorthand is not enough to define reproducible variants, so producing the required evidence would require inventing them. Please either define each exact mutation and procedure, or remove that requirement and specify replacement evidence. The regression matrix and main-baseline checks are otherwise actionable. `tests/test_setup_upgrade_dirty.py` is absent; `src/chitty/store.py` already contains `_dirty_setup_files` and both call sites. No implementation changes were made; baseline and variant failures could not be verified.
+
+Planning blocker: acceptance criterion 1 requires failures against W1–W4, but only behavioral shorthand is provided and there are no exact mutations or commands to reproduce those variants. Please either define each variant and its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The prescribed regression matrix and main-baseline checks are otherwise actionable. No implementation/test changes were made; the required test file is absent, so baseline and variant failures could not be verified.
 
 ## Summary
 
@@ -307,3 +309,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T13:05:25Z zesty-fawn-adder: changed owner, notes
 - 2026-11-24T13:05:25Z zesty-fawn-adder doing → planning
 - 2026-11-24T13:07:00Z brisk-ginger-eel planning → doing
+- 2026-11-24T13:09:20Z brisk-ginger-eel: changed owner, notes
+- 2026-11-24T13:09:20Z brisk-ginger-eel doing → planning
