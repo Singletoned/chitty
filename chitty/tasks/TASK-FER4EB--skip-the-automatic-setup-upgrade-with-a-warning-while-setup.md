@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -82,6 +82,8 @@ Planning blocker confirmed: acceptance criterion 1 requires the regression suite
 
 Planning blocker remains: acceptance criterion 1 requires test runs against W1–W4, but the ticket only provides behavioral shorthand, not exact mutations or a reproducible procedure. The test file is absent, so inventing variants would make the required evidence arbitrary. Please define exact W1–W4 edits and run commands, or remove that requirement and state acceptable replacement evidence. No implementation or test changes were made; baseline and variant results could not be verified.
 
+The unresolved planning blocker remains. No test or implementation work was started because the ticket's required W1–W4 runs do not have exact executable variant definitions. Please define those mutations and verification procedure, or remove that requirement. Existing helper/call sites are present; the requested test file is absent. Baseline/variant results cannot be verified until the suite and variants are defined.
+
 ## Summary
 
 Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproducible variant definitions. Requested exact edits/commands or removal of that evidence requirement. No implementation/test changes; main and variant failures remain unverified.
@@ -156,3 +158,5 @@ Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproduci
 - 2026-11-24T10:50:31Z eager-violet-dormouse: changed owner, notes
 - 2026-11-24T10:50:31Z eager-violet-dormouse doing → planning
 - 2026-11-24T10:52:11Z vivid-teal-eel planning → doing
+- 2026-11-24T10:54:23Z vivid-teal-eel: changed owner, notes
+- 2026-11-24T10:54:23Z vivid-teal-eel doing → planning
