@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -157,6 +157,8 @@ Planning blocker confirmed. Acceptance criterion 1 requires regression runs agai
 Planning blocker: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not define exact mutations or commands to execute those variants. Its behavioral shorthand is not enough to establish repeatable evidence. Please either specify exact mutations and a run procedure for each variant, or remove the W1–W4 requirement and state replacement evidence. The prescribed matrix and main-baseline requirements are otherwise actionable. The required test file is absent; the implementation helper and both call sites are present. No code or tests were changed; baseline and variant results could not be verified.
 
 Planning blocker remains: acceptance criterion 1 requires reproducible runs against W1–W4, but the ticket provides no exact mutations or commands to execute those variants. Behavioral shorthand does not establish repeatable evidence. Please define each mutation and run procedure or remove the variant-run requirement and specify replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. No code changes made; baseline/variant outcomes remain unverified.
+
+Planning defect confirmed from the ticket. Acceptance criterion 1 requires the test suite to fail against W1–W4, but the ticket does not define exact code mutations or a reproducible execution procedure for these variants. The behavioral shorthand does not determine unique variants; claiming these runs would require inventing evidence. Decision needed: remove the W1–W4 requirement and specify acceptable replacement evidence, or define each exact mutation and how to run it. The specified regression matrix and main-baseline runs are otherwise actionable. I made no code or test changes; the required test file is absent, so baseline and variant results could not be verified.
 
 ## Summary
 
@@ -347,3 +349,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:35:48Z brisk-maroon-quail: changed owner, notes
 - 2026-11-24T13:35:48Z brisk-maroon-quail doing → planning
 - 2026-11-24T13:37:20Z mellow-silver-falcon planning → doing
+- 2026-11-24T13:39:29Z mellow-silver-falcon: changed owner, notes
+- 2026-11-24T13:39:29Z mellow-silver-falcon doing → planning
