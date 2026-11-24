@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -54,6 +54,8 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 
 Planning blocker: the acceptance criteria require the 16-subset regression matrix plus three additional integration cases (unrelated tracked file, untracked setup file, and refresh_setup), and require running against main and four explicitly defined wrong implementations W1–W4. The ticket names the wrong versions only by shorthand and expected aggregate failure counts; it does not specify their code mutations, so those four runs are not reproducible from the ticket. Please define W1–W4 as exact mutations or remove that requirement and specify the intended evidence. The implementation helper/guard exists in src/chitty/store.py, but tests/test_setup_upgrade_dirty.py is absent. I ran make check successfully (1168 passed). No changes to implementation/tests were made.
 
+Ticket defect: acceptance criterion 1 requires rerunning the regression suite against W1–W4, but these variants are only named by shorthand in the description and no exact mutations or commands define them. The earlier note correctly identified this, but the ticket remains `doing`; implementation cannot satisfy this evidence requirement reproducibly without inventing variant definitions. Please either specify each W1–W4 mutation and how to run it, or remove that requirement and define the evidence expected instead. The ticket already prescribes the test matrix and main baseline procedure; I did not modify implementation or tests. I could not verify the stated baseline/variant failure counts in this session because the variant implementations are undefined.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -80,3 +82,5 @@ Planning blocker: the acceptance criteria require the 16-subset regression matri
 - 2026-11-24T09:55:21Z friendly-silver-falcon: changed owner, notes
 - 2026-11-24T09:55:21Z friendly-silver-falcon doing → planning
 - 2026-11-24T09:56:57Z lively-maroon-marten planning → doing
+- 2026-11-24T09:59:22Z lively-maroon-marten: changed owner, notes
+- 2026-11-24T09:59:22Z lively-maroon-marten doing → planning
