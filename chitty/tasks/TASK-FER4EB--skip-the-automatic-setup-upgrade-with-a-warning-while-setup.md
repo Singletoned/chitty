@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -187,6 +187,8 @@ Planning blocker: acceptance criterion 1 requires regression-suite failures agai
 Planning blocker confirmed: acceptance criterion 1 requires reproducible test-suite runs against W1–W4, but the ticket defines only behavior-level shorthand, not exact code mutations or run procedures. Those runs cannot be verified consistently without inventing variants. Please either specify the exact mutation and execution procedure for each variant, or remove the W1–W4 requirement and state acceptable replacement evidence. The prescribed regression matrix and main-baseline evidence are otherwise actionable. I confirmed the worktree is clean; the test file tests/test_setup_upgrade_dirty.py is absent, while src/chitty/store.py already has the helper and both call sites. No implementation changes were made, and baseline/variant outcomes could not be verified without the suite and variant definitions.
 
 Planning defect: criterion 1 requires test runs against W1–W4, but no exact mutations or reproducible procedure are specified. Please either define each exact mutation and run command, or remove the W1–W4 requirement and specify replacement evidence. The explicit regression matrix and main-baseline checks remain actionable. No implementation or test changes were made; outcomes cannot be verified without the suite and variant definitions.
+
+Acceptance criterion 1 is not reproducible: it requires W1–W4 regression runs, but gives no exact mutations or execution procedure. Please define each variant precisely and how to run it, or remove that evidence requirement and specify replacement evidence. The stated regression matrix is otherwise actionable. No code changes were made; the required test file is absent, so baseline and variant outcomes could not be verified.
 
 ## Summary
 
@@ -422,3 +424,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:34:23Z tidy-ebony-puffin: changed owner, notes
 - 2026-11-24T14:34:23Z tidy-ebony-puffin doing → planning
 - 2026-11-24T14:35:56Z zesty-teal-puffin planning → doing
+- 2026-11-24T14:38:22Z zesty-teal-puffin: changed owner, notes
+- 2026-11-24T14:38:22Z zesty-teal-puffin doing → planning
