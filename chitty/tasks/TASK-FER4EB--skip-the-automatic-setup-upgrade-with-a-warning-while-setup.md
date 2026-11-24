@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -80,6 +80,8 @@ Planning blocker confirmed from the full ticket: acceptance criterion 1 requires
 
 Planning blocker confirmed: acceptance criterion 1 requires the regression suite to fail against W1–W4, but the ticket does not define exact mutations or a reproducible procedure. It only gives behavioral shorthand; implementing and reporting runs would require inventing variants. Please either define each variant precisely with its run procedure, or remove that requirement and specify replacement evidence. The existing implementation/helper is present, but tests/test_setup_upgrade_dirty.py is absent. No code changes were made; baseline and variant failures could not be verified.
 
+Planning blocker remains: acceptance criterion 1 requires test runs against W1–W4, but the ticket only provides behavioral shorthand, not exact mutations or a reproducible procedure. The test file is absent, so inventing variants would make the required evidence arbitrary. Please define exact W1–W4 edits and run commands, or remove that requirement and state acceptable replacement evidence. No implementation or test changes were made; baseline and variant results could not be verified.
+
 ## Summary
 
 Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproducible variant definitions. Requested exact edits/commands or removal of that evidence requirement. No implementation/test changes; main and variant failures remain unverified.
@@ -151,3 +153,5 @@ Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproduci
 - 2026-11-24T10:46:38Z zesty-lilac-wren: changed owner, notes
 - 2026-11-24T10:46:38Z zesty-lilac-wren doing → planning
 - 2026-11-24T10:48:10Z eager-violet-dormouse planning → doing
+- 2026-11-24T10:50:31Z eager-violet-dormouse: changed owner, notes
+- 2026-11-24T10:50:31Z eager-violet-dormouse doing → planning
