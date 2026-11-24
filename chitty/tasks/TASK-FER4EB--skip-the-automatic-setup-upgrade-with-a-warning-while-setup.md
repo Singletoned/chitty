@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -114,3 +114,4 @@ Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs 
 - 2026-11-24T10:16:35Z zesty-white-toad planning → doing
 - 2026-11-24T10:18:48Z zesty-white-toad: changed owner, notes
 - 2026-11-24T10:18:48Z zesty-white-toad doing → planning
+- 2026-11-24T10:20:19Z able-coral-raven planning → doing
