@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -386,3 +386,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T14:04:07Z golden-quartz-yellowhammer planning → doing
 - 2026-11-24T14:06:24Z golden-quartz-yellowhammer: changed owner, notes
 - 2026-11-24T14:06:24Z golden-quartz-yellowhammer doing → planning
+- 2026-11-24T14:07:56Z zesty-ebony-vole planning → doing
