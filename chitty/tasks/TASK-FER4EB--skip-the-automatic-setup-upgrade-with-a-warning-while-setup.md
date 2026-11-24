@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -131,6 +131,8 @@ Planning blocker: acceptance criterion 1 requires rerunning the suite against W1
 Planning blocker: acceptance criterion 1 requires test runs against W1–W4, but the ticket does not define exact code mutations or reproducible commands for those variants. Its behavioral labels do not determine executable variants, so results would require inventing evidence. Please either specify exact mutations and a run procedure for each, or remove the W1–W4 requirement and state replacement evidence. The prescribed subset matrix, unrelated-file, untracked-file, refresh_setup, and main-baseline cases are otherwise actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py has _dirty_setup_files and both call sites. No implementation or test changes were made; baseline/variant results could not be verified without the test suite and defined variants.
 
 Planning blocker confirmed. Acceptance criterion 1 requires runs against W1–W4, but does not specify exact mutations or a reproducible run procedure. The description has shorthand behaviors but not executable variants; satisfying the criterion would require inventing evidence. Please either define exact mutations and commands for each variant, or remove the W1–W4 requirement and specify replacement evidence. The 16-subset test matrix and main-baseline requirement are otherwise actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent while src/chitty/store.py has _dirty_setup_files and both call sites. No implementation or tests were changed; baseline/variant results could not be verified.
+
+Planning blocker: acceptance criterion 1 requires the regression suite to fail against W1–W4, but no exact executable definitions or procedure are provided. Please remove that variant-run requirement and accept the prescribed main-baseline and regression matrix evidence, or define exact mutations and commands for all four variants. The test matrix and main-baseline requirements are otherwise actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent; src/chitty/store.py already contains _dirty_setup_files and both call sites. No code/tests changed; baseline/variant failures cannot be verified without the suite and reproducible variant definitions.
 
 ## Summary
 
@@ -282,3 +284,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T12:29:00Z lively-ochre-adder: changed owner, notes
 - 2026-11-24T12:29:00Z lively-ochre-adder doing → planning
 - 2026-11-24T12:47:40Z golden-white-zander planning → doing
+- 2026-11-24T12:49:54Z golden-white-zander: changed owner, notes
+- 2026-11-24T12:49:54Z golden-white-zander doing → planning
