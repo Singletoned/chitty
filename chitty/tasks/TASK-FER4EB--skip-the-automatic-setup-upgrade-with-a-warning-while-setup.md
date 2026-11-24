@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -137,6 +137,8 @@ Planning blocker: acceptance criterion 1 requires the regression suite to fail a
 Planning defect remains: acceptance criterion 1 explicitly requires the test to fail against W1–W4, but the ticket does not define exact mutations or a reproducible procedure. The description only offers behavioral shorthand (and earlier ticket notes disagree about which variants are defined); implementing arbitrary variants would not provide reliable evidence. Please remove the W1–W4 run requirement and accept the specified main-baseline runs, or define exact mutations and commands for all four. I confirmed tests/test_setup_upgrade_dirty.py is absent and the worktree has no uncommitted changes. I did not modify code or tests. I could not verify baseline/variant failures because the required suite and reproducible variant definitions are unavailable.
 
 Planning blocker remains: acceptance criterion 1 requires the regression suite to fail against W1–W4, but the ticket provides only behavioral labels and no exact mutations or reproducible run procedure. This makes the required evidence arbitrary to produce. Please either specify exact edits and commands for each variant, or remove the W1–W4 runs and define the replacement evidence (the prescribed main baseline and concrete regression matrix are otherwise actionable). The test file is absent and no baseline/variant results were verified. I made no code or test changes.
+
+Acceptance criterion 1 is not reproducible as written: it requires the test suite to fail against W1–W4, but the ticket does not define exact code mutations or a run procedure for those variants. Behavioral shorthand is not enough to produce repeatable evidence. Decision needed: remove the W1–W4 requirement and accept the specified main-baseline/matrix evidence, or define each variant's precise mutation and execution procedure. The remaining regression matrix is actionable. No implementation changes made; baseline/variant evidence remains unverified.
 
 ## Summary
 
@@ -297,3 +299,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T12:57:38Z witty-indigo-ibis: changed owner, notes
 - 2026-11-24T12:57:38Z witty-indigo-ibis doing → planning
 - 2026-11-24T12:59:09Z tidy-coral-toad planning → doing
+- 2026-11-24T13:01:34Z tidy-coral-toad: changed owner, notes
+- 2026-11-24T13:01:34Z tidy-coral-toad doing → planning
