@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -225,6 +225,8 @@ Planning blocker: acceptance criterion 1 requires reproducible runs against W1�
 Planning defect confirmed after reviewing the full ticket and implementation state. Criterion 1 requires test failures against W1–W4, but the ticket does not define all four variants as exact code mutations and executable run procedures. The description gives some behavioral shorthand, which does not uniquely define mutations; producing reproducible results would require inventing them. Decision needed: remove W1–W4 runs and specify replacement evidence, or define each exact mutation and command. The 16-subset matrix, three additional cases, main-baseline run, and criterion 2 are otherwise actionable. `tests/test_setup_upgrade_dirty.py` is absent; `src/chitty/store.py` already contains the helper and both call sites. No code/tests changed; baseline and variant failures could not be verified without the suite and reproducible variants.
 
 Planning defect confirmed from the full ticket and current checkout. Acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but there are no exact mutations or execution procedures for those variants. Existing notes offer behavior-level labels only; producing the required evidence would require inventing variants. Please either remove the W1–W4 run requirement and specify replacement evidence, or define each exact mutation and run procedure. The remaining regression matrix and main-baseline requirements are actionable. The required tests/test_setup_upgrade_dirty.py is absent, while src/chitty/store.py contains _dirty_setup_files and both call sites. No implementation or tests were changed; baseline/variant results could not be verified.
+
+Planning defect: acceptance criterion 1 requires repeatable test-suite runs against W1–W4, but the ticket does not define exact code mutations or execution procedures for those variants. Its behavior-level descriptions do not uniquely define executable variants, so producing the required evidence would require inventing them. Decision needed: either define each exact mutation and run procedure, or remove the W1–W4 run requirement and specify replacement evidence. The stated regression matrix and main-baseline requirement are otherwise actionable. `tests/test_setup_upgrade_dirty.py` is absent, and `src/chitty/store.py` already contains `_dirty_setup_files` and both call sites. No code/tests changed; baseline and variant results could not be verified without the suite and reproducible variants.
 
 ## Summary
 
@@ -518,3 +520,5 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-24T15:50:32Z able-ginger-kestrel: changed owner, notes
 - 2026-11-24T15:50:32Z able-ginger-kestrel doing → planning
 - 2026-11-24T15:52:04Z sunny-amber-badger planning → doing
+- 2026-11-24T15:54:32Z sunny-amber-badger: changed owner, notes
+- 2026-11-24T15:54:32Z sunny-amber-badger doing → planning
