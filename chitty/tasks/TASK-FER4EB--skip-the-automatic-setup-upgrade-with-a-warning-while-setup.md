@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -351,3 +351,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:37:20Z mellow-silver-falcon planning → doing
 - 2026-11-24T13:39:29Z mellow-silver-falcon: changed owner, notes
 - 2026-11-24T13:39:29Z mellow-silver-falcon doing → planning
+- 2026-11-24T13:41:05Z calm-pearl-ibis planning → doing
