@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -68,6 +68,8 @@ I rechecked the stated blocker. The description identifies W1 (AGENTS.md-only ch
 
 Planning blocker remains: acceptance criterion 1 requires runs against W1–W4, but exact mutations and reproducible commands are absent. The description gives behavioral shorthand (AGENTS-only check, raising instead of warning, any-dirty-file check, tracked-only check) but does not establish exact executable variants, and no test file exists to run. Please either specify precise edits and run procedure for W1–W4, or remove the variant-run requirement and define acceptable evidence. Confirmed src/chitty/store.py already defines SETUP_FILES and _dirty_setup_files with calls at lines 834 and 860; tests/test_setup_upgrade_dirty.py is absent. No implementation/test changes made. Main/variant failure evidence cannot be verified until the test and procedure are defined.
 
+Planning blocker confirmed. The ticket's acceptance criterion requires the test suite to fail against W1–W4, but these are not defined as exact code mutations or reproducible commands. Their behavioral descriptions are insufficient to establish exact runs. Please either specify each variant and how to execute it, or remove the W1–W4 requirement and state what evidence replaces it. The worktree is clean; no code or tests were changed. I could not verify main/variant failure results because the required test file is absent and the variants are undefined.
+
 ## Summary
 
 Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
@@ -120,3 +122,5 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:22:40Z able-coral-raven: changed owner, notes, summary
 - 2026-11-24T10:22:40Z able-coral-raven doing → planning
 - 2026-11-24T10:24:15Z intrepid-khaki-vole planning → doing
+- 2026-11-24T10:26:37Z intrepid-khaki-vole: changed owner, notes
+- 2026-11-24T10:26:37Z intrepid-khaki-vole doing → planning
