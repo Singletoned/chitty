@@ -226,7 +226,7 @@ Planning defect confirmed after reviewing the full ticket and implementation sta
 
 ## Summary
 
-Returned to planning: acceptance criterion 1 requires W1–W4 runs without precise variant mutations or run procedures. Added a note requesting exact definitions or removal of that evidence requirement. No code/tests changed; baseline and variant results remain unverified.
+Returned to planning because criterion 1 requires W1–W4 runs without exact executable variant definitions. Added a note specifying the blocker and the decision needed. No implementation or test changes; baseline and variant results remain unverified.
 
 ## History
 
@@ -511,3 +511,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T15:44:07Z daring-russet-falcon planning → doing
 - 2026-11-24T15:46:29Z daring-russet-falcon: changed owner, notes
 - 2026-11-24T15:46:29Z daring-russet-falcon doing → planning
+- 2026-11-24T15:46:36Z daring-russet-falcon: changed summary
