@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -66,9 +66,11 @@ Planning blocker: acceptance criterion 1 requires regression-test runs against W
 
 I rechecked the stated blocker. The description identifies W1 (AGENTS.md-only check), W2 (raise instead of warn), W3 (skip on any dirty repo file), and W4 (tracked-files-only check), but it still does not give exact mutations or a reproducible procedure, while acceptance criterion 1 requires runs against all four. `tests/test_setup_upgrade_dirty.py` remains absent; `src/chitty/store.py` has `_dirty_setup_files` and both call sites. No code changes made. Please define exact variants and run procedure or remove that requirement and specify acceptable evidence. I could not verify the baseline or variant failure counts without the regression test and executable variant definitions.
 
+Planning blocker remains: acceptance criterion 1 requires runs against W1–W4, but exact mutations and reproducible commands are absent. The description gives behavioral shorthand (AGENTS-only check, raising instead of warning, any-dirty-file check, tracked-only check) but does not establish exact executable variants, and no test file exists to run. Please either specify precise edits and run procedure for W1–W4, or remove the variant-run requirement and define acceptable evidence. Confirmed src/chitty/store.py already defines SETUP_FILES and _dirty_setup_files with calls at lines 834 and 860; tests/test_setup_upgrade_dirty.py is absent. No implementation/test changes made. Main/variant failure evidence cannot be verified until the test and procedure are defined.
+
 ## Summary
 
-Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs but defines no mutations or commands. Confirmed test file is absent and implementation helper/calls exist. No code changes; requested variant definitions or removal of requirement.
+Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
 
 ## History
 
@@ -115,3 +117,5 @@ Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs 
 - 2026-11-24T10:18:48Z zesty-white-toad: changed owner, notes
 - 2026-11-24T10:18:48Z zesty-white-toad doing → planning
 - 2026-11-24T10:20:19Z able-coral-raven planning → doing
+- 2026-11-24T10:22:40Z able-coral-raven: changed owner, notes, summary
+- 2026-11-24T10:22:40Z able-coral-raven doing → planning
