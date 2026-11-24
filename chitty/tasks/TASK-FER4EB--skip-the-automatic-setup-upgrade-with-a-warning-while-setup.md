@@ -42,7 +42,7 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 
 ## Plan
 
-Extract setup dirty check and test the specified cases.
+-
 
 ## Notes
 
@@ -65,3 +65,4 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 - 2026-11-24T09:44:33Z kind-khaki-toad: changed owner, notes
 - 2026-11-24T09:44:33Z kind-khaki-toad doing → planning
 - 2026-11-24T09:46:13Z daring-teal-jay planning → doing
+- 2026-11-24T09:48:33Z daring-teal-jay: wrote the plan
