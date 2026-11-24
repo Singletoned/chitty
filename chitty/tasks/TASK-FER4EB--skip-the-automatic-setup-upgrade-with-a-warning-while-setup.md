@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -62,6 +62,8 @@ Implementation cannot proceed until the ticket is made actionable. The prior not
 
 Planning blocker remains: acceptance criterion 1 requires the regression test to fail against W1–W4, but the ticket never defines these variants. The description gives partial behavior for W1 (checking only AGENTS.md), W2 (raising instead of warning), W3 (skip if any repository file is dirty), and W4 (tracked-only check), but does not define exact mutations/commands, and the criterion requires repeatable runs against each. Please either specify exact variant mutations and verification procedure, or remove the variant-run requirement and define acceptable evidence. Existing implementation has the helper and both call sites (`grep -n _dirty_setup_files src/chitty/store.py`); the required test file is absent. I did not change code or tests. Main/variant failure runs remain unverified because the test and variant procedure are not available.
 
+Planning blocker: acceptance criterion 1 requires regression-test runs against W1–W4, but their exact mutations and reproducible commands are not defined. The description gives only shorthand behaviors, insufficient to reproduce the required aggregate results. Please either define each variant precisely (and how to run it), or remove the W1–W4 requirement and state the intended evidence. I confirmed src/chitty/store.py already has _dirty_setup_files and calls in _prepare_write and refresh_setup, while tests/test_setup_upgrade_dirty.py is absent. No code changes were made. I could not verify main/variant failure counts because the test and variant procedure are unavailable.
+
 ## Summary
 
 Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs but defines no mutations or commands. Confirmed test file is absent and implementation helper/calls exist. No code changes; requested variant definitions or removal of requirement.
@@ -105,3 +107,5 @@ Stopped at the reproducibility blocker: ticket requires W1–W4 regression runs 
 - 2026-11-24T10:10:58Z youthful-khaki-vole: changed owner, notes
 - 2026-11-24T10:10:58Z youthful-khaki-vole doing → planning
 - 2026-11-24T10:12:30Z jolly-white-adder planning → doing
+- 2026-11-24T10:14:54Z jolly-white-adder: changed owner, notes
+- 2026-11-24T10:14:54Z jolly-white-adder doing → planning
