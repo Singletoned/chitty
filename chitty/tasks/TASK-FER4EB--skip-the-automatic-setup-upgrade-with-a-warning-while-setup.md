@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -95,6 +95,8 @@ Planning blocker: criterion 1 requires runs against W1–W4, but the ticket does
 Planning blocker remains in acceptance criterion 1. It requires runs against W1–W4, but the ticket does not provide exact mutations or a reproducible way to execute those variants; the behavioral shorthand is not enough to make the required evidence reproducible. Please either define each variant precisely, including the mutation and run procedure, or remove that requirement and specify replacement evidence. The explicit regression matrix and main-baseline requirement are otherwise actionable. I confirmed `tests/test_setup_upgrade_dirty.py` is absent and `src/chitty/store.py` already contains `_dirty_setup_files` and calls from `_prepare_write` and `refresh_setup`. I made no implementation changes; baseline and variant runs could not be verified without the test and variant definitions.
 
 Planning blocker confirmed: acceptance criterion 1 requires test runs against W1–W4, but does not define exact mutations or reproducible commands. The description gives partial behavioral labels (W1 AGENTS-only, W2 raise instead of warn, W3 any dirty file, W4 tracked-only) but no executable variant definitions. Please either define precise mutations and run procedure for each, or remove the variant-run requirement and specify replacement evidence. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py has _dirty_setup_files and both call sites. No implementation/tests changed; baseline and variant failures could not be verified.
+
+Acceptance criterion 1 still requires reproducible runs against W1–W4, but those variants are not defined as exact code mutations and commands. The description gives behavioral shorthand but no executable procedure, so satisfying this criterion would require inventing evidence. Please either define each variant and how to run it, or remove the variant-run requirement and state replacement evidence. The prescribed test matrix and main-baseline runs are otherwise actionable. I confirmed the regression test file is absent and the implementation helper/call sites exist. No code changes were made; baseline and variant results could not be verified.
 
 ## Summary
 
@@ -192,3 +194,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:18:09Z golden-ginger-quail: changed owner, notes
 - 2026-11-24T11:18:09Z golden-ginger-quail doing → planning
 - 2026-11-24T11:19:45Z brisk-bronze-toad planning → doing
+- 2026-11-24T11:22:02Z brisk-bronze-toad: changed owner, notes
+- 2026-11-24T11:22:02Z brisk-bronze-toad doing → planning
