@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -72,6 +72,8 @@ Planning blocker confirmed. The ticket's acceptance criterion requires the test 
 
 Planning blocker remains in acceptance criterion 1: it requires rerunning the suite against W1–W4, but those variants have only behavioral shorthand and no exact mutations or executable procedure. That prevents reproducible evidence and would require inventing test variants. Please either define exact W1–W4 mutations and the run procedure, or remove the variant-run requirement and specify replacement evidence. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py contains _dirty_setup_files with calls in _prepare_write and refresh_setup. No code or tests were changed; baseline and variant failures could not be verified without the test and definitions.
 
+Planning blocker confirmed. Acceptance criterion 1 requires test runs against W1–W4, but no exact variants or reproducible run procedure are specified. The description gives partial behavioral labels, not executable definitions; satisfying the criterion would require inventing mutations and evidence. Please either specify exact W1–W4 code mutations and how each is run, or remove that requirement and state the replacement evidence. I confirmed the required test file is absent; src/chitty/store.py already has _dirty_setup_files and both requested call sites. No code/tests changed. Baseline and variant runs could not be verified without the regression suite and defined variants.
+
 ## Summary
 
 Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
@@ -130,3 +132,5 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:30:31Z rosy-dusky-badger: changed owner, notes
 - 2026-11-24T10:30:31Z rosy-dusky-badger doing → planning
 - 2026-11-24T10:32:04Z jolly-violet-eel planning → doing
+- 2026-11-24T10:34:31Z jolly-violet-eel: changed owner, notes
+- 2026-11-24T10:34:31Z jolly-violet-eel doing → planning
