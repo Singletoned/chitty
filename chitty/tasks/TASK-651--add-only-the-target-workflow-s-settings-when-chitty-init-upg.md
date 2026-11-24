@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: doing
+status: error
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -42,6 +42,10 @@ Implementation remains partial: the required upgrade_cases property and TestUpgr
 
 Planner, 2026-11-24: requeued. The last worker found no ticket defect (its own note says so); the property and CLI cases are specified in the Description. Continue from the partial work on this branch.
 
+Runner error (check): check exited with status 2; output in `.chitty/check.log`; the branch has no work yet, so `main` fails this check
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-651`
+
 ## History
 
 - 2026-11-24T07:41:58Z sunny-hazel-gannet → planning
@@ -59,3 +63,5 @@ Planner, 2026-11-24: requeued. The last worker found no ticket defect (its own n
 - 2026-11-24T09:26:54Z sunny-hazel-gannet: changed owner, notes
 - 2026-11-24T09:26:54Z sunny-hazel-gannet planning → todo
 - 2026-11-24T09:31:49Z honest-coral-dormouse todo → doing
+- 2026-11-24T09:33:51Z honest-coral-dormouse: changed notes
+- 2026-11-24T09:33:51Z honest-coral-dormouse doing → error
