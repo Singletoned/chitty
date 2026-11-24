@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -70,6 +70,8 @@ Planning blocker remains: acceptance criterion 1 requires runs against W1–W4, 
 
 Planning blocker confirmed. The ticket's acceptance criterion requires the test suite to fail against W1–W4, but these are not defined as exact code mutations or reproducible commands. Their behavioral descriptions are insufficient to establish exact runs. Please either specify each variant and how to execute it, or remove the W1–W4 requirement and state what evidence replaces it. The worktree is clean; no code or tests were changed. I could not verify main/variant failure results because the required test file is absent and the variants are undefined.
 
+Planning blocker remains in acceptance criterion 1: it requires rerunning the suite against W1–W4, but those variants have only behavioral shorthand and no exact mutations or executable procedure. That prevents reproducible evidence and would require inventing test variants. Please either define exact W1–W4 mutations and the run procedure, or remove the variant-run requirement and specify replacement evidence. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py contains _dirty_setup_files with calls in _prepare_write and refresh_setup. No code or tests were changed; baseline and variant failures could not be verified without the test and definitions.
+
 ## Summary
 
 Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
@@ -125,3 +127,5 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:26:37Z intrepid-khaki-vole: changed owner, notes
 - 2026-11-24T10:26:37Z intrepid-khaki-vole doing → planning
 - 2026-11-24T10:28:12Z rosy-dusky-badger planning → doing
+- 2026-11-24T10:30:31Z rosy-dusky-badger: changed owner, notes
+- 2026-11-24T10:30:31Z rosy-dusky-badger doing → planning
