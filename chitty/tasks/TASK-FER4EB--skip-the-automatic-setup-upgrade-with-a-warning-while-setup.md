@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -84,3 +84,4 @@ Ticket defect: acceptance criterion 1 requires rerunning the regression suite ag
 - 2026-11-24T09:56:57Z lively-maroon-marten planning → doing
 - 2026-11-24T09:59:22Z lively-maroon-marten: changed owner, notes
 - 2026-11-24T09:59:22Z lively-maroon-marten doing → planning
+- 2026-11-24T10:00:56Z rosy-navy-dormouse planning → doing
