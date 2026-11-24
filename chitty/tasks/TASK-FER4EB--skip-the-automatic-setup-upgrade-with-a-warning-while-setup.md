@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -181,6 +181,8 @@ Planning defect confirmed: acceptance criterion 1 requires regression-suite runs
 Planning blocker: acceptance criterion 1 requires repeatable test runs against W1–W4, but the ticket does not define exact mutations or commands for those variants. Behavioral labels do not uniquely specify executable variants, so implementing and reporting them would require inventing evidence. Decision needed: remove the W1–W4 run requirement and accept the specified main-baseline/regression-matrix evidence, or define exact edits and run procedures for each variant. The remaining matrix is actionable. Existing helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No implementation changes were made; baseline and variant results could not be verified without the suite and reproducible definitions.
 
 Planning defect: acceptance criterion 1 requires failing test runs against W1–W4, but specifies only behavioral shorthand, not exact code mutations or reproducible execution steps. Those runs cannot be reproduced without inventing variants. Decision needed: define each variant precisely with its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. No code or tests were changed; baseline and variant results remain unverified because the required test file is absent and variants are undefined.
+
+Planning blocker: acceptance criterion 1 requires regression-suite failures against W1–W4, but these variants are not defined as exact code mutations or reproducible commands. Please either define each variant precisely with its run procedure, or remove the variant-run requirement and state replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. The regression test file remains absent; the implementation helper and both call sites already exist. No code changes were made; baseline and variant outcomes could not be verified.
 
 ## Summary
 
@@ -407,3 +409,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:22:03Z calm-teal-gannet: changed owner, notes
 - 2026-11-24T14:22:03Z calm-teal-gannet doing → planning
 - 2026-11-24T14:23:41Z honest-teal-falcon planning → doing
+- 2026-11-24T14:26:07Z honest-teal-falcon: changed owner, notes
+- 2026-11-24T14:26:07Z honest-teal-falcon doing → planning
