@@ -32,6 +32,10 @@ Tests, in `tests/test_init_workflow.py`, using Hypothesis (the repository's prop
 - [ ] CLI examples (1), (2) and (3) in `TestUpgradeWorkflow` pass: a runner upgrade adds the commented settings, `# review = true` and `[agent_commands]` but no active `review`; a tickets upgrade, whether from the recorded version or an explicit `workflow` line, adds none of them; a second `init` changes nothing
 - [ ] `make check` passes, with the two existing `_add_missing_settings` callers passing `workflow="runner"`
 
+## Plan
+
+Inspect helpers and tests; add workflow keyword and callers, implement workflow-specific upgrades, add required property/CLI tests, verify failure before fix and run make check.
+
 ## History
 
 - 2026-11-24T07:41:58Z sunny-hazel-gannet → planning
@@ -43,3 +47,4 @@ Tests, in `tests/test_init_workflow.py`, using Hypothesis (the repository's prop
 - 2026-11-24T07:46:35Z sunny-hazel-gannet cold-read → planning
 - 2026-11-24T07:46:38Z sunny-hazel-gannet planning → todo
 - 2026-11-24T09:09:07Z honest-hazel-dormouse todo → doing
+- 2026-11-24T09:12:47Z honest-hazel-dormouse: wrote the plan
