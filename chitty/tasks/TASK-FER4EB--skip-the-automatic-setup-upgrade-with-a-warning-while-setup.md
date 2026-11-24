@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -191,6 +191,8 @@ Planning defect: criterion 1 requires test runs against W1–W4, but no exact mu
 Acceptance criterion 1 is not reproducible: it requires W1–W4 regression runs, but gives no exact mutations or execution procedure. Please define each variant precisely and how to run it, or remove that evidence requirement and specify replacement evidence. The stated regression matrix is otherwise actionable. No code changes were made; the required test file is absent, so baseline and variant outcomes could not be verified.
 
 Ticket defect confirmed: acceptance criterion 1 requires regression-suite runs against W1–W4, but the ticket defines only behavior-level shorthand and no exact mutations or reproducible execution procedure. Producing those results would require inventing variants. Please either specify exact code mutations and run commands for all four variants, or remove that requirement and state acceptable replacement evidence. The prescribed matrix and main-baseline checks remain actionable. `tests/test_setup_upgrade_dirty.py` is absent; `src/chitty/store.py` contains the helper and both call sites. No implementation or tests were changed, and baseline/variant results could not be verified.
+
+Planning defect: acceptance criterion 1 still requires regression-suite runs against W1–W4, but the ticket does not define exact code mutations or reproducible execution procedures. Behavioral labels do not make those runs repeatable; satisfying the criterion would require inventing variants. Please either define each precise mutation and run procedure, or remove the W1–W4 requirement and specify replacement evidence. The remaining regression matrix is actionable. No implementation or tests were changed; the required test file is absent, so baseline and variant outcomes could not be verified.
 
 ## Summary
 
@@ -432,3 +434,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:42:22Z kind-umber-zander: changed owner, notes
 - 2026-11-24T14:42:22Z kind-umber-zander doing → planning
 - 2026-11-24T14:43:57Z sunny-umber-gannet planning → doing
+- 2026-11-24T14:46:27Z sunny-umber-gannet: changed owner, notes
+- 2026-11-24T14:46:27Z sunny-umber-gannet doing → planning
