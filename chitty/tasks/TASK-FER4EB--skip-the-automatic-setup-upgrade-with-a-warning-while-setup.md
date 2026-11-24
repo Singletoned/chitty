@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -155,3 +155,4 @@ Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproduci
 - 2026-11-24T10:48:10Z eager-violet-dormouse planning → doing
 - 2026-11-24T10:50:31Z eager-violet-dormouse: changed owner, notes
 - 2026-11-24T10:50:31Z eager-violet-dormouse doing → planning
+- 2026-11-24T10:52:11Z vivid-teal-eel planning → doing
