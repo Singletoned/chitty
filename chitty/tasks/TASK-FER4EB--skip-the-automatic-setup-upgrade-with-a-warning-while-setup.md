@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -431,3 +431,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:39:55Z kind-umber-zander planning → doing
 - 2026-11-24T14:42:22Z kind-umber-zander: changed owner, notes
 - 2026-11-24T14:42:22Z kind-umber-zander doing → planning
+- 2026-11-24T14:43:57Z sunny-umber-gannet planning → doing
