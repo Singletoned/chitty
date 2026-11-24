@@ -80,7 +80,7 @@ Planning blocker confirmed from the full ticket: acceptance criterion 1 requires
 
 ## Summary
 
-Returned to planning: W1–W4 runs required by criterion 1 are not reproducible because exact mutations and commands are undefined. Requested precise variants or removal of the requirement with acceptable evidence. Confirmed test file absent and implementation helper/calls present; no code changes.
+Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproducible variant definitions. Requested exact edits/commands or removal of that evidence requirement. No implementation/test changes; main and variant failures remain unverified.
 
 ## History
 
@@ -144,3 +144,4 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:40:06Z lively-ochre-vole planning → doing
 - 2026-11-24T10:42:34Z lively-ochre-vole: changed owner, notes
 - 2026-11-24T10:42:34Z lively-ochre-vole doing → planning
+- 2026-11-24T10:42:39Z lively-ochre-vole: changed summary
