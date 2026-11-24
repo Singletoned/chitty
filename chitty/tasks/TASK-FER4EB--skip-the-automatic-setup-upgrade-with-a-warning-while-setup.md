@@ -40,6 +40,10 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 - [ ] Every case in `tests/test_setup_upgrade_dirty.py` passes; the non-empty subsets and the untracked case fail on `main`, and the test fails against each of W1 to W4; a note records the runs
 - [ ] `grep -n _dirty_setup_files src/chitty/store.py` shows a call in `_prepare_write` and one in `refresh_setup`; the `refresh_setup` case passes; `make check` passes
 
+## Plan
+
+Extract setup dirty check and test the specified cases.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -53,3 +57,4 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 - 2026-11-24T09:14:56Z kind-navy-toad: changed description, acceptance criteria
 - 2026-11-24T09:14:56Z kind-navy-toad cold-read → todo
 - 2026-11-24T09:39:52Z kind-khaki-toad todo → doing
+- 2026-11-24T09:42:09Z kind-khaki-toad: wrote the plan
