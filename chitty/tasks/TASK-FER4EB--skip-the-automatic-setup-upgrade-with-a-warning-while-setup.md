@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -167,6 +167,8 @@ Planning defect: acceptance criterion 1 requires reproducible test runs against 
 Planning defect: criterion 1 requires W1–W4 runs, but the ticket provides no precise definitions. Prior notes conflict about whether their shorthand is present, and do not give exact mutations or commands. Please either remove this requirement and accept the specified main baseline/matrix evidence, or define exact mutations and run steps for all variants. The stated matrix remains actionable. No code/tests changed; baseline and variant results could not be verified because the required suite is absent and variants are not reproducibly defined.
 
 Planning blocker confirmed from the full ticket. Acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket gives only behavioral shorthand, not exact mutations and commands. Please either define each variant precisely with a reproducible run procedure, or remove the W1–W4 requirement and state replacement evidence. The matrix and main-baseline checks are otherwise actionable. The required test file is absent, while the helper and both call sites exist in src/chitty/store.py. No code/tests changed; baseline and variant results could not be verified.
+
+Planning defect: acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket does not define exact mutations or execution procedures. The description provides behavior-level labels only; arbitrary implementations would make the evidence non-reproducible. Decision needed: remove the W1–W4 run requirement and accept the specified main-baseline/matrix evidence, or define each variant's precise mutation and how to run it. The remaining regression matrix is actionable. No implementation changes were made; baseline/variant results remain unverified because the required test file is absent and variants are not reproducibly defined.
 
 ## Summary
 
@@ -372,3 +374,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:54:49Z witty-jade-dormouse: changed owner, notes
 - 2026-11-24T13:54:49Z witty-jade-dormouse doing → planning
 - 2026-11-24T13:56:20Z jolly-russet-crane planning → doing
+- 2026-11-24T13:58:40Z jolly-russet-crane: changed owner, notes
+- 2026-11-24T13:58:40Z jolly-russet-crane doing → planning
