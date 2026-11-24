@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -56,6 +56,8 @@ Planning blocker: the acceptance criteria require the 16-subset regression matri
 
 Ticket defect: acceptance criterion 1 requires rerunning the regression suite against W1–W4, but these variants are only named by shorthand in the description and no exact mutations or commands define them. The earlier note correctly identified this, but the ticket remains `doing`; implementation cannot satisfy this evidence requirement reproducibly without inventing variant definitions. Please either specify each W1–W4 mutation and how to run it, or remove that requirement and define the evidence expected instead. The ticket already prescribes the test matrix and main baseline procedure; I did not modify implementation or tests. I could not verify the stated baseline/variant failure counts in this session because the variant implementations are undefined.
 
+The existing ticket notes identify an unresolved criterion: W1–W4 are not defined as exact mutations, so the required variant runs cannot be reproduced. I confirmed tests/test_setup_upgrade_dirty.py is absent; src/chitty/store.py has the helper and calls in _prepare_write and refresh_setup. I did not change implementation or tests. Please define W1–W4 or remove the variant-run requirement and state the evidence expected. I could not verify main/variant failure counts because the variants are undefined.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -85,3 +87,5 @@ Ticket defect: acceptance criterion 1 requires rerunning the regression suite ag
 - 2026-11-24T09:59:22Z lively-maroon-marten: changed owner, notes
 - 2026-11-24T09:59:22Z lively-maroon-marten doing → planning
 - 2026-11-24T10:00:56Z rosy-navy-dormouse planning → doing
+- 2026-11-24T10:03:06Z rosy-navy-dormouse: changed owner, notes
+- 2026-11-24T10:03:06Z rosy-navy-dormouse doing → planning
