@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -129,3 +129,4 @@ Returned to planning: W1–W4 runs required by criterion 1 are not reproducible 
 - 2026-11-24T10:28:12Z rosy-dusky-badger planning → doing
 - 2026-11-24T10:30:31Z rosy-dusky-badger: changed owner, notes
 - 2026-11-24T10:30:31Z rosy-dusky-badger doing → planning
+- 2026-11-24T10:32:04Z jolly-violet-eel planning → doing
