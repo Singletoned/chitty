@@ -48,6 +48,8 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 
 Implementation is incomplete: the requested regression suite and W1–W4 baseline runs were not completed. make check passes on the helper and upgrade guard changes, but no test currently covers the acceptance criteria. This ticket requires those tests before it can be reviewed.
 
+-
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -66,3 +68,4 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 - 2026-11-24T09:44:33Z kind-khaki-toad doing → planning
 - 2026-11-24T09:46:13Z daring-teal-jay planning → doing
 - 2026-11-24T09:48:33Z daring-teal-jay: wrote the plan
+- 2026-11-24T09:48:39Z daring-teal-jay: changed notes
