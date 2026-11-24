@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -217,6 +217,8 @@ Planning defect remains: criterion 1 requires reproducible test runs against W1�
 Planning defect confirmed: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not define exact code mutations or execution procedures. Behavioral labels do not uniquely specify variants, so producing the required evidence would require inventing them. Decision needed: define exact mutations and run procedures for each variant, or remove W1–W4 and specify replacement evidence. The remaining regression matrix and main-baseline checks are actionable. No implementation or tests were changed; the required test file is absent, so baseline and variant outcomes could not be verified.
 
 Planning defect: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but it gives no exact code mutations or execution procedure. The behavior-level labels do not uniquely specify variants, so producing the required evidence would require inventing them. Decision needed: either define each precise mutation and its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The concrete regression matrix and main-baseline checks are otherwise actionable. No implementation or tests were changed; baseline/variant outcomes remain unverified because the required test file is absent and the variants are not reproducibly defined.
+
+Planning blocker confirmed. Criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not provide precise mutations and procedures. Please define exact variants and execution steps, or remove that evidence requirement and specify replacement evidence. The regression matrix is otherwise actionable. No code or tests were changed; the required test file is absent, so baseline and variant results could not be verified.
 
 ## Summary
 
@@ -497,3 +499,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T15:34:32Z golden-white-newt: changed owner, notes
 - 2026-11-24T15:34:32Z golden-white-newt doing → planning
 - 2026-11-24T15:36:07Z zesty-dusky-stoat planning → doing
+- 2026-11-24T15:38:34Z zesty-dusky-stoat: changed owner, notes
+- 2026-11-24T15:38:34Z zesty-dusky-stoat doing → planning
