@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -86,6 +86,8 @@ The unresolved planning blocker remains. No test or implementation work was star
 
 Planning blocker: acceptance criterion 1 still requires the regression suite to fail against W1–W4. The ticket describes their intended behaviors but gives no exact mutations or reproducible procedure; moreover, W1–W4 are not all described in the ticket. Please remove this variant-run requirement (the explicit matrix and main-baseline runs already provide concrete evidence) or define exact variants and commands. I cannot finish implementation without inventing evidence beyond the ticket. No code/tests changed; the worktree is clean. The existing helper and call sites are present, but tests/test_setup_upgrade_dirty.py is absent.
 
+Planning blocker: criterion 1 requires repeatable runs against W1–W4, but these are not defined as exact mutations or commands. The description's behavioral labels do not specify reproducible variants. Please define each variant and its verification procedure, or remove the variant-run requirement and state replacement evidence. Implementation and tests remain absent, so I did not start them or claim the required baseline results.
+
 ## Summary
 
 Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
@@ -167,3 +169,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T10:58:20Z zesty-coral-vole: changed owner, notes
 - 2026-11-24T10:58:20Z zesty-coral-vole doing → planning
 - 2026-11-24T10:59:55Z lively-khaki-eel planning → doing
+- 2026-11-24T11:02:15Z lively-khaki-eel: changed owner, notes
+- 2026-11-24T11:02:15Z lively-khaki-eel doing → planning
