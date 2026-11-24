@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -341,3 +341,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:29:54Z golden-umber-toad planning → doing
 - 2026-11-24T13:32:15Z golden-umber-toad: changed owner, notes
 - 2026-11-24T13:32:15Z golden-umber-toad doing → planning
+- 2026-11-24T13:33:48Z brisk-maroon-quail planning → doing
