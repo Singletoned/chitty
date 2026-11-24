@@ -86,7 +86,7 @@ The unresolved planning blocker remains. No test or implementation work was star
 
 ## Summary
 
-Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproducible variant definitions. Requested exact edits/commands or removal of that evidence requirement. No implementation/test changes; main and variant failures remain unverified.
+Returned to planning: acceptance criterion 1 still requires W1–W4 runs without exact variant definitions or a reproducible procedure. No code/tests changed; requested actionable definitions or removal of this evidence requirement. Baseline and variant failures remain unverified.
 
 ## History
 
@@ -160,3 +160,4 @@ Returned to planning. Criterion 1 requires W1–W4 runs without exact, reproduci
 - 2026-11-24T10:52:11Z vivid-teal-eel planning → doing
 - 2026-11-24T10:54:23Z vivid-teal-eel: changed owner, notes
 - 2026-11-24T10:54:23Z vivid-teal-eel doing → planning
+- 2026-11-24T10:54:29Z vivid-teal-eel: changed summary
