@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -512,3 +512,4 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-24T15:46:29Z daring-russet-falcon: changed owner, notes
 - 2026-11-24T15:46:29Z daring-russet-falcon doing → planning
 - 2026-11-24T15:46:36Z daring-russet-falcon: changed summary
+- 2026-11-24T15:48:10Z able-ginger-kestrel planning → doing
