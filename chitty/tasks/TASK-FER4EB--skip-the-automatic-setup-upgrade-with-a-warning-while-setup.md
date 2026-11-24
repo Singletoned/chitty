@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -179,6 +179,8 @@ Planning blocker confirmed from the complete ticket. Acceptance criterion 1 requ
 Planning defect confirmed: acceptance criterion 1 requires regression-suite runs against W1–W4, but the ticket provides no exact mutations or reproducible execution procedure. Behavioral shorthand is insufficient for repeatable evidence. Please either define each exact mutation and run procedure, or remove the W1–W4 requirement and specify replacement evidence. The concrete regression matrix is otherwise actionable. No implementation or test changes were made; the required test file is absent, so baseline and variant results could not be verified.
 
 Planning blocker: acceptance criterion 1 requires repeatable test runs against W1–W4, but the ticket does not define exact mutations or commands for those variants. Behavioral labels do not uniquely specify executable variants, so implementing and reporting them would require inventing evidence. Decision needed: remove the W1–W4 run requirement and accept the specified main-baseline/regression-matrix evidence, or define exact edits and run procedures for each variant. The remaining matrix is actionable. Existing helper/call sites are present, but tests/test_setup_upgrade_dirty.py is absent. No implementation changes were made; baseline and variant results could not be verified without the suite and reproducible definitions.
+
+Planning defect: acceptance criterion 1 requires failing test runs against W1–W4, but specifies only behavioral shorthand, not exact code mutations or reproducible execution steps. Those runs cannot be reproduced without inventing variants. Decision needed: define each variant precisely with its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The prescribed matrix and main-baseline checks are otherwise actionable. No code or tests were changed; baseline and variant results remain unverified because the required test file is absent and variants are undefined.
 
 ## Summary
 
@@ -402,3 +404,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:18:14Z jolly-teal-quail: changed owner, notes, summary
 - 2026-11-24T14:18:14Z jolly-teal-quail doing → planning
 - 2026-11-24T14:19:46Z calm-teal-gannet planning → doing
+- 2026-11-24T14:22:03Z calm-teal-gannet: changed owner, notes
+- 2026-11-24T14:22:03Z calm-teal-gannet doing → planning
