@@ -42,7 +42,7 @@ Probed while planning with this recipe: on `main` 15 of the 16 subsets fail (eve
 
 ## Plan
 
--
+Implement the prescribed regression suite in tests/test_setup_upgrade_dirty.py, verify failing baseline behavior, run the configured checks, and record any baseline/variant evidence available before setting review.
 
 ## Notes
 
@@ -74,3 +74,4 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 - 2026-11-24T09:48:58Z daring-teal-jay: changed owner, notes
 - 2026-11-24T09:48:58Z daring-teal-jay doing → planning
 - 2026-11-24T09:50:35Z friendly-silver-falcon planning → doing
+- 2026-11-24T09:53:01Z friendly-silver-falcon: wrote the plan
