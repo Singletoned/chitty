@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -101,6 +101,8 @@ Acceptance criterion 1 still requires reproducible runs against W1–W4, but tho
 Planning blocker remains in acceptance criterion 1: it requires regression-suite runs against W1–W4, but the ticket does not define exact mutations or a reproducible run procedure. The behavioral shorthand does not establish which code to alter or how to run each variant; claiming those results would require inventing evidence. Please either specify precise W1–W4 mutations and commands, or remove the variant-run requirement and state the replacement evidence. The explicit test matrix and main-baseline requirement are otherwise actionable. I confirmed the required test file is absent while the helper and its two call sites exist in src/chitty/store.py. No implementation or tests were changed; baseline/variant results could not be verified without the suite and variant definitions.
 
 Planning blocker remains: acceptance criterion 1 requires reproducible regression-test runs against W1–W4, but the ticket does not define exact mutations or commands. Please specify each variant and its run procedure, or remove that requirement and state replacement evidence. The implementation helper and call sites exist; tests/test_setup_upgrade_dirty.py is absent. No code changes made; baseline/variant results could not be verified.
+
+Planning blocker remains: acceptance criterion 1 requires runs against W1–W4, but the ticket does not define exact mutations or a reproducible procedure. Although the description names behavioral shorthand for these variants, claiming repeatable results would require inventing specific implementations and commands. Please either define each variant precisely with its run procedure, or remove the W1–W4 requirement and specify replacement evidence. The explicit matrix and main-baseline requirements are otherwise actionable. I confirmed `tests/test_setup_upgrade_dirty.py` is absent and the helper/call sites are present in `src/chitty/store.py`; no code or tests were changed. Baseline/variant failures could not be verified without the test suite and defined variants.
 
 ## Summary
 
@@ -207,3 +209,5 @@ Returned to planning: acceptance criterion 1 still requires W1–W4 runs without
 - 2026-11-24T11:29:46Z youthful-silver-adder: changed owner, notes
 - 2026-11-24T11:29:46Z youthful-silver-adder doing → planning
 - 2026-11-24T11:31:23Z tidy-khaki-raven planning → doing
+- 2026-11-24T11:33:49Z tidy-khaki-raven: changed owner, notes
+- 2026-11-24T11:33:49Z tidy-khaki-raven doing → planning
