@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -486,3 +486,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T15:23:46Z quick-navy-kestrel planning → doing
 - 2026-11-24T15:26:17Z quick-navy-kestrel: changed owner, notes
 - 2026-11-24T15:26:17Z quick-navy-kestrel doing → planning
+- 2026-11-24T15:27:53Z mellow-teal-gannet planning → doing
