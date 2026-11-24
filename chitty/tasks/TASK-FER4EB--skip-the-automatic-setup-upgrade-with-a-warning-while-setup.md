@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -171,6 +171,8 @@ Planning blocker confirmed from the full ticket. Acceptance criterion 1 requires
 Planning defect: acceptance criterion 1 requires repeatable regression-suite runs against W1–W4, but the ticket does not define exact mutations or execution procedures. The description provides behavior-level labels only; arbitrary implementations would make the evidence non-reproducible. Decision needed: remove the W1–W4 run requirement and accept the specified main-baseline/matrix evidence, or define each variant's precise mutation and how to run it. The remaining regression matrix is actionable. No implementation changes were made; baseline/variant results remain unverified because the required test file is absent and variants are not reproducibly defined.
 
 Planning blocker: acceptance criterion 1 requires reproducible test runs against W1–W4, but the ticket does not define exact code mutations or execution procedures. The behavioral labels in prior notes still leave variant implementations and commands ambiguous; generating results would require inventing evidence. Please either define exact mutations and run commands for all four variants, or remove the W1–W4 requirement and state replacement evidence (the explicit regression matrix and main-baseline checks are otherwise actionable). The regression test file remains absent and no implementation or tests were changed. I could not verify baseline or variant outcomes without the suite and reproducible variants.
+
+Planning blocker remains in acceptance criterion 1: it requires regression-suite failures against W1–W4, but the ticket does not define exact code mutations or reproducible execution steps for those variants. The behavioral labels leave variant details open, so satisfying the criterion would require inventing evidence. Please either remove the W1–W4 requirement and accept the specified main-baseline/matrix evidence, or define each exact mutation and run procedure. The explicit regression matrix is otherwise actionable. `tests/test_setup_upgrade_dirty.py` is absent; `src/chitty/store.py` already contains `_dirty_setup_files` and both call sites. No implementation changes were made. Baseline/variant outcomes could not be verified without the suite and reproducible variant definitions.
 
 ## Summary
 
@@ -382,3 +384,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T14:02:30Z able-fawn-puffin: changed owner, notes
 - 2026-11-24T14:02:30Z able-fawn-puffin doing → planning
 - 2026-11-24T14:04:07Z golden-quartz-yellowhammer planning → doing
+- 2026-11-24T14:06:24Z golden-quartz-yellowhammer: changed owner, notes
+- 2026-11-24T14:06:24Z golden-quartz-yellowhammer doing → planning
