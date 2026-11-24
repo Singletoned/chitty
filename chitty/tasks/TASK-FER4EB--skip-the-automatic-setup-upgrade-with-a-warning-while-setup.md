@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -406,3 +406,4 @@ Returned to planning: acceptance criterion 1 requires W1–W4 runs without preci
 - 2026-11-24T14:19:46Z calm-teal-gannet planning → doing
 - 2026-11-24T14:22:03Z calm-teal-gannet: changed owner, notes
 - 2026-11-24T14:22:03Z calm-teal-gannet doing → planning
+- 2026-11-24T14:23:41Z honest-teal-falcon planning → doing
