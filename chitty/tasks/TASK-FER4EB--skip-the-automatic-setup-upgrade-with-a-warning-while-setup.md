@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: doing
 labels:
   - bug
 depends_on:
@@ -527,3 +527,4 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-24T15:56:07Z witty-quartz-wren planning → doing
 - 2026-11-24T15:58:30Z witty-quartz-wren: changed owner, notes
 - 2026-11-24T15:58:30Z witty-quartz-wren doing → planning
+- 2026-11-24T16:00:00Z intrepid-coral-falcon planning → doing
