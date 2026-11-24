@@ -71,6 +71,11 @@ from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
 
 ARCHIVE_DIR = "archive"
 AGENTS_FILE = "AGENTS.md"
+SETUP_FILES = (CONFIG_NAME, "pyproject.toml", AGENTS_FILE, ".gitignore")
+
+
+def _dirty_setup_files(root: Path) -> list[str]:
+    return [name for name in SETUP_FILES if git.dirty_paths(root, Path(name))]
 CLAUDE_FILE = "CLAUDE.md"
 GUIDE_HEADING = "## Chitty"
 GUIDE_BEGIN = "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->"
@@ -879,6 +884,15 @@ class Repo:
             raise ChittyError("repository setup is stale; run `chitty init` before writing")
         try:
             with locks.main_checkout_lock(self.root):
+                dirty = _dirty_setup_files(self.root)
+                if dirty:
+                    print(
+                        "warning: repository setup files have uncommitted changes: "
+                        + ", ".join(dirty)
+                        + "; skipping repository setup upgrade until they are committed or stashed",
+                        file=sys.stderr,
+                    )
+                    return
                 init_repo(self.root, False, "chitty: upgrade repository setup")
         except ManagedGuideError as error:
             print(
@@ -896,8 +910,7 @@ class Repo:
             return
         self._check_setup_version()
         with locks.main_checkout_lock(self.root):
-            protected = (CONFIG_NAME, "pyproject.toml", AGENTS_FILE, ".gitignore")
-            dirty = [name for name in protected if git.dirty_paths(self.root, Path(name))]
+            dirty = _dirty_setup_files(self.root)
             if dirty:
                 raise ChittyError(
                     "repository setup files have uncommitted changes; commit or stash these first: "
