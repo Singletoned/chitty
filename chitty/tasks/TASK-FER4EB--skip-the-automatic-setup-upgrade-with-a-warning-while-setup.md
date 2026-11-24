@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -52,6 +52,8 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 
 -
 
+Planning blocker: the acceptance criteria require the 16-subset regression matrix plus three additional integration cases (unrelated tracked file, untracked setup file, and refresh_setup), and require running against main and four explicitly defined wrong implementations W1–W4. The ticket names the wrong versions only by shorthand and expected aggregate failure counts; it does not specify their code mutations, so those four runs are not reproducible from the ticket. Please define W1–W4 as exact mutations or remove that requirement and specify the intended evidence. The implementation helper/guard exists in src/chitty/store.py, but tests/test_setup_upgrade_dirty.py is absent. I ran make check successfully (1168 passed). No changes to implementation/tests were made.
+
 ## History
 
 - 2026-11-24T08:42:39Z kind-navy-toad → backlog
@@ -75,3 +77,5 @@ Implementation is incomplete: the requested regression suite and W1–W4 baselin
 - 2026-11-24T09:48:58Z daring-teal-jay doing → planning
 - 2026-11-24T09:50:35Z friendly-silver-falcon planning → doing
 - 2026-11-24T09:53:01Z friendly-silver-falcon: wrote the plan
+- 2026-11-24T09:55:21Z friendly-silver-falcon: changed owner, notes
+- 2026-11-24T09:55:21Z friendly-silver-falcon doing → planning
