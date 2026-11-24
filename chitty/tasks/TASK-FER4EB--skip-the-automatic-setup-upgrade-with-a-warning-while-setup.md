@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: planning
 labels:
   - bug
 depends_on:
@@ -153,6 +153,8 @@ Planning defect: criterion 1 requires the test to fail against W1–W4, but exac
 Planning blocker: acceptance criterion 1 requires reproducible suite runs against W1–W4, but the ticket does not define exact mutations or execution steps. Please either define each variant precisely with a run procedure, or remove that requirement and state replacement evidence. The test matrix and main-baseline requirement are otherwise actionable. I confirmed the worktree is clean; no implementation or tests were changed. Baseline/variant outcomes remain unverified because the regression suite is absent and the variants cannot be reproduced.
 
 Planning blocker confirmed. Acceptance criterion 1 requires regression runs against W1–W4 but the ticket supplies no exact mutations or reproducible procedure. Please either define each variant and commands to execute it, or remove the variant-run requirement and specify replacement evidence. The explicit matrix and main-baseline cases are otherwise actionable. No code/tests changed; test file remains absent and baseline/variant outcomes were not verified.
+
+Planning blocker: acceptance criterion 1 requires reproducible regression-suite runs against W1–W4, but the ticket does not define exact mutations or commands to execute those variants. Its behavioral shorthand is not enough to establish repeatable evidence. Please either specify exact mutations and a run procedure for each variant, or remove the W1–W4 requirement and state replacement evidence. The prescribed matrix and main-baseline requirements are otherwise actionable. The required test file is absent; the implementation helper and both call sites are present. No code or tests were changed; baseline and variant results could not be verified.
 
 ## Summary
 
@@ -337,3 +339,5 @@ Returned to planning: acceptance criterion 1 requires W1–W4 regression runs wi
 - 2026-11-24T13:28:23Z vivid-ebony-vole: changed owner, notes
 - 2026-11-24T13:28:23Z vivid-ebony-vole doing → planning
 - 2026-11-24T13:29:54Z golden-umber-toad planning → doing
+- 2026-11-24T13:32:15Z golden-umber-toad: changed owner, notes
+- 2026-11-24T13:32:15Z golden-umber-toad doing → planning
