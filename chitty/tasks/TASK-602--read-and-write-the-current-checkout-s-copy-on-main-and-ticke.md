@@ -15,7 +15,7 @@ Rule (the person, 2026-11-23 and 2026-11-25): on a branch, Chitty's changes to a
 TASK-10027 (being built) does this on every branch except the configured main branch and ticket branches (`task-1` and so on), via `Repo.edit_current`, `Repo.archive_current`, `Repo.find_for_show` and the branch choice in `Repo.planning_branch()` (or its new name) in `src/chitty/store.py`, keeping TASK-521's refusal `planning edit for <id> conflicts with <ref>` (`Repo._reject_planning_conflicts`). This ticket finishes it:
 
 - The branch choice applies on every branch, `main` and ticket branches included; outside Git or on a detached `HEAD`, nothing changes. So CLI and MCP `show`, `edit`, `note` and `archive <ID>` always use the working-tree copy and never call source selection (`Repo._choose_source`, `ticket_source`) for that ticket: `changed on both`, `has diverged refs` and `latest committed version is on branch` no longer reach them.
-- `_reject_planning_conflicts` returns warnings instead of raising: one per other ref (local or remote-tracking), in ref order, that changed or deleted the ticket since it split from `HEAD` and is not contained in `HEAD`: `<ID> also changed on <ref> (status there: <status>)`, `deleted` when that ref has no copy. One ticket needs no index (TASK-604 is for `chitty list`).
+- `_reject_planning_conflicts` returns warnings instead of raising: one per other ref (local or remote-tracking), in ref order, that changed or deleted the ticket since it split from `HEAD` and is not contained in `HEAD`: `<ID> also changed on <ref> (status there: <status>)`, `deleted` when that ref has no copy.
 - The CLI prints each as `warning: <text>` on stderr. Warnings do not say to rebase; the guides do (TASK-605).
 - With no copy in the checkout, `show` falls back to `Repo.find` and warns `<ID> is not in this checkout; showing the copy from <ref>`; writes still refuse.
 - `Repo.edit`, `Repo.archive`, `Repo.find` and `chitty list` are unchanged, so the runner, `--human` edits and listing keep today's selection.
@@ -60,3 +60,4 @@ Out of scope: warnings in MCP results (a follow-up); marking such tickets in `ch
 - 2026-11-25T23:29:17Z calm-ochre-quail cold-read → planning
 - 2026-11-25T23:29:37Z calm-ochre-quail: changed description, acceptance criteria
 - 2026-11-25T23:29:47Z calm-ochre-quail: changed description
+- 2026-11-25T23:30:19Z calm-ochre-quail: changed description
