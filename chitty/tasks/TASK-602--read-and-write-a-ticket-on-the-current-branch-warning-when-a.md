@@ -4,6 +4,7 @@ status: planning
 priority: high
 depends_on:
   - TASK-604
+  - TASK-10027
 created: 2026-11-22
 ---
 
@@ -44,6 +45,8 @@ Folded in 2026-11-25, two reports this ticket's rules settle:
 - TASK-662 (shelfpath): `chitty archive 11` in a `plan/data-bankruptcy` worktree failed with "TASK-11's latest committed version is on branch main; run Chitty in worktree <main checkout>", right after `chitty edit 11` had committed on that plan branch. The only way through was archiving from the main checkout, which commits on `main`. Include `archive` among the one-ticket commands that read and write the current checkout's copy, or say why not.
 - TASK-678: a `cold-reader` for TASK-464 ran `chitty show TASK-464` from the main checkout while the planner's newer copy was on `plan/branch-race-setup-commit`. It got the stale `main` copy with no criteria, nothing warned it, and the read was wasted. The warning here should cover `plan/` branches, naming the branch and its worktree.
 
+Planner, 2026-11-25: TASK-10027 does the `plan/` part first, without TASK-604: `Repo.edit_current` and `Repo.archive_current` for the CLI and MCP front ends. Generalise those methods to every branch here, rather than adding a second mechanism.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -63,3 +66,4 @@ Folded in 2026-11-25, two reports this ticket's rules settle:
 - 2026-11-23T08:47:32Z plucky-umber-wren: changed title, dependencies, description
 - 2026-11-23T16:07:58Z youthful-quartz-zander: changed notes
 - 2026-11-25T20:44:53Z golden-coral-stoat: changed notes
+- 2026-11-25T22:59:40Z calm-ochre-quail: changed dependencies, notes
