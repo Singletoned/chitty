@@ -40,6 +40,10 @@ Decided with the person, 2026-11-23 (later): every edit, note and other write to
 
 Planner, 2026-11-23: the write-guard tickets built on the 2026-11-22 "refuse" decision are parked in `backlog` as superseded by this ticket: `TASK-385` (refuse only when a different copy exists, `write_refusal`), `TASK-397` (multi-ticket writes refusing too late), `TASK-647` (`Edit.skip_current_version`, `allow_stale`), `TASK-648` (`_prepare_write` before the guard) and `TASK-387` (docs). When planning this ticket, decide what replaces each: removing `Repo._require_current_version` (`src/chitty/store.py`) probably makes `skip_current_version` and `allow_stale` dead, so their removal may belong here or in one small follow-up. `TASK-547`'s `src/chitty/write_guard.py` (done) will have no caller and can be deleted. A real example of the refusal, 2026-11-23: `chitty edit TASK-385` in the main checkout failed with `TASK-385's latest committed version is on branch task-385; run Chitty in worktree .worktrees/task-385`.
 
+Folded in 2026-11-25, two reports this ticket's rules settle:
+- TASK-662 (shelfpath): `chitty archive 11` in a `plan/data-bankruptcy` worktree failed with "TASK-11's latest committed version is on branch main; run Chitty in worktree <main checkout>", right after `chitty edit 11` had committed on that plan branch. The only way through was archiving from the main checkout, which commits on `main`. Include `archive` among the one-ticket commands that read and write the current checkout's copy, or say why not.
+- TASK-678: a `cold-reader` for TASK-464 ran `chitty show TASK-464` from the main checkout while the planner's newer copy was on `plan/branch-race-setup-commit`. It got the stale `main` copy with no criteria, nothing warned it, and the read was wasted. The warning here should cover `plan/` branches, naming the branch and its worktree.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -58,3 +62,4 @@ Planner, 2026-11-23: the write-guard tickets built on the 2026-11-22 "refuse" de
 - 2026-11-23T08:34:09Z plucky-umber-wren: changed notes
 - 2026-11-23T08:47:32Z plucky-umber-wren: changed title, dependencies, description
 - 2026-11-23T16:07:58Z youthful-quartz-zander: changed notes
+- 2026-11-25T20:44:53Z golden-coral-stoat: changed notes
