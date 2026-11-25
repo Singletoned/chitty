@@ -20,7 +20,7 @@ TASK-10027 (being built) does this on every branch except the configured main br
 - With no copy in the checkout, `show` falls back to `Repo.find` and warns `<ID> is not in this checkout; showing the copy from <ref>`; writes still refuse.
 - `Repo.edit`, `Repo.archive`, `Repo.find` and `chitty list` are unchanged, so the runner, `--human` edits and listing keep today's selection.
 
-Depends on TASK-472, so that a ticket changed on both `main` and its branch does not stop `chitty list`.
+Needs TASK-472: a ticket changed on both sides must not stop `chitty list`.
 
 Out of scope: warnings in MCP results (a follow-up); marking such tickets in `chitty list` (TASK-603); removing `_require_current_version`, `skip_current_version` and `allow_stale` once unused; landing a branch (TASK-340).
 
@@ -59,3 +59,4 @@ Out of scope: warnings in MCP results (a follow-up); marking such tickets in `ch
 - 2026-11-25T23:29:17Z calm-ochre-quail: changed description
 - 2026-11-25T23:29:17Z calm-ochre-quail cold-read → planning
 - 2026-11-25T23:29:37Z calm-ochre-quail: changed description, acceptance criteria
+- 2026-11-25T23:29:47Z calm-ochre-quail: changed description
