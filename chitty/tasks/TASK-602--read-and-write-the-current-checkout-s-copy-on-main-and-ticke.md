@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: planning
+status: cold-read
 priority: high
 depends_on:
   - TASK-10027
@@ -53,3 +53,4 @@ Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_requi
 - 2026-11-25T22:59:40Z calm-ochre-quail: changed dependencies, notes
 - 2026-11-25T23:07:23Z calm-ochre-quail: changed notes
 - 2026-11-25T23:26:08Z calm-ochre-quail: replaced notes; changed title, dependencies, description, acceptance criteria
+- 2026-11-25T23:26:30Z calm-ochre-quail planning → cold-read
