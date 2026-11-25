@@ -47,6 +47,8 @@ Folded in 2026-11-25, two reports this ticket's rules settle:
 
 Planner, 2026-11-25: TASK-10027 does the `plan/` part first, without TASK-604: `Repo.edit_current` and `Repo.archive_current` for the CLI and MCP front ends. Generalise those methods to every branch here, rather than adding a second mechanism.
 
+Planner, 2026-11-25 (later): TASK-10027 now covers every branch except the configured main branch and ticket branches (`task-<n>`), through `Repo.edit_current` and `Repo.archive_current`. What is left here: those two kinds of branch, and the warnings.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -67,3 +69,4 @@ Planner, 2026-11-25: TASK-10027 does the `plan/` part first, without TASK-604: `
 - 2026-11-23T16:07:58Z youthful-quartz-zander: changed notes
 - 2026-11-25T20:44:53Z golden-coral-stoat: changed notes
 - 2026-11-25T22:59:40Z calm-ochre-quail: changed dependencies, notes
+- 2026-11-25T23:07:23Z calm-ochre-quail: changed notes
