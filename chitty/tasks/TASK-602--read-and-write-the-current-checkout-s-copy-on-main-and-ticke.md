@@ -16,22 +16,19 @@ TASK-10027 (being built) does this on every branch except the configured main br
 
 - The branch choice applies on every branch, `main` and ticket branches included; outside Git or on a detached `HEAD`, nothing changes. So CLI and MCP `show`, `edit`, `note` and `archive <ID>` always use the working-tree copy and never call source selection (`Repo._choose_source`, `ticket_source`) for that ticket: `changed on both`, `has diverged refs` and `latest committed version is on branch` no longer reach them.
 - `_reject_planning_conflicts` returns warnings instead of raising: one per other ref (local or remote-tracking), in ref order, that changed or deleted the ticket since it split from `HEAD` and is not contained in `HEAD`: `<ID> also changed on <ref> (status there: <status>)`, `deleted` when that ref has no copy. One ticket needs no index (TASK-604 is for `chitty list`).
-- The CLI prints each as `warning: <text>` on stderr; MCP results gain a `warnings` list when there are any. Warnings do not say to rebase; the guides do (TASK-605).
+- The CLI prints each as `warning: <text>` on stderr. Warnings do not say to rebase; the guides do (TASK-605).
 - With no copy in the checkout, `show` falls back to `Repo.find` and warns `<ID> is not in this checkout; showing the copy from <ref>`; writes still refuse.
 - `Repo.edit`, `Repo.archive`, `Repo.find` and `chitty list` are unchanged, so the runner, `--human` edits and listing keep today's selection.
 
 Depends on TASK-472, so that a ticket changed on both `main` and its branch does not stop `chitty list`.
 
-Tests to rewrite: the four conflict tests in `tests/test_planning_worktrees.py` expect warnings; the negative control there patches `_reject_planning_conflicts` to return `[]` and expects none.
-
-Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_require_current_version`, `skip_current_version` and `allow_stale` once unused; landing a branch (TASK-340).
+Out of scope: warnings in MCP results (a follow-up); marking such tickets in `chitty list` (TASK-603); removing `_require_current_version`, `skip_current_version` and `allow_stale` once unused; landing a branch (TASK-340).
 
 ## Acceptance Criteria
 
 - [ ] Real-Git CLI tests: (a) on `main`, with `task-1` holding a newer copy in `doing`, `chitty note TASK-1 x` commits on `main` and `chitty show TASK-1` then shows `main`'s copy, each warning `TASK-1 also changed on refs/heads/task-1 (status there: doing)`; (b) on `task-1`, after `main` changed the ticket, `chitty edit TASK-1 --note x` commits on `task-1` and warns naming `refs/heads/main`; (c) on `plan/x`, `test_main_conflict`'s setup succeeds with a warning. Today (a) refuses with `latest committed version is on branch task-1`, (b) fails with `changed on both`, (c) with `planning edit for TASK-1 conflicts with refs/heads/main`.
 - [ ] A Hypothesis property test with real Git, `@settings(max_examples=10)` in every profile: from one ticket on `main`, make 0 to 3 other branches, each of which changes it, deletes it, leaves it alone, or changes it and is merged into `main`; on `main`, `chitty show TASK-1` warns once for exactly each unmerged branch that changed or deleted it (`status there: deleted` for a deletion), and for no other.
-- [ ] The MCP `edit` tool in setup (a) returns the edited ticket with a `warnings` list holding the same text. Fails today.
-- [ ] Regression tests: the runner tests and `tests/test_planning_worktrees.py`'s other tests pass, with `test_main_conflict`, `test_sibling_rename_conflict`, `test_ticket_deletion_conflict` and `test_remote_only_conflict_and_negative_control` rewritten to expect warnings; `make check` passes.
+- [ ] Regression tests: the runner tests and the other tests in `tests/test_planning_worktrees.py` pass; its four conflict tests are rewritten to expect warnings, and its negative control patches `_reject_planning_conflicts` to return `[]` and expects none; `make check` passes.
 
 ## History
 
@@ -61,3 +58,4 @@ Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_requi
 - 2026-11-25T23:29:01Z calm-ochre-quail planning → cold-read
 - 2026-11-25T23:29:17Z calm-ochre-quail: changed description
 - 2026-11-25T23:29:17Z calm-ochre-quail cold-read → planning
+- 2026-11-25T23:29:37Z calm-ochre-quail: changed description, acceptance criteria
