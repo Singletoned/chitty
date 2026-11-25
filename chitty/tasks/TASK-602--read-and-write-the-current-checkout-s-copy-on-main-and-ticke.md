@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: cold-read
+status: planning
 priority: high
 depends_on:
   - TASK-10027
@@ -10,22 +10,21 @@ created: 2026-11-22
 
 ## Description
 
-Rule (the person, 2026-11-23 and 2026-11-25): on a branch, Chitty's changes to a ticket go to that branch, to be merged in; Chitty warns, generously, and does not refuse.
+Rule (the person, 2026-11-23 and 2026-11-25): on a branch, Chitty's changes to a ticket go to that branch, to be merged in; Chitty warns and does not refuse.
 
-TASK-10027 (being built) applies this to every branch except the configured main branch and ticket branches (`str(task_id).lower()`, for example `task-1`), through `Repo.edit_current`, `Repo.archive_current`, `Repo.find_for_show` and the branch choice in `Repo.planning_branch()` (or its new name), all in `src/chitty/store.py`. It keeps TASK-521's refusal `planning edit for <id> conflicts with <ref>` (`Repo._reject_planning_conflicts`). This ticket finishes the rule:
+TASK-10027 (being built) does this on every branch except the configured main branch and ticket branches (`task-1` and so on), via `Repo.edit_current`, `Repo.archive_current`, `Repo.find_for_show` and the branch choice in `Repo.planning_branch()` (or its new name) in `src/chitty/store.py`, keeping TASK-521's refusal `planning edit for <id> conflicts with <ref>` (`Repo._reject_planning_conflicts`). This ticket finishes it:
 
-- The branch choice applies on every branch, `main` and ticket branches included. Outside Git or on a detached `HEAD`, nothing changes.
-- So `show`, `edit`, `note` and `archive <ID>` (CLI and MCP) always use the working-tree copy and never call source selection (`Repo._choose_source`, `ticket_source`) for that ticket. Today's `changed on both` and `has diverged refs` errors and the `latest committed version is on branch` refusal therefore no longer reach them; the warnings below replace them.
-- `_reject_planning_conflicts` stops raising and returns one warning per other ref (local or remote-tracking) that changed or deleted the ticket since it split from this branch and is not contained in `HEAD`, in ref order: `<ID> also changed on <ref> (status there: <status>)`, with `deleted` when that ref has no copy. One ticket needs no index (TASK-604 is for `chitty list`).
-- The CLI prints each as `warning: <text>` on stderr; the MCP results for those tools gain a `warnings` list when there are any. Warnings do not tell the agent to rebase; the guides do (TASK-605).
-- With no copy in the checkout, `show` falls back to `Repo.find` as today and warns `<ID> is not in this checkout; showing the copy from <ref>`; writes still refuse.
-- `Repo.edit`, `Repo.archive`, `Repo.find` and `chitty list` are unchanged, so the runner (`src/chitty/run.py`), `--human` edits and listing keep today's selection.
+- The branch choice applies on every branch, `main` and ticket branches included; outside Git or on a detached `HEAD`, nothing changes. So CLI and MCP `show`, `edit`, `note` and `archive <ID>` always use the working-tree copy and never call source selection (`Repo._choose_source`, `ticket_source`) for that ticket: `changed on both`, `has diverged refs` and `latest committed version is on branch` no longer reach them.
+- `_reject_planning_conflicts` returns warnings instead of raising: one per other ref (local or remote-tracking), in ref order, that changed or deleted the ticket since it split from `HEAD` and is not contained in `HEAD`: `<ID> also changed on <ref> (status there: <status>)`, `deleted` when that ref has no copy. One ticket needs no index (TASK-604 is for `chitty list`).
+- The CLI prints each as `warning: <text>` on stderr; MCP results gain a `warnings` list when there are any. Warnings do not say to rebase; the guides do (TASK-605).
+- With no copy in the checkout, `show` falls back to `Repo.find` and warns `<ID> is not in this checkout; showing the copy from <ref>`; writes still refuse.
+- `Repo.edit`, `Repo.archive`, `Repo.find` and `chitty list` are unchanged, so the runner, `--human` edits and listing keep today's selection.
 
-Depends on TASK-472: writing on `main` can leave a ticket changed on both `main` and its branch, and `chitty list` must then keep listing every other ticket.
+Depends on TASK-472, so that a ticket changed on both `main` and its branch does not stop `chitty list`.
 
-Tests to rewrite: the four conflict tests in `tests/test_planning_worktrees.py` expect warnings instead; the negative control in `test_remote_only_conflict_and_negative_control`, which patches `_reject_planning_conflicts` to `None`, patches it to return `[]` and expects no warning.
+Tests to rewrite: the four conflict tests in `tests/test_planning_worktrees.py` expect warnings; the negative control there patches `_reject_planning_conflicts` to return `[]` and expects none.
 
-Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_require_current_version`, `skip_current_version` and `allow_stale` once nothing needs them; landing a branch (TASK-340).
+Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_require_current_version`, `skip_current_version` and `allow_stale` once unused; landing a branch (TASK-340).
 
 ## Acceptance Criteria
 
@@ -60,3 +59,5 @@ Out of scope: marking such tickets in `chitty list` (TASK-603); removing `_requi
 - 2026-11-25T23:28:56Z calm-ochre-quail: changed description, acceptance criteria
 - 2026-11-25T23:28:56Z calm-ochre-quail cold-read → planning
 - 2026-11-25T23:29:01Z calm-ochre-quail planning → cold-read
+- 2026-11-25T23:29:17Z calm-ochre-quail: changed description
+- 2026-11-25T23:29:17Z calm-ochre-quail cold-read → planning
