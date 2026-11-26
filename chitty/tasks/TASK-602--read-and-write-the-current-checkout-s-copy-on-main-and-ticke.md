@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: planning
+status: to-plan
 priority: high
 depends_on:
   - TASK-10027
@@ -44,6 +44,8 @@ Decision needed: revise criterion 3 to allow updating runner tests to inspect th
 
 Criterion 3 requires runner tests to pass although their existing show assertions contradict checkout-local reads; see the preceding note for evidence and the proposed split.
 
+Released 2026-11-26 for replanning with the person.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -84,3 +86,5 @@ Criterion 3 requires runner tests to pass although their existing show assertion
 - 2026-11-26T01:15:30Z witty-pearl-gannet: changed notes
 - 2026-11-26T01:15:36Z witty-pearl-gannet: changed owner, notes
 - 2026-11-26T01:15:36Z witty-pearl-gannet doing → planning
+- 2026-11-26T18:00:56Z brisk-bronze-adder: changed notes
+- 2026-11-26T18:00:56Z brisk-bronze-adder planning → to-plan
