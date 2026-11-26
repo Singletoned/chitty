@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: done
+status: error
 priority: high
 created: 2026-11-26
 provisional: true
@@ -39,6 +39,16 @@ Reviewed: implementation and complete diff inspected; make check passed lint and
 3: pass - .venv/bin/pytest -q tests/test_list_performance.py tests/test_property_hidden_entries.py passed.
 4: pass - .venv/bin/pytest -q tests/test_list_performance.py passed.
 
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-snywdv`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-snywdv or the main checkout before retrying.
+```
+
 ## Summary
 
 Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
@@ -57,3 +67,5 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-26T23:45:54Z golden-khaki-vole doing → review
 - 2026-11-26T23:51:41Z vivid-bronze-yellowhammer: changed notes
 - 2026-11-26T23:51:41Z vivid-bronze-yellowhammer review → done
+- 2026-11-26T23:55:00Z vivid-bronze-yellowhammer: changed notes
+- 2026-11-26T23:55:00Z vivid-bronze-yellowhammer done → error
