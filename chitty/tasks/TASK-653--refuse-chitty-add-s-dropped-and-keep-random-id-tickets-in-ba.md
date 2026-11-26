@@ -1,6 +1,6 @@
 ---
 title: Refuse `chitty add -s dropped`, and keep random-ID tickets in `backlog`
-status: doing
+status: review
 priority: high
 depends_on:
   - TASK-599
@@ -60,3 +60,4 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-26T22:37:18Z quick-ochre-dormouse: changed notes
 - 2026-11-26T22:41:39Z quick-ochre-dormouse: changed summary
 - 2026-11-26T22:44:58Z quick-ochre-dormouse: changed notes
+- 2026-11-26T22:47:30Z quick-ochre-dormouse doing → review
