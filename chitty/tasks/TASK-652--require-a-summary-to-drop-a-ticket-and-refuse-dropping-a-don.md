@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: doing
+status: review
 labels:
   - needs-minor
 priority: high
@@ -63,3 +63,4 @@ Dropping now requires a nonblank Summary and cannot follow done; CLI regression 
 - 2026-11-26T22:18:00Z brisk-amber-toad: wrote the plan
 - 2026-11-26T22:18:31Z brisk-amber-toad: changed notes
 - 2026-11-26T22:21:59Z brisk-amber-toad: changed summary
+- 2026-11-26T22:24:47Z brisk-amber-toad doing → review
