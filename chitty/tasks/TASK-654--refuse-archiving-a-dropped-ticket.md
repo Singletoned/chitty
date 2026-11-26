@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: todo
+status: doing
 priority: high
 depends_on:
   - TASK-599
@@ -38,3 +38,4 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), `chitty add` (`TASK
 - 2026-11-26T19:05:32Z zesty-ginger-newt: changed description
 - 2026-11-26T19:05:32Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:05:43Z zesty-ginger-newt planning → todo
+- 2026-11-26T22:48:45Z intrepid-fawn-falcon todo → doing
