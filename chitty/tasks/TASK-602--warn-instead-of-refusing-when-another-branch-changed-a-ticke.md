@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: todo
+status: doing
 priority: high
 created: 2026-11-22
 ---
@@ -86,3 +86,4 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 - 2026-11-26T18:03:35Z brisk-bronze-adder cold-read → planning
 - 2026-11-26T18:03:39Z brisk-bronze-adder: changed description, acceptance criteria
 - 2026-11-26T18:03:39Z brisk-bronze-adder planning → todo
+- 2026-11-26T22:00:29Z youthful-quartz-falcon todo → doing
