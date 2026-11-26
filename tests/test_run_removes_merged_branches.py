@@ -56,13 +56,16 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         for status in STATUSES:
             if status == "done":
                 continue
-            initial = "todo" if status == "dropped" else status
-            ticket = self.json("add", f"Archived {status}", "-d", "Description.", "-s", initial)[
-                "id"
-            ]
-            if status == "dropped":
-                self.run_cli("edit", ticket, "-s", "dropped", "--summary", "x")
+            initial_status = "todo" if status == "dropped" else status
+            ticket = self.json(
+                "add", f"Archived {status}", "-d", "Description.", "-s", initial_status
+            )["id"]
             self.run_cli("archive", ticket)
+            if status == "dropped":
+                path = next((self.root / "chitty/tasks/archive").glob(f"{ticket}--*.md"))
+                path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
+                self.git("add", str(path))
+                self.git("commit", "--quiet", "-m", "simulate previously archived dropped ticket")
             branch = ticket.lower()
             self.git("branch", branch)
             branches.append(branch)

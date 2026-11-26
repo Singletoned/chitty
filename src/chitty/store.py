@@ -1597,6 +1597,7 @@ class Repo:
     def _delete_done(self, task_id: TaskId) -> Change:
         stored = self.find(task_id)
         self._require_current_version(stored)
+        self._refuse_archiving_dropped(stored)
         if stored.task.frontmatter.status != "done":
             raise ChittyError(f"{task_id} is not done and cannot be deleted")
         paths: list[Path] = []
@@ -1792,10 +1793,19 @@ class Repo:
     def _references(self, references: Sequence[str]) -> list[str]:
         return [str(self.resolve(reference)) for reference in dict.fromkeys(references)]
 
+    @staticmethod
+    def _refuse_archiving_dropped(stored: StoredTask) -> None:
+        if stored.task.frontmatter.status == "dropped":
+            raise ChittyError(
+                f"{stored.id} is dropped; dropped tickets are kept visible and cannot be archived"
+            )
+
     def _set_archived(self, stored: StoredTask, archived: bool) -> Change:
         task_id = stored.id
         if refusal := claim_refusal(str(task_id), stored.task, actor(), False):
             raise ChittyError(refusal)
+        if archived:
+            self._refuse_archiving_dropped(stored)
         if stored.archived == archived:
             state = "archived" if archived else "not archived"
             raise ChittyError(f"{task_id} is already {state}")

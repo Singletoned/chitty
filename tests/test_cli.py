@@ -2114,6 +2114,10 @@ class TestMoveArchive(CliTestCase):
 
     def test_archive_all_done_tasks(self):
         self.run_cli("add", "Task done", "-d", "x")
+        self.run_cli("add", "Task dropped", "-d", "x")
+        dropped = next((self.root / "chitty" / "tasks").glob("TASK-2--*.md"))
+        dropped.write_text(dropped.read_text().replace("status: todo\n", "status: dropped\n"))
+        original = dropped.read_bytes()
         self.run_cli("add", "Human done", "-c", "human", "-d", "x")
         self.run_cli("edit", "1", "-s", "review")
         self.run_cli(
@@ -2145,6 +2149,7 @@ class TestMoveArchive(CliTestCase):
         self.assertEqual([task["id"] for task in self.json("archive")], [])
         self.assertTrue(self.json("show", "1")["archived"])
         self.assertTrue(self.json("show", "HUMAN-1")["archived"])
+        self.assertEqual(dropped.read_bytes(), original)
 
     def test_archive_restore(self):
         self.run_cli("add", "One", "-d", "x")
