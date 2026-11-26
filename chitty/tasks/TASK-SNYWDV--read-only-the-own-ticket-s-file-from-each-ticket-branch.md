@@ -31,6 +31,8 @@ List tree entries per ref, select only each ticket branch’s own matching paths
 
 Before the fix, the new trace test failed with 2 versus 4 cat-file runs, and the unrelated invalid UTF-8 blob test failed with Git file is not UTF-8.
 
+The removed files_at also had direct tests in tests/test_git.py; updating them to exercise tree entries and batched blob reading preserves coverage.
+
 ## History
 
 - 2026-11-26T21:57:05Z youthful-lilac-heron → cold-read
@@ -40,3 +42,4 @@ Before the fix, the new trace test failed with 2 versus 4 cat-file runs, and the
 - 2026-11-26T23:32:12Z golden-khaki-vole todo → doing
 - 2026-11-26T23:36:37Z golden-khaki-vole: wrote the plan
 - 2026-11-26T23:37:07Z golden-khaki-vole: changed notes
+- 2026-11-26T23:38:03Z golden-khaki-vole: changed notes
