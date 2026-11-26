@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: done
+status: error
 priority: high
 depends_on:
   - TASK-599
@@ -39,6 +39,16 @@ Reviewed: implementation and complete diff checked.
 1: pass - focused test passes in make check; applied test to merge base and ran pytest with PYTHONPATH pointing to its src: delete failed with not done, move failed because archive succeeded. Restore test also passes.
 2: pass - test_archive_all_done_tasks verifies done tickets archived and dropped file unchanged; make check passed (1298 tests, 686 subtests).
 
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-654`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-654 or the main checkout before retrying.
+```
+
 ## Summary
 
 Refuse archiving dropped tickets in move and delete modes; preserve restoration and bulk archive behavior. Focused tests failed in both modes before the fix; make check passes.
@@ -63,3 +73,5 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-26T23:01:42Z intrepid-fawn-falcon doing → review
 - 2026-11-26T23:07:59Z able-hazel-toad: changed notes; ticked acceptance criteria
 - 2026-11-26T23:07:59Z able-hazel-toad review → done
+- 2026-11-26T23:10:39Z able-hazel-toad: changed notes
+- 2026-11-26T23:10:39Z able-hazel-toad done → error
