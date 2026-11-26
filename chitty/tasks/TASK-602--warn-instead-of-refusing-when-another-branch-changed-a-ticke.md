@@ -1,0 +1,85 @@
+---
+title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
+status: cold-read
+priority: high
+created: 2026-11-22
+---
+
+## Description
+
+Rule (the person, 2026-11-26, now in `docs/plan/principles.md`): work off `main` assumes it runs in isolation, so it writes its own branch's copy and resolves conflicts at merge time. Chitty warns there instead of refusing (`docs/plan/direction.md`).
+
+Today, on a branch that `Repo.planning_branch()` returns (`plan/...`, `hotfix/...`; not `main` and not `task-<n>`), `edit`, `note` and `archive <ID>` in the CLI and MCP refuse with `planning edit for <ID> conflicts with <ref>` when another ref changed the ticket since it split from `HEAD`. The refusal comes from `Repo._reject_planning_conflicts` in `src/chitty/store.py`, called by `_branch_task`. This ticket makes those writes go ahead, with a warning.
+
+Change, in `src/chitty/store.py`:
+
+- A pure function `branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str` returns `<ID> also changed on <ref> (status there: <status>); merge or rebase it now and resolve any conflict`, with `deleted` in place of the status when `status` is `None`.
+- Rename `_reject_planning_conflicts` to `_planning_conflict_warnings(task_id, branch) -> list[str]`. It checks the same refs in the same order, but instead of raising, it returns one warning per ref that changed the ticket. The status is read from the first of that ref's changed paths for the ticket that still exists at the ref (`git.file_at`, then `parse`). If none exists, the status is `None`.
+- `_branch_task` returns the draft and the warnings, and `edit_planning` and `archive_current` put them in `Change.warnings`, which the CLI `edit` already prints. `chitty note` and `chitty archive <ID>` print `change.warnings` the same way. MCP results do not change (TASK-10034).
+
+Unchanged: `main` (an edit there is still refused when the ticket's `task-<n>` branch has a newer copy), ticket branches (TASK-10040), `Repo.edit`, `Repo.find` and the runner.
+
+Tests, in `tests/test_planning_worktrees.py`:
+
+- Rewrite `assert_conflict(ref)` as `assert_warning(ref, status)`. From the plan worktree, `chitty edit TASK-1 --note Draft` exits 0, its output contains `branch_change_warning(TaskId("TASK", 1), ref, status)`, and the note is committed on the plan branch. Use it in the four conflict tests: `test_main_conflict` (status `todo`), `test_sibling_rename_conflict` (`todo`), `test_ticket_deletion_conflict` (`None`), and `test_remote_only_conflict_and_negative_control` (`todo`). The negative control patches `_planning_conflict_warnings` to return `[]` and expects no `also changed on` in the output.
+- Add the same check for `chitty note TASK-1 Draft` and `chitty archive TASK-1` (after moving the ticket to `done` with `--human`, or as the existing archive test does) in `test_main_conflict`'s setup.
+- Property, with Hypothesis and `examples(50)`: for any ticket ID (`task_ids()` from `tests/test_property_ticket_source.py`), any ref from `refs/heads/<name>` or `refs/remotes/origin/<name>`, and any status from `chitty.model.STATUSES` or `None`, `branch_change_warning` starts with `<ID> also changed on <ref> (status there: ` and names the status, or `deleted` for `None`.
+
+Each rewritten test fails before the change, because the edit is refused.
+
+Out of scope: `main`, ticket branches (TASK-10040), MCP warnings (TASK-10034), and showing other branches' versions on `main` (TASK-603).
+
+## Acceptance Criteria
+
+- [ ] The four rewritten conflict tests and the `note` and `archive` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change (record it in a note); the negative control passes
+- [ ] The `branch_change_warning` property passes; `make check` passes
+
+## Notes
+
+Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading only `main`'s copy) contradicted the rule that `main` gets the fullest view. Ticket branches moved to TASK-10040; `main` is unchanged.
+
+## History
+
+- 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
+- 2026-11-22T22:53:28Z plucky-umber-wren: changed description, acceptance criteria
+- 2026-11-22T22:56:25Z plucky-umber-wren: changed description, acceptance criteria
+- 2026-11-22T22:57:16Z plucky-umber-wren: changed description, acceptance criteria
+- 2026-11-22T22:57:16Z plucky-umber-wren cold-read → todo
+- 2026-11-22T22:59:45Z zesty-ochre-adder todo → doing
+- 2026-11-22T23:02:17Z zesty-ochre-adder: changed owner, notes
+- 2026-11-22T23:02:17Z zesty-ochre-adder doing → planning
+- 2026-11-23T08:22:27Z plucky-umber-wren: changed description, acceptance criteria, notes
+- 2026-11-23T08:22:40Z plucky-umber-wren planning → cold-read
+- 2026-11-23T08:24:25Z plucky-umber-wren: changed notes
+- 2026-11-23T08:24:25Z plucky-umber-wren cold-read → planning
+- 2026-11-23T08:29:51Z plucky-umber-wren: changed notes
+- 2026-11-23T08:34:09Z plucky-umber-wren: changed notes
+- 2026-11-23T08:47:32Z plucky-umber-wren: changed title, dependencies, description
+- 2026-11-23T16:07:58Z youthful-quartz-zander: changed notes
+- 2026-11-25T20:44:53Z golden-coral-stoat: changed notes
+- 2026-11-25T22:59:40Z calm-ochre-quail: changed dependencies, notes
+- 2026-11-25T23:07:23Z calm-ochre-quail: changed notes
+- 2026-11-25T23:26:08Z calm-ochre-quail: replaced notes; changed title, dependencies, description, acceptance criteria
+- 2026-11-25T23:26:30Z calm-ochre-quail planning → cold-read
+- 2026-11-25T23:28:56Z calm-ochre-quail: changed description, acceptance criteria
+- 2026-11-25T23:28:56Z calm-ochre-quail cold-read → planning
+- 2026-11-25T23:29:01Z calm-ochre-quail planning → cold-read
+- 2026-11-25T23:29:17Z calm-ochre-quail: changed description
+- 2026-11-25T23:29:17Z calm-ochre-quail cold-read → planning
+- 2026-11-25T23:29:37Z calm-ochre-quail: changed description, acceptance criteria
+- 2026-11-25T23:29:47Z calm-ochre-quail: changed description
+- 2026-11-25T23:30:19Z calm-ochre-quail: changed description
+- 2026-11-25T23:30:27Z calm-ochre-quail planning → cold-read
+- 2026-11-25T23:31:50Z calm-ochre-quail: changed description, acceptance criteria
+- 2026-11-25T23:31:50Z calm-ochre-quail cold-read → todo
+- 2026-11-26T01:03:52Z witty-pearl-gannet todo → doing
+- 2026-11-26T01:08:02Z witty-pearl-gannet: wrote the plan
+- 2026-11-26T01:08:30Z witty-pearl-gannet: changed notes
+- 2026-11-26T01:15:30Z witty-pearl-gannet: changed notes
+- 2026-11-26T01:15:36Z witty-pearl-gannet: changed owner, notes
+- 2026-11-26T01:15:36Z witty-pearl-gannet doing → planning
+- 2026-11-26T18:00:56Z brisk-bronze-adder: changed notes
+- 2026-11-26T18:00:56Z brisk-bronze-adder planning → to-plan
+- 2026-11-26T18:01:06Z brisk-bronze-adder to-plan → planning
+- 2026-11-26T18:01:09Z brisk-bronze-adder: replaced notes; changed title, owner, dependencies, description, acceptance criteria; wrote the plan
+- 2026-11-26T18:01:09Z brisk-bronze-adder planning → cold-read
