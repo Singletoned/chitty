@@ -35,6 +35,10 @@ Before the fix, the focused creation test failed for both normal and random-ID c
 
 The first make check exposed three existing tests that create every status directly; updated their fixtures to preserve dropped-status coverage using valid creation followed by a status change.
 
+## Summary
+
+Refused dropped status before creating tickets, including random-ID contexts; retained backlog edit guard and updated existing all-status test fixtures. Both creation cases failed before the fix; make check passes.
+
 ## History
 
 - 2026-11-24T08:45:27Z sunny-hazel-gannet → planning
@@ -52,3 +56,4 @@ The first make check exposed three existing tests that create every status direc
 - 2026-11-26T22:31:34Z quick-ochre-dormouse: wrote the plan
 - 2026-11-26T22:31:58Z quick-ochre-dormouse: changed notes
 - 2026-11-26T22:37:18Z quick-ochre-dormouse: changed notes
+- 2026-11-26T22:41:39Z quick-ochre-dormouse: changed summary
