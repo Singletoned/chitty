@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: to-plan
+status: planning
 priority: high
 depends_on:
   - TASK-10027
@@ -88,3 +88,4 @@ Released 2026-11-26 for replanning with the person.
 - 2026-11-26T01:15:36Z witty-pearl-gannet doing → planning
 - 2026-11-26T18:00:56Z brisk-bronze-adder: changed notes
 - 2026-11-26T18:00:56Z brisk-bronze-adder planning → to-plan
+- 2026-11-26T18:01:06Z brisk-bronze-adder to-plan → planning
