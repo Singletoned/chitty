@@ -234,6 +234,49 @@ class TestListPerformance(RepoTestCase):
 
 
 class TestScanCounts(RepoTestCase):
+    def test_cat_file_runs_are_constant_in_branch_count(self):
+        counts = []
+        for branch_count in (1, 3):
+            root, _ = self._fixture(branch_count + 1)
+            for number in range(3, branch_count + 2):
+                worktree = self.tmp / f"wt-{branch_count}-{number}"
+                git(root, "worktree", "add", "-b", f"task-{number}", str(worktree), "main")
+                (worktree / f"chitty/tasks/TASK-{number}--ticket.md").write_text(
+                    ticket_text(f"Branch {number}")
+                )
+                git(worktree, "add", ".")
+                git(worktree, "commit", "-m", "branch copy")
+            trace = root / "trace.log"
+            environment = os.environ.copy()
+            environment.update(CHITTY_ACTOR="test-agent", GIT_TRACE=str(trace))
+            subprocess.run(
+                [sys.executable, "-c", "from chitty.cli import main; main()", "list"],
+                cwd=root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            counts.append(
+                sum(
+                    "trace: built-in: git cat-file" in line
+                    for line in trace.read_text().splitlines()
+                )
+            )
+        self.assertEqual(counts[0], counts[1], counts)
+
+    def test_other_ticket_branch_blob_need_not_be_utf8(self):
+        root, worktree = self._fixture(2)
+        (worktree / "chitty/tasks/TASK-1--ticket.md").write_bytes(b"\xff")
+        git(worktree, "add", ".")
+        git(worktree, "commit", "-m", "invalid unrelated blob")
+        repo = Repo.open(root)
+        first = repo.lookup(TaskId("TASK", 1))
+        second = repo.lookup(TaskId("TASK", 2))
+        assert first is not None and second is not None
+        self.assertEqual(first.task.frontmatter.title, "Ticket 1")
+        self.assertEqual(second.task.frontmatter.title, "Branch copy")
+
     def test_list_scans_are_constant_in_ticket_count(self):
         counts = [self._scans(n, LIST_SCRIPT)[0] for n in (2, 20)]
         self.assertEqual(counts[0], counts[1])
