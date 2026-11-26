@@ -1,6 +1,6 @@
 ---
 title: Check dependencies against the ticket index of `main` read once per command
-status: doing
+status: review
 priority: high
 created: 2026-11-26
 provisional: true
@@ -47,3 +47,4 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-26T23:06:39Z plucky-hazel-quail: wrote the plan
 - 2026-11-26T23:07:05Z plucky-hazel-quail: changed notes
 - 2026-11-26T23:11:57Z plucky-hazel-quail: changed summary
+- 2026-11-26T23:14:03Z plucky-hazel-quail doing → review
