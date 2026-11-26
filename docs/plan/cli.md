@@ -80,10 +80,11 @@ file holds the decisions behind them.
   context, keeps the slug, sets `moved_from`, and rewrites `depends_on` and
   `parent` references. No cross-repository move: `suggest` there, then
   `archive` here.
-- `renumber` without a path renumbers all provisional tickets on main or outside
-  Git. On a branch containing main's tip (including detached HEAD), it renumbers
-  only provisional tickets whose IDs have no file on main. It prints
-  `renumbered <old ID> -> <new ID> <path>`
+- `renumber` without a path first resolves shared IDs, keeping the file with the
+  earliest History transition (path breaks ties), then renumbers provisional
+  tickets, on a branch containing main's tip (or outside Git). On a branch it
+  renumbers only provisional tickets whose IDs have no file on main. It lists
+  ambiguous references once for review and prints `renumbered <old ID> -> <new ID> <path>`
   on stdout for each ticket. If there is nothing to renumber, it prints
   `nothing to renumber` on stderr; on a stale branch, it prints
   `rebase onto main first; nothing changed` on stderr. Both cases exit 0.
@@ -96,7 +97,8 @@ file holds the decisions behind them.
 - `renumber PATH` repairs two files sharing an ID, as a merge of two branches
   can leave. Such files collapse into one ticket for `show`, `edit` and
   `list`, so it takes a path. It refuses a path that is not a ticket in a
-  context, or whose ID no other file uses (`move` covers that).
+  context. A unique ID is renumbered on main in a sequential context, with
+  its references rewritten.
   - The file keeps its slug, gets a new ID by the context's allocation rules,
     and records `moved_from`.
   - References are never rewritten: a `depends_on` or `parent` naming a shared

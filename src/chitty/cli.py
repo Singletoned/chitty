@@ -1032,7 +1032,7 @@ def move(task_id: str, context: str, as_json: bool) -> None:
 @click.argument("path", type=click.Path(path_type=Path), required=False)
 @json_option
 def renumber(path: Path | None, as_json: bool) -> None:
-    """Renumber provisional tickets, or one of several files sharing an ID.
+    """Renumber shared and provisional IDs, or a ticket at PATH.
 
     PATH identifies a ticket. A unique ID is renumbered in a sequential context
     on a branch containing main (or outside Git); its references are rewritten.
@@ -1043,7 +1043,7 @@ def renumber(path: Path | None, as_json: bool) -> None:
     """
     if path is None:
         try:
-            result = _repo().renumber_provisional()
+            result, references = _repo().renumber_all()
         except ProvisionalOffMain:
             click.echo("rebase onto main first; nothing changed", err=True)
             if as_json:
@@ -1062,6 +1062,8 @@ def renumber(path: Path | None, as_json: bool) -> None:
                 f"renumbered {change.task.task.frontmatter.moved_from} -> "
                 f"{change.task.id} {change.task.path}"
             )
+        for old, reference in references:
+            click.echo(f"check reference to {old} in {reference.id} {reference.path}")
         return
     change, references = _repo().renumber(path)
     if as_json:
