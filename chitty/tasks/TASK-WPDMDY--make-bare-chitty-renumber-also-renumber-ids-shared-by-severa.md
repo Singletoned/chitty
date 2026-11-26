@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-26
@@ -36,3 +36,4 @@ Renumbering when a branch lands (TASK-V4NQEM, which also changes the off-`main` 
 - 2026-11-26T17:49:33Z calm-ochre-quail → backlog
 - 2026-11-26T17:49:46Z calm-ochre-quail: changed description, acceptance criteria
 - 2026-11-26T17:49:46Z calm-ochre-quail backlog → todo
+- 2026-11-26T18:10:59Z able-umber-falcon todo → doing
