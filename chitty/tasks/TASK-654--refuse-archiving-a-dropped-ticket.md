@@ -29,6 +29,10 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), `chitty add` (`TASK
 
 Add a shared dropped-status refusal at the archive boundaries, preserving restore; test both modes before fixing and pin bulk archive behavior, then run checks.
 
+## Notes
+
+Before the fix, the focused test failed in both modes: move archived the ticket and delete reported not done.
+
 ## History
 
 - 2026-11-24T08:45:30Z sunny-hazel-gannet → planning
@@ -44,3 +48,4 @@ Add a shared dropped-status refusal at the archive boundaries, preserving restor
 - 2026-11-26T19:05:43Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:48:45Z intrepid-fawn-falcon todo → doing
 - 2026-11-26T22:52:46Z intrepid-fawn-falcon: wrote the plan
+- 2026-11-26T22:53:18Z intrepid-fawn-falcon: changed notes
