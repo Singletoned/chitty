@@ -26,9 +26,14 @@ Out of scope: reading ticket-branch blobs and the Git calls in source selection 
 - [ ] `git.main_files`, `Repo._main_files_for` and `Repo._main_files` are gone. Regression tests (these already pass): `test_dependency_check_parses_only_the_dependency`, `test_malformed_other_ticket_on_main_does_not_break_a_dependency`, `test_unmerged_archive_does_not_complete_dependency` and `test_todo_dependency_must_be_done_on_main` in `tests/test_next.py`
 - [ ] `make check` passes
 
+## Plan
+
+Add and verify a failing dependency-scaling test, then use the existing per-repository main-ref index for dependency and action checks, remove obsolete Git caching, and run formatting and checks.
+
 ## History
 
 - 2026-11-26T21:56:46Z youthful-lilac-heron → cold-read
 - 2026-11-26T22:00:57Z youthful-lilac-heron: changed description, acceptance criteria
 - 2026-11-26T22:01:22Z youthful-lilac-heron cold-read → todo
 - 2026-11-26T23:02:57Z plucky-hazel-quail todo → doing
+- 2026-11-26T23:06:39Z plucky-hazel-quail: wrote the plan
