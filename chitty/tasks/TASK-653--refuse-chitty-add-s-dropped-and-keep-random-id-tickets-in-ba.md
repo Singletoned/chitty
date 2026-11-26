@@ -33,6 +33,8 @@ Add CLI tests for both refused creations and the random-ID edit guard, confirm c
 
 Before the fix, the focused creation test failed for both normal and random-ID contexts: both commands created a ticket instead of refusing. The edit regression passed.
 
+The first make check exposed three existing tests that create every status directly; updated their fixtures to preserve dropped-status coverage using valid creation followed by a status change.
+
 ## History
 
 - 2026-11-24T08:45:27Z sunny-hazel-gannet → planning
@@ -49,3 +51,4 @@ Before the fix, the focused creation test failed for both normal and random-ID c
 - 2026-11-26T22:25:59Z quick-ochre-dormouse todo → doing
 - 2026-11-26T22:31:34Z quick-ochre-dormouse: wrote the plan
 - 2026-11-26T22:31:58Z quick-ochre-dormouse: changed notes
+- 2026-11-26T22:37:18Z quick-ochre-dormouse: changed notes
