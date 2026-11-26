@@ -35,6 +35,10 @@ Renumbering when a branch lands (TASK-V4NQEM, which also changes the off-`main` 
 
 Extract the branch guard, scan each context for shared IDs and retain the earliest History transition, renumber the remaining paths before provisional tickets, and combine reporting. Add failing-first CLI coverage for duplicates, ordering, references and off-main behavior; update help and design notes, then run checks.
 
+## Notes
+
+Failing-first: .venv/bin/pytest tests/test_renumber.py::TestRenumberAll -q fails because bare renumber leaves the shared ID untouched. Decided: the provisional fixture receives TASK-25 and subsequent allocations start at TASK-26, because the shared TASK-24 already reserves its number.
+
 ## History
 
 - 2026-11-26T17:49:33Z calm-ochre-quail → backlog
@@ -42,3 +46,4 @@ Extract the branch guard, scan each context for shared IDs and retain the earlie
 - 2026-11-26T17:49:46Z calm-ochre-quail backlog → todo
 - 2026-11-26T18:10:59Z able-umber-falcon todo → doing
 - 2026-11-26T18:19:46Z able-umber-falcon: wrote the plan
+- 2026-11-26T18:20:39Z able-umber-falcon: changed notes
