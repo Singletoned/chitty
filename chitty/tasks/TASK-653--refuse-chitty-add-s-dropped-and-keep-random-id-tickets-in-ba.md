@@ -35,6 +35,8 @@ Before the fix, the focused creation test failed for both normal and random-ID c
 
 The first make check exposed three existing tests that create every status directly; updated their fixtures to preserve dropped-status coverage using valid creation followed by a status change.
 
+Review check first failed on unrelated timeout descendant cleanup test; the immediately preceding full make check passed. Reported the intermittent failure as a suggestion.
+
 ## Summary
 
 Refused dropped status before creating tickets, including random-ID contexts; retained backlog edit guard and updated existing all-status test fixtures. Both creation cases failed before the fix; make check passes.
@@ -57,3 +59,4 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-26T22:31:58Z quick-ochre-dormouse: changed notes
 - 2026-11-26T22:37:18Z quick-ochre-dormouse: changed notes
 - 2026-11-26T22:41:39Z quick-ochre-dormouse: changed summary
+- 2026-11-26T22:44:58Z quick-ochre-dormouse: changed notes
