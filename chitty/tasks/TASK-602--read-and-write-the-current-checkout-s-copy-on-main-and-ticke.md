@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: todo
+status: doing
 priority: high
 depends_on:
   - TASK-10027
@@ -64,3 +64,4 @@ Out of scope: warnings in MCP results (a follow-up); marking such tickets in `ch
 - 2026-11-25T23:30:27Z calm-ochre-quail planning → cold-read
 - 2026-11-25T23:31:50Z calm-ochre-quail: changed description, acceptance criteria
 - 2026-11-25T23:31:50Z calm-ochre-quail cold-read → todo
+- 2026-11-26T01:03:52Z witty-pearl-gannet todo → doing
