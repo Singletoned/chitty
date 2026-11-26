@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: review
+status: done
 labels:
   - needs-minor
 priority: high
@@ -33,8 +33,8 @@ Out of scope: `chitty add -s dropped` (`TASK-653`), archiving (`TASK-654`), depe
 
 ## Acceptance Criteria
 
-- [ ] From each of `backlog`, `planning`, `cold-read`, `todo`, `doing`, `blocked`, `error` and `review`, `-s dropped --summary "Superseded by TASK-2."` exits 0 and the file has `status: dropped` and that Summary; from `done` it is refused with its message and the file is byte-identical; the `done` case fails before the change
-- [ ] Each Summary refusal listed in the Description gives `dropping TASK-1 needs a --summary saying why` and a byte-identical file, and fails before the change; `make check` passes
+- [x] From each of `backlog`, `planning`, `cold-read`, `todo`, `doing`, `blocked`, `error` and `review`, `-s dropped --summary "Superseded by TASK-2."` exits 0 and the file has `status: dropped` and that Summary; from `done` it is refused with its message and the file is byte-identical; the `done` case fails before the change
+- [x] Each Summary refusal listed in the Description gives `dropping TASK-1 needs a --summary saying why` and a byte-identical file, and fails before the change; `make check` passes
 
 ## Plan
 
@@ -43,6 +43,10 @@ Add CLI regression cases for all allowed source statuses and each refusal, verif
 ## Notes
 
 Before the fix, pytest tests/test_status_dropped.py failed for the done case and all six summary refusal cases: each edit incorrectly exited 0.
+
+Reviewed:
+1: pass - make check passes; tests/test_status_dropped.py covers each source status and the done refusal with unchanged bytes. On merge-base with branch tests applied, python -m pytest tests/test_status_dropped.py -q fails the done test: expected exit 1, got 0.
+2: pass - make check passes (1298 tests); the six summary refusal subtests check the message and unchanged bytes. On merge-base with branch tests applied, python -m pytest tests/test_status_dropped.py -q fails all six subtests: expected exit 1, got 0.
 
 ## Summary
 
@@ -64,3 +68,5 @@ Dropping now requires a nonblank Summary and cannot follow done; CLI regression 
 - 2026-11-26T22:18:31Z brisk-amber-toad: changed notes
 - 2026-11-26T22:21:59Z brisk-amber-toad: changed summary
 - 2026-11-26T22:24:47Z brisk-amber-toad doing → review
+- 2026-11-26T22:35:56Z rosy-coral-dormouse: changed notes; ticked acceptance criteria
+- 2026-11-26T22:35:56Z rosy-coral-dormouse review → done
