@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-599
@@ -22,8 +22,8 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), `chitty add` (`TASK
 
 ## Acceptance Criteria
 
-- [ ] `chitty archive TASK-1` on a `dropped` ticket is refused with `TASK-1 is dropped; dropped tickets are kept visible and cannot be archived`, the file byte-identical and still in `chitty/tasks/`, with `archive = "move"` and with `archive = "delete"`; both fail before the change
-- [ ] Regression tests: `chitty archive` with no ID archives a `done` ticket and leaves a `dropped` one in `chitty/tasks/`; `make check` passes
+- [x] `chitty archive TASK-1` on a `dropped` ticket is refused with `TASK-1 is dropped; dropped tickets are kept visible and cannot be archived`, the file byte-identical and still in `chitty/tasks/`, with `archive = "move"` and with `archive = "delete"`; both fail before the change
+- [x] Regression tests: `chitty archive` with no ID archives a `done` ticket and leaves a `dropped` one in `chitty/tasks/`; `make check` passes
 
 ## Plan
 
@@ -34,6 +34,10 @@ Add a shared dropped-status refusal at the archive boundaries, preserving restor
 Before the fix, the focused test failed in both modes: move archived the ticket and delete reported not done.
 
 The cleanup regression fixture archived every status, so it now constructs a previously archived dropped ticket directly; cleanup coverage remains intact.
+
+Reviewed: implementation and complete diff checked.
+1: pass - focused test passes in make check; applied test to merge base and ran pytest with PYTHONPATH pointing to its src: delete failed with not done, move failed because archive succeeded. Restore test also passes.
+2: pass - test_archive_all_done_tasks verifies done tickets archived and dropped file unchanged; make check passed (1298 tests, 686 subtests).
 
 ## Summary
 
@@ -57,3 +61,5 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-26T22:53:18Z intrepid-fawn-falcon: changed notes
 - 2026-11-26T22:59:30Z intrepid-fawn-falcon: changed notes, summary
 - 2026-11-26T23:01:42Z intrepid-fawn-falcon doing → review
+- 2026-11-26T23:07:59Z able-hazel-toad: changed notes; ticked acceptance criteria
+- 2026-11-26T23:07:59Z able-hazel-toad review → done
