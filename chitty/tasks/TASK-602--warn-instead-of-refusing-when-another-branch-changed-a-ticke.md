@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: cold-read
+status: planning
 priority: high
 created: 2026-11-22
 ---
@@ -83,3 +83,4 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 - 2026-11-26T18:01:06Z brisk-bronze-adder to-plan → planning
 - 2026-11-26T18:01:09Z brisk-bronze-adder: replaced notes; changed title, owner, dependencies, description, acceptance criteria; wrote the plan
 - 2026-11-26T18:01:09Z brisk-bronze-adder planning → cold-read
+- 2026-11-26T18:03:35Z brisk-bronze-adder cold-read → planning
