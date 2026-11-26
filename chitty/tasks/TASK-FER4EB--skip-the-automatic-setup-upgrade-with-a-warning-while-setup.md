@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: done
+status: error
 labels:
   - bug
 depends_on:
@@ -46,6 +46,16 @@ Failing-first: with store.py from the merge base, all 15 dirty subsets and the u
 Reviewed: implementation and tests meet the criteria.
 1: pass - make check passes all subsets and untracked case; copying the tests into a temporary merge-base worktree and running python -m pytest -q tests/test_setup_upgrade_dirty.py produced 15 subtest failures and one untracked failure, all due to the missing warning.
 2: pass - make check passed (1300 tests); the clean, unrelated-file, and refresh regressions passed. grep -n _dirty_setup_files src/chitty/store.py shows calls at lines 873 and 899.
+
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-fer4eb`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-fer4eb or the main checkout before retrying.
+```
 
 ## Summary
 
@@ -363,3 +373,5 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-26T21:58:52Z honest-coral-otter doing → review
 - 2026-11-26T22:08:19Z vivid-maroon-urchin: changed notes; ticked acceptance criteria
 - 2026-11-26T22:08:19Z vivid-maroon-urchin review → done
+- 2026-11-26T22:12:03Z vivid-maroon-urchin: changed notes
+- 2026-11-26T22:12:03Z vivid-maroon-urchin done → error
