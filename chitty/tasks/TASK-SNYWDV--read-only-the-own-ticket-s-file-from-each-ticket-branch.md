@@ -33,6 +33,10 @@ Before the fix, the new trace test failed with 2 versus 4 cat-file runs, and the
 
 The removed files_at also had direct tests in tests/test_git.py; updating them to exercise tree entries and batched blob reading preserves coverage.
 
+## Summary
+
+Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
+
 ## History
 
 - 2026-11-26T21:57:05Z youthful-lilac-heron → cold-read
@@ -43,3 +47,4 @@ The removed files_at also had direct tests in tests/test_git.py; updating them t
 - 2026-11-26T23:36:37Z golden-khaki-vole: wrote the plan
 - 2026-11-26T23:37:07Z golden-khaki-vole: changed notes
 - 2026-11-26T23:38:03Z golden-khaki-vole: changed notes
+- 2026-11-26T23:43:56Z golden-khaki-vole: changed summary
