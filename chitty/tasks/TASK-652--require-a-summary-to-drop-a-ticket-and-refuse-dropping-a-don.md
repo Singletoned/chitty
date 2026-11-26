@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: todo
+status: doing
 labels:
   - needs-minor
 priority: high
@@ -47,3 +47,4 @@ Out of scope: `chitty add -s dropped` (`TASK-653`), archiving (`TASK-654`), depe
 - 2026-11-26T18:59:41Z zesty-ginger-newt planning → cold-read
 - 2026-11-26T19:01:58Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:02:14Z zesty-ginger-newt planning → todo
+- 2026-11-26T22:14:15Z brisk-amber-toad todo → doing
