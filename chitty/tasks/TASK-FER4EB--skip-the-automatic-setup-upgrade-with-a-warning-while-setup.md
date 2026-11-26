@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -32,8 +32,8 @@ Out of scope: `chitty init`; `CLAUDE.md` (a symlink `init_repo` manages); linked
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_setup_upgrade_dirty.py`, every non-empty subset case and the untracked `pyproject.toml` case pass, and fail on the merge base with `main` (no warning, an upgrade commit is made)
-- [ ] Regression tests: the empty subset, unrelated `NOTES.md` and `refresh_setup` message cases pass; `grep -n _dirty_setup_files src/chitty/store.py` shows a call in `_prepare_write` and one in `refresh_setup`; `make check` passes
+- [x] In `tests/test_setup_upgrade_dirty.py`, every non-empty subset case and the untracked `pyproject.toml` case pass, and fail on the merge base with `main` (no warning, an upgrade commit is made)
+- [x] Regression tests: the empty subset, unrelated `NOTES.md` and `refresh_setup` message cases pass; `grep -n _dirty_setup_files src/chitty/store.py` shows a call in `_prepare_write` and one in `refresh_setup`; `make check` passes
 
 ## Plan
 
@@ -42,6 +42,10 @@ Add isolated Git repository tests for all dirty setup subsets and regressions, v
 ## Notes
 
 Failing-first: with store.py from the merge base, all 15 dirty subsets and the untracked case failed on the missing warning; restoring the branch version passes all cases. make check passes.
+
+Reviewed: implementation and tests meet the criteria.
+1: pass - make check passes all subsets and untracked case; copying the tests into a temporary merge-base worktree and running python -m pytest -q tests/test_setup_upgrade_dirty.py produced 15 subtest failures and one untracked failure, all due to the missing warning.
+2: pass - make check passed (1300 tests); the clean, unrelated-file, and refresh regressions passed. grep -n _dirty_setup_files src/chitty/store.py shows calls at lines 873 and 899.
 
 ## Summary
 
@@ -357,3 +361,5 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-26T21:49:27Z honest-coral-otter: wrote the plan
 - 2026-11-26T21:55:34Z honest-coral-otter: changed notes, summary
 - 2026-11-26T21:58:52Z honest-coral-otter doing → review
+- 2026-11-26T22:08:19Z vivid-maroon-urchin: changed notes; ticked acceptance criteria
+- 2026-11-26T22:08:19Z vivid-maroon-urchin review → done
