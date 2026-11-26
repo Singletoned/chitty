@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: doing
+status: review
 labels:
   - bug
 depends_on:
@@ -356,3 +356,4 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-26T21:44:56Z honest-coral-otter todo → doing
 - 2026-11-26T21:49:27Z honest-coral-otter: wrote the plan
 - 2026-11-26T21:55:34Z honest-coral-otter: changed notes, summary
+- 2026-11-26T21:58:52Z honest-coral-otter doing → review
