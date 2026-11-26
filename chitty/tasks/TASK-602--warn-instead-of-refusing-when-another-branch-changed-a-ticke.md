@@ -44,6 +44,10 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 
 Before the fix, the four rewritten conflict tests and the note, archive, and cold-read subtests all failed with planning edit conflict refusals (pytest tests/test_planning_worktrees.py).
 
+## Summary
+
+Planning-branch edits, notes and archives now proceed with ordered warnings describing changed refs and their ticket statuses. Check warnings remain alongside branch warnings; MCP results remain unchanged. The requested conflict scenarios and negative control pass, and make check passed.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -95,3 +99,4 @@ Before the fix, the four rewritten conflict tests and the note, archive, and col
 - 2026-11-26T22:00:29Z youthful-quartz-falcon todo → doing
 - 2026-11-26T22:03:47Z youthful-quartz-falcon: wrote the plan
 - 2026-11-26T22:04:46Z youthful-quartz-falcon: changed notes
+- 2026-11-26T22:09:50Z youthful-quartz-falcon: changed summary
