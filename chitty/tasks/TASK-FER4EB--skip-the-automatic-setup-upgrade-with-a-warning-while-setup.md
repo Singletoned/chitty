@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: cold-read
 labels:
   - bug
 depends_on:
@@ -346,3 +346,4 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-26T19:03:47Z zesty-ginger-newt planning → to-plan
 - 2026-11-26T19:04:08Z zesty-ginger-newt: replaced notes; changed description, acceptance criteria
 - 2026-11-26T19:04:08Z zesty-ginger-newt to-plan → planning
+- 2026-11-26T19:04:29Z zesty-ginger-newt planning → cold-read
