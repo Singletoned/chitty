@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: doing
+status: review
 priority: high
 created: 2026-11-26
 provisional: true
@@ -48,3 +48,4 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-26T23:37:07Z golden-khaki-vole: changed notes
 - 2026-11-26T23:38:03Z golden-khaki-vole: changed notes
 - 2026-11-26T23:43:56Z golden-khaki-vole: changed summary
+- 2026-11-26T23:45:54Z golden-khaki-vole doing → review
