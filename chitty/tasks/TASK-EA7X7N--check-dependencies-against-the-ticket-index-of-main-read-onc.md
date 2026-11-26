@@ -1,6 +1,6 @@
 ---
 title: Check dependencies against the ticket index of `main` read once per command
-status: done
+status: error
 priority: high
 created: 2026-11-26
 provisional: true
@@ -39,6 +39,16 @@ Reviewed: implementation and complete diff checked.
 2: pass - removed symbols verified with rg; all four regression tests pass in make check.
 3: pass - make check passed: 1297 tests and 684 subtests.
 
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-ea7x7n`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-ea7x7n or the main checkout before retrying.
+```
+
 ## Summary
 
 Dependency checks use the cached main-ref ticket index; removed redundant Git reads and added a scaling regression test. The new test failed before the fix (210 versus 3240 parses); make check passes.
@@ -55,3 +65,5 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-26T23:14:03Z plucky-hazel-quail doing → review
 - 2026-11-26T23:20:27Z plucky-maroon-falcon: changed notes; ticked acceptance criteria
 - 2026-11-26T23:20:27Z plucky-maroon-falcon review → done
+- 2026-11-26T23:24:06Z plucky-maroon-falcon: changed notes
+- 2026-11-26T23:24:06Z plucky-maroon-falcon done → error
