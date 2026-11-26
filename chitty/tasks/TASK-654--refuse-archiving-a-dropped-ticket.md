@@ -33,6 +33,12 @@ Add a shared dropped-status refusal at the archive boundaries, preserving restor
 
 Before the fix, the focused test failed in both modes: move archived the ticket and delete reported not done.
 
+The cleanup regression fixture archived every status, so it now constructs a previously archived dropped ticket directly; cleanup coverage remains intact.
+
+## Summary
+
+Refuse archiving dropped tickets in move and delete modes; preserve restoration and bulk archive behavior. Focused tests failed in both modes before the fix; make check passes.
+
 ## History
 
 - 2026-11-24T08:45:30Z sunny-hazel-gannet → planning
@@ -49,3 +55,4 @@ Before the fix, the focused test failed in both modes: move archived the ticket 
 - 2026-11-26T22:48:45Z intrepid-fawn-falcon todo → doing
 - 2026-11-26T22:52:46Z intrepid-fawn-falcon: wrote the plan
 - 2026-11-26T22:53:18Z intrepid-fawn-falcon: changed notes
+- 2026-11-26T22:59:30Z intrepid-fawn-falcon: changed notes, summary
