@@ -34,6 +34,10 @@ Add and verify a failing dependency-scaling test, then use the existing per-repo
 
 Scaling test fails before the fix: 210 filename parses for 10 tickets and 3240 for 40, exceeding the 8x bound.
 
+## Summary
+
+Dependency checks use the cached main-ref ticket index; removed redundant Git reads and added a scaling regression test. The new test failed before the fix (210 versus 3240 parses); make check passes.
+
 ## History
 
 - 2026-11-26T21:56:46Z youthful-lilac-heron → cold-read
@@ -42,3 +46,4 @@ Scaling test fails before the fix: 210 filename parses for 10 tickets and 3240 f
 - 2026-11-26T23:02:57Z plucky-hazel-quail todo → doing
 - 2026-11-26T23:06:39Z plucky-hazel-quail: wrote the plan
 - 2026-11-26T23:07:05Z plucky-hazel-quail: changed notes
+- 2026-11-26T23:11:57Z plucky-hazel-quail: changed summary
