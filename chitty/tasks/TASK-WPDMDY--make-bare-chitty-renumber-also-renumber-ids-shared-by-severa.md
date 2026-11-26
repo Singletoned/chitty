@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-26
@@ -39,6 +39,10 @@ Extract the branch guard, scan each context for shared IDs and retain the earlie
 
 Failing-first: .venv/bin/pytest tests/test_renumber.py::TestRenumberAll -q fails because bare renumber leaves the shared ID untouched. Decided: the provisional fixture receives TASK-25 and subsequent allocations start at TASK-26, because the shared TASK-24 already reserves its number.
 
+Reviewed: implementation and complete diff checked.
+1: pass - TestRenumberAll.test_shared_and_provisional passes in make check; applying the test to the merge base and running pytest tests/test_renumber.py::TestRenumberAll -q fails because the shared ID is not renumbered.
+2: pass - TestRenumberAll.test_stale_branch_does_not_touch_shared_files and existing renumber tests pass in make check; make check passed (1298 tests, 684 subtests).
+
 ## Summary
 
 Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
@@ -53,3 +57,5 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-26T18:20:39Z able-umber-falcon: changed notes
 - 2026-11-26T18:34:31Z able-umber-falcon: changed summary
 - 2026-11-26T18:36:53Z able-umber-falcon doing → review
+- 2026-11-26T19:00:06Z golden-violet-vole: changed notes
+- 2026-11-26T19:00:06Z golden-violet-vole review → done
