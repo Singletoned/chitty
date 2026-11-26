@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: done
+status: error
 labels:
   - bug
 created: 2026-11-26
@@ -43,6 +43,16 @@ Reviewed: implementation and complete diff checked.
 1: pass - TestRenumberAll.test_shared_and_provisional passes in make check; applying the test to the merge base and running pytest tests/test_renumber.py::TestRenumberAll -q fails because the shared ID is not renumbered.
 2: pass - TestRenumberAll.test_stale_branch_does_not_touch_shared_files and existing renumber tests pass in make check; make check passed (1298 tests, 684 subtests).
 
+Runner error (landing): cannot renumber TASK-YST8KG: TASK-660 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-wpdmdy`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-wpdmdy or the main checkout before retrying.
+```
+
 ## Summary
 
 Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
@@ -59,3 +69,5 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-26T18:36:53Z able-umber-falcon doing → review
 - 2026-11-26T19:00:06Z golden-violet-vole: changed notes
 - 2026-11-26T19:00:06Z golden-violet-vole review → done
+- 2026-11-26T19:07:53Z golden-violet-vole: changed notes
+- 2026-11-26T19:07:53Z golden-violet-vole done → error
