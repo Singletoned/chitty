@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-26
@@ -52,3 +52,4 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-26T18:19:46Z able-umber-falcon: wrote the plan
 - 2026-11-26T18:20:39Z able-umber-falcon: changed notes
 - 2026-11-26T18:34:31Z able-umber-falcon: changed summary
+- 2026-11-26T18:36:53Z able-umber-falcon doing → review
