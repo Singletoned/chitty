@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: doing
+status: review
 priority: high
 created: 2026-11-22
 ---
@@ -100,3 +100,4 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-26T22:03:47Z youthful-quartz-falcon: wrote the plan
 - 2026-11-26T22:04:46Z youthful-quartz-falcon: changed notes
 - 2026-11-26T22:09:50Z youthful-quartz-falcon: changed summary
+- 2026-11-26T22:13:02Z youthful-quartz-falcon doing → review
