@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: todo
+status: doing
 priority: high
 created: 2026-11-26
 provisional: true
@@ -29,3 +29,4 @@ Out of scope: the per-branch ancestry and diff calls in `_choose_source` (TASK-6
 - 2026-11-26T22:00:23Z youthful-lilac-heron: changed description, acceptance criteria
 - 2026-11-26T22:03:06Z youthful-lilac-heron: changed description, acceptance criteria
 - 2026-11-26T22:03:06Z youthful-lilac-heron cold-read → todo
+- 2026-11-26T23:32:12Z golden-khaki-vole todo → doing
