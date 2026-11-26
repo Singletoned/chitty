@@ -1,6 +1,6 @@
 ---
 title: Refuse `chitty add -s dropped`, and keep random-ID tickets in `backlog`
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-599
@@ -22,8 +22,8 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), archiving (`TASK-65
 
 ## Acceptance Criteria
 
-- [ ] `chitty add T -d x -s dropped` and `chitty add Idea -c backlog -s dropped` are each refused with `create the ticket, then drop it with chitty edit -s dropped --summary` and create no file; both fail before the change
-- [ ] Regression tests: `chitty edit <id> -s dropped --summary x` on a `backlog`-context ticket is refused with a message containing `chitty move <id> tasks` and a byte-identical file; `make check` passes
+- [x] `chitty add T -d x -s dropped` and `chitty add Idea -c backlog -s dropped` are each refused with `create the ticket, then drop it with chitty edit -s dropped --summary` and create no file; both fail before the change
+- [x] Regression tests: `chitty edit <id> -s dropped --summary x` on a `backlog`-context ticket is refused with a message containing `chitty move <id> tasks` and a byte-identical file; `make check` passes
 
 ## Plan
 
@@ -36,6 +36,10 @@ Before the fix, the focused creation test failed for both normal and random-ID c
 The first make check exposed three existing tests that create every status directly; updated their fixtures to preserve dropped-status coverage using valid creation followed by a status change.
 
 Review check first failed on unrelated timeout descendant cleanup test; the immediately preceding full make check passed. Reported the intermittent failure as a suggestion.
+
+Reviewed: implementation and complete diff checked.
+1: pass - creation tests pass in make check; at merge base both subtests failed with exit code 0 and created TASK and BACKLOG files when refusal was expected.
+2: pass - backlog edit regression verifies the move message and identical bytes; make check passed (1298 tests).
 
 ## Summary
 
@@ -61,3 +65,5 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-26T22:41:39Z quick-ochre-dormouse: changed summary
 - 2026-11-26T22:44:58Z quick-ochre-dormouse: changed notes
 - 2026-11-26T22:47:30Z quick-ochre-dormouse doing → review
+- 2026-11-26T22:54:19Z golden-teal-raven: changed notes; ticked acceptance criteria
+- 2026-11-26T22:54:19Z golden-teal-raven review → done
