@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: planning
+status: cold-read
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -62,3 +62,4 @@ Partial, uncommitted work is in this worktree: `store.py` and the two caller upd
 - 2026-11-24T09:33:51Z honest-coral-dormouse doing → error
 - 2026-11-26T11:24:28Z brisk-bronze-adder: replaced notes; changed description
 - 2026-11-26T11:24:28Z brisk-bronze-adder error → planning
+- 2026-11-26T11:25:09Z brisk-bronze-adder planning → cold-read
