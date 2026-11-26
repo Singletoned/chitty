@@ -518,41 +518,6 @@ def paths_differ(root: Path, first: str, second: str, paths: Sequence[Path]) -> 
     )
 
 
-def main_files(
-    root: Path, branch: str, directories: Sequence[Path]
-) -> list[tuple[Path, str]] | None:
-    """Read files below ``directories`` from the local integration branch.
-
-    ``None`` means that the repository is outside Git or has no local branch,
-    allowing callers to retain their non-Git behavior.
-    """
-    if not is_repository(root) or not has_local_branch(root, branch):
-        return None
-    entries: list[tuple[Path, str]] = []
-    objects: list[tuple[str, Path]] = []
-    seen: set[Path] = set()
-    for directory in directories:
-        output = _git(
-            root, "ls-tree", "-r", "--full-tree", f"refs/heads/{branch}", "--", str(directory)
-        )
-        for line in output.splitlines():
-            metadata, _, filename = line.partition("\t")
-            parts = metadata.split()
-            if len(parts) != 3 or parts[1] != "blob":
-                continue
-            path = Path(filename)
-            if path in seen:
-                continue
-            seen.add(path)
-            objects.append((f"refs/heads/{branch}:{path}", path))
-    contents = _read_blobs(root, objects)
-    for object_id, path in objects:
-        result = contents.get((object_id, path))
-        if result is not None:
-            entries.append((path, result[1]))
-    return entries
-
-
 def repository_answer(
     command: Sequence[str], directory: Path, returncode: int, stdout: str, stderr: str
 ) -> bool:

@@ -337,7 +337,6 @@ class Repo:
         self._main_tip_value: str | None = None
         self._branch_tips_value: dict[str, str] | None = None
         self._main_branch_value: str | None = None
-        self._main_files: dict[tuple[str, tuple[Path, ...]], list[tuple[Path, str]] | None] = {}
 
     @classmethod
     def open(cls, root: Path) -> "Repo":
@@ -500,14 +499,6 @@ class Repo:
                 self._main_branch_value = self.config.main_branch
         return self._main_branch_value
 
-    def _main_files_for(
-        self, branch: str, directories: tuple[Path, ...]
-    ) -> list[tuple[Path, str]] | None:
-        key = (branch, directories)
-        if key not in self._main_files:
-            self._main_files[key] = git.main_files(self.root, branch, directories)
-        return self._main_files[key]
-
     def _invalidate(self) -> None:
         self._discovered_contexts = None
         self._ticket_ids = None
@@ -523,7 +514,6 @@ class Repo:
         self._main_tip_value = None
         self._branch_tips_value = None
         self._main_branch_value = None
-        self._main_files.clear()
 
     def source_of(self, task_id: TaskId) -> str | None:
         """Return the short ref selected for a ticket, or None for the working tree."""
@@ -2647,9 +2637,9 @@ def _ticket_action(
                 dependency = repo.find(dependency_id)
             except ChittyError as error:
                 main_branch = repo._main_branch()  # pyright: ignore[reportPrivateUsage]
-                if repo._main_files_for(  # pyright: ignore[reportPrivateUsage]
-                    main_branch, ()
-                ) is None or ("used by more than one file" not in str(error)):
+                if f"refs/heads/{main_branch}" not in repo._ref_files() or (  # pyright: ignore[reportPrivateUsage]
+                    "used by more than one file" not in str(error)
+                ):
                     raise ChittyError(f"{stored.id} depends on {reference}: {error}") from None
                 dependency = None
             dependencies.append((dependency_id, dependency))
@@ -2664,28 +2654,17 @@ def _ticket_action(
 
 def _dependency_is_done(repo: Repo, dependency_id: TaskId, dependency: StoredTask | None) -> bool:
     """Whether a dependency is complete on the ref used to create worktrees."""
-    context = repo.context_of(dependency_id)
     main_branch = repo._main_branch()  # pyright: ignore[reportPrivateUsage]
-    directories = (
-        context.directory.relative_to(repo.root),
-        context.archive_directory.relative_to(repo.root),
-    )
-    main_files = repo._main_files_for(  # pyright: ignore[reportPrivateUsage]
-        main_branch, directories
-    )
-    if main_files is None:
+    main_ref = f"refs/heads/{main_branch}"
+    if main_ref not in repo._ref_files():  # pyright: ignore[reportPrivateUsage]
         assert dependency is not None
         return dependency.archived or dependency.task.frontmatter.status == "done"
 
     matches: list[tuple[bool, Path, Task]] = []
-    for path, content in main_files:
+    for path, content in repo._ref_ticket_files(main_ref, dependency_id):  # pyright: ignore[reportPrivateUsage]
         try:
-            task_id, _ = ids.parse_filename(path.name)
-            # Parse only the dependency's file: other tickets cannot change the answer.
-            if task_id != dependency_id:
-                continue
             task = parse(content)
-        except (ids.IdError, TaskError) as error:
+        except TaskError as error:
             raise ChittyError(f"refs/heads/{main_branch}:{path}: {error}") from None
         matches.append((path.parent.name == ARCHIVE_DIR, path, task))
     if not matches:

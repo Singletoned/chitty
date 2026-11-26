@@ -85,6 +85,42 @@ def write_ticket_dirs(root: Path) -> None:
 
 
 class TestListPerformance(RepoTestCase):
+    def test_dependency_filename_parsing_scales_linearly(self):
+        counts = [self._dependency_parse_count(n) for n in (10, 40)]
+        self.assertLessEqual(counts[1], 8 * counts[0], counts)
+
+    def _dependency_parse_count(self, n: int) -> int:
+        root = self.tmp / f"dependencies-{n}"
+        root.mkdir()
+        write_ticket_dirs(root)
+        tasks = root / "chitty/tasks"
+        for number in range(1, n + 1):
+            dependencies = [] if number == 1 else ["TASK-1"]
+            (tasks / f"TASK-{number}--task.md").write_text(
+                self._task(f"Task {number}", "todo", dependencies)
+            )
+        git(root, "init", "-b", "main")
+        git(root, "add", ".")
+        git(root, "commit", "-m", "setup")
+        script = (
+            "import chitty.ids as ids\n"
+            "calls = []\n"
+            "original = ids.parse_filename\n"
+            "def counting(*args, **kwargs):\n"
+            "    calls.append(1)\n"
+            "    return original(*args, **kwargs)\n"
+            "ids.parse_filename = counting\n"
+            "from chitty.cli import cli\n"
+            "import io, contextlib\n"
+            "with contextlib.redirect_stdout(io.StringIO()):\n"
+            "    cli(['list'], standalone_mode=False)\n"
+            "print(len(calls))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script], cwd=root, capture_output=True, text=True, check=True
+        )
+        return int(result.stdout.strip())
+
     def test_list_git_trace_is_constant_in_task_count(self):
         counts = [self._list_git_calls(task_count) for task_count in (2, 10)]
         self.assertEqual(counts[0], counts[1])
