@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: doing
+status: review
 priority: high
 depends_on:
   - TASK-599
@@ -56,3 +56,4 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-26T22:52:46Z intrepid-fawn-falcon: wrote the plan
 - 2026-11-26T22:53:18Z intrepid-fawn-falcon: changed notes
 - 2026-11-26T22:59:30Z intrepid-fawn-falcon: changed notes, summary
+- 2026-11-26T23:01:42Z intrepid-fawn-falcon doing → review
