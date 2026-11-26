@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: doing
+status: error
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -36,6 +36,10 @@ Tests, added to the existing `tests/test_init_workflow.py` (beside `config_cases
 
 Partial, uncommitted work is in this worktree. Keep the caller updates. Fix two things before going on: the regex in `src/chitty/store.py` is written `r"...[ \\t]..."`, which in a raw string matches a backslash and `t`, not a tab; write `[ \t]`. And revert the edit to `tests/test_next.py` that expects `review → done`, as the Description says. The property and `TestUpgradeWorkflow` tests are not written yet.
 
+Runner error (check): check exited with status 2; output in `.chitty/check.log`; the worktree had uncommitted changes before the check: `src/chitty/store.py`, `tests/test_cli.py`, `tests/test_next.py`, `tests/test_pi_retirement.py`
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-651`
+
 ## History
 
 - 2026-11-24T07:41:58Z sunny-hazel-gannet → planning
@@ -61,3 +65,5 @@ Partial, uncommitted work is in this worktree. Keep the caller updates. Fix two 
 - 2026-11-26T11:29:16Z brisk-bronze-adder: replaced notes; changed owner, description; wrote the plan
 - 2026-11-26T11:29:16Z brisk-bronze-adder cold-read → todo
 - 2026-11-26T12:42:42Z kind-bronze-heron todo → doing
+- 2026-11-26T12:46:04Z kind-bronze-heron: changed notes
+- 2026-11-26T12:46:04Z kind-bronze-heron doing → error
