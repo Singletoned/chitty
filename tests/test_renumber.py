@@ -153,20 +153,57 @@ class TestRenumberAll(SharedIdFixture):
         self.assertTrue((self.tasks / "TASK-24--second.md").exists())
         self.run_cli("check")
 
-    def test_off_main_does_not_touch_shared_files(self):
+    def test_stale_branch_does_not_touch_shared_files(self):
         self.make_shared_id()
-        subprocess.run(
-            ["git", "init", "-b", "main"], cwd=self.root, check=True, capture_output=True
+        self.git("init", "-b", "main")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "base",
         )
-        subprocess.run(
-            ["git", "switch", "-c", "feature"], cwd=self.root, check=True, capture_output=True
+        self.git("branch", "feature")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "advance",
         )
+        self.git("switch", "feature")
         before = {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
         result = self.run_cli("renumber")
-        self.assertEqual(
-            result.stderr.strip(), "provisional tickets are renumbered on main; nothing changed"
-        )
+        self.assertEqual(result.stderr.strip(), "rebase onto main first; nothing changed")
         self.assertEqual(before, {path: path.read_bytes() for path in self.tasks.rglob("*.md")})
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+
+    def test_branch_containing_main_renumbers_shared_files(self):
+        self.make_shared_id()
+        self.git("init", "-b", "main")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "base",
+        )
+        self.git("switch", "-c", "feature")
+        result = self.run_cli("renumber")
+        self.assertIn("renumbered TASK-24 -> TASK-", result.stdout)
+        self.assertIn(" -> TASK-25 ", result.stdout)
+        self.run_cli("check")
 
 
 class TestRenumberUnique(CliTestCase):
