@@ -23,6 +23,10 @@ Out of scope: the per-branch ancestry and diff calls in `_choose_source` (TASK-6
 - [ ] Regression tests: `TestScanCounts` and `test_ref_files_with_unparseable_names_are_skipped` in `tests/test_list_performance.py`, and `tests/test_property_hidden_entries.py`
 - [ ] Regression tests: `TestScanCounts` and `test_ref_files_with_unparseable_names_are_skipped` in `tests/test_list_performance.py`
 
+## Plan
+
+List tree entries per ref, select only each ticket branch’s own matching paths using a shared path parser, and batch-read selected blobs across refs. Add trace-count and invalid UTF-8 regression tests, verify they fail first, then run formatting and checks.
+
 ## History
 
 - 2026-11-26T21:57:05Z youthful-lilac-heron → cold-read
@@ -30,3 +34,4 @@ Out of scope: the per-branch ancestry and diff calls in `_choose_source` (TASK-6
 - 2026-11-26T22:03:06Z youthful-lilac-heron: changed description, acceptance criteria
 - 2026-11-26T22:03:06Z youthful-lilac-heron cold-read → todo
 - 2026-11-26T23:32:12Z golden-khaki-vole todo → doing
+- 2026-11-26T23:36:37Z golden-khaki-vole: wrote the plan
