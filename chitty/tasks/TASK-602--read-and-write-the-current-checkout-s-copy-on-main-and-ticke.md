@@ -34,6 +34,10 @@ Out of scope: warnings in MCP results (a follow-up); marking such tickets in `ch
 
 Use current checkout copies on all named branches, compute per-ref warnings in the repository, expose them only in CLI commands, and cover real Git cases and the branch-state property before running checks.
 
+## Notes
+
+Regression test failed before the fix: main note refused with latest committed version on branch task-1.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -70,3 +74,4 @@ Use current checkout copies on all named branches, compute per-ref warnings in t
 - 2026-11-25T23:31:50Z calm-ochre-quail cold-read → todo
 - 2026-11-26T01:03:52Z witty-pearl-gannet todo → doing
 - 2026-11-26T01:08:02Z witty-pearl-gannet: wrote the plan
+- 2026-11-26T01:08:30Z witty-pearl-gannet: changed notes
