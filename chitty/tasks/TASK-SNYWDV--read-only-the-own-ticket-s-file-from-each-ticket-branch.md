@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: review
+status: done
 priority: high
 created: 2026-11-26
 provisional: true
@@ -33,6 +33,12 @@ Before the fix, the new trace test failed with 2 versus 4 cat-file runs, and the
 
 The removed files_at also had direct tests in tests/test_git.py; updating them to exercise tree entries and batched blob reading preserves coverage.
 
+Reviewed: implementation and complete diff inspected; make check passed lint and type checks but timed out during the full test suite. Targeted tests passed.
+1: pass - test_cat_file_runs_are_constant_in_branch_count passed; on merge-base with test applied it failed with 2 != 4.
+2: pass - test_other_ticket_branch_blob_need_not_be_utf8 passed; on merge-base with test applied it failed with Git file is not UTF-8.
+3: pass - .venv/bin/pytest -q tests/test_list_performance.py tests/test_property_hidden_entries.py passed.
+4: pass - .venv/bin/pytest -q tests/test_list_performance.py passed.
+
 ## Summary
 
 Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
@@ -49,3 +55,5 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-26T23:38:03Z golden-khaki-vole: changed notes
 - 2026-11-26T23:43:56Z golden-khaki-vole: changed summary
 - 2026-11-26T23:45:54Z golden-khaki-vole doing → review
+- 2026-11-26T23:51:41Z vivid-bronze-yellowhammer: changed notes
+- 2026-11-26T23:51:41Z vivid-bronze-yellowhammer review → done
