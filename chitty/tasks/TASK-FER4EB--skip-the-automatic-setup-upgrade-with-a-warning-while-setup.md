@@ -37,7 +37,7 @@ Out of scope: `chitty init`; `CLAUDE.md` (a symlink `init_repo` manages); linked
 
 ## Plan
 
-Implement the prescribed regression suite in tests/test_setup_upgrade_dirty.py, verify failing baseline behavior, run the configured checks, and record any baseline/variant evidence available before setting review.
+Add isolated Git repository tests for all dirty setup subsets and regressions, verify the bug cases against the merge base, then run formatting and checks.
 
 ## Summary
 
@@ -350,3 +350,4 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-26T19:05:02Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:05:10Z zesty-ginger-newt planning → todo
 - 2026-11-26T21:44:56Z honest-coral-otter todo → doing
+- 2026-11-26T21:49:27Z honest-coral-otter: wrote the plan
