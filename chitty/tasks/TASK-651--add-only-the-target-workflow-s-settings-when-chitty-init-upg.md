@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: error
+status: planning
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -16,6 +16,7 @@ Decisions:
 - `workflow == "tickets"`: add only the `project`, `chitty_version` and `archive` lines, when missing, as today. Add no `review` line and none of the six commented runner lines (`setup`, `check`, `agent_command`, `work_model`, `review_model`, `rebase_model`).
 - `workflow == "runner"`: as today, except the `review` addition. Instead of `review = true`, add `# review = true`, and add it only when the Chitty section (the `section` text `_add_missing_settings` already computes, never the whole file, which has `review = false` under `[contexts.human]`) has no line matching `^[ \t]*#?[ \t]*review[ \t]*=`. So a commented or active `review` line, `true` or `false`, stops it, and a repeated upgrade adds nothing. The rules for the six commented runner lines are unchanged, including the whole-file `f"{key} =" in text` check for `setup`, `check` and `agent_command`; that a spelling such as `#setup="x"` is not detected is an existing quirk, out of scope. Additions keep today's order (`project`, `chitty_version`, `archive`, `review`, `setup`, `check`, `agent_command`, `work_model`, `review_model`, `rebase_model`) and place: one block before the first table header (or the end of the `[tool.chitty]` section), followed by one blank line.
 - `init_repo`, upgrade branch: the target workflow is `config.workflow`, from the `load_repo_config(directory)` already called there, which resolves a missing `workflow` line from the recorded `chitty_version` (`resolve_workflow` and `LAST_RUNNER_DEFAULT_VERSION` in `src/chitty/config.py`). Pass it to `_add_missing_settings`, and call `_add_missing_agent_commands_table` only when it is `runner`. Leave `add_runner_workflow`, `_add_missing_human_review`, `_add_missing_backlog_context` and the new-repository branch (which writes `INITIAL_CONFIG`) unchanged.
+- Existing tests that relied on `init` adding an active `review = true`: in `tests/test_cli.py`, `test_init_adds_missing_pyproject_settings_from_parsed_config` should now assert `"review" not in settings`. In `tests/test_next.py`, `test_run_review_compares_only_tool_chitty_in_pyproject` keeps its expectations (`TASK-2: review → doing` and the `pyproject.toml` note): make its setup write an active `review = true` itself, for example by adding it in the `replace("autocommit = false", ...)` after `init`, so the branch's `review = true` → `review = false` edit is still a real config change. Do not change that test's expected output.
 - Out of scope, left to `TASK-331`: `chitty init --workflow`, the tickets-only config for a new repository, and any printed line about reviews.
 
 Tests, in `tests/test_init_workflow.py`, using Hypothesis (the repository's property tool) with `@settings(max_examples=examples(50))`, `examples` from `tests/__init__.py`, as in `tests/test_due_date.py`:
@@ -38,13 +39,7 @@ Inspect helpers and tests; add workflow keyword and callers, implement workflow-
 
 ## Notes
 
-Implementation remains partial: the required upgrade_cases property and TestUpgradeWorkflow CLI cases are absent, so acceptance criteria cannot be verified. Existing make check exposed two incompatible tests; one test expectation was changed, while the other was changed then reverted due to ambiguous replacement. Need complete specified tests and workflow behavior before review. No ticket defect identified; returning to planning is not appropriate under the status rules.
-
-Planner, 2026-11-24: requeued. The last worker found no ticket defect (its own note says so); the property and CLI cases are specified in the Description. Continue from the partial work on this branch.
-
-Runner error (check): check exited with status 2; output in `.chitty/check.log`; the branch has no work yet, so `main` fails this check
-
-Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-651`
+Partial, uncommitted work is in this worktree: `store.py` and the two caller updates can be kept, but its edit to `tests/test_next.py` (expecting `review → done`) is wrong; revert it as the Description says. The required property and `TestUpgradeWorkflow` tests are not written yet.
 
 ## History
 
@@ -65,3 +60,5 @@ Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-651`
 - 2026-11-24T09:31:49Z honest-coral-dormouse todo → doing
 - 2026-11-24T09:33:51Z honest-coral-dormouse: changed notes
 - 2026-11-24T09:33:51Z honest-coral-dormouse doing → error
+- 2026-11-26T11:24:28Z brisk-bronze-adder: replaced notes; changed description
+- 2026-11-26T11:24:28Z brisk-bronze-adder error → planning
