@@ -36,6 +36,10 @@ Out of scope: `chitty add -s dropped` (`TASK-653`), archiving (`TASK-654`), depe
 - [ ] From each of `backlog`, `planning`, `cold-read`, `todo`, `doing`, `blocked`, `error` and `review`, `-s dropped --summary "Superseded by TASK-2."` exits 0 and the file has `status: dropped` and that Summary; from `done` it is refused with its message and the file is byte-identical; the `done` case fails before the change
 - [ ] Each Summary refusal listed in the Description gives `dropping TASK-1 needs a --summary saying why` and a byte-identical file, and fails before the change; `make check` passes
 
+## Plan
+
+Add CLI regression cases for all allowed source statuses and each refusal, verify they fail before the fix, then validate the resulting task before writing and run formatting and checks.
+
 ## History
 
 - 2026-11-24T08:45:25Z sunny-hazel-gannet → planning
@@ -48,3 +52,4 @@ Out of scope: `chitty add -s dropped` (`TASK-653`), archiving (`TASK-654`), depe
 - 2026-11-26T19:01:58Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:02:14Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:14:15Z brisk-amber-toad todo → doing
+- 2026-11-26T22:18:00Z brisk-amber-toad: wrote the plan
