@@ -965,6 +965,8 @@ class Repo:
         notes: Sequence[str] = (),
     ) -> Change:
         """Create a task. References in depends_on may be shorthand."""
+        if fields.get("status") == "dropped":
+            raise ChittyError("create the ticket, then drop it with chitty edit -s dropped --summary")
         self._prepare_write()
         fields = dict(fields)
         priority = fields.get("priority")

@@ -1,8 +1,42 @@
+from unittest import mock
+
 from chitty.model import STATUSES, parse
+from tests.test_backlog_context import BACKLOG
 from tests.test_cli import CliTestCase
 
 
 class TestDroppedStatus(CliTestCase):
+    def test_add_dropped_is_refused(self):
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text() + BACKLOG)
+        for args in (("T", "-d", "x"), ("Idea", "-c", "backlog")):
+            with self.subTest(args=args):
+                before = {
+                    p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
+                }
+                result = self.run_cli("add", *args, "-s", "dropped", exit_code=1)
+                self.assertIn(
+                    "create the ticket, then drop it with chitty edit -s dropped --summary",
+                    result.stderr,
+                )
+                after = {
+                    p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
+                }
+                self.assertEqual(before, after)
+
+    def test_backlog_ticket_cannot_be_dropped(self):
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text() + BACKLOG)
+        with mock.patch("chitty.store._random_number", return_value=48213907):
+            self.run_cli("add", "Idea", "-c", "backlog")
+        path = self.root / "chitty/backlog/BACKLOG-48213907--idea.md"
+        before = path.read_bytes()
+        result = self.run_cli(
+            "edit", "BACKLOG-48213907", "-s", "dropped", "--summary", "x", exit_code=1
+        )
+        self.assertIn("chitty move BACKLOG-48213907 tasks", result.stderr)
+        self.assertEqual(path.read_bytes(), before)
+
     def add_ticket(self, title: str):
         self.run_cli("add", title, "-d", "x")
         return next((self.root / "chitty" / "tasks").glob(f"TASK-*--{title.lower()}.md"))
