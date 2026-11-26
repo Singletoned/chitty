@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: done
+status: error
 labels:
   - needs-minor
 priority: high
@@ -48,6 +48,16 @@ Reviewed:
 1: pass - make check passes; tests/test_status_dropped.py covers each source status and the done refusal with unchanged bytes. On merge-base with branch tests applied, python -m pytest tests/test_status_dropped.py -q fails the done test: expected exit 1, got 0.
 2: pass - make check passes (1298 tests); the six summary refusal subtests check the message and unchanged bytes. On merge-base with branch tests applied, python -m pytest tests/test_status_dropped.py -q fails all six subtests: expected exit 1, got 0.
 
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-652`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-652 or the main checkout before retrying.
+```
+
 ## Summary
 
 Dropping now requires a nonblank Summary and cannot follow done; CLI regression tests cover allowed transitions and unchanged files on refusal. make check passes.
@@ -70,3 +80,5 @@ Dropping now requires a nonblank Summary and cannot follow done; CLI regression 
 - 2026-11-26T22:24:47Z brisk-amber-toad doing → review
 - 2026-11-26T22:35:56Z rosy-coral-dormouse: changed notes; ticked acceptance criteria
 - 2026-11-26T22:35:56Z rosy-coral-dormouse review → done
+- 2026-11-26T22:40:42Z rosy-coral-dormouse: changed notes
+- 2026-11-26T22:40:42Z rosy-coral-dormouse done → error
