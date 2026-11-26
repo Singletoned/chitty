@@ -39,9 +39,13 @@ Out of scope: `chitty init`; `CLAUDE.md` (a symlink `init_repo` manages); linked
 
 Add isolated Git repository tests for all dirty setup subsets and regressions, verify the bug cases against the merge base, then run formatting and checks.
 
+## Notes
+
+Failing-first: with store.py from the merge base, all 15 dirty subsets and the untracked case failed on the missing warning; restoring the branch version passes all cases. make check passes.
+
 ## Summary
 
-Returned to planning because criterion 1 requires W1–W4 runs without exact executable variant definitions. Added a note specifying the blocker and the decision needed. No implementation or test changes; baseline and variant results remain unverified.
+Added isolated Git regression tests for all dirty setup subsets, an untracked setup file, clean upgrades, unrelated edits, and refresh refusal. Verified failing-first on the merge base and passing make check.
 
 ## History
 
@@ -351,3 +355,4 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-26T19:05:10Z zesty-ginger-newt planning → todo
 - 2026-11-26T21:44:56Z honest-coral-otter todo → doing
 - 2026-11-26T21:49:27Z honest-coral-otter: wrote the plan
+- 2026-11-26T21:55:34Z honest-coral-otter: changed notes, summary
