@@ -42,6 +42,8 @@ Replace planning conflict refusals with ordered warnings from changed ref copies
 
 Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading only `main`'s copy) contradicted the rule that `main` gets the fullest view. Ticket branches moved to TASK-10040; `main` is unchanged.
 
+Before the fix, the four rewritten conflict tests and the note, archive, and cold-read subtests all failed with planning edit conflict refusals (pytest tests/test_planning_worktrees.py).
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -92,3 +94,4 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 - 2026-11-26T18:03:39Z brisk-bronze-adder planning → todo
 - 2026-11-26T22:00:29Z youthful-quartz-falcon todo → doing
 - 2026-11-26T22:03:47Z youthful-quartz-falcon: wrote the plan
+- 2026-11-26T22:04:46Z youthful-quartz-falcon: changed notes
