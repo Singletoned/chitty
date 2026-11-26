@@ -25,6 +25,10 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), `chitty add` (`TASK
 - [ ] `chitty archive TASK-1` on a `dropped` ticket is refused with `TASK-1 is dropped; dropped tickets are kept visible and cannot be archived`, the file byte-identical and still in `chitty/tasks/`, with `archive = "move"` and with `archive = "delete"`; both fail before the change
 - [ ] Regression tests: `chitty archive` with no ID archives a `done` ticket and leaves a `dropped` one in `chitty/tasks/`; `make check` passes
 
+## Plan
+
+Add a shared dropped-status refusal at the archive boundaries, preserving restore; test both modes before fixing and pin bulk archive behavior, then run checks.
+
 ## History
 
 - 2026-11-24T08:45:30Z sunny-hazel-gannet → planning
@@ -39,3 +43,4 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), `chitty add` (`TASK
 - 2026-11-26T19:05:32Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:05:43Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:48:45Z intrepid-fawn-falcon todo → doing
+- 2026-11-26T22:52:46Z intrepid-fawn-falcon: wrote the plan
