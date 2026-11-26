@@ -40,6 +40,10 @@ Out of scope: `chitty add -s dropped` (`TASK-653`), archiving (`TASK-654`), depe
 
 Add CLI regression cases for all allowed source statuses and each refusal, verify they fail before the fix, then validate the resulting task before writing and run formatting and checks.
 
+## Notes
+
+Before the fix, pytest tests/test_status_dropped.py failed for the done case and all six summary refusal cases: each edit incorrectly exited 0.
+
 ## History
 
 - 2026-11-24T08:45:25Z sunny-hazel-gannet → planning
@@ -53,3 +57,4 @@ Add CLI regression cases for all allowed source statuses and each refusal, verif
 - 2026-11-26T19:02:14Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:14:15Z brisk-amber-toad todo → doing
 - 2026-11-26T22:18:00Z brisk-amber-toad: wrote the plan
+- 2026-11-26T22:18:31Z brisk-amber-toad: changed notes
