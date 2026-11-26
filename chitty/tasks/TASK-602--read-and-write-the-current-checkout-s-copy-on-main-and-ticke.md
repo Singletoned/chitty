@@ -1,6 +1,6 @@
 ---
 title: Read and write the current checkout's copy on `main` and ticket branches too, warning instead of refusing
-status: doing
+status: planning
 priority: high
 depends_on:
   - TASK-10027
@@ -42,6 +42,8 @@ Implementation exposed a conflict with criterion 3: many runner tests read ticke
 
 Decision needed: revise criterion 3 to allow updating runner tests to inspect the runner branch explicitly (preferred: preserves the requested checkout-local behavior), or retain authoritative `show` on main (contradicts criterion 1). This is also larger than one focused ticket: split out migrating runner and other existing selection-dependent tests, then implement and verify the new behavior with those changes together.
 
+Criterion 3 requires runner tests to pass although their existing show assertions contradict checkout-local reads; see the preceding note for evidence and the proposed split.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -80,3 +82,5 @@ Decision needed: revise criterion 3 to allow updating runner tests to inspect th
 - 2026-11-26T01:08:02Z witty-pearl-gannet: wrote the plan
 - 2026-11-26T01:08:30Z witty-pearl-gannet: changed notes
 - 2026-11-26T01:15:30Z witty-pearl-gannet: changed notes
+- 2026-11-26T01:15:36Z witty-pearl-gannet: changed owner, notes
+- 2026-11-26T01:15:36Z witty-pearl-gannet doing → planning
