@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: todo
+status: doing
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -60,3 +60,4 @@ Partial, uncommitted work is in this worktree. Keep the caller updates. Fix two 
 - 2026-11-26T11:25:09Z brisk-bronze-adder planning → cold-read
 - 2026-11-26T11:29:16Z brisk-bronze-adder: replaced notes; changed owner, description; wrote the plan
 - 2026-11-26T11:29:16Z brisk-bronze-adder cold-read → todo
+- 2026-11-26T12:42:42Z kind-bronze-heron todo → doing
