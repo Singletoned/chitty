@@ -45,6 +45,7 @@ from chitty.model import (
     STATUSES as TASK_STATUSES,
     HISTORY,
     HISTORY_ACTION_SEPARATOR,
+    HISTORY_LINE_RE,
     PLAN,
     SUMMARY,
     FieldValue,
@@ -1300,16 +1301,13 @@ class Repo:
         self, candidates: tuple[TaskId, ...] | None
     ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...], tuple[str, ...]]:
         """Select writable disk tickets and allocate fresh sequential IDs without writing."""
+        self._require_renumber_main()
         main_ref = None
         if git.is_repository(self.root):
             branch = git.current_branch(self.root)
             main = self._main_branch()
             if branch != main:
                 main_ref = f"refs/heads/{main}"
-            if branch != main and not git.is_ancestor(self.root, main, "HEAD"):
-                raise ProvisionalOffMain(
-                    f"rebase onto {main} first; current branch is {branch or 'detached HEAD'}"
-                )
         sequential = {
             context.name: context
             for context in self.contexts()
@@ -1454,6 +1452,49 @@ class Repo:
         with self._all_or_nothing():
             change = self._archive(task_id)
             return self._commit(change, "delete" if self.config.archive == "delete" else "archive")
+
+    def _require_renumber_main(self) -> None:
+        if git.is_repository(self.root):
+            branch = git.current_branch(self.root)
+            main = self._main_branch()
+            if branch != main and not git.is_ancestor(self.root, main, "HEAD"):
+                raise ProvisionalOffMain(
+                    f"rebase onto {main} first; current branch is {branch or 'detached HEAD'}"
+                )
+
+    def renumber_all(self) -> tuple[ProvisionalRenumbering, tuple[tuple[str, StoredTask], ...]]:
+        self._require_renumber_main()
+        changes: list[Change] = []
+        references: dict[tuple[str, Path], StoredTask] = {}
+        for context in self.discovered_contexts():
+            groups: dict[TaskId, list[StoredTask]] = {}
+            for archived in (False, True):
+                for path in self._files(context, archived):
+                    stored = self._load(context, path, archived)
+                    groups.setdefault(stored.id, []).append(stored)
+            for task_id, group in groups.items():
+                if len(group) < 2:
+                    continue
+                def key(stored: StoredTask) -> tuple[str, Path]:
+                    history = stored.task.section(HISTORY) or ""
+                    dates = [
+                        (match.group("timestamp") or match.group("date") + "T00:00:00Z")
+                        for line in history.splitlines()
+                        if (match := HISTORY_LINE_RE.fullmatch(line))
+                    ]
+                    return min(dates, default="9999"), stored.path
+
+                for stored in sorted(group, key=key)[1:]:
+                    change, found = self.renumber(stored.path)
+                    changes.append(change)
+                    for reference in found:
+                        references[(str(task_id), reference.path)] = reference
+        provisional = self.renumber_provisional()
+        changes.extend(provisional.changes)
+        return (
+            ProvisionalRenumbering(tuple(changes), provisional.skipped),
+            tuple((old, task) for (old, _), task in references.items()),
+        )
 
     def renumber_provisional(self) -> ProvisionalRenumbering:
         return self._renumber_candidates(None)

@@ -1,5 +1,7 @@
 import asyncio
 import os
+import re
+import subprocess
 from pathlib import Path
 
 from mcp_types import CallToolResult
@@ -8,9 +10,8 @@ from chitty.mcp import create_server
 from tests.test_cli import CliTestCase
 
 
-class TestRenumber(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class SharedIdFixture(CliTestCase):
+    def make_shared_id(self):
         tasks = self.root / "chitty/tasks"
         for title in ("First", "Second"):
             self.run_cli("add", title, "-d", "Description.")
@@ -28,6 +29,12 @@ class TestRenumber(CliTestCase):
             self.assertIn(old, text)
             path.write_text(text.replace(old, new))
         self.tasks = tasks
+
+
+class TestRenumber(SharedIdFixture):
+    def setUp(self):
+        super().setUp()
+        self.make_shared_id()
 
     def snapshot(self) -> dict[Path, bytes]:
         return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
@@ -110,6 +117,56 @@ class TestRenumber(CliTestCase):
         help_text = self.run_cli("renumber", "--help").stdout
         self.assertIn("A unique ID is renumbered", help_text)
         self.assertIn("its references are rewritten", help_text)
+
+
+class TestRenumberAll(SharedIdFixture):
+    def test_shared_and_provisional(self):
+        self.make_shared_id()
+        for name, timestamp in (
+            ("first", "2020-01-02T00:00:00Z"),
+            ("second", "2020-01-01T00:00:00Z"),
+        ):
+            path = self.tasks / f"TASK-24--{name}.md"
+            path.write_text(
+                re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", timestamp, path.read_text(), count=1)
+            )
+        provisional = Path(self.json("add", "Provisional", "-d", "Description.")["path"])
+        provisional.write_text(
+            provisional.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
+        )
+        result = self.run_cli("renumber")
+        lines = result.stdout.splitlines()
+        self.assertEqual(
+            lines[:2],
+            [
+                f"renumbered TASK-24 -> TASK-26 {self.tasks / 'TASK-26--first.md'}",
+                f"renumbered TASK-25 -> TASK-27 {self.tasks / 'TASK-27--provisional.md'}",
+            ],
+        )
+        self.assertEqual(
+            lines[2:],
+            [
+                f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
+                f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
+            ],
+        )
+        self.assertTrue((self.tasks / "TASK-24--second.md").exists())
+        self.run_cli("check")
+
+    def test_off_main_does_not_touch_shared_files(self):
+        self.make_shared_id()
+        subprocess.run(
+            ["git", "init", "-b", "main"], cwd=self.root, check=True, capture_output=True
+        )
+        subprocess.run(
+            ["git", "switch", "-c", "feature"], cwd=self.root, check=True, capture_output=True
+        )
+        before = {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
+        result = self.run_cli("renumber")
+        self.assertEqual(
+            result.stderr.strip(), "provisional tickets are renumbered on main; nothing changed"
+        )
+        self.assertEqual(before, {path: path.read_bytes() for path in self.tasks.rglob("*.md")})
 
 
 class TestRenumberUnique(CliTestCase):
