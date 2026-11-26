@@ -1,6 +1,6 @@
 ---
 title: Check dependencies against the ticket index of `main` read once per command
-status: review
+status: done
 priority: high
 created: 2026-11-26
 provisional: true
@@ -22,9 +22,9 @@ Out of scope: reading ticket-branch blobs and the Git calls in source selection 
 
 ## Acceptance Criteria
 
-- [ ] A test in `tests/test_list_performance.py` counts calls to `chitty.ids.parse_filename` (wrap it, as `COUNT_SCANS` wraps `store.scan`) during `chitty list` in a committed Git fixture where `TASK-2` to `TASK-n` each have `depends_on: [TASK-1]`. It asserts that the count for n = 40 is at most 8 times the count for n = 10. It fails before the change (300 and 4,800 calls today, a ratio of 16)
-- [ ] `git.main_files`, `Repo._main_files_for` and `Repo._main_files` are gone. Regression tests (these already pass): `test_dependency_check_parses_only_the_dependency`, `test_malformed_other_ticket_on_main_does_not_break_a_dependency`, `test_unmerged_archive_does_not_complete_dependency` and `test_todo_dependency_must_be_done_on_main` in `tests/test_next.py`
-- [ ] `make check` passes
+- [x] A test in `tests/test_list_performance.py` counts calls to `chitty.ids.parse_filename` (wrap it, as `COUNT_SCANS` wraps `store.scan`) during `chitty list` in a committed Git fixture where `TASK-2` to `TASK-n` each have `depends_on: [TASK-1]`. It asserts that the count for n = 40 is at most 8 times the count for n = 10. It fails before the change (300 and 4,800 calls today, a ratio of 16)
+- [x] `git.main_files`, `Repo._main_files_for` and `Repo._main_files` are gone. Regression tests (these already pass): `test_dependency_check_parses_only_the_dependency`, `test_malformed_other_ticket_on_main_does_not_break_a_dependency`, `test_unmerged_archive_does_not_complete_dependency` and `test_todo_dependency_must_be_done_on_main` in `tests/test_next.py`
+- [x] `make check` passes
 
 ## Plan
 
@@ -33,6 +33,11 @@ Add and verify a failing dependency-scaling test, then use the existing per-repo
 ## Notes
 
 Scaling test fails before the fix: 210 filename parses for 10 tickets and 3240 for 40, exceeding the 8x bound.
+
+Reviewed: implementation and complete diff checked.
+1: pass - scaling test passes in make check; on merge-base with the test applied, pytest tests/test_list_performance.py -k dependency_filename_parsing_scales_linearly -q failed with 3240 > 1680 ([210, 3240]).
+2: pass - removed symbols verified with rg; all four regression tests pass in make check.
+3: pass - make check passed: 1297 tests and 684 subtests.
 
 ## Summary
 
@@ -48,3 +53,5 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-26T23:07:05Z plucky-hazel-quail: changed notes
 - 2026-11-26T23:11:57Z plucky-hazel-quail: changed summary
 - 2026-11-26T23:14:03Z plucky-hazel-quail doing → review
+- 2026-11-26T23:20:27Z plucky-maroon-falcon: changed notes; ticked acceptance criteria
+- 2026-11-26T23:20:27Z plucky-maroon-falcon review → done
