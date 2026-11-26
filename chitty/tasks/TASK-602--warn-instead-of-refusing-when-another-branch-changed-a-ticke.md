@@ -34,6 +34,10 @@ Out of scope: `main`, ticket branches (TASK-10040), MCP warnings (TASK-10034), a
 - [ ] The rewritten conflict tests and the added `note`, `archive` and `-s cold-read` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change because the write is refused (record it in a note)
 - [ ] The negative control passes; `make check` passes
 
+## Plan
+
+Replace planning conflict refusals with ordered warnings from changed ref copies, propagate them through commits and CLI output, and verify each requested Git scenario before and after the fix.
+
 ## Notes
 
 Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading only `main`'s copy) contradicted the rule that `main` gets the fullest view. Ticket branches moved to TASK-10040; `main` is unchanged.
@@ -87,3 +91,4 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 - 2026-11-26T18:03:39Z brisk-bronze-adder: changed description, acceptance criteria
 - 2026-11-26T18:03:39Z brisk-bronze-adder planning → todo
 - 2026-11-26T22:00:29Z youthful-quartz-falcon todo → doing
+- 2026-11-26T22:03:47Z youthful-quartz-falcon: wrote the plan
