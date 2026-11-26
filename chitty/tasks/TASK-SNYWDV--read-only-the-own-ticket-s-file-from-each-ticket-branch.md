@@ -27,6 +27,10 @@ Out of scope: the per-branch ancestry and diff calls in `_choose_source` (TASK-6
 
 List tree entries per ref, select only each ticket branch’s own matching paths using a shared path parser, and batch-read selected blobs across refs. Add trace-count and invalid UTF-8 regression tests, verify they fail first, then run formatting and checks.
 
+## Notes
+
+Before the fix, the new trace test failed with 2 versus 4 cat-file runs, and the unrelated invalid UTF-8 blob test failed with Git file is not UTF-8.
+
 ## History
 
 - 2026-11-26T21:57:05Z youthful-lilac-heron → cold-read
@@ -35,3 +39,4 @@ List tree entries per ref, select only each ticket branch’s own matching paths
 - 2026-11-26T22:03:06Z youthful-lilac-heron cold-read → todo
 - 2026-11-26T23:32:12Z golden-khaki-vole todo → doing
 - 2026-11-26T23:36:37Z golden-khaki-vole: wrote the plan
+- 2026-11-26T23:37:07Z golden-khaki-vole: changed notes
