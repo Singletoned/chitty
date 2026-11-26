@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from chitty import locks, mcp
 from chitty.ids import TaskId
-from chitty.store import Repo
+from chitty.store import Repo, branch_change_warning
 from tests.test_cli import CliTestCase
 
 
@@ -121,17 +121,43 @@ class TestPlanningWorktrees(CliTestCase):
             {path: path.read_bytes() for path in (self.plan / "chitty").rglob("*.md")},
         )
 
-    def assert_conflict(self, ref: str):
-        before = self.snapshot()
+    def assert_warning(self, ref: str, status: str | None):
         with chdir(self.plan):
-            result = self.run_cli("edit", "TASK-1", "--note", "Draft", exit_code=1)
-        self.assertIn(f"planning edit for TASK-1 conflicts with {ref}", result.stderr)
-        self.assertEqual(self.snapshot(), before)
+            result = self.run_cli("edit", "TASK-1", "--note", "Draft")
+        expected = branch_change_warning(TaskId("TASK", 1), ref, status)
+        self.assertIn(expected, result.stdout)
+        self.assertIn(
+            "Draft", self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan)
+        )
 
     def test_main_conflict(self):
         self.path.write_text(self.path.read_text().replace("Initial body.", "Main changed."))
         self.commit()
-        self.assert_conflict("refs/heads/main")
+        self.assert_warning("refs/heads/main", "todo")
+
+    def test_main_conflict_other_commands(self):
+        with chdir(self.plan):
+            self.run_cli("edit", "TASK-1", "-s", "planning")
+        self.path.write_text(self.path.read_text().replace("Initial body.", "Main changed."))
+        self.commit()
+        for args in (
+            ("note", "TASK-1", "Draft"),
+            ("archive", "TASK-1"),
+            ("edit", "TASK-1", "-s", "cold-read"),
+        ):
+            with self.subTest(args=args), chdir(self.plan):
+                result = self.run_cli(*args)
+                warning = branch_change_warning(TaskId("TASK", 1), "refs/heads/main", "todo")
+                self.assertIn(warning, result.stdout)
+                if args[0] == "note":
+                    self.assertIn(
+                        "Draft",
+                        self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan),
+                    )
+                if args[-1] == "cold-read":
+                    self.assertIn("warning:", result.stdout)
+                    self.assertLess(result.stdout.index(warning), result.stdout.index("warning:"))
+                self.git("reset", "--hard", "HEAD^", cwd=self.plan)
 
     def test_sibling_rename_conflict(self):
         self.git("switch", "-c", "plan/two")
@@ -140,14 +166,14 @@ class TestPlanningWorktrees(CliTestCase):
         self.path.unlink()
         self.commit()
         self.git("switch", "main")
-        self.assert_conflict("refs/heads/plan/two")
+        self.assert_warning("refs/heads/plan/two", "todo")
 
     def test_ticket_deletion_conflict(self):
         self.git("switch", "-c", "task-1")
         self.path.unlink()
         self.commit()
         self.git("switch", "main")
-        self.assert_conflict("refs/heads/task-1")
+        self.assert_warning("refs/heads/task-1", None)
 
     def test_remote_only_conflict_and_negative_control(self):
         self.git("switch", "-c", "feature")
@@ -157,12 +183,10 @@ class TestPlanningWorktrees(CliTestCase):
         self.git("switch", "main")
         self.git("branch", "-D", "feature")
         ref = "refs/remotes/origin/feature"
-        self.assert_conflict(ref)
-        with (
-            patch.object(Repo, "_reject_planning_conflicts", return_value=None),
-            self.assertRaisesRegex(AssertionError, "0 != 1"),
-        ):
-            self.assert_conflict(ref)
+        self.assert_warning(ref, "todo")
+        with patch.object(Repo, "_planning_conflict_warnings", return_value=[]), chdir(self.plan):
+            result = self.run_cli("note", "TASK-1", "Another draft")
+            self.assertNotIn("also changed on", result.stdout)
 
     def test_no_local_copy_refuses_edit_but_show_falls_back(self):
         (self.plan / self.path.relative_to(self.root)).unlink()

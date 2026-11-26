@@ -92,6 +92,11 @@ RANDOM_ID_MAX = 99_999_999
 # Collisions are vanishingly rare, so many failed draws mean something is wrong.
 RANDOM_ID_ATTEMPTS = 100
 
+def branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str:
+    return (f"{task_id} also changed on {ref} (status there: {status if status is not None else 'deleted'}); "
+            "merge or rebase it now and resolve any conflict")
+
+
 def has_fix_since(failed_at: int, commits: list[tuple[int, str]]) -> bool:
     return any(when > failed_at and not subject.startswith("chitty: ") for when, subject in commits)
 
@@ -1014,12 +1019,13 @@ class Repo:
             return draft
         return self.find(task_id)
 
-    def _reject_planning_conflicts(self, task_id: TaskId, branch: str) -> None:
+    def _planning_conflict_warnings(self, task_id: TaskId, branch: str) -> list[str]:
         tips = git.branch_tips(self.root)
         local_ref = f"refs/heads/{branch}"
         current = tips.get(local_ref)
         if current is None:
             raise ChittyError(f"planning branch {branch} has no committed tip")
+        warnings: list[str] = []
         for ref, tip in sorted(tips.items()):
             remote_branch = ref.removeprefix("refs/remotes/").partition("/")[2]
             if ref == local_ref or (ref.startswith("refs/remotes/") and remote_branch == branch):
@@ -1027,6 +1033,7 @@ class Repo:
             base = git.common_ancestor(self.root, current, tip)
             if base is None or base == tip:
                 continue
+            changed: list[Path] = []
             for path in git.changed_paths(self.root, base, tip):
                 parts = path.parts
                 if not parts or parts[0] != BACKLOG_DIR:
@@ -1038,14 +1045,20 @@ class Repo:
                 except ids.IdError:
                     continue
                 if changed_id == task_id:
-                    raise ChittyError(f"planning edit for {task_id} conflicts with {ref}")
+                    changed.append(Path(path))
+            if changed:
+                copies = [(path, content) for path in changed
+                          if (content := git.file_at(self.root, ref, path)) is not None]
+                source = self._parse_source_copy(task_id, ref, copies[:1])
+                status = source.task.frontmatter.status if source else None
+                warnings.append(branch_change_warning(task_id, ref, status))
+        return warnings
 
-    def _branch_task(self, task_id: TaskId, branch: str) -> StoredTask:
+    def _branch_task(self, task_id: TaskId, branch: str) -> tuple[StoredTask, list[str]]:
         draft = self._working_task(task_id)
         if draft is None:
             raise ChittyError(f"no local draft for {task_id} in {self.root / BACKLOG_DIR}")
-        self._reject_planning_conflicts(task_id, branch)
-        return draft
+        return draft, self._planning_conflict_warnings(task_id, branch)
 
     def edit_current(self, task_id: TaskId, edit: Edit) -> tuple[Change, bool]:
         if branch := self.planning_branch():
@@ -1053,12 +1066,12 @@ class Repo:
         return self.edit(task_id, edit), False
 
     def edit_planning(self, task_id: TaskId, edit: Edit, branch: str) -> tuple[Change, bool]:
-        draft = self._branch_task(task_id, branch)
+        draft, warnings = self._branch_task(task_id, branch)
         active = locks.holder(self.root, str(task_id)) is not None
         self._prepare_write()
         if edit.is_empty():
             raise ChittyError("nothing to change")
-        return self._edit_stored(draft, edit), active
+        return self._edit_stored(draft, edit, tuple(warnings)), active
 
     def edit(self, task_id: TaskId, edit: Edit) -> Change:
         """Apply an edit. References in depends_on may be shorthand."""
@@ -1072,7 +1085,7 @@ class Repo:
             names = ", ".join(name for name in self.config.priorities if name)
             raise ChittyError(f"priority {priority!r} is not configured; choose from {names}")
 
-    def _edit_stored(self, stored: StoredTask, edit: Edit) -> Change:
+    def _edit_stored(self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()) -> Change:
         if edit.priority:
             self._validate_priority(edit.priority)
         task_id = stored.id
@@ -1221,6 +1234,7 @@ class Repo:
                 self._save(stored, task, allow_stale=edit.skip_current_version),
                 actor=actor_name,
                 previous_status=previous_status,
+                warnings=warnings,
             )
             return self._commit(change, "edit")
 
@@ -1442,10 +1456,11 @@ class Repo:
             return self.archive(task_id)
         if self.config.archive == "delete":
             raise ChittyError('archiving on a branch needs archive = "move"')
-        stored = self._branch_task(task_id, branch)
+        stored, warnings = self._branch_task(task_id, branch)
         self._prepare_write()
         with self._all_or_nothing():
-            return self._commit(self._set_archived(stored, True), "archive")
+            change = replace(self._set_archived(stored, True), warnings=tuple(warnings))
+            return self._commit(change, "archive")
 
     def archive(self, task_id: TaskId) -> Change:
         self._prepare_write()
@@ -1753,7 +1768,7 @@ class Repo:
                         f"cannot finalize task write with unresolved problems:\n{details}"
                     )
                 if checked_move:
-                    change = replace(change, warnings=tuple(
+                    change = replace(change, warnings=change.warnings + tuple(
                         str(problem) for problem in problems if problem.severity != "error"
                     ))
         if self.config.autoformat:

@@ -935,6 +935,9 @@ def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool
     change, active = repo.edit_current(resolved_id, Edit(note=text))
     _warn_active(resolved_id, active)
     _report(change, as_json, "updated")
+    if not as_json:
+        for warning in change.warnings:
+            click.echo(warning)
 
 
 @cli.command("check")
@@ -1085,6 +1088,9 @@ def archive(task_id: str | None, as_json: bool) -> None:
     if task_id is not None:
         change = repo.archive_current(repo.resolve(task_id))
         _report(change, as_json, verb)
+        if not as_json:
+            for warning in change.warnings:
+                click.echo(warning)
         if not as_json and verb == "deleted":
             for path in change.paths[:-1]:
                 click.echo(f"removed dependency reference in {path}")
