@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: review
+status: done
 priority: high
 created: 2026-11-22
 ---
@@ -31,8 +31,8 @@ Out of scope: `main`, ticket branches (TASK-10040), MCP warnings (TASK-10034), a
 
 ## Acceptance Criteria
 
-- [ ] The rewritten conflict tests and the added `note`, `archive` and `-s cold-read` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change because the write is refused (record it in a note)
-- [ ] The negative control passes; `make check` passes
+- [x] The rewritten conflict tests and the added `note`, `archive` and `-s cold-read` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change because the write is refused (record it in a note)
+- [x] The negative control passes; `make check` passes
 
 ## Plan
 
@@ -43,6 +43,10 @@ Replace planning conflict refusals with ordered warnings from changed ref copies
 Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading only `main`'s copy) contradicted the rule that `main` gets the fullest view. Ticket branches moved to TASK-10040; `main` is unchanged.
 
 Before the fix, the four rewritten conflict tests and the note, archive, and cold-read subtests all failed with planning edit conflict refusals (pytest tests/test_planning_worktrees.py).
+
+Reviewed: Planning branch warnings and the complete diff checked.
+1: pass - make check passed the rewritten and added tests. On the pre-implementation commit, copied the new tests into a temporary worktree and supplied only the new warning formatter to allow imports; PYTHONPATH=<worktree>/src:<worktree> python -m pytest -q tests/test_planning_worktrees.py -k 'main_conflict or sibling_rename_conflict or ticket_deletion_conflict or remote_only_conflict' --tb=short produced all seven expected failures, each with 'planning edit for TASK-1 conflicts with' the relevant ref, including note, archive and cold-read subtests.
+2: pass - make check passed: 1296 tests and 687 subtests, including the negative control; ruff and pyright passed.
 
 ## Summary
 
@@ -101,3 +105,5 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-26T22:04:46Z youthful-quartz-falcon: changed notes
 - 2026-11-26T22:09:50Z youthful-quartz-falcon: changed summary
 - 2026-11-26T22:13:02Z youthful-quartz-falcon doing → review
+- 2026-11-26T22:19:55Z intrepid-pearl-heron: changed notes; ticked acceptance criteria
+- 2026-11-26T22:19:55Z intrepid-pearl-heron review → done
