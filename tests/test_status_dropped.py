@@ -1,6 +1,9 @@
 from unittest import mock
 
+from chitty.ids import TaskId
 from chitty.model import STATUSES, parse
+from chitty.store import Repo
+from tests.support import CONFIG
 from tests.test_backlog_context import BACKLOG
 from tests.test_cli import CliTestCase
 
@@ -114,6 +117,28 @@ class TestDroppedStatus(CliTestCase):
         self.assertIn("TASK-1", listed)
         self.assertIn("🚫", listed)
         self.assertIn("drop", listed)
+
+    def test_archive_dropped_refused_in_both_modes(self):
+        path = self.add_ticket("Alpha")
+        path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
+        original = path.read_bytes()
+        for mode in ("delete", "move"):
+            with self.subTest(mode=mode):
+                (self.root / "chitty.toml").write_text(f'archive = "{mode}"\n' + CONFIG)
+                result = self.run_cli("archive", "TASK-1", exit_code=1)
+                self.assertIn(
+                    "TASK-1 is dropped; dropped tickets are kept visible and cannot be archived",
+                    result.stderr,
+                )
+                self.assertEqual(path.read_bytes(), original)
+
+    def test_restore_previously_archived_dropped_ticket(self):
+        path = self.add_ticket("Alpha")
+        self.run_cli("archive", "TASK-1")
+        archived = self.root / "chitty" / "tasks" / "archive" / path.name
+        archived.write_text(archived.read_text().replace("status: todo\n", "status: dropped\n"))
+        Repo.open(self.root).restore(TaskId("TASK", 1))
+        self.assertIn("status: dropped\n", path.read_text())
 
     def test_status_round_trip(self):
         path = self.add_ticket("Alpha")
