@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: done
+status: error
 priority: high
 created: 2026-11-22
 ---
@@ -47,6 +47,16 @@ Before the fix, the four rewritten conflict tests and the note, archive, and col
 Reviewed: Planning branch warnings and the complete diff checked.
 1: pass - make check passed the rewritten and added tests. On the pre-implementation commit, copied the new tests into a temporary worktree and supplied only the new warning formatter to allow imports; PYTHONPATH=<worktree>/src:<worktree> python -m pytest -q tests/test_planning_worktrees.py -k 'main_conflict or sibling_rename_conflict or ticket_deletion_conflict or remote_only_conflict' --tb=short produced all seven expected failures, each with 'planning edit for TASK-1 conflicts with' the relevant ref, including note, archive and cold-read subtests.
 2: pass - make check passed: 1296 tests and 687 subtests, including the negative control; ruff and pyright passed.
+
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-602`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-602 or the main checkout before retrying.
+```
 
 ## Summary
 
@@ -107,3 +117,5 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-26T22:13:02Z youthful-quartz-falcon doing → review
 - 2026-11-26T22:19:55Z intrepid-pearl-heron: changed notes; ticked acceptance criteria
 - 2026-11-26T22:19:55Z intrepid-pearl-heron review → done
+- 2026-11-26T22:23:29Z intrepid-pearl-heron: changed notes
+- 2026-11-26T22:23:29Z intrepid-pearl-heron done → error
