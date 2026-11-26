@@ -39,6 +39,10 @@ Extract the branch guard, scan each context for shared IDs and retain the earlie
 
 Failing-first: .venv/bin/pytest tests/test_renumber.py::TestRenumberAll -q fails because bare renumber leaves the shared ID untouched. Decided: the provisional fixture receives TASK-25 and subsequent allocations start at TASK-26, because the shared TASK-24 already reserves its number.
 
+## Summary
+
+Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
+
 ## History
 
 - 2026-11-26T17:49:33Z calm-ochre-quail → backlog
@@ -47,3 +51,4 @@ Failing-first: .venv/bin/pytest tests/test_renumber.py::TestRenumberAll -q fails
 - 2026-11-26T18:10:59Z able-umber-falcon todo → doing
 - 2026-11-26T18:19:46Z able-umber-falcon: wrote the plan
 - 2026-11-26T18:20:39Z able-umber-falcon: changed notes
+- 2026-11-26T18:34:31Z able-umber-falcon: changed summary
