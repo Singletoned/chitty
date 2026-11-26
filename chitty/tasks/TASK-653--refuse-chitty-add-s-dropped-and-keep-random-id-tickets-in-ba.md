@@ -29,6 +29,10 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), archiving (`TASK-65
 
 Add CLI tests for both refused creations and the random-ID edit guard, confirm creation tests fail, then validate dropped status before random-ID coercion in Repo.add and run formatting and checks.
 
+## Notes
+
+Before the fix, the focused creation test failed for both normal and random-ID contexts: both commands created a ticket instead of refusing. The edit regression passed.
+
 ## History
 
 - 2026-11-24T08:45:27Z sunny-hazel-gannet → planning
@@ -44,3 +48,4 @@ Add CLI tests for both refused creations and the random-ID edit guard, confirm c
 - 2026-11-26T19:05:25Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:25:59Z quick-ochre-dormouse todo → doing
 - 2026-11-26T22:31:34Z quick-ochre-dormouse: wrote the plan
+- 2026-11-26T22:31:58Z quick-ochre-dormouse: changed notes
