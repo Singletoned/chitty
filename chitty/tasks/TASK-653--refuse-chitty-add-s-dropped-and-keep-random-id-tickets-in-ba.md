@@ -1,6 +1,6 @@
 ---
 title: Refuse `chitty add -s dropped`, and keep random-ID tickets in `backlog`
-status: done
+status: error
 priority: high
 depends_on:
   - TASK-599
@@ -41,6 +41,16 @@ Reviewed: implementation and complete diff checked.
 1: pass - creation tests pass in make check; at merge base both subtests failed with exit code 0 and created TASK and BACKLOG files when refusal was expected.
 2: pass - backlog edit regression verifies the move message and identical bytes; make check passed (1298 tests).
 
+Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-653`
+
+Error output:
+
+```text
+Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-653 or the main checkout before retrying.
+```
+
 ## Summary
 
 Refused dropped status before creating tickets, including random-ID contexts; retained backlog edit guard and updated existing all-status test fixtures. Both creation cases failed before the fix; make check passes.
@@ -67,3 +77,5 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-26T22:47:30Z quick-ochre-dormouse doing → review
 - 2026-11-26T22:54:19Z golden-teal-raven: changed notes; ticked acceptance criteria
 - 2026-11-26T22:54:19Z golden-teal-raven review → done
+- 2026-11-26T22:58:02Z golden-teal-raven: changed notes
+- 2026-11-26T22:58:02Z golden-teal-raven done → error
