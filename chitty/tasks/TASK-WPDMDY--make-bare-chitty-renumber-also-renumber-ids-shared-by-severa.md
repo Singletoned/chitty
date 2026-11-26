@@ -31,9 +31,14 @@ Renumbering when a branch lands (TASK-V4NQEM, which also changes the off-`main` 
 - [ ] In `tests/test_renumber.py`, a new `CliTestCase` subclass (no Git, so numbering is sequential as on `main`) reuses a helper extracted from `TestRenumber.setUp` to make two files sharing `TASK-24`, rewrites their first History transition timestamps by hand so they differ, and adds one provisional ticket (`provisional: true` written into its file directly). Bare `chitty renumber` keeps `TASK-24` on the file with the earlier transition, gives the other file and the provisional ticket new numbers, prints one `renumbered <old> -> <new> <path>` line for each and each `check reference ...` line once; afterwards `chitty check` reports no `used by more than one file` problem. Fails without the change, because today bare `chitty renumber` refuses on the shared ID.
 - [ ] In a Git repository on a branch other than `main`, bare `chitty renumber` with a shared ID changes nothing and prints the off-`main` message. Regression tests: the existing tests in `tests/test_renumber.py` and `tests/test_renumber_provisional.py` pass. `make check` passes.
 
+## Plan
+
+Extract the branch guard, scan each context for shared IDs and retain the earliest History transition, renumber the remaining paths before provisional tickets, and combine reporting. Add failing-first CLI coverage for duplicates, ordering, references and off-main behavior; update help and design notes, then run checks.
+
 ## History
 
 - 2026-11-26T17:49:33Z calm-ochre-quail → backlog
 - 2026-11-26T17:49:46Z calm-ochre-quail: changed description, acceptance criteria
 - 2026-11-26T17:49:46Z calm-ochre-quail backlog → todo
 - 2026-11-26T18:10:59Z able-umber-falcon todo → doing
+- 2026-11-26T18:19:46Z able-umber-falcon: wrote the plan
