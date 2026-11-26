@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: planning
+status: todo
 priority: high
 created: 2026-11-22
 ---
@@ -14,25 +14,25 @@ Today, on a branch that `Repo.planning_branch()` returns (`plan/...`, `hotfix/..
 Change, in `src/chitty/store.py`:
 
 - A pure function `branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str` returns `<ID> also changed on <ref> (status there: <status>); merge or rebase it now and resolve any conflict`, with `deleted` in place of the status when `status` is `None`.
-- Rename `_reject_planning_conflicts` to `_planning_conflict_warnings(task_id, branch) -> list[str]`. It checks the same refs in the same order, but instead of raising, it returns one warning per ref that changed the ticket. The status is read from the first of that ref's changed paths for the ticket that still exists at the ref (`git.file_at`, then `parse`). If none exists, the status is `None`.
-- `_branch_task` returns the draft and the warnings, and `edit_planning` and `archive_current` put them in `Change.warnings`, which the CLI `edit` already prints. `chitty note` and `chitty archive <ID>` print `change.warnings` the same way. MCP results do not change (TASK-10034).
+- Rename `_reject_planning_conflicts` to `_planning_conflict_warnings(task_id, branch) -> list[str]`. It checks the same refs in the same order, but instead of raising, it returns one warning per ref that changed the ticket. The status is read from the first of that ref's changed paths for the ticket that still exists at the ref (`git.file_at`, parsed as `Repo._parse_source_copy` does). If none exists, the status is `None`. The `planning branch <branch> has no committed tip` refusal stays.
+- `_branch_task` returns the draft and the warnings, and `edit_planning` and `archive_current` put them in `Change.warnings`, which the CLI `edit` already prints. `_commit` replaces `Change.warnings` with check warnings when a status moves to `todo` or `cold-read`; make it keep both (branch warnings first). `chitty note` and `chitty archive <ID>` print `change.warnings` the same way. MCP results do not change yet, so MCP writes go ahead with no warning until TASK-10034.
 
 Unchanged: `main` (an edit there is still refused when the ticket's `task-<n>` branch has a newer copy), ticket branches (TASK-10040), `Repo.edit`, `Repo.find` and the runner.
 
 Tests, in `tests/test_planning_worktrees.py`:
 
 - Rewrite `assert_conflict(ref)` as `assert_warning(ref, status)`. From the plan worktree, `chitty edit TASK-1 --note Draft` exits 0, its output contains `branch_change_warning(TaskId("TASK", 1), ref, status)`, and the note is committed on the plan branch. Use it in the four conflict tests: `test_main_conflict` (status `todo`), `test_sibling_rename_conflict` (`todo`), `test_ticket_deletion_conflict` (`None`), and `test_remote_only_conflict_and_negative_control` (`todo`). The negative control patches `_planning_conflict_warnings` to return `[]` and expects no `also changed on` in the output.
-- Add the same check for `chitty note TASK-1 Draft` and `chitty archive TASK-1` (after moving the ticket to `done` with `--human`, or as the existing archive test does) in `test_main_conflict`'s setup.
-- Property, with Hypothesis and `examples(50)`: for any ticket ID (`task_ids()` from `tests/test_property_ticket_source.py`), any ref from `refs/heads/<name>` or `refs/remotes/origin/<name>`, and any status from `chitty.model.STATUSES` or `None`, `branch_change_warning` starts with `<ID> also changed on <ref> (status there: ` and names the status, or `deleted` for `None`.
+- Add the same check for `chitty note TASK-1 Draft`, for `chitty archive TASK-1` (after moving the ticket to `done` with `--human`, or as the existing archive test does), and for `chitty edit TASK-1 -s cold-read` from `planning` (so `_commit`'s check warnings are added too), in `test_main_conflict`'s setup.
+No property test: a small fixed set of Git states, each listed above, and the text is checked exactly.
 
-Each rewritten test fails before the change, because the edit is refused.
+Each rewritten and added test fails before the change, because the write is refused.
 
 Out of scope: `main`, ticket branches (TASK-10040), MCP warnings (TASK-10034), and showing other branches' versions on `main` (TASK-603).
 
 ## Acceptance Criteria
 
-- [ ] The four rewritten conflict tests and the `note` and `archive` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change (record it in a note); the negative control passes
-- [ ] The `branch_change_warning` property passes; `make check` passes
+- [ ] The rewritten conflict tests and the added `note`, `archive` and `-s cold-read` checks in `tests/test_planning_worktrees.py` pass, and each fails before the change because the write is refused (record it in a note)
+- [ ] The negative control passes; `make check` passes
 
 ## Notes
 
@@ -84,3 +84,5 @@ Replanned with the person, 2026-11-26. The old plan (`show` on `main` reading on
 - 2026-11-26T18:01:09Z brisk-bronze-adder: replaced notes; changed title, owner, dependencies, description, acceptance criteria; wrote the plan
 - 2026-11-26T18:01:09Z brisk-bronze-adder planning → cold-read
 - 2026-11-26T18:03:35Z brisk-bronze-adder cold-read → planning
+- 2026-11-26T18:03:39Z brisk-bronze-adder: changed description, acceptance criteria
+- 2026-11-26T18:03:39Z brisk-bronze-adder planning → todo
