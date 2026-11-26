@@ -161,7 +161,8 @@ class TestTicketIds(CliTestCase):
             self.assertEqual(repo.ticket_ids(), self.expected(1, 2))
             self.assertEqual(repo.ticket_ids(), self.expected(1, 2))
             self.assertCountEqual(
-                [args[1] for name, args, _ in calls if name == "files_at"],
+                [args[1] for name, args, _ in calls if name == "tree_entries"],
                 [self.git("rev-parse", ref) for ref in ("main", "task-1", "task-2")],
             )
+            self.assertEqual(sum(name == "read_blobs" for name, _, _ in calls), 1)
             self.assertFalse(any(name == "file_at" for name, _, _ in calls))

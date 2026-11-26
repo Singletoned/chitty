@@ -450,9 +450,9 @@ def ref_commit(root: Path, ref: str) -> str | None:
     )
 
 
-def files_at(root: Path, ref: str, directories: Sequence[Path]) -> list[tuple[Path, str]]:
-    """Read all blobs below directories at a ref tip."""
-    objects: list[tuple[str, Path]] = []
+def tree_entries(root: Path, ref: str, directories: Sequence[Path]) -> list[tuple[Path, str]]:
+    """List blob paths and object IDs below directories at a ref tip."""
+    objects: list[tuple[Path, str]] = []
     seen: set[Path] = set()
     for directory in directories:
         output = _git(root, "ls-tree", "-r", "-z", "--full-tree", ref, "--", str(directory))
@@ -466,15 +466,8 @@ def files_at(root: Path, ref: str, directories: Sequence[Path]) -> list[tuple[Pa
             path = Path(filename)
             if path not in seen:
                 seen.add(path)
-                objects.append((object_id, path))
-    contents = _read_blobs(root, objects)
-    files: list[tuple[Path, str]] = []
-    for object_id, path in objects:
-        result = contents.get((object_id, path))
-        if result is None:
-            raise ChittyError(f"selected Git blob is missing: {path}")
-        files.append((path, result[1]))
-    return files
+                objects.append((path, object_id))
+    return objects
 
 
 def changed_since_split(root: Path, ref: str, against: str, paths: Sequence[Path]) -> bool:
@@ -661,7 +654,7 @@ def dirty_paths(root: Path, directory: Path) -> set[Path]:
     return {Path(line[3:]) for line in lines if len(line) > 3}
 
 
-def _read_blobs(
+def read_blobs(
     root: Path, objects: Sequence[tuple[str, Path]]
 ) -> dict[tuple[str, Path], tuple[str, str]]:
     if not objects:

@@ -97,6 +97,16 @@ def branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str:
             "merge or rebase it now and resolve any conflict")
 
 
+def _ticket_path_id(path: Path) -> TaskId | None:
+    parts = path.parts
+    if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
+        return None
+    if parts[0] != BACKLOG_DIR or ids.is_hidden_entry(path.name):
+        return None
+    task_id, _ = ids.parse_filename(path.name)
+    return task_id
+
+
 def has_fix_since(failed_at: int, commits: list[tuple[int, str]]) -> bool:
     return any(when > failed_at and not subject.startswith("chitty: ") for when, subject in commits)
 
@@ -603,16 +613,12 @@ class Repo:
         if ref not in self._ref_index:
             index: dict[TaskId, list[tuple[Path, str]]] = {}
             for path, content in self._ref_files().get(ref, []):
-                parts = path.parts
-                if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
-                    continue
-                if parts[0] != BACKLOG_DIR:
-                    continue
                 try:
-                    found, _ = ids.parse_filename(path.name)
+                    found = _ticket_path_id(path)
                 except ids.IdError:
                     continue
-                index.setdefault(found, []).append((path, content))
+                if found is not None:
+                    index.setdefault(found, []).append((path, content))
             self._ref_index[ref] = index
         return self._ref_index[ref]
 
@@ -703,18 +709,13 @@ class Repo:
         for ref, ref_files in files_by_ref.items():
             own_id = None if ref == main_ref else TaskId.parse(ref.rsplit("/", 1)[-1].upper())
             for path, _content in ref_files:
-                parts = path.parts
-                if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
-                    continue
-                if parts[0] != BACKLOG_DIR or ids.is_hidden_entry(path.name):
-                    continue
                 try:
-                    task_id, _ = ids.parse_filename(path.name)
+                    task_id = _ticket_path_id(path)
                 except ids.IdError as error:
                     if own_id is None:
                         raise ChittyError(f"{main}:{path}: {error}") from None
                     continue
-                if own_id is None or task_id == own_id:
+                if task_id is not None and (own_id is None or task_id == own_id):
                     result.add(task_id)
         return result
 
@@ -744,9 +745,31 @@ class Repo:
             if name == str(task_id).lower() and task_id.prefix in prefixes and ref != main_ref:
                 refs[ref] = tip
 
-        self._ticket_ref_files = {
-            ref: git.files_at(self.root, tip, (Path(BACKLOG_DIR),)) for ref, tip in refs.items()
-        }
+        selected: dict[str, list[tuple[Path, str]]] = {}
+        for ref, tip in refs.items():
+            entries = git.tree_entries(self.root, tip, (Path(BACKLOG_DIR),))
+            if ref != main_ref:
+                own_id = TaskId.parse(ref.rsplit("/", 1)[-1].upper())
+                matching: list[tuple[Path, str]] = []
+                for path, object_id in entries:
+                    try:
+                        if _ticket_path_id(path) == own_id:
+                            matching.append((path, object_id))
+                    except ids.IdError:
+                        continue
+                entries = matching
+            selected[ref] = entries
+        objects = [(object_id, path) for entries in selected.values() for path, object_id in entries]
+        contents = git.read_blobs(self.root, objects)
+        self._ticket_ref_files = {}
+        for ref, entries in selected.items():
+            files: list[tuple[Path, str]] = []
+            for path, object_id in entries:
+                result = contents.get((object_id, path))
+                if result is None:
+                    raise ChittyError(f"selected Git blob is missing: {path}")
+                files.append((path, result[1]))
+            self._ticket_ref_files[ref] = files
         return self._ticket_ref_files
 
     def all_tasks(self) -> list[StoredTask]:

@@ -334,7 +334,11 @@ class TestBranchTipFiles(RepoTestCase):
             (self.root / path).write_text(content)
             expected[path] = content
         self.commit("tickets")
-        self.assertEqual(dict(git.files_at(self.root, "main", [Path("chitty/tasks")])), expected)
+        entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
+        contents = git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
+        self.assertEqual(
+            {path: contents[object_id, path][1] for path, object_id in entries}, expected
+        )
 
     def test_files_at_rejects_non_utf8(self):
         path = Path("chitty/tasks/TASK-1.md")
@@ -342,7 +346,8 @@ class TestBranchTipFiles(RepoTestCase):
         (self.root / path).write_bytes(b"\xff")
         self.commit("invalid utf8")
         with self.assertRaisesRegex(ChittyError, str(path)):
-            git.files_at(self.root, "main", [Path("chitty/tasks")])
+            entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
+            git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
 
     def test_changed_since_split_literal_path_and_unrelated_history(self):
         path = Path("ticket[x].md")
