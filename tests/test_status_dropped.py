@@ -9,8 +9,62 @@ class TestDroppedStatus(CliTestCase):
 
     def test_edit_to_dropped(self):
         path = self.add_ticket("Alpha")
+        original = path.read_text()
+        for status in (
+            "backlog",
+            "to-plan",
+            "planning",
+            "cold-read",
+            "todo",
+            "doing",
+            "blocked",
+            "error",
+            "review",
+        ):
+            with self.subTest(status=status):
+                path.write_text(original.replace("status: todo\n", f"status: {status}\n"))
+                self.run_cli(
+                    "edit", "TASK-1", "-s", "dropped", "--summary", "Superseded by TASK-2."
+                )
+                task = parse(path.read_text())
+                self.assertEqual(task.frontmatter.status, "dropped")
+                self.assertEqual((task.section("Summary") or "").strip(), "Superseded by TASK-2.")
+
+    def test_done_cannot_be_dropped(self):
+        path = self.add_ticket("Alpha")
+        path.write_text(path.read_text().replace("status: todo\n", "status: done\n"))
+        before = path.read_bytes()
+        result = self.run_cli("edit", "TASK-1", "-s", "dropped", "--summary", "reason", exit_code=1)
+        self.assertIn("TASK-1 is done; it cannot be dropped", result.output)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_dropping_requires_summary(self):
+        path = self.add_ticket("Alpha")
+        original = path.read_text()
+        cases = (
+            ("todo", None, ("-s", "dropped")),
+            ("todo", "reason", ("-s", "dropped", "--summary", "")),
+            ("todo", None, ("-s", "dropped", "--summary", "   ")),
+            ("dropped", "reason", ("--summary", "")),
+            ("dropped", "\n\n", ("--note", "x")),
+            ("dropped", None, ("--note", "x")),
+        )
+        for status, summary, args in cases:
+            with self.subTest(status=status, summary=summary, args=args):
+                text = original.replace("status: todo\n", f"status: {status}\n")
+                if summary is not None:
+                    text = text.replace("## History", f"## Summary\n\n{summary}\n\n## History")
+                path.write_text(text)
+                before = path.read_bytes()
+                result = self.run_cli("edit", "TASK-1", *args, exit_code=1)
+                self.assertIn("dropping TASK-1 needs a --summary saying why", result.output)
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_existing_summary_allows_drop(self):
+        path = self.add_ticket("Alpha")
+        self.run_cli("edit", "TASK-1", "--summary", "reason")
         self.run_cli("edit", "TASK-1", "-s", "dropped")
-        self.assertIn("status: dropped\n", path.read_text())
+        self.assertEqual(parse(path.read_text()).frontmatter.status, "dropped")
 
     def test_edit_from_dropped_to_todo(self):
         path = self.add_ticket("Alpha")

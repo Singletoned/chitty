@@ -1219,6 +1219,11 @@ class Repo:
             parent=str(self.resolve(edit.parent)) if edit.parent else edit.parent,
         )
         task = edit.apply(stored.task)
+        if task.frontmatter.status == "dropped":
+            if previous_status == "done":
+                raise ChittyError(f"{task_id} is done; it cannot be dropped")
+            if not (task.section(SUMMARY) or "").strip():
+                raise ChittyError(f"dropping {task_id} needs a --summary saying why")
         # An edit that changes nothing writes nothing, so it records no History either.
         action = _history_action(edit) if task.render() != stored.task.render() else None
         actor_name = None
