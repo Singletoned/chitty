@@ -38,6 +38,10 @@ Use current checkout copies on all named branches, compute per-ref warnings in t
 
 Regression test failed before the fix: main note refused with latest committed version on branch task-1.
 
+Implementation exposed a conflict with criterion 3: many runner tests read ticket status using `chitty show` from main while the runner has changed only the ticket branch. For example, `tests/test_run_continue.py::TestRunContinue::test_stalled_note_contains_only_last_session_output` expects `error` from `show` on main, but the specified checkout-local behavior returns `todo`; `tests/test_run_claims_on_branch.py::TestRunClaimsOnBranch::test_new_branch_claims_before_agent` likewise expects `doing` from main. A prototype produced 88 failures in `make check`, including many such runner assertions and other tests that explicitly expect the old selection. The new main-note regression failed before the prototype with `latest committed version is on branch task-1`. The prototype was discarded because it did not pass checks.
+
+Decision needed: revise criterion 3 to allow updating runner tests to inspect the runner branch explicitly (preferred: preserves the requested checkout-local behavior), or retain authoritative `show` on main (contradicts criterion 1). This is also larger than one focused ticket: split out migrating runner and other existing selection-dependent tests, then implement and verify the new behavior with those changes together.
+
 ## History
 
 - 2026-11-22T22:51:27Z plucky-umber-wren → cold-read
@@ -75,3 +79,4 @@ Regression test failed before the fix: main note refused with latest committed v
 - 2026-11-26T01:03:52Z witty-pearl-gannet todo → doing
 - 2026-11-26T01:08:02Z witty-pearl-gannet: wrote the plan
 - 2026-11-26T01:08:30Z witty-pearl-gannet: changed notes
+- 2026-11-26T01:15:30Z witty-pearl-gannet: changed notes
