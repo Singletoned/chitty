@@ -25,6 +25,10 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), archiving (`TASK-65
 - [ ] `chitty add T -d x -s dropped` and `chitty add Idea -c backlog -s dropped` are each refused with `create the ticket, then drop it with chitty edit -s dropped --summary` and create no file; both fail before the change
 - [ ] Regression tests: `chitty edit <id> -s dropped --summary x` on a `backlog`-context ticket is refused with a message containing `chitty move <id> tasks` and a byte-identical file; `make check` passes
 
+## Plan
+
+Add CLI tests for both refused creations and the random-ID edit guard, confirm creation tests fail, then validate dropped status before random-ID coercion in Repo.add and run formatting and checks.
+
 ## History
 
 - 2026-11-24T08:45:27Z sunny-hazel-gannet → planning
@@ -39,3 +43,4 @@ Out of scope: `chitty edit` rules for dropping (`TASK-652`), archiving (`TASK-65
 - 2026-11-26T19:05:19Z zesty-ginger-newt cold-read → planning
 - 2026-11-26T19:05:25Z zesty-ginger-newt planning → todo
 - 2026-11-26T22:25:59Z quick-ochre-dormouse todo → doing
+- 2026-11-26T22:31:34Z quick-ochre-dormouse: wrote the plan
