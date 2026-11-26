@@ -44,6 +44,10 @@ Add CLI regression cases for all allowed source statuses and each refusal, verif
 
 Before the fix, pytest tests/test_status_dropped.py failed for the done case and all six summary refusal cases: each edit incorrectly exited 0.
 
+## Summary
+
+Dropping now requires a nonblank Summary and cannot follow done; CLI regression tests cover allowed transitions and unchanged files on refusal. make check passes.
+
 ## History
 
 - 2026-11-24T08:45:25Z sunny-hazel-gannet → planning
@@ -58,3 +62,4 @@ Before the fix, pytest tests/test_status_dropped.py failed for the done case and
 - 2026-11-26T22:14:15Z brisk-amber-toad todo → doing
 - 2026-11-26T22:18:00Z brisk-amber-toad: wrote the plan
 - 2026-11-26T22:18:31Z brisk-amber-toad: changed notes
+- 2026-11-26T22:21:59Z brisk-amber-toad: changed summary
