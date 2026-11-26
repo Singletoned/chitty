@@ -99,12 +99,12 @@ class TestTicketSizeWarnings(RepoTestCase):
             "Ticket",
             "word " * description_words,
             criteria,
-            {"status": "review" if status == "done" else status},
+            {"status": "review" if status in {"done", "dropped"} else status},
             date(2026, 1, 1),
         ).task.path
         task = parse(path.read_text())
-        if status == "done":
-            task = task.with_field("status", "done")
+        if status in {"done", "dropped"}:
+            task = task.with_field("status", status)
         if notes_words:
             task = task.with_section("Notes", "word " * notes_words)
         history_text = "\n".join(f"- 2026-01-01 → {new}" for new in history)
