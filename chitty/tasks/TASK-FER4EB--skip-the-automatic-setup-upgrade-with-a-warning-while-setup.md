@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: planning
+status: to-plan
 labels:
   - bug
 depends_on:
@@ -233,6 +233,8 @@ Planning defect: criterion 1 requires reproducible regression-suite runs against
 Planning defect: acceptance criterion 1 requires repeatable runs of the regression suite against W1–W4, but the ticket does not provide precise code mutations or executable procedures for those variants. The behavior-level descriptions are not sufficient to reproduce exact runs. Please either define each variant's exact mutation and how to execute it, or remove the W1–W4 run requirement and specify acceptable replacement evidence. The prescribed regression matrix and main-baseline checks are otherwise actionable. I confirmed tests/test_setup_upgrade_dirty.py is absent and src/chitty/store.py already has the helper and both call sites. No implementation or test changes were made; baseline and variant outcomes could not be verified without the suite and reproducible variant definitions.
 
 Planning blocker confirmed. Criterion 1 requires reproducible runs against W1–W4, but the ticket provides no exact code mutations or execution procedures. Behavior-level labels do not uniquely define executable variants, so producing the required evidence would require inventing them. Decision needed: define each exact mutation and run procedure, or remove the W1–W4 requirement and state replacement evidence. The regression matrix and main-baseline checks are otherwise actionable. No implementation or tests were changed; the required test file is absent, so baseline and variant outcomes could not be verified.
+
+Released: claim idle since 2026-11-24 after a runner loop; re-planning without the undefined wrong-version runs.
 
 ## Summary
 
@@ -537,3 +539,5 @@ Returned to planning because criterion 1 requires W1–W4 runs without exact exe
 - 2026-11-24T16:04:11Z calm-jade-quail planning → doing
 - 2026-11-24T16:06:45Z calm-jade-quail: changed owner, notes
 - 2026-11-24T16:06:45Z calm-jade-quail doing → planning
+- 2026-11-26T19:03:47Z zesty-ginger-newt: changed notes
+- 2026-11-26T19:03:47Z zesty-ginger-newt planning → to-plan
