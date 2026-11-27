@@ -46,6 +46,10 @@ Before the fix, pytest tests/test_provisional_link_guard.py fails on test_branch
 
 The new CLI fixture also fails against the original store and CLI: renumber exits 1 with cannot renumber instead of skipping the linked ticket.
 
+## Summary
+
+Bare renumbering and landing skip provisional IDs linked from untouched tickets, report each blocker, and continue with the remaining IDs; explicit candidates still refuse. Added planner and CLI coverage, including multiple links and an all-skipped no-write case. make check passes.
+
 ## History
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
@@ -59,3 +63,4 @@ The new CLI fixture also fails against the original store and CLI: renumber exit
 - 2026-11-27T09:29:08Z open-navy-toad: wrote the plan
 - 2026-11-27T09:29:52Z open-navy-toad: changed notes
 - 2026-11-27T09:31:12Z open-navy-toad: changed notes
+- 2026-11-27T09:37:24Z open-navy-toad: changed summary
