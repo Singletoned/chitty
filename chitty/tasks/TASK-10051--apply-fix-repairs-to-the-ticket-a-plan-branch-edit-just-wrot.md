@@ -1,6 +1,6 @@
 ---
 title: Apply `fix` repairs to the ticket a `plan/` branch edit just wrote
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-26
@@ -36,6 +36,10 @@ Decided: replace the planning worktree test expectation for a generic warning wi
 
 After fix: `.venv/bin/pytest -q tests/test_fix_sources.py tests/test_planning_worktrees.py` passed (18 tests, 8 subtests); `make check` passed (1341 tests, 705 subtests).
 
+Reviewed: planning draft repairs and source filtering verified.
+1: pass - `.venv/bin/pytest -q tests/test_fix_sources.py tests/test_planning_worktrees.py` passed; the new test applied to the merge-base failed with `depends_on 'task-3' must be upper-case` using `pytest -q tests/test_fix_sources.py::TestFixSources::test_planning_edit_repairs_and_commits_draft`.
+2: pass - focused tests passed (18 tests, 10 subtests); `make check` passed (1348 tests, 707 subtests).
+
 ## Summary
 
 Explicit planning-branch draft paths now receive safe repairs before validation and autocommit. Added an edit regression and updated the planning warning assertion. Focused tests and make check pass.
@@ -57,3 +61,5 @@ Explicit planning-branch draft paths now receive safe repairs before validation 
 - 2026-11-27T11:37:06Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:37:08Z vivid-ebony-eel: changed summary; ticked acceptance criteria
 - 2026-11-27T11:41:04Z vivid-ebony-eel doing → review
+- 2026-11-27T11:52:05Z honest-hazel-urchin: changed notes
+- 2026-11-27T11:52:05Z honest-hazel-urchin review → done
