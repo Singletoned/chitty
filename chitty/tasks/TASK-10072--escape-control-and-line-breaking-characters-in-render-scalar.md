@@ -35,6 +35,10 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 
 Expand the loader and round-trip property with explicit unsafe-character examples and verify it fails before the fix. Update scalar quoting and escaping, run formatting and checks, then commit and hand off for review.
 
+## Notes
+
+Before the fix, the expanded property failed on both explicit examples: DEL was rejected by YAML and a quoted carriage return was rejected as a CR line ending.
+
 ## History
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
@@ -47,3 +51,4 @@ Expand the loader and round-trip property with explicit unsafe-character example
 - 2026-11-27T10:48:50Z eager-bronze-dormouse planning → todo
 - 2026-11-27T11:58:20Z mellow-teal-wren todo → doing
 - 2026-11-27T12:01:56Z mellow-teal-wren: wrote the plan
+- 2026-11-27T12:02:25Z mellow-teal-wren: changed notes
