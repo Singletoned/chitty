@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from click.testing import CliRunner
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty import config as config_module
@@ -17,6 +17,7 @@ from chitty.config import resolve_workflow
 from chitty.errors import ChittyError
 from chitty.model import new_task, parse
 from chitty.store import add_runner_workflow, init_repo
+from tests import examples
 from tests.support import CONFIG, RepoTestCase
 
 VERSIONS = st.one_of(
@@ -65,6 +66,101 @@ def config_cases(draw):
             suffix += '[agent_commands]\nworkflow = "pi -p {prompt}"\n'
     text = prefix + "\n".join(section_lines) + "\n" + suffix
     return text, version, pyproject, prefix.count("\n") + version_index, workflow
+
+
+RUNNER_LINES = {
+    "setup": '# setup = "make install" # run before the agent starts in a ticket worktree',
+    "check": '# check = "make check" # validate the ticket worktree before the agent starts',
+    "agent_command": '# agent_command = "pi -p {prompt}"',
+    "work_model": '# work_model = "provider/model" # default for work sessions',
+    "review_model": '# review_model = "provider/model" # default for review sessions',
+    "rebase_model": '# rebase_model = "provider/model" # default for rebase sessions',
+}
+
+
+def upgrade_case(pyproject, workflow, review, states, project, archive, lines=None):
+    if lines is None:
+        lines = ['chitty_version = "0.7.0"']
+        if review:
+            lines.append(review)
+        for key, state in zip(RUNNER_LINES, states, strict=True):
+            if state != "absent":
+                lines.append(f'{"# " if state == "commented" else ""}{key} = "x"')
+        if project:
+            lines.append('project = "p"')
+        if archive:
+            lines.append('archive = "move"')
+    prefix = '[project]\nname = "x"\nreview = true\n[tool.chitty]\n' if pyproject else ""
+    suffix = (
+        "[tool.other]\nreview = true\n"
+        if pyproject
+        else (
+            '[contexts.tasks]\nprefix = "TASK"\n'
+            '[contexts.human]\nprefix = "HUMAN"\nreview = false\n'
+        )
+    )
+    text = prefix + "\n".join(lines) + "\n" + suffix
+    return text, pyproject, workflow, review, states, project, archive
+
+
+@st.composite
+def upgrade_cases(draw):
+    pyproject = draw(st.booleans())
+    workflow = draw(st.sampled_from(("tickets", "runner")))
+    review = draw(
+        st.sampled_from(("", "review = true", "review = false", "# review = true", "#review=false"))
+    )
+    states = tuple(draw(st.sampled_from(("absent", "active", "commented"))) for _ in RUNNER_LINES)
+    project, archive = draw(st.tuples(st.booleans(), st.booleans()))
+    case = upgrade_case(pyproject, workflow, review, states, project, archive)
+    text = case[0]
+    section = text.split("[tool.chitty]\n", 1)[-1] if pyproject else text
+    lines = section.split("[", 1)[0].splitlines()
+    return upgrade_case(
+        pyproject, workflow, review, states, project, archive, draw(st.permutations(lines))
+    )
+
+
+class TestUpgradeSettings(RepoTestCase):
+    @example(upgrade_case(False, "tickets", "", ("absent",) * 6, False, False))
+    @example(upgrade_case(False, "runner", "# review = true", ("absent",) * 6, False, False))
+    @example(upgrade_case(False, "runner", "", ("absent",) * 6, False, False))
+    @settings(max_examples=examples(50))
+    @given(upgrade_cases())
+    def test_upgrade_adds_only_the_workflow_settings(self, case):
+        text, pyproject, workflow, review, states, project, archive = case
+
+        def section(value):
+            data = tomllib.loads(value)
+            return data["tool"]["chitty"] if pyproject else data
+
+        additions = []
+        if not project:
+            additions.append('project = "p"')
+        if not archive:
+            additions.append('archive = "move"')
+        if workflow == "runner":
+            if not review:
+                additions.append("# review = true")
+            additions.extend(
+                line
+                for line, state in zip(RUNNER_LINES.values(), states, strict=True)
+                if state == "absent"
+            )
+        position = text.index("[tool.other]") if pyproject else text.index("[contexts.tasks]")
+        expected = (
+            text[:position] + "\n".join(additions) + "\n\n" + text[position:] if additions else text
+        )
+        result = store_module._add_missing_settings(
+            text, section(text), pyproject, "p", workflow=workflow
+        )
+        self.assertEqual(result, expected)
+        self.assertEqual(
+            store_module._add_missing_settings(
+                result, section(result), pyproject, "p", workflow=workflow
+            ),
+            result,
+        )
 
 
 class TestAddRunnerWorkflow(RepoTestCase):
@@ -197,11 +293,53 @@ class TestUpgradeWorkflow(RepoTestCase):
         self.invoke("init")
         config = self.root / "chitty.toml"
         agents = self.root / "AGENTS.md"
-        self.assertIn('workflow = "runner"', config.read_text())
+        text = config.read_text()
+        self.assertIn('workflow = "runner"', text)
+        for line in (
+            "# review = true",
+            "# setup",
+            "# work_model",
+            "# review_model",
+            "# rebase_model",
+        ):
+            self.assertIn(line, text)
+        self.assertTrue(text.rstrip().endswith("[agent_commands]"))
+        self.assertNotIn("review", tomllib.loads(text))
         before = config.read_bytes(), agents.read_bytes()
         self.invoke("init")
         self.assertEqual((config.read_bytes(), agents.read_bytes()), before)
         self.assertIn("chitty guide work", agents.read_text())
+
+    def assert_tickets_upgrade(self, explicit):
+        config = self.root / "chitty.toml"
+        text = config.read_text()
+        if explicit:
+            text = text.replace(
+                'chitty_version = "0.4.2"', 'chitty_version = "0.4.2"\nworkflow = "tickets"'
+            )
+        else:
+            text = text.replace('chitty_version = "0.4.2"', 'chitty_version = "0.5.1"')
+        config.write_text(text)
+        self.git("add", "chitty.toml")
+        self.git("commit", "-m", "set workflow")
+        self.invoke("init")
+        result = config.read_text()
+        original_top = text.split("[", 1)[0].replace(
+            'chitty_version = "0.4.2"', 'chitty_version = "0.5.1"'
+        )
+        expected_top = original_top + f'project = "{self.root.name}"\narchive = "move"\n\n'
+        self.assertEqual(result.split("[", 1)[0], expected_top)
+        self.assertNotIn("[agent_commands]", result)
+        self.assertIn("review = false", result)
+        self.assertIn("[contexts.backlog]", result)
+        self.invoke("init")
+        self.assertEqual(config.read_text(), result)
+
+    def test_tickets_upgrade_from_version(self):
+        self.assert_tickets_upgrade(False)
+
+    def test_tickets_upgrade_explicit(self):
+        self.assert_tickets_upgrade(True)
 
     def test_autocommit_upgrade_precedes_add(self):
         self.invoke("add", "First", "--description", "x")
