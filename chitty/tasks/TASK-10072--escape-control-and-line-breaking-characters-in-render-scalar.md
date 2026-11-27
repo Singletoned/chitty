@@ -44,6 +44,8 @@ Keep the committed scalar fix and model tests; add explicit inbox regression exa
 
 Check failed before this session: check exited with status 2; output in `.chitty/check.log`
 
+Inbox regression test failed before the fix: 0 followed by NEL pulled as 0 and a space; 0 followed by line separator and NEL raised TaskError during pull.
+
 ## History
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
@@ -70,3 +72,4 @@ Check failed before this session: check exited with status 2; output in `.chitty
 - 2026-11-27T13:34:09Z brisk-teal-otter todo → doing
 - 2026-11-27T13:37:46Z brisk-teal-otter: changed notes
 - 2026-11-27T13:38:06Z brisk-teal-otter: wrote the plan
+- 2026-11-27T13:38:17Z brisk-teal-otter: changed notes
