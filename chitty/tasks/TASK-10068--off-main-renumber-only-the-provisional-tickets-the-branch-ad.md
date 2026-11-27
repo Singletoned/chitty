@@ -1,6 +1,6 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
-status: planning
+status: todo
 created: 2026-11-27
 ---
 
@@ -27,10 +27,6 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 - [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, in the `os.chdir` and `tempfile.mkdtemp` style of `test_renumber_is_idempotent`) draws 0 to 3 provisional tickets on `main` and 1 to 3 added on a branch made from `main` afterwards, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets (only when there is one). `build_provisional_repo` puts every ticket on `main`, so add a helper that builds this split. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets, and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered too, or the link raises.
 - [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one, so its expected line count changes from 2 to 1 (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
 
-## Notes
-
-Suggestion origin: chitty
-
 ## History
 
 - 2026-11-27T08:49:05Z mellow-amber-wren → backlog
@@ -41,3 +37,5 @@ Suggestion origin: chitty
 - 2026-11-27T08:51:11Z mellow-amber-wren planning → cold-read
 - 2026-11-27T08:52:30Z mellow-amber-wren: changed description, acceptance criteria
 - 2026-11-27T08:52:30Z mellow-amber-wren cold-read → planning
+- 2026-11-27T08:52:46Z mellow-amber-wren: replaced notes
+- 2026-11-27T08:52:46Z mellow-amber-wren planning → todo
