@@ -9,7 +9,7 @@ created: 2026-11-23
 
 ## Description
 
-Part of TASK-607. Decided with the person on 2026-11-23: an entry in the `priorities` list (TASK-632, done) may start with an emoji, which is that priority's glyph. This ticket parses and validates it; `TASK-HWARM3` shows it in `chitty list`. The default in `src/chitty/config.py` becomes `["⏫high", "➖medium", "", "⏬low"]`, matching `PRIORITY_GLYPHS` in `src/chitty/model.py`, which `chitty list` keeps using until `TASK-HWARM3`. Update `test_default` in `tests/test_priorities_config.py` to the new default.
+Part of TASK-607. Decided with the person on 2026-11-23: an entry in the `priorities` list (TASK-632, done) may start with an emoji, which is that priority's glyph. This ticket parses and validates it; `TASK-10081` shows it in `chitty list`. The default in `src/chitty/config.py` becomes `["⏫high", "➖medium", "", "⏬low"]`, matching `PRIORITY_GLYPHS` in `src/chitty/model.py`, which `chitty list` keeps using until `TASK-10081`. Update `test_default` in `tests/test_priorities_config.py` to the new default.
 
 Parsing, in `src/chitty/config.py`: a pure function `split_priority(entry: str) -> tuple[str, str]` returns `(glyph, name)`. The glyph is the longest leading run of characters that are each either non-ASCII (`ord(c) > 0x7F`) and in Unicode category `So` or `Sk` (`unicodedata.category`), or U+FE0F or U+200D. ASCII `^` and `` ` `` are `Sk` but never part of a glyph. The name is the rest, with one optional space after a glyph removed. Examples:
 
@@ -29,7 +29,7 @@ Tests, in a new `tests/test_priority_glyphs.py` (add an empty stub of `split_pri
 - Property, with Hypothesis: for a glyph that is `""` or one to three values from `["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]` joined, a name of one or more characters from `string.ascii_lowercase + "^`-"`, and a separator of `""` or one space (only when the glyph is non-empty), `split_priority(glyph + sep + name) == (glyph, name)`.
 - In a `RepoTestCase` repository whose config is `CONFIG` (`tests/support.py`) with `priorities = ["🔥now", "", "later"]` before its first table: `chitty add -p later` and `chitty add -p now` succeed, and `chitty list --json` lists the `now` ticket first.
 
-Out of scope: showing the glyphs in `chitty list` (`TASK-HWARM3`).
+Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 
 ## Acceptance Criteria
 

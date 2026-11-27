@@ -5,7 +5,7 @@ depends_on:
   - TASK-633
 parent: TASK-607
 created: 2026-11-27
-provisional: true
+moved_from: TASK-HWARM3
 ---
 
 ## Description
@@ -35,3 +35,4 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 - 2026-11-27T10:15:43Z mellow-umber-urchin: changed description, acceptance criteria
 - 2026-11-27T10:15:43Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:16:01Z mellow-umber-urchin planning → todo
+- 2026-11-27T10:16:25Z mellow-umber-urchin: renumbered from TASK-HWARM3
