@@ -23,6 +23,12 @@ In `_land`, drop the `Resolve the landing problem in {worktree} or the main chec
 
 Out of scope: changing the repair role, `--errors` selection, or notes written for other statuses (`Not started: ...`).
 
+## Acceptance Criteria
+
+- [ ] In `tests/test_property_runner_error_note.py`, the property `test_note` and the fixed case `test_extra_output_has_blank_line_before_fence` expect the note to end with a blank line and then `ERROR_RETRY` (imported from `chitty.run`), after the `Worktree` line or the `Error output` block. Fails without the change.
+- [ ] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` also asserts that the branch copy of the ticket contains `ERROR_RETRY`. Fails without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
+
 ## History
 
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
+- 2026-11-27T08:53:25Z mellow-amber-wren: changed acceptance criteria
