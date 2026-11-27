@@ -33,7 +33,7 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 ## Acceptance Criteria
 
 - [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
-- [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0\\u2028\x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
+- [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0\u2028\x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
 - [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
 
 ## History
@@ -57,3 +57,4 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - 2026-11-27T12:39:31Z youthful-ebony-adder: changed description, acceptance criteria
 - 2026-11-27T12:39:48Z youthful-ebony-adder: changed acceptance criteria
 - 2026-11-27T12:40:18Z youthful-ebony-adder: changed acceptance criteria
+- 2026-11-27T12:40:43Z youthful-ebony-adder: changed acceptance criteria
