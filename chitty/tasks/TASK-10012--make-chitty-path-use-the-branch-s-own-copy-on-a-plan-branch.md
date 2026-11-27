@@ -24,6 +24,10 @@ Out of scope: ticket branches (TASK-10040 changes `find_for_show` there, and `pa
 - [ ] The CLI and MCP `path` checks in `test_isolated_edit_and_show` pass, and fail before the change (record it in a note)
 - [ ] `make check` passes
 
+## Plan
+
+Add CLI and MCP regression checks in the existing planning-worktree test and confirm they fail; route both path commands through find_for_show, then format and run make check.
+
 ## History
 
 - 2026-11-25T22:28:41Z calm-ochre-quail → backlog
@@ -39,3 +43,4 @@ Out of scope: ticket branches (TASK-10040 changes `find_for_show` there, and `pa
 - 2026-11-26T18:09:20Z brisk-bronze-adder: changed description
 - 2026-11-26T18:09:20Z brisk-bronze-adder planning → todo
 - 2026-11-27T11:10:12Z upbeat-fawn-quail todo → doing
+- 2026-11-27T11:15:33Z upbeat-fawn-quail: wrote the plan
