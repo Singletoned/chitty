@@ -40,6 +40,10 @@ Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 
 Add failing parser, validation and CLI tests first, then implement glyph splitting and name-based configuration uses, update defaults and documentation, and run formatting and checks.
 
+## Notes
+
+Before implementation, pytest -q tests/test_priority_glyphs.py failed: parser examples and property, glyph-only validation, and CLI add all exposed the missing behavior (9 failed, 1 passed).
+
 ## History
 
 - 2026-11-23T10:40:41Z witty-russet-gannet → backlog
@@ -61,3 +65,4 @@ Add failing parser, validation and CLI tests first, then implement glyph splitti
 - 2026-11-27T10:15:55Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:16:54Z lively-yellow-jay todo → doing
 - 2026-11-27T10:22:25Z lively-yellow-jay: wrote the plan
+- 2026-11-27T10:23:14Z lively-yellow-jay: changed notes
