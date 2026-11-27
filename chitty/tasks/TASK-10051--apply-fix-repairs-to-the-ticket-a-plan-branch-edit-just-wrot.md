@@ -28,6 +28,10 @@ Out of scope: the rename repair. An edit already writes the file under its title
 
 Add a failing planning-branch edit regression test, then allow explicit planning draft paths through fix source filtering. Run focused tests and make check, format and commit, and hand off for review.
 
+## Notes
+
+Before fix: `.venv/bin/pytest -q tests/test_fix_sources.py::TestFixSources::test_planning_edit_repairs_and_commits_draft` failed: edit rejected `depends_on 'task-3' must be upper-case`.
+
 ## History
 
 - 2026-11-26T17:47:42Z calm-ochre-quail → backlog
@@ -40,3 +44,4 @@ Add a failing planning-branch edit regression test, then allow explicit planning
 - 2026-11-27T10:39:06Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:27:05Z vivid-ebony-eel todo → doing
 - 2026-11-27T11:31:16Z vivid-ebony-eel: wrote the plan
+- 2026-11-27T11:31:45Z vivid-ebony-eel: changed notes
