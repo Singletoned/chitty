@@ -36,6 +36,10 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 - [ ] `tests/test_cli.py` (`TestIdentity`) tests `chitty whoami` with `CHITTY_ACTOR=human` and a session identity variable (printing the session readable name rather than `human`), and `tests/test_edit_human.py` tests `Repo.edit` with `Edit(..., human=True)` when `CHITTY_ACTOR` is unset and a session identity variable is set (recording `human` directly); both fail before the change and pass after it
 - [ ] Regression tests: `tests/test_edit_human.py` checks `chitty edit --human` with a session identity variable set (both with `CHITTY_ACTOR=human` and with `CHITTY_ACTOR` unset) records `human` and leaves `os.environ` unchanged; existing tests in `tests/test_actor.py`, `tests/test_edit_human.py`, `tests/test_cli.py`, and `make check` pass
 
+## Plan
+
+Add failing precedence and explicit-human tests, then update actor selection and edit attribution without environment mutation. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-27T08:48:57Z mellow-amber-wren → backlog
@@ -50,3 +54,4 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 - 2026-11-27T10:59:54Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T11:00:08Z eager-bronze-dormouse planning → todo
 - 2026-11-27T11:44:15Z friendly-hazel-urchin todo → doing
+- 2026-11-27T11:47:59Z friendly-hazel-urchin: wrote the plan
