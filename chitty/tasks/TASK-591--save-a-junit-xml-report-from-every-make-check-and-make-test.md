@@ -1,6 +1,6 @@
 ---
 title: Save a JUnit XML report from every `make check` and `make test` run
-status: todo
+status: doing
 created: 2026-11-22
 ---
 
@@ -37,3 +37,4 @@ No property or unit test: build configuration, checked by the commands in the cr
 - 2026-11-27T13:26:48Z youthful-ebony-adder: changed acceptance criteria
 - 2026-11-27T13:27:41Z youthful-ebony-adder: changed description, acceptance criteria
 - 2026-11-27T13:27:41Z youthful-ebony-adder cold-read → todo
+- 2026-11-27T23:58:28Z brisk-maroon-heron todo → doing
