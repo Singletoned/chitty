@@ -1,6 +1,6 @@
 ---
 title: Make timeout descendant cleanup test deterministic under parallel pytest
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-27
@@ -25,8 +25,8 @@ Out of scope: changing `src/chitty/commands.py` or `src/chitty/run.py`, and othe
 
 ## Acceptance Criteria
 
-- [ ] `test_descendant_gets_grace_period_after_agent_exits` in `tests/test_run_timeout.py` waits for the descendant `ready` file (terminating any live agent tree in `finally` and reporting the stderr log file on failure) before calling `terminate_process_tree(process)`, and passes across 10 consecutive runs
-- [ ] Slow-startup proof: with a temporary `time.sleep(1.5)` inserted before `signal.signal` in `child_script`, the pre-change test fails (`AssertionError`) and the updated test passes (record both runs in a note, then remove the temporary sleep); `make check` passes
+- [x] `test_descendant_gets_grace_period_after_agent_exits` in `tests/test_run_timeout.py` waits for the descendant `ready` file (terminating any live agent tree in `finally` and reporting the stderr log file on failure) before calling `terminate_process_tree(process)`, and passes across 10 consecutive runs
+- [x] Slow-startup proof: with a temporary `time.sleep(1.5)` inserted before `signal.signal` in `child_script`, the pre-change test fails (`AssertionError`) and the updated test passes (record both runs in a note, then remove the temporary sleep); `make check` passes
 
 ## Plan
 
@@ -35,6 +35,10 @@ Demonstrate the existing test fails with a slow child startup, then synchronize 
 ## Notes
 
 Slow-start proof: inserting time.sleep(1.5) before the signal handler made the original focused pytest fail with AssertionError (missing cleanup marker); the updated focused test passed with the same delay. Removed the temporary delay.
+
+Reviewed:
+1: pass - The focused pytest passed 10 consecutive runs; inspection confirms readiness polling, stderr diagnostics and finally cleanup. One earlier run failed after 111.73 seconds during severe system load (a standalone ps took 3.35 seconds); the subsequent ten runs and make check passed.
+2: pass - In a temporary merge-base worktree, the focused pytest with time.sleep(1.5) before the handler failed with AssertionError: descendant cleanup was cut short by SIGKILL; the updated test with the same delay passed. Temporary worktree removed. make check passed: 1359 tests and 726 subtests.
 
 ## Summary
 
@@ -58,3 +62,5 @@ The descendant cleanup test waits for the child signal handler to be ready befor
 - 2026-11-27T13:23:47Z nimble-violet-raven: changed notes
 - 2026-11-27T13:28:25Z nimble-violet-raven: changed summary
 - 2026-11-27T13:32:52Z nimble-violet-raven doing → review
+- 2026-11-27T13:44:39Z quick-amber-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-11-27T13:44:39Z quick-amber-yellowhammer review → done
