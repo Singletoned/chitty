@@ -28,6 +28,10 @@ Out of scope: changing `src/chitty/commands.py` or `src/chitty/run.py`, and othe
 - [ ] `test_descendant_gets_grace_period_after_agent_exits` in `tests/test_run_timeout.py` waits for the descendant `ready` file (terminating any live agent tree in `finally` and reporting the stderr log file on failure) before calling `terminate_process_tree(process)`, and passes across 10 consecutive runs
 - [ ] Slow-startup proof: with a temporary `time.sleep(1.5)` inserted before `signal.signal` in `child_script`, the pre-change test fails (`AssertionError`) and the updated test passes (record both runs in a note, then remove the temporary sleep); `make check` passes
 
+## Plan
+
+Demonstrate the existing test fails with a slow child startup, then synchronize termination on a child readiness file with guaranteed cleanup and stderr diagnostics. Repeat the delayed test and run it ten times without the delay, format, and run make check.
+
 ## History
 
 - 2026-11-27T08:48:58Z mellow-amber-wren → backlog
@@ -42,3 +46,4 @@ Out of scope: changing `src/chitty/commands.py` or `src/chitty/run.py`, and othe
 - 2026-11-27T12:10:03Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:10:21Z eager-bronze-dormouse planning → todo
 - 2026-11-27T12:58:49Z nimble-violet-raven todo → doing
+- 2026-11-27T13:22:48Z nimble-violet-raven: wrote the plan
