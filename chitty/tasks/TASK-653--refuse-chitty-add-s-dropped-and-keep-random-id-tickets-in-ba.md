@@ -51,6 +51,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-653 or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Refused dropped status before creating tickets, including random-ID contexts; retained backlog edit guard and updated existing all-status test fixtures. Both creation cases failed before the fix; make check passes.
@@ -79,3 +81,4 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-26T22:54:19Z golden-teal-raven review → done
 - 2026-11-26T22:58:02Z golden-teal-raven: changed notes
 - 2026-11-26T22:58:02Z golden-teal-raven done → error
+- 2026-11-27T08:55:23Z mellow-amber-wren: changed notes
