@@ -1,6 +1,6 @@
 ---
 title: Add `chitty cold-read <ID>` to run a configured cold-read command
-status: planning
+status: todo
 priority: medium
 created: 2026-11-27
 provisional: true
@@ -42,3 +42,4 @@ Stub `cold_read` (raising `NotImplementedError`) and register the command first,
 - 2026-11-27T09:35:42Z mellow-amber-wren planning → cold-read
 - 2026-11-27T09:37:06Z mellow-amber-wren: replaced notes; changed description, acceptance criteria
 - 2026-11-27T09:37:06Z mellow-amber-wren cold-read → planning
+- 2026-11-27T09:37:08Z mellow-amber-wren planning → todo
