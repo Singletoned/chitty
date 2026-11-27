@@ -38,6 +38,13 @@ rules, and parts are old: update it when a decision changes.
 - Writing tickets with the human? Cold-read them, as
   `docs/plan/pipeline-and-feedback.md` describes. If you were given a ticket to
   work on or review, skip this: it is not your step.
+- Trial, 2026-11-27 (recheck by 2026-11-30, then keep, change or delete this
+  note): run cold reads with Pi and Terra on the Ed Codex account, in the
+  checkout where the ticket is `cold-read`:
+  `pi-as Ed -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra
+  "<prompt>"`, with this checkout's `.venv/bin` first on `PATH`. `pi-as` is in
+  `~/.pi/agent/scripts/`. A Claude session may still use its Haiku
+  `cold-reader` agent instead; Pi will not always be used.
 - Releases: `make release` refuses while any ticket labelled `blocks-release`
   is not `done`. It works in a temporary worktree at `main` (`scripts/release.sh`),
   so the main checkout may be dirty and runners may keep landing: it bumps and
