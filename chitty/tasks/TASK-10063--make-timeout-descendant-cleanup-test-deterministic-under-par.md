@@ -1,6 +1,6 @@
 ---
 title: Make timeout descendant cleanup test deterministic under parallel pytest
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-27
@@ -57,3 +57,4 @@ The descendant cleanup test waits for the child signal handler to be ready befor
 - 2026-11-27T13:22:48Z nimble-violet-raven: wrote the plan
 - 2026-11-27T13:23:47Z nimble-violet-raven: changed notes
 - 2026-11-27T13:28:25Z nimble-violet-raven: changed summary
+- 2026-11-27T13:32:52Z nimble-violet-raven doing → review
