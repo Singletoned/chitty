@@ -1,6 +1,6 @@
 ---
 title: Add `chitty land` to land a `plan/` branch as one commit
-status: review
+status: doing
 created: 2026-11-16
 ---
 
@@ -33,6 +33,11 @@ Implement a dedicated landing operation using existing Git, locking and renumber
 ## Notes
 
 Property test failed against the landing stub with NotImplementedError before implementation. Decided: an empty net ticket diff is refused even if the branch has commits, because there is nothing to squash into a landing commit.
+
+Review failed (tests): The property test does not verify all the preservation guarantees required by criterion 1.
+1: fail - `tests/test_land.py::TestPlanLand::test_land_tickets` checks only body substrings of selected tickets and their provisional markers; it never compares every ticket body or any non-ticket file against the pre-land branch, nor checks all tickets for provisional IDs. Capture and compare the complete relevant snapshots (accounting for renumbering and the unrelated main commit), and assert no provisional IDs remain. In a temporary merge-base worktree with the test copied and a `land` stub, `PYTHONPATH=<worktree>/src:<worktree> pytest -q tests/test_land.py::TestPlanLand::test_land_tickets` failed with `NotImplementedError: landing stub`.
+2: pass - `make check` passed the refusal subtests; copied to the temporary merge-base worktree with a stub, `test_refusals` failed all five subtests with `NotImplementedError`.
+3: pass - `make check`: 1366 passed, 733 subtests passed.
 
 ## Summary
 
@@ -71,3 +76,5 @@ Implemented chitty land for ticket-only plan branches, including rebase conflict
 - 2026-11-27T14:07:34Z rosy-bronze-zander: changed notes
 - 2026-11-27T14:12:47Z rosy-bronze-zander: changed summary
 - 2026-11-27T14:14:56Z rosy-bronze-zander doing → review
+- 2026-11-27T22:58:20Z intrepid-amber-otter: changed acceptance criteria, notes
+- 2026-11-27T22:58:20Z intrepid-amber-otter review → doing
