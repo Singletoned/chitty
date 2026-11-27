@@ -1,6 +1,6 @@
 ---
 title: Inherited CHITTY_ACTOR=human overrides coding-agent session identity
-status: backlog
+status: planning
 created: 2026-11-27
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:48:57Z mellow-amber-wren → backlog
 - 2026-11-27T08:48:58Z mellow-amber-wren: changed notes
+- 2026-11-27T10:51:17Z eager-bronze-dormouse backlog → planning
