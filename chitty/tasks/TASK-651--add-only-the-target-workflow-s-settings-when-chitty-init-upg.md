@@ -42,6 +42,10 @@ Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_mis
 
 Failing-first: temporarily restored the old settings behavior while retaining the workflow keyword, then ran the new property and three CLI tests; all four failed, including all three explicit property examples. Restored the implementation afterward.
 
+## Summary
+
+Added property and CLI coverage for workflow-specific upgrades and idempotency. Confirmed the new tests fail against the old settings behavior; make check passes.
+
 ## History
 
 - 2026-11-24T07:41:58Z sunny-hazel-gannet → planning
@@ -74,3 +78,4 @@ Failing-first: temporarily restored the old settings behavior while retaining th
 - 2026-11-27T08:52:03Z upbeat-quartz-newt todo → doing
 - 2026-11-27T08:54:23Z upbeat-quartz-newt: wrote the plan
 - 2026-11-27T08:55:32Z upbeat-quartz-newt: changed notes
+- 2026-11-27T08:58:10Z upbeat-quartz-newt: changed summary
