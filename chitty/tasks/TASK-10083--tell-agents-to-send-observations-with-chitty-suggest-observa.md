@@ -7,7 +7,7 @@ owner: untestable
 depends_on:
   - TASK-117
 created: 2026-11-27
-provisional: true
+moved_from: TASK-JZNQWS
 ---
 
 ## Description
@@ -23,3 +23,4 @@ In `src/chitty/guide.md`, extend the existing `chitty suggest chitty` sentence i
 - 2026-11-27T10:52:40Z mellow-umber-urchin → planning
 - 2026-11-27T10:53:04Z mellow-umber-urchin: changed description
 - 2026-11-27T10:53:12Z mellow-umber-urchin planning → todo
+- 2026-11-27T10:55:07Z mellow-umber-urchin: renumbered from TASK-JZNQWS

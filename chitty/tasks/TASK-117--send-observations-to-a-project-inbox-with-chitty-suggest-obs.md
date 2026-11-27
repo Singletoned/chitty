@@ -28,7 +28,7 @@ Tests (inbox tests inherit `RepoTestCase`):
 - Property, with Hypothesis, beside `test_accepted_suggestion_pulls_with_the_same_title_and_description` and with its strategies: every accepted `suggest(..., observation=True)` adds exactly one entry to `list_observations` whose title and `task` match and whose description is `_expected_description(description)`; it adds nothing to `waiting`; and after `pull`, which imports nothing, the entry is still listed unchanged. A rejected input leaves both listings unchanged. Include an `@example` that is accepted, so the test cannot pass by rejecting everything.
 - CLI, in `tests/test_inbox.py`: after `chitty suggest --observation <project> "Slow setup" -d "x" --task TASK-1`, `chitty inbox --observations --json` lists it, `chitty inbox` prints `no suggestions waiting`, and `chitty inbox --observations --pull` exits with a usage error.
 
-Out of scope: deleting or archiving observations after a retro (decided with the first retro, `TASK-112`); telling agents to use it (`TASK-JZNQWS`).
+Out of scope: deleting or archiving observations after a retro (decided with the first retro, `TASK-112`); telling agents to use it (`TASK-10083`).
 
 ## Acceptance Criteria
 
