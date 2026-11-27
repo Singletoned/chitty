@@ -1,6 +1,6 @@
 ---
 title: Leave a linked provisional ticket provisional instead of failing bare renumbering
-status: todo
+status: doing
 priority: high
 depends_on:
   - TASK-10068
@@ -45,3 +45,4 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 - 2026-11-27T09:01:13Z mellow-amber-wren cold-read → planning
 - 2026-11-27T09:01:15Z mellow-amber-wren planning → todo
 - 2026-11-27T09:01:26Z mellow-amber-wren: renumbered from TASK-JWXEWB
+- 2026-11-27T09:25:36Z open-navy-toad todo → doing
