@@ -28,6 +28,10 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 - [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, in the `os.chdir` and `tempfile.mkdtemp` style of `test_renumber_is_idempotent`) draws 0 to 3 provisional tickets on `main` and 1 to 3 added on a branch made from `main` afterwards, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets (only when there is one). `build_provisional_repo` puts every ticket on `main`, so add a helper that builds this split. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets, and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered too, or the link raises.
 - [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one, so its expected line count changes from 2 to 1 (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
 
+## Plan
+
+Add a split-main/branch property test and update the branch regression, verify they fail before the fix, then restrict implicit selection off main by checking main refs. Update the CLI design and run formatting and checks.
+
 ## History
 
 - 2026-11-27T08:49:05Z mellow-amber-wren → backlog
@@ -42,3 +46,4 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 - 2026-11-27T08:52:46Z mellow-amber-wren planning → todo
 - 2026-11-27T08:55:09Z mellow-amber-wren: changed priority
 - 2026-11-27T09:01:39Z plucky-ochre-stoat todo → doing
+- 2026-11-27T09:05:53Z plucky-ochre-stoat: wrote the plan
