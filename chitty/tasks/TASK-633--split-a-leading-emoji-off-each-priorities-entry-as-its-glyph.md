@@ -33,8 +33,8 @@ Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 
 ## Acceptance Criteria
 
-- [ ] The `split_priority`, property, validation and `chitty add`/`chitty list --json` tests in `tests/test_priority_glyphs.py` pass, and fail before the change (record both runs in a note)
-- [ ] Regression tests: the existing priority tests in `tests/test_cli.py` (for example `test_list_orders_and_displays_priority`) and `tests/test_priorities_config.py` pass, with `test_default` expecting the new default; `make check` passes
+- [x] The `split_priority`, property, validation and `chitty add`/`chitty list --json` tests in `tests/test_priority_glyphs.py` pass, and fail before the change (record both runs in a note)
+- [x] Regression tests: the existing priority tests in `tests/test_cli.py` (for example `test_list_orders_and_displays_priority`) and `tests/test_priorities_config.py` pass, with `test_default` expecting the new default; `make check` passes
 
 ## Plan
 
@@ -43,6 +43,12 @@ Add failing parser, validation and CLI tests first, then implement glyph splitti
 ## Notes
 
 Before implementation, pytest -q tests/test_priority_glyphs.py failed: parser examples and property, glyph-only validation, and CLI add all exposed the missing behavior (9 failed, 1 passed).
+
+After implementation, pytest -q tests/test_priority_glyphs.py tests/test_priorities_config.py tests/test_cli.py passed (141 passed); make check passed (1332 passed).
+
+## Summary
+
+Priority entries now split leading Unicode glyphs from names, validate both, and use names for selection, checking and ordering. Added parser, property, validation and CLI tests; display remains unchanged.
 
 ## History
 
@@ -66,3 +72,4 @@ Before implementation, pytest -q tests/test_priority_glyphs.py failed: parser ex
 - 2026-11-27T10:16:54Z lively-yellow-jay todo → doing
 - 2026-11-27T10:22:25Z lively-yellow-jay: wrote the plan
 - 2026-11-27T10:23:14Z lively-yellow-jay: changed notes
+- 2026-11-27T10:28:47Z lively-yellow-jay: changed notes, summary; ticked acceptance criteria
