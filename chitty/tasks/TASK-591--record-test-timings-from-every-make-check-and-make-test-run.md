@@ -1,6 +1,6 @@
 ---
 title: Record test timings from every `make check` and `make test` run
-status: to-plan
+status: planning
 depends_on:
   - TASK-590
   - TASK-589
@@ -35,3 +35,4 @@ Planner, 2026-11-27: the premise of this ticket and `TASK-590` is out of date. B
 - 2026-11-22T17:15:30Z plucky-umber-wren → planning
 - 2026-11-27T08:25:57Z chitty planning → to-plan
 - 2026-11-27T12:41:52Z youthful-ebony-adder: changed notes
+- 2026-11-27T13:26:17Z youthful-ebony-adder to-plan → planning
