@@ -1,6 +1,6 @@
 ---
 title: Runner starts no agent when its ticket changed status while it prepared the worktree
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-24
@@ -34,3 +34,4 @@ Out of scope: stopping the runner from picking a `doing` ticket a person is work
 - 2026-11-27T10:34:51Z mellow-umber-urchin: changed description, acceptance criteria
 - 2026-11-27T10:34:51Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:35:26Z mellow-umber-urchin planning → todo
+- 2026-11-27T10:40:59Z intrepid-hazel-badger todo → doing
