@@ -1,0 +1,36 @@
+---
+title: Runner starts no agent when its ticket changed status while it prepared the worktree
+status: todo
+labels:
+  - bug
+created: 2026-11-24
+---
+
+## Description
+
+TASK-598, 2026-11-23: a hand session finished TASK-598 while `chitty run` was preparing it (setup and check), and moved it `doing` -> `review`. The runner then read the ticket's status (`old_status`, in `_run_ticket_with_log` in `src/chitty/run.py`, just after `_run_check`) as `review`, started a worker, and treated each session that left it in `review` as unchanged. After `MAX_CONTINUATIONS` it set the finished ticket to `error`.
+
+Fix: where `old_status` is read, compare it with the status the runner expects: `doing` when it moved a `todo` ticket to `doing` itself (`action.mode == "work" and selected_status == "todo" and not stopped`), otherwise `selected_status`. A stopped rebase never changes the status, so it still matches and still starts its agent. If they differ, someone else changed the ticket: start no work or review agent, print `<ID> changed to `<status>` while the runner prepared it; not starting an agent` to stderr, and return `RunResult(action, expected, current)` (the CLI prints it as a transition; the loop uses only the exit code). Record nothing on the ticket.
+
+Test, in `tests/test_run_continue.py` (reuse its fake agent and setup): a `setup` command that commits a move of the ticket from `doing` to `review` in the worktree, as a hand session would. `chitty run --ticket <ID>` on a `todo` ticket then leaves it in `review` with no runner note, the invocation log is empty, and stderr contains the message.
+
+No property: one fixed race, reproduced by the setup command.
+
+Out of scope: stopping the runner from picking a `doing` ticket a person is working on by hand (hand sessions take no run lock); agents started earlier in preparation (the review rebase agent); a status change during an agent session, which `_agent_sessions` already returns on.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_run_continue.py` has a test where `setup` commits a move of the ticket to `review`: the fake agent is never run, the ticket stays `review` with no runner note, and stderr has the message above. It passes, and fails before the change (record both runs in a note)
+- [ ] Regression tests: `tests/test_run_continue.py`, `tests/test_run_work_rebases.py` (stopped rebases still start their agent) and the other `tests/test_run_*.py` pass; `make check` passes
+
+## History
+
+- 2026-11-24T22:21:28Z zesty-coral-newt → backlog
+- 2026-11-24T22:21:29Z zesty-coral-newt: changed notes
+- 2026-11-24T22:40:42Z zesty-coral-newt: changed labels
+- 2026-11-27T10:31:21Z mellow-umber-urchin backlog → planning
+- 2026-11-27T10:32:37Z mellow-umber-urchin: replaced notes; changed title, description, acceptance criteria
+- 2026-11-27T10:32:57Z mellow-umber-urchin planning → cold-read
+- 2026-11-27T10:34:51Z mellow-umber-urchin: changed description, acceptance criteria
+- 2026-11-27T10:34:51Z mellow-umber-urchin cold-read → planning
+- 2026-11-27T10:35:26Z mellow-umber-urchin planning → todo
