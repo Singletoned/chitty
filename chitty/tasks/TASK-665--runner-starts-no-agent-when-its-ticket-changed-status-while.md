@@ -1,6 +1,6 @@
 ---
 title: Runner starts no agent when its ticket changed status while it prepared the worktree
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-24
@@ -53,3 +53,4 @@ Guard agent startup when ticket status changes during preparation; preserve the 
 - 2026-11-27T10:47:07Z intrepid-hazel-badger: changed notes
 - 2026-11-27T10:47:28Z intrepid-hazel-badger: changed notes
 - 2026-11-27T11:03:03Z intrepid-hazel-badger: changed summary
+- 2026-11-27T11:08:06Z intrepid-hazel-badger doing → review
