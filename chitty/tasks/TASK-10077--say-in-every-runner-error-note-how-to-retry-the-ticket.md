@@ -32,6 +32,10 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 
 Add failing coverage for retry guidance in formatted and persisted runner errors, then append a shared retry line and simplify landing error handling. Run formatting and checks before handoff.
 
+## Notes
+
+Before the fix, the fixed formatter test and both targeted review merge tests failed because the retry line was missing.
+
 ## History
 
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
@@ -44,3 +48,4 @@ Add failing coverage for retry guidance in formatted and persisted runner errors
 - 2026-11-27T08:54:46Z mellow-amber-wren: renumbered from TASK-RM4MXP
 - 2026-11-27T09:13:48Z vivid-yellow-newt todo → doing
 - 2026-11-27T09:17:14Z vivid-yellow-newt: wrote the plan
+- 2026-11-27T09:18:02Z vivid-yellow-newt: changed notes
