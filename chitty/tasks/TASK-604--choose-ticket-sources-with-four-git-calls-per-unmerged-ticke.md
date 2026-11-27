@@ -1,6 +1,6 @@
 ---
 title: Choose ticket sources with four Git calls per unmerged ticket branch
-status: doing
+status: review
 priority: high
 depends_on:
   - TASK-SNYWDV
@@ -58,3 +58,4 @@ Cached merged branch tips per Repo and replaced split comparisons with literal t
 - 2026-11-27T23:27:59Z zesty-hazel-heron: wrote the plan
 - 2026-11-27T23:28:19Z zesty-hazel-heron: changed notes
 - 2026-11-27T23:34:13Z zesty-hazel-heron: changed summary
+- 2026-11-27T23:36:03Z zesty-hazel-heron doing → review
