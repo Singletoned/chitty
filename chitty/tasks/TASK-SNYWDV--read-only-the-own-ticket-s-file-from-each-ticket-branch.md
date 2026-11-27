@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: review
+status: done
 priority: high
 created: 2026-11-26
 provisional: true
@@ -53,6 +53,12 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Rebased onto main, preserving both independent store helpers; make install and make check passed. TASK-10068, which fixes the earlier landing failure, is done.
 
+Reviewed: complete diff inspected; make check passed (1364 tests).
+1: pass - trace-count test passes; on merge-base with test applied, pytest failed with 2 != 4.
+2: pass - invalid UTF-8 branch test passes; on merge-base with test applied, pytest failed with Git file is not UTF-8.
+3: pass - make check includes TestScanCounts, test_ref_files_with_unparseable_names_are_skipped and tests/test_property_hidden_entries.py.
+4: pass - make check includes TestScanCounts and test_ref_files_with_unparseable_names_are_skipped.
+
 ## Summary
 
 Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
@@ -76,3 +82,5 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-27T08:55:33Z mellow-amber-wren: changed notes
 - 2026-11-27T11:28:37Z jolly-silver-stoat: changed notes
 - 2026-11-27T11:28:37Z jolly-silver-stoat error → review
+- 2026-11-27T22:50:23Z brisk-lilac-newt: changed notes
+- 2026-11-27T22:50:23Z brisk-lilac-newt review → done
