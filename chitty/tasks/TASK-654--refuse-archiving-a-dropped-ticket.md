@@ -49,6 +49,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-654 or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Refuse archiving dropped tickets in move and delete modes; preserve restoration and bulk archive behavior. Focused tests failed in both modes before the fix; make check passes.
@@ -75,3 +77,4 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-26T23:07:59Z able-hazel-toad review → done
 - 2026-11-26T23:10:39Z able-hazel-toad: changed notes
 - 2026-11-26T23:10:39Z able-hazel-toad done → error
+- 2026-11-27T08:55:26Z mellow-amber-wren: changed notes
