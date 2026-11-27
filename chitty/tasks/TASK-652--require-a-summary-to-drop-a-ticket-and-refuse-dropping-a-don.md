@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: error
+status: review
 labels:
   - needs-minor
 priority: high
@@ -60,6 +60,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
+Landing blocker resolved by TASK-10068 on main. Bare chitty renumber in the preserved ticket worktree exits successfully with nothing to renumber; the implementation commit 4c61a39d5 remains intact.
+
 ## Summary
 
 Dropping now requires a nonblank Summary and cannot follow done; CLI regression tests cover allowed transitions and unchanged files on refusal. make check passes.
@@ -85,3 +87,5 @@ Dropping now requires a nonblank Summary and cannot follow done; CLI regression 
 - 2026-11-26T22:40:42Z rosy-coral-dormouse: changed notes
 - 2026-11-26T22:40:42Z rosy-coral-dormouse done → error
 - 2026-11-27T08:55:21Z mellow-amber-wren: changed notes
+- 2026-11-27T10:49:49Z youthful-ebony-toad: changed notes
+- 2026-11-27T10:49:49Z youthful-ebony-toad error → review
