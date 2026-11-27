@@ -1,6 +1,6 @@
 ---
 title: Say in every runner error note how to retry the ticket
-status: cold-read
+status: planning
 priority: high
 created: 2026-11-27
 provisional: true
@@ -10,18 +10,18 @@ provisional: true
 
 ### Why
 
-On 2026-11-27 a planning session asked to investigate nine `error` tickets could not tell how to retry them. Each note ends with `Worktree: ...`, and landing failures add `Resolve the landing problem in <worktree> or the main checkout before retrying.`, which names no command. The route exists: `chitty run --errors` starts a repair agent (`src/chitty/roles/repair.md`), which fixes the cause and sets the ticket to `review`; `chitty run --ticket <ID>` on an `error` ticket refuses with `use chitty run --errors to repair it`. Only `src/chitty/roles/setup.md` mentions it.
+On 2026-11-27 a planning session asked to investigate nine `error` tickets could not tell how to retry them. Each note ends with `Worktree: ...`, and landing failures add `Resolve the landing problem in <worktree> or the main checkout before retrying.`, which names no command. The route exists: `chitty run --errors` starts a repair agent (`src/chitty/roles/repair.md`), which fixes the cause and sets the ticket to `review`; `chitty run --ticket <ID>` on an `error` ticket refuses with ``use `chitty run --errors` to repair it``. The ticket note, which is what a session reads, never says so.
 
 ### Change
 
 In `src/chitty/run.py`, add a module-level constant `ERROR_RETRY` holding one line: ``Retry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`.`` End every runner error note with it, after a blank line:
 
 - `_runner_error_note(phase, error, worktree)`: after the `Worktree` line and any `Error output` block.
-- The `Runner error (review): ... has no branch ...` note in the review branch of the run preparation (the `note = f"Runner error (review): ..."` line).
+- The `Runner error (review): ... has no branch ...` note written in the run preparation (`note = f"Runner error (review): ..."`).
 
-In `_land`, drop the `Resolve the landing problem in {worktree} or the main checkout before retrying.` sentence; re-raise the `ChittyError` unchanged (keep `from exc` or plain `raise`). The note already names the worktree.
+In `_land`, delete the `try`/`except` wrapper: inside the landing lock, return `_land_locked(...)` directly. The wrapper only added the `Resolve the landing problem ...` sentence; its `except LandingCheckFailed: raise` branch is already a no-op.
 
-Out of scope: changing the repair role, `--errors` selection, or notes written for other statuses (`Not started: ...`).
+Out of scope: the repair role, `--errors` selection, and notes for other statuses (`Not started: ...`, `Review failed (integration): ...`).
 
 ## Acceptance Criteria
 
@@ -33,3 +33,5 @@ Out of scope: changing the repair role, `--errors` selection, or notes written f
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
 - 2026-11-27T08:53:25Z mellow-amber-wren: changed acceptance criteria
 - 2026-11-27T08:53:28Z mellow-amber-wren planning → cold-read
+- 2026-11-27T08:54:31Z mellow-amber-wren: changed description
+- 2026-11-27T08:54:31Z mellow-amber-wren cold-read → planning
