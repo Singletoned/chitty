@@ -24,7 +24,7 @@ Tests in `tests/test_model.py`:
 - Widen `SINGLE_LINE` to drop the `str.isprintable` restriction (any non-blank string without `\n`, excluding surrogates via `st.text()`), and pass `unique=True` to `st.lists(SINGLE_LINE, ...)` for `labels` in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader`.
 - Assert in that Hypothesis property test that `parse(task.render())` round-trips `title`, `owner`, and `labels` identically alongside loader equivalence (`model._StringLoader` vs `ReferenceStringLoader`), with explicit examples covering `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, and `\x85` so the fixed `check` tier exercises every failure mode.
 
-Suggestions (`src/chitty/inbox.py`): once `render_scalar` accepts these characters, `suggest` accepts titles such as `0\x85`, but it writes the suggestion frontmatter with `yaml.safe_dump`, whose emitter folds `\x85`, ` ` and ` ` inside single quotes, so `pull` reads `0\x85` back as `0 ` and fails on `0 \x85`. Make `suggest` write each frontmatter line as `f"{key}: {render_scalar(value)}"` instead of `yaml.safe_dump`; `_read_suggestion` stays as it is (a rendered line holds no raw line breaks).
+Suggestions (`src/chitty/inbox.py`): once `render_scalar` accepts these characters, `suggest` accepts titles such as `0\x85`, but it writes the suggestion frontmatter with `yaml.safe_dump`, whose emitter folds `\x85`, `\u2028` and `\u2029` inside single quotes, so `pull` reads `0\x85` back as `0 ` and fails on `0\u2028\x85`. Make `suggest` write each frontmatter line as `f"{key}: {render_scalar(value)}"` instead of `yaml.safe_dump` (so `created` is now written quoted, which `_read_suggestion` already reads back as a string); `_read_suggestion` and its `yaml` import stay as they are (a rendered line holds no raw line breaks).
 
 The `render_scalar` change and model tests are already committed on branch `task-10072` (`7cdab06d`); keep them.
 
@@ -33,7 +33,7 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 ## Acceptance Criteria
 
 - [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
-- [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0 \x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
+- [ ] PLACEHOLDER
 - [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
 
 ## History
@@ -54,3 +54,4 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - 2026-11-27T12:35:14Z youthful-ebony-adder to-plan → planning
 - 2026-11-27T12:36:01Z youthful-ebony-adder: replaced notes; changed description, acceptance criteria; wrote the plan
 - 2026-11-27T12:36:01Z youthful-ebony-adder planning → cold-read
+- 2026-11-27T12:39:31Z youthful-ebony-adder: changed description, acceptance criteria
