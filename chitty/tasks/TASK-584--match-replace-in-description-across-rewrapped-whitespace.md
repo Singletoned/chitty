@@ -1,6 +1,6 @@
 ---
 title: Match `--replace-in-description` across rewrapped whitespace
-status: doing
+status: review
 created: 2026-11-22
 ---
 
@@ -63,3 +63,4 @@ Exact matches retain precedence; otherwise internally spaced phrases match rewra
 - 2026-11-27T23:46:05Z rosy-indigo-newt: wrote the plan
 - 2026-11-27T23:46:46Z rosy-indigo-newt: changed notes
 - 2026-11-27T23:48:49Z rosy-indigo-newt: changed summary
+- 2026-11-27T23:50:38Z rosy-indigo-newt doing → review
