@@ -46,6 +46,10 @@ Check failed before this session: check exited with status 2; output in `.chitty
 
 Inbox regression test failed before the fix: 0 followed by NEL pulled as 0 and a space; 0 followed by line separator and NEL raised TaskError during pull.
 
+## Summary
+
+Kept the committed scalar escaping and model property tests; suggestion frontmatter now uses the same scalar renderer. Both explicit inbox regressions failed before the fix and pass afterward. Targeted model regressions and make check pass (1359 tests).
+
 ## History
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
@@ -73,3 +77,4 @@ Inbox regression test failed before the fix: 0 followed by NEL pulled as 0 and a
 - 2026-11-27T13:37:46Z brisk-teal-otter: changed notes
 - 2026-11-27T13:38:06Z brisk-teal-otter: wrote the plan
 - 2026-11-27T13:38:17Z brisk-teal-otter: changed notes
+- 2026-11-27T13:41:10Z brisk-teal-otter: changed summary
