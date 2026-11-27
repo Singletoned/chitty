@@ -38,7 +38,7 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 
 ## Plan
 
-Add failing precedence and explicit-human tests, then update actor selection and edit attribution without environment mutation. Run formatting and checks, commit, and hand off for review.
+Strengthen the CLI regression to check each edit history event independently, demonstrate it detects the reviewed mutation, then run checks and hand off.
 
 ## Notes
 
@@ -73,3 +73,4 @@ Session identities now override inherited human attribution, while explicit huma
 - 2026-11-27T11:57:02Z friendly-hazel-urchin doing → review
 - 2026-11-27T12:15:03Z nimble-coral-yellowhammer: changed acceptance criteria, notes
 - 2026-11-27T12:15:03Z nimble-coral-yellowhammer review → doing
+- 2026-11-27T12:40:41Z sunny-violet-crane: wrote the plan
