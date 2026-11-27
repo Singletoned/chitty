@@ -1,6 +1,6 @@
 ---
 title: Send observations to a project inbox with `chitty suggest --observation`
-status: todo
+status: doing
 priority: high
 depends_on:
   - TASK-104
@@ -45,3 +45,4 @@ Out of scope: deleting or archiving observations after a retro (decided with the
 - 2026-11-27T10:54:41Z mellow-umber-urchin: changed description
 - 2026-11-27T10:54:41Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:54:48Z mellow-umber-urchin planning → todo
+- 2026-11-27T12:09:26Z zesty-teal-dormouse todo → doing
