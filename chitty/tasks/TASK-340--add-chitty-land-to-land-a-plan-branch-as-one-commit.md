@@ -1,6 +1,6 @@
 ---
 title: Add `chitty land` to land a `plan/` branch as one commit
-status: doing
+status: review
 created: 2026-11-16
 ---
 
@@ -70,3 +70,4 @@ Implemented chitty land for ticket-only plan branches, including rebase conflict
 - 2026-11-27T14:01:42Z rosy-bronze-zander: wrote the plan
 - 2026-11-27T14:07:34Z rosy-bronze-zander: changed notes
 - 2026-11-27T14:12:47Z rosy-bronze-zander: changed summary
+- 2026-11-27T14:14:56Z rosy-bronze-zander doing → review
