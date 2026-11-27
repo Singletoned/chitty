@@ -18,7 +18,7 @@ Add `chitty land` (no arguments), run in a `plan/` worktree. In order, it:
 
 Refusals from step 3 on leave the branch rebased; a rerun starts again. It runs no setup or check commands: the branch changes only ticket files, which Chitty validated as it wrote them. It prints the landed commit and keeps the branch and worktree. Logic goes in a new `src/chitty/land.py` (stub its function first so tests fail on behaviour, not import); `cli.py` only calls it.
 
-Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `main`, and the guide change (`TASK-TPJJP5`).
+Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `main`, and the guide change (`TASK-10088`).
 
 ## Acceptance Criteria
 
@@ -53,3 +53,4 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 - 2026-11-27T12:46:16Z youthful-ebony-adder: changed description
 - 2026-11-27T12:46:44Z youthful-ebony-adder: changed description
 - 2026-11-27T12:46:44Z youthful-ebony-adder cold-read → todo
+- 2026-11-27T12:48:10Z youthful-ebony-adder: changed description
