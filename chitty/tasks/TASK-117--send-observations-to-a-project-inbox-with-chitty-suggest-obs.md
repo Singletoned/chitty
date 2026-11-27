@@ -1,6 +1,6 @@
 ---
 title: Send observations to a project inbox with `chitty suggest --observation`
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-104
@@ -32,8 +32,8 @@ Out of scope: deleting or archiving observations after a retro (decided with the
 
 ## Acceptance Criteria
 
-- [ ] The new property test in `tests/test_property_inbox.py` and the CLI test in `tests/test_inbox.py` pass, and fail before the change (record both runs in a note)
-- [ ] Regression tests: the existing `tests/test_inbox.py` and `tests/test_property_inbox.py` tests pass; `docs/plan/cli.md` and the loop table in `docs/plan/pipeline-and-feedback.md` mention observations; `make check` passes
+- [x] The new property test in `tests/test_property_inbox.py` and the CLI test in `tests/test_inbox.py` pass, and fail before the change (record both runs in a note)
+- [x] Regression tests: the existing `tests/test_inbox.py` and `tests/test_property_inbox.py` tests pass; `docs/plan/cli.md` and the loop table in `docs/plan/pipeline-and-feedback.md` mention observations; `make check` passes
 
 ## Plan
 
@@ -46,6 +46,10 @@ Before implementation both focused tests failed: the property found list_observa
 Clarification: missing observation descriptions use the backlog description when listed; the stored file remains identical to a suggestion.
 
 After implementation: focused inbox and property tests passed (21 passed); make check passed (1353 passed).
+
+Reviewed: Observation storage, CLI, MCP and full diff checked.
+1: pass - Focused tests pass in the branch; applying both test changes to the merge-base and running pytest on the two new tests gives 2 failures: missing --observation and missing list_observations, respectively.
+2: pass - TEST_TIER=check .venv/bin/python -m pytest -q tests/test_inbox.py tests/test_property_inbox.py: 21 passed; make check: 1355 passed, 724 subtests passed. Both requested design documents mention observations.
 
 ## Summary
 
@@ -67,3 +71,5 @@ Observations can be sent by CLI or MCP and listed separately by CLI; pull leaves
 - 2026-11-27T12:17:36Z zesty-teal-dormouse: changed notes
 - 2026-11-27T12:30:39Z zesty-teal-dormouse: changed notes, summary
 - 2026-11-27T12:35:44Z zesty-teal-dormouse doing → review
+- 2026-11-27T12:45:46Z friendly-navy-zander: changed notes; ticked acceptance criteria
+- 2026-11-27T12:45:46Z friendly-navy-zander review → done
