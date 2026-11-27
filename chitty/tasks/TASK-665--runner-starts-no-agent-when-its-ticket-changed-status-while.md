@@ -33,6 +33,10 @@ Regression before fix: pytest test_status_changed_during_setup_does_not_start_ag
 
 Regression after fix: pytest test_status_changed_during_setup_does_not_start_agent passed.
 
+## Summary
+
+Guard agent startup when ticket status changes during preparation; preserve the changed status and report the transition. The setup race regression failed before the fix and passes after it. All runner tests and make check pass.
+
 ## History
 
 - 2026-11-24T22:21:28Z zesty-coral-newt → backlog
@@ -48,3 +52,4 @@ Regression after fix: pytest test_status_changed_during_setup_does_not_start_age
 - 2026-11-27T10:46:34Z intrepid-hazel-badger: wrote the plan
 - 2026-11-27T10:47:07Z intrepid-hazel-badger: changed notes
 - 2026-11-27T10:47:28Z intrepid-hazel-badger: changed notes
+- 2026-11-27T11:03:03Z intrepid-hazel-badger: changed summary
