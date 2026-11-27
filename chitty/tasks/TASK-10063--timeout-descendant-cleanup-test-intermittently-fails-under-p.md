@@ -1,6 +1,6 @@
 ---
 title: Timeout descendant cleanup test intermittently fails under parallel check
-status: backlog
+status: planning
 created: 2026-11-27
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:48:58Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:00Z mellow-amber-wren: changed notes
+- 2026-11-27T12:03:32Z eager-bronze-dormouse backlog → planning
