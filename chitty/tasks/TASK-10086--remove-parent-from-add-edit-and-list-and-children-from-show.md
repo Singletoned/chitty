@@ -4,23 +4,23 @@ status: todo
 labels:
   - needs-minor
 depends_on:
-  - TASK-K2KFGM
+  - TASK-10085
 created: 2026-11-27
-provisional: true
+moved_from: TASK-MAXYF2
 ---
 
 ## Description
 
-Second of three (after `TASK-K2KFGM`, which migrates every `parent:` to an `epic:<ID>` label): remove the user-facing parts of `parent`, so new tickets group with labels (`chitty add -l epic:<name>`, `chitty list -l epic:<name>`).
+Second of three (after `TASK-10085`, which migrates every `parent:` to an `epic:<ID>` label): remove the user-facing parts of `parent`, so new tickets group with labels (`chitty add -l epic:<name>`, `chitty list -l epic:<name>`).
 
 - `src/chitty/cli.py`: remove `--parent` from `add`, `edit` and `list`, and the children list in `show` (the `children_of` call).
 - `src/chitty/mcp.py`: remove the `parent` parameters from the `add`, `edit` and `list` tools.
-- `src/chitty/store.py`: remove `children_of` and anything only it used; remove `parent` from `Edit` and from `add`'s and `list`'s filters if no other caller needs it. Keep `parent` in the model, `check` and renumbering (`TASK-A2GEFR` removes them).
+- `src/chitty/store.py`: remove `children_of` and anything only it used; remove `parent` from `Edit` and from `add`'s and `list`'s filters if no other caller needs it. Keep `parent` in the model, `check` and renumbering (`TASK-10084` removes them).
 - Guides and docs: in `src/chitty/roles/plan.md`, replace `Use `parent` to group flat IDs.` with `Group related tickets with an `epic:<name>` label.`; in `docs/plan/cli.md`, replace the `parent` bullet with that sentence; in `docs/plan/non-goals.md`, `use `parent`` becomes `use an `epic:<name>` label`.
 
 Tests that use the removed options (for example in `tests/test_cli.py`, `tests/test_show_authoritative_children.py`) are deleted or rewritten to use labels. No property: code removal, covered by the existing tests.
 
-Out of scope: the `parent` field itself, its `check` rules and renumbering (`TASK-A2GEFR`).
+Out of scope: the `parent` field itself, its `check` rules and renumbering (`TASK-10084`).
 
 ## Acceptance Criteria
 
@@ -36,3 +36,4 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 - 2026-11-27T11:32:58Z mellow-umber-urchin: changed acceptance criteria
 - 2026-11-27T11:32:58Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:05Z mellow-umber-urchin planning → todo
+- 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-MAXYF2

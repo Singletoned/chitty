@@ -19,7 +19,7 @@ Provisional tickets reach `main` by plan branches landed by hand (`TASK-340`) an
 
 In `_plan_provisional_renumbering`, when `candidates is None`, Git is in use and the current branch is not the configured main branch (detached HEAD included): select a provisional ticket only if `main` has no file for its ID (`self._ref_ticket_files(f"refs/heads/{main}", task_id)` is empty; a branch ticket whose ID is also on `main` counts as on `main`). On `main` and outside Git, selection is unchanged. Explicit candidates (`chitty renumber PATH`) are unchanged. The runner's landing (`_renumber_and_fast_forward` in `src/chitty/run.py`) and bare `chitty renumber` both call `renumber_provisional()`, so both change. Update the bare-`renumber` entry in `docs/plan/cli.md` to say which tickets it renumbers on and off `main`.
 
-`TASK-WPDMDY` (reviewed, not yet landed) also edits `_plan_provisional_renumbering` and adds `renumber_all`, which calls `renumber_provisional()`; whichever lands second resolves the small conflict.
+`TASK-10087` (reviewed, not yet landed) also edits `_plan_provisional_renumbering` and adds `renumber_all`, which calls `renumber_provisional()`; whichever lands second resolves the small conflict.
 
 Out of scope: renumbering provisional tickets already on `main` automatically; changing `ticket_source`; the link guards themselves.
 

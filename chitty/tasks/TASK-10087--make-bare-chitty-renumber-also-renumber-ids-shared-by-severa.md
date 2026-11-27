@@ -4,7 +4,7 @@ status: done
 labels:
   - bug
 created: 2026-11-26
-provisional: true
+moved_from: TASK-WPDMDY
 ---
 
 ## Description
@@ -84,3 +84,4 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-27T10:24:08Z upbeat-pearl-kestrel error → review
 - 2026-11-27T10:51:43Z sunny-pearl-wren: changed notes
 - 2026-11-27T10:51:43Z sunny-pearl-wren review → done
+- 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-WPDMDY
