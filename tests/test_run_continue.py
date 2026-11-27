@@ -87,6 +87,32 @@ class TestRunContinue(CliTestCase):
     def ticket(self) -> str:
         return self.json("add", "Continue ticket", "-d", "Description.", "-s", "todo")["id"]
 
+    def test_status_changed_during_setup_does_not_start_agent(self):
+        ticket = self.ticket()
+        self.write_fake(NO_CHANGE)
+        setup = self.bindir / "finish-ticket"
+        setup.write_text(
+            f"#!{sys.executable}\n"
+            "import subprocess\n"
+            f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', 'review'], check=True)\n"
+        )
+        setup.chmod(setup.stat().st_mode | stat.S_IXUSR)
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text().replace('setup = "true"', 'setup = "finish-ticket"'))
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "finish during setup")
+
+        result = self.run_cli("run", "--ticket", ticket)
+        shown = self.json("show", ticket)
+        self.assertEqual(shown["status"], "review")
+        self.assertNotIn("Runner", str(shown["notes"]))
+        self.assertEqual(self.invocations_seen(), [])
+        self.assertIn(
+            f"{ticket} changed to `review` while the runner prepared it; not starting an agent",
+            result.stderr,
+        )
+        self.assertEqual(result.stdout, f"{ticket}: doing → review\n")
+
     def test_continued_session_finishes_ticket_left_in_doing(self):
         ticket = self.ticket()
         self.write_fake(FINISH_WHEN_CONTINUED)
