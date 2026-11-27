@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: error
+status: review
 priority: high
 created: 2026-11-22
 ---
@@ -59,6 +59,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 ```
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
+Repair: TASK-10068 is done on main and fixes the reported landing renumbering failure. The preserved implementation branch passed make check (1332 tests, 690 subtests); returning it to review for the runner to retry landing.
 
 ## Summary
 
@@ -122,3 +124,5 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-26T22:23:29Z intrepid-pearl-heron: changed notes
 - 2026-11-26T22:23:29Z intrepid-pearl-heron done → error
 - 2026-11-27T08:55:18Z mellow-amber-wren: changed notes
+- 2026-11-27T10:40:04Z intrepid-teal-urchin: changed notes
+- 2026-11-27T10:40:04Z intrepid-teal-urchin error → review
