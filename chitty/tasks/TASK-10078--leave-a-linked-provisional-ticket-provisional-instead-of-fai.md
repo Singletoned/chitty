@@ -24,7 +24,7 @@ With `candidates is None` (bare `chitty renumber` and landing), a selected provi
 - `_renumber_and_fast_forward` prints the same `not renumbered <message>` lines on stderr, then fast-forwards as usual.
 - Update the bare-`renumber` entry in `docs/plan/cli.md`.
 
-Callers that unpack `_plan_provisional_renumbering` or use `renumber_provisional()` as a tuple (tests in `tests/test_provisional_link_guard.py`, `tests/test_provisional_preflight.py` and `tests/test_renumber_provisional.py`) change to the new shapes. `TASK-WPDMDY` (reviewed, not landed) adds `renumber_all`, which extends its changes with `renumber_provisional()`; whichever lands second adapts it.
+Callers that unpack `_plan_provisional_renumbering` or use `renumber_provisional()` as a tuple (tests in `tests/test_provisional_link_guard.py`, `tests/test_provisional_preflight.py` and `tests/test_renumber_provisional.py`) change to the new shapes. `TASK-10087` (reviewed, not landed) adds `renumber_all`, which extends its changes with `renumber_provisional()`; whichever lands second adapts it.
 
 Out of scope: rewriting links in tickets read from refs; explicit `chitty renumber PATH`.
 

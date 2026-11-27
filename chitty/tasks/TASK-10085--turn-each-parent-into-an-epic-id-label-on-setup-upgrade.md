@@ -4,18 +4,18 @@ status: todo
 labels:
   - needs-minor
 created: 2026-11-27
-provisional: true
+moved_from: TASK-K2KFGM
 ---
 
 ## Description
 
-Decided with the person, 2026-11-27: `parent` only ever grouped tickets (TASK-376 has 53 children and an empty description), which a label does as well. Grouping moves to `epic:<name>` labels and the `parent` field goes, in three tickets: this migration, then removing the options (`TASK-MAXYF2`), then the field (`TASK-A2GEFR`). Ticket files forbid unknown keys, so every `parent:` line must be gone before the field is removed, in every repository using Chitty.
+Decided with the person, 2026-11-27: `parent` only ever grouped tickets (TASK-376 has 53 children and an empty description), which a label does as well. Grouping moves to `epic:<name>` labels and the `parent` field goes, in three tickets: this migration, then removing the options (`TASK-10086`), then the field (`TASK-10084`). Ticket files forbid unknown keys, so every `parent:` line must be gone before the field is removed, in every repository using Chitty.
 
-Pure function, in `src/chitty/store.py` beside `init_repo`: `parent_to_label(text: str) -> str` takes a ticket file's text. With no `parent` key in its frontmatter it returns the text unchanged. Otherwise it loads the frontmatter as YAML, removes `parent`, adds `epic:<value>` to the end of `labels` (created if absent, not added twice), validates the result with `Frontmatter`, and renders the frontmatter as Chitty writes it; the body after the closing `---` is unchanged. It must not need `Frontmatter` to accept `parent`, so it keeps working once `TASK-A2GEFR` removes the field.
+Pure function, in `src/chitty/store.py` beside `init_repo`: `parent_to_label(text: str) -> str` takes a ticket file's text. With no `parent` key in its frontmatter it returns the text unchanged. Otherwise it loads the frontmatter as YAML, removes `parent`, adds `epic:<value>` to the end of `labels` (created if absent, not added twice), validates the result with `Frontmatter`, and renders the frontmatter as Chitty writes it; the body after the closing `---` is unchanged. It must not need `Frontmatter` to accept `parent`, so it keeps working once `TASK-10084` removes the field.
 
 In `init_repo`, in the existing-config branch, before the `planning` migration (the first place that parses tickets with the model): apply `parent_to_label` to every ticket, active and archived, in each configured context, adding changed files to `written` and their first state to `originals`. The `planning` migration must then keep that first snapshot (`setdefault`, not `=`), so a failed upgrade restores the original bytes. Not gated on `recorded_version`: it changes nothing once no `parent` is left.
 
-`init_repo` runs on `chitty init`, and automatically on the first write with `autocommit` (`Repo._check_setup_version`). A repository that only reads until after `TASK-A2GEFR` gets that ticket's parse error, which says to run `chitty init`.
+`init_repo` runs on `chitty init`, and automatically on the first write with `autocommit` (`Repo._check_setup_version`). A repository that only reads until after `TASK-10084` gets that ticket's parse error, which says to run `chitty init`.
 
 Tests, in `tests/test_init_workflow.py`:
 
@@ -37,3 +37,4 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 - 2026-11-27T11:32:56Z mellow-umber-urchin: changed description
 - 2026-11-27T11:32:56Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:02Z mellow-umber-urchin planning → todo
+- 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-K2KFGM

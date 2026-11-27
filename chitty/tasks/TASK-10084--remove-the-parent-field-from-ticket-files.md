@@ -4,14 +4,14 @@ status: todo
 labels:
   - needs-minor
 depends_on:
-  - TASK-MAXYF2
+  - TASK-10086
 created: 2026-11-27
-provisional: true
+moved_from: TASK-A2GEFR
 ---
 
 ## Description
 
-Last of three (after `TASK-K2KFGM`, which migrates every `parent:` to an `epic:<ID>` label on setup upgrade, and `TASK-MAXYF2`, which removes the options): remove `parent` from the ticket model and everything that reads it.
+Last of three (after `TASK-10085`, which migrates every `parent:` to an `epic:<ID>` label on setup upgrade, and `TASK-10086`, which removes the options): remove `parent` from the ticket model and everything that reads it.
 
 - `src/chitty/model.py`: remove `parent` from `Frontmatter` and `FIELD_ORDER`. A file that still has it is refused, through the existing `extra_forbidden` handling, with `parent was replaced by epic:<ID> labels; run `chitty init` in the main checkout to migrate`.
 - `src/chitty/check.py`: the parent graph and cycle check, and `fix`'s parent-ID repair.
@@ -21,7 +21,7 @@ Last of three (after `TASK-K2KFGM`, which migrates every `parent:` to an `epic:<
 
 `parent_to_label` and its use in `init_repo` stay: repositories upgrading from older versions still need them, and they do not use the model to read `parent`.
 
-Tests that use `parent` (for example `tests/test_next.py`, `tests/test_property_renumbering.py`, `tests/test_provisional_link_guard.py`, `tests/ticket_placements.py`) are deleted or rewritten. No property: code removal, covered by the existing tests and `TASK-K2KFGM`'s property.
+Tests that use `parent` (for example `tests/test_next.py`, `tests/test_property_renumbering.py`, `tests/test_provisional_link_guard.py`, `tests/ticket_placements.py`) are deleted or rewritten. No property: code removal, covered by the existing tests and `TASK-10085`'s property.
 
 Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 
@@ -38,3 +38,4 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 - 2026-11-27T11:33:00Z mellow-umber-urchin: changed acceptance criteria
 - 2026-11-27T11:33:00Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:10Z mellow-umber-urchin planning → todo
+- 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-A2GEFR

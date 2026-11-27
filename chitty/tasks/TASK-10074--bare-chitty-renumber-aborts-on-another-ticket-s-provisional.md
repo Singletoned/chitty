@@ -8,7 +8,7 @@ created: 2026-11-27
 
 ## Description
 
-2026-11-26, on a plan/ branch rebased onto main: bare `chitty renumber` failed with 'cannot renumber TASK-YST8KG: TASK-660 links to it in depends_on' and renumbered nothing, although my own provisional TASK-KEGB2N had no links. Renumbering it by path worked. One unrelated provisional ticket on main blocks every planner's bare renumber. Either renumber the rest and report the refused one, or rewrite the depends_on link (renumber already rewrites references for a unique ID). Related: TASK-WPDMDY.
+2026-11-26, on a plan/ branch rebased onto main: bare `chitty renumber` failed with 'cannot renumber TASK-YST8KG: TASK-660 links to it in depends_on' and renumbered nothing, although my own provisional TASK-KEGB2N had no links. Renumbering it by path worked. One unrelated provisional ticket on main blocks every planner's bare renumber. Either renumber the rest and report the refused one, or rewrite the depends_on link (renumber already rewrites references for a unique ID). Related: TASK-10087.
 
 ## Notes
 
