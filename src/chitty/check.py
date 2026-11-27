@@ -167,7 +167,7 @@ def fix(
                 except ChittyError:
                     continue
                 source = repo.source_of(task_id)
-                if source is not None:
+                if source is not None and not (wanted and repo.planning_branch() is not None):
                     skipped.append(Problem(path, f"skipped: read from {source}", "warning"))
                     continue
                 if counts[task_id] > 1:
