@@ -29,6 +29,12 @@ No property test: one external process with a fixed command shape.
 
 Stub `cold_read` (raising `NotImplementedError`) and register the command first, so the tests fail on behaviour, not import.
 
+## Acceptance Criteria
+
+- [ ] In a new `tests/test_cold_read_command.py` (a `CliTestCase`; add the ticket with `chitty add ... -s cold-read`), `cold_read_command` runs a small Python script (`sys.executable` and a script path, then `{id}` and `{prompt}`) that prints `FINDINGS`, records its arguments, and records which `chitty` is first on its `PATH`. `chitty cold-read TASK-1 "the fixture"` exits 0 and its stdout contains `FINDINGS`; the recorded arguments are `TASK-1` and the output of `chitty guide cold-read TASK-1` followed by a blank line and `The planner doubts: the fixture`; that `chitty` resolves to `Path(sys.executable).parent / "chitty"`; and every file under `chitty/` is unchanged. Fails with the stub.
+- [ ] In the same file: with no `cold_read_command`, and with one that has no `{prompt}`, `chitty cold-read TASK-1` exits 1 with an error naming `cold_read_command`; with the ticket in `todo` it exits 1 with the existing `is todo in this checkout, not cold-read` refusal; in none of these does the script run. A script that exits 3 makes `chitty cold-read` exit 3. Fails with the stub. `make check` passes.
+
 ## History
 
 - 2026-11-27T09:35:20Z mellow-amber-wren → planning
+- 2026-11-27T09:35:36Z mellow-amber-wren: changed acceptance criteria
