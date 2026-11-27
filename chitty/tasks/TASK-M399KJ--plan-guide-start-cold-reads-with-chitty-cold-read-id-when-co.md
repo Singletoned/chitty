@@ -1,0 +1,24 @@
+---
+title: "Plan guide: start cold reads with `chitty cold-read <ID>` when configured"
+status: planning
+labels:
+  - untestable
+priority: medium
+owner: untestable
+depends_on:
+  - TASK-J5XGCC
+created: 2026-11-27
+provisional: true
+---
+
+## Description
+
+Once `chitty cold-read <ID> [DOUBTS]` exists (`TASK-J5XGCC`), planners should use it where a repository sets `cold_read_command`, rather than starting a reader by hand.
+
+In `src/chitty/roles/plan.md`, replace the line "Start a fresh cheap-model reader with `chitty guide cold-read <ID>`, naming what you doubt." with one of about the same length, for example: "Start a fresh cheap-model reader with `chitty cold-read <ID> "<doubts>"` when `cold_read_command` is set, otherwise with `chitty guide cold-read <ID>`, naming what you doubt." It replaces a line, so the guide does not grow.
+
+Out of scope: setting `cold_read_command` in this repository's `chitty.toml` (done in the main checkout after this lands, never on a ticket branch); the dated trial note in `AGENTS.md`.
+
+## History
+
+- 2026-11-27T09:36:17Z mellow-amber-wren → planning
