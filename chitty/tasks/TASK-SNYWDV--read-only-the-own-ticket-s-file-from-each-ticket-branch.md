@@ -49,6 +49,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-snywdv or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
@@ -69,3 +71,4 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-26T23:51:41Z vivid-bronze-yellowhammer review → done
 - 2026-11-26T23:55:00Z vivid-bronze-yellowhammer: changed notes
 - 2026-11-26T23:55:00Z vivid-bronze-yellowhammer done → error
+- 2026-11-27T08:55:33Z mellow-amber-wren: changed notes
