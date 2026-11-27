@@ -23,6 +23,10 @@ Out of scope: stopping the runner from picking a `doing` ticket a person is work
 - [ ] `tests/test_run_continue.py` has a test where `setup` commits a move of the ticket to `review`: the fake agent is never run, the ticket stays `review` with no runner note, and stderr has the message above. It passes, and fails before the change (record both runs in a note)
 - [ ] Regression tests: `tests/test_run_continue.py`, `tests/test_run_work_rebases.py` (stopped rebases still start their agent) and the other `tests/test_run_*.py` pass; `make check` passes
 
+## Plan
+
+Add a setup-driven regression reproducing the status change and confirm it fails; guard agent startup against unexpected status after preparation, then run runner regressions and make check.
+
 ## History
 
 - 2026-11-24T22:21:28Z zesty-coral-newt → backlog
@@ -35,3 +39,4 @@ Out of scope: stopping the runner from picking a `doing` ticket a person is work
 - 2026-11-27T10:34:51Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:35:26Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:40:59Z intrepid-hazel-badger todo → doing
+- 2026-11-27T10:46:34Z intrepid-hazel-badger: wrote the plan
