@@ -1004,7 +1004,7 @@ def fix_(context: str | None, paths: tuple[Path, ...], as_json: bool) -> None:
 def path(task_id: str, as_json: bool) -> None:
     """Print the task's file path."""
     repo = _repo()
-    stored = repo.find(repo.resolve(task_id))
+    stored = repo.find_for_show(repo.resolve(task_id))
     if as_json:
         _print_json({"id": str(stored.id), "path": str(stored.path)})
     else:

@@ -43,7 +43,16 @@ class TestPlanningWorktrees(CliTestCase):
             self.assertIn("title: Draft title", self.run_cli("show", "TASK-1").stdout)
             draft = self.json("show", "TASK-1")
             self.assertEqual(draft["title"], "Draft title")
-            self.assertEqual(Path(draft["path"]), self.plan / "chitty/tasks/TASK-1--draft-title.md")
+            expected = self.plan / "chitty/tasks/TASK-1--draft-title.md"
+            self.assertEqual(Path(draft["path"]), expected)
+            for frontend in ("cli", "mcp"):
+                with self.subTest(frontend=frontend):
+                    result = (
+                        self.run_cli("path", "TASK-1").stdout.strip()
+                        if frontend == "cli"
+                        else mcp.path("TASK-1")["path"]
+                    )
+                    self.assertEqual(Path(result), expected)
         self.assertEqual(self.git("rev-parse", "HEAD^", cwd=self.plan), head)
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual(self.path.read_bytes(), before)

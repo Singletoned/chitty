@@ -310,7 +310,7 @@ def fix(
 @_tool("path", "The task's file path.")
 def path(id: str) -> dict[str, Any]:
     repo = _repo()
-    stored = repo.find(repo.resolve(id))
+    stored = repo.find_for_show(repo.resolve(id))
     return {"id": str(stored.id), "path": str(stored.path)}
 
 
