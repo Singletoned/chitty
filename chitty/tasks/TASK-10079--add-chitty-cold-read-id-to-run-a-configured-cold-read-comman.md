@@ -31,13 +31,21 @@ Stub `cold_read` (raising `NotImplementedError`) and register the command first,
 
 ## Acceptance Criteria
 
-- [ ] In a new `tests/test_cold_read_command.py` (a `CliTestCase`, whose config uses the runner workflow; add the ticket with `chitty add ... -s cold-read`), `cold_read_command` runs a small Python script (`sys.executable` and a script path, then `{id}` and `{prompt}`) that prints `FINDINGS`, records its arguments, and records `os.path.realpath(shutil.which("chitty"))`. Run `chitty cold-read TASK-1 "the fixture"` as a subprocess (`Path(sys.executable).parent / "chitty"`, in the fixture root, output captured), because Click `CliRunner` does not capture a child process stdout: it exits 0 and its stdout contains `FINDINGS`; the recorded arguments are `TASK-1` and the output of `chitty guide cold-read TASK-1` followed by a blank line and `The planner doubts: the fixture`; the recorded `chitty` equals `os.path.realpath(Path(sys.executable).parent / "chitty")`; and every file under `chitty/` is unchanged. Fails with the stub.
-- [ ] In the same file: with no `cold_read_command`, with one that has no `{prompt}`, and with one with an unbalanced quote, `chitty cold-read TASK-1` exits 1 with an error naming `cold_read_command`, and the script does not run. Fails with the stub.
-- [ ] In the same file: with the ticket in `todo`, `chitty cold-read TASK-1` exits 1 with the existing `is todo in this checkout, not cold-read` refusal and the script does not run; a script that exits 3 makes `chitty cold-read` exit 3. Fails with the stub. `make check` passes.
+- [x] In a new `tests/test_cold_read_command.py` (a `CliTestCase`, whose config uses the runner workflow; add the ticket with `chitty add ... -s cold-read`), `cold_read_command` runs a small Python script (`sys.executable` and a script path, then `{id}` and `{prompt}`) that prints `FINDINGS`, records its arguments, and records `os.path.realpath(shutil.which("chitty"))`. Run `chitty cold-read TASK-1 "the fixture"` as a subprocess (`Path(sys.executable).parent / "chitty"`, in the fixture root, output captured), because Click `CliRunner` does not capture a child process stdout: it exits 0 and its stdout contains `FINDINGS`; the recorded arguments are `TASK-1` and the output of `chitty guide cold-read TASK-1` followed by a blank line and `The planner doubts: the fixture`; the recorded `chitty` equals `os.path.realpath(Path(sys.executable).parent / "chitty")`; and every file under `chitty/` is unchanged. Fails with the stub.
+- [x] In the same file: with no `cold_read_command`, with one that has no `{prompt}`, and with one with an unbalanced quote, `chitty cold-read TASK-1` exits 1 with an error naming `cold_read_command`, and the script does not run. Fails with the stub.
+- [x] In the same file: with the ticket in `todo`, `chitty cold-read TASK-1` exits 1 with the existing `is todo in this checkout, not cold-read` refusal and the script does not run; a script that exits 3 makes `chitty cold-read` exit 3. Fails with the stub. `make check` passes.
 
 ## Plan
 
 Register a thin CLI command and stub, add subprocess-based acceptance tests and confirm they fail, then implement configuration validation, guide rendering and reader execution using the existing runner helpers. Format, check and commit.
+
+## Notes
+
+Stub verification: subprocess tests failed against the registered NotImplementedError stub, including all invalid configuration cases after asserting no traceback; they pass with the implementation.
+
+## Summary
+
+Added configurable cold-read CLI execution with checkout Chitty on PATH, prompt validation and subprocess acceptance coverage. make check passed (1329 tests).
 
 ## History
 
@@ -50,3 +58,4 @@ Register a thin CLI command and stub, add subprocess-based acceptance tests and 
 - 2026-11-27T09:37:19Z mellow-amber-wren: renumbered from TASK-J5XGCC
 - 2026-11-27T09:57:54Z calm-hazel-badger todo → doing
 - 2026-11-27T10:01:57Z calm-hazel-badger: wrote the plan
+- 2026-11-27T10:09:10Z calm-hazel-badger: changed notes, summary; ticked acceptance criteria
