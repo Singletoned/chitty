@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-27
@@ -41,3 +41,4 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - 2026-11-27T10:48:34Z eager-bronze-dormouse: replaced notes; changed description, acceptance criteria
 - 2026-11-27T10:48:34Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T10:48:50Z eager-bronze-dormouse planning → todo
+- 2026-11-27T11:58:20Z mellow-teal-wren todo → doing
