@@ -44,6 +44,8 @@ Collect blocking links in existing scan order, replan bare renumbering without b
 
 Before the fix, pytest tests/test_provisional_link_guard.py fails on test_branch_adds_link because the planner raises ChittyError instead of returning skipped links.
 
+The new CLI fixture also fails against the original store and CLI: renumber exits 1 with cannot renumber instead of skipping the linked ticket.
+
 ## History
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
@@ -56,3 +58,4 @@ Before the fix, pytest tests/test_provisional_link_guard.py fails on test_branch
 - 2026-11-27T09:25:36Z open-navy-toad todo → doing
 - 2026-11-27T09:29:08Z open-navy-toad: wrote the plan
 - 2026-11-27T09:29:52Z open-navy-toad: changed notes
+- 2026-11-27T09:31:12Z open-navy-toad: changed notes
