@@ -1,0 +1,51 @@
+---
+title: Prefer session identity over inherited `CHITTY_ACTOR=human`
+status: todo
+labels:
+  - bug
+created: 2026-11-27
+---
+
+## Description
+
+In `src/chitty/actor.py`, `actor()` returns `CHITTY_ACTOR` unconditionally before checking `_SESSION_IDENTITIES`. When a person exports `CHITTY_ACTOR=human` in their shell and launches a coding agent (Claude Code, Pi, Codex, or Antigravity), the agent inherits `CHITTY_ACTOR=human` alongside its session identity variable, so `chitty whoami` and every write record `human` instead of the session's readable agent name.
+
+Meanwhile, `chitty edit --human` (`src/chitty/cli.py:874-888`) currently works by temporarily setting `os.environ["CHITTY_ACTOR"] = "human"`, which would lose to a session identity variable once `actor()` prefers session identities over `CHITTY_ACTOR=human`.
+
+Changes:
+
+1. `src/chitty/actor.py` (`actor`):
+   - Strip `CHITTY_ACTOR`. If non-empty and not `"human"`, return it immediately (so non-human overrides such as `chitty run`'s `run_actor` and test fixtures still take precedence over `_SESSION_IDENTITIES`).
+   - Otherwise check `_SESSION_IDENTITIES` in order and return `_readable_name(source, identity)` for the first non-empty (after stripping) identity.
+   - If no session identity is set and `CHITTY_ACTOR` stripped to `"human"`, return `"human"`. Otherwise raise `ChittyError` as today.
+2. `src/chitty/store.py` (`Repo._edit_stored`) and `src/chitty/cli.py` (`edit`):
+   - In `Repo._edit_stored`, compute `edit_actor = "human" if edit.human else actor()` and pass it to `claim_refusal`, `check_edit`, and the history/change actor assignment (keeping `Change.actor` as `None` when nothing changed).
+   - Remove the temporary `os.environ["CHITTY_ACTOR"] = "human"` mutation and restoration in `src/chitty/cli.py`. Explicit `--human` edits now record `"human"` even when a session identity variable is set, without mutating `os.environ`.
+
+Tests:
+
+- `tests/test_actor.py`: Hypothesis property test over subsets of `_SESSION_IDENTITIES` (non-blank or blank), `"human"` with optional whitespace, and non-blank non-`"human"` `CHITTY_ACTOR` values, checking the three precedence rules above.
+- `tests/test_cli.py` (`TestIdentity`): `chitty whoami` with `CHITTY_ACTOR=human` and a session identity variable prints the session's readable name rather than `human`.
+- `tests/test_edit_human.py`: test `Repo.edit` with `Edit(..., human=True)` when `CHITTY_ACTOR` is unset and a session identity variable is set (records `human` directly), plus regression tests for `chitty edit --human` with a session identity variable set (both with `CHITTY_ACTOR=human` and with `CHITTY_ACTOR` unset) verifying History records `human` and `os.environ` is unchanged.
+
+Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, and non-`edit` commands gaining a `--human` flag.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_actor.py` has the Hypothesis property test covering `CHITTY_ACTOR=human` with and without `_SESSION_IDENTITIES` and non-`"human"` `CHITTY_ACTOR` overrides; it fails before the `actor()` change and passes after it
+- [ ] `tests/test_cli.py` (`TestIdentity`) tests `chitty whoami` with `CHITTY_ACTOR=human` and a session identity variable (printing the session readable name rather than `human`), and `tests/test_edit_human.py` tests `Repo.edit` with `Edit(..., human=True)` when `CHITTY_ACTOR` is unset and a session identity variable is set (recording `human` directly); both fail before the change and pass after it
+- [ ] Regression tests: `tests/test_edit_human.py` checks `chitty edit --human` with a session identity variable set (both with `CHITTY_ACTOR=human` and with `CHITTY_ACTOR` unset) records `human` and leaves `os.environ` unchanged; existing tests in `tests/test_actor.py`, `tests/test_edit_human.py`, `tests/test_cli.py`, and `make check` pass
+
+## History
+
+- 2026-11-27T08:48:57Z mellow-amber-wren → backlog
+- 2026-11-27T08:48:58Z mellow-amber-wren: changed notes
+- 2026-11-27T10:51:17Z eager-bronze-dormouse backlog → planning
+- 2026-11-27T10:54:20Z eager-bronze-dormouse: changed title, labels, description, acceptance criteria
+- 2026-11-27T10:54:20Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T10:57:08Z eager-bronze-dormouse: replaced notes; changed description, acceptance criteria
+- 2026-11-27T10:57:08Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T10:57:16Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T10:59:54Z eager-bronze-dormouse: changed description, acceptance criteria
+- 2026-11-27T10:59:54Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T11:00:08Z eager-bronze-dormouse planning → todo
