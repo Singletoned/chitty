@@ -39,6 +39,10 @@ Out of scope: deleting or archiving observations after a retro (decided with the
 
 Add failing property and CLI coverage, implement observation storage and listing through the existing inbox paths, update the two design notes, then run checks and hand off.
 
+## Notes
+
+Before implementation both focused tests failed: the property found list_observations missing and the CLI rejected --observation. Decided: absent observation description -> store the normalized backlog description, because the required property expects it while existing suggestion files remain unchanged.
+
 ## History
 
 - 2026-11-03T10:45:23Z lively-panda → backlog
@@ -51,3 +55,4 @@ Add failing property and CLI coverage, implement observation storage and listing
 - 2026-11-27T10:54:48Z mellow-umber-urchin planning → todo
 - 2026-11-27T12:09:26Z zesty-teal-dormouse todo → doing
 - 2026-11-27T12:13:09Z zesty-teal-dormouse: wrote the plan
+- 2026-11-27T12:13:50Z zesty-teal-dormouse: changed notes
