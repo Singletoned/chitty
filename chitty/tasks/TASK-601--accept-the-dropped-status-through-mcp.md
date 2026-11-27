@@ -1,6 +1,6 @@
 ---
 title: Accept the `dropped` status through MCP
-status: backlog
+status: planning
 depends_on:
   - TASK-599
 created: 2026-11-22
@@ -13,3 +13,4 @@ Split from `TASK-599` (the `dropped` status for the CLI and model) after its thi
 ## History
 
 - 2026-11-22T22:12:53Z plucky-umber-wren → backlog
+- 2026-11-27T11:01:49Z eager-bronze-dormouse backlog → planning
