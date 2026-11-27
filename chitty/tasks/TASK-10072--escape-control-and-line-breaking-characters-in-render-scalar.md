@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: cold-read
+status: todo
 labels:
   - bug
 created: 2026-11-27
@@ -58,3 +58,4 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - 2026-11-27T12:39:48Z youthful-ebony-adder: changed acceptance criteria
 - 2026-11-27T12:40:18Z youthful-ebony-adder: changed acceptance criteria
 - 2026-11-27T12:40:43Z youthful-ebony-adder: changed acceptance criteria
+- 2026-11-27T12:41:03Z youthful-ebony-adder cold-read → todo
