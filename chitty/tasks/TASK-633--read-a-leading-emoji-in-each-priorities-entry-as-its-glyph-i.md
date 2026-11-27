@@ -1,6 +1,6 @@
 ---
 title: Read a leading emoji in each `priorities` entry as its glyph in `chitty list`
-status: to-plan
+status: planning
 depends_on:
   - TASK-632
 parent: TASK-607
@@ -55,3 +55,4 @@ Planner, 2026-11-23, after a cold read: glyphs are non-ASCII only (`^` and `` ` 
 - 2026-11-23T12:57:12Z witty-russet-gannet: changed description, notes
 - 2026-11-23T12:57:21Z witty-russet-gannet: changed description
 - 2026-11-27T08:25:57Z chitty planning → to-plan
+- 2026-11-27T10:11:15Z mellow-umber-urchin to-plan → planning
