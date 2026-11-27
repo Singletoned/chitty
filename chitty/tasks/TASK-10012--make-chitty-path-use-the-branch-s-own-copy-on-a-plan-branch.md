@@ -32,6 +32,10 @@ Add CLI and MCP regression checks in the existing planning-worktree test and con
 
 Before the fix, the focused pytest test failed for both CLI and MCP: each returned TASK-1--first.md instead of TASK-1--draft-title.md.
 
+## Summary
+
+CLI and MCP path now use the same branch-aware lookup as show. Added regression checks for both; both failed before the fix and make check passed.
+
 ## History
 
 - 2026-11-25T22:28:41Z calm-ochre-quail → backlog
@@ -49,3 +53,4 @@ Before the fix, the focused pytest test failed for both CLI and MCP: each return
 - 2026-11-27T11:10:12Z upbeat-fawn-quail todo → doing
 - 2026-11-27T11:15:33Z upbeat-fawn-quail: wrote the plan
 - 2026-11-27T11:16:08Z upbeat-fawn-quail: changed notes
+- 2026-11-27T11:21:21Z upbeat-fawn-quail: changed summary
