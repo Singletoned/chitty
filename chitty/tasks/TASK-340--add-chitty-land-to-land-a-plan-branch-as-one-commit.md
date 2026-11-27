@@ -34,6 +34,10 @@ Implement a dedicated landing operation using existing Git, locking and renumber
 
 Property test failed against the landing stub with NotImplementedError before implementation. Decided: an empty net ticket diff is refused even if the branch has commits, because there is nothing to squash into a landing commit.
 
+## Summary
+
+Implemented chitty land for ticket-only plan branches, including rebase conflict refusal, provisional renumbering, squash and locked fast-forward. Added real Git property and refusal tests; make check passes. The property test failed against the initial stub.
+
 ## History
 
 - 2026-11-16T09:50:22Z intrepid-coral-raven → backlog
@@ -65,3 +69,4 @@ Property test failed against the landing stub with NotImplementedError before im
 - 2026-11-27T13:58:13Z rosy-bronze-zander todo → doing
 - 2026-11-27T14:01:42Z rosy-bronze-zander: wrote the plan
 - 2026-11-27T14:07:34Z rosy-bronze-zander: changed notes
+- 2026-11-27T14:12:47Z rosy-bronze-zander: changed summary
