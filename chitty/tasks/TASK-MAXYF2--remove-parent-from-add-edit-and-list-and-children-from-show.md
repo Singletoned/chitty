@@ -1,0 +1,38 @@
+---
+title: Remove `--parent` from `add`, `edit` and `list`, and children from `show`
+status: todo
+labels:
+  - needs-minor
+depends_on:
+  - TASK-K2KFGM
+created: 2026-11-27
+provisional: true
+---
+
+## Description
+
+Second of three (after `TASK-K2KFGM`, which migrates every `parent:` to an `epic:<ID>` label): remove the user-facing parts of `parent`, so new tickets group with labels (`chitty add -l epic:<name>`, `chitty list -l epic:<name>`).
+
+- `src/chitty/cli.py`: remove `--parent` from `add`, `edit` and `list`, and the children list in `show` (the `children_of` call).
+- `src/chitty/mcp.py`: remove the `parent` parameters from the `add`, `edit` and `list` tools.
+- `src/chitty/store.py`: remove `children_of` and anything only it used; remove `parent` from `Edit` and from `add`'s and `list`'s filters if no other caller needs it. Keep `parent` in the model, `check` and renumbering (`TASK-A2GEFR` removes them).
+- Guides and docs: in `src/chitty/roles/plan.md`, replace `Use `parent` to group flat IDs.` with `Group related tickets with an `epic:<name>` label.`; in `docs/plan/cli.md`, replace the `parent` bullet with that sentence; in `docs/plan/non-goals.md`, `use `parent`` becomes `use an `epic:<name>` label`.
+
+Tests that use the removed options (for example in `tests/test_cli.py`, `tests/test_show_authoritative_children.py`) are deleted or rewritten to use labels. No property: code removal, covered by the existing tests.
+
+Out of scope: the `parent` field itself, its `check` rules and renumbering (`TASK-A2GEFR`).
+
+## Acceptance Criteria
+
+- [ ] `chitty add`, `edit` and `list` refuse `--parent` as an unknown option, and `chitty show` of a ticket that has a child prints no children line, shown by tests in `tests/test_cli.py` that fail before the change (record both runs in a note)
+- [ ] The `add`, `edit` and `list` MCP tool schemas have no `parent` property, shown by a test in `tests/test_mcp.py` (using `create_server(...).list_tools()`) that fails before the change
+- [ ] Regression tests: the remaining tests pass, including the copy-selection tests in `tests/test_show_authoritative_children.py` rewritten without children; `make check` passes
+
+## History
+
+- 2026-11-27T11:30:06Z mellow-umber-urchin → planning
+- 2026-11-27T11:30:49Z mellow-umber-urchin: changed description
+- 2026-11-27T11:31:03Z mellow-umber-urchin planning → cold-read
+- 2026-11-27T11:32:58Z mellow-umber-urchin: changed acceptance criteria
+- 2026-11-27T11:32:58Z mellow-umber-urchin cold-read → planning
+- 2026-11-27T11:33:05Z mellow-umber-urchin planning → todo
