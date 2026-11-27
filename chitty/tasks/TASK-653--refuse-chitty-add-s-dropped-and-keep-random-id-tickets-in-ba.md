@@ -1,6 +1,6 @@
 ---
 title: Refuse `chitty add -s dropped`, and keep random-ID tickets in `backlog`
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-599
@@ -55,6 +55,10 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Landing blocker resolved: TASK-10068 is done and its fix commit e7089f5dd is on main. Retry landing after review.
 
+Reviewed: complete diff inspected.
+1: pass - make check passes the creation tests; on the merge base with branch tests applied, pytest tests/test_status_dropped.py::TestDroppedStatus::test_add_dropped_is_refused failed both subtests (exit 0 instead of 1, creating TASK and BACKLOG files).
+2: pass - backlog edit regression checks the move message and identical bytes; make check passed (1353 tests, 724 subtests).
+
 ## Summary
 
 Refused dropped status before creating tickets, including random-ID contexts; retained backlog edit guard and updated existing all-status test fixtures. Both creation cases failed before the fix; make check passes.
@@ -86,3 +90,5 @@ Refused dropped status before creating tickets, including random-ID contexts; re
 - 2026-11-27T08:55:23Z mellow-amber-wren: changed notes
 - 2026-11-27T10:54:06Z upbeat-hazel-adder: changed notes
 - 2026-11-27T10:57:15Z upbeat-hazel-adder error → review
+- 2026-11-27T12:34:23Z tidy-pearl-adder: changed notes
+- 2026-11-27T12:34:23Z tidy-pearl-adder review → done
