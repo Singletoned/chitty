@@ -28,7 +28,7 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 
 ## Plan
 
-Implement a dedicated landing operation using existing Git, locking and renumbering helpers; exercise it with real Git repositories and property-based tests, then wire the CLI and run the project checks.
+Strengthen the landing property test to compare complete tracked-file snapshots before and after landing, accounting explicitly for provisional renumbering and an unrelated main commit; verify against a stub, format, and run checks.
 
 ## Notes
 
@@ -78,3 +78,4 @@ Implemented chitty land for ticket-only plan branches, including rebase conflict
 - 2026-11-27T14:14:56Z rosy-bronze-zander doing → review
 - 2026-11-27T22:58:20Z intrepid-amber-otter: changed acceptance criteria, notes
 - 2026-11-27T22:58:20Z intrepid-amber-otter review → doing
+- 2026-11-27T23:10:04Z quick-amber-badger: wrote the plan
