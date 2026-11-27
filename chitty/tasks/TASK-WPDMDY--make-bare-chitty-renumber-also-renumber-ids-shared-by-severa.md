@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: error
+status: review
 labels:
   - bug
 created: 2026-11-26
@@ -55,6 +55,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
+Rebased onto integration, preserving shared-ID renumbering and the newer handling of linked provisional tickets. `make install` and `make check` passed (1331 tests, 684 subtests). Ready for independent review.
+
 ## Summary
 
 Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
@@ -74,3 +76,5 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-26T19:07:53Z golden-violet-vole: changed notes
 - 2026-11-26T19:07:53Z golden-violet-vole done → error
 - 2026-11-27T08:55:36Z mellow-amber-wren: changed notes
+- 2026-11-27T10:24:08Z upbeat-pearl-kestrel: changed notes
+- 2026-11-27T10:24:08Z upbeat-pearl-kestrel error → review
