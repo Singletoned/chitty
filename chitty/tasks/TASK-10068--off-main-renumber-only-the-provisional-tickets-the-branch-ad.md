@@ -32,6 +32,10 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 
 Add a split-main/branch property test and update the branch regression, verify they fail before the fix, then restrict implicit selection off main by checking main refs. Update the CLI design and run formatting and checks.
 
+## Notes
+
+Before the fix, the split property fails with cannot renumber because TASK-1 links to the main provisional ticket; the branch regression fails with three lines instead of one.
+
 ## History
 
 - 2026-11-27T08:49:05Z mellow-amber-wren → backlog
@@ -47,3 +51,4 @@ Add a split-main/branch property test and update the branch regression, verify t
 - 2026-11-27T08:55:09Z mellow-amber-wren: changed priority
 - 2026-11-27T09:01:39Z plucky-ochre-stoat todo → doing
 - 2026-11-27T09:05:53Z plucky-ochre-stoat: wrote the plan
+- 2026-11-27T09:06:32Z plucky-ochre-stoat: changed notes
