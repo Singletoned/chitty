@@ -1,6 +1,6 @@
 ---
 title: Make timeout descendant cleanup test deterministic under parallel pytest
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-27
@@ -41,3 +41,4 @@ Out of scope: changing `src/chitty/commands.py` or `src/chitty/run.py`, and othe
 - 2026-11-27T12:10:03Z eager-bronze-dormouse: changed description, acceptance criteria
 - 2026-11-27T12:10:03Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:10:21Z eager-bronze-dormouse planning → todo
+- 2026-11-27T12:58:49Z nimble-violet-raven todo → doing
