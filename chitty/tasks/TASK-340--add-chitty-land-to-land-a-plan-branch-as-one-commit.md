@@ -1,6 +1,6 @@
 ---
 title: Add `chitty land` to land a `plan/` branch as one commit
-status: doing
+status: review
 created: 2026-11-16
 ---
 
@@ -83,3 +83,4 @@ Implemented ticket-only plan branch landing. Strengthened the property test to c
 - 2026-11-27T23:10:04Z quick-amber-badger: wrote the plan
 - 2026-11-27T23:14:09Z quick-amber-badger: changed notes
 - 2026-11-27T23:14:11Z quick-amber-badger: changed summary
+- 2026-11-27T23:16:19Z quick-amber-badger doing → review
