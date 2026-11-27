@@ -1,19 +1,49 @@
 ---
 title: Match `--replace-in-description` across rewrapped whitespace
-status: planning
+status: todo
 created: 2026-11-22
 ---
 
 ## Description
 
-chitty wraps Description text when it saves, so a phrase that was written on one line can end up split across lines in the stored file. `chitty edit --replace-in-description OLD NEW` then fails with "OLD must occur exactly once; found 0", and the planner has to grep the task file for the exact line breaks first. This happened in echonomicon on TASK-167 (2026-11-22): the OLD text "Share the cache checks with `read_snapshot` rather than copying them." had been wrapped after "cache". Suggestion: match OLD with any run of whitespace equal to any other run (for example regex-escape OLD and turn whitespace into `\s+`), and still require exactly one match.
+Descriptions wrap when saved or formatted, so `chitty edit --replace-in-description OLD NEW` (and MCP `edit`) fails with `found 0` when a phrase is broken across lines or list continuation indentation.
 
-## Notes
+Change `replace_pairs(text, pairs)` in `src/chitty/store.py` (used by `Repo._edit_stored` and `Edit.apply`; `Edit.apply` keeps running `escape_literal_asterisks` on the result):
 
-Suggestion origin: echonomicon
+1. Keep exact matching first: `text.count(old) == 1` replaces that exact match; `> 1` raises the existing `ChittyError` with `found {count}`.
+2. When `text.count(old) == 0`, `old == old.strip()` (no leading/trailing whitespace, which also excludes whitespace-only `old`), and `any(c.isspace() for c in old)`:
+   - Build `r"\s+".join(re.escape(part) for part in re.split(r"\s+", old))` and collect non-overlapping matches via `re.finditer`.
+   - If `len(matches) != 1`, raise `--replace-in-description OLD must occur exactly once; found {len(matches)} of {old!r}`.
+   - Replace the matched span with literal `new` (`text[:m.start()] + new + text[m.end():]`, never interpreting regex backreferences like `\1`).
+3. Leave `old` with leading/trailing whitespace, whitespace-only `old`, or no whitespace on the exact-match path.
+
+Tests:
+
+- Hypothesis property tests on `replace_pairs` (in `tests/test_store.py` or a new `tests/test_property_replace_pairs.py`):
+  - **Rewrapped match & literal `new`**: for `old` with internal whitespace only (including regex metacharacters) rewrapped with arbitrary spaces/tabs/newlines and literal `new` (including backslashes/`\1`), when the flexible pattern matches only the embedded `wrapped_old` span in `prefix + wrapped_old + suffix`, `replace_pairs` returns `prefix + new + suffix`.
+  - **Exact precedence**: when `old` occurs literally once alongside a differently-spaced variant, the exact occurrence is replaced.
+  - **Refusals**: when `text.count(old) == 0` and flexible matching finds 0 or >=2 matches, `replace_pairs` raises `ChittyError` with `found N`; boundary/only-whitespace `old` stays exact-only.
+  - **Ordered pairs**: an earlier replacement can create a later wrapped match, and a later ambiguous wrapped pair raises `ChittyError`.
+- `tests/test_cli.py`: `chitty edit --replace-in-description` updates a line-wrapped description and refuses an ambiguous wrapped pair (including after an earlier valid pair) without writing.
+
+Out of scope: matching across Markdown formatting differences (escaped asterisks, backticks) and CLI/MCP flag changes.
+
+## Acceptance Criteria
+
+- [ ] Hypothesis property tests on `replace_pairs` cover rewrapped-whitespace replacement, ordered pairs, and `found 0`/`found N` refusals as specified; the rewrapped-match and ordered-wrapped-pair tests fail before the change and pass after it
+- [ ] `tests/test_cli.py` verifies `chitty edit --replace-in-description` matches a wrapped description and refuses an ambiguous wrapped pair without modifying the file; the wrapped-match test fails before the change and passes after it
+- [ ] Regression tests: exact-match precedence, boundary/whitespace-only `old` staying exact-only, existing `--replace-in-description` tests in `tests/test_cli.py`, `tests/test_mcp.py`, `tests/test_store.py`, and `make check` pass
 
 ## History
 
 - 2026-11-22T13:57:50Z friendly-jade-stoat → backlog
 - 2026-11-22T13:57:51Z friendly-jade-stoat: changed notes
 - 2026-11-27T11:55:22Z eager-bronze-dormouse backlog → planning
+- 2026-11-27T11:57:12Z eager-bronze-dormouse: changed description, acceptance criteria
+- 2026-11-27T11:57:12Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T11:59:35Z eager-bronze-dormouse: replaced notes; changed description, acceptance criteria
+- 2026-11-27T11:59:35Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T11:59:40Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T12:00:40Z eager-bronze-dormouse: changed description, acceptance criteria
+- 2026-11-27T12:02:18Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T12:02:22Z eager-bronze-dormouse planning → todo
