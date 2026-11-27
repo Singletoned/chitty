@@ -31,6 +31,10 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
 - [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
 
+## Plan
+
+Expand the loader and round-trip property with explicit unsafe-character examples and verify it fails before the fix. Update scalar quoting and escaping, run formatting and checks, then commit and hand off for review.
+
 ## History
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
@@ -42,3 +46,4 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - 2026-11-27T10:48:34Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T10:48:50Z eager-bronze-dormouse planning → todo
 - 2026-11-27T11:58:20Z mellow-teal-wren todo → doing
+- 2026-11-27T12:01:56Z mellow-teal-wren: wrote the plan
