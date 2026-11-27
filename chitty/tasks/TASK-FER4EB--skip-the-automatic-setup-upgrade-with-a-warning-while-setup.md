@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -60,6 +60,10 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
 Landing blocker resolved on main: TASK-10068 is done and commit `e7089f5dd` restricts off-main renumbering to branch-added provisional tickets. The preserved implementation and test commits remain on this branch. `make check` passed (1331 tests, 699 subtests); return to review for the runner to land after rebasing onto main.
+
+Reviewed: implementation and tests meet the criteria.
+1: pass - make check passes all 15 dirty subsets and untracked case; running python -m pytest -q tests/test_setup_upgrade_dirty.py with the tests copied into a temporary merge-base worktree produced 15 subtest failures and one untracked failure due to the missing warning.
+2: pass - make check passed (1336 tests, 702 subtests), including clean, unrelated-file and refresh regressions; grep -n _dirty_setup_files src/chitty/store.py shows calls in _prepare_write and refresh_setup.
 
 ## Summary
 
@@ -382,3 +386,5 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-27T08:55:28Z mellow-amber-wren: changed notes
 - 2026-11-27T10:14:36Z upbeat-quartz-toad: changed notes
 - 2026-11-27T10:14:36Z upbeat-quartz-toad error → review
+- 2026-11-27T10:37:00Z zesty-ochre-quail: changed notes
+- 2026-11-27T10:37:00Z zesty-ochre-quail review → done
