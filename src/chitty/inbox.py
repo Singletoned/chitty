@@ -26,6 +26,8 @@ def suggest(
     create: bool,
     cwd: Path,
     task: str | None = None,
+    *,
+    observation: bool = False,
 ) -> Path:
     """Atomically write a suggestion to a registered project's inbox."""
     if "\n" in title or "\r" in title:
@@ -75,7 +77,8 @@ def suggest(
     fd, temporary = tempfile.mkstemp(prefix=".suggest-", dir=directory, text=True)
     with os.fdopen(fd, "w") as output:
         output.write(text)
-    path = directory / f"suggestion-{uuid4().hex}.md"
+    kind = "observation" if observation else "suggestion"
+    path = directory / f"{kind}-{uuid4().hex}.md"
     Path(temporary).replace(path)
     return path
 
@@ -151,6 +154,16 @@ def waiting(project: str) -> list[Path]:
 def list_waiting(repo: Repo) -> list[dict[str, object]]:
     """Read suggestion metadata without claiming or modifying inbox files."""
     return [_read_suggestion(path) for path in waiting(_project(repo))]
+
+
+def list_observations(repo: Repo) -> list[dict[str, object]]:
+    """Read observations without claiming or modifying inbox files."""
+    paths = sorted(inbox_path(_project(repo)).glob("observation-*.md"))
+    observations = [_read_suggestion(path) for path in paths]
+    for item in observations:
+        if not item["description"]:
+            item["description"] = BACKLOG_DESCRIPTION
+    return observations
 
 
 def _read_suggestion(path: Path) -> dict[str, object]:

@@ -4,6 +4,7 @@ from unittest import mock
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
+from chitty import inbox
 from chitty.config import inbox_path, load_repo_config, register_project
 from chitty.errors import ChittyError
 from chitty.inbox import pull, suggest
@@ -50,6 +51,33 @@ class TestInboxProperties(RepoTestCase):
 
     def _suggestion_files(self):
         return sorted(inbox_path("target").glob("suggestion-*.md"))
+
+    @settings(max_examples=examples(EXAMPLES), deadline=None)
+    @example(title="valid", description="evidence")
+    @given(title=TITLES, description=DESCRIPTIONS)
+    def test_observation_is_listed_and_never_pulled(self, title, description):
+        before = inbox.list_observations(self.repo)
+        waiting = inbox.list_waiting(self.repo)
+        try:
+            path = suggest(
+                "target", title, description, True, self.root, task="TASK-1", observation=True
+            )
+        except ChittyError:
+            self.assertEqual(inbox.list_observations(self.repo), before)
+            self.assertEqual(inbox.list_waiting(self.repo), waiting)
+            return
+        try:
+            observations = inbox.list_observations(self.repo)
+            self.assertEqual(len(observations), len(before) + 1)
+            item = next(item for item in observations if item not in before)
+            self.assertEqual(item["title"], title)
+            self.assertEqual(item["task"], "TASK-1")
+            self.assertEqual(item["description"], _expected_description(description))
+            self.assertEqual(inbox.list_waiting(self.repo), waiting)
+            self.assertEqual(pull(self.repo), [])
+            self.assertEqual(inbox.list_observations(self.repo), observations)
+        finally:
+            path.unlink()
 
     @settings(max_examples=examples(EXAMPLES), deadline=None)
     @example(title="valid", description="## Notes")

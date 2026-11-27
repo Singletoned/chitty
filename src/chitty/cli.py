@@ -32,7 +32,7 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
 from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
-from chitty.inbox import list_waiting, waiting
+from chitty.inbox import list_observations, list_waiting, waiting
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.integrations.claude.usage import run_hook
@@ -307,9 +307,12 @@ def pull() -> None:
 
 @cli.command()
 @click.option("--pull", "import_suggestions", is_flag=True, help="Import all waiting suggestions.")
+@click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
-def inbox(import_suggestions: bool, as_json: bool) -> None:
+def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
     """List waiting suggestions, or import all of them with --pull."""
+    if import_suggestions and observations:
+        raise click.UsageError("--observations cannot be combined with --pull")
     repo = _repo()
     if import_suggestions:
         click.echo(f"actor {actor()}")
@@ -320,15 +323,16 @@ def inbox(import_suggestions: bool, as_json: bool) -> None:
         else:
             click.echo("no suggestions waiting", err=True)
         return
-    suggestions = list_waiting(repo)
+    items = list_observations(repo) if observations else list_waiting(repo)
     if as_json:
-        _print_json(suggestions)
-    elif suggestions:
-        for suggestion in suggestions:
-            click.echo(f"{suggestion['origin']}  {suggestion['created']}  {suggestion['title']}")
-        click.echo("run `chitty inbox --pull` to import them", err=True)
+        _print_json(items)
+    elif items:
+        for item in items:
+            click.echo(f"{item['origin']}  {item['created']}  {item['title']}")
+        if not observations:
+            click.echo("run `chitty inbox --pull` to import them", err=True)
     else:
-        click.echo("no suggestions waiting", err=True)
+        click.echo("no observations" if observations else "no suggestions waiting", err=True)
 
 
 @cli.command()
@@ -342,6 +346,7 @@ def inbox(import_suggestions: bool, as_json: bool) -> None:
 )
 @click.option("--task", help="Task ID being worked on.")
 @click.option("--create", is_flag=True, help="Create an inbox for a non-Chitty project.")
+@click.option("--observation", is_flag=True, help="Record an observation instead of a suggestion.")
 def suggest(
     project: str,
     title: str,
@@ -349,6 +354,7 @@ def suggest(
     description_file: TextIO | None,
     task: str | None,
     create: bool,
+    observation: bool,
 ) -> None:
     """Send a suggestion to a registered project or an explicit local path.
 
@@ -358,7 +364,7 @@ def suggest(
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(description_file=description_file)
     description = _text(description, description_file, "description")
-    click.echo(send_suggestion(project, title, description, create, Path.cwd(), task))
+    click.echo(send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation))
 
 
 @cli.group("import")

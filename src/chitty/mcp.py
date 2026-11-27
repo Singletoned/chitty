@@ -112,8 +112,9 @@ def suggest(
     description: str | None = None,
     task: str | None = None,
     create: bool = False,
+    observation: bool = False,
 ) -> str:
-    return str(send_suggestion(project, title, description, create, Path.cwd(), task))
+    return str(send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation))
 
 
 @_tool("add", "Create a task with status todo in this repository.")

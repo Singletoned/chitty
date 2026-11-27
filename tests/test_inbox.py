@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -19,6 +20,30 @@ class TestInbox(RepoTestCase):
         self._actor = mock.patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"})
         self._actor.start()
         self.addCleanup(self._actor.stop)
+
+    def test_observation_cli(self):
+        config = (
+            (self.root / "chitty.toml")
+            .read_text()
+            .replace('default_context = "tasks"', 'default_context = "tasks"\nproject = "target"')
+        )
+        (self.root / "chitty.toml").write_text(config)
+        register_project("target", self.root)
+        runner = CliRunner()
+        with mock.patch.dict(os.environ, {"CHITTY_ROOT": str(self.root)}):
+            sent = runner.invoke(
+                cli,
+                ["suggest", "--observation", "target", "Slow setup", "-d", "x", "--task", "TASK-1"],
+            )
+            listed = runner.invoke(cli, ["inbox", "--observations", "--json"])
+            waiting = runner.invoke(cli, ["inbox"])
+            invalid = runner.invoke(cli, ["inbox", "--observations", "--pull"])
+        self.assertEqual(sent.exit_code, 0, sent.output)
+        self.assertEqual(listed.exit_code, 0, listed.output)
+        self.assertEqual(json.loads(listed.stdout)[0]["title"], "Slow setup")
+        self.assertEqual(json.loads(listed.stdout)[0]["task"], "TASK-1")
+        self.assertIn("no suggestions waiting", waiting.stderr)
+        self.assertEqual(invalid.exit_code, 2)
 
     def test_pull_replaces_stale_registration(self):
         config = (

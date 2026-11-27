@@ -180,6 +180,7 @@ asking the first. And a human can read it quickly without wading through history
 | escape        | later bugs linked to their source; sampled audits      | gates and sampling rate       |
 | test strength | occasional mutation runs                               | survivors become tickets      |
 | replay        | past work rerun against its spec tests                 | prompt and model choices      |
+| retro         | agent observations in the inbox                        | what the retro decides        |
 
 - A retro ticket every 10 `done` tickets proposes a few changes, each naming
   the failure class it should reduce; the human accepts or rejects. It also
