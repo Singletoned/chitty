@@ -1,6 +1,6 @@
 ---
 title: Let agents leave observations for the next retro
-status: backlog
+status: planning
 priority: high
 depends_on:
   - TASK-104
@@ -30,3 +30,4 @@ Observations are optional. Agents asked for feedback tend to invent some, so the
 
 - 2026-11-03T10:45:23Z lively-panda → backlog
 - 2026-11-11T10:17:18Z vivid-yellowhammer: changed parent
+- 2026-11-27T10:51:50Z mellow-umber-urchin backlog → planning
