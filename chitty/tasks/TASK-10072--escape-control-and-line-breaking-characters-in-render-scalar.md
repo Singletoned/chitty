@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: doing
+status: to-plan
 labels:
   - bug
 created: 2026-11-27
@@ -39,6 +39,8 @@ Expand the loader and round-trip property with explicit unsafe-character example
 
 Before the fix, the expanded property failed on both explicit examples: DEL was rejected by YAML and a quoted carriage return was rejected as a CR line ending.
 
+The scalar fix and property tests are committed as `7cdab06d`; the property failed before the fix on DEL and quoted CR, and the focused tests pass after it. `make check` fails in `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description`: titles such as `0\x85` now pass scalar validation but inbox suggestion YAML reads them back changed, and `0\u2028\x85` fails on pull. This downstream inbox behavior is outside the stated scope but prevents criterion 2. Decide whether to expand this ticket to preserve these titles through the inbox, or make that fix a prerequisite; a separate Chitty suggestion has been filed.
+
 ## History
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
@@ -52,3 +54,5 @@ Before the fix, the expanded property failed on both explicit examples: DEL was 
 - 2026-11-27T11:58:20Z mellow-teal-wren todo → doing
 - 2026-11-27T12:01:56Z mellow-teal-wren: wrote the plan
 - 2026-11-27T12:02:25Z mellow-teal-wren: changed notes
+- 2026-11-27T12:08:13Z mellow-teal-wren: changed owner, notes
+- 2026-11-27T12:08:13Z mellow-teal-wren doing → to-plan
