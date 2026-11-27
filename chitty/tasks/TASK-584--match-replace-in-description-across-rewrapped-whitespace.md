@@ -1,6 +1,6 @@
 ---
 title: Match `--replace-in-description` across rewrapped whitespace
-status: todo
+status: doing
 created: 2026-11-22
 ---
 
@@ -47,3 +47,4 @@ Out of scope: matching across Markdown formatting differences (escaped asterisks
 - 2026-11-27T12:00:40Z eager-bronze-dormouse: changed description, acceptance criteria
 - 2026-11-27T12:02:18Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:02:22Z eager-bronze-dormouse planning → todo
+- 2026-11-27T23:44:01Z rosy-indigo-newt todo → doing
