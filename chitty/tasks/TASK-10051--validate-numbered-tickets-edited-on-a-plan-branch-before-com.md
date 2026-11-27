@@ -1,6 +1,6 @@
 ---
 title: Validate numbered tickets edited on a `plan/` branch before committing them
-status: backlog
+status: planning
 labels:
   - bug
 created: 2026-11-26
@@ -15,3 +15,4 @@ Seen 2026-11-26: `chitty edit TASK-660 -s cold-read --title ...` on branch `plan
 
 - 2026-11-26T17:47:42Z calm-ochre-quail → backlog
 - 2026-11-26T20:30:10Z intrepid-russet-falcon: renumbered from TASK-TXZ3TW
+- 2026-11-27T10:36:39Z mellow-umber-urchin backlog → planning
