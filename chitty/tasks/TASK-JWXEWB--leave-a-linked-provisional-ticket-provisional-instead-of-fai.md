@@ -30,6 +30,13 @@ Out of scope: rewriting links in tickets read from refs; explicit `chitty renumb
 
 No property test: the link placements are a small fixed set (unconfigured disk file, stale disk copy, branch-only ticket, branch adds the link), each already a fixture in `tests/test_provisional_link_guard.py`.
 
+## Acceptance Criteria
+
+- [ ] In `tests/test_provisional_link_guard.py`, `check_refusal` and `check_ref_link` no longer expect a `ChittyError`: `_plan_provisional_renumbering(None)` returns a mapping without the linked ID (in the unconfigured case `TASK-AAAAAA` is still renumbered and `TASK-BAAAAA` is not), `skipped` equals the one message (for example `("TASK-BAAAAA: OTHER-1 links to it in depends_on",)`), and the repository state is unchanged. Fails today: the planner raises.
+- [ ] A new test in `tests/test_renumber_provisional.py` builds the unconfigured-context case on `main` (provisional `TASK-AAAAAA` and `TASK-BAAAAA`; `chitty/other/OTHER-1--x.md` with `depends_on: [TASK-BAAAAA]`, all committed) and runs bare `chitty renumber`: it exits 0, stdout has one `renumbered TASK-AAAAAA -> ...` line, stderr contains `not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on`, and `TASK-BAAAAA` keeps its file and `provisional: true`. Fails today: it exits 1 and renumbers nothing.
+- [ ] Regression test: with the same fixture, `_plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))` still raises `cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on`. `make check` passes.
+
 ## History
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
+- 2026-11-27T08:59:51Z mellow-amber-wren: changed acceptance criteria
