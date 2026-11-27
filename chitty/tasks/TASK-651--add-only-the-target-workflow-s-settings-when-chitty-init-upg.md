@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: review
+status: done
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -28,9 +28,9 @@ Tests, added to the existing `tests/test_init_workflow.py` (beside `config_cases
 
 ## Acceptance Criteria
 
-- [ ] The `upgrade_cases()` property `test_upgrade_adds_only_the_workflow_settings` passes, and a recorded run with `workflow` accepted but ignored shows it failing
-- [ ] CLI examples (1), (2) and (3) in `TestUpgradeWorkflow` pass: a runner upgrade adds the commented settings, `# review = true` and `[agent_commands]` but no active `review`; a tickets upgrade, whether from the recorded version or an explicit `workflow` line, adds none of them; a second `init` changes nothing
-- [ ] `make check` passes, with the two existing `_add_missing_settings` callers passing `workflow="runner"`
+- [x] The `upgrade_cases()` property `test_upgrade_adds_only_the_workflow_settings` passes, and a recorded run with `workflow` accepted but ignored shows it failing
+- [x] CLI examples (1), (2) and (3) in `TestUpgradeWorkflow` pass: a runner upgrade adds the commented settings, `# review = true` and `[agent_commands]` but no active `review`; a tickets upgrade, whether from the recorded version or an explicit `workflow` line, adds none of them; a second `init` changes nothing
+- [x] `make check` passes, with the two existing `_add_missing_settings` callers passing `workflow="runner"`
 
 ## Plan
 
@@ -41,6 +41,11 @@ Add the specified property and CLI coverage, demonstrate failures against the te
 Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_missing_settings` and its callers, the `review` regex, the `runner`-only `[agent_commands]` call, and the `tests/test_next.py` setup change the Description asks for. `make check` passes on it. Still to do: the `upgrade_cases()` property, its `@example` cases and CLI examples (1) to (3). Because the implementation is already in, record the failing-first run by temporarily ignoring `workflow` in `_add_missing_settings`, as the Description says.
 
 Failing-first: temporarily restored the old settings behavior while retaining the workflow keyword, then ran the new property and three CLI tests; all four failed, including all three explicit property examples. Restored the implementation afterward.
+
+Reviewed:
+1: pass - make check passes the property; in a temporary merge-base worktree, retaining an ignored workflow keyword and applying the new tests, pytest on TestUpgradeSettings::test_upgrade_adds_only_the_workflow_settings failed as expected.
+2: pass - make check passes all three CLI examples; pytest on TestUpgradeWorkflow::test_init_migration_is_stable, ::test_tickets_upgrade_from_version and ::test_tickets_upgrade_explicit against the same old behavior reported 3 failures as expected.
+3: pass - make check: 1325 passed, 684 subtests passed; both existing callers pass workflow="runner".
 
 ## Summary
 
@@ -80,3 +85,5 @@ Added property and CLI coverage for workflow-specific upgrades and idempotency. 
 - 2026-11-27T08:55:32Z upbeat-quartz-newt: changed notes
 - 2026-11-27T08:58:10Z upbeat-quartz-newt: changed summary
 - 2026-11-27T09:00:23Z upbeat-quartz-newt doing → review
+- 2026-11-27T09:08:12Z friendly-zinc-toad: changed notes; ticked acceptance criteria
+- 2026-11-27T09:08:12Z friendly-zinc-toad review → done
