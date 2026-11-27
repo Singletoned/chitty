@@ -31,6 +31,19 @@ class TestFixSources(CliTestCase):
         self.git("add", ".")
         self.git("commit", "-m", "fixture")
 
+    def test_planning_edit_repairs_and_commits_draft(self):
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+        task = self.ticket("5", "own")
+        self.commit()
+        self.git("checkout", "-b", "plan/x")
+
+        self.run_cli("edit", "TASK-5", "--note", "x")
+
+        committed = self.git("show", f"HEAD:{task.relative_to(self.root)}")
+        self.assertIn("  - TASK-3", committed)
+        self.assertIn("x", committed)
+
     def test_main_copy_with_branch_ahead_on_other_file(self):
         task = self.ticket("5", "own")
         other = self.ticket("6", "other")

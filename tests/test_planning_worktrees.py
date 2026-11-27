@@ -164,8 +164,7 @@ class TestPlanningWorktrees(CliTestCase):
                         self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan),
                     )
                 if args[-1] == "cold-read":
-                    self.assertIn("warning:", result.stdout)
-                    self.assertLess(result.stdout.index(warning), result.stdout.index("warning:"))
+                    self.assertNotIn("skipped: read from main", result.stdout)
                 self.git("reset", "--hard", "HEAD^", cwd=self.plan)
 
     def test_sibling_rename_conflict(self):
