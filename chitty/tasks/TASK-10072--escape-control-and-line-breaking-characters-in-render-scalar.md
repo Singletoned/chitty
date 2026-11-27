@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: planning
+status: cold-read
 labels:
   - bug
 created: 2026-11-27
@@ -24,22 +24,17 @@ Tests in `tests/test_model.py`:
 - Widen `SINGLE_LINE` to drop the `str.isprintable` restriction (any non-blank string without `\n`, excluding surrogates via `st.text()`), and pass `unique=True` to `st.lists(SINGLE_LINE, ...)` for `labels` in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader`.
 - Assert in that Hypothesis property test that `parse(task.render())` round-trips `title`, `owner`, and `labels` identically alongside loader equivalence (`model._StringLoader` vs `ReferenceStringLoader`), with explicit examples covering `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, and `\x85` so the fixed `check` tier exercises every failure mode.
 
+Suggestions (`src/chitty/inbox.py`): once `render_scalar` accepts these characters, `suggest` accepts titles such as `0\x85`, but it writes the suggestion frontmatter with `yaml.safe_dump`, whose emitter folds `\x85`, ` ` and ` ` inside single quotes, so `pull` reads `0\x85` back as `0 ` and fails on `0 \x85`. Make `suggest` write each frontmatter line as `f"{key}: {render_scalar(value)}"` instead of `yaml.safe_dump`; `_read_suggestion` stays as it is (a rendered line holds no raw line breaks).
+
+The `render_scalar` change and model tests are already committed on branch `task-10072` (`7cdab06d`); keep them.
+
 Out of scope: changing `_check_single_line` to reject control characters, unpaired surrogates, Markdown body sections, and external formatters (`tests/test_formatters.py`).
 
 ## Acceptance Criteria
 
 - [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
+- [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0 \x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
 - [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
-
-## Plan
-
-Expand the loader and round-trip property with explicit unsafe-character examples and verify it fails before the fix. Update scalar quoting and escaping, run formatting and checks, then commit and hand off for review.
-
-## Notes
-
-Before the fix, the expanded property failed on both explicit examples: DEL was rejected by YAML and a quoted carriage return was rejected as a CR line ending.
-
-The scalar fix and property tests are committed as `7cdab06d`; the property failed before the fix on DEL and quoted CR, and the focused tests pass after it. `make check` fails in `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description`: titles such as `0\x85` now pass scalar validation but inbox suggestion YAML reads them back changed, and `0\u2028\x85` fails on pull. This downstream inbox behavior is outside the stated scope but prevents criterion 2. Decide whether to expand this ticket to preserve these titles through the inbox, or make that fix a prerequisite; a separate Chitty suggestion has been filed.
 
 ## History
 
@@ -57,3 +52,5 @@ The scalar fix and property tests are committed as `7cdab06d`; the property fail
 - 2026-11-27T12:08:13Z mellow-teal-wren: changed owner, notes
 - 2026-11-27T12:08:13Z mellow-teal-wren doing → to-plan
 - 2026-11-27T12:35:14Z youthful-ebony-adder to-plan → planning
+- 2026-11-27T12:36:01Z youthful-ebony-adder: replaced notes; changed description, acceptance criteria; wrote the plan
+- 2026-11-27T12:36:01Z youthful-ebony-adder planning → cold-read
