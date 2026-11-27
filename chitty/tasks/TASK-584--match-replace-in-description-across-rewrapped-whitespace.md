@@ -42,6 +42,10 @@ Add property and CLI regression tests, demonstrate wrapped cases fail, implement
 
 Before the fix, property tests for rewrapped and ordered pairs and the CLI wrapped-match test fail with found 0; the ambiguous case also incorrectly reports found 0.
 
+## Summary
+
+Exact matches retain precedence; otherwise internally spaced phrases match rewrapped whitespace with literal replacements and atomic ambiguity refusal. Property and CLI tests cover the behavior. Confirmed wrapped property and CLI tests fail before the fix; make check passes.
+
 ## History
 
 - 2026-11-22T13:57:50Z friendly-jade-stoat → backlog
@@ -58,3 +62,4 @@ Before the fix, property tests for rewrapped and ordered pairs and the CLI wrapp
 - 2026-11-27T23:44:01Z rosy-indigo-newt todo → doing
 - 2026-11-27T23:46:05Z rosy-indigo-newt: wrote the plan
 - 2026-11-27T23:46:46Z rosy-indigo-newt: changed notes
+- 2026-11-27T23:48:49Z rosy-indigo-newt: changed summary
