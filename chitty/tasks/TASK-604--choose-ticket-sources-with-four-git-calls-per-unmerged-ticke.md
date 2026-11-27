@@ -39,6 +39,10 @@ Add a trace-based branch scaling test and three-dot helper tests first, verify t
 
 Before the fix the new trace test failed: counts were 18 and 34, a delta of 16 rather than 8.
 
+## Summary
+
+Cached merged branch tips per Repo and replaced split comparisons with literal three-dot diffs. The trace regression failed before the change (16 calls versus 8 expected) and passes afterward. Required regression tests and make check pass.
+
 ## History
 
 - 2026-11-23T08:47:11Z plucky-umber-wren → backlog
@@ -53,3 +57,4 @@ Before the fix the new trace test failed: counts were 18 and 34, a delta of 16 r
 - 2026-11-27T23:25:33Z zesty-hazel-heron todo → doing
 - 2026-11-27T23:27:59Z zesty-hazel-heron: wrote the plan
 - 2026-11-27T23:28:19Z zesty-hazel-heron: changed notes
+- 2026-11-27T23:34:13Z zesty-hazel-heron: changed summary
