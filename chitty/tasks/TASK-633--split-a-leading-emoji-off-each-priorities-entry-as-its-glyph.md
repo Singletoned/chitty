@@ -1,6 +1,6 @@
 ---
 title: Split a leading emoji off each `priorities` entry as its glyph
-status: review
+status: done
 depends_on:
   - TASK-632
 parent: TASK-607
@@ -46,6 +46,10 @@ Before implementation, pytest -q tests/test_priority_glyphs.py failed: parser ex
 
 After implementation, pytest -q tests/test_priority_glyphs.py tests/test_priorities_config.py tests/test_cli.py passed (141 passed); make check passed (1332 passed).
 
+Reviewed: implementation and complete diff checked.
+1: pass - `.venv/bin/pytest -q tests/test_priority_glyphs.py tests/test_priorities_config.py tests/test_cli.py` passed (142 passed, 44 subtests). In a temporary merge-base worktree with the new tests and a no-op `split_priority` stub, `PYTHONPATH="$dir/src:$dir" <checkout>/.venv/bin/python -m pytest -q tests/test_priority_glyphs.py` failed (11 failed, 1 passed): examples, property, validation and CLI add exposed missing behavior.
+2: pass - the same pytest command passed the existing priority regressions; `make check` passed (1368 passed, 740 subtests).
+
 ## Summary
 
 Priority entries now split leading Unicode glyphs from names, validate both, and use names for selection, checking and ordering. Added parser, property, validation and CLI tests; display remains unchanged.
@@ -74,3 +78,5 @@ Priority entries now split leading Unicode glyphs from names, validate both, and
 - 2026-11-27T10:23:14Z lively-yellow-jay: changed notes
 - 2026-11-27T10:28:47Z lively-yellow-jay: changed notes, summary; ticked acceptance criteria
 - 2026-11-27T10:33:51Z lively-yellow-jay doing → review
+- 2026-11-27T23:04:32Z tidy-jade-eel: changed notes
+- 2026-11-27T23:04:32Z tidy-jade-eel review → done
