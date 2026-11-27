@@ -1,6 +1,6 @@
 ---
 title: Add `chitty cold-read <ID>` to run a configured cold-read command
-status: doing
+status: review
 priority: medium
 created: 2026-11-27
 moved_from: TASK-J5XGCC
@@ -59,3 +59,4 @@ Added configurable cold-read CLI execution with checkout Chitty on PATH, prompt 
 - 2026-11-27T09:57:54Z calm-hazel-badger todo → doing
 - 2026-11-27T10:01:57Z calm-hazel-badger: wrote the plan
 - 2026-11-27T10:09:10Z calm-hazel-badger: changed notes, summary; ticked acceptance criteria
+- 2026-11-27T10:13:25Z calm-hazel-badger doing → review
