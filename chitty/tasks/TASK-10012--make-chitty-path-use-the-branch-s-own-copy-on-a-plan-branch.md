@@ -1,6 +1,6 @@
 ---
 title: Make `chitty path` use the branch's own copy on a `plan/` branch, as `show` does
-status: todo
+status: doing
 labels:
   - bug
 depends_on:
@@ -38,3 +38,4 @@ Out of scope: ticket branches (TASK-10040 changes `find_for_show` there, and `pa
 - 2026-11-26T18:09:17Z brisk-bronze-adder cold-read → planning
 - 2026-11-26T18:09:20Z brisk-bronze-adder: changed description
 - 2026-11-26T18:09:20Z brisk-bronze-adder planning → todo
+- 2026-11-27T11:10:12Z upbeat-fawn-quail todo → doing
