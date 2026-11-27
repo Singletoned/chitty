@@ -1,7 +1,9 @@
+import re
+
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from chitty import git
+from chitty import git, ids
 from chitty.errors import ChittyError
 from chitty.land import land
 from chitty.store import Repo
@@ -30,7 +32,7 @@ class TestPlanLand(LandingTestCase):
         existing = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
         for index in range(count):
             if edited and index == count - 1:
-                existing.write_text(existing.read_text() + "\nEdited body.\n")
+                existing.write_text(existing.read_text().replace("Description.", "Edited body."))
                 continue
             ticket_id = "TASK-ABCDEF" if index == 0 else f"TASK-{index + 2}"
             path = case.worktree / f"chitty/tasks/{ticket_id}--new-{index}.md"
@@ -44,22 +46,60 @@ class TestPlanLand(LandingTestCase):
         if moved:
             path = case.root / "chitty/human/HUMAN-1--unrelated.md"
             path.parent.mkdir(exist_ok=True)
-            path.write_text("---\ntitle: Unrelated\nstatus: todo\ncreated: 2026-01-01\n---\n")
+            path.write_text(
+                "---\ntitle: Unrelated\nstatus: todo\ncreated: 2026-01-01\n---\n"
+                "\n## Description\n\nUnrelated body.\n"
+            )
             case.git("add", "chitty/human")
             case.git("commit", "--quiet", "-m", "main change")
+
+        # Snapshot all tracked files, adding the independent main-only ticket when present.
+        def snapshot(root):
+            files = case.git("ls-files", "-z", cwd=root).split("\0")
+            return {name: (root / name).read_bytes() for name in files if name}
+
+        expected = snapshot(case.worktree)
+        if moved:
+            name = "chitty/human/HUMAN-1--unrelated.md"
+            expected[name] = (case.root / name).read_bytes()
         before = case.git("rev-parse", "main").strip()
         land(Repo.open(case.worktree))
+        actual = snapshot(case.root)
+
+        # Renumbering changes the provisional filename and front matter, not its body.
+        provisional = "chitty/tasks/TASK-ABCDEF--new-0.md"
+        final = None
+        if provisional in expected:
+            final = next(name for name in actual if name.endswith("--new-0.md"))
+            expected[final] = expected.pop(provisional)
+        self.assertEqual(set(actual), set(expected))
+        for name, content in expected.items():
+            if name.startswith(("chitty/tasks/", "chitty/human/")):
+                task_id, _ = ids.parse_filename(name.rsplit("/", 1)[-1])
+                self.assertIsInstance(task_id.number, int)
+                self.assertNotIn(b"provisional: true", actual[name])
+                body = actual[name].split(b"\n---\n", 1)[1]
+                if name == final:
+                    body, removed = re.subn(
+                        rb"\n## History\n\n- [^\n]+: renumbered from TASK-ABCDEF\n$",
+                        b"",
+                        body,
+                    )
+                    self.assertEqual(removed, 1)
+                self.assertEqual(body, content.split(b"\n---\n", 1)[1], name)
+            else:
+                self.assertEqual(actual[name], content, name)
         self.assertEqual(case.git("rev-parse", "main^").strip(), before)
-        ids = []
+        changed_ids = []
         for index in range(count):
             if edited and index == count - 1:
-                ids.append("TASK-1")
+                changed_ids.append("TASK-1")
             else:
                 ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
-                ids.append(ticket.name.split("--")[0])
-        ids.sort()
+                changed_ids.append(ticket.name.split("--")[0])
+        changed_ids.sort()
         self.assertEqual(
-            case.git("log", "-1", "--format=%s").strip(), "chitty: plan " + ", ".join(ids)
+            case.git("log", "-1", "--format=%s").strip(), "chitty: plan " + ", ".join(changed_ids)
         )
         for index in range(count):
             if edited and index == count - 1:
