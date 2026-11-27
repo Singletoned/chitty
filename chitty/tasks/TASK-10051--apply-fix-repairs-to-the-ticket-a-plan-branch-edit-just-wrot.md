@@ -32,6 +32,8 @@ Add a failing planning-branch edit regression test, then allow explicit planning
 
 Before fix: `.venv/bin/pytest -q tests/test_fix_sources.py::TestFixSources::test_planning_edit_repairs_and_commits_draft` failed: edit rejected `depends_on 'task-3' must be upper-case`.
 
+Decided: replace the planning worktree test expectation for a generic warning with an assertion that the misleading skipped warning is absent, because the fix intentionally removes that warning.
+
 ## History
 
 - 2026-11-26T17:47:42Z calm-ochre-quail → backlog
@@ -45,3 +47,4 @@ Before fix: `.venv/bin/pytest -q tests/test_fix_sources.py::TestFixSources::test
 - 2026-11-27T11:27:05Z vivid-ebony-eel todo → doing
 - 2026-11-27T11:31:16Z vivid-ebony-eel: wrote the plan
 - 2026-11-27T11:31:45Z vivid-ebony-eel: changed notes
+- 2026-11-27T11:32:24Z vivid-ebony-eel: changed notes
