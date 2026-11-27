@@ -254,7 +254,7 @@ def check(
                     task = parse(path.read_text())
                     tasks[path] = task
                     priority = task.frontmatter.priority
-                    if priority is not None and priority not in repo.config.priorities:
+                    if priority is not None and priority not in repo.config.priority_names:
                         problems.append(Problem(path, f"priority {priority!r} is not configured"))
                     problems += _markdown_warnings(path, task)
                     if (

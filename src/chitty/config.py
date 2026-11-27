@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import unicodedata
 from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
@@ -74,6 +75,20 @@ def agent_command_warnings(
     ]
 
 
+def split_priority(entry: str) -> tuple[str, str]:
+    index = 0
+    for char in entry:
+        if char not in "\ufe0f\u200d" and not (
+            ord(char) > 0x7F and unicodedata.category(char) in {"So", "Sk"}
+        ):
+            break
+        index += 1
+    glyph, name = entry[:index], entry[index:]
+    if glyph and name.startswith(" "):
+        name = name[1:]
+    return glyph, name
+
+
 class ContextConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -125,10 +140,18 @@ class RepoConfig(BaseModel):
     rebase_model: str | None = None
     archive: Literal["move", "delete"] = "move"
     job_order: list[str] | None = None
-    priorities: list[str] = ["high", "medium", "", "low"]
+    priorities: list[str] = ["⏫high", "➖medium", "", "⏬low"]
     protected_paths: list[str] = []
     list_width: int = Field(default=LIST_WIDTH, gt=0)
     contexts: dict[str, ContextConfig]
+
+    @property
+    def priority_names(self) -> list[str]:
+        return [split_priority(entry)[1] for entry in self.priorities]
+
+    @property
+    def priority_glyphs(self) -> dict[str, str]:
+        return {name: glyph for glyph, name in map(split_priority, self.priorities)}
 
     @model_validator(mode="before")
     @classmethod
@@ -215,18 +238,22 @@ class RepoConfig(BaseModel):
     @field_validator("priorities")
     @classmethod
     def _priorities(cls, value: list[str]) -> list[str]:
-        if value.count("") != 1:
-            raise ValueError('priorities must contain "" exactly once, to place tickets with no priority')
         seen: set[str] = set()
-        for name in value:
-            if name in seen:
+        for entry in value:
+            glyph, name = split_priority(entry)
+            if glyph and not name:
+                raise ValueError(f"priority {entry!r} has a glyph but no name")
+            for text in (entry, name):
+                if text != text.strip() or len(text.splitlines()) > 1:
+                    raise ValueError(
+                        f"priority {text!r} must be one word or phrase on one line, "
+                        "without surrounding spaces"
+                    )
+            if name in seen and name:
                 raise ValueError(f"priorities lists {name!r} twice")
-            if name != name.strip() or len(name.splitlines()) > 1:
-                raise ValueError(
-                    f"priority {name!r} must be one word or phrase on one line, "
-                    "without surrounding spaces"
-                )
             seen.add(name)
+        if sum(split_priority(entry)[1] == "" for entry in value) != 1:
+            raise ValueError('priorities must contain "" exactly once, to place tickets with no priority')
         return value
 
     @model_validator(mode="after")
