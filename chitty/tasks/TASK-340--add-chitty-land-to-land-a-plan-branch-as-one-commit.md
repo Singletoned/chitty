@@ -39,6 +39,8 @@ Review failed (tests): The property test does not verify all the preservation gu
 2: pass - `make check` passed the refusal subtests; copied to the temporary merge-base worktree with a stub, `test_refusals` failed all five subtests with `NotImplementedError`.
 3: pass - `make check`: 1366 passed, 733 subtests passed.
 
+The strengthened property failed against a landing stub. Hypothesis exposed invalid existing fixtures when edits and provisional renumbering or an unrelated main commit coincided; the fixtures now contain valid ticket bodies. Renumbering appends a history event, so the snapshot comparison removes exactly that event before comparing the provisional ticket body.
+
 ## Summary
 
 Implemented chitty land for ticket-only plan branches, including rebase conflict refusal, provisional renumbering, squash and locked fast-forward. Added real Git property and refusal tests; make check passes. The property test failed against the initial stub.
@@ -79,3 +81,4 @@ Implemented chitty land for ticket-only plan branches, including rebase conflict
 - 2026-11-27T22:58:20Z intrepid-amber-otter: changed acceptance criteria, notes
 - 2026-11-27T22:58:20Z intrepid-amber-otter review → doing
 - 2026-11-27T23:10:04Z quick-amber-badger: wrote the plan
+- 2026-11-27T23:14:09Z quick-amber-badger: changed notes
