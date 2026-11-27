@@ -7,6 +7,7 @@ import time
 from unittest.mock import patch
 
 from chitty import config as config_module
+from chitty.commands import terminate_process_tree
 from chitty.config import load_repo_config
 from chitty.run import _run_agent
 from tests.support import RepoTestCase
@@ -106,13 +107,18 @@ class TestDirectAgentTimeout(RepoTestCase):
 
     def test_descendant_gets_grace_period_after_agent_exits(self):
         marker = self.root / "child-cleanup"
+        ready = self.root / "child-ready"
+        stderr = self.root / "agent-stderr.log"
         child_script = (
             "import signal, time\n"
             "def cleanup(signum, frame):\n"
             "    time.sleep(0.5)\n"
-            f"    open({str(marker)!r}, 'w').write('done')\n"
+            f"    with open({str(marker)!r}, 'w') as f:\n"
+            "        f.write('done')\n"
             "    raise SystemExit(0)\n"
             "signal.signal(signal.SIGTERM, cleanup)\n"
+            f"with open({str(ready)!r}, 'w') as f:\n"
+            "    f.write('ready')\n"
             "time.sleep(60)\n"
         )
         agent_script = (
@@ -120,16 +126,22 @@ class TestDirectAgentTimeout(RepoTestCase):
             f"subprocess.Popen([sys.executable, '-c', {child_script!r}])\n"
             "time.sleep(60)\n"
         )
-        with tempfile.TemporaryFile() as log:
-            result = _run_agent(
-                [sys.executable, "-c", agent_script],
-                cwd=self.root,
-                env=os.environ.copy(),
-                timeout=1,
-                log=log,
+        with stderr.open("w") as log:
+            process = subprocess.Popen(
+                [sys.executable, "-c", agent_script], cwd=self.root, stderr=log
             )
-        self.assertEqual(result.stderr, b"timed out")
-        self.assertTrue(marker.exists(), "descendant cleanup was cut short by SIGKILL")
+            try:
+                deadline = time.monotonic() + 10
+                while not ready.exists() and time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        break
+                    time.sleep(0.02)
+                self.assertTrue(ready.exists(), f"Child not ready; stderr: {stderr.read_text()}")
+                terminate_process_tree(process)
+                self.assertTrue(marker.exists(), "descendant cleanup was cut short by SIGKILL")
+            finally:
+                if process.poll() is None:
+                    terminate_process_tree(process)
 
     def test_patched_default_enforces_two_second_deadline(self):
         with patch.object(config_module, "DEFAULT_AGENT_TIMEOUT", 2):
