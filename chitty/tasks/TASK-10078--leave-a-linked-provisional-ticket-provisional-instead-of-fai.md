@@ -1,6 +1,6 @@
 ---
 title: Leave a linked provisional ticket provisional instead of failing bare renumbering
-status: doing
+status: review
 priority: high
 depends_on:
   - TASK-10068
@@ -64,3 +64,4 @@ Bare renumbering and landing skip provisional IDs linked from untouched tickets,
 - 2026-11-27T09:29:52Z open-navy-toad: changed notes
 - 2026-11-27T09:31:12Z open-navy-toad: changed notes
 - 2026-11-27T09:37:24Z open-navy-toad: changed summary
+- 2026-11-27T09:39:33Z open-navy-toad doing → review
