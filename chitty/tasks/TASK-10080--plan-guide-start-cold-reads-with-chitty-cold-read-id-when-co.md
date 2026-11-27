@@ -8,7 +8,7 @@ owner: untestable
 depends_on:
   - TASK-10079
 created: 2026-11-27
-provisional: true
+moved_from: TASK-M399KJ
 ---
 
 ## Description
@@ -23,3 +23,4 @@ Out of scope: setting `cold_read_command` in this repository's `chitty.toml` (do
 
 - 2026-11-27T09:36:17Z mellow-amber-wren → planning
 - 2026-11-27T09:36:29Z mellow-amber-wren planning → todo
+- 2026-11-27T09:37:23Z mellow-amber-wren: renumbered from TASK-M399KJ
