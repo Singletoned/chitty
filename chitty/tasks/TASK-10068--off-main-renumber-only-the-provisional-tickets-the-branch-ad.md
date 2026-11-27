@@ -1,6 +1,6 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
-status: planning
+status: cold-read
 created: 2026-11-27
 ---
 
@@ -38,3 +38,4 @@ Suggestion origin: chitty
 - 2026-11-27T08:49:50Z mellow-amber-wren backlog → planning
 - 2026-11-27T08:50:57Z mellow-amber-wren: changed title, description
 - 2026-11-27T08:51:09Z mellow-amber-wren: changed acceptance criteria
+- 2026-11-27T08:51:11Z mellow-amber-wren planning → cold-read
