@@ -1,6 +1,6 @@
 ---
 title: Let agents withdraw a suggestion they posted
-status: backlog
+status: planning
 created: 2026-11-24
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: /Users/singletoned/src/efficio/margay-ornua
 
 - 2026-11-24T22:21:46Z zesty-coral-newt → backlog
 - 2026-11-24T22:21:47Z zesty-coral-newt: changed notes
+- 2026-11-27T12:11:42Z eager-bronze-dormouse backlog → planning
