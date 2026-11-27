@@ -28,6 +28,10 @@ Out of scope: ticket branches (TASK-10040 changes `find_for_show` there, and `pa
 
 Add CLI and MCP regression checks in the existing planning-worktree test and confirm they fail; route both path commands through find_for_show, then format and run make check.
 
+## Notes
+
+Before the fix, the focused pytest test failed for both CLI and MCP: each returned TASK-1--first.md instead of TASK-1--draft-title.md.
+
 ## History
 
 - 2026-11-25T22:28:41Z calm-ochre-quail → backlog
@@ -44,3 +48,4 @@ Add CLI and MCP regression checks in the existing planning-worktree test and con
 - 2026-11-26T18:09:20Z brisk-bronze-adder planning → todo
 - 2026-11-27T11:10:12Z upbeat-fawn-quail todo → doing
 - 2026-11-27T11:15:33Z upbeat-fawn-quail: wrote the plan
+- 2026-11-27T11:16:08Z upbeat-fawn-quail: changed notes
