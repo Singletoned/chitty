@@ -1,6 +1,6 @@
 ---
 title: Say in every runner error note how to retry the ticket
-status: doing
+status: review
 priority: high
 created: 2026-11-27
 moved_from: TASK-RM4MXP
@@ -54,3 +54,4 @@ Runner error notes now end with shared repair guidance; landing errors no longer
 - 2026-11-27T09:17:14Z vivid-yellow-newt: wrote the plan
 - 2026-11-27T09:18:02Z vivid-yellow-newt: changed notes
 - 2026-11-27T09:22:16Z vivid-yellow-newt: changed summary
+- 2026-11-27T09:24:22Z vivid-yellow-newt doing → review
