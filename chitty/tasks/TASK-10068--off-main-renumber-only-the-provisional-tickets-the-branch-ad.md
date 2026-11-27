@@ -36,6 +36,10 @@ Add a split-main/branch property test and update the branch regression, verify t
 
 Before the fix, the split property fails with cannot renumber because TASK-1 links to the main provisional ticket; the branch regression fails with three lines instead of one.
 
+## Summary
+
+Bare renumber now selects only provisional IDs absent from main when off main, preserving main ticket files and links. Added split-repository property coverage and updated the CLI design. make check passed; both new regression scenarios failed before the fix.
+
 ## History
 
 - 2026-11-27T08:49:05Z mellow-amber-wren → backlog
@@ -52,3 +56,4 @@ Before the fix, the split property fails with cannot renumber because TASK-1 lin
 - 2026-11-27T09:01:39Z plucky-ochre-stoat todo → doing
 - 2026-11-27T09:05:53Z plucky-ochre-stoat: wrote the plan
 - 2026-11-27T09:06:32Z plucky-ochre-stoat: changed notes
+- 2026-11-27T09:09:33Z plucky-ochre-stoat: changed summary
