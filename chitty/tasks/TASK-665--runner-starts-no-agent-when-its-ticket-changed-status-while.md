@@ -27,6 +27,10 @@ Out of scope: stopping the runner from picking a `doing` ticket a person is work
 
 Add a setup-driven regression reproducing the status change and confirm it fails; guard agent startup against unexpected status after preparation, then run runner regressions and make check.
 
+## Notes
+
+Regression before fix: pytest test_status_changed_during_setup_does_not_start_agent failed because status was error instead of review.
+
 ## History
 
 - 2026-11-24T22:21:28Z zesty-coral-newt → backlog
@@ -40,3 +44,4 @@ Add a setup-driven regression reproducing the status change and confirm it fails
 - 2026-11-27T10:35:26Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:40:59Z intrepid-hazel-badger todo → doing
 - 2026-11-27T10:46:34Z intrepid-hazel-badger: wrote the plan
+- 2026-11-27T10:47:07Z intrepid-hazel-badger: changed notes
