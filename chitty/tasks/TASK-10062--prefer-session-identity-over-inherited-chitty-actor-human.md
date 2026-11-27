@@ -1,6 +1,6 @@
 ---
 title: Prefer session identity over inherited `CHITTY_ACTOR=human`
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-27
@@ -65,3 +65,4 @@ Session identities now override inherited human attribution, while explicit huma
 - 2026-11-27T11:47:59Z friendly-hazel-urchin: wrote the plan
 - 2026-11-27T11:48:55Z friendly-hazel-urchin: changed notes
 - 2026-11-27T11:53:59Z friendly-hazel-urchin: changed summary
+- 2026-11-27T11:57:02Z friendly-hazel-urchin doing → review
