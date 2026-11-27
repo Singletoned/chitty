@@ -1,0 +1,43 @@
+---
+title: Escape control and line-breaking characters in `render_scalar`
+status: todo
+labels:
+  - bug
+created: 2026-11-27
+---
+
+## Description
+
+`Frontmatter` (`src/chitty/model.py`) validates `title`, `owner`, and each item in `labels` with `_check_single_line`, which accepts any non-blank string without `\n`. `render_scalar` (called by `_render_field` for `new_task` and `Task.with_field`) fails to round-trip several characters that `_check_single_line` accepts:
+
+1. `json.dumps(value, ensure_ascii=False)` leaves DEL (`\x7f`), C1 controls (`\x80`–`\x9f`, including NEL `\x85`), Unicode line/paragraph separators (`\u2028`, `\u2029`), and non-characters (`\ufffe`, `\uffff`) unescaped. PyYAML rejects `\x7f`, `\x80`–`\x84`, `\x86`–`\x9f`, `\ufffe`, and `\uffff`, and `parse` splits rendered frontmatter lines on `\x85`, `\u2028`, and `\u2029` (via `splitlines(keepends=True)`).
+2. The single-quote branch (`if '"' in value and "'" not in value: return f"'{value}'"`) emits raw control and line-breaking characters (`\x00`–`\x1f` including `\r`, `\x7f`–`\x9f`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`), which YAML single-quoted scalars cannot escape and which fail `parse`.
+
+Change `render_scalar` in `src/chitty/model.py`:
+
+- Never take the plain or single-quoted branch when `value` contains any character in `\x00`–`\x1f`, `\x7f`–`\x9f`, `\u2028`, `\u2029`, `\ufffe`, or `\uffff`.
+- In the double-quoted (`json.dumps(value, ensure_ascii=False)`) branch, escape any remaining character from `\x7f`–`\x9f`, `\u2028`, `\u2029`, `\ufffe`, `\uffff` using valid YAML double-quoted escapes (such as `\uXXXX`) so rendered frontmatter stays single-line and valid YAML.
+- Keep existing behaviour for all other strings: plain scalars stay plain, `'"quoted" title'` stays single-quoted, printable non-ASCII characters (such as emojis) stay unescaped in double-quoted output, and `"\n"` still raises `TaskError`.
+
+Tests in `tests/test_model.py`:
+
+- Widen `SINGLE_LINE` to drop the `str.isprintable` restriction (any non-blank string without `\n`, excluding surrogates via `st.text()`), and pass `unique=True` to `st.lists(SINGLE_LINE, ...)` for `labels` in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader`.
+- Assert in that Hypothesis property test that `parse(task.render())` round-trips `title`, `owner`, and `labels` identically alongside loader equivalence (`model._StringLoader` vs `ReferenceStringLoader`), with explicit examples covering `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, and `\x85` so the fixed `check` tier exercises every failure mode.
+
+Out of scope: changing `_check_single_line` to reject control characters, unpaired surrogates, Markdown body sections, and external formatters (`tests/test_formatters.py`).
+
+## Acceptance Criteria
+
+- [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
+- [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
+
+## History
+
+- 2026-11-27T08:49:10Z mellow-amber-wren → backlog
+- 2026-11-27T08:49:11Z mellow-amber-wren: changed notes
+- 2026-11-27T10:37:09Z eager-bronze-dormouse backlog → planning
+- 2026-11-27T10:43:28Z eager-bronze-dormouse: changed title, labels, description, acceptance criteria
+- 2026-11-27T10:43:28Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T10:48:34Z eager-bronze-dormouse: replaced notes; changed description, acceptance criteria
+- 2026-11-27T10:48:34Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T10:48:50Z eager-bronze-dormouse planning → todo
