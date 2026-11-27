@@ -1,6 +1,8 @@
 ---
 title: Bare chitty renumber aborts on another ticket's provisional ID
-status: backlog
+status: dropped
+labels:
+  - duplicate
 created: 2026-11-27
 ---
 
@@ -12,7 +14,13 @@ created: 2026-11-27
 
 Suggestion origin: chitty
 
+## Summary
+
+Covered by `TASK-10068`: off `main`, bare `chitty renumber` will select only provisional tickets the branch adds, so a provisional ticket on `main` no longer blocks it.
+
 ## History
 
 - 2026-11-27T08:49:13Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:14Z mellow-amber-wren: changed notes
+- 2026-11-27T08:53:48Z mellow-amber-wren: changed labels, summary
+- 2026-11-27T08:53:48Z mellow-amber-wren backlog → dropped
