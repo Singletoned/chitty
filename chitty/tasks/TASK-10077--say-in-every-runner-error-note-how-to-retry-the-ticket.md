@@ -28,6 +28,10 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 - [ ] In `tests/test_property_runner_error_note.py`, the fixed case `test_extra_output_has_blank_line_before_fence` expects the literal string ending ``"```\n\nRetry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."``, and the property `test_note` expects `expected + "\n\n" + ERROR_RETRY` (imported from `chitty.run`). Run the fixed case before the change with the import left out: it fails on the missing line.
 - [ ] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` asserts the branch copy of the ticket contains `ERROR_RETRY`, and `test_missing_review_branch_errors_and_is_selected_for_repair` asserts its `notes` contain it. Both fail without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
 
+## Plan
+
+Add failing coverage for retry guidance in formatted and persisted runner errors, then append a shared retry line and simplify landing error handling. Run formatting and checks before handoff.
+
 ## History
 
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
@@ -39,3 +43,4 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 - 2026-11-27T08:54:35Z mellow-amber-wren planning → todo
 - 2026-11-27T08:54:46Z mellow-amber-wren: renumbered from TASK-RM4MXP
 - 2026-11-27T09:13:48Z vivid-yellow-newt todo → doing
+- 2026-11-27T09:17:14Z vivid-yellow-newt: wrote the plan
