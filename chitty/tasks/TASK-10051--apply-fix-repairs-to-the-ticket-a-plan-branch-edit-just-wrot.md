@@ -1,6 +1,6 @@
 ---
 title: Apply `fix` repairs to the ticket a `plan/` branch edit just wrote
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-26
@@ -34,3 +34,4 @@ Out of scope: the rename repair. An edit already writes the file under its title
 - 2026-11-27T10:38:49Z mellow-umber-urchin: changed description
 - 2026-11-27T10:38:49Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:39:06Z mellow-umber-urchin planning → todo
+- 2026-11-27T11:27:05Z vivid-ebony-eel todo → doing
