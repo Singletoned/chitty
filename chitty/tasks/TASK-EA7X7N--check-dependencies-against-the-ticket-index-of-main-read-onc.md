@@ -1,6 +1,6 @@
 ---
 title: Check dependencies against the ticket index of `main` read once per command
-status: review
+status: done
 priority: high
 created: 2026-11-26
 provisional: true
@@ -53,6 +53,11 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Repair: TASK-10068 is done and its fix landed on main in e7089f5dd. The preserved implementation branch is intact; returning it to review so the runner can retry landing with the corrected renumbering behavior. No implementation changes were needed.
 
+Reviewed: complete diff and criteria checked.
+1: pass - scaling test passes in make check; applying it to merge-base and running pytest tests/test_list_performance.py -k dependency_filename_parsing_scales_linearly -q fails with 3240 > 1680 ([210, 3240]).
+2: pass - rg confirms the obsolete symbols are absent; the four regression tests pass in make check.
+3: pass - make check: 1362 passed, 728 subtests passed.
+
 ## Summary
 
 Dependency checks use the cached main-ref ticket index; removed redundant Git reads and added a scaling regression test. The new test failed before the fix (210 versus 3240 parses); make check passes.
@@ -74,3 +79,5 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-27T08:55:31Z mellow-amber-wren: changed notes
 - 2026-11-27T11:15:41Z plucky-quartz-otter: changed notes
 - 2026-11-27T11:19:53Z plucky-quartz-otter error → review
+- 2026-11-27T22:40:20Z honest-white-heron: changed notes
+- 2026-11-27T22:40:20Z honest-white-heron review → done
