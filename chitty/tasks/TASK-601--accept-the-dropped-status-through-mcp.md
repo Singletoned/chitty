@@ -1,16 +1,44 @@
 ---
 title: Accept the `dropped` status through MCP
-status: planning
+status: todo
 depends_on:
   - TASK-599
+  - TASK-652
+  - TASK-653
+parent: TASK-599
 created: 2026-11-22
 ---
 
 ## Description
 
-Split from `TASK-599` (the `dropped` status for the CLI and model) after its third cold read, 2026-11-22. Add `dropped` to the MCP `Status` `Literal` in `src/chitty/mcp.py`, so the MCP edit and add tools accept it with the same rules as the CLI (needs a non-empty Summary after the edit; refused from `done`). Tests in `tests/test_mcp.py`: the edit tool with `status="dropped"` and a summary changes the file; without a summary it is refused and the file is unchanged.
+`TASK-599` added `dropped` to `chitty.model.STATUSES` and `Frontmatter.status`, and `TASK-652` / `TASK-653` enforce its drop and add rules in `src/chitty/store.py`. `src/chitty/mcp.py` still defines `Status` (lines 34–45) without `"dropped"`, so Pydantic schema validation rejects `status="dropped"` on the MCP `edit`, `list`, and `add` tools before `store.py` runs.
+
+Change in `src/chitty/mcp.py`:
+
+- Append `"dropped"` to the `Status` `Literal` (matching `chitty.model.STATUSES`). No tool-body changes are needed: `edit`, `list`, and `add` already delegate to `store.py` and `matches`.
+
+Tests in `tests/test_mcp.py` (`TestMcp`):
+
+- Assert `typing.get_args(Status) == STATUSES` so the MCP `Status` literal stays in sync with `chitty.model.STATUSES`.
+- `edit`: `call("edit", id="1", status="dropped", summary="Superseded")` sets `status: dropped` and writes the summary; without a summary, it raises `ToolError` matching `dropping TASK-1 needs a --summary saying why` and leaves the file byte-identical.
+- `list`: after dropping a ticket via MCP `edit`, `call("list", status=["dropped"])` returns it and matches `self.json("list", "-s", "dropped")`, while default `call("list")` omits it.
+- `add`: `call("add", title="...", description="x", status="dropped")` passes MCP schema validation and raises `ToolError` matching `create the ticket, then drop it with chitty edit -s dropped --summary` without creating a file.
+
+No property test: small fixed status set checked against `STATUSES` and fixed MCP passthrough cases (`edit`, `list`, `add`).
+
+Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`), MCP `archive` behaviour, and CLI commands.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_mcp.py` adds the `Status` sync check (`typing.get_args(Status) == STATUSES`) and the MCP `edit`, `list`, and `add` cases for `status="dropped"` described above; every new test fails before the `Status` change and passes after it
+- [ ] Regression tests: existing tests in `tests/test_mcp.py` and `make check` pass
 
 ## History
 
 - 2026-11-22T22:12:53Z plucky-umber-wren → backlog
 - 2026-11-27T11:01:49Z eager-bronze-dormouse backlog → planning
+- 2026-11-27T11:04:20Z eager-bronze-dormouse: changed dependencies, parent, description, acceptance criteria
+- 2026-11-27T11:04:20Z eager-bronze-dormouse planning → cold-read
+- 2026-11-27T11:07:42Z eager-bronze-dormouse: changed description, acceptance criteria
+- 2026-11-27T11:07:42Z eager-bronze-dormouse cold-read → planning
+- 2026-11-27T11:07:54Z eager-bronze-dormouse planning → todo
