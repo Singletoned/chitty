@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-27
@@ -78,3 +78,4 @@ Kept the committed scalar escaping and model property tests; suggestion frontmat
 - 2026-11-27T13:38:06Z brisk-teal-otter: wrote the plan
 - 2026-11-27T13:38:17Z brisk-teal-otter: changed notes
 - 2026-11-27T13:41:10Z brisk-teal-otter: changed summary
+- 2026-11-27T13:44:40Z brisk-teal-otter doing → review
