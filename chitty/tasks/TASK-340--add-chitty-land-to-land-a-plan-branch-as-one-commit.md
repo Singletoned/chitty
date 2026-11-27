@@ -1,0 +1,55 @@
+---
+title: Add `chitty land` to land a `plan/` branch as one commit
+status: todo
+created: 2026-11-16
+---
+
+## Description
+
+Ticket bookkeeping floods `main` (755 of 824 commits in 24 hours on 2026-11-22), and planners squash and fast-forward `plan/` branches by hand. Direction from the person, 2026-11-22: plan on a branch and squash it before merging, with a tool doing the steps. `TASK-521` lets `chitty show` and `chitty edit` work on `plan/` branches.
+
+Add `chitty land` (no arguments), run in a `plan/` worktree. In order, it:
+
+1. Refuses unless the branch starts `plan/`, the worktree has no uncommitted changes (`git.uncommitted_paths`), and every path the branch changes since its merge base with `main` is a ticket file: anywhere under `chitty/<context>/` (including `archive/`) for a configured context, with a name `ids.parse_filename` accepts. An empty branch is refused too.
+2. Rebases onto `main` with `git.rebase_onto`; on conflict, aborts the rebase (`git.abort_rebase`) and refuses, naming the conflicting paths.
+3. Renumbers provisional tickets with `Repo(worktree, config).renumber_provisional()`, as `_renumber_and_fast_forward` in `src/chitty/run.py` does. If its result lists any `skipped` tickets, refuses, naming them, so no provisional ID lands.
+4. Squashes every commit since `main` into one: `git reset --soft main`, stage the ticket directories (renumbering commits only when `autocommit` is on), and commit, with subject `chitty: plan <IDs>`, listing, sorted and comma-separated, the IDs (from `ids.parse_filename`) of every ticket file that differs between `main` and the branch after renumbering (added, modified or deleted).
+5. Holding `locks.main_checkout_lock`, checks the main checkout (`git.main_checkout`) is on `main` and clean (`git.require_clean`), then `git.fast_forward`s it to the branch. If `main` moved meanwhile, the fast-forward fails loudly.
+
+Refusals from step 3 on leave the branch rebased; a rerun starts again. It runs no setup or check commands: the branch changes only ticket files, which Chitty validated as it wrote them. It prints the landed commit and keeps the branch and worktree. Logic goes in a new `src/chitty/land.py` (stub its function first so tests fail on behaviour, not import); `cli.py` only calls it.
+
+Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `main`, and the guide change (`TASK-TPJJP5`).
+
+## Acceptance Criteria
+
+- [ ] Property test in `tests/test_land.py` (Hypothesis, real Git repositories in temp dirs, a small `examples(n)` count with `deadline=None`; make provisional tickets as `tests/test_landing.py` does): vary the number of tickets added or edited on a `plan/` branch (1–3, some provisional), `autocommit` on or off, and whether `main` gained an unrelated ticket-only commit before `land`; after `land`, `main` has exactly one commit beyond the tip it had when `land` started, its subject is `chitty: plan <IDs>` listing every changed ticket by its final ID, no provisional IDs remain, and every non-ticket file and every ticket body matches the branch before landing. Fails while `land` is a stub
+- [ ] Test in `tests/test_land.py`: `land` refuses, leaving `main` and the branch tips unchanged, for each of: a branch not starting `plan/`, uncommitted changes, a changed path that is not a ticket file (for example `chitty/tasks/notes.txt`), a branch with no commits beyond `main`, and a rebase conflict on a ticket file (with no rebase left in progress)
+- [ ] Regression tests: `make check` passes
+
+## History
+
+- 2026-11-16T09:50:22Z intrepid-coral-raven → backlog
+- 2026-11-22T22:09:51Z plucky-umber-wren: changed description
+- 2026-11-22T22:09:51Z plucky-umber-wren backlog → planning
+- 2026-11-22T22:51:30Z plucky-umber-wren: changed dependencies
+- 2026-11-22T22:52:42Z plucky-umber-wren: changed description
+- 2026-11-23T08:24:39Z plucky-umber-wren: changed notes
+- 2026-11-23T10:54:21Z witty-russet-gannet: changed notes
+- 2026-11-25T22:57:15Z calm-ochre-quail: changed notes
+- 2026-11-27T08:25:57Z chitty planning → to-plan
+- 2026-11-27T12:37:48Z youthful-ebony-adder to-plan → planning
+- 2026-11-27T12:37:55Z youthful-ebony-adder: changed title, description
+- 2026-11-27T12:38:17Z youthful-ebony-adder: replaced notes; changed dependencies, acceptance criteria
+- 2026-11-27T12:38:17Z youthful-ebony-adder planning → cold-read
+- 2026-11-27T12:43:50Z youthful-ebony-adder: changed description
+- 2026-11-27T12:43:50Z youthful-ebony-adder cold-read → planning
+- 2026-11-27T12:44:07Z youthful-ebony-adder: changed acceptance criteria
+- 2026-11-27T12:44:07Z youthful-ebony-adder planning → cold-read
+- 2026-11-27T12:44:35Z youthful-ebony-adder: changed description
+- 2026-11-27T12:45:53Z youthful-ebony-adder: changed description
+- 2026-11-27T12:45:53Z youthful-ebony-adder cold-read → planning
+- 2026-11-27T12:46:00Z youthful-ebony-adder: changed acceptance criteria
+- 2026-11-27T12:46:00Z youthful-ebony-adder planning → cold-read
+- 2026-11-27T12:46:16Z youthful-ebony-adder: changed description
+- 2026-11-27T12:46:44Z youthful-ebony-adder: changed description
+- 2026-11-27T12:46:44Z youthful-ebony-adder cold-read → todo

@@ -28,7 +28,10 @@ No property or unit test: build configuration, checked by the commands in the cr
 
 Planner, 2026-11-22: split from `TASK-590` after its third cold read. Relies on what `TASK-590` builds; keep in `planning` until it is `done`, then compare and cold-read before `todo`.
 
+Planner, 2026-11-27: the premise of this ticket and `TASK-590` is out of date. Both assume `unittest-parallel` and say no local tool records per-test timings for `unittest`, but the `Makefile` now runs `pytest -n auto` (`check` and `test`), and `pytest --junitxml=<path>` already writes each test's duration and outcome. Decision needed from the person: replace `TASK-590` and this ticket with one small ticket that adds `--junitxml` to both `Makefile` lines (writing under the git common directory) and appends to a history file, or keep the custom recorder. `TASK-590` is still claimed by another planner, so this was left in `to-plan`.
+
 ## History
 
 - 2026-11-22T17:15:30Z plucky-umber-wren → planning
 - 2026-11-27T08:25:57Z chitty planning → to-plan
+- 2026-11-27T12:41:52Z youthful-ebony-adder: changed notes
