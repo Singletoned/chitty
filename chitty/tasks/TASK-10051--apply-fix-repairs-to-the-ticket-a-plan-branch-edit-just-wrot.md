@@ -1,6 +1,6 @@
 ---
 title: Apply `fix` repairs to the ticket a `plan/` branch edit just wrote
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-26
@@ -56,3 +56,4 @@ Explicit planning-branch draft paths now receive safe repairs before validation 
 - 2026-11-27T11:32:24Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:37:06Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:37:08Z vivid-ebony-eel: changed summary; ticked acceptance criteria
+- 2026-11-27T11:41:04Z vivid-ebony-eel doing → review
