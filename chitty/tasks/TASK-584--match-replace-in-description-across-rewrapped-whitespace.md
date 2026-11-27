@@ -1,6 +1,6 @@
 ---
 title: Match `--replace-in-description` across rewrapped whitespace
-status: backlog
+status: planning
 created: 2026-11-22
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-22T13:57:50Z friendly-jade-stoat → backlog
 - 2026-11-22T13:57:51Z friendly-jade-stoat: changed notes
+- 2026-11-27T11:55:22Z eager-bronze-dormouse backlog → planning
