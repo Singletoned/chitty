@@ -1,6 +1,6 @@
 ---
 title: Say in every runner error note how to retry the ticket
-status: review
+status: done
 priority: high
 created: 2026-11-27
 moved_from: TASK-RM4MXP
@@ -25,8 +25,8 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_property_runner_error_note.py`, the fixed case `test_extra_output_has_blank_line_before_fence` expects the literal string ending ``"```\n\nRetry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."``, and the property `test_note` expects `expected + "\n\n" + ERROR_RETRY` (imported from `chitty.run`). Run the fixed case before the change with the import left out: it fails on the missing line.
-- [ ] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` asserts the branch copy of the ticket contains `ERROR_RETRY`, and `test_missing_review_branch_errors_and_is_selected_for_repair` asserts its `notes` contain it. Both fail without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
+- [x] In `tests/test_property_runner_error_note.py`, the fixed case `test_extra_output_has_blank_line_before_fence` expects the literal string ending ``"```\n\nRetry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."``, and the property `test_note` expects `expected + "\n\n" + ERROR_RETRY` (imported from `chitty.run`). Run the fixed case before the change with the import left out: it fails on the missing line.
+- [x] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` asserts the branch copy of the ticket contains `ERROR_RETRY`, and `test_missing_review_branch_errors_and_is_selected_for_repair` asserts its `notes` contain it. Both fail without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
 
 ## Plan
 
@@ -35,6 +35,10 @@ Add failing coverage for retry guidance in formatted and persisted runner errors
 ## Notes
 
 Before the fix, the fixed formatter test and both targeted review merge tests failed because the retry line was missing.
+
+Reviewed: runner errors include the shared retry guidance and landing no longer adds the obsolete sentence.
+1: pass - fixed case and property pass in `make check`; the fixed case fails against the merge base with the retry line missing (temporary worktree, patched tests with the constant local).
+2: pass - both targeted `TestReviewMerge` tests fail against the merge base with `ERROR_RETRY` absent; `make check` passes all 1,326 tests, including the regression assertions.
 
 ## Summary
 
@@ -55,3 +59,5 @@ Runner error notes now end with shared repair guidance; landing errors no longer
 - 2026-11-27T09:18:02Z vivid-yellow-newt: changed notes
 - 2026-11-27T09:22:16Z vivid-yellow-newt: changed summary
 - 2026-11-27T09:24:22Z vivid-yellow-newt doing → review
+- 2026-11-27T09:30:53Z brisk-dusky-urchin: changed notes; ticked acceptance criteria
+- 2026-11-27T09:30:53Z brisk-dusky-urchin review → done
