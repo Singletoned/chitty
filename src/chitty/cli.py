@@ -36,6 +36,7 @@ from chitty.inbox import list_observations, list_waiting, waiting
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.integrations.claude.usage import run_hook
+from chitty.land import land as land_plan
 from chitty.model import (
     ACCEPTANCE_CRITERIA,
     DEFAULT_LIST_STATUSES,
@@ -295,6 +296,12 @@ def init(enable_autocommit: bool) -> None:
         click.echo("already up to date")
     for path in paths:
         click.echo(f"updated {path}")
+
+
+@cli.command()
+def land() -> None:
+    """Land a ticket-only plan branch as one commit."""
+    click.echo(f"landed {land_plan(_repo())}")
 
 
 @cli.command()

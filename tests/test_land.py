@@ -1,0 +1,87 @@
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from chitty import git
+from chitty.errors import ChittyError
+from chitty.land import land
+from chitty.store import Repo
+from tests import examples
+from tests.test_landing import LandingTestCase
+
+
+class TestPlanLand(LandingTestCase):
+    @settings(max_examples=examples(4), deadline=None)
+    @given(count=st.integers(1, 3), autocommit=st.booleans(), moved=st.booleans())
+    def test_land_tickets(self, count, autocommit, moved):
+        case = LandingTestCase()
+        case.setUp()
+        self.addCleanup(case.tearDown)
+        case.git("branch", "-m", "plan/example", cwd=case.worktree)
+        config = case.worktree / "chitty.toml"
+        # Configuration must not change on the branch.
+        if not autocommit:
+            config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
+            case.git("add", "chitty.toml", cwd=case.worktree)
+            case.git("commit", "--quiet", "-m", "config", cwd=case.worktree)
+            case.git("cherry-pick", "plan/example", cwd=case.root)
+            case.git("reset", "--hard", "main", cwd=case.worktree)
+        for index in range(count):
+            ticket_id = "TASK-ABCDEF" if index == 0 else f"TASK-{index + 2}"
+            path = case.worktree / f"chitty/tasks/{ticket_id}--new-{index}.md"
+            provisional = "provisional: true\n" if index == 0 else ""
+            path.write_text(
+                f"---\ntitle: New {index}\nstatus: todo\ncreated: 2026-01-01\n"
+                f"{provisional}---\n\n## Description\n\nBody {index}.\n"
+            )
+        case.git("add", "chitty/tasks", cwd=case.worktree)
+        case.git("commit", "--quiet", "-m", "tickets", cwd=case.worktree)
+        if moved:
+            path = next((case.root / "chitty/tasks").glob("TASK-1--*.md"))
+            path.write_text(path.read_text() + "\nmain change\n")
+            case.git("add", "chitty/tasks")
+            case.git("commit", "--quiet", "-m", "main change")
+        before = case.git("rev-parse", "main").strip()
+        land(Repo.open(case.worktree))
+        self.assertEqual(case.git("rev-parse", "main^").strip(), before)
+        ids = sorted(
+            [f"TASK-{i + 2}" for i in range(1, count)] + [f"TASK-{count + 2 if count > 1 else 2}"]
+        )
+        self.assertEqual(
+            case.git("log", "-1", "--format=%s").strip(), "chitty: plan " + ", ".join(ids)
+        )
+        for index in range(count):
+            ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
+            self.assertIn(f"Body {index}.", ticket.read_text())
+            self.assertNotIn("provisional: true", ticket.read_text())
+
+    def test_refusals(self):
+        for reason in ("branch", "dirty", "non-ticket", "empty", "conflict"):
+            with self.subTest(reason=reason):
+                case = LandingTestCase()
+                case.setUp()
+                self.addCleanup(case.tearDown)
+                if reason != "branch":
+                    case.git("branch", "-m", "plan/example", cwd=case.worktree)
+                ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+                if reason in ("branch", "conflict"):
+                    ticket.write_text(ticket.read_text() + "branch change\n")
+                    case.git("add", "chitty/tasks", cwd=case.worktree)
+                    case.git("commit", "--quiet", "-m", "change", cwd=case.worktree)
+                if reason == "dirty":
+                    ticket.write_text(ticket.read_text() + "dirty\n")
+                if reason == "non-ticket":
+                    (case.worktree / "chitty/tasks/notes.txt").write_text("not a ticket")
+                    case.git("add", "chitty/tasks", cwd=case.worktree)
+                    case.git("commit", "--quiet", "-m", "notes", cwd=case.worktree)
+                if reason == "conflict":
+                    main_ticket = case.root / ticket.relative_to(case.worktree)
+                    main_ticket.write_text(main_ticket.read_text() + "main change\n")
+                    case.git("add", "chitty/tasks")
+                    case.git("commit", "--quiet", "-m", "main change")
+                main_before = case.git("rev-parse", "main")
+                branch_before = case.git("rev-parse", "HEAD", cwd=case.worktree)
+                with self.assertRaises(ChittyError):
+                    land(Repo.open(case.worktree))
+                self.assertEqual(case.git("rev-parse", "main"), main_before)
+                self.assertEqual(case.git("rev-parse", "HEAD", cwd=case.worktree), branch_before)
+                self.assertFalse(git.rebase_in_progress(case.worktree))
