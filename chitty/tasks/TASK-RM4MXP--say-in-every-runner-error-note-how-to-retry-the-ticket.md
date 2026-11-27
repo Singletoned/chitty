@@ -25,8 +25,8 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_property_runner_error_note.py`, the property `test_note` and the fixed case `test_extra_output_has_blank_line_before_fence` expect the note to end with a blank line and then `ERROR_RETRY` (imported from `chitty.run`), after the `Worktree` line or the `Error output` block. Fails without the change.
-- [ ] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` also asserts that the branch copy of the ticket contains `ERROR_RETRY`. Fails without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
+- [ ] In `tests/test_property_runner_error_note.py`, the fixed case `test_extra_output_has_blank_line_before_fence` expects the literal string ending ``"```\n\nRetry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."``, and the property `test_note` expects `expected + "\n\n" + ERROR_RETRY` (imported from `chitty.run`). Run the fixed case before the change with the import left out: it fails on the missing line.
+- [ ] In `tests/test_review_merge.py`, `test_missing_landing_command_records_error` asserts the branch copy of the ticket contains `ERROR_RETRY`, and `test_missing_review_branch_errors_and_is_selected_for_repair` asserts its `notes` contain it. Both fail without the change. Regression tests: the `assertNotIn("Resolve the landing problem", ...)` tests and the rest of `make check` pass.
 
 ## History
 
@@ -35,3 +35,4 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 - 2026-11-27T08:53:28Z mellow-amber-wren planning → cold-read
 - 2026-11-27T08:54:31Z mellow-amber-wren: changed description
 - 2026-11-27T08:54:31Z mellow-amber-wren cold-read → planning
+- 2026-11-27T08:54:33Z mellow-amber-wren: replaced notes; changed acceptance criteria
