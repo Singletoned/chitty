@@ -1,6 +1,6 @@
 ---
 title: Say in every runner error note how to retry the ticket
-status: planning
+status: cold-read
 priority: high
 created: 2026-11-27
 provisional: true
@@ -32,3 +32,4 @@ Out of scope: changing the repair role, `--errors` selection, or notes written f
 
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
 - 2026-11-27T08:53:25Z mellow-amber-wren: changed acceptance criteria
+- 2026-11-27T08:53:28Z mellow-amber-wren planning → cold-read
