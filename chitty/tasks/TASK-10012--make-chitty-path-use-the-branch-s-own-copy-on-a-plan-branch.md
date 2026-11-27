@@ -1,6 +1,6 @@
 ---
 title: Make `chitty path` use the branch's own copy on a `plan/` branch, as `show` does
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -21,8 +21,8 @@ Out of scope: ticket branches (TASK-10040 changes `find_for_show` there, and `pa
 
 ## Acceptance Criteria
 
-- [ ] The CLI and MCP `path` checks in `test_isolated_edit_and_show` pass, and fail before the change (record it in a note)
-- [ ] `make check` passes
+- [x] The CLI and MCP `path` checks in `test_isolated_edit_and_show` pass, and fail before the change (record it in a note)
+- [x] `make check` passes
 
 ## Plan
 
@@ -31,6 +31,10 @@ Add CLI and MCP regression checks in the existing planning-worktree test and con
 ## Notes
 
 Before the fix, the focused pytest test failed for both CLI and MCP: each returned TASK-1--first.md instead of TASK-1--draft-title.md.
+
+Reviewed: branch-aware lookup matches show for both frontends.
+1: pass - focused pytest passed both subtests; applied the test diff to a temporary merge-base worktree and ran PYTHONPATH="$PWD/src" <ticket-worktree>/.venv/bin/pytest -q tests/test_planning_worktrees.py::TestPlanningWorktrees::test_isolated_edit_and_show: both CLI and MCP failed, returning TASK-1--first.md instead of TASK-1--draft-title.md.
+2: pass - make check: 1347 passed, 707 subtests passed; ruff and pyright passed.
 
 ## Summary
 
@@ -55,3 +59,5 @@ CLI and MCP path now use the same branch-aware lookup as show. Added regression 
 - 2026-11-27T11:16:08Z upbeat-fawn-quail: changed notes
 - 2026-11-27T11:21:21Z upbeat-fawn-quail: changed summary
 - 2026-11-27T11:25:42Z upbeat-fawn-quail doing → review
+- 2026-11-27T11:41:44Z nimble-bronze-newt: changed notes; ticked acceptance criteria
+- 2026-11-27T11:41:44Z nimble-bronze-newt review → done
