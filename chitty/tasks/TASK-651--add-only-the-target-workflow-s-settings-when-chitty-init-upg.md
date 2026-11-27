@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: todo
+status: doing
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -65,3 +65,4 @@ Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_mis
 - 2026-11-26T12:46:04Z kind-bronze-heron doing → error
 - 2026-11-27T08:51:40Z mellow-amber-wren: replaced notes
 - 2026-11-27T08:51:40Z mellow-amber-wren error → todo
+- 2026-11-27T08:52:03Z upbeat-quartz-newt todo → doing
