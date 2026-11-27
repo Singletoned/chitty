@@ -1,6 +1,6 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
-status: doing
+status: review
 priority: high
 parent: TASK-331
 created: 2026-11-24
@@ -79,3 +79,4 @@ Added property and CLI coverage for workflow-specific upgrades and idempotency. 
 - 2026-11-27T08:54:23Z upbeat-quartz-newt: wrote the plan
 - 2026-11-27T08:55:32Z upbeat-quartz-newt: changed notes
 - 2026-11-27T08:58:10Z upbeat-quartz-newt: changed summary
+- 2026-11-27T09:00:23Z upbeat-quartz-newt doing → review
