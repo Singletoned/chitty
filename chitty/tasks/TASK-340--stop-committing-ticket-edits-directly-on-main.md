@@ -1,6 +1,6 @@
 ---
 title: Stop committing ticket edits directly on main
-status: planning
+status: to-plan
 depends_on:
   - TASK-602
 created: 2026-11-16
@@ -42,3 +42,4 @@ Planner, 2026-11-25: landing a plan branch must also renumber its provisional ti
 - 2026-11-23T08:24:39Z plucky-umber-wren: changed notes
 - 2026-11-23T10:54:21Z witty-russet-gannet: changed notes
 - 2026-11-25T22:57:15Z calm-ochre-quail: changed notes
+- 2026-11-27T08:25:57Z chitty planning → to-plan

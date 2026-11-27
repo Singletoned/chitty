@@ -1,7 +1,6 @@
 ---
 title: Record test timings from every `make check` and `make test` run
-status: planning
-owner: plucky-umber-wren
+status: to-plan
 depends_on:
   - TASK-590
   - TASK-589
@@ -32,3 +31,4 @@ Planner, 2026-11-22: split from `TASK-590` after its third cold read. Relies on 
 ## History
 
 - 2026-11-22T17:15:30Z plucky-umber-wren → planning
+- 2026-11-27T08:25:57Z chitty planning → to-plan
