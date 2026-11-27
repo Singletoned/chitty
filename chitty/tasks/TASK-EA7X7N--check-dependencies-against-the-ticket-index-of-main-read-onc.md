@@ -51,6 +51,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
+Repair: TASK-10068 is done and its fix landed on main in e7089f5dd. The preserved implementation branch is intact; returning it to review so the runner can retry landing with the corrected renumbering behavior. No implementation changes were needed.
+
 ## Summary
 
 Dependency checks use the cached main-ref ticket index; removed redundant Git reads and added a scaling regression test. The new test failed before the fix (210 versus 3240 parses); make check passes.
@@ -70,3 +72,4 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-26T23:24:06Z plucky-maroon-falcon: changed notes
 - 2026-11-26T23:24:06Z plucky-maroon-falcon done → error
 - 2026-11-27T08:55:31Z mellow-amber-wren: changed notes
+- 2026-11-27T11:15:41Z plucky-quartz-otter: changed notes
