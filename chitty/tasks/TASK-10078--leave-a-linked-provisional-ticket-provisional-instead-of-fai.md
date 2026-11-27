@@ -40,6 +40,10 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 
 Collect blocking links in existing scan order, replan bare renumbering without blocked IDs, return changes and skipped messages, and surface warnings in CLI and runner. Update fixtures and documentation, verify tests fail before the fix, then run formatting and checks.
 
+## Notes
+
+Before the fix, pytest tests/test_provisional_link_guard.py fails on test_branch_adds_link because the planner raises ChittyError instead of returning skipped links.
+
 ## History
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
@@ -51,3 +55,4 @@ Collect blocking links in existing scan order, replan bare renumbering without b
 - 2026-11-27T09:01:26Z mellow-amber-wren: renumbered from TASK-JWXEWB
 - 2026-11-27T09:25:36Z open-navy-toad todo → doing
 - 2026-11-27T09:29:08Z open-navy-toad: wrote the plan
+- 2026-11-27T09:29:52Z open-navy-toad: changed notes
