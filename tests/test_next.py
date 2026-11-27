@@ -1812,7 +1812,9 @@ class TestNext(CliTestCase):
         config.unlink()
         self.run_cli("init")
         pyproject.write_text(
-            pyproject.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
+            pyproject.read_text().replace(
+                "autocommit = false", 'autocommit = true\nreview = true\nsetup = "true"'
+            )
         )
         self.git("init", "--quiet")
         exclude = self.root / ".git" / "info" / "exclude"
