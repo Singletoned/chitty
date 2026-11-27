@@ -44,6 +44,10 @@ Add failing precedence and explicit-human tests, then update actor selection and
 
 Before the fix, the new actor property, whoami, and direct human edit tests failed as expected; the CLI human regression passed.
 
+## Summary
+
+Session identities now override inherited human attribution, while explicit human edits use human throughout without changing the environment. Added precedence and edit regression tests; make check passed. The three new bug tests failed before the fix.
+
 ## History
 
 - 2026-11-27T08:48:57Z mellow-amber-wren → backlog
@@ -60,3 +64,4 @@ Before the fix, the new actor property, whoami, and direct human edit tests fail
 - 2026-11-27T11:44:15Z friendly-hazel-urchin todo → doing
 - 2026-11-27T11:47:59Z friendly-hazel-urchin: wrote the plan
 - 2026-11-27T11:48:55Z friendly-hazel-urchin: changed notes
+- 2026-11-27T11:53:59Z friendly-hazel-urchin: changed summary
