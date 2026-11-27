@@ -2167,6 +2167,14 @@ class TestIgnoredUserContexts(CliTestCase):
 
 
 class TestIdentity(CliTestCase):
+    def test_whoami_prefers_session_to_human(self):
+        from chitty.actor import actor
+
+        os.environ["CHITTY_ACTOR"] = "human"
+        os.environ["PI_SESSION_ID"] = "session-123"
+        expected = actor({"PI_SESSION_ID": "session-123"})
+        self.assertEqual(self.run_cli("whoami").stdout.strip(), expected)
+
     def test_whoami_and_pi_guide_diagnostic(self):
         os.environ["PI_SESSION_ID"] = "session-123"
         name = self.run_cli("whoami").stdout.strip()

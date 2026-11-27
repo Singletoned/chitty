@@ -2,6 +2,10 @@ import os
 import unittest
 from unittest import mock
 
+from hypothesis import given
+from hypothesis import strategies as st
+
+from chitty.actor import _SESSION_IDENTITIES, _readable_name, actor
 from chitty.errors import ChittyError
 
 
@@ -20,6 +24,32 @@ class TestActor(unittest.TestCase):
         self.assertNotEqual(
             run_actor("run-session"), self.resolve({"PI_SESSION_ID": "run-session"})
         )
+
+    @given(
+        st.dictionaries(
+            st.sampled_from([name for name, _ in _SESSION_IDENTITIES]),
+            st.sampled_from(["", "  ", "session", " other "]),
+        ),
+        st.sampled_from(["", " ", "human", " human ", "agent", " agent "]),
+    )
+    def test_identity_precedence(self, sessions, override):
+        environment = {**sessions, "CHITTY_ACTOR": override}
+        explicit = override.strip()
+        identities = [
+            (source, sessions.get(name, "").strip()) for name, source in _SESSION_IDENTITIES
+        ]
+        first = next(((source, value) for source, value in identities if value), None)
+        if explicit and explicit != "human":
+            expected = explicit
+        elif first:
+            expected = _readable_name(*first)
+        elif explicit:
+            expected = "human"
+        else:
+            with self.assertRaises(ChittyError):
+                actor(environment)
+            return
+        self.assertEqual(actor(environment), expected)
 
     def test_override_takes_precedence(self):
         self.assertEqual(

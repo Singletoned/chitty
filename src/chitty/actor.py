@@ -106,11 +106,14 @@ def run_actor(identity: str) -> str:
 def actor(environment: Mapping[str, str] | None = None) -> str:
     """Return the explicit or harness-derived name for this actor."""
     env = os.environ if environment is None else environment
-    if override := env.get("CHITTY_ACTOR", "").strip():
+    override = env.get("CHITTY_ACTOR", "").strip()
+    if override and override != "human":
         return override
     for variable, source in _SESSION_IDENTITIES:
         if identity := env.get(variable, "").strip():
             return _readable_name(source, identity)
+    if override == "human":
+        return override
     names = ", ".join(variable for variable, _ in _SESSION_IDENTITIES)
     raise ChittyError(f"cannot determine actor; set CHITTY_ACTOR or provide one of {names}")
 
