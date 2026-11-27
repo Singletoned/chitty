@@ -115,6 +115,7 @@ class RepoConfig(BaseModel):
     check: str | None = None
     landing_check: str | None = None
     agent_command: str | None = None
+    cold_read_command: str | None = None
     error_reporter: str | None = None
     agent_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_TIMEOUT, ge=0)
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)

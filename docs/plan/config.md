@@ -28,6 +28,7 @@ review = true # done only through review → done; default follows workflow
 # check = "make check" # validates the worktree before the agent; also on landing unless landing_check is set
 # landing_check = "sh scripts/check_linux.sh" # replaces check on landing only
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
+# cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
 # agent_timeout = 7200 # seconds; 0 is no limit
 # command_timeout = 3600 # seconds per setup or check invocation; 0 is no limit

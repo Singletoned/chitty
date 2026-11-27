@@ -241,6 +241,26 @@ def run(
         raise
 
 
+def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
+    command = repo.config.cold_read_command
+    if command is None:
+        raise ChittyError("cold_read_command is not configured")
+    try:
+        words = shlex.split(command)
+    except ValueError as exc:
+        raise ChittyError(f"invalid cold_read_command: {exc}") from exc
+    if not any("{prompt}" in word for word in words):
+        raise ChittyError("cold_read_command must contain {prompt}")
+    prompt = guide("cold-read", task_id, directory=repo.root, workflow=repo.config.workflow)
+    if doubts is not None:
+        prompt += f"\n\nThe planner doubts: {doubts}"
+    argv = render_command(words, "cold-read", str(task_id), prompt)
+    environment = command_environment()
+    with tempfile.TemporaryDirectory() as directory:
+        _agent_path(environment, Path(directory))
+        return subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
+
+
 def render_command(words: Sequence[str], mode: str, ticket_id: str, prompt: str) -> tuple[str, ...]:
     """Expand command words in order, keeping placeholder text in prompt literal."""
     return tuple(
