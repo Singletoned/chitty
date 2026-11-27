@@ -1,6 +1,6 @@
 ---
 title: Add `chitty cold-read <ID>` to run a configured cold-read command
-status: review
+status: done
 priority: medium
 created: 2026-11-27
 moved_from: TASK-J5XGCC
@@ -43,6 +43,11 @@ Register a thin CLI command and stub, add subprocess-based acceptance tests and 
 
 Stub verification: subprocess tests failed against the registered NotImplementedError stub, including all invalid configuration cases after asserting no traceback; they pass with the implementation.
 
+Reviewed: Complete diff inspected; make check passed (1331 tests).
+1: pass - subprocess acceptance test passes; in a temporary merge-base worktree with the registered stub, pytest tests/test_cold_read_command.py failed with exit 1 instead of 0.
+2: pass - invalid configuration subtests pass; against the stub all three failed due to the traceback.
+3: pass - status refusal and exit-code test passes; against the stub it failed because the refusal was absent. make check passed.
+
 ## Summary
 
 Added configurable cold-read CLI execution with checkout Chitty on PATH, prompt validation and subprocess acceptance coverage. make check passed (1329 tests).
@@ -60,3 +65,5 @@ Added configurable cold-read CLI execution with checkout Chitty on PATH, prompt 
 - 2026-11-27T10:01:57Z calm-hazel-badger: wrote the plan
 - 2026-11-27T10:09:10Z calm-hazel-badger: changed notes, summary; ticked acceptance criteria
 - 2026-11-27T10:13:25Z calm-hazel-badger doing → review
+- 2026-11-27T10:22:57Z able-pearl-eel: changed notes
+- 2026-11-27T10:22:57Z able-pearl-eel review → done
