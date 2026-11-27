@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-599
@@ -53,6 +53,10 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Landing blocker resolved on main: TASK-10068 is done and commit `e7089f5dd` restricts branch renumbering to provisional tickets absent from main. The preserved implementation is commit `7384b4b0f`. Return to review for the runner to retry landing; no implementation changes were needed.
 
+Reviewed: inspected the complete diff and archive boundaries.
+1: pass - make check passed; applying the focused test to the merge base and running pytest produced failures in both modes: delete returned not done, and move archived successfully. Restore test passes.
+2: pass - bulk archive regression passes in make check, which passed 1361 tests and 728 subtests.
+
 ## Summary
 
 Refuse archiving dropped tickets in move and delete modes; preserve restoration and bulk archive behavior. Focused tests failed in both modes before the fix; make check passes.
@@ -82,3 +86,5 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-27T08:55:26Z mellow-amber-wren: changed notes
 - 2026-11-27T11:08:42Z quick-pearl-yellowhammer: changed notes
 - 2026-11-27T11:08:42Z quick-pearl-yellowhammer error → review
+- 2026-11-27T22:32:33Z daring-quartz-falcon: changed notes
+- 2026-11-27T22:32:33Z daring-quartz-falcon review → done
