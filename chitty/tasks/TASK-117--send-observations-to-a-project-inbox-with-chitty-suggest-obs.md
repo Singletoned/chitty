@@ -43,6 +43,8 @@ Add failing property and CLI coverage, implement observation storage and listing
 
 Before implementation both focused tests failed: the property found list_observations missing and the CLI rejected --observation. Decided: absent observation description -> store the normalized backlog description, because the required property expects it while existing suggestion files remain unchanged.
 
+Clarification: missing observation descriptions use the backlog description when listed; the stored file remains identical to a suggestion.
+
 ## History
 
 - 2026-11-03T10:45:23Z lively-panda → backlog
@@ -56,3 +58,4 @@ Before implementation both focused tests failed: the property found list_observa
 - 2026-11-27T12:09:26Z zesty-teal-dormouse todo → doing
 - 2026-11-27T12:13:09Z zesty-teal-dormouse: wrote the plan
 - 2026-11-27T12:13:50Z zesty-teal-dormouse: changed notes
+- 2026-11-27T12:17:36Z zesty-teal-dormouse: changed notes
