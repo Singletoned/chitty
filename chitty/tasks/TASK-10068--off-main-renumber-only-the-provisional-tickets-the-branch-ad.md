@@ -1,6 +1,6 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
-status: doing
+status: review
 priority: high
 created: 2026-11-27
 ---
@@ -57,3 +57,4 @@ Bare renumber now selects only provisional IDs absent from main when off main, p
 - 2026-11-27T09:05:53Z plucky-ochre-stoat: wrote the plan
 - 2026-11-27T09:06:32Z plucky-ochre-stoat: changed notes
 - 2026-11-27T09:09:33Z plucky-ochre-stoat: changed summary
+- 2026-11-27T09:12:29Z plucky-ochre-stoat doing → review
