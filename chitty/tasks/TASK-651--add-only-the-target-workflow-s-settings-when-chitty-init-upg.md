@@ -40,6 +40,8 @@ Add the specified property and CLI coverage, demonstrate failures against the te
 
 Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_missing_settings` and its callers, the `review` regex, the `runner`-only `[agent_commands]` call, and the `tests/test_next.py` setup change the Description asks for. `make check` passes on it. Still to do: the `upgrade_cases()` property, its `@example` cases and CLI examples (1) to (3). Because the implementation is already in, record the failing-first run by temporarily ignoring `workflow` in `_add_missing_settings`, as the Description says.
 
+Failing-first: temporarily restored the old settings behavior while retaining the workflow keyword, then ran the new property and three CLI tests; all four failed, including all three explicit property examples. Restored the implementation afterward.
+
 ## History
 
 - 2026-11-24T07:41:58Z sunny-hazel-gannet → planning
@@ -71,3 +73,4 @@ Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_mis
 - 2026-11-27T08:51:40Z mellow-amber-wren error → todo
 - 2026-11-27T08:52:03Z upbeat-quartz-newt todo → doing
 - 2026-11-27T08:54:23Z upbeat-quartz-newt: wrote the plan
+- 2026-11-27T08:55:32Z upbeat-quartz-newt: changed notes
