@@ -1,6 +1,6 @@
 ---
 title: Send observations to a project inbox with `chitty suggest --observation`
-status: doing
+status: review
 priority: high
 depends_on:
   - TASK-104
@@ -66,3 +66,4 @@ Observations can be sent by CLI or MCP and listed separately by CLI; pull leaves
 - 2026-11-27T12:13:50Z zesty-teal-dormouse: changed notes
 - 2026-11-27T12:17:36Z zesty-teal-dormouse: changed notes
 - 2026-11-27T12:30:39Z zesty-teal-dormouse: changed notes, summary
+- 2026-11-27T12:35:44Z zesty-teal-dormouse doing → review
