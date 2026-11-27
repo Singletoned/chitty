@@ -1,6 +1,6 @@
 ---
 title: Split a leading emoji off each `priorities` entry as its glyph
-status: todo
+status: doing
 depends_on:
   - TASK-632
 parent: TASK-607
@@ -55,3 +55,4 @@ Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 - 2026-11-27T10:15:38Z mellow-umber-urchin: changed description, acceptance criteria
 - 2026-11-27T10:15:38Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:15:55Z mellow-umber-urchin planning → todo
+- 2026-11-27T10:16:54Z lively-yellow-jay todo → doing
