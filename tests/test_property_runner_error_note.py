@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from chitty.commands import code_block
-from chitty.run import _runner_error_note
+from chitty.run import ERROR_RETRY, _runner_error_note
 
 
 class TestRunnerErrorNoteProperties(unittest.TestCase):
@@ -13,7 +13,8 @@ class TestRunnerErrorNoteProperties(unittest.TestCase):
         self.assertEqual(
             _runner_error_note("check", "first\nsecond", Path("/w")),
             "Runner error (check): first\n\nWorktree: `/w`\n\n"
-            "Error output:\n\n```text\nsecond\n```",
+            "Error output:\n\n```text\nsecond\n```\n\n"
+            "Retry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`.",
         )
 
     @given(
@@ -35,4 +36,6 @@ class TestRunnerErrorNoteProperties(unittest.TestCase):
         expected = head
         if any(line.strip() for line in lines[1:]):
             expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-        self.assertEqual(_runner_error_note(phase, error, worktree), expected)
+        self.assertEqual(
+            _runner_error_note(phase, error, worktree), expected + "\n\n" + ERROR_RETRY
+        )

@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from chitty.git import rebase_in_progress
-from chitty.run import _changed_agents_block
+from chitty.run import ERROR_RETRY, _changed_agents_block
 from chitty.store import Repo
 from tests.test_cli import CliTestCase
 
@@ -293,6 +293,7 @@ class TestReviewMerge(ReviewMergeTestCase):
         self.assertIn("Runner error (review)", notes)
         self.assertIn("TASK-1", notes)
         self.assertIn("task-1", notes)
+        self.assertIn(ERROR_RETRY, notes)
         for mode in ("review", "work"):
             idle = self.run_cli("run", "--mode", mode, exit_code=3)
             self.assertIn("no next ticket", idle.stderr)
@@ -431,6 +432,7 @@ class TestReviewMerge(ReviewMergeTestCase):
         ticket = self.git("show", "task-1:chitty/tasks/TASK-1--review-me.md")
         self.assertIn("Runner error (landing)", ticket)
         self.assertIn("command not found", ticket)
+        self.assertIn(ERROR_RETRY, ticket)
 
     def test_landing_check_timeout_records_error_without_advancing_main(self):
         slow = self.tmp / "slow-landing"
