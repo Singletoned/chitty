@@ -36,6 +36,10 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 - [ ] A new test in `tests/test_renumber_provisional.py` builds the unconfigured-context case on `main` from hand-written files, as `TestProvisionalPreflight.file` does (`chitty add` cannot make fixed provisional IDs): provisional `TASK-AAAAAA` and `TASK-BAAAAA`, and `chitty/other/OTHER-1--x.md` with `depends_on: [TASK-BAAAAA]`, all committed. Bare `chitty renumber` exits 0, stdout has one `renumbered TASK-AAAAAA -> TASK-1 ...` line, stderr contains `not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on`, and `TASK-BAAAAA` keeps its file and `provisional: true`. Fails today: it exits 1 and renumbers nothing.
 - [ ] Regression test: with the same fixture, `_plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))` still raises `cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on`. `make check` passes.
 
+## Plan
+
+Collect blocking links in existing scan order, replan bare renumbering without blocked IDs, return changes and skipped messages, and surface warnings in CLI and runner. Update fixtures and documentation, verify tests fail before the fix, then run formatting and checks.
+
 ## History
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
@@ -46,3 +50,4 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 - 2026-11-27T09:01:15Z mellow-amber-wren planning → todo
 - 2026-11-27T09:01:26Z mellow-amber-wren: renumbered from TASK-JWXEWB
 - 2026-11-27T09:25:36Z open-navy-toad todo → doing
+- 2026-11-27T09:29:08Z open-navy-toad: wrote the plan
