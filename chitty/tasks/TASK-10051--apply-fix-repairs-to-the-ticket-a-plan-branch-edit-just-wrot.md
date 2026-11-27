@@ -21,8 +21,8 @@ Out of scope: the rename repair. An edit already writes the file under its title
 
 ## Acceptance Criteria
 
-- [ ] The new test in `tests/test_fix_sources.py` passes, and fails before the change (record both runs in a note)
-- [ ] Regression tests: the existing `tests/test_fix_sources.py` tests (full `chitty fix` scans and `task-<n>` branches still skip) and `tests/test_planning_worktrees.py` pass; `make check` passes
+- [x] The new test in `tests/test_fix_sources.py` passes, and fails before the change (record both runs in a note)
+- [x] Regression tests: the existing `tests/test_fix_sources.py` tests (full `chitty fix` scans and `task-<n>` branches still skip) and `tests/test_planning_worktrees.py` pass; `make check` passes
 
 ## Plan
 
@@ -35,6 +35,10 @@ Before fix: `.venv/bin/pytest -q tests/test_fix_sources.py::TestFixSources::test
 Decided: replace the planning worktree test expectation for a generic warning with an assertion that the misleading skipped warning is absent, because the fix intentionally removes that warning.
 
 After fix: `.venv/bin/pytest -q tests/test_fix_sources.py tests/test_planning_worktrees.py` passed (18 tests, 8 subtests); `make check` passed (1341 tests, 705 subtests).
+
+## Summary
+
+Explicit planning-branch draft paths now receive safe repairs before validation and autocommit. Added an edit regression and updated the planning warning assertion. Focused tests and make check pass.
 
 ## History
 
@@ -51,3 +55,4 @@ After fix: `.venv/bin/pytest -q tests/test_fix_sources.py tests/test_planning_wo
 - 2026-11-27T11:31:45Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:32:24Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:37:06Z vivid-ebony-eel: changed notes
+- 2026-11-27T11:37:08Z vivid-ebony-eel: changed summary; ticked acceptance criteria
