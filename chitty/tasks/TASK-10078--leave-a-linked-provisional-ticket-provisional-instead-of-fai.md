@@ -5,7 +5,7 @@ priority: high
 depends_on:
   - TASK-10068
 created: 2026-11-27
-provisional: true
+moved_from: TASK-JWXEWB
 ---
 
 ## Description
@@ -44,3 +44,4 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 - 2026-11-27T09:01:13Z mellow-amber-wren: replaced notes; changed description, acceptance criteria
 - 2026-11-27T09:01:13Z mellow-amber-wren cold-read → planning
 - 2026-11-27T09:01:15Z mellow-amber-wren planning → todo
+- 2026-11-27T09:01:26Z mellow-amber-wren: renumbered from TASK-JWXEWB
