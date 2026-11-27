@@ -38,6 +38,10 @@ Out of scope: matching across Markdown formatting differences (escaped asterisks
 
 Add property and CLI regression tests, demonstrate wrapped cases fail, implement exact-first whitespace-flexible span replacement, then format and run checks.
 
+## Notes
+
+Before the fix, property tests for rewrapped and ordered pairs and the CLI wrapped-match test fail with found 0; the ambiguous case also incorrectly reports found 0.
+
 ## History
 
 - 2026-11-22T13:57:50Z friendly-jade-stoat → backlog
@@ -53,3 +57,4 @@ Add property and CLI regression tests, demonstrate wrapped cases fail, implement
 - 2026-11-27T12:02:22Z eager-bronze-dormouse planning → todo
 - 2026-11-27T23:44:01Z rosy-indigo-newt todo → doing
 - 2026-11-27T23:46:05Z rosy-indigo-newt: wrote the plan
+- 2026-11-27T23:46:46Z rosy-indigo-newt: changed notes
