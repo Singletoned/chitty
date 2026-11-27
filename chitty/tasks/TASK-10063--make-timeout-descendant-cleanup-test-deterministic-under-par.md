@@ -32,6 +32,10 @@ Out of scope: changing `src/chitty/commands.py` or `src/chitty/run.py`, and othe
 
 Demonstrate the existing test fails with a slow child startup, then synchronize termination on a child readiness file with guaranteed cleanup and stderr diagnostics. Repeat the delayed test and run it ten times without the delay, format, and run make check.
 
+## Notes
+
+Slow-start proof: inserting time.sleep(1.5) before the signal handler made the original focused pytest fail with AssertionError (missing cleanup marker); the updated focused test passed with the same delay. Removed the temporary delay.
+
 ## History
 
 - 2026-11-27T08:48:58Z mellow-amber-wren → backlog
@@ -47,3 +51,4 @@ Demonstrate the existing test fails with a slow child startup, then synchronize 
 - 2026-11-27T12:10:21Z eager-bronze-dormouse planning → todo
 - 2026-11-27T12:58:49Z nimble-violet-raven todo → doing
 - 2026-11-27T13:22:48Z nimble-violet-raven: wrote the plan
+- 2026-11-27T13:23:47Z nimble-violet-raven: changed notes
