@@ -31,6 +31,10 @@ Out of scope: reading every non-ticket branch (TASK-603), and `src/chitty/run.py
 - [ ] A test in `tests/test_git.py` asserts that the new three-dot helper raises `ChittyError` matching `unrelated histories` for two commits with no common ancestor, and returns `False` for an empty path list. Regression tests: `tests/test_ticket_placement_reads.py` (including its mutant tests), `tests/test_property_listing_conflicts.py`, `tests/test_source_copy_errors.py` and `tests/test_authoritative_listing.py`
 - [ ] `make check` passes
 
+## Plan
+
+Add a trace-based branch scaling test and three-dot helper tests first, verify the scaling test fails, then cache merged ref tips per Repo and replace the split comparisons. Run formatting, regression tests and make check before committing and handing off.
+
 ## History
 
 - 2026-11-23T08:47:11Z plucky-umber-wren → backlog
@@ -43,3 +47,4 @@ Out of scope: reading every non-ticket branch (TASK-603), and `src/chitty/run.py
 - 2026-11-26T22:03:19Z youthful-lilac-heron cold-read → todo
 - 2026-11-26T22:03:31Z youthful-lilac-heron: changed title
 - 2026-11-27T23:25:33Z zesty-hazel-heron todo → doing
+- 2026-11-27T23:27:59Z zesty-hazel-heron: wrote the plan
