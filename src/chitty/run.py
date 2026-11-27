@@ -55,6 +55,7 @@ from chitty.store import (
     ticket_action,
 )
 
+ERROR_RETRY = "Retry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."
 # Each lost race removes a candidate, so a few attempts are plenty.
 RUN_LOCK_ATTEMPTS = 10
 LANDING_LOG_TAIL_LINES = 40
@@ -513,7 +514,10 @@ def _run_ticket_with_log(
         branch = str(action.id).lower()
         existing_worktree = git.worktree_for_branch(main_root, branch)
         if existing_worktree is None and not git.has_local_branch(main_root, branch):
-            note = f"Runner error (review): {action.id} has no branch `{branch}` and no worktree."
+            note = (
+                f"Runner error (review): {action.id} has no branch `{branch}` and no worktree."
+                f"\n\n{ERROR_RETRY}"
+            )
             change = main_repo.edit(
                 action.id,
                 Edit(
@@ -1294,15 +1298,7 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
 def _land(main_repo: Repo, worktree: Path, action: NextAction, setup: str, check: str) -> bool:
     """Serialize landing operations that mutate the shared main branch."""
     with locks.landing_lock(main_repo.root):
-        try:
-            return _land_locked(main_repo, worktree, action, setup, check)
-        except LandingCheckFailed:
-            raise
-        except ChittyError as exc:
-            raise ChittyError(
-                f"{exc}\nResolve the landing problem in {worktree} "
-                "or the main checkout before retrying."
-            ) from exc
+        return _land_locked(main_repo, worktree, action, setup, check)
 
 
 def _renumber_and_fast_forward(main_repo: Repo, worktree: Path, branch: str) -> None:
@@ -1471,7 +1467,7 @@ def _runner_error_note(phase: str, error: str, worktree: Path) -> str:
     note = f"Runner error ({phase}): {lines[0]}\n\nWorktree: `{worktree}`"
     if any(line.strip() for line in lines[1:]):
         note += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-    return note
+    return note + "\n\n" + ERROR_RETRY
 
 
 def _record_ticket_error(
