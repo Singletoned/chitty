@@ -1,6 +1,6 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
-status: cold-read
+status: planning
 created: 2026-11-27
 ---
 
@@ -16,7 +16,7 @@ Provisional tickets reach `main` by plan branches landed by hand (`TASK-340`) an
 
 ### Change
 
-In `_plan_provisional_renumbering`, when `candidates is None`, Git is in use and the current branch is not the configured main branch (detached HEAD included): select a provisional ticket only if `main` has no file for its ID (`self._ref_ticket_files(f"refs/heads/{main}", task_id)` is empty). On `main` and outside Git, selection is unchanged. Explicit candidates (`chitty renumber PATH`) are unchanged. The runner's landing (`_renumber_and_fast_forward` in `src/chitty/run.py`) and bare `chitty renumber` both call `renumber_provisional()`, so both change. Update the bare-`renumber` entry in `docs/plan/cli.md` to say which tickets it renumbers on and off `main`.
+In `_plan_provisional_renumbering`, when `candidates is None`, Git is in use and the current branch is not the configured main branch (detached HEAD included): select a provisional ticket only if `main` has no file for its ID (`self._ref_ticket_files(f"refs/heads/{main}", task_id)` is empty; a branch ticket whose ID is also on `main` counts as on `main`). On `main` and outside Git, selection is unchanged. Explicit candidates (`chitty renumber PATH`) are unchanged. The runner's landing (`_renumber_and_fast_forward` in `src/chitty/run.py`) and bare `chitty renumber` both call `renumber_provisional()`, so both change. Update the bare-`renumber` entry in `docs/plan/cli.md` to say which tickets it renumbers on and off `main`.
 
 `TASK-WPDMDY` (reviewed, not yet landed) also edits `_plan_provisional_renumbering` and adds `renumber_all`, which calls `renumber_provisional()`; whichever lands second resolves the small conflict.
 
@@ -24,8 +24,8 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, as `test_renumber_is_idempotent`) draws 1 to 4 provisional tickets, each placed either on `main` or added on a branch made from `main` after them, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets (none gives `nothing to renumber`), and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered, or the link raises.
-- [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
+- [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, in the `os.chdir` and `tempfile.mkdtemp` style of `test_renumber_is_idempotent`) draws 0 to 3 provisional tickets on `main` and 1 to 3 added on a branch made from `main` afterwards, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets (only when there is one). `build_provisional_repo` puts every ticket on `main`, so add a helper that builds this split. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets, and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered too, or the link raises.
+- [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one, so its expected line count changes from 2 to 1 (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
 
 ## Notes
 
@@ -39,3 +39,5 @@ Suggestion origin: chitty
 - 2026-11-27T08:50:57Z mellow-amber-wren: changed title, description
 - 2026-11-27T08:51:09Z mellow-amber-wren: changed acceptance criteria
 - 2026-11-27T08:51:11Z mellow-amber-wren planning → cold-read
+- 2026-11-27T08:52:30Z mellow-amber-wren: changed description, acceptance criteria
+- 2026-11-27T08:52:30Z mellow-amber-wren cold-read → planning
