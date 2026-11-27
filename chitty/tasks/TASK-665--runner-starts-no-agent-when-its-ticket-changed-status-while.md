@@ -1,6 +1,6 @@
 ---
 title: Runner starts no agent when its ticket changed status while it prepared the worktree
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-24
@@ -33,6 +33,10 @@ Regression before fix: pytest test_status_changed_during_setup_does_not_start_ag
 
 Regression after fix: pytest test_status_changed_during_setup_does_not_start_agent passed.
 
+Reviewed: The preparation guard matches the specified expected status and preserves stopped-rebase behavior.
+1: pass - The setup-driven test passes in the runner suite; applying its test diff to the merge-base and running PYTHONPATH=<base>/src python -m pytest -q tests/test_run_continue.py -k test_status_changed_during_setup_does_not_start_agent fails with status error != review.
+2: pass - TEST_TIER=check .venv/bin/python -m pytest -q -n auto tests/test_run_\*.py: 148 passed; make check: 1347 passed, 705 subtests passed. A first serial runner-suite invocation timed out; the parallel rerun completed.
+
 ## Summary
 
 Guard agent startup when ticket status changes during preparation; preserve the changed status and report the transition. The setup race regression failed before the fix and passes after it. All runner tests and make check pass.
@@ -54,3 +58,5 @@ Guard agent startup when ticket status changes during preparation; preserve the 
 - 2026-11-27T10:47:28Z intrepid-hazel-badger: changed notes
 - 2026-11-27T11:03:03Z intrepid-hazel-badger: changed summary
 - 2026-11-27T11:08:06Z intrepid-hazel-badger doing → review
+- 2026-11-27T11:28:51Z nimble-ebony-vole: changed notes
+- 2026-11-27T11:28:51Z nimble-ebony-vole review → done
