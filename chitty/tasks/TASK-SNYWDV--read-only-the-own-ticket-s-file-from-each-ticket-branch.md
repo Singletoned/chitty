@@ -1,6 +1,6 @@
 ---
 title: Read only the own ticket's file from each ticket branch
-status: error
+status: review
 priority: high
 created: 2026-11-26
 provisional: true
@@ -51,6 +51,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
+Rebased onto main, preserving both independent store helpers; make install and make check passed. TASK-10068, which fixes the earlier landing failure, is done.
+
 ## Summary
 
 Batch-read main and own-ticket branch blobs in one Git process, sharing path parsing and preserving invalid-name handling. Added trace-count and invalid UTF-8 tests; both failed before the change. make check passed.
@@ -72,3 +74,5 @@ Batch-read main and own-ticket branch blobs in one Git process, sharing path par
 - 2026-11-26T23:55:00Z vivid-bronze-yellowhammer: changed notes
 - 2026-11-26T23:55:00Z vivid-bronze-yellowhammer done → error
 - 2026-11-27T08:55:33Z mellow-amber-wren: changed notes
+- 2026-11-27T11:28:37Z jolly-silver-stoat: changed notes
+- 2026-11-27T11:28:37Z jolly-silver-stoat error → review
