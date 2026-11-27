@@ -1,6 +1,6 @@
 ---
 title: Require a Summary to drop a ticket, and refuse dropping a `done` one
-status: review
+status: done
 labels:
   - needs-minor
 priority: high
@@ -62,6 +62,10 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Landing blocker resolved by TASK-10068 on main. Bare chitty renumber in the preserved ticket worktree exits successfully with nothing to renumber; the implementation commit 4c61a39d5 remains intact.
 
+Reviewed:
+1: pass - make check passes; transition and done refusal tests pass. Applying branch tests at the merge base and running python -m pytest tests/test_status_dropped.py -q fails the done test with exit 0 instead of 1.
+2: pass - make check passes (1351 tests); all six summary refusal cases pass, and on the merge base each fails with exit 0 instead of 1 using the same pytest command.
+
 ## Summary
 
 Dropping now requires a nonblank Summary and cannot follow done; CLI regression tests cover allowed transitions and unchanged files on refusal. make check passes.
@@ -89,3 +93,5 @@ Dropping now requires a nonblank Summary and cannot follow done; CLI regression 
 - 2026-11-27T08:55:21Z mellow-amber-wren: changed notes
 - 2026-11-27T10:49:49Z youthful-ebony-toad: changed notes
 - 2026-11-27T10:49:49Z youthful-ebony-toad error → review
+- 2026-11-27T12:03:23Z quick-jade-raven: changed notes
+- 2026-11-27T12:03:23Z quick-jade-raven review → done
