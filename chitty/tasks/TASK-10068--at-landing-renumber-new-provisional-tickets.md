@@ -1,6 +1,6 @@
 ---
 title: At landing, renumber new provisional tickets
-status: backlog
+status: planning
 created: 2026-11-27
 ---
 
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:49:05Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:06Z mellow-amber-wren: changed notes
+- 2026-11-27T08:49:50Z mellow-amber-wren backlog → planning
