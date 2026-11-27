@@ -3,7 +3,7 @@ import unittest
 from datetime import UTC, date, datetime
 
 import yaml
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty import model
@@ -17,9 +17,7 @@ class ReferenceStringLoader(yaml.SafeLoader):
 
 ReferenceStringLoader.yaml_implicit_resolvers = {}
 
-SINGLE_LINE = st.text(alphabet=st.characters().filter(str.isprintable), min_size=1).filter(
-    str.strip
-)
+SINGLE_LINE = st.text(min_size=1).filter(lambda value: bool(value.strip()) and "\n" not in value)
 
 
 def doc(text: str) -> str:
@@ -70,12 +68,17 @@ class TestFrontmatterLoaders(unittest.TestCase):
         self.assertTrue(issubclass(model._StringLoader, loader))
 
     @settings(max_examples=examples(100), deadline=None)
-    @given(SINGLE_LINE, SINGLE_LINE, st.lists(SINGLE_LINE, max_size=5))
+    @given(SINGLE_LINE, SINGLE_LINE, st.lists(SINGLE_LINE, max_size=5, unique=True))
+    @example("a\x7f", "a\x85", ["a\u2028", "a\u2029", "a\ufffe", "a\uffff"])
+    @example('"\r', '"\x00', ['"\x0b', '"\x7f', '"\x85'])
     def test_rendered_frontmatter_matches_safe_loader(self, title, owner, labels):
         task = new_task(
             title, date(2026, 1, 1), "Description", [], {"owner": owner, "labels": labels}
         )
-        frontmatter = task.render().split("---\n", 2)[1]
+        rendered = task.render()
+        parsed = parse(rendered).frontmatter
+        self.assertEqual((parsed.title, parsed.owner, parsed.labels), (title, owner, labels))
+        frontmatter = rendered.split("---\n", 2)[1]
         self.assertEqual(
             yaml.load(frontmatter, Loader=model._StringLoader),
             yaml.load(frontmatter, Loader=ReferenceStringLoader),
@@ -216,6 +219,7 @@ class TestFieldEdits(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(render_scalar(value), value)
         self.assertEqual(render_scalar('"quoted" title'), "'\"quoted\" title'")
+        self.assertEqual(render_scalar(" yes 🎉"), '" yes 🎉"')
 
     def test_quoted_values_round_trip(self):
         task = parse(SAMPLE)

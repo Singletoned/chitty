@@ -130,6 +130,8 @@ HISTORY_EVENT_RE = re.compile(
 )
 BRACKET_COLUMN = 3
 
+UNSAFE_SCALAR_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\ufffe\uffff]")
+
 # Plain scalars that a YAML 1.2 (core schema) or YAML 1.1 reader would type as
 # something other than a string. PyYAML's emitter covers most of 1.1 already.
 YAML_TYPED_RE = re.compile(
@@ -952,13 +954,16 @@ def render_scalar(value: str) -> str:
     """Quote a string if any YAML reader would take it for something else."""
     if "\n" in value:
         raise TaskError(f"value {value!r} must be a single line")
-    dumped = yaml.safe_dump(value, allow_unicode=True, width=float("inf"))
-    plain = dumped.split("\n", 1)[0] == value
-    if plain and not YAML_TYPED_RE.fullmatch(value):
-        return value
-    if '"' in value and "'" not in value:
-        return f"'{value}'"
-    return json.dumps(value, ensure_ascii=False)
+    if not UNSAFE_SCALAR_RE.search(value):
+        dumped = yaml.safe_dump(value, allow_unicode=True, width=float("inf"))
+        plain = dumped.split("\n", 1)[0] == value
+        if plain and not YAML_TYPED_RE.fullmatch(value):
+            return value
+        if '"' in value and "'" not in value:
+            return f"'{value}'"
+    return UNSAFE_SCALAR_RE.sub(
+        lambda match: f"\\u{ord(match[0]):04x}", json.dumps(value, ensure_ascii=False)
+    )
 
 
 def _insert_position(fields: list[_FieldSpan], key: str) -> int:
