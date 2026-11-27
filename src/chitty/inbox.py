@@ -15,7 +15,7 @@ import yaml
 from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.markdown import escape_literal_asterisks
-from chitty.model import new_task
+from chitty.model import new_task, render_scalar
 from chitty.store import BACKLOG_DESCRIPTION, Change, Edit, Repo
 
 
@@ -70,7 +70,7 @@ def suggest(
     }
     if task:
         frontmatter["task"] = task
-    text = "---\n" + yaml.safe_dump(frontmatter, sort_keys=False, allow_unicode=True)
+    text = "---\n" + "".join(f"{key}: {render_scalar(value)}\n" for key, value in frontmatter.items())
     text += "---\n\n"
     if description:
         text += f"## Description\n\n{normalized}\n"

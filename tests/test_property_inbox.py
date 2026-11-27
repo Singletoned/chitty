@@ -80,6 +80,8 @@ class TestInboxProperties(RepoTestCase):
             path.unlink()
 
     @settings(max_examples=examples(EXAMPLES), deadline=None)
+    @example(title="0\x85", description="evidence")
+    @example(title="0\u2028\x85", description="evidence")
     @example(title="valid", description="## Notes")
     @example(title="valid", description="```")
     @example(title="valid", description="~~~")
