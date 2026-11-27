@@ -1096,8 +1096,8 @@ class Repo:
         return self._edit_stored(self.find(task_id), edit)
 
     def _validate_priority(self, priority: str) -> None:
-        if not priority or priority not in self.config.priorities:
-            names = ", ".join(name for name in self.config.priorities if name)
+        if not priority or priority not in self.config.priority_names:
+            names = ", ".join(name for name in self.config.priority_names if name)
             raise ChittyError(f"priority {priority!r} is not configured; choose from {names}")
 
     def _edit_stored(self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()) -> Change:
@@ -2753,7 +2753,7 @@ def next_action(
     else:
         order = tuple(status for status in configured_order if status != "error")
     selected = choose(
-        tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priorities
+        tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priority_names
     )
     if selected is None:
         raise NoNextTicket(

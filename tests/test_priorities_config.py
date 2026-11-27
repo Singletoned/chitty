@@ -201,7 +201,7 @@ class PrioritiesConfigTests(unittest.TestCase):
         self.assertIn(message, str(caught.exception))
 
     def test_default(self) -> None:
-        self.assertEqual(self.config().priorities, ["high", "medium", "", "low"])
+        self.assertEqual(self.config().priorities, ["⏫high", "➖medium", "", "⏬low"])
 
     def test_missing_empty(self) -> None:
         self.assert_refused(

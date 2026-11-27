@@ -36,7 +36,7 @@ review = true # done only through review → done; default follows workflow
 # review_model = "provider/model"
 # rebase_model = "provider/model" # default for rebase sessions when the command has no model
 # job_order = ["review", "doing", "todo"] # statuses `next`/`run` pick, in order
-# priorities = ["high", "medium", "", "low"] # highest first; "" places tickets with no priority
+# priorities = ["⏫high", "➖medium", "", "⏬low"] # highest first; "" places tickets with no priority
 archive = "move" # or "delete"
 # list_width = 100 # titles fit the smaller of this and terminal width when stdout is a terminal
 # protected_paths = ["src/chitty/__init__.py"] # files only main may change
@@ -94,3 +94,5 @@ failure routing; a check failure may still allow an unfinished work session.
 - `archive = "delete"` deletes done files and removes their IDs from other
   tickets' `depends_on`. ID allocation then reads Git deletions, including
   uncommitted ones, and fails on shallow or missing history.
+
+A leading emoji in a priority entry is its glyph.
