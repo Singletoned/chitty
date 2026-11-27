@@ -1,6 +1,6 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
-status: review
+status: done
 priority: high
 created: 2026-11-27
 ---
@@ -25,8 +25,8 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, in the `os.chdir` and `tempfile.mkdtemp` style of `test_renumber_is_idempotent`) draws 0 to 3 provisional tickets on `main` and 1 to 3 added on a branch made from `main` afterwards, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets (only when there is one). `build_provisional_repo` puts every ticket on `main`, so add a helper that builds this split. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets, and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered too, or the link raises.
-- [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one, so its expected line count changes from 2 to 1 (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
+- [x] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, in the `os.chdir` and `tempfile.mkdtemp` style of `test_renumber_is_idempotent`) draws 0 to 3 provisional tickets on `main` and 1 to 3 added on a branch made from `main` afterwards, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets (only when there is one). `build_provisional_repo` puts every ticket on `main`, so add a helper that builds this split. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets, and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered too, or the link raises.
+- [x] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one, so its expected line count changes from 2 to 1 (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
 
 ## Plan
 
@@ -35,6 +35,10 @@ Add a split-main/branch property test and update the branch regression, verify t
 ## Notes
 
 Before the fix, the split property fails with cannot renumber because TASK-1 links to the main provisional ticket; the branch regression fails with three lines instead of one.
+
+Reviewed: Implementation and complete diff meet the criteria.
+1: pass - make check passes; the split-repository property test fails on the merge base with exit 1 because TASK-1 links to the main provisional ticket.
+2: pass - make check passes (1326 tests); the updated branch test fails on the merge base with 3 output lines instead of 1. The unchanged regression tests pass in make check.
 
 ## Summary
 
@@ -58,3 +62,5 @@ Bare renumber now selects only provisional IDs absent from main when off main, p
 - 2026-11-27T09:06:32Z plucky-ochre-stoat: changed notes
 - 2026-11-27T09:09:33Z plucky-ochre-stoat: changed summary
 - 2026-11-27T09:12:29Z plucky-ochre-stoat doing → review
+- 2026-11-27T09:18:29Z eager-dusky-adder: changed notes; ticked acceptance criteria
+- 2026-11-27T09:18:29Z eager-dusky-adder review → done
