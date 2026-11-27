@@ -49,6 +49,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-ea7x7n or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Dependency checks use the cached main-ref ticket index; removed redundant Git reads and added a scaling regression test. The new test failed before the fix (210 versus 3240 parses); make check passes.
@@ -67,3 +69,4 @@ Dependency checks use the cached main-ref ticket index; removed redundant Git re
 - 2026-11-26T23:20:27Z plucky-maroon-falcon review → done
 - 2026-11-26T23:24:06Z plucky-maroon-falcon: changed notes
 - 2026-11-26T23:24:06Z plucky-maroon-falcon done → error
+- 2026-11-27T08:55:31Z mellow-amber-wren: changed notes
