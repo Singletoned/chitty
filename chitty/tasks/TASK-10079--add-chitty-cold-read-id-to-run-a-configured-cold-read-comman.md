@@ -3,7 +3,7 @@ title: Add `chitty cold-read <ID>` to run a configured cold-read command
 status: todo
 priority: medium
 created: 2026-11-27
-provisional: true
+moved_from: TASK-J5XGCC
 ---
 
 ## Description
@@ -43,3 +43,4 @@ Stub `cold_read` (raising `NotImplementedError`) and register the command first,
 - 2026-11-27T09:37:06Z mellow-amber-wren: replaced notes; changed description, acceptance criteria
 - 2026-11-27T09:37:06Z mellow-amber-wren cold-read → planning
 - 2026-11-27T09:37:08Z mellow-amber-wren planning → todo
+- 2026-11-27T09:37:19Z mellow-amber-wren: renumbered from TASK-J5XGCC
