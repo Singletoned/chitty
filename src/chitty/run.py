@@ -1302,7 +1302,9 @@ def _land(main_repo: Repo, worktree: Path, action: NextAction, setup: str, check
 
 
 def _renumber_and_fast_forward(main_repo: Repo, worktree: Path, branch: str) -> None:
-    Repo(worktree, main_repo.config).renumber_provisional()
+    result = Repo(worktree, main_repo.config).renumber_provisional()
+    for message in result.skipped:
+        print(f"not renumbered {message}", file=sys.stderr)
     git.fast_forward(main_repo.root, branch)
 
 

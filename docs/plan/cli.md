@@ -87,7 +87,10 @@ file holds the decisions behind them.
   on stdout for each ticket. If there is nothing to renumber, it prints
   `nothing to renumber` on stderr; on a stale branch, it prints
   `rebase onto main first; nothing changed` on stderr. Both cases exit 0.
-  The runner renumbers under the landing lock before fast-forwarding main.
+  Tickets linked by an untouched disk or branch ticket stay provisional; each
+  is reported on stderr as `not renumbered <old ID>: <ID> links to it in <field>`.
+  The runner reports the same warnings and renumbers under the landing lock
+  before fast-forwarding main.
   With `--json`, stdout is a list of renumbered
   tickets, empty when nothing changes.
 - `renumber PATH` repairs two files sharing an ID, as a merge of two branches

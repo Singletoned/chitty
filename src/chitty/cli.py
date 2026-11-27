@@ -1043,12 +1043,15 @@ def renumber(path: Path | None, as_json: bool) -> None:
     """
     if path is None:
         try:
-            changes = _repo().renumber_provisional()
+            result = _repo().renumber_provisional()
         except ProvisionalOffMain:
             click.echo("rebase onto main first; nothing changed", err=True)
             if as_json:
                 _print_json([])
             return
+        for message in result.skipped:
+            click.echo(f"not renumbered {message}", err=True)
+        changes = result.changes
         if not changes:
             click.echo("nothing to renumber", err=True)
         if as_json:

@@ -192,6 +192,12 @@ class Change:
 
 
 @dataclass(frozen=True)
+class ProvisionalRenumbering:
+    changes: tuple[Change, ...]
+    skipped: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class NextAction:
     """The next ticket and whether it needs work or an independent review."""
 
@@ -1279,7 +1285,7 @@ class Repo:
 
     def _plan_provisional_renumbering(
         self, candidates: tuple[TaskId, ...] | None
-    ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...]]:
+    ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...], tuple[str, ...]]:
         """Select writable disk tickets and allocate fresh sequential IDs without writing."""
         main_ref = None
         if git.is_repository(self.root):
@@ -1324,7 +1330,7 @@ class Repo:
                             raise ChittyError(f"cannot renumber {task_id} in random-ID context {context.name}")
                         selected.append(task_id)
         if not selected:
-            return {}, ()
+            return {}, (), ()
 
         seen: dict[TaskId, Path] = {}
         candidate_ids = set(selected)
@@ -1343,36 +1349,49 @@ class Repo:
         for path in disk_paths:
             self._reserve_numbers(avoid, ids.ticket_references(path.read_text(), used.keys(), foreign=()))
         mapping = plan_renumbering(used, selected, avoid=avoid)
-        self._guard_untouched_disk_links(disk_entries, {item.path for item in writable}, mapping)
-        self._guard_ref_links(mapping)
-        return mapping, tuple(writable)
+        links = self._untouched_disk_links(disk_entries, {item.path for item in writable}, mapping)
+        links.extend(self._ref_links(mapping))
+        if links and candidates is not None:
+            raise ChittyError(f"cannot renumber {links[0][1]}")
+        blocked: dict[TaskId, str] = {}
+        for old, message in links:
+            blocked.setdefault(old, message)
+        skipped = tuple(blocked[old] for old in sorted(blocked))
+        if blocked:
+            mapping = plan_renumbering(used, [old for old in selected if old not in blocked], avoid=avoid)
+        return mapping, tuple(writable), skipped
 
-    def _guard_untouched_disk_links(
+    @staticmethod
+    def _blocking_links(stored: StoredTask, mapping: dict[TaskId, TaskId]) -> list[tuple[TaskId, str]]:
+        remaining = dict(mapping)
+        result: list[tuple[TaskId, str]] = []
+        while (link := blocking_link(stored.task.frontmatter, remaining)) is not None:
+            old, field = link
+            result.append((old, f"{old}: {stored.id} links to it in {field}"))
+            del remaining[old]
+        return result
+
+    def _untouched_disk_links(
         self,
         entries: list[tuple[Context, Path, bool]],
         writable: set[Path],
         mapping: dict[TaskId, TaskId],
-    ) -> None:
+    ) -> list[tuple[TaskId, str]]:
+        result: list[tuple[TaskId, str]] = []
         for context, path, archived in entries:
-            if path in writable:
-                continue
-            stored = self._load(context, path, archived)
-            link = blocking_link(stored.task.frontmatter, mapping)
-            if link is not None:
-                old, field = link
-                raise ChittyError(f"cannot renumber {old}: {stored.id} links to it in {field}")
+            if path not in writable:
+                result.extend(self._blocking_links(self._load(context, path, archived), mapping))
+        return result
 
-    def _guard_ref_links(self, mapping: dict[TaskId, TaskId]) -> None:
+    def _ref_links(self, mapping: dict[TaskId, TaskId]) -> list[tuple[TaskId, str]]:
+        result: list[tuple[TaskId, str]] = []
         for task_id in sorted(self.ticket_ids()):
             if self.source_of(task_id) is None:
                 continue
             stored = self.lookup(task_id)
-            if stored is None:
-                continue
-            link = blocking_link(stored.task.frontmatter, mapping)
-            if link is not None:
-                old, field = link
-                raise ChittyError(f"cannot renumber {old}: {stored.id} links to it in {field}")
+            if stored is not None:
+                result.extend(self._blocking_links(stored, mapping))
+        return result
 
     @staticmethod
     def _reserve_numbers(used: dict[str, set[int]], references: Iterable[TaskId]) -> None:
@@ -1423,13 +1442,13 @@ class Repo:
             change = self._archive(task_id)
             return self._commit(change, "delete" if self.config.archive == "delete" else "archive")
 
-    def renumber_provisional(self) -> tuple[Change, ...]:
+    def renumber_provisional(self) -> ProvisionalRenumbering:
         return self._renumber_candidates(None)
 
-    def _renumber_candidates(self, candidates: tuple[TaskId, ...] | None) -> tuple[Change, ...]:
-        mapping, writable = self._plan_provisional_renumbering(candidates)
+    def _renumber_candidates(self, candidates: tuple[TaskId, ...] | None) -> ProvisionalRenumbering:
+        mapping, writable, skipped = self._plan_provisional_renumbering(candidates)
         if not mapping:
-            return ()
+            return ProvisionalRenumbering((), skipped)
         self._prepare_write()
         prepared = self._prepare_renumbering(mapping, writable)
         with self._all_or_nothing():
@@ -1455,7 +1474,7 @@ class Repo:
             )
             verb = "renumber" if candidates is not None else "renumber provisional tickets"
             self._commit(Change(changes[0].task, paths, final), verb)
-            return changes
+            return ProvisionalRenumbering(changes, skipped)
 
     def archive_done(self) -> tuple[Change, ...]:
         """Archive every non-archived done task in one finalization."""
@@ -1591,7 +1610,7 @@ class Repo:
             if other != found and ids.parse_filename(other.name)[0] == task_id
         ]
         if not others:
-            changes = self._renumber_candidates((task_id,))
+            changes = self._renumber_candidates((task_id,)).changes
             if not changes:
                 raise ChittyError(f"cannot renumber {task_id}: ticket is not writable")
             return changes[0], ()

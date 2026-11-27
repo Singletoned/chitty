@@ -1,4 +1,3 @@
-from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
 from tests.test_provisional_preflight import TestProvisionalPreflight
@@ -65,11 +64,9 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def check_ref_link(self, case, field):
         self.ref_fixture(case)
         before = self.state()
-        with self.assertRaises(ChittyError) as error:
-            Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(
-            str(error.exception), f"cannot renumber TASK-AAAAAA: TASK-3 links to it in {field}"
-        )
+        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        self.assertEqual(mapping, {})
+        self.assertEqual(skipped, (f"TASK-AAAAAA: TASK-3 links to it in {field}",))
         self.assertEqual(self.state(), before)
 
     def test_branch_only_link(self):
@@ -81,7 +78,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def test_branch_only_prose(self):
         self.ref_fixture("branch-only-prose")
         before = self.state()
-        mapping, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         self.assertEqual(mapping, {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-4")})
         self.assertEqual(self.state(), before)
 
@@ -103,23 +100,52 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def test_stale_link(self):
         self.check_refusal(True)
 
+    def test_one_untouched_ticket_blocks_multiple_candidates(self):
+        self.init_git()
+        self.file("tasks", "TASK-AAAAAA", provisional=True)
+        self.file("tasks", "TASK-BAAAAA", provisional=True)
+        other = self.file("other", "OTHER-1")
+        other.write_text(
+            other.read_text().replace(
+                "status: todo\n",
+                "status: todo\nparent: TASK-BAAAAA\ndepends_on: [TASK-AAAAAA]\n",
+            )
+        )
+        self.commit()
+        before = self.state()
+        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        self.assertEqual(mapping, {})
+        self.assertEqual(
+            skipped,
+            (
+                "TASK-AAAAAA: OTHER-1 links to it in depends_on",
+                "TASK-BAAAAA: OTHER-1 links to it in parent",
+            ),
+        )
+        result = Repo.open(self.root).renumber_provisional()
+        self.assertEqual(result.changes, ())
+        self.assertEqual(result.skipped, skipped)
+        self.assertEqual(self.state(), before)
+
     def check_refusal(self, stale):
         self.fixture(stale, "structured")
         before = self.state()
         expected = (
-            "cannot renumber TASK-AAAAAA: TASK-3 links to it in parent"
+            "TASK-AAAAAA: TASK-3 links to it in parent"
             if stale
-            else "cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
+            else "TASK-BAAAAA: OTHER-1 links to it in depends_on"
         )
-        with self.assertRaises(ChittyError) as error:
-            Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(str(error.exception), expected)
+        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        self.assertEqual(skipped, (expected,))
+        self.assertEqual(
+            {str(k): str(v) for k, v in mapping.items()}, {} if stale else {"TASK-AAAAAA": "TASK-1"}
+        )
         self.assertEqual(self.state(), before)
 
     def check_success(self, stale, link):
         path = self.fixture(stale, link)
         before = self.state()
-        mapping, writable = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, writable, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         expected = {"TASK-AAAAAA": "TASK-4" if stale else "TASK-1"}
         if not stale:
             expected["TASK-BAAAAA"] = "TASK-2"
