@@ -6,14 +6,14 @@ labels:
 priority: medium
 owner: untestable
 depends_on:
-  - TASK-J5XGCC
+  - TASK-10079
 created: 2026-11-27
 provisional: true
 ---
 
 ## Description
 
-Once `chitty cold-read <ID> [DOUBTS]` exists (`TASK-J5XGCC`), planners should use it where a repository sets `cold_read_command`, rather than starting a reader by hand.
+Once `chitty cold-read <ID> [DOUBTS]` exists (`TASK-10079`), planners should use it where a repository sets `cold_read_command`, rather than starting a reader by hand.
 
 In `src/chitty/roles/plan.md`, replace the line "Start a fresh cheap-model reader with `chitty guide cold-read <ID>`, naming what you doubt." with one of about the same length, for example: "Start a fresh cheap-model reader with `chitty cold-read <ID> "<doubts>"` when `cold_read_command` is set, otherwise with `chitty guide cold-read <ID>`, naming what you doubt." It replaces a line, so the guide does not grow.
 
