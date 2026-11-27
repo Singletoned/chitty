@@ -1,6 +1,6 @@
 ---
 title: Leave a linked provisional ticket provisional instead of failing bare renumbering
-status: planning
+status: cold-read
 priority: high
 depends_on:
   - TASK-10068
@@ -40,3 +40,4 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 
 - 2026-11-27T08:59:40Z mellow-amber-wren → planning
 - 2026-11-27T08:59:51Z mellow-amber-wren: changed acceptance criteria
+- 2026-11-27T08:59:54Z mellow-amber-wren planning → cold-read
