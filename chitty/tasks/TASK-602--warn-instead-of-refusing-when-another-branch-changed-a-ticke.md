@@ -58,6 +58,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-602 or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Planning-branch edits, notes and archives now proceed with ordered warnings describing changed refs and their ticket statuses. Check warnings remain alongside branch warnings; MCP results remain unchanged. The requested conflict scenarios and negative control pass, and make check passed.
@@ -119,3 +121,4 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-26T22:19:55Z intrepid-pearl-heron review → done
 - 2026-11-26T22:23:29Z intrepid-pearl-heron: changed notes
 - 2026-11-26T22:23:29Z intrepid-pearl-heron done → error
+- 2026-11-27T08:55:18Z mellow-amber-wren: changed notes
