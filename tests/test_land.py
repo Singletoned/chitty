@@ -11,8 +11,10 @@ from tests.test_landing import LandingTestCase
 
 class TestPlanLand(LandingTestCase):
     @settings(max_examples=examples(4), deadline=None)
-    @given(count=st.integers(1, 3), autocommit=st.booleans(), moved=st.booleans())
-    def test_land_tickets(self, count, autocommit, moved):
+    @given(
+        count=st.integers(1, 3), autocommit=st.booleans(), moved=st.booleans(), edited=st.booleans()
+    )
+    def test_land_tickets(self, count, autocommit, moved, edited):
         case = LandingTestCase()
         case.setUp()
         self.addCleanup(case.tearDown)
@@ -25,7 +27,11 @@ class TestPlanLand(LandingTestCase):
             case.git("commit", "--quiet", "-m", "config", cwd=case.worktree)
             case.git("cherry-pick", "plan/example", cwd=case.root)
             case.git("reset", "--hard", "main", cwd=case.worktree)
+        existing = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
         for index in range(count):
+            if edited and index == count - 1:
+                existing.write_text(existing.read_text() + "\nEdited body.\n")
+                continue
             ticket_id = "TASK-ABCDEF" if index == 0 else f"TASK-{index + 2}"
             path = case.worktree / f"chitty/tasks/{ticket_id}--new-{index}.md"
             provisional = "provisional: true\n" if index == 0 else ""
@@ -36,20 +42,31 @@ class TestPlanLand(LandingTestCase):
         case.git("add", "chitty/tasks", cwd=case.worktree)
         case.git("commit", "--quiet", "-m", "tickets", cwd=case.worktree)
         if moved:
-            path = next((case.root / "chitty/tasks").glob("TASK-1--*.md"))
-            path.write_text(path.read_text() + "\nmain change\n")
-            case.git("add", "chitty/tasks")
+            path = case.root / "chitty/human/HUMAN-1--unrelated.md"
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("---\ntitle: Unrelated\nstatus: todo\ncreated: 2026-01-01\n---\n")
+            case.git("add", "chitty/human")
             case.git("commit", "--quiet", "-m", "main change")
         before = case.git("rev-parse", "main").strip()
         land(Repo.open(case.worktree))
         self.assertEqual(case.git("rev-parse", "main^").strip(), before)
-        ids = sorted(
-            [f"TASK-{i + 2}" for i in range(1, count)] + [f"TASK-{count + 2 if count > 1 else 2}"]
-        )
+        ids = []
+        for index in range(count):
+            if edited and index == count - 1:
+                ids.append("TASK-1")
+            else:
+                ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
+                ids.append(ticket.name.split("--")[0])
+        ids.sort()
         self.assertEqual(
             case.git("log", "-1", "--format=%s").strip(), "chitty: plan " + ", ".join(ids)
         )
         for index in range(count):
+            if edited and index == count - 1:
+                self.assertIn(
+                    "Edited body.", (case.root / existing.relative_to(case.worktree)).read_text()
+                )
+                continue
             ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
             self.assertIn(f"Body {index}.", ticket.read_text())
             self.assertNotIn("provisional: true", ticket.read_text())
