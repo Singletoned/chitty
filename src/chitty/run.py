@@ -654,6 +654,17 @@ def _run_ticket_with_log(
     if action.mode == "review" and (blocked := _block_dirty_review(work_repo, worktree, action)):
         return blocked
     old_status = work_repo.find(action.id).task.frontmatter.status
+    expected = (
+        "doing" if action.mode == "work" and selected_status == "todo" and not stopped
+        else selected_status
+    )
+    if old_status != expected:
+        print(
+            f"{action.id} changed to `{old_status}` while the runner prepared it; "
+            "not starting an agent",
+            file=sys.stderr,
+        )
+        return RunResult(action, expected, old_status)
     started = datetime.now(UTC)
     elapsed_start = time.monotonic()
     new_status: str | None = None
