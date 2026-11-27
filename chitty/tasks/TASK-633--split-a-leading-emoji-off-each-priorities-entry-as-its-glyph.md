@@ -36,6 +36,10 @@ Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 - [ ] The `split_priority`, property, validation and `chitty add`/`chitty list --json` tests in `tests/test_priority_glyphs.py` pass, and fail before the change (record both runs in a note)
 - [ ] Regression tests: the existing priority tests in `tests/test_cli.py` (for example `test_list_orders_and_displays_priority`) and `tests/test_priorities_config.py` pass, with `test_default` expecting the new default; `make check` passes
 
+## Plan
+
+Add failing parser, validation and CLI tests first, then implement glyph splitting and name-based configuration uses, update defaults and documentation, and run formatting and checks.
+
 ## History
 
 - 2026-11-23T10:40:41Z witty-russet-gannet → backlog
@@ -56,3 +60,4 @@ Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).
 - 2026-11-27T10:15:38Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:15:55Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:16:54Z lively-yellow-jay todo → doing
+- 2026-11-27T10:22:25Z lively-yellow-jay: wrote the plan
