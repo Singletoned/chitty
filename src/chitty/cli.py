@@ -48,7 +48,7 @@ from chitty.model import (
     STATUS_LABELS,
     STATUSES,
 )
-from chitty.run import RunInterrupted, run_loop
+from chitty.run import RunInterrupted, cold_read, run_loop
 from chitty.run import run as run_next
 from chitty.selection import BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH
 from chitty.store import (
@@ -1115,6 +1115,14 @@ class GuideCommand(click.Command):
                 formatter.write_text(TICKETS_GUIDE_HELP)
         else:
             super().format_help_text(ctx, formatter)
+
+
+@cli.command("cold-read")
+@click.argument("task_id", metavar="ID")
+@click.argument("doubts", required=False)
+def cold_read_command(task_id: str, doubts: str | None) -> None:
+    """Run the configured cold reader on a ticket."""
+    sys.exit(cold_read(_repo(), task_id, doubts))
 
 
 @cli.command("guide", cls=GuideCommand)
