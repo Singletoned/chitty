@@ -1,6 +1,6 @@
 ---
 title: Leave a linked provisional ticket provisional instead of failing bare renumbering
-status: review
+status: done
 priority: high
 depends_on:
   - TASK-10068
@@ -32,9 +32,9 @@ No property test: the link placements are a small fixed set (unconfigured disk f
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_provisional_link_guard.py`, `check_refusal` and `check_ref_link` no longer expect a `ChittyError`: `_plan_provisional_renumbering(None)` returns `skipped` equal to the one message the test expects today without its `cannot renumber ` prefix (for example `("TASK-BAAAAA: OTHER-1 links to it in depends_on",)`), the repository state is unchanged, and the mapping leaves out the linked ID: `{TASK-AAAAAA: TASK-1}` in the unconfigured case, `{}` in the stale case and both ref cases. Fails today: the planner raises.
-- [ ] A new test in `tests/test_renumber_provisional.py` builds the unconfigured-context case on `main` from hand-written files, as `TestProvisionalPreflight.file` does (`chitty add` cannot make fixed provisional IDs): provisional `TASK-AAAAAA` and `TASK-BAAAAA`, and `chitty/other/OTHER-1--x.md` with `depends_on: [TASK-BAAAAA]`, all committed. Bare `chitty renumber` exits 0, stdout has one `renumbered TASK-AAAAAA -> TASK-1 ...` line, stderr contains `not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on`, and `TASK-BAAAAA` keeps its file and `provisional: true`. Fails today: it exits 1 and renumbers nothing.
-- [ ] Regression test: with the same fixture, `_plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))` still raises `cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on`. `make check` passes.
+- [x] In `tests/test_provisional_link_guard.py`, `check_refusal` and `check_ref_link` no longer expect a `ChittyError`: `_plan_provisional_renumbering(None)` returns `skipped` equal to the one message the test expects today without its `cannot renumber ` prefix (for example `("TASK-BAAAAA: OTHER-1 links to it in depends_on",)`), the repository state is unchanged, and the mapping leaves out the linked ID: `{TASK-AAAAAA: TASK-1}` in the unconfigured case, `{}` in the stale case and both ref cases. Fails today: the planner raises.
+- [x] A new test in `tests/test_renumber_provisional.py` builds the unconfigured-context case on `main` from hand-written files, as `TestProvisionalPreflight.file` does (`chitty add` cannot make fixed provisional IDs): provisional `TASK-AAAAAA` and `TASK-BAAAAA`, and `chitty/other/OTHER-1--x.md` with `depends_on: [TASK-BAAAAA]`, all committed. Bare `chitty renumber` exits 0, stdout has one `renumbered TASK-AAAAAA -> TASK-1 ...` line, stderr contains `not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on`, and `TASK-BAAAAA` keeps its file and `provisional: true`. Fails today: it exits 1 and renumbers nothing.
+- [x] Regression test: with the same fixture, `_plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))` still raises `cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on`. `make check` passes.
 
 ## Plan
 
@@ -45,6 +45,11 @@ Collect blocking links in existing scan order, replan bare renumbering without b
 Before the fix, pytest tests/test_provisional_link_guard.py fails on test_branch_adds_link because the planner raises ChittyError instead of returning skipped links.
 
 The new CLI fixture also fails against the original store and CLI: renumber exits 1 with cannot renumber instead of skipping the linked ticket.
+
+Reviewed: implementation and complete diff checked; make check passed (1328 tests).
+1: pass - test_links, test_stale_link, test_branch_only_link and test_branch_adds_link pass in make check; with branch tests applied at the merge base, pytest reports ChittyError for each linked case.
+2: pass - test_unconfigured_link_skips_provisional passes in make check; at the merge base it fails with exit 1 and cannot renumber TASK-BAAAAA.
+3: pass - the explicit-candidate regression assertion passes in test_unconfigured_link_skips_provisional; make check passed.
 
 ## Summary
 
@@ -65,3 +70,5 @@ Bare renumbering and landing skip provisional IDs linked from untouched tickets,
 - 2026-11-27T09:31:12Z open-navy-toad: changed notes
 - 2026-11-27T09:37:24Z open-navy-toad: changed summary
 - 2026-11-27T09:39:33Z open-navy-toad doing → review
+- 2026-11-27T10:05:42Z sunny-amber-adder: changed notes; ticked acceptance criteria
+- 2026-11-27T10:05:42Z sunny-amber-adder review → done
