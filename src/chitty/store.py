@@ -2836,11 +2836,20 @@ def replace_pairs(text: str, pairs: Sequence[tuple[str, str]]) -> str:
     """Apply replacements in order, requiring each OLD exactly once as we go."""
     for old, new in pairs:
         count = text.count(old)
-        if count != 1:
-            raise ChittyError(
-                f"--replace-in-description OLD must occur exactly once; found {count} of {old!r}"
-            )
-        text = text.replace(old, new)
+        if count == 1:
+            text = text.replace(old, new)
+            continue
+        if count == 0 and old == old.strip() and any(c.isspace() for c in old):
+            pattern = r"\s+".join(re.escape(part) for part in re.split(r"\s+", old))
+            matches = list(re.finditer(pattern, text))
+            count = len(matches)
+            if count == 1:
+                match = matches[0]
+                text = text[: match.start()] + new + text[match.end() :]
+                continue
+        raise ChittyError(
+            f"--replace-in-description OLD must occur exactly once; found {count} of {old!r}"
+        )
     return text
 
 

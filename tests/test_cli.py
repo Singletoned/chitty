@@ -1604,6 +1604,28 @@ class TestEdit(CliTestCase):
         self.assertEqual(self.path.read_text(), snapshot)
         self.assertNotEqual(before, self.path.read_text())
 
+    def test_replace_in_description_matches_wrapped(self):
+        self.run_cli("edit", "1", "-d", "First alpha\n  beta.")
+        self.run_cli("edit", "1", "--replace-in-description", "alpha beta", "replacement")
+        self.assertEqual(self.json("show", "1")["description"], "First replacement.")
+
+    def test_replace_in_description_refuses_wrapped_ambiguity(self):
+        self.run_cli("edit", "1", "-d", "First alpha\n  beta and alpha\n  beta.")
+        snapshot = self.path.read_text()
+        result = self.run_cli(
+            "edit",
+            "1",
+            "--replace-in-description",
+            "First",
+            "Changed",
+            "--replace-in-description",
+            "alpha beta",
+            "replacement",
+            exit_code=1,
+        )
+        self.assertIn("found 2", result.output)
+        self.assertEqual(self.path.read_text(), snapshot)
+
     def test_replace_in_description_applies_pairs_in_order(self):
         self.run_cli("edit", "1", "-d", "Describe this; retain that.")
         self.run_cli(
