@@ -32,6 +32,10 @@ Tests, added to the existing `tests/test_init_workflow.py` (beside `config_cases
 - [ ] CLI examples (1), (2) and (3) in `TestUpgradeWorkflow` pass: a runner upgrade adds the commented settings, `# review = true` and `[agent_commands]` but no active `review`; a tickets upgrade, whether from the recorded version or an explicit `workflow` line, adds none of them; a second `init` changes nothing
 - [ ] `make check` passes, with the two existing `_add_missing_settings` callers passing `workflow="runner"`
 
+## Plan
+
+Add the specified property and CLI coverage, demonstrate failures against the temporarily restored old upgrade behavior, then restore the implementation, run checks, and commit.
+
 ## Notes
 
 Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_missing_settings` and its callers, the `review` regex, the `runner`-only `[agent_commands]` call, and the `tests/test_next.py` setup change the Description asks for. `make check` passes on it. Still to do: the `upgrade_cases()` property, its `@example` cases and CLI examples (1) to (3). Because the implementation is already in, record the failing-first run by temporarily ignoring `workflow` in `_add_missing_settings`, as the Description says.
@@ -66,3 +70,4 @@ Work in progress is committed (`e5d356185`): the `workflow` keyword on `_add_mis
 - 2026-11-27T08:51:40Z mellow-amber-wren: replaced notes
 - 2026-11-27T08:51:40Z mellow-amber-wren error → todo
 - 2026-11-27T08:52:03Z upbeat-quartz-newt todo → doing
+- 2026-11-27T08:54:23Z upbeat-quartz-newt: wrote the plan
