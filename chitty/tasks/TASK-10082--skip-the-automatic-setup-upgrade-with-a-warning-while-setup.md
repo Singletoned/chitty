@@ -6,7 +6,7 @@ labels:
 depends_on:
   - TASK-464
 created: 2026-11-24
-provisional: true
+moved_from: TASK-FER4EB
 ---
 
 ## Description
@@ -388,3 +388,4 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-27T10:14:36Z upbeat-quartz-toad error → review
 - 2026-11-27T10:37:00Z zesty-ochre-quail: changed notes
 - 2026-11-27T10:37:00Z zesty-ochre-quail review → done
+- 2026-11-27T10:55:07Z mellow-umber-urchin: renumbered from TASK-FER4EB
