@@ -31,6 +31,8 @@ Add a setup-driven regression reproducing the status change and confirm it fails
 
 Regression before fix: pytest test_status_changed_during_setup_does_not_start_agent failed because status was error instead of review.
 
+Regression after fix: pytest test_status_changed_during_setup_does_not_start_agent passed.
+
 ## History
 
 - 2026-11-24T22:21:28Z zesty-coral-newt → backlog
@@ -45,3 +47,4 @@ Regression before fix: pytest test_status_changed_during_setup_does_not_start_ag
 - 2026-11-27T10:40:59Z intrepid-hazel-badger todo → doing
 - 2026-11-27T10:46:34Z intrepid-hazel-badger: wrote the plan
 - 2026-11-27T10:47:07Z intrepid-hazel-badger: changed notes
+- 2026-11-27T10:47:28Z intrepid-hazel-badger: changed notes
