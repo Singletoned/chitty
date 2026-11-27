@@ -1,6 +1,6 @@
 ---
 title: Add `chitty land` to land a `plan/` branch as one commit
-status: review
+status: done
 created: 2026-11-16
 ---
 
@@ -22,9 +22,9 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 
 ## Acceptance Criteria
 
-- [ ] Property test in `tests/test_land.py` (Hypothesis, real Git repositories in temp dirs, a small `examples(n)` count with `deadline=None`; make provisional tickets as `tests/test_landing.py` does): vary the number of tickets added or edited on a `plan/` branch (1–3, some provisional), `autocommit` on or off, and whether `main` gained an unrelated ticket-only commit before `land`; after `land`, `main` has exactly one commit beyond the tip it had when `land` started, its subject is `chitty: plan <IDs>` listing every changed ticket by its final ID, no provisional IDs remain, and every non-ticket file and every ticket body matches the branch before landing. Fails while `land` is a stub
-- [ ] Test in `tests/test_land.py`: `land` refuses, leaving `main` and the branch tips unchanged, for each of: a branch not starting `plan/`, uncommitted changes, a changed path that is not a ticket file (for example `chitty/tasks/notes.txt`), a branch with no commits beyond `main`, and a rebase conflict on a ticket file (with no rebase left in progress)
-- [ ] Regression tests: `make check` passes
+- [x] Property test in `tests/test_land.py` (Hypothesis, real Git repositories in temp dirs, a small `examples(n)` count with `deadline=None`; make provisional tickets as `tests/test_landing.py` does): vary the number of tickets added or edited on a `plan/` branch (1–3, some provisional), `autocommit` on or off, and whether `main` gained an unrelated ticket-only commit before `land`; after `land`, `main` has exactly one commit beyond the tip it had when `land` started, its subject is `chitty: plan <IDs>` listing every changed ticket by its final ID, no provisional IDs remain, and every non-ticket file and every ticket body matches the branch before landing. Fails while `land` is a stub
+- [x] Test in `tests/test_land.py`: `land` refuses, leaving `main` and the branch tips unchanged, for each of: a branch not starting `plan/`, uncommitted changes, a changed path that is not a ticket file (for example `chitty/tasks/notes.txt`), a branch with no commits beyond `main`, and a rebase conflict on a ticket file (with no rebase left in progress)
+- [x] Regression tests: `make check` passes
 
 ## Plan
 
@@ -40,6 +40,11 @@ Review failed (tests): The property test does not verify all the preservation gu
 3: pass - `make check`: 1366 passed, 733 subtests passed.
 
 The strengthened property failed against a landing stub. Hypothesis exposed invalid existing fixtures when edits and provisional renumbering or an unrelated main commit coincided; the fixtures now contain valid ticket bodies. Renumbering appends a history event, so the snapshot comparison removes exactly that event before comparing the provisional ticket body.
+
+Reviewed: The strengthened snapshots address the prior review finding.
+1: pass - `make check` passed the property; copying the test into a temporary merge-base worktree with a `land` stub and running `PYTHONPATH=<base>/src:<base> python -m pytest -q tests/test_land.py::TestPlanLand::test_land_tickets` failed with `NotImplementedError: landing stub`.
+2: pass - `make check` passed all refusal subtests; the same temporary stub run of `test_refusals` failed each of the five subtests with `NotImplementedError: landing stub`.
+3: pass - `make check`: 1370 passed, 745 subtests passed.
 
 ## Summary
 
@@ -84,3 +89,5 @@ Implemented ticket-only plan branch landing. Strengthened the property test to c
 - 2026-11-27T23:14:09Z quick-amber-badger: changed notes
 - 2026-11-27T23:14:11Z quick-amber-badger: changed summary
 - 2026-11-27T23:16:19Z quick-amber-badger doing → review
+- 2026-11-27T23:22:16Z able-pearl-ibis: changed notes; ticked acceptance criteria
+- 2026-11-27T23:22:16Z able-pearl-ibis review → done
