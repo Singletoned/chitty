@@ -49,9 +49,11 @@ Review failed (tests): The CLI human regression does not verify attribution inde
 2: pass - Both tests pass in `make check`; at the merge base `pytest -q tests/test_cli.py::TestIdentity::test_whoami_prefers_session_to_human tests/test_edit_human.py::TestHumanEdit::test_repo_human_edit_uses_human_actor` fails with `human != honest-ochre-adder` and `honest-ochre-adder != human`, respectively.
 3: fail - `make check` passes (1355 tests), but the second subtest can match the first subtest's history entry rather than checking its own. In a temporary worktree, changing `edit_actor` to use `actor()` for human edits when `CHITTY_ACTOR` is unset still gives `pytest -q tests/test_edit_human.py::TestHumanEdit::test_cli_human_edit_preserves_environment_with_session`: `1 passed, 2 subtests passed`. Assert the new history event separately for each edit, or use independent tickets.
 
+The strengthened CLI regression fails for the unset override when edit attribution is deliberately mutated to use the session actor, and passes with the fix restored.
+
 ## Summary
 
-Session identities now override inherited human attribution, while explicit human edits use human throughout without changing the environment. Added precedence and edit regression tests; make check passed. The three new bug tests failed before the fix.
+Session identities override inherited human attribution; explicit human edits retain human attribution without environment mutation. Regression checks now independently verify each CLI edit history event. make check passed.
 
 ## History
 
@@ -74,3 +76,4 @@ Session identities now override inherited human attribution, while explicit huma
 - 2026-11-27T12:15:03Z nimble-coral-yellowhammer: changed acceptance criteria, notes
 - 2026-11-27T12:15:03Z nimble-coral-yellowhammer review → doing
 - 2026-11-27T12:40:41Z sunny-violet-crane: wrote the plan
+- 2026-11-27T12:45:17Z sunny-violet-crane: changed notes, summary
