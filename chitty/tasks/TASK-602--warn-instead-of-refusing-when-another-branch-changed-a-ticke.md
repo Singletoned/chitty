@@ -1,6 +1,6 @@
 ---
 title: Warn instead of refusing when another branch changed a ticket edited on a `plan/` or `hotfix/` branch
-status: review
+status: done
 priority: high
 created: 2026-11-22
 ---
@@ -61,6 +61,10 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
 Repair: TASK-10068 is done on main and fixes the reported landing renumbering failure. The preserved implementation branch passed make check (1332 tests, 690 subtests); returning it to review for the runner to retry landing.
+
+Reviewed: Complete diff and planning warnings checked.
+1: pass - make check passed; copied the new tests into a temporary worktree at 770d81502^ with only the warning formatter supplied. Running pytest -q tests/test_planning_worktrees.py -k 'main_conflict or sibling_rename_conflict or ticket_deletion_conflict or remote_only_conflict' --tb=short produced seven expected failures, each reporting planning edit conflicts, including note, archive and cold-read.
+2: pass - make check passed: 1340 tests and 705 subtests, including the negative control; ruff and pyright passed.
 
 ## Summary
 
@@ -126,3 +130,5 @@ Planning-branch edits, notes and archives now proceed with ordered warnings desc
 - 2026-11-27T08:55:18Z mellow-amber-wren: changed notes
 - 2026-11-27T10:40:04Z intrepid-teal-urchin: changed notes
 - 2026-11-27T10:40:04Z intrepid-teal-urchin error → review
+- 2026-11-27T11:06:46Z kind-dusky-falcon: changed notes
+- 2026-11-27T11:06:46Z kind-dusky-falcon review → done
