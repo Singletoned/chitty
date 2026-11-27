@@ -349,6 +349,23 @@ class TestBranchTipFiles(RepoTestCase):
             entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
             git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
 
+    def test_changed_since_split_point(self):
+        path = Path("ticket[x].md")
+        (self.root / path).write_text("base")
+        self.commit("base")
+        self.git("checkout", "-b", "ref")
+        (self.root / path).write_text("changed")
+        self.commit("change")
+        self.assertTrue(git.changed_since_split_point(self.root, "ref", "main", [path]))
+        self.assertFalse(git.changed_since_split_point(self.root, "main", "ref", [path]))
+        self.assertFalse(git.changed_since_split_point(self.root, "invalid", "invalid", []))
+        self.git("checkout", "--orphan", "other")
+        self.git("rm", "-rf", ".")
+        (self.root / "other").write_text("other")
+        self.commit("unrelated")
+        with self.assertRaisesRegex(ChittyError, "unrelated histories"):
+            git.changed_since_split_point(self.root, "other", "main", [path])
+
     def test_changed_since_split_literal_path_and_unrelated_history(self):
         path = Path("ticket[x].md")
         (self.root / path).write_text("base")

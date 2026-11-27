@@ -29,6 +29,7 @@ SCAN_CONFIG = (
     'prefix = "BACK"\n'
 )
 # One or two scans of each of the fixture's 4 context directories.
+GIT_CALLS_PER_TICKET_BRANCH = 4
 MIN_SCANS = 4
 MAX_SCANS = 8
 COUNT_SCANS = (
@@ -234,6 +235,34 @@ class TestListPerformance(RepoTestCase):
 
 
 class TestScanCounts(RepoTestCase):
+    def test_git_calls_per_unmerged_ticket_branch(self):
+        counts = []
+        for branch_count in (1, 3):
+            root, _ = self._fixture(branch_count + 1)
+            for number in range(3, branch_count + 2):
+                worktree = self.tmp / f"trace-wt-{branch_count}-{number}"
+                git(root, "worktree", "add", "-b", f"task-{number}", str(worktree), "main")
+                (worktree / f"chitty/tasks/TASK-{number}--ticket.md").write_text(
+                    ticket_text(f"Branch {number}")
+                )
+                git(worktree, "add", ".")
+                git(worktree, "commit", "-m", "branch copy")
+            trace = root / "trace.log"
+            environment = os.environ.copy()
+            environment.update(CHITTY_ACTOR="test-agent", GIT_TRACE=str(trace))
+            subprocess.run(
+                [sys.executable, "-c", "from chitty.cli import main; main()", "list"],
+                cwd=root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            counts.append(
+                sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
+            )
+        self.assertEqual(counts[1] - counts[0], 2 * GIT_CALLS_PER_TICKET_BRANCH, counts)
+
     def test_cat_file_runs_are_constant_in_branch_count(self):
         counts = []
         for branch_count in (1, 3):
