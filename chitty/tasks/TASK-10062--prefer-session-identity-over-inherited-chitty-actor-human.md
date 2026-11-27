@@ -40,6 +40,10 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 
 Add failing precedence and explicit-human tests, then update actor selection and edit attribution without environment mutation. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+Before the fix, the new actor property, whoami, and direct human edit tests failed as expected; the CLI human regression passed.
+
 ## History
 
 - 2026-11-27T08:48:57Z mellow-amber-wren → backlog
@@ -55,3 +59,4 @@ Add failing precedence and explicit-human tests, then update actor selection and
 - 2026-11-27T11:00:08Z eager-bronze-dormouse planning → todo
 - 2026-11-27T11:44:15Z friendly-hazel-urchin todo → doing
 - 2026-11-27T11:47:59Z friendly-hazel-urchin: wrote the plan
+- 2026-11-27T11:48:55Z friendly-hazel-urchin: changed notes
