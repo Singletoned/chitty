@@ -57,6 +57,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-fer4eb or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Added isolated Git regression tests for all dirty setup subsets, an untracked setup file, clean upgrades, unrelated edits, and refresh refusal. Verified failing-first on the merge base and passing make check.
@@ -375,3 +377,4 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-26T22:08:19Z vivid-maroon-urchin review → done
 - 2026-11-26T22:12:03Z vivid-maroon-urchin: changed notes
 - 2026-11-26T22:12:03Z vivid-maroon-urchin done → error
+- 2026-11-27T08:55:28Z mellow-amber-wren: changed notes
