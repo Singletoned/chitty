@@ -80,8 +80,10 @@ file holds the decisions behind them.
   context, keeps the slug, sets `moved_from`, and rewrites `depends_on` and
   `parent` references. No cross-repository move: `suggest` there, then
   `archive` here.
-- `renumber` without a path renumbers provisional tickets on a branch containing
-  main's tip (or outside Git). It prints `renumbered <old ID> -> <new ID> <path>`
+- `renumber` without a path renumbers all provisional tickets on main or outside
+  Git. On a branch containing main's tip (including detached HEAD), it renumbers
+  only provisional tickets whose IDs have no file on main. It prints
+  `renumbered <old ID> -> <new ID> <path>`
   on stdout for each ticket. If there is nothing to renumber, it prints
   `nothing to renumber` on stderr; on a stale branch, it prints
   `rebase onto main first; nothing changed` on stderr. Both cases exit 0.

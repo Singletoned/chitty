@@ -1281,9 +1281,12 @@ class Repo:
         self, candidates: tuple[TaskId, ...] | None
     ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...]]:
         """Select writable disk tickets and allocate fresh sequential IDs without writing."""
+        main_ref = None
         if git.is_repository(self.root):
             branch = git.current_branch(self.root)
             main = self._main_branch()
+            if branch != main:
+                main_ref = f"refs/heads/{main}"
             if branch != main and not git.is_ancestor(self.root, main, "HEAD"):
                 raise ProvisionalOffMain(
                     f"rebase onto {main} first; current branch is {branch or 'detached HEAD'}"
@@ -1310,7 +1313,11 @@ class Repo:
                     stored = self._load(context, path, archived)
                     writable.append(stored)
                     if candidates is None:
-                        if context.name in sequential and stored.task.frontmatter.provisional:
+                        if (
+                            context.name in sequential
+                            and stored.task.frontmatter.provisional
+                            and (main_ref is None or not self._ref_ticket_files(main_ref, task_id))
+                        ):
                             selected.append(task_id)
                     elif task_id in candidates:
                         if context.name not in sequential:

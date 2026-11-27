@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
@@ -33,6 +33,30 @@ def build_provisional_repo(root: Path, provisional: int) -> None:
         run_cli("add", f"P{i}", "-d", "Fixture.")
     git("switch", "main")
     git("merge", "feature")
+
+
+def build_split_repo(
+    root: Path, main_count: int, branch_count: int, linked: bool
+) -> tuple[set[str], dict[Path, bytes]]:
+    build_provisional_repo(root, main_count)
+    tasks = root / "chitty/tasks"
+    main_provisional = sorted(tasks.glob("TASK-*--p*.md"))
+    if linked and main_provisional:
+        numbered = next(tasks.glob("TASK-1--*.md"))
+        task_id = main_provisional[0].name.split("--")[0]
+        numbered.write_text(
+            numbered.read_text().replace("status: ", f"depends_on: [{task_id}]\nstatus: ")
+        )
+        subprocess.run(["git", "add", str(numbered)], cwd=root, check=True)
+        subprocess.run(
+            ["git", "commit", "-m", "Link fixture"], cwd=root, check=True, capture_output=True
+        )
+    before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+    subprocess.run(["git", "switch", "-c", "split"], cwd=root, check=True, capture_output=True)
+    for i in range(branch_count):
+        CliTestCase().run_cli("add", f"Branch {i}", "-d", "Fixture.")
+    branch_ids = {p.name.split("--")[0] for p in tasks.glob("TASK-*--branch-*.md")}
+    return branch_ids, before
 
 
 class TestRenumberOutsideGit(RepoTestCase):
@@ -244,6 +268,24 @@ class TestCliProvisionalRenumbering(CliTestCase):
         finally:
             os.chdir(previous)
 
+    @settings(max_examples=examples(5), deadline=None)
+    @example(main_count=1, branch_count=1, linked=True)
+    @given(main_count=st.integers(0, 3), branch_count=st.integers(1, 3), linked=st.booleans())
+    def test_branch_renumbers_only_added_tickets(self, main_count, branch_count, linked):
+        root = Path(tempfile.mkdtemp(dir=self.tmp))
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            branch_ids, before = build_split_repo(root, main_count, branch_count, linked)
+            self.assertEqual(len(branch_ids), branch_count)
+            result = self.run_cli("renumber")
+            lines = result.stdout.splitlines()
+            self.assertEqual(len(lines), branch_count)
+            self.assertEqual({line.split()[1] for line in lines}, branch_ids)
+            self.assertEqual(before, {p: p.read_bytes() for p in before})
+        finally:
+            os.chdir(previous)
+
     def test_mentions_are_skipped_but_do_not_raise_start(self):
         build_provisional_repo(self.root, 1)
         numbered = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
@@ -256,9 +298,10 @@ class TestCliProvisionalRenumbering(CliTestCase):
     def test_branch_containing_main_renumbers_and_commits(self):
         self.fixture()
         self.git("switch", "-c", "fresh")
+        self.run_cli("add", "Fresh", "-d", "Fixture.")
         before = self.git("rev-parse", "HEAD")
         result = self.run_cli("renumber")
-        self.assertEqual(len(result.stdout.splitlines()), 2)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
         self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
         self.assertIn("chitty: renumber", self.git("log", "-1", "--format=%s"))
         self.assertEqual(self.git("branch", "--show-current").strip(), "fresh")
