@@ -34,6 +34,8 @@ Before fix: `.venv/bin/pytest -q tests/test_fix_sources.py::TestFixSources::test
 
 Decided: replace the planning worktree test expectation for a generic warning with an assertion that the misleading skipped warning is absent, because the fix intentionally removes that warning.
 
+After fix: `.venv/bin/pytest -q tests/test_fix_sources.py tests/test_planning_worktrees.py` passed (18 tests, 8 subtests); `make check` passed (1341 tests, 705 subtests).
+
 ## History
 
 - 2026-11-26T17:47:42Z calm-ochre-quail → backlog
@@ -48,3 +50,4 @@ Decided: replace the planning worktree test expectation for a generic warning wi
 - 2026-11-27T11:31:16Z vivid-ebony-eel: wrote the plan
 - 2026-11-27T11:31:45Z vivid-ebony-eel: changed notes
 - 2026-11-27T11:32:24Z vivid-ebony-eel: changed notes
+- 2026-11-27T11:37:06Z vivid-ebony-eel: changed notes
