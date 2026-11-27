@@ -652,7 +652,7 @@ class TestInit(CliTestCase):
         settings = tomllib.loads(config.read_text())["tool"]["chitty"]
         self.assertEqual(settings["project"], self.root.name)
         self.assertEqual(settings["archive"], "move")
-        self.assertTrue(settings["review"])
+        self.assertNotIn("review", settings)
         self.assertNotIn("  #", config.read_text())
 
     def test_init_inserts_pyproject_settings_before_later_tables(self):
@@ -692,7 +692,7 @@ class TestInit(CliTestCase):
         self.assertFalse((target / "chitty.toml").exists())
 
     def test_init_escapes_added_project_settings(self):
-        config = _add_missing_settings("", {}, False, 'name"with\\escape')
+        config = _add_missing_settings("", {}, False, 'name"with\\escape', workflow="runner")
 
         self.assertEqual(tomllib.loads(config)["project"], 'name"with\\escape')
 

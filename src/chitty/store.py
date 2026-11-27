@@ -2024,7 +2024,7 @@ def add_runner_workflow(text: str, recorded_version: str | None, pyproject: bool
 
 
 def _add_missing_settings(
-    text: str, settings: Mapping[str, object], pyproject: bool, project: str
+    text: str, settings: Mapping[str, object], pyproject: bool, project: str, *, workflow: str
 ) -> str:
     if pyproject:
         match = re.search(r"(?m)^\[tool\.chitty\]\s*$", text)
@@ -2042,7 +2042,7 @@ def _add_missing_settings(
             ("project", f"project = {json.dumps(project)}"),
             ("chitty_version", f'chitty_version = "{CHITTY_VERSION}"'),
             ("archive", 'archive = "move"'),
-            ("review", "review = true"),
+            ("review", "# review = true"),
             (
                 "setup",
                 '# setup = "make install" # run before the agent starts in a ticket worktree',
@@ -2059,7 +2059,9 @@ def _add_missing_settings(
             ("review_model", '# review_model = "provider/model" # default for review sessions'),
             ("rebase_model", '# rebase_model = "provider/model" # default for rebase sessions'),
         )
-        if key not in settings
+        if (workflow == "runner" or key in {"project", "chitty_version", "archive"})
+        and key not in settings
+        and not (key == "review" and re.search(r"(?m)^[ \t]*#?[ \t]*review[ \t]*=", section))
         and not (key in {"setup", "check", "agent_command"} and f"{key} =" in text)
         and not (key in {"work_model", "review_model", "rebase_model"} and f"{key} =" in section)
     ]
@@ -2318,7 +2320,7 @@ def init_repo(
             data = tomllib.loads(text)
             settings = data if source == config_path else data["tool"]["chitty"]
             updated = _add_missing_settings(
-                text, settings, source == pyproject_path, _default_project(directory.name)
+                text, settings, source == pyproject_path, _default_project(directory.name), workflow=config.workflow
             )
             recorded_version = settings.get("chitty_version")
             if recorded_version != CHITTY_VERSION:
@@ -2342,7 +2344,8 @@ def init_repo(
                     recorded_version if isinstance(recorded_version, str) else None,
                     source == pyproject_path,
                 )
-            updated = _add_missing_agent_commands_table(updated, settings, source == pyproject_path)
+            if config.workflow == "runner":
+                updated = _add_missing_agent_commands_table(updated, settings, source == pyproject_path)
             updated = _add_missing_human_review(updated, config, source == pyproject_path)
             updated = _add_missing_backlog_context(updated, config, source == pyproject_path)
             updated = re.sub(
