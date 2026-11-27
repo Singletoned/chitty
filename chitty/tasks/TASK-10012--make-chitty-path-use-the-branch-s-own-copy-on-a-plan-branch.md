@@ -1,6 +1,6 @@
 ---
 title: Make `chitty path` use the branch's own copy on a `plan/` branch, as `show` does
-status: doing
+status: review
 labels:
   - bug
 depends_on:
@@ -54,3 +54,4 @@ CLI and MCP path now use the same branch-aware lookup as show. Added regression 
 - 2026-11-27T11:15:33Z upbeat-fawn-quail: wrote the plan
 - 2026-11-27T11:16:08Z upbeat-fawn-quail: changed notes
 - 2026-11-27T11:21:21Z upbeat-fawn-quail: changed summary
+- 2026-11-27T11:25:42Z upbeat-fawn-quail doing → review
