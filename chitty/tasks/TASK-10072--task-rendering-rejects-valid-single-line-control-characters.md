@@ -1,6 +1,6 @@
 ---
 title: Task rendering rejects valid single-line control characters
-status: backlog
+status: planning
 created: 2026-11-27
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:49:10Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:11Z mellow-amber-wren: changed notes
+- 2026-11-27T10:37:09Z eager-bronze-dormouse backlog → planning
