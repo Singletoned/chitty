@@ -35,6 +35,10 @@ Out of scope: deleting or archiving observations after a retro (decided with the
 - [ ] The new property test in `tests/test_property_inbox.py` and the CLI test in `tests/test_inbox.py` pass, and fail before the change (record both runs in a note)
 - [ ] Regression tests: the existing `tests/test_inbox.py` and `tests/test_property_inbox.py` tests pass; `docs/plan/cli.md` and the loop table in `docs/plan/pipeline-and-feedback.md` mention observations; `make check` passes
 
+## Plan
+
+Add failing property and CLI coverage, implement observation storage and listing through the existing inbox paths, update the two design notes, then run checks and hand off.
+
 ## History
 
 - 2026-11-03T10:45:23Z lively-panda → backlog
@@ -46,3 +50,4 @@ Out of scope: deleting or archiving observations after a retro (decided with the
 - 2026-11-27T10:54:41Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:54:48Z mellow-umber-urchin planning → todo
 - 2026-11-27T12:09:26Z zesty-teal-dormouse todo → doing
+- 2026-11-27T12:13:09Z zesty-teal-dormouse: wrote the plan
