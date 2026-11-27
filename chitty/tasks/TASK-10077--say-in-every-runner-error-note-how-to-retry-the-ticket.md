@@ -36,6 +36,10 @@ Add failing coverage for retry guidance in formatted and persisted runner errors
 
 Before the fix, the fixed formatter test and both targeted review merge tests failed because the retry line was missing.
 
+## Summary
+
+Runner error notes now end with shared repair guidance; landing errors no longer add the obsolete resolution sentence. The three targeted tests failed before the fix, and make check passes.
+
 ## History
 
 - 2026-11-27T08:52:14Z mellow-amber-wren → planning
@@ -49,3 +53,4 @@ Before the fix, the fixed formatter test and both targeted review merge tests fa
 - 2026-11-27T09:13:48Z vivid-yellow-newt todo → doing
 - 2026-11-27T09:17:14Z vivid-yellow-newt: wrote the plan
 - 2026-11-27T09:18:02Z vivid-yellow-newt: changed notes
+- 2026-11-27T09:22:16Z vivid-yellow-newt: changed summary
