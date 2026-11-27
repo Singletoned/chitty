@@ -43,7 +43,7 @@ The strengthened property failed against a landing stub. Hypothesis exposed inva
 
 ## Summary
 
-Implemented chitty land for ticket-only plan branches, including rebase conflict refusal, provisional renumbering, squash and locked fast-forward. Added real Git property and refusal tests; make check passes. The property test failed against the initial stub.
+Implemented ticket-only plan branch landing. Strengthened the property test to compare all tracked non-ticket files and ticket bodies, including the unrelated main commit, and verify all final ticket IDs are numeric. The property fails against a stub; make check passes.
 
 ## History
 
@@ -82,3 +82,4 @@ Implemented chitty land for ticket-only plan branches, including rebase conflict
 - 2026-11-27T22:58:20Z intrepid-amber-otter review → doing
 - 2026-11-27T23:10:04Z quick-amber-badger: wrote the plan
 - 2026-11-27T23:14:09Z quick-amber-badger: changed notes
+- 2026-11-27T23:14:11Z quick-amber-badger: changed summary
