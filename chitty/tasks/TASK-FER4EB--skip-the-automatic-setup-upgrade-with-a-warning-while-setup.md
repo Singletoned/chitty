@@ -1,6 +1,6 @@
 ---
 title: Skip the automatic setup upgrade with a warning while setup files have uncommitted changes
-status: error
+status: review
 labels:
   - bug
 depends_on:
@@ -58,6 +58,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 ```
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
+Landing blocker resolved on main: TASK-10068 is done and commit `e7089f5dd` restricts off-main renumbering to branch-added provisional tickets. The preserved implementation and test commits remain on this branch. `make check` passed (1331 tests, 699 subtests); return to review for the runner to land after rebasing onto main.
 
 ## Summary
 
@@ -378,3 +380,5 @@ Added isolated Git regression tests for all dirty setup subsets, an untracked se
 - 2026-11-26T22:12:03Z vivid-maroon-urchin: changed notes
 - 2026-11-26T22:12:03Z vivid-maroon-urchin done → error
 - 2026-11-27T08:55:28Z mellow-amber-wren: changed notes
+- 2026-11-27T10:14:36Z upbeat-quartz-toad: changed notes
+- 2026-11-27T10:14:36Z upbeat-quartz-toad error → review
