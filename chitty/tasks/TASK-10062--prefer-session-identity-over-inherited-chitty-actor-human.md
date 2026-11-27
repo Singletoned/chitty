@@ -1,6 +1,6 @@
 ---
 title: Prefer session identity over inherited `CHITTY_ACTOR=human`
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-27
@@ -49,3 +49,4 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 - 2026-11-27T10:59:54Z eager-bronze-dormouse: changed description, acceptance criteria
 - 2026-11-27T10:59:54Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T11:00:08Z eager-bronze-dormouse planning → todo
+- 2026-11-27T11:44:15Z friendly-hazel-urchin todo → doing
