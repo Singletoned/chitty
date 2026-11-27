@@ -26,6 +26,10 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 - [ ] Test in `tests/test_land.py`: `land` refuses, leaving `main` and the branch tips unchanged, for each of: a branch not starting `plan/`, uncommitted changes, a changed path that is not a ticket file (for example `chitty/tasks/notes.txt`), a branch with no commits beyond `main`, and a rebase conflict on a ticket file (with no rebase left in progress)
 - [ ] Regression tests: `make check` passes
 
+## Plan
+
+Implement a dedicated landing operation using existing Git, locking and renumbering helpers; exercise it with real Git repositories and property-based tests, then wire the CLI and run the project checks.
+
 ## History
 
 - 2026-11-16T09:50:22Z intrepid-coral-raven → backlog
@@ -55,3 +59,4 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 - 2026-11-27T12:46:44Z youthful-ebony-adder cold-read → todo
 - 2026-11-27T12:48:10Z youthful-ebony-adder: changed description
 - 2026-11-27T13:58:13Z rosy-bronze-zander todo → doing
+- 2026-11-27T14:01:42Z rosy-bronze-zander: wrote the plan
