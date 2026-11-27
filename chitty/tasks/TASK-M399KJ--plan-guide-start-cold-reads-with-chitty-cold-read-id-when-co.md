@@ -1,6 +1,6 @@
 ---
 title: "Plan guide: start cold reads with `chitty cold-read <ID>` when configured"
-status: planning
+status: todo
 labels:
   - untestable
 priority: medium
@@ -22,3 +22,4 @@ Out of scope: setting `cold_read_command` in this repository's `chitty.toml` (do
 ## History
 
 - 2026-11-27T09:36:17Z mellow-amber-wren → planning
+- 2026-11-27T09:36:29Z mellow-amber-wren planning → todo
