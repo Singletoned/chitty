@@ -1,6 +1,7 @@
 ---
 title: Off `main`, renumber only the provisional tickets the branch adds
 status: todo
+priority: high
 created: 2026-11-27
 ---
 
@@ -39,3 +40,4 @@ Out of scope: renumbering provisional tickets already on `main` automatically; c
 - 2026-11-27T08:52:30Z mellow-amber-wren cold-read → planning
 - 2026-11-27T08:52:46Z mellow-amber-wren: replaced notes
 - 2026-11-27T08:52:46Z mellow-amber-wren planning → todo
+- 2026-11-27T08:55:09Z mellow-amber-wren: changed priority
