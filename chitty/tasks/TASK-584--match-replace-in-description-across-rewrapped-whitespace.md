@@ -1,6 +1,6 @@
 ---
 title: Match `--replace-in-description` across rewrapped whitespace
-status: review
+status: done
 created: 2026-11-22
 ---
 
@@ -30,9 +30,9 @@ Out of scope: matching across Markdown formatting differences (escaped asterisks
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property tests on `replace_pairs` cover rewrapped-whitespace replacement, ordered pairs, and `found 0`/`found N` refusals as specified; the rewrapped-match and ordered-wrapped-pair tests fail before the change and pass after it
-- [ ] `tests/test_cli.py` verifies `chitty edit --replace-in-description` matches a wrapped description and refuses an ambiguous wrapped pair without modifying the file; the wrapped-match test fails before the change and passes after it
-- [ ] Regression tests: exact-match precedence, boundary/whitespace-only `old` staying exact-only, existing `--replace-in-description` tests in `tests/test_cli.py`, `tests/test_mcp.py`, `tests/test_store.py`, and `make check` pass
+- [x] Hypothesis property tests on `replace_pairs` cover rewrapped-whitespace replacement, ordered pairs, and `found 0`/`found N` refusals as specified; the rewrapped-match and ordered-wrapped-pair tests fail before the change and pass after it
+- [x] `tests/test_cli.py` verifies `chitty edit --replace-in-description` matches a wrapped description and refuses an ambiguous wrapped pair without modifying the file; the wrapped-match test fails before the change and passes after it
+- [x] Regression tests: exact-match precedence, boundary/whitespace-only `old` staying exact-only, existing `--replace-in-description` tests in `tests/test_cli.py`, `tests/test_mcp.py`, `tests/test_store.py`, and `make check` pass
 
 ## Plan
 
@@ -41,6 +41,11 @@ Add property and CLI regression tests, demonstrate wrapped cases fail, implement
 ## Notes
 
 Before the fix, property tests for rewrapped and ordered pairs and the CLI wrapped-match test fail with found 0; the ambiguous case also incorrectly reports found 0.
+
+Reviewed: implementation follows exact-first matching and literal span replacement.
+1: pass - property tests pass in `make check`; on the merge base, running the rewrapped and ordered tests with the branch tests applied fails with `found 0 of '1 1'`.
+2: pass - CLI ambiguity and atomicity test passes in `make check`; the wrapped-match test on the merge base fails with `found 0 of 'alpha beta'`.
+3: pass - `make check` passes: 1379 tests and 745 subtests, including exact precedence, exact-only boundaries, and existing CLI, MCP and store tests.
 
 ## Summary
 
@@ -64,3 +69,5 @@ Exact matches retain precedence; otherwise internally spaced phrases match rewra
 - 2026-11-27T23:46:46Z rosy-indigo-newt: changed notes
 - 2026-11-27T23:48:49Z rosy-indigo-newt: changed summary
 - 2026-11-27T23:50:38Z rosy-indigo-newt doing → review
+- 2026-11-27T23:55:36Z daring-umber-marten: changed notes; ticked acceptance criteria
+- 2026-11-27T23:55:36Z daring-umber-marten review → done
