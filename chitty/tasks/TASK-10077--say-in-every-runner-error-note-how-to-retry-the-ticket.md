@@ -3,7 +3,7 @@ title: Say in every runner error note how to retry the ticket
 status: todo
 priority: high
 created: 2026-11-27
-provisional: true
+moved_from: TASK-RM4MXP
 ---
 
 ## Description
@@ -37,3 +37,4 @@ Out of scope: the repair role, `--errors` selection, and notes for other statuse
 - 2026-11-27T08:54:31Z mellow-amber-wren cold-read → planning
 - 2026-11-27T08:54:33Z mellow-amber-wren: replaced notes; changed acceptance criteria
 - 2026-11-27T08:54:35Z mellow-amber-wren planning → todo
+- 2026-11-27T08:54:46Z mellow-amber-wren: renumbered from TASK-RM4MXP
