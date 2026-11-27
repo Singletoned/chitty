@@ -1,6 +1,6 @@
 ---
 title: Add `chitty land` to land a `plan/` branch as one commit
-status: todo
+status: doing
 created: 2026-11-16
 ---
 
@@ -54,3 +54,4 @@ Out of scope: `task-<n>` and `hotfix/` branches, the runner's own commits on `ma
 - 2026-11-27T12:46:44Z youthful-ebony-adder: changed description
 - 2026-11-27T12:46:44Z youthful-ebony-adder cold-read → todo
 - 2026-11-27T12:48:10Z youthful-ebony-adder: changed description
+- 2026-11-27T13:58:13Z rosy-bronze-zander todo → doing
