@@ -45,6 +45,12 @@ Before implementation both focused tests failed: the property found list_observa
 
 Clarification: missing observation descriptions use the backlog description when listed; the stored file remains identical to a suggestion.
 
+After implementation: focused inbox and property tests passed (21 passed); make check passed (1353 passed).
+
+## Summary
+
+Observations can be sent by CLI or MCP and listed separately by CLI; pull leaves them untouched. Added property and CLI coverage and updated the design notes.
+
 ## History
 
 - 2026-11-03T10:45:23Z lively-panda → backlog
@@ -59,3 +65,4 @@ Clarification: missing observation descriptions use the backlog description when
 - 2026-11-27T12:13:09Z zesty-teal-dormouse: wrote the plan
 - 2026-11-27T12:13:50Z zesty-teal-dormouse: changed notes
 - 2026-11-27T12:17:36Z zesty-teal-dormouse: changed notes
+- 2026-11-27T12:30:39Z zesty-teal-dormouse: changed notes, summary
