@@ -24,6 +24,10 @@ Out of scope: the rename repair. An edit already writes the file under its title
 - [ ] The new test in `tests/test_fix_sources.py` passes, and fails before the change (record both runs in a note)
 - [ ] Regression tests: the existing `tests/test_fix_sources.py` tests (full `chitty fix` scans and `task-<n>` branches still skip) and `tests/test_planning_worktrees.py` pass; `make check` passes
 
+## Plan
+
+Add a failing planning-branch edit regression test, then allow explicit planning draft paths through fix source filtering. Run focused tests and make check, format and commit, and hand off for review.
+
 ## History
 
 - 2026-11-26T17:47:42Z calm-ochre-quail → backlog
@@ -35,3 +39,4 @@ Out of scope: the rename repair. An edit already writes the file under its title
 - 2026-11-27T10:38:49Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:39:06Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:27:05Z vivid-ebony-eel todo → doing
+- 2026-11-27T11:31:16Z vivid-ebony-eel: wrote the plan
