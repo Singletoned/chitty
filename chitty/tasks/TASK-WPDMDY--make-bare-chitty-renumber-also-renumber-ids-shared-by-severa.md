@@ -1,6 +1,6 @@
 ---
 title: Make bare `chitty renumber` also renumber IDs shared by several files
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-26
@@ -57,6 +57,10 @@ Waiting (decided by the person, 2026-11-27): this landing failure comes from `ma
 
 Rebased onto integration, preserving shared-ID renumbering and the newer handling of linked provisional tickets. `make install` and `make check` passed (1331 tests, 684 subtests). Ready for independent review.
 
+Reviewed: complete diff and criteria checked.
+1: pass - make check passes TestRenumberAll.test_shared_and_provisional; applying test changes to the merge base and running PYTHONPATH=<worktree>/src:<worktree> .venv/bin/pytest tests/test_renumber.py::TestRenumberAll -q fails that test because only the provisional ticket is renumbered.
+2: pass - TestRenumberAll.test_stale_branch_does_not_touch_shared_files verifies the existing stale-branch guard; make check passes, including existing renumber regressions (1339 tests, 702 subtests).
+
 ## Summary
 
 Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
@@ -78,3 +82,5 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-27T08:55:36Z mellow-amber-wren: changed notes
 - 2026-11-27T10:24:08Z upbeat-pearl-kestrel: changed notes
 - 2026-11-27T10:24:08Z upbeat-pearl-kestrel error → review
+- 2026-11-27T10:51:43Z sunny-pearl-wren: changed notes
+- 2026-11-27T10:51:43Z sunny-pearl-wren review → done
