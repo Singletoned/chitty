@@ -36,6 +36,10 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 - [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0\u2028\x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
 - [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
 
+## Plan
+
+Keep the committed scalar fix and model tests; add explicit inbox regression examples and confirm they fail, render suggestion frontmatter using render_scalar, then format, check and hand off for review.
+
 ## Notes
 
 Check failed before this session: check exited with status 2; output in `.chitty/check.log`
@@ -65,3 +69,4 @@ Check failed before this session: check exited with status 2; output in `.chitty
 - 2026-11-27T12:41:03Z youthful-ebony-adder cold-read → todo
 - 2026-11-27T13:34:09Z brisk-teal-otter todo → doing
 - 2026-11-27T13:37:46Z brisk-teal-otter: changed notes
+- 2026-11-27T13:38:06Z brisk-teal-otter: wrote the plan
