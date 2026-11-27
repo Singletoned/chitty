@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: to-plan
+status: planning
 labels:
   - bug
 created: 2026-11-27
@@ -56,3 +56,4 @@ The scalar fix and property tests are committed as `7cdab06d`; the property fail
 - 2026-11-27T12:02:25Z mellow-teal-wren: changed notes
 - 2026-11-27T12:08:13Z mellow-teal-wren: changed owner, notes
 - 2026-11-27T12:08:13Z mellow-teal-wren doing → to-plan
+- 2026-11-27T12:35:14Z youthful-ebony-adder to-plan → planning
