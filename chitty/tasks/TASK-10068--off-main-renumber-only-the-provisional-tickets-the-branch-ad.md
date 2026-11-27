@@ -22,6 +22,11 @@ In `_plan_provisional_renumbering`, when `candidates is None`, Git is in use and
 
 Out of scope: renumbering provisional tickets already on `main` automatically; changing `ticket_source`; the link guards themselves.
 
+## Acceptance Criteria
+
+- [ ] In `tests/test_renumber_provisional.py`, a Hypothesis property test (`@settings(max_examples=examples(5), deadline=None)`, as `test_renumber_is_idempotent`) draws 1 to 4 provisional tickets, each placed either on `main` or added on a branch made from `main` after them, and whether a regular ticket on `main` has `depends_on` naming one of the `main` provisional tickets. Bare `chitty renumber` on the branch exits 0 and renumbers exactly the branch-added tickets (none gives `nothing to renumber`), and every file that was on `main` keeps its bytes. Fails today: the `main` tickets are renumbered, or the link raises.
+- [ ] In `test_branch_containing_main_renumbers_and_commits`, the branch `fresh` also adds one provisional ticket; bare `chitty renumber` there renumbers only that one (today it renumbers all three). Regression tests: `test_main`, `test_json`, `test_off_main` and the outside-Git tests pass unchanged, and `make check` passes.
+
 ## Notes
 
 Suggestion origin: chitty
@@ -32,3 +37,4 @@ Suggestion origin: chitty
 - 2026-11-27T08:49:06Z mellow-amber-wren: changed notes
 - 2026-11-27T08:49:50Z mellow-amber-wren backlog → planning
 - 2026-11-27T08:50:57Z mellow-amber-wren: changed title, description
+- 2026-11-27T08:51:09Z mellow-amber-wren: changed acceptance criteria
