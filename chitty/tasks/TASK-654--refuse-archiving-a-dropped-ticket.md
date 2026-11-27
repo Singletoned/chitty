@@ -1,6 +1,6 @@
 ---
 title: Refuse archiving a `dropped` ticket
-status: error
+status: review
 priority: high
 depends_on:
   - TASK-599
@@ -51,6 +51,8 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 
 Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
 
+Landing blocker resolved on main: TASK-10068 is done and commit `e7089f5dd` restricts branch renumbering to provisional tickets absent from main. The preserved implementation is commit `7384b4b0f`. Return to review for the runner to retry landing; no implementation changes were needed.
+
 ## Summary
 
 Refuse archiving dropped tickets in move and delete modes; preserve restoration and bulk archive behavior. Focused tests failed in both modes before the fix; make check passes.
@@ -78,3 +80,5 @@ Refuse archiving dropped tickets in move and delete modes; preserve restoration 
 - 2026-11-26T23:10:39Z able-hazel-toad: changed notes
 - 2026-11-26T23:10:39Z able-hazel-toad done → error
 - 2026-11-27T08:55:26Z mellow-amber-wren: changed notes
+- 2026-11-27T11:08:42Z quick-pearl-yellowhammer: changed notes
+- 2026-11-27T11:08:42Z quick-pearl-yellowhammer error → review
