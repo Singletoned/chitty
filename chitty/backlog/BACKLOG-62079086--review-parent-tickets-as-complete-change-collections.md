@@ -20,6 +20,11 @@ Parent tickets group related child work and may have no code commits of their ow
 - [ ] chitty run can review a parent with no branch without blocking solely because the branch is absent.
 - [ ] A passing branchless parent review completes the parent without requiring a merge of an empty branch.
 
+## Notes
+
+Planner, 2026-11-27: `parent` is being replaced by `epic:<name>` labels (decided with the person). Whether reviewing a whole collection of changes catches anything the reviews of its pieces miss is a question for the next retro (`TASK-112`), not settled yet. If it is wanted, it can be an ordinary last ticket that depends on the final pieces, rather than a parent review.
+
 ## History
 
 - 2026-11-13T19:51:40Z zesty-umber-puffin → backlog
+- 2026-11-27T11:29:00Z mellow-umber-urchin: changed notes

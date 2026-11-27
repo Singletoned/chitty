@@ -1,0 +1,39 @@
+---
+title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
+status: todo
+labels:
+  - needs-minor
+created: 2026-11-27
+provisional: true
+---
+
+## Description
+
+Decided with the person, 2026-11-27: `parent` only ever grouped tickets (TASK-376 has 53 children and an empty description), which a label does as well. Grouping moves to `epic:<name>` labels and the `parent` field goes, in three tickets: this migration, then removing the options (`TASK-MAXYF2`), then the field (`TASK-A2GEFR`). Ticket files forbid unknown keys, so every `parent:` line must be gone before the field is removed, in every repository using Chitty.
+
+Pure function, in `src/chitty/store.py` beside `init_repo`: `parent_to_label(text: str) -> str` takes a ticket file's text. With no `parent` key in its frontmatter it returns the text unchanged. Otherwise it loads the frontmatter as YAML, removes `parent`, adds `epic:<value>` to the end of `labels` (created if absent, not added twice), validates the result with `Frontmatter`, and renders the frontmatter as Chitty writes it; the body after the closing `---` is unchanged. It must not need `Frontmatter` to accept `parent`, so it keeps working once `TASK-A2GEFR` removes the field.
+
+In `init_repo`, in the existing-config branch, before the `planning` migration (the first place that parses tickets with the model): apply `parent_to_label` to every ticket, active and archived, in each configured context, adding changed files to `written` and their first state to `originals`. The `planning` migration must then keep that first snapshot (`setdefault`, not `=`), so a failed upgrade restores the original bytes. Not gated on `recorded_version`: it changes nothing once no `parent` is left.
+
+`init_repo` runs on `chitty init`, and automatically on the first write with `autocommit` (`Repo._check_setup_version`). A repository that only reads until after `TASK-A2GEFR` gets that ticket's parse error, which says to run `chitty init`.
+
+Tests, in `tests/test_init_workflow.py`:
+
+- Property, with Hypothesis, over ticket texts from `tests/ticket_strategies.py`, with or without a `parent` line and with zero or more labels (one possibly already `epic:<value>`): the result parses; it has no `parent`; its labels are the old labels plus `epic:<value>` exactly once; the body is unchanged; applying it twice equals once; and with no `parent` the text is unchanged.
+- `init_repo(root, False, "chitty: upgrade repository setup")` at the real `CHITTY_VERSION` (as the `planning` cases do), with an active and an archived ticket each with `parent: TASK-1`, and one without: the two parse with labels `["epic:TASK-1"]` and no `parent`, the third is byte-identical, and both paths are in the returned list.
+
+Out of scope: the holder tickets themselves (they become ordinary tickets); `parent` references on unlanded branches; renaming labels.
+
+## Acceptance Criteria
+
+- [ ] The property test for `parent_to_label` and the `init_repo` test pass, and fail before the change (record both runs in a note)
+- [ ] Regression tests: `tests/test_init_workflow.py` passes, including the `planning` migration cases; `make check` passes
+
+## History
+
+- 2026-11-27T11:29:19Z mellow-umber-urchin → planning
+- 2026-11-27T11:29:49Z mellow-umber-urchin: changed description
+- 2026-11-27T11:30:56Z mellow-umber-urchin planning → cold-read
+- 2026-11-27T11:32:56Z mellow-umber-urchin: changed description
+- 2026-11-27T11:32:56Z mellow-umber-urchin cold-read → planning
+- 2026-11-27T11:33:02Z mellow-umber-urchin planning → todo
