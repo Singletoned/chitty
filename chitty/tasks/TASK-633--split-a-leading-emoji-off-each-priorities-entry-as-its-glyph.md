@@ -1,6 +1,6 @@
 ---
 title: Split a leading emoji off each `priorities` entry as its glyph
-status: doing
+status: review
 depends_on:
   - TASK-632
 parent: TASK-607
@@ -73,3 +73,4 @@ Priority entries now split leading Unicode glyphs from names, validate both, and
 - 2026-11-27T10:22:25Z lively-yellow-jay: wrote the plan
 - 2026-11-27T10:23:14Z lively-yellow-jay: changed notes
 - 2026-11-27T10:28:47Z lively-yellow-jay: changed notes, summary; ticked acceptance criteria
+- 2026-11-27T10:33:51Z lively-yellow-jay doing → review
