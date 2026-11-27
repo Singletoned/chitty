@@ -1,6 +1,6 @@
 ---
 title: Escape control and line-breaking characters in `render_scalar`
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-27
@@ -32,9 +32,9 @@ Out of scope: changing `_check_single_line` to reject control characters, unpair
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
-- [ ] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0\u2028\x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
-- [ ] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
+- [x] `tests/test_model.py` widens `SINGLE_LINE` beyond `str.isprintable` (with unique `labels`) and checks both `parse(task.render())` round-trip and loader equivalence in `TestFrontmatterLoaders.test_rendered_frontmatter_matches_safe_loader` (including explicit examples for `\x7f`, `\x85`, `\u2028`, `\u2029`, `\ufffe`, `\uffff`, and `"` combined with `\r`, `\x00`, `\x0b`, `\x7f`, `\x85`); the updated test fails before the `render_scalar` change and passes after it
+- [x] `TestInboxProperties.test_accepted_suggestion_pulls_with_the_same_title_and_description` in `tests/test_property_inbox.py` gains explicit `@example`s with titles `0\x85` and `0\u2028\x85`; it fails with the `render_scalar` change alone and passes once `suggest` uses `render_scalar`
+- [x] Regression tests: `TestFieldEdits.test_quoting` (including checking printable non-ASCII such as `"yes 🎉"` stays unescaped in double-quoted output), `TestFieldEdits.test_quoted_values_round_trip`, and `make check` pass
 
 ## Plan
 
@@ -45,6 +45,11 @@ Keep the committed scalar fix and model tests; add explicit inbox regression exa
 Check failed before this session: check exited with status 2; output in `.chitty/check.log`
 
 Inbox regression test failed before the fix: 0 followed by NEL pulled as 0 and a space; 0 followed by line separator and NEL raised TaskError during pull.
+
+Reviewed: complete diff inspected; checks pass.
+1: pass - model property passes in make check; in a temporary merge-base worktree with test changes, PYTHONPATH=src python -m pytest tests/test_model.py::TestFrontmatterLoaders::test_rendered_frontmatter_matches_safe_loader -q failed on raw DEL and CR.
+2: pass - inbox property passes in make check; with only the scalar fix and test changes in the temporary merge-base worktree, PYTHONPATH=src python -m pytest tests/test_property_inbox.py::TestInboxProperties::test_accepted_suggestion_pulls_with_the_same_title_and_description -q failed with title mismatch for NEL and TaskError for separator plus NEL.
+3: pass - make check passed, including both named regression tests; 1359 tests passed.
 
 ## Summary
 
@@ -79,3 +84,5 @@ Kept the committed scalar escaping and model property tests; suggestion frontmat
 - 2026-11-27T13:38:17Z brisk-teal-otter: changed notes
 - 2026-11-27T13:41:10Z brisk-teal-otter: changed summary
 - 2026-11-27T13:44:40Z brisk-teal-otter doing → review
+- 2026-11-27T14:05:19Z brisk-fawn-puffin: changed notes; ticked acceptance criteria
+- 2026-11-27T14:05:19Z brisk-fawn-puffin review → done
