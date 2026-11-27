@@ -34,6 +34,10 @@ Out of scope: matching across Markdown formatting differences (escaped asterisks
 - [ ] `tests/test_cli.py` verifies `chitty edit --replace-in-description` matches a wrapped description and refuses an ambiguous wrapped pair without modifying the file; the wrapped-match test fails before the change and passes after it
 - [ ] Regression tests: exact-match precedence, boundary/whitespace-only `old` staying exact-only, existing `--replace-in-description` tests in `tests/test_cli.py`, `tests/test_mcp.py`, `tests/test_store.py`, and `make check` pass
 
+## Plan
+
+Add property and CLI regression tests, demonstrate wrapped cases fail, implement exact-first whitespace-flexible span replacement, then format and run checks.
+
 ## History
 
 - 2026-11-22T13:57:50Z friendly-jade-stoat → backlog
@@ -48,3 +52,4 @@ Out of scope: matching across Markdown formatting differences (escaped asterisks
 - 2026-11-27T12:02:18Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:02:22Z eager-bronze-dormouse planning → todo
 - 2026-11-27T23:44:01Z rosy-indigo-newt todo → doing
+- 2026-11-27T23:46:05Z rosy-indigo-newt: wrote the plan
