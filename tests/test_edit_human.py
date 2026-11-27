@@ -60,11 +60,11 @@ class TestHumanEdit(CliTestCase):
                 else:
                     os.environ["CHITTY_ACTOR"] = override
                 before = dict(os.environ)
+                path = self.ticket_path(self.root, "TASK-2")
+                previous_count = path.read_text().count("human: changed notes")
                 self.run_cli("edit", "TASK-2", "--note", str(override), "--human")
                 self.assertEqual(dict(os.environ), before)
-                self.assertIn(
-                    "human: changed notes", self.ticket_path(self.root, "TASK-2").read_text()
-                )
+                self.assertEqual(path.read_text().count("human: changed notes"), previous_count + 1)
 
     def test_error_to_done_matrix(self):
         statuses = ("backlog", "planning", "cold-read", "todo", "doing", "blocked", "error")
