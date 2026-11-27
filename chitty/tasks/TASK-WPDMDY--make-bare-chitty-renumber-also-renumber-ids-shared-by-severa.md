@@ -53,6 +53,8 @@ Error output:
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-wpdmdy or the main checkout before retrying.
 ```
 
+Waiting (decided by the person, 2026-11-27): this landing failure comes from `main`, not this branch. Landing renumbered provisional tickets already on `main`; `TASK-10068` fixes that. Once `TASK-10068` is `done`, retry with `chitty run --errors`.
+
 ## Summary
 
 Bare renumber resolves shared IDs by earliest History transition before provisional IDs, reports ambiguous references once, and preserves the off-main guard. Added CLI coverage and updated help and design notes. Failing-first test and make check passed as recorded.
@@ -71,3 +73,4 @@ Bare renumber resolves shared IDs by earliest History transition before provisio
 - 2026-11-26T19:00:06Z golden-violet-vole review → done
 - 2026-11-26T19:07:53Z golden-violet-vole: changed notes
 - 2026-11-26T19:07:53Z golden-violet-vole done → error
+- 2026-11-27T08:55:36Z mellow-amber-wren: changed notes
