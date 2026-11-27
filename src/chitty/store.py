@@ -346,6 +346,7 @@ class Repo:
         self._main_tip_cached = False
         self._main_tip_value: str | None = None
         self._branch_tips_value: dict[str, str] | None = None
+        self._merged_branch_tips_value: set[str] | None = None
         self._main_branch_value: str | None = None
 
     @classmethod
@@ -523,6 +524,7 @@ class Repo:
         self._main_tip_cached = False
         self._main_tip_value = None
         self._branch_tips_value = None
+        self._merged_branch_tips_value = None
         self._main_branch_value = None
 
     def source_of(self, task_id: TaskId) -> str | None:
@@ -668,12 +670,20 @@ class Repo:
             )
             return (
                 git.paths_differ(self.root, main_tip, tips[ref], paths)
-                and git.changed_since_split(self.root, tips[ref], main_tip, paths)
-                and git.changed_since_split(self.root, main_tip, tips[ref], paths)
+                and git.changed_since_split_point(self.root, tips[ref], main_tip, paths)
+                and git.changed_since_split_point(self.root, main_tip, tips[ref], paths)
             )
 
         def contains(a: str | None, b: str) -> bool:
-            return a is not None and git.is_ancestor(self.root, b, a)
+            if a is None:
+                return False
+            if a == b:
+                return True
+            if a == main_tip:
+                if self._merged_branch_tips_value is None:
+                    self._merged_branch_tips_value = git.merged_branch_tips(self.root, a)
+                return b in self._merged_branch_tips_value
+            return git.is_ancestor(self.root, b, a)
 
         provisional = isinstance(task_id.number, str) and bool(
             self._working_ticket_files(task_id) or self._ref_ticket_files(main_ref, task_id)

@@ -401,6 +401,19 @@ def branch_tips(root: Path) -> dict[str, str]:
     }
 
 
+def merged_branch_tips(root: Path, main_tip: str) -> set[str]:
+    """Return the tips of local and remote refs reachable from main."""
+    output = _git(
+        root,
+        "for-each-ref",
+        f"--merged={main_tip}",
+        "--format=%(objectname)",
+        "refs/heads",
+        "refs/remotes",
+    )
+    return set(output.splitlines())
+
+
 def merge_base(root: Path, first: str, second: str) -> str:
     """Return the merge base of two commits."""
     return _git(root, "merge-base", first, second).strip()
@@ -482,6 +495,34 @@ def changed_since_split(root: Path, ref: str, against: str, paths: Sequence[Path
             f"`git merge-base {ref} {against}` failed in {root}:\n{result.stderr.strip()}"
         )
     return paths_differ(root, result.stdout.strip(), ref, paths)
+
+
+def changed_since_split_point(root: Path, ref: str, against: str, paths: Sequence[Path]) -> bool:
+    """Whether ref changed selected paths since its merge base with against."""
+    if not paths:
+        return False
+    diff = subprocess.run(
+        [
+            "git",
+            "--literal-pathspecs",
+            "diff",
+            "--quiet",
+            f"{against}...{ref}",
+            "--",
+            *map(str, paths),
+        ],
+        check=False,
+        cwd=root,
+        capture_output=True,
+    )
+    if diff.returncode in (0, 1):
+        return diff.returncode == 1
+    if diff.returncode == 128 and common_ancestor(root, ref, against) is None:
+        raise ChittyError(f"refs {ref} and {against} have unrelated histories")
+    raise ChittyError(
+        f"`git --literal-pathspecs diff --quiet {against}...{ref} -- ...` "
+        f"failed in {root}:\n{diff.stderr.decode().strip()}"
+    )
 
 
 def paths_differ(root: Path, first: str, second: str, paths: Sequence[Path]) -> bool:
