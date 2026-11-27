@@ -1,6 +1,6 @@
 ---
 title: Choose ticket sources with four Git calls per unmerged ticket branch
-status: todo
+status: doing
 priority: high
 depends_on:
   - TASK-SNYWDV
@@ -42,3 +42,4 @@ Out of scope: reading every non-ticket branch (TASK-603), and `src/chitty/run.py
 - 2026-11-26T22:03:19Z youthful-lilac-heron: changed description
 - 2026-11-26T22:03:19Z youthful-lilac-heron cold-read → todo
 - 2026-11-26T22:03:31Z youthful-lilac-heron: changed title
+- 2026-11-27T23:25:33Z zesty-hazel-heron todo → doing
