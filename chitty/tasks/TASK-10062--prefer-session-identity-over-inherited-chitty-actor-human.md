@@ -1,6 +1,6 @@
 ---
 title: Prefer session identity over inherited `CHITTY_ACTOR=human`
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-27
@@ -32,9 +32,9 @@ Out of scope: `pi_session_environment_missing`, `locks.py`, warning messages, an
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_actor.py` has the Hypothesis property test covering `CHITTY_ACTOR=human` with and without `_SESSION_IDENTITIES` and non-`"human"` `CHITTY_ACTOR` overrides; it fails before the `actor()` change and passes after it
-- [ ] `tests/test_cli.py` (`TestIdentity`) tests `chitty whoami` with `CHITTY_ACTOR=human` and a session identity variable (printing the session readable name rather than `human`), and `tests/test_edit_human.py` tests `Repo.edit` with `Edit(..., human=True)` when `CHITTY_ACTOR` is unset and a session identity variable is set (recording `human` directly); both fail before the change and pass after it
-- [ ] Regression tests: `tests/test_edit_human.py` checks `chitty edit --human` with a session identity variable set (both with `CHITTY_ACTOR=human` and with `CHITTY_ACTOR` unset) records `human` and leaves `os.environ` unchanged; existing tests in `tests/test_actor.py`, `tests/test_edit_human.py`, `tests/test_cli.py`, and `make check` pass
+- [x] `tests/test_actor.py` has the Hypothesis property test covering `CHITTY_ACTOR=human` with and without `_SESSION_IDENTITIES` and non-`"human"` `CHITTY_ACTOR` overrides; it fails before the `actor()` change and passes after it
+- [x] `tests/test_cli.py` (`TestIdentity`) tests `chitty whoami` with `CHITTY_ACTOR=human` and a session identity variable (printing the session readable name rather than `human`), and `tests/test_edit_human.py` tests `Repo.edit` with `Edit(..., human=True)` when `CHITTY_ACTOR` is unset and a session identity variable is set (recording `human` directly); both fail before the change and pass after it
+- [x] Regression tests: `tests/test_edit_human.py` checks `chitty edit --human` with a session identity variable set (both with `CHITTY_ACTOR=human` and with `CHITTY_ACTOR` unset) records `human` and leaves `os.environ` unchanged; existing tests in `tests/test_actor.py`, `tests/test_edit_human.py`, `tests/test_cli.py`, and `make check` pass
 
 ## Plan
 
@@ -50,6 +50,11 @@ Review failed (tests): The CLI human regression does not verify attribution inde
 3: fail - `make check` passes (1355 tests), but the second subtest can match the first subtest's history entry rather than checking its own. In a temporary worktree, changing `edit_actor` to use `actor()` for human edits when `CHITTY_ACTOR` is unset still gives `pytest -q tests/test_edit_human.py::TestHumanEdit::test_cli_human_edit_preserves_environment_with_session`: `1 passed, 2 subtests passed`. Assert the new history event separately for each edit, or use independent tickets.
 
 The strengthened CLI regression fails for the unset override when edit attribution is deliberately mutated to use the session actor, and passes with the fix restored.
+
+Reviewed: The implementation meets the criteria; the earlier regression-test finding is resolved by checking each new history event independently.
+1: pass - make check passes; applying the test diff at the merge base and running pytest tests/test_actor.py::TestActor::test_identity_precedence fails with human != brisk-coral-dormouse.
+2: pass - make check passes; at the merge base pytest on TestIdentity::test_whoami_prefers_session_to_human and TestHumanEdit::test_repo_human_edit_uses_human_actor fails with human != honest-ochre-adder and honest-ochre-adder != human respectively.
+3: pass - make check passes (1359 tests, 726 subtests); the CLI regression independently checks each new human history event and unchanged environment for both overrides.
 
 ## Summary
 
@@ -78,3 +83,5 @@ Session identities override inherited human attribution; explicit human edits re
 - 2026-11-27T12:40:41Z sunny-violet-crane: wrote the plan
 - 2026-11-27T12:45:17Z sunny-violet-crane: changed notes, summary
 - 2026-11-27T12:49:05Z sunny-violet-crane doing → review
+- 2026-11-27T13:27:18Z tidy-coral-adder: changed notes; ticked acceptance criteria
+- 2026-11-27T13:27:18Z tidy-coral-adder review → done
