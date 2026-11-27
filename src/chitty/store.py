@@ -1094,7 +1094,8 @@ class Repo:
         releasing = edit.status == "to-plan" and any(
             note and note.strip() for note in (edit.note, *edit.notes)
         )
-        if refusal := claim_refusal(str(task_id), stored.task, actor(), releasing):
+        edit_actor = "human" if edit.human else actor()
+        if refusal := claim_refusal(str(task_id), stored.task, edit_actor, releasing):
             raise ChittyError(refusal)
         if stored.context not in self.config.contexts:
             raise ChittyError(f"cannot write ticket in unconfigured context {stored.context!r}")
@@ -1213,7 +1214,7 @@ class Repo:
             if any(not old for old, _ in edit.replace_in_description):
                 raise ChittyError("--replace-in-description OLD cannot be empty")
             replace_pairs(stored.task.section(DESCRIPTION) or "", edit.replace_in_description)
-        edit = check_edit(stored.task, edit, actor(), str(task_id))
+        edit = check_edit(stored.task, edit, edit_actor, str(task_id))
         edit = replace(
             edit,
             depends_on=self._references(edit.depends_on),
@@ -1230,7 +1231,7 @@ class Repo:
         action = _history_action(edit) if task.render() != stored.task.render() else None
         actor_name = None
         if edit.status is not None and edit.status != stored.task.frontmatter.status or action:
-            actor_name = actor()
+            actor_name = edit_actor
             now = datetime.now(UTC)
             if action:
                 task = task.with_history_event(now, actor_name, action)

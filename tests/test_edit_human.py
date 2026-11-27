@@ -1,7 +1,10 @@
 import os
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
+from chitty.ids import TaskId
+from chitty.store import Edit, Repo
 from tests.test_cli import CliTestCase
 
 
@@ -40,6 +43,28 @@ class TestHumanEdit(CliTestCase):
 
     def ticket_path(self, checkout: Path, task_id: str = "TASK-1") -> Path:
         return next((checkout / "chitty/tasks").glob(f"{task_id}--*.md"))
+
+    def test_repo_human_edit_uses_human_actor(self):
+        os.environ.pop("CHITTY_ACTOR")
+        os.environ["PI_SESSION_ID"] = "session-123"
+        change = Repo.open(self.root).edit(TaskId("TASK", 2), Edit(note="direct", human=True))
+        self.assertEqual(change.actor, "human")
+        self.assertIn("human: changed notes", self.ticket_path(self.root, "TASK-2").read_text())
+
+    def test_cli_human_edit_preserves_environment_with_session(self):
+        for override in ("human", None):
+            with self.subTest(override=override), patch.dict(os.environ):
+                os.environ["PI_SESSION_ID"] = "session-123"
+                if override is None:
+                    os.environ.pop("CHITTY_ACTOR", None)
+                else:
+                    os.environ["CHITTY_ACTOR"] = override
+                before = dict(os.environ)
+                self.run_cli("edit", "TASK-2", "--note", str(override), "--human")
+                self.assertEqual(dict(os.environ), before)
+                self.assertIn(
+                    "human: changed notes", self.ticket_path(self.root, "TASK-2").read_text()
+                )
 
     def test_error_to_done_matrix(self):
         statuses = ("backlog", "planning", "cold-read", "todo", "doing", "blocked", "error")

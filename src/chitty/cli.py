@@ -877,21 +877,11 @@ def edit(
         override_review_independence=override_review_independence,
         human=human_edit,
     )
-    previous_actor = os.environ.get("CHITTY_ACTOR")
     if human_edit:
-        os.environ["CHITTY_ACTOR"] = "human"
-    try:
-        if human_edit:
-            change = repo.edit(resolved_id, changes)
-        else:
-            change, active = repo.edit_current(resolved_id, changes)
-            _warn_active(resolved_id, active)
-    finally:
-        if human_edit:
-            if previous_actor is None:
-                os.environ.pop("CHITTY_ACTOR", None)
-            else:
-                os.environ["CHITTY_ACTOR"] = previous_actor
+        change = repo.edit(resolved_id, changes)
+    else:
+        change, active = repo.edit_current(resolved_id, changes)
+        _warn_active(resolved_id, active)
     escalated = status in {"doing", "to-plan"} and change.task.task.frontmatter.status == "blocked"
     _report(change, as_json, "escalated to human review" if escalated else "updated")
     if not as_json:
