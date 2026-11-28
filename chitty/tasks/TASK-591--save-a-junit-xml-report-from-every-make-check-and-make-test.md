@@ -1,6 +1,6 @@
 ---
 title: Save a JUnit XML report from every `make check` and `make test` run
-status: doing
+status: review
 created: 2026-11-22
 ---
 
@@ -52,3 +52,4 @@ Both test recipes save timestamped JUnit reports in the shared Git directory; AG
 - 2026-11-27T23:58:28Z brisk-maroon-heron todo → doing
 - 2026-11-28T00:00:33Z brisk-maroon-heron: wrote the plan
 - 2026-11-28T00:02:50Z brisk-maroon-heron: changed notes, summary; ticked acceptance criteria
+- 2026-11-28T00:04:35Z brisk-maroon-heron doing → review
