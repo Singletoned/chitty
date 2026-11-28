@@ -32,6 +32,10 @@ Before the fix, the new shared-ID and provisional-ID tests failed: CLI and MCP t
 
 Full check exposed a test comparison crossing a one-second history timestamp boundary; normalized only the renumber history timestamp.
 
+## Summary
+
+CLI and MCP renumber accept unique ticket IDs or paths; ambiguous IDs list matching files and missing IDs fail without changes. Tests compare ID and path results and cover errors and archived bare IDs. make check passed.
+
 ## History
 
 - 2026-11-28T19:43:35Z mellow-pearl-adder → cold-read
@@ -44,3 +48,4 @@ Full check exposed a test comparison crossing a one-second history timestamp bou
 - 2026-11-28T23:30:50Z tidy-ginger-adder: wrote the plan
 - 2026-11-28T23:31:47Z tidy-ginger-adder: changed notes
 - 2026-11-28T23:34:17Z tidy-ginger-adder: changed notes
+- 2026-11-28T23:36:11Z tidy-ginger-adder: changed summary
