@@ -246,7 +246,6 @@ class Edit:
     owner: str | None = None  # "" removes
     depends_on: Sequence[str] = ()
     rm_depends_on: Sequence[str] = ()
-    parent: str | None = None  # "" removes
     description: str | None = None
     replace_in_description: Sequence[tuple[str, str]] = ()
     add_criteria: Sequence[str] = ()
@@ -294,8 +293,6 @@ class Edit:
                 fm.depends_on, self.depends_on, self.rm_depends_on, "dependency"
             )
             task = task.with_field("depends_on", references)
-        if self.parent is not None:
-            task = task.with_field("parent", self.parent or None)
         if self.description is not None:
             task = task.with_section(DESCRIPTION, escape_literal_asterisks(self.description))
         if self.replace_in_description:
@@ -817,25 +814,6 @@ class Repo:
             copy.ref,
         )
 
-    def children_of(self, parent: TaskId) -> tuple[list[TaskId], list[tuple[TaskId, ChittyError]]]:
-        """Return readable children in configured contexts and per-candidate errors."""
-        by_context: dict[str, list[TaskId]] = {context.name: [] for context in self.contexts()}
-        errors: list[tuple[TaskId, ChittyError]] = []
-        for task_id in sorted(self.ticket_ids() - {parent}):
-            try:
-                ref, files = self._source_files(task_id)
-                if not any(path.parts[1] in by_context for path, _ in files):
-                    continue
-                copy = self._parse_source_copy(task_id, ref, files)
-            except ChittyError as error:
-                errors.append((task_id, error))
-                continue
-            assert copy is not None  # The source has at least one configured file.
-            reference = copy.task.frontmatter.parent
-            if reference is not None and TaskId.parse(reference) == parent:
-                by_context[copy.path.parts[1]].append(task_id)
-        return [task_id for children in by_context.values() for task_id in children], errors
-
     def referenced_tasks(
         self, stored: StoredTask
     ) -> list[tuple[TaskId, StoredTask | ChittyError | None]]:
@@ -1005,10 +983,6 @@ class Repo:
         if isinstance(depends_on, list):
             fields["depends_on"] = self._references(depends_on)
             self.check_dependencies(fields["depends_on"])
-        parent = fields.get("parent")
-        if isinstance(parent, str):
-            fields["parent"] = str(self.resolve(parent))
-            self.check_dependencies([fields["parent"]])
         status = fields.get("status", "todo")
         if status == "done" and self.review_required(context):
             raise ChittyError("setting status done requires -s review first")
@@ -1254,7 +1228,6 @@ class Repo:
             edit,
             depends_on=self._references(edit.depends_on),
             rm_depends_on=self._references(edit.rm_depends_on),
-            parent=str(self.resolve(edit.parent)) if edit.parent else edit.parent,
         )
         task = edit.apply(stored.task)
         if task.frontmatter.status == "dropped":
@@ -2831,7 +2804,6 @@ def matches(
     labels: Sequence[str],
     owner: str | None,
     search: str | None,
-    parent: str | None = None,
 ) -> bool:
     """Filter for `list`: any of the statuses, all of the labels."""
     fm = stored.task.frontmatter
@@ -2840,8 +2812,6 @@ def matches(
     if not set(labels) <= set(fm.labels):
         return False
     if owner is not None and fm.owner != owner:
-        return False
-    if parent is not None and fm.parent != parent:
         return False
     if search is None:
         return True
@@ -2917,8 +2887,6 @@ def _history_action(edit: Edit) -> str | None:
         changes.append("owner")
     if edit.depends_on or edit.rm_depends_on:
         changes.append("dependencies")
-    if edit.parent is not None:
-        changes.append("parent")
     if edit.description is not None or edit.replace_in_description:
         changes.append("description")
     if edit.add_criteria or edit.rm_criteria or edit.set_criteria or edit.uncheck:
