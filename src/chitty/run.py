@@ -55,7 +55,10 @@ from chitty.store import (
     ticket_action,
 )
 
-ERROR_RETRY = "Retry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`."
+ERROR_RETRY = (
+    "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
+    "which returns it to `review` or sets it to `blocked` with the reason."
+)
 # Each lost race removes a candidate, so a few attempts are plenty.
 RUN_LOCK_ATTEMPTS = 10
 LANDING_LOG_TAIL_LINES = 40

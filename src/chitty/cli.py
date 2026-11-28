@@ -84,6 +84,10 @@ def _tickets_workflow() -> bool:
         return False
 
 
+# Commands agents guess that do not exist, mapped to the one they wanted.
+COMMAND_HINTS = {"update": "edit"}
+
+
 class _Group(click.Group):
     def list_commands(self, ctx: click.Context) -> list[str]:
         names = super().list_commands(ctx)
@@ -94,6 +98,10 @@ class _Group(click.Group):
         )
 
     def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
+        if cmd_name in COMMAND_HINTS:
+            raise click.UsageError(
+                f"no command '{cmd_name}'; use `chitty {COMMAND_HINTS[cmd_name]}`", ctx
+            )
         if cmd_name in RUNNER_COMMANDS and _tickets_workflow():
             root = find_root(Path.cwd())
             try:
@@ -742,7 +750,7 @@ def _format(stored: StoredTask) -> str:
 
 @cli.command()
 @click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
-@click.option("--title")
+@click.option("-t", "--title")
 @click.option("-s", "--status", type=click.Choice(STATUSES))
 @click.option("--add-label", multiple=True)
 @click.option("--rm-label", multiple=True)
@@ -918,7 +926,13 @@ def _warn_active(task_id: TaskId, active: bool) -> None:
 @cli.command()
 @click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
 @click.argument("text", required=False)
-@click.option("--file", "text_file", type=click.File(encoding="utf-8"), help="Read TEXT from a file ('-' for stdin).")
+@click.option(
+    "--file",
+    "--note-file",
+    "text_file",
+    type=click.File(encoding="utf-8"),
+    help="Read TEXT from a file ('-' for stdin).",
+)
 @json_option
 def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool) -> None:
     """Append TEXT as a paragraph to a task's Notes section."""
