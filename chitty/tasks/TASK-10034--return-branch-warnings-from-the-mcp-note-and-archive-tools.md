@@ -1,6 +1,6 @@
 ---
 title: Return branch warnings from the MCP `note` and `archive` tools
-status: doing
+status: review
 depends_on:
   - TASK-602
 created: 2026-11-25
@@ -48,3 +48,4 @@ MCP edit, note and single-ticket archive share warning response handling. Confli
 - 2026-11-28T00:44:33Z plucky-ebony-newt: wrote the plan
 - 2026-11-28T00:44:54Z plucky-ebony-newt: changed notes
 - 2026-11-28T00:47:01Z plucky-ebony-newt: changed summary; ticked acceptance criteria
+- 2026-11-28T00:48:46Z plucky-ebony-newt doing → review
