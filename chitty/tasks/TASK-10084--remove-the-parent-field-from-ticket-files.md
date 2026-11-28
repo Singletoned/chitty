@@ -27,9 +27,9 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 
 ## Acceptance Criteria
 
-- [ ] A ticket file with a `parent` key fails to parse with the message below, shown by a test in `tests/test_init_workflow.py` that fails before the change; the same test shows `init_repo` still migrates such a file (record both runs in a note)
-- [ ] Imported Backlog.md subtasks keep their labels and gain `epic:<parent ID>`, shown by a test beside the existing Backlog.md import tests that fails before the change
-- [ ] Regression tests: the `parent_to_label` property test and the remaining tests pass after removing or rewriting those that used `parent`; the `move` help in `src/chitty/cli.py` no longer mentions `parent`; `make check` passes
+- [x] A ticket file with a `parent` key fails to parse with the message below, shown by a test in `tests/test_init_workflow.py` that fails before the change; the same test shows `init_repo` still migrates such a file (record both runs in a note)
+- [x] Imported Backlog.md subtasks keep their labels and gain `epic:<parent ID>`, shown by a test beside the existing Backlog.md import tests that fails before the change
+- [x] Regression tests: the `parent_to_label` property test and the remaining tests pass after removing or rewriting those that used `parent`; the `move` help in `src/chitty/cli.py` no longer mentions `parent`; `make check` passes
 
 ## Plan
 
@@ -42,6 +42,10 @@ Before implementation, the focused migration test failed because parsing accepte
 After implementation, the focused migration and import tests both pass. The migration assertion uses ChittyError, the actual parse exception type.
 
 Decided: imported subtasks whose parent is absent or deleted retain their epic label, because labels are not validated references and the ticket removes parent checks.
+
+## Summary
+
+Removed legacy parent fields and reference handling, retained setup migration, and imported subtasks as epic labels. Updated tests and documentation; make check passed (1397 tests).
 
 ## History
 
@@ -56,3 +60,4 @@ Decided: imported subtasks whose parent is absent or deleted retain their epic l
 - 2026-11-28T09:59:33Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:00:28Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:18:42Z nimble-pearl-otter: changed notes
+- 2026-11-28T10:18:49Z nimble-pearl-otter: changed summary; ticked acceptance criteria
