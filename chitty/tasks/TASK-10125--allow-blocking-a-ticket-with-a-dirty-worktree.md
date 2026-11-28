@@ -37,6 +37,10 @@ Relaxing the dirty-worktree check for `doing` → `review` or any status other t
 
 Add a real-worktree regression test for blocking with untracked, unstaged and staged changes; verify it fails, then exempt blocked from the leaving-doing guard and run formatting and checks.
 
+## Notes
+
+Regression test failed before the fix: the leaving-doing guard rejected blocked with all three unrelated changes present.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
@@ -47,3 +51,4 @@ Add a real-worktree regression test for blocking with untracked, unstaged and st
 - 2026-11-28T19:45:37Z witty-white-ibis cold-read → todo
 - 2026-11-28T23:13:48Z intrepid-white-newt todo → doing
 - 2026-11-28T23:15:58Z intrepid-white-newt: wrote the plan
+- 2026-11-28T23:16:16Z intrepid-white-newt: changed notes
