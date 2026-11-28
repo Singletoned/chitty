@@ -1,6 +1,6 @@
 ---
 title: Allow `chitty guide plan` and `cold-read` under `workflow = "tickets"`
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -59,3 +59,4 @@ Planning and cold-read guides now work in tickets workflow; runner-only guides r
 - 2026-11-28T21:14:40Z witty-indigo-eel: wrote the plan
 - 2026-11-28T21:15:04Z witty-indigo-eel: changed notes
 - 2026-11-28T21:17:59Z witty-indigo-eel: changed summary
+- 2026-11-28T21:20:15Z witty-indigo-eel doing → review
