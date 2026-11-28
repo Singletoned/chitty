@@ -42,8 +42,9 @@ rules, and parts are old: update it when a decision changes.
 - Trial, 2026-11-27 (recheck by 2026-11-30, then keep, change or delete this
   note): run cold reads with Pi and Terra on the Ed Codex account, in the
   checkout where the ticket is `cold-read`:
-  `pi-as Ed -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra
-  "<prompt>"`, with this checkout's `.venv/bin` first on `PATH`. The prompt is
+  `timeout 600 pi-as Ed -p --no-extensions --no-skills --model
+  openai-codex/gpt-6.1-terra "<prompt>"` (one read hung for 79 minutes;
+  retry once on timeout), with this checkout's `.venv/bin` first on `PATH`. The prompt is
   the body of `.claude/agents/cold-reader.md` with the ticket ID and your
   doubts. `pi-as` is in `~/.pi/agent/scripts/`. A Claude session may still
   use its Haiku `cold-reader` agent instead; Pi will not always be used.
