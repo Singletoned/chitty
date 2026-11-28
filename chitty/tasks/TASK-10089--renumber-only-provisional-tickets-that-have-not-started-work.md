@@ -31,6 +31,10 @@ Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explai
 
 Add status-filtering property and explicit refusal tests, verify they fail, then filter provisional candidates while retaining all writable references. Update the CLI design and run formatting and checks.
 
+## Notes
+
+Before the fix, both new tests failed: bare renumber changed a done ticket and explicit renumber succeeded instead of refusing.
+
 ## History
 
 - 2026-11-28T13:02:00Z mellow-pearl-adder → backlog
@@ -44,3 +48,4 @@ Add status-filtering property and explicit refusal tests, verify they fail, then
 - 2026-11-28T19:42:50Z mellow-pearl-adder planning → todo
 - 2026-11-28T19:46:13Z zesty-ochre-lapwing todo → doing
 - 2026-11-28T19:48:23Z zesty-ochre-lapwing: wrote the plan
+- 2026-11-28T19:48:52Z zesty-ochre-lapwing: changed notes
