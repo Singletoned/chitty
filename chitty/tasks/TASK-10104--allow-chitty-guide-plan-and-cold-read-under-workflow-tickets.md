@@ -41,6 +41,10 @@ Add exhaustive workflow and CLI tests first and confirm they fail; allow the two
 
 Before the fix, the tickets workflow tests failed for both planning guides, invalid workflow errors and missing help examples; runner-only refusal passed.
 
+## Summary
+
+Planning and cold-read guides now work in tickets workflow; runner-only guides remain restricted, invalid workflows fail clearly, and tickets help lists the available guides. Exhaustive workflow and CLI tests failed before the fix; make check passes.
+
 ## History
 
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
@@ -54,3 +58,4 @@ Before the fix, the tickets workflow tests failed for both planning guides, inva
 - 2026-11-28T21:12:11Z witty-indigo-eel todo → doing
 - 2026-11-28T21:14:40Z witty-indigo-eel: wrote the plan
 - 2026-11-28T21:15:04Z witty-indigo-eel: changed notes
+- 2026-11-28T21:17:59Z witty-indigo-eel: changed summary
