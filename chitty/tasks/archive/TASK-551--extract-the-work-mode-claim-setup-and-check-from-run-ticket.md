@@ -1,6 +1,6 @@
 ---
 title: Extract the work-mode claim, setup and check from `_run_ticket_with_log`
-status: todo
+status: planning
 labels:
   - epic:TASK-370
 created: 2026-11-22
@@ -22,7 +22,16 @@ No new tests: the existing runner tests (`tests/test_next.py`, `tests/test_run_*
 
 Dependency on `TASK-540` removed 2026-11-22: its code is on `main` (commit `9027093c`); only its ticket status awaits a person.
 
+The requested single helper cannot simply extract these blocks while preserving their order: in `src/chitty/run.py`, the second `_agent_command` runs after the claim and before setup, returns the command used later, and can raise or read the claimed ticket status. `Repo.open(worktree)` also runs between setup and the shared `_run_check`; review preparation and review setup precede that same check. Moving the three blocks together changes this ordering, while the specified helper returns only `RunResult | None` and cannot directly return the agent command or opened repo. Please decide how to preserve these intermediate operations and the shared review check (for example, revise the helper interface or scope), and specify the intended extraction boundary. Main at `9027093c` has the same ordering. Existing claim tests cover setup and check failures, and work rebase tests cover ordering before setup; they do not resolve the helper interface. No implementation was started, so the acceptance check and behavior-preservation verification could not be completed.
+
+Superseded 2026-11-22: as the worker showed, the claim, setup and check cannot be extracted without moving the agent-command render and `Repo.open` between them. `TASK-552` now gates the three blocks with a `stopped` flag instead.
+
 ## History
 
 - 2026-11-22T03:43:00Z lively-zinc-newt → todo
 - 2026-11-22T04:23:46Z lively-zinc-newt: changed dependencies, notes
+- 2026-11-22T04:24:31Z honest-silver-badger todo → doing
+- 2026-11-22T04:27:15Z honest-silver-badger: changed owner, notes
+- 2026-11-22T04:27:15Z honest-silver-badger doing → planning
+- 2026-11-22T04:28:19Z lively-zinc-newt: changed notes
+- 2026-11-22T04:28:22Z lively-zinc-newt planning → archived
