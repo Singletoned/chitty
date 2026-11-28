@@ -25,6 +25,10 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 
 Add runner integration tests for a ticket-only return and a branch with code, verify the first fails, then land eligible work-session branches under the landing lock and report landing errors without interrupting the runner.
 
+## Notes
+
+Before the fix, the new ticket-only integration test failed because main remained todo; the code-change case passed.
+
 ## History
 
 - 2026-11-28T21:23:09Z mellow-pearl-adder → todo
@@ -32,3 +36,4 @@ Add runner integration tests for a ticket-only return and a branch with code, ve
 - 2026-11-28T21:23:22Z mellow-pearl-adder: renumbered from TASK-KCFFG4
 - 2026-11-28T22:39:49Z able-umber-raven todo → doing
 - 2026-11-28T22:41:54Z able-umber-raven: wrote the plan
+- 2026-11-28T22:42:25Z able-umber-raven: changed notes
