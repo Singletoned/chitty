@@ -1,6 +1,6 @@
 ---
 title: "`chitty init` commits its setup changes when `autocommit` is on"
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -31,3 +31,4 @@ Out of scope: running `init` in a linked worktree (`TASK-10127`).
 - 2026-11-28T21:22:39Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T21:22:42Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T21:22:42Z mellow-pearl-adder planning → todo
+- 2026-11-28T21:54:03Z quick-ebony-ibis todo → doing
