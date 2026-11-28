@@ -1,19 +1,42 @@
 ---
 title: Allow blocking a ticket with a dirty worktree
-status: planning
+status: cold-read
 created: 2026-11-28
 ---
 
 ## Description
 
-A pre-existing uncommitted configuration change prevented both review and blocked transitions, so an agent could not record the external obstacle without bypassing the clean-worktree check. Allow blocked transitions while preserving unrelated changes.
+### Why
 
-## Notes
+In `Repo._edit_stored` (`src/chitty/store.py`), the `leaving_doing` guard refuses any move out of `doing` on the ticket's own branch while the worktree has uncommitted changes. When an external obstacle dirties the worktree (for example, a pre-existing or formatter-driven change to `chitty.toml` that the agent must not commit or revert), the agent cannot move the ticket to `blocked` to ask a human for help. `review` → `blocked` already allows a dirty worktree; `doing` → `blocked` should match.
 
-Suggestion origin: circuitry
+### Change
+
+In `Repo._edit_stored` (`src/chitty/store.py`, the `leaving_doing` check), add `"blocked"` to the excluded target statuses:
+
+```python
+and edit.status not in ("doing", "review", "blocked")
+```
+
+With `autocommit = true`, `git.commit` (`src/chitty/git.py`) already uses `git commit --only -- <task_paths>`, so moving `doing` → `blocked` commits only the task file and leaves unrelated untracked, unstaged, and staged changes in the worktree untouched. Both `chitty edit` and MCP `edit` pass through `Repo._edit_stored`, so they share this behaviour.
+
+Every other status leaving `doing` (`backlog`, `to-plan`, `planning`, `cold-read`, `todo`, `error`, `dropped`) keeps the clean-worktree check, and `doing` → `review` keeps its own clean-worktree check.
+
+No property test: `STATUSES` is a small fixed set tested exhaustively in `tests/test_leave_doing_clean.py` over real Git worktrees, with no pure core.
+
+### Out of scope
+
+Relaxing the dirty-worktree check for `doing` → `review` or any status other than `blocked`; detecting when `check` dirties the worktree (`TASK-10102`); guide wording changes.
+
+## Acceptance Criteria
+
+- [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_blocks_when_dirty_preserving_unrelated_changes`, on branch `task-1` with an untracked file (`left.py`), an unstaged comment edit to tracked `chitty.toml`, and a staged unrelated file (`staged.txt`), `chitty edit TASK-1 -s blocked --note "External obstacle"` exits 0, sets `status: blocked` and records `"External obstacle"` in `chitty show TASK-1`, commits only the task file (`git show --name-only --format= HEAD`), and leaves `left.py` untracked, `chitty.toml` modified unstaged, and `staged.txt` staged in the index. Fails without the change.
+- [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, exclude `"blocked"` alongside `"doing"`, `"review"`, and `"done"` so every other status in `STATUSES` still refuses a dirty worktree. Regression tests: `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_clean_transition`, and `tests/test_review_check.py::TestReviewCheck::test_dirty` pass. `make check` passes.
 
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:09Z mellow-pearl-adder: changed notes
 - 2026-11-28T19:43:26Z witty-white-ibis backlog → planning
+- 2026-11-28T19:44:12Z witty-white-ibis: replaced notes; changed description, acceptance criteria
+- 2026-11-28T19:44:12Z witty-white-ibis planning → cold-read
