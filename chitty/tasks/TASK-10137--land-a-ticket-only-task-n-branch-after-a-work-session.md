@@ -29,6 +29,8 @@ Add runner integration tests for a ticket-only return and a branch with code, ve
 
 Before the fix, the new ticket-only integration test failed because main remained todo; the code-change case passed.
 
+Decided: an agent that removed its worktree skips ticket-only landing, because there is no worktree to land and existing runner behavior reports the branch status. A dirty main checkout can make land squash the ticket branch before reporting failure; the ticket status remains on the branch.
+
 ## History
 
 - 2026-11-28T21:23:09Z mellow-pearl-adder → todo
@@ -37,3 +39,4 @@ Before the fix, the new ticket-only integration test failed because main remaine
 - 2026-11-28T22:39:49Z able-umber-raven todo → doing
 - 2026-11-28T22:41:54Z able-umber-raven: wrote the plan
 - 2026-11-28T22:42:25Z able-umber-raven: changed notes
+- 2026-11-28T22:44:56Z able-umber-raven: changed notes
