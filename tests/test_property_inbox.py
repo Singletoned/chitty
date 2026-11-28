@@ -49,6 +49,33 @@ class TestInboxProperties(RepoTestCase):
         register_project("target", self.root)
         self.repo = Repo(self.root, load_repo_config(self.root))
 
+    @given(st.uuids(), st.booleans(), st.booleans())
+    def test_parse_suggestion_id(self, value, prefix, suffix):
+        raw = ("suggestion-" if prefix else "") + value.hex + (".md" if suffix else "")
+        self.assertEqual(inbox.parse_suggestion_id(raw), value.hex)
+
+    @given(st.sampled_from(["", "../" + "a" * 32, "g" * 32, "A" * 32, "a" * 31]))
+    def test_invalid_suggestion_id(self, raw):
+        with self.assertRaises(ChittyError):
+            inbox.parse_suggestion_id(raw)
+
+    @settings(max_examples=examples(10), deadline=None)
+    @given(st.lists(st.booleans(), min_size=1, max_size=5))
+    def test_withdraw_subset_before_pull(self, withdrawn):
+        paths = [
+            suggest("target", f"Item {i}", None, False, self.root) for i in range(len(withdrawn))
+        ]
+        for path, remove in zip(paths, withdrawn, strict=True):
+            if remove:
+                inbox.withdraw("target", path.name)
+                with self.assertRaises(ChittyError):
+                    inbox.withdraw("target", path.name)
+        ids = pull(self.repo)
+        titles = {
+            self.repo.find(self.repo.resolve(task_id)).task.frontmatter.title for task_id in ids
+        }
+        self.assertEqual(titles, {f"Item {i}" for i, remove in enumerate(withdrawn) if not remove})
+
     def _suggestion_files(self):
         return sorted(inbox_path("target").glob("suggestion-*.md"))
 

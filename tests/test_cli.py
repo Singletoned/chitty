@@ -944,6 +944,27 @@ class TestImport(CliTestCase):
 
 
 class TestInbox(CliTestCase):
+    def test_withdraw_and_output(self):
+        self.run_cli("init")
+        sent = self.run_cli("suggest", self.root.name, "Waiting").stdout.strip()
+        ident, path = sent.split("  ")
+        self.assertEqual(self.json("inbox")[0]["id"], ident)
+        self.assertIn(ident, self.run_cli("inbox").stdout)
+        for args in [
+            ("title",),
+            ("-d", ""),
+            ("-d", "-"),
+            ("--description-file", "-"),
+            ("--create",),
+            ("--task", ""),
+            ("--observation",),
+        ]:
+            with patch("chitty.cli._stdin_text", side_effect=AssertionError("read stdin")):
+                self.run_cli("suggest", self.root.name, "--withdraw", ident, *args, exit_code=2)
+        result = self.run_cli("suggest", self.root.name, "--withdraw", ident)
+        self.assertEqual(result.stdout.strip(), f"withdrew {ident} {path}")
+        self.run_cli("suggest", self.root.name, "--withdraw", ident, exit_code=1)
+
     def test_unimportable_suggestions_are_rejected_without_poisoning_pull(self):
         self.run_cli("init")
         invalid = (

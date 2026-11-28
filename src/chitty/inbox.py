@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 from collections.abc import Iterable
 from datetime import date
@@ -12,7 +13,7 @@ from uuid import uuid4
 
 import yaml
 
-from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import check_project_owner, inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import new_task, render_scalar
@@ -80,6 +81,38 @@ def suggest(
     kind = "observation" if observation else "suggestion"
     path = directory / f"{kind}-{uuid4().hex}.md"
     Path(temporary).replace(path)
+    return path
+
+
+def suggestion_id(path: Path) -> str:
+    return path.stem.removeprefix("suggestion-")
+
+
+def parse_suggestion_id(value: str) -> str:
+    parsed = value.removeprefix("suggestion-").removesuffix(".md")
+    if not re.fullmatch(r"[0-9a-f]{32}", parsed):
+        raise ChittyError(f"invalid suggestion ID {value!r}")
+    return parsed
+
+
+def withdraw(project: str, raw_id: str) -> Path:
+    projects = registered_projects()
+    if project not in projects:
+        if not _is_project_path(project):
+            known = ", ".join(projects) or "none"
+            raise ChittyError(f"unknown project {project!r}; known projects: {known}")
+        target = Path(project).expanduser()
+        config = load_repo_config(target)
+        if not config.project:
+            raise ChittyError(f"{target} has no project name")
+        project = config.project
+        check_project_owner(project, target)
+    parsed = parse_suggestion_id(raw_id)
+    path = inbox_path(project) / f"suggestion-{parsed}.md"
+    try:
+        path.unlink()
+    except FileNotFoundError as error:
+        raise ChittyError(f"no waiting suggestion {parsed!r} in project {project!r}") from error
     return path
 
 
@@ -183,6 +216,7 @@ def _read_suggestion(path: Path) -> dict[str, object]:
     if not isinstance(data, dict):
         raise ChittyError(f"{path}: invalid suggestion frontmatter")
     suggestion = cast(dict[str, object], cast(dict[str, Any], data))
+    suggestion["id"] = suggestion_id(path)
     suggestion["created"] = str(suggestion["created"])
     suggestion["description"] = body.split("## Description\n\n", 1)[-1].strip()
     return suggestion

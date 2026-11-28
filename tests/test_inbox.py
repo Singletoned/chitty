@@ -21,6 +21,36 @@ class TestInbox(RepoTestCase):
         self._actor.start()
         self.addCleanup(self._actor.stop)
 
+    def test_withdraw_paths_and_claim(self):
+        from chitty.inbox import claim, withdraw
+
+        config = self.root / "chitty.toml"
+        config.write_text(
+            config.read_text().replace(
+                'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+            )
+        )
+        raw = "a" * 32
+        with self.assertRaisesRegex(ChittyError, "no waiting suggestion"):
+            withdraw(str(self.root), raw)
+        self.assertFalse(inbox_path("target").exists())
+        owner = inbox_path("target") / "repo"
+        owner.parent.mkdir(parents=True)
+        other = self.tmp / "other"
+        other.mkdir()
+        owner.write_text(str(other))
+        with self.assertRaisesRegex(ChittyError, "is registered to"):
+            withdraw(str(self.root), raw)
+        owner.write_text(str(self.tmp / "deleted"))
+        with self.assertRaisesRegex(ChittyError, "no waiting suggestion"):
+            withdraw(str(self.root), raw)
+        self.assertEqual(owner.read_text(), str(self.tmp / "deleted"))
+        path = suggest("target", "Claim me", None, False, self.root)
+        claimed = claim("target")
+        with self.assertRaisesRegex(ChittyError, "no waiting suggestion"):
+            withdraw("target", path.name)
+        self.assertTrue(claimed[0][0].exists())
+
     def test_observation_cli(self):
         config = (
             (self.root / "chitty.toml")

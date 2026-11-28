@@ -32,7 +32,7 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
 from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
-from chitty.inbox import list_observations, list_waiting, waiting
+from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.integrations.claude.usage import run_hook
@@ -335,7 +335,7 @@ def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
         _print_json(items)
     elif items:
         for item in items:
-            click.echo(f"{item['origin']}  {item['created']}  {item['title']}")
+            click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
         if not observations:
             click.echo("run `chitty inbox --pull` to import them", err=True)
     else:
@@ -344,7 +344,8 @@ def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
 
 @cli.command()
 @click.argument("project", shell_complete=_complete_project)
-@click.argument("title")
+@click.argument("title", required=False)
+@click.option("--withdraw", "withdraw_id", help="Withdraw a waiting suggestion by ID.")
 @click.option("-d", "--description")
 @click.option(
     "--description-file",
@@ -356,22 +357,32 @@ def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
 @click.option("--observation", is_flag=True, help="Record an observation instead of a suggestion.")
 def suggest(
     project: str,
-    title: str,
+    title: str | None,
     description: str | None,
     description_file: TextIO | None,
     task: str | None,
     create: bool,
     observation: bool,
+    withdraw_id: str | None,
 ) -> None:
     """Send a suggestion to a registered project or an explicit local path.
 
     PROJECT is a registered name unless it contains `/`, is `.`, or starts with
     `~` or `.`; paths resolve their Chitty configuration before sending.
     """
+    if withdraw_id is not None:
+        if any(value is not None for value in (title, description, description_file, task)) or create or observation:
+            raise click.UsageError("--withdraw cannot be combined with suggestion options or TITLE")
+        path = withdraw(project, withdraw_id)
+        click.echo(f"withdrew {suggestion_id(path)} {path}")
+        return
+    if title is None:
+        raise click.UsageError("missing TITLE")
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(description_file=description_file)
     description = _text(description, description_file, "description")
-    click.echo(send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation))
+    path = send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation)
+    click.echo(f"{suggestion_id(path)}  {path}")
 
 
 @cli.group("import")
