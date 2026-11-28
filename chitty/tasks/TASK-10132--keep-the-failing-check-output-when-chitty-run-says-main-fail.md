@@ -1,6 +1,6 @@
 ---
 title: Keep the failing check output when `chitty run` says main fails the check
-status: todo
+status: doing
 created: 2026-11-28
 ---
 
@@ -45,3 +45,4 @@ Changing `_handle_check_failure` for `doing`/`error` check failures or `setup` f
 - 2026-11-28T20:29:55Z witty-white-ibis: changed acceptance criteria
 - 2026-11-28T20:29:55Z witty-white-ibis cold-read → planning
 - 2026-11-28T20:29:57Z witty-white-ibis planning → todo
+- 2026-11-28T23:46:32Z upbeat-jade-marten todo → doing
