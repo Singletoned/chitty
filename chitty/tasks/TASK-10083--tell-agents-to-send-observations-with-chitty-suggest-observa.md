@@ -1,6 +1,6 @@
 ---
 title: Tell agents to send observations with `chitty suggest --observation`
-status: todo
+status: doing
 labels:
   - untestable
 owner: untestable
@@ -18,9 +18,15 @@ In `src/chitty/guide.md`, extend the existing `chitty suggest chitty` sentence i
 
 `tests/fixtures/guide-runner-expected.md` is a literal snapshot of that guide (checked by `tests/test_guide_workflow_block.py`): change the same sentence there. Do not edit this repository's managed `## Chitty` block in `AGENTS.md`; it is upgraded after landing. No change to `src/chitty/roles/` or the runner prompts: every agent reads `guide.md`. `make check` passes.
 
+## Plan
+
+Extend the `chitty suggest` sentence in `src/chitty/guide.md` so it stays general across repositories, covers both suggestions (when you know what should change, with `chitty` for Chitty defects) and `--observation` (what happened and what it cost; having none is normal), and drops redundant words. Update the matching snapshot line in `tests/fixtures/guide-runner-expected.md`, run `make check`, and move to `review`.
+
 ## History
 
 - 2026-11-27T10:52:40Z mellow-umber-urchin → planning
 - 2026-11-27T10:53:04Z mellow-umber-urchin: changed description
 - 2026-11-27T10:53:12Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:55:07Z mellow-umber-urchin: renumbered from TASK-JZNQWS
+- 2026-11-28T21:33:39Z quick-ebony-otter: wrote the plan
+- 2026-11-28T21:33:39Z quick-ebony-otter todo → doing
