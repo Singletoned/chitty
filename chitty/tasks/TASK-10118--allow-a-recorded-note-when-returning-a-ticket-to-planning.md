@@ -1,6 +1,6 @@
 ---
 title: Allow a recorded note when returning a ticket to planning
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ After recording the reason with chitty edit --note-file, moving doing to to-plan
 
 Suggestion origin: circuitry
 
+## Summary
+
+Duplicate of `TASK-10091`.
+
 ## History
 
 - 2026-11-28T13:02:07Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:07Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:33Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:33Z mellow-pearl-adder backlog → dropped
