@@ -1,6 +1,6 @@
 ---
 title: Land a `task-<n>` branch that changed only ticket files
-status: todo
+status: to-plan
 labels:
   - bug
 created: 2026-11-28
@@ -26,6 +26,10 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 - [ ] New `tests/test_run_lands_ticket_only_branch.py`, with a fake agent built as in `tests/test_run_claims_on_branch.py` that runs `chitty edit TASK-1 -s to-plan --note "Needs a decision."` and commits nothing else: after `chitty run`, `main`'s copy of `TASK-1` (`git show main:<path>`) is `to-plan` with the note. When the fake agent also commits a non-ticket file, `main`'s copy is unchanged.
 - [ ] Regression tests: `tests/test_land.py`, `tests/test_landing.py` and `tests/test_run_claims_on_branch.py` pass.
 
+## Notes
+
+Back to planning 2026-11-28: the person thinks landing a ticket-only branch without review is risky (the agent may have damaged the ticket). Replan once that is settled.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
@@ -36,3 +40,5 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 - 2026-11-28T20:06:53Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T20:06:55Z mellow-pearl-adder: changed description
 - 2026-11-28T20:06:55Z mellow-pearl-adder planning → todo
+- 2026-11-28T20:22:36Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:22:36Z mellow-pearl-adder todo → to-plan
