@@ -116,6 +116,8 @@ class TestProvisionalPreflight(RepoTestCase):
         self.own_branch("TASK-3", on_disk=True)
         self.file("tasks", "TASK-3", "Main version.")
         self.commit()
+        self.git("update-ref", "refs/remotes/origin/task-3", self.git("rev-parse", "task-3"))
+        self.git("branch", "-D", "task-3")
         repo = Repo.open(self.root)
         pattern = r"TASK-3.*changed on both"
         with self.assertRaisesRegex(ChittyError, pattern):

@@ -48,9 +48,7 @@ class TestListingConflicts(SourceCopyErrorChecks):
                     if state == "both":
                         self.file(number, "main")
                         self.commit()
-                        errors[f"TASK-{number}"] = (
-                            f"ticket `TASK-{number}` changed on both `task-{number}` and `main`"
-                        )
+
                 output = self.run_cli("list").output
                 listed = self.json("list")
                 self.assertEqual(
@@ -70,16 +68,16 @@ class TestListingConflicts(SourceCopyErrorChecks):
                     else:
                         self.assertNotIn("🔀", line)
                         self.assertNotIn("conflict", item)
+                        if states[int(ticket.split("-")[1]) - 1] == "both":
+                            self.assertEqual(item["title"], "branch")
             finally:
                 os.chdir(original_cwd)
                 self.root = original_root
 
-    def test_next_skips_conflict_and_show_still_fails(self):
+    def test_next_and_show_use_branch_changed_on_both(self):
         self.setup_changed_both()
         path = self.file(1, "main")
         path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
         self.commit()
-        self.assertIn("TASK-2", self.run_cli("next").output)
-        output = self.run_cli("show", "TASK-1", exit_code=1).output
-        self.assertIn("changed on both", output)
-        self.assertIn("rebase `task-1` onto `main`, keeping both changes", output)
+        self.assertIn("TASK-1", self.run_cli("next").output)
+        self.assertIn("title: branch", self.run_cli("show", "TASK-1").output)

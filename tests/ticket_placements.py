@@ -100,9 +100,10 @@ def place(root: Path, placement: str, number: int) -> Expected:
     if placement in ("j", "k", "m"):
         write_ticket(root, number, "main-2")
         commit(root, 4)
-    if placement in ("k", "m"):
-        ref = name if placement == "k" else f"origin/{name}"
-        return Expected(None, errors=(f"`TASK-{number}`", f"`{ref}`", "`main`"))
+    if placement == "k":
+        return Expected("branch")
+    if placement == "m":
+        return Expected(None, errors=(f"`TASK-{number}`", f"`origin/{name}`", "`main`"))
     if placement == "j":
         return Expected("main-2")
     if placement == "g":

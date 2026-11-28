@@ -143,7 +143,9 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
 - Work mode makes or reuses the worktree, rebases every work-mode ticket's branch
   onto `main` before `setup` (saving uncommitted work under
   `refs/chitty/stash/<ID>`), and claims a `todo` ticket on its branch, then
-  runs `setup` and `check`. A non-zero `check` exit
+  runs `setup` and `check`. On a rebase conflict in a clean worktree, including
+  ticket files, the work agent starts with the rebase prompt before setup; with
+  uncommitted work, the runner aborts the rebase and restores that work. A non-zero `check` exit
   on a `doing` or `error` ticket appends a `Check failed before this session`
   note pointing to the full output in `.chitty/check.log`, leaves the status
   unchanged, and starts the agent; an `error` ticket's agent is the repair agent.

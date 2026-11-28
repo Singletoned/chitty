@@ -8,7 +8,7 @@ from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
-from chitty.ticket_source import WORKING_TREE, ticket_source
+from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
 
 MAIN_BRANCHES = ("main", "trunk")
 UNRELATED_COMMITS = ("u0", "u1", "u2")
@@ -341,10 +341,13 @@ class TestTicketSource(unittest.TestCase):
         )
         self.assertEqual(call(*args, False), result)
         changed_ref = chosen
-        with self.assertRaises(ChittyError) as raised:
-            call(*args, lambda ref: ref == changed_ref)
-        for name in (str(task_id), changed_ref, main_branch):
-            self.assertIn(f"`{name}`", str(raised.exception))
+        if chosen == branch:
+            self.assertEqual(call(*args, lambda ref: ref == changed_ref), result)
+        else:
+            with self.assertRaises(SourceConflict) as raised:
+                call(*args, lambda ref: ref == changed_ref)
+            for name in (str(task_id), changed_ref, main_branch):
+                self.assertIn(f"`{name}`", str(raised.exception))
         candidate_refs = set(args[5][0]) | set(args[5][1])
         other = next(ref for ref in candidate_refs if ref != chosen)
         unchanged_result = call(*args, lambda ref: ref == other)

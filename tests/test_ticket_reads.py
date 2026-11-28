@@ -117,9 +117,8 @@ class TestTicketReads(CliTestCase):
         self.main()
         self.file("1", "changed main")
         self.commit()
-        result = self.run_cli("show", "TASK-1", exit_code=1)
-        for text in ("changed on both", "task-1", "main"):
-            self.assertIn(text, result.stderr)
+        result = self.run_cli("show", "TASK-1")
+        self.assertIn("title: branch", result.output)
 
     def test_malformed_branch_copy(self):
         self.branch()

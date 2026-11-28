@@ -74,7 +74,7 @@ def ticket_source(
         chosen = local
     else:
         chosen = min(matching, key=lambda ref: (ref.split("/", 1)[0], ref))
-    if changed_on_both(chosen):
+    if changed_on_both(chosen) and chosen != branch_name:
         raise SourceConflict(
             f"ticket `{task_id}` changed on both `{chosen}` and `{main_branch}`",
             f"rebase `{chosen}` onto `{main_branch}`, keeping both changes to the ticket file",

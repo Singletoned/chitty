@@ -105,7 +105,9 @@ class TestSourceCopyErrors(SourceCopyErrorChecks):
 
     def test_changed_both(self):
         self.setup_changed_both()
-        self.check_branch_error(Repo.open(self.root), "changed on both", "task-1", "main")
+        self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+        self.git("branch", "-D", "task-1")
+        self.check_branch_error(Repo.open(self.root), "changed on both", "origin/task-1", "main")
 
     def test_orphan(self):
         self.setup_orphan()
@@ -169,6 +171,8 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
 
     def test_ignore_changed_both(self):
         self.setup_changed_both()
+        self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+        self.git("branch", "-D", "task-1")
         repo = Repo.open(self.root)
         original = ticket_source
 

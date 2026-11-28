@@ -135,7 +135,7 @@ def own_worktree_mismatches(parent: Path) -> list[str]:
         "g": (Expected("branch", archived=True),),
         "h": (Expected(None),),
         "j": (Expected("main-2"), Expected("main-2")),
-        "k": (Expected(None, errors=("`task-5`", "`main`", "changed on both")),) * 2,
+        "k": (Expected("branch"), Expected("uncommitted")),
         "l": (Expected("remote"), Expected("remote")),
     }
     mismatches: list[str] = []

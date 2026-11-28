@@ -88,6 +88,8 @@ class TestAuthoritativeListing(SourceCopyErrorChecks):
 
     def test_conflict_and_isolated_allocation(self):
         self.setup_changed_both()
+        self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+        self.git("branch", "-D", "task-1")
         listed = self.json("list")
         self.assertIn("changed on both", next(t for t in listed if t["id"] == "TASK-1")["conflict"])
         for args in [("archive",)]:

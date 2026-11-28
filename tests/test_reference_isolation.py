@@ -57,9 +57,11 @@ class TestReferenceIsolation(CliTestCase):
         self.assertIn("no task TASK-99", result.output)
 
     def test_unreadable_mention(self):
+        self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+        self.git("branch", "-D", "task-1")
         result = self.run_cli("edit", "TASK-4", "-s", "todo")
         self.assertIn(
-            "TASK-1 unreadable: ticket `TASK-1` changed on both `task-1` and `main`",
+            "TASK-1 unreadable: ticket `TASK-1` changed on both `origin/task-1` and `main`",
             result.stdout,
         )
         self.assertIn("TASK-2 todo Two", result.stdout)

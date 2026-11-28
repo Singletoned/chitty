@@ -46,6 +46,8 @@ class ShowAuthoritativeChildren(CliTestCase):
         if conflict:
             unreadable.write_text(unreadable.read_text().replace("title: example", "title: main"))
             self.commit()
+            self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+            self.git("branch", "-D", "task-1")
         selected.write_text("not frontmatter\n")
         self.ticket("unconfigured", "MISC-1").write_text("not frontmatter\n")
         repo = Repo.open(self.root)
