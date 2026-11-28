@@ -1,6 +1,6 @@
 ---
 title: On a planning branch, read every ticket from the current checkout
-status: review
+status: done
 labels:
   - bug
   - epic:TASK-376
@@ -36,6 +36,11 @@ Before the fix, all three new tests failed: planning keyword unsupported, list r
 
 With planning selection disabled, the sequential-renumber regression also directly failed: A retained B’s provisional ID instead of B’s new number.
 
+Reviewed: Complete diff inspected; make check passed (1409 tests).
+1: pass - Hypothesis property passes in make check; on the merge base with the new tests, pytest test_planning_always_uses_working_tree failed with unexpected keyword argument planning.
+2: pass - test_list_check_and_references_use_local_draft passes in make check; on the merge base it failed with First != Draft title.
+3: pass - test_sequential_renumber_rewrites_previously_renumbered_ticket and unchanged regression tests pass in make check; on the merge base the new test failed because A retained B's provisional ID instead of TASK-4.
+
 ## Summary
 
 Planning branches now select their working ticket copies for listings, checks, references and renumbering; missing local copies retain existing fallback. Added property and worktree regressions and updated source-selection expectations. make check passes; new regressions failed before the fix.
@@ -57,3 +62,5 @@ Planning branches now select their working ticket copies for listings, checks, r
 - 2026-11-28T20:08:45Z daring-zinc-urchin: changed notes
 - 2026-11-28T20:14:21Z daring-zinc-urchin: changed summary
 - 2026-11-28T20:16:16Z daring-zinc-urchin doing → review
+- 2026-11-28T20:21:22Z intrepid-hazel-yellowhammer: changed notes
+- 2026-11-28T20:21:22Z intrepid-hazel-yellowhammer review → done
