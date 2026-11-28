@@ -1,6 +1,6 @@
 ---
 title: Allow `--human` to close `backlog`, `to-plan`, or `planning` tickets as `done` with `--summary`
-status: planning
+status: todo
 created: 2026-11-28
 ---
 
@@ -42,3 +42,4 @@ Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `unte
 - 2026-11-28T20:38:58Z witty-white-ibis planning → cold-read
 - 2026-11-28T20:40:37Z witty-white-ibis: changed description, acceptance criteria
 - 2026-11-28T20:40:37Z witty-white-ibis cold-read → planning
+- 2026-11-28T20:40:39Z witty-white-ibis planning → todo
