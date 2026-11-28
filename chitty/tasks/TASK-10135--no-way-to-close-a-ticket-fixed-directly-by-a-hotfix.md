@@ -1,6 +1,6 @@
 ---
 title: No way to close a ticket fixed directly by a hotfix
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: chitty
 
 - 2026-11-28T19:56:27Z witty-white-ibis → backlog
 - 2026-11-28T19:56:28Z witty-white-ibis: changed notes
+- 2026-11-28T20:38:01Z witty-white-ibis backlog → planning
