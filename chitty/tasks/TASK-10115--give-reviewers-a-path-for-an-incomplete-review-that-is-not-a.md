@@ -14,7 +14,10 @@ Suggested fix: in `chitty guide review`, say that the reviewer must finish the r
 
 Suggestion origin: circuitry
 
+Decided with the person, 2026-11-28: make this a guide-wording (`untestable`) ticket: in `chitty guide review`, not finishing a review is never a fail or a block; a reviewer that cannot continue leaves the ticket in `review`, changes nothing, and says why. No runner change.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:06Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:23:01Z mellow-pearl-adder: changed notes
