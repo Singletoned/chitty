@@ -16,7 +16,10 @@ Suggestion: in `chitty guide plan`, replace or sharpen "short, simple, and easy 
 
 Suggestion origin: circuitry
 
+Done on `hotfix/guide-wording` (combined with `TASK-10101`): replaced "short, simple, and easy for a human to read" in `src/chitty/roles/plan.md` with plain-English guidance naming the GOV.UK style guide, trimming nearby prose to keep the guide shorter.
+
 ## History
 
 - 2026-11-28T13:02:07Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:07Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:16:28Z upbeat-quartz-gannet: changed notes
