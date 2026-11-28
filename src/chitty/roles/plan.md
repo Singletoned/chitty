@@ -40,8 +40,9 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Plan one ticket at a time. Check every claim about code, commands, tests, or
   other tickets against the source as you write it; moving a ticket to `cold-read`
   or `todo` shows its `chitty check` warnings.
-- Start a fresh cheap-model reader with `chitty guide cold-read <ID>`, naming
-  what you doubt.
+- Run `chitty cold-read <ID> "<doubts>"` if `cold_read_command` is set; else
+  start a fresh cheap-model reader with `chitty guide cold-read <ID>` and your
+  doubts.
 - Cap cold reads at **1–2 rounds**: stop after one if it finds no blockers;
   re-read only after substantive edits. If round two still finds serious
   problems, simplify, narrow, or split.
