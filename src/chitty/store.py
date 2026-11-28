@@ -465,7 +465,7 @@ class Repo:
                     copies = self._working_ticket_files(task_id)
                 if not copies:
                     raise
-                conflict = str(error)
+                conflict = error.summary
             if not any(path.parent == directory for path, _ in copies):
                 continue
             source = self._parse_source_copy(task_id, ref, copies)
@@ -1569,7 +1569,9 @@ class Repo:
             tasks = [task for context in self.contexts() for task in self.tasks(context, "active")]
             for task in tasks:
                 if task.conflict is not None:
-                    raise SourceConflict(task.conflict)
+                    raise SourceConflict(
+                        task.conflict, f"resolve it before archiving (see `chitty show {task.id}`)"
+                    )
             changes = tuple(
                 self._archive(task.id) for task in tasks if task.task.frontmatter.status == "done"
             )
