@@ -17,10 +17,10 @@ check: ## lint, type-check and run the tests
 	uv run ruff format --check .
 	uv run ruff check --no-fix .
 	uv run pyright
-	TEST_TIER=check uv run pytest -q -n auto tests
+	TEST_TIER=check uv run pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-check-$$(git rev-parse --short HEAD).xml"
 
 test: ## run every test, drawing new random property-test examples
-	COVERAGE_ROOT=$(CURDIR) TEST_TIER=thorough uv run coverage run -m pytest -q -n auto tests
+	COVERAGE_ROOT=$(CURDIR) TEST_TIER=thorough uv run coverage run -m pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-thorough-$$(git rev-parse --short HEAD).xml"
 	uv run coverage combine -q
 	uv run coverage report
 	uv run coverage html -q -d tmp/coverage

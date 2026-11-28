@@ -18,7 +18,8 @@ rules, and parts are old: update it when a decision changes.
   tests fail, never skip, if prettier or mdformat is missing.
 - `make check` uses fixed examples (profile `check`) so it repeats; `make test`
   draws new random examples (profile `thorough`) to find new edge cases and
-  reports coverage, with HTML at `tmp/coverage/index.html`. A property test that
+  reports coverage, with HTML at `tmp/coverage/index.html`. Both save a JUnit XML
+  report to `.git/chitty/test-runs/` in the main checkout. A property test that
   fails is a real failure: fix it, do not rerun.
 - Do not add tests that only check that a guide or prompt contains a phrase;
   test the code that builds or serves guides instead.
