@@ -33,6 +33,10 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 - [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_each_role_guide_is_refused` (or a sibling test in the same class), under `workflow = "tickets"`, `chitty guide plan` exits 0 with the same text as `guide("plan", directory=self.root, workflow="runner")` and `chitty guide plan TASK-1` exits 1 with `does not take a ticket ID`; `chitty guide cold-read` exits 0 with the same text as under `"runner"`, while `chitty guide cold-read <ID>` exits 0 (with the `"Work only on Chitty ticket <ID>."` prefix) for a `cold-read` ticket and exits 1 for a `todo` ticket; every runner-only role in `ROLE_NAMES`, with or without a ticket ID, still exits 1 with `chitty guide <role> needs workflow = "runner" in the Chitty config`. Fails without the change.
 - [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_general_guide_and_help`, under `workflow = "tickets"`, `chitty guide --help` exits 0, includes `chitty guide`, `chitty guide plan`, and `chitty guide cold-read TASK-12`, and does not mention any runner-only role (`work`, `review`, `repair`, `setup`, `rebase`). Fails without the change. Regression tests: `tests/test_guide_workflow.py::TestRoleGuidesRunnerCompatibility::test_runner_guides` and `tests/test_guide_cold_read.py::TestColdReadGuide` pass unchanged. `make check` passes.
 
+## Plan
+
+Add exhaustive workflow and CLI tests first and confirm they fail; allow the two planning guides in tickets workflow, update help and design note, then format, run checks and hand off.
+
 ## History
 
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
@@ -44,3 +48,4 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 - 2026-11-28T19:34:54Z witty-white-ibis cold-read → planning
 - 2026-11-28T19:34:56Z witty-white-ibis planning → todo
 - 2026-11-28T21:12:11Z witty-indigo-eel todo → doing
+- 2026-11-28T21:14:40Z witty-indigo-eel: wrote the plan
