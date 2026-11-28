@@ -1,6 +1,6 @@
 ---
 title: Remove the `parent` field from ticket files
-status: todo
+status: doing
 labels:
   - needs-minor
 depends_on:
@@ -39,3 +39,4 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 - 2026-11-27T11:33:00Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:10Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-A2GEFR
+- 2026-11-28T09:57:05Z nimble-pearl-otter todo → doing
