@@ -1,6 +1,6 @@
 ---
 title: Mentioned-ticket check on `edit -s todo` shows stale status from main
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ In echonomicon, while planning on a `plan/` worktree, `chitty edit TASK-253 -s t
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Duplicate of `TASK-10095`.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:09Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:34Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:34Z mellow-pearl-adder backlog → dropped
