@@ -1,6 +1,6 @@
 ---
 title: After `TASK-10078`, check a ticket linking two provisional candidates skips both
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ Found by a Pi/Terra cold read of `TASK-10078` (2026-11-27) while it was already 
 
 Suggestion origin: chitty
 
+## Summary
+
+Already handled: `Repo._blocking_links` in `src/chitty/store.py` calls `blocking_link` in a loop, removing each found link from the mapping, so every linked provisional ticket is reported, not only the first.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:08Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:16:10Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:16:10Z mellow-pearl-adder backlog → dropped
