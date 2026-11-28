@@ -469,6 +469,17 @@ def registered_projects() -> list[str]:
     return sorted(path.name for path in base.iterdir() if path.is_dir()) if base.exists() else []
 
 
+def check_project_owner(project: str, root: Path) -> None:
+    """Refuse a live, unrelated owner without changing the registration."""
+    owner = inbox_path(project) / "repo"
+    current = owner.read_text().strip() if owner.exists() else ""
+    if current and Path(current).is_dir() and current != str(root.resolve()):
+        if not _same_git_repository(Path(current), root):
+            raise ChittyError(
+                f"project {project!r} is registered to {current}; choose explicit project = name"
+            )
+
+
 def register_project(project: str, root: Path | None) -> Path:
     """Claim a project inbox name, refusing ownership by another repository."""
     directory = inbox_path(project)
@@ -482,7 +493,9 @@ def register_project(project: str, root: Path | None) -> Path:
             file=sys.stderr,
         )
         current = ""
-    if current and current != resolved and not _same_git_repository(Path(current), root):
+    if root is not None:
+        check_project_owner(project, root)
+    elif current:
         raise ChittyError(
             f"project {project!r} is registered to {current}; choose explicit project = name"
         )

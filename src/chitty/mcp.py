@@ -16,7 +16,7 @@ from chitty.check import check as check_repo
 from chitty.check import fix as fix_repo
 from chitty.config import configured_workflow, find_root, search_root
 from chitty.errors import ChittyError
-from chitty.inbox import list_waiting
+from chitty.inbox import list_waiting, suggestion_id, withdraw as withdraw_suggestion
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import DEFAULT_LIST_STATUSES, STATUSES
@@ -109,13 +109,22 @@ def inbox(pull: bool = False) -> list[dict[str, object]] | list[str]:
 @_tool("suggest", "Send a suggestion to a project's machine-local inbox.")
 def suggest(
     project: str,
-    title: str,
+    title: str | None = None,
     description: str | None = None,
     task: str | None = None,
     create: bool = False,
     observation: bool = False,
+    withdraw: str | None = None,
 ) -> str:
-    return str(send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation))
+    if withdraw is not None:
+        if any(value is not None for value in (title, description, task)) or create or observation:
+            raise ChittyError("withdraw cannot be combined with suggestion options or title")
+        path = withdraw_suggestion(project, withdraw)
+        return f"withdrew {suggestion_id(path)} {path}"
+    if title is None:
+        raise ChittyError("missing title")
+    path = send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation)
+    return f"{suggestion_id(path)}  {path}"
 
 
 @_tool("add", "Create a task with status todo in this repository.")

@@ -23,6 +23,26 @@ def call(name: str, **arguments: Any) -> Any:
 
 
 class TestMcp(CliTestCase):
+    def test_suggest_withdraw(self):
+        self.run_cli("init")
+        sent = call("suggest", project=self.root.name, title="Waiting")
+        ident, path = sent.split("  ")
+        self.assertEqual(call("inbox")[0]["id"], ident)
+        for kwargs in (
+            {"title": ""},
+            {"description": ""},
+            {"task": ""},
+            {"create": True},
+            {"observation": True},
+        ):
+            with self.assertRaises(ToolError):
+                call("suggest", project=self.root.name, withdraw=ident, **kwargs)
+        self.assertEqual(
+            call("suggest", project=self.root.name, withdraw=ident), f"withdrew {ident} {path}"
+        )
+        with self.assertRaises(ToolError):
+            call("suggest", project=self.root.name)
+
     def test_status_literal_matches_model(self):
         self.assertEqual(get_args(Status), STATUSES)
 
