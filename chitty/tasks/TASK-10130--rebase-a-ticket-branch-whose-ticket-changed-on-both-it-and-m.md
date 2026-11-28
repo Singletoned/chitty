@@ -1,6 +1,6 @@
 ---
 title: Rebase a ticket branch whose ticket changed on both it and `main`, when Git can do it alone
-status: todo
+status: to-plan
 labels:
   - bug
 created: 2026-11-28
@@ -26,6 +26,10 @@ Out of scope: agent help with conflicts (follow-up), "diverged refs" conflicts, 
 - [ ] Same file: when the two edits touch the same line, the call leaves `task-1` at its old tip with no rebase in progress and prints `not rebased TASK-1: rebase onto main conflicts in` on stderr; with a held run lock or uncommitted changes in the worktree it rebases nothing and prints the matching reason.
 - [ ] Regression tests: `tests/test_run_removes_merged_branches.py`, `tests/test_run_work_rebases.py` and `tests/test_property_listing_conflicts.py` pass.
 
+## Notes
+
+Back to planning 2026-11-28: the person asked why the work agent does not resolve the conflict as part of its work instead of a separate pre-selection rebase. Replan around that.
+
 ## History
 
 - 2026-11-28T13:02:10Z mellow-pearl-adder → backlog
@@ -38,3 +42,5 @@ Out of scope: agent help with conflicts (follow-up), "diverged refs" conflicts, 
 - 2026-11-28T20:03:24Z mellow-pearl-adder: changed title, description, acceptance criteria
 - 2026-11-28T20:03:26Z mellow-pearl-adder: changed acceptance criteria
 - 2026-11-28T20:03:26Z mellow-pearl-adder planning → todo
+- 2026-11-28T20:22:34Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:22:34Z mellow-pearl-adder todo → to-plan
