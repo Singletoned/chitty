@@ -34,6 +34,10 @@ Update source-selection and runner regression tests first and confirm failures; 
 
 Regression tests confirmed against unfixed behavior: source property, listing/next/show, and both doing and todo ticket rebase cases all failed as expected.
 
+## Summary
+
+Local ticket branches remain authoritative when both branch and main changed the ticket; remote and diverged conflicts remain errors. Clean worktrees hand ticket and code rebase conflicts to work agents, including todo tickets. Updated regression coverage and existing conflict fixtures. make check passed (1425 tests); new regression cases failed before the fix.
+
 ## History
 
 - 2026-11-28T13:02:10Z mellow-pearl-adder → backlog
@@ -62,3 +66,4 @@ Regression tests confirmed against unfixed behavior: source property, listing/ne
 - 2026-11-28T22:18:11Z quick-coral-eel todo → doing
 - 2026-11-28T22:20:26Z quick-coral-eel: wrote the plan
 - 2026-11-28T22:20:57Z quick-coral-eel: changed notes
+- 2026-11-28T22:28:24Z quick-coral-eel: changed summary
