@@ -16,6 +16,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal
 
+import yaml
 from pydantic import ValidationError
 
 from chitty import commands, formatter, git, ids, locks
@@ -49,7 +50,10 @@ from chitty.model import (
     PLAN,
     SUMMARY,
     FieldValue,
+    Frontmatter,
     Task,
+    _render_field,  # pyright: ignore[reportPrivateUsage]
+    _StringLoader,  # pyright: ignore[reportPrivateUsage]
     TaskError,
     claim_refusal,
     new_task,
@@ -2397,6 +2401,26 @@ def _managed_agents(existing: str, agents: Path, workflow: str) -> str:
     return (existing.rstrip("\n") + "\n\n" if existing.strip() else "") + rendered
 
 
+def parent_to_label(text: str) -> str:
+    """Move a legacy parent into an epic label without parsing the legacy field."""
+    opening, frontmatter, body = text.split("---\n", 2)
+    data: dict[str, Any] = yaml.load(frontmatter, Loader=_StringLoader)
+    if "parent" not in data:
+        return text
+    parent = data.pop("parent")
+    labels = data.setdefault("labels", [])
+    label = f"epic:{parent}"
+    if label not in labels:
+        labels.append(label)
+    validated = Frontmatter.model_validate(data)
+    rendered = validated.model_dump(exclude_unset=True)
+    fields = "".join(
+        line for key, value in rendered.items() if value is not None
+        for line in _render_field(key, value)
+    )
+    return f"{opening}---\n{fields}---\n{body}"
+
+
 def init_repo(
     directory: Path, enable_autocommit: bool, commit_message: str | None
 ) -> list[Path]:
@@ -2466,6 +2490,18 @@ def init_repo(
             updated = _add_missing_settings(
                 text, settings, source == pyproject_path, _default_project(directory.name), workflow=config.workflow
             )
+            repo = Repo(directory, config)
+            for context in repo.contexts():
+                for archived in (False, True):
+                    for path, problem in scan(context, archived, allow_any_prefix=True):
+                        if problem:
+                            raise ChittyError(f"{path}: {problem}")
+                        original = path.read_text()
+                        migrated = parent_to_label(original)
+                        if migrated != original:
+                            originals.setdefault(path, _file_state(path))
+                            path.write_text(migrated)
+                            written.append(path)
             recorded_version = settings.get("chitty_version")
             if recorded_version != CHITTY_VERSION:
                 if recorded_version is None or version_key(recorded_version) <= version_key(
@@ -2478,11 +2514,12 @@ def init_repo(
                                 raise ChittyError(f"{path}: {problem}")
                             task = parse(path.read_text())
                             if task.frontmatter.status == "planning":
-                                originals[path] = _file_state(path)
+                                originals.setdefault(path, _file_state(path))
                                 task = task.with_field("status", "to-plan").with_field("owner", None)
                                 task = task.with_history(datetime.now(UTC), "chitty", "planning", "to-plan")
                                 path.write_text(task.render())
-                                written.append(path)
+                                if path not in written:
+                                    written.append(path)
                 updated = add_runner_workflow(
                     updated,
                     recorded_version if isinstance(recorded_version, str) else None,

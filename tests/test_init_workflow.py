@@ -15,10 +15,12 @@ from chitty import store as store_module
 from chitty.cli import cli
 from chitty.config import resolve_workflow
 from chitty.errors import ChittyError
+from chitty.ids import TaskId
 from chitty.model import new_task, parse
 from chitty.store import add_runner_workflow, init_repo
 from tests import examples
 from tests.support import CONFIG, RepoTestCase
+from tests.ticket_strategies import ticket_texts
 
 VERSIONS = st.one_of(
     st.sampled_from(("0.4.2", "0.5.0", "0.5.0.0", "0.5.1", "0.6", "0.10.0")),
@@ -200,6 +202,30 @@ class TestAddRunnerWorkflow(RepoTestCase):
         self.assertEqual(tomllib.loads(result)["workflow"], "runner")
 
 
+class TestParentMigration(RepoTestCase):
+    @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans())
+    def test_parent_to_label_property(self, text, already_labelled):
+        task = parse(text)
+        parent = task.frontmatter.parent
+        if parent and already_labelled:
+            label = f"epic:{parent}"
+            labels = task.frontmatter.labels
+            text = task.with_field("labels", [*labels, label]).render()
+            task = parse(text)
+        result = store_module.parent_to_label(text)
+        if parent is None:
+            self.assertEqual(result, text)
+        else:
+            migrated = parse(result)
+            expected = list(task.frontmatter.labels)
+            if f"epic:{parent}" not in expected:
+                expected.append(f"epic:{parent}")
+            self.assertEqual(migrated.frontmatter.labels, expected)
+            self.assertNotIn("parent:", result.split("---\n", 2)[1])
+            self.assertEqual(result.split("---\n", 2)[2], text.split("---\n", 2)[2])
+        self.assertEqual(store_module.parent_to_label(result), result)
+
+
 class TestSharedPlanningUpgrade(RepoTestCase):
     def setUp(self):
         super().setUp()
@@ -250,6 +276,32 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         before = self.planning.read_bytes(), self.git("rev-parse", "HEAD")
         self.assertEqual(init_repo(self.root, False, "chitty: upgrade repository setup"), [])
         self.assertEqual((self.planning.read_bytes(), self.git("rev-parse", "HEAD")), before)
+
+    def test_current_version_migrates_parents_in_active_and_archive(self):
+        for path in (self.planning, self.archived):
+            path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
+        self.commit_version(config_module.CHITTY_VERSION)
+        untouched = self.todo.read_bytes()
+        written = init_repo(self.root, False, "chitty: upgrade repository setup")
+        for path in (self.planning, self.archived):
+            task = parse(path.read_text())
+            self.assertIsNone(task.frontmatter.parent)
+            self.assertEqual(task.frontmatter.labels, ["epic:TASK-1"])
+            self.assertIn(path, written)
+        self.assertEqual(self.todo.read_bytes(), untouched)
+
+    def test_failed_upgrade_restores_before_both_migrations(self):
+        self.planning.write_text(
+            self.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
+        )
+        self.commit_version("0.7.1")
+        before = self.planning.read_bytes()
+        with (
+            mock.patch.object(store_module.git, "commit", side_effect=RuntimeError("failed")),
+            self.assertRaisesRegex(RuntimeError, "failed"),
+        ):
+            init_repo(self.root, False, "chitty: upgrade repository setup")
+        self.assertEqual(self.planning.read_bytes(), before)
 
     def test_current_version_does_not_migrate(self):
         self.commit_version(config_module.CHITTY_VERSION)
