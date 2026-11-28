@@ -24,9 +24,9 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 
 ## Acceptance Criteria
 
-- [ ] `chitty add`, `edit` and `list` refuse `--parent` as an unknown option, and `chitty show` of a ticket that has a child prints no children line, shown by tests in `tests/test_cli.py` that fail before the change (record both runs in a note)
-- [ ] The `add`, `edit` and `list` MCP tool schemas have no `parent` property, shown by a test in `tests/test_mcp.py` (using `create_server(...).list_tools()`) that fails before the change
-- [ ] Regression tests: the remaining tests pass, including the copy-selection tests in `tests/test_show_authoritative_children.py` rewritten without children; `make check` passes
+- [x] `chitty add`, `edit` and `list` refuse `--parent` as an unknown option, and `chitty show` of a ticket that has a child prints no children line, shown by tests in `tests/test_cli.py` that fail before the change (record both runs in a note)
+- [x] The `add`, `edit` and `list` MCP tool schemas have no `parent` property, shown by a test in `tests/test_mcp.py` (using `create_server(...).list_tools()`) that fails before the change
+- [x] Regression tests: the remaining tests pass, including the copy-selection tests in `tests/test_show_authoritative_children.py` rewritten without children; `make check` passes
 
 ## Plan
 
@@ -37,6 +37,10 @@ Remove parent from CLI and MCP inputs and child display, retaining legacy model 
 Before implementation, focused CLI tests failed because all three options were accepted and show printed children; the MCP schema test failed for all three tools because parent was present.
 
 After implementation, focused CLI and MCP tests pass: 2 passed, 6 subtests passed.
+
+## Summary
+
+Removed parent grouping inputs and child display; preserved legacy parent integrity and renumbering. Updated guidance and tests; make check passes (1397 tests).
 
 ## History
 
@@ -51,3 +55,4 @@ After implementation, focused CLI and MCP tests pass: 2 passed, 6 subtests passe
 - 2026-11-28T09:43:03Z honest-white-adder: wrote the plan
 - 2026-11-28T09:43:43Z honest-white-adder: changed notes
 - 2026-11-28T09:44:00Z honest-white-adder: changed notes
+- 2026-11-28T09:47:37Z honest-white-adder: changed summary; ticked acceptance criteria
