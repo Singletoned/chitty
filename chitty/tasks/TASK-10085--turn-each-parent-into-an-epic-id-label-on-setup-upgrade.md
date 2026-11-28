@@ -1,6 +1,6 @@
 ---
 title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
-status: doing
+status: review
 labels:
   - needs-minor
 created: 2026-11-27
@@ -71,3 +71,4 @@ Migrates legacy parent fields to epic labels on setup upgrade, including delimit
 - 2026-11-28T01:41:20Z witty-teal-crane: wrote the plan
 - 2026-11-28T01:41:37Z witty-teal-crane: changed notes
 - 2026-11-28T01:43:34Z witty-teal-crane: changed notes, summary
+- 2026-11-28T01:45:17Z witty-teal-crane doing → review
