@@ -1,7 +1,8 @@
 import unicodedata
 import unittest
 
-from chitty.model import PRIORITY_GLYPHS, STATUS_GLYPHS
+from chitty.config import RepoConfig, split_priority
+from chitty.model import STATUS_GLYPHS
 from chitty.selection import (
     BLOCKER_GLYPH,
     BROKEN_DEPENDENCY_GLYPH,
@@ -17,7 +18,7 @@ class TestListGlyphs(unittest.TestCase):
     def test_glyphs_are_single_wide_characters(self):
         for glyph in (
             *STATUS_GLYPHS.values(),
-            *PRIORITY_GLYPHS.values(),
+            *(split_priority(entry)[0] for entry in RepoConfig.model_fields["priorities"].default),
             BLOCKER_GLYPH,
             BROKEN_DEPENDENCY_GLYPH,
             DEPENDENCY_GLYPH,

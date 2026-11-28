@@ -74,7 +74,6 @@ STATUS_LABELS = {
 }
 PRIORITIES = ("low", "medium", "high")
 DIFFICULTIES = ("low", "medium", "high")
-PRIORITY_GLYPHS = {"high": "⏫", "medium": "➖", "low": "⏬", None: ""}
 FIELD_ORDER = (
     "title",
     "status",

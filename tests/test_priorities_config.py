@@ -130,7 +130,7 @@ class CustomPriorityTests(RepoTestCase):
         high = next(line for line in result.output.splitlines() if "TASK-5" in line)
         for glyph in ("⏫", "➖", "⏬"):
             self.assertNotIn(glyph, now)
-        self.assertIn("⏫", high)
+        self.assertNotIn("⏫", high)
         result = self.runner.invoke(cli, ["next", "--mode", "work"], catch_exceptions=False)
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(result.stdout, "work TASK-4\n")
