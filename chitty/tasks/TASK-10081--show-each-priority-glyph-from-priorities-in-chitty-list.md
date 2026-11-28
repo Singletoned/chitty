@@ -1,6 +1,6 @@
 ---
 title: Show each priority glyph from `priorities` in `chitty list`
-status: doing
+status: review
 depends_on:
   - TASK-633
 parent: TASK-607
@@ -54,3 +54,4 @@ List now displays configured priority glyphs and leaves unset, glyphless and unc
 - 2026-11-28T01:14:07Z daring-ebony-adder: wrote the plan
 - 2026-11-28T01:14:31Z daring-ebony-adder: changed notes
 - 2026-11-28T01:16:38Z daring-ebony-adder: changed notes, summary
+- 2026-11-28T01:18:25Z daring-ebony-adder doing → review
