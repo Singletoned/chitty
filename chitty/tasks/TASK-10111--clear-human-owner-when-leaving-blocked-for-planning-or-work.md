@@ -1,6 +1,6 @@
 ---
 title: Clear `human` owner when leaving `blocked` for planning or work
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -31,8 +31,8 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_check_edit.py::TestCheckEdit::test_unblocking_clears_human_owner`, a Hypothesis property test of `check_edit` draws `previous_status` from `chitty.model.STATUSES` excluding `doing` and `review`, `new_status` from `None` and `chitty.model.STATUSES`, `current_owner` from `None`, `"human"`, `"untestable"`, and `"agent"`, and `edit_owner` from `None`, `""`, `"human"`, and `"agent"`, with `note` set so `blocked` transitions are valid. Assert independently of `UNBLOCK_CLEAR_OWNER_STATUSES` that `result.owner` is `""` when `previous_status == "blocked"`, `current_owner == "human"`, `edit_owner is None`, and `new_status` is one of `"backlog"`, `"to-plan"`, `"planning"`, `"cold-read"`, `"todo"`, or `"doing"`, and equals `edit_owner` otherwise; include an `@example` for `("blocked", "cold-read", "human", None)`. Fails without the change.
-- [ ] In `tests/test_cli.py::TestReviewStatus::test_unblocking_escalated_ticket_clears_human_owner`, escalating a ticket through three `self.fail_review` calls and moving it `blocked` → `cold-read` → `planning` → `todo` with `chitty edit` leaves `owner` as `None` in `chitty show --json`, while moving a `blocked` ticket with `owner: human` using `-s todo --owner human` keeps `owner` as `"human"`. Fails without the change. Regression tests: `tests/test_cli.py::TestReviewStatus::test_third_failed_review_escalates_to_a_human` and `tests/test_cli.py::TestReviewStatus::test_third_planning_return_reports_escalation` pass unchanged. `make check` passes.
+- [x] In `tests/test_check_edit.py::TestCheckEdit::test_unblocking_clears_human_owner`, a Hypothesis property test of `check_edit` draws `previous_status` from `chitty.model.STATUSES` excluding `doing` and `review`, `new_status` from `None` and `chitty.model.STATUSES`, `current_owner` from `None`, `"human"`, `"untestable"`, and `"agent"`, and `edit_owner` from `None`, `""`, `"human"`, and `"agent"`, with `note` set so `blocked` transitions are valid. Assert independently of `UNBLOCK_CLEAR_OWNER_STATUSES` that `result.owner` is `""` when `previous_status == "blocked"`, `current_owner == "human"`, `edit_owner is None`, and `new_status` is one of `"backlog"`, `"to-plan"`, `"planning"`, `"cold-read"`, `"todo"`, or `"doing"`, and equals `edit_owner` otherwise; include an `@example` for `("blocked", "cold-read", "human", None)`. Fails without the change.
+- [x] In `tests/test_cli.py::TestReviewStatus::test_unblocking_escalated_ticket_clears_human_owner`, escalating a ticket through three `self.fail_review` calls and moving it `blocked` → `cold-read` → `planning` → `todo` with `chitty edit` leaves `owner` as `None` in `chitty show --json`, while moving a `blocked` ticket with `owner: human` using `-s todo --owner human` keeps `owner` as `"human"`. Fails without the change. Regression tests: `tests/test_cli.py::TestReviewStatus::test_third_failed_review_escalates_to_a_human` and `tests/test_cli.py::TestReviewStatus::test_third_planning_return_reports_escalation` pass unchanged. `make check` passes.
 
 ## Plan
 
@@ -41,6 +41,10 @@ Add property and CLI regression tests, verify they fail before the fix, then cle
 ## Notes
 
 Before the fix, both new tests failed: check_edit retained None instead of clearing the owner, and the CLI retained human after the planning transitions.
+
+Reviewed: implementation and complete diff meet the criteria.
+1: pass - property test passes in make check; on merge-base with branch tests applied, pytest test_unblocking_clears_human_owner fails with None != '' for the explicit blocked-to-cold-read example.
+2: pass - make check passes (1404 tests), including both unchanged escalation regression tests and the CLI test; on merge-base with branch tests applied, pytest test_unblocking_escalated_ticket_clears_human_owner fails with 'human' is not None.
 
 ## Summary
 
@@ -61,3 +65,5 @@ Clear implicit human ownership when moving blocked tickets back to planning or w
 - 2026-11-28T19:34:10Z jolly-russet-toad: changed notes
 - 2026-11-28T19:36:23Z jolly-russet-toad: changed summary
 - 2026-11-28T19:38:15Z jolly-russet-toad doing → review
+- 2026-11-28T19:43:22Z brisk-hazel-gannet: changed notes; ticked acceptance criteria
+- 2026-11-28T19:43:22Z brisk-hazel-gannet review → done
