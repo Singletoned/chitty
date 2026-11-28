@@ -39,6 +39,8 @@ Add failing migration and import tests, then remove legacy model and reference h
 
 Before implementation, the focused migration test failed because parsing accepted parent; the focused import test failed because the epic label was missing.
 
+After implementation, the focused migration and import tests both pass. The migration assertion uses ChittyError, the actual parse exception type.
+
 ## History
 
 - 2026-11-27T11:30:34Z mellow-umber-urchin → planning
@@ -50,3 +52,4 @@ Before implementation, the focused migration test failed because parsing accepte
 - 2026-11-28T09:57:05Z nimble-pearl-otter todo → doing
 - 2026-11-28T09:59:07Z nimble-pearl-otter: wrote the plan
 - 2026-11-28T09:59:33Z nimble-pearl-otter: changed notes
+- 2026-11-28T10:00:28Z nimble-pearl-otter: changed notes
