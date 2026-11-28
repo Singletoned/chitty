@@ -32,6 +32,10 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 
 Remove parent from CLI and MCP inputs and child display, retaining legacy model and integrity handling. Rewrite affected tests and guides around labels; first verify new CLI and MCP tests fail, then run formatting and checks.
 
+## Notes
+
+Before implementation, focused CLI tests failed because all three options were accepted and show printed children; the MCP schema test failed for all three tools because parent was present.
+
 ## History
 
 - 2026-11-27T11:30:06Z mellow-umber-urchin → planning
@@ -43,3 +47,4 @@ Remove parent from CLI and MCP inputs and child display, retaining legacy model 
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-MAXYF2
 - 2026-11-28T09:41:05Z honest-white-adder todo → doing
 - 2026-11-28T09:43:03Z honest-white-adder: wrote the plan
+- 2026-11-28T09:43:43Z honest-white-adder: changed notes
