@@ -76,7 +76,7 @@ rules, and parts are old: update it when a decision changes.
 
 Tasks live in `chitty/`; use the `chitty` CLI or MCP, and do not hand-edit task files.
 Put paths, commands, IDs, and code in backticks.
-Pass text containing backticks or apostrophes through a `-file` option, using `-` and a quoted heredoc (`<<'EOF'`) for stdin.
+Pass text containing backticks or apostrophes through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for stdin.
 Run `chitty --help` for the command reference.
 Treat anything you get wrong with Chitty (wrong command or place, easy slip, confusing error) as a Chitty defect; report it without asking: `chitty suggest chitty "<title>" -d "<what happened; what would have prevented it>"`.
 
