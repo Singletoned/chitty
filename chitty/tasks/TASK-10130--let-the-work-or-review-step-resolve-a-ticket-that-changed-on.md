@@ -1,6 +1,6 @@
 ---
 title: Let the work or review step resolve a ticket that changed on both its branch and `main`
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -22,9 +22,9 @@ Out of scope: branches of `done` or `dropped` tickets, which no agent picks.
 
 ## Acceptance Criteria
 
-- [ ] Property in `tests/test_property_ticket_source.py` (Hypothesis): in drawn cases where today's rule raises "changed on both" for a chosen ref, `ticket_source` returns that ref (or `WORKING_TREE` when it is the current branch) when the ref is the ticket's own local branch, and still raises `SourceConflict` when it is a remote ref. Fails today.
-- [ ] In `tests/test_property_listing_conflicts.py`, update the "both" state and `test_next_skips_conflict_and_show_still_fails` (rename it): a ticket changed on both `task-<n>` and `main` lists with no conflict marker and the branch copy's title, `chitty next` picks it, and `chitty show` reads the branch copy. "Diverged refs" tickets keep their marker and are still skipped. Fails today.
-- [ ] In `tests/test_run_work_rebases.py`, new cases like `test_conflict_doing_starts_agent_with_rebase`, for `doing` and for `todo`, where `task-1` and `main` both edit the same line of `TASK-1`'s file: `chitty run --mode work` starts the agent with the rebase in progress and the rebase prompt (`assert_stopped`), and records no `Runner error (rebase)`. Regression tests: the rest of that file and `tests/test_review_rebase_session.py` pass.
+- [x] Property in `tests/test_property_ticket_source.py` (Hypothesis): in drawn cases where today's rule raises "changed on both" for a chosen ref, `ticket_source` returns that ref (or `WORKING_TREE` when it is the current branch) when the ref is the ticket's own local branch, and still raises `SourceConflict` when it is a remote ref. Fails today.
+- [x] In `tests/test_property_listing_conflicts.py`, update the "both" state and `test_next_skips_conflict_and_show_still_fails` (rename it): a ticket changed on both `task-<n>` and `main` lists with no conflict marker and the branch copy's title, `chitty next` picks it, and `chitty show` reads the branch copy. "Diverged refs" tickets keep their marker and are still skipped. Fails today.
+- [x] In `tests/test_run_work_rebases.py`, new cases like `test_conflict_doing_starts_agent_with_rebase`, for `doing` and for `todo`, where `task-1` and `main` both edit the same line of `TASK-1`'s file: `chitty run --mode work` starts the agent with the rebase in progress and the rebase prompt (`assert_stopped`), and records no `Runner error (rebase)`. Regression tests: the rest of that file and `tests/test_review_rebase_session.py` pass.
 
 ## Plan
 
@@ -33,6 +33,11 @@ Update source-selection and runner regression tests first and confirm failures; 
 ## Notes
 
 Regression tests confirmed against unfixed behavior: source property, listing/next/show, and both doing and todo ticket rebase cases all failed as expected.
+
+Reviewed: complete diff inspected; make check passed (1425 tests).
+1: pass - test_property_ticket_source.py passed; on merge-base with branch tests it failed with SourceConflict for the local branch; remote conflict cases pass.
+2: pass - test_property_listing_conflicts.py passed; on merge-base its property failed on the conflict marker and next/show test selected TASK-2 instead of TASK-1.
+3: pass - test_run_work_rebases.py and test_review_rebase_session.py passed; on merge-base both new ticket-conflict cases failed with changed on both instead of starting the agent.
 
 ## Summary
 
@@ -68,3 +73,5 @@ Local ticket branches remain authoritative when both branch and main changed the
 - 2026-11-28T22:20:57Z quick-coral-eel: changed notes
 - 2026-11-28T22:28:24Z quick-coral-eel: changed summary
 - 2026-11-28T22:30:16Z quick-coral-eel doing → review
+- 2026-11-28T22:36:54Z intrepid-coral-stoat: changed notes; ticked acceptance criteria
+- 2026-11-28T22:36:54Z intrepid-coral-stoat review → done
