@@ -1,6 +1,6 @@
 ---
 title: Repository upgrade conflicts with every open ticket branch
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -20,3 +20,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-28T13:02:10Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:10Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:02:07Z mellow-pearl-adder backlog → planning
