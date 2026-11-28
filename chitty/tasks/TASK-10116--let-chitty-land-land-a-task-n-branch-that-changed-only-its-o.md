@@ -22,6 +22,10 @@ Otherwise it raises `ChittyError` naming the other paths or the errors, aborts, 
 - [ ] In `tests/test_land.py`: in a `task-1` worktree whose branch only moved `TASK-1` to `to-plan` with a note, `chitty land` puts that change on `main` as one commit, after which `chitty edit TASK-1 -s planning` in the main checkout succeeds; the same holds when the branch also retitled `TASK-1` (its file renamed). Fails today.
 - [ ] Same file: on a `task-1` branch whose change also touches `TASK-2`'s file, a non-ticket file, or leaves `TASK-1`'s file with a `chitty check` error, `chitty land` exits non-zero naming the problem and `main` is unchanged; each case beside a passing `task-1` land in the same test, so the refusal comes from the guard.
 
+## Plan
+
+Add CLI-level landing tests for ticket branches and refusal cases, demonstrate the existing failure, then extend landing to validate all changed paths and check the current ticket after rebasing. Keep planning-branch behavior unchanged, format, and run the full checks.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
@@ -42,3 +46,4 @@ Otherwise it raises `ChittyError` naming the other paths or the errors, aborts, 
 - 2026-11-28T21:23:06Z mellow-pearl-adder: changed acceptance criteria
 - 2026-11-28T21:23:12Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:29:27Z mellow-indigo-vole todo → doing
+- 2026-11-28T21:32:29Z mellow-indigo-vole: wrote the plan
