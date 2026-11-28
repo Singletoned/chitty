@@ -1,6 +1,6 @@
 ---
 title: "`renumber` misses references to a ticket from tickets renumbered earlier in the same run"
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ In circuitry on 2026-11-27, I renumbered three provisional tickets in order: K7F
 
 Suggestion origin: circuitry
 
+## Summary
+
+Duplicate of `TASK-10109`.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:02Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:38Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:38Z mellow-pearl-adder backlog → dropped
