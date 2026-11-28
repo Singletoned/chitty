@@ -1,6 +1,6 @@
 ---
 title: Accept the `dropped` status through MCP
-status: review
+status: done
 depends_on:
   - TASK-599
   - TASK-652
@@ -30,8 +30,8 @@ Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_mcp.py` adds the `Status` sync check (`typing.get_args(Status) == STATUSES`) and the MCP `edit`, `list`, and `add` cases for `status="dropped"` described above; every new test fails before the `Status` change and passes after it
-- [ ] Regression tests: existing tests in `tests/test_mcp.py` and `make check` pass
+- [x] `tests/test_mcp.py` adds the `Status` sync check (`typing.get_args(Status) == STATUSES`) and the MCP `edit`, `list`, and `add` cases for `status="dropped"` described above; every new test fails before the `Status` change and passes after it
+- [x] Regression tests: existing tests in `tests/test_mcp.py` and `make check` pass
 
 ## Plan
 
@@ -40,6 +40,10 @@ Add focused MCP status synchronization and dropped-status passthrough tests, ver
 ## Notes
 
 Before the fix, all five new tests failed: the status literal differed and MCP validation rejected dropped; after correcting the add test setup, it too failed on schema validation. After the fix, all 23 MCP tests pass.
+
+Reviewed:
+1: pass - The five new MCP tests pass; applying the test diff to merge-base f0429273a and running pytest on those tests produced 5 failures: status tuple mismatch and dropped rejected by MCP validation.
+2: pass - .venv/bin/python -m pytest -q tests/test_mcp.py: 23 passed; make check: 1384 passed, 745 subtests passed.
 
 ## Summary
 
@@ -59,3 +63,5 @@ Added dropped to the MCP status schema and covered synchronization, edit, list a
 - 2026-11-28T00:14:30Z honest-ebony-vole: changed notes
 - 2026-11-28T00:16:17Z honest-ebony-vole: changed summary
 - 2026-11-28T00:17:59Z honest-ebony-vole doing → review
+- 2026-11-28T00:22:51Z lively-ebony-badger: changed notes; ticked acceptance criteria
+- 2026-11-28T00:22:51Z lively-ebony-badger review → done
