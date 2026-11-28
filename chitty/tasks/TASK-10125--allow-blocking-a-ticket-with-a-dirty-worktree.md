@@ -1,6 +1,6 @@
 ---
 title: Allow blocking a ticket with a dirty worktree
-status: cold-read
+status: todo
 created: 2026-11-28
 ---
 
@@ -40,3 +40,4 @@ Relaxing the dirty-worktree check for `doing` → `review` or any status other t
 - 2026-11-28T19:43:26Z witty-white-ibis backlog → planning
 - 2026-11-28T19:44:12Z witty-white-ibis: replaced notes; changed description, acceptance criteria
 - 2026-11-28T19:44:12Z witty-white-ibis planning → cold-read
+- 2026-11-28T19:45:37Z witty-white-ibis cold-read → todo
