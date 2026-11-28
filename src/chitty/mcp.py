@@ -21,6 +21,7 @@ from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import DEFAULT_LIST_STATUSES, STATUSES
 from chitty.store import (
+    Change,
     Edit,
     Repo,
     matches,
@@ -91,6 +92,13 @@ def create_server(start_dir: Path) -> MCPServer:
 
 def _repo() -> Repo:
     return Repo.open(find_root(Path.cwd()))
+
+
+def _change_result(change: Change) -> dict[str, Any]:
+    result = change.task.as_dict()
+    if change.warnings:
+        result["warnings"] = list(change.warnings)
+    return result
 
 
 @_tool("whoami", "Return the stable name Chitty uses for this actor.")
@@ -251,17 +259,13 @@ def edit(
         summary=summary,
         override_review_independence=override_review_independence,
     )
-    change = repo.edit_current(repo.resolve(id), changes)[0]
-    result = change.task.as_dict()
-    if change.warnings:
-        result["warnings"] = list(change.warnings)
-    return result
+    return _change_result(repo.edit_current(repo.resolve(id), changes)[0])
 
 
 @_tool("note", "Append text as a paragraph to a task's Notes section.")
 def note(id: str, text: str) -> dict[str, Any]:
     repo = _repo()
-    return repo.edit_current(repo.resolve(id), Edit(note=text))[0].task.as_dict()
+    return _change_result(repo.edit_current(repo.resolve(id), Edit(note=text))[0])
 
 
 @_tool("move", "Move a task to another context in this repo; it gets a new ID there.")
@@ -283,7 +287,7 @@ def renumber(path: str) -> dict[str, Any]:
 def archive(id: str | None = None) -> dict[str, Any] | list[dict[str, Any]]:
     repo = _repo()
     if id is not None:
-        return repo.archive_current(repo.resolve(id)).task.as_dict()
+        return _change_result(repo.archive_current(repo.resolve(id)))
     return [change.task.as_dict() for change in repo.archive_done()]
 
 

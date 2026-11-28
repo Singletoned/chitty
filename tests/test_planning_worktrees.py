@@ -91,10 +91,12 @@ class TestPlanningWorktrees(CliTestCase):
         head = self.git("rev-parse", "main")
         before = self.path.read_bytes()
         with chdir(worktree):
-            mcp.edit("TASK-1", title="Branch title")
+            edit = mcp.edit("TASK-1", title="Branch title")
             self.assertEqual(mcp.show("TASK-1")["title"], "Branch title")
-            mcp.note("TASK-1", "Branch note")
-            mcp.archive("TASK-1")
+            note = mcp.note("TASK-1", "Branch note")
+            archive = mcp.archive("TASK-1")
+            for result in (edit, note, archive):
+                self.assertNotIn("warnings", result)
         self.assertEqual(self.git("rev-list", "--count", "main..HEAD", cwd=worktree), "3")
         self.assertEqual(self.git("rev-parse", "main"), head)
         self.assertEqual(self.path.read_bytes(), before)
@@ -143,6 +145,18 @@ class TestPlanningWorktrees(CliTestCase):
         self.path.write_text(self.path.read_text().replace("Initial body.", "Main changed."))
         self.commit()
         self.assert_warning("refs/heads/main", "todo")
+
+    def test_main_conflict_mcp_note_and_archive(self):
+        self.path.write_text(self.path.read_text().replace("Initial body.", "Main changed."))
+        self.commit()
+        expected = [branch_change_warning(TaskId("TASK", 1), "refs/heads/main", "todo")]
+        with chdir(self.plan):
+            note = mcp.note("TASK-1", "Draft")
+            archive = mcp.archive("TASK-1")
+            assert isinstance(archive, dict)
+            for command, result in (("note", note), ("archive", archive)):
+                with self.subTest(command=command):
+                    self.assertEqual(result["warnings"], expected)
 
     def test_main_conflict_other_commands(self):
         with chdir(self.plan):
