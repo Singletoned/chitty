@@ -1,6 +1,6 @@
 ---
 title: Allow first-time `chitty init` and `import` in a worktree when `main` has no Chitty config
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -51,3 +51,4 @@ First-time init now works in a linked worktree only when the main checkout has n
 - 2026-11-28T20:37:41Z tidy-teal-urchin todo → doing
 - 2026-11-28T20:39:46Z tidy-teal-urchin: wrote the plan
 - 2026-11-28T20:43:08Z tidy-teal-urchin: changed notes, summary; ticked acceptance criteria
+- 2026-11-28T20:45:04Z tidy-teal-urchin doing → review
