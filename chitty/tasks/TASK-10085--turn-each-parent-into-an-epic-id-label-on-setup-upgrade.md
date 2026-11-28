@@ -31,7 +31,7 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 
 ## Plan
 
-Add property and setup-upgrade tests first and record their failures. Migrate raw YAML frontmatter before model parsing, preserving body and rollback snapshots for active and archived tickets; then run formatting and checks and commit.
+Add a failing regression for delimiter-like scalar text, then split frontmatter on whole delimiter lines and run the workflow tests and full checks.
 
 ## Notes
 
@@ -64,3 +64,4 @@ Migrated legacy parent fields to epic labels across active and archived tickets 
 - 2026-11-28T01:33:06Z quick-lilac-stoat doing → review
 - 2026-11-28T01:38:26Z youthful-amber-eel: changed acceptance criteria, notes
 - 2026-11-28T01:38:26Z youthful-amber-eel review → doing
+- 2026-11-28T01:41:20Z witty-teal-crane: wrote the plan
