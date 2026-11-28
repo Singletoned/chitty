@@ -1,6 +1,6 @@
 ---
 title: Let agents withdraw a suggestion they posted
-status: todo
+status: doing
 created: 2026-11-24
 ---
 
@@ -48,3 +48,4 @@ Out of scope: withdrawing pulled backlog tickets, editing waiting suggestions, a
 - 2026-11-27T12:20:40Z eager-bronze-dormouse: changed description
 - 2026-11-27T12:20:40Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:23:51Z eager-bronze-dormouse planning → todo
+- 2026-11-28T00:25:40Z friendly-fawn-yellowhammer todo → doing
