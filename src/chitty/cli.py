@@ -259,7 +259,9 @@ def _text(value: str | None, file: TextIO | None, name: str) -> str | None:
     return file.read() if file is not None else value
 
 
-def _stdin_text(value: str | None, file: TextIO | None, name: str) -> tuple[str | None, TextIO | None]:
+def _stdin_text(
+    value: str | None, file: TextIO | None, name: str
+) -> tuple[str | None, TextIO | None]:
     if value == "-":
         if file is not None:
             raise click.UsageError(f"give --{name} or --{name}-file, not both")
@@ -271,13 +273,20 @@ def reads_stdin(name: str) -> bool:
     return name in {"<stdin>", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"}
 
 
-def _check_stdin_files(*, note_stdin_count: int = 0, **files: TextIO | None) -> None:
+def _check_stdin_files(
+    *,
+    note_stdin_count: int = 0,
+    ac_stdin_count: int = 0,
+    ac_files: tuple[TextIO, ...] = (),
+    **files: TextIO | None,
+) -> None:
     names = [
         f"--{name.replace('_', '-')}"
         for name, file in files.items()
         if file is not None and reads_stdin(file.name)
     ]
     names.extend(["--note-file"] * note_stdin_count)
+    names.extend(["--ac-file"] * (ac_stdin_count + sum(reads_stdin(f.name) for f in ac_files)))
     if len(names) > 1:
         raise click.UsageError(f"only one file option can read stdin: {', '.join(names)}")
 
@@ -378,7 +387,11 @@ def suggest(
     `~` or `.`; paths resolve their Chitty configuration before sending.
     """
     if withdraw_id is not None:
-        if any(value is not None for value in (title, description, description_file, task)) or create or observation:
+        if (
+            any(value is not None for value in (title, description, description_file, task))
+            or create
+            or observation
+        ):
             raise click.UsageError("--withdraw cannot be combined with suggestion options or TITLE")
         path = withdraw(project, withdraw_id)
         click.echo(f"withdrew {suggestion_id(path)} {path}")
@@ -388,7 +401,9 @@ def suggest(
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(description_file=description_file)
     description = _text(description, description_file, "description")
-    path = send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation)
+    path = send_suggestion(
+        project, title, description, create, Path.cwd(), task, observation=observation
+    )
     click.echo(f"{suggestion_id(path)}  {path}")
 
 
@@ -428,6 +443,12 @@ def import_backlog_md(context: str | None, keep_source: bool) -> None:
 )
 @click.option("-s", "--status", type=click.Choice(STATUSES), default="todo", show_default=True)
 @click.option("--ac", "criteria", multiple=True, help="Acceptance criterion (repeatable).")
+@click.option(
+    "--ac-file",
+    type=click.File(encoding="utf-8"),
+    multiple=True,
+    help="Read one criterion per file ('-' for stdin; repeatable).",
+)
 @click.option("-l", "--label", "labels", multiple=True, help="Label (repeatable).")
 @click.option("-p", "--priority")
 @click.option("--difficulty", type=click.Choice(DIFFICULTIES))
@@ -447,6 +468,7 @@ def add(
     description_file: TextIO | None,
     status: str,
     criteria: tuple[str, ...],
+    ac_file: tuple[TextIO, ...],
     labels: tuple[str, ...],
     priority: str | None,
     difficulty: str | None,
@@ -463,7 +485,15 @@ def add(
     """
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(
-        description_file=description_file, note_file=note_file, note_stdin_count=notes.count("-")
+        description_file=description_file,
+        note_file=note_file,
+        note_stdin_count=notes.count("-"),
+        ac_stdin_count=criteria.count("-"),
+        ac_files=ac_file,
+    )
+    criteria = (
+        *tuple(sys.stdin.read() if value == "-" else value for value in criteria),
+        *(file.read() for file in ac_file),
     )
     notes = tuple(sys.stdin.read() if note == "-" else note for note in notes)
     description = _text(description, description_file, "description")
@@ -550,7 +580,7 @@ def list_(
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
-            line += f"  {_two_columns(repo.config.priority_glyphs.get(fm.priority or "", ""))}"
+            line += f"  {_two_columns(repo.config.priority_glyphs.get(fm.priority or '', ''))}"
         if show_markers:
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
         label_text = f"  [{','.join(sorted(fm.labels))}]" if fm.labels else ""
@@ -755,7 +785,9 @@ def _format(stored: StoredTask) -> str:
 @click.option("--add-label", multiple=True)
 @click.option("--rm-label", multiple=True)
 @click.option("-p", "--priority", help="A configured priority; '' unsets.")
-@click.option("--difficulty", type=click.Choice([*DIFFICULTIES, ""]), help="low, medium, high; '' unsets.")
+@click.option(
+    "--difficulty", type=click.Choice([*DIFFICULTIES, ""]), help="low, medium, high; '' unsets."
+)
 @click.option("--owner", help="'' unsets.")
 @click.option("--depends-on", multiple=True, help="Add a dependency (repeatable).")
 @click.option("--rm-depends-on", multiple=True, help="Remove a dependency (repeatable).")
@@ -773,6 +805,12 @@ def _format(stored: StoredTask) -> str:
     help="Replace OLD with NEW in the Description (repeatable, applied in order).",
 )
 @click.option("--ac", multiple=True, help="Append an acceptance criterion (repeatable).")
+@click.option(
+    "--ac-file",
+    type=click.File(encoding="utf-8"),
+    multiple=True,
+    help="Read one criterion per file ('-' for stdin; repeatable).",
+)
 @click.option("--rm-ac", type=int, multiple=True, help="Remove criterion N (repeatable).")
 @click.option(
     "--set-ac", type=(int, str), nargs=2, multiple=True, help="Replace criterion N (repeatable)."
@@ -830,6 +868,7 @@ def edit(
     description_file: TextIO | None,
     replace_in_description: tuple[tuple[str, str], ...],
     ac: tuple[str, ...],
+    ac_file: tuple[TextIO, ...],
     rm_ac: tuple[int, ...],
     set_ac: tuple[tuple[int, str], ...],
     check: tuple[int, ...],
@@ -853,6 +892,8 @@ def edit(
     summary, summary_file = _stdin_text(summary, summary_file, "summary")
     _check_stdin_files(
         note_stdin_count=notes.count("-"),
+        ac_stdin_count=ac.count("-"),
+        ac_files=ac_file,
         description_file=description_file,
         plan_file=plan_file,
         note_file=note_file,
@@ -876,7 +917,10 @@ def edit(
         rm_depends_on=rm_depends_on,
         description=_text(description, description_file, "description"),
         replace_in_description=replace_in_description,
-        add_criteria=ac,
+        add_criteria=(
+            *tuple(sys.stdin.read() if value == "-" else value for value in ac),
+            *(file.read() for file in ac_file),
+        ),
         rm_criteria=rm_ac,
         set_criteria=set_ac,
         check=check,
