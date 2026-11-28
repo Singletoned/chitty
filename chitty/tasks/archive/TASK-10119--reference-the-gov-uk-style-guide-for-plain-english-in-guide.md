@@ -23,3 +23,4 @@ Done on `hotfix/guide-wording` (combined with `TASK-10101`): replaced "short, si
 - 2026-11-28T13:02:07Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:07Z mellow-pearl-adder: changed notes
 - 2026-11-28T13:16:28Z upbeat-quartz-gannet: changed notes
+- 2026-11-28T13:16:32Z upbeat-quartz-gannet backlog → archived
