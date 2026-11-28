@@ -1,0 +1,32 @@
+---
+title: Accept a ticket ID in `chitty renumber`
+status: todo
+created: 2026-11-28
+moved_from: TASK-MJRB5A
+---
+
+## Description
+
+`chitty renumber` takes only a path (`click.Path` in `src/chitty/cli.py`; MCP `renumber(path)` in `src/chitty/mcp.py`). Agents pass the ID first: in circuitry, `chitty renumber CIRCUIT-K7FYQE` failed with "not a task file", and a path from `chitty path` was needed. The person decided (2026-11-28) that an ID makes more sense than a path.
+
+Change: the argument becomes `TICKET`, an ID or a path. New `Repo.renumber_target(text: str) -> Path` in `src/chitty/store.py`, used by both front ends before `Repo.renumber`:
+
+- Text containing no `/` that `Repo.resolve` accepts (`TASK-13`, `TASK-K7FYQE`, bare `13`) is an ID, whatever files the current directory holds. Look in the ID's context directory, active and archive, the scope `Repo.renumber` already uses for files sharing an ID. One file: return it. Several: raise `ChittyError("<id> is used by more than one file: <paths>; pass one path")`. None: raise `ChittyError("no task <id>")`.
+- Any other text is a path and is returned unchanged, so today's path behaviour and errors stay (`not a task file in a context of this repository`).
+
+Update the `renumber` help text and the MCP parameter description to say ID or path. Out of scope: bare `chitty renumber`, which is unchanged.
+
+## Acceptance Criteria
+
+- [ ] In `tests/test_renumber.py`, using `build_provisional_repo` from `tests/test_renumber_provisional.py` on a branch: `chitty renumber <its ID>` and the MCP `renumber` tool given the ID each renumber the ticket exactly as passing its path does (same new ID, file and commit subject). Put the MCP case next to `test_mcp_tool_matches_the_cli_json`.
+- [ ] In `tests/test_renumber.py`, using `SharedIdFixture`: `chitty renumber <shared ID>` exits non-zero with `is used by more than one file`, and an unknown ID such as `TASK-999` exits non-zero with exactly `no task TASK-999`; neither changes any file.
+- [ ] Regression tests: the path cases in `tests/test_renumber.py` (including the `not a task file in a context` errors) and `tests/test_renumber_provisional.py` pass; update only the help-text assertion in `tests/test_renumber.py` to the new wording.
+
+## History
+
+- 2026-11-28T19:43:35Z mellow-pearl-adder → cold-read
+- 2026-11-28T19:43:44Z mellow-pearl-adder: changed labels, acceptance criteria
+- 2026-11-28T19:44:42Z mellow-pearl-adder cold-read → planning
+- 2026-11-28T19:44:44Z mellow-pearl-adder: changed description, acceptance criteria
+- 2026-11-28T19:44:44Z mellow-pearl-adder planning → todo
+- 2026-11-28T19:45:14Z mellow-pearl-adder: renumbered from TASK-MJRB5A
