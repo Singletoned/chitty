@@ -1,6 +1,6 @@
 ---
 title: Let the work or review step resolve a ticket that changed on both its branch and `main`
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -67,3 +67,4 @@ Local ticket branches remain authoritative when both branch and main changed the
 - 2026-11-28T22:20:26Z quick-coral-eel: wrote the plan
 - 2026-11-28T22:20:57Z quick-coral-eel: changed notes
 - 2026-11-28T22:28:24Z quick-coral-eel: changed summary
+- 2026-11-28T22:30:16Z quick-coral-eel doing → review
