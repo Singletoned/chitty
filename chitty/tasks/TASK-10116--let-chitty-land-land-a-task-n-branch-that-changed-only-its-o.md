@@ -1,6 +1,6 @@
 ---
 title: Let `chitty land` land a `task-<n>` branch that changed only its own ticket
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -57,3 +57,4 @@ Ticket-only task branches can now land after path and ticket validation; plannin
 - 2026-11-28T21:32:29Z mellow-indigo-vole: wrote the plan
 - 2026-11-28T21:33:36Z mellow-indigo-vole: changed notes
 - 2026-11-28T21:38:06Z mellow-indigo-vole: changed summary; ticked acceptance criteria
+- 2026-11-28T21:43:21Z mellow-indigo-vole doing → review
