@@ -1,6 +1,6 @@
 ---
 title: Put a timeout in the Pi cold-reader recipe
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ The Pi cold-read recipe in Chitty AGENTS.md (trial note 2026-11-27) runs `pi-as 
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Fixed directly on a hotfix branch (`1e1272e52` on `main`), so no ticket work is needed.
+
 ## History
 
 - 2026-11-28T13:02:01Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:01Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:14:03Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:14:03Z mellow-pearl-adder backlog → dropped
