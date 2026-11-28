@@ -1,6 +1,6 @@
 ---
 title: Return branch warnings from the MCP `note` and `archive` tools
-status: review
+status: done
 depends_on:
   - TASK-602
 created: 2026-11-25
@@ -28,6 +28,10 @@ Add fixed-state MCP conflict and no-conflict tests, verify both warning paths fa
 
 Before the fix, the focused pytest run failed with KeyError: warnings independently for note and archive; the hotfix regression passed.
 
+Reviewed: warning responses share the helper, and archive without an ID remains unchanged.
+1: pass - make check passes the conflict and hotfix tests. In a temporary merge-base worktree, applying the test diff and running pytest -q tests/test_planning_worktrees.py::TestPlanningWorktrees::test_main_conflict_mcp_note_and_archive tests/test_planning_worktrees.py::TestPlanningWorktrees::test_mcp_one_ticket_commands_on_hotfix produced KeyError: 'warnings' for both note and archive; the hotfix regression passed.
+2: pass - make check: 1391 passed, 747 subtests passed; ruff and pyright passed.
+
 ## Summary
 
 MCP edit, note and single-ticket archive share warning response handling. Conflict tests verify both warnings; hotfix regression verifies warnings are omitted. make check passed.
@@ -49,3 +53,5 @@ MCP edit, note and single-ticket archive share warning response handling. Confli
 - 2026-11-28T00:44:54Z plucky-ebony-newt: changed notes
 - 2026-11-28T00:47:01Z plucky-ebony-newt: changed summary; ticked acceptance criteria
 - 2026-11-28T00:48:46Z plucky-ebony-newt doing → review
+- 2026-11-28T00:53:48Z eager-maroon-jay: changed notes
+- 2026-11-28T00:53:48Z eager-maroon-jay review → done
