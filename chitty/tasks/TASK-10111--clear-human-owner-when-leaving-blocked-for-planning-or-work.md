@@ -1,6 +1,6 @@
 ---
 title: Clear `human` owner when leaving `blocked` for planning or work
-status: todo
+status: doing
 created: 2026-11-28
 ---
 
@@ -44,3 +44,4 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 - 2026-11-28T18:30:28Z witty-white-ibis: changed acceptance criteria
 - 2026-11-28T18:30:28Z witty-white-ibis cold-read → planning
 - 2026-11-28T18:30:29Z witty-white-ibis planning → todo
+- 2026-11-28T18:35:51Z jolly-russet-toad todo → doing
