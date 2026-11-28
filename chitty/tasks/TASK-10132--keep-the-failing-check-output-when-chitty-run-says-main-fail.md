@@ -1,6 +1,6 @@
 ---
 title: Keep the failing check output when `chitty run` says main fails the check
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: circuitry
 
 - 2026-11-28T19:56:23Z witty-white-ibis → backlog
 - 2026-11-28T19:56:24Z witty-white-ibis: changed notes
+- 2026-11-28T20:27:07Z witty-white-ibis backlog → planning
