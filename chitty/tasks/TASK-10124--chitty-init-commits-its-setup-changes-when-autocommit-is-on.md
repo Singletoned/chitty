@@ -24,6 +24,10 @@ Out of scope: running `init` in a linked worktree (`TASK-10127`).
 
 Inspect the existing setup refresh and init paths, add workflow tests demonstrating both failures and the no-op and disabled-autocommit cases, then reuse the setup lock and dirty-file guard for config-driven init commits. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+Before the fix, both new bug tests failed: init left AGENTS.md dirty and accepted dirty setup files. Both pass after the change.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
@@ -37,3 +41,4 @@ Inspect the existing setup refresh and init paths, add workflow tests demonstrat
 - 2026-11-28T21:22:42Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:54:03Z quick-ebony-ibis todo → doing
 - 2026-11-28T21:56:08Z quick-ebony-ibis: wrote the plan
+- 2026-11-28T21:57:05Z quick-ebony-ibis: changed notes
