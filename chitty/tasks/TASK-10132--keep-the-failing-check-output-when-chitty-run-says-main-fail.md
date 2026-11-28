@@ -35,6 +35,10 @@ Changing `_handle_check_failure` for `doing`/`error` check failures or `setup` f
 - [ ] In `tests/test_run_log.py::TestMainCheckFailureMessage::test_tail_and_paths`, a Hypothesis property test of `main_check_failure_message` draws `returncode` (1 to 255), a relative `check_log` path string, an absolute `run_log` `Path`, and `output` built by joining 0 to 60 lines (without embedded line breaks) with `"\n"`. Assert independently of `MAIN_CHECK_TAIL_LINES` that: the first line contains `main fails the check`, `status {returncode}`, `` `{check_log}` ``, and `` `{run_log}` ``; when `output.splitlines()` is empty, the message is that single line only; otherwise the lines after a blank separator line equal `output.splitlines()[-30:]`. Fails without the change.
 - [ ] In `tests/test_next.py::TestNext`, update `test_run_check_failure_on_todo_ticket_stops_run` (printing 40 numbered lines so the complete check log has 42 lines including header and `# exit 1` trailer) and `test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run`: the persistent log under `.git/chitty/run/TASK-1-*.log` matches `(worktree / ".chitty/check.log").read_bytes()` and keeps the failing output after `.chitty/check.log` is overwritten; `result.stderr` includes `.worktrees/task-1/.chitty/check.log`, the absolute run log path, and the last 30 lines of the complete check log (omitting earlier lines such as `check line 11` when 42 lines are logged); and the ticket note names both `.worktrees/task-1/.chitty/check.log` and the absolute run log path without copying raw check lines into the note. Fails without the change. Regression tests: `tests/test_next.py::TestNext::test_run_check_failure_records_markdown_like_output`, `tests/test_next.py::TestNext::test_run_check_failure_on_doing_ticket_starts_agent`, and `tests/test_run_log.py::TestRunLog::test_setup_failure` pass unchanged. `make check` passes.
 
+## Plan
+
+Add property and runner regression tests first, verify they fail, then preserve check bytes in the run log and report qualified paths and a 30-line tail. Update runner design notes, format, and run checks.
+
 ## History
 
 - 2026-11-28T19:56:23Z witty-white-ibis → backlog
@@ -46,3 +50,4 @@ Changing `_handle_check_failure` for `doing`/`error` check failures or `setup` f
 - 2026-11-28T20:29:55Z witty-white-ibis cold-read → planning
 - 2026-11-28T20:29:57Z witty-white-ibis planning → todo
 - 2026-11-28T23:46:32Z upbeat-jade-marten todo → doing
+- 2026-11-28T23:48:43Z upbeat-jade-marten: wrote the plan
