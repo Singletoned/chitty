@@ -1,6 +1,6 @@
 ---
 title: Land a `task-<n>` branch that changed only ticket files
-status: to-plan
+status: planning
 labels:
   - bug
 created: 2026-11-28
@@ -42,3 +42,4 @@ Back to planning 2026-11-28: the person thinks landing a ticket-only branch with
 - 2026-11-28T20:06:55Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:22:36Z mellow-pearl-adder: changed notes
 - 2026-11-28T20:22:36Z mellow-pearl-adder todo → to-plan
+- 2026-11-28T21:18:52Z mellow-pearl-adder to-plan → planning
