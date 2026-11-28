@@ -1,6 +1,6 @@
 ---
 title: Clear `human` owner when leaving `blocked` for planning or work
-status: cold-read
+status: planning
 created: 2026-11-28
 ---
 
@@ -31,7 +31,7 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_check_edit.py::TestCheckEdit::test_unblocking_clears_human_owner`, a Hypothesis property test of `check_edit` draws `previous_status` from `chitty.model.STATUSES` excluding `doing` and `review`, `new_status` from `None` and `chitty.model.STATUSES`, `current_owner` from `None`, `"human"`, `"untestable"`, and `"agent"`, and `edit_owner` from `None`, `""`, `"human"`, and `"agent"`, with `note` set so `blocked` transitions are valid. `result.owner` is `""` when `previous_status == "blocked"`, `current_owner == "human"`, `edit_owner is None`, and `new_status in UNBLOCK_CLEAR_OWNER_STATUSES`, and equals `edit_owner` otherwise. Fails without the change.
+- [ ] In `tests/test_check_edit.py::TestCheckEdit::test_unblocking_clears_human_owner`, a Hypothesis property test of `check_edit` draws `previous_status` from `chitty.model.STATUSES` excluding `doing` and `review`, `new_status` from `None` and `chitty.model.STATUSES`, `current_owner` from `None`, `"human"`, `"untestable"`, and `"agent"`, and `edit_owner` from `None`, `""`, `"human"`, and `"agent"`, with `note` set so `blocked` transitions are valid. Assert independently of `UNBLOCK_CLEAR_OWNER_STATUSES` that `result.owner` is `""` when `previous_status == "blocked"`, `current_owner == "human"`, `edit_owner is None`, and `new_status` is one of `"backlog"`, `"to-plan"`, `"planning"`, `"cold-read"`, `"todo"`, or `"doing"`, and equals `edit_owner` otherwise; include an `@example` for `("blocked", "cold-read", "human", None)`. Fails without the change.
 - [ ] In `tests/test_cli.py::TestReviewStatus::test_unblocking_escalated_ticket_clears_human_owner`, escalating a ticket through three `self.fail_review` calls and moving it `blocked` → `cold-read` → `planning` → `todo` with `chitty edit` leaves `owner` as `None` in `chitty show --json`, while moving a `blocked` ticket with `owner: human` using `-s todo --owner human` keeps `owner` as `"human"`. Fails without the change. Regression tests: `tests/test_cli.py::TestReviewStatus::test_third_failed_review_escalates_to_a_human` and `tests/test_cli.py::TestReviewStatus::test_third_planning_return_reports_escalation` pass unchanged. `make check` passes.
 
 ## History
@@ -41,3 +41,5 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 - 2026-11-28T18:26:57Z witty-white-ibis backlog → planning
 - 2026-11-28T18:28:20Z witty-white-ibis: replaced notes; changed title, description, acceptance criteria
 - 2026-11-28T18:28:20Z witty-white-ibis planning → cold-read
+- 2026-11-28T18:30:28Z witty-white-ibis: changed acceptance criteria
+- 2026-11-28T18:30:28Z witty-white-ibis cold-read → planning
