@@ -40,6 +40,10 @@ Add focused CLI regression coverage and verify the changed-main case fails befor
 
 Before the fix, the rewritten changed-main test failed: edit exited 1 with the latest-version-on-main error instead of succeeding.
 
+## Summary
+
+Own ticket branches now edit, archive and show their local copy, warning about changes on other branches. The changed-main CLI regression failed before the fix and passes afterward; make check passes.
+
 ## History
 
 - 2026-11-26T18:00:46Z brisk-bronze-adder → planning
@@ -50,3 +54,4 @@ Before the fix, the rewritten changed-main test failed: edit exited 1 with the l
 - 2026-11-28T00:56:36Z lively-coral-puffin todo → doing
 - 2026-11-28T00:58:39Z lively-coral-puffin: wrote the plan
 - 2026-11-28T00:58:54Z lively-coral-puffin: changed notes
+- 2026-11-28T01:02:47Z lively-coral-puffin: changed summary
