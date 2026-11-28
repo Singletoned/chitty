@@ -32,6 +32,10 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 
 Add the configured-glyph list test and confirm it fails, then use the config mapping in list, update existing glyph regressions, format and run checks.
 
+## Notes
+
+Before the fix, .venv/bin/pytest -q tests/test_priority_glyphs.py::GlyphPriorityCliTests::test_list_shows_configured_glyphs failed: TASK-1 lacked the configured fire glyph.
+
 ## History
 
 - 2026-11-27T10:13:39Z mellow-umber-urchin → planning
@@ -42,3 +46,4 @@ Add the configured-glyph list test and confirm it fails, then use the config map
 - 2026-11-27T10:16:25Z mellow-umber-urchin: renumbered from TASK-HWARM3
 - 2026-11-28T01:12:10Z daring-ebony-adder todo → doing
 - 2026-11-28T01:14:07Z daring-ebony-adder: wrote the plan
+- 2026-11-28T01:14:31Z daring-ebony-adder: changed notes
