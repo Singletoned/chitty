@@ -28,6 +28,10 @@ Inspect the existing setup refresh and init paths, add workflow tests demonstrat
 
 Before the fix, both new bug tests failed: init left AGENTS.md dirty and accepted dirty setup files. Both pass after the change.
 
+## Summary
+
+Init now commits setup upgrades when autocommit is enabled, under the main checkout lock and only when setup files are clean. Added workflow coverage and updated fixtures for the new commit behavior. make check passes.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
@@ -42,3 +46,4 @@ Before the fix, both new bug tests failed: init left AGENTS.md dirty and accepte
 - 2026-11-28T21:54:03Z quick-ebony-ibis todo → doing
 - 2026-11-28T21:56:08Z quick-ebony-ibis: wrote the plan
 - 2026-11-28T21:57:05Z quick-ebony-ibis: changed notes
+- 2026-11-28T22:07:50Z quick-ebony-ibis: changed summary
