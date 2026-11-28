@@ -42,6 +42,10 @@ Add property and CLI regression tests, verify they fail before the fix, then cle
 
 Before the fix, both new tests failed: check_edit retained None instead of clearing the owner, and the CLI retained human after the planning transitions.
 
+## Summary
+
+Clear implicit human ownership when moving blocked tickets back to planning or work, while preserving explicit owner edits. Property and CLI tests failed before the fix and pass afterward; make check passes.
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
@@ -55,3 +59,4 @@ Before the fix, both new tests failed: check_edit retained None instead of clear
 - 2026-11-28T18:35:51Z jolly-russet-toad todo → doing
 - 2026-11-28T19:33:48Z jolly-russet-toad: wrote the plan
 - 2026-11-28T19:34:10Z jolly-russet-toad: changed notes
+- 2026-11-28T19:36:23Z jolly-russet-toad: changed summary
