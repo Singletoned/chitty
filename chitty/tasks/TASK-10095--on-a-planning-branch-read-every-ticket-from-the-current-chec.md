@@ -1,6 +1,6 @@
 ---
 title: On a planning branch, read every ticket from the current checkout
-status: todo
+status: doing
 labels:
   - bug
   - epic:TASK-376
@@ -37,3 +37,4 @@ Out of scope: `task-<n>` branches and `main` (unchanged); showing other branches
 - 2026-11-28T19:40:22Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T19:40:24Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:40:24Z mellow-pearl-adder planning → todo
+- 2026-11-28T20:05:25Z daring-zinc-urchin todo → doing
