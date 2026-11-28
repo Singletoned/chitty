@@ -41,6 +41,10 @@ Add a real-worktree regression test for blocking with untracked, unstaged and st
 
 Regression test failed before the fix: the leaving-doing guard rejected blocked with all three unrelated changes present.
 
+## Summary
+
+Allowed doing to blocked with a dirty worktree while preserving unrelated staged, unstaged and untracked changes. Regression test failed before the fix; focused tests and make check pass.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
@@ -52,3 +56,4 @@ Regression test failed before the fix: the leaving-doing guard rejected blocked 
 - 2026-11-28T23:13:48Z intrepid-white-newt todo → doing
 - 2026-11-28T23:15:58Z intrepid-white-newt: wrote the plan
 - 2026-11-28T23:16:16Z intrepid-white-newt: changed notes
+- 2026-11-28T23:18:40Z intrepid-white-newt: changed summary
