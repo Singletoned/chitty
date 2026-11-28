@@ -1,6 +1,6 @@
 ---
 title: Explain the main-checkout requirement for Backlog.md imports
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ In a clean plan worktree with committed chitty.toml, chitty import backlog-md re
 
 Suggestion origin: /Users/singletoned/src/singletoned/sump
 
+## Summary
+
+Covered by `TASK-10127` (first-time `init` and `import` in a worktree when `main` has no Chitty config).
+
 ## History
 
 - 2026-11-28T13:02:07Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:07Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:23:52Z mellow-pearl-adder: changed summary
+- 2026-11-28T20:23:52Z mellow-pearl-adder backlog → dropped
