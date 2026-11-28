@@ -20,6 +20,10 @@ Test, in `tests/test_planning_worktrees.py`, reusing `test_main_conflict`'s setu
 - [ ] The MCP `note` and `archive` warning checks pass and fail before the change with `KeyError` (record it in a note); the hotfix regression test passes
 - [ ] `make check` passes
 
+## Plan
+
+Add fixed-state MCP conflict and no-conflict tests, verify both warning paths fail before the fix, then share response construction across edit, note and single-ticket archive. Run formatting and make check, commit, and hand off for review.
+
 ## History
 
 - 2026-11-25T23:30:44Z calm-ochre-quail → backlog
@@ -33,3 +37,4 @@ Test, in `tests/test_planning_worktrees.py`, reusing `test_main_conflict`'s setu
 - 2026-11-26T18:16:49Z brisk-bronze-adder: changed dependencies, description
 - 2026-11-26T18:16:49Z brisk-bronze-adder planning → todo
 - 2026-11-28T00:42:36Z plucky-ebony-newt todo → doing
+- 2026-11-28T00:44:33Z plucky-ebony-newt: wrote the plan
