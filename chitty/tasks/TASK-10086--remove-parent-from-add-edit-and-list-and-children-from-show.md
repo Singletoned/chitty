@@ -1,6 +1,6 @@
 ---
 title: Remove `--parent` from `add`, `edit` and `list`, and children from `show`
-status: review
+status: done
 labels:
   - needs-minor
 depends_on:
@@ -38,6 +38,11 @@ Before implementation, focused CLI tests failed because all three options were a
 
 After implementation, focused CLI and MCP tests pass: 2 passed, 6 subtests passed.
 
+Reviewed:
+1: pass - merge-base with branch tests, PYTHONPATH=src python -m pytest tests/test_cli.py::TestAddShowList::test_parent_options_removed_and_show_hides_children -q, failed for all three accepted options and the children line; make check passes the same test on the branch.
+2: pass - merge-base with branch tests, PYTHONPATH=src python -m pytest tests/test_mcp.py::TestMcp::test_parent_removed_from_tool_schemas -q, failed for all three schemas; make check passes the same test on the branch.
+3: pass - make check: 1397 passed, 753 subtests passed, including copy-selection tests.
+
 ## Summary
 
 Removed parent grouping inputs and child display; preserved legacy parent integrity and renumbering. Updated guidance and tests; make check passes (1397 tests).
@@ -57,3 +62,5 @@ Removed parent grouping inputs and child display; preserved legacy parent integr
 - 2026-11-28T09:44:00Z honest-white-adder: changed notes
 - 2026-11-28T09:47:37Z honest-white-adder: changed summary; ticked acceptance criteria
 - 2026-11-28T09:49:19Z honest-white-adder doing → review
+- 2026-11-28T09:54:18Z jolly-maroon-eel: changed notes
+- 2026-11-28T09:54:18Z jolly-maroon-eel review → done
