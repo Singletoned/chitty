@@ -33,6 +33,10 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 
 Add property and setup-upgrade tests first and record their failures. Migrate raw YAML frontmatter before model parsing, preserving body and rollback snapshots for active and archived tickets; then run formatting and checks and commit.
 
+## Notes
+
+Before implementation: the property test failed because parent_to_label did not exist; the current-version init test failed because parent remained TASK-1. Both were run together with pytest.
+
 ## History
 
 - 2026-11-27T11:29:19Z mellow-umber-urchin → planning
@@ -44,3 +48,4 @@ Add property and setup-upgrade tests first and record their failures. Migrate ra
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-K2KFGM
 - 2026-11-28T01:26:09Z quick-lilac-stoat todo → doing
 - 2026-11-28T01:28:07Z quick-lilac-stoat: wrote the plan
+- 2026-11-28T01:28:37Z quick-lilac-stoat: changed notes
