@@ -34,6 +34,8 @@ Add failing property and worktree regression tests for planning-branch source se
 
 Before the fix, all three new tests failed: planning keyword unsupported, list returned the main title, and renumbered tickets were missing from list.
 
+With planning selection disabled, the sequential-renumber regression also directly failed: A retained B’s provisional ID instead of B’s new number.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
@@ -48,3 +50,4 @@ Before the fix, all three new tests failed: planning keyword unsupported, list r
 - 2026-11-28T20:05:25Z daring-zinc-urchin todo → doing
 - 2026-11-28T20:07:28Z daring-zinc-urchin: wrote the plan
 - 2026-11-28T20:08:01Z daring-zinc-urchin: changed notes
+- 2026-11-28T20:08:45Z daring-zinc-urchin: changed notes
