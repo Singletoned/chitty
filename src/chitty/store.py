@@ -1039,8 +1039,16 @@ class Repo:
             return branch
         return None if branch == str(task_id).lower() else branch
 
+    def own_ticket_branch(self, task_id: TaskId) -> str | None:
+        if shutil.which("git") is None:
+            return None  # Preserve the usual command-specific Git prerequisite errors.
+        branch = self._current_branch()
+        return branch if branch == str(task_id).lower() else None
+
     def find_for_show(self, task_id: TaskId) -> StoredTask:
-        if self.planning_branch() and (draft := self._working_task(task_id)) is not None:
+        if (self.planning_branch() or self.own_ticket_branch(task_id)) and (
+            draft := self._working_task(task_id)
+        ) is not None:
             return draft
         return self.find(task_id)
 
@@ -1086,7 +1094,7 @@ class Repo:
         return draft, self._planning_conflict_warnings(task_id, branch)
 
     def edit_current(self, task_id: TaskId, edit: Edit) -> tuple[Change, bool]:
-        if branch := self.planning_branch():
+        if branch := self.planning_branch() or self.own_ticket_branch(task_id):
             return self.edit_planning(task_id, edit, branch)
         return self.edit(task_id, edit), False
 
@@ -1482,7 +1490,7 @@ class Repo:
         return ids.next_number(used)
 
     def archive_current(self, task_id: TaskId) -> Change:
-        branch = self.planning_branch()
+        branch = self.planning_branch() or self.own_ticket_branch(task_id)
         if branch is None:
             return self.archive(task_id)
         if self.config.archive == "delete":

@@ -3,7 +3,7 @@ import subprocess
 
 from chitty import ids
 from chitty.model import parse
-from chitty.store import ChittyError, Repo, StoredTask
+from chitty.store import ChittyError, Repo, StoredTask, branch_change_warning
 from tests.test_cli import CliTestCase
 
 
@@ -40,18 +40,24 @@ class TestOwnWorktreeWrites(CliTestCase):
         self.git(self.root, "add", str(self.relative))
         self.git(self.root, "commit", "-m", "main change")
 
-    def test_cli_write_then_refuse_after_merge_and_main_change(self):
+    def test_cli_write_warns_after_main_change(self):
         before = self.git(self.worktree, "rev-parse", "HEAD")
         os.chdir(self.worktree)
-        self.run_cli("edit", "TASK-6", "--note", "x")
+        result = self.run_cli("edit", "TASK-6", "--note", "x")
+        self.assertNotIn("also changed on", result.output)
         after = self.git(self.worktree, "rev-parse", "HEAD")
         self.assertNotEqual(before, after)
         self.assertIn("x", (self.worktree / self.relative).read_text())
         self.git(self.root, "merge", "--ff-only", "task-6")
         self.change_main()
-        result = self.run_cli("edit", "TASK-6", "--note", "x", exit_code=1)
-        self.assertIn("latest committed version is on branch main", result.output)
-        self.assertEqual(after, self.git(self.worktree, "rev-parse", "HEAD"))
+        result = self.run_cli("edit", "TASK-6", "--note", "x")
+        self.assertIn(
+            branch_change_warning(ids.TaskId("TASK", 6), "refs/heads/main", "todo"), result.output
+        )
+        self.assertNotEqual(after, self.git(self.worktree, "rev-parse", "HEAD"))
+        shown = self.run_cli("show", "TASK-6")
+        self.assertIn("Description.", shown.output)
+        self.assertNotIn("Main change.", shown.output)
 
     def test_guard_allows_unchanged_main(self):
         Repo.open(self.worktree)._require_current_version(self.stored(self.worktree, "main"))
