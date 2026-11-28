@@ -17,19 +17,18 @@ guide or prompt text says what it cuts to make room, or why they should grow.
   through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for
   stdin. Cite another project's ticket with its name first, for example
   `other TASK-4`.
-- Write the ticket you would want to receive — short, simple, and easy for a
-  human to read:
+- Write the ticket you would want to receive, in plain English (GOV.UK style
+  guide: active voice, short sentences, everyday words, no corporate filler or
+  jargon):
   - One outcome, 1–3 executable criteria, stated scope and out-of-scope, files
     and callers named. Split above 5 criteria (`chitty check` warns) or when a
     ticket is getting long.
-  - Prefer the simplest design that is easy to extend later (complexity is
-    expensive to maintain and cheap to add later). Ground input contracts in
-    the real source (schema, callers, sample data) and prefer boundary
-    validation to defensive error handling — loud early failures are cheap to
-    fix later.
-  - Rewrite descriptions cleanly so the ticket holds current truth only, and
-    clear resolved notes with `--set-notes ''` before `todo` (Git keeps the
-    history).
+  - Keep the design simple and easy to extend. Ground input contracts in the
+    real source (schema, callers, sample data) and validate at the boundary
+    instead of adding defensive handling — loud early failures are cheap to
+    fix.
+  - Rewrite descriptions to hold current truth only, and clear resolved notes
+    with `--set-notes ''` before `todo` (Git keeps history).
 - Take `to-plan` tickets before `backlog`: claim one with `-s planning` in the
   main checkout, plan on a `plan/` branch, and edit its text only when finished.
   Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and land.
