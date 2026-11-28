@@ -1,6 +1,6 @@
 ---
 title: Allow blocking a ticket with unrelated dirty files
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ A ticket worktree contained a pre-existing unrelated chitty.toml modification, w
 
 Suggestion origin: circuitry
 
+## Summary
+
+Duplicate of `TASK-10125`.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:10Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:37Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:37Z mellow-pearl-adder backlog → dropped
