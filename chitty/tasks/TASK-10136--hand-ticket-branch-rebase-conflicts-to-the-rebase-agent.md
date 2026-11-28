@@ -1,6 +1,6 @@
 ---
 title: Hand ticket-branch rebase conflicts to the rebase agent
-status: backlog
+status: dropped
 labels:
   - bug
 depends_on:
@@ -27,6 +27,10 @@ A likely simpler design to check first: stop skipping such a ticket in selection
 - [ ] Same file: when the fake agent exits non-zero, `task-1` is back at its old tip with no rebase in progress and stderr has `not rebased TASK-1:`.
 - [ ] Regression tests: `tests/test_review_rebase_session.py` and `tests/test_review_merge.py` pass.
 
+## Summary
+
+Replaced by `TASK-10130`: the work or review step resolves the conflict itself (decided with the person, 2026-11-28).
+
 ## History
 
 - 2026-11-28T20:03:37Z mellow-pearl-adder → cold-read
@@ -34,3 +38,5 @@ A likely simpler design to check first: stop skipping such a ticket in selection
 - 2026-11-28T20:04:47Z mellow-pearl-adder: changed description
 - 2026-11-28T20:04:47Z mellow-pearl-adder cold-read → backlog
 - 2026-11-28T20:04:49Z mellow-pearl-adder: renumbered from TASK-THPCTW
+- 2026-11-28T21:18:25Z mellow-pearl-adder: changed summary
+- 2026-11-28T21:18:25Z mellow-pearl-adder backlog → dropped
