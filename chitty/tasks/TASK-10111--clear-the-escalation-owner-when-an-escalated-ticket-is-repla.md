@@ -1,6 +1,6 @@
 ---
 title: Clear the escalation owner when an escalated ticket is replanned
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:05Z mellow-pearl-adder: changed notes
+- 2026-11-28T18:26:57Z witty-white-ibis backlog → planning
