@@ -26,6 +26,10 @@ Out of scope: branches of `done` or `dropped` tickets, which no agent picks.
 - [ ] In `tests/test_property_listing_conflicts.py`, update the "both" state and `test_next_skips_conflict_and_show_still_fails` (rename it): a ticket changed on both `task-<n>` and `main` lists with no conflict marker and the branch copy's title, `chitty next` picks it, and `chitty show` reads the branch copy. "Diverged refs" tickets keep their marker and are still skipped. Fails today.
 - [ ] In `tests/test_run_work_rebases.py`, new cases like `test_conflict_doing_starts_agent_with_rebase`, for `doing` and for `todo`, where `task-1` and `main` both edit the same line of `TASK-1`'s file: `chitty run --mode work` starts the agent with the rebase in progress and the rebase prompt (`assert_stopped`), and records no `Runner error (rebase)`. Regression tests: the rest of that file and `tests/test_review_rebase_session.py` pass.
 
+## Plan
+
+Update source-selection and runner regression tests first and confirm failures; prefer the local ticket branch on changed-on-both, leave clean worktree conflicts for the work agent including todo tickets, then update outdated tests and design notes, format and run checks.
+
 ## History
 
 - 2026-11-28T13:02:10Z mellow-pearl-adder → backlog
@@ -52,3 +56,4 @@ Out of scope: branches of `done` or `dropped` tickets, which no agent picks.
 - 2026-11-28T21:21:50Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T21:21:53Z mellow-pearl-adder planning → todo
 - 2026-11-28T22:18:11Z quick-coral-eel todo → doing
+- 2026-11-28T22:20:26Z quick-coral-eel: wrote the plan
