@@ -43,6 +43,10 @@ Add property and runner regression tests first, verify they fail, then preserve 
 
 Before the fix, the new property test failed because the message helper was missing and both runner tests failed because the persistent log was empty.
 
+## Summary
+
+Preserved fresh-ticket main check output in the persistent run log, with qualified paths and a 30-line stderr tail. Added property and runner tests; verified the new tests failed before the fix and make check passes.
+
 ## History
 
 - 2026-11-28T19:56:23Z witty-white-ibis → backlog
@@ -56,3 +60,4 @@ Before the fix, the new property test failed because the message helper was miss
 - 2026-11-28T23:46:32Z upbeat-jade-marten todo → doing
 - 2026-11-28T23:48:43Z upbeat-jade-marten: wrote the plan
 - 2026-11-28T23:49:17Z upbeat-jade-marten: changed notes
+- 2026-11-28T23:51:55Z upbeat-jade-marten: changed summary
