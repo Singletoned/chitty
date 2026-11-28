@@ -1,6 +1,6 @@
 ---
 title: Clarify ticket edit command discovery
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ While reviewing, I tried chitty update --help to find the status edit command, b
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Duplicate of `TASK-10090`.
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:05Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:30Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:30Z mellow-pearl-adder backlog → dropped
