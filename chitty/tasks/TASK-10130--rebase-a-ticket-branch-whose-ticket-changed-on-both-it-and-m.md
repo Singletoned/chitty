@@ -1,6 +1,6 @@
 ---
 title: Rebase a ticket branch whose ticket changed on both it and `main`, when Git can do it alone
-status: to-plan
+status: planning
 labels:
   - bug
 created: 2026-11-28
@@ -44,3 +44,4 @@ Back to planning 2026-11-28: the person asked why the work agent does not resolv
 - 2026-11-28T20:03:26Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:22:34Z mellow-pearl-adder: changed notes
 - 2026-11-28T20:22:34Z mellow-pearl-adder todo → to-plan
+- 2026-11-28T21:18:18Z mellow-pearl-adder to-plan → planning
