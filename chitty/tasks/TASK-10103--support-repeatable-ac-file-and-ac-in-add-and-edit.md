@@ -32,6 +32,10 @@ In `src/chitty/cli.py`:
 
 Add property and conflict tests first and confirm they fail; extend shared stdin conflict detection and both CLI commands to read repeatable criteria files and bare stdin in the specified order; format, run checks, and hand off for review.
 
+## Notes
+
+Before implementation, the new property and conflict tests failed: both commands reject --ac-file, and bare --ac stdin differs from its file twin.
+
 ## History
 
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
@@ -44,3 +48,4 @@ Add property and conflict tests first and confirm they fail; extend shared stdin
 - 2026-11-28T19:41:16Z witty-white-ibis planning → todo
 - 2026-11-28T20:52:37Z zesty-maroon-yellowhammer todo → doing
 - 2026-11-28T20:55:10Z zesty-maroon-yellowhammer: wrote the plan
+- 2026-11-28T20:56:36Z zesty-maroon-yellowhammer: changed notes
