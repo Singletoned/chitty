@@ -1,6 +1,6 @@
 ---
 title: "Plan guide: start cold reads with `chitty cold-read <ID>` when configured"
-status: todo
+status: doing
 labels:
   - untestable
 priority: medium
@@ -19,8 +19,14 @@ In `src/chitty/roles/plan.md`, replace the line "Start a fresh cheap-model reade
 
 Out of scope: setting `cold_read_command` in this repository's `chitty.toml` (done in the main checkout after this lands, never on a ticket branch); the dated trial note in `AGENTS.md`.
 
+## Plan
+
+Replace the cold-read bullet in `src/chitty/roles/plan.md` with concise wording telling planners to run `chitty cold-read <ID> "<doubts>"` when `cold_read_command` is set and otherwise start a fresh cheap-model reader with `chitty guide cold-read <ID>` and their doubts. Run `make check` and move to `review`.
+
 ## History
 
 - 2026-11-27T09:36:17Z mellow-amber-wren → planning
 - 2026-11-27T09:36:29Z mellow-amber-wren planning → todo
 - 2026-11-27T09:37:23Z mellow-amber-wren: renumbered from TASK-M399KJ
+- 2026-11-28T21:31:02Z quick-ebony-otter: wrote the plan
+- 2026-11-28T21:31:02Z quick-ebony-otter todo → doing
