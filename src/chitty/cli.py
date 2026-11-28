@@ -1020,7 +1020,7 @@ def move(task_id: str, context: str, as_json: bool) -> None:
     It gets a new ID using the target context's allocation rules: random
     numeric IDs in random_ids contexts, sequential numbers on the configured
     main branch (or outside Git), and provisional IDs otherwise. It keeps its
-    slug, records moved_from, and rewrites depends_on and parent references.
+    slug, records moved_from, and rewrites depends_on references.
     """
     repo = _repo()
     change = repo.move(repo.resolve(task_id), repo.context(context))

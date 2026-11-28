@@ -38,5 +38,5 @@
 ## References
 
 - Commands take `TASK-13` or bare `13` for the default context.
-- Stored references (`depends_on`, `parent`, `moved_from`) are always full
+- Stored references (`depends_on`, `moved_from`) are always full
   `PREFIX-n`.

@@ -13,7 +13,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         path = self.file(location, name)
         text = path.read_text()
         if link == "structured":
-            field = "parent: task-aaaaaa" if stale else "depends_on: [TASK-BAAAAA]"
+            field = "depends_on: [task-aaaaaa]" if stale else "depends_on: [TASK-BAAAAA]"
             text = text.replace("status: todo\n", f"status: todo\n{field}\n")
         elif link == "prose":
             text += "See TASK-AAAAAA.\n" if stale else "See TASK-BAAAAA.\n"
@@ -25,7 +25,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
             self.git("switch", "-c", "task-3")
             path.write_text(
                 path.read_text()
-                .replace("parent: task-aaaaaa\n", "")
+                .replace("depends_on: [task-aaaaaa]\n", "")
                 .replace("See TASK-AAAAAA.\n", "")
             )
             if link != "structured" and link != "prose":
@@ -44,7 +44,9 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
             self.commit()
             self.git("switch", "-c", "task-3")
             path.write_text(
-                path.read_text().replace("status: todo\n", "status: todo\nparent: task-aaaaaa\n")
+                path.read_text().replace(
+                    "status: todo\n", "status: todo\ndepends_on: [task-aaaaaa]\n"
+                )
             )
         else:
             self.git("switch", "-c", "task-3")
@@ -73,7 +75,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         self.check_ref_link("branch-only", "depends_on")
 
     def test_branch_adds_link(self):
-        self.check_ref_link("branch-adds", "parent")
+        self.check_ref_link("branch-adds", "depends_on")
 
     def test_branch_only_prose(self):
         self.ref_fixture("branch-only-prose")
@@ -108,7 +110,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         other.write_text(
             other.read_text().replace(
                 "status: todo\n",
-                "status: todo\nparent: TASK-BAAAAA\ndepends_on: [TASK-AAAAAA]\n",
+                "status: todo\ndepends_on: [TASK-AAAAAA, TASK-BAAAAA]\n",
             )
         )
         self.commit()
@@ -119,7 +121,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
             skipped,
             (
                 "TASK-AAAAAA: OTHER-1 links to it in depends_on",
-                "TASK-BAAAAA: OTHER-1 links to it in parent",
+                "TASK-BAAAAA: OTHER-1 links to it in depends_on",
             ),
         )
         result = Repo.open(self.root).renumber_provisional()
@@ -131,7 +133,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         self.fixture(stale, "structured")
         before = self.state()
         expected = (
-            "TASK-AAAAAA: TASK-3 links to it in parent"
+            "TASK-AAAAAA: TASK-3 links to it in depends_on"
             if stale
             else "TASK-BAAAAA: OTHER-1 links to it in depends_on"
         )

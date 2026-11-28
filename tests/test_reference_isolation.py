@@ -39,9 +39,7 @@ class TestReferenceIsolation(CliTestCase):
             self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
         path = self.root / "chitty/tasks/TASK-3--three.md"
         path.write_text(
-            path.read_text().replace(
-                "status: todo\n", "status: todo\ndepends_on:\n  - TASK-1\nparent: TASK-1\n"
-            )
+            path.read_text().replace("status: todo\n", "status: todo\ndepends_on:\n  - TASK-1\n")
         )
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "references")

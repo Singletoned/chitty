@@ -46,9 +46,9 @@ class TestArchiveReferencedTickets(CliTestCase):
         self.run_cli("add", "One", "-d", "Description.")
         self.run_cli("add", "Two", "-d", "Description.")
         path = self.root / "chitty/tasks/TASK-2--two.md"
-        path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        path.write_text(path.read_text().replace("status: ", "labels: [epic:TASK-1]\nstatus: ", 1))
         self.git("add", str(path))
-        self.git("commit", "--quiet", "-m", "Add legacy parent")
+        self.git("commit", "--quiet", "-m", "Add epic label")
         self.done("TASK-1")
         self.run_cli("archive", "TASK-1")
         self.assert_archived_commit()
@@ -64,9 +64,9 @@ class TestArchiveReferencedTickets(CliTestCase):
         self.run_cli("add", "One", "-d", "Description.")
         self.run_cli("add", "Two", "-d", "Description.")
         path = self.root / "chitty/tasks/TASK-2--two.md"
-        path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        path.write_text(path.read_text().replace("status: ", "labels: [epic:TASK-1]\nstatus: ", 1))
         self.git("add", str(path))
-        self.git("commit", "--quiet", "-m", "Add legacy parent")
+        self.git("commit", "--quiet", "-m", "Add epic label")
         self.done("TASK-1")
         self.run_cli("archive")
         self.assertEqual(self.git("status", "--short"), "")
