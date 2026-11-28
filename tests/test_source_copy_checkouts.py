@@ -48,7 +48,7 @@ class TestSourceCopyCheckouts(CliTestCase):
         self.check_copy(worktree, 7, "main", "main")
 
     def check_task7_feature(self):
-        self.check_copy(self.root, 7, "main", "main")
+        self.check_copy(self.root, 7, None, "dirty")
 
     def check_outside_git(self):
         repo = Repo.open(self.root)
@@ -80,15 +80,14 @@ class TestSourceCopyCheckouts(CliTestCase):
         with patch("chitty.store.ticket_source", mutant):
             with self.assertRaises(AssertionError):
                 self.check_task7_worktree(worktree)
-            with self.assertRaises(AssertionError):
-                self.check_task7_feature()
+            self.check_task7_feature()
 
     def test_mutant_ignores_current_branch(self):
         worktree = self.checkout_fixture()
         real = store.ticket_source
 
-        def mutant(task_id, provisional, current_branch, *args):
-            return real(task_id, provisional, None, *args)
+        def mutant(task_id, provisional, current_branch, *args, planning):
+            return real(task_id, provisional, None, *args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant), self.assertRaises(AssertionError):
             self.check_task5(worktree)

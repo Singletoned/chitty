@@ -62,6 +62,30 @@ class TestPlanningWorktrees(CliTestCase):
         self.assertEqual(stored.path, self.path)
         self.assertEqual(stored.task.frontmatter.title, "First")
 
+    def test_list_check_and_references_use_local_draft(self):
+        with chdir(self.plan):
+            self.run_cli("edit", "TASK-1", "-s", "planning", "--title", "Draft title")
+            self.run_cli("edit", "TASK-2", "-s", "planning", "-d", "See TASK-1.")
+            tasks = {task["id"]: task for task in self.json("list", "--all")}
+            self.assertEqual(tasks["TASK-1"]["title"], "Draft title")
+            self.assertEqual(tasks["TASK-1"]["status"], "planning")
+            self.assertNotIn("skipped: read from main", self.run_cli("check").stdout)
+            result = self.run_cli("edit", "TASK-2", "-s", "todo")
+            self.assertIn("TASK-1 planning Draft title", result.stdout)
+
+    def test_sequential_renumber_rewrites_previously_renumbered_ticket(self):
+        with chdir(self.plan):
+            b = self.json("add", "B", "-d", "Body")
+            a = self.json("add", "A", "-d", f"See {b['id']}.")
+            self.run_cli("renumber", a["path"])
+            self.run_cli("renumber", b["path"])
+            a_path = next((self.plan / "chitty/tasks").glob("TASK-*--a.md"))
+            b_path = next((self.plan / "chitty/tasks").glob("TASK-*--b.md"))
+            b_id = b_path.name.split("--", 1)[0]
+            self.assertIn(b_id, a_path.read_text())
+            self.assertNotIn(b["id"], a_path.read_text())
+            self.assertIn(b_id, {task["id"] for task in self.json("list", "--all")})
+
     def test_cli_one_ticket_commands_on_branches(self):
         for branch in ("plan/one", "hotfix/x"):
             with self.subTest(branch=branch):

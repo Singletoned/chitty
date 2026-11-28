@@ -155,10 +155,43 @@ def call(
         remote_tips,
         contains,
         changed if callable(changed) else lambda ref: changed,
+        planning=False,
     )
 
 
 class TestTicketSource(unittest.TestCase):
+    @given(
+        st.data(),
+        graphs(),
+        task_ids(),
+        st.sampled_from(MAIN_BRANCHES),
+        st.booleans(),
+        st.booleans(),
+    )
+    def test_planning_always_uses_working_tree(
+        self, data, graph, task_id, main_branch, provisional, changed
+    ):
+        local, remote = data.draw(
+            ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
+        )
+        main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
+        current = data.draw(current_branches(task_id, main_branch))
+        self.assertEqual(
+            ticket_source(
+                task_id,
+                provisional,
+                current,
+                main_branch,
+                main_tip,
+                local,
+                remote,
+                graph.contains,
+                lambda ref: changed,
+                planning=True,
+            ),
+            WORKING_TREE,
+        )
+
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
     def test_rule_1_provisional_follows_the_other_rules_unless_none_apply(
         self, data, graph, task_id, main_branch, changed
