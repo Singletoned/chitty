@@ -23,8 +23,8 @@ class TestPlanningWorktrees(CliTestCase):
         self.git("init", "-b", "main")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.com")
-        self.run_cli("init")
         self.commit()
+        self.run_cli("init")
         self.path = Path(self.json("add", "First", "-d", "Initial body.")["path"])
         self.other = Path(self.json("add", "Second", "-d", "Other body.")["path"])
         self.plan = self.tmp / "plan"

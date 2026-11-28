@@ -409,9 +409,11 @@ class TestInit(CliTestCase):
         self.git("init", "--quiet")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "configure")
         self.run_cli("init")
         self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         worktree = self.tmp / "worktree"
         self.git("worktree", "add", "--quiet", "-b", "worker", str(worktree))
         self.addCleanup(

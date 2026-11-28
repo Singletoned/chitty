@@ -12,9 +12,11 @@ class TestArchiveReferencedTickets(CliTestCase):
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "configure")
         self.run_cli("init")
         self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "initial")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "initial")
 
     def git(self, *args: str) -> str:
         return subprocess.run(
