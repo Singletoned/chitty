@@ -1,6 +1,6 @@
 ---
 title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
-status: review
+status: doing
 labels:
   - needs-minor
 created: 2026-11-27
@@ -39,6 +39,10 @@ Before implementation: the property test failed because parent_to_label did not 
 
 After implementation: pytest tests/test_init_workflow.py passed (14 tests), including the property, current-version active/archive migration, planning regressions and rollback; make check passed (1395 tests).
 
+Review failed (tests): A valid frontmatter scalar ending in three hyphens defeats the migration; cover delimiter-like text in a test and split only on whole delimiter lines.
+1: fail - The two added tests pass on the branch; at the merge base with the test diff applied, `python -m pytest -q tests/test_init_workflow.py::TestParentMigration::test_parent_to_label_property tests/test_init_workflow.py::TestSharedPlanningUpgrade::test_current_version_migrates_parents_in_active_and_archive` failed with missing `parent_to_label` and `AssertionError: 'TASK-1' is not None`. However, running `parse` and `parent_to_label` on a valid ticket with `title: hello---`, `parent: TASK-1`, and the usual delimiters printed `before: TASK-1` and `after: TASK-1`: the substring split mistakes the title suffix for the closing delimiter and silently leaves the parent, so upgrade will not remove every parent. Extend the property or add a case for valid delimiter-like scalar text and fix the split.
+2: pass - `.venv/bin/python -m pytest -q tests/test_init_workflow.py` passed 14 tests; `make check` passed 1395 tests and 747 subtests.
+
 ## Summary
 
 Migrated legacy parent fields to epic labels across active and archived tickets during setup upgrades, preserving original files on rollback. Property, migration and rollback tests pass; make check passed.
@@ -58,3 +62,5 @@ Migrated legacy parent fields to epic labels across active and archived tickets 
 - 2026-11-28T01:31:18Z quick-lilac-stoat: changed notes
 - 2026-11-28T01:31:25Z quick-lilac-stoat: changed summary
 - 2026-11-28T01:33:06Z quick-lilac-stoat doing → review
+- 2026-11-28T01:38:26Z youthful-amber-eel: changed acceptance criteria, notes
+- 2026-11-28T01:38:26Z youthful-amber-eel review → doing
