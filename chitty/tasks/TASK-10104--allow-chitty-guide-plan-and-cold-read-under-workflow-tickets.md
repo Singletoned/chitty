@@ -1,6 +1,6 @@
 ---
 title: Allow `chitty guide plan` and `cold-read` under `workflow = "tickets"`
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -29,9 +29,9 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_direct_guide_refuses_non_runner_workflows`, calling `guide(role, directory=self.root, workflow=workflow)` raises `ChittyError` with `unknown workflow` for `workflow` in `("bogus", "", "Runner")` across every role in `ROLE_NAMES`, raises `ChittyError` with `needs workflow = "runner"` for `workflow="tickets"` on every runner-only role (`work`, `review`, `repair`, `setup`, `rebase`), and returns the same text as `workflow="runner"` for `plan` and `cold-read` under `workflow="tickets"`. Fails without the change.
-- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_each_role_guide_is_refused` (or a sibling test in the same class), under `workflow = "tickets"`, `chitty guide plan` exits 0 with the same text as `guide("plan", directory=self.root, workflow="runner")` and `chitty guide plan TASK-1` exits 1 with `does not take a ticket ID`; `chitty guide cold-read` exits 0 with the same text as under `"runner"`, while `chitty guide cold-read <ID>` exits 0 (with the `"Work only on Chitty ticket <ID>."` prefix) for a `cold-read` ticket and exits 1 for a `todo` ticket; every runner-only role in `ROLE_NAMES`, with or without a ticket ID, still exits 1 with `chitty guide <role> needs workflow = "runner" in the Chitty config`. Fails without the change.
-- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_general_guide_and_help`, under `workflow = "tickets"`, `chitty guide --help` exits 0, includes `chitty guide`, `chitty guide plan`, and `chitty guide cold-read TASK-12`, and does not mention any runner-only role (`work`, `review`, `repair`, `setup`, `rebase`). Fails without the change. Regression tests: `tests/test_guide_workflow.py::TestRoleGuidesRunnerCompatibility::test_runner_guides` and `tests/test_guide_cold_read.py::TestColdReadGuide` pass unchanged. `make check` passes.
+- [x] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_direct_guide_refuses_non_runner_workflows`, calling `guide(role, directory=self.root, workflow=workflow)` raises `ChittyError` with `unknown workflow` for `workflow` in `("bogus", "", "Runner")` across every role in `ROLE_NAMES`, raises `ChittyError` with `needs workflow = "runner"` for `workflow="tickets"` on every runner-only role (`work`, `review`, `repair`, `setup`, `rebase`), and returns the same text as `workflow="runner"` for `plan` and `cold-read` under `workflow="tickets"`. Fails without the change.
+- [x] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_each_role_guide_is_refused` (or a sibling test in the same class), under `workflow = "tickets"`, `chitty guide plan` exits 0 with the same text as `guide("plan", directory=self.root, workflow="runner")` and `chitty guide plan TASK-1` exits 1 with `does not take a ticket ID`; `chitty guide cold-read` exits 0 with the same text as under `"runner"`, while `chitty guide cold-read <ID>` exits 0 (with the `"Work only on Chitty ticket <ID>."` prefix) for a `cold-read` ticket and exits 1 for a `todo` ticket; every runner-only role in `ROLE_NAMES`, with or without a ticket ID, still exits 1 with `chitty guide <role> needs workflow = "runner" in the Chitty config`. Fails without the change.
+- [x] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_general_guide_and_help`, under `workflow = "tickets"`, `chitty guide --help` exits 0, includes `chitty guide`, `chitty guide plan`, and `chitty guide cold-read TASK-12`, and does not mention any runner-only role (`work`, `review`, `repair`, `setup`, `rebase`). Fails without the change. Regression tests: `tests/test_guide_workflow.py::TestRoleGuidesRunnerCompatibility::test_runner_guides` and `tests/test_guide_cold_read.py::TestColdReadGuide` pass unchanged. `make check` passes.
 
 ## Plan
 
@@ -40,6 +40,11 @@ Add exhaustive workflow and CLI tests first and confirm they fail; allow the two
 ## Notes
 
 Before the fix, the tickets workflow tests failed for both planning guides, invalid workflow errors and missing help examples; runner-only refusal passed.
+
+Reviewed: implementation and complete diff match the ticket.
+1: pass - make check; test_direct_guide_refuses_non_runner_workflows on merge-base with branch tests failed with runner-required instead of unknown workflow and refused plan/cold-read.
+2: pass - make check; test_planning_guides on merge-base with branch tests failed because both guides required runner; runner-only refusal tested for both argument forms.
+3: pass - make check (1417 passed, including unchanged runner and cold-read regressions); test_general_guide_and_help on merge-base with branch tests failed because chitty guide plan was missing.
 
 ## Summary
 
@@ -60,3 +65,5 @@ Planning and cold-read guides now work in tickets workflow; runner-only guides r
 - 2026-11-28T21:15:04Z witty-indigo-eel: changed notes
 - 2026-11-28T21:17:59Z witty-indigo-eel: changed summary
 - 2026-11-28T21:20:15Z witty-indigo-eel doing → review
+- 2026-11-28T21:26:11Z plucky-pearl-puffin: changed notes; ticked acceptance criteria
+- 2026-11-28T21:26:11Z plucky-pearl-puffin review → done
