@@ -43,6 +43,10 @@ Extract non-mutating ownership validation, add validated inbox withdrawal and ID
 
 Decided: --withdraw combined with --observation -> reject, because withdrawal applies only to suggestions and silently ignoring the flag would mislead users. Baseline: new property, inbox, CLI and MCP tests all fail on the unfixed implementation.
 
+## Summary
+
+Added suggestion IDs and withdrawal via CLI and MCP, with non-mutating project ownership checks and property and boundary tests. New tests failed before implementation; make check passed (1390 tests).
+
 ## History
 
 - 2026-11-24T22:21:46Z zesty-coral-newt → backlog
@@ -59,3 +63,4 @@ Decided: --withdraw combined with --observation -> reject, because withdrawal ap
 - 2026-11-28T00:25:40Z friendly-fawn-yellowhammer todo → doing
 - 2026-11-28T00:27:36Z friendly-fawn-yellowhammer: wrote the plan
 - 2026-11-28T00:28:32Z friendly-fawn-yellowhammer: changed notes
+- 2026-11-28T00:33:01Z friendly-fawn-yellowhammer: changed summary
