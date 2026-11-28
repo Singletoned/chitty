@@ -1,6 +1,6 @@
 ---
 title: Let agents withdraw a suggestion they posted
-status: doing
+status: review
 created: 2026-11-24
 ---
 
@@ -64,3 +64,4 @@ Added suggestion IDs and withdrawal via CLI and MCP, with non-mutating project o
 - 2026-11-28T00:27:36Z friendly-fawn-yellowhammer: wrote the plan
 - 2026-11-28T00:28:32Z friendly-fawn-yellowhammer: changed notes
 - 2026-11-28T00:33:01Z friendly-fawn-yellowhammer: changed summary
+- 2026-11-28T00:34:42Z friendly-fawn-yellowhammer doing → review
