@@ -33,6 +33,10 @@ Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`
 - [ ] `tests/test_mcp.py` adds the `Status` sync check (`typing.get_args(Status) == STATUSES`) and the MCP `edit`, `list`, and `add` cases for `status="dropped"` described above; every new test fails before the `Status` change and passes after it
 - [ ] Regression tests: existing tests in `tests/test_mcp.py` and `make check` pass
 
+## Plan
+
+Add focused MCP status synchronization and dropped-status passthrough tests, verify each fails before the fix, append dropped to the MCP literal, then format and run the full checks.
+
 ## History
 
 - 2026-11-22T22:12:53Z plucky-umber-wren → backlog
@@ -43,3 +47,4 @@ Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`
 - 2026-11-27T11:07:42Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T11:07:54Z eager-bronze-dormouse planning → todo
 - 2026-11-28T00:12:03Z honest-ebony-vole todo → doing
+- 2026-11-28T00:13:58Z honest-ebony-vole: wrote the plan
