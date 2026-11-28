@@ -1,6 +1,6 @@
 ---
 title: Remove `--parent` from `add`, `edit` and `list`, and children from `show`
-status: todo
+status: doing
 labels:
   - needs-minor
 depends_on:
@@ -37,3 +37,4 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 - 2026-11-27T11:32:58Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:05Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-MAXYF2
+- 2026-11-28T09:41:05Z honest-white-adder todo → doing
