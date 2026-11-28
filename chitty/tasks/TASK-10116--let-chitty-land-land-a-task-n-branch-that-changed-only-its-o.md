@@ -1,6 +1,6 @@
 ---
 title: Let `chitty land` land a `task-<n>` branch that changed only its own ticket
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -41,3 +41,4 @@ Otherwise it raises `ChittyError` naming the other paths or the errors, aborts, 
 - 2026-11-28T21:23:03Z mellow-pearl-adder: replaced notes; changed title, description, acceptance criteria
 - 2026-11-28T21:23:06Z mellow-pearl-adder: changed acceptance criteria
 - 2026-11-28T21:23:12Z mellow-pearl-adder planning → todo
+- 2026-11-28T21:29:27Z mellow-indigo-vole todo → doing
