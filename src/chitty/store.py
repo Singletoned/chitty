@@ -1877,6 +1877,9 @@ class Repo:
 
 
 VERDICT_LINE_RE = re.compile(r"^(\d+): (pass|fail) - (\S.*)$")
+UNBLOCK_CLEAR_OWNER_STATUSES = frozenset(
+    {"backlog", "to-plan", "planning", "cold-read", "todo", "doing"}
+)
 
 
 def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task") -> Edit:
@@ -1927,6 +1930,13 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
                 f"{reviewer} cannot review this task: {', '.join(work)}; "
                 "leave the review to another agent"
             )
+    if (
+        previous_status == "blocked"
+        and task.frontmatter.owner == "human"
+        and edit.owner is None
+        and edit.status in UNBLOCK_CLEAR_OWNER_STATUSES
+    ):
+        return replace(edit, owner="")
     if edit.status == "doing" and previous_status in {"review", "done"}:
         return _escalate_repeated_failure(task, edit)
     if returning_to_planning:
