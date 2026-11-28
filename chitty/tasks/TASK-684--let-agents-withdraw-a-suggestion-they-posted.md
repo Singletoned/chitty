@@ -35,6 +35,10 @@ Out of scope: withdrawing pulled backlog tickets, editing waiting suggestions, a
 - [ ] `tests/test_inbox.py`, `tests/test_cli.py`, and `tests/test_mcp.py` verify ID output in `suggest`/`inbox`, CLI `--withdraw` and MCP `withdraw`, option-combination refusals (including `-d ""` and `-d -` without stdin), conflicting-owner path lookup refusal without creating an inbox, and `claim()` vs `withdraw()` on `.processing`; new tests fail before the change and pass after it
 - [ ] Regression tests: existing inbox, CLI, and MCP tests and `make check` pass
 
+## Plan
+
+Extract non-mutating ownership validation, add validated inbox withdrawal and IDs, then expose both interfaces with focused property and boundary tests. Verify new tests fail before implementation, format, run make check, and hand off for review.
+
 ## History
 
 - 2026-11-24T22:21:46Z zesty-coral-newt → backlog
@@ -49,3 +53,4 @@ Out of scope: withdrawing pulled backlog tickets, editing waiting suggestions, a
 - 2026-11-27T12:20:40Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T12:23:51Z eager-bronze-dormouse planning → todo
 - 2026-11-28T00:25:40Z friendly-fawn-yellowhammer todo → doing
+- 2026-11-28T00:27:36Z friendly-fawn-yellowhammer: wrote the plan
