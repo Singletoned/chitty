@@ -203,6 +203,19 @@ class TestAddRunnerWorkflow(RepoTestCase):
 
 
 class TestParentMigration(RepoTestCase):
+    def test_delimiter_suffix_in_title(self):
+        text = new_task(
+            "TASK-1--hello.md",
+            date(2026, 1, 1),
+            "Description",
+            (),
+            {"title": "hello---", "parent": "TASK-2"},
+        ).render()
+        result = store_module.parent_to_label(text)
+        self.assertIsNone(parse(result).frontmatter.parent)
+        self.assertEqual(parse(result).frontmatter.labels, ["epic:TASK-2"])
+        self.assertEqual(result.partition("\n---\n")[2], text.partition("\n---\n")[2])
+
     @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans())
     def test_parent_to_label_property(self, text, already_labelled):
         task = parse(text)

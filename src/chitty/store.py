@@ -2403,7 +2403,10 @@ def _managed_agents(existing: str, agents: Path, workflow: str) -> str:
 
 def parent_to_label(text: str) -> str:
     """Move a legacy parent into an epic label without parsing the legacy field."""
-    opening, frontmatter, body = text.split("---\n", 2)
+    lines = text.splitlines(keepends=True)
+    close = lines.index("---\n", 1)
+    frontmatter = "".join(lines[1:close])
+    body = "".join(lines[close + 1 :])
     data: dict[str, Any] = yaml.load(frontmatter, Loader=_StringLoader)
     if "parent" not in data:
         return text
@@ -2418,7 +2421,7 @@ def parent_to_label(text: str) -> str:
         line for key, value in rendered.items() if value is not None
         for line in _render_field(key, value)
     )
-    return f"{opening}---\n{fields}---\n{body}"
+    return f"---\n{fields}---\n{body}"
 
 
 def init_repo(
