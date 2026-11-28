@@ -20,6 +20,10 @@ Out of scope: running `init` in a linked worktree (`TASK-10127`).
 - [ ] Same file: with an uncommitted edit to `chitty.toml`, `chitty init` exits non-zero with `repository setup files have uncommitted changes` and writes and commits nothing. Fails today.
 - [ ] Regression tests in the same file: with nothing to change, `chitty init` makes no commit; with `autocommit = false`, it still leaves its changes uncommitted.
 
+## Plan
+
+Inspect the existing setup refresh and init paths, add workflow tests demonstrating both failures and the no-op and disabled-autocommit cases, then reuse the setup lock and dirty-file guard for config-driven init commits. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
@@ -32,3 +36,4 @@ Out of scope: running `init` in a linked worktree (`TASK-10127`).
 - 2026-11-28T21:22:42Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T21:22:42Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:54:03Z quick-ebony-ibis todo → doing
+- 2026-11-28T21:56:08Z quick-ebony-ibis: wrote the plan
