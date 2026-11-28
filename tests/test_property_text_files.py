@@ -17,6 +17,11 @@ from tests.support import CONFIG, RepoTestCase
 TEXT = st.text(alphabet="ab1 \n`'\"$\\*é", min_size=1, max_size=60).filter(
     lambda text: any(c in text for c in "ab") and "```" not in text
 )
+AC_TEXT = (
+    st.text(alphabet="ab1 `'\"$\\*é", min_size=1, max_size=60)
+    .filter(lambda text: bool(text.strip()) and "```" not in text)
+    .flatmap(lambda text: st.sampled_from([text, text + "\n"]))
+)
 FIELDS = ("description", "plan", "notes", "summary", "acceptance_criteria")
 
 
@@ -145,6 +150,8 @@ class TestTextFiles(RepoTestCase):
         cases = (
             ("add", "--description"),
             ("add", "--note"),
+            ("add", "--ac"),
+            ("edit", "--ac"),
             ("edit", "--description"),
             ("edit", "--plan"),
             ("edit", "--note"),
@@ -164,7 +171,7 @@ class TestTextFiles(RepoTestCase):
                             args = ["edit", task_id]
                         elif command == "add":
                             args = ["add", "T"]
-                            if option == "--note":
+                            if option != "--description":
                                 args += ["-d", "x"]
                         else:
                             self.run_cli("init")
@@ -251,6 +258,73 @@ class TestTextFiles(RepoTestCase):
                     os.close(saved)
             self.assertEqual(result.exit_code, 2, result.output)
             self.assertEqual(set(tasks.glob("*")), before)
+
+    @settings(max_examples=examples(25), deadline=None)
+    @given(text=AC_TEXT)
+    def test_add_ac(self, text):
+        self.compare_option("add", "--ac", text)
+
+    @settings(max_examples=examples(25), deadline=None)
+    @given(text=AC_TEXT)
+    def test_edit_ac(self, text):
+        self.compare_option("edit", "--ac", text)
+
+    def test_ac_file_repeatable_and_stdin_conflicts(self):
+        first = self.root / "first.txt"
+        second = self.root / "second.txt"
+        first.write_text("file one\n")
+        second.write_text("file two\n")
+        conflicts = (
+            ("--ac-file", "-", "--ac-file", "-"),
+            ("--ac-file", "-", "--description-file", "-"),
+            ("--ac", "-", "--ac-file", "-"),
+            ("--ac", "-", "--ac", "-"),
+            ("--ac-file", "/dev/stdin", "--ac-file", "-"),
+        )
+        with mock.patch("pathlib.Path.cwd", return_value=self.root):
+            for command in ("add", "edit"):
+                with self.subTest(command=command):
+                    task_id = self.run_cli("add", "T", "-d", "x", "--json")["id"]
+                    args = ["add", "New", "-d", "x"] if command == "add" else ["edit", task_id]
+                    result = self.run_cli(
+                        *args,
+                        "--ac-file",
+                        str(first),
+                        "--ac",
+                        "inline one",
+                        "--ac-file",
+                        str(second),
+                        "--ac",
+                        "inline two",
+                        "--json",
+                    )
+                    criteria = self.run_cli("show", result["id"], "--json")["acceptance_criteria"]
+                    self.assertEqual(
+                        [c["text"] for c in criteria],
+                        ["inline one", "inline two", "file one", "file two"],
+                    )
+                    for options in conflicts:
+                        with self.subTest(options=options):
+                            tasks = self.root / "chitty/tasks"
+                            before = {p: p.read_bytes() for p in tasks.glob("*.md")}
+                            with tempfile.TemporaryFile() as stream:
+                                stream.write(b"text")
+                                stream.seek(0)
+                                saved = os.dup(0)
+                                try:
+                                    os.dup2(stream.fileno(), 0)
+                                    result = CliRunner().invoke(
+                                        cli, [*args, *options], input="text"
+                                    )
+                                finally:
+                                    os.dup2(saved, 0)
+                                    os.close(saved)
+                            self.assertEqual(result.exit_code, 2, result.output)
+                            self.assertIn("only one file option can read stdin:", result.output)
+                            self.assertIn("--ac-file", result.output)
+                            self.assertEqual(
+                                {p: p.read_bytes() for p in tasks.glob("*.md")}, before
+                            )
 
     def test_add_stdin_description_and_required_check(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
