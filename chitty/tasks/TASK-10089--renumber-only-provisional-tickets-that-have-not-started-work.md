@@ -1,6 +1,6 @@
 ---
 title: Renumber only provisional tickets that have not started work
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -38,3 +38,4 @@ Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explai
 - 2026-11-28T19:42:48Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T19:42:50Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:42:50Z mellow-pearl-adder planning → todo
+- 2026-11-28T19:46:13Z zesty-ochre-lapwing todo → doing
