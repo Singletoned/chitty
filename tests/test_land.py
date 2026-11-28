@@ -1,3 +1,4 @@
+import os
 import re
 
 from hypothesis import given, settings
@@ -9,6 +10,60 @@ from chitty.land import land
 from chitty.store import Repo
 from tests import examples
 from tests.test_landing import LandingTestCase
+
+
+class TestTaskLand(LandingTestCase):
+    def test_land_ticket_branch(self):
+        for rename in (False, True):
+            with self.subTest(rename=rename):
+                case = LandingTestCase()
+                case.setUp()
+                self.addCleanup(case.tearDown)
+                os.chdir(case.worktree)
+                args = ["edit", "TASK-1", "-s", "to-plan", "--note", "Needs planning."]
+                if rename:
+                    args += ["-t", "Renamed landing"]
+                case.run_cli(*args)
+                before = case.git("rev-parse", "main").strip()
+                case.run_cli("land")
+                self.assertEqual(case.git("rev-parse", "main^").strip(), before)
+                os.chdir(case.root)
+                case.run_cli("edit", "TASK-1", "-s", "planning")
+                ticket = next((case.root / "chitty/tasks").glob("TASK-1--*.md"))
+                self.assertIn("Needs planning.", ticket.read_text())
+                if rename:
+                    self.assertEqual(ticket.name, "TASK-1--renamed-landing.md")
+
+    def test_task_land_guards(self):
+        for reason in ("pass", "other-ticket", "non-ticket", "invalid"):
+            with self.subTest(reason=reason):
+                case = LandingTestCase()
+                case.setUp()
+                self.addCleanup(case.tearDown)
+                os.chdir(case.worktree)
+                case.run_cli("edit", "TASK-1", "-s", "to-plan", "--note", "Needs planning.")
+                ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+                expected = ""
+                if reason == "other-ticket":
+                    path = case.worktree / "chitty/tasks/TASK-2--other.md"
+                    path.write_text(ticket.read_text())
+                    expected = "TASK-2--other.md"
+                elif reason == "non-ticket":
+                    (case.worktree / "other.txt").write_text("other")
+                    expected = "other.txt"
+                elif reason == "invalid":
+                    ticket.write_text(ticket.read_text().replace("title: Landing", "title: Wrong"))
+                    expected = "filename slug is stale"
+                if reason != "pass":
+                    case.git("add", "--all", cwd=case.worktree)
+                    case.git("commit", "--quiet", "-m", "extra change", cwd=case.worktree)
+                before = case.git("rev-parse", "main")
+                result = case.run_cli("land", exit_code=0 if reason == "pass" else 1)
+                if reason == "pass":
+                    self.assertNotEqual(case.git("rev-parse", "main"), before)
+                else:
+                    self.assertIn(expected, result.output)
+                    self.assertEqual(case.git("rev-parse", "main"), before)
 
 
 class TestPlanLand(LandingTestCase):

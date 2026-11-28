@@ -62,8 +62,9 @@
   `plan/<name>` for planning (recognised by `planning_branch`), and
   `hotfix/<name>` for a fix outside any ticket. Outside ticket work, the
   author does it in its own worktree, passes the configured checks, and then
-  fast-forwards `main`; ticket branches still land only after review, as
-  below. The managed guide block says so. Nothing treats `hotfix/` specially yet;
+  fast-forwards `main`; ticket branches normally land after review, as
+  below. `chitty land` also lands a ticket branch without review when its only
+  changes are to its own valid ticket. Nothing treats `hotfix/` specially yet;
   Chitty's own ticket writes on `main` are `TASK-340`'s concern.
 
 ## Ready ticket

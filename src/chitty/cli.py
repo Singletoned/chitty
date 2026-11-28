@@ -316,7 +316,7 @@ def init(enable_autocommit: bool) -> None:
 
 @cli.command()
 def land() -> None:
-    """Land a ticket-only plan branch as one commit."""
+    """Land a ticket-only plan or task branch as one commit."""
     click.echo(f"landed {land_plan(_repo())}")
 
 
