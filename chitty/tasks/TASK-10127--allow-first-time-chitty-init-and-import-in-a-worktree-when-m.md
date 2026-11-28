@@ -1,6 +1,6 @@
 ---
 title: Allow first-time `chitty init` and `import` in a worktree when `main` has no Chitty config
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -36,3 +36,4 @@ Out of scope: worktrees when `main` already has a config (unchanged: setup belon
 - 2026-11-28T20:25:11Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T20:25:13Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T20:25:13Z mellow-pearl-adder planning → todo
+- 2026-11-28T20:37:41Z tidy-teal-urchin todo → doing
