@@ -1,6 +1,6 @@
 ---
 title: Bare `chitty renumber` on `main` renumbers other sessions' finished tickets
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: chitty
 
 - 2026-11-28T13:02:00Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:00Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:41:26Z mellow-pearl-adder backlog → planning
