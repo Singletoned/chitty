@@ -1,6 +1,6 @@
 ---
 title: Say which number `renumber` passed over and why
-status: todo
+status: doing
 created: 2026-11-28
 ---
 
@@ -32,3 +32,4 @@ Change:
 - 2026-11-28T19:45:02Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T19:45:04Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:45:04Z mellow-pearl-adder planning → todo
+- 2026-11-28T22:57:22Z rosy-teal-badger todo → doing
