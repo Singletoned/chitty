@@ -26,6 +26,10 @@ Out of scope: worktrees when `main` already has a config (unchanged: setup belon
 - [ ] New test in `tests/test_import_backlog.py`, using `CliTestCase` in the same set-up: after `chitty init` and a commit in the worktree, `chitty import backlog-md` there converts a `backlog/` ticket instead of failing with `no Chitty configuration in <main checkout>`. Fails today.
 - [ ] Regression tests: `tests/test_init_workflow.py`, `tests/test_import_backlog.py` and `tests/test_planning_worktrees.py` pass.
 
+## Plan
+
+Add linked-worktree CLI regression tests for first-time setup, configured-main refusal and backlog import; confirm the new bug tests fail before changing setup and main-branch configuration lookup. Then format, run the requested regression tests and full checks, and commit.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
@@ -37,3 +41,4 @@ Out of scope: worktrees when `main` already has a config (unchanged: setup belon
 - 2026-11-28T20:25:13Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T20:25:13Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:37:41Z tidy-teal-urchin todo → doing
+- 2026-11-28T20:39:46Z tidy-teal-urchin: wrote the plan
