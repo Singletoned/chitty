@@ -35,6 +35,10 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 
 Add failing migration and import tests, then remove legacy model and reference handling while retaining setup migration. Rewrite affected tests and documentation, format, and run the full check.
 
+## Notes
+
+Before implementation, the focused migration test failed because parsing accepted parent; the focused import test failed because the epic label was missing.
+
 ## History
 
 - 2026-11-27T11:30:34Z mellow-umber-urchin → planning
@@ -45,3 +49,4 @@ Add failing migration and import tests, then remove legacy model and reference h
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-A2GEFR
 - 2026-11-28T09:57:05Z nimble-pearl-otter todo → doing
 - 2026-11-28T09:59:07Z nimble-pearl-otter: wrote the plan
+- 2026-11-28T09:59:33Z nimble-pearl-otter: changed notes
