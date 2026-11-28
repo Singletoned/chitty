@@ -36,6 +36,12 @@ Add the configured-glyph list test and confirm it fails, then use the config map
 
 Before the fix, .venv/bin/pytest -q tests/test_priority_glyphs.py::GlyphPriorityCliTests::test_list_shows_configured_glyphs failed: TASK-1 lacked the configured fire glyph.
 
+After the fix, the new configured-glyph test and the requested regression tests passed: 5 passed, 20 subtests passed. make check passed: 1392 tests and 747 subtests.
+
+## Summary
+
+List now displays configured priority glyphs and leaves unset, glyphless and unconfigured priorities blank. Updated glyph regressions and CLI design notes; make check passes.
+
 ## History
 
 - 2026-11-27T10:13:39Z mellow-umber-urchin → planning
@@ -47,3 +53,4 @@ Before the fix, .venv/bin/pytest -q tests/test_priority_glyphs.py::GlyphPriority
 - 2026-11-28T01:12:10Z daring-ebony-adder todo → doing
 - 2026-11-28T01:14:07Z daring-ebony-adder: wrote the plan
 - 2026-11-28T01:14:31Z daring-ebony-adder: changed notes
+- 2026-11-28T01:16:38Z daring-ebony-adder: changed notes, summary
