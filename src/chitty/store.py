@@ -1707,6 +1707,29 @@ class Repo:
             tasks = _unique_tasks((moved, *(task for change in changes for task in change.tasks)))
             return self._commit(Change(moved, tuple(touched), tasks), "move")
 
+    def renumber_target(self, text: str) -> Path:
+        """Resolve an ID to its one local file, or leave a path unchanged."""
+        if "/" in text:
+            return Path(text)
+        try:
+            task_id = self.resolve(text)
+        except ids.IdError:
+            return Path(text)
+        matches = [
+            path
+            for context in self.contexts()
+            if task_id.prefix in context.prefixes
+            for archived in (False, True)
+            for path in self._files(context, archived)
+            if ids.parse_filename(path.name)[0] == task_id
+        ]
+        if not matches:
+            raise ChittyError(f"no task {task_id}")
+        if len(matches) > 1:
+            paths = ", ".join(str(path) for path in matches)
+            raise ChittyError(f"{task_id} is used by more than one file: {paths}; pass one path")
+        return matches[0]
+
     def renumber(self, path: Path) -> tuple[Change, tuple[StoredTask, ...], tuple[str, ...]]:
         """Renumber a file, rewriting references unless its ID is shared.
 
