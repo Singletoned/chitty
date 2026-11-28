@@ -35,6 +35,10 @@ Add status-filtering property and explicit refusal tests, verify they fail, then
 
 Before the fix, both new tests failed: bare renumber changed a done ticket and explicit renumber succeeded instead of refusing.
 
+## Summary
+
+Renumber only provisional tickets before doing; refuse explicit later-status candidates while updating references in retained tickets. Added status property and refusal tests, verified both fail before the fix, and passed the requested regression tests and make check.
+
 ## History
 
 - 2026-11-28T13:02:00Z mellow-pearl-adder → backlog
@@ -49,3 +53,4 @@ Before the fix, both new tests failed: bare renumber changed a done ticket and e
 - 2026-11-28T19:46:13Z zesty-ochre-lapwing todo → doing
 - 2026-11-28T19:48:23Z zesty-ochre-lapwing: wrote the plan
 - 2026-11-28T19:48:52Z zesty-ochre-lapwing: changed notes
+- 2026-11-28T19:52:20Z zesty-ochre-lapwing: changed summary
