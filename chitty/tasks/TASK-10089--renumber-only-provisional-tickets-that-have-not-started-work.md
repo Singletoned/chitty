@@ -1,6 +1,6 @@
 ---
 title: Renumber only provisional tickets that have not started work
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -23,9 +23,9 @@ Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explai
 
 ## Acceptance Criteria
 
-- [ ] Property in `tests/test_renumber_provisional.py` (Hypothesis): on `main` with provisional tickets in drawn statuses (each drawn from all of `STATUSES`), some of which mention others, bare `chitty renumber` renumbers exactly the tickets whose status is in `RENUMBERABLE_STATUSES`. Every other ticket keeps its file name and `provisional: true`, changes only where it mentions a renumbered ID, and none appears in stderr as `not renumbered`.
-- [ ] In `tests/test_renumber_provisional.py`: `chitty renumber <path>` of a provisional `done` ticket exits non-zero with `cannot renumber <id>: status done`, and no file or commit changes.
-- [ ] Regression tests: `tests/test_renumber_provisional.py`, `tests/test_land.py` and `tests/test_landing.py` pass.
+- [x] Property in `tests/test_renumber_provisional.py` (Hypothesis): on `main` with provisional tickets in drawn statuses (each drawn from all of `STATUSES`), some of which mention others, bare `chitty renumber` renumbers exactly the tickets whose status is in `RENUMBERABLE_STATUSES`. Every other ticket keeps its file name and `provisional: true`, changes only where it mentions a renumbered ID, and none appears in stderr as `not renumbered`.
+- [x] In `tests/test_renumber_provisional.py`: `chitty renumber <path>` of a provisional `done` ticket exits non-zero with `cannot renumber <id>: status done`, and no file or commit changes.
+- [x] Regression tests: `tests/test_renumber_provisional.py`, `tests/test_land.py` and `tests/test_landing.py` pass.
 
 ## Plan
 
@@ -34,6 +34,11 @@ Add status-filtering property and explicit refusal tests, verify they fail, then
 ## Notes
 
 Before the fix, both new tests failed: bare renumber changed a done ticket and explicit renumber succeeded instead of refusing.
+
+Reviewed: Status filtering and explicit refusal meet the requirements.
+1: pass - make check passes the Hypothesis property; applying the test and model constant to the merge base and running pytest -q tests/test_renumber_provisional.py -k only_unstarted_provisional_tickets_are_renumbered fails on the todo/done example because the done ID is renumbered.
+2: pass - make check passes the explicit refusal test; the same merge-base pytest run with -k explicit_done_provisional_is_refused_without_changes fails with exit code 0 instead of 1.
+3: pass - make check passes the full suite, including all three requested regression files (1406 passed).
 
 ## Summary
 
@@ -55,3 +60,5 @@ Renumber only provisional tickets before doing; refuse explicit later-status can
 - 2026-11-28T19:48:52Z zesty-ochre-lapwing: changed notes
 - 2026-11-28T19:52:20Z zesty-ochre-lapwing: changed summary
 - 2026-11-28T19:54:15Z zesty-ochre-lapwing doing → review
+- 2026-11-28T20:02:26Z upbeat-hazel-newt: changed notes; ticked acceptance criteria
+- 2026-11-28T20:02:26Z upbeat-hazel-newt review → done
