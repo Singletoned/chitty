@@ -23,6 +23,7 @@ from chitty import git, locks
 from chitty.actor import actor, run_actor
 from chitty.commands import (
     CommandTimedOut,
+    RUN_LOG,
     code_block,
     command_environment,
     run_git,
@@ -62,6 +63,7 @@ ERROR_RETRY = (
 )
 # Each lost race removes a candidate, so a few attempts are plenty.
 RUN_LOCK_ATTEMPTS = 10
+MAIN_CHECK_TAIL_LINES = 30
 LANDING_LOG_TAIL_LINES = 40
 LANDING_ATTEMPTS = 3
 QUICK_LANDING_ATTEMPTS = 10
@@ -494,7 +496,7 @@ def _run_ticket(
     try:
         with log, tempfile.TemporaryDirectory(prefix="chitty-agent-") as bin_dir:
             return _run_ticket_with_log(
-                main_repo, project, action, arguments, agent, context, log, Path(bin_dir)
+                main_repo, project, action, arguments, agent, context, log, path, Path(bin_dir)
             )
     finally:
         print(f"log: {display_path(path, main_repo.root)}", file=sys.stderr)
@@ -517,6 +519,7 @@ def _run_ticket_with_log(
     agent: str | None,
     context: dict[str, Any],
     log: BinaryIO,
+    run_log_path: Path,
     bin_dir: Path,
 ) -> RunResult:
     """Prepare the locked ticket's worktree and run its agent."""
@@ -643,7 +646,8 @@ def _run_ticket_with_log(
     context["phase"] = "check"
     if not stopped and (
         failed := _run_check(
-            branch_repo, main_root, action, check, selected_status, main_repo.config.command_timeout
+            branch_repo, main_root, action, check, selected_status, main_repo.config.command_timeout,
+            log, run_log_path,
         )
     ):
         if action.mode == "work" and selected_status == "todo":
@@ -1546,6 +1550,15 @@ def display_path(path: Path, main_root: Path) -> str:
     return str(path.relative_to(main_root)) if path.is_relative_to(main_root) else str(path)
 
 
+def main_check_failure_message(returncode: int, check_log: str, run_log: Path, output: str) -> str:
+    message = (
+        f"main fails the check (check exited with status {returncode}; output in `{check_log}`, "
+        f"saved in `{run_log}`); fix `main`, then restart `chitty run`"
+    )
+    lines = output.splitlines()
+    return message + "\n\n" + "\n".join(lines[-MAIN_CHECK_TAIL_LINES:]) if lines else message
+
+
 def _run_check(
     branch_repo: Repo,
     main_root: Path,
@@ -1553,6 +1566,8 @@ def _run_check(
     command: str,
     selected_status: str,
     timeout: int,
+    log: BinaryIO,
+    run_log_path: Path,
 ) -> RunResult | None:
     """Validate the prepared worktree before spending an agent or review session."""
     print(f"{action.id}: running check in {display_path(branch_repo.root, main_root)}...", file=sys.stderr)
@@ -1581,16 +1596,27 @@ def _run_check(
         and selected_status == "todo"
         and not _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
     ):
+        raw_bytes = (branch_repo.root / RUN_LOG).read_bytes()
+        log.write(raw_bytes)
+        log.flush()
+        check_log = display_path(branch_repo.root / RUN_LOG, main_root)
         branch_repo.edit(
             action.id,
             Edit(
                 status="todo",
-                note=f"Not started: `main` fails the check: {detail}",
+                note=(
+                    f"Not started: `main` fails the check: check exited with status {returncode}; "
+                    f"output in `{check_log}` (saved in `{run_log_path}`)"
+                ),
                 skip_verdicts=True,
                 skip_current_version=True,
             ),
         )
-        raise MainCheckFailed(f"main fails the check ({detail}); fix `main`, then restart `chitty run`")
+        raise MainCheckFailed(
+            main_check_failure_message(
+                returncode, check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")
+            )
+        )
     return _handle_check_failure(
         branch_repo, action, detail, exited=True, selected_status=selected_status
     )

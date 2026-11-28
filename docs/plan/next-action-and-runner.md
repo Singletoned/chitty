@@ -151,8 +151,9 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
   unchanged, and starts the agent; an `error` ticket's agent is the repair agent.
   A `todo` ticket whose branch changes files outside `chitty/` is treated the
   same way. If a `todo` ticket has no work outside `chitty/` and no uncommitted
-  changes, a non-zero check restores it to `todo` with a note pointing to
-  `.chitty/check.log`, reports that `main` fails, and stops the run. A missing
+  changes, a non-zero check restores it to `todo` with a note pointing to the
+  worktree check log and persistent run log, reports that `main` fails with the
+  last 30 lines, and stops the run. A missing
   check command moves the ticket to `error` with a note naming it; no agent starts.
 - Entering `review`, or `review → done`, needs a clean worktree; `blocked` does
   not. `chitty check` reports dirty files on a branch in review.
@@ -191,7 +192,8 @@ On a pass, under the landing lock:
 One file per selected ticket attempt lives in `chitty/run/` under Git's common
 directory. Its name includes the ticket ID and UTC timestamp with microseconds.
 It contains merged agent stdout and stderr from every session in that attempt,
-including rebase and continuation sessions. Setup and check logs are separate.
+including rebase and continuation sessions. Setup and check logs are separate,
+except that a failed check on a fresh ticket is copied into the run log.
 Once the file is created, the runner closes it and prints `log: <absolute path>`
 to stderr when the attempt ends, even on failure.
 

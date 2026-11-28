@@ -14,6 +14,29 @@ from tests.test_cli import CliTestCase
 from tests.test_source_copy_errors import SourceCopyErrorChecks
 
 
+class TestMainCheckFailureMessage(TestCase):
+    @given(
+        st.integers(1, 255),
+        st.text(alphabet="abc012/", min_size=1),
+        st.text(alphabet="abc012", min_size=1).map(lambda name: Path("/") / name),
+        st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
+    )
+    def test_tail_and_paths(self, returncode, check_log, run_log, output):
+        from chitty.run import main_check_failure_message
+
+        message = main_check_failure_message(returncode, check_log, run_log, output)
+        first, separator, tail = message.partition("\n\n")
+        self.assertIn("main fails the check", first)
+        self.assertIn(f"status {returncode}", first)
+        self.assertIn(f"`{check_log}`", first)
+        self.assertIn(f"`{run_log}`", first)
+        if output.splitlines():
+            self.assertEqual(separator, "\n\n")
+            self.assertEqual(tail.split("\n"), output.splitlines()[-30:])
+        else:
+            self.assertEqual(separator, "")
+
+
 class TestLogPath(TestCase):
     @given(
         st.text(alphabet="abc012", min_size=1, max_size=8),
