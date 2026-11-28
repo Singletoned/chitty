@@ -21,9 +21,14 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 
 - [ ] New `tests/test_run_lands_ticket_only_branch.py`, with a fake agent built as in `tests/test_run_claims_on_branch.py` that runs `chitty edit TASK-1 -s to-plan --note "Needs a decision."` and commits nothing else: after `chitty run`, `main`'s copy of `TASK-1` (`git show main:<path>`) is `to-plan` with the note. When the fake agent also commits a non-ticket file, `main`'s copy is unchanged. Fails today.
 
+## Plan
+
+Add runner integration tests for a ticket-only return and a branch with code, verify the first fails, then land eligible work-session branches under the landing lock and report landing errors without interrupting the runner.
+
 ## History
 
 - 2026-11-28T21:23:09Z mellow-pearl-adder → todo
 - 2026-11-28T21:23:11Z mellow-pearl-adder: changed acceptance criteria
 - 2026-11-28T21:23:22Z mellow-pearl-adder: renumbered from TASK-KCFFG4
 - 2026-11-28T22:39:49Z able-umber-raven todo → doing
+- 2026-11-28T22:41:54Z able-umber-raven: wrote the plan
