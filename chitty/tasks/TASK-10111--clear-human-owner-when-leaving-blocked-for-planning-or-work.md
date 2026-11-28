@@ -38,6 +38,10 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 
 Add property and CLI regression tests, verify they fail before the fix, then clear implicit human ownership on qualifying blocked transitions in check_edit. Format, run checks, and hand off for review.
 
+## Notes
+
+Before the fix, both new tests failed: check_edit retained None instead of clearing the owner, and the CLI retained human after the planning transitions.
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
@@ -50,3 +54,4 @@ Add property and CLI regression tests, verify they fail before the fix, then cle
 - 2026-11-28T18:30:29Z witty-white-ibis planning → todo
 - 2026-11-28T18:35:51Z jolly-russet-toad todo → doing
 - 2026-11-28T19:33:48Z jolly-russet-toad: wrote the plan
+- 2026-11-28T19:34:10Z jolly-russet-toad: changed notes
