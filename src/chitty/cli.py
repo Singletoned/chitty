@@ -1085,19 +1085,19 @@ def move(task_id: str, context: str, as_json: bool) -> None:
 
 
 @cli.command()
-@click.argument("path", type=click.Path(path_type=Path), required=False)
+@click.argument("ticket", required=False)
 @json_option
-def renumber(path: Path | None, as_json: bool) -> None:
-    """Renumber shared and provisional IDs, or a ticket at PATH.
+def renumber(ticket: str | None, as_json: bool) -> None:
+    """Renumber shared and provisional IDs, or one TICKET (ID or path).
 
-    PATH identifies a ticket. A unique ID is renumbered in a sequential context
+    TICKET identifies a ticket. A unique ID is renumbered in a sequential context
     on a branch containing main (or outside Git); its references are rewritten.
     For a shared ID,
     the new ID follows the context's allocation rules; references are not
     rewritten because they are ambiguous, and tickets naming it are listed to
     check. Both forms record moved_from.
     """
-    if path is None:
+    if ticket is None:
         try:
             result, references = _repo().renumber_all()
         except ProvisionalOffMain:
@@ -1123,7 +1123,8 @@ def renumber(path: Path | None, as_json: bool) -> None:
         for old, reference in references:
             click.echo(f"check reference to {old} in {reference.id} {reference.path}")
         return
-    change, references, messages = _repo().renumber(path)
+    repo = _repo()
+    change, references, messages = repo.renumber(repo.renumber_target(ticket))
     if as_json:
         _print_json(renumbered_dict(change, references))
         return

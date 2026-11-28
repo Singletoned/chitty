@@ -5,7 +5,9 @@ import functools
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
+
+from pydantic import Field
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -272,8 +274,9 @@ def move(id: str, context: str) -> dict[str, Any]:
     "renumber",
     "Give one of several task files sharing an ID the next number; lists tickets to check.",
 )
-def renumber(path: str) -> dict[str, Any]:
-    change, references, _ = _repo().renumber(Path(path))
+def renumber(path: Annotated[str, Field(description="Ticket ID or path")]) -> dict[str, Any]:
+    repo = _repo()
+    change, references, _ = repo.renumber(repo.renumber_target(path))
     return renumbered_dict(change, references)
 
 

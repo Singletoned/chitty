@@ -8,6 +8,7 @@ from mcp_types import CallToolResult
 
 from chitty.mcp import create_server
 from tests.test_cli import CliTestCase
+from tests.test_renumber_provisional import build_provisional_repo
 
 
 class SharedIdFixture(CliTestCase):
@@ -76,6 +77,15 @@ class TestRenumber(SharedIdFixture):
                 self.assertIn(message, self.run_cli("renumber", path, exit_code=1).stderr)
                 self.assertEqual(self.snapshot(), before)
 
+    def test_id_errors_leave_files_unchanged(self):
+        before = self.snapshot()
+        result = self.run_cli("renumber", "TASK-24", exit_code=1)
+        self.assertIn("TASK-24 is used by more than one file", result.stderr)
+        self.assertEqual(self.snapshot(), before)
+        result = self.run_cli("renumber", "TASK-999", exit_code=1)
+        self.assertEqual(result.stderr.strip(), "Error: no task TASK-999")
+        self.assertEqual(self.snapshot(), before)
+
     def test_accepts_an_archived_path_relative_to_the_working_directory(self):
         archive = self.tasks / "archive"
         archive.mkdir()
@@ -117,8 +127,48 @@ class TestRenumber(SharedIdFixture):
 
     def test_help(self):
         help_text = self.run_cli("renumber", "--help").stdout
+        self.assertIn("TICKET (ID or path)", help_text)
         self.assertIn("A unique ID is renumbered", help_text)
         self.assertIn("its references are rewritten", help_text)
+
+
+class TestRenumberProvisionalId(CliTestCase):
+    def test_cli_and_mcp_ids_match_path(self):
+        build_provisional_repo(self.root, 1)
+        subprocess.run(["git", "switch", "-c", "renumber-test"], check=True, capture_output=True)
+        path = next((self.root / "chitty/tasks").glob("TASK-*--p0.md"))
+        task_id = path.name.split("--")[0]
+        baseline = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        outcomes = []
+        for target in ("path", "cli", "mcp"):
+            with self.subTest(target=target):
+                if target == "mcp":
+                    result = asyncio.run(
+                        create_server(self.root).call_tool("renumber", {"path": task_id})
+                    )
+                    assert isinstance(result, CallToolResult)
+                    self.assertFalse(result.is_error)
+                else:
+                    self.run_cli("renumber", str(path) if target == "path" else task_id)
+                new = self.root / "chitty/tasks/TASK-2--p0.md"
+                self.assertFalse(path.exists())
+                outcomes.append(
+                    (
+                        re.sub(
+                            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ(?= test-agent: renumbered)",
+                            "<timestamp>",
+                            new.read_text(),
+                        ),
+                        subprocess.check_output(
+                            ["git", "log", "-1", "--format=%s"], text=True
+                        ).strip(),
+                    )
+                )
+                subprocess.run(
+                    ["git", "reset", "--hard", baseline], check=True, capture_output=True
+                )
+        self.assertEqual(outcomes[0], outcomes[1])
+        self.assertEqual(outcomes[0], outcomes[2])
 
 
 class TestRenumberAll(SharedIdFixture):
@@ -209,6 +259,17 @@ class TestRenumberAll(SharedIdFixture):
 
 
 class TestRenumberUnique(CliTestCase):
+    def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(self):
+        task = self.json("add", "Archived", "-d", "Description.")
+        path = Path(task["path"])
+        archive = path.parent / "archive"
+        archive.mkdir()
+        path.rename(archive / path.name)
+        (self.root / "1").write_text("not a ticket")
+        self.run_cli("renumber", "1")
+        self.assertTrue((archive / "TASK-2--archived.md").exists())
+        self.assertEqual((self.root / "1").read_text(), "not a ticket")
+
     def test_rewrites_references_for_numbered_and_provisional_tickets(self):
         for provisional in (False, True):
             with self.subTest(provisional=provisional):

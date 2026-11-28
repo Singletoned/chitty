@@ -31,7 +31,8 @@
 
 - Uncommitted tickets in other worktrees and unpushed work elsewhere are not
   visible, so they can collide. `chitty check` reports the files;
-  `chitty renumber PATH` gives one the next number ([CLI](cli.md)).
+  `chitty renumber PATH` gives one the next number ([CLI](cli.md)); a unique
+  ticket can also be selected by ID.
 - Moving the highest-numbered ticket out of a context lets its number be
   reused; accepted.
 
