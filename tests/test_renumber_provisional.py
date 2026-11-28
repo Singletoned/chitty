@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
+from chitty.model import RENUMBERABLE_STATUSES, STATUSES
 from chitty.store import Repo
 from tests import examples
 from tests.support import CONFIG, RepoTestCase
@@ -245,6 +246,61 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.run_cli("add", "Two", "-d", "Fixture.")
         self.git("switch", "main")
         self.git("merge", "feature")
+
+    @settings(max_examples=examples(15), deadline=None)
+    @example(statuses=["todo", "done"])
+    @given(statuses=st.lists(st.sampled_from(STATUSES), min_size=1, max_size=4))
+    def test_only_unstarted_provisional_tickets_are_renumbered(self, statuses):
+        root = Path(tempfile.mkdtemp(dir=self.tmp))
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            self.assertEqual(RENUMBERABLE_STATUSES, STATUSES[:5])
+            build_provisional_repo(root, len(statuses))
+            paths = sorted((root / "chitty/tasks").glob("TASK-*--p*.md"))
+            ids = [path.name.split("--")[0] for path in paths]
+            before = {}
+            for i, (path, status) in enumerate(zip(paths, statuses, strict=True)):
+                text = path.read_text().replace("status: todo", f"status: {status}")
+                text = text.replace("Fixture.", f"Fixture. See {ids[(i + 1) % len(ids)]}.")
+                path.write_text(text)
+                before[path] = text
+            subprocess.run(["git", "add", "."], check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "Set statuses"], check=True, capture_output=True)
+            result = self.run_cli("renumber")
+            mapping = {
+                parts[1]: parts[3] for line in result.stdout.splitlines() if (parts := line.split())
+            }
+            expected = {
+                task_id
+                for task_id, status in zip(ids, statuses, strict=True)
+                if status in RENUMBERABLE_STATUSES
+            }
+            self.assertEqual(set(mapping), expected)
+            self.assertNotIn("not renumbered", result.stderr)
+            for path, status in zip(paths, statuses, strict=True):
+                if status not in RENUMBERABLE_STATUSES:
+                    text = before[path]
+                    for old, new in mapping.items():
+                        text = text.replace(old, new)
+                    self.assertEqual(path.read_text(), text)
+                    self.assertIn("provisional: true", text)
+        finally:
+            os.chdir(previous)
+
+    def test_explicit_done_provisional_is_refused_without_changes(self):
+        build_provisional_repo(self.root, 1)
+        path = next((self.root / "chitty/tasks").glob("TASK-*--p*.md"))
+        path.write_text(path.read_text().replace("status: todo", "status: done"))
+        self.git("add", ".")
+        self.git("commit", "-m", "Finish ticket")
+        before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
+        head = self.git("rev-parse", "HEAD")
+        result = self.run_cli("renumber", str(path), exit_code=1)
+        self.assertIn(f"cannot renumber {path.name.split('--')[0]}: status done", result.stderr)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_unconfigured_link_skips_provisional(self):
         self.git("init", "-b", "main")

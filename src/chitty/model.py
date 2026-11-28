@@ -35,6 +35,8 @@ STATUSES = (
     "done",
     "dropped",
 )
+RENUMBERABLE_STATUSES = STATUSES[: STATUSES.index("doing")]
+
 # What `list` shows without a status filter: active statuses except backlog.
 DEFAULT_LIST_STATUSES = (
     "to-plan",

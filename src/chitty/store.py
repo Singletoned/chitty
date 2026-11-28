@@ -48,6 +48,7 @@ from chitty.model import (
     HISTORY_ACTION_SEPARATOR,
     HISTORY_LINE_RE,
     PLAN,
+    RENUMBERABLE_STATUSES,
     SUMMARY,
     FieldValue,
     Frontmatter,
@@ -1364,10 +1365,17 @@ class Repo:
                         if (
                             context.name in sequential
                             and stored.task.frontmatter.provisional
+                            and stored.task.frontmatter.status in RENUMBERABLE_STATUSES
                             and (main_ref is None or not self._ref_ticket_files(main_ref, task_id))
                         ):
                             selected.append(task_id)
                     elif task_id in candidates:
+                        status = stored.task.frontmatter.status
+                        if status not in RENUMBERABLE_STATUSES:
+                            raise ChittyError(
+                                f"cannot renumber {task_id}: status {status}; "
+                                "only tickets before `doing` are renumbered"
+                            )
                         if context.name not in sequential:
                             raise ChittyError(f"cannot renumber {task_id} in random-ID context {context.name}")
                         selected.append(task_id)
