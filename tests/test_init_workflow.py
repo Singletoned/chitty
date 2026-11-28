@@ -20,6 +20,7 @@ from chitty.model import new_task, parse
 from chitty.store import add_runner_workflow, init_repo
 from tests import examples
 from tests.support import CONFIG, RepoTestCase
+from tests.test_cli import CliTestCase
 from tests.ticket_strategies import ticket_texts
 
 VERSIONS = st.one_of(
@@ -121,6 +122,52 @@ def upgrade_cases(draw):
     return upgrade_case(
         pyproject, workflow, review, states, project, archive, draw(st.permutations(lines))
     )
+
+
+def unconfigured_worktree(case):
+    (case.root / "chitty.toml").unlink()
+
+    def git(*args, cwd=None):
+        return subprocess.run(
+            ["git", *args], cwd=cwd or case.root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    git("init", "-b", "main")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    git("commit", "--allow-empty", "-m", "base")
+    worktree = case.tmp / "setup"
+    git("worktree", "add", "-b", "plan/setup", str(worktree))
+    case.addCleanup(git, "worktree", "remove", "--force", str(worktree))
+    return worktree, git
+
+
+class TestFirstTimeWorktreeInit(CliTestCase):
+    def test_init_records_nondefault_main_checkout_branch(self):
+        worktree, git = unconfigured_worktree(self)
+        git("branch", "-m", "integration")
+        os.chdir(worktree)
+        self.run_cli("init")
+        config = tomllib.loads((worktree / "chitty.toml").read_text())
+        self.assertEqual(config["main_branch"], "integration")
+
+    def test_init_and_configured_main_refusal(self):
+        worktree, git = unconfigured_worktree(self)
+        os.chdir(worktree)
+        self.run_cli("init")
+        self.assertTrue((worktree / "chitty.toml").is_file())
+        self.assertTrue((worktree / "AGENTS.md").is_file())
+        self.assertTrue((worktree / "CLAUDE.md").is_symlink())
+        self.assertNotIn('main_branch = "plan/setup"', (worktree / "chitty.toml").read_text())
+        self.assertEqual(git("status", "--porcelain"), "")
+        (self.root / "chitty.toml").write_text(CONFIG)
+        git("add", "chitty.toml")
+        git("commit", "-m", "configure main")
+        other = self.tmp / "other"
+        git("worktree", "add", "-b", "plan/other", str(other))
+        self.addCleanup(git, "worktree", "remove", "--force", str(other))
+        os.chdir(other)
+        self.assertIn("cannot run in linked worktree", self.run_cli("init", exit_code=1).output)
 
 
 class TestUpgradeSettings(RepoTestCase):

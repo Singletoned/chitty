@@ -29,6 +29,7 @@ from chitty.config import (
     LAST_SHARED_PLANNING_VERSION,
     RepoConfig,
     check_setup_version,
+    config_source,
     find_root,
     load_repo_config,
     registered_projects,
@@ -509,8 +510,9 @@ class Repo:
 
     def _main_branch(self) -> str:
         if self._main_branch_value is None:
-            if git.is_linked_worktree(self.root):
-                self._main_branch_value = load_repo_config(git.main_checkout(self.root)).main_branch
+            main = git.main_checkout(self.root) if git.is_linked_worktree(self.root) else self.root
+            if main != self.root and config_source(main) is not None:
+                self._main_branch_value = load_repo_config(main).main_branch
             else:
                 self._main_branch_value = self.config.main_branch
         return self._main_branch_value
@@ -2421,8 +2423,8 @@ def init_repo(
     directory: Path, enable_autocommit: bool, commit_message: str | None
 ) -> list[Path]:
     """Create or non-destructively upgrade the repository's Chitty setup."""
-    if git.is_linked_worktree(directory):
-        main = git.main_checkout(directory)
+    main = git.main_checkout(directory) if git.is_linked_worktree(directory) else directory
+    if main != directory and config_source(main) is not None:
         raise ChittyError(
             f"`chitty init` cannot run in linked worktree {directory}; "
             f"run it from the main checkout {main}"
@@ -2461,7 +2463,7 @@ def init_repo(
         if not config_path.exists() and not has_pyproject_config:
             project = _default_project(directory.name)
             text = INITIAL_CONFIG.format(project=json.dumps(project), version=CHITTY_VERSION)
-            branch = git.current_branch(directory)
+            branch = git.current_branch(main)
             if branch is not None and branch != "main":
                 # New repositories preserve a non-main integration branch; existing
                 # configs are upgrades and deliberately remain unchanged.
