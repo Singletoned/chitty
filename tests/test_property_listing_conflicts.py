@@ -80,4 +80,6 @@ class TestListingConflicts(SourceCopyErrorChecks):
         path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
         self.commit()
         self.assertIn("TASK-2", self.run_cli("next").output)
-        self.assertIn("changed on both", self.run_cli("show", "TASK-1", exit_code=1).output)
+        output = self.run_cli("show", "TASK-1", exit_code=1).output
+        self.assertIn("changed on both", output)
+        self.assertIn("rebase `task-1` onto `main`, keeping both changes", output)
