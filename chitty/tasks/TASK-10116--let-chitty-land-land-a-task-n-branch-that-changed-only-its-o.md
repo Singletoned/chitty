@@ -1,6 +1,6 @@
 ---
 title: Let `chitty land` land a `task-<n>` branch that changed only its own ticket
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -30,6 +30,10 @@ Add CLI-level landing tests for ticket branches and refusal cases, demonstrate t
 
 Before the fix, the new landing tests failed because task branches were rejected; all refusal cases also reported the branch error instead of the actual problem. Decided: deleting the only ticket file -> refuse landing, because there is no current ticket to validate.
 
+Reviewed: Full diff inspected; make check passed (1419 tests, 789 subtests).
+1: pass - TestTaskLand.test_land_ticket_branch passes for both titles; applying the tests at merge base and running pytest with PYTHONPATH pointing at its src fails both with "landing requires a plan/ branch".
+2: pass - TestTaskLand.test_task_land_guards passes all four cases; the same merge-base run fails the passing case and each refusal assertion with "landing requires a plan/ branch" instead of the named problem.
+
 ## Summary
 
 Ticket-only task branches can now land after path and ticket validation; planning branches retain their existing rules. Added CLI coverage for retitles, subsequent planning edits, and refusal cases. The new tests failed against the old implementation; make check passes.
@@ -58,3 +62,5 @@ Ticket-only task branches can now land after path and ticket validation; plannin
 - 2026-11-28T21:33:36Z mellow-indigo-vole: changed notes
 - 2026-11-28T21:38:06Z mellow-indigo-vole: changed summary; ticked acceptance criteria
 - 2026-11-28T21:43:21Z mellow-indigo-vole doing → review
+- 2026-11-28T21:51:08Z plucky-lilac-marten: changed notes
+- 2026-11-28T21:51:08Z plucky-lilac-marten review → done
