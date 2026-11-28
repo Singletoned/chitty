@@ -16,7 +16,10 @@ Suggestion: add one short clause under **Simplifications** in `chitty guide cold
 
 Suggestion origin: circuitry
 
+Done on `hotfix/guide-wording` (combined with `TASK-10119`): updated `src/chitty/roles/cold-read.md` so **Simplifications** flags jargon, corporate/AI filler, and dense sentences with a plain-English rewrite, trimming nearby wording so the guide is shorter (342 → 339 words).
+
 ## History
 
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:03Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:15:49Z upbeat-quartz-gannet: changed notes
