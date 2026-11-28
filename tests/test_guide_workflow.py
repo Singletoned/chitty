@@ -4,12 +4,14 @@ import os
 import re
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from click.testing import CliRunner
 
 from chitty.cli import cli
-from chitty.store import ROLE_NAMES, guide, managed_guide
+from chitty.store import ROLE_NAMES, Repo, guide, managed_guide
 from tests.support import CONFIG, RepoTestCase
 
 
@@ -36,15 +38,60 @@ class TestRoleGuidesUnderTickets(GuideWorkflowTestCase):
     def test_direct_guide_refuses_non_runner_workflows(self):
         from chitty.errors import ChittyError
 
-        for workflow in ("tickets", "bogus", "", "Runner"):
-            with self.subTest(workflow=workflow), self.assertRaises(ChittyError):
-                guide("work", directory=self.root, workflow=workflow)
+        for role in ROLE_NAMES:
+            for workflow in ("bogus", "", "Runner"):
+                with (
+                    self.subTest(role=role, workflow=workflow),
+                    self.assertRaisesRegex(ChittyError, "unknown workflow"),
+                ):
+                    guide(role, directory=self.root, workflow=workflow)
+            with self.subTest(role=role, workflow="tickets"):
+                if role in {"plan", "cold-read"}:
+                    self.assertEqual(
+                        guide(role, directory=self.root, workflow="tickets"),
+                        guide(role, directory=self.root, workflow="runner"),
+                    )
+                else:
+                    with self.assertRaisesRegex(ChittyError, 'needs workflow = "runner"'):
+                        guide(role, directory=self.root, workflow="tickets")
 
     def test_each_role_guide_is_refused(self):
-        for role in ROLE_NAMES:
+        for role in set(ROLE_NAMES) - {"plan", "cold-read"}:
             for args in ((role,), (role, "TASK-1")):
                 with self.subTest(args=args):
                     self.assert_refused(role, args)
+
+    def test_planning_guides(self):
+        for role in ("plan", "cold-read"):
+            with self.subTest(role=role):
+                result = self.invoke("guide", role)
+                self.assertEqual(result.exit_code, 0, result.output)
+                self.assertEqual(result.stdout, guide(role, directory=self.root, workflow="runner"))
+        result = self.invoke("guide", "plan", "TASK-1")
+        self.assertEqual(result.exit_code, 1)
+        self.assertIn("does not take a ticket ID", result.stderr)
+
+        repo = Repo.open(self.root)
+        with patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}):
+            for status in ("cold-read", "todo"):
+                repo.add(
+                    repo.context("tasks"),
+                    status,
+                    "Description",
+                    [],
+                    {"status": status},
+                    date(2026, 1, 1),
+                )
+        result = self.invoke("guide", "cold-read", "TASK-1")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(
+            result.stdout,
+            "Work only on Chitty ticket TASK-1.\n\n"
+            + guide("cold-read", directory=self.root, workflow="runner"),
+        )
+        result = self.invoke("guide", "cold-read", "TASK-2")
+        self.assertEqual(result.exit_code, 1)
+        self.assertIn("not cold-read", result.stderr)
 
     def assert_refused(self, role, args):
         result = self.invoke("guide", *args)
@@ -62,9 +109,10 @@ class TestRoleGuidesUnderTickets(GuideWorkflowTestCase):
         help_result = self.invoke("guide", "--help")
         self.assertEqual(help_result.exit_code, 0)
         help_text = help_result.stdout
-        for role in ROLE_NAMES:
+        for role in set(ROLE_NAMES) - {"plan", "cold-read"}:
             self.assertIsNone(re.search(rf"\b{re.escape(role)}\b", help_text, re.IGNORECASE))
-        self.assertIn("chitty guide", help_text)
+        for example in ("chitty guide", "chitty guide plan", "chitty guide cold-read TASK-12"):
+            self.assertIn(example, help_text)
 
 
 class TestRoleGuidesRunnerCompatibility(GuideWorkflowTestCase):
