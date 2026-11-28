@@ -1,6 +1,6 @@
 ---
 title: Let agents withdraw a suggestion they posted
-status: review
+status: done
 created: 2026-11-24
 ---
 
@@ -31,9 +31,9 @@ Out of scope: withdrawing pulled backlog tickets, editing waiting suggestions, a
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_inbox.py` has Hypothesis property tests for `parse_suggestion_id` and `suggest`/`withdraw`/`pull` subset isolation, failing before the change and passing after it
-- [ ] `tests/test_inbox.py`, `tests/test_cli.py`, and `tests/test_mcp.py` verify ID output in `suggest`/`inbox`, CLI `--withdraw` and MCP `withdraw`, option-combination refusals (including `-d ""` and `-d -` without stdin), conflicting-owner path lookup refusal without creating an inbox, and `claim()` vs `withdraw()` on `.processing`; new tests fail before the change and pass after it
-- [ ] Regression tests: existing inbox, CLI, and MCP tests and `make check` pass
+- [x] `tests/test_property_inbox.py` has Hypothesis property tests for `parse_suggestion_id` and `suggest`/`withdraw`/`pull` subset isolation, failing before the change and passing after it
+- [x] `tests/test_inbox.py`, `tests/test_cli.py`, and `tests/test_mcp.py` verify ID output in `suggest`/`inbox`, CLI `--withdraw` and MCP `withdraw`, option-combination refusals (including `-d ""` and `-d -` without stdin), conflicting-owner path lookup refusal without creating an inbox, and `claim()` vs `withdraw()` on `.processing`; new tests fail before the change and pass after it
+- [x] Regression tests: existing inbox, CLI, and MCP tests and `make check` pass
 
 ## Plan
 
@@ -42,6 +42,11 @@ Extract non-mutating ownership validation, add validated inbox withdrawal and ID
 ## Notes
 
 Decided: --withdraw combined with --observation -> reject, because withdrawal applies only to suggestions and silently ignoring the flag would mislead users. Baseline: new property, inbox, CLI and MCP tests all fail on the unfixed implementation.
+
+Reviewed: implementation and complete diff checked.
+1: pass - property tests pass in make check; on merge-base with branch tests applied, all three fail with missing parse_suggestion_id or withdraw.
+2: pass - CLI, MCP and inbox tests pass in make check; on merge-base with branch tests applied, all three fail with missing withdraw or missing ID output. Boundary, option and claim cases inspected.
+3: pass - make check: 1390 passed, 745 subtests passed; ruff and pyright clean.
 
 ## Summary
 
@@ -65,3 +70,5 @@ Added suggestion IDs and withdrawal via CLI and MCP, with non-mutating project o
 - 2026-11-28T00:28:32Z friendly-fawn-yellowhammer: changed notes
 - 2026-11-28T00:33:01Z friendly-fawn-yellowhammer: changed summary
 - 2026-11-28T00:34:42Z friendly-fawn-yellowhammer doing → review
+- 2026-11-28T00:39:46Z lively-khaki-marten: changed notes; ticked acceptance criteria
+- 2026-11-28T00:39:46Z lively-khaki-marten review → done
