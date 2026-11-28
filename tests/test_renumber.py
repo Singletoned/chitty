@@ -16,7 +16,9 @@ class SharedIdFixture(CliTestCase):
         for title in ("First", "Second"):
             self.run_cli("add", title, "-d", "Description.")
         self.run_cli("add", "Dependent", "-d", "Description.", "--depends-on", "1")
-        self.run_cli("add", "Child", "-d", "Description.", "--parent", "1")
+        self.run_cli("add", "Child", "-d", "Description.")
+        child = tasks / "TASK-4--child.md"
+        child.write_text(child.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
         # A merge left two files with `TASK-24`, and two tickets naming it.
         (tasks / "TASK-1--first.md").rename(tasks / "TASK-24--first.md")
         (tasks / "TASK-2--second.md").rename(tasks / "TASK-24--second.md")

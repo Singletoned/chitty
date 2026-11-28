@@ -425,7 +425,6 @@ def import_backlog_md(context: str | None, keep_source: bool) -> None:
 @click.option("--difficulty", type=click.Choice(DIFFICULTIES))
 @click.option("--owner", help="Free text: human, a name, an agent.")
 @click.option("--depends-on", multiple=True, help="Task ID this is blocked on (repeatable).")
-@click.option("--parent", help="Parent task ID in this repository.")
 @click.option("--note", "notes", multiple=True, help="Append a paragraph to Notes (repeatable).")
 @click.option(
     "--note-file",
@@ -445,7 +444,6 @@ def add(
     difficulty: str | None,
     owner: str | None,
     depends_on: tuple[str, ...],
-    parent: str | None,
     notes: tuple[str, ...],
     note_file: TextIO | None,
     as_json: bool,
@@ -473,7 +471,6 @@ def add(
         "difficulty": difficulty,
         "owner": owner,
         "depends_on": list(depends_on),
-        "parent": parent,
     }
     if note_file is not None:
         notes = (*notes, note_file.read())
@@ -500,7 +497,6 @@ def add(
 )
 @click.option("-l", "--label", "labels", multiple=True, help="Only tasks with every label.")
 @click.option("--owner")
-@click.option("--parent", help="Only children of this task ID.")
 @click.option("--search", help="Case-insensitive match on title and body.")
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
 @json_option
@@ -509,7 +505,6 @@ def list_(
     statuses: tuple[str, ...],
     labels: tuple[str, ...],
     owner: str | None,
-    parent: str | None,
     search: str | None,
     all_: bool,
     as_json: bool,
@@ -520,12 +515,11 @@ def list_(
         [repo.context(context) for context in contexts] if contexts else repo.discovered_contexts()
     )
     selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
-    parent = str(repo.resolve(parent)) if parent else None
     tasks = [
         task
         for context in selected
         for task in repo.tasks(context, "active")
-        if matches(task, selected_statuses, labels, owner, search, parent)
+        if matches(task, selected_statuses, labels, owner, search)
     ]
     tasks = ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
     if not tasks:
@@ -692,14 +686,9 @@ def show(task_id: str, as_json: bool) -> None:
     if as_json:
         _print_json({**stored.as_dict(), "running": running})
     else:
-        children, errors = repo.children_of(stored.id)
-        for child_id, error in errors:
-            click.echo(f"warning: children list may be incomplete; {child_id}: {error}", err=True)
         output = _format(stored)
         if worked_on:
             output += "\nworked on: " + ", ".join(worked_on)
-        if children:
-            output += "\nchildren: " + ", ".join(map(str, children))
         if running is not None:
             output += "\nrunning: " + _running_line(running)
         click.echo(output)
@@ -762,7 +751,6 @@ def _format(stored: StoredTask) -> str:
 @click.option("--owner", help="'' unsets.")
 @click.option("--depends-on", multiple=True, help="Add a dependency (repeatable).")
 @click.option("--rm-depends-on", multiple=True, help="Remove a dependency (repeatable).")
-@click.option("--parent", help="Parent task ID; '' unsets.")
 @click.option("-d", "--description", help="Replace the Description section.")
 @click.option(
     "--description-file",
@@ -830,7 +818,6 @@ def edit(
     owner: str | None,
     depends_on: tuple[str, ...],
     rm_depends_on: tuple[str, ...],
-    parent: str | None,
     description: str | None,
     description_file: TextIO | None,
     replace_in_description: tuple[tuple[str, str], ...],
@@ -879,7 +866,6 @@ def edit(
         owner=owner,
         depends_on=depends_on,
         rm_depends_on=rm_depends_on,
-        parent=parent,
         description=_text(description, description_file, "description"),
         replace_in_description=replace_in_description,
         add_criteria=ac,

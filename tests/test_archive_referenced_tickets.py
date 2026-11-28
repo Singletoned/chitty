@@ -44,7 +44,11 @@ class TestArchiveReferencedTickets(CliTestCase):
 
     def test_archive_ticket_named_as_parent(self):
         self.run_cli("add", "One", "-d", "Description.")
-        self.run_cli("add", "Two", "-d", "Description.", "--parent", "TASK-1")
+        self.run_cli("add", "Two", "-d", "Description.")
+        path = self.root / "chitty/tasks/TASK-2--two.md"
+        path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        self.git("add", str(path))
+        self.git("commit", "--quiet", "-m", "Add legacy parent")
         self.done("TASK-1")
         self.run_cli("archive", "TASK-1")
         self.assert_archived_commit()
@@ -58,7 +62,11 @@ class TestArchiveReferencedTickets(CliTestCase):
 
     def test_archive_all_done_when_one_is_a_parent(self):
         self.run_cli("add", "One", "-d", "Description.")
-        self.run_cli("add", "Two", "-d", "Description.", "--parent", "TASK-1")
+        self.run_cli("add", "Two", "-d", "Description.")
+        path = self.root / "chitty/tasks/TASK-2--two.md"
+        path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        self.git("add", str(path))
+        self.git("commit", "--quiet", "-m", "Add legacy parent")
         self.done("TASK-1")
         self.run_cli("archive")
         self.assertEqual(self.git("status", "--short"), "")

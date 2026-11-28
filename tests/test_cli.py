@@ -1363,15 +1363,16 @@ class TestAddShowList(CliTestCase):
         self.assertIn("Every status (never archived tasks).", help_text)
         self.assertIn("cold-read", help_text)
 
-    def test_parent_groups_tasks(self):
+    def test_parent_options_removed_and_show_hides_children(self):
         self.run_cli("add", "Parent", "-d", "x")
-        self.run_cli("add", "Child", "-d", "x", "--parent", "1")
-
-        self.assertEqual(self.json("show", "2")["parent"], "TASK-1")
-        self.assertIn("TASK-2", self.run_cli("show", "1").stdout)
-        self.assertEqual(
-            [task["id"] for task in self.json("list", "--parent", "1", "--all")], ["TASK-2"]
-        )
+        self.run_cli("add", "Child", "-d", "x")
+        path = self.root / "chitty/tasks/TASK-2--child.md"
+        path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        for args in (("add", "Other", "-d", "x"), ("edit", "1"), ("list",)):
+            with self.subTest(command=args[0]):
+                result = self.run_cli(*args, "--parent", "1", exit_code=2)
+                self.assertIn("No such option '--parent'", result.stderr)
+        self.assertNotIn("children:", self.run_cli("show", "1").stdout)
 
 
 class TestBlockedStatus(CliTestCase):

@@ -72,10 +72,7 @@ class ShowAuthoritativeChildren(CliTestCase):
         with patch.object(Repo, "_parse_source_copy", parse):
             plain = self.run_cli("show", "TASK-2")
         self.assertIn("title: branch parent", plain.stdout.splitlines())
-        self.assertIn("children: TASK-3, TASK-10, HUMAN-1", plain.stdout.splitlines())
-        self.assertIn("TASK-1", plain.stderr)
-        self.assertIn(error, plain.stderr)
-        self.assertIn("incomplete", plain.stderr)
+        self.assertNotIn("children:", plain.stdout)
         self.assertNotIn("MISC-1", plain.stderr)
         self.assertNotIn("TASK-2", plain.stderr)
 

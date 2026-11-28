@@ -147,7 +147,6 @@ def add(
     difficulty: Difficulty | None = None,
     owner: str | None = None,
     depends_on: list[str] | None = None,
-    parent: str | None = None,
     note: list[str] | None = None,
 ) -> dict[str, Any]:
     root = search_root(Path.cwd())
@@ -159,7 +158,6 @@ def add(
         "difficulty": difficulty,
         "owner": owner,
         "depends_on": depends_on or [],
-        "parent": parent,
     }
     change = target.repo.add(
         target.context, title, description, ac or [], fields, date.today(), note or []
@@ -178,7 +176,6 @@ def list_(
     status: list[Status] | None = None,
     label: list[str] | None = None,
     owner: str | None = None,
-    parent: str | None = None,
     search: str | None = None,
     all: bool = False,
 ) -> list[dict[str, Any]]:
@@ -186,8 +183,7 @@ def list_(
     contexts = [repo.context(name) for name in context] if context else repo.contexts()
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
     tasks = [task for selected in contexts for task in repo.tasks(selected, "active")]
-    parent = str(repo.resolve(parent)) if parent else None
-    found = [t for t in tasks if matches(t, statuses, label or [], owner, search, parent)]
+    found = [t for t in tasks if matches(t, statuses, label or [], owner, search)]
     return [{**task.as_dict(), "skipped": skip_reason(repo, task)} for task in found]
 
 
@@ -220,7 +216,6 @@ def edit(
     owner: str | None = None,
     depends_on: list[str] | None = None,
     rm_depends_on: list[str] | None = None,
-    parent: str | None = None,
     description: str | None = None,
     replace_in_description: list[tuple[str, str]] | None = None,
     ac: list[str] | None = None,
@@ -245,7 +240,6 @@ def edit(
         owner=owner,
         depends_on=depends_on or (),
         rm_depends_on=rm_depends_on or (),
-        parent=parent,
         description=description,
         replace_in_description=tuple(replace_in_description or ()),
         add_criteria=ac or (),

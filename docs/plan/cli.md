@@ -30,9 +30,7 @@ file holds the decisions behind them.
   writes the optional final handoff section, after Notes.
 - File options read UTF-8 and accept `-` for stdin; their text-option twins
   also accept a bare `-` for stdin. Only one option may use stdin.
-- `parent` is a full ticket ID for grouping; shorthand IDs are expanded. It must
-  exist and cannot form a cycle. `list --parent ID` shows direct children;
-  `show` lists them.
+- Group related tickets with an `epic:<name>` label.
 
 ## `list`
 

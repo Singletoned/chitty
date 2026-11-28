@@ -112,7 +112,7 @@ class TestRefusedEditProperty(RepoTestCase):
 
     @settings(max_examples=examples(30), deadline=None)
     @given(
-        invalid=st.sampled_from(("self-dependency", "cycle", "parent")),
+        invalid=st.sampled_from(("self-dependency", "cycle")),
         note=st.one_of(st.none(), NOTES),
         title=st.one_of(st.none(), TITLES),
     )
@@ -122,10 +122,8 @@ class TestRefusedEditProperty(RepoTestCase):
         kwargs = {"note": note, "title": title}
         if invalid == "self-dependency":
             kwargs["depends_on"] = ["TASK-1"]
-        elif invalid == "cycle":
-            kwargs["depends_on"] = ["TASK-2"]
         else:
-            kwargs["parent"] = "TASK-1"
+            kwargs["depends_on"] = ["TASK-2"]
         with self.assertRaisesRegex(ChittyError, "cannot finalize task write"):
             self.repo.edit(TaskId("TASK", 1), Edit(**kwargs))
         after = self._snapshot()

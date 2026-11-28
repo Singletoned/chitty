@@ -43,6 +43,13 @@ class TestMcp(CliTestCase):
         with self.assertRaises(ToolError):
             call("suggest", project=self.root.name)
 
+    def test_parent_removed_from_tool_schemas(self):
+        tools = asyncio.run(create_server(Path.cwd()).list_tools())
+        for tool in tools:
+            if tool.name in {"add", "edit", "list"}:
+                with self.subTest(tool=tool.name):
+                    self.assertNotIn("parent", tool.input_schema["properties"])
+
     def test_status_literal_matches_model(self):
         self.assertEqual(get_args(Status), STATUSES)
 
