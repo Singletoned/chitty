@@ -1,6 +1,6 @@
 ---
 title: Show each priority glyph from `priorities` in `chitty list`
-status: todo
+status: doing
 depends_on:
   - TASK-633
 parent: TASK-607
@@ -36,3 +36,4 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 - 2026-11-27T10:15:43Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T10:16:01Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:16:25Z mellow-umber-urchin: renumbered from TASK-HWARM3
+- 2026-11-28T01:12:10Z daring-ebony-adder todo → doing
