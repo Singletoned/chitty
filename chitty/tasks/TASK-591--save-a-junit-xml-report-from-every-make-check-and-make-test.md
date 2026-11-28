@@ -1,6 +1,6 @@
 ---
 title: Save a JUnit XML report from every `make check` and `make test` run
-status: review
+status: done
 created: 2026-11-22
 ---
 
@@ -33,6 +33,10 @@ Add shell-expanded report paths to both pytest recipes, document the shared repo
 
 Verification: make check passed with 1379 tests; report 20261128T000052Z-check-01a89b735.xml contains 1379 testcase elements, and git status was unchanged. Both make dry runs show the expected tier and report path.
 
+Reviewed: implementation matches the requested shared JUnit report paths and documentation.
+1: pass - `make -n check` and `make -n test` show the respective tier, shared report path, and existing pytest options.
+2: pass - `git status --short` was empty before and after `make check`; check passed with 1379 tests, and `20261128T000730Z-check-1c04baf5a.xml` contains 1379 testcase elements in the shared Git directory.
+
 ## Summary
 
 Both test recipes save timestamped JUnit reports in the shared Git directory; AGENTS.md documents the location. Verified dry runs and a full make check.
@@ -53,3 +57,5 @@ Both test recipes save timestamped JUnit reports in the shared Git directory; AG
 - 2026-11-28T00:00:33Z brisk-maroon-heron: wrote the plan
 - 2026-11-28T00:02:50Z brisk-maroon-heron: changed notes, summary; ticked acceptance criteria
 - 2026-11-28T00:04:35Z brisk-maroon-heron doing → review
+- 2026-11-28T00:09:15Z kind-hazel-jay: changed notes
+- 2026-11-28T00:09:15Z kind-hazel-jay review → done
