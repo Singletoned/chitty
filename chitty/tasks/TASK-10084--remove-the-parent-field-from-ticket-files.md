@@ -1,6 +1,6 @@
 ---
 title: Remove the `parent` field from ticket files
-status: doing
+status: review
 labels:
   - needs-minor
 depends_on:
@@ -61,3 +61,4 @@ Removed legacy parent fields and reference handling, retained setup migration, a
 - 2026-11-28T10:00:28Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:18:42Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:18:49Z nimble-pearl-otter: changed summary; ticked acceptance criteria
+- 2026-11-28T10:20:29Z nimble-pearl-otter doing → review
