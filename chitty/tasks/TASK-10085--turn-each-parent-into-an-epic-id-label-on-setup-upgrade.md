@@ -1,6 +1,6 @@
 ---
 title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
-status: doing
+status: review
 labels:
   - needs-minor
 created: 2026-11-27
@@ -57,3 +57,4 @@ Migrated legacy parent fields to epic labels across active and archived tickets 
 - 2026-11-28T01:28:37Z quick-lilac-stoat: changed notes
 - 2026-11-28T01:31:18Z quick-lilac-stoat: changed notes
 - 2026-11-28T01:31:25Z quick-lilac-stoat: changed summary
+- 2026-11-28T01:33:06Z quick-lilac-stoat doing → review
