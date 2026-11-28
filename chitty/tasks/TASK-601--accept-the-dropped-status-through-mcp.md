@@ -1,6 +1,6 @@
 ---
 title: Accept the `dropped` status through MCP
-status: todo
+status: doing
 depends_on:
   - TASK-599
   - TASK-652
@@ -42,3 +42,4 @@ Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`
 - 2026-11-27T11:07:42Z eager-bronze-dormouse: changed description, acceptance criteria
 - 2026-11-27T11:07:42Z eager-bronze-dormouse cold-read → planning
 - 2026-11-27T11:07:54Z eager-bronze-dormouse planning → todo
+- 2026-11-28T00:12:03Z honest-ebony-vole todo → doing
