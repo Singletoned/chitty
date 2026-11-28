@@ -1,6 +1,6 @@
 ---
 title: Allow `chitty guide plan` and `cold-read` under `workflow = "tickets"`
-status: cold-read
+status: planning
 created: 2026-11-28
 ---
 
@@ -19,6 +19,7 @@ In a repository using `workflow = "tickets"` (the default for new setups without
   3. When `workflow == "tickets"` and `role not in TICKETS_ROLE_NAMES`, raise `ChittyError(runner_required_message(f"guide {role}"))`.
   4. For `plan` and `cold-read` under `workflow == "tickets"`, return the same text as under `"runner"`, keeping the `plan` no-ticket-ID check and the `cold-read <ID>` status check.
 - In `src/chitty/cli.py`, update `TICKETS_GUIDE_HELP` to list `chitty guide`, `chitty guide plan`, and `chitty guide cold-read TASK-12` (matching the `Examples:` layout of `guide_`), without naming runner-only roles (`work`, `review`, `repair`, `setup`, `rebase`).
+- In `docs/plan/agent-instructions.md` (lines 14–15), update the workflow note so it says `plan` and `cold-read` work under `workflow = "tickets"`, while runner-only roles refuse.
 
 No property test: `ROLE_NAMES` (7 roles) and valid workflows (`tickets`, `runner`) are small fixed sets, so exhaustive tests cover every combination.
 
@@ -28,7 +29,8 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets`, update `test_each_role_guide_is_refused` and `test_direct_guide_refuses_non_runner_workflows`: under `workflow = "tickets"`, `chitty guide plan` exits 0 with the same text as `guide("plan", directory=self.root, workflow="runner")` and `chitty guide plan TASK-1` exits 1 with `does not take a ticket ID`; `chitty guide cold-read` exits 0 with the same text as under `"runner"`, and `chitty guide cold-read <ID>` exits 0 for a `cold-read` ticket and 1 for a `todo` ticket; every other role in `ROLE_NAMES` (`work`, `review`, `repair`, `setup`, `rebase`), with or without a ticket ID, exits 1 with `chitty guide <role> needs workflow = "runner" in the Chitty config`. Direct `guide()` calls raise `ChittyError` with `unknown workflow` for `workflow` in `("bogus", "", "Runner")` across every role in `ROLE_NAMES`, and raise `ChittyError` for `workflow="tickets"` on every runner-only role. Fails without the change.
+- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_direct_guide_refuses_non_runner_workflows`, calling `guide(role, directory=self.root, workflow=workflow)` raises `ChittyError` with `unknown workflow` for `workflow` in `("bogus", "", "Runner")` across every role in `ROLE_NAMES`, raises `ChittyError` with `needs workflow = "runner"` for `workflow="tickets"` on every runner-only role (`work`, `review`, `repair`, `setup`, `rebase`), and returns the same text as `workflow="runner"` for `plan` and `cold-read` under `workflow="tickets"`. Fails without the change.
+- [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_each_role_guide_is_refused` (or a sibling test in the same class), under `workflow = "tickets"`, `chitty guide plan` exits 0 with the same text as `guide("plan", directory=self.root, workflow="runner")` and `chitty guide plan TASK-1` exits 1 with `does not take a ticket ID`; `chitty guide cold-read` exits 0 with the same text as under `"runner"`, while `chitty guide cold-read <ID>` exits 0 (with the `"Work only on Chitty ticket <ID>."` prefix) for a `cold-read` ticket and exits 1 for a `todo` ticket; every runner-only role in `ROLE_NAMES`, with or without a ticket ID, still exits 1 with `chitty guide <role> needs workflow = "runner" in the Chitty config`. Fails without the change.
 - [ ] In `tests/test_guide_workflow.py::TestRoleGuidesUnderTickets::test_general_guide_and_help`, under `workflow = "tickets"`, `chitty guide --help` exits 0, includes `chitty guide`, `chitty guide plan`, and `chitty guide cold-read TASK-12`, and does not mention any runner-only role (`work`, `review`, `repair`, `setup`, `rebase`). Fails without the change. Regression tests: `tests/test_guide_workflow.py::TestRoleGuidesRunnerCompatibility::test_runner_guides` and `tests/test_guide_cold_read.py::TestColdReadGuide` pass unchanged. `make check` passes.
 
 ## History
@@ -38,3 +40,5 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 - 2026-11-28T19:30:35Z witty-white-ibis backlog → planning
 - 2026-11-28T19:33:09Z witty-white-ibis: replaced notes; changed title, description, acceptance criteria
 - 2026-11-28T19:33:09Z witty-white-ibis planning → cold-read
+- 2026-11-28T19:34:54Z witty-white-ibis: changed description, acceptance criteria
+- 2026-11-28T19:34:54Z witty-white-ibis cold-read → planning
