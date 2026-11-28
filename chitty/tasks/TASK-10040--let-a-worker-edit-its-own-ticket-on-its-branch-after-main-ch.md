@@ -1,6 +1,6 @@
 ---
 title: Let a worker edit its own ticket on its branch after `main` changed it, with a warning to merge
-status: review
+status: done
 depends_on:
   - TASK-602
 created: 2026-11-26
@@ -29,8 +29,8 @@ Out of scope: rebasing or merging automatically, the runner, other tickets on a 
 
 ## Acceptance Criteria
 
-- [ ] The rewritten `test_cli_write_warns_after_main_change` passes and fails before the change (record it in a note); the regression tests pass
-- [ ] `make check` passes
+- [x] The rewritten `test_cli_write_warns_after_main_change` passes and fails before the change (record it in a note); the regression tests pass
+- [x] `make check` passes
 
 ## Plan
 
@@ -39,6 +39,10 @@ Add focused CLI regression coverage and verify the changed-main case fails befor
 ## Notes
 
 Before the fix, the rewritten changed-main test failed: edit exited 1 with the latest-version-on-main error instead of succeeding.
+
+Reviewed:
+1: pass - make check passes the rewritten test and regression tests. Applied the test diff to a temporary merge-base worktree and ran PYTHONPATH=<base>/src:<base> .venv/bin/python -m pytest tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_cli_write_warns_after_main_change -q; it failed before the fix with exit 1, latest committed version is on branch main.
+2: pass - make check: 1391 passed, 747 subtests passed; ruff and pyright clean.
 
 ## Summary
 
@@ -56,3 +60,5 @@ Own ticket branches now edit, archive and show their local copy, warning about c
 - 2026-11-28T00:58:54Z lively-coral-puffin: changed notes
 - 2026-11-28T01:02:47Z lively-coral-puffin: changed summary
 - 2026-11-28T01:04:27Z lively-coral-puffin doing → review
+- 2026-11-28T01:09:23Z youthful-dusky-wren: changed notes; ticked acceptance criteria
+- 2026-11-28T01:09:23Z youthful-dusky-wren review → done
