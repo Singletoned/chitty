@@ -37,6 +37,10 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 
 Add exhaustive workflow and CLI tests first and confirm they fail; allow the two planning guides in tickets workflow, update help and design note, then format, run checks and hand off.
 
+## Notes
+
+Before the fix, the tickets workflow tests failed for both planning guides, invalid workflow errors and missing help examples; runner-only refusal passed.
+
 ## History
 
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
@@ -49,3 +53,4 @@ Add exhaustive workflow and CLI tests first and confirm they fail; allow the two
 - 2026-11-28T19:34:56Z witty-white-ibis planning → todo
 - 2026-11-28T21:12:11Z witty-indigo-eel todo → doing
 - 2026-11-28T21:14:40Z witty-indigo-eel: wrote the plan
+- 2026-11-28T21:15:04Z witty-indigo-eel: changed notes
