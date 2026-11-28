@@ -39,6 +39,10 @@ Changing `_handle_check_failure` for `doing`/`error` check failures or `setup` f
 
 Add property and runner regression tests first, verify they fail, then preserve check bytes in the run log and report qualified paths and a 30-line tail. Update runner design notes, format, and run checks.
 
+## Notes
+
+Before the fix, the new property test failed because the message helper was missing and both runner tests failed because the persistent log was empty.
+
 ## History
 
 - 2026-11-28T19:56:23Z witty-white-ibis → backlog
@@ -51,3 +55,4 @@ Add property and runner regression tests first, verify they fail, then preserve 
 - 2026-11-28T20:29:57Z witty-white-ibis planning → todo
 - 2026-11-28T23:46:32Z upbeat-jade-marten todo → doing
 - 2026-11-28T23:48:43Z upbeat-jade-marten: wrote the plan
+- 2026-11-28T23:49:17Z upbeat-jade-marten: changed notes
