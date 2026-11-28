@@ -1,19 +1,44 @@
 ---
 title: Keep the failing check output when `chitty run` says main fails the check
-status: planning
+status: cold-read
 created: 2026-11-28
 ---
 
 ## Description
 
-In circuitry on 2026-11-28, `chitty run --loop` stopped at 13:02 with "main fails the check (check exited with status 2; output in `.chitty/check.log`)". When an agent went to diagnose it, the evidence was gone. The run log `.git/chitty/run/CIRCUIT-137-20261128130217529566Z.log` was 0 bytes, and `.chitty/check.log` sits in the ticket worktree (`.worktrees/circuit-137`), so the next run overwrote it at 16:16. The cause had to be inferred from git history: a date-dependent scraper test, fixed in `bdf8d8f`. Suggested fix: when the main check fails, copy the check output into the run log or a timestamped file under `.git/chitty/run/`, and print its absolute path and the last ~30 lines in the error. The error should also say which checkout `.chitty/check.log` is relative to.
+### Why
 
-## Notes
+When `chitty run` starts a fresh `todo` ticket and `_run_check` (`src/chitty/run.py`) fails with `MainCheckFailed`, no agent runs. The persistent run log under `.git/chitty/run/<ID>-<timestamp>Z.log` stays 0 bytes, the error names only relative `.chitty/check.log` without its worktree, and the next run overwrites `.chitty/check.log` in the ticket worktree. Anyone diagnosing why `main` failed the check loses the output.
 
-Suggestion origin: circuitry
+### Change
+
+In `src/chitty/run.py`:
+
+- Add module-level constant `MAIN_CHECK_TAIL_LINES = 30`.
+- Add pure helper `main_check_failure_message(returncode: int, check_log: str, run_log: Path, output: str) -> str`:
+  - First line: ``f"main fails the check (check exited with status {returncode}; output in `{check_log}`, saved in `{run_log}`); fix `main`, then restart `chitty run`"``.
+  - If `output.splitlines()` is non-empty, append `"\n\n"` and the last `MAIN_CHECK_TAIL_LINES` lines joined by `"\n"`.
+  - If `output.splitlines()` is empty, return the first line only.
+- Pass the persistent run log (`log: BinaryIO`, opened by `_run_ticket`, and its absolute `Path` `run_log_path`) into `_run_ticket_with_log` and `_run_check`.
+- In `_run_check`'s `MainCheckFailed` branch (`action.mode == "work"`, `selected_status == "todo"`, no branch work, clean before check):
+  1. Read raw bytes from `branch_repo.root / RUN_LOG` (where `RUN_LOG` is `chitty.commands.RUN_LOG`), write them to `log`, and call `log.flush()`.
+  2. Qualify the check log path with `display_path(branch_repo.root / RUN_LOG, main_root)` (for example `.worktrees/task-1/.chitty/check.log`).
+  3. Record the ticket note as ``f"Not started: `main` fails the check: check exited with status {returncode}; output in `{qualified_check_log}` (saved in `{run_log_path}`)"`` — keeping raw check output out of the ticket note so Markdown-like check output cannot break task files.
+  4. Raise `MainCheckFailed(main_check_failure_message(returncode, qualified_check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")))`.
+
+### Out of scope
+
+Changing `_handle_check_failure` for `doing`/`error` check failures or `setup` failures; changing `landing check` messages; capturing runner failures in Sump (`TASK-10061`).
+
+## Acceptance Criteria
+
+- [ ] In `tests/test_run_log.py::TestMainCheckFailureMessage::test_tail_and_paths`, a Hypothesis property test of `main_check_failure_message` draws `returncode` (1 to 255), a relative `check_log` path string, an absolute `run_log` `Path`, and a list of 0 to 60 output lines (without embedded line breaks) joined by `"\n"`. Assert independently of `MAIN_CHECK_TAIL_LINES` that: the first line contains `main fails the check`, `status {returncode}`, `` `{check_log}` ``, and `` `{run_log}` ``; when the list is empty, the message is that single line only; otherwise the lines after a blank separator line equal the last 30 lines of `output.splitlines()`. Fails without the change.
+- [ ] In `tests/test_next.py::TestNext`, update `test_run_check_failure_on_todo_ticket_stops_run` (printing 40 numbered lines so truncation is exercised) and `test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run`: the persistent log under `.git/chitty/run/TASK-1-*.log` matches `(worktree / ".chitty/check.log").read_bytes()` and keeps the failing output after `.chitty/check.log` is overwritten; `result.stderr` includes `.worktrees/task-1/.chitty/check.log`, the absolute run log path, and the last 30 lines of check output (excluding earlier lines when >30 lines are printed); and the ticket note names both `.worktrees/task-1/.chitty/check.log` and the absolute run log path without copying raw check lines into the note. Fails without the change. Regression tests: `tests/test_next.py::TestNext::test_run_check_failure_records_markdown_like_output`, `tests/test_next.py::TestNext::test_run_check_failure_on_doing_ticket_starts_agent`, and `tests/test_run_log.py::TestRunLog::test_setup_failure` pass unchanged. `make check` passes.
 
 ## History
 
 - 2026-11-28T19:56:23Z witty-white-ibis → backlog
 - 2026-11-28T19:56:24Z witty-white-ibis: changed notes
 - 2026-11-28T20:27:07Z witty-white-ibis backlog → planning
+- 2026-11-28T20:28:17Z witty-white-ibis: replaced notes; changed description, acceptance criteria
+- 2026-11-28T20:28:17Z witty-white-ibis planning → cold-read
