@@ -24,6 +24,14 @@ Change:
 
 Add a pure skipped-number calculation and property coverage; collect mention owners during planning, report their post-renumber IDs on CLI stderr, and cover the end-to-end case and existing callers. Verify regression tests before the fix, then format and run checks.
 
+## Notes
+
+Regression confirmed: the CLI test failed before the fix because stderr was empty; it passes with the implementation.
+
+## Summary
+
+Renumber reports avoided numbers and their mentioning tickets on stderr, including post-renumber IDs; JSON and land remain unchanged. Added allocation property and CLI regression coverage. make check passed.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
@@ -38,3 +46,4 @@ Add a pure skipped-number calculation and property coverage; collect mention own
 - 2026-11-28T19:45:04Z mellow-pearl-adder planning → todo
 - 2026-11-28T22:57:22Z rosy-teal-badger todo → doing
 - 2026-11-28T22:59:32Z rosy-teal-badger: wrote the plan
+- 2026-11-28T23:03:28Z rosy-teal-badger: changed notes, summary
