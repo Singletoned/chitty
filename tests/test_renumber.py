@@ -18,13 +18,13 @@ class SharedIdFixture(CliTestCase):
         self.run_cli("add", "Dependent", "-d", "Description.", "--depends-on", "1")
         self.run_cli("add", "Child", "-d", "Description.")
         child = tasks / "TASK-4--child.md"
-        child.write_text(child.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
+        child.write_text(child.read_text().replace("status: ", "depends_on: [TASK-1]\nstatus: ", 1))
         # A merge left two files with `TASK-24`, and two tickets naming it.
         (tasks / "TASK-1--first.md").rename(tasks / "TASK-24--first.md")
         (tasks / "TASK-2--second.md").rename(tasks / "TASK-24--second.md")
         for name, old, new in (
             ("TASK-3--dependent.md", "- TASK-1\n", "- TASK-24\n"),
-            ("TASK-4--child.md", "parent: TASK-1\n", "parent: TASK-24\n"),
+            ("TASK-4--child.md", "depends_on: [TASK-1]\n", "depends_on: [TASK-24]\n"),
         ):
             path = tasks / name
             text = path.read_text()

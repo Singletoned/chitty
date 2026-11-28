@@ -1261,8 +1261,6 @@ class Repo:
             self._require_current_version(stored)
         if task.frontmatter.depends_on != stored.task.frontmatter.depends_on:
             self.check_dependencies(task.frontmatter.depends_on)
-        if task.frontmatter.parent and task.frontmatter.parent != stored.task.frontmatter.parent:
-            self.check_dependencies([task.frontmatter.parent])
         path = stored.path
         if task.frontmatter.title != stored.task.frontmatter.title:
             target = path.with_name(ids.filename(stored.id, ids.slugify(task.frontmatter.title)))
@@ -1617,8 +1615,6 @@ class Repo:
             if str(task_id) in task.frontmatter.depends_on:
                 references = [item for item in task.frontmatter.depends_on if item != str(task_id)]
                 task = task.with_field("depends_on", references)
-            if task.frontmatter.parent == str(task_id):
-                task = task.with_field("parent", None)
             change = self._save(other, task)
             paths += change.paths
             changes.append(change)
@@ -1648,8 +1644,6 @@ class Repo:
         moved_task = stored.task.with_field(
             "depends_on", _replace(stored.task.frontmatter.depends_on, old, new)
         )
-        if moved_task.frontmatter.parent == old:
-            moved_task = moved_task.with_field("parent", new)
         if (
             self.config.contexts[target.name].random_ids
             and moved_task.frontmatter.status != "backlog"
@@ -1665,14 +1659,12 @@ class Repo:
             changes: list[Change] = []
             for other in self.all_tasks():
                 task = other.task
-                if old not in task.frontmatter.depends_on and task.frontmatter.parent != old:
+                if old not in task.frontmatter.depends_on:
                     continue
                 if old in task.frontmatter.depends_on:
                     task = task.with_field(
                         "depends_on", _replace(task.frontmatter.depends_on, old, new)
                     )
-                if task.frontmatter.parent == old:
-                    task = task.with_field("parent", new)
                 change = self._save(other, task)
                 touched += change.paths
                 changes.append(change)
@@ -1714,9 +1706,7 @@ class Repo:
                 other
                 for other in self.all_tasks()
                 if other.id != new_id
-                and (
-                    old in other.task.frontmatter.depends_on or other.task.frontmatter.parent == old
-                )
+                and old in other.task.frontmatter.depends_on
             )
             return change, references
 

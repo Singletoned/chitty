@@ -47,9 +47,6 @@ class TestTicketStrategies(unittest.TestCase):
     def test_owner_id(self):
         self.check_find(lambda text: has_id(parse(text).frontmatter.owner or ""))
 
-    def test_parent_id(self):
-        self.check_find(lambda text: id_field_matches(parse(text).frontmatter.parent))
-
     def test_depends_on_id(self):
         self.check_find(
             lambda text: any(TaskId.parse(x) in IDS for x in parse(text).frontmatter.depends_on)

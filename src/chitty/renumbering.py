@@ -11,10 +11,6 @@ from chitty.model import ACCEPTANCE_CRITERIA, HISTORY, SECTION_ORDER, Frontmatte
 def blocking_link(
     frontmatter: Frontmatter, mapping: Mapping[TaskId, TaskId]
 ) -> tuple[TaskId, str] | None:
-    if frontmatter.parent is not None:
-        parent = TaskId.parse(frontmatter.parent)
-        if parent in mapping:
-            return parent, "parent"
     for link in frontmatter.depends_on:
         task_id = TaskId.parse(link)
         if task_id in mapping:
@@ -50,11 +46,6 @@ def rewrite_task(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
     title = replace_ids(task.frontmatter.title, mapping)
     if title != task.frontmatter.title:
         result = result.with_field("title", title)
-    parent = task.frontmatter.parent
-    if parent is not None:
-        rewritten_parent = replace_ids(parent, mapping)
-        if rewritten_parent != parent:
-            result = result.with_field("parent", rewritten_parent)
     dependencies = [replace_ids(value, mapping) for value in task.frontmatter.depends_on]
     if dependencies != task.frontmatter.depends_on:
         result = result.with_field("depends_on", dependencies)

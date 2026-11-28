@@ -734,7 +734,7 @@ class TestImport(CliTestCase):
         self.git("add", "--all")
         self.git("commit", "--quiet", "--allow-empty", "-m", "setup")
 
-    def test_import_rejects_generated_parent_missing_from_source(self):
+    def test_import_keeps_epic_label_when_parent_missing_from_source(self):
         legacy = self.root / "backlog/tasks"
         legacy.mkdir(parents=True)
         (legacy / "task-7.1.md").write_text(
@@ -743,10 +743,8 @@ class TestImport(CliTestCase):
         )
 
         self.commit()
-        with self.assertRaisesRegex(ValueError, "parent TASK-7: no such task"):
-            self.run_cli("import", "backlog-md")
-
-        self.assertEqual(list((self.root / "chitty/tasks").glob("*.md")), [])
+        self.run_cli("import", "backlog-md")
+        self.assertEqual(self.json("show", "TASK-1")["labels"], ["epic:TASK-7"])
 
     def test_import_keeps_source_creation_and_records_the_importing_actor(self):
         legacy = self.root / "backlog/tasks"

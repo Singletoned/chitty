@@ -53,7 +53,6 @@ Strict: unknown keys are an error.
 | `difficulty` | `low\|medium\|high` | no       | absent means unset |
 | `owner`      | string              | no       | one line: `human`, a name, an agent     |
 | `depends_on` | list[ID]            | no       | any context in the same repo            |
-| `parent`     | ID                  | no       | groups tickets; same repo               |
 | `created`    | date                | yes      | ISO 8601, set once                      |
 | `moved_from` | ID                  | no       | set by `move`: the ID in the old context |
 | `provisional` | `true`              | no       | marks a provisional ID for renumbering |

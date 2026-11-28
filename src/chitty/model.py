@@ -82,7 +82,6 @@ FIELD_ORDER = (
     "difficulty",
     "owner",
     "depends_on",
-    "parent",
     "created",
     "due",
     "moved_from",
@@ -207,7 +206,6 @@ class Frontmatter(BaseModel):
     difficulty: Literal["low", "medium", "high"] | None = None
     owner: str | None = None
     depends_on: list[str] = []
-    parent: str | None = None
     created: date
     due: date | None = None
     moved_from: str | None = None
@@ -248,7 +246,7 @@ class Frontmatter(BaseModel):
             raise ValueError("contains duplicates")
         return value
 
-    @field_validator("parent", "moved_from")
+    @field_validator("moved_from")
     @classmethod
     def _moved_from(cls, value: str | None) -> str | None:
         return None if value is None else _check_id(value)
@@ -787,7 +785,10 @@ def _describe(error: ValidationError) -> str:
     for detail in error.errors():
         where = ".".join(str(part) for part in detail["loc"])
         if detail["type"] == "extra_forbidden":
-            reasons.append(f"unknown frontmatter key {where!r}")
+            if where == "parent":
+                reasons.append("parent was replaced by epic:<ID> labels; run `chitty init` in the main checkout to migrate")
+            else:
+                reasons.append(f"unknown frontmatter key {where!r}")
         elif detail["type"] == "missing":
             reasons.append(f"frontmatter key {where!r} is required")
         else:

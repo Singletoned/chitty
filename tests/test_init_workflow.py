@@ -204,27 +204,33 @@ class TestAddRunnerWorkflow(RepoTestCase):
 
 class TestParentMigration(RepoTestCase):
     def test_delimiter_suffix_in_title(self):
-        text = new_task(
-            "TASK-1--hello.md",
-            date(2026, 1, 1),
-            "Description",
-            (),
-            {"title": "hello---", "parent": "TASK-2"},
-        ).render()
+        text = (
+            new_task(
+                "TASK-1--hello.md",
+                date(2026, 1, 1),
+                "Description",
+                (),
+                {"title": "hello---"},
+            )
+            .render()
+            .replace("created:", "parent: TASK-2\ncreated:")
+        )
         result = store_module.parent_to_label(text)
-        self.assertIsNone(parse(result).frontmatter.parent)
+        self.assertNotIn("parent:", result)
         self.assertEqual(parse(result).frontmatter.labels, ["epic:TASK-2"])
         self.assertEqual(result.partition("\n---\n")[2], text.partition("\n---\n")[2])
 
-    @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans())
-    def test_parent_to_label_property(self, text, already_labelled):
+    @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans(), st.booleans())
+    def test_parent_to_label_property(self, text, already_labelled, has_parent):
         task = parse(text)
-        parent = task.frontmatter.parent
+        parent = "TASK-2" if has_parent else None
         if parent and already_labelled:
             label = f"epic:{parent}"
             labels = task.frontmatter.labels
             text = task.with_field("labels", [*labels, label]).render()
             task = parse(text)
+        if parent:
+            text = text.replace("created:", f"parent: {parent}\ncreated:", 1)
         result = store_module.parent_to_label(text)
         if parent is None:
             self.assertEqual(result, text)
@@ -290,6 +296,18 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         self.assertEqual(init_repo(self.root, False, "chitty: upgrade repository setup"), [])
         self.assertEqual((self.planning.read_bytes(), self.git("rev-parse", "HEAD")), before)
 
+    def test_legacy_parent_is_rejected_then_migrated(self):
+        self.planning.write_text(
+            self.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
+        )
+        with self.assertRaisesRegex(
+            ChittyError, r"parent was replaced by epic:<ID> labels; run `chitty init`"
+        ):
+            parse(self.planning.read_text())
+        self.commit_version(config_module.CHITTY_VERSION)
+        init_repo(self.root, False, "chitty: upgrade repository setup")
+        self.assertEqual(parse(self.planning.read_text()).frontmatter.labels, ["epic:TASK-1"])
+
     def test_current_version_migrates_parents_in_active_and_archive(self):
         for path in (self.planning, self.archived):
             path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
@@ -298,7 +316,7 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         written = init_repo(self.root, False, "chitty: upgrade repository setup")
         for path in (self.planning, self.archived):
             task = parse(path.read_text())
-            self.assertIsNone(task.frontmatter.parent)
+            self.assertNotIn("parent:", path.read_text())
             self.assertEqual(task.frontmatter.labels, ["epic:TASK-1"])
             self.assertIn(path, written)
         self.assertEqual(self.todo.read_bytes(), untouched)

@@ -76,8 +76,8 @@ file holds the decisions behind them.
   - `archive = "delete"`: delete the file and its History, remove exact
     `depends_on` entries elsewhere; numbers stay used, read from Git.
 - `move ID CTX`: within this repository; allocates a new ID in the target
-  context, keeps the slug, sets `moved_from`, and rewrites `depends_on` and
-  `parent` references. No cross-repository move: `suggest` there, then
+  context, keeps the slug, sets `moved_from`, and rewrites `depends_on`
+  references. No cross-repository move: `suggest` there, then
   `archive` here.
 - `renumber` without a path first resolves shared IDs, keeping the file with the
   earliest History transition (path breaks ties), then renumbers provisional
@@ -100,7 +100,7 @@ file holds the decisions behind them.
   its references rewritten.
   - The file keeps its slug, gets a new ID by the context's allocation rules,
     and records `moved_from`.
-  - References are never rewritten: a `depends_on` or `parent` naming a shared
+  - References are never rewritten: a `depends_on` naming a shared
     ID cannot say which file it meant. It lists every ticket naming the old ID
     for a person to check.
 - Both commands allocate IDs like `add`: random numeric IDs in `random_ids`

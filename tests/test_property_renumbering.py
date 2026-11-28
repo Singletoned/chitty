@@ -78,39 +78,23 @@ def cases(draw):
 
 
 def check_blocking_link(fn, case):
-    mapping, parent, deps = case
+    mapping, _parent, deps = case
     frontmatter = Frontmatter(
         title="Example",
         status="todo",
         created=date(2025, 1, 1),
-        parent=parent[-1] if parent else None,
         depends_on=[d[-1] for d in deps],
     )
-    expected = (
-        (parent[1], "parent")
-        if parent and parent[0] == "key"
-        else next(((d[1], "depends_on") for d in deps if d[0] == "key"), None)
-    )
+    expected = next(((d[1], "depends_on") for d in deps if d[0] == "key"), None)
     assert fn(frontmatter, mapping) == expected
 
 
 def mutant_case_sensitive(frontmatter, mapping):
-    for field, links in (
-        ("parent", [frontmatter.parent] if frontmatter.parent else []),
-        ("depends_on", frontmatter.depends_on),
-    ):
+    for field, links in (("depends_on", frontmatter.depends_on),):
         for link in links:
             for key in mapping:
                 if link == str(key):
                     return key, field
-    return None
-
-
-def mutant_ignores_parent(frontmatter, mapping):
-    for link in frontmatter.depends_on:
-        key = TaskId.parse(link)
-        if key in mapping:
-            return key, "depends_on"
     return None
 
 
@@ -133,16 +117,6 @@ class TestRenumberingProperties(unittest.TestCase):
         @given(cases())
         def check(case):
             check_blocking_link(mutant_case_sensitive, case)
-
-        with self.assertRaises(AssertionError):
-            check()
-
-    def test_mutant_ignores_parent(self):
-        @settings(deadline=None)
-        @examples
-        @given(cases())
-        def check(case):
-            check_blocking_link(mutant_ignores_parent, case)
 
         with self.assertRaises(AssertionError):
             check()
@@ -312,8 +286,6 @@ def criterion_bytes(task, index):
 def property_fields(rewrite, task, mapping):
     result = rewrite(task, mapping)
     assert result.frontmatter.title == replace_ids(task.frontmatter.title, mapping)
-    parent = task.frontmatter.parent
-    assert result.frontmatter.parent == (replace_ids(parent, mapping) if parent else None)
     assert result.frontmatter.depends_on == [
         replace_ids(d, mapping) for d in task.frontmatter.depends_on
     ]

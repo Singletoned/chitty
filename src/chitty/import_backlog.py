@@ -142,7 +142,9 @@ def _renumber(
     dependencies = [_rewrite(value, mapping, reports, item.old_id) for value in legacy_dependencies]
     task = task.with_field("depends_on", dependencies)
     if item.old_id in parents:
-        task = task.with_field("parent", parents[item.old_id])
+        label = f"epic:{parents[item.old_id]}"
+        if label not in task.frontmatter.labels:
+            task = task.with_field("labels", [*task.frontmatter.labels, label])
     for section in SECTION_ORDER:
         if section == "Acceptance Criteria":
             continue
@@ -316,18 +318,15 @@ def _without_deleted_references(item: RenumberedTask, deleted_ids: set[str]) -> 
     ]
     if dependencies != task.frontmatter.depends_on:
         task = task.with_field("depends_on", dependencies)
-    if task.frontmatter.parent in deleted_ids:
-        task = task.with_field("parent", None)
     return replace(item, task=task)
 
 
 def _validate_relationships(tasks: list[RenumberedTask]) -> None:
-    """Reject generated dependency and parent relationships before writing files."""
+    """Reject generated dependency relationships before writing files."""
     by_id: dict[ids.TaskId, list[RenumberedTask]] = {}
     for item in tasks:
         by_id.setdefault(ids.TaskId.parse(item.new_id), []).append(item)
     dependencies: dict[ids.TaskId, set[ids.TaskId]] = {task_id: set() for task_id in by_id}
-    parents: dict[ids.TaskId, set[ids.TaskId]] = {task_id: set() for task_id in by_id}
     problems = [
         f"{task_id} is used by more than one imported task"
         for task_id, items in by_id.items()
@@ -345,19 +344,8 @@ def _validate_relationships(tasks: list[RenumberedTask]) -> None:
                 problems.append(f"{task_id}: depends_on {reference}: no such task")
             else:
                 dependencies[task_id].add(dependency)
-        reference = item.task.frontmatter.parent
-        if reference is None:
-            continue
-        parent = ids.TaskId.parse(reference)
-        if parent == task_id:
-            problems.append(f"{task_id}: parent lists the task itself")
-        elif parent not in by_id:
-            problems.append(f"{task_id}: parent {reference}: no such task")
-        else:
-            parents[task_id].add(parent)
-    for field, graph in (("depends_on", dependencies), ("parent", parents)):
-        for cycle in _cycles(graph):
-            problems.append(f"{field} cycle: {', '.join(map(str, cycle))}")
+    for cycle in _cycles(dependencies):
+        problems.append(f"depends_on cycle: {', '.join(map(str, cycle))}")
     if problems:
         raise ValueError("cannot import invalid task relationships: " + "; ".join(problems))
 

@@ -55,7 +55,7 @@ def _ticket_texts(draw, ids: list[TaskId]):
     if draw(st.booleans()):
         dependencies = draw(st.lists(identifier, min_size=1, max_size=len(ids), unique=True))
         fields.append(f"depends_on: {json.dumps(dependencies)}")
-    for field in ("parent", "moved_from"):
+    for field in ("moved_from",):
         if draw(st.booleans()):
             fields.append(f"{field}: {draw(identifier)}")
     if draw(st.booleans()):

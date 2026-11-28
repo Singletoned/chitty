@@ -69,7 +69,7 @@ class TestCrossBranchReferences(CliTestCase):
                 self.assertIn(f"{field} TASK-2: no such task", check.stdout)
 
     def test_reference_existence_matches_show(self):
-        for field in ("depends_on", "parent"):
+        for field in ("depends_on",):
             for location, missing in (
                 ("active", False),
                 ("archived", False),
