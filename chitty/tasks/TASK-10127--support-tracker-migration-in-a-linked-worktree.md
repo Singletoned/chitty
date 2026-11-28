@@ -1,6 +1,6 @@
 ---
 title: Support tracker migration in a linked worktree
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: /Users/singletoned/src/singletoned/sump
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:09Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:23:50Z mellow-pearl-adder backlog → planning
