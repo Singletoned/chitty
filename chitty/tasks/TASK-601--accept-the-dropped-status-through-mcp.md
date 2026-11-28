@@ -37,6 +37,10 @@ Out of scope: changing `store.py` drop rules (`TASK-652`, `TASK-653`, `TASK-654`
 
 Add focused MCP status synchronization and dropped-status passthrough tests, verify each fails before the fix, append dropped to the MCP literal, then format and run the full checks.
 
+## Notes
+
+Before the fix, all five new tests failed: the status literal differed and MCP validation rejected dropped; after correcting the add test setup, it too failed on schema validation. After the fix, all 23 MCP tests pass.
+
 ## History
 
 - 2026-11-22T22:12:53Z plucky-umber-wren → backlog
@@ -48,3 +52,4 @@ Add focused MCP status synchronization and dropped-status passthrough tests, ver
 - 2026-11-27T11:07:54Z eager-bronze-dormouse planning → todo
 - 2026-11-28T00:12:03Z honest-ebony-vole todo → doing
 - 2026-11-28T00:13:58Z honest-ebony-vole: wrote the plan
+- 2026-11-28T00:14:30Z honest-ebony-vole: changed notes
