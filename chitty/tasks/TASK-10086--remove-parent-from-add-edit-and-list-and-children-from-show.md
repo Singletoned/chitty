@@ -36,6 +36,8 @@ Remove parent from CLI and MCP inputs and child display, retaining legacy model 
 
 Before implementation, focused CLI tests failed because all three options were accepted and show printed children; the MCP schema test failed for all three tools because parent was present.
 
+After implementation, focused CLI and MCP tests pass: 2 passed, 6 subtests passed.
+
 ## History
 
 - 2026-11-27T11:30:06Z mellow-umber-urchin → planning
@@ -48,3 +50,4 @@ Before implementation, focused CLI tests failed because all three options were a
 - 2026-11-28T09:41:05Z honest-white-adder todo → doing
 - 2026-11-28T09:43:03Z honest-white-adder: wrote the plan
 - 2026-11-28T09:43:43Z honest-white-adder: changed notes
+- 2026-11-28T09:44:00Z honest-white-adder: changed notes
