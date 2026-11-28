@@ -1,6 +1,6 @@
 ---
 title: Accept a ticket ID in `chitty renumber`
-status: doing
+status: review
 created: 2026-11-28
 moved_from: TASK-MJRB5A
 ---
@@ -49,3 +49,4 @@ CLI and MCP renumber accept unique ticket IDs or paths; ambiguous IDs list match
 - 2026-11-28T23:31:47Z tidy-ginger-adder: changed notes
 - 2026-11-28T23:34:17Z tidy-ginger-adder: changed notes
 - 2026-11-28T23:36:11Z tidy-ginger-adder: changed summary
+- 2026-11-28T23:38:03Z tidy-ginger-adder doing → review
