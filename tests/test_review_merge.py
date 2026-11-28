@@ -117,6 +117,8 @@ class ReviewMergeTestCase(CliTestCase):
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "configure")
         self.run_cli("init")
         (self.root / "shared.txt").write_text("original\n")
         self.git("add", "--all")

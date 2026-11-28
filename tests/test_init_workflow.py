@@ -471,6 +471,66 @@ class TestUpgradeWorkflow(RepoTestCase):
     def test_tickets_upgrade_explicit(self):
         self.assert_tickets_upgrade(True)
 
+    def setup_init(self):
+        self.invoke("init")
+        self.git("add", ".")
+        self.git("commit", "--allow-empty", "-m", "initial setup")
+
+    def output(self, *args):
+        return subprocess.run(
+            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def test_init_autocommits_restored_guide(self):
+        self.setup_init()
+        agents = self.root / "AGENTS.md"
+        original = agents.read_text()
+        agents.write_text(original.replace("## Chitty", "## Changed"))
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-m", "edit guide")
+        result = self.invoke("init")
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(agents.read_text(), original)
+        self.assertEqual(self.output("status", "--porcelain"), "")
+        self.assertEqual(
+            self.output("log", "-1", "--format=%s"), "chitty: upgrade repository setup"
+        )
+
+    def test_init_refuses_dirty_setup_without_writing(self):
+        self.setup_init()
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text() + "\n# personal edit\n")
+        agents = self.root / "AGENTS.md"
+        agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
+        before = config.read_bytes(), agents.read_bytes(), self.output("rev-parse", "HEAD")
+        result = self.invoke("init")
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("repository setup files have uncommitted changes", result.output)
+        self.assertEqual(
+            (config.read_bytes(), agents.read_bytes(), self.output("rev-parse", "HEAD")), before
+        )
+
+    def test_init_no_change_makes_no_commit(self):
+        self.setup_init()
+        before = self.output("rev-parse", "HEAD")
+        self.assertEqual(self.invoke("init").exit_code, 0)
+        self.assertEqual(self.output("rev-parse", "HEAD"), before)
+
+    def test_init_without_autocommit_leaves_changes(self):
+        self.setup_init()
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
+        self.git("add", "chitty.toml")
+        self.git("commit", "-m", "disable autocommit")
+        agents = self.root / "AGENTS.md"
+        agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-m", "edit guide")
+        before = self.output("rev-parse", "HEAD")
+        self.assertEqual(self.invoke("init").exit_code, 0)
+        self.assertEqual(self.output("rev-parse", "HEAD"), before)
+        self.assertIn("AGENTS.md", self.output("status", "--porcelain"))
+
     def test_autocommit_upgrade_precedes_add(self):
         self.invoke("add", "First", "--description", "x")
         commit = subprocess.run(

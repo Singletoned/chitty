@@ -15,9 +15,11 @@ class TestFailedWritesRestore(CliTestCase):
         subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=self.root, check=True)
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "configure")
         self.run_cli("init")
         self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         self.assertIn(CHITTY_VERSION, config.read_text())
         self.hook = self.root / ".git" / "hooks" / "pre-commit"
 

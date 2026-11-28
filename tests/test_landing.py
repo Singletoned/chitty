@@ -57,7 +57,7 @@ class TestLanding(LandingTestCase):
     def test_landing_adds_trailers_and_preserves_commit_data(self):
         self.run_cli("init")
         self.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         self.git("merge", "--quiet", "main", cwd=self.worktree)
         messages = (
             "first subject",
@@ -165,7 +165,7 @@ class TestLanding(LandingTestCase):
         self.git("branch", "-D", self.branch)
         self.run_cli("init")
         self.git("add", "AGENTS.md", "CLAUDE.md", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "install managed guide")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "install managed guide")
         self.git("branch", self.branch)
         self.git("worktree", "add", "--quiet", str(self.worktree), self.branch)
         agents = self.root / "AGENTS.md"
@@ -292,7 +292,7 @@ class TestLanding(LandingTestCase):
         self.run_cli("add", "Next", "-d", "Description.")
         self.run_cli("init")
         self.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         self.git("merge", "--quiet", "main", cwd=self.worktree)
         self.finish_ticket()
         fake = self.tmp / "bin" / "pi"
@@ -320,7 +320,7 @@ class TestLanding(LandingTestCase):
         self.finish_ticket()
         self.run_cli("init")
         self.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         self.git("merge", "--quiet", "main", cwd=self.worktree)
         (self.worktree / "uncommitted").write_text("block landing")
 

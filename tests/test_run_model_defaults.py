@@ -141,6 +141,8 @@ class TestRunModelDefaults(CliTestCase):
             "\n[tool.other]\nwork_model = 'not-chitty'\nvalue = true\n"
             "\n[tool.chitty.contexts.tasks]\nprefix = 'TASK'\n"
         )
+        self.git("add", "-A")
+        self.git("commit", "--quiet", "-m", "configure pyproject")
         self.run_cli("init")
         text = config.read_text()
         self.assertEqual(
@@ -176,6 +178,8 @@ class TestRunModelDefaults(CliTestCase):
             "[tool.chitty.contexts.tasks]\nprefix = 'TASK'\n"
         )
 
+        self.git("add", "-A")
+        self.git("commit", "--quiet", "-m", "configure pyproject")
         self.run_cli("init")
 
         parsed = tomllib.loads(config.read_text())
@@ -188,6 +192,8 @@ class TestRunModelDefaults(CliTestCase):
     def test_init_adds_rebase_model_once_when_upgrading(self):
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace('rebase_model = "rebase-model"\n', ""))
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "remove model")
 
         self.run_cli("init")
         self.run_cli("init")

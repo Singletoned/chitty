@@ -48,7 +48,7 @@ class TestAutocommit(CliTestCase):
     def stale_linked_worktree(self) -> Path:
         self.run_cli("init")
         self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "setup")
+        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
         worktree = self.tmp / "worktree"
         self.git("worktree", "add", "--quiet", "-b", "ticket", str(worktree))
         self.addCleanup(
@@ -67,13 +67,18 @@ class TestAutocommit(CliTestCase):
         worktree = self.stale_linked_worktree()
         config = (worktree / "chitty.toml").read_text()
         agents = (worktree / "AGENTS.md").read_text()
+        before = self.git("rev-parse", "HEAD").strip()
 
         self.run_cli("add", "First", "-d", "x")
 
         self.assertEqual((worktree / "chitty.toml").read_text(), config)
         self.assertEqual((worktree / "AGENTS.md").read_text(), agents)
         log = subprocess.run(
-            ["git", "log", "--format=%s"], cwd=worktree, capture_output=True, text=True, check=True
+            ["git", "log", "--format=%s", f"{before}..HEAD"],
+            cwd=worktree,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         self.assertNotIn("chitty: upgrade repository setup", log)
         self.assertIn("chitty: add TASK-", log)

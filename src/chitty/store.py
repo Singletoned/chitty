@@ -2422,6 +2422,24 @@ def parent_to_label(text: str) -> str:
     return f"---\n{fields}---\n{body}"
 
 
+def init_from_cli(directory: Path, enable_autocommit: bool) -> list[Path]:
+    """Initialize explicitly, respecting an existing autocommit setting."""
+    if enable_autocommit:
+        return init_repo(directory, True, "chitty: initialize and enable autocommit")
+    if git.is_linked_worktree(directory):
+        return init_repo(directory, False, None)
+    if config_source(directory) is None or not load_repo_config(directory).autocommit:
+        return init_repo(directory, False, None)
+    with locks.main_checkout_lock(directory):
+        dirty = _dirty_setup_files(directory)
+        if dirty:
+            raise ChittyError(
+                "repository setup files have uncommitted changes; commit or stash these first: "
+                + ", ".join(dirty)
+            )
+        return init_repo(directory, False, "chitty: upgrade repository setup")
+
+
 def init_repo(
     directory: Path, enable_autocommit: bool, commit_message: str | None
 ) -> list[Path]:

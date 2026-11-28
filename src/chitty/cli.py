@@ -59,7 +59,7 @@ from chitty.store import (
     StoredTask,
     blocking_ids_for,
     guide,
-    init_repo,
+    init_from_cli,
     list_marker,
     matches,
     next_action,
@@ -300,11 +300,7 @@ def _check_stdin_files(
 )
 def init(enable_autocommit: bool) -> None:
     """Create or upgrade Chitty configuration and agent instructions."""
-    paths = init_repo(
-        Path.cwd(),
-        enable_autocommit,
-        "chitty: initialize and enable autocommit" if enable_autocommit else None,
-    )
+    paths = init_from_cli(Path.cwd(), enable_autocommit)
     config = load_repo_config(Path.cwd())
     for warning in agent_command_warnings(config.agent_command, config.agent_commands):
         click.echo(f"warning: {warning}", err=True)
