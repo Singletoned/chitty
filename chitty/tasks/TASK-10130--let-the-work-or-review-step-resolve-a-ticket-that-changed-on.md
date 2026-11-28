@@ -30,6 +30,10 @@ Out of scope: branches of `done` or `dropped` tickets, which no agent picks.
 
 Update source-selection and runner regression tests first and confirm failures; prefer the local ticket branch on changed-on-both, leave clean worktree conflicts for the work agent including todo tickets, then update outdated tests and design notes, format and run checks.
 
+## Notes
+
+Regression tests confirmed against unfixed behavior: source property, listing/next/show, and both doing and todo ticket rebase cases all failed as expected.
+
 ## History
 
 - 2026-11-28T13:02:10Z mellow-pearl-adder → backlog
@@ -57,3 +61,4 @@ Update source-selection and runner regression tests first and confirm failures; 
 - 2026-11-28T21:21:53Z mellow-pearl-adder planning → todo
 - 2026-11-28T22:18:11Z quick-coral-eel todo → doing
 - 2026-11-28T22:20:26Z quick-coral-eel: wrote the plan
+- 2026-11-28T22:20:57Z quick-coral-eel: changed notes
