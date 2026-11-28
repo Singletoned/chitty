@@ -29,6 +29,10 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 - [ ] The property test for `parent_to_label` and the `init_repo` test pass, and fail before the change (record both runs in a note)
 - [ ] Regression tests: `tests/test_init_workflow.py` passes, including the `planning` migration cases; `make check` passes
 
+## Plan
+
+Add property and setup-upgrade tests first and record their failures. Migrate raw YAML frontmatter before model parsing, preserving body and rollback snapshots for active and archived tickets; then run formatting and checks and commit.
+
 ## History
 
 - 2026-11-27T11:29:19Z mellow-umber-urchin → planning
@@ -39,3 +43,4 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 - 2026-11-27T11:33:02Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-K2KFGM
 - 2026-11-28T01:26:09Z quick-lilac-stoat todo → doing
+- 2026-11-28T01:28:07Z quick-lilac-stoat: wrote the plan
