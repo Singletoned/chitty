@@ -32,6 +32,10 @@ Out of scope: rebasing or merging automatically, the runner, other tickets on a 
 - [ ] The rewritten `test_cli_write_warns_after_main_change` passes and fails before the change (record it in a note); the regression tests pass
 - [ ] `make check` passes
 
+## Plan
+
+Add focused CLI regression coverage and verify the changed-main case fails before the fix. Route the current ticket branch through the existing planning-branch draft and warning paths, keeping other tickets and direct edits unchanged. Run formatting and make check, commit, and hand off for review.
+
 ## History
 
 - 2026-11-26T18:00:46Z brisk-bronze-adder → planning
@@ -40,3 +44,4 @@ Out of scope: rebasing or merging automatically, the runner, other tickets on a 
 - 2026-11-26T18:04:00Z brisk-bronze-adder: changed description
 - 2026-11-26T18:04:00Z brisk-bronze-adder planning → todo
 - 2026-11-28T00:56:36Z lively-coral-puffin todo → doing
+- 2026-11-28T00:58:39Z lively-coral-puffin: wrote the plan
