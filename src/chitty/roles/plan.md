@@ -14,7 +14,7 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 
 - Put paths, globs, commands, IDs, and code in backticks in titles,
   descriptions, criteria, and notes. Pass text with backticks or apostrophes
-  through a `-file` option, using `-` and a quoted heredoc (`<<'EOF'`) for
+  through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for
   stdin. Cite another project's ticket with its name first, for example
   `other TASK-4`.
 - Write the ticket you would want to receive — short, simple, and easy for a

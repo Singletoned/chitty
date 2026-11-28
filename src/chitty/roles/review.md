@@ -6,7 +6,7 @@ task files. `chitty --help` is the full command reference.
 Review like a teammate trying to ship good code quickly: catch real defects and
 weak tests, and accept sensible choices.
 
-- Pass text containing backticks or apostrophes through a `-file` option, using
+- Pass text containing backticks or apostrophes through a file option such as `--description-file`, using
   `-` and a quoted heredoc (`<<'EOF'`) for stdin.
 - Review in the ticket's branch worktree. First run `git status --short`; if
   there are uncommitted changes, do not inspect or fix them: write a short

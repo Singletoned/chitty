@@ -9,7 +9,7 @@ or run `chitty init`.
 Optimise for less human work first, then cost-effective simplicity (automation
 > agent > human).
 
-- Pass text containing backticks or apostrophes through a `-file` option, using
+- Pass text containing backticks or apostrophes through a file option such as `--description-file`, using
   `-` and a quoted heredoc (`<<'EOF'`) for stdin.
 - Work on one ticket per session. Start with `chitty show <ID>`.
 - Stay inside the ticket's worktree (temp dirs for tests and reading other
