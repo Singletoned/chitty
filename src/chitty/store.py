@@ -1149,7 +1149,7 @@ class Repo:
         leaving_doing = (
             previous_status == "doing"
             and edit.status is not None
-            and edit.status not in ("doing", "review")
+            and edit.status not in ("doing", "review", "blocked")
             and not edit.skip_current_version
             and self._current_branch() == str(task_id).lower()
         )
