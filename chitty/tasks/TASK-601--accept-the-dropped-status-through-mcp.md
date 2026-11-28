@@ -1,6 +1,6 @@
 ---
 title: Accept the `dropped` status through MCP
-status: doing
+status: review
 depends_on:
   - TASK-599
   - TASK-652
@@ -58,3 +58,4 @@ Added dropped to the MCP status schema and covered synchronization, edit, list a
 - 2026-11-28T00:13:58Z honest-ebony-vole: wrote the plan
 - 2026-11-28T00:14:30Z honest-ebony-vole: changed notes
 - 2026-11-28T00:16:17Z honest-ebony-vole: changed summary
+- 2026-11-28T00:17:59Z honest-ebony-vole doing → review
