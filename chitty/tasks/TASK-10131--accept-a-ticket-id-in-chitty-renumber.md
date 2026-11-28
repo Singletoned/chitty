@@ -1,6 +1,6 @@
 ---
 title: Accept a ticket ID in `chitty renumber`
-status: review
+status: done
 created: 2026-11-28
 moved_from: TASK-MJRB5A
 ---
@@ -18,9 +18,9 @@ Update the `renumber` help text and the MCP parameter description to say ID or p
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_renumber.py`, using `build_provisional_repo` from `tests/test_renumber_provisional.py` on a branch: `chitty renumber <its ID>` and the MCP `renumber` tool given the ID each renumber the ticket exactly as passing its path does (same new ID, file and commit subject). Put the MCP case next to `test_mcp_tool_matches_the_cli_json`.
-- [ ] In `tests/test_renumber.py`, using `SharedIdFixture`: `chitty renumber <shared ID>` exits non-zero with `is used by more than one file`, and an unknown ID such as `TASK-999` exits non-zero with exactly `no task TASK-999`; neither changes any file.
-- [ ] Regression tests: the path cases in `tests/test_renumber.py` (including the `not a task file in a context` errors) and `tests/test_renumber_provisional.py` pass; update only the help-text assertion in `tests/test_renumber.py` to the new wording.
+- [x] In `tests/test_renumber.py`, using `build_provisional_repo` from `tests/test_renumber_provisional.py` on a branch: `chitty renumber <its ID>` and the MCP `renumber` tool given the ID each renumber the ticket exactly as passing its path does (same new ID, file and commit subject). Put the MCP case next to `test_mcp_tool_matches_the_cli_json`.
+- [x] In `tests/test_renumber.py`, using `SharedIdFixture`: `chitty renumber <shared ID>` exits non-zero with `is used by more than one file`, and an unknown ID such as `TASK-999` exits non-zero with exactly `no task TASK-999`; neither changes any file.
+- [x] Regression tests: the path cases in `tests/test_renumber.py` (including the `not a task file in a context` errors) and `tests/test_renumber_provisional.py` pass; update only the help-text assertion in `tests/test_renumber.py` to the new wording.
 
 ## Plan
 
@@ -31,6 +31,11 @@ Resolve ID-shaped targets against active and archived context files in the store
 Before the fix, the new shared-ID and provisional-ID tests failed: CLI and MCP treated IDs as paths.
 
 Full check exposed a test comparison crossing a one-second history timestamp boundary; normalized only the renumber history timestamp.
+
+Reviewed: ID and path renumbering are consistent; checks passed.
+1: pass - make check passed; pytest tests/test_renumber.py::TestRenumberProvisionalId::test_cli_and_mcp_ids_match_path on the merge base with branch tests failed for both CLI and MCP with not a task file.
+2: pass - make check passed; pytest tests/test_renumber.py::TestRenumber::test_id_errors_leave_files_unchanged on the merge base failed for the shared ID, and with that first assertion removed failed for TASK-999, both returning not a task file instead.
+3: pass - make check passed, including both renumber test files and path error cases.
 
 ## Summary
 
@@ -50,3 +55,5 @@ CLI and MCP renumber accept unique ticket IDs or paths; ambiguous IDs list match
 - 2026-11-28T23:34:17Z tidy-ginger-adder: changed notes
 - 2026-11-28T23:36:11Z tidy-ginger-adder: changed summary
 - 2026-11-28T23:38:03Z tidy-ginger-adder doing → review
+- 2026-11-28T23:43:36Z friendly-ebony-ibis: changed notes; ticked acceptance criteria
+- 2026-11-28T23:43:36Z friendly-ebony-ibis review → done
