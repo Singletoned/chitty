@@ -1,6 +1,6 @@
 ---
 title: Planning guide says plan on a plan/ branch, but Chitty refuses when the ticket was last committed on its task branch
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:07Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:05:50Z mellow-pearl-adder backlog → planning
