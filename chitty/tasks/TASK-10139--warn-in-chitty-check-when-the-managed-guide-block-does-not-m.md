@@ -1,0 +1,27 @@
+---
+title: Warn in `chitty check` when the managed guide block does not match the workflow
+status: todo
+created: 2026-11-28
+moved_from: TASK-G7A5JV
+---
+
+## Description
+
+`chitty init` must be re-run after `workflow` changes in `chitty.toml`, because the runner and tickets workflows get different managed blocks in `AGENTS.md` (`managed_guide(workflow)` in `src/chitty/store.py`). Nothing says so: in sump an agent found out only by reading the block.
+
+Change: a full `chitty check` (no paths given), in `check()` (`src/chitty/check.py`) next to `_unfinished_landed_warnings`, compares `AGENTS.md` with `_managed_agents(<its text>, <path>, <configured workflow>)`, the text `chitty init` would write. When they differ it adds one `Problem(<repo root>/AGENTS.md, "the Chitty guide block does not match workflow = \"<workflow>\"; re-run chitty init", "warning")`. When `_managed_agents` raises `ManagedGuideError`, the warning is that error's message. No warning when `AGENTS.md` is missing or has no Chitty block; never an error.
+
+## Acceptance Criteria
+
+- [ ] New tests in `tests/test_guide_workflow_block.py` (using `WorkflowCase.set_workflow`): after `chitty init`, changing `workflow` makes `chitty check` print the warning above and exit 0; after `chitty init` again it is gone; an `AGENTS.md` with no Chitty block gives no warning. The first fails today.
+
+## History
+
+- 2026-11-28T21:20:22Z mellow-pearl-adder → cold-read
+- 2026-11-28T21:20:23Z mellow-pearl-adder: changed acceptance criteria
+- 2026-11-28T21:20:42Z mellow-pearl-adder: changed dependencies
+- 2026-11-28T21:20:49Z mellow-pearl-adder: changed dependencies
+- 2026-11-28T21:21:56Z mellow-pearl-adder cold-read → planning
+- 2026-11-28T21:21:59Z mellow-pearl-adder: changed description, acceptance criteria
+- 2026-11-28T21:21:59Z mellow-pearl-adder planning → todo
+- 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-G7A5JV
