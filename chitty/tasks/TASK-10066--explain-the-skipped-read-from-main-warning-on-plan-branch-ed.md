@@ -1,6 +1,6 @@
 ---
 title: "Explain the 'skipped: read from main' warning on plan-branch edits"
-status: backlog
+status: dropped
 created: 2026-11-27
 ---
 
@@ -12,7 +12,13 @@ On a plan/ branch worktree, every `chitty edit <id> -s cold-read` or `-s todo` p
 
 Suggestion origin: chitty
 
+## Summary
+
+Covered by `TASK-10095` criterion 2 (no `skipped: read from main` on a planning branch).
+
 ## History
 
 - 2026-11-27T08:49:02Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:03Z mellow-amber-wren: changed notes
+- 2026-11-28T19:40:46Z mellow-pearl-adder: changed summary
+- 2026-11-28T19:40:46Z mellow-pearl-adder backlog → dropped
