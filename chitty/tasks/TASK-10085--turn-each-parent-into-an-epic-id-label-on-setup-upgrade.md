@@ -39,6 +39,10 @@ Before implementation: the property test failed because parent_to_label did not 
 
 After implementation: pytest tests/test_init_workflow.py passed (14 tests), including the property, current-version active/archive migration, planning regressions and rollback; make check passed (1395 tests).
 
+## Summary
+
+Migrated legacy parent fields to epic labels across active and archived tickets during setup upgrades, preserving original files on rollback. Property, migration and rollback tests pass; make check passed.
+
 ## History
 
 - 2026-11-27T11:29:19Z mellow-umber-urchin → planning
@@ -52,3 +56,4 @@ After implementation: pytest tests/test_init_workflow.py passed (14 tests), incl
 - 2026-11-28T01:28:07Z quick-lilac-stoat: wrote the plan
 - 2026-11-28T01:28:37Z quick-lilac-stoat: changed notes
 - 2026-11-28T01:31:18Z quick-lilac-stoat: changed notes
+- 2026-11-28T01:31:25Z quick-lilac-stoat: changed summary
