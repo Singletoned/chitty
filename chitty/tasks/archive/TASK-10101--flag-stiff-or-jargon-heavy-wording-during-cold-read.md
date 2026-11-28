@@ -23,3 +23,4 @@ Done on `hotfix/guide-wording` (combined with `TASK-10119`): updated `src/chitty
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:03Z mellow-pearl-adder: changed notes
 - 2026-11-28T13:15:49Z upbeat-quartz-gannet: changed notes
+- 2026-11-28T13:16:30Z upbeat-quartz-gannet backlog → archived
