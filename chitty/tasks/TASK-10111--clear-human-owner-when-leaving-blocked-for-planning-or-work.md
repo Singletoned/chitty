@@ -34,6 +34,10 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 - [ ] In `tests/test_check_edit.py::TestCheckEdit::test_unblocking_clears_human_owner`, a Hypothesis property test of `check_edit` draws `previous_status` from `chitty.model.STATUSES` excluding `doing` and `review`, `new_status` from `None` and `chitty.model.STATUSES`, `current_owner` from `None`, `"human"`, `"untestable"`, and `"agent"`, and `edit_owner` from `None`, `""`, `"human"`, and `"agent"`, with `note` set so `blocked` transitions are valid. Assert independently of `UNBLOCK_CLEAR_OWNER_STATUSES` that `result.owner` is `""` when `previous_status == "blocked"`, `current_owner == "human"`, `edit_owner is None`, and `new_status` is one of `"backlog"`, `"to-plan"`, `"planning"`, `"cold-read"`, `"todo"`, or `"doing"`, and equals `edit_owner` otherwise; include an `@example` for `("blocked", "cold-read", "human", None)`. Fails without the change.
 - [ ] In `tests/test_cli.py::TestReviewStatus::test_unblocking_escalated_ticket_clears_human_owner`, escalating a ticket through three `self.fail_review` calls and moving it `blocked` → `cold-read` → `planning` → `todo` with `chitty edit` leaves `owner` as `None` in `chitty show --json`, while moving a `blocked` ticket with `owner: human` using `-s todo --owner human` keeps `owner` as `"human"`. Fails without the change. Regression tests: `tests/test_cli.py::TestReviewStatus::test_third_failed_review_escalates_to_a_human` and `tests/test_cli.py::TestReviewStatus::test_third_planning_return_reports_escalation` pass unchanged. `make check` passes.
 
+## Plan
+
+Add property and CLI regression tests, verify they fail before the fix, then clear implicit human ownership on qualifying blocked transitions in check_edit. Format, run checks, and hand off for review.
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
@@ -45,3 +49,4 @@ Warnings in `chitty check` for `todo` tickets owned by `human`; distinguishing e
 - 2026-11-28T18:30:28Z witty-white-ibis cold-read → planning
 - 2026-11-28T18:30:29Z witty-white-ibis planning → todo
 - 2026-11-28T18:35:51Z jolly-russet-toad todo → doing
+- 2026-11-28T19:33:48Z jolly-russet-toad: wrote the plan
