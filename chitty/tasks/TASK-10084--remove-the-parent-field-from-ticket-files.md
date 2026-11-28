@@ -31,6 +31,10 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 - [ ] Imported Backlog.md subtasks keep their labels and gain `epic:<parent ID>`, shown by a test beside the existing Backlog.md import tests that fails before the change
 - [ ] Regression tests: the `parent_to_label` property test and the remaining tests pass after removing or rewriting those that used `parent`; the `move` help in `src/chitty/cli.py` no longer mentions `parent`; `make check` passes
 
+## Plan
+
+Add failing migration and import tests, then remove legacy model and reference handling while retaining setup migration. Rewrite affected tests and documentation, format, and run the full check.
+
 ## History
 
 - 2026-11-27T11:30:34Z mellow-umber-urchin → planning
@@ -40,3 +44,4 @@ Out of scope: rewriting `epic:` labels when tickets are renumbered or moved.
 - 2026-11-27T11:33:10Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-A2GEFR
 - 2026-11-28T09:57:05Z nimble-pearl-otter todo → doing
+- 2026-11-28T09:59:07Z nimble-pearl-otter: wrote the plan
