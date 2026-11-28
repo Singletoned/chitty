@@ -26,6 +26,10 @@ Otherwise it raises `ChittyError` naming the other paths or the errors, aborts, 
 
 Add CLI-level landing tests for ticket branches and refusal cases, demonstrate the existing failure, then extend landing to validate all changed paths and check the current ticket after rebasing. Keep planning-branch behavior unchanged, format, and run the full checks.
 
+## Notes
+
+Before the fix, the new landing tests failed because task branches were rejected; all refusal cases also reported the branch error instead of the actual problem. Decided: deleting the only ticket file -> refuse landing, because there is no current ticket to validate.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
@@ -47,3 +51,4 @@ Add CLI-level landing tests for ticket branches and refusal cases, demonstrate t
 - 2026-11-28T21:23:12Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:29:27Z mellow-indigo-vole todo → doing
 - 2026-11-28T21:32:29Z mellow-indigo-vole: wrote the plan
+- 2026-11-28T21:33:36Z mellow-indigo-vole: changed notes
