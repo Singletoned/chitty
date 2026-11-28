@@ -82,7 +82,9 @@ file holds the decisions behind them.
 - `renumber` without a path first resolves shared IDs, keeping the file with the
   earliest History transition (path breaks ties), then renumbers provisional
   tickets, on a branch containing main's tip (or outside Git). On a branch it
-  renumbers only provisional tickets whose IDs have no file on main. It lists
+  renumbers only provisional tickets whose IDs have no file on main. Only
+  tickets before `doing` are eligible; explicit provisional paths in later
+  statuses are refused. References in those tickets are still updated. It lists
   ambiguous references once for review and prints `renumbered <old ID> -> <new ID> <path>`
   on stdout for each ticket. If there is nothing to renumber, it prints
   `nothing to renumber` on stderr; on a stale branch, it prints
