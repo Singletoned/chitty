@@ -1,6 +1,6 @@
 ---
 title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
-status: todo
+status: doing
 labels:
   - needs-minor
 created: 2026-11-27
@@ -38,3 +38,4 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 - 2026-11-27T11:32:56Z mellow-umber-urchin cold-read → planning
 - 2026-11-27T11:33:02Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-K2KFGM
+- 2026-11-28T01:26:09Z quick-lilac-stoat todo → doing
