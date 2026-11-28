@@ -25,6 +25,10 @@ Out of scope: running the check on `main` before starting tickets; letting `bloc
 - [ ] In `tests/test_review_check.py`, `test_dirty` (its check script writes `made.txt`) asserts the new message with `made.txt` as the path list, and still refuses the move as `assert_refused_review` checks. A new case commits `tracked.txt` on `task-1` before the edit and has the check script rewrite it; the message lists `tracked.txt`. Both fail today.
 - [ ] Regression test: `test_already_dirty` in `tests/test_review_check.py` (dirty before the check runs) gains an assertion that the output still contains `the worktree has uncommitted changes`, and passes.
 
+## Plan
+
+Add failing tests for untracked and tracked files changed by the check and preserve the pre-check dirty-worktree assertion. Give only the post-check clean check the requested diagnostic, then format and run the full checks.
+
 ## History
 
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
@@ -36,3 +40,4 @@ Out of scope: running the check on `main` before starting tickets; letting `bloc
 - 2026-11-28T20:10:41Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T20:10:41Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:24:21Z jolly-teal-zander todo → doing
+- 2026-11-28T20:26:31Z jolly-teal-zander: wrote the plan
