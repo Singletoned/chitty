@@ -39,6 +39,10 @@ Out of scope: withdrawing pulled backlog tickets, editing waiting suggestions, a
 
 Extract non-mutating ownership validation, add validated inbox withdrawal and IDs, then expose both interfaces with focused property and boundary tests. Verify new tests fail before implementation, format, run make check, and hand off for review.
 
+## Notes
+
+Decided: --withdraw combined with --observation -> reject, because withdrawal applies only to suggestions and silently ignoring the flag would mislead users. Baseline: new property, inbox, CLI and MCP tests all fail on the unfixed implementation.
+
 ## History
 
 - 2026-11-24T22:21:46Z zesty-coral-newt → backlog
@@ -54,3 +58,4 @@ Extract non-mutating ownership validation, add validated inbox withdrawal and ID
 - 2026-11-27T12:23:51Z eager-bronze-dormouse planning → todo
 - 2026-11-28T00:25:40Z friendly-fawn-yellowhammer todo → doing
 - 2026-11-28T00:27:36Z friendly-fawn-yellowhammer: wrote the plan
+- 2026-11-28T00:28:32Z friendly-fawn-yellowhammer: changed notes
