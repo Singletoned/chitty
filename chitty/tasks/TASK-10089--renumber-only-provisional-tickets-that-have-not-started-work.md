@@ -27,6 +27,10 @@ Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explai
 - [ ] In `tests/test_renumber_provisional.py`: `chitty renumber <path>` of a provisional `done` ticket exits non-zero with `cannot renumber <id>: status done`, and no file or commit changes.
 - [ ] Regression tests: `tests/test_renumber_provisional.py`, `tests/test_land.py` and `tests/test_landing.py` pass.
 
+## Plan
+
+Add status-filtering property and explicit refusal tests, verify they fail, then filter provisional candidates while retaining all writable references. Update the CLI design and run formatting and checks.
+
 ## History
 
 - 2026-11-28T13:02:00Z mellow-pearl-adder → backlog
@@ -39,3 +43,4 @@ Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explai
 - 2026-11-28T19:42:50Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:42:50Z mellow-pearl-adder planning → todo
 - 2026-11-28T19:46:13Z zesty-ochre-lapwing todo → doing
+- 2026-11-28T19:48:23Z zesty-ochre-lapwing: wrote the plan
