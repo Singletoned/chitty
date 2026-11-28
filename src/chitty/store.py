@@ -117,6 +117,9 @@ def has_fix_since(failed_at: int, commits: list[tuple[int, str]]) -> bool:
 
 Which = Literal["active", "archived", "all"]
 
+# Appended to "requires --note" errors: a note from an earlier command does not count.
+SAME_COMMAND = " in the same `chitty edit` command; an earlier note does not count"
+
 
 @dataclass(frozen=True)
 class Context:
@@ -1127,7 +1130,7 @@ class Repo:
             if previous_status != "error" or not edit.human:
                 raise ChittyError("setting status done requires -s review first")
             if not any(note and note.strip() for note in (edit.note, *edit.notes)):
-                raise ChittyError("moving error → done requires --note with the reason")
+                raise ChittyError("moving error → done requires --note with the reason" + SAME_COMMAND)
         def require_clean() -> None:
             if uncommitted := git.uncommitted_paths(self.root):
                 listed = ", ".join(f"`{path}`" for path in uncommitted)
@@ -1892,21 +1895,21 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
             if criteria:
                 raise ChittyError(f"{option} is not allowed while a task is in review")
     if edit.status == "blocked" and not (edit.note or edit.notes):
-        raise ChittyError("setting status blocked requires --note with the reason")
+        raise ChittyError("setting status blocked requires --note with the reason" + SAME_COMMAND)
     if previous_status in {"doing", "review"} and edit.status == "planning":
         raise ChittyError(f"return {task_id} to `to-plan`; `planning` means a planner has taken it")
     returning_to_planning = previous_status in {"doing", "review"} and edit.status == "to-plan"
     if returning_to_planning and not any(
         note and note.strip() for note in (edit.note, *edit.notes)
     ):
-        raise ChittyError(f"moving {previous_status} → to-plan requires --note with the reason")
+        raise ChittyError(f"moving {previous_status} → to-plan requires --note with the reason" + SAME_COMMAND)
     is_review_transition = previous_status == "review" and edit.status in {
         "doing",
         "done",
         "to-plan",
     }
     if edit.status == "doing" and is_review_transition and not (edit.note or edit.notes):
-        raise ChittyError("moving review → doing requires --note with the reason")
+        raise ChittyError("moving review → doing requires --note with the reason" + SAME_COMMAND)
     if (
         edit.status == "done"
         and previous_status == "review"

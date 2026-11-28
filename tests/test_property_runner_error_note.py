@@ -14,7 +14,8 @@ class TestRunnerErrorNoteProperties(unittest.TestCase):
             _runner_error_note("check", "first\nsecond", Path("/w")),
             "Runner error (check): first\n\nWorktree: `/w`\n\n"
             "Error output:\n\n```text\nsecond\n```\n\n"
-            "Retry: fix the cause, then `chitty run --errors` repairs it and sets it to `review`.",
+            "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
+            "which returns it to `review` or sets it to `blocked` with the reason.",
         )
 
     @given(
