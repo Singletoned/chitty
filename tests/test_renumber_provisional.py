@@ -130,7 +130,7 @@ class TestPrepareRenumbering(RepoTestCase):
         self.fixture()
         before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
         repo = Repo.open(self.root)
-        mapping, writable, _ = repo._plan_provisional_renumbering(None)
+        mapping, writable, _, _ = repo._plan_provisional_renumbering(None)
         self.assertEqual(
             {str(k): str(v) for k, v in mapping.items()},
             {"TASK-AAAAAA": "TASK-5", "TASK-BAAAAA": "TASK-6"},
@@ -197,7 +197,7 @@ class TestPrepareRenumbering(RepoTestCase):
         repo = Repo.open(self.root)
         human = self.root / "chitty/human/HUMAN-1--old-name.md"
         human_before = human.read_bytes()
-        mapping, writable, _ = repo._plan_provisional_renumbering(None)
+        mapping, writable, _, _ = repo._plan_provisional_renumbering(None)
         with (
             mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
             mock.patch("chitty.store.datetime") as clock,
@@ -246,6 +246,25 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.run_cli("add", "Two", "-d", "Fixture.")
         self.git("switch", "main")
         self.git("merge", "feature")
+
+    def test_reports_passed_over_mention(self):
+        build_provisional_repo(self.root, 1)
+        numbered = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
+        numbered.write_text(numbered.read_text().replace("Fixture.", "See TASK-2."))
+        self.git("add", ".")
+        self.git("commit", "-m", "Mention next number")
+        result = self.run_cli("renumber")
+        self.assertIn("TASK-3", result.stdout)
+        self.assertIn("passed over TASK-2: mentioned in TASK-1", result.stderr)
+
+    def test_path_reports_new_owner_without_duplicates(self):
+        build_provisional_repo(self.root, 1)
+        path = next((self.root / "chitty/tasks").glob("TASK-*--p*.md"))
+        path.write_text(path.read_text().replace("Fixture.", "TASK-2 TASK-2."))
+        self.git("add", ".")
+        self.git("commit", "-m", "Mention next number")
+        result = self.run_cli("renumber", str(path))
+        self.assertIn("passed over TASK-2: mentioned in TASK-3", result.stderr)
 
     @settings(max_examples=examples(15), deadline=None)
     @example(statuses=["todo", "done"])

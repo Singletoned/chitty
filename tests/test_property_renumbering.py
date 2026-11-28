@@ -10,7 +10,13 @@ from hypothesis import strategies as st
 from chitty.errors import ChittyError
 from chitty.ids import TaskId, provisional_suffix
 from chitty.model import SECTION_ORDER, Frontmatter, Task, parse
-from chitty.renumbering import blocking_link, plan_renumbering, replace_ids, rewrite_task
+from chitty.renumbering import (
+    blocking_link,
+    passed_over,
+    plan_renumbering,
+    replace_ids,
+    rewrite_task,
+)
 from tests import examples as example_count
 from tests.ticket_strategies import ticket_texts
 
@@ -156,6 +162,31 @@ class TestRenumberingProperties(unittest.TestCase):
         self.assertTrue(all(n >= start for n in numbers))
         self.assertTrue(set(numbers).isdisjoint(used_numbers | avoid_numbers))
         self.assertTrue(set(range(start, max(numbers) + 1)) <= set(numbers) | avoid_numbers)
+
+    @given(
+        used=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 20))),
+        avoid=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 25))),
+        seed=st.randoms(),
+    )
+    def test_passed_over_partitions_allocation_range(self, used, avoid, seed):
+        provisional = [
+            task_id
+            for prefix in ("A", "B", "C")
+            for task_id in provisional_ids(prefix, seed, seed.randrange(4))
+        ]
+        mapping = plan_renumbering(used, provisional, avoid=avoid)
+        skipped = passed_over(used, avoid, mapping)
+        self.assertEqual(set(skipped), {task_id.prefix for task_id in mapping.values()})
+        for prefix, numbers in skipped.items():
+            allocated = {
+                task_id.number
+                for task_id in mapping.values()
+                if task_id.prefix == prefix and isinstance(task_id.number, int)
+            }
+            expected = set(range(max(used.get(prefix, set()), default=0) + 1, max(allocated) + 1))
+            self.assertEqual(set(numbers) | allocated, expected)
+            self.assertTrue(set(numbers).isdisjoint(allocated))
+            self.assertEqual(numbers, sorted(set(numbers)))
 
     def test_distant_mention_does_not_raise_start(self):
         task_id = TaskId("TASK", "ABCDEF")
