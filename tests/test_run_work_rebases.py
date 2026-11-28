@@ -167,6 +167,30 @@ class TestConflictAgent(ReviewMergeTestCase):
         self.conflict("doing")
         self.assert_stopped()
 
+    def ticket_conflict(self, status):
+        self.git("switch", "--quiet", "-c", "task-1")
+        if status == "doing":
+            self.run_cli("edit", "1", "-s", "doing")
+        path = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
+        path.write_text(path.read_text().replace("Description.", "Branch description."))
+        self.git("add", str(path))
+        self.git("commit", "--quiet", "-m", "branch ticket")
+        self.git("switch", "--quiet", "main")
+        path.write_text(path.read_text().replace("Description.", "Main description."))
+        self.git("add", str(path))
+        self.git("commit", "--quiet", "-m", "main ticket")
+        result = self.run_cli("run", "--mode", "work")
+        self.assertTrue((self.logs / "prompt").exists(), result.output)
+        self.assert_stopped()
+        ticket = self.git("show", f"task-1:{path.relative_to(self.root)}")
+        self.assertNotIn("Runner error (rebase)", ticket)
+
+    def test_ticket_conflict_doing_starts_agent_with_rebase(self):
+        self.ticket_conflict("doing")
+
+    def test_ticket_conflict_todo_starts_agent_with_rebase(self):
+        self.ticket_conflict("todo")
+
     def test_conflict_error_starts_agent_with_rebase(self):
         self.conflict("error")
         self.assert_stopped()

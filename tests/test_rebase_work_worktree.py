@@ -102,10 +102,11 @@ class RebaseWorkWorktreeTests(unittest.TestCase):
     def test_stop_ticket_conflict(self):
         self.fixture(conflict=True, ticket_conflict=True)
         (self.worktree / "u.txt").write_text("untracked")
-        with self.assertRaisesRegex(ChittyError, "conflicts in ticket files"):
+        self.assertTrue(
             _rebase_work_worktree(self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True)
-        self.assertFalse(git.rebase_in_progress(self.worktree))
-        self.assertEqual((self.worktree / "u.txt").read_text(), "untracked")
+        )
+        self.assertTrue(git.rebase_in_progress(self.worktree))
+        self.assertTrue(self.git("for-each-ref", "refs/chitty/stash/TASK-1"))
 
     def test_stop_clean(self):
         self.fixture()

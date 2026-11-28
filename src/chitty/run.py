@@ -92,16 +92,11 @@ def _rebase_work_worktree(
             git.restore_work(worktree, ref)
         raise
     if unresolved:
-        ticket_paths = [path for path in unresolved if str(path).startswith(f"{BACKLOG_DIR}/")]
-        if stop_on_conflict and not ticket_paths:
+        if stop_on_conflict:
             return True
         git.abort_rebase(worktree)
         if saved:
             git.restore_work(worktree, ref)
-        if stop_on_conflict and ticket_paths:
-            raise ChittyError(
-                f"rebase onto {main_branch} conflicts in ticket files: {ticket_paths}"
-            )
         return False
     if saved:
         git.restore_work(worktree, ref)
@@ -563,8 +558,7 @@ def _run_ticket_with_log(
                 worktree,
                 action.id,
                 main_repo.config.main_branch,
-                stop_on_conflict=selected_status in ("doing", "error")
-                and not git.uncommitted_paths(worktree),
+                stop_on_conflict=not git.uncommitted_paths(worktree),
             )
         except ChittyError as error:
             return _record_ticket_error(Repo(worktree, main_repo.config), action, "rebase", error)
