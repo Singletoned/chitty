@@ -42,7 +42,6 @@ from chitty.model import (
     DEFAULT_LIST_STATUSES,
     DIFFICULTIES,
     FIELD_ORDER,
-    PRIORITY_GLYPHS,
     QUESTIONS,
     SECTION_ORDER,
     STATUS_GLYPHS,
@@ -549,7 +548,7 @@ def list_(
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
-            line += f"  {_two_columns(PRIORITY_GLYPHS.get(fm.priority, ""))}"
+            line += f"  {_two_columns(repo.config.priority_glyphs.get(fm.priority or "", ""))}"
         if show_markers:
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
         label_text = f"  [{','.join(sorted(fm.labels))}]" if fm.labels else ""

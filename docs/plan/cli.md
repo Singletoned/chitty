@@ -46,8 +46,8 @@ file holds the decisions behind them.
 - Rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
   - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `📋 todo`, `🔨 doing`,
     `⛔ blckd`, `💥 error`, `👀 revw`, `✅ done`.
-  - Priority column only when a listed ticket has one: `⏫` high, `➖`
-    medium, `⏬` low, blank unset.
+  - Priority column only when a listed ticket has one: the configured priority
+    glyph, or blank for unset, unconfigured, or glyphless priorities.
   - Skip column, only when needed: `👤` human or owned, `🙋` untestable,
     `🔗` waiting, `🏃` running, `💔` broken (message on stderr), or `🚧` for an
     active ticket with waiting dependents and no unfinished or broken dependency

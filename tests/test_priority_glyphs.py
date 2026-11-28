@@ -67,6 +67,42 @@ class SplitPriorityTests(unittest.TestCase):
 
 
 class GlyphPriorityCliTests(RepoTestCase):
+    def test_list_shows_configured_glyphs(self) -> None:
+        (self.root / "chitty.toml").write_text(
+            CONFIG.replace(
+                "[contexts.tasks]",
+                'priorities = ["🔥now", "⬆️soon", "", "later"]\n\n[contexts.tasks]',
+                1,
+            )
+        )
+        previous = os.getcwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, previous)
+        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
+        runner = CliRunner()
+        for priority in ("now", "soon", "later", None):
+            args = ["add", str(priority), "-d", "x"]
+            if priority is not None:
+                args.extend(("-p", priority))
+            result = runner.invoke(cli, args, catch_exceptions=False)
+            self.assertEqual(result.exit_code, 0, result.output)
+        tasks = self.root / "chitty" / "tasks"
+        (tasks / "TASK-5--high.md").write_text(
+            "---\ntitle: high\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
+            "\n## Description\n\nTest.\n"
+        )
+        result = runner.invoke(cli, ["list"], catch_exceptions=False)
+        self.assertEqual(result.exit_code, 0, result.output)
+        lines = {
+            number: next(line for line in result.output.splitlines() if f"TASK-{number} " in line)
+            for number in range(1, 6)
+        }
+        self.assertIn("🔥", lines[1])
+        self.assertIn("⬆️", lines[2])
+        for number in (3, 4, 5):
+            for glyph in ("🔥", "⬆️", "⏫", "➖", "⏬"):
+                self.assertNotIn(glyph, lines[number])
+
     def test_add_and_list(self) -> None:
         (self.root / "chitty.toml").write_text(
             CONFIG.replace(
