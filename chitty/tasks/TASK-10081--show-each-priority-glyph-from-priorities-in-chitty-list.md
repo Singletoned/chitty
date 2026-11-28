@@ -1,6 +1,6 @@
 ---
 title: Show each priority glyph from `priorities` in `chitty list`
-status: review
+status: done
 depends_on:
   - TASK-633
 parent: TASK-607
@@ -25,8 +25,8 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 
 ## Acceptance Criteria
 
-- [ ] `test_list_shows_configured_glyphs` in `tests/test_priority_glyphs.py` passes, and fails before the change (record both runs in a note)
-- [ ] Regression tests: `test_list_orders_and_displays_priority` in `tests/test_cli.py`, `tests/test_list_glyphs.py` and `test_custom_priorities_list_and_next` in `tests/test_priorities_config.py` (changed as above) pass; `make check` passes
+- [x] `test_list_shows_configured_glyphs` in `tests/test_priority_glyphs.py` passes, and fails before the change (record both runs in a note)
+- [x] Regression tests: `test_list_orders_and_displays_priority` in `tests/test_cli.py`, `tests/test_list_glyphs.py` and `test_custom_priorities_list_and_next` in `tests/test_priorities_config.py` (changed as above) pass; `make check` passes
 
 ## Plan
 
@@ -37,6 +37,10 @@ Add the configured-glyph list test and confirm it fails, then use the config map
 Before the fix, .venv/bin/pytest -q tests/test_priority_glyphs.py::GlyphPriorityCliTests::test_list_shows_configured_glyphs failed: TASK-1 lacked the configured fire glyph.
 
 After the fix, the new configured-glyph test and the requested regression tests passed: 5 passed, 20 subtests passed. make check passed: 1392 tests and 747 subtests.
+
+Reviewed: configured glyphs replace the fixed mapping; the requested tests pass.
+1: pass - `.venv/bin/pytest -q tests/test_priority_glyphs.py::GlyphPriorityCliTests::test_list_shows_configured_glyphs` passed; in a merge-base worktree with the test patch applied, the same test failed with `AssertionError: '🔥' not found in 'TASK-1  📋 todo       now'`.
+2: pass - `make check` passed (1392 tests, 747 subtests), including the requested regression tests.
 
 ## Summary
 
@@ -55,3 +59,5 @@ List now displays configured priority glyphs and leaves unset, glyphless and unc
 - 2026-11-28T01:14:31Z daring-ebony-adder: changed notes
 - 2026-11-28T01:16:38Z daring-ebony-adder: changed notes, summary
 - 2026-11-28T01:18:25Z daring-ebony-adder doing → review
+- 2026-11-28T01:23:21Z friendly-pearl-heron: changed notes; ticked acceptance criteria
+- 2026-11-28T01:23:21Z friendly-pearl-heron review → done
