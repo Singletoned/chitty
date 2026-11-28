@@ -1,6 +1,6 @@
 ---
 title: Support repeatable `--ac-file` and `--ac -` in `add` and `edit`
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -36,6 +36,10 @@ Add property and conflict tests first and confirm they fail; extend shared stdin
 
 Before implementation, the new property and conflict tests failed: both commands reject --ac-file, and bare --ac stdin differs from its file twin.
 
+Reviewed: implementation and complete diff checked; make check passed (1416 tests).
+1: pass - test_add_ac, test_edit_ac and test_arbitrary_stdin_matches_file_twin pass in make check. Applied the test diff to a merge-base worktree and ran pytest with PYTHONPATH pointing to its src: all three failed on the missing --ac-file option.
+2: pass - test_ac_file_repeatable_and_stdin_conflicts and unchanged note regression tests pass in make check. The new test applied to the merge base failed for both add and edit with No such option --ac-file; ordering and stdin conflict cases are covered in the test.
+
 ## Summary
 
 Added repeatable acceptance-criterion files and bare stdin to add and edit, with conflict detection and property tests. New tests failed before the implementation; make check passed (1416 tests).
@@ -55,3 +59,5 @@ Added repeatable acceptance-criterion files and bare stdin to add and edit, with
 - 2026-11-28T20:56:36Z zesty-maroon-yellowhammer: changed notes
 - 2026-11-28T20:59:48Z zesty-maroon-yellowhammer: changed summary
 - 2026-11-28T21:02:03Z zesty-maroon-yellowhammer doing → review
+- 2026-11-28T21:08:55Z plucky-russet-falcon: changed notes
+- 2026-11-28T21:08:55Z plucky-russet-falcon review → done
