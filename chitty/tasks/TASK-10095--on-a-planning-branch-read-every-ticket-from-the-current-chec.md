@@ -1,6 +1,6 @@
 ---
 title: On a planning branch, read every ticket from the current checkout
-status: doing
+status: review
 labels:
   - bug
   - epic:TASK-376
@@ -56,3 +56,4 @@ Planning branches now select their working ticket copies for listings, checks, r
 - 2026-11-28T20:08:01Z daring-zinc-urchin: changed notes
 - 2026-11-28T20:08:45Z daring-zinc-urchin: changed notes
 - 2026-11-28T20:14:21Z daring-zinc-urchin: changed summary
+- 2026-11-28T20:16:16Z daring-zinc-urchin doing → review
