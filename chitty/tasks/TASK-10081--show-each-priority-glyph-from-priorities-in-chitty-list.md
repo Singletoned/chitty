@@ -28,6 +28,10 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 - [ ] `test_list_shows_configured_glyphs` in `tests/test_priority_glyphs.py` passes, and fails before the change (record both runs in a note)
 - [ ] Regression tests: `test_list_orders_and_displays_priority` in `tests/test_cli.py`, `tests/test_list_glyphs.py` and `test_custom_priorities_list_and_next` in `tests/test_priorities_config.py` (changed as above) pass; `make check` passes
 
+## Plan
+
+Add the configured-glyph list test and confirm it fails, then use the config mapping in list, update existing glyph regressions, format and run checks.
+
 ## History
 
 - 2026-11-27T10:13:39Z mellow-umber-urchin → planning
@@ -37,3 +41,4 @@ Out of scope: checking that user-configured glyphs are natively wide; a glyph wi
 - 2026-11-27T10:16:01Z mellow-umber-urchin planning → todo
 - 2026-11-27T10:16:25Z mellow-umber-urchin: renumbered from TASK-HWARM3
 - 2026-11-28T01:12:10Z daring-ebony-adder todo → doing
+- 2026-11-28T01:14:07Z daring-ebony-adder: wrote the plan
