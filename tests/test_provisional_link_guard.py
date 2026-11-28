@@ -66,7 +66,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def check_ref_link(self, case, field):
         self.ref_fixture(case)
         before = self.state()
-        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         self.assertEqual(mapping, {})
         self.assertEqual(skipped, (f"TASK-AAAAAA: TASK-3 links to it in {field}",))
         self.assertEqual(self.state(), before)
@@ -80,7 +80,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def test_branch_only_prose(self):
         self.ref_fixture("branch-only-prose")
         before = self.state()
-        mapping, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, _, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         self.assertEqual(mapping, {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-4")})
         self.assertEqual(self.state(), before)
 
@@ -115,7 +115,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         )
         self.commit()
         before = self.state()
-        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         self.assertEqual(mapping, {})
         self.assertEqual(
             skipped,
@@ -137,7 +137,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
             if stale
             else "TASK-BAAAAA: OTHER-1 links to it in depends_on"
         )
-        mapping, _, skipped = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         self.assertEqual(skipped, (expected,))
         self.assertEqual(
             {str(k): str(v) for k, v in mapping.items()}, {} if stale else {"TASK-AAAAAA": "TASK-1"}
@@ -147,7 +147,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
     def check_success(self, stale, link):
         path = self.fixture(stale, link)
         before = self.state()
-        mapping, writable, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
+        mapping, writable, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
         expected = {"TASK-AAAAAA": "TASK-4" if stale else "TASK-1"}
         if not stale:
             expected["TASK-BAAAAA"] = "TASK-2"

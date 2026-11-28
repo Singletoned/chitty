@@ -41,6 +41,19 @@ def plan_renumbering(
     return result
 
 
+def passed_over(
+    used: Mapping[str, set[int]], avoid: Mapping[str, set[int]], mapping: Mapping[TaskId, TaskId]
+) -> dict[str, list[int]]:
+    highest: dict[str, int] = {}
+    for new in mapping.values():
+        assert isinstance(new.number, int)
+        highest[new.prefix] = max(highest.get(new.prefix, 0), new.number)
+    return {
+        prefix: sorted(n for n in avoid.get(prefix, set()) if max(used.get(prefix, set()), default=0) < n < end)
+        for prefix, end in highest.items()
+    }
+
+
 def rewrite_task(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
     result = task
     title = replace_ids(task.frontmatter.title, mapping)

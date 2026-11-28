@@ -1113,6 +1113,8 @@ def renumber(path: Path | None, as_json: bool) -> None:
         if as_json:
             _print_json([change.task.as_dict() for change in changes])
             return
+        for message in result.passed_over:
+            click.echo(f"passed over {message}", err=True)
         for change in changes:
             click.echo(
                 f"renumbered {change.task.task.frontmatter.moved_from} -> "
@@ -1121,10 +1123,12 @@ def renumber(path: Path | None, as_json: bool) -> None:
         for old, reference in references:
             click.echo(f"check reference to {old} in {reference.id} {reference.path}")
         return
-    change, references = _repo().renumber(path)
+    change, references, messages = _repo().renumber(path)
     if as_json:
         _print_json(renumbered_dict(change, references))
         return
+    for message in messages:
+        click.echo(f"passed over {message}", err=True)
     _report(change, as_json, "renumbered")
     old = change.task.task.frontmatter.moved_from
     for reference in references:

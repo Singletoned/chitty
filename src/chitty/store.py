@@ -61,7 +61,7 @@ from chitty.model import (
     new_task,
     parse,
 )
-from chitty.renumbering import blocking_link, plan_renumbering, rewrite_task
+from chitty.renumbering import blocking_link, passed_over, plan_renumbering, rewrite_task
 from chitty.selection import (
     STATUSES,
     DependencyFact,
@@ -226,6 +226,7 @@ class Change:
 class ProvisionalRenumbering:
     changes: tuple[Change, ...]
     skipped: tuple[str, ...]
+    passed_over: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -1341,7 +1342,7 @@ class Repo:
 
     def _plan_provisional_renumbering(
         self, candidates: tuple[TaskId, ...] | None
-    ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...], tuple[str, ...]]:
+    ) -> tuple[dict[TaskId, TaskId], tuple[StoredTask, ...], tuple[str, ...], tuple[str, ...]]:
         """Select writable disk tickets and allocate fresh sequential IDs without writing."""
         self._require_renumber_main()
         main_ref = None
@@ -1390,7 +1391,7 @@ class Repo:
                             raise ChittyError(f"cannot renumber {task_id} in random-ID context {context.name}")
                         selected.append(task_id)
         if not selected:
-            return {}, (), ()
+            return {}, (), (), ()
 
         seen: dict[TaskId, Path] = {}
         candidate_ids = set(selected)
@@ -1406,8 +1407,14 @@ class Repo:
         used = {context.prefix: self._used_numbers(context) for context in sequential.values()}
         self._reserve_numbers(used, self.ticket_ids())
         avoid: dict[str, set[int]] = {prefix: set() for prefix in used}
+        mentions: dict[TaskId, set[TaskId]] = {}
         for path in disk_paths:
-            self._reserve_numbers(avoid, ids.ticket_references(path.read_text(), used.keys(), foreign=()))
+            owner, _ = ids.parse_filename(path.name)
+            references = ids.ticket_references(path.read_text(), used.keys(), foreign=())
+            self._reserve_numbers(avoid, references)
+            for reference in references:
+                if isinstance(reference.number, int):
+                    mentions.setdefault(reference, set()).add(owner)
         mapping = plan_renumbering(used, selected, avoid=avoid)
         links = self._untouched_disk_links(disk_entries, {item.path for item in writable}, mapping)
         links.extend(self._ref_links(mapping))
@@ -1419,7 +1426,13 @@ class Repo:
         skipped = tuple(blocked[old] for old in sorted(blocked))
         if blocked:
             mapping = plan_renumbering(used, [old for old in selected if old not in blocked], avoid=avoid)
-        return mapping, tuple(writable), skipped
+        messages = tuple(
+            f"{prefix}-{number}: mentioned in "
+            + ", ".join(sorted({str(mapping.get(owner, owner)) for owner in mentions[TaskId(prefix, number)]}))
+            for prefix, numbers in sorted(passed_over(used, avoid, mapping).items())
+            for number in numbers
+        )
+        return mapping, tuple(writable), skipped, messages
 
     @staticmethod
     def _blocking_links(stored: StoredTask, mapping: dict[TaskId, TaskId]) -> list[tuple[TaskId, str]]:
@@ -1535,14 +1548,14 @@ class Repo:
                     return min(dates, default="9999"), stored.path
 
                 for stored in sorted(group, key=key)[1:]:
-                    change, found = self.renumber(stored.path)
+                    change, found, _ = self.renumber(stored.path)
                     changes.append(change)
                     for reference in found:
                         references[(str(task_id), reference.path)] = reference
         provisional = self.renumber_provisional()
         changes.extend(provisional.changes)
         return (
-            ProvisionalRenumbering(tuple(changes), provisional.skipped),
+            ProvisionalRenumbering(tuple(changes), provisional.skipped, provisional.passed_over),
             tuple((old, task) for (old, _), task in references.items()),
         )
 
@@ -1550,9 +1563,9 @@ class Repo:
         return self._renumber_candidates(None)
 
     def _renumber_candidates(self, candidates: tuple[TaskId, ...] | None) -> ProvisionalRenumbering:
-        mapping, writable, skipped = self._plan_provisional_renumbering(candidates)
+        mapping, writable, skipped, messages = self._plan_provisional_renumbering(candidates)
         if not mapping:
-            return ProvisionalRenumbering((), skipped)
+            return ProvisionalRenumbering((), skipped, messages)
         self._prepare_write()
         prepared = self._prepare_renumbering(mapping, writable)
         with self._all_or_nothing():
@@ -1578,7 +1591,7 @@ class Repo:
             )
             verb = "renumber" if candidates is not None else "renumber provisional tickets"
             self._commit(Change(changes[0].task, paths, final), verb)
-            return ProvisionalRenumbering(changes, skipped)
+            return ProvisionalRenumbering(changes, skipped, messages)
 
     def archive_done(self) -> tuple[Change, ...]:
         """Archive every non-archived done task in one finalization."""
@@ -1694,7 +1707,7 @@ class Repo:
             tasks = _unique_tasks((moved, *(task for change in changes for task in change.tasks)))
             return self._commit(Change(moved, tuple(touched), tasks), "move")
 
-    def renumber(self, path: Path) -> tuple[Change, tuple[StoredTask, ...]]:
+    def renumber(self, path: Path) -> tuple[Change, tuple[StoredTask, ...], tuple[str, ...]]:
         """Renumber a file, rewriting references unless its ID is shared.
 
         Scan finds files sharing an ID, which lookup collapses. References to a
@@ -1711,10 +1724,10 @@ class Repo:
             if other != found and ids.parse_filename(other.name)[0] == task_id
         ]
         if not others:
-            changes = self._renumber_candidates((task_id,)).changes
-            if not changes:
+            result = self._renumber_candidates((task_id,))
+            if not result.changes:
                 raise ChittyError(f"cannot renumber {task_id}: ticket is not writable")
-            return changes[0], ()
+            return result.changes[0], (), result.passed_over
         # Refuse before preparing the write, so a refused renumber changes nothing.
         self._prepare_write()
         new_id, provisional = self.new_id(context)
@@ -1731,7 +1744,7 @@ class Repo:
                 if other.id != new_id
                 and old in other.task.frontmatter.depends_on
             )
-            return change, references
+            return change, references, ()
 
     def _locate_task_file(self, path: Path) -> tuple[Context, bool, Path]:
         """The context, archive flag and scanned path of a task file, without collapsing IDs."""

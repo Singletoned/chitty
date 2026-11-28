@@ -273,7 +273,7 @@ def move(id: str, context: str) -> dict[str, Any]:
     "Give one of several task files sharing an ID the next number; lists tickets to check.",
 )
 def renumber(path: str) -> dict[str, Any]:
-    change, references = _repo().renumber(Path(path))
+    change, references, _ = _repo().renumber(Path(path))
     return renumbered_dict(change, references)
 
 
