@@ -1,6 +1,6 @@
 ---
 title: Turn each `parent:` into an `epic:<ID>` label on setup upgrade
-status: review
+status: done
 labels:
   - needs-minor
 created: 2026-11-27
@@ -26,8 +26,8 @@ Out of scope: the holder tickets themselves (they become ordinary tickets); `par
 
 ## Acceptance Criteria
 
-- [ ] The property test for `parent_to_label` and the `init_repo` test pass, and fail before the change (record both runs in a note)
-- [ ] Regression tests: `tests/test_init_workflow.py` passes, including the `planning` migration cases; `make check` passes
+- [x] The property test for `parent_to_label` and the `init_repo` test pass, and fail before the change (record both runs in a note)
+- [x] Regression tests: `tests/test_init_workflow.py` passes, including the `planning` migration cases; `make check` passes
 
 ## Plan
 
@@ -46,6 +46,10 @@ Review failed (tests): A valid frontmatter scalar ending in three hyphens defeat
 Delimiter-suffix regression failed before the fix: the migrated ticket still had parent TASK-2.
 
 Delimiter-suffix regression now passes; tests/test_init_workflow.py passed 15 tests and make check passed 1396 tests.
+
+Reviewed: The delimiter-suffix issue in the earlier review is fixed and covered.
+1: pass - Both tests pass in `.venv/bin/python -m pytest -q tests/test_init_workflow.py`; applying the test diff at merge base and running the two named tests with `PYTHONPATH` pointed at that checkout produced `AttributeError: module 'chitty.store' has no attribute 'parent_to_label'` and `AssertionError: 'TASK-1' is not None`, respectively.
+2: pass - `.venv/bin/python -m pytest -q tests/test_init_workflow.py` passed 15 tests; `make check` passed 1396 tests and 747 subtests.
 
 ## Summary
 
@@ -72,3 +76,5 @@ Migrates legacy parent fields to epic labels on setup upgrade, including delimit
 - 2026-11-28T01:41:37Z witty-teal-crane: changed notes
 - 2026-11-28T01:43:34Z witty-teal-crane: changed notes, summary
 - 2026-11-28T01:45:17Z witty-teal-crane doing → review
+- 2026-11-28T01:50:23Z sunny-ginger-toad: changed notes; ticked acceptance criteria
+- 2026-11-28T01:50:23Z sunny-ginger-toad review → done
