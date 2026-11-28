@@ -1,6 +1,6 @@
 ---
 title: Support repeatable `--ac-file` and `--ac -` in `add` and `edit`
-status: cold-read
+status: planning
 created: 2026-11-28
 ---
 
@@ -25,8 +25,8 @@ In `src/chitty/cli.py`:
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_property_text_files.py::TestTextFiles`, add Hypothesis property tests `test_add_ac` and `test_edit_ac` calling `compare_option` over single-line text (same alphabet as `TEXT` without newlines, with an optional trailing newline) so `--ac TEXT`, `--ac-file PATH`, `--ac-file -`, and `--ac -` produce identical task fields. Also add `("add", "--ac")` and `("edit", "--ac")` to `tests/test_property_text_files.py::TestTextFiles::test_arbitrary_stdin_matches_file_twin` (supplying `-d x` for `add` when `option != "--description"`) so arbitrary Unicode text behaves identically between `--ac -` and `--ac-file -`. Fails without the change.
-- [ ] In `tests/test_property_text_files.py::TestTextFiles::test_ac_file_repeatable_and_stdin_conflicts`, verify on both `chitty add` and `chitty edit` that: combining `--ac` with multiple `--ac-file` paths appends all criteria in order (`--ac` values then `--ac-file` values) with trailing newlines stripped; and combining more than one stdin source (`--ac-file - --ac-file -`, `--ac-file - --description-file -`, `--ac - --ac-file -`, `--ac - --ac -`, and `--ac-file /dev/stdin --ac-file -`) exits 2 with `"only one file option can read stdin:"` naming `--ac-file`, without creating or modifying any task file. Fails without the change. Regression tests: `tests/test_property_text_files.py::TestTextFiles::test_add_note` and `tests/test_property_text_files.py::TestTextFiles::test_edit_note` pass unchanged. `make check` passes.
+- [ ] In `tests/test_property_text_files.py::TestTextFiles`, add Hypothesis property tests `test_add_ac` and `test_edit_ac` reusing `compare_option` over single-line text that is non-empty after trimming (same alphabet as `TEXT` without newlines, with an optional trailing newline) so `--ac TEXT`, `--ac-file PATH`, `--ac-file -`, and `--ac -` produce identical task fields. Also add `("add", "--ac")` and `("edit", "--ac")` to `tests/test_property_text_files.py::TestTextFiles::test_arbitrary_stdin_matches_file_twin` (supplying `-d x` for `add` when `option != "--description"`) so arbitrary Unicode text (including empty, whitespace-only, control characters, and multiline input) behaves identically between `--ac -` and `--ac-file -`. Fails without the change.
+- [ ] In `tests/test_property_text_files.py::TestTextFiles::test_ac_file_repeatable_and_stdin_conflicts`, verify on both `chitty add` and `chitty edit` that: combining `--ac` with multiple `--ac-file` paths appends all criteria in order (`--ac` values then `--ac-file` values) with trailing newlines stripped; and combining more than one stdin source (`--ac-file - --ac-file -`, `--ac-file - --description-file -`, `--ac - --ac-file -`, `--ac - --ac -`, and `--ac-file /dev/stdin --ac-file -` using the `os.dup2` fd-0 setup from `test_add_stdin_alias`) exits 2 with `"only one file option can read stdin:"` naming `--ac-file`, without creating or modifying any task file. Fails without the change. Regression tests: `tests/test_property_text_files.py::TestTextFiles::test_add_note` and `tests/test_property_text_files.py::TestTextFiles::test_edit_note` pass unchanged. `make check` passes.
 
 ## History
 
@@ -35,3 +35,5 @@ In `src/chitty/cli.py`:
 - 2026-11-28T19:38:42Z witty-white-ibis backlog → planning
 - 2026-11-28T19:39:30Z witty-white-ibis: replaced notes; changed title, description, acceptance criteria
 - 2026-11-28T19:39:30Z witty-white-ibis planning → cold-read
+- 2026-11-28T19:41:14Z witty-white-ibis: changed acceptance criteria
+- 2026-11-28T19:41:14Z witty-white-ibis cold-read → planning
