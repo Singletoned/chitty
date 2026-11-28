@@ -1,6 +1,6 @@
 ---
 title: Renumber only provisional tickets that have not started work
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -54,3 +54,4 @@ Renumber only provisional tickets before doing; refuse explicit later-status can
 - 2026-11-28T19:48:23Z zesty-ochre-lapwing: wrote the plan
 - 2026-11-28T19:48:52Z zesty-ochre-lapwing: changed notes
 - 2026-11-28T19:52:20Z zesty-ochre-lapwing: changed summary
+- 2026-11-28T19:54:15Z zesty-ochre-lapwing doing → review
