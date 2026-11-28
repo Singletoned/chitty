@@ -1,6 +1,6 @@
 ---
 title: Backlog importer rejects valid comments and nonnumeric task IDs
-status: planning
+status: todo
 created: 2026-11-28
 ---
 
@@ -48,3 +48,4 @@ Relaxing setext validation in `src/chitty/model.py`; rewriting `#` headings or u
 - 2026-11-28T20:34:29Z witty-white-ibis planning → cold-read
 - 2026-11-28T20:36:25Z witty-white-ibis: changed description, acceptance criteria
 - 2026-11-28T20:36:25Z witty-white-ibis cold-read → planning
+- 2026-11-28T20:36:27Z witty-white-ibis planning → todo
