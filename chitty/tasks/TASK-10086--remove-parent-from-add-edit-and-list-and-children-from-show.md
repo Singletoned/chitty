@@ -1,6 +1,6 @@
 ---
 title: Remove `--parent` from `add`, `edit` and `list`, and children from `show`
-status: doing
+status: review
 labels:
   - needs-minor
 depends_on:
@@ -56,3 +56,4 @@ Removed parent grouping inputs and child display; preserved legacy parent integr
 - 2026-11-28T09:43:43Z honest-white-adder: changed notes
 - 2026-11-28T09:44:00Z honest-white-adder: changed notes
 - 2026-11-28T09:47:37Z honest-white-adder: changed summary; ticked acceptance criteria
+- 2026-11-28T09:49:19Z honest-white-adder doing → review
