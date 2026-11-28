@@ -1,6 +1,6 @@
 ---
 title: Backlog importer rejects valid comments and nonnumeric task IDs
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: football-data
 
 - 2026-11-28T19:56:24Z witty-white-ibis → backlog
 - 2026-11-28T19:56:25Z witty-white-ibis: changed notes
+- 2026-11-28T20:31:52Z witty-white-ibis backlog → planning
