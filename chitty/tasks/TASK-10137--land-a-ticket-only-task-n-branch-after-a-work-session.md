@@ -31,6 +31,10 @@ Before the fix, the new ticket-only integration test failed because main remaine
 
 Decided: an agent that removed its worktree skips ticket-only landing, because there is no worktree to land and existing runner behavior reports the branch status. A dirty main checkout can make land squash the ticket branch before reporting failure; the ticket status remains on the branch.
 
+## Summary
+
+Runner lands ticket-only work-session returns to planning, blocked or dropped under the landing lock; landing failures are reported without changing the outcome. Integration tests cover successful landing, code changes and dirty worktrees; make check passes.
+
 ## History
 
 - 2026-11-28T21:23:09Z mellow-pearl-adder → todo
@@ -40,3 +44,4 @@ Decided: an agent that removed its worktree skips ticket-only landing, because t
 - 2026-11-28T22:41:54Z able-umber-raven: wrote the plan
 - 2026-11-28T22:42:25Z able-umber-raven: changed notes
 - 2026-11-28T22:44:56Z able-umber-raven: changed notes
+- 2026-11-28T22:46:57Z able-umber-raven: changed summary
