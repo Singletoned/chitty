@@ -3,7 +3,7 @@ title: Reject criterion text containing any line break, with the single-line err
 status: done
 labels:
   - bug
-parent: TASK-376
+  - epic:TASK-376
 created: 2026-11-21
 ---
 

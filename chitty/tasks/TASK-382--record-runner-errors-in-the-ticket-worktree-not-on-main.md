@@ -1,7 +1,8 @@
 ---
 title: Record runner errors in the ticket worktree, not on `main`
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

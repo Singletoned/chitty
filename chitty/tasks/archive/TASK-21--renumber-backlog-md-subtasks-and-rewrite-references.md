@@ -3,9 +3,9 @@ title: Renumber Backlog.md subtasks and rewrite references
 status: done
 labels:
   - import
+  - epic:TASK-19
 depends_on:
   - TASK-20
-parent: TASK-19
 created: 2026-10-27
 ---
 

@@ -1,7 +1,8 @@
 ---
 title: Preserve agent output on timeout
 status: done
-parent: TASK-318
+labels:
+  - epic:TASK-318
 created: 2026-11-13
 ---
 

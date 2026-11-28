@@ -1,10 +1,11 @@
 ---
 title: Refuse `chitty add -s dropped`, and keep random-ID tickets in `backlog`
 status: done
+labels:
+  - epic:TASK-599
 priority: high
 depends_on:
   - TASK-599
-parent: TASK-599
 created: 2026-11-24
 ---
 

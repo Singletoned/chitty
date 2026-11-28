@@ -1,7 +1,8 @@
 ---
 title: Find ticket contexts from ref file paths, not every ref's history
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-20
 ---
 

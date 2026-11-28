@@ -1,8 +1,9 @@
 ---
 title: Use the ticket branch `task-1` in the cross-branch write tests
 status: done
+labels:
+  - epic:TASK-376
 priority: high
-parent: TASK-376
 created: 2026-11-21
 ---
 

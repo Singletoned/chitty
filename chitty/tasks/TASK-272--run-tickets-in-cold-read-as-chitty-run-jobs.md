@@ -1,9 +1,10 @@
 ---
 title: Run tickets in `cold-read` as `chitty run` jobs
 status: backlog
+labels:
+  - epic:TASK-259
 depends_on:
   - TASK-268
-parent: TASK-259
 created: 2026-11-11
 ---
 

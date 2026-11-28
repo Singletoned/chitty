@@ -1,7 +1,8 @@
 ---
 title: Accept native Pi identity without an extension warning
 status: done
-parent: TASK-275
+labels:
+  - epic:TASK-275
 created: 2026-11-13
 ---
 

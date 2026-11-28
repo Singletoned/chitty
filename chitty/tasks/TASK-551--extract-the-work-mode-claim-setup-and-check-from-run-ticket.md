@@ -1,7 +1,8 @@
 ---
 title: Extract the work-mode claim, setup and check from `_run_ticket_with_log`
 status: todo
-parent: TASK-370
+labels:
+  - epic:TASK-370
 created: 2026-11-22
 ---
 

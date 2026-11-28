@@ -1,9 +1,10 @@
 ---
 title: Run the write guard before `_prepare_write`, so a refused write cannot upgrade setup
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-385
-parent: TASK-376
 created: 2026-11-23
 ---
 

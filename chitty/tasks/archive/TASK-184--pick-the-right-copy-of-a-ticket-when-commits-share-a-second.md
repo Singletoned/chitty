@@ -1,8 +1,9 @@
 ---
 title: Pick the right copy of a ticket when commits share a second
 status: done
+labels:
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-05
 ---
 

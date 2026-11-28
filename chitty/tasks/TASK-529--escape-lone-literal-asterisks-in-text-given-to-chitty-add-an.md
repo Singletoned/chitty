@@ -3,10 +3,10 @@ title: Escape lone literal asterisks in text given to `chitty add` and `chitty e
 status: done
 labels:
   - needs-minor
+  - epic:TASK-348
 depends_on:
   - TASK-348
   - TASK-533
-parent: TASK-348
 created: 2026-11-21
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Give random-ID tickets an alphanumeric suffix
 status: backlog
+labels:
+  - epic:TASK-262
 depends_on:
   - TASK-263
-parent: TASK-262
 created: 2026-11-11
 ---
 

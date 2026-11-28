@@ -1,7 +1,8 @@
 ---
 title: Pass repair mode to mode-based agent commands
 status: done
-parent: TASK-318
+labels:
+  - epic:TASK-318
 created: 2026-11-13
 ---
 

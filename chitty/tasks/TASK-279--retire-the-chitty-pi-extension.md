@@ -3,10 +3,10 @@ title: Retire the Chitty Pi extension
 status: done
 labels:
   - needs-minor
+  - epic:TASK-275
 depends_on:
   - TASK-320
   - TASK-321
-parent: TASK-275
 created: 2026-11-11
 ---
 

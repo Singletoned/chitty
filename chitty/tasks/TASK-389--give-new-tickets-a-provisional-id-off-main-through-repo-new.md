@@ -3,9 +3,9 @@ title: Give new tickets a provisional ID off `main` through `Repo.new_id`
 status: done
 labels:
   - needs-minor
+  - epic:TASK-376
 depends_on:
   - TASK-380
-parent: TASK-376
 created: 2026-11-18
 ---
 

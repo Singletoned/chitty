@@ -3,9 +3,9 @@ title: Add the chitty import backlog-md command
 status: done
 labels:
   - cli,import
+  - epic:TASK-19
 depends_on:
   - TASK-21
-parent: TASK-19
 created: 2026-10-27
 ---
 

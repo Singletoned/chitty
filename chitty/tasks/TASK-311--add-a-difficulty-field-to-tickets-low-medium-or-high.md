@@ -1,7 +1,8 @@
 ---
 title: "Add a `difficulty` field to tickets: `low`, `medium` or `high`"
 status: done
-parent: TASK-308
+labels:
+  - epic:TASK-308
 created: 2026-11-12
 ---
 

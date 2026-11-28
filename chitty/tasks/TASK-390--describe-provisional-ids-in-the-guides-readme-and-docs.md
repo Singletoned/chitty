@@ -3,10 +3,10 @@ title: Describe provisional IDs in the guides, README and docs
 status: done
 labels:
   - untestable
+  - epic:TASK-376
 owner: nimble-umber-adder
 depends_on:
   - TASK-389
-parent: TASK-376
 created: 2026-11-18
 ---
 

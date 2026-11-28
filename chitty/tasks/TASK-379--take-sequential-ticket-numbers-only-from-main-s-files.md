@@ -1,9 +1,10 @@
 ---
 title: Take sequential ticket numbers only from main's files
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-389
-parent: TASK-376
 created: 2026-11-18
 ---
 

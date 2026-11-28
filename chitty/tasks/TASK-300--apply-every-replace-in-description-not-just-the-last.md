@@ -3,7 +3,7 @@ title: Apply every `--replace-in-description`, not just the last
 status: done
 labels:
   - bug
-parent: TASK-284
+  - epic:TASK-284
 created: 2026-11-11
 ---
 

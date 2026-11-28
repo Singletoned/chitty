@@ -1,11 +1,12 @@
 ---
 title: Shrink Chitty's block in `AGENTS.md`
 status: done
+labels:
+  - epic:TASK-140
 priority: medium
 depends_on:
   - TASK-142
   - TASK-144
-parent: TASK-140
 created: 2026-11-04
 ---
 

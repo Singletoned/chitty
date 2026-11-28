@@ -1,9 +1,10 @@
 ---
 title: Map ticket difficulty to an agent command in config, and use it in `chitty run`
 status: backlog
+labels:
+  - epic:TASK-308
 depends_on:
   - TASK-311
-parent: TASK-308
 created: 2026-11-12
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Add `Repo.source_copy`, choosing and reading each ticket's authoritative copy
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-474
-parent: TASK-376
 created: 2026-11-20
 ---
 

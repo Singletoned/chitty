@@ -1,9 +1,10 @@
 ---
 title: Review tickets on review/ branches created by the reviewer
 status: backlog
+labels:
+  - epic:TASK-58
 depends_on:
   - TASK-84
-parent: TASK-58
 created: 2026-10-29
 ---
 

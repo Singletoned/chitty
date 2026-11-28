@@ -3,9 +3,9 @@ title: Check ticket reads from the ticket's own worktree against every placement
 status: done
 labels:
   - question
+  - epic:TASK-393
 depends_on:
   - TASK-522
-parent: TASK-393
 created: 2026-11-22
 ---
 

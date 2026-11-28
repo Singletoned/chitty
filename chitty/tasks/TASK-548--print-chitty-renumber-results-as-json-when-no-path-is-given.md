@@ -1,9 +1,10 @@
 ---
 title: Print `chitty renumber` results as JSON when no path is given
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-392
-parent: TASK-391
 created: 2026-11-22
 ---
 

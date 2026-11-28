@@ -1,9 +1,10 @@
 ---
 title: Set and clear `due` with `chitty add --due` and `chitty edit --due`
 status: backlog
+labels:
+  - epic:TASK-619
 depends_on:
   - TASK-626
-parent: TASK-619
 created: 2026-11-23
 ---
 

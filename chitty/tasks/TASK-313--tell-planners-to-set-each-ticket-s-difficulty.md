@@ -1,9 +1,10 @@
 ---
 title: Tell planners to set each ticket's difficulty
 status: backlog
+labels:
+  - epic:TASK-308
 depends_on:
   - TASK-311
-parent: TASK-308
 created: 2026-11-12
 ---
 

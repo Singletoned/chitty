@@ -1,9 +1,10 @@
 ---
 title: Refuse renumbering when a ticket read from a ref links to an old ID
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-519
-parent: TASK-391
 created: 2026-11-22
 ---
 

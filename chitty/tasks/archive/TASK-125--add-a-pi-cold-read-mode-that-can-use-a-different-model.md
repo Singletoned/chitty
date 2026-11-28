@@ -1,10 +1,11 @@
 ---
 title: Add a Pi cold-read mode that can use a different model
 status: backlog
+labels:
+  - epic:TASK-106
 priority: low
 depends_on:
   - TASK-109
-parent: TASK-106
 created: 2026-11-03
 ---
 

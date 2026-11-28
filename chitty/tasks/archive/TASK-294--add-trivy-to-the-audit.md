@@ -1,9 +1,10 @@
 ---
 title: Add trivy to the audit
 status: backlog
+labels:
+  - epic:TASK-290
 depends_on:
   - TASK-291
-parent: TASK-290
 created: 2026-11-11
 ---
 

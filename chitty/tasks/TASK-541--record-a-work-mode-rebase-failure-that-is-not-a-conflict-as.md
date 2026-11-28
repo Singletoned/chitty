@@ -1,10 +1,11 @@
 ---
 title: Record a work-mode rebase failure that is not a conflict as a ticket error
 status: done
+labels:
+  - epic:TASK-370
 depends_on:
   - TASK-370
   - TASK-546
-parent: TASK-370
 created: 2026-11-22
 ---
 

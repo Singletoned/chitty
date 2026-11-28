@@ -1,11 +1,12 @@
 ---
 title: Have agents get their prompt from `chitty guide`
 status: done
+labels:
+  - epic:TASK-140
 priority: high
 depends_on:
   - TASK-141
   - TASK-136
-parent: TASK-140
 created: 2026-11-04
 ---
 

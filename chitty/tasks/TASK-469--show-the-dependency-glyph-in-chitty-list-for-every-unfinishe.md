@@ -1,7 +1,8 @@
 ---
 title: Show the 🔗 dependency glyph in `chitty list` for every unfinished ticket
 status: done
-parent: TASK-70
+labels:
+  - epic:TASK-70
 created: 2026-11-19
 ---
 

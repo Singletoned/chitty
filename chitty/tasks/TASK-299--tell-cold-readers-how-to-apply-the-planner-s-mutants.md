@@ -1,7 +1,8 @@
 ---
 title: Tell cold readers how to apply the planner's mutants
 status: done
-parent: TASK-284
+labels:
+  - epic:TASK-284
 created: 2026-11-11
 ---
 

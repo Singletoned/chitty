@@ -1,9 +1,10 @@
 ---
 title: Check every ticket a multi-ticket write touches before writing any
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-385
-parent: TASK-376
 created: 2026-11-18
 ---
 

@@ -1,7 +1,8 @@
 ---
 title: Add the `provisional` ticket field and a provisional ID suffix
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

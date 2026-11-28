@@ -1,9 +1,10 @@
 ---
 title: Parse answers in the `## Questions` section
 status: done
+labels:
+  - epic:TASK-621
 depends_on:
   - TASK-629
-parent: TASK-621
 created: 2026-11-26
 ---
 

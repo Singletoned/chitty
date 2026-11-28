@@ -1,6 +1,8 @@
 ---
 title: Refuse a ticket write only when a newer, different copy exists elsewhere
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
   - TASK-382
@@ -10,7 +12,6 @@ depends_on:
   - TASK-522
   - TASK-537
   - TASK-547
-parent: TASK-376
 created: 2026-11-18
 ---
 

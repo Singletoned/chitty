@@ -1,9 +1,10 @@
 ---
 title: Stop telling agents to escape literal asterisks
 status: done
+labels:
+  - epic:TASK-348
 depends_on:
   - TASK-530
-parent: TASK-348
 created: 2026-11-21
 ---
 

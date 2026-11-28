@@ -3,7 +3,7 @@ title: Continue an agent session that ends with its ticket unfinished
 status: done
 labels:
   - bug
-parent: TASK-275
+  - epic:TASK-275
 created: 2026-11-11
 ---
 

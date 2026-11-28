@@ -1,9 +1,10 @@
 ---
 title: Show the ticket-read matrix catches swapped `contains` and a missing `main_tip`
 status: done
+labels:
+  - epic:TASK-393
 depends_on:
   - TASK-527
-parent: TASK-393
 created: 2026-11-21
 ---
 

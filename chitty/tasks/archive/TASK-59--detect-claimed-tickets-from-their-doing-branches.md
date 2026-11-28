@@ -1,7 +1,8 @@
 ---
 title: Detect claimed tickets from their doing/ branches
 status: backlog
-parent: TASK-58
+labels:
+  - epic:TASK-58
 created: 2026-10-29
 ---
 

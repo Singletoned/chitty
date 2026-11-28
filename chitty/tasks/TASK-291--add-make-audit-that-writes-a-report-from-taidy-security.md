@@ -1,7 +1,8 @@
 ---
 title: Add `make audit` that writes a report from `taidy security`
 status: backlog
-parent: TASK-290
+labels:
+  - epic:TASK-290
 created: 2026-11-11
 ---
 

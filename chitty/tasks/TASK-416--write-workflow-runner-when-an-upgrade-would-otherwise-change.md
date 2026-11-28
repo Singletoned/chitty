@@ -3,10 +3,10 @@ title: Write `workflow = "runner"` when an upgrade would otherwise change a runn
 status: done
 labels:
   - blocks-release
+  - epic:TASK-331
 priority: high
 depends_on:
   - TASK-415
-parent: TASK-331
 created: 2026-11-19
 ---
 

@@ -3,9 +3,9 @@ title: Accept any configured priority name in ticket frontmatter
 status: done
 labels:
   - needs-minor
+  - epic:TASK-607
 depends_on:
   - TASK-10037
-parent: TASK-607
 created: 2026-11-26
 ---
 

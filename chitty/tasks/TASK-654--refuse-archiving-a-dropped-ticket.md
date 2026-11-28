@@ -1,10 +1,11 @@
 ---
 title: Refuse archiving a `dropped` ticket
 status: done
+labels:
+  - epic:TASK-599
 priority: high
 depends_on:
   - TASK-599
-parent: TASK-599
 created: 2026-11-24
 ---
 

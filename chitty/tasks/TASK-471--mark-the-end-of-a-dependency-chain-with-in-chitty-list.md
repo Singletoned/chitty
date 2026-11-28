@@ -1,8 +1,9 @@
 ---
 title: Mark the end of a dependency chain with 🚧 in `chitty list`
 status: done
+labels:
+  - epic:TASK-70
 priority: high
-parent: TASK-70
 created: 2026-11-20
 ---
 

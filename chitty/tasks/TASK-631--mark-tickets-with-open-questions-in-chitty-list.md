@@ -1,9 +1,10 @@
 ---
 title: Mark tickets with open questions in `chitty list`
 status: backlog
+labels:
+  - epic:TASK-621
 depends_on:
   - TASK-630
-parent: TASK-621
 created: 2026-11-23
 ---
 

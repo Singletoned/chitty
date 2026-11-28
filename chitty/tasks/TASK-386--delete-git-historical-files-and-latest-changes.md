@@ -1,11 +1,12 @@
 ---
 title: Delete `git.historical_files` and `_latest_changes`
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
   - TASK-379
   - TASK-480
-parent: TASK-376
 created: 2026-11-18
 ---
 

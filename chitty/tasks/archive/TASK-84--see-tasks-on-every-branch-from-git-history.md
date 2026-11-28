@@ -1,8 +1,9 @@
 ---
 title: See tasks on every branch, from Git history
 status: done
+labels:
+  - epic:TASK-58
 priority: high
-parent: TASK-58
 created: 2026-11-01
 ---
 

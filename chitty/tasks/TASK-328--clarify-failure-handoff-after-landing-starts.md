@@ -1,7 +1,8 @@
 ---
 title: Clarify failure handoff after landing starts
 status: backlog
-parent: TASK-318
+labels:
+  - epic:TASK-318
 created: 2026-11-13
 ---
 

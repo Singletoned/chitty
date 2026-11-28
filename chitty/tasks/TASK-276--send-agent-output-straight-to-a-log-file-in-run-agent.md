@@ -1,7 +1,8 @@
 ---
 title: Send agent output straight to a log file in `_run_agent`
 status: done
-parent: TASK-275
+labels:
+  - epic:TASK-275
 created: 2026-11-11
 ---
 

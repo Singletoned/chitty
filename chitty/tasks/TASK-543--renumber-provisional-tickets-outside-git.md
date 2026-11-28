@@ -1,9 +1,10 @@
 ---
 title: Renumber provisional tickets outside Git
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-517
-parent: TASK-391
 created: 2026-11-22
 ---
 

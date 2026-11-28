@@ -1,7 +1,8 @@
 ---
 title: Read tickets with any prefix from every directory under `chitty/`
 status: done
-parent: TASK-262
+labels:
+  - epic:TASK-262
 created: 2026-11-11
 ---
 

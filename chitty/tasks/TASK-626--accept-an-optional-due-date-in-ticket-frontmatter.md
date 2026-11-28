@@ -1,7 +1,8 @@
 ---
 title: Accept an optional `due` date in ticket frontmatter
 status: done
-parent: TASK-619
+labels:
+  - epic:TASK-619
 created: 2026-11-23
 ---
 

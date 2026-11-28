@@ -1,7 +1,8 @@
 ---
 title: Decide where each ticket is read from in a pure `ticket_source` function
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

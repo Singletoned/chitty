@@ -1,9 +1,10 @@
 ---
 title: Guard provisional renumbering preflight and report bad paths
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-391
-parent: TASK-391
 created: 2026-11-21
 ---
 

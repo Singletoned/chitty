@@ -1,7 +1,8 @@
 ---
 title: Save uncommitted worktree work under a `refs/chitty/stash` ref
 status: done
-parent: TASK-370
+labels:
+  - epic:TASK-370
 created: 2026-11-21
 ---
 

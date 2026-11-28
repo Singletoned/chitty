@@ -1,8 +1,9 @@
 ---
 title: Mark Chitty's block in `AGENTS.md` with strict begin and end comments
 status: done
+labels:
+  - epic:TASK-140
 priority: medium
-parent: TASK-140
 created: 2026-11-04
 ---
 

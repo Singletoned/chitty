@@ -4,8 +4,8 @@ status: done
 labels:
   - bug
   - runner
+  - epic:TASK-318
 priority: high
-parent: TASK-318
 created: 2026-11-14
 ---
 

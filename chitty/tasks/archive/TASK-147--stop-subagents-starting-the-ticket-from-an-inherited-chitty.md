@@ -3,8 +3,8 @@ title: Stop subagents starting the ticket from an inherited Chitty flag
 status: done
 labels:
   - bug
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-04
 ---
 

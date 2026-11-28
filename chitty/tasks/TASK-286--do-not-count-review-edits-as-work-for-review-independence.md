@@ -3,7 +3,7 @@ title: Do not count review edits as work for review independence
 status: done
 labels:
   - bug
-parent: TASK-283
+  - epic:TASK-283
 created: 2026-11-11
 ---
 

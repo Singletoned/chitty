@@ -1,8 +1,9 @@
 ---
 title: Let `chitty run` read a branch that adds a `chitty.toml` key
 status: done
+labels:
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-04
 ---
 

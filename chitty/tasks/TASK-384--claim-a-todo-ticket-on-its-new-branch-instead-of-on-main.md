@@ -1,9 +1,10 @@
 ---
 title: Claim a `todo` ticket on its new branch instead of on `main`
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-382
-parent: TASK-376
 created: 2026-11-18
 ---
 

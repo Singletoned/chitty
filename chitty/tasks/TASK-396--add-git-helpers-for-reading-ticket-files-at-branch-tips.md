@@ -1,7 +1,8 @@
 ---
 title: Add Git helpers for reading ticket files at branch tips
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Keep `chitty fix` to ticket files read from this checkout
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
-parent: TASK-376
 created: 2026-11-18
 ---
 

@@ -1,7 +1,8 @@
 ---
 title: Allow ticket writes in the ticket's own fresh worktree when `main` holds its copy
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 

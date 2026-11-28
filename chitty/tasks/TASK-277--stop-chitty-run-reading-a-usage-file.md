@@ -1,7 +1,8 @@
 ---
 title: Stop `chitty run` reading a usage file
 status: done
-parent: TASK-275
+labels:
+  - epic:TASK-275
 created: 2026-11-11
 ---
 

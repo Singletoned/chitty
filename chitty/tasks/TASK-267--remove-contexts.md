@@ -1,10 +1,11 @@
 ---
 title: Remove contexts
 status: backlog
+labels:
+  - epic:TASK-262
 depends_on:
   - TASK-265
   - TASK-266
-parent: TASK-262
 created: 2026-11-11
 ---
 

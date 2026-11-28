@@ -3,6 +3,7 @@ title: Read single tickets from their authoritative source, not every ref's hist
 status: done
 labels:
   - needs-minor
+  - epic:TASK-376
 depends_on:
   - TASK-377
   - TASK-382
@@ -19,7 +20,6 @@ depends_on:
   - TASK-482
   - TASK-504
   - TASK-505
-parent: TASK-376
 created: 2026-11-18
 ---
 

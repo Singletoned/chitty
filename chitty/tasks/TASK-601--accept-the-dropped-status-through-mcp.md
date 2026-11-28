@@ -1,11 +1,12 @@
 ---
 title: Accept the `dropped` status through MCP
 status: done
+labels:
+  - epic:TASK-599
 depends_on:
   - TASK-599
   - TASK-652
   - TASK-653
-parent: TASK-599
 created: 2026-11-22
 ---
 

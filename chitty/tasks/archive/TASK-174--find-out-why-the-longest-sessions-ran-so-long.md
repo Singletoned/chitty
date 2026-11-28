@@ -1,11 +1,12 @@
 ---
 title: Find out why the longest sessions ran so long
 status: todo
+labels:
+  - epic:TASK-106
 priority: medium
 owner: human
 depends_on:
   - TASK-170
-parent: TASK-106
 created: 2026-11-04
 ---
 

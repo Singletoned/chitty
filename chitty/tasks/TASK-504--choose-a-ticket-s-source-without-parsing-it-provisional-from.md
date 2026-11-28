@@ -1,8 +1,9 @@
 ---
 title: "Choose a ticket's source without parsing it: `provisional` from the ID"
 status: done
+labels:
+  - epic:TASK-376
 priority: high
-parent: TASK-376
 created: 2026-11-21
 ---
 

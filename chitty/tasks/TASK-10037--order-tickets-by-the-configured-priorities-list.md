@@ -3,9 +3,9 @@ title: Order tickets by the configured `priorities` list
 status: done
 labels:
   - needs-minor
+  - epic:TASK-607
 depends_on:
   - TASK-632
-parent: TASK-607
 created: 2026-11-26
 ---
 

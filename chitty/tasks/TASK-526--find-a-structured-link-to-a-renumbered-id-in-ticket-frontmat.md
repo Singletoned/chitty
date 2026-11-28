@@ -1,7 +1,8 @@
 ---
 title: Find a structured link to a renumbered ID in ticket frontmatter
 status: done
-parent: TASK-391
+labels:
+  - epic:TASK-391
 created: 2026-11-21
 ---
 

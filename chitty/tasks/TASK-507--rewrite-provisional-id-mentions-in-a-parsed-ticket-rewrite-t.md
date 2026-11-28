@@ -1,9 +1,10 @@
 ---
 title: Rewrite provisional ID mentions in a parsed ticket (`rewrite_task`)
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-508
-parent: TASK-376
 created: 2026-11-21
 ---
 

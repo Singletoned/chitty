@@ -1,7 +1,8 @@
 ---
 title: Parse a `## Questions` task-list section in tickets
 status: done
-parent: TASK-621
+labels:
+  - epic:TASK-621
 created: 2026-11-23
 ---
 

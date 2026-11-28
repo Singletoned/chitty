@@ -3,9 +3,9 @@ title: Add chitty pull to collect inbox suggestions as backlog tasks
 status: done
 labels:
   - cli
+  - epic:TASK-25
 depends_on:
   - TASK-27
-parent: TASK-25
 created: 2026-10-27
 ---
 

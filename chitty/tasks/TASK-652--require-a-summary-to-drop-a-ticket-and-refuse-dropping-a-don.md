@@ -3,10 +3,10 @@ title: Require a Summary to drop a ticket, and refuse dropping a `done` one
 status: done
 labels:
   - needs-minor
+  - epic:TASK-599
 priority: high
 depends_on:
   - TASK-599
-parent: TASK-599
 created: 2026-11-24
 ---
 

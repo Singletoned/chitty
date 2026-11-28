@@ -1,7 +1,8 @@
 ---
 title: Add the optional `rebase_model` setting for rebase sessions
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

@@ -3,8 +3,8 @@ title: Do not fail `chitty run` when a passed review removes its worktree
 status: done
 labels:
   - bug
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-04
 ---
 

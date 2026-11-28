@@ -1,8 +1,9 @@
 ---
 title: Treat a ticket with no priority as medium when ordering
 status: done
+labels:
+  - epic:TASK-106
 priority: medium
-parent: TASK-106
 created: 2026-11-04
 ---
 

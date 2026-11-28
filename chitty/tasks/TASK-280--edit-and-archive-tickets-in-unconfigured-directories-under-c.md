@@ -1,9 +1,10 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
 status: backlog
+labels:
+  - epic:TASK-262
 depends_on:
   - TASK-266
-parent: TASK-262
 created: 2026-11-11
 ---
 
