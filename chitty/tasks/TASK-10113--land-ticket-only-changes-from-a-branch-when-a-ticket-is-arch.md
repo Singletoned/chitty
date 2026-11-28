@@ -1,6 +1,6 @@
 ---
 title: Land ticket-only changes from a branch when a ticket is archived there
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -14,7 +14,13 @@ Also: `chitty suggest -d-file -` failed with "Got unexpected extra argument (-)"
 
 Suggestion origin: chitty
 
+## Summary
+
+Split into: `TASK-10116` (land a `task-<n>` branch that changed only ticket files), `TASK-10130` (runner rebases a ticket branch that changed on both it and `main`), and the hotfix `be672b0fe` (the "changed on both" error now says how to resolve it). The `-d-file` wording was fixed by `688d5d77e`.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:06Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:06:58Z mellow-pearl-adder: changed summary
+- 2026-11-28T20:06:58Z mellow-pearl-adder backlog → dropped
