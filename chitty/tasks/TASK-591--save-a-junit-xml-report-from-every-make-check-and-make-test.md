@@ -25,6 +25,10 @@ No property or unit test: build configuration, checked by the commands in the cr
 - [ ] `make -n check` and `make -n test` each show `--junitxml=` on their `pytest` command, with `chitty/test-runs/` and `-check-` (for `check`) or `-thorough-` (for `test`) in its path, and the options already on each line kept
 - [ ] In a worktree, note `git status --short`, run `make check`, then: `$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/` (created if absent) holds a new file named `<UTC time>-check-<git rev-parse --short HEAD>.xml` from this run; its `<testcase>` count is at least the `N` in pytest's `N passed` summary; `git status --short` is unchanged; and `make check` passed. Record the file name in a note
 
+## Plan
+
+Add shell-expanded report paths to both pytest recipes, document the shared report location, and verify dry runs plus a full check and XML count in this worktree.
+
 ## History
 
 - 2026-11-22T17:15:30Z plucky-umber-wren → planning
@@ -38,3 +42,4 @@ No property or unit test: build configuration, checked by the commands in the cr
 - 2026-11-27T13:27:41Z youthful-ebony-adder: changed description, acceptance criteria
 - 2026-11-27T13:27:41Z youthful-ebony-adder cold-read → todo
 - 2026-11-27T23:58:28Z brisk-maroon-heron todo → doing
+- 2026-11-28T00:00:33Z brisk-maroon-heron: wrote the plan
