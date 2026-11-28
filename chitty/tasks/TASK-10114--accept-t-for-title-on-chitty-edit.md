@@ -1,6 +1,6 @@
 ---
 title: Accept `-t` for `--title` on `chitty edit`
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ A planner ran `chitty edit TASK-633 -s planning -t "..." --set-ac ... --descript
 
 Suggestion origin: chitty
 
+## Summary
+
+Fixed directly on a hotfix branch (`9edd329c7` on `main`), so no ticket work is needed.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:06Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:13:58Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:13:58Z mellow-pearl-adder backlog → dropped
