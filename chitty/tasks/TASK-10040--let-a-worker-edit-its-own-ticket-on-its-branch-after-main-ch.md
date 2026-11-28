@@ -36,6 +36,10 @@ Out of scope: rebasing or merging automatically, the runner, other tickets on a 
 
 Add focused CLI regression coverage and verify the changed-main case fails before the fix. Route the current ticket branch through the existing planning-branch draft and warning paths, keeping other tickets and direct edits unchanged. Run formatting and make check, commit, and hand off for review.
 
+## Notes
+
+Before the fix, the rewritten changed-main test failed: edit exited 1 with the latest-version-on-main error instead of succeeding.
+
 ## History
 
 - 2026-11-26T18:00:46Z brisk-bronze-adder → planning
@@ -45,3 +49,4 @@ Add focused CLI regression coverage and verify the changed-main case fails befor
 - 2026-11-26T18:04:00Z brisk-bronze-adder planning → todo
 - 2026-11-28T00:56:36Z lively-coral-puffin todo → doing
 - 2026-11-28T00:58:39Z lively-coral-puffin: wrote the plan
+- 2026-11-28T00:58:54Z lively-coral-puffin: changed notes
