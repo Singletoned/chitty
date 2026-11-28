@@ -1,6 +1,6 @@
 ---
 title: Renumbered new ticket skips an unused number without saying why
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: sump
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:08Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:43:20Z mellow-pearl-adder backlog → planning
