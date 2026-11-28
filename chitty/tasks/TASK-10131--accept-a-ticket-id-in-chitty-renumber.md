@@ -1,6 +1,6 @@
 ---
 title: Accept a ticket ID in `chitty renumber`
-status: todo
+status: doing
 created: 2026-11-28
 moved_from: TASK-MJRB5A
 ---
@@ -30,3 +30,4 @@ Update the `renumber` help text and the MCP parameter description to say ID or p
 - 2026-11-28T19:44:44Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:44:44Z mellow-pearl-adder planning → todo
 - 2026-11-28T19:45:14Z mellow-pearl-adder: renumbered from TASK-MJRB5A
+- 2026-11-28T23:28:42Z tidy-ginger-adder todo → doing
