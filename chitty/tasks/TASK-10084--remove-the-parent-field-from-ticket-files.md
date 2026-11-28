@@ -1,6 +1,6 @@
 ---
 title: Remove the `parent` field from ticket files
-status: review
+status: done
 labels:
   - needs-minor
 depends_on:
@@ -43,6 +43,11 @@ After implementation, the focused migration and import tests both pass. The migr
 
 Decided: imported subtasks whose parent is absent or deleted retain their epic label, because labels are not validated references and the ticket removes parent checks.
 
+Reviewed: complete diff inspected; focused tests verified against merge base and branch.
+1: pass - merge-base pytest test_legacy_parent_is_rejected_then_migrated failed with ChittyError not raised; make check passes it on branch, including init_repo migration.
+2: pass - merge-base pytest test_subtask_keeps_labels_and_gains_epic failed with missing epic:WORK-7; make check passes it on branch.
+3: pass - make check: 1397 passed, 749 subtests passed; parent_to_label property included; move help no longer mentions parent.
+
 ## Summary
 
 Removed legacy parent fields and reference handling, retained setup migration, and imported subtasks as epic labels. Updated tests and documentation; make check passed (1397 tests).
@@ -62,3 +67,5 @@ Removed legacy parent fields and reference handling, retained setup migration, a
 - 2026-11-28T10:18:42Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:18:49Z nimble-pearl-otter: changed summary; ticked acceptance criteria
 - 2026-11-28T10:20:29Z nimble-pearl-otter doing → review
+- 2026-11-28T10:25:28Z youthful-lilac-otter: changed notes
+- 2026-11-28T10:25:28Z youthful-lilac-otter review → done
