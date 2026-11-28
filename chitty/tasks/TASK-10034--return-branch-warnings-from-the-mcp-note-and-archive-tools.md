@@ -17,8 +17,8 @@ Test, in `tests/test_planning_worktrees.py`, reusing `test_main_conflict`'s setu
 
 ## Acceptance Criteria
 
-- [ ] The MCP `note` and `archive` warning checks pass and fail before the change with `KeyError` (record it in a note); the hotfix regression test passes
-- [ ] `make check` passes
+- [x] The MCP `note` and `archive` warning checks pass and fail before the change with `KeyError` (record it in a note); the hotfix regression test passes
+- [x] `make check` passes
 
 ## Plan
 
@@ -27,6 +27,10 @@ Add fixed-state MCP conflict and no-conflict tests, verify both warning paths fa
 ## Notes
 
 Before the fix, the focused pytest run failed with KeyError: warnings independently for note and archive; the hotfix regression passed.
+
+## Summary
+
+MCP edit, note and single-ticket archive share warning response handling. Conflict tests verify both warnings; hotfix regression verifies warnings are omitted. make check passed.
 
 ## History
 
@@ -43,3 +47,4 @@ Before the fix, the focused pytest run failed with KeyError: warnings independen
 - 2026-11-28T00:42:36Z plucky-ebony-newt todo → doing
 - 2026-11-28T00:44:33Z plucky-ebony-newt: wrote the plan
 - 2026-11-28T00:44:54Z plucky-ebony-newt: changed notes
+- 2026-11-28T00:47:01Z plucky-ebony-newt: changed summary; ticked acceptance criteria
