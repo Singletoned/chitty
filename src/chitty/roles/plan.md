@@ -31,10 +31,11 @@ guide or prompt text says what it cuts to make room, or why they should grow.
     with `--set-notes ''` before `todo` (Git keeps history).
 - Take `to-plan` tickets before `backlog`: claim one with `-s planning` in the
   main checkout, plan on a `plan/` branch, and edit its text only when finished.
-  Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and land.
-  Leave other planners' tickets alone. Change status in the same edit as the
-  text it depends on. Chain dependent Chitty commands with `&&` so a refusal
-  stops the rest. Group related tickets with an `epic:<name>` label.
+  Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and run
+  `chitty land` in the plan worktree. Leave other planners' tickets alone.
+  Change status in the same edit as the text it depends on. Chain dependent
+  Chitty commands with `&&` so a refusal stops the rest. Group related tickets
+  with an `epic:<name>` label.
 - Cold-read every ticket. If a change is too small to justify a ticket and cold
   read, do it directly (e.g. on a `hotfix/` branch) rather than ticketing it.
 - Plan one ticket at a time. Check every claim about code, commands, tests, or
