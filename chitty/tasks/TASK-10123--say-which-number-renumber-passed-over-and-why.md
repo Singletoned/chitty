@@ -20,6 +20,10 @@ Change:
 - [ ] Property in `tests/test_property_renumbering.py` (Hypothesis), drawing per-prefix `used`, `avoid` and provisional IDs (including empty `used`): with `mapping = plan_renumbering(...)`, for each prefix every number from `max(used.get(prefix, set()), default=0) + 1` up to its highest new number is either a new number in `mapping` or in `passed_over(...)[prefix]`, never both, and `passed_over` lists no number outside that range.
 - [ ] In `tests/test_renumber_provisional.py`, on `main`: `TASK-1` (status `todo`, description mentions `TASK-2`) and one provisional ticket with status `todo`. Bare `chitty renumber` gives the provisional ticket `TASK-3` and stderr has `passed over TASK-2: mentioned in TASK-1`.
 
+## Plan
+
+Add a pure skipped-number calculation and property coverage; collect mention owners during planning, report their post-renumber IDs on CLI stderr, and cover the end-to-end case and existing callers. Verify regression tests before the fix, then format and run checks.
+
 ## History
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
@@ -33,3 +37,4 @@ Change:
 - 2026-11-28T19:45:04Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:45:04Z mellow-pearl-adder planning → todo
 - 2026-11-28T22:57:22Z rosy-teal-badger todo → doing
+- 2026-11-28T22:59:32Z rosy-teal-badger: wrote the plan
