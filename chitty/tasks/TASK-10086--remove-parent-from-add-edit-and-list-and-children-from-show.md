@@ -28,6 +28,10 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 - [ ] The `add`, `edit` and `list` MCP tool schemas have no `parent` property, shown by a test in `tests/test_mcp.py` (using `create_server(...).list_tools()`) that fails before the change
 - [ ] Regression tests: the remaining tests pass, including the copy-selection tests in `tests/test_show_authoritative_children.py` rewritten without children; `make check` passes
 
+## Plan
+
+Remove parent from CLI and MCP inputs and child display, retaining legacy model and integrity handling. Rewrite affected tests and guides around labels; first verify new CLI and MCP tests fail, then run formatting and checks.
+
 ## History
 
 - 2026-11-27T11:30:06Z mellow-umber-urchin → planning
@@ -38,3 +42,4 @@ Out of scope: the `parent` field itself, its `check` rules and renumbering (`TAS
 - 2026-11-27T11:33:05Z mellow-umber-urchin planning → todo
 - 2026-11-27T11:33:32Z mellow-umber-urchin: renumbered from TASK-MAXYF2
 - 2026-11-28T09:41:05Z honest-white-adder todo → doing
+- 2026-11-28T09:43:03Z honest-white-adder: wrote the plan
