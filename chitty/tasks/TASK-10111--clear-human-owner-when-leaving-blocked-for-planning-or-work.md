@@ -1,6 +1,6 @@
 ---
 title: Clear `human` owner when leaving `blocked` for planning or work
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -60,3 +60,4 @@ Clear implicit human ownership when moving blocked tickets back to planning or w
 - 2026-11-28T19:33:48Z jolly-russet-toad: wrote the plan
 - 2026-11-28T19:34:10Z jolly-russet-toad: changed notes
 - 2026-11-28T19:36:23Z jolly-russet-toad: changed summary
+- 2026-11-28T19:38:15Z jolly-russet-toad doing → review
