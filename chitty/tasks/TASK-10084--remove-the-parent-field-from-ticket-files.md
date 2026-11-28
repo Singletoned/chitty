@@ -41,6 +41,8 @@ Before implementation, the focused migration test failed because parsing accepte
 
 After implementation, the focused migration and import tests both pass. The migration assertion uses ChittyError, the actual parse exception type.
 
+Decided: imported subtasks whose parent is absent or deleted retain their epic label, because labels are not validated references and the ticket removes parent checks.
+
 ## History
 
 - 2026-11-27T11:30:34Z mellow-umber-urchin → planning
@@ -53,3 +55,4 @@ After implementation, the focused migration and import tests both pass. The migr
 - 2026-11-28T09:59:07Z nimble-pearl-otter: wrote the plan
 - 2026-11-28T09:59:33Z nimble-pearl-otter: changed notes
 - 2026-11-28T10:00:28Z nimble-pearl-otter: changed notes
+- 2026-11-28T10:18:42Z nimble-pearl-otter: changed notes
