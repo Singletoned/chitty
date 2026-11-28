@@ -1,6 +1,6 @@
 ---
 title: Say when the check command left changes in the worktree
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -22,8 +22,8 @@ Out of scope: running the check on `main` before starting tickets; letting `bloc
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_review_check.py`, `test_dirty` (its check script writes `made.txt`) asserts the new message with `made.txt` as the path list, and still refuses the move as `assert_refused_review` checks. A new case commits `tracked.txt` on `task-1` before the edit and has the check script rewrite it; the message lists `tracked.txt`. Both fail today.
-- [ ] Regression test: `test_already_dirty` in `tests/test_review_check.py` (dirty before the check runs) gains an assertion that the output still contains `the worktree has uncommitted changes`, and passes.
+- [x] In `tests/test_review_check.py`, `test_dirty` (its check script writes `made.txt`) asserts the new message with `made.txt` as the path list, and still refuses the move as `assert_refused_review` checks. A new case commits `tracked.txt` on `task-1` before the edit and has the check script rewrite it; the message lists `tracked.txt`. Both fail today.
+- [x] Regression test: `test_already_dirty` in `tests/test_review_check.py` (dirty before the check runs) gains an assertion that the output still contains `the worktree has uncommitted changes`, and passes.
 
 ## Plan
 
@@ -32,6 +32,10 @@ Add failing tests for untracked and tracked files changed by the check and prese
 ## Notes
 
 Before the fix, the focused tests failed for both check-created made.txt and check-modified tracked.txt with the generic message; the already-dirty regression passed.
+
+Reviewed: The review check diagnostic distinguishes changes made by the check from pre-existing changes.
+1: pass - PYTHONPATH=src ../../.venv/bin/python -m pytest tests/test_review_check.py -q passed (14 tests). Applying the test diff to a temporary merge-base worktree and running pytest -q -k 'test_dirty or test_check_changes_tracked_file or test_already_dirty' produced two failures: both expected the new message but received the generic uncommitted-changes message.
+2: pass - The same focused runs passed test_already_dirty, including its assertion of the original message.
 
 ## Summary
 
@@ -52,3 +56,5 @@ Report files changed by the review check separately from pre-existing worktree c
 - 2026-11-28T20:26:49Z jolly-teal-zander: changed notes
 - 2026-11-28T20:28:56Z jolly-teal-zander: changed summary
 - 2026-11-28T20:30:48Z jolly-teal-zander doing → review
+- 2026-11-28T20:34:48Z zesty-bronze-adder: changed notes; ticked acceptance criteria
+- 2026-11-28T20:34:48Z zesty-bronze-adder review → done
