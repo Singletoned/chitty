@@ -1335,7 +1335,7 @@ class TestNext(CliTestCase):
             "import sys\n"
             "ticket = next(Path('chitty/tasks').glob('*.md'))\n"
             "Path('check-args').write_text(repr(sys.argv[1:]) + '\\n' + ticket.read_text())\n"
-            "for number in range(1, 26): print(f'check line {number}')\n"
+            "for number in range(1, 41): print(f'check line {number}')\n"
             "raise SystemExit(1)\n"
         )
         config.write_text(
@@ -1368,9 +1368,8 @@ class TestNext(CliTestCase):
         task = repo.find(repo.resolve("TASK-1")).task
         self.assertEqual(task.frontmatter.status, "todo")
         self.assertEqual(str(next_action(repo).id), "TASK-1")
-        detail = "check exited with status 1; output in `.chitty/check.log`"
-        self.assertIn(detail, result.stderr)
         worktree = self.root / ".worktrees/task-1"
+        detail = self.assert_saved_main_check(result, worktree)
         ticket_path = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
         relative_ticket_path = str(ticket_path.relative_to(worktree))
         main_ticket = self.git("show", f"main:{relative_ticket_path}")
@@ -1384,10 +1383,15 @@ class TestNext(CliTestCase):
         self.assertIn("status: todo", branch_ticket)
         self.assertNotIn("Runner error (check)", branch_ticket)
         self.assertIn(detail, branch_ticket)
+        self.assertIn(
+            str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))), branch_ticket
+        )
         self.assertIn("Not started: `main` fails the check", branch_ticket)
         self.assertNotIn("check line", branch_ticket)
         log_path = worktree / ".chitty/check.log"
         log = log_path.read_text()
+        self.assertEqual(len(log.splitlines()), 42)
+        self.assertNotIn("check line 11\n", result.stderr)
         self.assertTrue(log.startswith("# chitty check: "))
         self.assertIn("check line 6\n", log)
         self.assertTrue(log.endswith("# exit 1\n"))
@@ -1512,6 +1516,23 @@ class TestNext(CliTestCase):
         self.assertEqual(result.stdout, "TASK-1: doing → review\n", result.stderr)
         self.assertIn("Check failed before this session", seen.read_text())
 
+    def assert_saved_main_check(self, result, worktree):
+        paths = list((self.root / ".git/chitty/run").glob("TASK-1-*.log"))
+        self.assertEqual(len(paths), 1)
+        run_log = paths[0]
+        check_log = worktree / ".chitty/check.log"
+        output = check_log.read_bytes()
+        self.assertEqual(run_log.read_bytes(), output)
+        qualified = ".worktrees/task-1/.chitty/check.log"
+        detail = f"check exited with status 1; output in `{qualified}`"
+        self.assertIn(detail, result.stderr)
+        self.assertIn(str(run_log), result.stderr)
+        self.assertIn("\n".join(output.decode().splitlines()[-30:]), result.stderr)
+        check_log.write_bytes(b"overwritten\n")
+        self.assertEqual(run_log.read_bytes(), output)
+        check_log.write_bytes(output)
+        return detail
+
     def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run(self):
         self.write_failing_checker()
         self.commit_ticket("Todo", "todo")
@@ -1531,8 +1552,7 @@ class TestNext(CliTestCase):
         main_before = self.git("rev-parse", "main").strip()
         result = self.run_cli("run", exit_code=1)
         self.assertEqual(result.stderr.count("main fails the check"), 1, result.stderr)
-        detail = "check exited with status 1; output in `.chitty/check.log`"
-        self.assertIn(detail, result.stderr)
+        detail = self.assert_saved_main_check(result, self.root / ".worktrees/task-1")
         self.assertFalse(marker.exists())
         self.assertEqual(self.git("rev-parse", "main").strip(), main_before)
         repo = Repo.open(self.root)
@@ -1542,6 +1562,10 @@ class TestNext(CliTestCase):
         self.assertIn("status: todo", branch_ticket)
         self.assertIn("Not started: `main` fails the check", branch_ticket)
         self.assertIn(detail, branch_ticket)
+        self.assertIn(
+            str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))), branch_ticket
+        )
+        self.assertNotIn("check line", branch_ticket)
         self.assertNotIn("Runner error (check)", branch_ticket)
 
     def test_passing_check_writes_the_log_and_ignores_it_once(self):
