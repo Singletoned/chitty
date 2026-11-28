@@ -1,6 +1,6 @@
 ---
 title: Return branch warnings from the MCP `note` and `archive` tools
-status: todo
+status: doing
 depends_on:
   - TASK-602
 created: 2026-11-25
@@ -32,3 +32,4 @@ Test, in `tests/test_planning_worktrees.py`, reusing `test_main_conflict`'s setu
 - 2026-11-26T18:16:25Z brisk-bronze-adder cold-read → planning
 - 2026-11-26T18:16:49Z brisk-bronze-adder: changed dependencies, description
 - 2026-11-26T18:16:49Z brisk-bronze-adder planning → todo
+- 2026-11-28T00:42:36Z plucky-ebony-newt todo → doing
