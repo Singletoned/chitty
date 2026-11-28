@@ -45,9 +45,11 @@ Review failed (tests): A valid frontmatter scalar ending in three hyphens defeat
 
 Delimiter-suffix regression failed before the fix: the migrated ticket still had parent TASK-2.
 
+Delimiter-suffix regression now passes; tests/test_init_workflow.py passed 15 tests and make check passed 1396 tests.
+
 ## Summary
 
-Migrated legacy parent fields to epic labels across active and archived tickets during setup upgrades, preserving original files on rollback. Property, migration and rollback tests pass; make check passed.
+Migrates legacy parent fields to epic labels on setup upgrade, including delimiter-like scalar text, and preserves rollback snapshots. Workflow tests and make check pass.
 
 ## History
 
@@ -68,3 +70,4 @@ Migrated legacy parent fields to epic labels across active and archived tickets 
 - 2026-11-28T01:38:26Z youthful-amber-eel review → doing
 - 2026-11-28T01:41:20Z witty-teal-crane: wrote the plan
 - 2026-11-28T01:41:37Z witty-teal-crane: changed notes
+- 2026-11-28T01:43:34Z witty-teal-crane: changed notes, summary
