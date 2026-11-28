@@ -735,10 +735,8 @@ class TestNext(CliTestCase):
             "status: todo",
             (self.root / "chitty/tasks/TASK-1--todo.md").read_text(),
         )
-        self.assertIn(
-            "worker change",
-            self.git("log", "--format=%s", "main..task-1"),
-        )
+        self.assertIn("not landed TASK-1:", result.stderr)
+        self.assertIn("status: blocked", self.git("show", "task-1:chitty/tasks/TASK-1--todo.md"))
 
     def test_run_reports_success_when_agent_merges_and_removes_worktree(self):
         config = self.root / "chitty.toml"

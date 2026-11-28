@@ -43,6 +43,7 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, NoNextTicket
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, TaskId
+from chitty.land import land
 from chitty.store import (
     AGENTS_FILE,
     Edit,
@@ -698,6 +699,18 @@ def _run_ticket_with_log(
                 f"agent failed before committing anything; {action.id} left at "
                 f"{selected_status}: {error}"
             ) from error
+        if (
+            action.mode == "work"
+            and not repairing
+            and new_status in {"to-plan", "blocked", "dropped"}
+            and worktree.exists()
+        ):
+            try:
+                if not _branch_has_work(worktree, main_repo.config.main_branch):
+                    with locks.landing_lock(main_repo.root):
+                        land(Repo(worktree, main_repo.config))
+            except ChittyError as error:
+                print(f"not landed {action.id}: {error}", file=sys.stderr)
         if repairing and new_status not in {"review", "blocked"}:
             raise RepairError(
                 f"repair agent left {action.id} in invalid status {new_status}; "
