@@ -36,6 +36,10 @@ Before the fix, all three new tests failed: planning keyword unsupported, list r
 
 With planning selection disabled, the sequential-renumber regression also directly failed: A retained B’s provisional ID instead of B’s new number.
 
+## Summary
+
+Planning branches now select their working ticket copies for listings, checks, references and renumbering; missing local copies retain existing fallback. Added property and worktree regressions and updated source-selection expectations. make check passes; new regressions failed before the fix.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
@@ -51,3 +55,4 @@ With planning selection disabled, the sequential-renumber regression also direct
 - 2026-11-28T20:07:28Z daring-zinc-urchin: wrote the plan
 - 2026-11-28T20:08:01Z daring-zinc-urchin: changed notes
 - 2026-11-28T20:08:45Z daring-zinc-urchin: changed notes
+- 2026-11-28T20:14:21Z daring-zinc-urchin: changed summary
