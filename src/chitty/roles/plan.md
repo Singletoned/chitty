@@ -42,16 +42,17 @@ guide or prompt text says what it cuts to make room, or why they should grow.
   or `todo` shows its `chitty check` warnings.
 - Start a fresh cheap-model reader with `chitty guide cold-read <ID>`, naming
   what you doubt.
-- Cap cold reads at **1–2 rounds**: one read is enough if it finds no real
-  blockers; run a second only after substantive edits. If a second read still
-  finds serious problems, simplify, narrow, or split instead of patching again.
+- Cap cold reads at **1–2 rounds**: stop after one if it finds no blockers;
+  re-read only after substantive edits. If round two still finds serious
+  problems, simplify, narrow, or split.
 - Resolve reader findings by simplifying, narrowing the contract, or fixing
   real blockers — prefer changes that make the ticket shorter. Record outcomes
   in your reply rather than in a ticket note.
-- Make each criterion fail without the change. Mark tests of kept behaviour
-  after `Regression tests:` (they must pass, and need not fail without the
-  change). If a ticket adds a new module, tell the worker to stub its exported
-  names so tests fail independently rather than at import.
+- Make each criterion fail without the change. Name tests by full test ID
+  (including file and enclosing suite or class) so workers can run them
+  directly. Mark tests of kept behaviour after `Regression tests:` (they must
+  pass, and need not fail without the change). For a new module, have the
+  worker stub exported names so tests fail independently, not at import.
 - Specify property tests by default: state the property, what inputs or state
   vary, and the repository's property-testing tool, leaving generator recipes
   and fixture wiring to the worker. Give a one-line reason when no property
