@@ -1,6 +1,6 @@
 ---
 title: Land a ticket-only `task-<n>` branch after a work session
-status: todo
+status: doing
 labels:
   - bug
 depends_on:
@@ -26,3 +26,4 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 - 2026-11-28T21:23:09Z mellow-pearl-adder → todo
 - 2026-11-28T21:23:11Z mellow-pearl-adder: changed acceptance criteria
 - 2026-11-28T21:23:22Z mellow-pearl-adder: renumbered from TASK-KCFFG4
+- 2026-11-28T22:39:49Z able-umber-raven todo → doing
