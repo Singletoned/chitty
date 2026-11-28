@@ -33,6 +33,10 @@ Relaxing the dirty-worktree check for `doing` → `review` or any status other t
 - [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_blocks_when_dirty_preserving_unrelated_changes`, on branch `task-1` with an untracked file (`left.py`), an unstaged comment edit to tracked `chitty.toml`, and a staged unrelated file (`staged.txt`), `chitty edit TASK-1 -s blocked --note "External obstacle"` exits 0, sets `status: blocked` and records `"External obstacle"` in `chitty show TASK-1`, commits only the task file (`git show --name-only --format= HEAD`), and leaves `left.py` untracked, `chitty.toml` modified unstaged, and `staged.txt` staged in the index. Fails without the change.
 - [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, exclude `"blocked"` alongside `"doing"`, `"review"`, and `"done"` so every other status in `STATUSES` still refuses a dirty worktree. Regression tests: `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_clean_transition`, and `tests/test_review_check.py::TestReviewCheck::test_dirty` pass. `make check` passes.
 
+## Plan
+
+Add a real-worktree regression test for blocking with untracked, unstaged and staged changes; verify it fails, then exempt blocked from the leaving-doing guard and run formatting and checks.
+
 ## History
 
 - 2026-11-28T13:02:09Z mellow-pearl-adder → backlog
@@ -42,3 +46,4 @@ Relaxing the dirty-worktree check for `doing` → `review` or any status other t
 - 2026-11-28T19:44:12Z witty-white-ibis planning → cold-read
 - 2026-11-28T19:45:37Z witty-white-ibis cold-read → todo
 - 2026-11-28T23:13:48Z intrepid-white-newt todo → doing
+- 2026-11-28T23:15:58Z intrepid-white-newt: wrote the plan
