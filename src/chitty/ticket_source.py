@@ -29,7 +29,11 @@ def ticket_source(
     remote_tips: Mapping[str, str],
     contains: Callable[[str, str], bool],
     changed_on_both: Callable[[str], bool],
+    *,
+    planning: bool,
 ) -> str:
+    if planning:
+        return WORKING_TREE
     branch_name = str(task_id).lower()
     candidates: dict[str, str] = {}
     if branch_name in local_tips:

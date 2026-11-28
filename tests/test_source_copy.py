@@ -3,6 +3,7 @@ import subprocess
 from contextlib import ExitStack
 from pathlib import Path
 
+from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
 from tests import test_ticket_ids
@@ -100,12 +101,13 @@ class TestSourceCopy(CliTestCase):
         )
         self.assert_copy(self.source(4), "main", "chitty/tasks/TASK-4--example.md", "original")
 
-    def test_malformed_working_tree_on_another_branch_is_not_read(self):
+    def test_malformed_working_tree_on_planning_branch_is_rejected(self):
         self.base()
         self.git("checkout", "-b", "feature")
         path = self.root / "chitty/tasks/TASK-1--example.md"
         path.write_text(path.read_text().replace("\n---\n", "\n", 1))
-        self.assert_copy(self.source(1), "main", "chitty/tasks/TASK-1--example.md", "original")
+        with self.assertRaisesRegex(ChittyError, "frontmatter is not closed"):
+            self.source(1)
 
     def test_malformed_working_tree_does_not_stop_a_branch_copy(self):
         self.base()

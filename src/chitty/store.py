@@ -703,6 +703,7 @@ class Repo:
             remote,
             contains,
             changed_on_both,
+            planning=self.planning_branch() is not None and bool(self._working_ticket_files(task_id)),
         )
         return full_ref(source) if source != WORKING_TREE else WORKING_TREE
 

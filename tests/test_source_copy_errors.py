@@ -172,7 +172,9 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
         repo = Repo.open(self.root)
         original = ticket_source
 
-        def mutant(task_id, provisional, current, main, tip, local, remote, contains, changed):
+        def mutant(
+            task_id, provisional, current, main, tip, local, remote, contains, changed, *, planning
+        ):
             return original(
                 task_id,
                 provisional,
@@ -183,6 +185,7 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
                 remote,
                 contains,
                 lambda name: False,
+                planning=planning,
             )
 
         with patch("chitty.store.ticket_source", mutant), self.assertRaises(AssertionError):

@@ -189,11 +189,11 @@ class TestTicketPlacementReads(RepoTestCase):
     def test_generated_mutant_swapped_contains(self):
         real = store.ticket_source
 
-        def mutant(*args):
+        def mutant(*args, planning):
             args = list(args)
             contains = args[7]
             args[7] = lambda a, b: contains(b, a)
-            return real(*args)
+            return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
             find(
@@ -208,10 +208,10 @@ class TestTicketPlacementReads(RepoTestCase):
     def test_own_worktree_mutant_main_branch(self):
         real = store.ticket_source
 
-        def mutant(*args):
+        def mutant(*args, planning):
             args = list(args)
             args[2] = "main"
-            return real(*args)
+            return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
             self.assertTrue(own_worktree_mismatches(self.tmp))
@@ -222,11 +222,11 @@ class TestTicketPlacementReads(RepoTestCase):
     def test_mutant_swapped_contains(self):
         real = store.ticket_source
 
-        def mutant(*args):
+        def mutant(*args, planning):
             args = list(args)
             contains = args[7]
             args[7] = lambda a, b: contains(b, a)
-            return real(*args)
+            return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
             self.assertTrue(placement_mismatches(self.tmp))
@@ -234,10 +234,10 @@ class TestTicketPlacementReads(RepoTestCase):
     def test_mutant_no_main_tip(self):
         real = store.ticket_source
 
-        def mutant(*args):
+        def mutant(*args, planning):
             args = list(args)
             args[4] = None
-            return real(*args)
+            return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
             self.assertTrue(placement_mismatches(self.tmp))
@@ -260,6 +260,18 @@ class TestTicketPlacementReads(RepoTestCase):
                             edit_uncommitted(linked, 5)
                         elif edit == "main":
                             edit_uncommitted(root, 5)
+                        if kind == 4 and placement not in ("f", "i"):
+                            title = (
+                                "uncommitted"
+                                if edit == "linked"
+                                else {
+                                    "j": "main-2",
+                                    "k": "main-2",
+                                    "l": "branch",
+                                    "m": "main-2",
+                                }.get(placement, "main")
+                            )
+                            expected = Expected(title)
                         repo = Repo.open(linked)
                         task_id = TaskId("TASK", 5)
                         if expected.errors:

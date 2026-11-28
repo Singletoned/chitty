@@ -100,8 +100,6 @@ class TestProvisionalIds(CliTestCase):
         previous = Path.cwd()
         try:
             os.chdir(worktree)
-            refused = self.run_cli("move", "TASK-1", "human", exit_code=1)
-            self.assertIn("latest committed version is on branch main", refused.stderr)
             with mock.patch("chitty.store._provisional_draw", return_value=0):
                 created = self.json("add", "Branch", "-d", "Description.")
                 self.assertEqual(created["id"], "TASK-AAAAAA")
