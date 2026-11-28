@@ -1,6 +1,6 @@
 ---
 title: Allow blocking a ticket with a dirty worktree
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -57,3 +57,4 @@ Allowed doing to blocked with a dirty worktree while preserving unrelated staged
 - 2026-11-28T23:15:58Z intrepid-white-newt: wrote the plan
 - 2026-11-28T23:16:16Z intrepid-white-newt: changed notes
 - 2026-11-28T23:18:40Z intrepid-white-newt: changed summary
+- 2026-11-28T23:20:33Z intrepid-white-newt doing → review
