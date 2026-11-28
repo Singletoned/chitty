@@ -1,6 +1,6 @@
 ---
 title: Allow blocking a ticket with a dirty worktree
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -30,8 +30,8 @@ Relaxing the dirty-worktree check for `doing` → `review` or any status other t
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_blocks_when_dirty_preserving_unrelated_changes`, on branch `task-1` with an untracked file (`left.py`), an unstaged comment edit to tracked `chitty.toml`, and a staged unrelated file (`staged.txt`), `chitty edit TASK-1 -s blocked --note "External obstacle"` exits 0, sets `status: blocked` and records `"External obstacle"` in `chitty show TASK-1`, commits only the task file (`git show --name-only --format= HEAD`), and leaves `left.py` untracked, `chitty.toml` modified unstaged, and `staged.txt` staged in the index. Fails without the change.
-- [ ] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, exclude `"blocked"` alongside `"doing"`, `"review"`, and `"done"` so every other status in `STATUSES` still refuses a dirty worktree. Regression tests: `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_clean_transition`, and `tests/test_review_check.py::TestReviewCheck::test_dirty` pass. `make check` passes.
+- [x] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_blocks_when_dirty_preserving_unrelated_changes`, on branch `task-1` with an untracked file (`left.py`), an unstaged comment edit to tracked `chitty.toml`, and a staged unrelated file (`staged.txt`), `chitty edit TASK-1 -s blocked --note "External obstacle"` exits 0, sets `status: blocked` and records `"External obstacle"` in `chitty show TASK-1`, commits only the task file (`git show --name-only --format= HEAD`), and leaves `left.py` untracked, `chitty.toml` modified unstaged, and `staged.txt` staged in the index. Fails without the change.
+- [x] In `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, exclude `"blocked"` alongside `"doing"`, `"review"`, and `"done"` so every other status in `STATUSES` still refuses a dirty worktree. Regression tests: `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_refuses_dirty_transition`, `tests/test_leave_doing_clean.py::TestLeaveDoingClean::test_clean_transition`, and `tests/test_review_check.py::TestReviewCheck::test_dirty` pass. `make check` passes.
 
 ## Plan
 
@@ -40,6 +40,10 @@ Add a real-worktree regression test for blocking with untracked, unstaged and st
 ## Notes
 
 Regression test failed before the fix: the leaving-doing guard rejected blocked with all three unrelated changes present.
+
+Reviewed: The dirty-worktree exception is limited to blocked and preserves unrelated changes.
+1: pass - The new test passes in make check; on the merge base with the test applied, PYTHONPATH pointing at its src and pytest targeting the test produced exit 1: cannot move TASK-1 to blocked; the worktree has uncommitted changes.
+2: pass - The status loop excludes blocked as specified; make check passed (1434 tests), including the specified regression tests.
 
 ## Summary
 
@@ -58,3 +62,5 @@ Allowed doing to blocked with a dirty worktree while preserving unrelated staged
 - 2026-11-28T23:16:16Z intrepid-white-newt: changed notes
 - 2026-11-28T23:18:40Z intrepid-white-newt: changed summary
 - 2026-11-28T23:20:33Z intrepid-white-newt doing → review
+- 2026-11-28T23:25:48Z mellow-umber-badger: changed notes; ticked acceptance criteria
+- 2026-11-28T23:25:48Z mellow-umber-badger review → done
