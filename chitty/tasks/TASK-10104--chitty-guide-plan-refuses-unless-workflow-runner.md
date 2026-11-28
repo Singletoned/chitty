@@ -1,6 +1,6 @@
 ---
 title: '`chitty guide plan` refuses unless `workflow = "runner"`'
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: sump
 
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:04Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:30:35Z witty-white-ibis backlog → planning
