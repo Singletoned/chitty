@@ -1,6 +1,6 @@
 ---
 title: "`chitty init` commits its setup changes when `autocommit` is on"
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -47,3 +47,4 @@ Init now commits setup upgrades when autocommit is enabled, under the main check
 - 2026-11-28T21:56:08Z quick-ebony-ibis: wrote the plan
 - 2026-11-28T21:57:05Z quick-ebony-ibis: changed notes
 - 2026-11-28T22:07:50Z quick-ebony-ibis: changed summary
+- 2026-11-28T22:09:56Z quick-ebony-ibis doing → review
