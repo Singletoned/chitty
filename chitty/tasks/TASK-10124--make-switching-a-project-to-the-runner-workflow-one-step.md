@@ -1,6 +1,6 @@
 ---
 title: Make switching a project to the runner workflow one step
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: sump
 
 - 2026-11-28T13:02:08Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:08Z mellow-pearl-adder: changed notes
+- 2026-11-28T21:19:48Z mellow-pearl-adder backlog → planning
