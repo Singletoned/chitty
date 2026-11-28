@@ -1,6 +1,6 @@
 ---
 title: Allow `chitty guide plan` and `cold-read` under `workflow = "tickets"`
-status: todo
+status: doing
 created: 2026-11-28
 ---
 
@@ -43,3 +43,4 @@ Changing `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md`, or `src/ch
 - 2026-11-28T19:34:54Z witty-white-ibis: changed description, acceptance criteria
 - 2026-11-28T19:34:54Z witty-white-ibis cold-read → planning
 - 2026-11-28T19:34:56Z witty-white-ibis planning → todo
+- 2026-11-28T21:12:11Z witty-indigo-eel todo → doing
