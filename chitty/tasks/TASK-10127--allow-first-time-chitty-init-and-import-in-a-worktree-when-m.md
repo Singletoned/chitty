@@ -1,6 +1,6 @@
 ---
 title: Allow first-time `chitty init` and `import` in a worktree when `main` has no Chitty config
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -34,6 +34,11 @@ Add linked-worktree CLI regression tests for first-time setup, configured-main r
 
 Before the fix both new workflow tests failed at init with cannot run in linked worktree; after the init change alone, the import test failed with no Chitty configuration in the main checkout. Both pass with the complete fix.
 
+Reviewed: First-time worktree setup and import meet the criteria.
+1: pass - New init tests pass; running `pytest -q tests/test_init_workflow.py::TestFirstTimeWorktreeInit` with branch tests and merge-base code fails both tests with `cannot run in linked worktree`. The configured-main refusal is also checked after setup.
+2: pass - The import test passes; with merge-base code it fails at init, and with only the init fix applied `pytest -q tests/test_import_backlog.py::TestWorktreeImport` fails with `no Chitty configuration`.
+3: pass - `.venv/bin/pytest -q tests/test_init_workflow.py tests/test_import_backlog.py tests/test_planning_worktrees.py`: 35 passed, 12 subtests passed.
+
 ## Summary
 
 First-time init now works in a linked worktree only when the main checkout has no Chitty config, records the main checkout branch, and uses the worktree config for import in that case. Verified the requested regression suites and make check (1413 passed).
@@ -52,3 +57,5 @@ First-time init now works in a linked worktree only when the main checkout has n
 - 2026-11-28T20:39:46Z tidy-teal-urchin: wrote the plan
 - 2026-11-28T20:43:08Z tidy-teal-urchin: changed notes, summary; ticked acceptance criteria
 - 2026-11-28T20:45:04Z tidy-teal-urchin doing → review
+- 2026-11-28T20:49:21Z friendly-dusky-kestrel: changed notes
+- 2026-11-28T20:49:21Z friendly-dusky-kestrel review → done
