@@ -1,0 +1,28 @@
+---
+title: Land a ticket-only `task-<n>` branch after a work session
+status: todo
+labels:
+  - bug
+depends_on:
+  - TASK-10116
+created: 2026-11-28
+moved_from: TASK-KCFFG4
+---
+
+## Description
+
+Follow-up to `TASK-10116`, which lets `land` (`src/chitty/land.py`) land a `task-<n>` branch that changed only its own ticket. This makes the runner use it, so a worker who returns a ticket to `to-plan`, blocks it or drops it without code puts that change on `main` at once.
+
+Change: in `_run_ticket_with_log` (`src/chitty/run.py`), right after `_agent_sessions` returns for a work session (not review, not repair), when the ticket's new status is `to-plan`, `blocked` or `dropped` and `_branch_has_work(worktree, main_branch)` is false, call `land` on the worktree's repo inside `locks.landing_lock(main_repo.root)`, as `_land` does. If it raises `ChittyError` (including a dirty worktree, a dirty main checkout or a failed guard), print `not landed <id>: <error>` on stderr and carry on; the ticket stays as it is on its branch.
+
+Out of scope: removing the branch or worktree (they now match `main`; a later claim reuses them).
+
+## Acceptance Criteria
+
+- [ ] New `tests/test_run_lands_ticket_only_branch.py`, with a fake agent built as in `tests/test_run_claims_on_branch.py` that runs `chitty edit TASK-1 -s to-plan --note "Needs a decision."` and commits nothing else: after `chitty run`, `main`'s copy of `TASK-1` (`git show main:<path>`) is `to-plan` with the note. When the fake agent also commits a non-ticket file, `main`'s copy is unchanged. Fails today.
+
+## History
+
+- 2026-11-28T21:23:09Z mellow-pearl-adder → todo
+- 2026-11-28T21:23:11Z mellow-pearl-adder: changed acceptance criteria
+- 2026-11-28T21:23:22Z mellow-pearl-adder: renumbered from TASK-KCFFG4
