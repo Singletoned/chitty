@@ -1,6 +1,6 @@
 ---
 title: Let the work or review step resolve a ticket that changed on both its branch and `main`
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -51,3 +51,4 @@ Out of scope: branches of `done` or `dropped` tickets, which no agent picks.
 - 2026-11-28T21:21:35Z mellow-pearl-adder planning → cold-read
 - 2026-11-28T21:21:50Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T21:21:53Z mellow-pearl-adder planning → todo
+- 2026-11-28T22:18:11Z quick-coral-eel todo → doing
