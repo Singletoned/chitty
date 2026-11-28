@@ -1,6 +1,6 @@
 ---
 title: Resolve renumbered ticket paths consistently in planning worktrees
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ On a `plan/` worktree after rebasing and renumbering provisional ticket `CIRCUIT
 
 Suggestion origin: circuitry
 
+## Summary
+
+Covered by `TASK-10095` criterion 2 (`list` reads the planning-branch copy).
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:06Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:40:48Z mellow-pearl-adder: changed summary
+- 2026-11-28T19:40:48Z mellow-pearl-adder backlog → dropped
