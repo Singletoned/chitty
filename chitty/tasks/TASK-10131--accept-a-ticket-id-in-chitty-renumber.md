@@ -26,6 +26,10 @@ Update the `renumber` help text and the MCP parameter description to say ID or p
 
 Resolve ID-shaped targets against active and archived context files in the store, retaining path behavior otherwise; route CLI and MCP through it and test equivalent renumbering and refusal cases.
 
+## Notes
+
+Before the fix, the new shared-ID and provisional-ID tests failed: CLI and MCP treated IDs as paths.
+
 ## History
 
 - 2026-11-28T19:43:35Z mellow-pearl-adder → cold-read
@@ -36,3 +40,4 @@ Resolve ID-shaped targets against active and archived context files in the store
 - 2026-11-28T19:45:14Z mellow-pearl-adder: renumbered from TASK-MJRB5A
 - 2026-11-28T23:28:42Z tidy-ginger-adder todo → doing
 - 2026-11-28T23:30:50Z tidy-ginger-adder: wrote the plan
+- 2026-11-28T23:31:47Z tidy-ginger-adder: changed notes
