@@ -1,6 +1,6 @@
 ---
 title: Allow `--human` to close `backlog`, `to-plan`, or `planning` tickets as `done` with `--summary`
-status: cold-read
+status: planning
 created: 2026-11-28
 ---
 
@@ -8,29 +8,30 @@ created: 2026-11-28
 
 ### Why
 
-When a small ticket is fixed directly on a `hotfix/` branch (or its work already landed on `main`), `chitty edit <ID> -s done` refuses with `setting status done requires -s review first`, even with `--human`. Closing it with `-s dropped` mislabels finished work as dropped. Allowing a human to close `backlog`, `to-plan`, or `planning` tickets directly as `done` with `--human` and a non-blank `--summary` gives a clear path without opening a review bypass for autonomous agents.
+When a small ticket is fixed directly on a `hotfix/` branch (or its work already landed on `main`), `chitty edit <ID> -s done` refuses with `setting status done requires -s review first`, even with `--human`. Closing it with `-s dropped` mislabels finished work as dropped. Allowing `--human` to close `backlog`, `to-plan`, or `planning` tickets as `done` with a non-blank `--summary` provides a clean path without opening a review bypass for agents.
 
 ### Change
 
 In `src/chitty/store.py`:
 
-- Add module-level constant `HUMAN_DONE_SUMMARY_STATUSES = frozenset({"backlog", "to-plan", "planning"})`.
+- Add `HUMAN_DONE_SUMMARY_STATUSES = frozenset({"backlog", "to-plan", "planning"})`.
 - Add pure helper `direct_done_refusal(previous_status: str, *, human: bool, has_note: bool, has_summary: bool) -> str | None` for moves to `done` from a status other than `review` or `done` in a review-required context:
-  - When `not human`: return `"setting status done requires -s review first"`.
-  - When `previous_status == "error"`: return `None` if `has_note`, else `"moving error → done requires --note with the reason" + SAME_COMMAND`.
-  - When `previous_status in HUMAN_DONE_SUMMARY_STATUSES`: return `None` if `has_summary`, else ``f"moving {previous_status} → done requires --summary with the reason in the same `chitty edit` command; an earlier summary does not count"``.
-  - For every other status (`cold-read`, `todo`, `doing`, `blocked`, `dropped`): return `"setting status done requires -s review first"`.
-- Call `direct_done_refusal` from `Repo._edit_stored` (`src/chitty/store.py`, replacing the inline `error → done` check) with `has_note=any(note and note.strip() for note in (edit.note, *edit.notes))` and `has_summary=bool(edit.summary and edit.summary.strip())`, raising `ChittyError(refusal)` when non-`None`.
-- Keep all other guards unchanged: random-ID contexts still require `chitty move` before leaving `backlog`, `review = false` contexts keep allowing direct `done`, and `human=False` (including MCP `edit`) keeps refusing direct `done`.
+  - `not human`: return `"setting status done requires -s review first"`.
+  - `previous_status == "error"`: return `None` if `has_note`, else `"moving error → done requires --note with the reason" + SAME_COMMAND`.
+  - `previous_status in HUMAN_DONE_SUMMARY_STATUSES`: return `None` if `has_summary`, else ``f"moving {previous_status} → done requires --summary with the reason in the same `chitty edit` command; an earlier summary does not count"``.
+  - Every other status (`cold-read`, `todo`, `doing`, `blocked`, `dropped`): return `"setting status done requires -s review first"`.
+- Call `direct_done_refusal` from `Repo._edit_stored` (replacing the inline `error → done` check) with `has_note=any(note and note.strip() for note in (edit.note, *edit.notes))` and `has_summary=bool(edit.summary and edit.summary.strip())`, raising `ChittyError(refusal)` when non-`None`.
+- Keep existing guards: random-ID contexts still require `chitty move`, `review = false` contexts keep allowing direct `done`, and non-human edits (including MCP `edit`) keep refusing direct `done`.
 
 ### Out of scope
 
-Retiring or deleting an existing `task-<n>` branch (`TASK-10036`); direct `done` for `untestable` tickets (`TASK-10022`); guide wording changes.
+Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `untestable` tickets (`TASK-10022`); guide wording changes.
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_check_edit.py::TestDirectDoneRefusal::test_direct_done_refusal_matrix`, a Hypothesis property test of `direct_done_refusal` draws `previous_status` from `chitty.model.STATUSES` excluding `"review"` and `"done"`, plus booleans `human`, `has_note`, and `has_summary`. Assert independently of `HUMAN_DONE_SUMMARY_STATUSES` that: it returns `None` if and only if `human` is `True` and either `(previous_status == "error" and has_note)` or `(previous_status in {"backlog", "to-plan", "planning"} and has_summary)`; when `human` is `True` and `previous_status == "error"` without a note, the refusal names `--note`; when `human` is `True` and `previous_status in {"backlog", "to-plan", "planning"}` without a summary, the refusal names `--summary` and `previous_status`; and otherwise it equals `"setting status done requires -s review first"`. Fails without the change.
-- [ ] In `tests/test_edit_human.py::TestHumanEdit`, update `test_error_to_done_matrix` for the new `--summary` refusal on `backlog`/`planning` with `--human`, and add `test_human_direct_done_from_planning_statuses`: for each of `backlog`, `to-plan`, and `planning`, `chitty edit <ID> -s done --human --summary "Fixed in abc1234."` exits 0 (setting `status: done`, recording the summary and `human <status> → done`), while omitting `--human`, omitting `--summary`, passing whitespace `--summary "   "`, or relying on an earlier `Summary` section without `--summary` in the same command all exit 1 without changing status; and `cold-read`, `todo`, `doing`, `blocked`, and `dropped` still refuse `-s done --human --summary "Fixed."` with `setting status done requires -s review first`. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_rejects_whitespace_note`, `tests/test_edit_human.py::TestHumanEdit::test_human_edit_writes_in_the_worktree`, and `tests/test_cli.py::TestReviewStatus::test_review_can_be_disabled` pass unchanged. `make check` passes.
+- [ ] In `tests/test_check_edit.py::TestDirectDoneRefusal::test_direct_done_refusal_matrix`, a Hypothesis property test of `direct_done_refusal` draws `previous_status` from `chitty.model.STATUSES` excluding `"review"` and `"done"`, plus booleans `human`, `has_note`, and `has_summary`. Assert independently of `HUMAN_DONE_SUMMARY_STATUSES` that it returns `None` iff `human` and either `(previous_status == "error" and has_note)` or `(previous_status in {"backlog", "to-plan", "planning"} and has_summary)`, names `--note` or `--summary` + `previous_status` when missing, and otherwise returns `"setting status done requires -s review first"`. Fails without the change.
+- [ ] In `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_from_planning_statuses`, for each of `backlog`, `to-plan`, and `planning`, `chitty edit <ID> -s done --human --summary "Fixed in abc1234."` exits 0 (setting `status: done`, summary, and `human <status> → done`), while omitting `--human`, omitting `--summary`, passing `"   "`, or relying on an earlier `Summary` without `--summary` exits 1 without changing status. Fails without the change.
+- [ ] In `tests/test_edit_human.py::TestHumanEdit`, update `test_error_to_done_matrix` for the `--summary` refusal on `backlog`/`planning` with `--human`, and verify `cold-read`, `todo`, `doing`, `blocked`, and `dropped` still refuse `-s done --human --summary "Fixed."` with `setting status done requires -s review first`. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_rejects_whitespace_note`, `tests/test_edit_human.py::TestHumanEdit::test_human_edit_writes_in_the_worktree`, and `tests/test_cli.py::TestReviewStatus::test_review_can_be_disabled` pass unchanged. `make check` passes.
 
 ## History
 
@@ -39,3 +40,5 @@ Retiring or deleting an existing `task-<n>` branch (`TASK-10036`); direct `done`
 - 2026-11-28T20:38:01Z witty-white-ibis backlog → planning
 - 2026-11-28T20:38:58Z witty-white-ibis: replaced notes; changed title, description, acceptance criteria
 - 2026-11-28T20:38:58Z witty-white-ibis planning → cold-read
+- 2026-11-28T20:40:37Z witty-white-ibis: changed description, acceptance criteria
+- 2026-11-28T20:40:37Z witty-white-ibis cold-read → planning
