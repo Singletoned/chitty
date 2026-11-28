@@ -1,10 +1,11 @@
 import unittest
 from datetime import UTC, date, datetime
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
+from chitty.model import STATUSES as MODEL_STATUSES
 from chitty.model import new_task
 from chitty.run import claim_edit, fail_review_edit
 from chitty.store import REVIEW_FAILURE_LIMIT, Edit, check_edit
@@ -36,6 +37,28 @@ def tasks(draw, statuses=STATUSES):
 
 
 class TestCheckEdit(unittest.TestCase):
+    @example("blocked", "cold-read", "human", None)
+    @given(
+        st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"doing", "review"})),
+        st.one_of(st.none(), st.sampled_from(tuple(MODEL_STATUSES))),
+        st.sampled_from((None, "human", "untestable", "agent")),
+        st.sampled_from((None, "", "human", "agent")),
+    )
+    def test_unblocking_clears_human_owner(
+        self, previous_status, new_status, current_owner, edit_owner
+    ):
+        task = make_task(previous_status, [], current_owner, [])
+        result = check_edit(
+            task, Edit(status=new_status, owner=edit_owner, note="Reason"), "reviewer"
+        )
+        clears = (
+            previous_status == "blocked"
+            and current_owner == "human"
+            and edit_owner is None
+            and new_status in {"backlog", "to-plan", "planning", "cold-read", "todo", "doing"}
+        )
+        self.assertEqual(result.owner, "" if clears else edit_owner)
+
     @given(
         TEXT.filter(lambda value: value != "human"),
         TEXT,

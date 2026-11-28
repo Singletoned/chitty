@@ -1424,6 +1424,18 @@ class TestReviewStatus(CliTestCase):
         os.environ["CHITTY_ACTOR"] = "test-agent"
         return result
 
+    def test_unblocking_escalated_ticket_clears_human_owner(self):
+        self.run_cli("add", "Bounce", "-d", "x", "--ac", "Reviewable")
+        for reason in ("First.", "Second.", "Third."):
+            self.fail_review(reason)
+        for status in ("cold-read", "planning", "todo"):
+            self.run_cli("edit", "1", "-s", status)
+        self.assertIsNone(self.json("show", "1")["owner"])
+
+        self.run_cli("edit", "1", "-s", "blocked", "--owner", "human", "--note", "Blocked")
+        self.run_cli("edit", "1", "-s", "todo", "--owner", "human")
+        self.assertEqual(self.json("show", "1")["owner"], "human")
+
     def test_third_failed_review_escalates_to_a_human(self):
         self.run_cli("add", "Bounce", "-d", "x", "--ac", "Reviewable")
         self.fail_review("First.")
