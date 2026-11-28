@@ -1212,7 +1212,13 @@ class Repo:
                             f"cannot move {task_id} to review; check failed with status {status}; "
                             "output in `.chitty/check.log`"
                         )
-                    require_clean()
+                    if uncommitted := git.uncommitted_paths(self.root):
+                        listed = ", ".join(f"`{path}`" for path in uncommitted)
+                        raise ChittyError(
+                            f"cannot move {task_id} to review; the check command changed files: "
+                            f"{listed}. They are probably unformatted or generated on main; "
+                            "fix them there."
+                        )
                     self._require_current_version(stored)
             except ChittyError as error:
                 message = str(error)

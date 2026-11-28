@@ -101,6 +101,7 @@ class TestReviewCheck(ReviewMergeTestCase):
         (self.root / "untracked").write_text("dirty")
         result = self.run_cli("edit", "1", "-s", "review", "--summary", "Done.", exit_code=1)
         self.assert_refused_review(result)
+        self.assertIn("the worktree has uncommitted changes", result.output)
         self.assertNotIn("never set up", result.output)
 
     def test_passing_review_dirty(self):
@@ -159,9 +160,28 @@ class TestReviewCheck(ReviewMergeTestCase):
     def test_dirty(self):
         self.prepare(self.script("from pathlib import Path\nPath('made.txt').write_text('x')\n"))
         result = self.run_cli("edit", "1", "-s", "review", "--summary", "Done.", exit_code=1)
-        self.assertIn("the worktree has uncommitted changes: `made.txt`", result.output)
+        self.assertIn(
+            "cannot move TASK-1 to review; the check command changed files: `made.txt`. "
+            "They are probably unformatted or generated on main; fix them there.",
+            result.output,
+        )
         self.assert_refused_review(result)
         self.assertNotIn("never set up", result.output)
+
+    def test_check_changes_tracked_file(self):
+        self.prepare(
+            self.script("from pathlib import Path\nPath('tracked.txt').write_text('changed')\n")
+        )
+        (self.root / "tracked.txt").write_text("original")
+        self.git("add", "tracked.txt")
+        self.git("commit", "--quiet", "-m", "add tracked file")
+        result = self.run_cli("edit", "1", "-s", "review", "--summary", "Done.", exit_code=1)
+        self.assertIn(
+            "cannot move TASK-1 to review; the check command changed files: `tracked.txt`. "
+            "They are probably unformatted or generated on main; fix them there.",
+            result.output,
+        )
+        self.assert_refused_review(result)
 
     def test_skip(self):
         marker = self.tmp / "marker"
