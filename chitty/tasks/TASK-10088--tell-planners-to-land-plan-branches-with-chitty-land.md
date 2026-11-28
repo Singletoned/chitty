@@ -1,6 +1,6 @@
 ---
 title: Tell planners to land `plan/` branches with `chitty land`
-status: todo
+status: doing
 labels:
   - untestable
 owner: untestable
@@ -19,7 +19,13 @@ Once `TASK-340` adds `chitty land`, planners should use it instead of squashing 
 
 Out of scope: `hotfix/` and `task-<n>` branches, and any other guide wording.
 
+## Plan
+
+Update the planning bullet in `src/chitty/roles/plan.md` and the `main` branching paragraph in `src/chitty/guide.md` to reference `chitty land` for `plan/` branches as specified, update the literal guide snapshot in `tests/fixtures/guide-runner-expected.md` and `TICKETS_TEXT_END` in `tests/test_guide_workflow_block.py`, run `make check`, and move to `review`.
+
 ## History
 
 - 2026-11-27T12:41:32Z youthful-ebony-adder → todo
 - 2026-11-27T12:47:31Z youthful-ebony-adder: renumbered from TASK-TPJJP5
+- 2026-11-28T21:33:55Z quick-ebony-otter: wrote the plan
+- 2026-11-28T21:33:55Z quick-ebony-otter todo → doing
