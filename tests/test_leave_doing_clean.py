@@ -34,7 +34,7 @@ class TestLeaveDoingClean(CliTestCase):
 
     def test_refuses_dirty_transition(self):
         for status in STATUSES:
-            if status in ("doing", "review", "done"):
+            if status in ("doing", "review", "blocked", "done"):
                 continue
             with self.subTest(status=status):
                 self.make_worktree()
@@ -54,6 +54,22 @@ class TestLeaveDoingClean(CliTestCase):
                     os.chdir(self.root)
                     self.git("worktree", "remove", "--force", str(self.worktree))
                     self.git("branch", "-D", "task-1")
+
+    def test_blocks_when_dirty_preserving_unrelated_changes(self):
+        self.make_worktree()
+        self.dirty()
+        config = self.worktree / "chitty.toml"
+        config.write_text(config.read_text() + "\n# external change\n")
+        (self.worktree / "staged.txt").write_text("staged change\n")
+        self.git("add", "staged.txt", cwd=self.worktree)
+        self.run_cli("edit", "TASK-1", "-s", "blocked", "--note", "External obstacle")
+        shown = self.run_cli("show", "TASK-1").output
+        self.assertIn("status: blocked", shown)
+        self.assertIn("External obstacle", shown)
+        committed = self.git("show", "--name-only", "--format=", "HEAD", cwd=self.worktree)
+        self.assertEqual(committed.splitlines(), ["chitty/tasks/TASK-1--one.md"])
+        status = self.git("status", "--short", "--branch", cwd=self.worktree).splitlines()
+        self.assertEqual(set(status[1:]), {" M chitty.toml", "A  staged.txt", "?? left.py"})
 
     def test_clean_transition(self):
         self.make_worktree()
