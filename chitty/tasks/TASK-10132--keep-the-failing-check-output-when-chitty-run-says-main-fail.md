@@ -1,6 +1,6 @@
 ---
 title: Keep the failing check output when `chitty run` says main fails the check
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -61,3 +61,4 @@ Preserved fresh-ticket main check output in the persistent run log, with qualifi
 - 2026-11-28T23:48:43Z upbeat-jade-marten: wrote the plan
 - 2026-11-28T23:49:17Z upbeat-jade-marten: changed notes
 - 2026-11-28T23:51:55Z upbeat-jade-marten: changed summary
+- 2026-11-28T23:53:44Z upbeat-jade-marten doing → review
