@@ -1,6 +1,6 @@
 ---
 title: Let a worker edit its own ticket on its branch after `main` changed it, with a warning to merge
-status: doing
+status: review
 depends_on:
   - TASK-602
 created: 2026-11-26
@@ -55,3 +55,4 @@ Own ticket branches now edit, archive and show their local copy, warning about c
 - 2026-11-28T00:58:39Z lively-coral-puffin: wrote the plan
 - 2026-11-28T00:58:54Z lively-coral-puffin: changed notes
 - 2026-11-28T01:02:47Z lively-coral-puffin: changed summary
+- 2026-11-28T01:04:27Z lively-coral-puffin doing → review
