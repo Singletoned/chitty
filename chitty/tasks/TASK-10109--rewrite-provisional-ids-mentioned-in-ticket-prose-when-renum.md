@@ -1,6 +1,6 @@
 ---
 title: Rewrite provisional IDs mentioned in ticket prose when renumbering
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ On 2026-11-27 a planner added `TASK-TPJJP5` on a `plan/` branch and cited it in 
 
 Suggestion origin: chitty
 
+## Summary
+
+Covered by `TASK-10095` criterion 3 (renumbering by path rewrites references in tickets renumbered earlier).
+
 ## History
 
 - 2026-11-28T13:02:05Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:05Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:40:50Z mellow-pearl-adder: changed summary
+- 2026-11-28T19:40:50Z mellow-pearl-adder backlog → dropped
