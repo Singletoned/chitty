@@ -1,6 +1,6 @@
 ---
 title: Mentioned-ticket statuses after `chitty edit -s todo` are stale on a plan branch
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:02Z mellow-pearl-adder: changed notes
+- 2026-11-28T19:36:52Z mellow-pearl-adder backlog → planning
