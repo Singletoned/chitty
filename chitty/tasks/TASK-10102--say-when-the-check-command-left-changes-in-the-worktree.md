@@ -1,6 +1,6 @@
 ---
 title: Say when the check command left changes in the worktree
-status: doing
+status: review
 labels:
   - bug
 created: 2026-11-28
@@ -51,3 +51,4 @@ Report files changed by the review check separately from pre-existing worktree c
 - 2026-11-28T20:26:31Z jolly-teal-zander: wrote the plan
 - 2026-11-28T20:26:49Z jolly-teal-zander: changed notes
 - 2026-11-28T20:28:56Z jolly-teal-zander: changed summary
+- 2026-11-28T20:30:48Z jolly-teal-zander doing → review
