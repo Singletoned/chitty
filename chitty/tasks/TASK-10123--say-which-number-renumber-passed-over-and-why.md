@@ -1,6 +1,6 @@
 ---
 title: Say which number `renumber` passed over and why
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -47,3 +47,4 @@ Renumber reports avoided numbers and their mentioning tickets on stderr, includi
 - 2026-11-28T22:57:22Z rosy-teal-badger todo → doing
 - 2026-11-28T22:59:32Z rosy-teal-badger: wrote the plan
 - 2026-11-28T23:03:28Z rosy-teal-badger: changed notes, summary
+- 2026-11-28T23:05:23Z rosy-teal-badger doing → review
