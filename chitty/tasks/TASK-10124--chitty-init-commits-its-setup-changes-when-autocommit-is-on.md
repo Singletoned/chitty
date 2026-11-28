@@ -1,6 +1,6 @@
 ---
 title: "`chitty init` commits its setup changes when `autocommit` is on"
-status: review
+status: done
 labels:
   - bug
 created: 2026-11-28
@@ -16,9 +16,9 @@ Out of scope: running `init` in a linked worktree (`TASK-10127`).
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_init_workflow.py`, based on `TestUpgradeWorkflow` (run `init` and commit first, as `test_autocommit_upgrade_precedes_add` does): with `autocommit = true`, after the managed block in `AGENTS.md` is edited and committed, `chitty init` restores the block, leaves `git status --porcelain` empty, and makes a commit with subject `chitty: upgrade repository setup`. Fails today.
-- [ ] Same file: with an uncommitted edit to `chitty.toml`, `chitty init` exits non-zero with `repository setup files have uncommitted changes` and writes and commits nothing. Fails today.
-- [ ] Regression tests in the same file: with nothing to change, `chitty init` makes no commit; with `autocommit = false`, it still leaves its changes uncommitted.
+- [x] In `tests/test_init_workflow.py`, based on `TestUpgradeWorkflow` (run `init` and commit first, as `test_autocommit_upgrade_precedes_add` does): with `autocommit = true`, after the managed block in `AGENTS.md` is edited and committed, `chitty init` restores the block, leaves `git status --porcelain` empty, and makes a commit with subject `chitty: upgrade repository setup`. Fails today.
+- [x] Same file: with an uncommitted edit to `chitty.toml`, `chitty init` exits non-zero with `repository setup files have uncommitted changes` and writes and commits nothing. Fails today.
+- [x] Regression tests in the same file: with nothing to change, `chitty init` makes no commit; with `autocommit = false`, it still leaves its changes uncommitted.
 
 ## Plan
 
@@ -27,6 +27,11 @@ Inspect the existing setup refresh and init paths, add workflow tests demonstrat
 ## Notes
 
 Before the fix, both new bug tests failed: init left AGENTS.md dirty and accepted dirty setup files. Both pass after the change.
+
+Reviewed: make check passed (1423 tests).
+1: pass - test_init_autocommits_restored_guide passes; with branch tests on merge base and PYTHONPATH set to its src, pytest fails with M AGENTS.md instead of a clean status.
+2: pass - test_init_refuses_dirty_setup_without_writing passes; the same merge-base pytest run fails because init exits 0 instead of refusing.
+3: pass - make check passes test_init_no_change_makes_no_commit and test_init_without_autocommit_leaves_changes.
 
 ## Summary
 
@@ -48,3 +53,5 @@ Init now commits setup upgrades when autocommit is enabled, under the main check
 - 2026-11-28T21:57:05Z quick-ebony-ibis: changed notes
 - 2026-11-28T22:07:50Z quick-ebony-ibis: changed summary
 - 2026-11-28T22:09:56Z quick-ebony-ibis doing → review
+- 2026-11-28T22:15:13Z kind-ochre-quail: changed notes; ticked acceptance criteria
+- 2026-11-28T22:15:13Z kind-ochre-quail review → done
