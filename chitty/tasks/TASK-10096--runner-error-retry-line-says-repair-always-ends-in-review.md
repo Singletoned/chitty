@@ -1,6 +1,6 @@
 ---
 title: Runner error retry line says repair always ends in `review`
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ Found by a Pi/Terra cold read of `TASK-10077` (2026-11-27), after it was already
 
 Suggestion origin: chitty
 
+## Summary
+
+Fixed directly on a hotfix branch (`9edd329c7` on `main`), so no ticket work is needed.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:02Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:14:01Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:14:01Z mellow-pearl-adder backlog → dropped
