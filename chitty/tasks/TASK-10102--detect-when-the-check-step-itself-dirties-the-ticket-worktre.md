@@ -1,6 +1,6 @@
 ---
 title: Detect when the check step itself dirties the ticket worktree
-status: backlog
+status: planning
 created: 2026-11-28
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: circuitry
 
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:03Z mellow-pearl-adder: changed notes
+- 2026-11-28T20:08:39Z mellow-pearl-adder backlog → planning
