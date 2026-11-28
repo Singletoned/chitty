@@ -92,6 +92,7 @@ BACKLOG_DESCRIPTION = "This ticket needs refining."
 REVIEW_FAILURE_LIMIT = 3
 PLANNING_RETURN_LIMIT = 3
 ROLE_NAMES = ("work", "review", "repair", "plan", "cold-read", "setup", "rebase")
+TICKETS_ROLE_NAMES = frozenset({"plan", "cold-read"})
 # Random IDs have eight digits with no leading zero, which `ID_RE` requires.
 RANDOM_ID_MIN = 10_000_000
 RANDOM_ID_MAX = 99_999_999
@@ -2100,7 +2101,9 @@ def guide(role: str, ticket_id: str | None = None, *, directory: Path, workflow:
     """Return prefix-independent role-specific agent guidance."""
     if role not in ROLE_NAMES:
         raise ChittyError(f"unknown role {role!r}; choose from {', '.join(ROLE_NAMES)}")
-    if workflow != "runner":
+    if workflow not in {"tickets", "runner"}:
+        raise ChittyError(f"unknown workflow {workflow!r}; choose from tickets, runner")
+    if workflow == "tickets" and role not in TICKETS_ROLE_NAMES:
         raise ChittyError(runner_required_message(f"guide {role}"))
     if ticket_id is not None and role in {"plan", "setup"}:
         raise ChittyError(f"the {role} role does not take a ticket ID")

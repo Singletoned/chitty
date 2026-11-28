@@ -1169,7 +1169,10 @@ def archive(task_id: str | None, as_json: bool) -> None:
 TICKETS_GUIDE_HELP = """Print general or role-specific instructions for coding agents.
 
 \b
-chitty guide  General agent instructions
+Examples:
+  chitty guide                    General agent instructions
+  chitty guide plan               Write or refine tickets
+  chitty guide cold-read TASK-12  Cold-read a proposed ticket
 """
 
 
