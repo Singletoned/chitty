@@ -19,3 +19,4 @@ Done on `hotfix/guide-wording`: updated `src/chitty/roles/plan.md` to tell plann
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:04Z mellow-pearl-adder: changed notes
 - 2026-11-28T13:16:29Z upbeat-quartz-gannet: changed notes
+- 2026-11-28T13:16:33Z upbeat-quartz-gannet backlog → archived
