@@ -8,9 +8,8 @@ equal jobs:
    the wrong thing, fail to verify a criterion, or write a test that passes on
    today's code.
 2. **Find ways to simplify** — places to narrow the contract, cut defensive
-   handling, or trim prose heavier than the problem (e.g. drop defensive
-   coercion of internal typed data, or replace a prose test recipe with the
-   property to check).
+   handling, or replace jargon and heavy prose (e.g. swap a prose test recipe
+   for the property to check).
 
 Read the ticket with `chitty show <ID>`. Work from Description and Acceptance
 Criteria only; skip Notes.
@@ -34,10 +33,11 @@ Report briefly:
 - **Blockers:** wrong claims about code/docs, contradictions, unverifiable or
   weak criteria, or missing decisions a reasonable worker would get wrong. Give
   file/line, why it matters, and the fix.
-- **Simplifications:** anything to cut, narrow, or defer so the ticket is
-  shorter and clearer, or `none`.
+- **Simplifications:** anything to cut, narrow, or defer, plus jargon,
+  corporate/AI filler, or dense sentences with a plain-English rewrite — or
+  `none`.
 - **Properties:** missed property tests that genuinely fit the contract, or a
   weak reason for having none, or `none`.
 
-Report only findings that genuinely change what a worker builds or make the
-ticket simpler. Say plainly if you found nothing serious.
+Report only findings that change what a worker builds or make the ticket
+simpler or clearer. Say plainly if you found nothing serious.
