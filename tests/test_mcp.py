@@ -2,13 +2,14 @@ import asyncio
 import os
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 from unittest import mock
 
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolResult
 
-from chitty.mcp import create_server
+from chitty.mcp import Status, create_server
+from chitty.model import STATUSES
 from chitty.store import repository_guide
 from tests.test_cli import CliTestCase
 
@@ -22,6 +23,40 @@ def call(name: str, **arguments: Any) -> Any:
 
 
 class TestMcp(CliTestCase):
+    def test_status_literal_matches_model(self):
+        self.assertEqual(get_args(Status), STATUSES)
+
+    def test_edit_dropped_with_summary(self):
+        call("add", title="Task", description="x")
+        edited = call("edit", id="1", status="dropped", summary="Superseded")
+        self.assertEqual(edited["status"], "dropped")
+        self.assertEqual(edited["summary"], "Superseded")
+        self.assertIn("status: dropped", (self.root / "chitty/tasks/TASK-1--task.md").read_text())
+
+    def test_edit_dropped_requires_summary_without_writing(self):
+        call("add", title="Task", description="x")
+        path = self.root / "chitty/tasks/TASK-1--task.md"
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ToolError, "dropping TASK-1 needs a --summary saying why"):
+            call("edit", id="1", status="dropped")
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_list_dropped(self):
+        call("add", title="Task", description="x")
+        call("edit", id="1", status="dropped", summary="Superseded")
+        dropped = call("list", status=["dropped"])
+        self.assertEqual(dropped, self.json("list", "-s", "dropped"))
+        self.assertEqual([task["id"] for task in dropped], ["TASK-1"])
+        self.assertEqual(call("list"), [])
+
+    def test_add_dropped_is_rejected_without_creating_file(self):
+        before = set((self.root / "chitty").rglob("*.md"))
+        with self.assertRaisesRegex(
+            ToolError, "create the ticket, then drop it with chitty edit -s dropped --summary"
+        ):
+            call("add", title="Task", description="x", status="dropped")
+        self.assertEqual(set((self.root / "chitty").rglob("*.md")), before)
+
     def test_plain_add_in_a_linked_worktree_uses_default_context(self):
         config = self.root / "chitty.toml"
         config.write_text(

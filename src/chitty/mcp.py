@@ -42,6 +42,7 @@ Status = Literal[
     "error",
     "review",
     "done",
+    "dropped",
 ]
 Priority = str
 Difficulty = Literal["low", "medium", "high"]
