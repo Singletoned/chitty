@@ -24,6 +24,10 @@ Test, in `tests/test_planning_worktrees.py`, reusing `test_main_conflict`'s setu
 
 Add fixed-state MCP conflict and no-conflict tests, verify both warning paths fail before the fix, then share response construction across edit, note and single-ticket archive. Run formatting and make check, commit, and hand off for review.
 
+## Notes
+
+Before the fix, the focused pytest run failed with KeyError: warnings independently for note and archive; the hotfix regression passed.
+
 ## History
 
 - 2026-11-25T23:30:44Z calm-ochre-quail → backlog
@@ -38,3 +42,4 @@ Add fixed-state MCP conflict and no-conflict tests, verify both warning paths fa
 - 2026-11-26T18:16:49Z brisk-bronze-adder planning → todo
 - 2026-11-28T00:42:36Z plucky-ebony-newt todo → doing
 - 2026-11-28T00:44:33Z plucky-ebony-newt: wrote the plan
+- 2026-11-28T00:44:54Z plucky-ebony-newt: changed notes
