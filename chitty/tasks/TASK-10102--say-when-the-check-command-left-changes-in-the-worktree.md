@@ -1,6 +1,6 @@
 ---
 title: Say when the check command left changes in the worktree
-status: todo
+status: doing
 labels:
   - bug
 created: 2026-11-28
@@ -35,3 +35,4 @@ Out of scope: running the check on `main` before starting tickets; letting `bloc
 - 2026-11-28T20:10:39Z mellow-pearl-adder cold-read → planning
 - 2026-11-28T20:10:41Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T20:10:41Z mellow-pearl-adder planning → todo
+- 2026-11-28T20:24:21Z jolly-teal-zander todo → doing
