@@ -1,6 +1,6 @@
 ---
 title: Land a ticket-only `task-<n>` branch after a work session
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -19,7 +19,7 @@ Out of scope: removing the branch or worktree (they now match `main`; a later cl
 
 ## Acceptance Criteria
 
-- [ ] New `tests/test_run_lands_ticket_only_branch.py`, with a fake agent built as in `tests/test_run_claims_on_branch.py` that runs `chitty edit TASK-1 -s to-plan --note "Needs a decision."` and commits nothing else: after `chitty run`, `main`'s copy of `TASK-1` (`git show main:<path>`) is `to-plan` with the note. When the fake agent also commits a non-ticket file, `main`'s copy is unchanged. Fails today.
+- [x] New `tests/test_run_lands_ticket_only_branch.py`, with a fake agent built as in `tests/test_run_claims_on_branch.py` that runs `chitty edit TASK-1 -s to-plan --note "Needs a decision."` and commits nothing else: after `chitty run`, `main`'s copy of `TASK-1` (`git show main:<path>`) is `to-plan` with the note. When the fake agent also commits a non-ticket file, `main`'s copy is unchanged. Fails today.
 
 ## Plan
 
@@ -30,6 +30,9 @@ Add runner integration tests for a ticket-only return and a branch with code, ve
 Before the fix, the new ticket-only integration test failed because main remained todo; the code-change case passed.
 
 Decided: an agent that removed its worktree skips ticket-only landing, because there is no worktree to land and existing runner behavior reports the branch status. A dirty main checkout can make land squash the ticket branch before reporting failure; the ticket status remains on the branch.
+
+Reviewed: Ticket-only work-session outcomes land as intended.
+1: pass - `make check` passed (1428 tests); on the merge base, `PYTHONPATH=<base>/src:<base> python -m pytest tests/test_run_lands_ticket_only_branch.py -q` failed the ticket-only test with main still `todo`, while the code-change case passed. The dirty-worktree test also failed before the fix as expected.
 
 ## Summary
 
@@ -46,3 +49,5 @@ Runner lands ticket-only work-session returns to planning, blocked or dropped un
 - 2026-11-28T22:44:56Z able-umber-raven: changed notes
 - 2026-11-28T22:46:57Z able-umber-raven: changed summary
 - 2026-11-28T22:48:55Z able-umber-raven doing → review
+- 2026-11-28T22:54:19Z zesty-violet-vole: changed notes; ticked acceptance criteria
+- 2026-11-28T22:54:19Z zesty-violet-vole review → done
