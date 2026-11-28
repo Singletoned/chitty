@@ -1,6 +1,6 @@
 ---
 title: Support repeatable `--ac-file` and `--ac -` in `add` and `edit`
-status: todo
+status: doing
 created: 2026-11-28
 ---
 
@@ -38,3 +38,4 @@ In `src/chitty/cli.py`:
 - 2026-11-28T19:41:14Z witty-white-ibis: changed acceptance criteria
 - 2026-11-28T19:41:14Z witty-white-ibis cold-read → planning
 - 2026-11-28T19:41:16Z witty-white-ibis planning → todo
+- 2026-11-28T20:52:37Z zesty-maroon-yellowhammer todo → doing
