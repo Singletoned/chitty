@@ -1,6 +1,6 @@
 ---
 title: Status change requires reason despite existing note
-status: backlog
+status: dropped
 created: 2026-11-28
 ---
 
@@ -12,7 +12,13 @@ Moving a ticket from doing to to-plan failed after recording the blocker in a se
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Duplicate of `TASK-10091`.
+
 ## History
 
 - 2026-11-28T13:02:04Z mellow-pearl-adder → backlog
 - 2026-11-28T13:02:04Z mellow-pearl-adder: changed notes
+- 2026-11-28T13:08:32Z mellow-pearl-adder: changed summary
+- 2026-11-28T13:08:32Z mellow-pearl-adder backlog → dropped
