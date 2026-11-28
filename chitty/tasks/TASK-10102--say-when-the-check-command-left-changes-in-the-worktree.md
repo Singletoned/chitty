@@ -33,6 +33,10 @@ Add failing tests for untracked and tracked files changed by the check and prese
 
 Before the fix, the focused tests failed for both check-created made.txt and check-modified tracked.txt with the generic message; the already-dirty regression passed.
 
+## Summary
+
+Report files changed by the review check separately from pre-existing worktree changes. Covered tracked and untracked files and verified the original dirty-worktree message; make check passed.
+
 ## History
 
 - 2026-11-28T13:02:03Z mellow-pearl-adder → backlog
@@ -46,3 +50,4 @@ Before the fix, the focused tests failed for both check-created made.txt and che
 - 2026-11-28T20:24:21Z jolly-teal-zander todo → doing
 - 2026-11-28T20:26:31Z jolly-teal-zander: wrote the plan
 - 2026-11-28T20:26:49Z jolly-teal-zander: changed notes
+- 2026-11-28T20:28:56Z jolly-teal-zander: changed summary
