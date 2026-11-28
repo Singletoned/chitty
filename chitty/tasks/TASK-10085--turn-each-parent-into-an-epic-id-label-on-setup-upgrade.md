@@ -37,6 +37,8 @@ Add property and setup-upgrade tests first and record their failures. Migrate ra
 
 Before implementation: the property test failed because parent_to_label did not exist; the current-version init test failed because parent remained TASK-1. Both were run together with pytest.
 
+After implementation: pytest tests/test_init_workflow.py passed (14 tests), including the property, current-version active/archive migration, planning regressions and rollback; make check passed (1395 tests).
+
 ## History
 
 - 2026-11-27T11:29:19Z mellow-umber-urchin → planning
@@ -49,3 +51,4 @@ Before implementation: the property test failed because parent_to_label did not 
 - 2026-11-28T01:26:09Z quick-lilac-stoat todo → doing
 - 2026-11-28T01:28:07Z quick-lilac-stoat: wrote the plan
 - 2026-11-28T01:28:37Z quick-lilac-stoat: changed notes
+- 2026-11-28T01:31:18Z quick-lilac-stoat: changed notes
