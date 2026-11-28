@@ -19,8 +19,8 @@ Otherwise it raises `ChittyError` naming the other paths or the errors, aborts, 
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_land.py`: in a `task-1` worktree whose branch only moved `TASK-1` to `to-plan` with a note, `chitty land` puts that change on `main` as one commit, after which `chitty edit TASK-1 -s planning` in the main checkout succeeds; the same holds when the branch also retitled `TASK-1` (its file renamed). Fails today.
-- [ ] Same file: on a `task-1` branch whose change also touches `TASK-2`'s file, a non-ticket file, or leaves `TASK-1`'s file with a `chitty check` error, `chitty land` exits non-zero naming the problem and `main` is unchanged; each case beside a passing `task-1` land in the same test, so the refusal comes from the guard.
+- [x] In `tests/test_land.py`: in a `task-1` worktree whose branch only moved `TASK-1` to `to-plan` with a note, `chitty land` puts that change on `main` as one commit, after which `chitty edit TASK-1 -s planning` in the main checkout succeeds; the same holds when the branch also retitled `TASK-1` (its file renamed). Fails today.
+- [x] Same file: on a `task-1` branch whose change also touches `TASK-2`'s file, a non-ticket file, or leaves `TASK-1`'s file with a `chitty check` error, `chitty land` exits non-zero naming the problem and `main` is unchanged; each case beside a passing `task-1` land in the same test, so the refusal comes from the guard.
 
 ## Plan
 
@@ -29,6 +29,10 @@ Add CLI-level landing tests for ticket branches and refusal cases, demonstrate t
 ## Notes
 
 Before the fix, the new landing tests failed because task branches were rejected; all refusal cases also reported the branch error instead of the actual problem. Decided: deleting the only ticket file -> refuse landing, because there is no current ticket to validate.
+
+## Summary
+
+Ticket-only task branches can now land after path and ticket validation; planning branches retain their existing rules. Added CLI coverage for retitles, subsequent planning edits, and refusal cases. The new tests failed against the old implementation; make check passes.
 
 ## History
 
@@ -52,3 +56,4 @@ Before the fix, the new landing tests failed because task branches were rejected
 - 2026-11-28T21:29:27Z mellow-indigo-vole todo → doing
 - 2026-11-28T21:32:29Z mellow-indigo-vole: wrote the plan
 - 2026-11-28T21:33:36Z mellow-indigo-vole: changed notes
+- 2026-11-28T21:38:06Z mellow-indigo-vole: changed summary; ticked acceptance criteria
