@@ -41,6 +41,10 @@ Add focused MCP status synchronization and dropped-status passthrough tests, ver
 
 Before the fix, all five new tests failed: the status literal differed and MCP validation rejected dropped; after correcting the add test setup, it too failed on schema validation. After the fix, all 23 MCP tests pass.
 
+## Summary
+
+Added dropped to the MCP status schema and covered synchronization, edit, list and add behavior. All five new tests failed before the fix; MCP tests and make check pass.
+
 ## History
 
 - 2026-11-22T22:12:53Z plucky-umber-wren → backlog
@@ -53,3 +57,4 @@ Before the fix, all five new tests failed: the status literal differed and MCP v
 - 2026-11-28T00:12:03Z honest-ebony-vole todo → doing
 - 2026-11-28T00:13:58Z honest-ebony-vole: wrote the plan
 - 2026-11-28T00:14:30Z honest-ebony-vole: changed notes
+- 2026-11-28T00:16:17Z honest-ebony-vole: changed summary
