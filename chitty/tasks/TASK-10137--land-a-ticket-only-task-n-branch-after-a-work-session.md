@@ -1,6 +1,6 @@
 ---
 title: Land a ticket-only `task-<n>` branch after a work session
-status: doing
+status: review
 labels:
   - bug
 depends_on:
@@ -45,3 +45,4 @@ Runner lands ticket-only work-session returns to planning, blocked or dropped un
 - 2026-11-28T22:42:25Z able-umber-raven: changed notes
 - 2026-11-28T22:44:56Z able-umber-raven: changed notes
 - 2026-11-28T22:46:57Z able-umber-raven: changed summary
+- 2026-11-28T22:48:55Z able-umber-raven doing → review
