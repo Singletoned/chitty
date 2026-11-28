@@ -1,7 +1,8 @@
 ---
 title: Tell cold readers to implement, and planners not to promote on a probe
 status: done
-parent: TASK-284
+labels:
+  - epic:TASK-284
 created: 2026-11-11
 ---
 

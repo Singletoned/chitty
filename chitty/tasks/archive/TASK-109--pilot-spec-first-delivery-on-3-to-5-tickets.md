@@ -1,6 +1,8 @@
 ---
 title: Pilot spec-first delivery on 3 to 5 tickets
 status: backlog
+labels:
+  - epic:TASK-106
 priority: high
 depends_on:
   - TASK-108
@@ -13,7 +15,6 @@ depends_on:
   - TASK-149
   - TASK-147
   - TASK-153
-parent: TASK-106
 created: 2026-11-03
 ---
 

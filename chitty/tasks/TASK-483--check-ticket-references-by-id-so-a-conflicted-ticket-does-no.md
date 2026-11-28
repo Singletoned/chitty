@@ -1,9 +1,10 @@
 ---
 title: Check ticket references by ID, so a conflicted ticket does not block edits of others
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
-parent: TASK-376
 created: 2026-11-21
 ---
 

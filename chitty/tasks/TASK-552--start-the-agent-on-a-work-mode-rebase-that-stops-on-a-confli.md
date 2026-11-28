@@ -1,7 +1,8 @@
 ---
 title: Start the agent on a work-mode rebase that stops on a conflict
 status: done
-parent: TASK-370
+labels:
+  - epic:TASK-370
 created: 2026-11-22
 ---
 

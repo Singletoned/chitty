@@ -1,11 +1,12 @@
 ---
 title: Read ticket listings from each ticket's authoritative source, not every ref's history
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
   - TASK-515
   - TASK-518
-parent: TASK-376
 created: 2026-11-20
 ---
 

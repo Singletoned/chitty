@@ -1,7 +1,8 @@
 ---
 title: Show possible duplicate tickets for each suggestion in `chitty inbox`
 status: backlog
-parent: TASK-635
+labels:
+  - epic:TASK-635
 created: 2026-11-23
 ---
 

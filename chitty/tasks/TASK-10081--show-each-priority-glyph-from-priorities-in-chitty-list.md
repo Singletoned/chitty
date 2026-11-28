@@ -1,9 +1,10 @@
 ---
 title: Show each priority glyph from `priorities` in `chitty list`
 status: done
+labels:
+  - epic:TASK-607
 depends_on:
   - TASK-633
-parent: TASK-607
 created: 2026-11-27
 moved_from: TASK-HWARM3
 ---

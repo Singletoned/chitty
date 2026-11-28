@@ -1,7 +1,8 @@
 ---
 title: Accept ticket IDs with an alphanumeric suffix
 status: done
-parent: TASK-262
+labels:
+  - epic:TASK-262
 created: 2026-11-11
 ---
 

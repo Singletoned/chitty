@@ -1,7 +1,8 @@
 ---
 title: Make the order of `chitty run` jobs configurable
 status: done
-parent: TASK-259
+labels:
+  - epic:TASK-259
 created: 2026-11-11
 ---
 

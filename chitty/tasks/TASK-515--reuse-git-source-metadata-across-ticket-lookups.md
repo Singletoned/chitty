@@ -1,7 +1,8 @@
 ---
 title: Reuse Git source metadata across ticket lookups
 status: done
-parent: TASK-480
+labels:
+  - epic:TASK-480
 created: 2026-11-21
 ---
 

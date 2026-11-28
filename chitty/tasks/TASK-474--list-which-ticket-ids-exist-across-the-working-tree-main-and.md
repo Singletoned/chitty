@@ -1,11 +1,12 @@
 ---
 title: List which ticket IDs exist across the working tree, `main` and ticket branches
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-377
   - TASK-380
   - TASK-396
-parent: TASK-376
 created: 2026-11-20
 ---
 

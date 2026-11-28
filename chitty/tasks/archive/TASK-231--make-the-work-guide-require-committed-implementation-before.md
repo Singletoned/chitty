@@ -1,8 +1,9 @@
 ---
 title: Make the work guide require committed implementation before review
 status: backlog
+labels:
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-08
 ---
 

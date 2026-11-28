@@ -1,9 +1,10 @@
 ---
 title: Describe the conflict when `chitty show` reads a conflicted ticket
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-378
-parent: TASK-376
 created: 2026-11-20
 ---
 

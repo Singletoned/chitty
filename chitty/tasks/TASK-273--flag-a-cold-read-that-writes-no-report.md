@@ -1,10 +1,11 @@
 ---
 title: Flag a cold read that writes no report
 status: backlog
+labels:
+  - epic:TASK-259
 depends_on:
   - TASK-272
   - TASK-289
-parent: TASK-259
 created: 2026-11-11
 ---
 

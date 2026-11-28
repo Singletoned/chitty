@@ -1,10 +1,11 @@
 ---
 title: Make print-mode Pi the default agent in this repository
 status: done
+labels:
+  - epic:TASK-275
 owner: human
 depends_on:
   - TASK-277
-parent: TASK-275
 created: 2026-11-11
 ---
 

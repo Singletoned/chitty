@@ -1,9 +1,10 @@
 ---
 title: Give a `BACKLOG-` ticket a sequential ID when it leaves `backlog`
 status: backlog
+labels:
+  - epic:TASK-262
 depends_on:
   - TASK-264
-parent: TASK-262
 created: 2026-11-11
 ---
 

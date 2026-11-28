@@ -1,9 +1,10 @@
 ---
 title: Add `chitty edit --question TEXT` and `--answer N TEXT`
 status: backlog
+labels:
+  - epic:TASK-621
 depends_on:
   - TASK-629
-parent: TASK-621
 created: 2026-11-23
 ---
 

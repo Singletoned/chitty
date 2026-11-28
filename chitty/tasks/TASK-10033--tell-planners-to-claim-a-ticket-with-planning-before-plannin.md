@@ -3,10 +3,10 @@ title: Tell planners to claim a ticket with `planning` before planning it on a b
 status: done
 labels:
   - untestable
+  - epic:TASK-10026
 owner: human
 depends_on:
   - TASK-10032
-parent: TASK-10026
 created: 2026-11-25
 moved_from: TASK-WWNDDM
 ---

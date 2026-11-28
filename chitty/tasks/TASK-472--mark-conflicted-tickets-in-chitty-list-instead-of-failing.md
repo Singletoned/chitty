@@ -3,8 +3,8 @@ title: Mark conflicted tickets in `chitty list` instead of failing
 status: done
 labels:
   - bug
+  - epic:TASK-376
 priority: high
-parent: TASK-376
 created: 2026-11-20
 ---
 

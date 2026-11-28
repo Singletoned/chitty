@@ -1,9 +1,10 @@
 ---
 title: Check saved worktree work round-trips with a property
 status: done
+labels:
+  - epic:TASK-370
 depends_on:
   - TASK-534
-parent: TASK-370
 created: 2026-11-22
 ---
 

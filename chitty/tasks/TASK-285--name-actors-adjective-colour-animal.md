@@ -1,7 +1,8 @@
 ---
 title: Name actors adjective-colour-animal
 status: done
-parent: TASK-283
+labels:
+  - epic:TASK-283
 created: 2026-11-11
 ---
 

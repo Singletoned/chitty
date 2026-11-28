@@ -3,8 +3,8 @@ title: Write one-ticket commands to the current branch's copy on every branch ex
 status: done
 labels:
   - bug
+  - epic:TASK-602
 priority: high
-parent: TASK-602
 created: 2026-11-25
 moved_from: TASK-YCGMCS
 ---

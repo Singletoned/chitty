@@ -1,10 +1,11 @@
 ---
 title: Test that review-mode `setup` and landing failures are recorded on the ticket branch
 status: done
+labels:
+  - epic:TASK-376
 priority: high
 depends_on:
   - TASK-382
-parent: TASK-376
 created: 2026-11-19
 ---
 

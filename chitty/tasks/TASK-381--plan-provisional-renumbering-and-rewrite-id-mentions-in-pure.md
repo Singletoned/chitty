@@ -1,9 +1,10 @@
 ---
 title: Plan provisional renumbering and rewrite ID mentions in pure functions
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-380
-parent: TASK-376
 created: 2026-11-18
 ---
 

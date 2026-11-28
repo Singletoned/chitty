@@ -1,10 +1,11 @@
 ---
 title: Build the pipeline stages the pilot justifies
 status: backlog
+labels:
+  - epic:TASK-106
 priority: medium
 depends_on:
   - TASK-109
-parent: TASK-106
 created: 2026-11-03
 ---
 

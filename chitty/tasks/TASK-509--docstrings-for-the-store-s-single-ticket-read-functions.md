@@ -3,8 +3,8 @@ title: Docstrings for the store's single-ticket read functions
 status: done
 labels:
   - untestable
+  - epic:TASK-376
 owner: nimble-umber-adder
-parent: TASK-376
 created: 2026-11-21
 ---
 

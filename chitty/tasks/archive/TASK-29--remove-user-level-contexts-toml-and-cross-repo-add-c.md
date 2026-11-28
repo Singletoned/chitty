@@ -3,9 +3,9 @@ title: Remove user-level contexts.toml and cross-repo add -c
 status: done
 labels:
   - cli,config
+  - epic:TASK-25
 depends_on:
   - TASK-28
-parent: TASK-25
 created: 2026-10-27
 ---
 

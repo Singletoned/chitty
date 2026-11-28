@@ -1,13 +1,14 @@
 ---
 title: Apply provisional renumbering as one store transaction
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-391
   - TASK-507
   - TASK-519
   - TASK-520
   - TASK-544
-parent: TASK-391
 created: 2026-11-21
 ---
 

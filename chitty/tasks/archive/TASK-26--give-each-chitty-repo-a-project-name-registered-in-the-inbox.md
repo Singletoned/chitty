@@ -3,9 +3,9 @@ title: Give each chitty repo a project name registered in the inbox
 status: done
 labels:
   - config
+  - epic:TASK-25
 depends_on:
   - TASK-24
-parent: TASK-25
 created: 2026-10-27
 ---
 

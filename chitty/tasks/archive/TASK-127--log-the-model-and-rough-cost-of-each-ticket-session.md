@@ -1,6 +1,8 @@
 ---
 title: Log the model and rough cost of each ticket session
 status: done
+labels:
+  - epic:TASK-106
 priority: high
 depends_on:
   - TASK-126
@@ -8,7 +10,6 @@ depends_on:
   - TASK-132
   - TASK-147
   - TASK-153
-parent: TASK-106
 created: 2026-11-03
 ---
 

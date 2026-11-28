@@ -1,11 +1,12 @@
 ---
 title: Write session usage from the Pi extension
 status: done
+labels:
+  - epic:TASK-106
 priority: high
 depends_on:
   - TASK-129
   - TASK-134
-parent: TASK-106
 created: 2026-11-03
 ---
 

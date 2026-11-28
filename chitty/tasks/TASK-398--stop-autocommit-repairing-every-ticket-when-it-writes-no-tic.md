@@ -3,7 +3,7 @@ title: Stop autocommit repairing every ticket when it writes no ticket file
 status: done
 labels:
   - bug
-parent: TASK-376
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

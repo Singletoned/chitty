@@ -1,9 +1,10 @@
 ---
 title: Remove `Edit.skip_current_version` and `allow_stale`, and refuse remote-only review handoffs early
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-385
-parent: TASK-376
 created: 2026-11-23
 ---
 

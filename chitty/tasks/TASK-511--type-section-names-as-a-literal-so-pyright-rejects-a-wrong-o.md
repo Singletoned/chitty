@@ -1,7 +1,8 @@
 ---
 title: Type section names as a `Literal`, so pyright rejects a wrong one
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 

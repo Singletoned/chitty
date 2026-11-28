@@ -1,8 +1,9 @@
 ---
 title: Add only the target workflow's settings when `chitty init` upgrades a config
 status: done
+labels:
+  - epic:TASK-331
 priority: high
-parent: TASK-331
 created: 2026-11-24
 ---
 

@@ -1,7 +1,8 @@
 ---
 title: Number new tickets from the current prefix only
 status: done
-parent: TASK-10053
+labels:
+  - epic:TASK-10053
 created: 2026-11-26
 moved_from: TASK-GNSWY6
 ---

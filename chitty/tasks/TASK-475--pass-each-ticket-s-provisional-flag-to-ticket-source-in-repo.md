@@ -1,9 +1,10 @@
 ---
 title: Pass each ticket's `provisional` flag to `ticket_source` in `Repo.source_copy`
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-476
-parent: TASK-376
 created: 2026-11-20
 ---
 

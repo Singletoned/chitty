@@ -3,9 +3,9 @@ title: Rebase a `doing` ticket's worktree onto `main` before setup in work runs
 status: done
 labels:
   - needs-minor
+  - epic:TASK-370
 depends_on:
   - TASK-370
-parent: TASK-370
 created: 2026-11-22
 ---
 

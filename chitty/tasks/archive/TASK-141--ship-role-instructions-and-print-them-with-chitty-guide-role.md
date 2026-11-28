@@ -1,10 +1,11 @@
 ---
 title: Ship role instructions and print them with `chitty guide <role>`
 status: done
+labels:
+  - epic:TASK-140
 priority: high
 depends_on:
   - TASK-126
-parent: TASK-140
 created: 2026-11-04
 ---
 

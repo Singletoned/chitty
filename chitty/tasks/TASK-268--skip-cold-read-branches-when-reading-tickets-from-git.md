@@ -1,7 +1,8 @@
 ---
 title: Skip `cold-read/*` branches when reading tickets from Git
 status: done
-parent: TASK-259
+labels:
+  - epic:TASK-259
 created: 2026-11-11
 ---
 

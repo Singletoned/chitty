@@ -3,8 +3,8 @@ title: Decide the rules for configurable statuses
 status: backlog
 labels:
   - untestable
+  - epic:TASK-607
 owner: untestable
-parent: TASK-607
 created: 2026-11-23
 ---
 

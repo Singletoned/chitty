@@ -1,8 +1,9 @@
 ---
 title: Refresh repository setup at the start of `chitty run`
 status: done
+labels:
+  - epic:TASK-106
 priority: high
-parent: TASK-106
 created: 2026-11-03
 ---
 

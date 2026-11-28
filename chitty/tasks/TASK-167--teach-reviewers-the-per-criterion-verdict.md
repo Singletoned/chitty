@@ -1,12 +1,13 @@
 ---
 title: Teach reviewers the per-criterion verdict
 status: done
+labels:
+  - epic:TASK-106
 priority: medium
 depends_on:
   - TASK-166
   - TASK-142
   - TASK-151
-parent: TASK-106
 created: 2026-11-04
 ---
 

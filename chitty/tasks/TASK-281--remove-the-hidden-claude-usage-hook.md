@@ -1,9 +1,10 @@
 ---
 title: Remove the hidden `claude-usage-hook`
 status: backlog
+labels:
+  - epic:TASK-275
 depends_on:
   - TASK-277
-parent: TASK-275
 created: 2026-11-11
 ---
 

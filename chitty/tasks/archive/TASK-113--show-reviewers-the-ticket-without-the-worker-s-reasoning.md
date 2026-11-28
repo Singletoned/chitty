@@ -1,8 +1,9 @@
 ---
 title: Show reviewers the ticket without the worker's reasoning
 status: backlog
+labels:
+  - epic:TASK-106
 priority: medium
-parent: TASK-106
 created: 2026-11-03
 ---
 

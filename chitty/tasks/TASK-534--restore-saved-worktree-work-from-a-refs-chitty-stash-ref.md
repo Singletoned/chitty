@@ -1,9 +1,10 @@
 ---
 title: Restore saved worktree work from a `refs/chitty/stash` ref
 status: done
+labels:
+  - epic:TASK-370
 depends_on:
   - TASK-524
-parent: TASK-370
 created: 2026-11-22
 ---
 

@@ -1,10 +1,11 @@
 ---
 title: Include `## Questions` in `as_dict` and check parsing with a property test
 status: done
+labels:
+  - epic:TASK-621
 depends_on:
   - TASK-629
   - TASK-10035
-parent: TASK-621
 created: 2026-11-23
 ---
 

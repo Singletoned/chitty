@@ -3,11 +3,11 @@ title: Rewrite the plan docs and `AGENTS.md` for one authoritative ticket copy
 status: backlog
 labels:
   - untestable
+  - epic:TASK-376
 owner: untestable
 depends_on:
   - TASK-385
   - TASK-397
-parent: TASK-376
 created: 2026-11-18
 ---
 

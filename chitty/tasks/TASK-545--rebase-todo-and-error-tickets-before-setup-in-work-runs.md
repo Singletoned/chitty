@@ -1,10 +1,11 @@
 ---
 title: Rebase `todo` and `error` tickets before setup in work runs
 status: done
+labels:
+  - epic:TASK-370
 depends_on:
   - TASK-370
   - TASK-546
-parent: TASK-370
 created: 2026-11-22
 ---
 

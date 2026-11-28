@@ -3,7 +3,7 @@ title: Add an `old_prefixes` setting to contexts
 status: done
 labels:
   - needs-minor
-parent: TASK-10053
+  - epic:TASK-10053
 created: 2026-11-26
 moved_from: TASK-MQ87S9
 ---

@@ -1,7 +1,8 @@
 ---
 title: Add a validated `priorities` list setting to `chitty.toml`
 status: done
-parent: TASK-607
+labels:
+  - epic:TASK-607
 created: 2026-11-23
 ---
 

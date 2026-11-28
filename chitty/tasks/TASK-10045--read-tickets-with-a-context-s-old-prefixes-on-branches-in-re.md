@@ -1,9 +1,10 @@
 ---
 title: Read tickets with a context's old prefixes on branches, in references and in branch cleanup
 status: done
+labels:
+  - epic:TASK-10053
 depends_on:
   - TASK-10048
-parent: TASK-10053
 created: 2026-11-26
 moved_from: TASK-GK7GSE
 ---

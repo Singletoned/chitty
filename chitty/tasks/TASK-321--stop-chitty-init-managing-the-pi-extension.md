@@ -3,9 +3,9 @@ title: Stop chitty init managing the Pi extension
 status: done
 labels:
   - needs-minor
+  - epic:TASK-275
 depends_on:
   - TASK-329
-parent: TASK-275
 created: 2026-11-13
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Remove local ticket branches that `main` already contains
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-396
-parent: TASK-376
 created: 2026-11-18
 ---
 

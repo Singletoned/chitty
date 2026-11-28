@@ -1,7 +1,8 @@
 ---
 title: Edit existing tickets in planning worktrees
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 

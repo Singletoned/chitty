@@ -1,11 +1,12 @@
 ---
 title: Report saved work that cannot be restored after the work-mode rebase
 status: done
+labels:
+  - epic:TASK-370
 depends_on:
   - TASK-370
   - TASK-541
   - TASK-552
-parent: TASK-370
 created: 2026-11-21
 ---
 

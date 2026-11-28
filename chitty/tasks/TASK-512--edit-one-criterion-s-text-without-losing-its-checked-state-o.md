@@ -1,7 +1,8 @@
 ---
 title: Edit one criterion's text without losing its checked state or the other items' formatting
 status: done
-parent: TASK-376
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 

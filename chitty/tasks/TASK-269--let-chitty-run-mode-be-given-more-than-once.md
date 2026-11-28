@@ -1,7 +1,8 @@
 ---
 title: Let `chitty run --mode` be given more than once
 status: done
-parent: TASK-259
+labels:
+  - epic:TASK-259
 created: 2026-11-11
 ---
 

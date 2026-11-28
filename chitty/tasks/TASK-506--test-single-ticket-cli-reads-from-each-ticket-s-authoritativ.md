@@ -1,10 +1,11 @@
 ---
 title: Test single-ticket CLI reads from each ticket's authoritative source
 status: done
+labels:
+  - epic:TASK-376
 priority: high
 depends_on:
   - TASK-378
-parent: TASK-376
 created: 2026-11-21
 ---
 

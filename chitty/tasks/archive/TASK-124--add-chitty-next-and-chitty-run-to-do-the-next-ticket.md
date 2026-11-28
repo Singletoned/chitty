@@ -1,10 +1,11 @@
 ---
 title: Add `chitty next` and `chitty run` to do the next ticket
 status: done
+labels:
+  - epic:TASK-106
 priority: high
 depends_on:
   - TASK-123
-parent: TASK-106
 created: 2026-11-03
 ---
 

@@ -3,10 +3,10 @@ title: Move `planning` tickets to `to-plan` when repository setup upgrades
 status: done
 labels:
   - needs-minor
+  - epic:TASK-10026
 depends_on:
   - TASK-10032
   - TASK-10029
-parent: TASK-10026
 created: 2026-11-25
 moved_from: TASK-QZ7SD8
 ---

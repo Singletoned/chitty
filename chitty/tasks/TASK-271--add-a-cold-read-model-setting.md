@@ -1,9 +1,10 @@
 ---
 title: Add a `cold_read_model` setting
 status: backlog
+labels:
+  - epic:TASK-259
 depends_on:
   - TASK-272
-parent: TASK-259
 created: 2026-11-11
 ---
 

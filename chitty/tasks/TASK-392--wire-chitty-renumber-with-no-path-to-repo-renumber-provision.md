@@ -1,11 +1,12 @@
 ---
 title: Wire `chitty renumber` with no path to `Repo.renumber_provisional`
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-517
   - TASK-542
   - TASK-543
-parent: TASK-376
 created: 2026-11-18
 ---
 

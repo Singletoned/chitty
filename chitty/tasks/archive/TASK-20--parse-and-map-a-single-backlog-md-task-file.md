@@ -3,7 +3,7 @@ title: Parse and map a single Backlog.md task file
 status: done
 labels:
   - import
-parent: TASK-19
+  - epic:TASK-19
 created: 2026-10-27
 ---
 

@@ -1,10 +1,11 @@
 ---
 title: Refuse renumbering when an untouched disk ticket links to an old ID
 status: done
+labels:
+  - epic:TASK-391
 depends_on:
   - TASK-391
   - TASK-526
-parent: TASK-391
 created: 2026-11-21
 ---
 

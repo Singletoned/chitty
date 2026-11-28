@@ -3,10 +3,10 @@ title: Escape lone literal asterisks in `chitty suggest` descriptions
 status: done
 labels:
   - bug
+  - epic:TASK-348
 priority: high
 depends_on:
   - TASK-529
-parent: TASK-348
 created: 2026-11-21
 ---
 

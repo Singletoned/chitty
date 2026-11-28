@@ -3,10 +3,10 @@ title: Refuse unconfigured priority names on write and report them in `chitty ch
 status: done
 labels:
   - needs-minor
+  - epic:TASK-607
 depends_on:
   - TASK-10037
   - TASK-10039
-parent: TASK-607
 created: 2026-11-26
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Accept `difficulty` in the MCP add and edit tools, and draw it in ticket strategies
 status: done
+labels:
+  - epic:TASK-308
 depends_on:
   - TASK-311
-parent: TASK-308
 created: 2026-11-26
 moved_from: TASK-KEGB2N
 ---

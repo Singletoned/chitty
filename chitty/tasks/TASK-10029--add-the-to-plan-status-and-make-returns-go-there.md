@@ -3,7 +3,7 @@ title: Add the `to-plan` status and make returns go there
 status: done
 labels:
   - needs-minor
-parent: TASK-10026
+  - epic:TASK-10026
 created: 2026-11-25
 moved_from: TASK-B7CQGM
 ---

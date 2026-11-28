@@ -1,8 +1,9 @@
 ---
 title: Require cold reads to use the intended lower-capability worker model
 status: backlog
+labels:
+  - epic:TASK-106
 priority: medium
-parent: TASK-106
 created: 2026-11-09
 ---
 

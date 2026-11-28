@@ -1,9 +1,10 @@
 ---
 title: Refuse writes to a ticket another actor is planning
 status: done
+labels:
+  - epic:TASK-10026
 depends_on:
   - TASK-10029
-parent: TASK-10026
 created: 2026-11-25
 moved_from: TASK-SYR88D
 ---

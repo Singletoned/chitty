@@ -1,9 +1,10 @@
 ---
 title: Split a leading emoji off each `priorities` entry as its glyph
 status: done
+labels:
+  - epic:TASK-607
 depends_on:
   - TASK-632
-parent: TASK-607
 created: 2026-11-23
 ---
 

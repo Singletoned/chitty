@@ -1,7 +1,8 @@
 ---
 title: Prepare the files of a provisional renumbering in memory
 status: done
-parent: TASK-391
+labels:
+  - epic:TASK-391
 created: 2026-11-22
 ---
 

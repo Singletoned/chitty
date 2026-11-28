@@ -1,12 +1,13 @@
 ---
 title: Trial cheaper models for tickets
 status: todo
+labels:
+  - epic:TASK-106
 priority: high
 owner: human
 depends_on:
   - TASK-149
   - TASK-186
-parent: TASK-106
 created: 2026-11-04
 ---
 

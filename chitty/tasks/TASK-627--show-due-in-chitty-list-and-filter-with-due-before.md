@@ -1,9 +1,10 @@
 ---
 title: Show `due` in `chitty list` and filter with `--due-before`
 status: backlog
+labels:
+  - epic:TASK-619
 depends_on:
   - TASK-628
-parent: TASK-619
 created: 2026-11-23
 ---
 

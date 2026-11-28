@@ -1,9 +1,10 @@
 ---
 title: Property-test `ticket_source` choosing among candidates (rules 4 and 6)
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-377
-parent: TASK-376
 created: 2026-11-18
 ---
 

@@ -1,10 +1,11 @@
 ---
 title: Run agents through a configured `agent_command`
 status: done
+labels:
+  - epic:TASK-106
 priority: high
 depends_on:
   - TASK-126
-parent: TASK-106
 created: 2026-11-04
 ---
 

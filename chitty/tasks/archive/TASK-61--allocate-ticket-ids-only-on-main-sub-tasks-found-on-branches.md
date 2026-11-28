@@ -1,7 +1,8 @@
 ---
 title: Allocate ticket IDs only on main; sub-tasks found on branches go through the inbox
 status: backlog
-parent: TASK-58
+labels:
+  - epic:TASK-58
 created: 2026-10-29
 ---
 

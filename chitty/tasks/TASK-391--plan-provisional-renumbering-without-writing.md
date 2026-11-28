@@ -1,11 +1,12 @@
 ---
 title: Plan provisional renumbering without writing
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-381
   - TASK-389
   - TASK-378
-parent: TASK-376
 created: 2026-11-18
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: Test `Repo.source_copy` from a ticket worktree, another branch and outside Git
 status: done
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-476
-parent: TASK-376
 created: 2026-11-20
 ---
 

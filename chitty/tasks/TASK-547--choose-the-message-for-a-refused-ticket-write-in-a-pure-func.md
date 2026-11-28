@@ -1,7 +1,8 @@
 ---
 title: Choose the message for a refused ticket write in a pure function
 status: done
-parent: TASK-385
+labels:
+  - epic:TASK-385
 created: 2026-11-22
 ---
 

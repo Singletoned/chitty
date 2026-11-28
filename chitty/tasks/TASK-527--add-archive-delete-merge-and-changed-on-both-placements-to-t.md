@@ -1,9 +1,10 @@
 ---
 title: Add archive, delete, merge and changed-on-both placements to the ticket-read matrix
 status: done
+labels:
+  - epic:TASK-393
 depends_on:
   - TASK-393
-parent: TASK-393
 created: 2026-11-21
 ---
 

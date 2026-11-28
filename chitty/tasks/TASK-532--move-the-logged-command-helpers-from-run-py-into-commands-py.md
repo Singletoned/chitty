@@ -1,7 +1,8 @@
 ---
 title: Move the logged-command helpers from `run.py` into `commands.py`
 status: done
-parent: TASK-343
+labels:
+  - epic:TASK-343
 created: 2026-11-21
 ---
 

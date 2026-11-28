@@ -3,7 +3,7 @@ title: Stop `git._read_blobs` hanging on a few thousand objects
 status: done
 labels:
   - bug
-parent: TASK-376
+  - epic:TASK-376
 created: 2026-11-18
 ---
 

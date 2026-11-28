@@ -1,10 +1,11 @@
 ---
 title: Guide agents to work in branches in `.worktrees/`
 status: done
+labels:
+  - epic:TASK-58
 priority: high
 depends_on:
   - TASK-84
-parent: TASK-58
 created: 2026-11-01
 ---
 

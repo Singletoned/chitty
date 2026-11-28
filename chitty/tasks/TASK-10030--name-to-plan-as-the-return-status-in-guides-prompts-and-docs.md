@@ -3,10 +3,10 @@ title: Name `to-plan` as the return status in guides, prompts and docs
 status: done
 labels:
   - untestable
+  - epic:TASK-10026
 owner: human
 depends_on:
   - TASK-10029
-parent: TASK-10026
 created: 2026-11-25
 moved_from: TASK-MHMNG8
 ---

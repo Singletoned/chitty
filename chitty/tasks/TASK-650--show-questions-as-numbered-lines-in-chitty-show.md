@@ -1,11 +1,12 @@
 ---
 title: Show `## Questions` as numbered lines in `chitty show`
 status: done
+labels:
+  - epic:TASK-621
 depends_on:
   - TASK-649
   - TASK-629
   - TASK-10035
-parent: TASK-621
 created: 2026-11-23
 ---
 
