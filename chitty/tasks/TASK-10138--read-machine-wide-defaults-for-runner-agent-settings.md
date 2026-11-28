@@ -1,0 +1,35 @@
+---
+title: Read machine-wide defaults for runner agent settings
+status: todo
+labels:
+  - needs-minor
+created: 2026-11-28
+moved_from: TASK-FX99H2
+---
+
+## Description
+
+Decided with the person, 2026-11-28: one machine-wide file holds the runner settings that depend on the machine's agent tools, so a new project does not copy them from another `chitty.toml`. In sump, switching to the runner meant copying `agent_command`, the models and `[agent_commands]` by hand from another project.
+
+Change, in `src/chitty/config.py`:
+
+- New file `$XDG_CONFIG_HOME/chitty/config.toml` (default `~/.config/chitty/config.toml`), path found like `user_contexts_path()`. A new pydantic model `MachineConfig` with `extra="forbid"` (as `UserContexts` does) reads it, with optional `agent_command`, `work_model`, `review_model`, `rebase_model` (non-blank strings) and `agent_commands` (a table of non-blank names to non-blank commands). Unknown keys, blank values or invalid TOML raise `ChittyError` naming the file. It does not go through `_remove_unknown_configuration_keys`.
+- `load_repo_config` fills the repository's raw settings before `RepoConfig` validation: each of the four settings the repository does not set comes from the file, and so does each `[agent_commands]` name the repository does not define. A repository value always wins; with no file, nothing changes.
+- `chitty init` keeps writing and validating the repository's own text only, so machine values are never copied into a repository.
+- `setup`, `check` and every other setting stay per repository only.
+
+Document the file in `docs/plan/config.md` and the README.
+
+## Acceptance Criteria
+
+- [ ] Property in a new `tests/test_property_user_config.py` (Hypothesis, `RepoTestCase`): for drawn repository and machine-wide values of the five settings, each set or unset, and drawn `[agent_commands]` names on each side, the loaded `RepoConfig` has the repository value where it sets one, else the machine-wide value, else today's default; `agent_commands` is the machine-wide table updated by the repository's. Each example rewrites or deletes both `chitty.toml` and the machine-wide file. Fails today.
+- [ ] Same file: a machine-wide file with an unknown key (for example `check = "x"`) or invalid TOML makes `chitty list` exit non-zero with an error naming the file.
+
+## History
+
+- 2026-11-28T21:20:00Z mellow-pearl-adder → cold-read
+- 2026-11-28T21:20:02Z mellow-pearl-adder: changed acceptance criteria
+- 2026-11-28T21:22:15Z mellow-pearl-adder cold-read → planning
+- 2026-11-28T21:22:17Z mellow-pearl-adder: changed description, acceptance criteria
+- 2026-11-28T21:22:19Z mellow-pearl-adder planning → todo
+- 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-FX99H2
