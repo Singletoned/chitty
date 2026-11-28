@@ -22,6 +22,10 @@ Update the `renumber` help text and the MCP parameter description to say ID or p
 - [ ] In `tests/test_renumber.py`, using `SharedIdFixture`: `chitty renumber <shared ID>` exits non-zero with `is used by more than one file`, and an unknown ID such as `TASK-999` exits non-zero with exactly `no task TASK-999`; neither changes any file.
 - [ ] Regression tests: the path cases in `tests/test_renumber.py` (including the `not a task file in a context` errors) and `tests/test_renumber_provisional.py` pass; update only the help-text assertion in `tests/test_renumber.py` to the new wording.
 
+## Plan
+
+Resolve ID-shaped targets against active and archived context files in the store, retaining path behavior otherwise; route CLI and MCP through it and test equivalent renumbering and refusal cases.
+
 ## History
 
 - 2026-11-28T19:43:35Z mellow-pearl-adder → cold-read
@@ -31,3 +35,4 @@ Update the `renumber` help text and the MCP parameter description to say ID or p
 - 2026-11-28T19:44:44Z mellow-pearl-adder planning → todo
 - 2026-11-28T19:45:14Z mellow-pearl-adder: renumbered from TASK-MJRB5A
 - 2026-11-28T23:28:42Z tidy-ginger-adder todo → doing
+- 2026-11-28T23:30:50Z tidy-ginger-adder: wrote the plan
