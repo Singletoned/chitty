@@ -26,6 +26,10 @@ Out of scope: `task-<n>` branches and `main` (unchanged); showing other branches
 - [ ] In `tests/test_planning_worktrees.py`, on the `plan/one` worktree after `chitty edit TASK-1 -s planning --title "Draft title"`: `chitty list --all --json` gives `TASK-1` that title and status; `chitty check` output has no `skipped: read from main`; and moving `TASK-2` (description naming `TASK-1`) to `todo` prints `TASK-1 planning Draft title`.
 - [ ] In `tests/test_planning_worktrees.py`, on the `plan/one` worktree with two provisional tickets A and B, where A's description names B: `chitty renumber <A path>` then `chitty renumber <B path>` leaves A's description naming B's new number. Regression tests: the rest of `tests/test_planning_worktrees.py` and `tests/test_fix_sources.py` pass unchanged.
 
+## Plan
+
+Add failing property and worktree regression tests for planning-branch source selection, then pass an explicit planning flag to ticket_source when a working copy exists. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
@@ -38,3 +42,4 @@ Out of scope: `task-<n>` branches and `main` (unchanged); showing other branches
 - 2026-11-28T19:40:24Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T19:40:24Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:05:25Z daring-zinc-urchin todo → doing
+- 2026-11-28T20:07:28Z daring-zinc-urchin: wrote the plan
