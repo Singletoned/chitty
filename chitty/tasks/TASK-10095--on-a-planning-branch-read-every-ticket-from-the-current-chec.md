@@ -30,6 +30,10 @@ Out of scope: `task-<n>` branches and `main` (unchanged); showing other branches
 
 Add failing property and worktree regression tests for planning-branch source selection, then pass an explicit planning flag to ticket_source when a working copy exists. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+Before the fix, all three new tests failed: planning keyword unsupported, list returned the main title, and renumbered tickets were missing from list.
+
 ## History
 
 - 2026-11-28T13:02:02Z mellow-pearl-adder → backlog
@@ -43,3 +47,4 @@ Add failing property and worktree regression tests for planning-branch source se
 - 2026-11-28T19:40:24Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:05:25Z daring-zinc-urchin todo → doing
 - 2026-11-28T20:07:28Z daring-zinc-urchin: wrote the plan
+- 2026-11-28T20:08:01Z daring-zinc-urchin: changed notes
