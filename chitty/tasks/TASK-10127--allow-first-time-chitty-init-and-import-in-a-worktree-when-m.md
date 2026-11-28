@@ -22,13 +22,21 @@ Out of scope: worktrees when `main` already has a config (unchanged: setup belon
 
 ## Acceptance Criteria
 
-- [ ] New tests in `tests/test_init_workflow.py`, using `CliTestCase` (`tests/test_cli.py`) with its `chitty.toml` deleted before the first commit on `main`: `chitty init` in a linked `plan/setup` worktree exits 0, writes `chitty.toml` and the guide files there with no `main_branch = "plan/setup"` line, and the main checkout gains no files. After a `chitty.toml` is committed on `main`, `chitty init` in a new linked worktree still refuses with `cannot run in linked worktree`. Both fail today.
-- [ ] New test in `tests/test_import_backlog.py`, using `CliTestCase` in the same set-up: after `chitty init` and a commit in the worktree, `chitty import backlog-md` there converts a `backlog/` ticket instead of failing with `no Chitty configuration in <main checkout>`. Fails today.
-- [ ] Regression tests: `tests/test_init_workflow.py`, `tests/test_import_backlog.py` and `tests/test_planning_worktrees.py` pass.
+- [x] New tests in `tests/test_init_workflow.py`, using `CliTestCase` (`tests/test_cli.py`) with its `chitty.toml` deleted before the first commit on `main`: `chitty init` in a linked `plan/setup` worktree exits 0, writes `chitty.toml` and the guide files there with no `main_branch = "plan/setup"` line, and the main checkout gains no files. After a `chitty.toml` is committed on `main`, `chitty init` in a new linked worktree still refuses with `cannot run in linked worktree`. Both fail today.
+- [x] New test in `tests/test_import_backlog.py`, using `CliTestCase` in the same set-up: after `chitty init` and a commit in the worktree, `chitty import backlog-md` there converts a `backlog/` ticket instead of failing with `no Chitty configuration in <main checkout>`. Fails today.
+- [x] Regression tests: `tests/test_init_workflow.py`, `tests/test_import_backlog.py` and `tests/test_planning_worktrees.py` pass.
 
 ## Plan
 
 Add linked-worktree CLI regression tests for first-time setup, configured-main refusal and backlog import; confirm the new bug tests fail before changing setup and main-branch configuration lookup. Then format, run the requested regression tests and full checks, and commit.
+
+## Notes
+
+Before the fix both new workflow tests failed at init with cannot run in linked worktree; after the init change alone, the import test failed with no Chitty configuration in the main checkout. Both pass with the complete fix.
+
+## Summary
+
+First-time init now works in a linked worktree only when the main checkout has no Chitty config, records the main checkout branch, and uses the worktree config for import in that case. Verified the requested regression suites and make check (1413 passed).
 
 ## History
 
@@ -42,3 +50,4 @@ Add linked-worktree CLI regression tests for first-time setup, configured-main r
 - 2026-11-28T20:25:13Z mellow-pearl-adder planning → todo
 - 2026-11-28T20:37:41Z tidy-teal-urchin todo → doing
 - 2026-11-28T20:39:46Z tidy-teal-urchin: wrote the plan
+- 2026-11-28T20:43:08Z tidy-teal-urchin: changed notes, summary; ticked acceptance criteria
