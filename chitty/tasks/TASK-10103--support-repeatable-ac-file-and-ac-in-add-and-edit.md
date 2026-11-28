@@ -1,6 +1,6 @@
 ---
 title: Support repeatable `--ac-file` and `--ac -` in `add` and `edit`
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -54,3 +54,4 @@ Added repeatable acceptance-criterion files and bare stdin to add and edit, with
 - 2026-11-28T20:55:10Z zesty-maroon-yellowhammer: wrote the plan
 - 2026-11-28T20:56:36Z zesty-maroon-yellowhammer: changed notes
 - 2026-11-28T20:59:48Z zesty-maroon-yellowhammer: changed summary
+- 2026-11-28T21:02:03Z zesty-maroon-yellowhammer doing → review
