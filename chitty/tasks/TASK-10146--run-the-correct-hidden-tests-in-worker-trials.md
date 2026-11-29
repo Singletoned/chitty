@@ -22,6 +22,10 @@ Select changed paths under `tests/` that exist in the landed tree. Preserve Git 
 
 Use a small Python helper called by the existing shell entry point to preserve NUL-delimited Git paths, select existing changed files and unittest modules before creating a worktree, and invoke Git and unittest with literal individual arguments. Add real Git integration tests for the specified path hazards and empty selections; demonstrate failures before fixing, then run formatting and checks.
 
+## Notes
+
+Before the fix, the focused tests failed: Git split the test filename and quoted the newline fixture, and a code-only commit exited successfully. The deletion case already failed on the old implementation.
+
 ## History
 
 - 2026-11-29T09:28:55Z honest-bronze-crane → planning
@@ -35,3 +39,4 @@ Use a small Python helper called by the existing shell entry point to preserve N
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-PJ2EAA
 - 2026-11-29T09:45:04Z zesty-russet-zander todo → doing
 - 2026-11-29T09:47:27Z zesty-russet-zander: wrote the plan
+- 2026-11-29T09:48:07Z zesty-russet-zander: changed notes
