@@ -1,6 +1,6 @@
 ---
 title: Test the indentation boundary for criterion continuations
-status: todo
+status: doing
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-MES5G9
@@ -23,3 +23,4 @@ Add a test through `model.parse` in `tests/test_model.py`. Leave parser behavior
 - 2026-11-29T09:10:10Z honest-bronze-crane: changed acceptance criteria
 - 2026-11-29T09:10:10Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-MES5G9
+- 2026-11-29T14:08:52Z brisk-silver-gannet todo → doing
