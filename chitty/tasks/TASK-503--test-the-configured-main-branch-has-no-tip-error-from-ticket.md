@@ -20,11 +20,15 @@ created: 2026-11-21
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_source_copy_errors.TestSourceCopyErrors.test_missing_main_branch_tip` verifies on a real Git repo with `TASK-1` committed on `master` (no `main` or `task-1` branch, default `main_branch = "main"`) checked out on `task-2` that `Repo.open(self.root).source_copy(TaskId.parse("TASK-1"))` raises `ChittyError` containing ``configured main branch `main` has no tip`` and `self.run_cli("show", "TASK-1", exit_code=1).stderr` contains ``configured main branch `main` has no tip``. Regression tests: `make check` passes.
+- [x] `tests.test_source_copy_errors.TestSourceCopyErrors.test_missing_main_branch_tip` verifies on a real Git repo with `TASK-1` committed on `master` (no `main` or `task-1` branch, default `main_branch = "main"`) checked out on `task-2` that `Repo.open(self.root).source_copy(TaskId.parse("TASK-1"))` raises `ChittyError` containing ``configured main branch `main` has no tip`` and `self.run_cli("show", "TASK-1", exit_code=1).stderr` contains ``configured main branch `main` has no tip``. Regression tests: `make check` passes.
 
 ## Plan
 
 Create a real Git fixture with the committed ticket on master and checkout task-2, then assert the missing main tip error through both Repo.source_copy and chitty show. Run formatting and make check before committing.
+
+## Summary
+
+Added real-Git regression coverage for the missing main branch tip through Repo.source_copy and chitty show. Focused test and make check pass.
 
 ## History
 
@@ -39,3 +43,4 @@ Create a real Git fixture with the committed ticket on master and checkout task-
 - 2026-11-29T10:52:26Z zesty-teal-gannet planning → todo
 - 2026-11-29T12:56:23Z mellow-white-kestrel todo → doing
 - 2026-11-29T13:01:59Z mellow-white-kestrel: wrote the plan
+- 2026-11-29T13:08:32Z mellow-white-kestrel: changed summary; ticked acceptance criteria
