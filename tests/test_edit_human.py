@@ -93,6 +93,10 @@ class TestHumanEdit(CliTestCase):
                             self.assertIn("status: done", content)
                             self.assertIn("reason", content)
                             self.assertIn("human error → done", content)
+                        elif status in ("backlog", "planning") and human:
+                            self.assertIn(
+                                f"moving {status} → done requires --summary", result.output
+                            )
                         elif status == "error" and human:
                             self.assertIn(
                                 "moving error → done requires --note with the reason", result.output
@@ -101,6 +105,50 @@ class TestHumanEdit(CliTestCase):
                             self.assertIn(
                                 "setting status done requires -s review first", result.output
                             )
+
+    def test_human_direct_done_from_planning_statuses(self):
+        number = 4
+        for status in ("backlog", "to-plan", "planning"):
+            for case in ("success", "no human", "no summary", "whitespace", "earlier summary"):
+                with self.subTest(status=status, case=case):
+                    task = f"TASK-{number}"
+                    number += 1
+                    self.run_cli("add", f"Ticket {task}", "-d", "Description.")
+                    self.run_cli("edit", task, "-s", status)
+                    if case == "earlier summary":
+                        self.run_cli("edit", task, "--summary", "Earlier.")
+                    args = ["edit", task, "-s", "done"]
+                    if case != "no human":
+                        args.append("--human")
+                    if case in ("success", "no human"):
+                        args += ["--summary", "Fixed in abc1234."]
+                    elif case == "whitespace":
+                        args += ["--summary", "   "]
+                    self.run_cli(*args, exit_code=0 if case == "success" else 1)
+                    content = self.ticket_path(self.root, task).read_text()
+                    if case == "success":
+                        self.assertIn("status: done", content)
+                        self.assertIn("Fixed in abc1234.", content)
+                        self.assertIn(f"human {status} → done", content)
+                    else:
+                        self.assertIn(f"status: {status}", content)
+
+    def test_human_summary_does_not_bypass_review_for_other_statuses(self):
+        for number, status in enumerate(("cold-read", "todo", "doing", "blocked", "dropped"), 4):
+            with self.subTest(status=status):
+                task = f"TASK-{number}"
+                self.run_cli("add", f"Ticket {task}", "-d", "Description.")
+                args = ["edit", task, "-s", status]
+                if status == "blocked":
+                    args += ["--note", "reason"]
+                if status == "dropped":
+                    args += ["--summary", "Not needed."]
+                self.run_cli(*args)
+                result = self.run_cli(
+                    "edit", task, "-s", "done", "--human", "--summary", "Fixed.", exit_code=1
+                )
+                self.assertIn("setting status done requires -s review first", result.output)
+                self.assertIn(f"status: {status}", self.ticket_path(self.root, task).read_text())
 
     def test_error_to_done_rejects_whitespace_note(self):
         self.run_cli("add", "Ticket 4", "-d", "Description.")

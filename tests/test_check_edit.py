@@ -36,6 +36,36 @@ def tasks(draw, statuses=STATUSES):
     return make_task(status, criteria, owner, notes)
 
 
+class TestDirectDoneRefusal(unittest.TestCase):
+    @given(
+        st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"review", "done"})),
+        st.booleans(),
+        st.booleans(),
+        st.booleans(),
+    )
+    def test_direct_done_refusal_matrix(self, previous_status, human, has_note, has_summary):
+        from chitty.store import direct_done_refusal
+
+        refusal = direct_done_refusal(
+            previous_status, human=human, has_note=has_note, has_summary=has_summary
+        )
+        if human and (
+            (previous_status == "error" and has_note)
+            or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
+        ):
+            self.assertIsNone(refusal)
+        elif human and previous_status == "error":
+            assert refusal is not None
+            self.assertIn("--note", refusal)
+            self.assertIn(previous_status, refusal)
+        elif human and previous_status in {"backlog", "to-plan", "planning"}:
+            assert refusal is not None
+            self.assertIn("--summary", refusal)
+            self.assertIn(previous_status, refusal)
+        else:
+            self.assertEqual(refusal, "setting status done requires -s review first")
+
+
 class TestCheckEdit(unittest.TestCase):
     @example("blocked", "cold-read", "human", None)
     @given(

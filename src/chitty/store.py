@@ -122,6 +122,24 @@ Which = Literal["active", "archived", "all"]
 
 # Appended to "requires --note" errors: a note from an earlier command does not count.
 SAME_COMMAND = " in the same `chitty edit` command; an earlier note does not count"
+HUMAN_DONE_SUMMARY_STATUSES = frozenset({"backlog", "to-plan", "planning"})
+
+
+def direct_done_refusal(
+    previous_status: str, *, human: bool, has_note: bool, has_summary: bool
+) -> str | None:
+    if not human:
+        return "setting status done requires -s review first"
+    if previous_status == "error":
+        return None if has_note else "moving error → done requires --note with the reason" + SAME_COMMAND
+    if previous_status in HUMAN_DONE_SUMMARY_STATUSES:
+        if has_summary:
+            return None
+        return (
+            f"moving {previous_status} → done requires --summary with the reason in the same "
+            "`chitty edit` command; an earlier summary does not count"
+        )
+    return "setting status done requires -s review first"
 
 
 @dataclass(frozen=True)
@@ -1133,10 +1151,15 @@ class Repo:
             and self.review_required(self.context(stored.context))
             and previous_status != "review"
         ):
-            if previous_status != "error" or not edit.human:
-                raise ChittyError("setting status done requires -s review first")
-            if not any(note and note.strip() for note in (edit.note, *edit.notes)):
-                raise ChittyError("moving error → done requires --note with the reason" + SAME_COMMAND)
+            refusal = direct_done_refusal(
+                previous_status,
+                human=edit.human,
+                has_note=any(note and note.strip() for note in (edit.note, *edit.notes)),
+                has_summary=bool(edit.summary and edit.summary.strip()),
+            )
+            if refusal is not None:
+                raise ChittyError(refusal)
+
         def require_clean() -> None:
             if uncommitted := git.uncommitted_paths(self.root):
                 listed = ", ".join(f"`{path}`" for path in uncommitted)
