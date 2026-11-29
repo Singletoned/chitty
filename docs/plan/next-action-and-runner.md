@@ -179,7 +179,7 @@ On a pass, under the landing lock:
   example `chitty check`) or scans `chitty/` for conflict markers (this
   repository's `make check`) do not satisfy that assumption.
 - A ticket-scoped setup, check, agent, or landing failure moves the ticket to
-  `error`, records the phase, output, and worktree in Notes, and preserves its
+  `error`, records the phase, output, worktree, and agent log path in Notes, and preserves its
   branch and worktree. The exception is the work-mode non-zero `check` exit on
   a `doing` or `error` ticket described under "Before a review": the agent
   starts instead. Failures before a safe ticket handoff leave task state
@@ -194,8 +194,9 @@ directory. Its name includes the ticket ID and UTC timestamp with microseconds.
 It contains merged agent stdout and stderr from every session in that attempt,
 including rebase and continuation sessions. Setup and check logs are separate,
 except that a failed check on a fresh ticket is copied into the run log.
-Once the file is created, the runner closes it and prints `log: <absolute path>`
-to stderr when the attempt ends, even on failure.
+Once the file is created, the runner closes it and prints `log: <path>`
+to stderr when the attempt ends, even on failure. The path is relative to the
+main checkout when possible; runner error notes use the absolute path.
 
 ## Usage log
 

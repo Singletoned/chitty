@@ -104,6 +104,20 @@ class TestRunLog(CliTestCase):
         self.assertEqual(path.parent, directory)
         return path.read_text()
 
+    def assert_error_log(self, ticket, result, marker):
+        content = self.one_log(result)
+        lines = [
+            line.removeprefix("log: ")
+            for line in result.stderr.splitlines()
+            if line.startswith("log: ")
+        ]
+        path = self.root / Path(lines[0])
+        self.assertTrue(path.is_absolute())
+        task = self.json("show", ticket)
+        self.assertEqual(task["status"], "error")
+        self.assertIn(f"Log: `{path}`", task["notes"])
+        self.assertIn(marker, content)
+
     def test_continuation(self):
         ticket = self.fixture(
             "continued = '-c' in sys.argv\n"
@@ -129,14 +143,30 @@ class TestRunLog(CliTestCase):
         result = self.run_cli("run", "--ticket", ticket)
         self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
         self.assertIn("timed out", self.json("show", ticket)["notes"])
-        self.assertEqual(self.one_log(result), "timeout-marker\n")
+        self.assert_error_log(ticket, result, "timeout-marker")
 
     def test_setup_failure(self):
         ticket = self.fixture("print('unexpected')\n", setup="false")["id"]
         result = self.run_cli("run", "--ticket", ticket)
         self.assertEqual(result.stdout, f"{ticket}: todo → error\n")
         self.assertIn("setup", self.json("show", ticket)["notes"])
-        self.assertEqual(self.one_log(result), "")
+        self.assert_error_log(ticket, result, "")
+
+    def test_nonzero_exit_after_commit_error_note_names_log(self):
+        ticket = self.fixture(
+            "Path('work.txt').write_text('work')\n"
+            "subprocess.run(['git', 'add', 'work.txt'], check=True)\n"
+            "subprocess.run(['git', 'commit', '-qm', 'work'], check=True)\n"
+            "print('nonzero-marker', flush=True)\n"
+            "sys.exit(1)\n"
+        )["id"]
+        result = self.run_cli("run", "--ticket", ticket)
+        self.assert_error_log(ticket, result, "nonzero-marker")
+
+    def test_stalled_agent_error_note_names_log(self):
+        ticket = self.fixture("print('stalled-marker', flush=True)\n")["id"]
+        result = self.run_cli("run", "--ticket", ticket)
+        self.assert_error_log(ticket, result, "stalled-marker")
 
     def check_creation_failure(self, *, collision: bool):
         ticket = self.fixture("print('unexpected')\n")
