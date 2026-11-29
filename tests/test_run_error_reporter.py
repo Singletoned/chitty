@@ -166,6 +166,22 @@ class TestRunErrorReporter(CliTestCase):
         self.assertEqual(message, "--mode cannot be used with --ticket")
         self.assertIn("actor", json.loads(context))
 
+    def test_reporter_failure_preserves_argument_error(self):
+        reporter, _ = self.write_reporter(exit_code=7)
+        missing = str(self.tmp / "missing-reporter")
+        self.setup_repo(missing)
+        config = self.root / "chitty.toml"
+        original_config = config.read_text()
+        for command, warning in (
+            (missing, "warning: error_reporter did not run:"),
+            (reporter, "warning: error_reporter exited with status 7"),
+        ):
+            with self.subTest(command=command):
+                config.write_text(original_config.replace(repr(missing), repr(command)))
+                result = self.run_cli("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
+                self.assertIn(warning, result.stderr)
+                self.assertIn("--mode cannot be used with --ticket", result.stderr)
+
     def test_main_checkout_discovery_error_reports(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
