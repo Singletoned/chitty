@@ -17,6 +17,10 @@ Add tests through `model.parse` in `tests/test_model.py`; do not change the pars
 - [ ] In `tests/test_model.py::TestParse::test_description_with_no_leading_blank`, a Hypothesis property varies valid single-line paragraph text (no heading syntax or line breaks) and the number of empty lines. Assert `model.parse(text).section("Description")` equals the paragraph. Always exercise zero empty lines; that case kills `x_parse__mutmut_80`.
 - [ ] In `tests/test_model.py::TestParse::test_history_validates_first_unpadded_entry`, parsing history with no blank after the heading rejects an invalid first entry followed by a valid one and accepts the corresponding valid history. This kills `x__parse_history__mutmut_12`.
 
+## Plan
+
+Add focused parse tests for unpadded descriptions and history, verify each against its specified slice mutation, restore the parser, then format and run checks.
+
 ## History
 
 - 2026-11-29T09:07:02Z honest-bronze-crane → planning
@@ -28,3 +32,4 @@ Add tests through `model.parse` in `tests/test_model.py`; do not change the pars
 - 2026-11-29T09:09:10Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-QTFCJN
 - 2026-11-29T14:23:55Z upbeat-amber-badger todo → doing
+- 2026-11-29T14:26:05Z upbeat-amber-badger: wrote the plan
