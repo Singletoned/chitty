@@ -23,6 +23,13 @@ def call(name: str, **arguments: Any) -> Any:
 
 
 class TestMcp(CliTestCase):
+    def test_inbox_lists_named_project_and_refuses_pull_with_project(self):
+        call("suggest", project="external", title="Waiting", create=True)
+        os.chdir(self.tmp)
+        self.assertEqual(call("inbox", project="external")[0]["title"], "Waiting")
+        with self.assertRaisesRegex(ToolError, "pull cannot be combined with project"):
+            call("inbox", project="external", pull=True)
+
     def test_suggest_withdraw(self):
         self.run_cli("init")
         sent = call("suggest", project=self.root.name, title="Waiting")

@@ -325,15 +325,18 @@ def pull() -> None:
 
 
 @cli.command()
+@click.argument("project", required=False, shell_complete=_complete_project)
 @click.option("--pull", "import_suggestions", is_flag=True, help="Import all waiting suggestions.")
 @click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
-def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
+def inbox(project: str | None, import_suggestions: bool, observations: bool, as_json: bool) -> None:
     """List waiting suggestions, or import all of them with --pull."""
+    if import_suggestions and project is not None:
+        raise click.UsageError("--pull cannot be combined with PROJECT")
     if import_suggestions and observations:
         raise click.UsageError("--observations cannot be combined with --pull")
-    repo = _repo()
     if import_suggestions:
+        repo = _repo()
         click.echo(f"actor {actor()}")
         task_ids = pull_suggestions(repo)
         if task_ids:
@@ -342,13 +345,14 @@ def inbox(import_suggestions: bool, observations: bool, as_json: bool) -> None:
         else:
             click.echo("no suggestions waiting", err=True)
         return
-    items = list_observations(repo) if observations else list_waiting(repo)
+    target = project if project is not None else _repo()
+    items = list_observations(target) if observations else list_waiting(target)
     if as_json:
         _print_json(items)
     elif items:
         for item in items:
             click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
-        if not observations:
+        if not observations and project is None:
             click.echo("run `chitty inbox --pull` to import them", err=True)
     else:
         click.echo("no observations" if observations else "no suggestions waiting", err=True)
