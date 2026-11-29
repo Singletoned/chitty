@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: review
+status: doing
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -38,6 +38,12 @@ Tests in `tests/test_run_log.py`:
 
 Add property and real-Git runner regression tests, verify they fail, then implement conservative direct-file pruning during runner housekeeping and run formatting and checks.
 
+## Notes
+
+Review failed (tests): The required boundary and non-canonical filename cases are not actually exercised.
+1: fail - `lower` lowercases the whole filename, including the required uppercase stamp `Z`, so it never tests a non-canonical ID with an otherwise valid filename. Generate a non-canonical ID while preserving the stamp. In a temporary merge-base worktree, deleting the canonical-ID check still yielded `1 passed` for `pytest -q tests/test_run_log.py::TestLogPath::test_should_prune_log_properties`. The unmodified merge-base produced ImportError for the missing helper.
+2: fail - The CLI pruning test uses 29 and 31 days, but does not verify a file exactly 30 days old remains, as required. Control the runner clock and file mtime to exercise the exact boundary. On the merge base, the two new CLI tests failed respectively with `True is not false` and missing `warning:`; `make check` on the branch passed (1464 tests).
+
 ## Summary
 
 Prunes canonical unlocked agent logs older than 30 days during runner housekeeping, warning and continuing on unlink errors. Added property and real-Git runner coverage. All three new tests failed before implementation and pass afterward; make check passed.
@@ -60,3 +66,5 @@ Prunes canonical unlocked agent logs older than 30 days during runner housekeepi
 - 2026-11-29T11:10:25Z calm-lilac-falcon: wrote the plan
 - 2026-11-29T11:13:57Z calm-lilac-falcon: changed summary
 - 2026-11-29T11:16:05Z calm-lilac-falcon doing → review
+- 2026-11-29T11:22:17Z able-ebony-crane: changed acceptance criteria, notes
+- 2026-11-29T11:22:17Z able-ebony-crane review → doing
