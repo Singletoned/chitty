@@ -1,6 +1,6 @@
 ---
 title: Test the `configured main branch has no tip` error from `ticket_source`
-status: review
+status: done
 created: 2026-11-21
 ---
 
@@ -26,6 +26,11 @@ created: 2026-11-21
 
 Create a real Git fixture with the committed ticket on master and checkout task-2, then assert the missing main tip error through both Repo.source_copy and chitty show. Run formatting and make check before committing.
 
+## Notes
+
+Reviewed: Test coverage and full diff checked.
+1: pass - The real Git fixture exercises both source_copy and show; make check passed (1467 tests). In a temporary merge-base worktree, replacing the error message with an injected fault made the focused pytest fail for source_copy; rerunning with that assertion removed also failed for show, confirming both assertions detect the fault.
+
 ## Summary
 
 Added real-Git regression coverage for the missing main branch tip through Repo.source_copy and chitty show. Focused test and make check pass.
@@ -45,3 +50,5 @@ Added real-Git regression coverage for the missing main branch tip through Repo.
 - 2026-11-29T13:01:59Z mellow-white-kestrel: wrote the plan
 - 2026-11-29T13:08:32Z mellow-white-kestrel: changed summary; ticked acceptance criteria
 - 2026-11-29T13:15:20Z mellow-white-kestrel doing → review
+- 2026-11-29T13:28:46Z eager-umber-marten: changed notes
+- 2026-11-29T13:28:46Z eager-umber-marten review → done
