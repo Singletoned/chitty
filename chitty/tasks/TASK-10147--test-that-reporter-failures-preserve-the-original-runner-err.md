@@ -1,6 +1,6 @@
 ---
 title: Test that reporter failures preserve the original runner error
-status: todo
+status: doing
 priority: low
 difficulty: low
 created: 2026-11-29
@@ -23,3 +23,4 @@ Extend `tests/test_run_error_reporter.py` using the existing conflicting-options
 - 2026-11-29T09:37:52Z honest-bronze-crane planning → cold-read
 - 2026-11-29T09:38:32Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-V3S7PA
+- 2026-11-29T14:53:14Z jolly-indigo-gannet todo → doing
