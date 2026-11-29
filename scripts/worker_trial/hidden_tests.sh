@@ -17,16 +17,5 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 # so the landed commit is in the clone's objects but on none of its branches.
 ref=$(git -C "$repo" log --format='%H %s' --grep="^Task: $ticket\$" main | grep -v ' chitty: ' | head -1 | cut -d' ' -f1)
 [ -n "$ref" ] || { echo "no landed implementation commit for $ticket" >&2; exit 1; }
-files=$(git -C "$dir" diff --name-only "$ref^" "$ref" -- tests)
-checkout=$(mktemp -d)
-git -C "$dir" worktree add --quiet --detach "$checkout" "$branch"
-trap 'git -C "$dir" worktree remove --force "$checkout"' EXIT
-(cd "$checkout" && git checkout --quiet "$ref" -- $files)
-# Plain unittest: every test is a unittest.TestCase, and older bases have no pytest.
-modules=$(printf '%s\n' $files | grep '/test_.*\.py$' | sed 's|\.py$||; s|/|.|g')
-# An absolute path: tests that start Python in another directory must still
-# import the trial's code, not the clone's install of the base.
-output=$(cd "$checkout" && PYTHONPATH="$checkout/src" "$dir/.venv/bin/python" -m unittest $modules 2>&1 || true)
-printf '%s\n' "$output" > "$dir.hidden.out"
-summary="$(printf '%s\n' "$output" | grep '^Ran ' | tail -1); $(printf '%s\n' "$output" | grep -E '^(OK|FAILED)' | tail -1)"
-printf '%s\t%s\t%s\n' "$variant" "$ticket" "$summary"
+exec "$dir/.venv/bin/python" "$repo/scripts/worker_trial/hidden_tests.py" \
+  "$dir" "$branch" "$ref" "$variant" "$ticket"
