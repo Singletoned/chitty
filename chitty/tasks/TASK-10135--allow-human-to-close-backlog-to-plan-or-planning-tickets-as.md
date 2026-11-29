@@ -1,6 +1,6 @@
 ---
 title: Allow `--human` to close `backlog`, `to-plan`, or `planning` tickets as `done` with `--summary`
-status: doing
+status: review
 created: 2026-11-28
 ---
 
@@ -59,3 +59,4 @@ Humans can close backlog, to-plan, and planning tickets directly with a nonblank
 - 2026-11-29T00:20:14Z daring-fawn-gannet: wrote the plan
 - 2026-11-29T00:21:08Z daring-fawn-gannet: changed notes
 - 2026-11-29T00:23:57Z daring-fawn-gannet: changed summary
+- 2026-11-29T00:25:49Z daring-fawn-gannet doing → review
