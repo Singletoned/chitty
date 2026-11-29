@@ -1,6 +1,6 @@
 ---
 title: Remove the unused ticket-write refusal formatter
-status: doing
+status: review
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-AAQGZE
@@ -34,3 +34,4 @@ Removed the unused write refusal formatter and its isolated tests. No references
 - 2026-11-29T13:36:40Z able-violet-otter todo → doing
 - 2026-11-29T13:42:44Z able-violet-otter: wrote the plan
 - 2026-11-29T13:49:47Z able-violet-otter: changed summary
+- 2026-11-29T13:57:06Z able-violet-otter doing → review
