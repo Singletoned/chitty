@@ -1,6 +1,6 @@
 ---
 title: Name the agent log in `chitty run` error notes
-status: doing
+status: review
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -65,3 +65,4 @@ Runner error notes now include the absolute agent log path across setup, check, 
 - 2026-11-29T10:31:46Z intrepid-white-heron: changed notes
 - 2026-11-29T10:32:03Z intrepid-white-heron: changed notes
 - 2026-11-29T10:34:57Z intrepid-white-heron: changed summary
+- 2026-11-29T10:36:54Z intrepid-white-heron doing → review
