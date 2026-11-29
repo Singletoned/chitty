@@ -1,6 +1,6 @@
 ---
 title: Read machine-wide defaults for runner agent settings
-status: doing
+status: review
 labels:
   - needs-minor
 created: 2026-11-28
@@ -49,3 +49,4 @@ Added strictly validated machine-wide runner defaults with repository precedence
 - 2026-11-29T00:36:57Z mellow-lilac-otter: wrote the plan
 - 2026-11-29T00:37:32Z mellow-lilac-otter: changed notes
 - 2026-11-29T00:40:01Z mellow-lilac-otter: changed summary
+- 2026-11-29T00:41:53Z mellow-lilac-otter doing → review
