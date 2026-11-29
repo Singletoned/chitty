@@ -6,12 +6,13 @@ import re
 import shlex
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
 import time
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Set as AbstractSet, Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -43,7 +44,7 @@ from chitty.config import (
 )
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, NoNextTicket
 from chitty.git import has_work_beyond_tickets
-from chitty.ids import ID_RE, TaskId
+from chitty.ids import ID_RE, IdError, TaskId
 from chitty.land import land
 from chitty.store import (
     AGENTS_FILE,
@@ -62,6 +63,7 @@ ERROR_RETRY = (
     "which returns it to `review` or sets it to `blocked` with the reason."
 )
 # Each lost race removes a candidate, so a few attempts are plenty.
+RUN_LOG_RETENTION = timedelta(days=30)
 RUN_LOCK_ATTEMPTS = 10
 MAIN_CHECK_TAIL_LINES = 30
 LANDING_LOG_TAIL_LINES = 40
@@ -219,6 +221,7 @@ def run(
         with locks.landing_lock(main_repo.root):
             _remove_merged_branches(main_repo)
 
+        _prune_run_logs(main_repo.root)
         if ticket is None:
             landed = _land_pending(main_repo)
             if landed is not None:
@@ -466,6 +469,46 @@ def _lock_ticket(
         locks.run_lock(main_repo.root, str(action.id), actor=actor(), mode=action.mode)
     )
     return action
+
+
+def should_prune_log(
+    name: str, modified: datetime, now: datetime, locked_ids: AbstractSet[str]
+) -> bool:
+    if not name.endswith('.log'):
+        return False
+    task, separator, stamp = name[:-4].rpartition('-')
+    if not separator or re.fullmatch(r'[0-9]{20}Z', stamp) is None:
+        return False
+    try:
+        task_id = TaskId.parse(task)
+    except IdError:
+        return False
+    return task == str(task_id) and task not in locked_ids and now - modified > RUN_LOG_RETENTION
+
+
+def _prune_run_logs(root: Path) -> None:
+    common = git_common_dir(root)
+    if common is None:
+        return
+    directory = common / 'chitty' / 'run'
+    if not directory.exists():
+        return
+    locked = locks.locked_ids(root)
+    now = datetime.now(UTC)
+    for path in directory.iterdir():
+        try:
+            info = path.stat(follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            continue
+        if should_prune_log(path.name, datetime.fromtimestamp(info.st_mtime, UTC), now, locked):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                print(f'warning: could not prune {path}: {error}', file=sys.stderr)
 
 
 def log_path(git_common_dir: Path, ticket_id: TaskId, now: datetime) -> Path:
