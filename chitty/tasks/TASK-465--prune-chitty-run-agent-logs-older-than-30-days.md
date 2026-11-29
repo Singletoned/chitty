@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: doing
+status: review
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -72,3 +72,4 @@ Prunes old unlocked canonical agent logs, warns on unlink errors, and tests cano
 - 2026-11-29T11:22:17Z able-ebony-crane review → doing
 - 2026-11-29T11:25:33Z tidy-ochre-ibis: wrote the plan
 - 2026-11-29T11:28:19Z tidy-ochre-ibis: changed notes, summary
+- 2026-11-29T11:30:28Z tidy-ochre-ibis doing → review
