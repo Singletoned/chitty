@@ -46,6 +46,14 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 
 Add a pure skip summary matching selection precedence, collect dependency statuses, and append it only on empty selection. Test the CLI and selection properties, verify regression failures before implementation, then run formatting and checks.
 
+## Notes
+
+The new CLI regression test failed before the fix: stderr contained only the original no-next-ticket line. It passes with the summary.
+
+## Summary
+
+Empty selection now reports ranked direct blockers and skip counts while preserving selection and lazy dependency reads. Added CLI and property coverage and updated the concurrent reviewer regression. make check passes.
+
 ## History
 
 - 2026-11-21T07:57:52Z nimble-umber-gannet → backlog
@@ -61,3 +69,4 @@ Add a pure skip summary matching selection precedence, collect dependency status
 - 2026-11-29T09:33:58Z zesty-teal-gannet planning → todo
 - 2026-11-29T11:39:27Z nimble-ochre-yellowhammer todo → doing
 - 2026-11-29T11:41:48Z nimble-ochre-yellowhammer: wrote the plan
+- 2026-11-29T12:01:42Z nimble-ochre-yellowhammer: changed notes, summary
