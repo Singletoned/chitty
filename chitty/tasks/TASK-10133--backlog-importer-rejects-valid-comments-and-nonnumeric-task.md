@@ -1,6 +1,6 @@
 ---
 title: Backlog importer rejects valid comments and nonnumeric task IDs
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -44,6 +44,12 @@ Add failing property and integration tests for section sanitization, contextual 
 
 Before the fix, all four new targeted tests failed: missing sanitizer, separator validation error, and custom IDs rejected by renumbering.
 
+Reviewed: complete diff and acceptance criteria; make check passed (1443 tests).
+1: pass - sanitizer property passes; running the named test with branch tests on the merge base fails with ImportError for sanitize_section_text.
+2: pass - conversion test passes; on the merge base it fails with Notes text changed section boundaries.
+3: pass - renumber property passes; on the merge base it fails with unsupported Backlog.md ID TASK-high.1.
+4: pass - boundary test and CLI import/delete integration test pass; boundary test on the merge base fails with unsupported Backlog.md ID TASK-1.foo. Both named regression tests pass unchanged in make check.
+
 ## Summary
 
 Sanitized setext separators outside fences, added file and ID context to conversion errors, and supported custom IDs and safe reference rewriting. Property and integration tests cover conversion, boundaries, unresolved dependencies and delete-mode cleanup. The four targeted tests failed before the fix; make check passed (1443 tests).
@@ -66,3 +72,5 @@ Sanitized setext separators outside fences, added file and ID context to convers
 - 2026-11-29T00:04:41Z youthful-violet-lapwing: changed notes
 - 2026-11-29T00:09:49Z youthful-violet-lapwing: changed summary
 - 2026-11-29T00:09:49Z youthful-violet-lapwing doing → review
+- 2026-11-29T00:15:11Z honest-indigo-adder: changed notes
+- 2026-11-29T00:15:11Z honest-indigo-adder review → done
