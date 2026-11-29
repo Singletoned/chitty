@@ -1,6 +1,6 @@
 ---
 title: Name the agent log in `chitty run` error notes
-status: todo
+status: doing
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -46,3 +46,4 @@ Tests:
 - 2026-11-29T09:12:12Z zesty-teal-gannet: changed description, acceptance criteria
 - 2026-11-29T09:12:12Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:12:32Z zesty-teal-gannet planning → todo
+- 2026-11-29T10:28:33Z intrepid-white-heron todo → doing
