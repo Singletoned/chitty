@@ -16,6 +16,10 @@ Add a test through `model.parse` in `tests/test_model.py`. Leave parser behavior
 
 - [ ] In `tests/test_model.py::TestParse::test_criterion_continuation_indentation`, a Hypothesis property varies continuation indentation (spaces or tabs) and nonempty single-line paragraph text with no leading whitespace or list marker. Positive indentation appends the text to the preceding criterion; at column zero the parser raises `TaskError`. Always exercise a single space followed by text. That case kills `x__parse_criteria__mutmut_35`.
 
+## Plan
+
+Add a property test for indented and unindented criterion continuations with an explicit single-space example. Run it against the specified mutation and restored parser, then format and run the project checks.
+
 ## History
 
 - 2026-11-29T09:09:12Z honest-bronze-crane → planning
@@ -24,3 +28,4 @@ Add a test through `model.parse` in `tests/test_model.py`. Leave parser behavior
 - 2026-11-29T09:10:10Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-MES5G9
 - 2026-11-29T14:08:52Z brisk-silver-gannet todo → doing
+- 2026-11-29T14:11:05Z brisk-silver-gannet: wrote the plan
