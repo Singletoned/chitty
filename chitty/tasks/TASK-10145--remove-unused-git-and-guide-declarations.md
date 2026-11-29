@@ -1,6 +1,6 @@
 ---
 title: Remove unused Git and guide declarations
-status: todo
+status: doing
 priority: low
 difficulty: low
 created: 2026-11-29
@@ -24,3 +24,4 @@ Delete just those two declarations. Keep the Git and guide behavior unchanged; d
 - 2026-11-29T09:32:07Z honest-bronze-crane planning → cold-read
 - 2026-11-29T09:34:14Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-FSFQED
+- 2026-11-29T14:38:53Z upbeat-jade-quail todo → doing
