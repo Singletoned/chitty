@@ -1,19 +1,57 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: planning
+status: todo
 created: 2026-11-21
 ---
 
 ## Description
 
-Seen 2026-11-20: `chitty run --loop --mode work` kept reporting "no next ticket for --mode work" with 15 `todo` tickets in the queue. The human could not tell why. Every one was skipped. 12 wait (🔗) on tickets still in `planning`: `TASK-378` alone blocks 8 (`TASK-384`, `385`, `386`, `391`, `393`, `394`, `399`, and through them more), and `TASK-353` and `TASK-347` block the rest. The others are ✍️ untestable or 👤 human. Finding this took `chitty list --json` plus reading `skipped`. Suggestion: when nothing is selectable, `chitty next` (and so the runner loop) prints a short summary on stderr after the existing line, for example counts per skip reason and the unfinished blockers ranked by how many tickets they hold up, e.g. "12 waiting: TASK-378 (planning) blocks 8, TASK-353 (planning) blocks 2". Keep the exit code (3) and `--json` unchanged.
+When `chitty next` or `chitty run` finds no selectable ticket, stderr shows only `no next ticket` (or `no next ticket for --mode ...`), hiding why tickets were skipped. Append a short summary to `NoNextTicket` when in-scope tickets are skipped.
 
-## Notes
+### Scope
 
-Suggestion origin: chitty
+In `src/chitty/selection.py`:
+
+- Add `status: str | None = None` to `DependencyFact`.
+- Add `MAX_EMPTY_QUEUE_BLOCKERS = 5` and pure helper `empty_queue_summary(facts, *, modes=(), owner=None, order=STATUSES) -> str | None`.
+- Inspect active in-scope tickets (`not fact.archived`, `fact.status in order`, and in `mode_statuses(modes)` when set) that `choose` skips. Classify each in `skip_reason` / `choose` order:
+  - `conflict` (`fact.conflict is not None`);
+  - when `fact.status in STATUS_RANK`: `running`, `human`, `untestable` (when `owner is None`), `owned` (when `owner is None` and `fact.owner is not None`);
+  - `not owned by {owner}` (when `owner is not None and fact.owner != owner`, checked before dependencies to match lazy loading in `next_action` and cover non-`STATUS_RANK` orders such as `order=("error",)`);
+  - when `fact.status == "todo"`: `broken dependency`, then `waiting`.
+- Return `None` when no in-scope tickets are skipped.
+- Otherwise return up to two lines joined by `\n`:
+  - If `waiting > 0`: `{waiting} waiting: <blockers>`, counting direct unfinished dependencies (deduplicated per waiting ticket, normalised via `TaskId.parse`), ranked by `(-count, TaskId.parse(id))`, formatted as `{id} ({status}) blocks {count}` (or `{id} blocks {count}` if `status` is `None`), capped at `MAX_EMPTY_QUEUE_BLOCKERS` with `, and {extra} more` when truncated.
+  - If any other count > 0: non-zero counts joined by `, ` in order (`running`, `human`, `untestable`, `owned`/`not owned by {owner}`, `broken dependency`, `conflict`) as `{count} {label}`.
+
+In `src/chitty/store.py`:
+
+- In `_selection_facts`, pass `status=None if complete else dependency.task.frontmatter.status` to `DependencyFact`.
+- In `next_action`, append `\n{summary}` to `NoNextTicket` when `empty_queue_summary` returns a string. Callers (`chitty next`, `chitty next --json`, `chitty run`, `chitty run --loop`, MCP `next`) inherit it unchanged.
+
+Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_different_tickets`), where two locked `review` tickets now append `2 running`.
+
+### Out of scope
+
+- Transitive dependency chains (count direct unfinished `depends_on` entries only).
+- Changing `chitty list`, exit code 3, stdout/`--json` on success, or `run_loop`.
+
+## Acceptance Criteria
+
+- [ ] `tests.test_property_next.TestPropertyNext.test_empty_queue_summary_properties` uses Hypothesis over generated `TicketFacts` (sharing one `status` per normalised blocker ID, matching `_selection_facts`), `modes`, `order`, and `owner` to check that when `choose` returns `None`: `empty_queue_summary` is `None` iff no in-scope tickets exist; otherwise category counts sum to the skipped in-scope count, shuffling `facts` leaves output unchanged, and waiting blockers are deduplicated per ticket, ranked by descending count then `TaskId`, and capped at `MAX_EMPTY_QUEUE_BLOCKERS` with `, and {extra} more`.
+- [ ] `tests.test_next.TestNext.test_next_explains_empty_queue_on_stderr` checks `chitty next --mode work` and `chitty next --mode work --json` with waiting tickets across ranked unfinished blockers (with statuses), `human`, and `untestable` tickets: exit code 3, empty stdout, original first stderr line, then the `waiting:` and skip-count lines; a queue with no in-scope tickets still prints only `no next ticket`.
+- [ ] `tests.test_run_lock.TestRunLock.test_concurrent_reviewers_take_different_tickets` asserts that when all `review` tickets are locked, `chitty run --mode review` exits 3 with stderr ending in `no next ticket for --mode review` followed by `2 running`. Regression tests: `make check` passes.
 
 ## History
 
 - 2026-11-21T07:57:52Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:53Z nimble-umber-gannet: changed notes
 - 2026-11-29T09:25:16Z zesty-teal-gannet backlog → planning
+- 2026-11-29T09:26:33Z zesty-teal-gannet: replaced notes; changed description, acceptance criteria
+- 2026-11-29T09:26:33Z zesty-teal-gannet planning → cold-read
+- 2026-11-29T09:27:34Z zesty-teal-gannet: changed description, acceptance criteria
+- 2026-11-29T09:30:09Z zesty-teal-gannet: changed description, acceptance criteria
+- 2026-11-29T09:30:09Z zesty-teal-gannet cold-read → planning
+- 2026-11-29T09:30:32Z zesty-teal-gannet planning → cold-read
+- 2026-11-29T09:33:30Z zesty-teal-gannet cold-read → planning
+- 2026-11-29T09:33:58Z zesty-teal-gannet planning → todo
