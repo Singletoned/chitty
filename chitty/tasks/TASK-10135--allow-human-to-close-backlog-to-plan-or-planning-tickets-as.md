@@ -1,6 +1,6 @@
 ---
 title: Allow `--human` to close `backlog`, `to-plan`, or `planning` tickets as `done` with `--summary`
-status: review
+status: done
 created: 2026-11-28
 ---
 
@@ -29,9 +29,9 @@ Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `unte
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_check_edit.py::TestDirectDoneRefusal::test_direct_done_refusal_matrix`, a Hypothesis property test of `direct_done_refusal` draws `previous_status` from `chitty.model.STATUSES` excluding `"review"` and `"done"`, plus booleans `human`, `has_note`, and `has_summary`. Assert independently of `HUMAN_DONE_SUMMARY_STATUSES` that it returns `None` iff `human` and either `(previous_status == "error" and has_note)` or `(previous_status in {"backlog", "to-plan", "planning"} and has_summary)`, names `--note` or `--summary` + `previous_status` when missing, and otherwise returns `"setting status done requires -s review first"`. Fails without the change.
-- [ ] In `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_from_planning_statuses`, for each of `backlog`, `to-plan`, and `planning`, `chitty edit <ID> -s done --human --summary "Fixed in abc1234."` exits 0 (setting `status: done`, summary, and `human <status> → done`), while omitting `--human`, omitting `--summary`, passing `"   "`, or relying on an earlier `Summary` without `--summary` exits 1 without changing status. Fails without the change.
-- [ ] In `tests/test_edit_human.py::TestHumanEdit`, update `test_error_to_done_matrix` for the `--summary` refusal on `backlog`/`planning` with `--human`, and verify `cold-read`, `todo`, `doing`, `blocked`, and `dropped` still refuse `-s done --human --summary "Fixed."` with `setting status done requires -s review first`. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_rejects_whitespace_note`, `tests/test_edit_human.py::TestHumanEdit::test_human_edit_writes_in_the_worktree`, and `tests/test_cli.py::TestReviewStatus::test_review_can_be_disabled` pass unchanged. `make check` passes.
+- [x] In `tests/test_check_edit.py::TestDirectDoneRefusal::test_direct_done_refusal_matrix`, a Hypothesis property test of `direct_done_refusal` draws `previous_status` from `chitty.model.STATUSES` excluding `"review"` and `"done"`, plus booleans `human`, `has_note`, and `has_summary`. Assert independently of `HUMAN_DONE_SUMMARY_STATUSES` that it returns `None` iff `human` and either `(previous_status == "error" and has_note)` or `(previous_status in {"backlog", "to-plan", "planning"} and has_summary)`, names `--note` or `--summary` + `previous_status` when missing, and otherwise returns `"setting status done requires -s review first"`. Fails without the change.
+- [x] In `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_from_planning_statuses`, for each of `backlog`, `to-plan`, and `planning`, `chitty edit <ID> -s done --human --summary "Fixed in abc1234."` exits 0 (setting `status: done`, summary, and `human <status> → done`), while omitting `--human`, omitting `--summary`, passing `"   "`, or relying on an earlier `Summary` without `--summary` exits 1 without changing status. Fails without the change.
+- [x] In `tests/test_edit_human.py::TestHumanEdit`, update `test_error_to_done_matrix` for the `--summary` refusal on `backlog`/`planning` with `--human`, and verify `cold-read`, `todo`, `doing`, `blocked`, and `dropped` still refuse `-s done --human --summary "Fixed."` with `setting status done requires -s review first`. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_rejects_whitespace_note`, `tests/test_edit_human.py::TestHumanEdit::test_human_edit_writes_in_the_worktree`, and `tests/test_cli.py::TestReviewStatus::test_review_can_be_disabled` pass unchanged. `make check` passes.
 
 ## Plan
 
@@ -40,6 +40,11 @@ Add property and CLI transition tests first and verify failures against existing
 ## Notes
 
 Before the fix, the new property test failed because the helper does not exist, the human direct-done cases were refused, and the updated refusal matrix reported the old message. The initial run also exposed fixture setup mistakes, which were corrected.
+
+Reviewed: implementation and complete diff checked; make check passed (1446 tests).
+1: pass - property test passes; on merge-base with branch tests and PYTHONPATH set to its src, pytest fails with ImportError for direct_done_refusal.
+2: pass - CLI matrix passes; the same merge-base pytest run fails all three successful transitions with "setting status done requires -s review first".
+3: pass - updated matrix and other-status checks pass; on merge-base the updated matrix fails for backlog and planning with the old refusal. The other-status test passes on both, as expected for existing guards. All three named regression tests and make check pass.
 
 ## Summary
 
@@ -60,3 +65,5 @@ Humans can close backlog, to-plan, and planning tickets directly with a nonblank
 - 2026-11-29T00:21:08Z daring-fawn-gannet: changed notes
 - 2026-11-29T00:23:57Z daring-fawn-gannet: changed summary
 - 2026-11-29T00:25:49Z daring-fawn-gannet doing → review
+- 2026-11-29T00:31:54Z golden-silver-dormouse: changed notes; ticked acceptance criteria
+- 2026-11-29T00:31:54Z golden-silver-dormouse review → done
