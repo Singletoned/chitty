@@ -21,6 +21,39 @@ class TestInbox(RepoTestCase):
         self._actor.start()
         self.addCleanup(self._actor.stop)
 
+    def test_inbox_lists_named_project_and_path_outside_repo(self):
+        suggest("external", "Waiting", None, True, self.root)
+        suggest("external", "Observed", None, False, self.root, observation=True)
+        config = self.root / "chitty.toml"
+        config.write_text(
+            config.read_text().replace(
+                'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+            )
+        )
+        suggest(str(self.root), "Repository item", None, False, self.root)
+        runner = CliRunner()
+        previous = Path.cwd()
+        os.chdir(self.tmp)
+        try:
+            for args, title in (
+                (["external"], "Waiting"),
+                (["external", "--json"], "Waiting"),
+                (["external", "--observations"], "Observed"),
+                ([str(self.root)], "Repository item"),
+            ):
+                result = runner.invoke(cli, ["inbox", *args])
+                self.assertEqual(result.exit_code, 0, result.output)
+                self.assertIn(title, result.stdout)
+                self.assertNotIn("--pull", result.stderr)
+            unknown = runner.invoke(cli, ["inbox", "missing"])
+            invalid = runner.invoke(cli, ["inbox", "--pull", "external"])
+        finally:
+            os.chdir(previous)
+        self.assertEqual(unknown.exit_code, 1, unknown.output)
+        self.assertIn("known projects: external, target", unknown.output)
+        self.assertEqual(invalid.exit_code, 2, invalid.output)
+        self.assertIn("--pull cannot be combined with PROJECT", invalid.output)
+
     def test_withdraw_paths_and_claim(self):
         from chitty.inbox import claim, withdraw
 

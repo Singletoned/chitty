@@ -49,6 +49,24 @@ class TestInboxProperties(RepoTestCase):
         register_project("target", self.root)
         self.repo = Repo(self.root, load_repo_config(self.root))
 
+    @settings(max_examples=examples(EXAMPLES), deadline=None)
+    @given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12))
+    def test_resolve_and_list_project_names(self, name):
+        name = "p-" + name
+        unknown = "unknown-" + name
+        path = suggest(name, "Waiting", None, True, self.root)
+        try:
+            self.assertEqual(inbox.resolve_project(name), name)
+            self.assertEqual([item["title"] for item in inbox.list_waiting(name)], ["Waiting"])
+            for operation in (inbox.resolve_project, inbox.list_waiting):
+                with self.assertRaisesRegex(ChittyError, "known projects:.*target"):
+                    operation(unknown)
+                self.assertFalse(inbox_path(unknown).exists())
+        finally:
+            path.unlink()
+            (inbox_path(name) / "repo").unlink(missing_ok=True)
+            inbox_path(name).rmdir()
+
     @given(st.uuids(), st.booleans(), st.booleans())
     def test_parse_suggestion_id(self, value, prefix, suffix):
         raw = ("suggestion-" if prefix else "") + value.hex + (".md" if suffix else "")

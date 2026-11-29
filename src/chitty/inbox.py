@@ -95,7 +95,8 @@ def parse_suggestion_id(value: str) -> str:
     return parsed
 
 
-def withdraw(project: str, raw_id: str) -> Path:
+def resolve_project(project: str) -> str:
+    """Resolve a registered name or repository path without registering it."""
     projects = registered_projects()
     if project not in projects:
         if not _is_project_path(project):
@@ -107,6 +108,11 @@ def withdraw(project: str, raw_id: str) -> Path:
             raise ChittyError(f"{target} has no project name")
         project = config.project
         check_project_owner(project, target)
+    return project
+
+
+def withdraw(project: str, raw_id: str) -> Path:
+    project = resolve_project(project)
     parsed = parse_suggestion_id(raw_id)
     path = inbox_path(project) / f"suggestion-{parsed}.md"
     try:
@@ -184,14 +190,16 @@ def waiting(project: str) -> list[Path]:
     return sorted(inbox_path(project).glob("suggestion-*.md"))
 
 
-def list_waiting(repo: Repo) -> list[dict[str, object]]:
+def list_waiting(target: Repo | str) -> list[dict[str, object]]:
     """Read suggestion metadata without claiming or modifying inbox files."""
-    return [_read_suggestion(path) for path in waiting(_project(repo))]
+    project = resolve_project(target) if isinstance(target, str) else _project(target)
+    return [_read_suggestion(path) for path in waiting(project)]
 
 
-def list_observations(repo: Repo) -> list[dict[str, object]]:
+def list_observations(target: Repo | str) -> list[dict[str, object]]:
     """Read observations without claiming or modifying inbox files."""
-    paths = sorted(inbox_path(_project(repo)).glob("observation-*.md"))
+    project = resolve_project(target) if isinstance(target, str) else _project(target)
+    paths = sorted(inbox_path(project).glob("observation-*.md"))
     observations = [_read_suggestion(path) for path in paths]
     for item in observations:
         if not item["description"]:

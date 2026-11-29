@@ -109,11 +109,12 @@ def whoami() -> str:
 
 
 @_tool("inbox", "List waiting suggestions, or import all of them with pull=true.")
-def inbox(pull: bool = False) -> list[dict[str, object]] | list[str]:
-    repo = _repo()
+def inbox(pull: bool = False, project: str | None = None) -> list[dict[str, object]] | list[str]:
+    if pull and project is not None:
+        raise ChittyError("pull cannot be combined with project")
     if pull:
-        return pull_suggestions(repo)
-    return list_waiting(repo)
+        return pull_suggestions(_repo())
+    return list_waiting(project if project is not None else _repo())
 
 
 @_tool("suggest", "Send a suggestion to a project's machine-local inbox.")
