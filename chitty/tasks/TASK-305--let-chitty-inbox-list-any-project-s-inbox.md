@@ -1,6 +1,6 @@
 ---
 title: Let chitty inbox list any project's inbox
-status: backlog
+status: planning
 created: 2026-11-12
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
 
 - 2026-11-12T21:43:29Z kind-yellow-vole → backlog
 - 2026-11-12T21:43:30Z kind-yellow-vole: changed notes
+- 2026-11-29T10:40:07Z zesty-teal-gannet backlog → planning
