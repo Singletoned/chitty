@@ -28,6 +28,10 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 
 Add focused helper and CLI tests for missing Git and missing working directories; verify they fail before the fix. Translate the missing executable at require_clean only, then format, run checks, commit, and hand off for review.
 
+## Notes
+
+Before the fix, both new tests failed: require_clean raised FileNotFoundError and both init directory cases returned FileNotFoundError instead of SystemExit(1).
+
 ## History
 
 - 2026-11-19T09:10:49Z lively-quartz-crane → backlog
@@ -41,3 +45,4 @@ Add focused helper and CLI tests for missing Git and missing working directories
 - 2026-11-29T09:21:31Z zesty-teal-gannet planning → todo
 - 2026-11-29T09:25:41Z sunny-ebony-falcon todo → doing
 - 2026-11-29T09:29:04Z sunny-ebony-falcon: wrote the plan
+- 2026-11-29T09:29:26Z sunny-ebony-falcon: changed notes
