@@ -1,6 +1,6 @@
 ---
 title: Run the correct hidden tests in worker trials
-status: todo
+status: doing
 priority: medium
 difficulty: medium
 created: 2026-11-29
@@ -29,3 +29,4 @@ Select changed paths under `tests/` that exist in the landed tree. Preserve Git 
 - 2026-11-29T09:31:11Z honest-bronze-crane: changed description, acceptance criteria
 - 2026-11-29T09:31:11Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-PJ2EAA
+- 2026-11-29T09:45:04Z zesty-russet-zander todo → doing
