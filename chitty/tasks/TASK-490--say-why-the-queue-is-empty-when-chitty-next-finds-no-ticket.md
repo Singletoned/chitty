@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: review
+status: done
 created: 2026-11-21
 ---
 
@@ -38,9 +38,9 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_property_next.TestPropertyNext.test_empty_queue_summary_properties` uses Hypothesis over generated `TicketFacts` (sharing one `status` per normalised blocker ID, matching `_selection_facts`), `modes`, `order`, and `owner` to check that when `choose` returns `None`: `empty_queue_summary` is `None` iff no in-scope tickets exist; otherwise category counts sum to the skipped in-scope count, shuffling `facts` leaves output unchanged, and waiting blockers are deduplicated per ticket, ranked by descending count then `TaskId`, and capped at `MAX_EMPTY_QUEUE_BLOCKERS` with `, and {extra} more`.
-- [ ] `tests.test_next.TestNext.test_next_explains_empty_queue_on_stderr` checks `chitty next --mode work` and `chitty next --mode work --json` with waiting tickets across ranked unfinished blockers (with statuses), `human`, and `untestable` tickets: exit code 3, empty stdout, original first stderr line, then the `waiting:` and skip-count lines; a queue with no in-scope tickets still prints only `no next ticket`.
-- [ ] `tests.test_run_lock.TestRunLock.test_concurrent_reviewers_take_different_tickets` asserts that when all `review` tickets are locked, `chitty run --mode review` exits 3 with stderr ending in `no next ticket for --mode review` followed by `2 running`. Regression tests: `make check` passes.
+- [x] `tests.test_property_next.TestPropertyNext.test_empty_queue_summary_properties` uses Hypothesis over generated `TicketFacts` (sharing one `status` per normalised blocker ID, matching `_selection_facts`), `modes`, `order`, and `owner` to check that when `choose` returns `None`: `empty_queue_summary` is `None` iff no in-scope tickets exist; otherwise category counts sum to the skipped in-scope count, shuffling `facts` leaves output unchanged, and waiting blockers are deduplicated per ticket, ranked by descending count then `TaskId`, and capped at `MAX_EMPTY_QUEUE_BLOCKERS` with `, and {extra} more`.
+- [x] `tests.test_next.TestNext.test_next_explains_empty_queue_on_stderr` checks `chitty next --mode work` and `chitty next --mode work --json` with waiting tickets across ranked unfinished blockers (with statuses), `human`, and `untestable` tickets: exit code 3, empty stdout, original first stderr line, then the `waiting:` and skip-count lines; a queue with no in-scope tickets still prints only `no next ticket`.
+- [x] `tests.test_run_lock.TestRunLock.test_concurrent_reviewers_take_different_tickets` asserts that when all `review` tickets are locked, `chitty run --mode review` exits 3 with stderr ending in `no next ticket for --mode review` followed by `2 running`. Regression tests: `make check` passes.
 
 ## Plan
 
@@ -56,6 +56,11 @@ Review failed (tests): The property test does not exercise normalisation of diff
 3: pass - `make check` passed, including the concurrent reviewer regression (1466 passed, 820 subtests passed).
 
 Decided: blocker spelling variants use uppercase and lowercase prefixes without numeric zero padding, because TaskId.parse accepts case variants but rejects zero-padded numeric IDs.
+
+Reviewed: The previous normalization and permutation findings are resolved.
+1: pass - `make check` passes the generated summary property; on the merge base with branch tests and `PYTHONPATH` pointing to the base, pytest collection fails because `MAX_EMPTY_QUEUE_BLOCKERS` is absent.
+2: pass - `make check` passes the CLI and empty-scope tests; on the merge base the new CLI test fails because stderr contains only the original line.
+3: pass - `make check` passes, including the concurrent reviewer regression (1466 passed, 820 subtests passed).
 
 ## Summary
 
@@ -83,3 +88,5 @@ Empty selection reports ranked direct blockers and skip counts. The property tes
 - 2026-11-29T12:23:17Z daring-yellow-badger: wrote the plan
 - 2026-11-29T12:28:39Z daring-yellow-badger: changed notes, summary
 - 2026-11-29T12:35:15Z daring-yellow-badger doing → review
+- 2026-11-29T12:49:02Z calm-umber-crane: changed notes; ticked acceptance criteria
+- 2026-11-29T12:49:02Z calm-umber-crane review → done
