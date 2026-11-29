@@ -38,6 +38,10 @@ Tests in `tests/test_run_log.py`:
 
 Add property and real-Git runner regression tests, verify they fail, then implement conservative direct-file pruning during runner housekeeping and run formatting and checks.
 
+## Summary
+
+Prunes canonical unlocked agent logs older than 30 days during runner housekeeping, warning and continuing on unlink errors. Added property and real-Git runner coverage. All three new tests failed before implementation and pass afterward; make check passed.
+
 ## History
 
 - 2026-11-19T21:18:54Z sunny-white-dormouse → backlog
@@ -54,3 +58,4 @@ Add property and real-Git runner regression tests, verify they fail, then implem
 - 2026-11-29T10:37:51Z zesty-teal-gannet planning → todo
 - 2026-11-29T11:07:56Z calm-lilac-falcon todo → doing
 - 2026-11-29T11:10:25Z calm-lilac-falcon: wrote the plan
+- 2026-11-29T11:13:57Z calm-lilac-falcon: changed summary
