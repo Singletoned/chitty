@@ -1,6 +1,6 @@
 ---
 title: Tell planners to land `plan/` branches with `chitty land`
-status: review
+status: done
 labels:
   - untestable
 owner: untestable
@@ -23,6 +23,12 @@ Out of scope: `hotfix/` and `task-<n>` branches, and any other guide wording.
 
 Update the planning bullet in `src/chitty/roles/plan.md` and the `main` branching paragraph in `src/chitty/guide.md` to reference `chitty land` for `plan/` branches as specified, update the literal guide snapshot in `tests/fixtures/guide-runner-expected.md` and `TICKETS_TEXT_END` in `tests/test_guide_workflow_block.py`, run `make check`, and move to `review`.
 
+## Notes
+
+Reviewed: diff of `main...task-10088` updates `src/chitty/roles/plan.md`, `src/chitty/guide.md`, `tests/fixtures/guide-runner-expected.md`, and `TICKETS_TEXT_END` in `tests/test_guide_workflow_block.py`; `AGENTS.md` and `CLAUDE.md` are untouched, and `TASK-340` is `done`.
+1: pass - `src/chitty/roles/plan.md` replaces "then `-s todo` and land." with "then `-s todo` and run `chitty land` in the plan worktree." verbatim with no other text changes, matching `src/chitty/land.py`.
+2: pass - `src/chitty/guide.md` adds "(`chitty land` does this for a `plan/` branch)" after "fast-forward `main`" verbatim, with matching updates in `tests/fixtures/guide-runner-expected.md` and `tests/test_guide_workflow_block.py` (18 passed).
+
 ## Summary
 
 Updated `src/chitty/roles/plan.md` ("then `-s todo` and run `chitty land` in the plan worktree.") and `src/chitty/guide.md` (added "(`chitty land` does this for a `plan/` branch)" after "fast-forward `main`"), and updated the matching snapshot in `tests/fixtures/guide-runner-expected.md` plus `TICKETS_TEXT_END` in `tests/test_guide_workflow_block.py`. `make check` passed.
@@ -35,3 +41,5 @@ Updated `src/chitty/roles/plan.md` ("then `-s todo` and run `chitty land` in the
 - 2026-11-28T21:33:55Z quick-ebony-otter todo → doing
 - 2026-11-28T21:48:31Z quick-ebony-otter: changed summary
 - 2026-11-28T21:48:31Z quick-ebony-otter doing → review
+- 2026-11-29T02:41:32Z nimble-jade-raven: changed notes
+- 2026-11-29T02:41:32Z nimble-jade-raven review → done
