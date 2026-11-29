@@ -15,8 +15,8 @@ Select changed paths under `tests/` that exist in the landed tree. Preserve Git 
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_landed_test_path_with_space`, a landed test with a space in its filename reads a changed fixture whose name contains a newline and literal brackets, and observes trial code rather than reference code. A tracked file matching the bracket glob exists only in the reference tree and must not be copied. The script reports one passing test and stores its output in `.hidden.out`.
-- [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_no_landed_tests_is_an_error`, both a code-only commit and a deletion-only test commit exit nonzero with an explanation before creating a worktree. Neither reports any test run.
+- [x] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_landed_test_path_with_space`, a landed test with a space in its filename reads a changed fixture whose name contains a newline and literal brackets, and observes trial code rather than reference code. A tracked file matching the bracket glob exists only in the reference tree and must not be copied. The script reports one passing test and stores its output in `.hidden.out`.
+- [x] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_no_landed_tests_is_an_error`, both a code-only commit and a deletion-only test commit exit nonzero with an explanation before creating a worktree. Neither reports any test run.
 
 ## Plan
 
@@ -25,6 +25,10 @@ Use a small Python helper called by the existing shell entry point to preserve N
 ## Notes
 
 Before the fix, the focused tests failed: Git split the test filename and quoted the newline fixture, and a code-only commit exited successfully. The deletion case already failed on the old implementation.
+
+## Summary
+
+Preserved NUL-delimited changed paths and literal Git checkout arguments, running selected test files against trial code. Real Git integration tests cover whitespace, glob characters, fixtures and empty selections. Focused tests failed before the fix; make check passes.
 
 ## History
 
@@ -40,3 +44,4 @@ Before the fix, the focused tests failed: Git split the test filename and quoted
 - 2026-11-29T09:45:04Z zesty-russet-zander todo → doing
 - 2026-11-29T09:47:27Z zesty-russet-zander: wrote the plan
 - 2026-11-29T09:48:07Z zesty-russet-zander: changed notes
+- 2026-11-29T09:51:09Z zesty-russet-zander: changed summary; ticked acceptance criteria
