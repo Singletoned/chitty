@@ -1,6 +1,6 @@
 ---
 title: Warn in `chitty check` when the managed guide block does not match the workflow
-status: review
+status: done
 created: 2026-11-28
 moved_from: TASK-G7A5JV
 ---
@@ -13,7 +13,7 @@ Change: a full `chitty check` (no paths given), in `check()` (`src/chitty/check.
 
 ## Acceptance Criteria
 
-- [ ] New tests in `tests/test_guide_workflow_block.py` (using `WorkflowCase.set_workflow`): after `chitty init`, changing `workflow` makes `chitty check` print the warning above and exit 0; after `chitty init` again it is gone; an `AGENTS.md` with no Chitty block gives no warning. The first fails today.
+- [x] New tests in `tests/test_guide_workflow_block.py` (using `WorkflowCase.set_workflow`): after `chitty init`, changing `workflow` makes `chitty check` print the warning above and exit 0; after `chitty init` again it is gone; an `AGENTS.md` with no Chitty block gives no warning. The first fails today.
 
 ## Plan
 
@@ -22,6 +22,9 @@ Add full-check guide validation using the existing managed block parser and rend
 ## Notes
 
 Regression confirmed: the workflow mismatch and damaged marker tests fail before the fix because check emits no warning.
+
+Reviewed: Full checks warn for mismatched or malformed managed guides; focused and full checks pass.
+1: pass - `.venv/bin/python -m pytest tests/test_guide_workflow_block.py -q` passed 22 tests; applying the new tests to the merge-base worktree and running `PYTHONPATH=<base>/src <branch>/.venv/bin/python -m pytest tests/test_guide_workflow_block.py::TestWorkflowBlockCheck -q` failed the mismatch and invalid-marker tests with warnings absent. `make check` passed 1452 tests.
 
 ## Summary
 
@@ -42,3 +45,5 @@ Full checks warn when the installed Chitty guide differs from the configured wor
 - 2026-11-29T00:52:34Z eager-quartz-dormouse: changed notes
 - 2026-11-29T00:55:07Z eager-quartz-dormouse: changed summary
 - 2026-11-29T00:56:59Z eager-quartz-dormouse doing → review
+- 2026-11-29T01:02:30Z sunny-khaki-heron: changed notes; ticked acceptance criteria
+- 2026-11-29T01:02:30Z sunny-khaki-heron review → done
