@@ -85,7 +85,6 @@ SETUP_FILES = (CONFIG_NAME, "pyproject.toml", AGENTS_FILE, ".gitignore")
 def _dirty_setup_files(root: Path) -> list[str]:
     return [name for name in SETUP_FILES if git.dirty_paths(root, Path(name))]
 CLAUDE_FILE = "CLAUDE.md"
-GUIDE_HEADING = "## Chitty"
 GUIDE_BEGIN = "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->"
 GUIDE_END = "<!-- chitty:end -->"
 BACKLOG_DESCRIPTION = "This ticket needs refining."

@@ -269,11 +269,6 @@ def changed_files(root: Path, base: str, paths: Sequence[str]) -> list[str]:
     return [path for path in output.split("\0") if path and path in paths]
 
 
-def short_sha(root: Path, sha: str) -> str:
-    """Return Git's abbreviated object ID for ``sha``."""
-    return _git(root, "rev-parse", "--short", sha).strip()
-
-
 def changed_paths(root: Path, base: str, branch: str) -> list[PurePosixPath]:
     """Return committed paths changed from the merge base to ``branch``."""
     result = subprocess.run(
