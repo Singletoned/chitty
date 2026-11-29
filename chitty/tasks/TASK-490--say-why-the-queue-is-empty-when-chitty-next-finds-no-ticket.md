@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: todo
+status: doing
 created: 2026-11-21
 ---
 
@@ -55,3 +55,4 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 - 2026-11-29T09:30:32Z zesty-teal-gannet planning → cold-read
 - 2026-11-29T09:33:30Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:33:58Z zesty-teal-gannet planning → todo
+- 2026-11-29T11:39:27Z nimble-ochre-yellowhammer todo → doing
