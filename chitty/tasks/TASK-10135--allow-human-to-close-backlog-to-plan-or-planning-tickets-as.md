@@ -41,6 +41,10 @@ Add property and CLI transition tests first and verify failures against existing
 
 Before the fix, the new property test failed because the helper does not exist, the human direct-done cases were refused, and the updated refusal matrix reported the old message. The initial run also exposed fixture setup mistakes, which were corrected.
 
+## Summary
+
+Humans can close backlog, to-plan, and planning tickets directly with a nonblank summary in the same edit. Other review gates remain unchanged. Property and CLI tests cover the transition matrix; make check passes.
+
 ## History
 
 - 2026-11-28T19:56:27Z witty-white-ibis → backlog
@@ -54,3 +58,4 @@ Before the fix, the new property test failed because the helper does not exist, 
 - 2026-11-29T00:18:07Z daring-fawn-gannet todo → doing
 - 2026-11-29T00:20:14Z daring-fawn-gannet: wrote the plan
 - 2026-11-29T00:21:08Z daring-fawn-gannet: changed notes
+- 2026-11-29T00:23:57Z daring-fawn-gannet: changed summary
