@@ -1,6 +1,6 @@
 ---
 title: Test the indentation boundary for criterion continuations
-status: review
+status: done
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-MES5G9
@@ -20,6 +20,11 @@ Add a test through `model.parse` in `tests/test_model.py`. Leave parser behavior
 
 Add a property test for indented and unindented criterion continuations with an explicit single-space example. Run it against the specified mutation and restored parser, then format and run the project checks.
 
+## Notes
+
+Reviewed: The property covers both indentation outcomes and an explicit single-space continuation.
+1: pass - `make check` passed (1466 tests). In a temporary worktree, changing `_parse_criteria` from `line[0]` to `line[1]` made `python -m pytest -q tests/test_model.py::TestParse::test_criterion_continuation_indentation` fail with `TaskError` on the explicit `indentation=' ', text='text'` example; the worktree was removed.
+
 ## Summary
 
 Added a Hypothesis property covering criterion continuation indentation, including an explicit single-space example. The focused test failed against the requested line[1] mutation and passed after restoration; make check passed.
@@ -35,3 +40,5 @@ Added a Hypothesis property covering criterion continuation indentation, includi
 - 2026-11-29T14:11:05Z brisk-silver-gannet: wrote the plan
 - 2026-11-29T14:13:28Z brisk-silver-gannet: changed summary; ticked acceptance criteria
 - 2026-11-29T14:15:26Z brisk-silver-gannet doing → review
+- 2026-11-29T14:20:56Z daring-bronze-vole: changed notes
+- 2026-11-29T14:20:56Z daring-bronze-vole review → done
