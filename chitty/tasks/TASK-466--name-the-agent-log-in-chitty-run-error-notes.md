@@ -40,6 +40,10 @@ Tests:
 
 Add generated-path note properties and real runner failure tests first, verify they fail, then thread the required log path through runner error and check failure handling. Format, run checks, and hand off for review.
 
+## Notes
+
+Decided: stderr displays paths relative to the main checkout when possible -> resolve the announced path against the checkout before comparing it to the absolute note path, because changing the stderr line is explicitly out of scope. The ticket incorrectly calls the announced path absolute.
+
 ## History
 
 - 2026-11-19T21:18:58Z sunny-white-dormouse → backlog
@@ -52,3 +56,4 @@ Add generated-path note properties and real runner failure tests first, verify t
 - 2026-11-29T09:12:32Z zesty-teal-gannet planning → todo
 - 2026-11-29T10:28:33Z intrepid-white-heron todo → doing
 - 2026-11-29T10:31:01Z intrepid-white-heron: wrote the plan
+- 2026-11-29T10:31:46Z intrepid-white-heron: changed notes
