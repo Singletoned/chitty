@@ -1,6 +1,6 @@
 ---
 title: Run the correct hidden tests in worker trials
-status: doing
+status: review
 priority: medium
 difficulty: medium
 created: 2026-11-29
@@ -45,3 +45,4 @@ Preserved NUL-delimited changed paths and literal Git checkout arguments, runnin
 - 2026-11-29T09:47:27Z zesty-russet-zander: wrote the plan
 - 2026-11-29T09:48:07Z zesty-russet-zander: changed notes
 - 2026-11-29T09:51:09Z zesty-russet-zander: changed summary; ticked acceptance criteria
+- 2026-11-29T10:19:56Z zesty-russet-zander doing → review
