@@ -22,6 +22,10 @@ created: 2026-11-21
 
 - [ ] `tests.test_source_copy_errors.TestSourceCopyErrors.test_missing_main_branch_tip` verifies on a real Git repo with `TASK-1` committed on `master` (no `main` or `task-1` branch, default `main_branch = "main"`) checked out on `task-2` that `Repo.open(self.root).source_copy(TaskId.parse("TASK-1"))` raises `ChittyError` containing ``configured main branch `main` has no tip`` and `self.run_cli("show", "TASK-1", exit_code=1).stderr` contains ``configured main branch `main` has no tip``. Regression tests: `make check` passes.
 
+## Plan
+
+Create a real Git fixture with the committed ticket on master and checkout task-2, then assert the missing main tip error through both Repo.source_copy and chitty show. Run formatting and make check before committing.
+
 ## History
 
 - 2026-11-21T09:12:33Z nimble-umber-gannet → backlog
@@ -34,3 +38,4 @@ created: 2026-11-21
 - 2026-11-29T10:52:00Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:52:26Z zesty-teal-gannet planning → todo
 - 2026-11-29T12:56:23Z mellow-white-kestrel todo → doing
+- 2026-11-29T13:01:59Z mellow-white-kestrel: wrote the plan
