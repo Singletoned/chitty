@@ -55,9 +55,11 @@ Review failed (tests): The property test does not exercise normalisation of diff
 2: pass - `test_next_explains_empty_queue_on_stderr` fails on the merge base with only the original stderr line and passes with the change; existing `test_next_output_and_empty_queue` checks the no-in-scope message.
 3: pass - `make check` passed, including the concurrent reviewer regression (1466 passed, 820 subtests passed).
 
+Decided: blocker spelling variants use uppercase and lowercase prefixes without numeric zero padding, because TaskId.parse accepts case variants but rejects zero-padded numeric IDs.
+
 ## Summary
 
-Empty selection now reports ranked direct blockers and skip counts while preserving selection and lazy dependency reads. Added CLI and property coverage and updated the concurrent reviewer regression. make check passes.
+Empty selection reports ranked direct blockers and skip counts. The property test now generates case-varied equivalent blocker references and arbitrary permutations; CLI and lock regressions pass. make check passed.
 
 ## History
 
@@ -79,3 +81,4 @@ Empty selection now reports ranked direct blockers and skip counts while preserv
 - 2026-11-29T12:17:37Z jolly-hazel-crane: changed acceptance criteria, notes
 - 2026-11-29T12:17:37Z jolly-hazel-crane review → doing
 - 2026-11-29T12:23:17Z daring-yellow-badger: wrote the plan
+- 2026-11-29T12:28:39Z daring-yellow-badger: changed notes, summary
