@@ -1,6 +1,6 @@
 ---
 title: Run the correct hidden tests in worker trials
-status: review
+status: done
 priority: medium
 difficulty: medium
 created: 2026-11-29
@@ -26,6 +26,10 @@ Use a small Python helper called by the existing shell entry point to preserve N
 
 Before the fix, the focused tests failed: Git split the test filename and quoted the newline fixture, and a code-only commit exited successfully. The deletion case already failed on the old implementation.
 
+Reviewed:
+1: pass - make check passes; applying the new test at the merge base and running python -m unittest tests.test_worker_trial_hidden_tests fails with Git pathspec errors for the newline and split space paths.
+2: pass - make check passes; the same merge-base run fails for the code-only case (exit 0) and deletion case (worktree created).
+
 ## Summary
 
 Preserved NUL-delimited changed paths and literal Git checkout arguments, running selected test files against trial code. Real Git integration tests cover whitespace, glob characters, fixtures and empty selections. Focused tests failed before the fix; make check passes.
@@ -46,3 +50,5 @@ Preserved NUL-delimited changed paths and literal Git checkout arguments, runnin
 - 2026-11-29T09:48:07Z zesty-russet-zander: changed notes
 - 2026-11-29T09:51:09Z zesty-russet-zander: changed summary; ticked acceptance criteria
 - 2026-11-29T10:19:56Z zesty-russet-zander doing → review
+- 2026-11-29T10:25:25Z golden-zinc-toad: changed notes
+- 2026-11-29T10:25:25Z golden-zinc-toad review → done
