@@ -63,6 +63,15 @@ sessions; when unset, the agent command's model is left unchanged.
 validation commands. Timeouts follow the existing setup, check and landing
 failure routing; a check failure may still allow an unfinished work session.
 
+## Machine-wide runner defaults
+
+`$XDG_CONFIG_HOME/chitty/config.toml` (default `~/.config/chitty/config.toml`)
+optionally supplies `agent_command`, `work_model`, `review_model`, `rebase_model`,
+and `[agent_commands]`. Repository values override each scalar and each command
+name independently. All values and command names must be non-blank; unknown keys
+and invalid TOML are errors. Other settings remain per repository, and `chitty init`
+validates and writes repository configuration without copying machine defaults.
+
 ## Contexts
 
 - Directory `chitty/<name>/`; not configurable.
