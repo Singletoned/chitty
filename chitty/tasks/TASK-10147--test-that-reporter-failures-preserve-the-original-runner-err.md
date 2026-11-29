@@ -17,6 +17,10 @@ Extend `tests/test_run_error_reporter.py` using the existing conflicting-options
 
 - [ ] In `tests/test_run_error_reporter.py::TestRunErrorReporter::test_reporter_failure_preserves_argument_error`, both a reporter that cannot start and one that exits 7 cause a warning; in both cases `chitty run` prints the original conflicting-options error and exits 1. With `report_error` replaced by a no-op, both cases fail for the missing warning.
 
+## Plan
+
+Add one CLI test with subtests for a missing reporter executable and a reporter exiting 7, asserting each warning, the original argument error, and exit status 1. Verify both subtests fail when report_error is temporarily replaced by a no-op, restore it, then format and run checks.
+
 ## History
 
 - 2026-11-29T09:37:44Z honest-bronze-crane → planning
@@ -24,3 +28,4 @@ Extend `tests/test_run_error_reporter.py` using the existing conflicting-options
 - 2026-11-29T09:38:32Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-V3S7PA
 - 2026-11-29T14:53:14Z jolly-indigo-gannet todo → doing
+- 2026-11-29T14:55:27Z jolly-indigo-gannet: wrote the plan
