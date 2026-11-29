@@ -18,6 +18,10 @@ In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so th
 - [ ] The installed metadata for `chitty[mcp]` requires `opentelemetry-api>=1.45.2`; the base install does not require it.
 - [ ] A locked runtime export with `--all-extras` passes `pip-audit` for `CVE-2026-126360`. Regression tests: `TEST_TIER=check uv run --extra mcp pytest -q tests/test_mcp.py`.
 
+## Plan
+
+Add the patched OpenTelemetry API floor only to the MCP extra, refresh only its lock entry, verify installed metadata and audit the locked runtime export, then run the MCP regression suite and project checks.
+
 ## History
 
 - 2026-11-29T09:01:57Z honest-bronze-crane → planning
@@ -26,3 +30,4 @@ In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so th
 - 2026-11-29T09:03:05Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-BRSVGP
 - 2026-11-29T09:10:56Z rosy-coral-zander todo → doing
+- 2026-11-29T09:13:31Z rosy-coral-zander: wrote the plan
