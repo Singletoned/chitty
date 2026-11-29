@@ -18,6 +18,10 @@ Select changed paths under `tests/` that exist in the landed tree. Preserve Git 
 - [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_landed_test_path_with_space`, a landed test with a space in its filename reads a changed fixture whose name contains a newline and literal brackets, and observes trial code rather than reference code. A tracked file matching the bracket glob exists only in the reference tree and must not be copied. The script reports one passing test and stores its output in `.hidden.out`.
 - [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_no_landed_tests_is_an_error`, both a code-only commit and a deletion-only test commit exit nonzero with an explanation before creating a worktree. Neither reports any test run.
 
+## Plan
+
+Use a small Python helper called by the existing shell entry point to preserve NUL-delimited Git paths, select existing changed files and unittest modules before creating a worktree, and invoke Git and unittest with literal individual arguments. Add real Git integration tests for the specified path hazards and empty selections; demonstrate failures before fixing, then run formatting and checks.
+
 ## History
 
 - 2026-11-29T09:28:55Z honest-bronze-crane → planning
@@ -30,3 +34,4 @@ Select changed paths under `tests/` that exist in the landed tree. Preserve Git 
 - 2026-11-29T09:31:11Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-PJ2EAA
 - 2026-11-29T09:45:04Z zesty-russet-zander todo → doing
+- 2026-11-29T09:47:27Z zesty-russet-zander: wrote the plan
