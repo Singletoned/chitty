@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: backlog
+status: planning
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -15,3 +15,4 @@ Follows `TASK-467`, which writes one log per ticket run to `<git common dir>/chi
 - 2026-11-19T21:18:54Z sunny-white-dormouse → backlog
 - 2026-11-19T21:23:46Z sunny-white-dormouse: changed dependencies
 - 2026-11-19T21:23:50Z sunny-white-dormouse: changed description
+- 2026-11-29T10:31:03Z zesty-teal-gannet backlog → planning
