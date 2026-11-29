@@ -34,6 +34,10 @@ Tests in `tests/test_run_log.py`:
 - [ ] `tests.test_run_log.TestLogPath.test_should_prune_log_properties` uses Hypothesis over generated `TaskId`s, `log_path` filenames, aware timestamps (including the exact 30-day boundary), `locked_ids`, and invalid filenames (including `*.lock`, non-canonical IDs, Unicode digits, and malformed stamps) to verify `should_prune_log` returns `True` iff the name matches `<canonical TaskId>-[0-9]{20}Z.log`, its ticket ID is unlocked, and `now - modified > RUN_LOG_RETENTION`.
 - [ ] `tests.test_run_log.TestRunLog.test_prune_old_logs_on_run` and `tests.test_run_log.TestRunLog.test_prune_warns_and_continues_on_unlink_error` verify via `chitty run` (with and without `--ticket`) that unlocked matching logs older than 30 days are deleted while logs at or under 30 days, logs for locked tickets, non-matching `.log` files, and `*.lock` files remain, and an `OSError` on `unlink` prints a `warning:` to stderr without stopping the run. Regression tests: `make check` passes.
 
+## Plan
+
+Add property and real-Git runner regression tests, verify they fail, then implement conservative direct-file pruning during runner housekeeping and run formatting and checks.
+
 ## History
 
 - 2026-11-19T21:18:54Z sunny-white-dormouse → backlog
@@ -49,3 +53,4 @@ Tests in `tests/test_run_log.py`:
 - 2026-11-29T10:37:26Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:37:51Z zesty-teal-gannet planning → todo
 - 2026-11-29T11:07:56Z calm-lilac-falcon todo → doing
+- 2026-11-29T11:10:25Z calm-lilac-falcon: wrote the plan
