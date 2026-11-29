@@ -1,6 +1,6 @@
 ---
 title: Make `chitty init --autocommit` report a missing `git` without a traceback
-status: doing
+status: review
 created: 2026-11-19
 ---
 
@@ -51,3 +51,4 @@ Translated missing Git into a clean error at require_clean while preserving miss
 - 2026-11-29T09:29:04Z sunny-ebony-falcon: wrote the plan
 - 2026-11-29T09:29:26Z sunny-ebony-falcon: changed notes
 - 2026-11-29T09:34:12Z sunny-ebony-falcon: changed summary; ticked acceptance criteria
+- 2026-11-29T09:36:36Z sunny-ebony-falcon doing → review
