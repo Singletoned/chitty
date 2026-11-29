@@ -1,0 +1,26 @@
+---
+title: Remove unused Git and guide declarations
+status: todo
+priority: low
+difficulty: low
+created: 2026-11-29
+moved_from: TASK-FSFQED
+---
+
+## Description
+
+`vulture` flagged `short_sha` in `src/chitty/git.py` and `GUIDE_HEADING` in `src/chitty/store.py`. A tracked search across `src`, `tests` and `scripts` found only their definitions. Neither is registered with Click or MCP, and neither is exported as a documented API.
+
+Delete just those two declarations. Keep the Git and guide behavior unchanged; do not suppress Vulture findings or clean up its other warnings in this ticket. No property test: this removes code without callers, and the existing suite checks the kept behavior.
+
+## Acceptance Criteria
+
+- [ ] `git grep -nE "short_sha|GUIDE_HEADING" -- src tests scripts` finds no matches.
+- [ ] Regression tests: `make check` passes with existing Git and guide tests unchanged.
+
+## History
+
+- 2026-11-29T09:31:28Z honest-bronze-crane → planning
+- 2026-11-29T09:32:07Z honest-bronze-crane planning → cold-read
+- 2026-11-29T09:34:14Z honest-bronze-crane cold-read → todo
+- 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-FSFQED

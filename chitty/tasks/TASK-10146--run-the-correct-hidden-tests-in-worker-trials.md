@@ -1,0 +1,31 @@
+---
+title: Run the correct hidden tests in worker trials
+status: todo
+priority: medium
+difficulty: medium
+created: 2026-11-29
+moved_from: TASK-PJ2EAA
+---
+
+## Description
+
+ShellCheck flags the unquoted path list in `scripts/worker_trial/hidden_tests.sh`. A real Git probe reproduced two failures: a landed `tests/test_with space.py` splits into two Git pathspecs; a code-only landed commit exits successfully with `Ran 0 tests`.
+
+Select changed paths under `tests/` that exist in the landed tree. Preserve Git path boundaries through selection, checkout and invocation, including spaces, control whitespace and literal glob characters in paths. Still copy changed fixtures. Test modules are changed files named `test_*.py` under `tests/`. Pass their paths as individual arguments to the trial interpreter’s `python -m unittest`, with the trial code on `PYTHONPATH`. Whether a selected file can be imported remains up to `unittest`; do not add a custom loader. If no modules are runnable because none were selected, report an error before creating the temporary worktree. Deletions do not count as test modules; no need to delete files from the trial. Leave the worker trial runner and output format alone. Use fixed real Git examples for the external command boundary: the cases below exercise distinct path parsing hazards.
+
+## Acceptance Criteria
+
+- [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_landed_test_path_with_space`, a landed test with a space in its filename reads a changed fixture whose name contains a newline and literal brackets, and observes trial code rather than reference code. A tracked file matching the bracket glob exists only in the reference tree and must not be copied. The script reports one passing test and stores its output in `.hidden.out`.
+- [ ] In `tests/test_worker_trial_hidden_tests.py::TestHiddenTests::test_no_landed_tests_is_an_error`, both a code-only commit and a deletion-only test commit exit nonzero with an explanation before creating a worktree. Neither reports any test run.
+
+## History
+
+- 2026-11-29T09:28:55Z honest-bronze-crane → planning
+- 2026-11-29T09:29:04Z honest-bronze-crane planning → cold-read
+- 2026-11-29T09:30:03Z honest-bronze-crane: changed description, acceptance criteria
+- 2026-11-29T09:30:03Z honest-bronze-crane cold-read → planning
+- 2026-11-29T09:30:15Z honest-bronze-crane: changed acceptance criteria
+- 2026-11-29T09:30:15Z honest-bronze-crane planning → cold-read
+- 2026-11-29T09:31:11Z honest-bronze-crane: changed description, acceptance criteria
+- 2026-11-29T09:31:11Z honest-bronze-crane cold-read → todo
+- 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-PJ2EAA
