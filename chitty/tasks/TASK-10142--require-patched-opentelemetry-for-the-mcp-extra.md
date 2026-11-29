@@ -1,0 +1,27 @@
+---
+title: Require patched OpenTelemetry for the MCP extra
+status: todo
+priority: high
+difficulty: low
+created: 2026-11-29
+moved_from: TASK-BRSVGP
+---
+
+## Description
+
+`pip-audit` found `CVE-2026-126360` (`GHSA-mf5v-w3w3-f6cg`) in the locked `opentelemetry-api==1.45.1`, pulled in by the `mcp` extra. The locked MCP SDK enables trace-context extraction from request metadata by default. Chitty serves MCP over stdio; the finding does not imply Chitty exposes a public HTTP service.
+
+In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so the floor applies to published installs as well as this checkout. Update `uv.lock`; a scratch run of `uv lock --upgrade-package opentelemetry-api` selected `1.45.2`, and `pip-audit` reported no known vulnerabilities after `uv export --locked --no-dev --all-extras --no-emit-project --no-hashes -o runtime-requirements.txt` and `uvx pip-audit -r runtime-requirements.txt --no-deps --disable-pip`. Leave unrelated dependencies and MCP behavior alone. No property test: this change is dependency metadata and a lock refresh.
+
+## Acceptance Criteria
+
+- [ ] The installed metadata for `chitty[mcp]` requires `opentelemetry-api>=1.45.2`; the base install does not require it.
+- [ ] A locked runtime export with `--all-extras` passes `pip-audit` for `CVE-2026-126360`. Regression tests: `TEST_TIER=check uv run --extra mcp pytest -q tests/test_mcp.py`.
+
+## History
+
+- 2026-11-29T09:01:57Z honest-bronze-crane → planning
+- 2026-11-29T09:02:04Z honest-bronze-crane planning → cold-read
+- 2026-11-29T09:03:05Z honest-bronze-crane: changed acceptance criteria
+- 2026-11-29T09:03:05Z honest-bronze-crane cold-read → todo
+- 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-BRSVGP
