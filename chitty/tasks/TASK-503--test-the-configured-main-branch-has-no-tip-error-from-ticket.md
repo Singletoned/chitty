@@ -1,6 +1,6 @@
 ---
 title: Test the `configured main branch has no tip` error from `ticket_source`
-status: backlog
+status: planning
 created: 2026-11-21
 ---
 
@@ -11,3 +11,4 @@ Raised at `src/chitty/ticket_source.py` (about line 39) when a ticket has no tic
 ## History
 
 - 2026-11-21T09:12:33Z nimble-umber-gannet → backlog
+- 2026-11-29T10:46:11Z zesty-teal-gannet backlog → planning
