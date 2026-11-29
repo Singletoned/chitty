@@ -1,3 +1,4 @@
+import os
 import shlex
 import sys
 from datetime import UTC, datetime, timedelta, timezone
@@ -8,6 +9,7 @@ from unittest.mock import patch
 from hypothesis import given
 from hypothesis import strategies as st
 
+from chitty import locks
 from chitty.ids import TaskId
 from chitty.run import log_path
 from tests.test_cli import CliTestCase
@@ -57,6 +59,33 @@ class TestLogPath(TestCase):
         )
         self.assertEqual(
             log_path(common, task_id, aware), common / f"chitty/run/{task_id}-{stamp}Z.log"
+        )
+
+    @given(
+        st.text(alphabet="ABC", min_size=1, max_size=4),
+        st.one_of(st.integers(1, 9999), st.text(alphabet="ABC012", max_size=5).map("A".__add__)),
+        st.datetimes(min_value=datetime(2000, 1, 1), max_value=datetime(9000, 1, 1)),
+        st.sampled_from([timedelta(days=29), timedelta(days=30), timedelta(days=30, seconds=1)]),
+        st.booleans(),
+        st.sampled_from(["valid", "lock", "lower", "unicode", "stamp"]),
+    )
+    def test_should_prune_log_properties(self, prefix, suffix, instant, age, locked, kind):
+        from chitty.run import should_prune_log
+
+        task = TaskId(prefix, suffix)
+        now = instant.replace(tzinfo=UTC)
+        name = log_path(Path("/git"), task, now).name
+        if kind == "lock":
+            name = name.removesuffix(".log") + ".lock"
+        elif kind == "lower":
+            name = name.lower()
+        elif kind == "unicode":
+            name = f"{task}-" + "١" * 20 + "Z.log"
+        elif kind == "stamp":
+            name = f"{task}-123Z.log"
+        self.assertEqual(
+            should_prune_log(name, now - age, now, {str(task)} if locked else set()),
+            kind == "valid" and not locked and age > timedelta(days=30),
         )
 
     def test_small_year(self):
@@ -117,6 +146,52 @@ class TestRunLog(CliTestCase):
         self.assertEqual(task["status"], "error")
         self.assertIn(f"Log: `{path}`", task["notes"])
         self.assertIn(marker, content)
+
+    def test_prune_old_logs_on_run(self):
+        ticket = self.fixture("print('agent')\n")["id"]
+        directory = self.root / ".git/chitty/run"
+        directory.mkdir(parents=True, exist_ok=True)
+        old = datetime.now(UTC) - timedelta(days=31)
+        recent = datetime.now(UTC) - timedelta(days=29)
+        files = {
+            "old": log_path(self.root / ".git", TaskId("TASK", 3), old),
+            "locked": log_path(self.root / ".git", TaskId("TASK", 2), old),
+            "recent": log_path(self.root / ".git", TaskId("TASK", 4), recent),
+            "other": directory / "other.log",
+            "lock": directory / "other.lock",
+        }
+        for key, path in files.items():
+            path.touch()
+            stamp = recent if key == "recent" else old
+            os.utime(path, (stamp.timestamp(), stamp.timestamp()))
+        with locks.run_lock(self.root, "TASK-2", actor="test", mode="work"):
+            self.run_cli("run", "--ticket", ticket)
+        self.assertFalse(files["old"].exists())
+        for key in ("locked", "recent", "other", "lock"):
+            self.assertTrue(files[key].exists(), key)
+
+    def test_prune_warns_and_continues_on_unlink_error(self):
+        self.fixture("print('agent')\n")
+        directory = self.root / ".git/chitty/run"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = log_path(self.root / ".git", TaskId("TASK", 3), datetime.now(UTC))
+        path.touch()
+        old = (datetime.now(UTC) - timedelta(days=31)).timestamp()
+        os.utime(path, (old, old))
+        original = Path.unlink
+
+        def fail_one(target, *args, **kwargs):
+            if target == path:
+                raise OSError("injected failure")
+            return original(target, *args, **kwargs)
+
+        with patch.object(Path, "unlink", fail_one):
+            result = self.run_cli("run")
+        self.assertIn("warning:", result.stderr)
+        self.assertIn(str(path), result.stderr)
+        self.assertIn("injected failure", result.stderr)
+        self.assertIn("TASK-1:", result.stdout)
+        self.assertTrue(path.exists())
 
     def test_continuation(self):
         ticket = self.fixture(
