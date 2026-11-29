@@ -93,21 +93,24 @@ class TestPropertyNext(unittest.TestCase):
     @settings(max_examples=examples(300))
     @given(
         facts_strategy(),
-        st.lists(st.lists(st.integers(1, 8), max_size=10), max_size=20),
+        st.lists(st.lists(st.tuples(st.integers(1, 8), st.booleans()), max_size=10), max_size=20),
         st.lists(st.booleans(), max_size=20),
+        st.data(),
         st.sampled_from(((), ("work",), ("review",), ("errors",))),
         st.sampled_from((None, "agent", "untestable")),
         st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
     )
     def test_empty_queue_summary_properties(
-        self, facts, dependencies, conflicts, modes, owner, order
+        self, facts, dependencies, conflicts, data, modes, owner, order
     ):
         facts = [
             replace(
                 f,
                 dependencies=tuple(
-                    DependencyFact(f"TASK-{n:03d}", "unfinished", status="blocked")
-                    for n in (dependencies[i] if i < len(dependencies) else [])
+                    DependencyFact(
+                        f"{'task' if lower else 'TASK'}-{n}", "unfinished", status="blocked"
+                    )
+                    for n, lower in (dependencies[i] if i < len(dependencies) else [])
                 )
                 + tuple(d for d in f.dependencies if d.state == "broken"),
                 conflict="conflict" if i < len(conflicts) and conflicts[i] else None,
@@ -171,8 +174,9 @@ class TestPropertyNext(unittest.TestCase):
         actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
         self.assertEqual(actual, expected)
         self.assertEqual(actual is None, not scope)
+        shuffled = data.draw(st.permutations(facts))
         self.assertEqual(
-            actual, empty_queue_summary(reversed(facts), modes=modes, owner=owner, order=order)
+            actual, empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
         )
 
     def test_unfinished_and_broken_todo_dependencies_are_excluded(self):
