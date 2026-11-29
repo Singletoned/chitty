@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: planning
+status: todo
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -8,7 +8,31 @@ created: 2026-11-19
 
 ## Description
 
-Follows `TASK-467`, which writes one log per ticket run to `<git common dir>/chitty/run/<ID>-<YYYYMMDDTHHMMSSffffffZ>.log`. Plan once it lands. Agreed direction: at the start of every `chitty run`, with or without `--ticket`, delete `*.log` files directly in that directory whose modification time is more than 30 days old (exactly 30 days is kept); the ticket ID is the name before the final `-<stamp>.log`; skip logs whose ticket is locked (`locks.is_locked` in `src/chitty/locks.py`) and any `.log` whose name does not match; never touch `*.lock`; a failed delete warns on stderr and the run continues. The age check is a pure function of (name, modification time, now, locked IDs) and should get a Hypothesis property.
+`chitty run` writes one persistent agent log per ticket attempt to `<git common dir>/chitty/run/<ID>-<stamp>.log` (`TASK-467`), and nothing deletes old logs. Prune logs older than 30 days at the start of every `chitty run`.
+
+### Scope
+
+In `src/chitty/run.py`:
+
+- Add module-level constant `RUN_LOG_RETENTION = timedelta(days=30)` and pure helper `should_prune_log(name: str, modified: datetime, now: datetime, locked_ids: AbstractSet[str]) -> bool` (both `modified` and `now` are timezone-aware `datetime` values):
+  - Returns `True` iff `name` ends with `.log`, the part after the final `-` (before `.log`) matches `[0-9]{20}Z` via `re.fullmatch` (matching `log_path`), the part before the final `-` parses via `TaskId.parse` and equals its canonical `str(task_id)`, that ticket ID is not in `locked_ids`, and `now - modified > RUN_LOG_RETENTION` (exactly 30 days is kept).
+- Add `_prune_run_logs(root: Path)` and call it in `run()` right after `_remove_merged_branches(main_repo)` and before `_land_pending` / `_lock_ticket`, so it runs on every `chitty run` with or without `--ticket`.
+- `_prune_run_logs` inspects only direct regular files (skipping directories and symlinks) in `<git common dir>/chitty/run`, returns quietly if `git_common_dir` is `None` or the directory does not exist, fetches `locks.locked_ids(root)` and `datetime.now(UTC)`, and unlinks files where `should_prune_log` is `True`. Ignore `FileNotFoundError` from concurrent removal (around `stat` and `unlink`); on any other `OSError` from `unlink`, print a `warning:` line naming the path and error to `sys.stderr` and continue the run.
+
+Tests in `tests/test_run_log.py`:
+
+- Add Hypothesis properties for `should_prune_log` on `TestLogPath`.
+- Add real-Git CLI tests on `TestRunLog` covering pruning on `chitty run` (with and without `--ticket`), keeping recent/locked/non-matching/`.lock` files (holding `locks.run_lock` on a separate ticket ID such as `TASK-2` so the run is not blocked), and warning + continuing on an `OSError` from `unlink` (using the `tests/test_inbox.py` pattern of fault-injecting `Path.unlink` on one real file).
+
+### Out of scope
+
+- Pruning `*.lock` files, usage logs, or files in subdirectories.
+- Adding a retention config setting or standalone prune CLI command.
+
+## Acceptance Criteria
+
+- [ ] `tests.test_run_log.TestLogPath.test_should_prune_log_properties` uses Hypothesis over generated `TaskId`s, `log_path` filenames, aware timestamps (including the exact 30-day boundary), `locked_ids`, and invalid filenames (including `*.lock`, non-canonical IDs, Unicode digits, and malformed stamps) to verify `should_prune_log` returns `True` iff the name matches `<canonical TaskId>-[0-9]{20}Z.log`, its ticket ID is unlocked, and `now - modified > RUN_LOG_RETENTION`.
+- [ ] `tests.test_run_log.TestRunLog.test_prune_old_logs_on_run` and `tests.test_run_log.TestRunLog.test_prune_warns_and_continues_on_unlink_error` verify via `chitty run` (with and without `--ticket`) that unlocked matching logs older than 30 days are deleted while logs at or under 30 days, logs for locked tickets, non-matching `.log` files, and `*.lock` files remain, and an `OSError` on `unlink` prints a `warning:` to stderr without stopping the run. Regression tests: `make check` passes.
 
 ## History
 
@@ -16,3 +40,11 @@ Follows `TASK-467`, which writes one log per ticket run to `<git common dir>/chi
 - 2026-11-19T21:23:46Z sunny-white-dormouse: changed dependencies
 - 2026-11-19T21:23:50Z sunny-white-dormouse: changed description
 - 2026-11-29T10:31:03Z zesty-teal-gannet backlog → planning
+- 2026-11-29T10:31:59Z zesty-teal-gannet: replaced notes; changed description, acceptance criteria
+- 2026-11-29T10:31:59Z zesty-teal-gannet planning → cold-read
+- 2026-11-29T10:34:41Z zesty-teal-gannet: changed description, acceptance criteria
+- 2026-11-29T10:34:41Z zesty-teal-gannet cold-read → planning
+- 2026-11-29T10:35:08Z zesty-teal-gannet planning → cold-read
+- 2026-11-29T10:37:26Z zesty-teal-gannet: changed description
+- 2026-11-29T10:37:26Z zesty-teal-gannet cold-read → planning
+- 2026-11-29T10:37:51Z zesty-teal-gannet planning → todo
