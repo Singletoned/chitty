@@ -1,6 +1,6 @@
 ---
 title: Test the indentation boundary for criterion continuations
-status: doing
+status: review
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-MES5G9
@@ -34,3 +34,4 @@ Added a Hypothesis property covering criterion continuation indentation, includi
 - 2026-11-29T14:08:52Z brisk-silver-gannet todo → doing
 - 2026-11-29T14:11:05Z brisk-silver-gannet: wrote the plan
 - 2026-11-29T14:13:28Z brisk-silver-gannet: changed summary; ticked acceptance criteria
+- 2026-11-29T14:15:26Z brisk-silver-gannet doing → review
