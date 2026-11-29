@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: todo
+status: doing
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -48,3 +48,4 @@ Tests in `tests/test_run_log.py`:
 - 2026-11-29T10:37:26Z zesty-teal-gannet: changed description
 - 2026-11-29T10:37:26Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:37:51Z zesty-teal-gannet planning → todo
+- 2026-11-29T11:07:56Z calm-lilac-falcon todo → doing
