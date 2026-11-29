@@ -97,6 +97,17 @@ class SourceCopyErrorChecks(CliTestCase):
 
 
 class TestSourceCopyErrors(SourceCopyErrorChecks):
+    def test_missing_main_branch_tip(self):
+        self.init_git()
+        self.git("branch", "-m", "master")
+        self.file(1)
+        self.commit()
+        self.git("checkout", "-b", "task-2")
+
+        message = "configured main branch `main` has no tip"
+        self.check_error(Repo.open(self.root), 1, message)
+        self.assertIn(message, self.run_cli("show", "TASK-1", exit_code=1).stderr)
+
     def test_diverged(self):
         self.setup_diverged()
         self.check_branch_error(
