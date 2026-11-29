@@ -17,6 +17,10 @@ Delete the unused module and its isolated tests rather than extending coverage f
 - [ ] Remove `src/chitty/write_guard.py` and `tests/test_property_write_guard.py`. `git grep -nE "write_guard|write_refusal" -- src tests` finds no matches.
 - [ ] Regression tests: `make check` passes with the existing cross-branch write and warning tests unchanged.
 
+## Plan
+
+Remove the unused formatter and its isolated property tests; verify no references remain and run the existing check suite without changing live write behavior.
+
 ## History
 
 - 2026-11-29T09:10:12Z honest-bronze-crane → planning
@@ -24,3 +28,4 @@ Delete the unused module and its isolated tests rather than extending coverage f
 - 2026-11-29T09:10:44Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-AAQGZE
 - 2026-11-29T13:36:40Z able-violet-otter todo → doing
+- 2026-11-29T13:42:44Z able-violet-otter: wrote the plan
