@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: review
+status: doing
 created: 2026-11-21
 ---
 
@@ -50,6 +50,11 @@ Add a pure skip summary matching selection precedence, collect dependency status
 
 The new CLI regression test failed before the fix: stderr contained only the original no-next-ticket line. It passes with the summary.
 
+Review failed (tests): The property test does not exercise normalisation of different references to the same blocker or arbitrary shuffles.
+1: fail - `test_empty_queue_summary_properties` generates only `TASK-{n:03d}` references, so duplicate blockers always have identical spelling; it compares only the reversed facts, not a generated shuffle. Generate equivalent valid spellings of blocker IDs and shuffled permutations, and check deduplication and output invariance. With the test applied to the merge base, pytest fails collection because `MAX_EMPTY_QUEUE_BLOCKERS` is absent.
+2: pass - `test_next_explains_empty_queue_on_stderr` fails on the merge base with only the original stderr line and passes with the change; existing `test_next_output_and_empty_queue` checks the no-in-scope message.
+3: pass - `make check` passed, including the concurrent reviewer regression (1466 passed, 820 subtests passed).
+
 ## Summary
 
 Empty selection now reports ranked direct blockers and skip counts while preserving selection and lazy dependency reads. Added CLI and property coverage and updated the concurrent reviewer regression. make check passes.
@@ -71,3 +76,5 @@ Empty selection now reports ranked direct blockers and skip counts while preserv
 - 2026-11-29T11:41:48Z nimble-ochre-yellowhammer: wrote the plan
 - 2026-11-29T12:01:42Z nimble-ochre-yellowhammer: changed notes, summary
 - 2026-11-29T12:05:09Z nimble-ochre-yellowhammer doing → review
+- 2026-11-29T12:17:37Z jolly-hazel-crane: changed acceptance criteria, notes
+- 2026-11-29T12:17:37Z jolly-hazel-crane review → doing
