@@ -1,6 +1,6 @@
 ---
 title: Test the `configured main branch has no tip` error from `ticket_source`
-status: doing
+status: review
 created: 2026-11-21
 ---
 
@@ -44,3 +44,4 @@ Added real-Git regression coverage for the missing main branch tip through Repo.
 - 2026-11-29T12:56:23Z mellow-white-kestrel todo → doing
 - 2026-11-29T13:01:59Z mellow-white-kestrel: wrote the plan
 - 2026-11-29T13:08:32Z mellow-white-kestrel: changed summary; ticked acceptance criteria
+- 2026-11-29T13:15:20Z mellow-white-kestrel doing → review
