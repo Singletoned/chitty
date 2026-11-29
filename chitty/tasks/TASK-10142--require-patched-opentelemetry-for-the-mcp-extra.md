@@ -1,6 +1,6 @@
 ---
 title: Require patched OpenTelemetry for the MCP extra
-status: todo
+status: doing
 priority: high
 difficulty: low
 created: 2026-11-29
@@ -25,3 +25,4 @@ In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so th
 - 2026-11-29T09:03:05Z honest-bronze-crane: changed acceptance criteria
 - 2026-11-29T09:03:05Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-BRSVGP
+- 2026-11-29T09:10:56Z rosy-coral-zander todo → doing
