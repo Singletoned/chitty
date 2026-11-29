@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: doing
+status: review
 created: 2026-11-21
 ---
 
@@ -82,3 +82,4 @@ Empty selection reports ranked direct blockers and skip counts. The property tes
 - 2026-11-29T12:17:37Z jolly-hazel-crane review → doing
 - 2026-11-29T12:23:17Z daring-yellow-badger: wrote the plan
 - 2026-11-29T12:28:39Z daring-yellow-badger: changed notes, summary
+- 2026-11-29T12:35:15Z daring-yellow-badger doing → review
