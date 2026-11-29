@@ -1,6 +1,6 @@
 ---
 title: Read machine-wide defaults for runner agent settings
-status: review
+status: done
 labels:
   - needs-minor
 created: 2026-11-28
@@ -22,8 +22,8 @@ Document the file in `docs/plan/config.md` and the README.
 
 ## Acceptance Criteria
 
-- [ ] Property in a new `tests/test_property_user_config.py` (Hypothesis, `RepoTestCase`): for drawn repository and machine-wide values of the five settings, each set or unset, and drawn `[agent_commands]` names on each side, the loaded `RepoConfig` has the repository value where it sets one, else the machine-wide value, else today's default; `agent_commands` is the machine-wide table updated by the repository's. Each example rewrites or deletes both `chitty.toml` and the machine-wide file. Fails today.
-- [ ] Same file: a machine-wide file with an unknown key (for example `check = "x"`) or invalid TOML makes `chitty list` exit non-zero with an error naming the file.
+- [x] Property in a new `tests/test_property_user_config.py` (Hypothesis, `RepoTestCase`): for drawn repository and machine-wide values of the five settings, each set or unset, and drawn `[agent_commands]` names on each side, the loaded `RepoConfig` has the repository value where it sets one, else the machine-wide value, else today's default; `agent_commands` is the machine-wide table updated by the repository's. Each example rewrites or deletes both `chitty.toml` and the machine-wide file. Fails today.
+- [x] Same file: a machine-wide file with an unknown key (for example `check = "x"`) or invalid TOML makes `chitty list` exit non-zero with an error naming the file.
 
 ## Plan
 
@@ -32,6 +32,10 @@ Validate a strictly scoped machine config separately, merge its explicitly set r
 ## Notes
 
 Pre-fix property test failed: machine agent_command was ignored (repository unset, machine set). Initial CLI test used an unsupported --root option; correcting it to CHITTY_ROOT.
+
+Reviewed: Machine-wide defaults and repository precedence are implemented and documented; make check passed (1448 tests).
+1: pass - tests/test_property_user_config.py::TestMachineConfig::test_precedence passes; running it with the branch test on the merge base failed with None != '0' for a machine agent_command.
+2: pass - tests/test_property_user_config.py::TestMachineConfig::test_invalid_machine_file_fails_cli passes; on the merge base both unknown-key and invalid-TOML cases failed because chitty list exited 0.
 
 ## Summary
 
@@ -50,3 +54,5 @@ Added strictly validated machine-wide runner defaults with repository precedence
 - 2026-11-29T00:37:32Z mellow-lilac-otter: changed notes
 - 2026-11-29T00:40:01Z mellow-lilac-otter: changed summary
 - 2026-11-29T00:41:53Z mellow-lilac-otter doing → review
+- 2026-11-29T00:47:07Z able-silver-eel: changed notes; ticked acceptance criteria
+- 2026-11-29T00:47:07Z able-silver-eel review → done
