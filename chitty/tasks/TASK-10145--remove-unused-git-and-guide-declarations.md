@@ -1,6 +1,6 @@
 ---
 title: Remove unused Git and guide declarations
-status: doing
+status: review
 priority: low
 difficulty: low
 created: 2026-11-29
@@ -35,3 +35,4 @@ Removed the two unused declarations. The tracked search is empty and make check 
 - 2026-11-29T14:38:53Z upbeat-jade-quail todo → doing
 - 2026-11-29T14:41:01Z upbeat-jade-quail: wrote the plan
 - 2026-11-29T14:43:11Z upbeat-jade-quail: changed summary
+- 2026-11-29T14:45:05Z upbeat-jade-quail doing → review
