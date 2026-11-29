@@ -46,6 +46,10 @@ Decided: stderr displays paths relative to the main checkout when possible -> re
 
 Before the fix, both note properties failed on the missing parameter and all four real runner cases failed because their notes omitted the announced log path.
 
+## Summary
+
+Runner error notes now include the absolute agent log path across setup, check, and agent failures. Added generated note tests and real runner failure coverage; make check passes. Stderr retains its existing relative-path display.
+
 ## History
 
 - 2026-11-19T21:18:58Z sunny-white-dormouse → backlog
@@ -60,3 +64,4 @@ Before the fix, both note properties failed on the missing parameter and all fou
 - 2026-11-29T10:31:01Z intrepid-white-heron: wrote the plan
 - 2026-11-29T10:31:46Z intrepid-white-heron: changed notes
 - 2026-11-29T10:32:03Z intrepid-white-heron: changed notes
+- 2026-11-29T10:34:57Z intrepid-white-heron: changed summary
