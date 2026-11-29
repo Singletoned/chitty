@@ -1,6 +1,6 @@
 ---
 title: Require patched OpenTelemetry for the MCP extra
-status: review
+status: done
 priority: high
 difficulty: low
 created: 2026-11-29
@@ -15,12 +15,18 @@ In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so th
 
 ## Acceptance Criteria
 
-- [ ] The installed metadata for `chitty[mcp]` requires `opentelemetry-api>=1.45.2`; the base install does not require it.
-- [ ] A locked runtime export with `--all-extras` passes `pip-audit` for `CVE-2026-126360`. Regression tests: `TEST_TIER=check uv run --extra mcp pytest -q tests/test_mcp.py`.
+- [x] The installed metadata for `chitty[mcp]` requires `opentelemetry-api>=1.45.2`; the base install does not require it.
+- [x] A locked runtime export with `--all-extras` passes `pip-audit` for `CVE-2026-126360`. Regression tests: `TEST_TIER=check uv run --extra mcp pytest -q tests/test_mcp.py`.
 
 ## Plan
 
 Add the patched OpenTelemetry API floor only to the MCP extra, refresh only its lock entry, verify installed metadata and audit the locked runtime export, then run the MCP regression suite and project checks.
+
+## Notes
+
+Reviewed: Dependency floor and lock refresh meet the criteria; no unrelated dependency changes.
+1: pass - Installed metadata evaluated with packaging.Requirement: base has no opentelemetry-api requirement; mcp has opentelemetry-api>=1.45.2.
+2: pass - uv export --locked --no-dev --all-extras --no-emit-project --no-hashes followed by uvx pip-audit --no-deps --disable-pip reported no known vulnerabilities; TEST_TIER=check uv run --extra mcp pytest -q tests/test_mcp.py passed 25 tests and 3 subtests.
 
 ## Summary
 
@@ -37,3 +43,5 @@ Added the MCP-only OpenTelemetry API >=1.45.2 dependency and locked 1.45.2 witho
 - 2026-11-29T09:13:31Z rosy-coral-zander: wrote the plan
 - 2026-11-29T09:16:13Z rosy-coral-zander: changed summary
 - 2026-11-29T09:18:33Z rosy-coral-zander doing → review
+- 2026-11-29T09:22:19Z brisk-lilac-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-11-29T09:22:19Z brisk-lilac-yellowhammer review → done
