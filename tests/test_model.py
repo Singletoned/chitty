@@ -126,6 +126,24 @@ class TestParse(unittest.TestCase):
             with self.assertRaises(TaskError):
                 model.parse(document)
 
+    @given(
+        st.text(alphabet="abcdefghijklmnopqrstuvwxyz 0123456789", min_size=1).filter(
+            lambda text: bool(text.strip()) and text == text.strip()
+        ),
+        st.integers(min_value=0, max_value=5),
+    )
+    def test_description_with_no_leading_blank(self, paragraph, empty_lines):
+        frontmatter = SAMPLE.split("## Description", 1)[0]
+        for padding in {0, empty_lines}:
+            text = f"{frontmatter}## Description\n{'\n' * padding}{paragraph}\n"
+            self.assertEqual(model.parse(text).section("Description"), paragraph)
+
+    def test_history_validates_first_unpadded_entry(self):
+        history = "\n## History\n- 2026-02-28 todo → doing\n- 2026-03-01 doing → review\n"
+        model.parse(SAMPLE + history)
+        with self.assertRaisesRegex(TaskError, "history date"):
+            model.parse(SAMPLE + history.replace("2026-02-28", "2026-02-30"))
+
     def test_scalars_are_strings(self):
         task = parse(SAMPLE.replace("owner: 'ed'", "owner: no"))
         self.assertEqual(task.frontmatter.owner, "no")
