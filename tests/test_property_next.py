@@ -2,18 +2,23 @@
 
 import random
 import unittest
+from collections import Counter
+from dataclasses import replace
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from chitty.selection import STATUSES as PICK_ORDER
+from chitty.ids import TaskId
 from chitty.selection import (
+    MAX_EMPTY_QUEUE_BLOCKERS,
     DependencyFact,
     TicketFacts,
     choose,
     dependency_marker,
+    empty_queue_summary,
     skip_reason,
 )
+from chitty.selection import STATUSES as PICK_ORDER
 from tests import examples
 
 STATUSES = (
@@ -85,6 +90,91 @@ def independently_choosable(fact, mode=None, owner=None):
 
 
 class TestPropertyNext(unittest.TestCase):
+    @settings(max_examples=examples(300))
+    @given(
+        facts_strategy(),
+        st.lists(st.lists(st.integers(1, 8), max_size=10), max_size=20),
+        st.lists(st.booleans(), max_size=20),
+        st.sampled_from(((), ("work",), ("review",), ("errors",))),
+        st.sampled_from((None, "agent", "untestable")),
+        st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
+    )
+    def test_empty_queue_summary_properties(
+        self, facts, dependencies, conflicts, modes, owner, order
+    ):
+        facts = [
+            replace(
+                f,
+                dependencies=tuple(
+                    DependencyFact(f"TASK-{n:03d}", "unfinished", status="blocked")
+                    for n in (dependencies[i] if i < len(dependencies) else [])
+                )
+                + tuple(d for d in f.dependencies if d.state == "broken"),
+                conflict="conflict" if i < len(conflicts) and conflicts[i] else None,
+            )
+            for i, f in enumerate(facts)
+        ]
+        if choose(
+            tuple(facts), priorities=CONFIG_PRIORITIES, modes=modes, owner=owner, order=order
+        ):
+            return
+        allowed = {"work": {"doing", "todo"}, "review": {"review"}, "errors": {"error"}}
+        scope = [
+            f
+            for f in facts
+            if not f.archived and f.status in order and (not modes or f.status in allowed[modes[0]])
+        ]
+        counts = Counter()
+        blockers = Counter()
+        for f in scope:
+            if f.conflict is not None:
+                reason = "conflict"
+            elif f.status in TEST_STATUS_RANK and f.locked:
+                reason = "running"
+            elif f.status in TEST_STATUS_RANK and (f.context == "human" or f.owner == "human"):
+                reason = "human"
+            elif f.status in TEST_STATUS_RANK and owner is None and f.owner == "untestable":
+                reason = "untestable"
+            elif f.status in TEST_STATUS_RANK and owner is None and f.owner is not None:
+                reason = "owned"
+            elif owner is not None and f.owner != owner:
+                reason = f"not owned by {owner}"
+            elif f.status == "todo" and any(d.state == "broken" for d in f.dependencies):
+                reason = "broken dependency"
+            else:
+                reason = "waiting"
+                self.assertEqual(f.status, "todo")
+                blockers.update({TaskId.parse(d.reference) for d in f.dependencies})
+            counts[reason] += 1
+        self.assertEqual(sum(counts.values()), len(scope))
+        lines = []
+        if counts["waiting"]:
+            ranked = sorted(blockers, key=lambda b: (-blockers[b], b))
+            text = ", ".join(
+                f"{b} (blocked) blocks {blockers[b]}" for b in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]
+            )
+            if len(ranked) > MAX_EMPTY_QUEUE_BLOCKERS:
+                text += f", and {len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS} more"
+            lines.append(f"{counts['waiting']} waiting: {text}")
+        labels = (
+            "running",
+            "human",
+            "untestable",
+            "owned" if owner is None else f"not owned by {owner}",
+            "broken dependency",
+            "conflict",
+        )
+        other = [f"{counts[label]} {label}" for label in labels if counts[label]]
+        if other:
+            lines.append(", ".join(other))
+        expected = "\n".join(lines) or None
+        actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual is None, not scope)
+        self.assertEqual(
+            actual, empty_queue_summary(reversed(facts), modes=modes, owner=owner, order=order)
+        )
+
     def test_unfinished_and_broken_todo_dependencies_are_excluded(self):
         blocked = TicketFacts(
             "TASK-1",

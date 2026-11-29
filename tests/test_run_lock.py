@@ -242,7 +242,7 @@ class TestRunLock(RunLockTestCase):
         try:
             self.wait_for(*(self.logs / f"{ticket}.started" for ticket in tickets))
             idle = self.run_cli("run", "--mode", "review", exit_code=3)
-            self.assertEqual(idle.stderr.splitlines()[-1], "no next ticket for --mode review")
+            self.assertTrue(idle.stderr.endswith("no next ticket for --mode review\n2 running\n"))
         finally:
             (self.logs / "go").touch()
             outputs = [reviewer.communicate(timeout=WAIT_SECONDS) for reviewer in reviewers]

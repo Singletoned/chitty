@@ -1,5 +1,6 @@
 """Pure ticket eligibility and ordering rules for next-ticket selection."""
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
@@ -12,6 +13,7 @@ class DependencyFact:
     reference: str
     state: Literal["done", "unfinished", "broken"]
     error: str | None = None
+    status: str | None = None
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,7 @@ class TicketFacts:
 
 STATUSES = ("review", "doing", "todo")
 STATUS_RANK = {status: rank for rank, status in enumerate(STATUSES)}
+MAX_EMPTY_QUEUE_BLOCKERS = 5
 MODE_STATUSES: dict[str, tuple[str, ...]] = {
     "work": ("doing", "todo"),
     "review": ("review",),
@@ -122,6 +125,69 @@ def dependency_marker(fact: TicketFacts) -> str | None:
     if unfinished:
         return f"{DEPENDENCY_GLYPH} waits on {', '.join(unfinished)}"
     return None
+
+
+def empty_queue_summary(
+    facts: Iterable[TicketFacts],
+    *,
+    modes: tuple[str, ...] = (),
+    owner: str | None = None,
+    order: tuple[str, ...] = STATUSES,
+) -> str | None:
+    """Summarise skipped in-scope tickets and their direct blockers."""
+    statuses = mode_statuses(modes)
+    counts: Counter[str] = Counter()
+    blockers: Counter[TaskId] = Counter()
+    blocker_status: dict[TaskId, str | None] = {}
+    for fact in facts:
+        if fact.archived or fact.status not in order:
+            continue
+        if statuses is not None and fact.status not in statuses:
+            continue
+        reason = None
+        if fact.conflict is not None:
+            reason = "conflict"
+        elif fact.status in STATUS_RANK and fact.locked:
+            reason = "running"
+        elif fact.status in STATUS_RANK and (fact.context == "human" or fact.owner == "human"):
+            reason = "human"
+        elif fact.status in STATUS_RANK and owner is None and fact.owner == UNTESTABLE_OWNER:
+            reason = "untestable"
+        elif fact.status in STATUS_RANK and owner is None and fact.owner is not None:
+            reason = "owned"
+        elif owner is not None and fact.owner != owner:
+            reason = f"not owned by {owner}"
+        elif fact.status == "todo":
+            if any(d.state == "broken" for d in fact.dependencies):
+                reason = "broken dependency"
+            elif any(d.state == "unfinished" for d in fact.dependencies):
+                reason = "waiting"
+                per_ticket: set[TaskId] = set()
+                for dependency in fact.dependencies:
+                    if dependency.state == "unfinished":
+                        task_id = TaskId.parse(dependency.reference)
+                        per_ticket.add(task_id)
+                        blocker_status[task_id] = dependency.status
+                blockers.update(per_ticket)
+        if reason:
+            counts[reason] += 1
+    lines: list[str] = []
+    if counts["waiting"]:
+        ranked = sorted(blockers, key=lambda task_id: (-blockers[task_id], task_id))
+        details: list[str] = []
+        for task_id in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]:
+            status = blocker_status[task_id]
+            details.append(f"{task_id}{f' ({status})' if status is not None else ''} blocks {blockers[task_id]}")
+        extra = len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS
+        text = ", ".join(details)
+        if extra > 0:
+            text += f", and {extra} more"
+        lines.append(f"{counts['waiting']} waiting: {text}")
+    labels = ("running", "human", "untestable", "owned" if owner is None else f"not owned by {owner}", "broken dependency", "conflict")
+    other = [f"{counts[label]} {label}" for label in labels if counts[label]]
+    if other:
+        lines.append(", ".join(other))
+    return "\n".join(lines) or None
 
 
 def choose(

@@ -362,6 +362,23 @@ class TestNext(CliTestCase):
         self.assertIn("--ticket ID", result.stdout)
         self.assertIn("or the one named by --ticket", result.stdout)
 
+    def test_next_explains_empty_queue_on_stderr(self):
+        first = self.add("First blocker", status="blocked")
+        second = self.add("Second blocker", status="planning")
+        self.add("Waiting one", depends_on=[first, second])
+        self.add("Waiting two", depends_on=[first])
+        self.add("Human", owner="human")
+        self.add("Untestable", owner="untestable")
+        expected = (
+            "no next ticket for --mode work\n"
+            f"2 waiting: {first} (blocked) blocks 2, {second} (planning) blocks 1\n"
+            "1 human, 1 untestable\n"
+        )
+        for extra in ((), ("--json",)):
+            result = self.run_cli("next", "--mode", "work", *extra, exit_code=3)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(result.stderr, expected)
+
     def test_next_output_and_empty_queue(self):
         for number in range(1, 12):
             self.add(f"Blocked {number}", status="blocked")
