@@ -1,6 +1,6 @@
 ---
 title: Test ticket sections without a blank line after the heading
-status: todo
+status: doing
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-QTFCJN
@@ -27,3 +27,4 @@ Add tests through `model.parse` in `tests/test_model.py`; do not change the pars
 - 2026-11-29T09:09:10Z honest-bronze-crane: changed acceptance criteria
 - 2026-11-29T09:09:10Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-QTFCJN
+- 2026-11-29T14:23:55Z upbeat-amber-badger todo → doing
