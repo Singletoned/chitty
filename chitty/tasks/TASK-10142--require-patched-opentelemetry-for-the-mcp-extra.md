@@ -22,6 +22,10 @@ In `pyproject.toml` require `opentelemetry-api>=1.45.2` in the `mcp` extra so th
 
 Add the patched OpenTelemetry API floor only to the MCP extra, refresh only its lock entry, verify installed metadata and audit the locked runtime export, then run the MCP regression suite and project checks.
 
+## Summary
+
+Added the MCP-only OpenTelemetry API >=1.45.2 dependency and locked 1.45.2 without changing other dependencies. Installed metadata marker verified for MCP and base; locked all-extras runtime export passed pip-audit with no known vulnerabilities; MCP regression tests passed (25 tests, 3 subtests); make check passed (1452 tests, 816 subtests). Commit 96746823.
+
 ## History
 
 - 2026-11-29T09:01:57Z honest-bronze-crane → planning
@@ -31,3 +35,4 @@ Add the patched OpenTelemetry API floor only to the MCP extra, refresh only its 
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-BRSVGP
 - 2026-11-29T09:10:56Z rosy-coral-zander todo → doing
 - 2026-11-29T09:13:31Z rosy-coral-zander: wrote the plan
+- 2026-11-29T09:16:13Z rosy-coral-zander: changed summary
