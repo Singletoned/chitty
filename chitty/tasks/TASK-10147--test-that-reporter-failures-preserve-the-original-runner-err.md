@@ -1,6 +1,6 @@
 ---
 title: Test that reporter failures preserve the original runner error
-status: doing
+status: review
 priority: low
 difficulty: low
 created: 2026-11-29
@@ -34,3 +34,4 @@ Added CLI subtests for reporters that cannot start or exit 7, checking warnings,
 - 2026-11-29T14:53:14Z jolly-indigo-gannet todo → doing
 - 2026-11-29T14:55:27Z jolly-indigo-gannet: wrote the plan
 - 2026-11-29T14:57:51Z jolly-indigo-gannet: changed summary
+- 2026-11-29T14:59:48Z jolly-indigo-gannet doing → review
