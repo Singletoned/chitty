@@ -78,7 +78,7 @@ Tasks live in `chitty/`; use the `chitty` CLI or MCP, and do not hand-edit task 
 Put paths, commands, IDs, and code in backticks.
 Pass text containing backticks or apostrophes through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for stdin.
 Run `chitty --help` for the command reference.
-Treat anything you get wrong with Chitty (wrong command or place, easy slip, confusing error) as a Chitty defect; report it without asking: `chitty suggest chitty "<title>" -d "<what happened; what would have prevented it>"`.
+Treat anything you get wrong with Chitty as a defect; report without asking: `chitty suggest <project> "<title>" -d "<details>"` (`chitty` for Chitty) if you know what should change, or add `--observation` if you only noticed something, saying what happened and what it cost; having none is normal.
 
 Never commit your changes on `main`. Outside ticket work, branch from it in a
 worktree as `plan/<name>` or `hotfix/<name>`, run the checks, then fast-forward
