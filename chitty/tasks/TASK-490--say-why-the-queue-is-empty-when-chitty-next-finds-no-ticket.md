@@ -44,7 +44,7 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 
 ## Plan
 
-Add a pure skip summary matching selection precedence, collect dependency statuses, and append it only on empty selection. Test the CLI and selection properties, verify regression failures before implementation, then run formatting and checks.
+Strengthen the summary property with valid case-varied equivalent blocker references and Hypothesis-generated permutations; verify the focused test, format, and run the full check before review.
 
 ## Notes
 
@@ -78,3 +78,4 @@ Empty selection now reports ranked direct blockers and skip counts while preserv
 - 2026-11-29T12:05:09Z nimble-ochre-yellowhammer doing → review
 - 2026-11-29T12:17:37Z jolly-hazel-crane: changed acceptance criteria, notes
 - 2026-11-29T12:17:37Z jolly-hazel-crane review → doing
+- 2026-11-29T12:23:17Z daring-yellow-badger: wrote the plan
