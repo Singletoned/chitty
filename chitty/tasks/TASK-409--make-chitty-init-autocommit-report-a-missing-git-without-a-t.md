@@ -21,8 +21,8 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_require_clean_reports_missing_git_and_preserves_missing_cwd` verifies that with `PATH` pointing to an empty directory, `git.require_clean(self.root)` raises `ChittyError` naming `git` and `PATH`, while `git.require_clean(self.root / "missing")` still raises `FileNotFoundError`.
-- [ ] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_init_autocommit_reports_missing_git_without_traceback` uses `chdir` to invoke `chitty init --autocommit` with `PATH` set to an empty directory in both a plain directory and a Git repository directory, confirming exit code 1 via `SystemExit(1)` with `git` and `PATH` in output, no traceback, and no files created or modified. Regression tests: `make check` passes.
+- [x] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_require_clean_reports_missing_git_and_preserves_missing_cwd` verifies that with `PATH` pointing to an empty directory, `git.require_clean(self.root)` raises `ChittyError` naming `git` and `PATH`, while `git.require_clean(self.root / "missing")` still raises `FileNotFoundError`.
+- [x] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_init_autocommit_reports_missing_git_without_traceback` uses `chdir` to invoke `chitty init --autocommit` with `PATH` set to an empty directory in both a plain directory and a Git repository directory, confirming exit code 1 via `SystemExit(1)` with `git` and `PATH` in output, no traceback, and no files created or modified. Regression tests: `make check` passes.
 
 ## Plan
 
@@ -31,6 +31,10 @@ Add focused helper and CLI tests for missing Git and missing working directories
 ## Notes
 
 Before the fix, both new tests failed: require_clean raised FileNotFoundError and both init directory cases returned FileNotFoundError instead of SystemExit(1).
+
+## Summary
+
+Translated missing Git into a clean error at require_clean while preserving missing-directory errors. Added helper and init coverage for plain and Git directories; verified both tests fail before the fix and make check passes.
 
 ## History
 
@@ -46,3 +50,4 @@ Before the fix, both new tests failed: require_clean raised FileNotFoundError an
 - 2026-11-29T09:25:41Z sunny-ebony-falcon todo → doing
 - 2026-11-29T09:29:04Z sunny-ebony-falcon: wrote the plan
 - 2026-11-29T09:29:26Z sunny-ebony-falcon: changed notes
+- 2026-11-29T09:34:12Z sunny-ebony-falcon: changed summary; ticked acceptance criteria
