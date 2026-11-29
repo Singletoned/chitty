@@ -15,6 +15,10 @@ Change: a full `chitty check` (no paths given), in `check()` (`src/chitty/check.
 
 - [ ] New tests in `tests/test_guide_workflow_block.py` (using `WorkflowCase.set_workflow`): after `chitty init`, changing `workflow` makes `chitty check` print the warning above and exit 0; after `chitty init` again it is gone; an `AGENTS.md` with no Chitty block gives no warning. The first fails today.
 
+## Plan
+
+Add full-check guide validation using the existing managed block parser and renderer; test workflow changes, reinitialisation, missing and malformed blocks, and path-limited checks. Run the new regression test before implementing, then format and run make check.
+
 ## History
 
 - 2026-11-28T21:20:22Z mellow-pearl-adder → cold-read
@@ -26,3 +30,4 @@ Change: a full `chitty check` (no paths given), in `check()` (`src/chitty/check.
 - 2026-11-28T21:21:59Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-G7A5JV
 - 2026-11-29T00:50:00Z eager-quartz-dormouse todo → doing
+- 2026-11-29T00:52:16Z eager-quartz-dormouse: wrote the plan
