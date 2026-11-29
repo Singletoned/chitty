@@ -1,6 +1,6 @@
 ---
 title: Warn in `chitty check` when the managed guide block does not match the workflow
-status: todo
+status: doing
 created: 2026-11-28
 moved_from: TASK-G7A5JV
 ---
@@ -25,3 +25,4 @@ Change: a full `chitty check` (no paths given), in `check()` (`src/chitty/check.
 - 2026-11-28T21:21:59Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T21:21:59Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-G7A5JV
+- 2026-11-29T00:50:00Z eager-quartz-dormouse todo → doing
