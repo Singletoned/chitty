@@ -349,6 +349,12 @@ def require_clean(root: Path) -> None:
     """Refuse to continue unless the worktree has no changes or untracked files."""
     try:
         status = _git(root, "status", "--porcelain", "--no-renames")
+    except FileNotFoundError as error:
+        if not root.is_dir():
+            raise
+        raise ChittyError(
+            "cannot confirm a clean Git working tree: `git` was not found on PATH"
+        ) from error
     except ChittyError as error:
         raise ChittyError(f"cannot confirm a clean Git working tree: {error}") from error
     if status:
