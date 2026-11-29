@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty import locks
@@ -69,6 +69,7 @@ class TestLogPath(TestCase):
         st.booleans(),
         st.sampled_from(["valid", "lock", "lower", "unicode", "stamp"]),
     )
+    @example("TASK", 1, datetime(2026, 1, 31), timedelta(days=31), False, "lower")
     def test_should_prune_log_properties(self, prefix, suffix, instant, age, locked, kind):
         from chitty.run import should_prune_log
 
@@ -78,7 +79,7 @@ class TestLogPath(TestCase):
         if kind == "lock":
             name = name.removesuffix(".log") + ".lock"
         elif kind == "lower":
-            name = name.lower()
+            name = f"{str(task).lower()}-{name.rsplit('-', 1)[1]}"
         elif kind == "unicode":
             name = f"{task}-" + "١" * 20 + "Z.log"
         elif kind == "stamp":
@@ -151,23 +152,35 @@ class TestRunLog(CliTestCase):
         ticket = self.fixture("print('agent')\n")["id"]
         directory = self.root / ".git/chitty/run"
         directory.mkdir(parents=True, exist_ok=True)
-        old = datetime.now(UTC) - timedelta(days=31)
-        recent = datetime.now(UTC) - timedelta(days=29)
+        now = datetime(2026, 1, 31, tzinfo=UTC)
+        old = now - timedelta(days=31)
+        recent = now - timedelta(days=29)
+        boundary = now - timedelta(days=30)
+
+        class FrozenDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz)
+
         files = {
             "old": log_path(self.root / ".git", TaskId("TASK", 3), old),
             "locked": log_path(self.root / ".git", TaskId("TASK", 2), old),
             "recent": log_path(self.root / ".git", TaskId("TASK", 4), recent),
+            "boundary": log_path(self.root / ".git", TaskId("TASK", 5), boundary),
             "other": directory / "other.log",
             "lock": directory / "other.lock",
         }
         for key, path in files.items():
             path.touch()
-            stamp = recent if key == "recent" else old
+            stamp = {"recent": recent, "boundary": boundary}.get(key, old)
             os.utime(path, (stamp.timestamp(), stamp.timestamp()))
-        with locks.run_lock(self.root, "TASK-2", actor="test", mode="work"):
+        with (
+            locks.run_lock(self.root, "TASK-2", actor="test", mode="work"),
+            patch("chitty.run.datetime", FrozenDatetime),
+        ):
             self.run_cli("run", "--ticket", ticket)
         self.assertFalse(files["old"].exists())
-        for key in ("locked", "recent", "other", "lock"):
+        for key in ("locked", "recent", "boundary", "other", "lock"):
             self.assertTrue(files[key].exists(), key)
 
     def test_prune_warns_and_continues_on_unlink_error(self):
