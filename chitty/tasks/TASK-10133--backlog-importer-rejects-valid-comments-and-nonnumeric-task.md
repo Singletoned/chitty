@@ -40,6 +40,10 @@ Relaxing setext validation in `src/chitty/model.py`; rewriting `#` headings or u
 
 Add failing property and integration tests for section sanitization, contextual errors, custom ID allocation and reference handling. Implement fence-aware sanitization and bounded rewriting, then format, run checks and hand off for review.
 
+## Notes
+
+Before the fix, all four new targeted tests failed: missing sanitizer, separator validation error, and custom IDs rejected by renumbering.
+
 ## History
 
 - 2026-11-28T19:56:24Z witty-white-ibis → backlog
@@ -55,3 +59,4 @@ Add failing property and integration tests for section sanitization, contextual 
 - 2026-11-28T20:36:27Z witty-white-ibis planning → todo
 - 2026-11-29T00:01:58Z youthful-violet-lapwing todo → doing
 - 2026-11-29T00:04:05Z youthful-violet-lapwing: wrote the plan
+- 2026-11-29T00:04:41Z youthful-violet-lapwing: changed notes
