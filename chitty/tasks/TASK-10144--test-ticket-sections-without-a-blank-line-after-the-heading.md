@@ -1,6 +1,6 @@
 ---
 title: Test ticket sections without a blank line after the heading
-status: doing
+status: review
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-QTFCJN
@@ -38,3 +38,4 @@ Added focused parse tests for unpadded descriptions and history. Each test faile
 - 2026-11-29T14:23:55Z upbeat-amber-badger todo → doing
 - 2026-11-29T14:26:05Z upbeat-amber-badger: wrote the plan
 - 2026-11-29T14:28:36Z upbeat-amber-badger: changed summary
+- 2026-11-29T14:30:32Z upbeat-amber-badger doing → review
