@@ -23,6 +23,10 @@ Add full-check guide validation using the existing managed block parser and rend
 
 Regression confirmed: the workflow mismatch and damaged marker tests fail before the fix because check emits no warning.
 
+## Summary
+
+Full checks warn when the installed Chitty guide differs from the configured workflow or has invalid markers; missing and unmanaged guides and path-limited checks are unaffected. Regression tests failed before the fix and pass now; make check passed (1452 tests).
+
 ## History
 
 - 2026-11-28T21:20:22Z mellow-pearl-adder → cold-read
@@ -36,3 +40,4 @@ Regression confirmed: the workflow mismatch and damaged marker tests fail before
 - 2026-11-29T00:50:00Z eager-quartz-dormouse todo → doing
 - 2026-11-29T00:52:16Z eager-quartz-dormouse: wrote the plan
 - 2026-11-29T00:52:34Z eager-quartz-dormouse: changed notes
+- 2026-11-29T00:55:07Z eager-quartz-dormouse: changed summary
