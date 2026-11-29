@@ -36,6 +36,10 @@ Tests:
 - [ ] `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_extra_output_has_blank_line_before_fence` and `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_note` (using Hypothesis over generated phases, error text, and `log_path` `Path` values) verify that `_runner_error_note` includes ``\n\nLog: `{log_path}` `` immediately after ``Worktree: `{worktree}` `` and before any `Error output:` block and `ERROR_RETRY`.
 - [ ] In `tests/test_run_log.py`, `tests.test_run_log.TestRunLog.test_timeout`, `tests.test_run_log.TestRunLog.test_setup_failure`, `tests.test_run_log.TestRunLog.test_nonzero_exit_after_commit_error_note_names_log`, and `tests.test_run_log.TestRunLog.test_stalled_agent_error_note_names_log` run real-Git `chitty run` sessions with fake agents and confirm each ticket moves to `error` with ``Log: `<absolute log path>` `` in its note matching the single log file announced on stderr (and containing the agent's marker for the three agent failures). Regression tests: `make check` passes.
 
+## Plan
+
+Add generated-path note properties and real runner failure tests first, verify they fail, then thread the required log path through runner error and check failure handling. Format, run checks, and hand off for review.
+
 ## History
 
 - 2026-11-19T21:18:58Z sunny-white-dormouse → backlog
@@ -47,3 +51,4 @@ Tests:
 - 2026-11-29T09:12:12Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:12:32Z zesty-teal-gannet planning → todo
 - 2026-11-29T10:28:33Z intrepid-white-heron todo → doing
+- 2026-11-29T10:31:01Z intrepid-white-heron: wrote the plan
