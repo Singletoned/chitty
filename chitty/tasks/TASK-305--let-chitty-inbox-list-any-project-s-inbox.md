@@ -38,6 +38,10 @@ Tests in `tests/test_property_inbox.py`, `tests/test_inbox.py`, and `tests/test_
 - [ ] `tests.test_inbox.TestInbox.test_inbox_lists_named_project_and_path_outside_repo` runs `chitty inbox` from a non-Chitty directory against a `--create` project (plain, `--json`, and `--observations`) and a Chitty repository path, verifying waiting items are listed without the `--pull` hint, unknown bare names exit 1 with known projects listed, and `--pull PROJECT` exits 2.
 - [ ] `tests.test_mcp.TestMcp.test_inbox_lists_named_project_and_refuses_pull_with_project` verifies the MCP `inbox` tool lists a `--create` project's suggestions when `project` is passed (including from a non-Chitty directory) and raises `ToolError` when both `pull=True` and `project` are given. Regression tests: `make check` passes.
 
+## Plan
+
+Extract shared project resolution, extend CLI and MCP listing without repository lookup, and add property and integration coverage. Verify new tests fail before implementation, then format and run make check.
+
 ## History
 
 - 2026-11-12T21:43:29Z kind-yellow-vole → backlog
@@ -49,3 +53,4 @@ Tests in `tests/test_property_inbox.py`, `tests/test_inbox.py`, and `tests/test_
 - 2026-11-29T10:43:49Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:44:15Z zesty-teal-gannet planning → todo
 - 2026-11-29T10:46:10Z intrepid-hazel-wren todo → doing
+- 2026-11-29T10:48:27Z intrepid-hazel-wren: wrote the plan
