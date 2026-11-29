@@ -1,6 +1,6 @@
 ---
 title: Remove the unused ticket-write refusal formatter
-status: review
+status: done
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-AAQGZE
@@ -14,12 +14,18 @@ Delete the unused module and its isolated tests rather than extending coverage f
 
 ## Acceptance Criteria
 
-- [ ] Remove `src/chitty/write_guard.py` and `tests/test_property_write_guard.py`. `git grep -nE "write_guard|write_refusal" -- src tests` finds no matches.
-- [ ] Regression tests: `make check` passes with the existing cross-branch write and warning tests unchanged.
+- [x] Remove `src/chitty/write_guard.py` and `tests/test_property_write_guard.py`. `git grep -nE "write_guard|write_refusal" -- src tests` finds no matches.
+- [x] Regression tests: `make check` passes with the existing cross-branch write and warning tests unchanged.
 
 ## Plan
 
 Remove the unused formatter and its isolated property tests; verify no references remain and run the existing check suite without changing live write behavior.
+
+## Notes
+
+Reviewed: The removal is isolated and the existing checks pass.
+1: pass - Both files are deleted; `git grep -nE 'write_guard|write_refusal' -- src tests` finds no matches.
+2: pass - `make check` passed (1465 tests, 814 subtests); the diff leaves live code and existing cross-branch tests unchanged.
 
 ## Summary
 
@@ -35,3 +41,5 @@ Removed the unused write refusal formatter and its isolated tests. No references
 - 2026-11-29T13:42:44Z able-violet-otter: wrote the plan
 - 2026-11-29T13:49:47Z able-violet-otter: changed summary
 - 2026-11-29T13:57:06Z able-violet-otter doing → review
+- 2026-11-29T14:05:50Z vivid-umber-newt: changed notes; ticked acceptance criteria
+- 2026-11-29T14:05:50Z vivid-umber-newt review → done
