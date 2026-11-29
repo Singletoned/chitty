@@ -36,6 +36,10 @@ Relaxing setext validation in `src/chitty/model.py`; rewriting `#` headings or u
 - [ ] In `tests/test_import_renumber.py::TestRenumber::test_custom_ids_get_unique_flat_numbers_and_rewrite_references`, a Hypothesis property test of `renumber` draws unique positive numeric (`TASK-<n>`, `n >= 1`), subtask (`TASK-<n>.<m>`), and custom (`TASK-<word>.<m>` / `TASK-<word>-<m>`) IDs plus a task depending on and citing a custom ID followed by sentence punctuation (`See <id>.`) alongside prose `TASK-based`. Assert unique `<prefix>-<int>` IDs, numeric IDs kept, custom IDs above the highest numeric ID with unchanged `Backlog.md ID: <old_id>` and no `epic:` label, mapped custom references rewritten in `depends_on` and prose, `TASK-based` ignored, and all tasks parse cleanly. Fails without the change.
 - [ ] In `tests/test_import_renumber.py::TestRenumber::test_custom_id_boundaries_and_errors`, cover `TASK-1` alongside `TASK-1.foo.`, `TASK-high.1` alongside `TASK-high.10.`, malformed IDs raising `ValueError`, unmapped numeric and custom `depends_on` reported and omitted in `renumber` (and causing `import_directory` to abort without writing), and delete-mode cleanup of a deleted custom-ID task dependency. Fails without the change. Regression tests: `tests/test_import_backlog.py::TestImportBacklog::test_maps_legacy_file_to_valid_task_and_reports_loss` and `tests/test_import_renumber.py::TestRenumber::test_subtasks_become_flat_ids_and_rewrite_known_references` pass unchanged. `make check` passes.
 
+## Plan
+
+Add failing property and integration tests for section sanitization, contextual errors, custom ID allocation and reference handling. Implement fence-aware sanitization and bounded rewriting, then format, run checks and hand off for review.
+
 ## History
 
 - 2026-11-28T19:56:24Z witty-white-ibis → backlog
@@ -50,3 +54,4 @@ Relaxing setext validation in `src/chitty/model.py`; rewriting `#` headings or u
 - 2026-11-28T20:36:25Z witty-white-ibis cold-read → planning
 - 2026-11-28T20:36:27Z witty-white-ibis planning → todo
 - 2026-11-29T00:01:58Z youthful-violet-lapwing todo → doing
+- 2026-11-29T00:04:05Z youthful-violet-lapwing: wrote the plan
