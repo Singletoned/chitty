@@ -1,6 +1,6 @@
 ---
 title: Let chitty inbox list any project's inbox
-status: todo
+status: doing
 created: 2026-11-12
 ---
 
@@ -48,3 +48,4 @@ Tests in `tests/test_property_inbox.py`, `tests/test_inbox.py`, and `tests/test_
 - 2026-11-29T10:41:39Z zesty-teal-gannet: changed description
 - 2026-11-29T10:43:49Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:44:15Z zesty-teal-gannet planning → todo
+- 2026-11-29T10:46:10Z intrepid-hazel-wren todo → doing
