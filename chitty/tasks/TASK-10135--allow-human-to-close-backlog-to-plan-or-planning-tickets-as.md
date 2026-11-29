@@ -37,6 +37,10 @@ Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `unte
 
 Add property and CLI transition tests first and verify failures against existing behavior. Implement the pure refusal helper and wire it into the review-required guard, preserving other guards. Format, run checks, commit, and hand off for review.
 
+## Notes
+
+Before the fix, the new property test failed because the helper does not exist, the human direct-done cases were refused, and the updated refusal matrix reported the old message. The initial run also exposed fixture setup mistakes, which were corrected.
+
 ## History
 
 - 2026-11-28T19:56:27Z witty-white-ibis → backlog
@@ -49,3 +53,4 @@ Add property and CLI transition tests first and verify failures against existing
 - 2026-11-28T20:40:39Z witty-white-ibis planning → todo
 - 2026-11-29T00:18:07Z daring-fawn-gannet todo → doing
 - 2026-11-29T00:20:14Z daring-fawn-gannet: wrote the plan
+- 2026-11-29T00:21:08Z daring-fawn-gannet: changed notes
