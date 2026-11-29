@@ -1,6 +1,6 @@
 ---
 title: Read machine-wide defaults for runner agent settings
-status: todo
+status: doing
 labels:
   - needs-minor
 created: 2026-11-28
@@ -33,3 +33,4 @@ Document the file in `docs/plan/config.md` and the README.
 - 2026-11-28T21:22:17Z mellow-pearl-adder: changed description, acceptance criteria
 - 2026-11-28T21:22:19Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-FX99H2
+- 2026-11-29T00:34:50Z mellow-lilac-otter todo → doing
