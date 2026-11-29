@@ -270,6 +270,30 @@ class RepoConfig(BaseModel):
         return self
 
 
+class MachineConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    agent_command: str | None = None
+    work_model: str | None = None
+    review_model: str | None = None
+    rebase_model: str | None = None
+    agent_commands: dict[str, str] = {}
+
+    @field_validator("agent_command", "work_model", "review_model", "rebase_model")
+    @classmethod
+    def _nonblank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("agent_commands")
+    @classmethod
+    def _commands(cls, value: dict[str, str]) -> dict[str, str]:
+        if any(not name.strip() or not command.strip() for name, command in value.items()):
+            raise ValueError("names and commands must not be blank")
+        return value
+
+
 class UserContext(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -332,6 +356,18 @@ def load_repo_config(root: Path) -> RepoConfig:
         except (KeyError, TypeError):
             raise ChittyError(f"{source}: [tool.chitty] is required") from None
     data = _remove_unknown_configuration_keys(data, source)
+    machine_path = user_contexts_path().with_name("config.toml")
+    machine = _load(machine_path, MachineConfig) if machine_path.exists() else MachineConfig()
+    if isinstance(data, Mapping):
+        settings = dict(cast(Mapping[str, object], data))
+        defaults = machine.model_dump(exclude_unset=True)
+        commands = defaults.pop("agent_commands", {})
+        for name, value in defaults.items():
+            settings.setdefault(name, value)
+        repo_commands = settings.get("agent_commands", {})
+        if isinstance(repo_commands, Mapping):
+            settings["agent_commands"] = {**commands, **repo_commands}
+        data = settings
     return _validate_data(data, source, RepoConfig)
 
 

@@ -259,6 +259,13 @@ that runs when `chitty run` exits with a Chitty error. `{message}` is the error
 text and `{context}` is JSON containing `actor` and, where known, `project`,
 `ticket` and `mode`. Empty queues and Ctrl-C are not reported. A failing reporter
 prints a warning and does not hide the original error.
+Machine-wide runner defaults can go in `$XDG_CONFIG_HOME/chitty/config.toml`
+(default `~/.config/chitty/config.toml`): `agent_command`, `work_model`,
+`review_model`, `rebase_model`, and an `[agent_commands]` table. Repository
+settings override individual defaults and command names. Other settings, including
+`setup` and `check`, remain per repository. Unknown keys and blank values in the
+machine file are errors; `chitty init` does not copy these defaults into a repo.
+
 Additional commands go in `[agent_commands]`; `chitty run --agent NAME` uses one
 for that run only. An unknown name lists available entries, and the selected
 entry is validated like `agent_command`. Optional root-level `work_model` and
