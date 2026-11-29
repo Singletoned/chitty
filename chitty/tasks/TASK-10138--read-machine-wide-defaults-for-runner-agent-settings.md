@@ -25,6 +25,10 @@ Document the file in `docs/plan/config.md` and the README.
 - [ ] Property in a new `tests/test_property_user_config.py` (Hypothesis, `RepoTestCase`): for drawn repository and machine-wide values of the five settings, each set or unset, and drawn `[agent_commands]` names on each side, the loaded `RepoConfig` has the repository value where it sets one, else the machine-wide value, else today's default; `agent_commands` is the machine-wide table updated by the repository's. Each example rewrites or deletes both `chitty.toml` and the machine-wide file. Fails today.
 - [ ] Same file: a machine-wide file with an unknown key (for example `check = "x"`) or invalid TOML makes `chitty list` exit non-zero with an error naming the file.
 
+## Plan
+
+Validate a strictly scoped machine config separately, merge its explicitly set runner defaults into raw repository settings before repository validation, and keep init validation isolated. Add property and CLI error tests, then document precedence and location.
+
 ## History
 
 - 2026-11-28T21:20:00Z mellow-pearl-adder → cold-read
@@ -34,3 +38,4 @@ Document the file in `docs/plan/config.md` and the README.
 - 2026-11-28T21:22:19Z mellow-pearl-adder planning → todo
 - 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-FX99H2
 - 2026-11-29T00:34:50Z mellow-lilac-otter todo → doing
+- 2026-11-29T00:36:57Z mellow-lilac-otter: wrote the plan
