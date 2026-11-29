@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: doing
+status: review
 created: 2026-11-21
 ---
 
@@ -70,3 +70,4 @@ Empty selection now reports ranked direct blockers and skip counts while preserv
 - 2026-11-29T11:39:27Z nimble-ochre-yellowhammer todo → doing
 - 2026-11-29T11:41:48Z nimble-ochre-yellowhammer: wrote the plan
 - 2026-11-29T12:01:42Z nimble-ochre-yellowhammer: changed notes, summary
+- 2026-11-29T12:05:09Z nimble-ochre-yellowhammer doing → review
