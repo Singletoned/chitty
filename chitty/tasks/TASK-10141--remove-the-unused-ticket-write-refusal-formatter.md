@@ -1,6 +1,6 @@
 ---
 title: Remove the unused ticket-write refusal formatter
-status: todo
+status: doing
 difficulty: low
 created: 2026-11-29
 moved_from: TASK-AAQGZE
@@ -23,3 +23,4 @@ Delete the unused module and its isolated tests rather than extending coverage f
 - 2026-11-29T09:10:19Z honest-bronze-crane planning → cold-read
 - 2026-11-29T09:10:44Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-AAQGZE
+- 2026-11-29T13:36:40Z able-violet-otter todo → doing
