@@ -44,9 +44,11 @@ Review failed (tests): The required boundary and non-canonical filename cases ar
 1: fail - `lower` lowercases the whole filename, including the required uppercase stamp `Z`, so it never tests a non-canonical ID with an otherwise valid filename. Generate a non-canonical ID while preserving the stamp. In a temporary merge-base worktree, deleting the canonical-ID check still yielded `1 passed` for `pytest -q tests/test_run_log.py::TestLogPath::test_should_prune_log_properties`. The unmodified merge-base produced ImportError for the missing helper.
 2: fail - The CLI pruning test uses 29 and 31 days, but does not verify a file exactly 30 days old remains, as required. Control the runner clock and file mtime to exercise the exact boundary. On the merge base, the two new CLI tests failed respectively with `True is not false` and missing `warning:`; `make check` on the branch passed (1464 tests).
 
+Review fixes: removing the canonical ID check makes the explicit property example fail; changing the retention comparison to include exactly 30 days makes the CLI boundary test fail. Both pass with the implementation restored.
+
 ## Summary
 
-Prunes canonical unlocked agent logs older than 30 days during runner housekeeping, warning and continuing on unlink errors. Added property and real-Git runner coverage. All three new tests failed before implementation and pass afterward; make check passed.
+Prunes old unlocked canonical agent logs, warns on unlink errors, and tests canonical IDs and the exact 30-day boundary. Mutation checks and make check passed.
 
 ## History
 
@@ -69,3 +71,4 @@ Prunes canonical unlocked agent logs older than 30 days during runner housekeepi
 - 2026-11-29T11:22:17Z able-ebony-crane: changed acceptance criteria, notes
 - 2026-11-29T11:22:17Z able-ebony-crane review → doing
 - 2026-11-29T11:25:33Z tidy-ochre-ibis: wrote the plan
+- 2026-11-29T11:28:19Z tidy-ochre-ibis: changed notes, summary
