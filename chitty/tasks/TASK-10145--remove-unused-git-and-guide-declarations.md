@@ -22,6 +22,10 @@ Delete just those two declarations. Keep the Git and guide behavior unchanged; d
 
 Remove the two unreferenced declarations, verify the tracked search is empty, and run the existing checks without changing tests.
 
+## Summary
+
+Removed the two unused declarations. The tracked search is empty and make check passes with existing tests unchanged.
+
 ## History
 
 - 2026-11-29T09:31:28Z honest-bronze-crane → planning
@@ -30,3 +34,4 @@ Remove the two unreferenced declarations, verify the tracked search is empty, an
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-FSFQED
 - 2026-11-29T14:38:53Z upbeat-jade-quail todo → doing
 - 2026-11-29T14:41:01Z upbeat-jade-quail: wrote the plan
+- 2026-11-29T14:43:11Z upbeat-jade-quail: changed summary
