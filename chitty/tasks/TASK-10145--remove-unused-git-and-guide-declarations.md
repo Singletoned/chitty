@@ -1,6 +1,6 @@
 ---
 title: Remove unused Git and guide declarations
-status: review
+status: done
 priority: low
 difficulty: low
 created: 2026-11-29
@@ -15,12 +15,18 @@ Delete just those two declarations. Keep the Git and guide behavior unchanged; d
 
 ## Acceptance Criteria
 
-- [ ] `git grep -nE "short_sha|GUIDE_HEADING" -- src tests scripts` finds no matches.
-- [ ] Regression tests: `make check` passes with existing Git and guide tests unchanged.
+- [x] `git grep -nE "short_sha|GUIDE_HEADING" -- src tests scripts` finds no matches.
+- [x] Regression tests: `make check` passes with existing Git and guide tests unchanged.
 
 ## Plan
 
 Remove the two unreferenced declarations, verify the tracked search is empty, and run the existing checks without changing tests.
+
+## Notes
+
+Reviewed: The diff removes only the two unused declarations; existing tests are unchanged.
+1: pass - git grep -nE 'short_sha|GUIDE_HEADING' -- src tests scripts returned no matches (exit 1).
+2: pass - make check passed: 1468 tests and 814 subtests; git diff --name-only main...HEAD -- tests was empty.
 
 ## Summary
 
@@ -36,3 +42,5 @@ Removed the two unused declarations. The tracked search is empty and make check 
 - 2026-11-29T14:41:01Z upbeat-jade-quail: wrote the plan
 - 2026-11-29T14:43:11Z upbeat-jade-quail: changed summary
 - 2026-11-29T14:45:05Z upbeat-jade-quail doing → review
+- 2026-11-29T14:50:15Z eager-amber-marten: changed notes; ticked acceptance criteria
+- 2026-11-29T14:50:15Z eager-amber-marten review → done
