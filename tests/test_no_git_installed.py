@@ -14,6 +14,50 @@ from tests.support import RepoTestCase
 
 
 class TestGitUnavailableHelpers(RepoTestCase):
+    def test_require_clean_reports_missing_git_and_preserves_missing_cwd(self):
+        empty_path = self.tmp / "empty-path"
+        empty_path.mkdir()
+        with patch.dict(os.environ, {"PATH": str(empty_path)}):
+            with self.assertRaisesRegex(ChittyError, r"git.*PATH") as caught:
+                git.require_clean(self.root)
+            self.assertIsInstance(caught.exception.__cause__, FileNotFoundError)
+            with self.assertRaises(FileNotFoundError):
+                git.require_clean(self.root / "missing")
+
+    def test_init_autocommit_reports_missing_git_without_traceback(self):
+        empty_path = self.tmp / "empty-path"
+        empty_path.mkdir()
+        for name in ("plain", "repository"):
+            with self.subTest(directory=name):
+                root = self.tmp / name
+                root.mkdir()
+                if name == "repository":
+                    subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+                (root / "existing").write_text("unchanged")
+                before = {
+                    p.relative_to(root): p.read_bytes() if p.is_file() else None
+                    for p in root.rglob("*")
+                }
+                previous = Path.cwd()
+                try:
+                    os.chdir(root)
+                    result = CliRunner().invoke(
+                        cli, ["init", "--autocommit"], env={"PATH": str(empty_path)}
+                    )
+                finally:
+                    os.chdir(previous)
+                self.assertIsInstance(result.exception, SystemExit)
+                assert isinstance(result.exception, SystemExit)
+                self.assertEqual(result.exception.code, 1)
+                self.assertIn("git", result.output)
+                self.assertIn("PATH", result.output)
+                self.assertNotIn("Traceback", result.output)
+                after = {
+                    p.relative_to(root): p.read_bytes() if p.is_file() else None
+                    for p in root.rglob("*")
+                }
+                self.assertEqual(before, after)
+
     def test_commands_match_with_and_without_git(self):
         self.assertFalse(git.is_repository(self.root))
         added = CliRunner().invoke(
