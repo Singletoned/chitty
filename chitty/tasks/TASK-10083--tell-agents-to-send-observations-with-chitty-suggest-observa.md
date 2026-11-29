@@ -1,6 +1,6 @@
 ---
 title: Tell agents to send observations with `chitty suggest --observation`
-status: review
+status: done
 labels:
   - untestable
 owner: untestable
@@ -22,6 +22,11 @@ In `src/chitty/guide.md`, extend the existing `chitty suggest chitty` sentence i
 
 Extend the `chitty suggest` sentence in `src/chitty/guide.md` so it stays general across repositories, covers both suggestions (when you know what should change, with `chitty` for Chitty defects) and `--observation` (what happened and what it cost; having none is normal), and drops redundant words. Update the matching snapshot line in `tests/fixtures/guide-runner-expected.md`, run `make check`, and move to `review`.
 
+## Notes
+
+Reviewed: diff of `main...task-10083` extends only the `chitty suggest` sentence in `src/chitty/guide.md` and matches it in `tests/fixtures/guide-runner-expected.md`; `AGENTS.md`, `src/chitty/roles/`, and runner prompts are untouched, and `TASK-117` is `done`.
+1: pass - keeps treating Chitty mistakes as defects and reporting without asking, covers `chitty suggest <project> "<title>" -d "<details>"` (`chitty` for Chitty) when you know what should change and `--observation` (what happened and what it cost; having none is normal) when you only noticed something, stays general across repositories, and cuts redundant words (+14 words net, ~1 line). Verified `tests/test_guide_workflow_block.py` (18 passed) and `chitty suggest ... --observation` CLI execution.
+
 ## Summary
 
 Extended the `chitty suggest` sentence in `src/chitty/guide.md` (and updated the matching snapshot line in `tests/fixtures/guide-runner-expected.md`) to cover both suggestions (`chitty suggest <project>`, `chitty` for Chitty defects) and `--observation` (saying what happened and what it cost; having none is normal), dropping redundant phrasing. `make check` passed.
@@ -36,3 +41,5 @@ Extended the `chitty suggest` sentence in `src/chitty/guide.md` (and updated the
 - 2026-11-28T21:33:39Z quick-ebony-otter todo → doing
 - 2026-11-28T21:45:48Z quick-ebony-otter: changed summary
 - 2026-11-28T21:45:48Z quick-ebony-otter doing → review
+- 2026-11-29T02:41:16Z nimble-jade-raven: changed notes
+- 2026-11-29T02:41:16Z nimble-jade-raven review → done
