@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: review
+status: done
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -31,8 +31,8 @@ Tests in `tests/test_run_log.py`:
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_run_log.TestLogPath.test_should_prune_log_properties` uses Hypothesis over generated `TaskId`s, `log_path` filenames, aware timestamps (including the exact 30-day boundary), `locked_ids`, and invalid filenames (including `*.lock`, non-canonical IDs, Unicode digits, and malformed stamps) to verify `should_prune_log` returns `True` iff the name matches `<canonical TaskId>-[0-9]{20}Z.log`, its ticket ID is unlocked, and `now - modified > RUN_LOG_RETENTION`.
-- [ ] `tests.test_run_log.TestRunLog.test_prune_old_logs_on_run` and `tests.test_run_log.TestRunLog.test_prune_warns_and_continues_on_unlink_error` verify via `chitty run` (with and without `--ticket`) that unlocked matching logs older than 30 days are deleted while logs at or under 30 days, logs for locked tickets, non-matching `.log` files, and `*.lock` files remain, and an `OSError` on `unlink` prints a `warning:` to stderr without stopping the run. Regression tests: `make check` passes.
+- [x] `tests.test_run_log.TestLogPath.test_should_prune_log_properties` uses Hypothesis over generated `TaskId`s, `log_path` filenames, aware timestamps (including the exact 30-day boundary), `locked_ids`, and invalid filenames (including `*.lock`, non-canonical IDs, Unicode digits, and malformed stamps) to verify `should_prune_log` returns `True` iff the name matches `<canonical TaskId>-[0-9]{20}Z.log`, its ticket ID is unlocked, and `now - modified > RUN_LOG_RETENTION`.
+- [x] `tests.test_run_log.TestRunLog.test_prune_old_logs_on_run` and `tests.test_run_log.TestRunLog.test_prune_warns_and_continues_on_unlink_error` verify via `chitty run` (with and without `--ticket`) that unlocked matching logs older than 30 days are deleted while logs at or under 30 days, logs for locked tickets, non-matching `.log` files, and `*.lock` files remain, and an `OSError` on `unlink` prints a `warning:` to stderr without stopping the run. Regression tests: `make check` passes.
 
 ## Plan
 
@@ -45,6 +45,10 @@ Review failed (tests): The required boundary and non-canonical filename cases ar
 2: fail - The CLI pruning test uses 29 and 31 days, but does not verify a file exactly 30 days old remains, as required. Control the runner clock and file mtime to exercise the exact boundary. On the merge base, the two new CLI tests failed respectively with `True is not false` and missing `warning:`; `make check` on the branch passed (1464 tests).
 
 Review fixes: removing the canonical ID check makes the explicit property example fail; changing the retention comparison to include exactly 30 days makes the CLI boundary test fail. Both pass with the implementation restored.
+
+Reviewed: Previous review findings on canonical IDs and the exact boundary are resolved.
+1: pass - Hypothesis property passes in make check; on merge base with branch tests and PYTHONPATH pointing at base src, pytest fails with ImportError for should_prune_log. The explicit lowercase ID example preserves the stamp.
+2: pass - make check: 1464 passed, 820 subtests passed. On merge base with branch tests and PYTHONPATH pointing at base src, pytest fails both CLI tests: old log still exists and warning is absent. The frozen clock exercises exactly 30 days.
 
 ## Summary
 
@@ -73,3 +77,5 @@ Prunes old unlocked canonical agent logs, warns on unlink errors, and tests cano
 - 2026-11-29T11:25:33Z tidy-ochre-ibis: wrote the plan
 - 2026-11-29T11:28:19Z tidy-ochre-ibis: changed notes, summary
 - 2026-11-29T11:30:28Z tidy-ochre-ibis doing → review
+- 2026-11-29T11:36:22Z lively-jade-gannet: changed notes; ticked acceptance criteria
+- 2026-11-29T11:36:22Z lively-jade-gannet review → done
