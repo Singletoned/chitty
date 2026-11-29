@@ -1,6 +1,6 @@
 ---
 title: Name the agent log in `chitty run` error notes
-status: backlog
+status: planning
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -14,3 +14,4 @@ Follows `TASK-467`, which writes one log per ticket run. Plan once it lands. Agr
 
 - 2026-11-19T21:18:58Z sunny-white-dormouse → backlog
 - 2026-11-19T21:23:48Z sunny-white-dormouse: changed dependencies, description
+- 2026-11-29T09:07:23Z zesty-teal-gannet backlog → planning
