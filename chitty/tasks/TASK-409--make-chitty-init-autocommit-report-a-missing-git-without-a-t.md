@@ -24,6 +24,10 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 - [ ] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_require_clean_reports_missing_git_and_preserves_missing_cwd` verifies that with `PATH` pointing to an empty directory, `git.require_clean(self.root)` raises `ChittyError` naming `git` and `PATH`, while `git.require_clean(self.root / "missing")` still raises `FileNotFoundError`.
 - [ ] `tests.test_no_git_installed.TestGitUnavailableHelpers.test_init_autocommit_reports_missing_git_without_traceback` uses `chdir` to invoke `chitty init --autocommit` with `PATH` set to an empty directory in both a plain directory and a Git repository directory, confirming exit code 1 via `SystemExit(1)` with `git` and `PATH` in output, no traceback, and no files created or modified. Regression tests: `make check` passes.
 
+## Plan
+
+Add focused helper and CLI tests for missing Git and missing working directories; verify they fail before the fix. Translate the missing executable at require_clean only, then format, run checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-19T09:10:49Z lively-quartz-crane → backlog
@@ -36,3 +40,4 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 - 2026-11-29T09:21:14Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:21:31Z zesty-teal-gannet planning → todo
 - 2026-11-29T09:25:41Z sunny-ebony-falcon todo → doing
+- 2026-11-29T09:29:04Z sunny-ebony-falcon: wrote the plan
