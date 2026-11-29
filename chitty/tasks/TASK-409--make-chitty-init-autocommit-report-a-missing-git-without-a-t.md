@@ -1,6 +1,6 @@
 ---
 title: Make `chitty init --autocommit` report a missing `git` without a traceback
-status: review
+status: done
 created: 2026-11-19
 ---
 
@@ -32,6 +32,10 @@ Add focused helper and CLI tests for missing Git and missing working directories
 
 Before the fix, both new tests failed: require_clean raised FileNotFoundError and both init directory cases returned FileNotFoundError instead of SystemExit(1).
 
+Reviewed:
+1: pass - make check passes; applying the new test to the merge base and running pytest on test_require_clean_reports_missing_git_and_preserves_missing_cwd fails with FileNotFoundError for git.
+2: pass - make check passes (1454 tests); running test_init_autocommit_reports_missing_git_without_traceback with the new test on the merge base fails both directory subtests because FileNotFoundError replaces SystemExit.
+
 ## Summary
 
 Translated missing Git into a clean error at require_clean while preserving missing-directory errors. Added helper and init coverage for plain and Git directories; verified both tests fail before the fix and make check passes.
@@ -52,3 +56,5 @@ Translated missing Git into a clean error at require_clean while preserving miss
 - 2026-11-29T09:29:26Z sunny-ebony-falcon: changed notes
 - 2026-11-29T09:34:12Z sunny-ebony-falcon: changed summary; ticked acceptance criteria
 - 2026-11-29T09:36:36Z sunny-ebony-falcon doing → review
+- 2026-11-29T09:42:02Z jolly-umber-wren: changed notes
+- 2026-11-29T09:42:02Z jolly-umber-wren review → done
