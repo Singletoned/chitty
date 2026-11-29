@@ -1,6 +1,6 @@
 ---
 title: Say why the queue is empty when `chitty next` finds no ticket
-status: backlog
+status: planning
 created: 2026-11-21
 ---
 
@@ -16,3 +16,4 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:57:52Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:53Z nimble-umber-gannet: changed notes
+- 2026-11-29T09:25:16Z zesty-teal-gannet backlog → planning
