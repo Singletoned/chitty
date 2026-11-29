@@ -70,6 +70,7 @@ from chitty.selection import (
     blocking_ids,
     choose,
     dependency_marker,
+    empty_queue_summary,
     mode_statuses,
     priority_rank,
 )
@@ -2691,7 +2692,9 @@ def _selection_facts(
             except ChittyError as error:
                 dependency_facts.append(DependencyFact(reference, "broken", str(error)))
                 break
-            dependency_facts.append(DependencyFact(reference, "done" if complete else "unfinished"))
+            dependency_facts.append(
+                DependencyFact(reference, "done" if complete else "unfinished", status=None if complete else dependency.task.frontmatter.status)
+            )
     return TicketFacts(
         str(stored.id),
         stored.context,
@@ -2889,13 +2892,15 @@ def next_action(
         tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priority_names
     )
     if selected is None:
-        raise NoNextTicket(
+        message = (
             "no error ticket"
             if modes == ("errors",)
             else "no next ticket"
             if not modes
             else f"no next ticket for --mode {' or '.join(modes)}"
         )
+        summary = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
+        raise NoNextTicket(f"{message}\n{summary}" if summary else message)
     stored = stored_by_id[selected.id]
     return NextAction("review" if stored.task.frontmatter.status == "review" else "work", stored.id)
 
