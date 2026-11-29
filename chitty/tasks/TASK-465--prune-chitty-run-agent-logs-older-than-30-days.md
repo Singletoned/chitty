@@ -1,6 +1,6 @@
 ---
 title: Prune `chitty run` agent logs older than 30 days
-status: doing
+status: review
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -59,3 +59,4 @@ Prunes canonical unlocked agent logs older than 30 days during runner housekeepi
 - 2026-11-29T11:07:56Z calm-lilac-falcon todo → doing
 - 2026-11-29T11:10:25Z calm-lilac-falcon: wrote the plan
 - 2026-11-29T11:13:57Z calm-lilac-falcon: changed summary
+- 2026-11-29T11:16:05Z calm-lilac-falcon doing → review
