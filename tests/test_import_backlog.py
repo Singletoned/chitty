@@ -2,10 +2,14 @@ import os
 import tempfile
 import textwrap
 import unittest
+from datetime import date
 from pathlib import Path
 
+from hypothesis import given
+from hypothesis import strategies as st
+
 from chitty.import_backlog import convert
-from chitty.model import parse
+from chitty.model import TaskError, new_task, parse
 from tests.test_cli import CliTestCase
 from tests.test_init_workflow import unconfigured_worktree
 
@@ -31,7 +35,44 @@ class TestWorktreeImport(CliTestCase):
         self.assertEqual(self.json("show", "TASK-1")["title"], "Legacy")
 
 
+class TestSanitizeSectionText(unittest.TestCase):
+    @given(
+        st.lists(st.sampled_from(["text", "", "---", "===", "--"]), max_size=12),
+        st.sampled_from(["```", "````", "~~~", "~~~~"]),
+    )
+    def test_separates_setext_underlines_outside_fences(self, lines, fence):
+        from chitty.import_backlog import sanitize_section_text
+
+        block = f"{fence}\ninside\n---\n{fence}"
+        text = "\n".join([*lines, "", block, *lines])
+        result = sanitize_section_text(text)
+        self.assertIn(block, result)
+        self.assertEqual(sanitize_section_text(result), result)
+        task = new_task("Example", date(2026, 1, 1), "Description", [], {})
+        parse(task.with_section("Notes", result).render())
+
+
 class TestImportBacklog(unittest.TestCase):
+    def test_comments_with_separator_and_error_context(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy.md"
+            header = (
+                "---\nid: TASK-high.1\ntitle: Legacy\nstatus: To Do\n"
+                "created_date: '2026-01-01'\n---\n"
+            )
+            path.write_text(
+                header + "## Implementation Notes\ntext\n---\n## Comments\ncomment\n---\n"
+            )
+            task = convert(path).task
+            self.assertIn("text\n\n---", task.section("Notes") or "")
+            self.assertIn("comment\n\n---", task.section("Notes") or "")
+            parse(task.render())
+            path.write_text(header + "## Description\n# Heading\n")
+            with self.assertRaises(TaskError) as error:
+                convert(path)
+            self.assertIn(str(path), str(error.exception))
+            self.assertIn("TASK-high.1", str(error.exception))
+
     def test_maps_legacy_file_to_valid_task_and_reports_loss(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "task-7.3.md"

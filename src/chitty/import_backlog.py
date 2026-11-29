@@ -16,12 +16,15 @@ from chitty import git, ids
 from chitty.actor import actor
 from chitty.model import (
     DESCRIPTION,
+    FENCE_OPEN_RE,
     NOTES,
     PLAN,
     SECTION_ORDER,
+    SETEXT_UNDERLINE_RE,
     SUMMARY,
     SectionName,
     Task,
+    TaskError,
     new_task,
 )
 from chitty.store import Change, Context, Repo, StoredTask, managed_guide
@@ -69,6 +72,16 @@ def convert(
         raise TypeError(f"{path}: frontmatter must be a mapping")
     fields = cast(Mapping[str, Any], loaded)
     old_id = str(fields["id"])
+    try:
+        return _convert_fields(fields, body, old_id, draft, declared_statuses)
+    except TaskError as error:
+        raise TaskError(f"{path} ({old_id}): {error}") from error
+
+
+def _convert_fields(
+    fields: Mapping[str, Any], body: str, old_id: str,
+    draft: bool, declared_statuses: frozenset[str],
+) -> ConvertedTask:
     status = str(fields.get("status", "Draft"))
     reports: list[str] = []
     mapped_status = "backlog" if draft else STATUS.get(status, "backlog")
@@ -90,7 +103,7 @@ def convert(
     task = new_task(
         str(fields["title"]),
         date.fromisoformat(str(fields["created_date"])[:10]),
-        descriptions,
+        sanitize_section_text(descriptions),
         criteria,
         {
             "status": mapped_status,
@@ -105,10 +118,26 @@ def convert(
     ]
     task = task.with_criteria((), (), (), checked, ())
     for name, content in sections.items():
-        task = task.with_section(name, content)
+        task = task.with_section(name, sanitize_section_text(content))
     for note in notes:
         task = task.with_note(note)
     return ConvertedTask(old_id, task, tuple(reports), dependencies, declared_status)
+
+
+def sanitize_section_text(text: str) -> str:
+    """Separate setext underlines outside fenced code blocks."""
+    lines: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines(keepends=True):
+        if fence is not None:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*\n?", line):
+                fence = None
+        elif opening := FENCE_OPEN_RE.match(line):
+            fence = opening[1]
+        elif lines and lines[-1].strip() and SETEXT_UNDERLINE_RE.fullmatch(line.rstrip("\n")):
+            lines.append("\n")
+        lines.append(line)
+    return "".join(lines)
 
 
 def renumber(tasks: list[ConvertedTask], prefix: str) -> list[RenumberedTask]:
@@ -122,7 +151,11 @@ def renumber(tasks: list[ConvertedTask], prefix: str) -> list[RenumberedTask]:
     for item in tasks:
         match = re.fullmatch(r"TASK-(\d+)(?:\.(\d+))?", item.old_id)
         if match is None:
-            raise ValueError(f"unsupported Backlog.md ID {item.old_id!r}")
+            if not re.fullmatch(r"TASK-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*", item.old_id):
+                raise ValueError(f"unsupported Backlog.md ID {item.old_id!r}")
+            mapping[item.old_id] = f"{prefix}-{next_number}"
+            next_number += 1
+            continue
         number, subtask = match.groups()
         if subtask is None:
             mapping[item.old_id] = f"{prefix}-{number}"
@@ -139,7 +172,12 @@ def _renumber(
     reports = list(item.reports)
     task = item.task
     legacy_dependencies = item.dependencies or tuple(task.frontmatter.depends_on)
-    dependencies = [_rewrite(value, mapping, reports, item.old_id) for value in legacy_dependencies]
+    dependencies: list[str] = []
+    for value in legacy_dependencies:
+        if value in mapping:
+            dependencies.append(mapping[value])
+        else:
+            reports.append(f"{item.old_id}: reference to unknown ID {value}")
     task = task.with_field("depends_on", dependencies)
     if item.old_id in parents:
         label = f"epic:{parents[item.old_id]}"
@@ -163,7 +201,12 @@ def _rewrite(value: str, mapping: Mapping[str, str], reports: list[str], old_id:
             return reference
         return mapping[reference]
 
-    return re.sub(r"\bTASK-\d+(?:\.\d+)?\b", replace, value)
+    custom = sorted(
+        (key for key in mapping if not re.fullmatch(r"TASK-\d+(?:\.\d+)?", key)),
+        key=len, reverse=True,
+    )
+    alternatives = "|".join([*(re.escape(key) for key in custom), r"TASK-\d+(?:\.\d+)?"])
+    return re.sub(rf"(?<![A-Za-z0-9_.-])(?:{alternatives})(?![A-Za-z0-9_-]|\.[A-Za-z0-9])", replace, value)
 
 
 def import_directory(

@@ -823,6 +823,38 @@ class TestImport(CliTestCase):
 
         self.assertEqual(self.json("show", "2")["depends_on"], [])
 
+    def test_import_custom_dependencies_abort_or_are_removed_with_deleted_tasks(self):
+        tasks = self.root / "backlog/tasks"
+        tasks.mkdir(parents=True)
+        source = tasks / "task.md"
+        source.write_text(
+            "---\nid: TASK-2\ntitle: Dependent\nstatus: To Do\n"
+            "created_date: '2026-10-20'\ndependencies: [TASK-missing.1, TASK-999]\n"
+            "---\n## Description\nLegacy.\n"
+        )
+        self.commit()
+        with self.assertRaises(ValueError) as error:
+            self.run_cli("import", "backlog-md")
+        self.assertIn("reference to unknown ID TASK-missing.1", str(error.exception))
+        self.assertIn("reference to unknown ID TASK-999", str(error.exception))
+        self.assertTrue(source.exists())
+        self.assertEqual(list((self.root / "chitty/tasks").glob("*.md")), [])
+
+        source.write_text(source.read_text().replace("TASK-missing.1, TASK-999", "TASK-high.1"))
+        completed = self.root / "backlog/completed"
+        completed.mkdir()
+        (completed / "task.md").write_text(
+            "---\nid: TASK-high.1\ntitle: Completed\nstatus: Done\n"
+            "created_date: '2026-10-20'\n---\n## Description\nLegacy.\n"
+        )
+        config = self.root / "chitty.toml"
+        config.write_text(
+            config.read_text().replace("[contexts.tasks]", 'archive = "delete"\n\n[contexts.tasks]')
+        )
+        self.commit()
+        self.run_cli("import", "backlog-md", "--keep-source")
+        self.assertEqual(self.json("show", "2")["depends_on"], [])
+
     def test_import_removes_a_marker_delimited_backlog_block_after_init(self):
         legacy = self.root / "backlog/tasks"
         legacy.mkdir(parents=True)
