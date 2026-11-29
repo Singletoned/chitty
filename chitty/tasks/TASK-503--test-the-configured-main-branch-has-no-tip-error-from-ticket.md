@@ -1,6 +1,6 @@
 ---
 title: Test the `configured main branch has no tip` error from `ticket_source`
-status: todo
+status: doing
 created: 2026-11-21
 ---
 
@@ -33,3 +33,4 @@ created: 2026-11-21
 - 2026-11-29T10:50:28Z zesty-teal-gannet planning → cold-read
 - 2026-11-29T10:52:00Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T10:52:26Z zesty-teal-gannet planning → todo
+- 2026-11-29T12:56:23Z mellow-white-kestrel todo → doing
