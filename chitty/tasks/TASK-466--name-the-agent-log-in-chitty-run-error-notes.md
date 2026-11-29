@@ -44,6 +44,8 @@ Add generated-path note properties and real runner failure tests first, verify t
 
 Decided: stderr displays paths relative to the main checkout when possible -> resolve the announced path against the checkout before comparing it to the absolute note path, because changing the stderr line is explicitly out of scope. The ticket incorrectly calls the announced path absolute.
 
+Before the fix, both note properties failed on the missing parameter and all four real runner cases failed because their notes omitted the announced log path.
+
 ## History
 
 - 2026-11-19T21:18:58Z sunny-white-dormouse → backlog
@@ -57,3 +59,4 @@ Decided: stderr displays paths relative to the main checkout when possible -> re
 - 2026-11-29T10:28:33Z intrepid-white-heron todo → doing
 - 2026-11-29T10:31:01Z intrepid-white-heron: wrote the plan
 - 2026-11-29T10:31:46Z intrepid-white-heron: changed notes
+- 2026-11-29T10:32:03Z intrepid-white-heron: changed notes
