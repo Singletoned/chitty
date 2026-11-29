@@ -1,6 +1,6 @@
 ---
 title: Warn in `chitty check` when the managed guide block does not match the workflow
-status: doing
+status: review
 created: 2026-11-28
 moved_from: TASK-G7A5JV
 ---
@@ -41,3 +41,4 @@ Full checks warn when the installed Chitty guide differs from the configured wor
 - 2026-11-29T00:52:16Z eager-quartz-dormouse: wrote the plan
 - 2026-11-29T00:52:34Z eager-quartz-dormouse: changed notes
 - 2026-11-29T00:55:07Z eager-quartz-dormouse: changed summary
+- 2026-11-29T00:56:59Z eager-quartz-dormouse doing → review
