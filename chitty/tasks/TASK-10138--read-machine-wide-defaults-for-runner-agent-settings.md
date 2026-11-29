@@ -33,6 +33,10 @@ Validate a strictly scoped machine config separately, merge its explicitly set r
 
 Pre-fix property test failed: machine agent_command was ignored (repository unset, machine set). Initial CLI test used an unsupported --root option; correcting it to CHITTY_ROOT.
 
+## Summary
+
+Added strictly validated machine-wide runner defaults with repository precedence, property and CLI error tests, and documentation. Pre-fix property failed on ignored machine agent_command; make check passed.
+
 ## History
 
 - 2026-11-28T21:20:00Z mellow-pearl-adder → cold-read
@@ -44,3 +48,4 @@ Pre-fix property test failed: machine agent_command was ignored (repository unse
 - 2026-11-29T00:34:50Z mellow-lilac-otter todo → doing
 - 2026-11-29T00:36:57Z mellow-lilac-otter: wrote the plan
 - 2026-11-29T00:37:32Z mellow-lilac-otter: changed notes
+- 2026-11-29T00:40:01Z mellow-lilac-otter: changed summary
