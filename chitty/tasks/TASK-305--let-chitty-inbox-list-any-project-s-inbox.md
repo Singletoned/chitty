@@ -1,6 +1,6 @@
 ---
 title: Let chitty inbox list any project's inbox
-status: doing
+status: review
 created: 2026-11-12
 ---
 
@@ -64,3 +64,4 @@ Added project-specific inbox listing to CLI and MCP with shared non-mutating pro
 - 2026-11-29T10:48:27Z intrepid-hazel-wren: wrote the plan
 - 2026-11-29T10:49:34Z intrepid-hazel-wren: changed notes
 - 2026-11-29T10:51:49Z intrepid-hazel-wren: changed summary
+- 2026-11-29T10:53:47Z intrepid-hazel-wren doing → review
