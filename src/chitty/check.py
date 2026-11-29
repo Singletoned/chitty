@@ -9,7 +9,7 @@ from typing import Literal
 from markdown_it import MarkdownIt
 
 from chitty import git, ids
-from chitty.errors import ChittyError
+from chitty.errors import ChittyError, ManagedGuideError
 from chitty.ids import TaskId
 from chitty.model import (
     HISTORY,
@@ -20,7 +20,8 @@ from chitty.model import (
     Task,
     parse,
 )
-from chitty.store import ARCHIVE_DIR, Context, Repo, scan
+from chitty.store import ARCHIVE_DIR, Context, Repo, managed_block, scan
+from chitty.store import _managed_agents as _managed_agents  # pyright: ignore[reportPrivateUsage]
 
 
 def unfinished_landed(
@@ -222,6 +223,32 @@ def _unfinished_landed_warnings(
     ]
 
 
+def _guide_warnings(repo: Repo) -> list[Problem]:
+    agents = repo.root / "AGENTS.md"
+    if not agents.exists():
+        return []
+    existing = agents.read_text()
+    try:
+        block = managed_block(existing)
+    except ManagedGuideError:
+        # Let the renderer provide the diagnostic with repair advice.
+        block = existing
+    if block is None:
+        return []
+    try:
+        updated = _managed_agents(existing, agents, repo.config.workflow)
+    except ManagedGuideError as error:
+        return [Problem(agents, str(error), "warning")]
+    if existing != updated:
+        return [Problem(
+            agents,
+            f'the Chitty guide block does not match workflow = "{repo.config.workflow}"; '
+            're-run chitty init',
+            "warning",
+        )]
+    return []
+
+
 def check(
     repo: Repo,
     contexts: Sequence[Context],
@@ -233,7 +260,7 @@ def check(
 
     References are always resolved against the whole repo.
     """
-    problems: list[Problem] = []
+    problems: list[Problem] = _guide_warnings(repo) if not paths else []
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}
     in_context: dict[Path, Context] = {}

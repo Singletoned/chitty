@@ -151,6 +151,42 @@ class TestWorkflowBlockInstalled(WorkflowCase):
         ).stdout
 
 
+class TestWorkflowBlockCheck(WorkflowCase):
+    def test_check_warns_until_reinitialised(self):
+        self.set_workflow("runner")
+        self.run_cli("init")
+        self.set_workflow("tickets")
+        warning = 'the Chitty guide block does not match workflow = "tickets"; re-run chitty init'
+        self.assertIn(warning, self.run_cli("check").output)
+        self.run_cli("init")
+        self.assertNotIn(warning, self.run_cli("check").output)
+
+    def test_missing_or_unmanaged_agents_has_no_warning(self):
+        agents = self.root / "AGENTS.md"
+        for text in (None, "# Other instructions\n"):
+            with self.subTest(text=text):
+                if text is None:
+                    agents.unlink(missing_ok=True)
+                else:
+                    agents.write_text(text)
+                self.assertNotIn("Chitty guide", self.run_cli("check").output)
+
+    def test_invalid_markers_are_a_warning(self):
+        agents = self.root / "AGENTS.md"
+        agents.write_text(f"{GUIDE_END}\n")
+        result = self.run_cli("check")
+        self.assertIn(f"{agents} has invalid Chitty guide markers", result.output)
+        self.assertIn("warning:", result.output)
+
+    def test_path_limited_check_does_not_warn(self):
+        self.set_workflow("runner")
+        self.run_cli("init")
+        self.set_workflow("tickets")
+        self.run_cli("add", "A task", "--status", "backlog")
+        task = next((self.root / "chitty/tasks").glob("*.md"))
+        self.assertNotIn("Chitty guide", self.run_cli("check", str(task)).output)
+
+
 class TestWorkflowChangesReplaceOnlyTheBlock(WorkflowCase):
     def test_switching_workflow_replaces_only_the_block(self):
         agents = self.root / "AGENTS.md"
