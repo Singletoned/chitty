@@ -42,6 +42,10 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 - [ ] `tests.test_next.TestNext.test_next_explains_empty_queue_on_stderr` checks `chitty next --mode work` and `chitty next --mode work --json` with waiting tickets across ranked unfinished blockers (with statuses), `human`, and `untestable` tickets: exit code 3, empty stdout, original first stderr line, then the `waiting:` and skip-count lines; a queue with no in-scope tickets still prints only `no next ticket`.
 - [ ] `tests.test_run_lock.TestRunLock.test_concurrent_reviewers_take_different_tickets` asserts that when all `review` tickets are locked, `chitty run --mode review` exits 3 with stderr ending in `no next ticket for --mode review` followed by `2 running`. Regression tests: `make check` passes.
 
+## Plan
+
+Add a pure skip summary matching selection precedence, collect dependency statuses, and append it only on empty selection. Test the CLI and selection properties, verify regression failures before implementation, then run formatting and checks.
+
 ## History
 
 - 2026-11-21T07:57:52Z nimble-umber-gannet → backlog
@@ -56,3 +60,4 @@ Update `tests/test_run_lock.py` (`TestRunLock.test_concurrent_reviewers_take_dif
 - 2026-11-29T09:33:30Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:33:58Z zesty-teal-gannet planning → todo
 - 2026-11-29T11:39:27Z nimble-ochre-yellowhammer todo → doing
+- 2026-11-29T11:41:48Z nimble-ochre-yellowhammer: wrote the plan
