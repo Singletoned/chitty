@@ -21,6 +21,10 @@ Add tests through `model.parse` in `tests/test_model.py`; do not change the pars
 
 Add focused parse tests for unpadded descriptions and history, verify each against its specified slice mutation, restore the parser, then format and run checks.
 
+## Summary
+
+Added focused parse tests for unpadded descriptions and history. Each test failed against its independently mutated slice and passed with the parser restored; make check passed.
+
 ## History
 
 - 2026-11-29T09:07:02Z honest-bronze-crane → planning
@@ -33,3 +37,4 @@ Add focused parse tests for unpadded descriptions and history, verify each again
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-QTFCJN
 - 2026-11-29T14:23:55Z upbeat-amber-badger todo → doing
 - 2026-11-29T14:26:05Z upbeat-amber-badger: wrote the plan
+- 2026-11-29T14:28:36Z upbeat-amber-badger: changed summary
