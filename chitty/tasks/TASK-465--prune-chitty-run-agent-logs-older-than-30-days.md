@@ -36,7 +36,7 @@ Tests in `tests/test_run_log.py`:
 
 ## Plan
 
-Add property and real-Git runner regression tests, verify they fail, then implement conservative direct-file pruning during runner housekeeping and run formatting and checks.
+Fix review gaps by preserving the timestamp when generating non-canonical IDs and freezing the runner clock for a real-file exact retention boundary; verify each test detects its corresponding mutation, then format and run checks.
 
 ## Notes
 
@@ -68,3 +68,4 @@ Prunes canonical unlocked agent logs older than 30 days during runner housekeepi
 - 2026-11-29T11:16:05Z calm-lilac-falcon doing → review
 - 2026-11-29T11:22:17Z able-ebony-crane: changed acceptance criteria, notes
 - 2026-11-29T11:22:17Z able-ebony-crane review → doing
+- 2026-11-29T11:25:33Z tidy-ochre-ibis: wrote the plan
