@@ -18,6 +18,10 @@ Delete just those two declarations. Keep the Git and guide behavior unchanged; d
 - [ ] `git grep -nE "short_sha|GUIDE_HEADING" -- src tests scripts` finds no matches.
 - [ ] Regression tests: `make check` passes with existing Git and guide tests unchanged.
 
+## Plan
+
+Remove the two unreferenced declarations, verify the tracked search is empty, and run the existing checks without changing tests.
+
 ## History
 
 - 2026-11-29T09:31:28Z honest-bronze-crane → planning
@@ -25,3 +29,4 @@ Delete just those two declarations. Keep the Git and guide behavior unchanged; d
 - 2026-11-29T09:34:14Z honest-bronze-crane cold-read → todo
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-FSFQED
 - 2026-11-29T14:38:53Z upbeat-jade-quail todo → doing
+- 2026-11-29T14:41:01Z upbeat-jade-quail: wrote the plan
