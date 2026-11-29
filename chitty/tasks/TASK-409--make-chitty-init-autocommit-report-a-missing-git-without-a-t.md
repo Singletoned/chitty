@@ -1,6 +1,6 @@
 ---
 title: Make `chitty init --autocommit` report a missing `git` without a traceback
-status: backlog
+status: planning
 created: 2026-11-19
 ---
 
@@ -11,3 +11,4 @@ Found by a cold read of `TASK-408` (2026-11-19). `chitty init --autocommit` (`in
 ## History
 
 - 2026-11-19T09:10:49Z lively-quartz-crane → backlog
+- 2026-11-29T09:15:21Z zesty-teal-gannet backlog → planning
