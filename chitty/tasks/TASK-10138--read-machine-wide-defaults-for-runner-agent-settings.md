@@ -29,6 +29,10 @@ Document the file in `docs/plan/config.md` and the README.
 
 Validate a strictly scoped machine config separately, merge its explicitly set runner defaults into raw repository settings before repository validation, and keep init validation isolated. Add property and CLI error tests, then document precedence and location.
 
+## Notes
+
+Pre-fix property test failed: machine agent_command was ignored (repository unset, machine set). Initial CLI test used an unsupported --root option; correcting it to CHITTY_ROOT.
+
 ## History
 
 - 2026-11-28T21:20:00Z mellow-pearl-adder → cold-read
@@ -39,3 +43,4 @@ Validate a strictly scoped machine config separately, merge its explicitly set r
 - 2026-11-28T21:26:53Z mellow-pearl-adder: renumbered from TASK-FX99H2
 - 2026-11-29T00:34:50Z mellow-lilac-otter todo → doing
 - 2026-11-29T00:36:57Z mellow-lilac-otter: wrote the plan
+- 2026-11-29T00:37:32Z mellow-lilac-otter: changed notes
