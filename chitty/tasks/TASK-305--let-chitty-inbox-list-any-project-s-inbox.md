@@ -46,6 +46,10 @@ Extract shared project resolution, extend CLI and MCP listing without repository
 
 Before implementation, all three new focused tests failed: project resolution was missing, the CLI rejected PROJECT, and MCP attempted repository discovery. The property test also exposed a test cleanup issue, corrected before the passing run.
 
+## Summary
+
+Added project-specific inbox listing to CLI and MCP with shared non-mutating project resolution. Focused tests failed before the change and pass afterward; make check passes.
+
 ## History
 
 - 2026-11-12T21:43:29Z kind-yellow-vole → backlog
@@ -59,3 +63,4 @@ Before implementation, all three new focused tests failed: project resolution wa
 - 2026-11-29T10:46:10Z intrepid-hazel-wren todo → doing
 - 2026-11-29T10:48:27Z intrepid-hazel-wren: wrote the plan
 - 2026-11-29T10:49:34Z intrepid-hazel-wren: changed notes
+- 2026-11-29T10:51:49Z intrepid-hazel-wren: changed summary
