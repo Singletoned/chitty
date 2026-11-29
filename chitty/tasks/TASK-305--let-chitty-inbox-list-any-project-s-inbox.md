@@ -1,6 +1,6 @@
 ---
 title: Let chitty inbox list any project's inbox
-status: review
+status: done
 created: 2026-11-12
 ---
 
@@ -34,9 +34,9 @@ Tests in `tests/test_property_inbox.py`, `tests/test_inbox.py`, and `tests/test_
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_property_inbox.TestInboxProperties.test_resolve_and_list_project_names` uses Hypothesis over generated safe bare project names to verify that `resolve_project` and `list_waiting` return the waiting suggestions for registered names and raise `ChittyError` listing known projects without creating inbox directories for unregistered bare names.
-- [ ] `tests.test_inbox.TestInbox.test_inbox_lists_named_project_and_path_outside_repo` runs `chitty inbox` from a non-Chitty directory against a `--create` project (plain, `--json`, and `--observations`) and a Chitty repository path, verifying waiting items are listed without the `--pull` hint, unknown bare names exit 1 with known projects listed, and `--pull PROJECT` exits 2.
-- [ ] `tests.test_mcp.TestMcp.test_inbox_lists_named_project_and_refuses_pull_with_project` verifies the MCP `inbox` tool lists a `--create` project's suggestions when `project` is passed (including from a non-Chitty directory) and raises `ToolError` when both `pull=True` and `project` are given. Regression tests: `make check` passes.
+- [x] `tests.test_property_inbox.TestInboxProperties.test_resolve_and_list_project_names` uses Hypothesis over generated safe bare project names to verify that `resolve_project` and `list_waiting` return the waiting suggestions for registered names and raise `ChittyError` listing known projects without creating inbox directories for unregistered bare names.
+- [x] `tests.test_inbox.TestInbox.test_inbox_lists_named_project_and_path_outside_repo` runs `chitty inbox` from a non-Chitty directory against a `--create` project (plain, `--json`, and `--observations`) and a Chitty repository path, verifying waiting items are listed without the `--pull` hint, unknown bare names exit 1 with known projects listed, and `--pull PROJECT` exits 2.
+- [x] `tests.test_mcp.TestMcp.test_inbox_lists_named_project_and_refuses_pull_with_project` verifies the MCP `inbox` tool lists a `--create` project's suggestions when `project` is passed (including from a non-Chitty directory) and raises `ToolError` when both `pull=True` and `project` are given. Regression tests: `make check` passes.
 
 ## Plan
 
@@ -45,6 +45,11 @@ Extract shared project resolution, extend CLI and MCP listing without repository
 ## Notes
 
 Before implementation, all three new focused tests failed: project resolution was missing, the CLI rejected PROJECT, and MCP attempted repository discovery. The property test also exposed a test cleanup issue, corrected before the passing run.
+
+Reviewed: Complete diff inspected; focused tests independently verified against the merge base with the branch test patch.
+1: pass - `make check` passes; merge-base pytest for `test_resolve_and_list_project_names` fails with missing `resolve_project`.
+2: pass - `make check` passes; merge-base pytest for `test_inbox_lists_named_project_and_path_outside_repo` fails with unexpected argument `external`.
+3: pass - `make check` passes (1461 passed); merge-base pytest for `test_inbox_lists_named_project_and_refuses_pull_with_project` fails with no Chitty configuration outside the repository.
 
 ## Summary
 
@@ -65,3 +70,5 @@ Added project-specific inbox listing to CLI and MCP with shared non-mutating pro
 - 2026-11-29T10:49:34Z intrepid-hazel-wren: changed notes
 - 2026-11-29T10:51:49Z intrepid-hazel-wren: changed summary
 - 2026-11-29T10:53:47Z intrepid-hazel-wren doing → review
+- 2026-11-29T11:04:50Z youthful-teal-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-11-29T11:04:50Z youthful-teal-yellowhammer review → done
