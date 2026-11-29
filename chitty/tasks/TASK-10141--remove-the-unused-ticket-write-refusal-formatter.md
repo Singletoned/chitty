@@ -21,6 +21,10 @@ Delete the unused module and its isolated tests rather than extending coverage f
 
 Remove the unused formatter and its isolated property tests; verify no references remain and run the existing check suite without changing live write behavior.
 
+## Summary
+
+Removed the unused write refusal formatter and its isolated tests. No references remain under src or tests; make check passed (1465 tests and 814 subtests). Live write checks and warnings are unchanged.
+
 ## History
 
 - 2026-11-29T09:10:12Z honest-bronze-crane → planning
@@ -29,3 +33,4 @@ Remove the unused formatter and its isolated property tests; verify no reference
 - 2026-11-29T09:10:48Z honest-bronze-crane: renumbered from TASK-AAQGZE
 - 2026-11-29T13:36:40Z able-violet-otter todo → doing
 - 2026-11-29T13:42:44Z able-violet-otter: wrote the plan
+- 2026-11-29T13:49:47Z able-violet-otter: changed summary
