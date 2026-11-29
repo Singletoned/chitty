@@ -42,6 +42,10 @@ Tests in `tests/test_property_inbox.py`, `tests/test_inbox.py`, and `tests/test_
 
 Extract shared project resolution, extend CLI and MCP listing without repository lookup, and add property and integration coverage. Verify new tests fail before implementation, then format and run make check.
 
+## Notes
+
+Before implementation, all three new focused tests failed: project resolution was missing, the CLI rejected PROJECT, and MCP attempted repository discovery. The property test also exposed a test cleanup issue, corrected before the passing run.
+
 ## History
 
 - 2026-11-12T21:43:29Z kind-yellow-vole → backlog
@@ -54,3 +58,4 @@ Extract shared project resolution, extend CLI and MCP listing without repository
 - 2026-11-29T10:44:15Z zesty-teal-gannet planning → todo
 - 2026-11-29T10:46:10Z intrepid-hazel-wren todo → doing
 - 2026-11-29T10:48:27Z intrepid-hazel-wren: wrote the plan
+- 2026-11-29T10:49:34Z intrepid-hazel-wren: changed notes
