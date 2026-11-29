@@ -1,6 +1,6 @@
 ---
 title: Require patched OpenTelemetry for the MCP extra
-status: doing
+status: review
 priority: high
 difficulty: low
 created: 2026-11-29
@@ -36,3 +36,4 @@ Added the MCP-only OpenTelemetry API >=1.45.2 dependency and locked 1.45.2 witho
 - 2026-11-29T09:10:56Z rosy-coral-zander todo → doing
 - 2026-11-29T09:13:31Z rosy-coral-zander: wrote the plan
 - 2026-11-29T09:16:13Z rosy-coral-zander: changed summary
+- 2026-11-29T09:18:33Z rosy-coral-zander doing → review
