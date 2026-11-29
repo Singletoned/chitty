@@ -1,6 +1,6 @@
 ---
 title: Make `chitty init --autocommit` report a missing `git` without a traceback
-status: todo
+status: doing
 created: 2026-11-19
 ---
 
@@ -35,3 +35,4 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 - 2026-11-29T09:19:16Z zesty-teal-gannet planning → cold-read
 - 2026-11-29T09:21:14Z zesty-teal-gannet cold-read → planning
 - 2026-11-29T09:21:31Z zesty-teal-gannet planning → todo
+- 2026-11-29T09:25:41Z sunny-ebony-falcon todo → doing
