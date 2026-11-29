@@ -33,6 +33,10 @@ Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `unte
 - [ ] In `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_from_planning_statuses`, for each of `backlog`, `to-plan`, and `planning`, `chitty edit <ID> -s done --human --summary "Fixed in abc1234."` exits 0 (setting `status: done`, summary, and `human <status> → done`), while omitting `--human`, omitting `--summary`, passing `"   "`, or relying on an earlier `Summary` without `--summary` exits 1 without changing status. Fails without the change.
 - [ ] In `tests/test_edit_human.py::TestHumanEdit`, update `test_error_to_done_matrix` for the `--summary` refusal on `backlog`/`planning` with `--human`, and verify `cold-read`, `todo`, `doing`, `blocked`, and `dropped` still refuse `-s done --human --summary "Fixed."` with `setting status done requires -s review first`. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_rejects_whitespace_note`, `tests/test_edit_human.py::TestHumanEdit::test_human_edit_writes_in_the_worktree`, and `tests/test_cli.py::TestReviewStatus::test_review_can_be_disabled` pass unchanged. `make check` passes.
 
+## Plan
+
+Add property and CLI transition tests first and verify failures against existing behavior. Implement the pure refusal helper and wire it into the review-required guard, preserving other guards. Format, run checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-28T19:56:27Z witty-white-ibis → backlog
@@ -44,3 +48,4 @@ Retiring or deleting a `task-<n>` branch (`TASK-10036`); direct `done` for `unte
 - 2026-11-28T20:40:37Z witty-white-ibis cold-read → planning
 - 2026-11-28T20:40:39Z witty-white-ibis planning → todo
 - 2026-11-29T00:18:07Z daring-fawn-gannet todo → doing
+- 2026-11-29T00:20:14Z daring-fawn-gannet: wrote the plan
