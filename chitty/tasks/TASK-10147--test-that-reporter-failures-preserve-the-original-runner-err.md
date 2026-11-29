@@ -21,6 +21,10 @@ Extend `tests/test_run_error_reporter.py` using the existing conflicting-options
 
 Add one CLI test with subtests for a missing reporter executable and a reporter exiting 7, asserting each warning, the original argument error, and exit status 1. Verify both subtests fail when report_error is temporarily replaced by a no-op, restore it, then format and run checks.
 
+## Summary
+
+Added CLI subtests for reporters that cannot start or exit 7, checking warnings, the original error and exit status. Both subtests failed on their missing warnings when report_error was temporarily disabled; make check passed after restoration.
+
 ## History
 
 - 2026-11-29T09:37:44Z honest-bronze-crane → planning
@@ -29,3 +33,4 @@ Add one CLI test with subtests for a missing reporter executable and a reporter 
 - 2026-11-29T09:38:37Z honest-bronze-crane: renumbered from TASK-V3S7PA
 - 2026-11-29T14:53:14Z jolly-indigo-gannet todo → doing
 - 2026-11-29T14:55:27Z jolly-indigo-gannet: wrote the plan
+- 2026-11-29T14:57:51Z jolly-indigo-gannet: changed summary
