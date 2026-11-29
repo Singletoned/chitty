@@ -106,6 +106,26 @@ class TestParse(unittest.TestCase):
         self.assertIsNone(task.section("History"))
         self.assertEqual(task.render(), SAMPLE)
 
+    @given(
+        st.text(alphabet=" \t", max_size=8),
+        st.tuples(
+            st.sampled_from("abcdefghijklmnopqrstuvwxyz"),
+            st.text(alphabet="abcdefghijklmnopqrstuvwxyz 0123456789", max_size=40),
+        ).map(lambda parts: "".join(parts).rstrip()),
+    )
+    @example(" ", "text")
+    def test_criterion_continuation_indentation(self, indentation, text):
+        document = SAMPLE.replace("      wraps onto a second line", f"{indentation}{text}")
+        if indentation:
+            task = model.parse(document)
+            self.assertEqual(
+                task.criteria[0].text,
+                "`chitty list --search` matches title and body, and this criterion " + text,
+            )
+        else:
+            with self.assertRaises(TaskError):
+                model.parse(document)
+
     def test_scalars_are_strings(self):
         task = parse(SAMPLE.replace("owner: 'ed'", "owner: no"))
         self.assertEqual(task.frontmatter.owner, "no")
