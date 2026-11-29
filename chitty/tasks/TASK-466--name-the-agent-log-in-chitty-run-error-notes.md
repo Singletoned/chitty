@@ -1,6 +1,6 @@
 ---
 title: Name the agent log in `chitty run` error notes
-status: review
+status: done
 depends_on:
   - TASK-467
 created: 2026-11-19
@@ -33,8 +33,8 @@ Tests:
 
 ## Acceptance Criteria
 
-- [ ] `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_extra_output_has_blank_line_before_fence` and `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_note` (using Hypothesis over generated phases, error text, and `log_path` `Path` values) verify that `_runner_error_note` includes ``\n\nLog: `{log_path}` `` immediately after ``Worktree: `{worktree}` `` and before any `Error output:` block and `ERROR_RETRY`.
-- [ ] In `tests/test_run_log.py`, `tests.test_run_log.TestRunLog.test_timeout`, `tests.test_run_log.TestRunLog.test_setup_failure`, `tests.test_run_log.TestRunLog.test_nonzero_exit_after_commit_error_note_names_log`, and `tests.test_run_log.TestRunLog.test_stalled_agent_error_note_names_log` run real-Git `chitty run` sessions with fake agents and confirm each ticket moves to `error` with ``Log: `<absolute log path>` `` in its note matching the single log file announced on stderr (and containing the agent's marker for the three agent failures). Regression tests: `make check` passes.
+- [x] `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_extra_output_has_blank_line_before_fence` and `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_note` (using Hypothesis over generated phases, error text, and `log_path` `Path` values) verify that `_runner_error_note` includes ``\n\nLog: `{log_path}` `` immediately after ``Worktree: `{worktree}` `` and before any `Error output:` block and `ERROR_RETRY`.
+- [x] In `tests/test_run_log.py`, `tests.test_run_log.TestRunLog.test_timeout`, `tests.test_run_log.TestRunLog.test_setup_failure`, `tests.test_run_log.TestRunLog.test_nonzero_exit_after_commit_error_note_names_log`, and `tests.test_run_log.TestRunLog.test_stalled_agent_error_note_names_log` run real-Git `chitty run` sessions with fake agents and confirm each ticket moves to `error` with ``Log: `<absolute log path>` `` in its note matching the single log file announced on stderr (and containing the agent's marker for the three agent failures). Regression tests: `make check` passes.
 
 ## Plan
 
@@ -45,6 +45,10 @@ Add generated-path note properties and real runner failure tests first, verify t
 Decided: stderr displays paths relative to the main checkout when possible -> resolve the announced path against the checkout before comparing it to the absolute note path, because changing the stderr line is explicitly out of scope. The ticket incorrectly calls the announced path absolute.
 
 Before the fix, both note properties failed on the missing parameter and all four real runner cases failed because their notes omitted the announced log path.
+
+Reviewed: Runner error notes include the attempt log.
+1: pass - Both property tests pass in `make check`; applying the tests to the merge base and running `PYTHONPATH="$tmp/src" python -m pytest -q tests/test_property_runner_error_note.py` fails both with the missing fourth argument.
+2: pass - `make check` passes (1458 tests); the four named CLI tests applied to the merge base fail because their error notes lack the announced log path. The tests verify the matching file and agent markers.
 
 ## Summary
 
@@ -66,3 +70,5 @@ Runner error notes now include the absolute agent log path across setup, check, 
 - 2026-11-29T10:32:03Z intrepid-white-heron: changed notes
 - 2026-11-29T10:34:57Z intrepid-white-heron: changed summary
 - 2026-11-29T10:36:54Z intrepid-white-heron doing → review
+- 2026-11-29T10:42:59Z eager-pearl-toad: changed notes; ticked acceptance criteria
+- 2026-11-29T10:42:59Z eager-pearl-toad review → done
