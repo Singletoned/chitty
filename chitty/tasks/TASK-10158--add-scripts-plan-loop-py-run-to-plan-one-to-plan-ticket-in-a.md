@@ -37,7 +37,7 @@ Out of scope (other `epic:plan-loop` tickets): `--loop` and the waiting limit, r
 
 ## Plan
 
-Implement a standalone runner using the sibling Chitty executable, claim and create a worktree, render a planning prompt, and strictly validate the agent record. Add isolated CLI integration and property tests, document usage, then run formatting and checks.
+Update the fake agent to append each invocation and assert exactly one invocation; verify the test rejects a duplicated agent call, then run formatting and checks.
 
 ## Notes
 
@@ -66,3 +66,4 @@ Added a single-ticket planning runner, prompt and YAML validation, with isolated
 - 2026-11-30T22:13:30Z witty-umber-raven doing → review
 - 2026-11-30T22:19:18Z rosy-khaki-falcon: changed acceptance criteria, notes
 - 2026-11-30T22:19:18Z rosy-khaki-falcon review → doing
+- 2026-11-30T22:22:31Z nimble-khaki-ibis: wrote the plan
