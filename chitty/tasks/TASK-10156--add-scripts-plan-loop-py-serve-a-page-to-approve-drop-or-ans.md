@@ -33,6 +33,10 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 - [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`: against `serve` started in a temporary repository (the test reads the URL it prints), `POST /tickets/<ID>/approve` on a `to-approve` ticket moves it to `todo` with no owner and deletes its record; `POST /tickets/<ID>/drop` on a `planning` ticket owned by `plan-loop` moves it to `dropped` with the record's `summary` as its Summary and deletes the record; approving a ticket that is not `to-approve` returns 409 and changes nothing.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`: `POST /tickets/<ID>/answers` with fields `answer-1` … `answer-N`, one per question, stores them in the record as `answers` in question order, and a missing or blank field returns 400 and stores nothing; `POST /tickets/<ID>/discuss` sets `discuss: true`; neither changes the ticket.
 
+## Plan
+
+Reuse the existing main-checkout and record validation logic; add a pure escaped HTML renderer and a localhost standard-library server with form actions, then cover rendering and real HTTP actions in temporary repositories.
+
 ## History
 
 - 2026-11-30T21:38:20Z vivid-khaki-otter → planning
@@ -42,3 +46,4 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 - 2026-11-30T21:42:43Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-CJXTJX
 - 2026-11-30T22:56:56Z upbeat-jade-yellowhammer todo → doing
+- 2026-11-30T22:59:21Z upbeat-jade-yellowhammer: wrote the plan
