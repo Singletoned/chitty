@@ -2,8 +2,8 @@
 title: Stray empty uv-*.lock files block status changes in worktrees
 status: backlog
 labels:
-  - epic:TASK-EDDJVK
   - quick-win
+  - epic:TASK-10149
 created: 2026-11-12
 ---
 
@@ -21,3 +21,4 @@ Suggestion origin: echonomicon
 - 2026-11-12T21:43:35Z kind-yellow-vole: changed notes
 - 2026-11-30T20:29:29Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:33Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:11Z sunny-bronze-yellowhammer: changed labels

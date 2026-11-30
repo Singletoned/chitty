@@ -2,7 +2,7 @@
 title: Keep slow tests out of `make check` with a `slow` marker
 status: backlog
 labels:
-  - epic:TASK-PRH3ZB
+  - epic:TASK-10152
 depends_on:
   - TASK-588
   - TASK-597
@@ -26,3 +26,4 @@ Planner, 2026-11-22: after TASK-597, use a `pytest` marker (`-m 'not slow'`) rat
 - 2026-11-22T20:16:10Z plucky-umber-wren: changed dependencies
 - 2026-11-22T20:16:18Z plucky-umber-wren: changed notes
 - 2026-11-30T20:30:01Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:46Z sunny-bronze-yellowhammer: changed labels

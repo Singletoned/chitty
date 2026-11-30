@@ -2,7 +2,7 @@
 title: Report failure causes and escaped defects from task files
 status: backlog
 labels:
-  - epic:TASK-KT24JB
+  - epic:TASK-10151
 priority: medium
 created: 2026-11-03
 ---
@@ -25,3 +25,4 @@ The report should also read the `TASK-127` log, for cost per accepted ticket inc
 - 2026-11-11T10:17:15Z vivid-yellowhammer: changed parent
 - 2026-11-11T10:18:13Z vivid-yellowhammer: changed dependencies
 - 2026-11-30T20:30:27Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:40:52Z sunny-bronze-yellowhammer: changed labels

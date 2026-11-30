@@ -2,7 +2,7 @@
 title: Give reviewers a path for an incomplete review that is not a fail
 status: backlog
 labels:
-  - epic:TASK-CJNQ8N
+  - epic:TASK-10148
 created: 2026-11-28
 ---
 
@@ -24,3 +24,4 @@ Decided with the person, 2026-11-28: make this a guide-wording (`untestable`) ti
 - 2026-11-28T13:02:06Z mellow-pearl-adder: changed notes
 - 2026-11-28T20:23:01Z mellow-pearl-adder: changed notes
 - 2026-11-30T20:30:13Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:42:06Z sunny-bronze-yellowhammer: changed labels

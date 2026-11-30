@@ -2,7 +2,7 @@
 title: Preserve interruption output in runner reports
 status: backlog
 labels:
-  - epic:TASK-XTKK37
+  - epic:TASK-10153
 created: 2026-11-13
 ---
 
@@ -15,3 +15,4 @@ Investigate whether runner interruption reports retain the output already captur
 - 2026-11-13T23:27:58Z mellow-umber-lapwing → backlog
 - 2026-11-13T23:28:30Z mellow-umber-lapwing: changed description
 - 2026-11-30T20:31:21Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:12Z sunny-bronze-yellowhammer: changed labels

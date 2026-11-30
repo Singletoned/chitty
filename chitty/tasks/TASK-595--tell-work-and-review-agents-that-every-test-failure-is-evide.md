@@ -3,8 +3,8 @@ title: Tell work and review agents that every test failure is evidence of a bug
 status: backlog
 labels:
   - untestable
-  - epic:TASK-PRH3ZB
   - guide
+  - epic:TASK-10152
 owner: untestable
 created: 2026-11-22
 ---
@@ -18,3 +18,4 @@ Planner, 2026-11-22, the person's rule: every test failure is potential evidence
 - 2026-11-22T17:16:40Z plucky-umber-wren → backlog
 - 2026-11-30T20:30:07Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:45Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:49Z sunny-bronze-yellowhammer: changed labels
