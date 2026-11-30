@@ -1,6 +1,6 @@
 ---
 title: Add a `to-approve` status for planned tickets waiting for a person
-status: review
+status: done
 labels:
   - needs-minor
   - epic:plan-loop
@@ -31,8 +31,8 @@ No new property test: this adds one value to a small fixed set. The existing pro
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_status_to_approve.py::TestToApprove::test_planned_ticket_waits_for_approval`: through the CLI and through MCP `edit`, a ticket moves `planning` → `to-approve` → `todo`; plain `chitty list` and MCP `list` with no status include it, and `chitty list` shows it with glyph `🛂` and label `apprv`; `chitty next` never selects a `to-approve` ticket.
-- [ ] `tests/test_status_to_approve.py::TestToApprove::test_move_to_approve_is_checked_like_todo`: moving a ticket to `to-approve` prints the same `chitty check` warnings as moving it to `todo`, including the notes-word warning.
+- [x] `tests/test_status_to_approve.py::TestToApprove::test_planned_ticket_waits_for_approval`: through the CLI and through MCP `edit`, a ticket moves `planning` → `to-approve` → `todo`; plain `chitty list` and MCP `list` with no status include it, and `chitty list` shows it with glyph `🛂` and label `apprv`; `chitty next` never selects a `to-approve` ticket.
+- [x] `tests/test_status_to_approve.py::TestToApprove::test_move_to_approve_is_checked_like_todo`: moving a ticket to `to-approve` prints the same `chitty check` warnings as moving it to `todo`, including the notes-word warning.
 
 ## Plan
 
@@ -43,6 +43,10 @@ Add the status across model, front ends, checking, and documentation; exercise C
 Both focused acceptance tests fail against the original implementation because it rejects to-approve; both pass with the change.
 
 Decided: provisional to-approve tickets remain renumberable -> include them, because they are unstarted and the existing rule includes every status before doing.
+
+Reviewed: complete diff inspected; make check passed (1471 tests).
+1: pass - test_planned_ticket_waits_for_approval passes in make check; on merge base with branch test and PYTHONPATH pointing to its src, pytest failed because CLI rejects to-approve.
+2: pass - test_move_to_approve_is_checked_like_todo passes in make check; same merge-base pytest failed because CLI rejects to-approve.
 
 ## Summary
 
@@ -62,3 +66,5 @@ Added to-approve across status handling, default lists, checks, and documentatio
 - 2026-11-30T21:49:51Z jolly-zinc-quail: changed notes
 - 2026-11-30T21:52:07Z jolly-zinc-quail: changed summary
 - 2026-11-30T21:54:20Z jolly-zinc-quail doing → review
+- 2026-11-30T22:00:31Z jolly-bronze-eel: changed notes; ticked acceptance criteria
+- 2026-11-30T22:00:31Z jolly-bronze-eel review → done
