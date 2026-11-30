@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run` to plan one `to-plan` ticket in a Claude session
-status: review
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -32,12 +32,18 @@ Out of scope (other `epic:plan-loop` tickets): `--loop` and the waiting limit, r
 
 ## Acceptance Criteria
 
-- [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session`: in a temporary repository with two unowned `to-plan` tickets and a fake agent, `run` claims only the first in `chitty list -s to-plan --json` order (status `planning`, owner `plan-loop`, actor `plan-loop`), starts the agent once in worktree `.worktrees/plan-loop-<id>` on branch `plan/loop-<id>` with `CHITTY_ACTOR=plan-loop`, `--session-id <uuid>` and a `-p` prompt naming the ticket and record path, and exits 0 after the agent writes a valid record. With no unowned `to-plan` ticket, `run` exits 3 and starts no agent.
+- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session`: in a temporary repository with two unowned `to-plan` tickets and a fake agent, `run` claims only the first in `chitty list -s to-plan --json` order (status `planning`, owner `plan-loop`, actor `plan-loop`), starts the agent once in worktree `.worktrees/plan-loop-<id>` on branch `plan/loop-<id>` with `CHITTY_ACTOR=plan-loop`, `--session-id <uuid>` and a `-p` prompt naming the ticket and record path, and exits 0 after the agent writes a valid record. With no unowned `to-plan` ticket, `run` exits 3 and starts no agent.
 - [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_missing_or_invalid_record_fails_loudly`: `validate_record` refuses (property test with Hypothesis) any record missing a required field, with an empty `summary` or `changes`, with an unknown `outcome`, or whose `questions` is empty for outcome `questions` or non-empty otherwise; and when the agent writes no record or an invalid one, `run` exits non-zero naming the ticket and record path, leaving the ticket `planning` owned by `plan-loop`.
 
 ## Plan
 
 Implement a standalone runner using the sibling Chitty executable, claim and create a worktree, render a planning prompt, and strictly validate the agent record. Add isolated CLI integration and property tests, document usage, then run formatting and checks.
+
+## Notes
+
+Review failed (tests): The session test does not establish that the agent starts exactly once.
+1: fail - Make the fake agent append invocations and assert their count. In a temporary worktree I duplicated the agent subprocess call; `.venv/bin/python -m pytest -q <worktree>/tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session` still passed (1 passed), because the fake overwrites its log. Reversing ticket selection made the same test fail with the wrong worktree.
+2: pass - `make check` passed (1471 tests); fault-injecting a no-op `validate_record` made `test_missing_or_invalid_record_fails_loudly` fail with `ValueError not raised`, and bypassing record validation made `test_agent_missing_or_invalid_record` fail for both missing and invalid records (`0 == 0`).
 
 ## Summary
 
@@ -58,3 +64,5 @@ Added a single-ticket planning runner, prompt and YAML validation, with isolated
 - 2026-11-30T22:06:29Z witty-umber-raven: wrote the plan
 - 2026-11-30T22:11:18Z witty-umber-raven: changed summary; ticked acceptance criteria
 - 2026-11-30T22:13:30Z witty-umber-raven doing → review
+- 2026-11-30T22:19:18Z rosy-khaki-falcon: changed acceptance criteria, notes
+- 2026-11-30T22:19:18Z rosy-khaki-falcon review → doing
