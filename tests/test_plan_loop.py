@@ -14,7 +14,7 @@ import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
-from scripts.plan_loop import REQUIRED, render_page, resume_prompt, validate_record
+from scripts.plan_loop import REQUIRED, WAITING_LIMIT, render_page, resume_prompt, validate_record
 from tests.support import RepoTestCase
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "plan_loop.py"
@@ -71,9 +71,9 @@ record.write_text(json.dumps(data))
             [str(CHITTY), *args], cwd=self.root, check=True, text=True, capture_output=True
         ).stdout
 
-    def run_loop(self):
+    def run_loop(self, *args):
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "run"],
+            [sys.executable, str(SCRIPT), "run", *args],
             cwd=self.root,
             text=True,
             capture_output=True,
@@ -206,6 +206,77 @@ class TestPlanLoopPage(PlanLoopCase):
 
 
 class TestPlanLoopRun(PlanLoopCase):
+    def test_waiting_limit(self):
+        for i in range(WAITING_LIMIT + 1):
+            self.add_ticket(f"Ticket {i}")
+        tickets = json.loads(self.chitty("list", "-s", "to-plan", "--json"))
+        directory = self.root / "var" / "plan-loop"
+        directory.mkdir(parents=True)
+        for i, ticket in enumerate(tickets[:-1]):
+            task_id = ticket["id"]
+            self.chitty("edit", task_id, "-s", "planning", "--owner", "plan-loop")
+            if i % 2:
+                self.chitty("edit", task_id, "-s", "to-approve", "--human")
+            data = dict(VALID, id=task_id, cwd=str(self.root))
+            if i == 2:
+                data.update(outcome="questions", questions=["Why?"], answers=["Yes"], discuss=True)
+            (directory / f"{task_id}.yaml").write_text(json.dumps(data))
+        stale = tickets[0]["id"]
+        self.chitty("edit", stale, "-s", "dropped", "--summary", "Stale", "--human")
+        result = self.run_loop()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        claimed = tickets[-1]["id"]
+        self.assertEqual(json.loads(self.chitty("show", claimed, "--json"))["status"], "planning")
+        self.add_ticket("Unclaimed")
+        (self.tmp / "agent.json").unlink()
+        result = self.run_loop()
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn(str(WAITING_LIMIT), result.stdout)
+        self.assertFalse((self.tmp / "agent.json").exists())
+        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+
+        self.add_ticket("Answered")
+        new_tickets = json.loads(self.chitty("list", "-s", "to-plan", "--json"))
+        answered_id = next(ticket["id"] for ticket in new_tickets if ticket["title"] == "Answered")
+        self.chitty("edit", answered_id, "-s", "planning", "--owner", "plan-loop")
+        answered = directory / f"{answered_id}.yaml"
+        data = dict(
+            VALID,
+            id=answered_id,
+            cwd=str(self.root),
+            outcome="questions",
+            questions=["Why?"],
+            answers=["Because"],
+        )
+        answered.write_text(json.dumps(data))
+        self.agent.write_text("""import json, os, pathlib
+path = pathlib.Path(os.environ['ANSWERED_RECORD'])
+data = json.loads(path.read_text())
+del data['answers']
+data.update(outcome='ready', questions=[])
+path.write_text(json.dumps(data))
+""")
+        os.environ["ANSWERED_RECORD"] = str(answered)
+        result = self.run_loop()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("answers", json.loads(answered.read_text()))
+        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+
+    def test_loop_repeats_until_non_zero(self):
+        self.add_ticket("First")
+        self.add_ticket("Second")
+        result = self.run_loop("--loop")
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn("No unowned to-plan tickets", result.stdout)
+        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 2)
+        self.add_ticket("Missing")
+        self.add_ticket("Unclaimed")
+        os.environ["RECORD_MODE"] = "missing"
+        result = self.run_loop("--loop")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 3)
+        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+
     def test_claims_ticket_and_starts_session(self):
         self.add_ticket("First")
         self.add_ticket("Second")
