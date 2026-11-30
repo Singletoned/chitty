@@ -1,6 +1,8 @@
 ---
 title: Decide how dependents, releases and guides treat a `dropped` ticket
 status: backlog
+labels:
+  - epic:TASK-70
 depends_on:
   - TASK-599
 created: 2026-11-22
@@ -18,3 +20,4 @@ Decided with the person, 2026-11-22: `chitty archive` must not delete tickets un
 
 - 2026-11-22T22:09:28Z plucky-umber-wren → backlog
 - 2026-11-22T22:49:08Z plucky-umber-wren: changed notes
+- 2026-11-30T20:30:59Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Let a review fail on a description requirement no criterion covers
 status: backlog
+labels:
+  - epic:TASK-CJNQ8N
 created: 2026-11-12
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-12T21:43:31Z kind-yellow-vole → backlog
 - 2026-11-12T21:43:32Z kind-yellow-vole: changed notes
+- 2026-11-30T20:30:12Z sunny-bronze-yellowhammer: changed labels

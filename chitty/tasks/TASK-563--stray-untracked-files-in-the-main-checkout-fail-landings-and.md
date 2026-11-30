@@ -1,6 +1,8 @@
 ---
 title: Stray untracked files in the main checkout fail landings and stop `run --loop`
 status: backlog
+labels:
+  - epic:TASK-Y353BR
 created: 2026-11-22
 ---
 
@@ -29,3 +31,4 @@ Point 2 (leave a ticket whose landing was stopped only by a dirty main checkout 
 - 2026-11-22T09:47:34Z friendly-jade-stoat → backlog
 - 2026-11-22T09:47:35Z friendly-jade-stoat: changed notes
 - 2026-11-25T20:45:00Z golden-coral-stoat: changed notes
+- 2026-11-30T20:29:36Z sunny-bronze-yellowhammer: changed labels

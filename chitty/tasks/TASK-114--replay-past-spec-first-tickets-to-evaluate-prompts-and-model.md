@@ -1,6 +1,8 @@
 ---
 title: Replay past spec-first tickets to evaluate prompts and models
 status: backlog
+labels:
+  - epic:TASK-KT24JB
 priority: low
 created: 2026-11-03
 ---
@@ -15,3 +17,4 @@ Small projects never produce enough tickets to measure whether a prompt or model
 - 2026-11-03T10:28:29Z lively-panda: changed dependencies
 - 2026-11-11T10:17:18Z vivid-yellowhammer: changed parent
 - 2026-11-11T10:18:15Z vivid-yellowhammer: changed dependencies
+- 2026-11-30T20:30:33Z sunny-bronze-yellowhammer: changed labels

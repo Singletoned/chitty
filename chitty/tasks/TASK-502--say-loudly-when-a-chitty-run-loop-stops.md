@@ -1,6 +1,8 @@
 ---
 title: Say loudly when a `chitty run --loop` stops
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-21
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:58:07Z nimble-umber-gannet → backlog
 - 2026-11-21T07:58:08Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:29:48Z sunny-bronze-yellowhammer: changed labels

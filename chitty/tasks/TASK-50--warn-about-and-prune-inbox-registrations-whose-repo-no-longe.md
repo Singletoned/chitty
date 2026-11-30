@@ -1,6 +1,8 @@
 ---
 title: Warn about and prune inbox registrations whose repo no longer exists
 status: backlog
+labels:
+  - epic:TASK-635
 created: 2026-10-28
 ---
 
@@ -15,3 +17,4 @@ Needs refinement: decide refuse vs warn, and where pruning lives (check/fix are 
 ## History
 
 - 2026-10-28 → backlog
+- 2026-11-30T20:31:12Z sunny-bronze-yellowhammer: changed labels

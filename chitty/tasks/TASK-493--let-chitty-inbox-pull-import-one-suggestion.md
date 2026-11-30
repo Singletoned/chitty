@@ -1,6 +1,8 @@
 ---
 title: Let `chitty inbox --pull` import one suggestion
 status: backlog
+labels:
+  - epic:TASK-635
 created: 2026-11-21
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:57:56Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:57Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:31:10Z sunny-bronze-yellowhammer: changed labels

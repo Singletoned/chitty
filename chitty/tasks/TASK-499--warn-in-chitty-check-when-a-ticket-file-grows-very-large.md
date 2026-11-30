@@ -1,6 +1,8 @@
 ---
 title: Warn in `chitty check` when a ticket file grows very large
 status: backlog
+labels:
+  - epic:TASK-EVHBG2
 created: 2026-11-21
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:58:03Z nimble-umber-gannet → backlog
 - 2026-11-21T07:58:04Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:30:22Z sunny-bronze-yellowhammer: changed labels

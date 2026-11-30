@@ -1,6 +1,8 @@
 ---
 title: Retitling a ticket on its branch makes two files claim its ID
 status: backlog
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 
@@ -19,3 +21,4 @@ Triage 2026-11-26: not covered by TASK-602 or TASK-10040.
 - 2026-11-21T07:57:57Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:58Z nimble-umber-gannet: changed notes
 - 2026-11-26T18:02:43Z brisk-bronze-adder: changed notes
+- 2026-11-30T20:30:41Z sunny-bronze-yellowhammer: changed labels

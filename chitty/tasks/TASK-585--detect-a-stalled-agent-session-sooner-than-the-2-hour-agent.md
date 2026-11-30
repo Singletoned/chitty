@@ -1,6 +1,8 @@
 ---
 title: Detect a stalled agent session sooner than the 2-hour agent timeout
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-22
 ---
 
@@ -19,3 +21,4 @@ Triage 2026-11-24, from TASK-687 and TASK-657: other stall signs worth detecting
 - 2026-11-22T13:57:51Z friendly-jade-stoat → backlog
 - 2026-11-22T13:57:51Z friendly-jade-stoat: changed notes
 - 2026-11-24T22:39:36Z zesty-coral-newt: changed notes
+- 2026-11-30T20:29:55Z sunny-bronze-yellowhammer: changed labels

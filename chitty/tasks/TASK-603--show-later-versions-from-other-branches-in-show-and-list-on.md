@@ -1,6 +1,8 @@
 ---
 title: Show later versions from other branches in `show` and `list` on `main`
 status: backlog
+labels:
+  - epic:TASK-376
 depends_on:
   - TASK-604
 created: 2026-11-23
@@ -26,3 +28,4 @@ Needs a once-per-command index of the tickets each other branch changed since it
 - 2026-11-23T08:47:34Z plucky-umber-wren: changed title, dependencies, description
 - 2026-11-26T18:02:03Z brisk-bronze-adder: changed title, dependencies, description
 - 2026-11-26T21:58:17Z youthful-lilac-heron: changed description
+- 2026-11-30T20:30:36Z sunny-bronze-yellowhammer: changed labels

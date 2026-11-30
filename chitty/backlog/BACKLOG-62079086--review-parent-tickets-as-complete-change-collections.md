@@ -4,6 +4,7 @@ status: backlog
 labels:
   - workflow
   - parent
+  - epic:TASK-CJNQ8N
 priority: high
 created: 2026-11-13
 ---
@@ -28,3 +29,4 @@ Planner, 2026-11-27: `parent` is being replaced by `epic:<name>` labels (decided
 
 - 2026-11-13T19:51:40Z zesty-umber-puffin → backlog
 - 2026-11-27T11:29:00Z mellow-umber-urchin: changed notes
+- 2026-11-30T20:30:16Z sunny-bronze-yellowhammer: changed labels

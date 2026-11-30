@@ -1,6 +1,8 @@
 ---
 title: Allow removing or replacing a note, and warn on pasted command output
 status: backlog
+labels:
+  - epic:TASK-EVHBG2
 created: 2026-11-01
 ---
 
@@ -18,6 +20,10 @@ The generated AGENTS.md guidance tells agents to put commands, IDs and code in b
 
 Suggestion origin: circuitry
 
+-
+
 ## History
 
 - 2026-11-01 → backlog
+- 2026-11-30T20:30:21Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:35:46Z sunny-bronze-yellowhammer: changed notes

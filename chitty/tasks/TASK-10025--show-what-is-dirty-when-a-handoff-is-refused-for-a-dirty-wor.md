@@ -1,6 +1,8 @@
 ---
 title: Show what is dirty when a handoff is refused for a dirty worktree
 status: backlog
+labels:
+  - epic:TASK-EDDJVK
 created: 2026-11-25
 ---
 
@@ -11,3 +13,4 @@ From TASK-C9HGE5 (echonomicon `TASK-213`, folded into `TASK-676` on 2026-11-25 a
 ## History
 
 - 2026-11-25T22:35:21Z golden-coral-stoat → backlog
+- 2026-11-30T20:29:30Z sunny-bronze-yellowhammer: changed labels

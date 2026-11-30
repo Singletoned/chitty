@@ -1,6 +1,8 @@
 ---
 title: "Reused ticket worktrees refuse status edits: TASK-370/TASK-384 now block real runs"
 status: backlog
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-21T07:57:58Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:59Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:30:42Z sunny-bronze-yellowhammer: changed labels

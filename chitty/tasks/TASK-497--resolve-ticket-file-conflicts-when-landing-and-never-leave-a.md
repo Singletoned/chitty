@@ -1,6 +1,8 @@
 ---
 title: Resolve ticket-file conflicts when landing, and never leave a worktree mid-rebase
 status: backlog
+labels:
+  - epic:TASK-Y353BR
 created: 2026-11-21
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:58:01Z nimble-umber-gannet → backlog
 - 2026-11-21T07:58:02Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:29:41Z sunny-bronze-yellowhammer: changed labels

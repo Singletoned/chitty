@@ -3,6 +3,7 @@ title: Show the ends of blocked-task chains
 status: backlog
 labels:
   - needs-discussion
+  - epic:TASK-70
 depends_on:
   - TASK-70
 created: 2026-11-01
@@ -27,7 +28,11 @@ That showed at a glance that three held-up tasks came down to two reviews. Dedup
 
 Suggestion origin: circuitry
 
+-
+
 ## History
 
 - 2026-11-01 → backlog
 - 2026-11-11T10:17:06Z vivid-yellowhammer: changed labels
+- 2026-11-30T20:30:53Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:35:44Z sunny-bronze-yellowhammer: changed notes

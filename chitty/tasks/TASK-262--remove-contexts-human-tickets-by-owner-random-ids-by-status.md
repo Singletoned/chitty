@@ -16,8 +16,13 @@ created: 2026-11-11
 - No migration. Chitty stops creating old-style tickets, and existing `HUMAN-` and `BACKLOG-` tickets keep their IDs until they are archived. Any prefix must keep working.
 - Children, smallest first; each is planned on its own.
 
+## Notes
+
+-
+
 ## History
 
 - 2026-11-11T11:24:46Z vivid-yellowhammer → backlog
 - 2026-11-11T11:35:11Z vivid-yellowhammer: changed description
 - 2026-11-11T13:43:32Z vivid-yellowhammer: changed description
+- 2026-11-30T20:35:38Z sunny-bronze-yellowhammer: changed notes

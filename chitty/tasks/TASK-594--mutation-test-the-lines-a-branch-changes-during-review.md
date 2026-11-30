@@ -1,6 +1,8 @@
 ---
 title: Mutation-test the lines a branch changes during review
 status: backlog
+labels:
+  - epic:TASK-PRH3ZB
 depends_on:
   - TASK-597
 created: 2026-11-22
@@ -22,3 +24,4 @@ Triage 2026-11-25: merged TASK-10010 (echonomicon `TASK-213` and `TASK-133`: han
 - 2026-11-22T20:16:12Z plucky-umber-wren: changed dependencies
 - 2026-11-22T20:16:17Z plucky-umber-wren: changed notes
 - 2026-11-25T22:32:47Z calm-ochre-quail: changed notes
+- 2026-11-30T20:30:06Z sunny-bronze-yellowhammer: changed labels

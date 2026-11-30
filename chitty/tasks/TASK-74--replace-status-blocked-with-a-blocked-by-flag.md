@@ -1,8 +1,11 @@
 ---
 title: Replace status `blocked` with a `blocked_by` flag
 status: backlog
+labels:
+  - epic:TASK-70
 depends_on:
   - TASK-82
+  - TASK-73
 created: 2026-11-01
 ---
 
@@ -34,3 +37,5 @@ Restored from the archive (human, 2026-11-11): kept as its own ticket after TASK
 - 2026-11-01 → backlog
 - 2026-11-11T10:18:45Z vivid-yellowhammer: changed notes
 - 2026-11-11T10:36:45Z vivid-yellowhammer: changed notes
+- 2026-11-30T20:30:58Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:31:47Z sunny-bronze-yellowhammer: changed dependencies

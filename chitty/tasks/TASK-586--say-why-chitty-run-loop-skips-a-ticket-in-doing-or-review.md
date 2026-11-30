@@ -1,6 +1,8 @@
 ---
 title: Say why chitty run --loop skips a ticket in doing or review
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-22
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: taidy
 
 - 2026-11-22T13:57:51Z friendly-jade-stoat → backlog
 - 2026-11-22T13:57:52Z friendly-jade-stoat: changed notes
+- 2026-11-30T20:29:54Z sunny-bronze-yellowhammer: changed labels

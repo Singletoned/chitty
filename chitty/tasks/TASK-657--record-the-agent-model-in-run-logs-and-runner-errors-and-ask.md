@@ -1,6 +1,8 @@
 ---
 title: Record the agent model in run logs and runner errors, and ask a stalled agent why it stopped
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-24
 ---
 
@@ -22,3 +24,4 @@ Suggestion origin: chitty
 
 - 2026-11-24T22:21:21Z zesty-coral-newt → backlog
 - 2026-11-24T22:21:21Z zesty-coral-newt: changed notes
+- 2026-11-30T20:29:57Z sunny-bronze-yellowhammer: changed labels

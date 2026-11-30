@@ -1,6 +1,8 @@
 ---
 title: Add a read-only mode that refuses every Chitty write
 status: backlog
+labels:
+  - epic:TASK-284
 created: 2026-11-22
 ---
 
@@ -25,3 +27,4 @@ Suggestion origin: chitty
 
 - 2026-11-22T09:47:32Z friendly-jade-stoat → backlog
 - 2026-11-22T09:47:33Z friendly-jade-stoat: changed notes
+- 2026-11-30T20:31:04Z sunny-bronze-yellowhammer: changed labels

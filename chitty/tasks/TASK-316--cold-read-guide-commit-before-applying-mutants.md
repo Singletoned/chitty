@@ -1,6 +1,9 @@
 ---
 title: "Cold-read guide: commit before applying mutants"
 status: backlog
+labels:
+  - epic:TASK-284
+  - quick-win
 created: 2026-11-13
 ---
 
@@ -16,3 +19,5 @@ Suggestion origin: echonomicon
 
 - 2026-11-13T14:02:37Z zesty-umber-puffin → backlog
 - 2026-11-13T14:02:38Z zesty-umber-puffin: changed notes
+- 2026-11-30T20:31:02Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:31:30Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Name the ticket's own worktree when a planning edit conflicts with its branch
 status: todo
+labels:
+  - epic:TASK-376
 created: 2026-11-24
 ---
 
@@ -61,3 +63,4 @@ Suggestion origin: chitty
 - 2026-11-24T23:10:24Z zesty-coral-newt: changed description
 - 2026-11-24T23:12:24Z zesty-coral-newt: changed description
 - 2026-11-24T23:12:24Z zesty-coral-newt cold-read → todo
+- 2026-11-30T20:30:45Z sunny-bronze-yellowhammer: changed labels

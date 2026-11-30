@@ -3,6 +3,7 @@ title: Remove the hidden `claude-usage-hook`
 status: backlog
 labels:
   - epic:TASK-275
+  - quick-win
 depends_on:
   - TASK-277
 created: 2026-11-11
@@ -19,3 +20,4 @@ created: 2026-11-11
 ## History
 
 - 2026-11-11T13:43:46Z vivid-yellowhammer → backlog
+- 2026-11-30T20:31:26Z sunny-bronze-yellowhammer: changed labels

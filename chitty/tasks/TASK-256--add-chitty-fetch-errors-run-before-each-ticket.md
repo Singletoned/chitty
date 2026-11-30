@@ -3,6 +3,8 @@ title: Add `chitty fetch-errors`, run before each ticket
 status: backlog
 labels:
   - plan-next
+  - epic:TASK-XTKK37
+  - needs-discussion
 created: 2026-11-11
 ---
 
@@ -16,6 +18,13 @@ created: 2026-11-11
 - `chitty run` calls it before choosing a ticket.
 - Open: small bugs should beat every `todo` ticket, but priority tops out at `high`. Add `urgent`, or rank `bug`-labelled tickets first?
 
+## Notes
+
+-
+
 ## History
 
 - 2026-11-11T10:02:52Z jolly-heron → backlog
+- 2026-11-30T20:29:51Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:31:39Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:35:41Z sunny-bronze-yellowhammer: changed notes

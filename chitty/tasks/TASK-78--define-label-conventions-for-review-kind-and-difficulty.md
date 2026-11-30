@@ -3,6 +3,7 @@ title: Define label conventions for review kind and difficulty
 status: backlog
 labels:
   - needs-discussion
+  - epic:TASK-308
 created: 2026-11-01
 ---
 
@@ -14,8 +15,12 @@ Tasks need tags such as `@design-review` and `@code-review` (which kind of revie
 
 Planner, 2026-11-12: the `@hard`/`@easy` part is now TASK-308 (a `difficulty` field mapped to agents in config). This ticket keeps the review-kind labels.
 
+-
+
 ## History
 
 - 2026-11-01 → backlog
 - 2026-11-11T10:17:05Z vivid-yellowhammer: changed labels
 - 2026-11-12T21:44:09Z kind-yellow-vole: changed notes
+- 2026-11-30T20:31:09Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:35:48Z sunny-bronze-yellowhammer: changed notes

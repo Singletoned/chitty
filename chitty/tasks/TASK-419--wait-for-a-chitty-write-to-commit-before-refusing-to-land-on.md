@@ -1,6 +1,8 @@
 ---
 title: Wait for a Chitty write to commit before refusing to land on a dirty `main`
 status: backlog
+labels:
+  - epic:TASK-Y353BR
 created: 2026-11-19
 ---
 
@@ -16,3 +18,4 @@ Superseded 2026-11-19 by `TASK-428`, which serialises writes and landings in the
 
 - 2026-11-19T12:12:29Z quick-ginger-lapwing → backlog
 - 2026-11-19T17:49:43Z quick-ginger-lapwing: changed notes
+- 2026-11-30T20:29:35Z sunny-bronze-yellowhammer: changed labels

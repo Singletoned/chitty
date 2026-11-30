@@ -1,6 +1,8 @@
 ---
 title: Rank tickets by how many other tickets they would unblock
 status: backlog
+labels:
+  - epic:TASK-70
 created: 2026-11-22
 ---
 
@@ -22,3 +24,4 @@ Suggestion origin: chitty
 
 - 2026-11-22T09:47:35Z friendly-jade-stoat → backlog
 - 2026-11-22T09:47:36Z friendly-jade-stoat: changed notes
+- 2026-11-30T20:30:55Z sunny-bronze-yellowhammer: changed labels

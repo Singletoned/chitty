@@ -1,6 +1,8 @@
 ---
 title: Workers cannot see decisions on an unlanded parent branch
 status: backlog
+labels:
+  - epic:TASK-376
 created: 2026-11-24
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: shelfpath
 
 - 2026-11-24T22:21:43Z zesty-coral-newt → backlog
 - 2026-11-24T22:21:44Z zesty-coral-newt: changed notes
+- 2026-11-30T20:30:48Z sunny-bronze-yellowhammer: changed labels

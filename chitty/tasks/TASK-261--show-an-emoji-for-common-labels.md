@@ -1,6 +1,8 @@
 ---
 title: Show an emoji for common labels
 status: backlog
+labels:
+  - quick-win
 created: 2026-11-11
 ---
 
@@ -13,3 +15,4 @@ created: 2026-11-11
 ## History
 
 - 2026-11-11T10:37:05Z vivid-yellowhammer → backlog
+- 2026-11-30T20:31:24Z sunny-bronze-yellowhammer: changed labels
