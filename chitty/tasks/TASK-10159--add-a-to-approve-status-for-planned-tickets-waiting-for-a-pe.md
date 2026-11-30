@@ -1,6 +1,6 @@
 ---
 title: Add a `to-approve` status for planned tickets waiting for a person
-status: todo
+status: doing
 labels:
   - needs-minor
   - epic:plan-loop
@@ -42,3 +42,4 @@ No new property test: this adds one value to a small fixed set. The existing pro
 - 2026-11-30T21:42:31Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:33Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-GNN9ZQ
+- 2026-11-30T21:43:52Z jolly-zinc-quail todo → doing
