@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py resume ID` to join a planning session by hand
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -52,3 +52,4 @@ Added interactive session resume with shared non-blocking locks for new and answ
 - 2026-11-30T23:32:00Z mellow-bronze-vole todo → doing
 - 2026-11-30T23:34:24Z mellow-bronze-vole: wrote the plan
 - 2026-11-30T23:37:53Z mellow-bronze-vole: changed notes, summary
+- 2026-11-30T23:40:05Z mellow-bronze-vole doing → review
