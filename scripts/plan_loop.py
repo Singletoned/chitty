@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Plan one ticket in a separate agent session."""
 
+import html
 import json
 import os
 import shlex
 import subprocess
 import sys
 import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, quote, urlsplit
 
 import yaml
 
@@ -96,14 +99,18 @@ def resume_answered(main, agent, env):
     return False
 
 
+def main_checkout(env):
+    output = subprocess.check_output(["git", "worktree", "list", "--porcelain"], text=True, env=env)
+    return Path(output.splitlines()[0].removeprefix("worktree "))
+
+
 def run():
     env = os.environ.copy()
     bin_dir = str(Path(sys.executable).parent)
     env["PATH"] = bin_dir + os.pathsep + env.get("PATH", "")
     env["CHITTY_ACTOR"] = "plan-loop"
     chitty = str(Path(bin_dir) / "chitty")
-    output = subprocess.check_output(["git", "worktree", "list", "--porcelain"], text=True, env=env)
-    main = Path(output.splitlines()[0].removeprefix("worktree "))
+    main = main_checkout(env)
 
     def command(*args, capture=False):
         return subprocess.run(
@@ -147,7 +154,162 @@ def run():
     return 0
 
 
+def render_page(records, tickets):
+    escape = html.escape
+    cards = []
+    for record in sorted(
+        records, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
+    ):
+        task_id = record["id"]
+        ticket = tickets[task_id]
+        path = "/tickets/" + quote(task_id, safe="")
+        fields = "".join(
+            f"<p><strong>{label}:</strong> {escape(record[key])}</p>"
+            for label, key in [
+                ("Outcome", "outcome"),
+                ("Summary", "summary"),
+                ("Changes", "changes"),
+                ("Cold read", "cold_read"),
+            ]
+        )
+        questions = "".join(
+            f'<label>{escape(question)}<textarea name="answer-{i}" required></textarea></label>'
+            for i, question in enumerate(record["questions"], 1)
+        )
+        answers = (
+            (
+                f'<form method="post" action="{path}/answers">{questions}'
+                "<button>Send answers</button></form>"
+            )
+            if questions
+            else ""
+        )
+        approve = (
+            f'<form method="post" action="{path}/approve"><button>Approve</button></form>'
+            if ticket["status"] == "to-approve"
+            else ""
+        )
+        cards.append(
+            f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
+            f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
+            f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p>"
+            f'{answers}{approve}<form method="post" action="{path}/drop">'
+            "<button>Drop</button></form>"
+            f'<form method="post" action="{path}/discuss">'
+            "<button>Needs conversation</button></form></article>"
+        )
+    return (
+        '<!doctype html><html><head><meta name="viewport" '
+        'content="width=device-width, initial-scale=1">'
+        "<title>Planning</title><style>"
+        "body{font:1rem sans-serif;max-width:60rem;margin:auto;padding:1rem}"
+        "article{border:1px solid #999;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}"
+        "textarea{display:block;width:100%;box-sizing:border-box}form{margin:.5rem 0}</style>"
+        "</head><body><h1>Planning</h1>" + "".join(cards) + "</body></html>"
+    )
+
+
+def serve():
+    env = os.environ.copy()
+    main = main_checkout(env)
+    directory = main / "var" / "plan-loop"
+    chitty = str(Path(sys.executable).parent / "chitty")
+
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, status, body):
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(body.encode())
+
+        def chitty_command(self, *args):
+            return subprocess.run(
+                [chitty, *args], cwd=main, env=env, text=True, capture_output=True, check=False
+            )
+
+        def do_GET(self):
+            if self.path != "/":
+                self.reply(404, "Not found")
+                return
+            records = [read_record(path, path.stem) for path in sorted(directory.glob("*.yaml"))]
+            tickets = {}
+            for record in records:
+                result = self.chitty_command("show", record["id"], "--json")
+                if result.returncode:
+                    self.reply(409, html.escape(result.stderr or result.stdout))
+                    return
+                tickets[record["id"]] = json.loads(result.stdout)
+            self.reply(200, render_page(records, tickets))
+
+        def do_POST(self):
+            parts = urlsplit(self.path).path.split("/")
+            if (
+                len(parts) != 4
+                or parts[1] != "tickets"
+                or parts[3] not in {"approve", "drop", "answers", "discuss"}
+            ):
+                self.reply(404, "Not found")
+                return
+            task_id, action = parts[2:]
+            if (
+                not task_id
+                or Path(task_id).name != task_id
+                or not (directory / f"{task_id}.yaml").is_file()
+            ):
+                self.reply(404, "Not found")
+                return
+            path = directory / f"{task_id}.yaml"
+            record = read_record(path, task_id)
+            if action == "approve":
+                result = self.chitty_command("show", task_id, "--json")
+                if result.returncode:
+                    self.reply(409, html.escape(result.stderr or result.stdout))
+                    return
+                if json.loads(result.stdout)["status"] != "to-approve":
+                    self.reply(409, "Ticket is not to-approve")
+                    return
+                result = self.chitty_command(
+                    "edit", task_id, "-s", "todo", "--owner", "", "--human"
+                )
+            elif action == "drop":
+                result = self.chitty_command(
+                    "edit", task_id, "-s", "dropped", "--summary", record["summary"], "--human"
+                )
+            else:
+                if action == "answers":
+                    length = int(self.headers.get("Content-Length", "0"))
+                    fields = parse_qs(self.rfile.read(length).decode(), keep_blank_values=True)
+                    answers = [
+                        fields.get(f"answer-{i}", [""])[0]
+                        for i in range(1, len(record["questions"]) + 1)
+                    ]
+                    if not answers or any(not answer.strip() for answer in answers):
+                        self.reply(400, "Every question needs an answer")
+                        return
+                    record["answers"] = answers
+                else:
+                    record["discuss"] = True
+                path.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
+                result = None
+            if result is not None:
+                if result.returncode:
+                    self.reply(409, html.escape(result.stderr or result.stdout))
+                    return
+                path.unlink()
+            self.send_response(303)
+            self.send_header("Location", "/#" + quote(task_id, safe=""))
+            self.end_headers()
+
+    port = int(os.environ.get("PLAN_LOOP_PORT", "0"))
+    with HTTPServer(("127.0.0.1", port), Handler) as server:
+        print(f"http://127.0.0.1:{server.server_port}/", flush=True)
+        server.serve_forever()
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] != ["run"]:
-        sys.exit("Usage: plan_loop.py run")
-    sys.exit(run())
+    if sys.argv[1:] == ["run"]:
+        sys.exit(run())
+    if sys.argv[1:] == ["serve"]:
+        serve()
+    else:
+        sys.exit("Usage: plan_loop.py run|serve")

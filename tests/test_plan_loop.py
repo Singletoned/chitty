@@ -1,14 +1,19 @@
+import html
 import json
 import os
 import subprocess
 import sys
 import uuid
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
+import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
-from scripts.plan_loop import REQUIRED, resume_prompt, validate_record
+from scripts.plan_loop import REQUIRED, render_page, resume_prompt, validate_record
 from tests.support import RepoTestCase
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "plan_loop.py"
@@ -76,6 +81,113 @@ record.write_text(json.dumps(data))
 
     def add_ticket(self, title):
         self.chitty("add", title, "-d", "Description", "-s", "to-plan")
+
+
+class TestPlanLoopPage(PlanLoopCase):
+    @given(st.text(min_size=1).filter(lambda s: bool(s.strip())))
+    def test_page_shows_every_record(self, text):
+        records = [
+            dict(
+                VALID,
+                id="TASK-1",
+                outcome="questions",
+                questions=[text],
+                summary=text,
+                changes=text,
+                cold_read=text,
+            ),
+            dict(VALID, id="TASK-2", outcome="drop"),
+        ]
+        tickets = {
+            "TASK-1": {"title": "First", "status": "to-approve"},
+            "TASK-2": {"title": "Second", "status": "planning"},
+        }
+        page = render_page(records, tickets)
+        self.assertIn(html.escape(text), page)
+        for value in (
+            "TASK-1",
+            "First",
+            "to-approve",
+            "questions",
+            "answer-1",
+            "TASK-2",
+            "Second",
+            "planning",
+            "drop",
+            "scripts/plan_loop.py resume TASK-1",
+        ):
+            self.assertIn(value, page)
+        self.assertLess(page.index("TASK-1"), page.index("TASK-2"))
+        self.assertEqual(page.count(">Approve</button>"), 1)
+
+    def start_server(self):
+        env = os.environ.copy()
+        env.pop("PLAN_LOOP_PORT", None)
+        process = subprocess.Popen(
+            [sys.executable, str(SCRIPT), "serve"],
+            cwd=self.root,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.addCleanup(process.wait)
+        self.addCleanup(process.terminate)
+        assert process.stdout is not None
+        return process.stdout.readline().strip()
+
+    def record(self, ticket, **kwargs):
+        path = self.root / "var" / "plan-loop" / f"{ticket}.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump(dict(VALID, id=ticket, **kwargs)))
+        return path
+
+    def post(self, url, ticket, action, fields=None):
+        request = Request(
+            f"{url}tickets/{ticket}/{action}", data=urlencode(fields or {}).encode(), method="POST"
+        )
+        try:
+            with urlopen(request) as response:
+                return response.status
+        except HTTPError as exc:
+            return exc.code
+
+    def test_approve_and_drop(self):
+        self.add_ticket("Approve")
+        self.add_ticket("Drop")
+        ids = [t["id"] for t in json.loads(self.chitty("list", "-s", "to-plan", "--json"))]
+        approve, drop = ids
+        self.chitty("edit", approve, "-s", "planning", "--owner", "plan-loop")
+        self.chitty("edit", approve, "-s", "to-approve", "--human")
+        self.chitty("edit", drop, "-s", "planning", "--owner", "plan-loop")
+        first = self.record(approve)
+        second = self.record(drop, summary="Drop summary")
+        url = self.start_server()
+        self.assertEqual(self.post(url, drop, "approve"), 409)
+        self.assertTrue(second.exists())
+        self.assertEqual(self.post(url, approve, "approve"), 200)
+        self.assertFalse(first.exists())
+        ticket = json.loads(self.chitty("show", approve, "--json"))
+        self.assertEqual((ticket["status"], ticket["owner"]), ("todo", None))
+        self.assertEqual(self.post(url, drop, "drop"), 200)
+        self.assertFalse(second.exists())
+        ticket = json.loads(self.chitty("show", drop, "--json"))
+        self.assertEqual((ticket["status"], ticket["summary"]), ("dropped", "Drop summary"))
+
+    def test_answer_and_discuss(self):
+        self.add_ticket("Questions")
+        ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
+        path = self.record(ticket, outcome="questions", questions=["One?", "Two?"])
+        before = self.chitty("show", ticket, "--json")
+        url = self.start_server()
+        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a"}), 400)
+        self.assertNotIn("answers", yaml.safe_load(path.read_text()))
+        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": " "}), 400)
+        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": "b"}), 200)
+        self.assertEqual(yaml.safe_load(path.read_text())["answers"], ["a", "b"])
+        self.assertEqual(self.post(url, ticket, "discuss"), 200)
+        self.assertTrue(yaml.safe_load(path.read_text())["discuss"])
+        self.assertEqual(self.chitty("show", ticket, "--json"), before)
 
 
 class TestPlanLoopRun(PlanLoopCase):
