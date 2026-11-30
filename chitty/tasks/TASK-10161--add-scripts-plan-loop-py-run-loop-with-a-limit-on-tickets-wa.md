@@ -30,6 +30,14 @@ Out of scope: a pause or schedule, notifications, removing stale records.
 
 Resume answered records first, then count unanswered records for tickets in waiting statuses before claiming. Add a run loop that stops on the first nonzero result, with integration tests for the limit, stale records, resumption and loop termination.
 
+## Notes
+
+Both acceptance tests failed against the previous implementation (with only the missing constant supplied): the limit did not stop a claim and run --loop was rejected. make check passed.
+
+## Summary
+
+Added the waiting-record limit and continuous run mode, preserving answered-session priority. Integration tests cover stale and discussed records, resumption, idle exit, and agent failure. Run only one loop at a time.
+
 ## History
 
 - 2026-11-30T21:41:10Z vivid-khaki-otter → planning
@@ -40,3 +48,4 @@ Resume answered records first, then count unanswered records for tickets in wait
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NXK2JR
 - 2026-11-30T23:49:00Z zesty-fawn-quail todo → doing
 - 2026-11-30T23:51:18Z zesty-fawn-quail: wrote the plan
+- 2026-11-30T23:55:50Z zesty-fawn-quail: changed notes, summary
