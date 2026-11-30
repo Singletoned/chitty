@@ -35,7 +35,7 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 
 ## Plan
 
-Reuse the existing main-checkout and record validation logic; add a pure escaped HTML renderer and a localhost standard-library server with form actions, then cover rendering and real HTTP actions in temporary repositories.
+Strengthen the existing page tests to verify every field within its own card, rejected approval leaves the ticket unchanged, and both invalid answer submissions leave the record unchanged. Verify the tests against targeted fault injections, then run the project checks.
 
 ## Notes
 
@@ -62,3 +62,4 @@ Added a localhost planning page with escaped record cards, approval and drop act
 - 2026-11-30T23:07:49Z upbeat-jade-yellowhammer doing → review
 - 2026-11-30T23:14:14Z vivid-dusky-vole: changed acceptance criteria, notes
 - 2026-11-30T23:14:14Z vivid-dusky-vole review → doing
+- 2026-11-30T23:17:40Z tidy-zinc-zander: wrote the plan
