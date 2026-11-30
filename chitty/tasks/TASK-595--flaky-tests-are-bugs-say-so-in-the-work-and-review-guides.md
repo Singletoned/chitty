@@ -1,5 +1,5 @@
 ---
-title: "Guides: a flaky test is a bug"
+title: "Flaky tests are bugs: say so in the work and review guides"
 status: backlog
 labels:
   - untestable
@@ -21,3 +21,4 @@ The person's rule: a test that passes and fails on the same code is a bug, in th
 - 2026-11-30T20:41:49Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:11:31Z sunny-bronze-yellowhammer: changed title
 - 2026-11-30T22:11:33Z sunny-bronze-yellowhammer: changed description
+- 2026-11-30T22:12:08Z sunny-bronze-yellowhammer: changed title
