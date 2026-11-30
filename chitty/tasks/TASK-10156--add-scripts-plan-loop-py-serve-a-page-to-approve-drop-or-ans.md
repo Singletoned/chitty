@@ -1,6 +1,6 @@
 ---
 title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
-status: review
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -37,6 +37,13 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 
 Reuse the existing main-checkout and record validation logic; add a pure escaped HTML renderer and a localhost standard-library server with form actions, then cover rendering and real HTTP actions in temporary repositories.
 
+## Notes
+
+Review failed (tests): The required tests do not verify several specified behaviours; fault injections demonstrate all three still pass with those behaviours broken. `make check` passes (1481 tests); in a temporary merge-base worktree with the branch tests and an empty renderer stub, `pytest -q tests/test_plan_loop.py::TestPlanLoopPage` failed all three tests, as expected without the implementation.
+1: fail - Strengthen `test_page_shows_every_record` to check each field on each card, including independently escaped record text and the correct card's Approve button. In a temporary worktree, removing the Summary field entirely still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_page_shows_every_record`.
+2: fail - Assert the ticket itself is unchanged after rejected approval, not only that the record remains. In a temporary worktree, changing the ticket summary before returning 409 still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`.
+3: fail - Assert the record is unchanged after a blank answer as well as after a missing answer. In a temporary worktree, writing blank answers into the record before returning 400 still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`.
+
 ## Summary
 
 Added a localhost planning page with escaped record cards, approval and drop actions, and answer and conversation forms. Covered rendering and HTTP actions in temporary repositories; make check passed.
@@ -53,3 +60,5 @@ Added a localhost planning page with escaped record cards, approval and drop act
 - 2026-11-30T22:59:21Z upbeat-jade-yellowhammer: wrote the plan
 - 2026-11-30T23:05:33Z upbeat-jade-yellowhammer: changed summary
 - 2026-11-30T23:07:49Z upbeat-jade-yellowhammer doing → review
+- 2026-11-30T23:14:14Z vivid-dusky-vole: changed acceptance criteria, notes
+- 2026-11-30T23:14:14Z vivid-dusky-vole review → doing
