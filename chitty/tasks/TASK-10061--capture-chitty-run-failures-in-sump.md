@@ -11,7 +11,7 @@ created: 2026-11-27
 
 Unattended `chitty run` failures (the configured check failing, a ticket moving to `error`, the runner itself crashing) are only in `.git/chitty/run/*.log` and ticket notes, spread across checkouts.
 
-`chitty run` already calls a configured `error_reporter` command (`TASK-289`; example in `docs/plan/config.md`). Decided by the person, 2026-11-30: Chitty must not depend on Sump or any particular error tracker. Other repositories may use another tracker, and production projects may use Sentry. Sump is only this repository's choice.
+`chitty run` already calls a configured `error_reporter` command (`TASK-289`; example in `docs/plan/config.md`).
 
 To plan: check which of the failures above reach `error_reporter` today and route the missing ones through it, with the ticket ID, log path and log tail as context; then set `error_reporter` to Sump in this repository's `chitty.toml`.
 
@@ -27,3 +27,4 @@ Suggestion origin: chitty
 - 2026-11-30T20:41:58Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:06Z sunny-bronze-yellowhammer: changed description
 - 2026-11-30T21:38:27Z sunny-bronze-yellowhammer: changed priority
+- 2026-11-30T21:47:50Z sunny-bronze-yellowhammer: changed description

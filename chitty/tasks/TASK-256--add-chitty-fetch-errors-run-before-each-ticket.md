@@ -17,10 +17,6 @@ created: 2026-11-11
 - `chitty run` calls it before choosing a ticket.
 - Open: small bugs should beat every `todo` ticket, but priority tops out at `high`. Add `urgent`, or rank `bug`-labelled tickets first?
 
-## Notes
-
-Decided by the person, 2026-11-30: Sump may be one error source but must never be a dependency; other repositories use other trackers, such as Sentry. Error sources stay a configured command, as this description already says.
-
 ## History
 
 - 2026-11-11T10:02:52Z jolly-heron → backlog
@@ -30,3 +26,4 @@ Decided by the person, 2026-11-30: Sump may be one error source but must never b
 - 2026-11-30T20:41:05Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:09Z sunny-bronze-yellowhammer: replaced notes
 - 2026-11-30T21:38:11Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T21:47:55Z sunny-bronze-yellowhammer: replaced notes
