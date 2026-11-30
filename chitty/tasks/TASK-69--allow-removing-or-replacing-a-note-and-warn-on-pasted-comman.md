@@ -20,7 +20,7 @@ The generated AGENTS.md guidance tells agents to put commands, IDs and code in b
 
 Suggestion origin: circuitry
 
--
+Backlog triage, 2026-11-30: partly done. `chitty edit --set-notes` replaces the whole Notes section; removing or replacing one note, and the pasted-output warning, are still open.
 
 ## History
 
@@ -28,3 +28,4 @@ Suggestion origin: circuitry
 - 2026-11-30T20:30:21Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:46Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T20:41:02Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T21:38:17Z sunny-bronze-yellowhammer: replaced notes

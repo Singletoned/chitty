@@ -3,7 +3,6 @@ title: Add `chitty fetch-errors`, run before each ticket
 status: backlog
 labels:
   - plan-next
-  - needs-discussion
   - epic:TASK-10153
 created: 2026-11-11
 ---
@@ -20,7 +19,7 @@ created: 2026-11-11
 
 ## Notes
 
--
+Decided by the person, 2026-11-30: Sump may be one error source but must never be a dependency; other repositories use other trackers, such as Sentry. Error sources stay a configured command, as this description already says.
 
 ## History
 
@@ -29,3 +28,5 @@ created: 2026-11-11
 - 2026-11-30T20:31:39Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:41Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T20:41:05Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T21:38:09Z sunny-bronze-yellowhammer: replaced notes
+- 2026-11-30T21:38:11Z sunny-bronze-yellowhammer: changed labels
