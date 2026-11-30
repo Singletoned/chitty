@@ -15,6 +15,9 @@ workflow = "runner"
 review = true
 
 list_width = 80
+# first and next give backlog work a rough order; keep the backlog small instead
+# of growing this list.
+priorities = ["🔥first", "⏩next", "⏫high", "➖medium", "", "⏬low"]
 
 chitty_version = "0.10.0"
 work_model = "openai-codex/gpt-6.1-terra" # default for work sessions
