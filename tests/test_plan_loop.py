@@ -89,36 +89,45 @@ class TestPlanLoopPage(PlanLoopCase):
         records = [
             dict(
                 VALID,
-                id="TASK-1",
-                outcome="questions",
-                questions=[text],
-                summary=text,
-                changes=text,
-                cold_read=text,
-            ),
-            dict(VALID, id="TASK-2", outcome="drop"),
+                id=f"TASK-{i}",
+                outcome=outcome,
+                summary=f"summary {i} {text}",
+                changes=f"changes {i} {text}",
+                cold_read=f"cold read {i} {text}",
+                questions=[f"question {i} {text}", f"another question {i} {text}"]
+                if outcome == "questions"
+                else [],
+            )
+            for i, outcome in enumerate(("drop", "ready", "questions"), 1)
         ]
         tickets = {
-            "TASK-1": {"title": "First", "status": "to-approve"},
-            "TASK-2": {"title": "Second", "status": "planning"},
+            "TASK-1": {"title": "First", "status": "planning"},
+            "TASK-2": {"title": "Second", "status": "to-approve"},
+            "TASK-3": {"title": "Third", "status": "to-approve"},
         }
         page = render_page(records, tickets)
-        self.assertIn(html.escape(text), page)
-        for value in (
-            "TASK-1",
-            "First",
-            "to-approve",
-            "questions",
-            "answer-1",
-            "TASK-2",
-            "Second",
-            "planning",
-            "drop",
-            "scripts/plan_loop.py resume TASK-1",
-        ):
-            self.assertIn(value, page)
-        self.assertLess(page.index("TASK-1"), page.index("TASK-2"))
-        self.assertEqual(page.count(">Approve</button>"), 1)
+        self.assertLess(page.index('id="TASK-3"'), page.index('id="TASK-2"'))
+        self.assertLess(page.index('id="TASK-2"'), page.index('id="TASK-1"'))
+        for record in records:
+            task_id = record["id"]
+            assert isinstance(task_id, str)
+            card = page.split(f'<article id="{task_id}">', 1)[1].split("</article>", 1)[0]
+            ticket = tickets[task_id]
+            self.assertIn(f"{task_id}: {ticket['title']}", card)
+            self.assertIn(f"Status: {ticket['status']}", card)
+            for label, key in (
+                ("Outcome", "outcome"),
+                ("Summary", "summary"),
+                ("Changes", "changes"),
+                ("Cold read", "cold_read"),
+            ):
+                value = record[key]
+                assert isinstance(value, str)
+                self.assertIn(f"<strong>{label}:</strong> {html.escape(value)}", card)
+            for i, question in enumerate(record["questions"], 1):
+                self.assertIn(f'<label>{html.escape(question)}<textarea name="answer-{i}"', card)
+            self.assertIn(f"scripts/plan_loop.py resume {task_id}", card)
+            self.assertEqual(">Approve</button>" in card, ticket["status"] == "to-approve")
 
     def start_server(self):
         env = os.environ.copy()
@@ -163,8 +172,11 @@ class TestPlanLoopPage(PlanLoopCase):
         first = self.record(approve)
         second = self.record(drop, summary="Drop summary")
         url = self.start_server()
+        before = self.chitty("show", drop, "--json")
+        record_before = second.read_text()
         self.assertEqual(self.post(url, drop, "approve"), 409)
-        self.assertTrue(second.exists())
+        self.assertEqual(self.chitty("show", drop, "--json"), before)
+        self.assertEqual(second.read_text(), record_before)
         self.assertEqual(self.post(url, approve, "approve"), 200)
         self.assertFalse(first.exists())
         ticket = json.loads(self.chitty("show", approve, "--json"))
@@ -180,9 +192,11 @@ class TestPlanLoopPage(PlanLoopCase):
         path = self.record(ticket, outcome="questions", questions=["One?", "Two?"])
         before = self.chitty("show", ticket, "--json")
         url = self.start_server()
+        record_before = path.read_text()
         self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a"}), 400)
-        self.assertNotIn("answers", yaml.safe_load(path.read_text()))
+        self.assertEqual(path.read_text(), record_before)
         self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": " "}), 400)
+        self.assertEqual(path.read_text(), record_before)
         self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": "b"}), 200)
         self.assertEqual(yaml.safe_load(path.read_text())["answers"], ["a", "b"])
         self.assertEqual(self.post(url, ticket, "discuss"), 200)
