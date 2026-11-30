@@ -1,3 +1,4 @@
+import fcntl
 import html
 import json
 import os
@@ -383,3 +384,99 @@ if os.environ.get("KEEP_ANSWERS") != "yes":
         )
         with self.assertRaises(ValueError):
             validate_record(data)
+
+
+class TestPlanLoopJoin(PlanLoopCase):
+    def record(self):
+        path = self.root / "var" / "plan-loop" / "TASK-42.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(dict(VALID, id="TASK-42", cwd=str(self.root))))
+        return path
+
+    def resume(self):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "resume", "TASK-42"],
+            cwd=self.root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    def test_resume_runs_session_interactively(self):
+        missing = self.resume()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn(str(self.root / "var/plan-loop/TASK-42.yaml"), missing.stderr)
+        self.record()
+        self.agent.write_text("""import json, os, sys
+print(json.dumps([sys.argv[1:], os.getcwd(), os.environ['CHITTY_ACTOR'],
+                  os.environ['PATH'], sys.stdin.read()]))
+sys.exit(7)
+""")
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "resume", "TASK-42"],
+            cwd=self.root,
+            input="terminal input",
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 7, result.stderr)
+        args, cwd, actor, path, stdin = json.loads(result.stdout)
+        self.assertEqual(stdin, "terminal input")
+        self.assertEqual(args, ["--resume", "session"])
+        self.assertEqual(cwd, str(self.root))
+        self.assertEqual(actor, "plan-loop")
+        self.assertEqual(path.split(os.pathsep)[0], str(Path(sys.executable).parent))
+
+    def test_run_skips_locked_answered_record(self):
+        record = self.record()
+        data = json.loads(record.read_text())
+        data.update(outcome="questions", questions=["Why?"], answers=["Because"])
+        record.write_text(json.dumps(data))
+        with record.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            result = self.run_loop()
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertFalse((self.tmp / "agent.json").exists())
+
+    def test_resume_refuses_running_session(self):
+        record = self.record()
+        data = json.loads(record.read_text())
+        data.update(outcome="questions", questions=["Why?"], answers=["Because"])
+        record.write_text(json.dumps(data))
+        started = self.tmp / "started"
+        release = self.tmp / "release"
+        os.environ.update(STARTED=str(started), RELEASE=str(release), RECORD=str(record))
+        self.agent.write_text("""import json, os, pathlib, sys, time
+if '-p' in sys.argv:
+    pathlib.Path(os.environ['STARTED']).touch()
+    while not pathlib.Path(os.environ['RELEASE']).exists(): time.sleep(0.01)
+    record = pathlib.Path(os.environ['RECORD'])
+    data = json.loads(record.read_text())
+    del data['answers']
+    data.update(outcome='ready', questions=[])
+    record.write_text(json.dumps(data))
+""")
+        process = subprocess.Popen(
+            [sys.executable, str(SCRIPT), "run"],
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        self.addCleanup(process.wait)
+        self.addCleanup(lambda: process.kill() if process.poll() is None else None)
+        import time
+
+        deadline = time.monotonic() + 10
+        while not started.exists() and process.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(started.exists(), "agent did not start")
+        result = self.resume()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("loop is running", result.stderr)
+        self.assertIn(str(record.with_suffix(".lock")), result.stderr)
+        release.touch()
+        stdout, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 0, stdout + stderr)
+        self.assertEqual(self.resume().returncode, 0)
