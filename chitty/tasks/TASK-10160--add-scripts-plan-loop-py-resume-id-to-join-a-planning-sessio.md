@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py resume ID` to join a planning session by hand
-status: todo
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -37,3 +37,4 @@ Out of scope: listing sessions (the review page shows the resume command), and P
 - 2026-11-30T21:42:44Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:46Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NGZVEP
+- 2026-11-30T23:32:00Z mellow-bronze-vole todo → doing
