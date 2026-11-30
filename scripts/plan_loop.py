@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Plan one ticket in a separate agent session."""
+"""Plan tickets in separate agent sessions.
+
+Run only one loop at a time: loops share an actor and can race to claim tickets.
+"""
 
 import fcntl
 import html
@@ -21,6 +24,7 @@ AGENT_COMMAND = (
 )
 REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
 OUTCOMES = {"ready", "questions", "drop"}
+WAITING_LIMIT = 10
 
 
 def validate_record(data):
@@ -162,6 +166,21 @@ def run():
     agent = agent_command()
     if resume_answered(main, agent, env):
         return 0
+
+    waiting_tickets = json.loads(
+        command(chitty, "list", "-s", "planning", "-s", "to-approve", "--json", capture=True)
+    )
+    waiting_ids = {ticket["id"] for ticket in waiting_tickets}
+    directory = main / "var" / "plan-loop"
+    waiting = 0
+    for record in directory.glob("*.yaml"):
+        if record.stem in waiting_ids:
+            data = read_record(record, record.stem)
+            if not data.get("answers") or data.get("discuss"):
+                waiting += 1
+    if waiting >= WAITING_LIMIT:
+        print(f"Waiting limit of {WAITING_LIMIT} records reached.")
+        return 3
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
     ticket = next((item for item in tickets if not item.get("owner")), None)
@@ -354,11 +373,14 @@ def serve():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["run"]:
-        sys.exit(run())
+    if sys.argv[1:] in (["run"], ["run", "--loop"]):
+        while True:
+            result = run()
+            if result or sys.argv[1:] == ["run"]:
+                sys.exit(result)
     if len(sys.argv) == 3 and sys.argv[1] == "resume":
         sys.exit(resume(sys.argv[2]))
     if sys.argv[1:] == ["serve"]:
         serve()
     else:
-        sys.exit("Usage: plan_loop.py run|serve|resume ID")
+        sys.exit("Usage: plan_loop.py run [--loop]|serve|resume ID")
