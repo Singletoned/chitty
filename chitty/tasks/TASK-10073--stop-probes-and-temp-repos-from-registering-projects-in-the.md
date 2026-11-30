@@ -1,6 +1,6 @@
 ---
 title: Stop probes and temp repos from registering projects in the real inbox
-status: backlog
+status: dropped
 created: 2026-11-27
 ---
 
@@ -14,7 +14,13 @@ Proposal: find which code path registers them (for example a test that runs `chi
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-310 (Stop tests registering projects in the real registry); its list of junk projects is copied there as a note. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-27T08:49:11Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:12Z mellow-amber-wren: changed notes
+- 2026-11-30T19:13:17Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T19:13:17Z sunny-bronze-yellowhammer backlog → dropped

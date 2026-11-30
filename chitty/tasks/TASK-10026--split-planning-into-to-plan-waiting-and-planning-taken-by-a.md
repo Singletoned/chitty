@@ -1,6 +1,6 @@
 ---
 title: Split `planning` into `to-plan` (waiting) and `planning` (taken by a planner)
-status: backlog
+status: done
 labels:
   - bug
   - needs-minor
@@ -24,9 +24,15 @@ Children, in order: `TASK-10029` (add `to-plan`, send returns there), `TASK-1003
 
 This ticket is done when its children are.
 
+## Summary
+
+Already built by TASK-10029, TASK-10030 and TASK-10031 (the to-plan status). Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-25T22:56:40Z golden-coral-stoat → backlog
 - 2026-11-25T23:00:49Z golden-coral-stoat: changed title, labels, description
 - 2026-11-25T23:08:29Z golden-coral-stoat: changed description
 - 2026-11-25T23:13:07Z golden-coral-stoat: changed description
+- 2026-11-30T19:13:45Z human: changed summary
+- 2026-11-30T19:13:45Z human backlog → done

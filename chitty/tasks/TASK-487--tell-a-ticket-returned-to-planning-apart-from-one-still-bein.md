@@ -1,6 +1,6 @@
 ---
 title: Tell a ticket returned to `planning` apart from one still being written
-status: backlog
+status: done
 created: 2026-11-21
 ---
 
@@ -16,7 +16,13 @@ Suggestion: mark returned tickets in `chitty list`, for example with a glyph nex
 
 Suggestion origin: chitty
 
+## Summary
+
+Already built: returned tickets now go to to-plan, apart from planning (TASK-10029, TASK-10030). Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-21T07:57:48Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:49Z nimble-umber-gannet: changed notes
+- 2026-11-30T19:13:56Z human: changed summary
+- 2026-11-30T19:13:56Z human backlog → done

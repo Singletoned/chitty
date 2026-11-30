@@ -1,6 +1,6 @@
 ---
 title: Add a `cold_read_model` setting
-status: backlog
+status: dropped
 labels:
   - epic:TASK-259
 depends_on:
@@ -17,7 +17,13 @@ created: 2026-11-11
 
 - [ ] With `cold_read_model = "x"` and a command without `--model`, a cold-read session gets `--model x`; work and review sessions do not.
 
+## Summary
+
+Cold reads now run through chitty cold-read with a configured command (TASK-10079, TASK-10080), not as chitty run jobs. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-11T13:21:07Z vivid-yellowhammer → backlog
 - 2026-11-11T13:39:44Z vivid-yellowhammer: changed dependencies, acceptance criteria
+- 2026-11-30T19:13:24Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T19:13:24Z sunny-bronze-yellowhammer backlog → dropped

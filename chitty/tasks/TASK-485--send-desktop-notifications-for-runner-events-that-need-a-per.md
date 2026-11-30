@@ -1,6 +1,6 @@
 ---
 title: Send desktop notifications for runner events that need a person
-status: backlog
+status: dropped
 created: 2026-11-21
 ---
 
@@ -12,7 +12,13 @@ On 2026-11-20 both `chitty run --loop` processes exited at 17:48 and nobody noti
 
 Suggestion origin: chitty
 
+## Summary
+
+Overlaps TASK-502 (Say loudly when a chitty run loop stops), which is kept. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-21T07:57:46Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:47Z nimble-umber-gannet: changed notes
+- 2026-11-30T19:13:20Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T19:13:20Z sunny-bronze-yellowhammer backlog → dropped
