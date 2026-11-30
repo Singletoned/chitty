@@ -1,6 +1,6 @@
 ---
 title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -52,3 +52,4 @@ Added a localhost planning page with escaped record cards, approval and drop act
 - 2026-11-30T22:56:56Z upbeat-jade-yellowhammer todo → doing
 - 2026-11-30T22:59:21Z upbeat-jade-yellowhammer: wrote the plan
 - 2026-11-30T23:05:33Z upbeat-jade-yellowhammer: changed summary
+- 2026-11-30T23:07:49Z upbeat-jade-yellowhammer doing → review
