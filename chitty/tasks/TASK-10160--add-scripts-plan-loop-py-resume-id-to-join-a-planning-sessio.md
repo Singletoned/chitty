@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py resume ID` to join a planning session by hand
-status: review
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -24,8 +24,8 @@ Out of scope: listing sessions (the review page shows the resume command), and P
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_runs_session_interactively`: `resume <ID>` runs the words of `AGENT_COMMAND` followed by `--resume <session>` (no `-p`) in the record's `cwd`, attached to the terminal, and exits with the agent's exit code; an ID with no record exits non-zero naming the missing record path.
-- [ ] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_refuses_running_session`: while `run` has a session going for a ticket (a fake agent that signals it has started, then waits), `resume <ID>` exits non-zero saying the loop is running that session; once `run` ends, `resume <ID>` succeeds.
+- [x] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_runs_session_interactively`: `resume <ID>` runs the words of `AGENT_COMMAND` followed by `--resume <session>` (no `-p`) in the record's `cwd`, attached to the terminal, and exits with the agent's exit code; an ID with no record exits non-zero naming the missing record path.
+- [x] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_refuses_running_session`: while `run` has a session going for a ticket (a fake agent that signals it has started, then waits), `resume <ID>` exits non-zero saying the loop is running that session; once `run` ends, `resume <ID>` succeeds.
 
 ## Plan
 
@@ -34,6 +34,10 @@ Share a non-blocking session lock and agent environment between run and interact
 ## Notes
 
 Baseline: all three TestPlanLoopJoin tests fail against the original script; make check passes with the implementation.
+
+Reviewed: make check passed (1484 tests); full diff inspected.
+1: pass - TestPlanLoopJoin::test_resume_runs_session_interactively passed; with branch tests applied to merge base, pytest failed because resume returned usage instead of the missing record path.
+2: pass - TestPlanLoopJoin::test_resume_refuses_running_session passed; with branch tests applied to merge base, pytest failed because resume returned usage instead of the lock message. test_run_skips_locked_answered_record also passed and failed on the merge base.
 
 ## Summary
 
@@ -53,3 +57,5 @@ Added interactive session resume with shared non-blocking locks for new and answ
 - 2026-11-30T23:34:24Z mellow-bronze-vole: wrote the plan
 - 2026-11-30T23:37:53Z mellow-bronze-vole: changed notes, summary
 - 2026-11-30T23:40:05Z mellow-bronze-vole doing → review
+- 2026-11-30T23:45:50Z eager-amber-otter: changed notes; ticked acceptance criteria
+- 2026-11-30T23:45:50Z eager-amber-otter review → done
