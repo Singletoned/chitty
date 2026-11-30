@@ -58,7 +58,7 @@ Strict: unknown keys are an error.
 | `provisional` | `true`              | no       | marks a provisional ID for renumbering |
 
 - Statuses: `backlog` (needs refining), `to-plan` (waiting for a planner),
-  `planning` (a planner has it) and `cold-read` (being written), `todo`, `doing`, `error` (recoverable automation failure),
+  `planning` (a planner has it) and `cold-read` (being written), `to-approve` (awaiting human approval), `todo`, `doing`, `error` (recoverable automation failure),
   `blocked` (needs a human or external prerequisite), `review`, `done`,
   `dropped` (will not be done).
 - An owner reserves `todo` and `doing` tickets for that agent: see

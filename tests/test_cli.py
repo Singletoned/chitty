@@ -1386,7 +1386,7 @@ class TestAddShowList(CliTestCase):
         self.assertEqual(empty.stdout, "")
         self.assertIn(
             "no tasks: contexts=human; "
-            "statuses=to-plan,planning,cold-read,todo,doing,blocked,error,review",
+            "statuses=to-plan,planning,cold-read,to-approve,todo,doing,blocked,error,review",
             empty.stderr,
         )
         self.assertEqual(self.json("list", "-c", "human"), [])

@@ -2,7 +2,7 @@
 
 ## Flow
 
-- `backlog` → `planning` → `cold-read` → `planning` → `todo` → `doing` →
+- `backlog` → `planning` → `cold-read` → `planning` → optionally `to-approve` → `todo` → `doing` →
   `review` → `done`; recoverable runner failures enter `error` and use an
   explicit repair run before returning to `review` or `blocked`.
 - Planning, cold reading, work and review use different sessions; nobody reviews

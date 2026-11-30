@@ -53,7 +53,7 @@ class TestCriteriaLimit(RepoTestCase):
                 path.rename(archived_path)
                 path = archived_path
             if (
-                status in {"to-plan", "planning", "cold-read", "todo"}
+                status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
                 and len(criteria) > MAX_CRITERIA
             ):
                 expected[path] = f"{len(criteria)} acceptance criteria; split tickets above 5"

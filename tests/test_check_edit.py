@@ -85,7 +85,8 @@ class TestCheckEdit(unittest.TestCase):
             previous_status == "blocked"
             and current_owner == "human"
             and edit_owner is None
-            and new_status in {"backlog", "to-plan", "planning", "cold-read", "todo", "doing"}
+            and new_status
+            in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
         )
         self.assertEqual(result.owner, "" if clears else edit_owner)
 

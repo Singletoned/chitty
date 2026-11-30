@@ -39,6 +39,7 @@ Status = Literal[
     "to-plan",
     "planning",
     "cold-read",
+    "to-approve",
     "todo",
     "doing",
     "blocked",
@@ -171,7 +172,7 @@ def add(
 @_tool(
     "list",
     "List tasks. `context` and `status` are repeatable; status defaults to "
-    "to-plan, planning, cold-read, todo, doing, blocked, error, and review. `label`: all of; `search`: "
+    "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. `label`: all of; `search`: "
     "title and body.",
 )
 def list_(
