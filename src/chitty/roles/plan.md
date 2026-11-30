@@ -32,7 +32,8 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Take `to-plan` tickets before `backlog`: claim one with `-s planning` in the
   main checkout, plan on a `plan/` branch, and edit its text only when finished.
   Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and run
-  `chitty land` in the plan worktree. Leave other planners' tickets alone.
+  `chitty land` in the plan worktree, which lands all its edits as one commit;
+  do bulk edits there too. Leave other planners' tickets alone.
   Change status in the same edit as the text it depends on. Chain dependent
   Chitty commands with `&&` so a refusal stops the rest. Group related tickets
   with an `epic:<name>` label.
