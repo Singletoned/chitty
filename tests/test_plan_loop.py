@@ -8,7 +8,7 @@ from pathlib import Path
 from hypothesis import given
 from hypothesis import strategies as st
 
-from scripts.plan_loop import REQUIRED, validate_record
+from scripts.plan_loop import REQUIRED, resume_prompt, validate_record
 from tests.support import RepoTestCase
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "plan_loop.py"
@@ -25,7 +25,7 @@ VALID = {
 }
 
 
-class TestPlanLoopRun(RepoTestCase):
+class PlanLoopCase(RepoTestCase):
     def setUp(self):
         super().setUp()
         os.environ["CHITTY_ACTOR"] = "test-agent"
@@ -77,6 +77,8 @@ record.write_text(json.dumps(data))
     def add_ticket(self, title):
         self.chitty("add", title, "-d", "Description", "-s", "to-plan")
 
+
+class TestPlanLoopRun(PlanLoopCase):
     def test_claims_ticket_and_starts_session(self):
         self.add_ticket("First")
         self.add_ticket("Second")
@@ -141,3 +143,117 @@ record.write_text(json.dumps(data))
                 )
                 planning = json.loads(self.chitty("list", "-s", "planning", "--json"))
                 self.assertIn((ticket, "plan-loop"), [(t["id"], t["owner"]) for t in planning])
+
+
+class TestPlanLoopResume(PlanLoopCase):
+    def setUp(self):
+        super().setUp()
+        new_agent = self.tmp / "new.py"
+        new_agent.write_text(self.agent.read_text())
+        os.environ["NEW_AGENT"] = str(new_agent)
+        self.agent.write_text(r"""import json, os, pathlib, sys
+args = sys.argv[1:]
+if "--resume" not in args:
+    exec(pathlib.Path(os.environ["NEW_AGENT"]).read_text())
+    sys.exit()
+log = {"args": args, "cwd": os.getcwd(), "actor": os.environ["CHITTY_ACTOR"]}
+with pathlib.Path(os.environ["AGENT_LOG"]).open("a") as f:
+    f.write(json.dumps(log) + "\n")
+record = pathlib.Path(os.environ["RESUME_RECORD"])
+if os.environ.get("KEEP_ANSWERS") != "yes":
+    data = json.loads(record.read_text())
+    del data["answers"]
+    data.update(outcome="ready", questions=[])
+    record.write_text(json.dumps(data))
+""")
+
+    def answered(self, discuss=False):
+        record = self.root / "var" / "plan-loop" / "TASK-42.yaml"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        data = dict(
+            VALID,
+            id="TASK-42",
+            cwd=str(self.root),
+            outcome="questions",
+            questions=["Why?"],
+            answers=["Because."],
+            discuss=discuss,
+        )
+        record.write_text(json.dumps(data))
+        os.environ["RESUME_RECORD"] = str(record)
+        return record
+
+    def test_answered_session_resumes_first(self):
+        self.add_ticket("Unclaimed")
+        self.answered()
+        result = self.run_loop()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        logs = (self.tmp / "agent.json").read_text().splitlines()
+        self.assertEqual(len(logs), 1)
+        log = json.loads(logs[0])
+        self.assertEqual(log["cwd"], str(self.root))
+        self.assertEqual(log["actor"], "plan-loop")
+        self.assertEqual(log["args"][:2], ["--resume", "session"])
+        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+
+    def test_oldest_answered_and_missing_cwd(self):
+        record = self.answered()
+        older = record.with_name("TASK-older.yaml")
+        data = json.loads(record.read_text())
+        data.update(id="TASK-older", cwd=str(self.root / "missing"))
+        older.write_text(json.dumps(data))
+        os.utime(older, (1, 1))
+        result = self.run_loop()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(older), result.stderr)
+        self.assertIn("missing", result.stderr)
+        self.assertFalse((self.tmp / "agent.json").exists())
+
+    def test_optional_field_types(self):
+        for extra in ({"discuss": 1}, {"answers": [None]}):
+            data = dict(VALID, outcome="questions", questions=["q"], **extra)
+            with self.assertRaises(ValueError):
+                validate_record(data)
+
+    def test_resumed_session_must_rewrite_record(self):
+        record = self.answered()
+        os.environ["KEEP_ANSWERS"] = "yes"
+        try:
+            result = self.run_loop()
+        finally:
+            del os.environ["KEEP_ANSWERS"]
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("TASK-42", result.stderr)
+        self.assertIn(str(record), result.stderr)
+
+    def test_discuss_is_never_resumed(self):
+        self.answered(discuss=True)
+        self.add_ticket("Unclaimed")
+        result = self.run_loop()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(json.loads(self.chitty("list", "-s", "planning", "--json"))), 1)
+        log = json.loads((self.tmp / "agent.json").read_text())
+        self.assertIn("--session-id", log["args"])
+        self.assertNotIn("--resume", log["args"])
+
+    @given(st.lists(st.tuples(st.text(), st.text()), min_size=1, max_size=10))
+    def test_prompt_order(self, pairs):
+        questions, answers = zip(*pairs)
+        text = resume_prompt(questions, answers)
+        position = 0
+        for question, answer in pairs:
+            fragment = f"Question: {question}\nAnswer: {answer}"
+            position = text.index(fragment, position) + len(fragment)
+
+    @given(st.integers(min_value=0, max_value=10), st.integers(min_value=0, max_value=10))
+    def test_answer_length_validation(self, questions, answers):
+        if questions == answers:
+            return
+        data = dict(
+            VALID,
+            outcome="questions" if questions else "ready",
+            questions=["q"] * questions,
+            answers=["a"] * answers,
+        )
+        with self.assertRaises(ValueError):
+            validate_record(data)
