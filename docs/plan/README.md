@@ -30,5 +30,4 @@ One file per topic; read only the one you need.
 - [Worker trials](worker-trials.md)
 - [Stack](stack.md)
 - [Next action and runner](next-action-and-runner.md)
-- [Backlog order](backlog-order.toml): suggested order for backlog work, as TOML
 - [Module layout](module-layout.md)
