@@ -1,6 +1,6 @@
 ---
 title: Detect tickets overtaken by work committed straight to main
-status: backlog
+status: dropped
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -26,8 +26,14 @@ The work and repair guides should also say: if the ticket is already satisfied o
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Needs an unreliable heuristic; closing overtaken tickets with `--human` (TASK-10135) is enough. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-21T07:57:44Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:46Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:30:52Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:19Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T22:11:19Z sunny-bronze-yellowhammer backlog → dropped

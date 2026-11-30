@@ -24,6 +24,8 @@ Triage against the Chladnify TASK-3 history: the ticket was explicitly moved to 
 
 Decision from the user: guide-only fix, not automatic unblock. The imported description misattributed two manual blocked transitions in Chladnify TASK-3 to stale ownership after child exit; the ticket was explicitly blocked by agents while other PIDs were alive. Replaced scope accordingly; backlog pending implementing cold read.
 
+Backlog triage, 2026-11-30: still open. The work and review guides say nothing about another active run.
+
 ## History
 
 - 2026-11-09T12:03:08Z eager-puffin → backlog
@@ -32,3 +34,4 @@ Decision from the user: guide-only fix, not automatic unblock. The imported desc
 - 2026-11-09T12:07:36Z eager-puffin: changed title, priority, owner, parent, description, acceptance criteria, notes
 - 2026-11-11T10:18:05Z vivid-yellowhammer: changed parent
 - 2026-11-30T20:31:41Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:55Z sunny-bronze-yellowhammer: changed notes

@@ -1,6 +1,6 @@
 ---
 title: "Reused ticket worktrees refuse status edits: TASK-370/TASK-384 now block real runs"
-status: backlog
+status: done
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -14,8 +14,14 @@ Evidence from echonomicon, 2026-11-19 (chitty 0.6.1). Worktrees `task-156`, `157
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Fixed: claims now happen on the ticket branch (TASK-384) and work mode rebases a reused worktree onto `main` before each session (`_rebase_work_worktree`, TASK-370). Review and repair still reuse a worktree as is; file a new bug if that bites. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-21T07:57:58Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:59Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:30:42Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:49Z human: changed summary
+- 2026-11-30T22:10:49Z human backlog → done

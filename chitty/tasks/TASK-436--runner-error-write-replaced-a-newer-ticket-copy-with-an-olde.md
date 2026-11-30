@@ -14,8 +14,11 @@ At 16:14:20 on 2026-11-19, `chitty run --mode review` recorded `Runner error (ag
 
 Suggestion origin: chitty
 
+Backlog triage, 2026-11-30: still possible. `_record_ticket_error` in `src/chitty/run.py` edits with `skip_current_version=True`, which skips the currency guard, so an older copy can still overwrite a newer one.
+
 ## History
 
 - 2026-11-19T20:55:07Z sunny-white-dormouse → backlog
 - 2026-11-19T20:55:08Z sunny-white-dormouse: changed notes
 - 2026-11-30T20:30:39Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:51Z sunny-bronze-yellowhammer: changed notes

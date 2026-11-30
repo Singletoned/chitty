@@ -1,6 +1,6 @@
 ---
 title: Check that a worker trial's base lacks the ticket's own commits
-status: backlog
+status: dropped
 labels:
   - epic:TASK-10151
 priority: low
@@ -22,6 +22,10 @@ Suggestion origin: chitty-trial-claude-sonnet-task-664
 
 Triage 2026-11-25: `scripts/worker_trial/find_base.sh` already finds the commit before the first `Task: <ID>` commit, and `docs/plan/worker-trials.md` says to pass a fixed base. What is left: the trial setup refusing a base that already holds the ticket's own commit, and resetting criteria and notes.
 
+## Summary
+
+Tooling for a single worker trial. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-25T22:28:46Z calm-ochre-quail → backlog
@@ -30,3 +34,5 @@ Triage 2026-11-25: `scripts/worker_trial/find_base.sh` already finds the commit 
 - 2026-11-25T22:35:12Z calm-ochre-quail: renumbered from TASK-E6HSHJ
 - 2026-11-30T20:30:35Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:09Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:17Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T22:11:17Z sunny-bronze-yellowhammer backlog → dropped

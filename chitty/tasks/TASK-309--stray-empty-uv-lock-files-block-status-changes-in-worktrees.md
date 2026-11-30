@@ -1,6 +1,6 @@
 ---
 title: Stray empty uv-*.lock files block status changes in worktrees
-status: backlog
+status: done
 labels:
   - quick-win
   - epic:TASK-10149
@@ -15,6 +15,10 @@ In the echonomicon project, two tickets (TASK-113 on 2026-11-11 and TASK-128 on 
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Work guide now says to delete an empty, unheld lock file a tool left rather than block the ticket (commit a2da86871). Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-12T21:43:34Z kind-yellow-vole → backlog
@@ -22,3 +26,5 @@ Suggestion origin: echonomicon
 - 2026-11-30T20:29:29Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:33Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:11Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:43Z human: changed summary
+- 2026-11-30T22:10:43Z human backlog → done

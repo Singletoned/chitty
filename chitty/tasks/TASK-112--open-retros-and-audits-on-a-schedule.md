@@ -1,6 +1,6 @@
 ---
 title: Open retros and audits on a schedule
-status: backlog
+status: dropped
 labels:
   - epic:TASK-10151
 priority: medium
@@ -17,6 +17,10 @@ Run them by hand until the pilot and first retros show what the tickets should c
 
 Planner, 2026-11-12: each retro also reviews `docs/plan/` against the code. Checking it on 2026-11-12 found stale facts in most files, and half of the non-goals already built. See `docs/plan/pipeline-and-feedback.md`.
 
+## Summary
+
+Obsolete pilot ticket relying on `PLAN.md`, which no longer exists; retro work sits under TASK-10151. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-03T10:27:49Z lively-panda → backlog
@@ -26,3 +30,5 @@ Planner, 2026-11-12: each retro also reviews `docs/plan/` against the code. Chec
 - 2026-11-12T22:18:36Z kind-yellow-vole: changed notes
 - 2026-11-30T20:30:29Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:40:54Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:08Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T22:11:08Z sunny-bronze-yellowhammer backlog → dropped
