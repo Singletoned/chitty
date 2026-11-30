@@ -42,6 +42,8 @@ Add the status across model, front ends, checking, and documentation; exercise C
 
 Both focused acceptance tests fail against the original implementation because it rejects to-approve; both pass with the change.
 
+Decided: provisional to-approve tickets remain renumberable -> include them, because they are unstarted and the existing rule includes every status before doing.
+
 ## History
 
 - 2026-11-30T21:37:29Z vivid-khaki-otter → planning
@@ -53,3 +55,4 @@ Both focused acceptance tests fail against the original implementation because i
 - 2026-11-30T21:43:52Z jolly-zinc-quail todo → doing
 - 2026-11-30T21:46:23Z jolly-zinc-quail: wrote the plan
 - 2026-11-30T21:47:25Z jolly-zinc-quail: changed notes
+- 2026-11-30T21:49:51Z jolly-zinc-quail: changed notes
