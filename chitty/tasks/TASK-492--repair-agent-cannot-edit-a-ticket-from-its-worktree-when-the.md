@@ -14,8 +14,11 @@ In echonomicon on 2026-11-19, `chitty run --loop --errors` (chitty 0.6.1, pi pri
 
 Suggestion origin: echonomicon
 
+Backlog triage, 2026-11-30: unsure whether still reproducible. The refusal is unchanged in `src/chitty/store.py`, but claims now happen on the ticket branch (TASK-384), so the recorded branch should be `task-N`. Reproduce before planning.
+
 ## History
 
 - 2026-11-21T07:57:54Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:56Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:30:44Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:53Z sunny-bronze-yellowhammer: changed notes

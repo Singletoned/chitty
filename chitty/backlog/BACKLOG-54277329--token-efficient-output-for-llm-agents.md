@@ -1,5 +1,5 @@
 ---
-title: Add compact output for inspection commands
+title: Token-efficient output for LLM agents
 status: backlog
 labels:
   - cli
@@ -11,7 +11,7 @@ created: 2026-11-13
 
 ## Description
 
-Coding agents need concise deterministic text for read-only inspection without changing the human-facing default output or replacing the JSON contract.
+Agents read Chitty output on every step, so every token counts. Make inspection output (`chitty list`, `chitty show`, `chitty inbox`) as token-efficient as possible for LLM agents: no decoration, short field names, nothing the agent does not need. Keep the human-facing default and the JSON contract unchanged. Decide when planning whether this is an option, a format chosen automatically in agent sessions, or a change to the default.
 
 ## Acceptance Criteria
 
@@ -31,3 +31,5 @@ Triage 2026-11-24, merged from TASK-673 (circuitry): `chitty show CIRCUIT-106` p
 - 2026-11-24T22:40:09Z zesty-coral-newt: changed notes
 - 2026-11-30T20:30:26Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:40:58Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:26Z sunny-bronze-yellowhammer: changed title
+- 2026-11-30T22:11:28Z sunny-bronze-yellowhammer: changed description

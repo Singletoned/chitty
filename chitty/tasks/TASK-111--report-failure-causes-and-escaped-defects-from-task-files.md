@@ -1,6 +1,6 @@
 ---
 title: Report failure causes and escaped defects from task files
-status: backlog
+status: dropped
 labels:
   - epic:TASK-10151
 priority: medium
@@ -17,6 +17,10 @@ No new store: the data comes from task files, and `archive = "delete"` repositor
 
 The report should also read the `TASK-127` log, for cost per accepted ticket including retries.
 
+## Summary
+
+Obsolete pilot ticket relying on `PLAN.md`, which no longer exists; retro work sits under TASK-10151. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-03T10:27:48Z lively-panda → backlog
@@ -26,3 +30,5 @@ The report should also read the `TASK-127` log, for cost per accepted ticket inc
 - 2026-11-11T10:18:13Z vivid-yellowhammer: changed dependencies
 - 2026-11-30T20:30:27Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:40:52Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:06Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T22:11:06Z sunny-bronze-yellowhammer backlog → dropped

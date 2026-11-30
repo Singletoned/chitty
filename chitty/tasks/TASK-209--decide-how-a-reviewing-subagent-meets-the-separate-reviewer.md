@@ -20,9 +20,12 @@ Suggestion origin: spend-model
 
 Merged TASK-91 and TASK-183 into this ticket in backlog triage (human approved, 2026-11-11).
 
+Backlog triage, 2026-11-30: still open. The refusal in `src/chitty/store.py` and `src/chitty/roles/review.md` do not mention the 2026-11-01 self-check decision. Smallest fix: say it in both.
+
 ## History
 
 - 2026-11-06T13:43:46Z youthful-toad → backlog
 - 2026-11-06T13:43:47Z youthful-toad: changed notes
 - 2026-11-11T10:18:38Z vivid-yellowhammer: changed title, description, notes
 - 2026-11-30T20:31:18Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:10:56Z sunny-bronze-yellowhammer: changed notes
