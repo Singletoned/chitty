@@ -34,6 +34,10 @@ No new property test: this adds one value to a small fixed set. The existing pro
 - [ ] `tests/test_status_to_approve.py::TestToApprove::test_planned_ticket_waits_for_approval`: through the CLI and through MCP `edit`, a ticket moves `planning` → `to-approve` → `todo`; plain `chitty list` and MCP `list` with no status include it, and `chitty list` shows it with glyph `🛂` and label `apprv`; `chitty next` never selects a `to-approve` ticket.
 - [ ] `tests/test_status_to_approve.py::TestToApprove::test_move_to_approve_is_checked_like_todo`: moving a ticket to `to-approve` prints the same `chitty check` warnings as moving it to `todo`, including the notes-word warning.
 
+## Plan
+
+Add the status across model, front ends, checking, and documentation; exercise CLI and MCP transitions, default listing, selection, and equivalent warnings with focused tests, then run the project checks.
+
 ## History
 
 - 2026-11-30T21:37:29Z vivid-khaki-otter → planning
@@ -43,3 +47,4 @@ No new property test: this adds one value to a small fixed set. The existing pro
 - 2026-11-30T21:42:33Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-GNN9ZQ
 - 2026-11-30T21:43:52Z jolly-zinc-quail todo → doing
+- 2026-11-30T21:46:23Z jolly-zinc-quail: wrote the plan
