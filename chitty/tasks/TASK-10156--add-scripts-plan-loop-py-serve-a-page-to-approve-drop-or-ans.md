@@ -1,6 +1,6 @@
 ---
 title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
-status: review
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -29,9 +29,9 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_page_shows_every_record`: `render_page` returns HTML with, for every record, the ticket ID and title, its status, `outcome`, `summary`, `changes`, `cold_read`, each question with an answer field, the command `scripts/plan_loop.py resume <ID>`, and an Approve button only when the ticket is `to-approve`; record text is HTML-escaped (property test with Hypothesis over record text).
-- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`: against `serve` started in a temporary repository (the test reads the URL it prints), `POST /tickets/<ID>/approve` on a `to-approve` ticket moves it to `todo` with no owner and deletes its record; `POST /tickets/<ID>/drop` on a `planning` ticket owned by `plan-loop` moves it to `dropped` with the record's `summary` as its Summary and deletes the record; approving a ticket that is not `to-approve` returns 409 and changes nothing.
-- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`: `POST /tickets/<ID>/answers` with fields `answer-1` … `answer-N`, one per question, stores them in the record as `answers` in question order, and a missing or blank field returns 400 and stores nothing; `POST /tickets/<ID>/discuss` sets `discuss: true`; neither changes the ticket.
+- [x] `tests/test_plan_loop.py::TestPlanLoopPage::test_page_shows_every_record`: `render_page` returns HTML with, for every record, the ticket ID and title, its status, `outcome`, `summary`, `changes`, `cold_read`, each question with an answer field, the command `scripts/plan_loop.py resume <ID>`, and an Approve button only when the ticket is `to-approve`; record text is HTML-escaped (property test with Hypothesis over record text).
+- [x] `tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`: against `serve` started in a temporary repository (the test reads the URL it prints), `POST /tickets/<ID>/approve` on a `to-approve` ticket moves it to `todo` with no owner and deletes its record; `POST /tickets/<ID>/drop` on a `planning` ticket owned by `plan-loop` moves it to `dropped` with the record's `summary` as its Summary and deletes the record; approving a ticket that is not `to-approve` returns 409 and changes nothing.
+- [x] `tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`: `POST /tickets/<ID>/answers` with fields `answer-1` … `answer-N`, one per question, stores them in the record as `answers` in question order, and a missing or blank field returns 400 and stores nothing; `POST /tickets/<ID>/discuss` sets `discuss: true`; neither changes the ticket.
 
 ## Plan
 
@@ -45,6 +45,11 @@ Review failed (tests): The required tests do not verify several specified behavi
 3: fail - Assert the record is unchanged after a blank answer as well as after a missing answer. In a temporary worktree, writing blank answers into the record before returning 400 still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`.
 
 Fault injection verification: removing the Summary field, changing a ticket before rejecting approval, and writing blank answers before returning 400 each made its corresponding strengthened test fail. All three pass with the implementation restored.
+
+Reviewed: make check passed (1481 tests). In a temporary merge-base worktree, applying the branch tests with an empty renderer stub and no server implementation made all three page tests fail.
+1: pass - test_page_shows_every_record checks escaped fields, questions and approval per card; it fails against the empty renderer (substring not found).
+2: pass - test_approve_and_drop checks both transitions and unchanged rejected approval; without serve it fails with unknown URL.
+3: pass - test_answer_and_discuss checks ordered answers, both invalid requests and unchanged ticket; without serve it fails with unknown URL.
 
 ## Summary
 
@@ -67,3 +72,5 @@ Added the planning review page and HTTP actions; strengthened card-specific rend
 - 2026-11-30T23:17:40Z tidy-zinc-zander: wrote the plan
 - 2026-11-30T23:20:54Z tidy-zinc-zander: changed notes, summary
 - 2026-11-30T23:23:05Z tidy-zinc-zander doing → review
+- 2026-11-30T23:28:53Z eager-bronze-toad: changed notes; ticked acceptance criteria
+- 2026-11-30T23:28:53Z eager-bronze-toad review → done
