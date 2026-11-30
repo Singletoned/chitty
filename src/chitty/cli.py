@@ -35,7 +35,6 @@ from chitty.import_backlog import import_directory
 from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
-from chitty.integrations.claude.usage import run_hook
 from chitty.land import land as land_plan
 from chitty.model import (
     ACCEPTANCE_CRITERIA,
@@ -644,12 +643,6 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
         _print_json(action.as_dict())
     else:
         click.echo(f"{action.mode} {action.id}")
-
-
-@cli.command("claude-usage-hook", hidden=True)
-def claude_usage_hook() -> None:
-    """Record usage from a Claude Code SessionEnd hook."""
-    run_hook(cast(TextIO, sys.stdin))
 
 
 @cli.command("run", context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
