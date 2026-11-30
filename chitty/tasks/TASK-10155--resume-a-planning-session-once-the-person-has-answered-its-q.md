@@ -1,6 +1,6 @@
 ---
 title: Resume a planning session once the person has answered its questions
-status: todo
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -36,3 +36,4 @@ Out of scope: the review page that writes `answers` and `discuss`, and joining a
 - 2026-11-30T21:42:38Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:40Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-ARCYSD
+- 2026-11-30T22:36:59Z eager-teal-marten todo → doing
