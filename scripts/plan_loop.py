@@ -34,6 +34,66 @@ def validate_record(data):
         raise ValueError("record questions must be a list of non-empty strings")
     if bool(questions) != (data["outcome"] == "questions"):
         raise ValueError("record questions must be non-empty only for questions outcome")
+    if "answers" in data:
+        answers = data["answers"]
+        if (
+            not isinstance(answers, list)
+            or len(answers) != len(questions)
+            or any(not isinstance(answer, str) for answer in answers)
+        ):
+            raise ValueError("record answers must be a list of strings matching questions")
+    if "discuss" in data and not isinstance(data["discuss"], bool):
+        raise ValueError("record discuss must be a boolean")
+
+
+def resume_prompt(questions, answers):
+    pairs = "\n\n".join(f"Question: {q}\nAnswer: {a}" for q, a in zip(questions, answers))
+    return f"{pairs}\n\nFinish planning and rewrite the record without `answers`."
+
+
+def read_record(record, task_id):
+    try:
+        data = yaml.safe_load(record.read_text())
+        validate_record(data)
+        return data
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        raise ValueError(f"Invalid record for {task_id} at {record}: {exc}") from exc
+
+
+def resume_answered(main, agent, env):
+    directory = main / "var" / "plan-loop"
+    for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
+        data = read_record(record, record.stem)
+        if not data.get("answers") or data.get("discuss"):
+            continue
+        task_id = data["id"]
+        if not Path(data["cwd"]).is_dir():
+            raise ValueError(f"Missing cwd for {task_id} at {record}: {data['cwd']}")
+        subprocess.run(
+            [
+                *agent,
+                "--resume",
+                data["session"],
+                "-p",
+                resume_prompt(data["questions"], data["answers"]),
+            ],
+            cwd=data["cwd"],
+            env=env,
+            check=True,
+        )
+        updated = read_record(record, task_id)
+        if "answers" in updated:
+            raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
+        if (updated["id"], updated["session"], updated["cwd"]) != (
+            task_id,
+            data["session"],
+            data["cwd"],
+        ):
+            raise ValueError(
+                f"Invalid record for {task_id} at {record}: id, session or cwd changed"
+            )
+        return True
+    return False
 
 
 def run():
@@ -49,6 +109,10 @@ def run():
         return subprocess.run(
             args, cwd=main, env=env, check=True, text=True, capture_output=capture
         ).stdout
+
+    agent = shlex.split(os.environ.get("PLAN_LOOP_AGENT_COMMAND", AGENT_COMMAND))
+    if resume_answered(main, agent, env):
+        return 0
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
     ticket = next((item for item in tickets if not item.get("owner")), None)
@@ -69,20 +133,17 @@ def run():
         .format(id=task_id, session=session, worktree=worktree, record=record)
     )
     prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
-    agent = shlex.split(os.environ.get("PLAN_LOOP_AGENT_COMMAND", AGENT_COMMAND))
     subprocess.run(
         [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
         cwd=worktree,
         env=env,
         check=True,
     )
-    try:
-        data = yaml.safe_load(record.read_text())
-        validate_record(data)
-        if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
-            raise ValueError("record id, session or cwd does not match this run")
-    except (OSError, ValueError, yaml.YAMLError) as exc:
-        raise ValueError(f"Invalid record for {task_id} at {record}: {exc}") from exc
+    data = read_record(record, task_id)
+    if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
+        raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd mismatch")
+    if "answers" in data:
+        raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
     return 0
 
 
