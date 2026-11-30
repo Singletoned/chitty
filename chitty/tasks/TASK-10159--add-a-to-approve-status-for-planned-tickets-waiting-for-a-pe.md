@@ -44,6 +44,10 @@ Both focused acceptance tests fail against the original implementation because i
 
 Decided: provisional to-approve tickets remain renumberable -> include them, because they are unstarted and the existing rule includes every status before doing.
 
+## Summary
+
+Added to-approve across status handling, default lists, checks, and documentation. CLI and MCP acceptance tests pass; both failed on the original implementation. make check passes.
+
 ## History
 
 - 2026-11-30T21:37:29Z vivid-khaki-otter → planning
@@ -56,3 +60,4 @@ Decided: provisional to-approve tickets remain renumberable -> include them, bec
 - 2026-11-30T21:46:23Z jolly-zinc-quail: wrote the plan
 - 2026-11-30T21:47:25Z jolly-zinc-quail: changed notes
 - 2026-11-30T21:49:51Z jolly-zinc-quail: changed notes
+- 2026-11-30T21:52:07Z jolly-zinc-quail: changed summary
