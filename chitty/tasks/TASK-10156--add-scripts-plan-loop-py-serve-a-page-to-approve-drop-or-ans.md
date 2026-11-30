@@ -1,6 +1,6 @@
 ---
 title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
-status: todo
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -41,3 +41,4 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 - 2026-11-30T21:42:41Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:43Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-CJXTJX
+- 2026-11-30T22:56:56Z upbeat-jade-yellowhammer todo → doing
