@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run` to plan one `to-plan` ticket in a Claude session
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -57,3 +57,4 @@ Added a single-ticket planning runner, prompt and YAML validation, with isolated
 - 2026-11-30T22:03:53Z witty-umber-raven todo → doing
 - 2026-11-30T22:06:29Z witty-umber-raven: wrote the plan
 - 2026-11-30T22:11:18Z witty-umber-raven: changed summary; ticked acceptance criteria
+- 2026-11-30T22:13:30Z witty-umber-raven doing → review
