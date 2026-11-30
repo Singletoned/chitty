@@ -1,6 +1,6 @@
 ---
 title: Add a `to-approve` status for planned tickets waiting for a person
-status: doing
+status: review
 labels:
   - needs-minor
   - epic:plan-loop
@@ -61,3 +61,4 @@ Added to-approve across status handling, default lists, checks, and documentatio
 - 2026-11-30T21:47:25Z jolly-zinc-quail: changed notes
 - 2026-11-30T21:49:51Z jolly-zinc-quail: changed notes
 - 2026-11-30T21:52:07Z jolly-zinc-quail: changed summary
+- 2026-11-30T21:54:20Z jolly-zinc-quail doing → review
