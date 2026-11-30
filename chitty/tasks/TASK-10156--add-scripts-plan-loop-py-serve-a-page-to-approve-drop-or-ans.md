@@ -44,9 +44,11 @@ Review failed (tests): The required tests do not verify several specified behavi
 2: fail - Assert the ticket itself is unchanged after rejected approval, not only that the record remains. In a temporary worktree, changing the ticket summary before returning 409 still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`.
 3: fail - Assert the record is unchanged after a blank answer as well as after a missing answer. In a temporary worktree, writing blank answers into the record before returning 400 still produced `1 passed` for `pytest -q tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`.
 
+Fault injection verification: removing the Summary field, changing a ticket before rejecting approval, and writing blank answers before returning 400 each made its corresponding strengthened test fail. All three pass with the implementation restored.
+
 ## Summary
 
-Added a localhost planning page with escaped record cards, approval and drop actions, and answer and conversation forms. Covered rendering and HTTP actions in temporary repositories; make check passed.
+Added the planning review page and HTTP actions; strengthened card-specific rendering and rejected-request tests after review. All three review fault injections fail as expected; make check passes.
 
 ## History
 
@@ -63,3 +65,4 @@ Added a localhost planning page with escaped record cards, approval and drop act
 - 2026-11-30T23:14:14Z vivid-dusky-vole: changed acceptance criteria, notes
 - 2026-11-30T23:14:14Z vivid-dusky-vole review → doing
 - 2026-11-30T23:17:40Z tidy-zinc-zander: wrote the plan
+- 2026-11-30T23:20:54Z tidy-zinc-zander: changed notes, summary
