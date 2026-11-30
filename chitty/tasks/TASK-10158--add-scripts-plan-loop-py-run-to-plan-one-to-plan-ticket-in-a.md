@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run` to plan one `to-plan` ticket in a Claude session
-status: todo
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -46,3 +46,4 @@ Out of scope (other `epic:plan-loop` tickets): `--loop` and the waiting limit, r
 - 2026-11-30T21:42:35Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:36Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-GGBS64
+- 2026-11-30T22:03:53Z witty-umber-raven todo → doing
