@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Plan one ticket in a separate agent session."""
 
+import fcntl
 import html
 import json
 import os
@@ -8,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import uuid
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
@@ -63,39 +65,82 @@ def read_record(record, task_id):
         raise ValueError(f"Invalid record for {task_id} at {record}: {exc}") from exc
 
 
+@contextmanager
+def hold_session_lock(directory, task_id):
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{task_id}.lock"
+    with path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
+
+
+def agent_environment():
+    env = os.environ.copy()
+    bin_dir = str(Path(sys.executable).parent)
+    env["PATH"] = bin_dir + os.pathsep + env.get("PATH", "")
+    env["CHITTY_ACTOR"] = "plan-loop"
+    return env
+
+
+def agent_command():
+    return shlex.split(os.environ.get("PLAN_LOOP_AGENT_COMMAND", AGENT_COMMAND))
+
+
+def resume(task_id):
+    if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
+        raise ValueError(f"Invalid ticket ID: {task_id}")
+    env = agent_environment()
+    directory = main_checkout(env) / "var" / "plan-loop"
+    record = directory / f"{task_id}.yaml"
+    with hold_session_lock(directory, task_id) as acquired:
+        if not acquired:
+            sys.exit(f"The loop is running that session: {directory / (task_id + '.lock')}")
+        data = read_record(record, task_id)
+        return subprocess.run(
+            [*agent_command(), "--resume", data["session"]], cwd=data["cwd"], env=env, check=False
+        ).returncode
+
+
 def resume_answered(main, agent, env):
     directory = main / "var" / "plan-loop"
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
-        data = read_record(record, record.stem)
-        if not data.get("answers") or data.get("discuss"):
-            continue
-        task_id = data["id"]
-        if not Path(data["cwd"]).is_dir():
-            raise ValueError(f"Missing cwd for {task_id} at {record}: {data['cwd']}")
-        subprocess.run(
-            [
-                *agent,
-                "--resume",
-                data["session"],
-                "-p",
-                resume_prompt(data["questions"], data["answers"]),
-            ],
-            cwd=data["cwd"],
-            env=env,
-            check=True,
-        )
-        updated = read_record(record, task_id)
-        if "answers" in updated:
-            raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
-        if (updated["id"], updated["session"], updated["cwd"]) != (
-            task_id,
-            data["session"],
-            data["cwd"],
-        ):
-            raise ValueError(
-                f"Invalid record for {task_id} at {record}: id, session or cwd changed"
+        with hold_session_lock(directory, record.stem) as acquired:
+            if not acquired:
+                continue
+            data = read_record(record, record.stem)
+            if not data.get("answers") or data.get("discuss"):
+                continue
+            task_id = data["id"]
+            if not Path(data["cwd"]).is_dir():
+                raise ValueError(f"Missing cwd for {task_id} at {record}: {data['cwd']}")
+            subprocess.run(
+                [
+                    *agent,
+                    "--resume",
+                    data["session"],
+                    "-p",
+                    resume_prompt(data["questions"], data["answers"]),
+                ],
+                cwd=data["cwd"],
+                env=env,
+                check=True,
             )
-        return True
+            updated = read_record(record, task_id)
+            if "answers" in updated:
+                raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
+            if (updated["id"], updated["session"], updated["cwd"]) != (
+                task_id,
+                data["session"],
+                data["cwd"],
+            ):
+                raise ValueError(
+                    f"Invalid record for {task_id} at {record}: id, session or cwd changed"
+                )
+            return True
     return False
 
 
@@ -105,11 +150,8 @@ def main_checkout(env):
 
 
 def run():
-    env = os.environ.copy()
-    bin_dir = str(Path(sys.executable).parent)
-    env["PATH"] = bin_dir + os.pathsep + env.get("PATH", "")
-    env["CHITTY_ACTOR"] = "plan-loop"
-    chitty = str(Path(bin_dir) / "chitty")
+    env = agent_environment()
+    chitty = str(Path(sys.executable).parent / "chitty")
     main = main_checkout(env)
 
     def command(*args, capture=False):
@@ -117,7 +159,7 @@ def run():
             args, cwd=main, env=env, check=True, text=True, capture_output=capture
         ).stdout
 
-    agent = shlex.split(os.environ.get("PLAN_LOOP_AGENT_COMMAND", AGENT_COMMAND))
+    agent = agent_command()
     if resume_answered(main, agent, env):
         return 0
 
@@ -140,17 +182,22 @@ def run():
         .format(id=task_id, session=session, worktree=worktree, record=record)
     )
     prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
-    subprocess.run(
-        [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
-        cwd=worktree,
-        env=env,
-        check=True,
-    )
-    data = read_record(record, task_id)
-    if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
-        raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd mismatch")
-    if "answers" in data:
-        raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
+    with hold_session_lock(record.parent, task_id) as acquired:
+        if not acquired:
+            raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
+        subprocess.run(
+            [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
+            cwd=worktree,
+            env=env,
+            check=True,
+        )
+        data = read_record(record, task_id)
+        if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
+            raise ValueError(
+                f"Invalid record for {task_id} at {record}: id, session or cwd mismatch"
+            )
+        if "answers" in data:
+            raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
     return 0
 
 
@@ -309,7 +356,9 @@ def serve():
 if __name__ == "__main__":
     if sys.argv[1:] == ["run"]:
         sys.exit(run())
+    if len(sys.argv) == 3 and sys.argv[1] == "resume":
+        sys.exit(resume(sys.argv[2]))
     if sys.argv[1:] == ["serve"]:
         serve()
     else:
-        sys.exit("Usage: plan_loop.py run|serve")
+        sys.exit("Usage: plan_loop.py run|serve|resume ID")
