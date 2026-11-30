@@ -45,9 +45,11 @@ Review failed (tests): The session test does not establish that the agent starts
 1: fail - Make the fake agent append invocations and assert their count. In a temporary worktree I duplicated the agent subprocess call; `.venv/bin/python -m pytest -q <worktree>/tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session` still passed (1 passed), because the fake overwrites its log. Reversing ticket selection made the same test fail with the wrong worktree.
 2: pass - `make check` passed (1471 tests); fault-injecting a no-op `validate_record` made `test_missing_or_invalid_record_fails_loudly` fail with `ValueError not raised`, and bypassing record validation made `test_agent_missing_or_invalid_record` fail for both missing and invalid records (`0 == 0`).
 
+The updated invocation-count test failed with 2 != 1 when a duplicate agent subprocess was injected, and passed after restoring the runner.
+
 ## Summary
 
-Added a single-ticket planning runner, prompt and YAML validation, with isolated integration and property tests. Verified with make check.
+Added the single-ticket planning runner and validated records. Strengthened the session test to verify the agent starts exactly once; make check passed.
 
 ## History
 
@@ -67,3 +69,4 @@ Added a single-ticket planning runner, prompt and YAML validation, with isolated
 - 2026-11-30T22:19:18Z rosy-khaki-falcon: changed acceptance criteria, notes
 - 2026-11-30T22:19:18Z rosy-khaki-falcon review → doing
 - 2026-11-30T22:22:31Z nimble-khaki-ibis: wrote the plan
+- 2026-11-30T22:25:07Z nimble-khaki-ibis: changed notes, summary
