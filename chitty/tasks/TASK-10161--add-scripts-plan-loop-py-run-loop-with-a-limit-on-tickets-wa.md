@@ -26,6 +26,10 @@ Out of scope: a pause or schedule, notifications, removing stale records.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_waiting_limit`: with `WAITING_LIMIT` waiting records, `run` exits 3 with a message naming the waiting limit, without claiming a ticket or starting an agent; records whose ticket is no longer `planning` or `to-approve` do not count; with one more record that is answered, `run` resumes it and exits 0 after the fake agent rewrites it.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_loop_repeats_until_non_zero`: with two `to-plan` tickets and a fake agent that writes valid records, `run --loop` plans both, then exits 3 with the idle message; with a fake agent that writes no record, it stops after the first ticket with that run's non-zero exit.
 
+## Plan
+
+Resume answered records first, then count unanswered records for tickets in waiting statuses before claiming. Add a run loop that stops on the first nonzero result, with integration tests for the limit, stale records, resumption and loop termination.
+
 ## History
 
 - 2026-11-30T21:41:10Z vivid-khaki-otter → planning
@@ -35,3 +39,4 @@ Out of scope: a pause or schedule, notifications, removing stale records.
 - 2026-11-30T21:42:49Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NXK2JR
 - 2026-11-30T23:49:00Z zesty-fawn-quail todo → doing
+- 2026-11-30T23:51:18Z zesty-fawn-quail: wrote the plan
