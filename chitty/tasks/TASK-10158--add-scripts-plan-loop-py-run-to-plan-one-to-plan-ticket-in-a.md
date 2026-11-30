@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run` to plan one `to-plan` ticket in a Claude session
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -71,3 +71,4 @@ Added the single-ticket planning runner and validated records. Strengthened the 
 - 2026-11-30T22:22:31Z nimble-khaki-ibis: wrote the plan
 - 2026-11-30T22:25:07Z nimble-khaki-ibis: changed notes, summary
 - 2026-11-30T22:25:17Z nimble-khaki-ibis: ticked acceptance criteria
+- 2026-11-30T22:27:21Z nimble-khaki-ibis doing → review
