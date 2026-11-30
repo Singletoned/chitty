@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run --loop` with a limit on tickets waiting for a person
-status: todo
+status: doing
 labels:
   - epic:plan-loop
 depends_on:
@@ -34,3 +34,4 @@ Out of scope: a pause or schedule, notifications, removing stale records.
 - 2026-11-30T21:42:48Z vivid-khaki-otter cold-read → planning
 - 2026-11-30T21:42:49Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NXK2JR
+- 2026-11-30T23:49:00Z zesty-fawn-quail todo → doing
