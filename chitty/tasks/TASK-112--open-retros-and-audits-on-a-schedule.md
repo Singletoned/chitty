@@ -2,7 +2,7 @@
 title: Open retros and audits on a schedule
 status: backlog
 labels:
-  - epic:TASK-KT24JB
+  - epic:TASK-10151
 priority: medium
 created: 2026-11-03
 ---
@@ -25,3 +25,4 @@ Planner, 2026-11-12: each retro also reviews `docs/plan/` against the code. Chec
 - 2026-11-11T10:18:14Z vivid-yellowhammer: changed dependencies
 - 2026-11-12T22:18:36Z kind-yellow-vole: changed notes
 - 2026-11-30T20:30:29Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:40:54Z sunny-bronze-yellowhammer: changed labels

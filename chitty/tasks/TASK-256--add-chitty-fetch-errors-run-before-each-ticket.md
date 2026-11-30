@@ -3,8 +3,8 @@ title: Add `chitty fetch-errors`, run before each ticket
 status: backlog
 labels:
   - plan-next
-  - epic:TASK-XTKK37
   - needs-discussion
+  - epic:TASK-10153
 created: 2026-11-11
 ---
 
@@ -28,3 +28,4 @@ created: 2026-11-11
 - 2026-11-30T20:29:51Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:39Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:41Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T20:41:05Z sunny-bronze-yellowhammer: changed labels

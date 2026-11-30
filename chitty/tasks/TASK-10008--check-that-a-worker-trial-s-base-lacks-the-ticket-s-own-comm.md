@@ -2,7 +2,7 @@
 title: Check that a worker trial's base lacks the ticket's own commits
 status: backlog
 labels:
-  - epic:TASK-KT24JB
+  - epic:TASK-10151
 priority: low
 created: 2026-11-25
 moved_from: TASK-E6HSHJ
@@ -29,3 +29,4 @@ Triage 2026-11-25: `scripts/worker_trial/find_base.sh` already finds the commit 
 - 2026-11-25T22:34:28Z calm-ochre-quail: changed priority, notes
 - 2026-11-25T22:35:12Z calm-ochre-quail: renumbered from TASK-E6HSHJ
 - 2026-11-30T20:30:35Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:42:09Z sunny-bronze-yellowhammer: changed labels

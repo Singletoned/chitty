@@ -2,7 +2,7 @@
 title: Warn in `chitty check` about tickets that keep cycling or growing
 status: backlog
 labels:
-  - epic:TASK-EVHBG2
+  - epic:TASK-10150
 priority: medium
 created: 2026-11-25
 moved_from: TASK-PT4DEM
@@ -33,3 +33,4 @@ Planner, 2026-11-25: `chitty check` already warns `3 cold reads; simplify or spl
 - 2026-11-25T23:06:34Z calm-ochre-quail: changed notes
 - 2026-11-25T23:07:18Z calm-ochre-quail: replaced notes
 - 2026-11-30T20:30:24Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:40:55Z sunny-bronze-yellowhammer: changed labels

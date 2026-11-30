@@ -2,7 +2,7 @@
 title: Stop leftover run lock files misleading agents into thinking a run is active
 status: backlog
 labels:
-  - epic:TASK-EDDJVK
+  - epic:TASK-10149
 created: 2026-11-25
 moved_from: TASK-C8F9DY
 ---
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-11-25T22:34:25Z calm-ochre-quail: changed title
 - 2026-11-25T22:35:12Z calm-ochre-quail: renumbered from TASK-C8F9DY
 - 2026-11-30T20:29:33Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:55Z sunny-bronze-yellowhammer: changed labels

@@ -2,7 +2,7 @@
 title: Send "agent made no changes" errors back to todo instead of repair
 status: backlog
 labels:
-  - epic:TASK-EDDJVK
+  - epic:TASK-10149
 created: 2026-11-19
 ---
 
@@ -19,3 +19,4 @@ Suggestion origin: echonomicon
 - 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
 - 2026-11-19T20:55:19Z sunny-white-dormouse: changed notes
 - 2026-11-30T20:29:23Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:18Z sunny-bronze-yellowhammer: changed labels

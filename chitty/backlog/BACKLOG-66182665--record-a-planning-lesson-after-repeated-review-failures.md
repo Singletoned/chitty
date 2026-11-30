@@ -4,7 +4,7 @@ status: backlog
 labels:
   - workflow
   - planning
-  - epic:TASK-KT24JB
+  - epic:TASK-10151
 priority: medium
 created: 2026-11-13
 ---
@@ -24,3 +24,4 @@ A ticket blocked after three failed reviews should preserve what the planning st
 
 - 2026-11-13T19:51:55Z zesty-umber-puffin → backlog
 - 2026-11-30T20:30:32Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:00Z sunny-bronze-yellowhammer: changed labels

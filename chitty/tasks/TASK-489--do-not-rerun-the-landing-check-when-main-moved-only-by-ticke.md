@@ -2,7 +2,7 @@
 title: Do not rerun the landing check when `main` moved only by ticket-file commits
 status: backlog
 labels:
-  - epic:TASK-Y353BR
+  - epic:TASK-10154
 created: 2026-11-21
 ---
 
@@ -25,3 +25,4 @@ Triage 2026-11-24, merged from TASK-690: a landing by hand hits the same race. T
 - 2026-11-21T08:05:24Z nimble-umber-gannet: changed notes
 - 2026-11-24T22:40:00Z zesty-coral-newt: changed notes
 - 2026-11-30T20:29:39Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:23Z sunny-bronze-yellowhammer: changed labels

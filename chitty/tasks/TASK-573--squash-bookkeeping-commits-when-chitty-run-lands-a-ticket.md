@@ -2,7 +2,7 @@
 title: Squash bookkeeping commits when `chitty run` lands a ticket
 status: backlog
 labels:
-  - epic:TASK-Y353BR
+  - epic:TASK-10154
 depends_on:
   - TASK-339
   - TASK-574
@@ -20,3 +20,4 @@ After `TASK-339` lands (`git.squash_bookkeeping`), call it in `_land_locked` in 
 - 2026-11-22T10:11:46Z friendly-jade-stoat todo → backlog
 - 2026-11-22T10:14:11Z friendly-jade-stoat: changed dependencies
 - 2026-11-30T20:29:44Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:40Z sunny-bronze-yellowhammer: changed labels

@@ -2,7 +2,7 @@
 title: Tell environment failures from ticket failures in `chitty run`
 status: backlog
 labels:
-  - epic:TASK-EDDJVK
+  - epic:TASK-10149
 created: 2026-11-21
 ---
 
@@ -19,3 +19,4 @@ Suggestion origin: chitty
 - 2026-11-21T07:57:59Z nimble-umber-gannet → backlog
 - 2026-11-21T07:58:01Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:29:21Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:24Z sunny-bronze-yellowhammer: changed labels
