@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run` to plan one `to-plan` ticket in a Claude session
-status: review
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -47,6 +47,10 @@ Review failed (tests): The session test does not establish that the agent starts
 
 The updated invocation-count test failed with 2 != 1 when a duplicate agent subprocess was injected, and passed after restoring the runner.
 
+Reviewed: `make check` passed (1471 tests).
+1: pass - `test_claims_ticket_and_starts_session` passed; in a temporary merge-base worktree duplicating the agent invocation made it fail with `AssertionError: 2 != 1`, resolving the earlier review finding.
+2: pass - The record tests passed; in a temporary merge-base worktree a no-op `validate_record` made `test_missing_or_invalid_record_fails_loudly` fail with `ValueError not raised`, and bypassing record validation made `test_agent_missing_or_invalid_record` fail for both modes with `0 == 0`.
+
 ## Summary
 
 Added the single-ticket planning runner and validated records. Strengthened the session test to verify the agent starts exactly once; make check passed.
@@ -72,3 +76,5 @@ Added the single-ticket planning runner and validated records. Strengthened the 
 - 2026-11-30T22:25:07Z nimble-khaki-ibis: changed notes, summary
 - 2026-11-30T22:25:17Z nimble-khaki-ibis: ticked acceptance criteria
 - 2026-11-30T22:27:21Z nimble-khaki-ibis doing → review
+- 2026-11-30T22:33:11Z sunny-navy-jay: changed notes
+- 2026-11-30T22:33:11Z sunny-navy-jay review → done
