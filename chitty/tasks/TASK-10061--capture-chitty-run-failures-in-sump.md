@@ -1,6 +1,8 @@
 ---
 title: Capture chitty run failures in Sump
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-27
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:48:56Z mellow-amber-wren → backlog
 - 2026-11-27T08:48:57Z mellow-amber-wren: changed notes
+- 2026-11-30T20:29:46Z sunny-bronze-yellowhammer: changed labels

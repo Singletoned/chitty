@@ -4,6 +4,7 @@ status: backlog
 labels:
   - cli
   - workflow
+  - epic:TASK-EVHBG2
 priority: medium
 created: 2026-11-13
 ---
@@ -28,3 +29,4 @@ Triage 2026-11-24, merged from TASK-673 (circuitry): `chitty show CIRCUIT-106` p
 
 - 2026-11-13T19:52:04Z zesty-umber-puffin → backlog
 - 2026-11-24T22:40:09Z zesty-coral-newt: changed notes
+- 2026-11-30T20:30:26Z sunny-bronze-yellowhammer: changed labels

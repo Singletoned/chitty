@@ -1,6 +1,8 @@
 ---
 title: Stop tests registering projects in the real registry
 status: backlog
+labels:
+  - epic:TASK-635
 created: 2026-11-12
 ---
 
@@ -27,3 +29,4 @@ Merged from TASK-10073 (2026-11-27): the inbox also held junk projects such as t
 - 2026-11-17T17:55:08Z kind-umber-toad: changed notes
 - 2026-11-24T22:40:04Z zesty-coral-newt: changed notes
 - 2026-11-30T19:13:58Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T20:31:13Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Do not stop `chitty run --loop` when a repair agent leaves a ticket in error
 status: backlog
+labels:
+  - epic:TASK-EDDJVK
 created: 2026-11-19
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
 - 2026-11-19T20:55:30Z sunny-white-dormouse: changed notes
+- 2026-11-30T20:29:24Z sunny-bronze-yellowhammer: changed labels

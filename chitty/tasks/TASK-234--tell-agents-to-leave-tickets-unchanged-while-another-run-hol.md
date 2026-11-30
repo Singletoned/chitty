@@ -1,6 +1,8 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
 status: backlog
+labels:
+  - guide
 priority: medium
 created: 2026-11-09
 ---
@@ -29,3 +31,4 @@ Decision from the user: guide-only fix, not automatic unblock. The imported desc
 - 2026-11-09T12:04:58Z eager-puffin: changed owner, notes
 - 2026-11-09T12:07:36Z eager-puffin: changed title, priority, owner, parent, description, acceptance criteria, notes
 - 2026-11-11T10:18:05Z vivid-yellowhammer: changed parent
+- 2026-11-30T20:31:41Z sunny-bronze-yellowhammer: changed labels

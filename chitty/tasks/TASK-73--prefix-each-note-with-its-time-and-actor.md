@@ -1,6 +1,8 @@
 ---
 title: Prefix each note with its time and actor
 status: backlog
+labels:
+  - epic:TASK-EVHBG2
 depends_on:
   - TASK-55
 created: 2026-11-01
@@ -17,3 +19,4 @@ With the human (2026-11-01): a note's reference is its timestamp plus actor, for
 ## History
 
 - 2026-11-01 → backlog
+- 2026-11-30T20:30:19Z sunny-bronze-yellowhammer: changed labels

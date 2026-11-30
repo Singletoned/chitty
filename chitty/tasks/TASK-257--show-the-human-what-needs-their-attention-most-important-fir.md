@@ -3,6 +3,7 @@ title: Show the human what needs their attention, most important first
 status: backlog
 labels:
   - plan-next
+  - epic:TASK-XTKK37
 created: 2026-11-11
 ---
 
@@ -14,3 +15,4 @@ created: 2026-11-11
 ## History
 
 - 2026-11-11T10:02:53Z jolly-heron → backlog
+- 2026-11-30T20:29:52Z sunny-bronze-yellowhammer: changed labels

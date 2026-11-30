@@ -1,6 +1,8 @@
 ---
 title: Decide how a reviewing subagent meets the separate-reviewer check
 status: backlog
+labels:
+  - epic:TASK-283
 created: 2026-11-06
 ---
 
@@ -23,3 +25,4 @@ Merged TASK-91 and TASK-183 into this ticket in backlog triage (human approved, 
 - 2026-11-06T13:43:46Z youthful-toad → backlog
 - 2026-11-06T13:43:47Z youthful-toad: changed notes
 - 2026-11-11T10:18:38Z vivid-yellowhammer: changed title, description, notes
+- 2026-11-30T20:31:18Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,9 @@
 ---
 title: Land tickets on an integration branch before `main`
 status: backlog
+labels:
+  - epic:TASK-Y353BR
+  - needs-discussion
 created: 2026-11-21
 ---
 
@@ -16,3 +19,5 @@ Suggestion origin: chitty
 
 - 2026-11-21T07:58:06Z nimble-umber-gannet → backlog
 - 2026-11-21T07:58:07Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:29:42Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:31:38Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Runner pre-check fails forever on a worktree a planner handed back with failing WIP
 status: backlog
+labels:
+  - epic:TASK-EDDJVK
 created: 2026-11-27
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:49:15Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:16Z mellow-amber-wren: changed notes
+- 2026-11-30T20:29:27Z sunny-bronze-yellowhammer: changed labels

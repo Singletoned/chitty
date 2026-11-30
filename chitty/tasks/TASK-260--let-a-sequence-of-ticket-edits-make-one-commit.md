@@ -13,6 +13,11 @@ created: 2026-11-11
 - Possible fixes: a bulk command, for example `chitty edit` taking several IDs or a filter; or a way to turn autocommit off for a sequence of commands and commit once at the end.
 - Related: TASK-245 (edits slow while cold reads run); fewer commits may help there too.
 
+## Notes
+
+-
+
 ## History
 
 - 2026-11-11T10:37:05Z vivid-yellowhammer → backlog
+- 2026-11-30T20:35:43Z sunny-bronze-yellowhammer: changed notes

@@ -1,6 +1,8 @@
 ---
 title: Extend generated ticket placements to contexts, archiving, dates, decoys and linked checkouts
 status: backlog
+labels:
+  - epic:TASK-PRH3ZB
 depends_on:
   - TASK-523
 created: 2026-11-22
@@ -14,3 +16,4 @@ Split from `TASK-523` on 2026-11-22. `TASK-523` generates several tickets in one
 
 - 2026-11-22T10:00:30Z friendly-jade-stoat → todo
 - 2026-11-22T10:02:09Z friendly-jade-stoat todo → backlog
+- 2026-11-30T20:30:09Z sunny-bronze-yellowhammer: changed labels

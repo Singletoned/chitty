@@ -1,6 +1,8 @@
 ---
 title: Run an occasional audit of `main` that writes reports for planning
 status: backlog
+labels:
+  - epic:TASK-PRH3ZB
 created: 2026-11-11
 ---
 
@@ -20,3 +22,4 @@ created: 2026-11-11
 - 2026-11-11T18:59:41Z vivid-yellowhammer: replaced notes; changed description
 - 2026-11-16T10:29:03Z intrepid-coral-raven: changed description
 - 2026-11-16T10:29:23Z intrepid-coral-raven: changed title
+- 2026-11-30T20:30:10Z sunny-bronze-yellowhammer: changed labels

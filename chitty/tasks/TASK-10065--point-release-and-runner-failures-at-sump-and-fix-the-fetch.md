@@ -1,6 +1,9 @@
 ---
 title: Point release and runner failures at Sump, and fix the fetch-errors reference
 status: backlog
+labels:
+  - epic:TASK-XTKK37
+  - quick-win
 created: 2026-11-27
 ---
 
@@ -18,3 +21,5 @@ Suggestion origin: chitty
 
 - 2026-11-27T08:49:01Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:02Z mellow-amber-wren: changed notes
+- 2026-11-30T20:29:49Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:31:29Z sunny-bronze-yellowhammer: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Give untestable tickets a direct path to done after a human-approved landing
 status: backlog
+labels:
+  - epic:TASK-CJNQ8N
 priority: medium
 created: 2026-11-25
 moved_from: TASK-W8FA7M
@@ -20,3 +22,4 @@ Suggestion origin: chitty
 - 2026-11-25T22:28:38Z calm-ochre-quail: changed notes
 - 2026-11-25T22:34:30Z calm-ochre-quail: changed priority
 - 2026-11-25T22:35:12Z calm-ochre-quail: renumbered from TASK-W8FA7M
+- 2026-11-30T20:30:15Z sunny-bronze-yellowhammer: changed labels

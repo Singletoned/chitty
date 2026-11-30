@@ -1,6 +1,8 @@
 ---
 title: chitty should have a watch command that works like htop, etc and shows the status of tickets as they change
 status: backlog
+labels:
+  - epic:TASK-XTKK37
 created: 2026-11-22
 ---
 
@@ -22,3 +24,4 @@ Owner answer, 2026-11-22: probably like `chitty list`, but including recently do
 - 2026-11-22T09:47:35Z friendly-jade-stoat: changed notes
 - 2026-11-22T10:02:29Z friendly-jade-stoat: changed labels, notes
 - 2026-11-22T10:28:19Z friendly-jade-stoat: changed labels, notes
+- 2026-11-30T20:29:58Z sunny-bronze-yellowhammer: changed labels

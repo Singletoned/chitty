@@ -3,6 +3,7 @@ title: "Number bankruptcy: restart numbering under a new prefix (parent)"
 status: backlog
 labels:
   - needs-minor
+  - needs-discussion
 created: 2026-11-26
 moved_from: TASK-W74AVC
 ---
@@ -17,6 +18,10 @@ Design: a context gets `old_prefixes` in `chitty.toml`. Tickets with an old pref
 
 - [ ] All child tickets are done.
 
+## Notes
+
+-
+
 ## History
 
 - 2026-11-26T11:11:53Z calm-ochre-quail → backlog
@@ -25,3 +30,5 @@ Design: a context gets `old_prefixes` in `chitty.toml`. Tickets with an old pref
 - 2026-11-26T17:52:00Z calm-ochre-quail: changed title, description, acceptance criteria
 - 2026-11-26T17:52:00Z calm-ochre-quail cold-read → backlog
 - 2026-11-26T20:30:10Z intrepid-russet-falcon: renumbered from TASK-W74AVC
+- 2026-11-30T20:31:35Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:35:37Z sunny-bronze-yellowhammer: changed notes

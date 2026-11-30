@@ -1,6 +1,8 @@
 ---
 title: Summarise recorded test timings and outcomes for the retro
 status: backlog
+labels:
+  - epic:TASK-PRH3ZB
 depends_on:
   - TASK-591
 created: 2026-11-22
@@ -14,3 +16,4 @@ Planner, 2026-11-27: a script (for example `scripts/test_timings.py`) reading th
 
 - 2026-11-22T17:16:34Z plucky-umber-wren → backlog
 - 2026-11-27T13:26:58Z youthful-ebony-adder: changed description
+- 2026-11-30T20:30:00Z sunny-bronze-yellowhammer: changed labels

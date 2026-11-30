@@ -4,6 +4,7 @@ status: backlog
 labels:
   - workflow
   - planning
+  - epic:TASK-284
 priority: medium
 created: 2026-11-13
 ---
@@ -22,3 +23,4 @@ A ticket cold-read before an architecture or specification dependency completes 
 ## History
 
 - 2026-11-13T19:51:57Z zesty-umber-puffin → backlog
+- 2026-11-30T20:31:07Z sunny-bronze-yellowhammer: changed labels

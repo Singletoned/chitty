@@ -1,6 +1,8 @@
 ---
 title: Runner error write replaced a newer ticket copy with an older one (TASK-388, 2026-11-19)
 status: backlog
+labels:
+  - epic:TASK-376
 created: 2026-11-19
 ---
 
@@ -16,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-11-19T20:55:07Z sunny-white-dormouse → backlog
 - 2026-11-19T20:55:08Z sunny-white-dormouse: changed notes
+- 2026-11-30T20:30:39Z sunny-bronze-yellowhammer: changed labels

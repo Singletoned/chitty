@@ -1,6 +1,8 @@
 ---
 title: Detect tickets overtaken by work committed straight to main
 status: backlog
+labels:
+  - epic:TASK-376
 created: 2026-11-21
 ---
 
@@ -28,3 +30,4 @@ Suggestion origin: echonomicon
 
 - 2026-11-21T07:57:44Z nimble-umber-gannet → backlog
 - 2026-11-21T07:57:46Z nimble-umber-gannet: changed notes
+- 2026-11-30T20:30:52Z sunny-bronze-yellowhammer: changed labels
