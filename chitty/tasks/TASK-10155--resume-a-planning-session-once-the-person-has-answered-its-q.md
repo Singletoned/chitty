@@ -31,6 +31,14 @@ Out of scope: the review page that writes `answers` and `discuss`, and joining a
 
 Validate optional answers and discuss fields; select the oldest eligible record before claiming, resume its session in its recorded worktree, and validate the rewritten record. Add integration and property tests for selection, refusal and prompt ordering.
 
+## Notes
+
+Baseline verification: with the original runner and a stub resume_prompt, the resume, rewrite, ordering and answer-length tests failed; the discuss exclusion test passed on the original runner because it never resumed any record.
+
+## Summary
+
+Resume the oldest answered planning record before claiming a ticket, validate optional fields and require the resumed agent to rewrite the record without answers. Integration and property tests pass; make check passed.
+
 ## History
 
 - 2026-11-30T21:38:03Z vivid-khaki-otter → planning
@@ -42,3 +50,4 @@ Validate optional answers and discuss fields; select the oldest eligible record 
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-ARCYSD
 - 2026-11-30T22:36:59Z eager-teal-marten todo → doing
 - 2026-11-30T22:41:05Z eager-teal-marten: wrote the plan
+- 2026-11-30T22:45:18Z eager-teal-marten: changed notes, summary
