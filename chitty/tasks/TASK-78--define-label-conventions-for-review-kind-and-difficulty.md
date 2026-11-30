@@ -15,7 +15,7 @@ Tasks need tags such as `@design-review` and `@code-review` (which kind of revie
 
 Planner, 2026-11-12: the `@hard`/`@easy` part is now TASK-308 (a `difficulty` field mapped to agents in config). This ticket keeps the review-kind labels.
 
--
+Backlog triage, 2026-11-30: the difficulty half is overtaken by the `difficulty` field (`TASK-311`, done). What is left is labels for the kind of review.
 
 ## History
 
@@ -24,3 +24,4 @@ Planner, 2026-11-12: the `@hard`/`@easy` part is now TASK-308 (a `difficulty` fi
 - 2026-11-12T21:44:09Z kind-yellow-vole: changed notes
 - 2026-11-30T20:31:09Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:48Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T21:38:19Z sunny-bronze-yellowhammer: replaced notes

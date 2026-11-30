@@ -1,9 +1,8 @@
 ---
 title: "Number bankruptcy: restart numbering under a new prefix (parent)"
-status: backlog
+status: done
 labels:
   - needs-minor
-  - needs-discussion
 created: 2026-11-26
 moved_from: TASK-W74AVC
 ---
@@ -18,9 +17,9 @@ Design: a context gets `old_prefixes` in `chitty.toml`. Tickets with an old pref
 
 - [ ] All child tickets are done.
 
-## Notes
+## Summary
 
--
+Already built by TASK-10045, TASK-10046 and TASK-10048 (`old_prefixes` on a context). Contexts are being dropped, so TASK-267 moves `prefix` and `old_prefixes` to the top level. Backlog triage, 2026-11-30, agreed with the person.
 
 ## History
 
@@ -32,3 +31,6 @@ Design: a context gets `old_prefixes` in `chitty.toml`. Tickets with an old pref
 - 2026-11-26T20:30:10Z intrepid-russet-falcon: renumbered from TASK-W74AVC
 - 2026-11-30T20:31:35Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:37Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T21:37:58Z sunny-bronze-yellowhammer: replaced notes
+- 2026-11-30T21:37:59Z human: changed labels, summary
+- 2026-11-30T21:37:59Z human backlog → done

@@ -2,7 +2,6 @@
 title: "Remove contexts: human tickets by owner, random IDs by status"
 status: backlog
 labels:
-  - needs-discussion
   - needs-minor
 created: 2026-11-11
 ---
@@ -18,7 +17,7 @@ created: 2026-11-11
 
 ## Notes
 
--
+Decided by the person, 2026-11-30: contexts are being dropped. Number bankruptcy (`TASK-10053`) is already built per context; `TASK-267` now moves `old_prefixes` to the top level.
 
 ## History
 
@@ -26,3 +25,5 @@ created: 2026-11-11
 - 2026-11-11T11:35:11Z vivid-yellowhammer: changed description
 - 2026-11-11T13:43:32Z vivid-yellowhammer: changed description
 - 2026-11-30T20:35:38Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T21:38:03Z sunny-bronze-yellowhammer: replaced notes
+- 2026-11-30T21:38:04Z sunny-bronze-yellowhammer: changed labels

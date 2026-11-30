@@ -28,7 +28,7 @@ That showed at a glance that three held-up tasks came down to two reviews. Dedup
 
 Suggestion origin: circuitry
 
--
+Backlog triage, 2026-11-30: near-duplicate of `TASK-565` (rank tickets by how many they unblock). Merge them when planning.
 
 ## History
 
@@ -36,3 +36,4 @@ Suggestion origin: circuitry
 - 2026-11-11T10:17:06Z vivid-yellowhammer: changed labels
 - 2026-11-30T20:30:53Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:44Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T21:38:15Z sunny-bronze-yellowhammer: replaced notes
