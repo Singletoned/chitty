@@ -31,6 +31,14 @@ Out of scope: listing sessions (the review page shows the resume command), and P
 
 Share a non-blocking session lock and agent environment between run and interactive resume; test terminal inheritance, exit codes, missing records and concurrent sessions.
 
+## Notes
+
+Baseline: all three TestPlanLoopJoin tests fail against the original script; make check passes with the implementation.
+
+## Summary
+
+Added interactive session resume with shared non-blocking locks for new and answered sessions. Tests cover environment, inherited input, exit status, missing records and concurrent locking.
+
 ## History
 
 - 2026-11-30T21:38:32Z vivid-khaki-otter → planning
@@ -43,3 +51,4 @@ Share a non-blocking session lock and agent environment between run and interact
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NGZVEP
 - 2026-11-30T23:32:00Z mellow-bronze-vole todo → doing
 - 2026-11-30T23:34:24Z mellow-bronze-vole: wrote the plan
+- 2026-11-30T23:37:53Z mellow-bronze-vole: changed notes, summary
