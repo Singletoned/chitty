@@ -1,0 +1,43 @@
+---
+title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
+status: todo
+labels:
+  - epic:plan-loop
+depends_on:
+  - TASK-10158
+  - TASK-10159
+created: 2026-11-30
+moved_from: TASK-CJXTJX
+---
+
+## Description
+
+Part of the planning loop (`epic:plan-loop`). The person wants to scan every planned ticket quickly in a simple web page, not a Markdown table or `chitty show`, and act on each one.
+
+`scripts/plan_loop.py serve` finds the main checkout and `var/plan-loop/` as `run` does, from the current directory, and starts a Python standard-library HTTP server bound to `127.0.0.1`. Port: environment variable `PLAN_LOOP_PORT` (an invalid value fails at startup), otherwise a free port chosen by the operating system. It prints the URL and flushes it.
+
+`GET /` shows one card per record in `var/plan-loop/`, grouped by outcome (`questions` first, then `ready`, then `drop`). Each card: ID and title (title and status from `chitty show <ID> --json`; `render_page` takes those as a dict from ID to that JSON), the record's summary, what changed and why, the cold-read line, the questions with an answer box each, and the resume command to copy. Plain HTML and inline CSS, readable at phone width, no JavaScript framework and no tables. Buttons are ordinary forms that POST and redirect back to `/#<ID>`:
+
+- **Approve** (shown only for `to-approve` tickets; the server checks the status itself and returns 409 otherwise): `chitty edit <ID> -s todo --owner '' --human` in the main checkout, then delete the record. `--human` is needed because the loop claimed the ticket as actor `plan-loop`.
+- **Drop**: `chitty edit <ID> -s dropped --summary <record summary> --human`, then delete the record.
+- **Send answers**: store `answers` in the record; the loop then resumes the session.
+- **Needs conversation**: set `discuss: true`; the loop leaves it for the person to join by hand.
+
+A failed Chitty command returns its error text with status 409 and leaves the record. Make `render_page(records, tickets) -> str` a pure function so tests can call it.
+
+Out of scope: login or remote access (local only), editing ticket text on the page, removing worktrees.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_page_shows_every_record`: `render_page` returns HTML with, for every record, the ticket ID and title, its status, `outcome`, `summary`, `changes`, `cold_read`, each question with an answer field, the command `scripts/plan_loop.py resume <ID>`, and an Approve button only when the ticket is `to-approve`; record text is HTML-escaped (property test with Hypothesis over record text).
+- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_approve_and_drop`: against `serve` started in a temporary repository (the test reads the URL it prints), `POST /tickets/<ID>/approve` on a `to-approve` ticket moves it to `todo` with no owner and deletes its record; `POST /tickets/<ID>/drop` on a `planning` ticket owned by `plan-loop` moves it to `dropped` with the record's `summary` as its Summary and deletes the record; approving a ticket that is not `to-approve` returns 409 and changes nothing.
+- [ ] `tests/test_plan_loop.py::TestPlanLoopPage::test_answer_and_discuss`: `POST /tickets/<ID>/answers` with fields `answer-1` … `answer-N`, one per question, stores them in the record as `answers` in question order, and a missing or blank field returns 400 and stores nothing; `POST /tickets/<ID>/discuss` sets `discuss: true`; neither changes the ticket.
+
+## History
+
+- 2026-11-30T21:38:20Z vivid-khaki-otter → planning
+- 2026-11-30T21:38:58Z vivid-khaki-otter planning → cold-read
+- 2026-11-30T21:41:12Z vivid-khaki-otter: changed description, acceptance criteria
+- 2026-11-30T21:42:41Z vivid-khaki-otter cold-read → planning
+- 2026-11-30T21:42:43Z vivid-khaki-otter planning → todo
+- 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-CJXTJX
