@@ -1,6 +1,6 @@
 ---
 title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -66,3 +66,4 @@ Added the planning review page and HTTP actions; strengthened card-specific rend
 - 2026-11-30T23:14:14Z vivid-dusky-vole review → doing
 - 2026-11-30T23:17:40Z tidy-zinc-zander: wrote the plan
 - 2026-11-30T23:20:54Z tidy-zinc-zander: changed notes, summary
+- 2026-11-30T23:23:05Z tidy-zinc-zander doing → review
