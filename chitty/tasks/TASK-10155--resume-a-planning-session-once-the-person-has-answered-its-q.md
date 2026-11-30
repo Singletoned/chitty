@@ -27,6 +27,10 @@ Out of scope: the review page that writes `answers` and `discuss`, and joining a
 - [ ] `tests/test_plan_loop.py::TestPlanLoopResume::test_resumed_session_must_rewrite_record`: after a resumed session, a record that still has the key `answers` is refused (non-zero exit naming the ticket and record path). Property (Hypothesis): `validate_record` refuses any `answers` whose length differs from `questions`.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopResume::test_discuss_is_never_resumed`: a record with `answers` and `discuss: true` is not resumed; `run` claims a new ticket instead.
 
+## Plan
+
+Validate optional answers and discuss fields; select the oldest eligible record before claiming, resume its session in its recorded worktree, and validate the rewritten record. Add integration and property tests for selection, refusal and prompt ordering.
+
 ## History
 
 - 2026-11-30T21:38:03Z vivid-khaki-otter → planning
@@ -37,3 +41,4 @@ Out of scope: the review page that writes `answers` and `discuss`, and joining a
 - 2026-11-30T21:42:40Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-ARCYSD
 - 2026-11-30T22:36:59Z eager-teal-marten todo → doing
+- 2026-11-30T22:41:05Z eager-teal-marten: wrote the plan
