@@ -5,6 +5,7 @@
 __pycache__/
 node_modules/
 /tmp/
+/var/
 /dist/
 .worktrees/
 uv-*.lock
