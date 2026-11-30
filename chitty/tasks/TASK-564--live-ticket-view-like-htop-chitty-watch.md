@@ -1,5 +1,5 @@
 ---
-title: chitty should have a watch command that works like htop, etc and shows the status of tickets as they change
+title: "Live ticket view, like htop: `chitty watch`"
 status: backlog
 labels:
   - epic:TASK-10153
@@ -31,3 +31,4 @@ The person, 2026-11-30: wanted long term, on hold for a while.
 - 2026-11-30T20:41:36Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:11:22Z sunny-bronze-yellowhammer: changed priority
 - 2026-11-30T22:11:24Z sunny-bronze-yellowhammer: changed notes
+- 2026-11-30T22:12:11Z sunny-bronze-yellowhammer: changed title
