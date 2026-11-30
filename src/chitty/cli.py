@@ -529,7 +529,7 @@ def add(
     multiple=True,
     type=click.Choice(STATUSES),
     help=(
-        "Status to include (repeatable; defaults to to-plan, planning, cold-read, todo, doing, "
+        "Status to include (repeatable; defaults to to-plan, planning, cold-read, to-approve, todo, doing, "
         "blocked, error, and review)."
     ),
 )

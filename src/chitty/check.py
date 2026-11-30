@@ -280,7 +280,7 @@ def check(
                         problems.append(Problem(path, f"priority {priority!r} is not configured"))
                     problems += _markdown_warnings(path, task)
                     if (
-                        task.frontmatter.status in {"to-plan", "planning", "cold-read", "todo"}
+                        task.frontmatter.status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
                         and len(task.criteria) > MAX_CRITERIA
                     ):
                         problems.append(
@@ -295,19 +295,19 @@ def check(
                     spec_words = len((task.section("Description") or "").split()) + sum(
                         len(criterion.text.split()) for criterion in task.criteria
                     )
-                    if status in {"to-plan", "planning", "cold-read", "todo"} and spec_words > MAX_SPEC_WORDS:
+                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and spec_words > MAX_SPEC_WORDS:
                         problems.append(Problem(
                             path, f"specification has {spec_words} words; simplify or split "
                             f"tickets above {MAX_SPEC_WORDS} words", "warning"
                         ))
                     notes_words = len((task.section("Notes") or "").split())
-                    if status == "todo" and notes_words > MAX_TODO_NOTES_WORDS:
+                    if status in {"to-approve", "todo"} and notes_words > MAX_TODO_NOTES_WORDS:
                         problems.append(Problem(
                             path, f"notes have {notes_words} words; clear resolved notes with "
                             "--set-notes ''", "warning"
                         ))
                     cold_reads = cold_reads_since_retitle(task.section(HISTORY) or "")
-                    if status in {"to-plan", "planning", "cold-read", "todo"} and cold_reads > MAX_COLD_READS:
+                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and cold_reads > MAX_COLD_READS:
                         problems.append(Problem(
                             path, f"{cold_reads} cold reads; simplify or split instead of another read",
                             "warning"

@@ -1830,7 +1830,7 @@ class Repo:
         checked_move = (
             change.previous_status is not None
             and change.previous_status != status
-            and status in {"cold-read", "todo"}
+            and status in {"cold-read", "to-approve", "todo"}
         )
         if self.config.autoformat or self.config.autocommit or checked_move:
             # check imports store for scan and domain types, so this intentional
@@ -1957,7 +1957,7 @@ class Repo:
 
 VERDICT_LINE_RE = re.compile(r"^(\d+): (pass|fail) - (\S.*)$")
 UNBLOCK_CLEAR_OWNER_STATUSES = frozenset(
-    {"backlog", "to-plan", "planning", "cold-read", "todo", "doing"}
+    {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
 )
 
 

@@ -274,7 +274,7 @@ class TestCliProvisionalRenumbering(CliTestCase):
         previous = Path.cwd()
         try:
             os.chdir(root)
-            self.assertEqual(RENUMBERABLE_STATUSES, STATUSES[:5])
+            self.assertEqual(RENUMBERABLE_STATUSES, STATUSES[:6])
             build_provisional_repo(root, len(statuses))
             paths = sorted((root / "chitty/tasks").glob("TASK-*--p*.md"))
             ids = [path.name.split("--")[0] for path in paths]

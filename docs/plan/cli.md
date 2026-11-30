@@ -34,7 +34,7 @@ file holds the decisions behind them.
 
 ## `list`
 
-- Non-archived tickets only. Default statuses: `to-plan`, `planning`, `cold-read`,
+- Non-archived tickets only. Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
   `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-c` and `-s`
   narrow and repeat; `-s` can add `backlog` and `done`. `--all` is every
   status, still without archives.
@@ -42,7 +42,7 @@ file holds the decisions behind them.
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
 - Rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
-  - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `📋 todo`, `🔨 doing`,
+  - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `🛂 apprv`, `📋 todo`, `🔨 doing`,
     `⛔ blckd`, `💥 error`, `👀 revw`, `✅ done`.
   - Priority column only when a listed ticket has one: the configured priority
     glyph, or blank for unset, unconfigured, or glyphless priorities.

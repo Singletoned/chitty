@@ -123,13 +123,13 @@ class TestTicketSizeWarnings(RepoTestCase):
         reads = [p for p in warnings if "cold reads;" in p.message]
         self.assertEqual(
             bool(spec),
-            status in {"to-plan", "planning", "cold-read", "todo"}
+            status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
             and description_words + criterion_words > 500,
         )
-        self.assertEqual(bool(notes), status == "todo" and notes_words > 200)
+        self.assertEqual(bool(notes), status in {"to-approve", "todo"} and notes_words > 200)
         self.assertEqual(
             bool(reads),
-            status in {"to-plan", "planning", "cold-read", "todo"}
+            status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
             and history.count("cold-read") > 2,
         )
         for group in (spec, notes, reads):
