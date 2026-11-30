@@ -37,6 +37,10 @@ Out of scope: login or remote access (local only), editing ticket text on the pa
 
 Reuse the existing main-checkout and record validation logic; add a pure escaped HTML renderer and a localhost standard-library server with form actions, then cover rendering and real HTTP actions in temporary repositories.
 
+## Summary
+
+Added a localhost planning page with escaped record cards, approval and drop actions, and answer and conversation forms. Covered rendering and HTTP actions in temporary repositories; make check passed.
+
 ## History
 
 - 2026-11-30T21:38:20Z vivid-khaki-otter → planning
@@ -47,3 +51,4 @@ Reuse the existing main-checkout and record validation logic; add a pure escaped
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-CJXTJX
 - 2026-11-30T22:56:56Z upbeat-jade-yellowhammer todo → doing
 - 2026-11-30T22:59:21Z upbeat-jade-yellowhammer: wrote the plan
+- 2026-11-30T23:05:33Z upbeat-jade-yellowhammer: changed summary
