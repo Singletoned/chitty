@@ -1,6 +1,6 @@
 ---
 title: Resume a planning session once the person has answered its questions
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -51,3 +51,4 @@ Resume the oldest answered planning record before claiming a ticket, validate op
 - 2026-11-30T22:36:59Z eager-teal-marten todo → doing
 - 2026-11-30T22:41:05Z eager-teal-marten: wrote the plan
 - 2026-11-30T22:45:18Z eager-teal-marten: changed notes, summary
+- 2026-11-30T22:47:28Z eager-teal-marten doing → review
