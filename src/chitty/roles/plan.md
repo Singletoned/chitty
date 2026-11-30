@@ -17,6 +17,10 @@ guide or prompt text says what it cuts to make room, or why they should grow.
   through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for
   stdin. Cite another project's ticket with its name first, for example
   `other TASK-4`.
+- Put the words that identify a ticket in the first 25 characters of its
+  title: `chitty list` cuts titles short at common terminal widths.
+- `chitty show` says when a run holds a ticket. Lock files under the Git
+  directory stay after a run ends, so do not read them as held.
 - Write the ticket you would want to receive, in plain English (GOV.UK style
   guide: active voice, short sentences, everyday words, no corporate filler or
   jargon):
