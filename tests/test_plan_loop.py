@@ -43,7 +43,8 @@ prompt = args[args.index("-p") + 1]
 ticket = re.search(r"Plan ticket (\\S+)", prompt).group(1)
 record = pathlib.Path(re.search(r"record to (\\S+);", prompt).group(1))
 log = {"args": args, "cwd": os.getcwd(), "actor": os.environ["CHITTY_ACTOR"]}
-pathlib.Path(os.environ["AGENT_LOG"]).write_text(json.dumps(log))
+with pathlib.Path(os.environ["AGENT_LOG"]).open("a") as f:
+    f.write(json.dumps(log) + "\\n")
 if os.environ.get("RECORD_MODE") == "missing": sys.exit(0)
 if os.environ.get("RECORD_MODE") == "invalid": record.write_text("outcome: wrong\\n"); sys.exit(0)
 data = {"id": ticket, "session": args[args.index("--session-id") + 1],
@@ -83,7 +84,9 @@ record.write_text(json.dumps(data))
         ticket = tickets[0]["id"]
         result = self.run_loop()
         self.assertEqual(result.returncode, 0, result.stderr)
-        log = json.loads((self.tmp / "agent.json").read_text())
+        logs = (self.tmp / "agent.json").read_text().splitlines()
+        self.assertEqual(len(logs), 1)
+        log = json.loads(logs[0])
         worktree = self.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
         self.assertEqual(log["cwd"], str(worktree))
         self.assertEqual(log["actor"], "plan-loop")
