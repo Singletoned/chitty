@@ -1,6 +1,6 @@
 ---
 title: test_review_rebase_session fails when GIT_EDITOR=false is set in environment
-status: backlog
+status: done
 created: 2026-11-27
 ---
 
@@ -14,7 +14,13 @@ Set `GIT_EDITOR=true` (or pop `GIT_EDITOR`) in the subprocess environment in `te
 
 Suggestion origin: chitty
 
+## Summary
+
+Already fixed: the fake rebase agent sets GIT_EDITOR=true (tests/test_review_rebase_session.py line 41). Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-27T08:49:00Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:01Z mellow-amber-wren: changed notes
+- 2026-11-30T19:13:48Z human: changed summary
+- 2026-11-30T19:13:48Z human backlog → done

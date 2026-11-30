@@ -1,6 +1,6 @@
 ---
 title: Accept -d-file or name the file option in the managed guidance
-status: backlog
+status: done
 created: 2026-11-27
 ---
 
@@ -12,7 +12,13 @@ The managed AGENTS.md block says to pass text 'through a -file option'. I guesse
 
 Suggestion origin: chitty
 
+## Summary
+
+Already fixed: the managed block names --description-file. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-27T08:49:09Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:10Z mellow-amber-wren: changed notes
+- 2026-11-30T19:13:51Z human: changed summary
+- 2026-11-30T19:13:51Z human backlog → done

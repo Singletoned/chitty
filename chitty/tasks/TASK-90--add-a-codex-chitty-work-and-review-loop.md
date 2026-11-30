@@ -1,6 +1,6 @@
 ---
 title: Add a Codex `/chitty` work and review loop
-status: backlog
+status: dropped
 labels:
   - needs-discussion
 priority: low
@@ -23,8 +23,14 @@ Pi has a `/chitty work` and `/chitty review` loop (TASK-87). Codex should get th
 
 Before this can make another agent work, two things must leave Pi: the worker and reviewer prompts, which only `src/chitty/integrations/pi/chitty.ts` holds, and `CHITTY_PI_SESSION_ID`, which `chitty run` sets on the `task-126` branch. `TASK-136` makes the command configurable and leaves these two.
 
+## Summary
+
+The Pi /chitty extension it copies was retired (TASK-279); chitty run does this job. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-01 → backlog
 - 2026-11-04T09:39:38Z lively-panda: changed notes
 - 2026-11-11T10:17:08Z vivid-yellowhammer: changed labels
+- 2026-11-30T19:13:33Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T19:13:33Z sunny-bronze-yellowhammer backlog → dropped

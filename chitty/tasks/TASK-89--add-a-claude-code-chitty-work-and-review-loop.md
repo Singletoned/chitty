@@ -1,6 +1,6 @@
 ---
 title: Add a Claude Code `/chitty` work and review loop
-status: backlog
+status: dropped
 labels:
   - needs-discussion
 priority: low
@@ -25,9 +25,15 @@ Before this can make another agent work, two things must leave Pi: the worker an
 
 `TASK-155` tries `claude -p` through `agent_command` first, which may make this loop unnecessary.
 
+## Summary
+
+The Pi /chitty extension it copies was retired (TASK-279); chitty run does this job. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-01 → backlog
 - 2026-11-04T09:39:37Z lively-panda: changed notes
 - 2026-11-04T15:38:32Z mellow-newt: changed notes
 - 2026-11-11T10:17:07Z vivid-yellowhammer: changed labels
+- 2026-11-30T19:13:32Z sunny-bronze-yellowhammer: changed summary
+- 2026-11-30T19:13:32Z sunny-bronze-yellowhammer backlog → dropped

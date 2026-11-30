@@ -1,6 +1,6 @@
 ---
 title: Close from `main` a ticket whose work already landed or is superseded
-status: backlog
+status: done
 depends_on:
   - TASK-599
 created: 2026-11-26
@@ -14,6 +14,12 @@ Asked for: a supported "close as already done or superseded" path from `planning
 
 Likely built on the `dropped` status (TASK-599) and the checkout-local edits of TASK-602.
 
+## Summary
+
+Already built by TASK-10135: --human closes backlog, to-plan or planning tickets as done with --summary. Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-26T11:38:16Z brisk-bronze-adder → backlog
+- 2026-11-30T19:13:53Z human: changed summary
+- 2026-11-30T19:13:53Z human backlog → done

@@ -1,6 +1,6 @@
 ---
 title: Give each role its own instructions, outside `AGENTS.md`
-status: backlog
+status: done
 priority: medium
 created: 2026-11-04
 ---
@@ -24,8 +24,14 @@ Open: what happens to the `chitty://guide` MCP resource; whether a role file can
 
 Split on 2026-11-04 with the human's agreement, into `TASK-141`, `TASK-142` and `TASK-143`, all to land before the pilot. This ticket stays as the design record and needs no work of its own. Decided: the `chitty://guide` resource keeps returning the block, and per-repository overrides wait for a need.
 
+## Summary
+
+Already built: role guides (chitty guide work, review, plan) replaced the long AGENTS.md block (TASK-334, TASK-642). Backlog triage, 2026-11-30, agreed with the person.
+
 ## History
 
 - 2026-11-04T10:09:08Z lively-panda → backlog
 - 2026-11-04T11:56:20Z lively-panda: changed notes
 - 2026-11-11T10:17:20Z vivid-yellowhammer: changed parent
+- 2026-11-30T19:13:54Z human: changed summary
+- 2026-11-30T19:13:54Z human backlog → done
