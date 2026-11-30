@@ -27,6 +27,10 @@ Out of scope: listing sessions (the review page shows the resume command), and P
 - [ ] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_runs_session_interactively`: `resume <ID>` runs the words of `AGENT_COMMAND` followed by `--resume <session>` (no `-p`) in the record's `cwd`, attached to the terminal, and exits with the agent's exit code; an ID with no record exits non-zero naming the missing record path.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopJoin::test_resume_refuses_running_session`: while `run` has a session going for a ticket (a fake agent that signals it has started, then waits), `resume <ID>` exits non-zero saying the loop is running that session; once `run` ends, `resume <ID>` succeeds.
 
+## Plan
+
+Share a non-blocking session lock and agent environment between run and interactive resume; test terminal inheritance, exit codes, missing records and concurrent sessions.
+
 ## History
 
 - 2026-11-30T21:38:32Z vivid-khaki-otter → planning
@@ -38,3 +42,4 @@ Out of scope: listing sessions (the review page shows the resume command), and P
 - 2026-11-30T21:42:46Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-NGZVEP
 - 2026-11-30T23:32:00Z mellow-bronze-vole todo → doing
+- 2026-11-30T23:34:24Z mellow-bronze-vole: wrote the plan
