@@ -38,6 +38,10 @@ No new property test: this adds one value to a small fixed set. The existing pro
 
 Add the status across model, front ends, checking, and documentation; exercise CLI and MCP transitions, default listing, selection, and equivalent warnings with focused tests, then run the project checks.
 
+## Notes
+
+Both focused acceptance tests fail against the original implementation because it rejects to-approve; both pass with the change.
+
 ## History
 
 - 2026-11-30T21:37:29Z vivid-khaki-otter → planning
@@ -48,3 +52,4 @@ Add the status across model, front ends, checking, and documentation; exercise C
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-GNN9ZQ
 - 2026-11-30T21:43:52Z jolly-zinc-quail todo → doing
 - 2026-11-30T21:46:23Z jolly-zinc-quail: wrote the plan
+- 2026-11-30T21:47:25Z jolly-zinc-quail: changed notes
