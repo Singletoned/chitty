@@ -35,6 +35,10 @@ Out of scope (other `epic:plan-loop` tickets): `--loop` and the waiting limit, r
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session`: in a temporary repository with two unowned `to-plan` tickets and a fake agent, `run` claims only the first in `chitty list -s to-plan --json` order (status `planning`, owner `plan-loop`, actor `plan-loop`), starts the agent once in worktree `.worktrees/plan-loop-<id>` on branch `plan/loop-<id>` with `CHITTY_ACTOR=plan-loop`, `--session-id <uuid>` and a `-p` prompt naming the ticket and record path, and exits 0 after the agent writes a valid record. With no unowned `to-plan` ticket, `run` exits 3 and starts no agent.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_missing_or_invalid_record_fails_loudly`: `validate_record` refuses (property test with Hypothesis) any record missing a required field, with an empty `summary` or `changes`, with an unknown `outcome`, or whose `questions` is empty for outcome `questions` or non-empty otherwise; and when the agent writes no record or an invalid one, `run` exits non-zero naming the ticket and record path, leaving the ticket `planning` owned by `plan-loop`.
 
+## Plan
+
+Implement a standalone runner using the sibling Chitty executable, claim and create a worktree, render a planning prompt, and strictly validate the agent record. Add isolated CLI integration and property tests, document usage, then run formatting and checks.
+
 ## History
 
 - 2026-11-30T21:37:51Z vivid-khaki-otter → planning
@@ -47,3 +51,4 @@ Out of scope (other `epic:plan-loop` tickets): `--loop` and the waiting limit, r
 - 2026-11-30T21:42:36Z vivid-khaki-otter planning → todo
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-GGBS64
 - 2026-11-30T22:03:53Z witty-umber-raven todo → doing
+- 2026-11-30T22:06:29Z witty-umber-raven: wrote the plan
