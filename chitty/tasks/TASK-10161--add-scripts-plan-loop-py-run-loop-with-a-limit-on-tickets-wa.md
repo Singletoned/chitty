@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run --loop` with a limit on tickets waiting for a person
-status: doing
+status: review
 labels:
   - epic:plan-loop
 depends_on:
@@ -49,3 +49,4 @@ Added the waiting-record limit and continuous run mode, preserving answered-sess
 - 2026-11-30T23:49:00Z zesty-fawn-quail todo → doing
 - 2026-11-30T23:51:18Z zesty-fawn-quail: wrote the plan
 - 2026-11-30T23:55:50Z zesty-fawn-quail: changed notes, summary
+- 2026-11-30T23:57:54Z zesty-fawn-quail doing → review
