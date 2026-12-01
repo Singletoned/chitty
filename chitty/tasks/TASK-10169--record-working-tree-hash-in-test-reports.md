@@ -30,6 +30,12 @@ Out of scope: reading or summarising reports (`TASK-592`), renaming old reports.
 
 Use a temporary copy of the Git index to hash the on-disk tree, test it against staging generated changes and a clean commit, then include the hash in both report names and document legacy reports. Verify the report name with an uncommitted change and run the project checks.
 
+## Notes
+
+### 2026-12-01T20:03:30Z witty-jade-wren
+
+Before implementation, both tree hash tests failed because the script did not exist (pytest exit 1).
+
 ## History
 
 - 2026-12-01T15:16:48Z plan-loop → to-plan
@@ -45,3 +51,4 @@ Use a temporary copy of the Git index to hash the on-disk tree, test it against 
 - 2026-12-01T20:00:34Z human to-approve → todo
 - 2026-12-01T20:00:42Z witty-jade-wren todo → doing
 - 2026-12-01T20:03:01Z witty-jade-wren: wrote the plan
+- 2026-12-01T20:03:30Z witty-jade-wren: changed notes
