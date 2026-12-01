@@ -47,6 +47,12 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 
 Define the shared setting groups, parse complete TOML entries and attached comments into sortable blocks, preserve surrounding tables, and apply the layout at the end of upgrades. Add property and fresh-init coverage, adjust existing placement assertions, then format and run checks.
 
+## Notes
+
+### 2026-12-01T17:11:56Z golden-quartz-otter
+
+Decided: the review-merge timeout fixture must insert its settings in standard order, because the runner upgrades configuration before landing and otherwise creates an unrelated main commit. The shuffled fresh-config test fails with the layout step disabled and passes with it enabled.
+
 ## History
 
 - 2026-11-19T10:01:39Z quick-ginger-lapwing → backlog
@@ -81,3 +87,4 @@ Define the shared setting groups, parse complete TOML entries and attached comme
 - 2026-12-01T16:36:45Z human to-approve → todo
 - 2026-12-01T17:03:28Z golden-quartz-otter todo → doing
 - 2026-12-01T17:05:39Z golden-quartz-otter: wrote the plan
+- 2026-12-01T17:11:56Z golden-quartz-otter: changed notes
