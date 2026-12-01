@@ -42,6 +42,16 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 - [ ] Property tests with Hypothesis in `tests/test_test_timings.py::TestSummarise`, over generated runs (tiers, times, commits, test IDs, seconds, outcomes): each tier's `slowest` has at most `SLOWEST_TESTS` entries, sorted by `median` descending, each `median` equal to `statistics.median` of that test's non-skipped seconds in the tier, and no unlisted test has a larger median than the last listed; each `recent_median` equals the median over the tier's newest `RECENT_RUNS` runs, or `None`; a `(test, commit)` pair is in `pass_and_fail` if and only if that test has both a `passed` and a `failed` result at that commit; shuffling the input runs gives the same `Summary`
 - [ ] `tests/test_test_timings.py::TestScript`: in a temporary Git repository with two reports in `.git/chitty/test-runs/` at one commit, where one test passes in one and fails in the other, running the script exits 0 and prints that test under the pass-and-fail list and the slowest test under its tier; adding a file named `notes.xml` makes it exit non-zero with `notes.xml` in the error
 
+## Plan
+
+Implement a read-only standard-library report parser and pure summary, with deterministic ordering for tied run timestamps; exercise properties, input errors and a real temporary Git repository, then document and run checks.
+
+## Notes
+
+### 2026-12-01T21:07:00Z calm-hazel-crane
+
+Decided: runs tied on time and commit at the recent-run cutoff -> order by their results as a deterministic tiebreaker, because reports can share those fields and the summary must be invariant to input order.
+
 ## History
 
 - 2026-11-22T17:16:34Z plucky-umber-wren → backlog
@@ -64,3 +74,4 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 - 2026-12-01T20:05:44Z human: changed owner
 - 2026-12-01T20:05:44Z human to-approve → todo
 - 2026-12-01T21:04:34Z calm-hazel-crane todo → doing
+- 2026-12-01T21:07:00Z calm-hazel-crane: changed notes; wrote the plan
