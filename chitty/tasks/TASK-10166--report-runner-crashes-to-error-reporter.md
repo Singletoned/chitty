@@ -34,6 +34,16 @@ No property test: one fixed code path, tested by example.
 
 Add crash and interrupt examples, confirm the crash example fails before the fix, then report unexpected exceptions with traceback and re-raise. Update the reporter documentation and run formatting and checks.
 
+## Notes
+
+### 2026-12-01T18:26:37Z zesty-umber-raven
+
+Before the fix, the crash reporter test failed because no reporter record existed; the interrupt regression passed.
+
+## Summary
+
+Unexpected runner exceptions are reported with their traceback and re-raised; interrupts and existing Chitty error handling are unchanged. Reporter examples and make check pass.
+
 ## History
 
 - 2026-12-01T14:51:09Z plan-loop → todo
@@ -52,3 +62,4 @@ Add crash and interrupt examples, confirm the crash example fails before the fix
 - 2026-12-01T16:24:21Z human to-approve → todo
 - 2026-12-01T18:21:22Z zesty-umber-raven todo → doing
 - 2026-12-01T18:23:47Z zesty-umber-raven: wrote the plan
+- 2026-12-01T18:26:37Z zesty-umber-raven: changed notes, summary
