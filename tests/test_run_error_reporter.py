@@ -50,7 +50,7 @@ class TestRunErrorReporter(CliTestCase):
     def add_ticket(self) -> None:
         self.run_cli("add", "Work", "-d", "A task")
 
-    def run_failing_agent(self) -> None:
+    def run_failing_agent(self):
         bindir = self.tmp / "agentbin"
         bindir.mkdir(exist_ok=True)
         agent = bindir / "false"
@@ -64,14 +64,14 @@ class TestRunErrorReporter(CliTestCase):
         env = os.environ.copy()
         env["PATH"] = f"{bindir}:{env['PATH']}"
         with patch.dict(os.environ, env):
-            self.run_cli("run", "--mode", "work")
+            return self.run_cli("run", "--mode", "work")
 
-    def test_failing_ticket_run_becomes_error_without_reporter(self):
+    def test_failing_ticket_run_becomes_error_and_reports(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
         self.add_ticket()
         self.run_failing_agent()
-        self.assertFalse(record.exists())
+        self.assertTrue(record.exists())
         self.assertEqual(self.json("show", "TASK-1")["status"], "error")
 
     def test_setup_failure_output_goes_to_the_log(self):
@@ -107,12 +107,41 @@ class TestRunErrorReporter(CliTestCase):
         self.assertIn("SETUP_ERR", log)
         self.assertTrue(log.endswith("# exit 9\n"))
 
-    def test_recoverable_ticket_failure_does_not_call_reporter(self):
+    def test_recoverable_ticket_failure_calls_reporter(self):
         reporter, record = self.write_reporter(exit_code=7)
         self.setup_repo(reporter)
         self.add_ticket()
-        self.run_failing_agent()
-        self.assertFalse(record.exists())
+        result = self.run_failing_agent()
+        self.assertIn("warning: error_reporter exited with status 7", result.stderr)
+        message, raw_context = json.loads(record.read_text())
+        context = json.loads(raw_context)
+        self.assertTrue(message.startswith("TASK-1 moved to error (agent):"))
+        self.assertEqual(context["ticket"], "TASK-1")
+        self.assertEqual(context["phase"], "agent")
+        log = Path(context["log"])
+        self.assertTrue(log.is_file())
+        self.assertTrue(log.is_relative_to(self.root / ".git/chitty/run"))
+        self.assertIsInstance(context["log_tail"], str)
+        self.assertEqual(self.json("show", "TASK-1")["status"], "error")
+
+    def test_setup_failure_reports_check_log_tail(self):
+        reporter, record = self.write_reporter()
+        self.setup_repo(reporter)
+        config = self.root / "chitty.toml"
+        config.write_text(
+            config.read_text().replace(
+                'setup = "true"', "setup = \"sh -c 'echo SETUP_MARKER; exit 9'\""
+            )
+        )
+        self.git("add", "chitty.toml")
+        self.git("commit", "--quiet", "-m", "configure failing setup")
+        self.add_ticket()
+        self.run_cli("edit", "TASK-1", "-s", "doing")
+        self.git("branch", "task-1")
+        self.run_cli("run", "--mode", "work")
+        message, raw_context = json.loads(record.read_text())
+        self.assertTrue(message.startswith("TASK-1 moved to error (setup):"))
+        self.assertIn("SETUP_MARKER", json.loads(raw_context)["log_tail"])
 
     def test_agent_start_failure_calls_reporter(self):
         reporter, record = self.write_reporter()
