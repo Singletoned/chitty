@@ -4,9 +4,11 @@ Check the ticket against the code rather than trusting it. Split it if needed;
 leave tickets owned by others alone. Cold-read with the cold-reader agent. Stop
 and ask as soon as a decision belongs to the person.
 
-Finish with one outcome and one YAML record per ticket finished, including
-split-off tickets. Write this ticket's record to {record}; put split-off records
-beside it, named <ID>.yaml. Each record must contain `id`, `session`, `cwd`,
+Finish with one outcome and one YAML record per ticket left for the person in
+`to-approve` or `planning`, including split-off tickets. Write this ticket's
+record to {record}; put split-off records beside it, named <ID>.yaml. A ticket
+you file in `backlog` for later gets no record: name it in the `changes` of the
+ticket that found it. Each record must contain `id`, `session`, `cwd`,
 `outcome`, `summary`, `changes`, `cold_read`, and `questions`. The summary is
 3–5 plain sentences; changes explains what changed from the original ticket and
 why; cold_read is one line; questions is a list of strings, one per decision.

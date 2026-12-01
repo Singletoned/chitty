@@ -136,6 +136,19 @@ class TestPlanLoopPage(PlanLoopCase):
             self.assertIn(f"scripts/plan_loop.py resume {task_id}", card)
             self.assertEqual(">Approve</button>" in card, ticket["status"] == "to-approve")
 
+    def test_page_hides_tickets_not_waiting(self):
+        records = [dict(VALID, id=f"TASK-{i}") for i in (1, 2, 3, 4)]
+        statuses = ("planning", "to-approve", "backlog", "todo")
+        tickets = {
+            f"TASK-{i}": {"title": "T", "status": status}
+            for i, status in zip((1, 2, 3, 4), statuses)
+        }
+        page = render_page(records, tickets)
+        self.assertIn('id="TASK-1"', page)
+        self.assertIn('id="TASK-2"', page)
+        self.assertNotIn('id="TASK-3"', page)
+        self.assertNotIn('id="TASK-4"', page)
+
     def test_record_text_is_rendered_as_markdown(self):
         question = "1. **Scope.** Keep `depends_on`?\n\n   - **A)** Drop it.\n   - **B)** Keep it."
         record = dict(
