@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: todo
+status: doing
 labels:
   - needs-minor
 priority: first
@@ -75,3 +75,4 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 - 2026-12-01T16:25:44Z plan-loop planning → to-approve
 - 2026-12-01T16:36:45Z human: changed owner
 - 2026-12-01T16:36:45Z human to-approve → todo
+- 2026-12-01T17:03:28Z golden-quartz-otter todo → doing
