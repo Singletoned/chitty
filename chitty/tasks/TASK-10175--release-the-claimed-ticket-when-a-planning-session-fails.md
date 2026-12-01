@@ -1,6 +1,6 @@
 ---
 title: Release the claimed ticket when a planning session fails
-status: planning
+status: to-approve
 labels:
   - epic:plan-loop
   - bug
@@ -10,14 +10,36 @@ created: 2026-12-01
 
 ## Description
 
-When the agent command in `scripts/plan_loop.py run` exits non-zero, `run` raises `CalledProcessError` and leaves the ticket in `planning`, owned by `plan-loop`, with its worktree, branch and `.lock` file. The loop never picks up a ticket it already owns, so the ticket is stuck until someone releases it by hand.
+When the agent command in `scripts/plan_loop.py run` exits non-zero, `run()` raises `CalledProcessError` (`check=True`). This leaves the ticket in `planning`, owned by `plan-loop`, with its worktree and branch. The loop never picks up a ticket it already owns, so the ticket stays stuck until someone releases it by hand.
 
-Seen 2026-12-01: Claude hit its 5-hour usage limit ("You've hit your 5-hour limit · resets 5:40pm") as the TASK-66 session started. The worktree had no changes or commits and no record had been written. It was released by hand with `CHITTY_ACTOR=plan-loop chitty edit TASK-66 -s to-plan --owner ''`, then removing the worktree, the branch and `var/plan-loop/TASK-66.lock`.
+Seen 2026-12-01: Claude hit its 5-hour usage limit as the TASK-66 session started. The worktree had no changes or commits and no record had been written. Someone released it by hand with `CHITTY_ACTOR=plan-loop chitty edit TASK-66 -s to-plan --owner ''` and then removed the worktree and branch.
 
-Wanted: if the session fails and wrote no record, and the worktree has no changes or commits beyond `main`, return the ticket to `to-plan` with no owner, remove the worktree and branch, and exit non-zero with a one-line message, so that `--loop` stops. If the session did leave work, keep the claim and the worktree and print the `resume` command. A usage limit should stop the loop, not move on to the next ticket.
+Change `run()` in `scripts/plan_loop.py` to call the first agent session with `check=False` and, when it exits non-zero:
+
+- If there is no record file at `var/plan-loop/<ID>.yaml` in the main checkout, `git status --porcelain --ignored` in the worktree is empty, and `git rev-list main..HEAD` in the worktree is empty: remove the worktree, delete the branch with `git branch -d plan/loop-<id>`, and only then run `chitty edit <ID> -s to-plan --owner ''` in the main checkout. If a removal fails, the claim stays in place.
+- Otherwise keep the claim, worktree, branch and record.
+- In both cases print one line to stderr, with no traceback, naming the ticket and the agent exit code, and return 1. When the claim is kept, the line also gives the command to continue: `cd <worktree> && <agent command> --resume <session>`, quoted with `shlex.quote` and `shlex.join`. Do not suggest `scripts/plan_loop.py resume`, because it needs a valid record.
+
+A non-zero exit already stops `run --loop`, so a usage limit stops the loop rather than moving on to the next ticket.
+
+Out of scope: a session that exits 0 without a valid record (it keeps failing loudly as now), failures in `resume_answered` (a record already exists there), and removing `.lock` files.
+
+No property test: the agent is an external process and the cases are the small fixed set listed in the criteria. Add a failing mode to the fake agent in `PlanLoopCase.setUp` in `tests/test_plan_loop.py`.
+
+Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_or_invalid_record`, `tests/test_plan_loop.py::TestPlanLoopRun::test_loop_repeats_until_non_zero`, `tests/test_plan_loop.py::TestPlanLoopRun::test_claims_ticket_and_starts_session`.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_releases_clean_claim` passes: the fake agent exits 1 without a record or changes; `run --loop` starts the agent once, exits 1 with exactly one stderr line and no `Traceback`, and the ticket is `to-plan` with no owner, with its worktree directory and `plan/loop-<id>` branch gone.
+- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_with_work_keeps_claim` passes, with a subtest each for an uncommitted file in the worktree, a commit on the branch, and a written record before the agent exits 1: `run` exits 1, the ticket stays `planning` owned by `plan-loop`, the worktree remains, and stderr contains `--resume <session>` and the worktree path.
 
 ## History
 
 - 2026-12-01T17:43:23Z vivid-khaki-otter → to-plan
 - 2026-12-01T18:09:04Z plan-loop: changed owner
 - 2026-12-01T18:09:04Z plan-loop to-plan → planning
+- 2026-12-01T18:09:55Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T18:09:55Z plan-loop planning → cold-read
+- 2026-12-01T18:10:58Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T18:10:58Z plan-loop cold-read → planning
+- 2026-12-01T18:11:00Z plan-loop planning → to-approve
