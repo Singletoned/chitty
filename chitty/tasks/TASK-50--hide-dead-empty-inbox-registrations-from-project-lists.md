@@ -1,6 +1,6 @@
 ---
 title: Hide dead empty inbox registrations from project lists
-status: todo
+status: doing
 labels:
   - epic:TASK-635
 difficulty: low
@@ -42,3 +42,4 @@ Out of scope: deleting dead inbox directories from disk (they are tiny and harml
 - 2026-12-01T16:57:35Z plan-loop cold-read → to-approve
 - 2026-12-01T20:04:29Z human: changed owner
 - 2026-12-01T20:04:29Z human to-approve → todo
+- 2026-12-01T22:56:42Z kind-teal-toad todo → doing
