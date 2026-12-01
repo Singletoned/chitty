@@ -1,9 +1,8 @@
 ---
 title: Remove one note by its reference with `--rm-note`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10150
-owner: plan-loop
 created: 2026-11-01
 ---
 
@@ -45,3 +44,5 @@ Out of scope: text before the first reference heading (older notes; use `--set-n
 - 2026-12-01T20:09:17Z plan-loop: changed description
 - 2026-12-01T20:09:17Z plan-loop cold-read → planning
 - 2026-12-01T20:09:19Z plan-loop planning → to-approve
+- 2026-12-01T21:52:40Z human: changed owner
+- 2026-12-01T21:52:40Z human to-approve → todo
