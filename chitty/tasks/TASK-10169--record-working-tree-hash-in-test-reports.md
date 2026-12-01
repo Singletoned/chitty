@@ -1,6 +1,6 @@
 ---
 title: Record working-tree hash in test reports
-status: todo
+status: doing
 labels:
   - epic:TASK-10152
 priority: first
@@ -39,3 +39,4 @@ Out of scope: reading or summarising reports (`TASK-592`), renaming old reports.
 - 2026-12-01T16:45:29Z plan-loop planning → to-approve
 - 2026-12-01T20:00:34Z human: changed owner
 - 2026-12-01T20:00:34Z human to-approve → todo
+- 2026-12-01T20:00:42Z witty-jade-wren todo → doing
