@@ -1,6 +1,6 @@
 ---
 title: Summarise History in piped `chitty show`
-status: doing
+status: review
 labels:
   - cli
   - epic:TASK-10150
@@ -58,3 +58,4 @@ Piped show summarises History; --history and terminal output retain it in full. 
 - 2026-12-01T22:33:56Z friendly-violet-toad todo → doing
 - 2026-12-01T22:36:23Z friendly-violet-toad: wrote the plan
 - 2026-12-01T22:44:06Z friendly-violet-toad: changed summary; ticked acceptance criteria
+- 2026-12-01T22:46:27Z friendly-violet-toad doing → review
