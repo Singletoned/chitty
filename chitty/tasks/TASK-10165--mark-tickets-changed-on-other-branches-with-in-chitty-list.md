@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: error
+status: review
 labels:
   - epic:TASK-376
 priority: next
@@ -63,6 +63,10 @@ Error output:
 
 Retry: fix the cause, then `chitty run --errors` starts a repair agent, which returns it to `review` or sets it to `blocked` with the reason.
 
+### 2026-12-01T20:18:34Z vivid-white-heron
+
+The landing blocker has cleared: the main checkout now has a clean working tree. Preserved implementation and prior review are unchanged; returning for review and landing.
+
 ## Summary
 
 List shows branch-change markers and JSON details using the cached index, with width and Git-call coverage. make check passes.
@@ -89,3 +93,5 @@ List shows branch-change markers and JSON details using the cached index, with w
 - 2026-12-01T18:18:12Z youthful-maroon-gannet review → done
 - 2026-12-01T18:20:20Z youthful-maroon-gannet: changed notes
 - 2026-12-01T18:20:20Z youthful-maroon-gannet done → error
+- 2026-12-01T20:18:34Z vivid-white-heron: changed notes
+- 2026-12-01T20:18:34Z vivid-white-heron error → review
