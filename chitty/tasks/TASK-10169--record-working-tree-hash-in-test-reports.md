@@ -1,6 +1,6 @@
 ---
 title: Record working-tree hash in test reports
-status: doing
+status: review
 labels:
   - epic:TASK-10152
 priority: first
@@ -57,3 +57,4 @@ Added temporary-index tree hashing and included the full hash in check and test 
 - 2026-12-01T20:03:01Z witty-jade-wren: wrote the plan
 - 2026-12-01T20:03:30Z witty-jade-wren: changed notes
 - 2026-12-01T20:06:07Z witty-jade-wren: changed summary
+- 2026-12-01T20:08:16Z witty-jade-wren doing → review
