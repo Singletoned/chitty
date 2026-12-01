@@ -1,6 +1,6 @@
 ---
 title: Show `🔗 waits on` in `chitty show` for unfinished dependencies
-status: review
+status: done
 priority: first
 created: 2026-11-01
 ---
@@ -40,6 +40,13 @@ Before the fix, the three focused tests failed: the text line and JSON field wer
 
 Full check exposed two existing tests comparing show output with add or renumber output; updated them to account for the show-only field.
 
+### 2026-12-01T15:33:01Z jolly-jade-falcon
+
+Reviewed: Complete diff inspected; make check passed (1494 tests). In a temporary merge-base worktree, copied the new test file and ran pytest with PYTHONPATH pointing at the base src: all three acceptance tests failed without the implementation.
+1: pass - test_show_prints_waits_on_line passes; on the base it failed with the dependencies line missing.
+2: pass - test_show_json_and_mcp_include_dependency_marker passes for both front ends; on the base it failed with KeyError: dependency_marker.
+3: pass - test_show_json_marker_null_without_dependencies passes; on the base it failed with KeyError: dependency_marker.
+
 ## Summary
 
 CLI and MCP show now expose the existing dependency marker; focused tests cover unfinished, completed, missing and broken dependencies and selection-independent display. All three acceptance tests failed before the fix and pass afterwards; make check passes.
@@ -71,3 +78,5 @@ CLI and MCP show now expose the existing dependency marker; focused tests cover 
 - 2026-12-01T15:23:28Z honest-ochre-falcon: changed notes
 - 2026-12-01T15:25:27Z honest-ochre-falcon: changed summary; ticked acceptance criteria
 - 2026-12-01T15:27:25Z honest-ochre-falcon doing → review
+- 2026-12-01T15:33:01Z jolly-jade-falcon: changed notes
+- 2026-12-01T15:33:01Z jolly-jade-falcon review → done
