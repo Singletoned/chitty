@@ -1,8 +1,9 @@
 ---
 title: Add mutation testing to the audit
-status: to-plan
+status: planning
 labels:
   - epic:TASK-290
+owner: plan-loop
 depends_on:
   - TASK-291
 created: 2026-11-11
@@ -26,3 +27,5 @@ created: 2026-11-11
 - 2026-11-16T10:28:59Z intrepid-coral-raven: changed description
 - 2026-11-16T10:29:20Z intrepid-coral-raven: changed acceptance criteria
 - 2026-12-01T16:40:43Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:45:14Z plan-loop: changed owner
+- 2026-12-01T22:45:14Z plan-loop to-plan → planning
