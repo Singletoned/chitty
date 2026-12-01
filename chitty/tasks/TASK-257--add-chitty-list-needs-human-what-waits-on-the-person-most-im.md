@@ -1,6 +1,6 @@
 ---
 title: "Add `chitty list --needs-human`: what waits on the person, most important first"
-status: doing
+status: review
 labels:
   - plan-next
   - epic:TASK-10153
@@ -62,3 +62,4 @@ Added list --needs-human with fixed status ordering, existing filters and usage 
 - 2026-12-01T23:48:03Z daring-violet-yellowhammer todo → doing
 - 2026-12-01T23:50:21Z daring-violet-yellowhammer: wrote the plan
 - 2026-12-01T23:54:03Z daring-violet-yellowhammer: changed notes, summary; ticked acceptance criteria
+- 2026-12-01T23:56:10Z daring-violet-yellowhammer doing → review
