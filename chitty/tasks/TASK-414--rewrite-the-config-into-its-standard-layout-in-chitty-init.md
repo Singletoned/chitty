@@ -1,10 +1,9 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: to-approve
+status: todo
 labels:
   - needs-minor
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10172
 created: 2026-11-19
@@ -74,3 +73,5 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 - 2026-12-01T16:25:42Z plan-loop to-approve → planning
 - 2026-12-01T16:25:44Z plan-loop: changed description
 - 2026-12-01T16:25:44Z plan-loop planning → to-approve
+- 2026-12-01T16:36:45Z human: changed owner
+- 2026-12-01T16:36:45Z human to-approve → todo
