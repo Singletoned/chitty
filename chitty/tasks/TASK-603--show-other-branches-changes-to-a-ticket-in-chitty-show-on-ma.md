@@ -1,6 +1,6 @@
 ---
 title: Show other branches' changes to a ticket in `chitty show` on `main`
-status: todo
+status: doing
 labels:
   - epic:TASK-376
 priority: next
@@ -63,3 +63,4 @@ Out of scope: `chitty list` (TASK-10165); which copy `show`, `next` and `run` ch
 - 2026-12-01T14:48:12Z plan-loop: changed description
 - 2026-12-01T16:33:57Z human: changed owner
 - 2026-12-01T16:33:57Z human to-approve → todo
+- 2026-12-01T17:40:55Z golden-white-heron todo → doing
