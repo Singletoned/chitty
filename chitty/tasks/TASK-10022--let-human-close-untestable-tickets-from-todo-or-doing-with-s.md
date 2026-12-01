@@ -1,6 +1,6 @@
 ---
 title: Let `--human` close `untestable` tickets from `todo` or `doing` with `--summary`
-status: todo
+status: doing
 labels:
   - epic:TASK-10148
 priority: medium
@@ -60,3 +60,4 @@ In `docs/plan/pipeline-and-feedback.md`, add to the `untestable` bullet that the
 - 2026-12-01T16:52:43Z plan-loop planning → to-approve
 - 2026-12-01T20:00:01Z human: changed owner
 - 2026-12-01T20:00:01Z human to-approve → todo
+- 2026-12-01T21:56:45Z rosy-ebony-puffin todo → doing
