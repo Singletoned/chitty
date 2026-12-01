@@ -1,6 +1,6 @@
 ---
 title: Report runner `error` moves to `error_reporter`
-status: doing
+status: review
 labels:
   - epic:TASK-10153
 priority: next
@@ -76,3 +76,4 @@ Runner error moves now invoke the configured reporter with phase and log context
 - 2026-12-01T16:28:00Z calm-white-dormouse: wrote the plan
 - 2026-12-01T16:28:33Z calm-white-dormouse: changed notes
 - 2026-12-01T16:32:05Z calm-white-dormouse: changed summary
+- 2026-12-01T16:35:24Z calm-white-dormouse doing → review
