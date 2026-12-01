@@ -22,8 +22,11 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - Commit code and tests in small logical commits (`autocommit = true` commits
   ticket edits only). Chitty adds a `Task: <ID>` trailer on landing.
 - For a bug-fix test, confirm it fails without the fix and note the result.
-- An empty, untracked lock file you did not create, which no process has
-  open, is a tool leftover: delete it rather than blocking the ticket.
+- If `chitty show <ID>` has a `running:` line not starting with `you (`, another
+  run holds the ticket: change nothing (no file edits or status change, never
+  `blocked` for this alone), stop and report it so the person can retry after
+  that run ends. An empty, untracked lock file you did not create, which no
+  process has open, is a tool leftover: delete it rather than blocking the ticket.
 - Format and commit your changes, write a concise handoff in `--summary`, and
   move to `chitty edit -s review` (which runs the configured check and refuses
   if it fails or the worktree is dirty). Record surprises with `--note`.
