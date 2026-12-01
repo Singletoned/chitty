@@ -33,13 +33,17 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_show_history.py::TestShowHistory::test_summary_replaces_only_history` (Hypothesis): for tickets with generated sections and one or more History entries of all three shapes, `_format(stored, full_history=False)` equals `_format(stored, full_history=True)` with only the History entries replaced by the summary line, whose count and `last:` text match the entries.
-- [ ] `tests/test_show_history.py::TestShowHistory::test_piped_show_summarises_history_unless_asked`: through `CliRunner`, `chitty show <ID>` prints the summary line and `chitty show <ID> --history` prints every History entry.
-- [ ] Regression test: `tests/test_cli.py::TestAddShowList::test_add_and_show` passes.
+- [x] Property test `tests/test_show_history.py::TestShowHistory::test_summary_replaces_only_history` (Hypothesis): for tickets with generated sections and one or more History entries of all three shapes, `_format(stored, full_history=False)` equals `_format(stored, full_history=True)` with only the History entries replaced by the summary line, whose count and `last:` text match the entries.
+- [x] `tests/test_show_history.py::TestShowHistory::test_piped_show_summarises_history_unless_asked`: through `CliRunner`, `chitty show <ID>` prints the summary line and `chitty show <ID> --history` prints every History entry.
+- [x] Regression test: `tests/test_cli.py::TestAddShowList::test_add_and_show` passes.
 
 ## Plan
 
 Add a history-aware formatting option and select it from terminal detection or --history; cover generated section preservation and CLI modes, then run formatting and checks.
+
+## Summary
+
+Piped show summarises History; --history and terminal output retain it in full. Added property and CLI coverage, including absent History. Both new acceptance tests fail against the original CLI and pass with the change; make check passes (1530 tests).
 
 ## History
 
@@ -53,3 +57,4 @@ Add a history-aware formatting option and select it from terminal detection or -
 - 2026-12-01T20:03:15Z human to-approve → todo
 - 2026-12-01T22:33:56Z friendly-violet-toad todo → doing
 - 2026-12-01T22:36:23Z friendly-violet-toad: wrote the plan
+- 2026-12-01T22:44:06Z friendly-violet-toad: changed summary; ticked acceptance criteria
