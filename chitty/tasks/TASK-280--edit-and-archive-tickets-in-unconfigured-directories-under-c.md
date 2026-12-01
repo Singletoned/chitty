@@ -1,6 +1,6 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: planning
+status: to-approve
 labels:
   - epic:TASK-262
 owner: plan-loop
@@ -11,8 +11,18 @@ created: 2026-11-11
 
 ## Description
 
-- After TASK-266, tickets in a directory under `chitty/` with no configured context can be read but not written: `review_required`, `next_number` and `_set_archived` in `src/chitty/store.py` index `config.contexts` by name and raise.
-- Make `chitty edit` (including `-s done`) and `chitty archive` work on them, with the repository default `review`. No new tickets are ever added there.
+- Part of removing contexts (`TASK-262`). Since `TASK-266`, a ticket in a directory under `chitty/` with no `[contexts.*]` table (for example `chitty/other/OTHER-1--x.md`) can be read but not written: `_edit_stored` and `_set_archived` in `src/chitty/store.py` refuse with `cannot write ticket in unconfigured context`. `TASK-10185` will make `chitty/human/` and `chitty/backlog/` unconfigured, so their tickets need writes first.
+- Make `chitty edit`, `chitty archive <ID>` and `chitty archive` with no ID work on them, in both `archive` modes. Such a ticket's context is the `Context` from `discovered_contexts()` (name = directory name, path `chitty/<name>/`, archive in its `archive/`). It has no `random_ids` and no per-context `review`, so `chitty.toml`'s top-level `review` decides whether `-s done` needs `-s review` first.
+- Where to change: remove both refusals; use `self.config.contexts.get(...)` instead of indexing it in `review_required` and in the `random_ids` check in `_edit_stored`; in the `-s done` check in `_edit_stored`, pass `review_required` the context from `discovered_contexts()` instead of `self.context(stored.context)`, which raises for these names; in `_set_archived`, take the context from `discovered_contexts()` instead of `self.context(...)`; make `archive_done` loop over `discovered_contexts()` instead of `contexts()`.
+- Out of scope: tickets in directories that exist only on a non-`main` branch (`_ref_files` skips unconfigured prefixes there); `referenced_tasks` still recognising only configured prefixes; adding, moving or renumbering tickets into these directories (`next_number`, `add`, `move`). No new tickets are ever created there.
+- `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_dependency_check_next_and_write_error` asserts the old refusal; drop that part and keep its `check` and `next` assertions.
+- No property test: a few fixed write commands on one kind of directory, each covered by a case below.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_edit_and_done_follow_top_level_review`: with the test `CONFIG` (top-level `review` resolves to true; no `other` context), a `todo` ticket written at `chitty/other/OTHER-1--x.md` accepts `chitty edit OTHER-1 -s doing` and stays at that path with status `doing`; `chitty edit OTHER-1 -s done` is then refused with `setting status done requires -s review first`; after `-s review`, `-s done` succeeds. It fails today.
+- [ ] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_archive_by_id_and_all_done`: a `done` ticket `chitty/other/OTHER-1--x.md` is moved to `chitty/other/archive/OTHER-1--x.md` by `chitty archive OTHER-1`; a second `done` ticket `chitty/other/OTHER-2--y.md` is moved to `chitty/other/archive/` by `chitty archive` with no ID. It fails today.
+- [ ] Regression tests: `tests/test_unconfigured_directories.py`, `tests/test_archive_referenced_tickets.py`.
 
 ## History
 
@@ -20,3 +30,7 @@ created: 2026-11-11
 - 2026-12-01T16:40:36Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T22:29:30Z plan-loop: changed owner
 - 2026-12-01T22:29:30Z plan-loop to-plan → planning
+- 2026-12-01T22:30:45Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T22:30:45Z plan-loop planning → cold-read
+- 2026-12-01T22:31:39Z plan-loop: changed description
+- 2026-12-01T22:31:39Z plan-loop cold-read → to-approve
