@@ -187,7 +187,9 @@ asking the first. And a human can read it quickly without wading through history
   the failure class it should reduce; the human accepts or rejects. It also
   checks `docs/plan/` against the code, fixes stale facts, and drops decisions
   that use has overturned. An audit
-  samples 1 in 5 `done` tickets. Both rates are starting points.
+  samples 1 in 5 `done` tickets. Both rates are starting points. The retro reader
+  runs `python3 scripts/test_timings.py` by hand and tickets slow or
+  pass-and-fail tests worth fixing.
 - Agents never see these metrics. First-pass yield also rises when reviewers go
   soft, so read it only alongside escapes. Judge cost per accepted ticket,
   retries included.

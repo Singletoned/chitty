@@ -43,6 +43,12 @@ sessions and hours, and the share of Chitty autocommits; then failure causes
 and the tickets that failed review most often. It reads ticket files, `git log`
 and the machine-local usage log, and changes nothing.
 
+# Test timings
+
+Run `python3 scripts/test_timings.py` from the repository to summarise saved
+reports by tier and find tests that both passed and failed at one commit. The
+script reads the shared Git report directory and changes nothing.
+
 # Worker trials
 
 `scripts/worker_trial/` runs one `chitty run` work session per ticket and setup
