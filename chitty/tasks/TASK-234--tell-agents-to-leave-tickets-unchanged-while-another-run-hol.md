@@ -39,7 +39,7 @@ Review failed (work): The wording requested in the earlier review was applied, b
 
 ## Summary
 
-Shortened both lock instructions per review, preserving stale-lock and genuine blocker guidance. make format and make check passed.
+Applied the shorter wording requested in review to both guides, preserving stale-lock and genuine blocker guidance. make format and make check passed.
 
 ## History
 
@@ -69,3 +69,4 @@ Shortened both lock instructions per review, preserving stale-lock and genuine b
 - 2026-12-01T21:44:18Z calm-fawn-zander: changed notes
 - 2026-12-01T21:44:18Z calm-fawn-zander review → doing
 - 2026-12-01T21:47:40Z calm-ebony-adder: wrote the plan
+- 2026-12-01T21:49:58Z calm-ebony-adder: changed summary
