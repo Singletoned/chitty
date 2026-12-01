@@ -45,6 +45,12 @@ In `docs/plan/pipeline-and-feedback.md`, add to the `untestable` bullet that the
 
 Extend the direct-done decision using the untestable label, first proving the property and CLI tests fail without the change; update the pipeline documentation, run formatting and checks, then hand off for review.
 
+## Notes
+
+### 2026-12-01T21:59:47Z rosy-ebony-puffin
+
+Before the fix, the direct-done property failed on the missing untestable argument and the CLI test failed for both todo and doing with the review-first refusal.
+
 ## History
 
 - 2026-11-25T22:28:36Z calm-ochre-quail → backlog
@@ -66,3 +72,4 @@ Extend the direct-done decision using the untestable label, first proving the pr
 - 2026-12-01T20:00:01Z human to-approve → todo
 - 2026-12-01T21:56:45Z rosy-ebony-puffin todo → doing
 - 2026-12-01T21:59:11Z rosy-ebony-puffin: wrote the plan
+- 2026-12-01T21:59:47Z rosy-ebony-puffin: changed notes
