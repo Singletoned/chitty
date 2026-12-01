@@ -1,9 +1,10 @@
 ---
 title: Release the claimed ticket when a planning session fails
-status: to-plan
+status: planning
 labels:
   - epic:plan-loop
   - bug
+owner: plan-loop
 created: 2026-12-01
 ---
 
@@ -18,3 +19,5 @@ Wanted: if the session fails and wrote no record, and the worktree has no change
 ## History
 
 - 2026-12-01T17:43:23Z vivid-khaki-otter → to-plan
+- 2026-12-01T18:09:04Z plan-loop: changed owner
+- 2026-12-01T18:09:04Z plan-loop to-plan → planning
