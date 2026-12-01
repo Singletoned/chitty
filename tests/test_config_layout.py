@@ -12,8 +12,8 @@ from tests.support import RepoTestCase
 
 
 class TestStandardLayout(RepoTestCase):
-    @given(valid_configs(), st.sampled_from(["work_model", "archive", "setup"]))
-    def test_layout_keeps_config(self, case, commented_key):
+    @given(valid_configs(), st.sampled_from(["work_model", "archive", "setup"]), st.booleans())
+    def test_layout_keeps_config(self, case, commented_key, crlf):
         text, pyproject = case
         start = text.index("[tool.chitty]\n") + len("[tool.chitty]\n") if pyproject else 0
         text = (
@@ -22,6 +22,9 @@ class TestStandardLayout(RepoTestCase):
             + 'unknown = [\n  "value",\n]\n'
             + text[start:]
         )
+        if crlf:
+            text = text.replace("\n", "\r\n")
+            start = text.index("[tool.chitty]\r\n") + len("[tool.chitty]\r\n") if pyproject else 0
         boundary = text.index("[tool.chitty.contexts." if pyproject else "[contexts.", start)
         before, after = text[:start], text[boundary:]
         result = standard_layout(text, pyproject)

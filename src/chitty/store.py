@@ -2338,12 +2338,13 @@ def _add_missing_human_review(text: str, config: RepoConfig, pyproject: bool) ->
 def standard_layout(text: str, pyproject: bool) -> str:
     """Order top-level settings without changing entries or surrounding tables."""
     if pyproject:
-        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*\n", text)
+        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*\r?\n", text)
         assert header is not None
         start = header.end()
     else:
         start = 0
     lines = text[start:].splitlines(keepends=True)
+    newline = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
     section: list[str] = []
     end = start
     for line in lines:
@@ -2393,12 +2394,12 @@ def standard_layout(text: str, pyproject: bool) -> str:
         if group != previous:
             groups.append("")
             previous = group
-        groups[-1] += block.rstrip("\n") + "\n"
-    result = "\n".join(groups) + "".join(pending)
+        groups[-1] += block.rstrip("\r\n") + newline
+    result = newline.join(groups) + "".join(pending)
     if result and end < len(text):
-        result = result.rstrip("\n") + "\n\n"
+        result = result.rstrip("\r\n") + newline * 2
     elif result:
-        result = result.rstrip("\n") + "\n"
+        result = result.rstrip("\r\n") + newline
     return text[:start] + result + text[end:]
 
 
