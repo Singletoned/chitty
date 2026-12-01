@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: done
+status: error
 labels:
   - epic:TASK-376
 priority: next
@@ -47,6 +47,22 @@ Reviewed: Complete diff inspected; checks pass.
 2: pass - TestScanCounts.test_git_calls_per_other_branch and listed regression tests pass in make check; against merge-base, pytest tests/test_list_performance.py::TestScanCounts::test_git_calls_per_other_branch failed with 0 != 2 ([15, 15]). The per-ticket constant is 5.
 3: pass - make check: 1509 passed, 823 subtests passed; ruff and pyright passed.
 
+### 2026-12-01T18:20:20Z youthful-maroon-gannet
+
+Runner error (landing): working tree is dirty in /Users/singletoned/src/singletoned/chitty; commit or stash these first:
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-10165`
+
+Log: `/Users/singletoned/src/singletoned/chitty/.git/chitty/run/TASK-10165-20261201181329402960Z.log`
+
+Error output:
+
+```text
+?? tmp-10174-desc.md
+```
+
+Retry: fix the cause, then `chitty run --errors` starts a repair agent, which returns it to `review` or sets it to `blocked` with the reason.
+
 ## Summary
 
 List shows branch-change markers and JSON details using the cached index, with width and Git-call coverage. make check passes.
@@ -71,3 +87,5 @@ List shows branch-change markers and JSON details using the cached index, with w
 - 2026-12-01T18:12:22Z daring-umber-vole doing → review
 - 2026-12-01T18:18:12Z youthful-maroon-gannet: changed notes; ticked acceptance criteria
 - 2026-12-01T18:18:12Z youthful-maroon-gannet review → done
+- 2026-12-01T18:20:20Z youthful-maroon-gannet: changed notes
+- 2026-12-01T18:20:20Z youthful-maroon-gannet done → error
