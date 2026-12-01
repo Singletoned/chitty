@@ -44,6 +44,10 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 - [ ] `tests/test_list_plain.py::TestPlainList::test_plain_list_shows_markers_as_words`: piped `chitty list` prints `waits on TASK-1` on a ticket that depends on unfinished, unowned TASK-1, and `blocking` on TASK-1.
 - [ ] Regression tests: the decorated-table tests in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py` pass, with their expected output unchanged, when `chitty.cli._terminal_columns` is patched to report a terminal.
 
+## Plan
+
+Select plain output when stdout is not a terminal, using a pure formatter and preserving warning behavior; retain terminal and JSON output. Add property and marker coverage, run existing decorated tests under a terminal patch, update the design notes, and verify the full suite.
+
 ## History
 
 - 2026-11-13T19:52:04Z zesty-umber-puffin → backlog
@@ -65,3 +69,4 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 - 2026-12-01T20:02:54Z human: changed owner
 - 2026-12-01T20:02:54Z human to-approve → todo
 - 2026-12-01T22:13:27Z witty-fawn-dormouse todo → doing
+- 2026-12-01T22:15:55Z witty-fawn-dormouse: wrote the plan
