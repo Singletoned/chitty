@@ -1,8 +1,9 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-262
+owner: plan-loop
 depends_on:
   - TASK-266
 created: 2026-11-11
@@ -17,3 +18,5 @@ created: 2026-11-11
 
 - 2026-11-11T13:42:18Z vivid-yellowhammer → backlog
 - 2026-12-01T16:40:36Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:29:30Z plan-loop: changed owner
+- 2026-12-01T22:29:30Z plan-loop to-plan → planning
