@@ -1,6 +1,6 @@
 ---
 title: Crash on `[tool.chitty]` header with a comment in `init`
-status: backlog
+status: to-plan
 labels:
   - bug
 depends_on:
@@ -17,3 +17,4 @@ moved_from: TASK-TZR73D
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
 - 2026-12-01T16:25:46Z plan-loop: renumbered from TASK-TZR73D
+- 2026-12-01T16:39:57Z sunny-bronze-yellowhammer backlog → to-plan

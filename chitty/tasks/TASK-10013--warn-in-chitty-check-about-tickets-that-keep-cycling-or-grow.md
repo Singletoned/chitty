@@ -1,6 +1,6 @@
 ---
 title: Warn in `chitty check` about tickets that keep cycling or growing
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10150
 priority: medium
@@ -34,3 +34,4 @@ Planner, 2026-11-25: `chitty check` already warns `3 cold reads; simplify or spl
 - 2026-11-25T23:07:18Z calm-ochre-quail: replaced notes
 - 2026-11-30T20:30:24Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:40:55Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:01Z sunny-bronze-yellowhammer backlog → to-plan

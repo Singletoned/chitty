@@ -1,6 +1,6 @@
 ---
 title: Show `due` in `chitty list` and filter with `--due-before`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-619
 depends_on:
@@ -16,3 +16,4 @@ created: 2026-11-23
 
 - 2026-11-23T10:39:48Z witty-russet-gannet → backlog
 - 2026-11-23T10:39:59Z witty-russet-gannet: changed dependencies
+- 2026-12-01T16:41:52Z sunny-bronze-yellowhammer backlog → to-plan

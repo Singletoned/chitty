@@ -1,6 +1,6 @@
 ---
 title: Tell planners to set each ticket's difficulty
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-308
 depends_on:
@@ -18,3 +18,4 @@ created: 2026-11-12
 
 - 2026-11-12T21:44:07Z kind-yellow-vole → backlog
 - 2026-11-12T22:13:17Z kind-yellow-vole: changed description
+- 2026-12-01T16:40:53Z sunny-bronze-yellowhammer backlog → to-plan

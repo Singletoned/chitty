@@ -1,6 +1,6 @@
 ---
 title: Resolve ticket-file conflicts when landing, and never leave a worktree mid-rebase
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 created: 2026-11-21
@@ -20,3 +20,4 @@ Suggestion origin: chitty
 - 2026-11-21T07:58:02Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:29:41Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:26Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:18Z sunny-bronze-yellowhammer backlog → to-plan

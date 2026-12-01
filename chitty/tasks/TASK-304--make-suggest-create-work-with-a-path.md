@@ -1,6 +1,6 @@
 ---
 title: Make suggest --create work with a path
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-635
   - quick-win
@@ -23,3 +23,4 @@ Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
 - 2026-11-12T21:43:29Z kind-yellow-vole: changed notes
 - 2026-11-30T20:31:15Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:27Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:44Z sunny-bronze-yellowhammer backlog → to-plan

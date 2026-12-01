@@ -1,6 +1,6 @@
 ---
 title: Decide the rules for configurable statuses
-status: backlog
+status: to-plan
 labels:
   - untestable
   - epic:TASK-607
@@ -23,3 +23,4 @@ Then split the build into small tickets under TASK-607.
 ## History
 
 - 2026-11-23T10:40:43Z witty-russet-gannet → backlog
+- 2026-12-01T16:42:01Z sunny-bronze-yellowhammer backlog → to-plan

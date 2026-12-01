@@ -1,6 +1,6 @@
 ---
 title: Mark tickets with open questions in `chitty list`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-621
 depends_on:
@@ -15,3 +15,4 @@ created: 2026-11-23
 ## History
 
 - 2026-11-23T10:40:17Z witty-russet-gannet → backlog
+- 2026-12-01T16:41:59Z sunny-bronze-yellowhammer backlog → to-plan

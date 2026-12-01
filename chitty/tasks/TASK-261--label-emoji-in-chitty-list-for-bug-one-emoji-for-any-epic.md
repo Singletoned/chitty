@@ -1,6 +1,6 @@
 ---
 title: "Label emoji in `chitty list`: 🐞 for bug, one emoji for any epic"
-status: backlog
+status: to-plan
 labels:
   - quick-win
 created: 2026-11-11
@@ -23,3 +23,4 @@ Labels are shown in `src/chitty/cli.py` (`label_text`); status glyphs are `STATU
 - 2026-11-30T20:31:24Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:11:20Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T22:24:19Z sunny-bronze-yellowhammer: replaced notes; changed title, description
+- 2026-12-01T16:40:29Z sunny-bronze-yellowhammer backlog → to-plan

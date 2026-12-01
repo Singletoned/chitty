@@ -1,6 +1,6 @@
 ---
 title: Wait for a Chitty write to commit before refusing to land on a dirty `main`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 created: 2026-11-19
@@ -20,3 +20,4 @@ Superseded 2026-11-19 by `TASK-428`, which serialises writes and landings in the
 - 2026-11-19T17:49:43Z quick-ginger-lapwing: changed notes
 - 2026-11-30T20:29:35Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:17Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:01Z sunny-bronze-yellowhammer backlog → to-plan

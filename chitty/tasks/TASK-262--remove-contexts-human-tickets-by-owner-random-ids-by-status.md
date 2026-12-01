@@ -1,6 +1,6 @@
 ---
 title: "Remove contexts: human tickets by owner, random IDs by status"
-status: backlog
+status: to-plan
 labels:
   - needs-minor
 created: 2026-11-11
@@ -27,3 +27,4 @@ Decided by the person, 2026-11-30: contexts are being dropped. Number bankruptcy
 - 2026-11-30T20:35:38Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T21:38:03Z sunny-bronze-yellowhammer: replaced notes
 - 2026-11-30T21:38:04Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:31Z sunny-bronze-yellowhammer backlog → to-plan

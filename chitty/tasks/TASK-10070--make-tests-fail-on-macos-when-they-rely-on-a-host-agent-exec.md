@@ -1,6 +1,6 @@
 ---
 title: Make tests fail on macOS when they rely on a host agent executable
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10152
 created: 2026-11-27
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-11-27T08:49:09Z mellow-amber-wren: changed notes
 - 2026-11-30T20:30:04Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:01Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:42:21Z sunny-bronze-yellowhammer backlog → to-plan

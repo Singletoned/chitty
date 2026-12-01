@@ -1,6 +1,6 @@
 ---
 title: Set and clear `due` with `chitty add --due` and `chitty edit --due`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-619
 depends_on:
@@ -15,3 +15,4 @@ created: 2026-11-23
 ## History
 
 - 2026-11-23T10:39:57Z witty-russet-gannet → backlog
+- 2026-12-01T16:41:54Z sunny-bronze-yellowhammer backlog → to-plan

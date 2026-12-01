@@ -1,6 +1,6 @@
 ---
 title: Flag blocked parents whose children and dependencies are all done
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-70
 created: 2026-11-13
@@ -19,3 +19,4 @@ Suggestion origin: circuitry
 - 2026-11-13T14:02:38Z zesty-umber-puffin → backlog
 - 2026-11-13T14:02:39Z zesty-umber-puffin: changed notes
 - 2026-11-30T20:30:56Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:54Z sunny-bronze-yellowhammer backlog → to-plan

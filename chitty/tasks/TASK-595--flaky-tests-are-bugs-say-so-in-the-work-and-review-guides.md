@@ -1,6 +1,6 @@
 ---
 title: "Flaky tests are bugs: say so in the work and review guides"
-status: backlog
+status: to-plan
 labels:
   - untestable
   - guide
@@ -22,3 +22,4 @@ The person's rule: a test that passes and fails on the same code is a bug, in th
 - 2026-11-30T22:11:31Z sunny-bronze-yellowhammer: changed title
 - 2026-11-30T22:11:33Z sunny-bronze-yellowhammer: changed description
 - 2026-11-30T22:12:08Z sunny-bronze-yellowhammer: changed title
+- 2026-12-01T16:41:47Z sunny-bronze-yellowhammer backlog → to-plan

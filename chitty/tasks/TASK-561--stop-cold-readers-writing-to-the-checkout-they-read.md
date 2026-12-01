@@ -1,6 +1,6 @@
 ---
 title: Stop cold readers writing to the checkout they read
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-284
 depends_on:
@@ -24,3 +24,4 @@ Planner, 2026-11-22: the enforcement idea is `TASK-558` (read-only mode). The se
 - 2026-11-22T09:47:34Z friendly-jade-stoat: changed notes
 - 2026-11-22T09:51:03Z friendly-jade-stoat: changed dependencies, notes
 - 2026-11-30T20:31:06Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:29Z sunny-bronze-yellowhammer backlog → to-plan

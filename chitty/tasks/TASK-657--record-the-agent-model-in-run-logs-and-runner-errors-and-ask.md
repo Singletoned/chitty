@@ -1,6 +1,6 @@
 ---
 title: Record the agent model in run logs and runner errors, and ask a stalled agent why it stopped
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10153
 created: 2026-11-24
@@ -26,3 +26,4 @@ Suggestion origin: chitty
 - 2026-11-24T22:21:21Z zesty-coral-newt: changed notes
 - 2026-11-30T20:29:57Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:52Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:42:08Z sunny-bronze-yellowhammer backlog → to-plan

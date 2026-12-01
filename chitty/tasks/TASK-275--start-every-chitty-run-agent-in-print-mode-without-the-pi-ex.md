@@ -1,6 +1,6 @@
 ---
 title: Start every `chitty run` agent in print mode, without the Pi extension
-status: backlog
+status: to-plan
 created: 2026-11-11
 ---
 
@@ -14,3 +14,4 @@ created: 2026-11-11
 ## History
 
 - 2026-11-11T13:21:31Z vivid-yellowhammer → backlog
+- 2026-12-01T16:40:34Z sunny-bronze-yellowhammer backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: Work agents give up on larger tickets with "can't complete in this turn"
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10149
 created: 2026-11-22
@@ -23,3 +23,4 @@ Triage 2026-11-24: two more reports of the same pattern, on 2026-11-23. TASK-663
 - 2026-11-24T22:39:47Z zesty-coral-newt: changed notes
 - 2026-11-30T20:29:32Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:33Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:31Z sunny-bronze-yellowhammer backlog → to-plan

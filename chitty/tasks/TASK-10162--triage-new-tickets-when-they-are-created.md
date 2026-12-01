@@ -1,6 +1,6 @@
 ---
 title: Triage new tickets when they are created
-status: backlog
+status: to-plan
 labels:
   - epic:plan-loop
 created: 2026-11-30
@@ -15,3 +15,4 @@ The backlog grew to 140 tickets before a one-off triage (2026-11-30) dropped sta
 
 - 2026-11-30T21:38:45Z vivid-khaki-otter → backlog
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-SSK284
+- 2026-12-01T16:42:30Z sunny-bronze-yellowhammer backlog → to-plan
