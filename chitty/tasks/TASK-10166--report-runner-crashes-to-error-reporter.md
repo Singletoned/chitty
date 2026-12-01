@@ -30,6 +30,10 @@ No property test: one fixed code path, tested by example.
 - [ ] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_keyboard_interrupt_outside_phases_does_not_report` (regression test): with `chitty.run._preflight` patched to raise `KeyboardInterrupt`, `self.run_cli("run", "--mode", "work", exit_code=130)` passes (the CLI turns it into exit 130) and the reporter record does not exist.
 - [ ] Regression tests: the other tests in `tests/test_run_error_reporter.py` pass, so Chitty errors are still reported once and empty queues are not reported.
 
+## Plan
+
+Add crash and interrupt examples, confirm the crash example fails before the fix, then report unexpected exceptions with traceback and re-raise. Update the reporter documentation and run formatting and checks.
+
 ## History
 
 - 2026-12-01T14:51:09Z plan-loop → todo
@@ -47,3 +51,4 @@ No property test: one fixed code path, tested by example.
 - 2026-12-01T16:24:21Z human: changed owner
 - 2026-12-01T16:24:21Z human to-approve → todo
 - 2026-12-01T18:21:22Z zesty-umber-raven todo → doing
+- 2026-12-01T18:23:47Z zesty-umber-raven: wrote the plan
