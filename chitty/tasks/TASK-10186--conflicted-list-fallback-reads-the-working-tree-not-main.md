@@ -1,0 +1,31 @@
+---
+title: Conflicted `list` fallback reads the working tree, not `main`
+status: to-approve
+labels:
+  - bug
+  - epic:TASK-376
+created: 2026-12-01
+moved_from: TASK-XFV4HZ
+---
+
+## Description
+
+`chitty list` shows a ticket whose source is in conflict (`SourceConflict`) from a fallback copy, meant to be `main`'s. In `Repo._tasks_in_location` (`src/chitty/store.py`) the fallback looks up `main` by short name (`ref = self._main_branch()`), but `_ref_ticket_files` is keyed by full ref (`refs/heads/<main>`), so it finds nothing and always uses the working tree. Off `main` that shows the checked-out branch's copy instead.
+
+Move the fallback into a helper `_conflict_fallback(task_id, error: SourceConflict) -> tuple[str, list[tuple[Path, str]]]`: `main`'s files under the full ref, else the working tree's (`WORKING_TREE`), else `raise error`. `_tasks_in_location` calls it; `TASK-473` will reuse it for `chitty show`.
+
+Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473`).
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_authoritative_listing.py` `TestAuthoritativeListing.test_conflict_falls_back_to_main` fails before the change: `TASK-1` changed on both a remote-only `origin/task-1` and `main` (as `test_conflict_and_isolated_allocation` sets up), then `git checkout -b task-2 <commit from setup_base>` (a ticket branch, so the checkout is not a planning branch and the conflict is raised); `list --json` gives `TASK-1` title `main` and a `conflict`. No property: one fixed lookup key; `tests/test_property_listing_conflicts.py` covers the rest
+- [ ] `make check` passes. Regression tests: `tests/test_property_listing_conflicts.py`, `tests/test_authoritative_listing.py`
+
+## History
+
+- 2026-12-01T23:52:19Z plan-loop → planning
+- 2026-12-01T23:52:27Z plan-loop: changed acceptance criteria
+- 2026-12-01T23:52:27Z plan-loop planning → cold-read
+- 2026-12-01T23:53:35Z plan-loop: changed acceptance criteria
+- 2026-12-01T23:54:32Z plan-loop cold-read → to-approve
+- 2026-12-01T23:54:37Z plan-loop: renumbered from TASK-XFV4HZ
