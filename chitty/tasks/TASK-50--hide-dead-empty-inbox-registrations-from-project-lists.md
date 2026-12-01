@@ -1,6 +1,6 @@
 ---
 title: Hide dead empty inbox registrations from project lists
-status: review
+status: done
 labels:
   - epic:TASK-635
 difficulty: low
@@ -24,8 +24,8 @@ Out of scope: deleting dead inbox directories from disk (they are tiny and harml
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test `tests/test_property_inbox.py::TestInboxProperties::test_registered_projects_hides_only_dead_inboxes` creates a fresh temporary `XDG_DATA_HOME` inside each example (a `TemporaryDirectory` plus `mock.patch.dict(os.environ, ...)`) and builds several inboxes there, varying the `repo` file (missing, empty, whitespace only, an existing directory, a missing path, a regular file) and other entries (none, a `suggestion-*.md`, an `observation-*.md`, a `.processing` file). `registered_projects()` returns exactly the sorted names that the rule in the Description, restated in the test, marks as not dead, and the sorted paths and bytes of every file under the inbox root are the same before and after. Fails today because dead inboxes are listed.
-- [ ] Regression tests: a new `tests/test_inbox.py::TestInbox::test_suggest_still_delivers_to_hidden_dead_registration` writes a dead, empty inbox `gone` and runs `suggest("gone", "Title", None, False, self.root)`; it succeeds and the suggestion file is in `inbox_path("gone")`. `tests/test_inbox.py::TestInbox::test_pull_replaces_stale_registration` and `make check` pass.
+- [x] A Hypothesis property test `tests/test_property_inbox.py::TestInboxProperties::test_registered_projects_hides_only_dead_inboxes` creates a fresh temporary `XDG_DATA_HOME` inside each example (a `TemporaryDirectory` plus `mock.patch.dict(os.environ, ...)`) and builds several inboxes there, varying the `repo` file (missing, empty, whitespace only, an existing directory, a missing path, a regular file) and other entries (none, a `suggestion-*.md`, an `observation-*.md`, a `.processing` file). `registered_projects()` returns exactly the sorted names that the rule in the Description, restated in the test, marks as not dead, and the sorted paths and bytes of every file under the inbox root are the same before and after. Fails today because dead inboxes are listed.
+- [x] Regression tests: a new `tests/test_inbox.py::TestInbox::test_suggest_still_delivers_to_hidden_dead_registration` writes a dead, empty inbox `gone` and runs `suggest("gone", "Title", None, False, self.root)`; it succeeds and the suggestion file is in `inbox_path("gone")`. `tests/test_inbox.py::TestInbox::test_pull_replaces_stale_registration` and `make check` pass.
 
 ## Plan
 
@@ -36,6 +36,12 @@ Add an isolated property test for listing and filesystem immutability, plus deli
 ### 2026-12-01T22:59:36Z kind-teal-toad
 
 Before the fix, the new property failed for one gone owner with no other entries: registered_projects returned project-00 instead of an empty list.
+
+### 2026-12-01T23:09:54Z eager-yellow-zander
+
+Reviewed: Listing and direct delivery meet the requirements.
+1: pass - The property passed in make check; applying its test diff to the merge base and running pytest on test_registered_projects_hides_only_dead_inboxes failed with ['project-00'] != [] for a gone owner with no other entries.
+2: pass - make check passed (1533 tests), including test_suggest_still_delivers_to_hidden_dead_registration and test_pull_replaces_stale_registration.
 
 ## Summary
 
@@ -61,3 +67,5 @@ Dead empty registrations are omitted from project listings without modifying inb
 - 2026-12-01T22:59:36Z kind-teal-toad: changed notes
 - 2026-12-01T23:02:18Z kind-teal-toad: changed summary
 - 2026-12-01T23:04:26Z kind-teal-toad doing → review
+- 2026-12-01T23:09:54Z eager-yellow-zander: changed notes; ticked acceptance criteria
+- 2026-12-01T23:09:54Z eager-yellow-zander review → done
