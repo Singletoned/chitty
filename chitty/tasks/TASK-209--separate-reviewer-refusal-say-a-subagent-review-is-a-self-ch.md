@@ -27,6 +27,12 @@ Property test: none; the change is fixed message text.
 
 Add focused assertions to the existing independence test and verify they fail, then update only the refusal suffix. Run the specified regression tests, format and run make check before committing.
 
+## Notes
+
+### 2026-12-01T23:37:07Z brisk-pearl-gannet
+
+The added independence-message assertions failed before the fix: the refusal lacked subagent and still used the old suffix.
+
 ## History
 
 - 2026-11-06T13:43:46Z youthful-toad → backlog
@@ -46,3 +52,4 @@ Add focused assertions to the existing independence test and verify they fail, t
 - 2026-12-01T21:58:57Z human to-approve → todo
 - 2026-12-01T23:34:35Z brisk-pearl-gannet todo → doing
 - 2026-12-01T23:36:52Z brisk-pearl-gannet: wrote the plan
+- 2026-12-01T23:37:07Z brisk-pearl-gannet: changed notes
