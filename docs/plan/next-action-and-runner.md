@@ -183,7 +183,8 @@ On a pass, under the landing lock:
   branch and worktree. The exception is the work-mode non-zero `check` exit on
   a `doing` or `error` ticket described under "Before a review": the agent
   starts instead. Failures before a safe ticket handoff leave task state
-  unchanged and use `error_reporter` when configured.
+  unchanged. Both these failures and moves to `error` use `error_reporter` when
+  configured; its context includes the run `log` and a `log_tail` when available.
 - Without `chitty run`: rebase the branch onto `main` in its worktree, run the
   checks, then only fast-forward `main`.
 
