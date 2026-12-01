@@ -1,8 +1,9 @@
 ---
 title: Do not start a run on a ticket whose latest version is on another branch
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
+owner: plan-loop
 depends_on:
   - TASK-386
 created: 2026-11-19
@@ -26,3 +27,5 @@ Planner, 2026-11-19: held, not planned. The ticket-state migration (`TASK-378`, 
 - 2026-11-19T21:21:20Z sunny-white-dormouse: changed dependencies
 - 2026-11-30T20:30:38Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:06Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:43:07Z plan-loop: changed owner
+- 2026-12-01T23:43:07Z plan-loop to-plan → planning
