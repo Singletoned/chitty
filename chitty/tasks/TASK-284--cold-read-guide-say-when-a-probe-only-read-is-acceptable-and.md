@@ -1,6 +1,7 @@
 ---
 title: "Cold-read guide: say when a probe-only read is acceptable and give readers the mutant list"
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -26,3 +27,5 @@ Split 2026-11-11 into TASK-298 (implementing reads), TASK-299 (mutants in the co
 - 2026-11-11T16:08:28Z vivid-yellowhammer: changed notes
 - 2026-11-11T21:10:07Z vivid-yellow-raven: changed notes
 - 2026-12-01T16:40:38Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:32:03Z plan-loop: changed owner
+- 2026-12-01T22:32:03Z plan-loop to-plan → planning
