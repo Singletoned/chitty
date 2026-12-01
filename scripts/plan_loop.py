@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
 import yaml
+from markdown_it import MarkdownIt
 
 AGENT_COMMAND = (
     'claude --model opus --permission-mode bypassPermissions --disallowedTools "Bash(git push *)"'
@@ -25,6 +26,13 @@ AGENT_COMMAND = (
 REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
 OUTCOMES = {"ready", "questions", "drop"}
 WAITING_LIMIT = 10
+# CommonMark with raw HTML escaped: records are written by agents.
+MARKDOWN = MarkdownIt("commonmark", {"html": False})
+
+
+def markdown(text):
+    """Render an agent's Markdown record text as HTML."""
+    return MARKDOWN.render(text)
 
 
 def validate_record(data):
@@ -230,7 +238,7 @@ def render_page(records, tickets):
         ticket = tickets[task_id]
         path = "/tickets/" + quote(task_id, safe="")
         fields = "".join(
-            f"<p><strong>{label}:</strong> {escape(record[key])}</p>"
+            f"<h3>{label}</h3>{markdown(record[key])}"
             for label, key in [
                 ("Outcome", "outcome"),
                 ("Summary", "summary"),
@@ -239,7 +247,7 @@ def render_page(records, tickets):
             ]
         )
         questions = "".join(
-            f'<label>{escape(question)}<textarea name="answer-{i}" required></textarea></label>'
+            f'<label>{markdown(question)}<textarea name="answer-{i}" required></textarea></label>'
             for i, question in enumerate(record["questions"], 1)
         )
         answers = (
@@ -270,6 +278,8 @@ def render_page(records, tickets):
         "<title>Planning</title><style>"
         "body{font:1rem sans-serif;max-width:60rem;margin:auto;padding:1rem}"
         "article{border:1px solid #999;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}"
+        "h3{font-size:1rem;margin:1rem 0 .25rem}label{display:block;margin-top:1rem}"
+        "code{background:#eee;padding:0 .2em}"
         "textarea{display:block;width:100%;box-sizing:border-box}form{margin:.5rem 0}</style>"
         "</head><body><h1>Planning</h1>" + "".join(cards) + "</body></html>"
     )

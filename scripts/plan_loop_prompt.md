@@ -9,7 +9,10 @@ split-off tickets. Write this ticket's record to {record}; put split-off records
 beside it, named <ID>.yaml. Each record must contain `id`, `session`, `cwd`,
 `outcome`, `summary`, `changes`, `cold_read`, and `questions`. The summary is
 3–5 plain sentences; changes explains what changed from the original ticket and
-why; cold_read is one line; questions is a list of strings.
+why; cold_read is one line; questions is a list of strings, one per decision.
+All text fields are Markdown shown on a web page: use paragraphs and lists as
+you would in a terminal reply, written as YAML block scalars (`|`). Put each
+question's options on their own list items.
 
 Outcomes:
 - `ready`: move the ticket to `to-approve` and land the plan branch with `chitty land`.
