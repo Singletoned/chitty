@@ -3,6 +3,8 @@ title: Plot each test's utility against its run time
 status: to-plan
 labels:
   - epic:TASK-10152
+depends_on:
+  - TASK-10169
 created: 2026-12-01
 moved_from: TASK-ES3JF5
 ---
@@ -15,8 +17,13 @@ Data available on 2026-12-01: 356 JUnit reports in `.git/chitty/test-runs/` (`ma
 
 Questions to settle while planning: how to measure utility (candidates: failures caught on changed code, lines only this test covers via `coverage` dynamic contexts, coverage of code the person calls critical), and the output (a plot in `tmp/`).
 
+## Notes
+
+Person, 2026-12-01: measure utility as both (1) failures a test caught on changed code, using the working-tree hash from `TASK-10169`, and (2) lines only this test covers, from `coverage` dynamic contexts. Plot both against median time.
+
 ## History
 
 - 2026-12-01T15:09:37Z plan-loop → to-plan
 - 2026-12-01T15:09:45Z plan-loop: changed description
 - 2026-12-01T15:09:49Z plan-loop: renumbered from TASK-ES3JF5
+- 2026-12-01T15:16:51Z plan-loop: changed dependencies, notes
