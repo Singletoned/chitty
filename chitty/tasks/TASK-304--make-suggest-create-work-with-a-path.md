@@ -1,6 +1,6 @@
 ---
 title: Make suggest --create work with a path
-status: planning
+status: to-approve
 labels:
   - epic:TASK-635
   - quick-win
@@ -10,13 +10,26 @@ created: 2026-11-12
 
 ## Description
 
-`chitty suggest --create ~/.dotfiles "title"` fails with "Error: no Chitty configuration in /Users/singletoned/.dotfiles". In inbox.py suggest(), a PROJECT containing / is treated as a path and must already have Chitty config, so --create is ignored; --create only works with a bare name, which then registers the project with no path. Either let --create with a path register that path under its directory name (so a later `chitty init` there finds the inbox), or reject --create with a path and say to pass a name. The help says only "Create an inbox for a non-Chitty project", which suggests a path should work.
+`chitty suggest --create ~/.dotfiles "title"` fails with `no Chitty configuration in /Users/.../.dotfiles`. In `suggest()` in `src/chitty/inbox.py`, a `PROJECT` that looks like a path (`_is_project_path`) must already have Chitty configuration, so `--create` is ignored. `--create` only works with a bare name. The `--create` help in `src/chitty/cli.py` says "Create an inbox for a non-Chitty project", which suggests a path should work.
 
-Found 2026-11-12 while posting a suggestion to ~/.dotfiles from a Margay session.
+Change: when `PROJECT` is a path to an existing directory with no Chitty configuration (`config_source(target) is None` in `src/chitty/config.py`) and `--create` is given, register the inbox under the name `chitty init` would give that directory, `_default_project(target.resolve().name)` in `src/chitty/store.py` (resolve first so `.` and `..` get a real name), with the directory as its owner: `register_project(name, target)`. A later `chitty init` there (`init_repo`, which calls `register_project` near the end) derives the same name and registers the same directory, so `chitty inbox --pull` there finds the suggestion.
 
-## Notes
+Validate at the boundary:
 
-Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
+- A path that is not an existing directory fails with a `ChittyError` saying the path is not a directory, with or without `--create`, and creates no inbox.
+- A path with no configuration and no `--create` fails with `no Chitty configuration in <path>; use --create`. Raise these in `suggest()` by checking `config_source(target)` before `load_repo_config`; leave `load_repo_config` and its other callers alone.
+- `_default_project` and `register_project` keep their own errors (no derivable name; name owned by another live repository).
+
+Paths that already have Chitty configuration behave as now; `--create` makes no difference to them.
+
+Out of scope: `resolve_project` and `--withdraw` with a path, the MCP `suggest` tool (it calls the same `suggest()`, so it gains this for free), and guide wording.
+
+## Acceptance Criteria
+
+- [ ] Property test `tests/test_property_inbox.py::TestInboxProperties::test_create_with_path_registers_init_name` (Hypothesis): for generated directory names (printable ASCII except `/`, 1 to 40 characters, at least one letter or digit), `suggest(str(directory), ..., create=True, ...)` on a new, empty directory with no Chitty configuration returns a path whose parent is `inbox_path(_default_project(directory.resolve().name))`, and that inbox's `repo` file holds `directory.resolve()`. Different names can map to the same project name, so each example makes its own directory and then removes the suggestion file, the `repo` file and the inbox directory, as `test_resolve_and_list_project_names` does.
+- [ ] Test `tests/test_inbox.py::TestInbox::test_create_with_path_is_pulled_after_init`: in a new directory with `git init` run and no Chitty configuration, `suggest` with the path and `create=True`, then `init_repo(directory, False, None)`, then `pull` on `Repo(directory, load_repo_config(directory))` returns one task ID, and that task's title is the suggestion title. Test `tests/test_inbox.py::TestInbox::test_create_with_dot_uses_directory_name`: with the process working directory changed to a fresh directory with no configuration, `suggest(".", ..., create=True, ...)` returns a path whose parent is `inbox_path(_default_project(directory.name))`.
+- [ ] Test `tests/test_inbox.py::TestInbox::test_path_errors_without_config_or_directory`: an existing directory with no configuration and `create=False` raises `ChittyError` matching `no Chitty configuration in .*; use --create`; a missing path and a path to a file each raise `ChittyError` matching `is not a directory` for both `create` values; none of these calls adds a name to `registered_projects()`.
+- [ ] Regression tests: `tests/test_inbox.py::TestInbox::test_path_resolves_project_config`, `tests/test_inbox.py::TestInbox::test_unknown_project_lists_known_names_and_create` and `tests/test_inbox.py::TestInbox::test_create_writes_atomic_suggestion_with_origin` pass.
 
 ## History
 
@@ -27,3 +40,12 @@ Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
 - 2026-12-01T16:40:44Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T22:54:41Z plan-loop: changed owner
 - 2026-12-01T22:54:41Z plan-loop to-plan → planning
+- 2026-12-01T22:55:38Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-01T22:55:38Z plan-loop planning → cold-read
+- 2026-12-01T22:56:35Z plan-loop cold-read → planning
+- 2026-12-01T22:56:37Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T22:56:46Z plan-loop: changed acceptance criteria
+- 2026-12-01T22:56:46Z plan-loop planning → cold-read
+- 2026-12-01T22:57:49Z plan-loop cold-read → planning
+- 2026-12-01T22:57:52Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T22:57:55Z plan-loop planning → to-approve
