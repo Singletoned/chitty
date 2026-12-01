@@ -1,6 +1,6 @@
 ---
 title: Test timings summary script for the retro
-status: review
+status: done
 labels:
   - epic:TASK-10152
 priority: next
@@ -38,9 +38,9 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 
 ## Acceptance Criteria
 
-- [ ] Running `python3 scripts/test_timings.py` in this worktree exits 0 and prints a `check` tier heading followed by at least one slow-test line; `docs/plan/pipeline-and-feedback.md` and `scripts/README.md` name the script
-- [ ] Property tests with Hypothesis in `tests/test_test_timings.py::TestSummarise`, over generated runs (tiers, times, commits, test IDs, seconds, outcomes): each tier's `slowest` has at most `SLOWEST_TESTS` entries, sorted by `median` descending, each `median` equal to `statistics.median` of that test's non-skipped seconds in the tier, and no unlisted test has a larger median than the last listed; each `recent_median` equals the median over the tier's newest `RECENT_RUNS` runs, or `None`; a `(test, commit)` pair is in `pass_and_fail` if and only if that test has both a `passed` and a `failed` result at that commit; shuffling the input runs gives the same `Summary`
-- [ ] `tests/test_test_timings.py::TestScript`: in a temporary Git repository with two reports in `.git/chitty/test-runs/` at one commit, where one test passes in one and fails in the other, running the script exits 0 and prints that test under the pass-and-fail list and the slowest test under its tier; adding a file named `notes.xml` makes it exit non-zero with `notes.xml` in the error
+- [x] Running `python3 scripts/test_timings.py` in this worktree exits 0 and prints a `check` tier heading followed by at least one slow-test line; `docs/plan/pipeline-and-feedback.md` and `scripts/README.md` name the script
+- [x] Property tests with Hypothesis in `tests/test_test_timings.py::TestSummarise`, over generated runs (tiers, times, commits, test IDs, seconds, outcomes): each tier's `slowest` has at most `SLOWEST_TESTS` entries, sorted by `median` descending, each `median` equal to `statistics.median` of that test's non-skipped seconds in the tier, and no unlisted test has a larger median than the last listed; each `recent_median` equals the median over the tier's newest `RECENT_RUNS` runs, or `None`; a `(test, commit)` pair is in `pass_and_fail` if and only if that test has both a `passed` and a `failed` result at that commit; shuffling the input runs gives the same `Summary`
+- [x] `tests/test_test_timings.py::TestScript`: in a temporary Git repository with two reports in `.git/chitty/test-runs/` at one commit, where one test passes in one and fails in the other, running the script exits 0 and prints that test under the pass-and-fail list and the slowest test under its tier; adding a file named `notes.xml` makes it exit non-zero with `notes.xml` in the error
 
 ## Plan
 
@@ -51,6 +51,13 @@ Implement a read-only standard-library report parser and pure summary, with dete
 ### 2026-12-01T21:07:00Z calm-hazel-crane
 
 Decided: runs tied on time and commit at the recent-run cutoff -> order by their results as a deterministic tiebreaker, because reports can share those fields and the summary must be invariant to input order.
+
+### 2026-12-01T21:18:45Z daring-teal-puffin
+
+Reviewed: implementation and complete diff checked; make check passed (1524 tests).
+1: pass - python3 scripts/test_timings.py prints the check tier and slow tests; both documents name the script.
+2: pass - TestSummarise property test passes in make check; on the merge base, copying the new test and running pytest -q tests/test_test_timings.py fails collection with FileNotFoundError for scripts/test_timings.py.
+3: pass - TestScript passes in make check, including the two reports and invalid filename; the same merge-base test command fails collection because the script does not exist.
 
 ## Summary
 
@@ -81,3 +88,5 @@ Added a read-only JUnit timing and pass-and-fail summary with boundary validatio
 - 2026-12-01T21:07:00Z calm-hazel-crane: changed notes; wrote the plan
 - 2026-12-01T21:10:43Z calm-hazel-crane: changed summary
 - 2026-12-01T21:12:54Z calm-hazel-crane doing → review
+- 2026-12-01T21:18:45Z daring-teal-puffin: changed notes; ticked acceptance criteria
+- 2026-12-01T21:18:45Z daring-teal-puffin review → done
