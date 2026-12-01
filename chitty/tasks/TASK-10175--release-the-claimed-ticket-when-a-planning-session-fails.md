@@ -36,6 +36,12 @@ Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_
 
 Add fake-agent failure scenarios and prove the new tests fail, then release only untouched failed sessions and report safe resume commands for retained work. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+### 2026-12-01T20:51:10Z friendly-zinc-urchin
+
+Before the fix, both new tests failed: the clean case produced a traceback and all three retained-work subtests lacked a resume command. Decided: quiet Git worktree creation -> use git worktree add -q, because its progress message otherwise violates the single stderr line requirement.
+
 ## History
 
 - 2026-12-01T17:43:23Z vivid-khaki-otter → to-plan
@@ -50,3 +56,4 @@ Add fake-agent failure scenarios and prove the new tests fail, then release only
 - 2026-12-01T20:01:58Z human to-approve → todo
 - 2026-12-01T20:48:20Z friendly-zinc-urchin todo → doing
 - 2026-12-01T20:50:34Z friendly-zinc-urchin: wrote the plan
+- 2026-12-01T20:51:10Z friendly-zinc-urchin: changed notes
