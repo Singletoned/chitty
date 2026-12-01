@@ -1,6 +1,6 @@
 ---
 title: Release the claimed ticket when a planning session fails
-status: doing
+status: review
 labels:
   - epic:plan-loop
   - bug
@@ -62,3 +62,4 @@ Failed planning sessions release untouched claims after removing their worktree 
 - 2026-12-01T20:50:34Z friendly-zinc-urchin: wrote the plan
 - 2026-12-01T20:51:10Z friendly-zinc-urchin: changed notes
 - 2026-12-01T20:53:45Z friendly-zinc-urchin: changed summary
+- 2026-12-01T20:55:52Z friendly-zinc-urchin doing → review
