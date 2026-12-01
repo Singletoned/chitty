@@ -30,6 +30,12 @@ Regression tests: the rest of `tests/test_init_workflow.py` passes unchanged.
 
 Add regression examples and commented-header generation, confirm both requested tests fail, then centralize section boundaries and run formatting and checks.
 
+## Notes
+
+### 2026-12-01T20:32:25Z rosy-hazel-falcon
+
+Decided: upgrade_config and standard_layout also locate the header -> update both, because the dependency added two more header matches and the requested property otherwise still crashes.
+
 ## History
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
@@ -47,3 +53,4 @@ Add regression examples and commented-header generation, confirm both requested 
 - 2026-12-01T20:01:24Z human to-approve → todo
 - 2026-12-01T20:29:54Z rosy-hazel-falcon todo → doing
 - 2026-12-01T20:32:14Z rosy-hazel-falcon: wrote the plan
+- 2026-12-01T20:32:25Z rosy-hazel-falcon: changed notes
