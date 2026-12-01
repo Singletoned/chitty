@@ -43,6 +43,24 @@ LINE = st.one_of(
     ),
 )
 BODY = st.lists(LINE, max_size=8).map("\n".join)
+NOTE_ACTOR = st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12)
+NOTE_LINE = st.text(alphabet="abcXYZ0123 é:-*`~|", min_size=1, max_size=30).filter(
+    lambda text: (
+        bool(text.strip()) and not text.startswith(("```", "~~~")) and bool(text.strip(" -"))
+    )
+)
+NOTE_TEXT = st.lists(NOTE_LINE, min_size=1, max_size=4).map("\n".join)
+REFERENCE_LINE = st.builds(
+    lambda indent, actor: f"{' ' * indent}### 2026-11-01T14:32:05Z {actor}",
+    st.integers(min_value=0, max_value=3),
+    NOTE_ACTOR,
+)
+EMBEDDED_REFERENCE = st.builds(
+    lambda before, heading, after: f"{before}\n{heading}\n{after}",
+    NOTE_LINE,
+    REFERENCE_LINE,
+    NOTE_LINE,
+)
 
 
 def base_task() -> Task:
@@ -66,19 +84,8 @@ class TestSectionProperty(unittest.TestCase):
         st.lists(
             st.tuples(
                 st.integers(min_value=0, max_value=2),
-                st.sampled_from(("alice", "bob")),
-                st.lists(
-                    st.sampled_from(
-                        (
-                            "alpha",
-                            "beta",
-                            "### 2026-11-01T14:32:05Z fake",
-                            "   ### 2026-11-01T14:32:05Z fake",
-                        )
-                    ),
-                    min_size=1,
-                    max_size=3,
-                ),
+                st.one_of(st.sampled_from(("alice", "bob")), NOTE_ACTOR),
+                st.lists(st.one_of(NOTE_TEXT, EMBEDDED_REFERENCE), min_size=1, max_size=3),
             ),
             max_size=20,
         )
@@ -94,7 +101,7 @@ class TestSectionProperty(unittest.TestCase):
             when = base + timedelta(seconds=seconds, microseconds=500)
             ref = f"{when.strftime('%Y-%m-%dT%H:%M:%SZ')} {actor}"
             before = task.render()
-            invalid = any("### 2026-11-01T14:32:05Z fake" in text for text in texts)
+            invalid = any("### 2026-11-01T14:32:05Z " in text for text in texts)
             if invalid or (ref in refs and ref != refs[-1]):
                 with self.assertRaises(TaskError):
                     task.with_stamped_note(texts, when, actor)
