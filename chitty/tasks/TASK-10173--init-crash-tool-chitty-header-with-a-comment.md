@@ -36,6 +36,10 @@ Add regression examples and commented-header generation, confirm both requested 
 
 Decided: upgrade_config and standard_layout also locate the header -> update both, because the dependency added two more header matches and the requested property otherwise still crashes.
 
+### 2026-12-01T20:32:41Z rosy-hazel-falcon
+
+Before fix, both requested regression tests fail with AssertionError in _add_missing_settings (pytest, 2 failed).
+
 ## History
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
@@ -54,3 +58,4 @@ Decided: upgrade_config and standard_layout also locate the header -> update bot
 - 2026-12-01T20:29:54Z rosy-hazel-falcon todo → doing
 - 2026-12-01T20:32:14Z rosy-hazel-falcon: wrote the plan
 - 2026-12-01T20:32:25Z rosy-hazel-falcon: changed notes
+- 2026-12-01T20:32:41Z rosy-hazel-falcon: changed notes
