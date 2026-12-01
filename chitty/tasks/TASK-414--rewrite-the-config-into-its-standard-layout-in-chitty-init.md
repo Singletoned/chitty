@@ -60,6 +60,10 @@ Review failed (tests): The layout property does not exercise valid CRLF input, a
 2: pass - `make check` passed; in a temporary worktree replacing `standard_layout` with `return text`, `test_init_restores_shuffled_fresh_config` failed with a reordered config.
 3: pass - `make check` passed all 1500 tests, including `test_upgrade_keeps_old_config`; `upgrade_config` calls `standard_layout` as its last step.
 
+### 2026-12-01T17:28:04Z jolly-fawn-eel
+
+The extended layout property failed before the fix on a CRLF pyproject header and passes afterward. Decided: CRLF section separators use CRLF -> preserve the input line-ending style, because layout should not introduce mixed line endings.
+
 ## Summary
 
 Standardized fresh and upgraded configuration settings, preserving TOML entries, comments and surrounding tables. Added property and init regression coverage; the shuffled-config test fails without the layout step. make check passed (1500 tests).
@@ -104,3 +108,4 @@ Standardized fresh and upgraded configuration settings, preserving TOML entries,
 - 2026-12-01T17:24:17Z jolly-indigo-newt: changed acceptance criteria, notes
 - 2026-12-01T17:24:17Z jolly-indigo-newt review → doing
 - 2026-12-01T17:27:32Z jolly-fawn-eel: wrote the plan
+- 2026-12-01T17:28:04Z jolly-fawn-eel: changed notes
