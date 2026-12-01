@@ -1,6 +1,6 @@
 ---
 title: Show `🔗 waits on` in `chitty show` for unfinished dependencies
-status: doing
+status: review
 priority: first
 created: 2026-11-01
 ---
@@ -70,3 +70,4 @@ CLI and MCP show now expose the existing dependency marker; focused tests cover 
 - 2026-12-01T15:20:49Z honest-ochre-falcon: changed notes
 - 2026-12-01T15:23:28Z honest-ochre-falcon: changed notes
 - 2026-12-01T15:25:27Z honest-ochre-falcon: changed summary; ticked acceptance criteria
+- 2026-12-01T15:27:25Z honest-ochre-falcon doing → review
