@@ -48,6 +48,16 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 
 Select plain output when stdout is not a terminal, using a pure formatter and preserving warning behavior; retain terminal and JSON output. Add property and marker coverage, run existing decorated tests under a terminal patch, update the design notes, and verify the full suite.
 
+## Notes
+
+### 2026-12-01T22:22:32Z witty-fawn-dormouse
+
+Before the fix, both plain-list tests failed against decorated output; the generated done and dropped fixtures needed direct status setup because the CLI restricts creating those statuses. The full suite also identified two additional decorated-output assumptions, now updated.
+
+## Summary
+
+Piped lists now group full titles and plain fields by status; terminal and JSON formats remain unchanged. Added property and marker coverage, updated existing terminal and subprocess tests, and updated the CLI and config design notes. make check passed (1527 tests).
+
 ## History
 
 - 2026-11-13T19:52:04Z zesty-umber-puffin → backlog
@@ -70,3 +80,4 @@ Select plain output when stdout is not a terminal, using a pure formatter and pr
 - 2026-12-01T20:02:54Z human to-approve → todo
 - 2026-12-01T22:13:27Z witty-fawn-dormouse todo → doing
 - 2026-12-01T22:15:55Z witty-fawn-dormouse: wrote the plan
+- 2026-12-01T22:22:32Z witty-fawn-dormouse: changed notes, summary
