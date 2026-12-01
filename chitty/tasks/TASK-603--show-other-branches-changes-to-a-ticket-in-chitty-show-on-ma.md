@@ -31,9 +31,9 @@ Out of scope: `chitty list` (TASK-10165); which copy `show`, `next` and `run` ch
 
 ## Acceptance Criteria
 
-- [ ] Tests in `tests/test_show_branch_changes.py`, class `ShowBranchChanges`, on `main` with branches `plan/x` (sets `TASK-1` to `todo`), `plan/y` (deletes `TASK-1`), `behind` (split before `main` last edited `TASK-1`, then one commit of its own that leaves `TASK-1` alone) and an orphan branch: `test_text` (`chitty show TASK-1` prints `changed on plan/x: todo` and `changed on plan/y: deleted`, nothing for `behind` or the orphan), `test_json_and_mcp` (both give the same `changed_on`), `test_off_main` (from a worktree on `plan/x`, no `changed on` lines). They fail before the change
-- [ ] A Hypothesis property test `ShowBranchChanges.test_branch_changes_property` (`max_examples=10`: each example builds a repository): on a `main` history with at least two edits to `TASK-1`, draw branches that each split from a drawn `main` commit and add one commit that sets `TASK-1` to a drawn status, deletes it, or leaves it. `Repo.branch_changes` returns exactly the branches whose own commit set or deleted `TASK-1` and whose copy now differs from the current `main` copy, with the matching status, sorted by name
-- [ ] `make check` passes. Regression tests: `tests/test_ticket_placement_reads.py`, `tests/test_show_authoritative_children.py`, `tests/test_list_performance.py`
+- [x] Tests in `tests/test_show_branch_changes.py`, class `ShowBranchChanges`, on `main` with branches `plan/x` (sets `TASK-1` to `todo`), `plan/y` (deletes `TASK-1`), `behind` (split before `main` last edited `TASK-1`, then one commit of its own that leaves `TASK-1` alone) and an orphan branch: `test_text` (`chitty show TASK-1` prints `changed on plan/x: todo` and `changed on plan/y: deleted`, nothing for `behind` or the orphan), `test_json_and_mcp` (both give the same `changed_on`), `test_off_main` (from a worktree on `plan/x`, no `changed on` lines). They fail before the change
+- [x] A Hypothesis property test `ShowBranchChanges.test_branch_changes_property` (`max_examples=10`: each example builds a repository): on a `main` history with at least two edits to `TASK-1`, draw branches that each split from a drawn `main` commit and add one commit that sets `TASK-1` to a drawn status, deletes it, or leaves it. `Repo.branch_changes` returns exactly the branches whose own commit set or deleted `TASK-1` and whose copy now differs from the current `main` copy, with the matching status, sorted by name
+- [x] `make check` passes. Regression tests: `tests/test_ticket_placement_reads.py`, `tests/test_show_authoritative_children.py`, `tests/test_list_performance.py`
 
 ## Plan
 
@@ -48,6 +48,10 @@ Decided: parse changed copies only when their ticket is requested -> retain batc
 ### 2026-12-01T17:48:59Z golden-white-heron
 
 Decided: property example count -> examples(50), which runs 10 under make check, because the repository requires profile-scaled Hypothesis counts. Full check exposed two existing JSON comparisons needing the new field and the example-count convention; adjusted those tests.
+
+## Summary
+
+Show unmerged branch ticket changes on main in text, JSON and MCP, using a cached batched Git index. Added history property, remote twin, unusual path and worktree tests; make check passes (1506 tests). Example tests failed before the implementation.
 
 ## History
 
@@ -81,3 +85,4 @@ Decided: property example count -> examples(50), which runs 10 under make check,
 - 2026-12-01T17:43:11Z golden-white-heron: wrote the plan
 - 2026-12-01T17:45:44Z golden-white-heron: changed notes
 - 2026-12-01T17:48:59Z golden-white-heron: changed notes
+- 2026-12-01T17:51:46Z golden-white-heron: changed summary; ticked acceptance criteria
