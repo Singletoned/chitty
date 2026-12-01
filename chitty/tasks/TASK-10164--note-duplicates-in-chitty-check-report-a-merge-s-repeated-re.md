@@ -19,7 +19,7 @@ Out of scope: `chitty fix` repairs nothing here; a person chooses which note to 
 
 ## Acceptance Criteria
 
-- [ ] A test in `tests/test_check.py` (`TestCheck`) writes a ticket file directly (as `test_reports_every_problem` does, since `chitty edit` refuses duplicates) whose Notes hold two `### 2026-11-01T14:32:05Z peach-fox` headings, and shows `chitty check` reports an error whose message contains `2026-11-01T14:32:05Z peach-fox`.
+- [x] A test in `tests/test_check.py` (`TestCheck`) writes a ticket file directly (as `test_reports_every_problem` does, since `chitty edit` refuses duplicates) whose Notes hold two `### 2026-11-01T14:32:05Z peach-fox` headings, and shows `chitty check` reports an error whose message contains `2026-11-01T14:32:05Z peach-fox`.
 
 ## Plan
 
@@ -30,6 +30,10 @@ Count note references during per-task validation and report each repeated refere
 ### 2026-12-01T18:39:50Z able-yellow-toad
 
 The duplicate-note test fails before the fix: check returns zero problems instead of one.
+
+## Summary
+
+Checks report each repeated note reference once as an error; fix leaves notes unchanged. The new test failed before the change and passes afterward. make check passed.
 
 ## History
 
@@ -44,3 +48,4 @@ The duplicate-note test fails before the fix: check returns zero problems instea
 - 2026-12-01T18:37:16Z able-yellow-toad todo → doing
 - 2026-12-01T18:39:38Z able-yellow-toad: wrote the plan
 - 2026-12-01T18:39:50Z able-yellow-toad: changed notes
+- 2026-12-01T18:42:09Z able-yellow-toad: changed summary; ticked acceptance criteria
