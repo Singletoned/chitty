@@ -1,9 +1,10 @@
 ---
 title: Prefix each note with its time and actor
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10150
 priority: next
+owner: plan-loop
 depends_on:
   - TASK-55
 created: 2026-11-01
@@ -24,3 +25,5 @@ With the human (2026-11-01): a note's reference is its timestamp plus actor, for
 - 2026-11-30T20:41:03Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:31Z sunny-bronze-yellowhammer: changed priority
 - 2026-12-01T14:20:04Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T14:28:46Z plan-loop: changed owner
+- 2026-12-01T14:28:46Z plan-loop to-plan → planning
