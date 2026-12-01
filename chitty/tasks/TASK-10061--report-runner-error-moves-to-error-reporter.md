@@ -31,6 +31,10 @@ No property test: these are a few fixed failure paths around subprocesses, each 
 - [ ] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_setup_failure_reports_check_log_tail`: a `doing` ticket whose `setup` prints `SETUP_MARKER` and exits 9 (as in `test_setup_failure_output_goes_to_the_log`) gives the reporter a message starting `TASK-1 moved to error (setup):` and a context whose `log_tail` contains `SETUP_MARKER`.
 - [ ] Regression tests: the other tests in `tests/test_run_error_reporter.py` pass unchanged, so errors that escape `run()` are still reported once and empty queues are not reported.
 
+## Plan
+
+Add failing reporter coverage for agent and setup failures, then thread run context through ticket error paths and attach the appropriate log tail. Update runner documentation, run formatting and checks, and hand off for review.
+
 ## History
 
 - 2026-11-27T08:48:56Z mellow-amber-wren → backlog
@@ -59,3 +63,4 @@ No property test: these are a few fixed failure paths around subprocesses, each 
 - 2026-12-01T16:25:10Z human: changed owner
 - 2026-12-01T16:25:10Z human to-approve → todo
 - 2026-12-01T16:25:46Z calm-white-dormouse todo → doing
+- 2026-12-01T16:28:00Z calm-white-dormouse: wrote the plan
