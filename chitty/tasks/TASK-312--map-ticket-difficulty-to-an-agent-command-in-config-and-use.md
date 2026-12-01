@@ -1,8 +1,9 @@
 ---
 title: Map ticket difficulty to an agent command in config, and use it in `chitty run`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-308
+owner: plan-loop
 depends_on:
   - TASK-311
 created: 2026-11-12
@@ -19,3 +20,5 @@ created: 2026-11-12
 - 2026-11-12T21:44:05Z kind-yellow-vole → backlog
 - 2026-11-12T22:13:16Z kind-yellow-vole: changed description
 - 2026-12-01T16:40:51Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:04:51Z plan-loop: changed owner
+- 2026-12-01T23:04:51Z plan-loop to-plan → planning
