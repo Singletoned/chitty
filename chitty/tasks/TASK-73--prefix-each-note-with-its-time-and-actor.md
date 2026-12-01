@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10150
 priority: next
@@ -12,11 +12,26 @@ created: 2026-11-01
 
 ## Description
 
-Notes are append-only but undated, so a reader cannot tell when a note was written or what order events happened in across a long ticket, and a note cannot be cited from elsewhere (for example from a `blocked_by` reason). `--note` should add the timestamp itself (Chitty does the work, not the agent), giving each note a stable, merge-safe reference. Decide the format (for example a `### 2026-11-01 14:32Z` heading per note, which also delimits multi-paragraph notes) and whether it later carries the actor (TASK-57). Existing notes stay as they are.
+Notes have no date or author, so readers cannot order them or cite one. Chitty should stamp each note itself.
 
-## Notes
+Each `chitty edit`, `chitty note` or `chitty add` call that adds notes (CLI, MCP, runner and inbox all reach `Edit.apply` or `Store.create` in `src/chitty/store.py`) appends one entry to `## Notes`: a line `### <timestamp> <actor>`, a blank line, then the call's notes in order, separated by blank lines. The heading text is the note's reference, for example `2026-11-01T14:32:05Z peach-fox` (UTC to the second, as `Task.with_history` formats it).
 
-With the human (2026-11-01): a note's reference is its timestamp plus actor, for example `2026-11-01 14:32:05Z peach-fox`. Two branches can only collide if the same session writes two notes in the same second, and one session works one branch at a time. Chitty should still refuse a duplicate reference within a ticket when writing, and `chitty check` should report duplicates left by a merge.
+Use one time and actor per call: `_edit_stored` computes `when` and the actor before `edit.apply`, passes both to it, and reuses that `when` for the History entry (today `now` is set after `apply`). `Store.create` reuses the time it gives `with_history`.
+
+A note heading is a line `HEADING_RE` (`src/chitty/model.py`) matches as level 3 (0–3 leading spaces) whose text is `<timestamp> <actor>`, the actor being the non-empty rest of the line. One function decides this for both uses below.
+
+Add in `src/chitty/model.py` `Task.note_references()` (heading texts in Notes, in file order) and `Task.with_stamped_note(texts, when, actor)`, with these rules:
+- A reference equal to the last reference joins that entry, with no new heading.
+- A reference equal to an earlier one is refused with an error naming it.
+- Note text containing a note-heading line is refused.
+
+Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope: imported notes, `--set-notes` (written verbatim), existing notes, and reporting merge duplicates (`TASK-10164`). Update the `--note` line in `docs/plan/task-file.md` and tests asserting exact Notes text, such as `tests/test_cli.py` `test_edit_appends_repeated_notes_in_order` and `tests/test_model.py` `test_append_note`.
+
+## Acceptance Criteria
+
+- [ ] A Hypothesis property test in `tests/test_property_sections.py` calls `Task.with_stamped_note` directly over any sequence of writes (varying note text, notes per write, actor, and non-decreasing times including repeats within a second). Each outcome matches the rule: refused if the text has a note-heading line or the reference equals an earlier reference that is not the last; joined if it equals the last; otherwise a new heading. A refusal leaves the task unchanged. Afterwards the task parses back, `note_references()` has no duplicates and is in write order, and each accepted text appears under the heading for its reference.
+- [ ] A CLI test in `tests/test_cli.py` shows `chitty edit <ID> --note a --note b` writes one `### <timestamp> <actor>` heading followed by `a` and `b`, with the same timestamp and actor as that edit's History line, and that `--set-notes` text is written without a heading.
+- [ ] A test in `tests/test_model.py` shows note text containing a line `### 2026-11-01T14:32:05Z fake`, or the same line indented by three spaces, is refused with an error and the task is unchanged.
 
 ## History
 
@@ -27,3 +42,17 @@ With the human (2026-11-01): a note's reference is its timestamp plus actor, for
 - 2026-12-01T14:20:04Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T14:28:46Z plan-loop: changed owner
 - 2026-12-01T14:28:46Z plan-loop to-plan → planning
+- 2026-12-01T14:30:09Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-01T14:30:09Z plan-loop planning → cold-read
+- 2026-12-01T14:30:33Z plan-loop: changed description
+- 2026-12-01T14:31:41Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T14:31:46Z plan-loop: changed acceptance criteria
+- 2026-12-01T14:31:53Z plan-loop: changed acceptance criteria
+- 2026-12-01T14:31:59Z plan-loop cold-read → planning
+- 2026-12-01T14:32:02Z plan-loop planning → cold-read
+- 2026-12-01T14:33:05Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T14:33:05Z plan-loop cold-read → planning
+- 2026-12-01T14:33:08Z plan-loop planning → to-approve
+- 2026-12-01T14:33:18Z plan-loop: changed description
+- 2026-12-01T14:33:18Z plan-loop to-approve → planning
+- 2026-12-01T14:33:19Z plan-loop planning → to-approve
