@@ -1,6 +1,6 @@
 ---
 title: Pure `upgrade_config` for `chitty init`, with an upgrade property
-status: doing
+status: review
 priority: first
 created: 2026-12-01
 moved_from: TASK-PVKFYS
@@ -57,3 +57,4 @@ Extracted pure config upgrades and added reusable Hypothesis coverage for preser
 - 2026-12-01T16:46:42Z rosy-teal-kestrel: wrote the plan
 - 2026-12-01T16:47:37Z rosy-teal-kestrel: changed notes
 - 2026-12-01T16:52:26Z rosy-teal-kestrel: changed summary
+- 2026-12-01T16:54:29Z rosy-teal-kestrel doing → review
