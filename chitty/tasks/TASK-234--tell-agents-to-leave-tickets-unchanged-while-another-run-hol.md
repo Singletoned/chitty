@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: doing
+status: review
 labels:
   - guide
   - untestable
@@ -49,3 +49,4 @@ Updated the work and review guides to leave tickets unchanged when another run h
 - 2026-12-01T21:21:57Z youthful-white-ibis todo → doing
 - 2026-12-01T21:24:10Z youthful-white-ibis: wrote the plan
 - 2026-12-01T21:26:43Z youthful-white-ibis: changed summary
+- 2026-12-01T21:28:59Z youthful-white-ibis doing → review
