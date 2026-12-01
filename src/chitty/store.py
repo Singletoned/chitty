@@ -2258,17 +2258,19 @@ def _default_project(directory_name: str) -> str:
     return project
 
 
-def add_runner_workflow(text: str, recorded_version: str | None, pyproject: bool) -> str:
+def _chitty_section(text: str, pyproject: bool) -> tuple[int, int]:
+    start = 0
     if pyproject:
-        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*$", text)
+        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*(?:#[^\r\n]*)?\r?$", text)
         if header is None:
-            return text
-        following = re.search(r"(?m)^\[", text[header.end() :])
-        end = header.end() + following.start() if following else len(text)
+            raise ChittyError("init needs a [tool.chitty] table header")
         start = header.end()
-    else:
-        following = re.search(r"(?m)^\[", text)
-        start, end = 0, following.start() if following else len(text)
+    following = re.search(r"(?m)^\[", text[start:])
+    return start, start + following.start() if following else len(text)
+
+
+def add_runner_workflow(text: str, recorded_version: str | None, pyproject: bool) -> str:
+    start, end = _chitty_section(text, pyproject)
     section = text[start:end]
     if re.search(r"(?m)^[ \t]*workflow[ \t]*=", section):
         return text
@@ -2287,16 +2289,8 @@ def add_runner_workflow(text: str, recorded_version: str | None, pyproject: bool
 def _add_missing_settings(
     text: str, settings: Mapping[str, object], pyproject: bool, project: str, *, workflow: str
 ) -> str:
-    if pyproject:
-        match = re.search(r"(?m)^\[tool\.chitty\]\s*$", text)
-        assert match is not None
-        following = re.search(r"(?m)^\[", text[match.end() :])
-        position = match.end() + following.start() if following else len(text)
-        section = text[match.end() : position]
-    else:
-        following = re.search(r"(?m)^\[", text)
-        position = following.start() if following else len(text)
-        section = text[:position]
+    start, position = _chitty_section(text, pyproject)
+    section = text[start:position]
     additions = [
         value
         for key, value in (
@@ -2393,9 +2387,9 @@ def _add_missing_human_review(text: str, config: RepoConfig, pyproject: bool) ->
 def standard_layout(text: str, pyproject: bool) -> str:
     """Order top-level settings without changing entries or surrounding tables."""
     if pyproject:
-        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*\r?\n", text)
-        assert header is not None
-        start = header.end()
+        start, _ = _chitty_section(text, True)
+        if text[start:start + 1] == "\n":
+            start += 1
     else:
         start = 0
     lines = text[start:].splitlines(keepends=True)
@@ -2472,14 +2466,7 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
         updated = _add_missing_agent_commands_table(updated, settings, pyproject)
     updated = _add_missing_human_review(updated, config, pyproject)
     updated = _add_missing_backlog_context(updated, config, pyproject)
-    if pyproject:
-        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*$", updated)
-        assert header is not None
-        start = header.end()
-    else:
-        start = 0
-    following = re.search(r"(?m)^\[", updated[start:])
-    end = start + following.start() if following else len(updated)
+    start, end = _chitty_section(updated, pyproject)
     section = re.sub(
         r'''(?m)^([ \t]*chitty_version[ \t]*=[ \t]*)["'][^"']*["'](?=[ \t]*(?:#.*)?$)''',
         rf'\g<1>"{CHITTY_VERSION}"',
@@ -2493,12 +2480,9 @@ def _set_autocommit(text: str, pyproject: bool) -> str:
     pattern = r"(?m)^(autocommit\s*=\s*)false(?=\s*(?:#.*)?$)"
     if not pyproject:
         return re.sub(pattern, r"\g<1>true", text)
-    match = re.search(r"(?m)^\[tool\.chitty\]\s*$", text)
-    assert match is not None
-    following = re.search(r"(?m)^\[", text[match.end() :])
-    end = match.end() + following.start() if following else len(text)
-    section = text[match.end() : end]
-    return text[: match.end()] + re.sub(pattern, r"\g<1>true", section) + text[end:]
+    start, end = _chitty_section(text, True)
+    section = text[start:end]
+    return text[:start] + re.sub(pattern, r"\g<1>true", section) + text[end:]
 
 
 def _add_worktrees_to_gitignore(path: Path) -> bool:

@@ -49,7 +49,8 @@ def valid_configs(draw):
     if draw(st.booleans()):
         sections.append(f'[{prefix}agent_commands]\ncustom = "agent {{prompt}}"')
     if pyproject:
-        text = '[other]\nvalue = "before"\n\n[tool.chitty]\n' + "\n".join(lines)
+        comment = draw(st.sampled_from(["", "# comment", " # comment", "\t# comment"]))
+        text = f'[other]\nvalue = "before"\n\n[tool.chitty]{comment}\n' + "\n".join(lines)
         text += "\n\n" + "\n\n".join(sections) + '\n\n[after]\nvalue = "after"'
     else:
         text = "\n".join(lines) + "\n\n" + "\n\n".join(sections)

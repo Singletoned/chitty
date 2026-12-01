@@ -15,7 +15,7 @@ class TestStandardLayout(RepoTestCase):
     @given(valid_configs(), st.sampled_from(["work_model", "archive", "setup"]), st.booleans())
     def test_layout_keeps_config(self, case, commented_key, crlf):
         text, pyproject = case
-        start = text.index("[tool.chitty]\n") + len("[tool.chitty]\n") if pyproject else 0
+        start = text.index("\n", text.index("[tool.chitty]")) + 1 if pyproject else 0
         text = (
             text[:start]
             + f'# note\n# {commented_key} = "example"\n\n'
@@ -24,7 +24,7 @@ class TestStandardLayout(RepoTestCase):
         )
         if crlf:
             text = text.replace("\n", "\r\n")
-            start = text.index("[tool.chitty]\r\n") + len("[tool.chitty]\r\n") if pyproject else 0
+            start = text.index("\n", text.index("[tool.chitty]")) + 1 if pyproject else 0
         boundary = text.index("[tool.chitty.contexts." if pyproject else "[contexts.", start)
         before, after = text[:start], text[boundary:]
         result = standard_layout(text, pyproject)
