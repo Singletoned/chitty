@@ -1,6 +1,6 @@
 """Cross-file validation: every file parses, IDs are unique, references resolve."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -279,6 +279,9 @@ def check(
                     if priority is not None and priority not in repo.config.priority_names:
                         problems.append(Problem(path, f"priority {priority!r} is not configured"))
                     problems += _markdown_warnings(path, task)
+                    for reference, count in Counter(task.note_references()).items():
+                        if count > 1:
+                            problems.append(Problem(path, f"duplicate note reference: {reference}"))
                     if (
                         task.frontmatter.status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
                         and len(task.criteria) > MAX_CRITERIA

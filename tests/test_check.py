@@ -42,6 +42,28 @@ class TestCheck(StoreTestCase):
         self.assertIn("stray.txt: task filename", problems)
         self.assertEqual(len(self.problems()), 5)
 
+    def test_reports_duplicate_note_references_without_repairing(self):
+        stored = self.add("Duplicate notes")
+        reference = "2026-11-01T14:32:05Z peach-fox"
+        notes = (
+            f"### {reference}\n\nFirst.\n\n### {reference}\n\nSecond.\n\n"
+            f"### {reference}\n\nThird.\n"
+        )
+        original = stored.path.read_text().replace(
+            "## History\n", f"## Notes\n\n{notes}\n## History\n"
+        )
+        stored.path.write_text(original)
+
+        problems = check(self.repo, self.repo.contexts(), [])
+
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0].severity, "error")
+        self.assertIn(reference, problems[0].message)
+        fixed, remaining = fix(self.repo, self.repo.contexts(), [])
+        self.assertEqual(fixed, [])
+        self.assertEqual(remaining, problems)
+        self.assertEqual(stored.path.read_text(), original)
+
     def test_fix_refuses_stale_setup_before_repairing(self):
         stored = self.add("Correct title")
         stale_path = stored.path.with_name("TASK-1--stale.md")
