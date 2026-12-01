@@ -29,6 +29,10 @@ Regression tests: the existing upgrade tests in `tests/test_init_workflow.py` an
 
 - [ ] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` (Hypothesis, inputs from `valid_configs()`): written back to the repository, the result of `upgrade_config` loads with `load_repo_config`; every key and value in the old data (`tomllib`, nested tables included) is in the new data unchanged, except `chitty_version`, which equals `CHITTY_VERSION`; and calling `upgrade_config` on the result changes nothing. It fails before the two bug fixes, with `@example` cases for a trailing-comment `chitty_version` line and a text with no final newline.
 
+## Plan
+
+Extract the existing text upgrade steps into a pure function, preserving migration ordering and conditions. Add reusable valid TOML strategies and an upgrade preservation/idempotence property with explicit bug examples; demonstrate failures before fixing newline insertion and version rewriting, then run formatting and checks.
+
 ## History
 
 - 2026-12-01T16:23:19Z plan-loop → planning
@@ -40,3 +44,4 @@ Regression tests: the existing upgrade tests in `tests/test_init_workflow.py` an
 - 2026-12-01T16:36:32Z human: changed owner
 - 2026-12-01T16:36:32Z human to-approve → todo
 - 2026-12-01T16:44:21Z rosy-teal-kestrel todo → doing
+- 2026-12-01T16:46:42Z rosy-teal-kestrel: wrote the plan
