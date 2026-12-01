@@ -108,6 +108,19 @@ class TestInbox(RepoTestCase):
         self.assertIn("no suggestions waiting", waiting.stderr)
         self.assertEqual(invalid.exit_code, 2)
 
+    def test_suggest_still_delivers_to_hidden_dead_registration(self):
+        from chitty.config import registered_projects
+        from chitty.inbox import resolve_project
+
+        directory = inbox_path("gone")
+        directory.mkdir(parents=True)
+        (directory / "repo").write_text(str(self.tmp / "deleted"))
+        self.assertNotIn("gone", registered_projects())
+        self.assertEqual(resolve_project("gone"), "gone")
+        path = suggest("gone", "Title", None, False, self.root)
+        self.assertEqual(path.parent, directory)
+        self.assertTrue(path.is_file())
+
     def test_pull_replaces_stale_registration(self):
         config = (
             (self.root / "chitty.toml")

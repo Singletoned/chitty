@@ -1,11 +1,13 @@
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty import inbox
-from chitty.config import inbox_path, load_repo_config, register_project
+from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.inbox import pull, suggest
 from chitty.store import BACKLOG_DESCRIPTION, Repo
@@ -48,6 +50,61 @@ class TestInboxProperties(RepoTestCase):
         )
         register_project("target", self.root)
         self.repo = Repo(self.root, load_repo_config(self.root))
+
+    @settings(max_examples=examples(EXAMPLES), deadline=None)
+    @given(
+        st.lists(
+            st.tuples(
+                st.sampled_from(["missing", "empty", "whitespace", "live", "gone", "file"]),
+                st.sets(
+                    st.sampled_from(
+                        ["suggestion-1.md", "observation-1.md", ".processing", "subdir"]
+                    )
+                ),
+            ),
+            min_size=1,
+            max_size=10,
+        )
+    )
+    def test_registered_projects_hides_only_dead_inboxes(self, registrations):
+        with TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_DATA_HOME": tmp}):
+            root = Path(tmp)
+            live = root / "live"
+            live.mkdir()
+            regular = root / "regular"
+            regular.write_text("file")
+            values = {
+                "empty": "",
+                "whitespace": " \n\t",
+                "live": str(live),
+                "gone": str(root / "gone"),
+                "file": str(regular),
+            }
+            expected = []
+            for i, (owner, entries) in enumerate(registrations):
+                name = f"project-{i:02}"
+                directory = inbox_path(name)
+                directory.mkdir(parents=True)
+                if owner != "missing":
+                    (directory / "repo").write_text(values[owner])
+                for entry in entries:
+                    if entry == "subdir":
+                        (directory / entry).mkdir()
+                    else:
+                        (directory / entry).write_bytes(b"waiting")
+                # Dead means a nonempty owner path that is not a directory, with no other entries.
+                if not (owner in {"gone", "file"} and not entries):
+                    expected.append(name)
+            base = inbox_path("_").parent
+
+            def snapshot():
+                return sorted(
+                    (p.relative_to(base), p.read_bytes()) for p in base.rglob("*") if p.is_file()
+                )
+
+            before = snapshot()
+            self.assertEqual(registered_projects(), sorted(expected))
+            self.assertEqual(snapshot(), before)
 
     @settings(max_examples=examples(EXAMPLES), deadline=None)
     @given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12))

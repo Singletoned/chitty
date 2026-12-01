@@ -511,7 +511,17 @@ def usage_path(project: str) -> Path:
 
 def registered_projects() -> list[str]:
     base = inbox_path("_").parent
-    return sorted(path.name for path in base.iterdir() if path.is_dir()) if base.exists() else []
+    if not base.exists():
+        return []
+    return sorted(path.name for path in base.iterdir() if path.is_dir() and not _dead_inbox(path))
+
+
+def _dead_inbox(directory: Path) -> bool:
+    owner = directory / "repo"
+    if not owner.is_file() or any(path.name != "repo" for path in directory.iterdir()):
+        return False
+    current = owner.read_text().strip()
+    return bool(current) and not Path(current).is_dir()
 
 
 def check_project_owner(project: str, root: Path) -> None:
