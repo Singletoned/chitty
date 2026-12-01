@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: todo
+status: doing
 labels:
   - epic:TASK-376
 priority: next
@@ -44,3 +44,4 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 - 2026-12-01T16:29:12Z plan-loop: changed title, description, acceptance criteria
 - 2026-12-01T16:29:40Z human: changed owner
 - 2026-12-01T16:29:40Z human to-approve → todo
+- 2026-12-01T18:02:46Z daring-umber-vole todo → doing
