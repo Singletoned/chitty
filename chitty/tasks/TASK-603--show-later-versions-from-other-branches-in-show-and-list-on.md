@@ -1,6 +1,6 @@
 ---
 title: Show later versions from other branches in `show` and `list` on `main`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-376
 priority: next
@@ -31,3 +31,4 @@ Needs a once-per-command index of the tickets each other branch changed since it
 - 2026-11-26T21:58:17Z youthful-lilac-heron: changed description
 - 2026-11-30T20:30:36Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:30Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:10Z sunny-bronze-yellowhammer backlog → to-plan

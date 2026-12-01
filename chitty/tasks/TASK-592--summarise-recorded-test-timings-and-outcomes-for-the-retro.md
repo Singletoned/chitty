@@ -1,6 +1,6 @@
 ---
 title: Summarise recorded test timings and outcomes for the retro
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10152
 priority: next
@@ -20,3 +20,4 @@ Planner, 2026-11-27: a script (for example `scripts/test_timings.py`) reading th
 - 2026-11-30T20:30:00Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:44Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:23Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:07Z sunny-bronze-yellowhammer backlog → to-plan

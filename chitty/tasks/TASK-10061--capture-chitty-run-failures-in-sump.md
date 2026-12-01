@@ -1,6 +1,6 @@
 ---
 title: Capture chitty run failures in Sump
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10153
 priority: next
@@ -28,3 +28,4 @@ Suggestion origin: chitty
 - 2026-11-30T21:38:06Z sunny-bronze-yellowhammer: changed description
 - 2026-11-30T21:38:27Z sunny-bronze-yellowhammer: changed priority
 - 2026-11-30T21:47:50Z sunny-bronze-yellowhammer: changed description
+- 2026-12-01T14:20:12Z sunny-bronze-yellowhammer backlog → to-plan
