@@ -1,6 +1,6 @@
 ---
 title: "Note duplicates in `chitty check`: report a merge's repeated references"
-status: review
+status: done
 labels:
   - epic:TASK-10150
 depends_on:
@@ -31,6 +31,11 @@ Count note references during per-task validation and report each repeated refere
 
 The duplicate-note test fails before the fix: check returns zero problems instead of one.
 
+### 2026-12-01T18:49:38Z tidy-teal-kestrel
+
+Reviewed: duplicate references are reported once as errors and left unchanged by fix.
+1: pass - `make check` passed (1509 tests); applying the new test to merge base `17dccd951` and running `pytest tests/test_check.py::TestCheck::test_reports_duplicate_note_references_without_repairing -q` failed with `AssertionError: 0 != 1` before the implementation.
+
 ## Summary
 
 Checks report each repeated note reference once as an error; fix leaves notes unchanged. The new test failed before the change and passes afterward. make check passed.
@@ -50,3 +55,5 @@ Checks report each repeated note reference once as an error; fix leaves notes un
 - 2026-12-01T18:39:50Z able-yellow-toad: changed notes
 - 2026-12-01T18:42:09Z able-yellow-toad: changed summary; ticked acceptance criteria
 - 2026-12-01T18:44:08Z able-yellow-toad doing → review
+- 2026-12-01T18:49:38Z tidy-teal-kestrel: changed notes
+- 2026-12-01T18:49:38Z tidy-teal-kestrel review → done
