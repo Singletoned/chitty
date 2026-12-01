@@ -26,7 +26,7 @@ AGENT_COMMAND = (
 )
 REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
 OUTCOMES = {"ready", "questions", "drop"}
-WAITING_LIMIT = 10
+WAITING_LIMIT = 25
 # A record waits for the person only while its ticket has one of these statuses.
 WAITING_STATUSES = ("planning", "to-approve")
 # CommonMark with raw HTML escaped: records are written by agents.
