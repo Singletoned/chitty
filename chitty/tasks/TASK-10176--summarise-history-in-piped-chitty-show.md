@@ -1,12 +1,11 @@
 ---
 title: Summarise History in piped `chitty show`
-status: to-approve
+status: todo
 labels:
   - cli
   - epic:TASK-10150
   - needs-minor
 priority: medium
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-H93BJC
 ---
@@ -46,3 +45,5 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 - 2026-12-01T18:23:06Z plan-loop: changed description
 - 2026-12-01T18:23:15Z plan-loop cold-read → to-approve
 - 2026-12-01T18:23:36Z plan-loop: renumbered from TASK-H93BJC
+- 2026-12-01T20:03:15Z human: changed owner
+- 2026-12-01T20:03:15Z human to-approve → todo
