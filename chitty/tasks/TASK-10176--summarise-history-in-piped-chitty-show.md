@@ -1,6 +1,6 @@
 ---
 title: Summarise History in piped `chitty show`
-status: todo
+status: doing
 labels:
   - cli
   - epic:TASK-10150
@@ -47,3 +47,4 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 - 2026-12-01T18:23:36Z plan-loop: renumbered from TASK-H93BJC
 - 2026-12-01T20:03:15Z human: changed owner
 - 2026-12-01T20:03:15Z human to-approve → todo
+- 2026-12-01T22:33:56Z friendly-violet-toad todo → doing
