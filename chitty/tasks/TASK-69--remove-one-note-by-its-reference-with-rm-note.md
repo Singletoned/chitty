@@ -30,6 +30,12 @@ Out of scope: text before the first reference heading (older notes; use `--set-n
 
 Implement reference-based note removal in the model, validate and record it in store edits, expose it through CLI and MCP, and document it. Add property and CLI coverage plus focused validation tests; run formatting and checks before review.
 
+## Notes
+
+### 2026-12-01T23:15:59Z witty-fawn-jay
+
+The new property and CLI tests fail on the original code: Task.without_note is absent and --rm-note is not recognized.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -52,3 +58,4 @@ Implement reference-based note removal in the model, validate and record it in s
 - 2026-12-01T21:52:40Z human to-approve → todo
 - 2026-12-01T23:13:03Z witty-fawn-jay todo → doing
 - 2026-12-01T23:15:21Z witty-fawn-jay: wrote the plan
+- 2026-12-01T23:15:59Z witty-fawn-jay: changed notes
