@@ -133,6 +133,31 @@ class TestHumanEdit(CliTestCase):
                     else:
                         self.assertIn(f"status: {status}", content)
 
+    def test_human_direct_done_for_untestable(self):
+        number = 4
+        for status in ("todo", "doing"):
+            for case in ("success", "no human", "no summary", "no label"):
+                with self.subTest(status=status, case=case):
+                    task = f"TASK-{number}"
+                    number += 1
+                    self.run_cli("add", f"Ticket {task}", "-d", "Description.")
+                    if case != "no label":
+                        self.run_cli("edit", task, "--add-label", "untestable")
+                    self.run_cli("edit", task, "-s", status)
+                    args = ["edit", task, "-s", "done"]
+                    if case != "no human":
+                        args.append("--human")
+                    if case != "no summary":
+                        args += ["--summary", "Landed in abc1234."]
+                    self.run_cli(*args, exit_code=0 if case == "success" else 1)
+                    content = self.ticket_path(self.root, task).read_text()
+                    if case == "success":
+                        self.assertIn("status: done", content)
+                        self.assertIn("Landed in abc1234.", content)
+                        self.assertIn(f"human {status} → done", content)
+                    else:
+                        self.assertIn(f"status: {status}", content)
+
     def test_human_summary_does_not_bypass_review_for_other_statuses(self):
         for number, status in enumerate(("cold-read", "todo", "doing", "blocked", "dropped"), 4):
             with self.subTest(status=status):
