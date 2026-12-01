@@ -26,13 +26,23 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_lists_exactly_tickets_needing_a_person`: property test with Hypothesis. It generates tickets in contexts `tasks` and `human`, with any status from `STATUSES`, owner unset, `human`, `untestable` or another name, and optional `bug` label and priority. `chitty list --needs-human --json` lists exactly the tickets for which `needs_human` is true, each once, and the key (index in `NEEDS_HUMAN_ORDER`, not `bug`, priority rank) never decreases down the list.
-- [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_needs_human_rule`: `needs_human` is true for `error`, `blocked` and `to-approve` in any context with any owner; true for `todo` in context `human`, `planning` owned by `human`, and `todo` owned by `untestable`; false for `todo` and `planning` in `tasks` owned by `plan-loop`, `review` with no owner, and `done` or `backlog` in context `human`.
-- [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
+- [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_lists_exactly_tickets_needing_a_person`: property test with Hypothesis. It generates tickets in contexts `tasks` and `human`, with any status from `STATUSES`, owner unset, `human`, `untestable` or another name, and optional `bug` label and priority. `chitty list --needs-human --json` lists exactly the tickets for which `needs_human` is true, each once, and the key (index in `NEEDS_HUMAN_ORDER`, not `bug`, priority rank) never decreases down the list.
+- [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_needs_human_rule`: `needs_human` is true for `error`, `blocked` and `to-approve` in any context with any owner; true for `todo` in context `human`, `planning` owned by `human`, and `todo` owned by `untestable`; false for `todo` and `planning` in `tasks` owned by `plan-loop`, `review` with no owner, and `done` or `backlog` in context `human`.
+- [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
 
 ## Plan
 
 Add the selection rule and status order, exercise the CLI with property and focused tests, then implement the option using existing filtering and ordering. Run formatting and checks before committing and handing off.
+
+## Notes
+
+### 2026-12-01T23:54:03Z daring-violet-yellowhammer
+
+Before implementation the new property test failed because --needs-human did not exist, and the rule test failed against the stub; both pass with the implementation.
+
+## Summary
+
+Added list --needs-human with fixed status ordering, existing filters and usage validation. Property and focused tests cover selection, ordering and filters; make check passed (1540 tests).
 
 ## History
 
@@ -51,3 +61,4 @@ Add the selection rule and status order, exercise the CLI with property and focu
 - 2026-12-01T22:01:58Z human to-approve → todo
 - 2026-12-01T23:48:03Z daring-violet-yellowhammer todo → doing
 - 2026-12-01T23:50:21Z daring-violet-yellowhammer: wrote the plan
+- 2026-12-01T23:54:03Z daring-violet-yellowhammer: changed notes, summary; ticked acceptance criteria
