@@ -1,6 +1,6 @@
 ---
 title: Hide dead empty inbox registrations from project lists
-status: doing
+status: review
 labels:
   - epic:TASK-635
 difficulty: low
@@ -60,3 +60,4 @@ Dead empty registrations are omitted from project listings without modifying inb
 - 2026-12-01T22:59:11Z kind-teal-toad: wrote the plan
 - 2026-12-01T22:59:36Z kind-teal-toad: changed notes
 - 2026-12-01T23:02:18Z kind-teal-toad: changed summary
+- 2026-12-01T23:04:26Z kind-teal-toad doing → review
