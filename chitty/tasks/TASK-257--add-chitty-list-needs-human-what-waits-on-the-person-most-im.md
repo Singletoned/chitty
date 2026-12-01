@@ -30,6 +30,10 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 - [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_needs_human_rule`: `needs_human` is true for `error`, `blocked` and `to-approve` in any context with any owner; true for `todo` in context `human`, `planning` owned by `human`, and `todo` owned by `untestable`; false for `todo` and `planning` in `tasks` owned by `plan-loop`, `review` with no owner, and `done` or `backlog` in context `human`.
 - [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
 
+## Plan
+
+Add the selection rule and status order, exercise the CLI with property and focused tests, then implement the option using existing filtering and ordering. Run formatting and checks before committing and handing off.
+
 ## History
 
 - 2026-11-11T10:02:53Z jolly-heron → backlog
@@ -46,3 +50,4 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 - 2026-12-01T22:01:58Z human: changed owner
 - 2026-12-01T22:01:58Z human to-approve → todo
 - 2026-12-01T23:48:03Z daring-violet-yellowhammer todo → doing
+- 2026-12-01T23:50:21Z daring-violet-yellowhammer: wrote the plan
