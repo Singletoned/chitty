@@ -1,6 +1,6 @@
 ---
 title: Replace status `blocked` with a `blocked_by` flag
-status: planning
+status: dropped
 labels:
   - epic:TASK-70
 owner: plan-loop
@@ -33,6 +33,12 @@ Archived in backlog triage (human approved, 2026-11-11): folded into the open qu
 
 Restored from the archive (human, 2026-11-11): kept as its own ticket after TASK-255 was split.
 
+## Summary
+
+I recommend dropping this ticket, because its main idea no longer matches the code. It aimed for a straight line of five statuses with `queued` and `blocked` as flags, but there are now 12 statuses and TASK-70 shipped as a `🔗 waits on` marker, not a flag.
+
+`blocked` is now the human hand-off state that the runner, both escalations and the work, review and repair guides rely on, so removing it would be a multi-ticket redesign. If you still want the flag, the smallest useful version keeps status `blocked` and adds a one-line `blocked_by` reason shown in `list` and `show`. Tell me and I will plan that instead.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -43,3 +49,5 @@ Restored from the archive (human, 2026-11-11): kept as its own ticket after TASK
 - 2026-12-01T16:40:17Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T20:09:43Z plan-loop: changed owner
 - 2026-12-01T20:09:43Z plan-loop to-plan → planning
+- 2026-12-01T21:53:55Z human: changed summary
+- 2026-12-01T21:53:55Z human planning → dropped
