@@ -63,6 +63,9 @@ data = {"id": ticket, "session": args[args.index("--session-id") + 1],
         "cwd": os.getcwd(), "outcome": "ready", "summary": "One. Two. Three.",
         "changes": "No changes.", "cold_read": "Passed.", "questions": []}
 record.write_text(json.dumps(data))
+if os.environ.get("RECORD_MODE") == "split-invalid":
+    split = dict(data, id="HUMAN-9", outcome="ready", questions=["Later?"])
+    record.with_name("HUMAN-9.yaml").write_text(json.dumps(split))
 """)
         os.environ["PLAN_LOOP_AGENT_COMMAND"] = f'{sys.executable} "{self.agent}"'
         os.environ["AGENT_LOG"] = str(self.tmp / "agent.json")
@@ -112,7 +115,7 @@ class TestPlanLoopPage(PlanLoopCase):
             "TASK-2": {"title": "Second", "status": "to-approve"},
             "TASK-3": {"title": "Third", "status": "to-approve"},
         }
-        page = render_page(records, tickets)
+        page = render_page(records, tickets, [])
         self.assertLess(page.index('id="TASK-3"'), page.index('id="TASK-2"'))
         self.assertLess(page.index('id="TASK-2"'), page.index('id="TASK-1"'))
         for record in records:
@@ -143,11 +146,17 @@ class TestPlanLoopPage(PlanLoopCase):
             f"TASK-{i}": {"title": "T", "status": status}
             for i, status in zip((1, 2, 3, 4), statuses)
         }
-        page = render_page(records, tickets)
+        page = render_page(records, tickets, [])
         self.assertIn('id="TASK-1"', page)
         self.assertIn('id="TASK-2"', page)
         self.assertNotIn('id="TASK-3"', page)
         self.assertNotIn('id="TASK-4"', page)
+
+    def test_page_shows_invalid_records(self):
+        page = render_page([], {}, [("HUMAN-9", "record <bad>")])
+        card = page.split('<article id="HUMAN-9">', 1)[1].split("</article>", 1)[0]
+        self.assertIn("record &lt;bad&gt;", card)
+        self.assertIn("scripts/plan_loop.py resume HUMAN-9", card)
 
     def test_record_text_is_rendered_as_markdown(self):
         question = "1. **Scope.** Keep `depends_on`?\n\n   - **A)** Drop it.\n   - **B)** Keep it."
@@ -158,7 +167,7 @@ class TestPlanLoopPage(PlanLoopCase):
             summary="Uses `chitty show`.\n\nSecond paragraph <script>x</script>.",
             questions=[question],
         )
-        page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}})
+        page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}}, [])
         self.assertIn("<code>chitty show</code>", page)
         self.assertIn("<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>", page)
         self.assertNotIn("<script>", page)
@@ -376,6 +385,14 @@ path.write_text(json.dumps(data))
                 )
                 planning = json.loads(self.chitty("list", "-s", "planning", "--json"))
                 self.assertIn((ticket, "plan-loop"), [(t["id"], t["owner"]) for t in planning])
+
+    def test_agent_invalid_split_off_record(self):
+        self.add_ticket("Split")
+        os.environ["RECORD_MODE"] = "split-invalid"
+        result = self.run_loop()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(self.root / "var" / "plan-loop" / "HUMAN-9.yaml"), result.stderr)
+        self.assertIn("questions outcome", result.stderr)
 
 
 class TestPlanLoopResume(PlanLoopCase):

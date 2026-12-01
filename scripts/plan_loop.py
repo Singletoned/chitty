@@ -11,6 +11,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 import uuid
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -220,6 +221,7 @@ def run():
     with hold_session_lock(record.parent, task_id) as acquired:
         if not acquired:
             raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
+        started = time.time()
         subprocess.run(
             [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
             cwd=worktree,
@@ -233,12 +235,21 @@ def run():
             )
         if "answers" in data:
             raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
+        for other in record.parent.glob("*.yaml"):
+            if other != record and other.stat().st_mtime >= started:
+                read_record(other, other.stem)
     return 0
 
 
-def render_page(records, tickets):
+def render_page(records, tickets, invalid):
+    """Render waiting records, and (ID, error) pairs for records that failed to load."""
     escape = html.escape
-    cards = []
+    cards = [
+        f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: invalid record</h2>'
+        f"<p>{escape(error)}</p>"
+        f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p></article>"
+        for task_id, error in invalid
+    ]
     waiting = [r for r in records if tickets[r["id"]]["status"] in WAITING_STATUSES]
     for record in sorted(
         waiting, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
@@ -316,7 +327,12 @@ def serve():
             if self.path != "/":
                 self.reply(404, "Not found")
                 return
-            records = [read_record(path, path.stem) for path in sorted(directory.glob("*.yaml"))]
+            records, invalid = [], []
+            for path in sorted(directory.glob("*.yaml")):
+                try:
+                    records.append(read_record(path, path.stem))
+                except ValueError as exc:
+                    invalid.append((path.stem, str(exc)))
             tickets = {}
             for record in records:
                 result = self.chitty_command("show", record["id"], "--json")
@@ -324,7 +340,7 @@ def serve():
                     self.reply(409, html.escape(result.stderr or result.stdout))
                     return
                 tickets[record["id"]] = json.loads(result.stdout)
-            self.reply(200, render_page(records, tickets))
+            self.reply(200, render_page(records, tickets, invalid))
 
         def do_POST(self):
             parts = urlsplit(self.path).path.split("/")
