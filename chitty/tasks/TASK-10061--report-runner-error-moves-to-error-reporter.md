@@ -1,6 +1,6 @@
 ---
 title: Report runner `error` moves to `error_reporter`
-status: review
+status: done
 labels:
   - epic:TASK-10153
 priority: next
@@ -41,6 +41,13 @@ Add failing reporter coverage for agent and setup failures, then thread run cont
 
 The three new reporter tests failed against the unfixed runner: no report file was created for agent or setup errors.
 
+### 2026-12-01T16:41:10Z nimble-khaki-puffin
+
+Reviewed: Runner error reports and log context match the requested behavior.
+1: pass - make check passed; both agent reporter tests fail on the merge-base with the branch test changes applied (missing warning and missing report, respectively).
+2: pass - make check passed; test_setup_failure_reports_check_log_tail fails on the merge-base with FileNotFoundError for the missing report.
+3: pass - make check passed, including the unchanged reporter regression tests (1496 tests passed).
+
 ## Summary
 
 Runner error moves now invoke the configured reporter with phase and log context, including setup/check output tails. Added agent and setup regression coverage; make check passed.
@@ -77,3 +84,5 @@ Runner error moves now invoke the configured reporter with phase and log context
 - 2026-12-01T16:28:33Z calm-white-dormouse: changed notes
 - 2026-12-01T16:32:05Z calm-white-dormouse: changed summary
 - 2026-12-01T16:35:24Z calm-white-dormouse doing → review
+- 2026-12-01T16:41:10Z nimble-khaki-puffin: changed notes
+- 2026-12-01T16:41:10Z nimble-khaki-puffin review → done
