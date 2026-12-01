@@ -207,7 +207,8 @@ def run():
     task_id = ticket["id"]
     command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
     worktree = main / ".worktrees" / f"plan-loop-{task_id.lower()}"
-    command("git", "worktree", "add", "-b", f"plan/loop-{task_id.lower()}", str(worktree), "main")
+    branch = f"plan/loop-{task_id.lower()}"
+    command("git", "worktree", "add", "-q", "-b", branch, str(worktree), "main")
     session = str(uuid.uuid4())
     record = main / "var" / "plan-loop" / f"{task_id}.yaml"
     record.parent.mkdir(parents=True, exist_ok=True)
@@ -222,12 +223,30 @@ def run():
         if not acquired:
             raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
         started = time.time()
-        subprocess.run(
+        result = subprocess.run(
             [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
             cwd=worktree,
             env=env,
-            check=True,
+            check=False,
         )
+        if result.returncode:
+            clean = (
+                not record.exists()
+                and not command(
+                    "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
+                )
+                and not command("git", "-C", str(worktree), "rev-list", "main..HEAD", capture=True)
+            )
+            message = f"{task_id}: agent exited with code {result.returncode}"
+            if clean:
+                command("git", "worktree", "remove", str(worktree))
+                command("git", "branch", "-d", branch)
+                command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
+            else:
+                message += f"; continue: cd {shlex.quote(str(worktree))} && "
+                message += shlex.join([*agent, "--resume", session])
+            print(message, file=sys.stderr)
+            return 1
         data = read_record(record, task_id)
         if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
             raise ValueError(
