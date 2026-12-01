@@ -34,7 +34,7 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 
 ## Plan
 
-Add a shared note-reference parser and immutable stamped-note operation, reuse one timestamp and actor for notes and history in create and edit, and cover the rules with model, property, and CLI tests. Update the task-file design and run formatting and checks.
+Expand the stamped-note property generators to cover varied valid text, actors and embedded references; make stdin/file equivalence independent of timestamps, then format and run checks.
 
 ## Notes
 
@@ -86,3 +86,4 @@ Stamped appended notes with one UTC timestamp and actor per call, sharing the Hi
 - 2026-12-01T14:59:31Z brisk-ginger-gannet: changed acceptance criteria, notes
 - 2026-12-01T14:59:31Z brisk-ginger-gannet review → doing
 - 2026-12-01T15:04:01Z tidy-violet-otter: changed notes
+- 2026-12-01T15:04:17Z tidy-violet-otter: wrote the plan
