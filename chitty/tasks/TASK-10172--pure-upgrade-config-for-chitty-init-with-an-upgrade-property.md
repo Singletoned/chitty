@@ -1,8 +1,7 @@
 ---
 title: Pure `upgrade_config` for `chitty init`, with an upgrade property
-status: to-approve
+status: todo
 priority: first
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-PVKFYS
 ---
@@ -38,3 +37,5 @@ Regression tests: the existing upgrade tests in `tests/test_init_workflow.py` an
 - 2026-12-01T16:25:33Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T16:25:33Z plan-loop planning → to-approve
 - 2026-12-01T16:25:46Z plan-loop: renumbered from TASK-PVKFYS
+- 2026-12-01T16:36:32Z human: changed owner
+- 2026-12-01T16:36:32Z human to-approve → todo
