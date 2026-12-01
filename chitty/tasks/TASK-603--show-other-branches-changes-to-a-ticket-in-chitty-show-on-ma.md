@@ -35,6 +35,10 @@ Out of scope: `chitty list` (TASK-10165); which copy `show`, `next` and `run` ch
 - [ ] A Hypothesis property test `ShowBranchChanges.test_branch_changes_property` (`max_examples=10`: each example builds a repository): on a `main` history with at least two edits to `TASK-1`, draw branches that each split from a drawn `main` commit and add one commit that sets `TASK-1` to a drawn status, deletes it, or leaves it. `Repo.branch_changes` returns exactly the branches whose own commit set or deleted `TASK-1` and whose copy now differs from the current `main` copy, with the matching status, sorted by name
 - [ ] `make check` passes. Regression tests: `tests/test_ticket_placement_reads.py`, `tests/test_show_authoritative_children.py`, `tests/test_list_performance.py`
 
+## Plan
+
+Build a lazy main-only index from branch diffs and batched blobs, expose filtered changes in both show front ends, and cover branch histories with example and property tests. Verify the new tests fail before implementation, then format and run make check.
+
 ## History
 
 - 2026-11-23T08:22:18Z plucky-umber-wren → todo
@@ -64,3 +68,4 @@ Out of scope: `chitty list` (TASK-10165); which copy `show`, `next` and `run` ch
 - 2026-12-01T16:33:57Z human: changed owner
 - 2026-12-01T16:33:57Z human to-approve → todo
 - 2026-12-01T17:40:55Z golden-white-heron todo → doing
+- 2026-12-01T17:43:11Z golden-white-heron: wrote the plan
