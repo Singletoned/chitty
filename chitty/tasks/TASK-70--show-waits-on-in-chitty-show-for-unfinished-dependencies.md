@@ -1,8 +1,7 @@
 ---
 title: Show `🔗 waits on` in `chitty show` for unfinished dependencies
-status: to-approve
+status: todo
 priority: first
-owner: plan-loop
 created: 2026-11-01
 ---
 
@@ -46,3 +45,5 @@ No property test: this wires an existing pure function, already covered by `test
 - 2026-12-01T14:28:22Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T14:28:22Z plan-loop cold-read → planning
 - 2026-12-01T14:28:24Z plan-loop planning → to-approve
+- 2026-12-01T14:51:48Z human: changed owner
+- 2026-12-01T14:51:48Z human to-approve → todo
