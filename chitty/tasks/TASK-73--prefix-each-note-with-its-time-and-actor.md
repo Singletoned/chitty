@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: doing
+status: review
 labels:
   - epic:TASK-10150
 priority: next
@@ -92,3 +92,4 @@ Stamped appended notes with a shared UTC timestamp and actor, rejecting embedded
 - 2026-12-01T15:04:01Z tidy-violet-otter: changed notes
 - 2026-12-01T15:04:17Z tidy-violet-otter: wrote the plan
 - 2026-12-01T15:07:15Z tidy-violet-otter: changed notes, summary
+- 2026-12-01T15:09:17Z tidy-violet-otter doing → review
