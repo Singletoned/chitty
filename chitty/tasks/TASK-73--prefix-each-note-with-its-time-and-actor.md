@@ -36,6 +36,12 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 
 Add a shared note-reference parser and immutable stamped-note operation, reuse one timestamp and actor for notes and history in create and edit, and cover the rules with model, property, and CLI tests. Update the task-file design and run formatting and checks.
 
+## Notes
+
+### 2026-12-01T14:51:50Z witty-teal-newt
+
+Baseline verification: the new property and model tests fail against the original model because stamped notes do not exist; the CLI test fails because notes have no heading. Decided: rapid test reviews separated by another actor in the same second use a different reviewer, because reusing the earlier reference must be refused.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -63,3 +69,4 @@ Add a shared note-reference parser and immutable stamped-note operation, reuse o
 - 2026-12-01T14:43:09Z human to-approve → todo
 - 2026-12-01T14:43:15Z witty-teal-newt todo → doing
 - 2026-12-01T14:45:30Z witty-teal-newt: wrote the plan
+- 2026-12-01T14:51:50Z witty-teal-newt: changed notes
