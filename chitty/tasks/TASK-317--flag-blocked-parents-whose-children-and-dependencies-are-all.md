@@ -1,8 +1,9 @@
 ---
 title: Flag blocked parents whose children and dependencies are all done
-status: to-plan
+status: planning
 labels:
   - epic:TASK-70
+owner: plan-loop
 created: 2026-11-13
 ---
 
@@ -20,3 +21,5 @@ Suggestion origin: circuitry
 - 2026-11-13T14:02:39Z zesty-umber-puffin: changed notes
 - 2026-11-30T20:30:56Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:54Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:10:10Z plan-loop: changed owner
+- 2026-12-01T23:10:10Z plan-loop to-plan → planning
