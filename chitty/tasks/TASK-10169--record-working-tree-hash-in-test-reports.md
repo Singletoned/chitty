@@ -1,9 +1,10 @@
 ---
 title: Record working-tree hash in test reports
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
 priority: first
+owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-GZP2JD
 ---
@@ -20,3 +21,5 @@ Record a hash of the working tree as tested, including uncommitted and untracked
 
 - 2026-12-01T15:16:48Z plan-loop → to-plan
 - 2026-12-01T15:16:53Z plan-loop: renumbered from TASK-GZP2JD
+- 2026-12-01T16:40:06Z plan-loop: changed owner
+- 2026-12-01T16:40:06Z plan-loop to-plan → planning
