@@ -1,6 +1,6 @@
 ---
 title: Warn in `chitty check` about tickets that keep cycling or growing
-status: planning
+status: dropped
 labels:
   - epic:TASK-10150
 priority: medium
@@ -25,6 +25,13 @@ Related: TASK-499 warns on the size of the whole ticket file. Out of scope: a mo
 
 Planner, 2026-11-25: `chitty check` already warns `3 cold reads; simplify or split instead of another read` and `specification has N words; simplify or split tickets above 500 words`. Only the warning on repeated returns from `doing` to `planning` may be left; check before planning, and archive if nothing is.
 
+## Summary
+
+The three things this ticket asked for are all on `main` now, so nothing is left to build.
+`chitty check` already warns when a ticket has had more than 2 cold reads since its last title change (`MAX_COLD_READS` in `src/chitty/check.py`). It also warns when the description and criteria go over 500 words (`MAX_SPEC_WORDS`).
+Repeated returns from `doing` or `review` to planning go further than a warning. On the third return, `chitty edit` blocks the ticket and hands it to `human` (`PLANNING_RETURN_LIMIT` in `src/chitty/store.py`).
+I suggest archiving it. The ticket is still in `planning` for you to decide.
+
 ## History
 
 - 2026-11-25T22:28:44Z calm-ochre-quail → backlog
@@ -38,3 +45,5 @@ Planner, 2026-11-25: `chitty check` already warns `3 cold reads; simplify or spl
 - 2026-12-01T16:40:01Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T16:49:42Z plan-loop: changed owner
 - 2026-12-01T16:49:42Z plan-loop to-plan → planning
+- 2026-12-01T20:05:01Z human: changed summary
+- 2026-12-01T20:05:01Z human planning → dropped
