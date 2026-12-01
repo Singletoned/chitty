@@ -1,10 +1,9 @@
 ---
 title: Prefix each note with its time and actor
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10150
 priority: next
-owner: plan-loop
 depends_on:
   - TASK-55
 created: 2026-11-01
@@ -56,3 +55,5 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 - 2026-12-01T14:33:18Z plan-loop: changed description
 - 2026-12-01T14:33:18Z plan-loop to-approve → planning
 - 2026-12-01T14:33:19Z plan-loop planning → to-approve
+- 2026-12-01T14:43:09Z human: changed owner
+- 2026-12-01T14:43:09Z human to-approve → todo
