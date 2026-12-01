@@ -1,6 +1,6 @@
 ---
 title: Report runner `error` moves to `error_reporter`
-status: todo
+status: doing
 labels:
   - epic:TASK-10153
 priority: next
@@ -58,3 +58,4 @@ No property test: these are a few fixed failure paths around subprocesses, each 
 - 2026-12-01T14:54:51Z plan-loop cold-read → to-approve
 - 2026-12-01T16:25:10Z human: changed owner
 - 2026-12-01T16:25:10Z human to-approve → todo
+- 2026-12-01T16:25:46Z calm-white-dormouse todo → doing
