@@ -1,6 +1,6 @@
 ---
 title: "Note duplicates in `chitty check`: report a merge's repeated references"
-status: doing
+status: review
 labels:
   - epic:TASK-10150
 depends_on:
@@ -49,3 +49,4 @@ Checks report each repeated note reference once as an error; fix leaves notes un
 - 2026-12-01T18:39:38Z able-yellow-toad: wrote the plan
 - 2026-12-01T18:39:50Z able-yellow-toad: changed notes
 - 2026-12-01T18:42:09Z able-yellow-toad: changed summary; ticked acceptance criteria
+- 2026-12-01T18:44:08Z able-yellow-toad doing → review
