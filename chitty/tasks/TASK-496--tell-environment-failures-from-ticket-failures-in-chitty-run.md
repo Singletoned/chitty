@@ -1,6 +1,6 @@
 ---
 title: Tell environment failures from ticket failures in `chitty run`
-status: planning
+status: dropped
 labels:
   - epic:TASK-10149
 priority: next
@@ -16,6 +16,12 @@ On 2026-11-20 the runner blamed healthy tickets for problems outside them three 
 
 Suggestion origin: chitty
 
+## Summary
+
+All three incidents this suggestion cites are already handled: agent start failures leave the ticket alone and stop the loop (TASK-486), a failing check on a `todo` ticket with no work is blamed on `main` (TASK-583), and a landing rebase conflict is now aborted instead of left half-done. Resolving ticket-file conflicts at landing has its own tickets (TASK-497, TASK-359).
+
+No incident needs a general "environment or ticket" classifier. Each sibling under the parent can be planned as a small rule on its own, as TASK-486 and TASK-583 were. I suggest dropping this ticket and removing "plan TASK-496 first" from the parent's description (Stop the runner blaming tickets for problems outside them, TASK-10149).
+
 ## History
 
 - 2026-11-21T07:57:59Z nimble-umber-gannet → backlog
@@ -26,3 +32,5 @@ Suggestion origin: chitty
 - 2026-12-01T14:20:05Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T14:33:55Z plan-loop: changed owner
 - 2026-12-01T14:33:55Z plan-loop to-plan → planning
+- 2026-12-01T14:52:58Z human: changed summary
+- 2026-12-01T14:52:58Z human planning → dropped
