@@ -31,6 +31,12 @@ Out of scope: deleting dead inbox directories from disk (they are tiny and harml
 
 Add an isolated property test for listing and filesystem immutability, plus delivery and resolution regressions. Confirm the property fails before implementing a read-only dead-registration filter and directory-based name lookup; run formatting and checks.
 
+## Notes
+
+### 2026-12-01T22:59:36Z kind-teal-toad
+
+Before the fix, the new property failed for one gone owner with no other entries: registered_projects returned project-00 instead of an empty list.
+
 ## History
 
 - 2026-10-28 → backlog
@@ -48,3 +54,4 @@ Add an isolated property test for listing and filesystem immutability, plus deli
 - 2026-12-01T20:04:29Z human to-approve → todo
 - 2026-12-01T22:56:42Z kind-teal-toad todo → doing
 - 2026-12-01T22:59:11Z kind-teal-toad: wrote the plan
+- 2026-12-01T22:59:36Z kind-teal-toad: changed notes
