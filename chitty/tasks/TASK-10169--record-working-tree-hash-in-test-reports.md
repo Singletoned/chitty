@@ -1,10 +1,9 @@
 ---
 title: Record working-tree hash in test reports
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
 priority: first
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-GZP2JD
 ---
@@ -38,3 +37,5 @@ Out of scope: reading or summarising reports (`TASK-592`), renaming old reports.
 - 2026-12-01T16:45:27Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T16:45:27Z plan-loop cold-read → planning
 - 2026-12-01T16:45:29Z plan-loop planning → to-approve
+- 2026-12-01T20:00:34Z human: changed owner
+- 2026-12-01T20:00:34Z human to-approve → todo
