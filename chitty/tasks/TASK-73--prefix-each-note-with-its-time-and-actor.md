@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: doing
+status: review
 labels:
   - epic:TASK-10150
 priority: next
@@ -75,3 +75,4 @@ Stamped appended notes with one UTC timestamp and actor per call, sharing the Hi
 - 2026-12-01T14:45:30Z witty-teal-newt: wrote the plan
 - 2026-12-01T14:51:50Z witty-teal-newt: changed notes
 - 2026-12-01T14:51:56Z witty-teal-newt: changed summary
+- 2026-12-01T14:53:54Z witty-teal-newt doing → review
