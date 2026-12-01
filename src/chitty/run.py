@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import traceback
 from collections.abc import Set as AbstractSet, Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -243,6 +244,10 @@ def run(
     except ChittyError as error:
         if not isinstance(error, NoNextTicket):
             report_error(main_repo, str(error), context)
+        raise
+    except Exception as error:
+        context["traceback"] = traceback.format_exc()
+        report_error(main_repo, f"{type(error).__name__}: {error}", context)
         raise
 
 

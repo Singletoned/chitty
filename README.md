@@ -255,11 +255,11 @@ and landing validation invocation. Setup and landing timeouts follow their
 existing error handling; check timeouts follow check failure routing, including
 continuing work on an unfinished ticket when appropriate.
 Optional `error_reporter` is a command, parsed without a shell like `agent_command`,
-that runs when `chitty run` exits with a Chitty error or moves a ticket to
-`error`. `{message}` is the error text and `{context}` is JSON containing
+that runs when `chitty run` exits with a Chitty error, crashes, or moves a ticket
+to `error`. `{message}` is the error text and `{context}` is JSON containing
 `actor`, `phase` and, where known, `project`, `ticket`, `mode`, `worktree`,
-`log` and `log_tail`. The tail contains up to 40 lines from the setup or check
-log for those phases, otherwise from the run log. Empty queues are not reported.
+`log`, `log_tail` and `traceback`. The tail contains up to 40 lines from the
+setup or check log for those phases, otherwise from the run log. Empty queues are not reported.
 A failing reporter prints a warning and does not hide the original error.
 Machine-wide runner defaults can go in `$XDG_CONFIG_HOME/chitty/config.toml`
 (default `~/.config/chitty/config.toml`): `agent_command`, `work_model`,
