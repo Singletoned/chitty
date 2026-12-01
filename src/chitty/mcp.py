@@ -26,6 +26,7 @@ from chitty.store import (
     Change,
     Edit,
     Repo,
+    dependency_reason,
     matches,
     next_action,
     renumbered_dict,
@@ -200,7 +201,11 @@ def next_(owner: str | None = None) -> dict[str, str]:
 def show(id: str) -> dict[str, Any]:
     repo = _repo()
     stored = repo.find_for_show(repo.resolve(id))
-    return {**stored.as_dict(), "running": locks.holder(repo.root, str(stored.id))}
+    return {
+        **stored.as_dict(),
+        "running": locks.holder(repo.root, str(stored.id)),
+        "dependency_marker": dependency_reason(repo, stored),
+    }
 
 
 @_tool(

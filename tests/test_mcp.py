@@ -221,6 +221,7 @@ class TestMcp(CliTestCase):
         added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
         shown = self.json("show", "1")
         shown.pop("running")
+        self.assertIsNone(shown.pop("dependency_marker"))
         self.assertEqual(added, shown)
         edited = call("edit", id="1", status="doing", check=[1], plan="Do it.", note="Started.")
         self.assertIn("todo → doing", edited["history"])
