@@ -22,9 +22,9 @@ No property test: this wires an existing pure function, already covered by `test
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_prints_waits_on_line`: with `TASK-2` in `todo` depending on unfinished `TASK-1`, `chitty show TASK-2` prints `dependencies: 🔗 waits on TASK-1`; after `TASK-1` is `done`, the line is gone
-- [ ] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_and_mcp_include_dependency_marker`: `chitty show TASK-2 --json` and the MCP `show` tool both return `dependency_marker` equal to `🔗 waits on TASK-1`
-- [ ] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_marker_null_without_dependencies`: `chitty show TASK-1 --json` returns `dependency_marker: null`
+- [x] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_prints_waits_on_line`: with `TASK-2` in `todo` depending on unfinished `TASK-1`, `chitty show TASK-2` prints `dependencies: 🔗 waits on TASK-1`; after `TASK-1` is `done`, the line is gone
+- [x] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_and_mcp_include_dependency_marker`: `chitty show TASK-2 --json` and the MCP `show` tool both return `dependency_marker` equal to `🔗 waits on TASK-1`
+- [x] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_marker_null_without_dependencies`: `chitty show TASK-1 --json` returns `dependency_marker: null`
 
 ## Plan
 
@@ -39,6 +39,10 @@ Before the fix, the three focused tests failed: the text line and JSON field wer
 ### 2026-12-01T15:23:28Z honest-ochre-falcon
 
 Full check exposed two existing tests comparing show output with add or renumber output; updated them to account for the show-only field.
+
+## Summary
+
+CLI and MCP show now expose the existing dependency marker; focused tests cover unfinished, completed, missing and broken dependencies and selection-independent display. All three acceptance tests failed before the fix and pass afterwards; make check passes.
 
 ## History
 
@@ -65,3 +69,4 @@ Full check exposed two existing tests comparing show output with add or renumber
 - 2026-12-01T15:20:12Z honest-ochre-falcon: wrote the plan
 - 2026-12-01T15:20:49Z honest-ochre-falcon: changed notes
 - 2026-12-01T15:23:28Z honest-ochre-falcon: changed notes
+- 2026-12-01T15:25:27Z honest-ochre-falcon: changed summary; ticked acceptance criteria
