@@ -26,6 +26,10 @@ No property test: this wires an existing pure function, already covered by `test
 - [ ] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_and_mcp_include_dependency_marker`: `chitty show TASK-2 --json` and the MCP `show` tool both return `dependency_marker` equal to `🔗 waits on TASK-1`
 - [ ] New test `tests/test_show_dependency_marker.py::TestShowDependencyMarker::test_show_json_marker_null_without_dependencies`: `chitty show TASK-1 --json` returns `dependency_marker: null`
 
+## Plan
+
+Add focused CLI and MCP show tests and verify they fail first, then expose the existing dependency marker through the store and both show front ends. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -48,3 +52,4 @@ No property test: this wires an existing pure function, already covered by `test
 - 2026-12-01T14:51:48Z human: changed owner
 - 2026-12-01T14:51:48Z human to-approve → todo
 - 2026-12-01T15:18:01Z honest-ochre-falcon todo → doing
+- 2026-12-01T15:20:12Z honest-ochre-falcon: wrote the plan
