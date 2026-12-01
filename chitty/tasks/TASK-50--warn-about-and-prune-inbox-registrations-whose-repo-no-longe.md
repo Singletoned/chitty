@@ -1,8 +1,9 @@
 ---
 title: Warn about and prune inbox registrations whose repo no longer exists
-status: to-plan
+status: planning
 labels:
   - epic:TASK-635
+owner: plan-loop
 created: 2026-10-28
 ---
 
@@ -19,3 +20,5 @@ Needs refinement: decide refuse vs warn, and where pruning lives (check/fix are 
 - 2026-10-28 → backlog
 - 2026-11-30T20:31:12Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:09Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:54:19Z plan-loop: changed owner
+- 2026-12-01T16:54:19Z plan-loop to-plan → planning
