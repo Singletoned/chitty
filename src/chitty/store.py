@@ -298,7 +298,7 @@ class Edit:
             for value in vars(self).values()
         )
 
-    def apply(self, task: Task) -> Task:
+    def apply(self, task: Task, when: datetime, actor_name: str) -> Task:
         fm = task.frontmatter
         if self.title is not None:
             task = task.with_field("title", self.title)
@@ -336,10 +336,10 @@ class Edit:
         )
         if self.plan is not None:
             task = task.with_section(PLAN, escape_literal_asterisks(self.plan))
-        if self.note is not None:
-            task = task.with_note(escape_literal_asterisks(self.note))
-        for note in self.notes:
-            task = task.with_note(escape_literal_asterisks(note))
+        notes = ([self.note] if self.note is not None else []) + list(self.notes)
+        task = task.with_stamped_note(
+            [escape_literal_asterisks(note) for note in notes], when, actor_name
+        )
         if self.set_notes is not None:
             task = task.with_section("Notes", escape_literal_asterisks(self.set_notes))
         if self.summary is not None:
@@ -1019,11 +1019,11 @@ class Repo:
             description = BACKLOG_DESCRIPTION
         task = new_task(title, today, description, criteria, fields)
         actor_name = actor()
+        now = datetime.now(UTC)
         task = task.with_section(HISTORY, "").with_history(
-            datetime.now(UTC), actor_name, None, task.frontmatter.status
+            now, actor_name, None, task.frontmatter.status
         )
-        for note in notes:
-            task = task.with_note(escape_literal_asterisks(note))
+        task = task.with_stamped_note([escape_literal_asterisks(note) for note in notes], now, actor_name)
         task_id, provisional = self.new_id(context)
         task = task.with_field("provisional", True if provisional else None)
         path = context.directory / ids.filename(task_id, ids.slugify(title))
@@ -1267,7 +1267,8 @@ class Repo:
             depends_on=self._references(edit.depends_on),
             rm_depends_on=self._references(edit.rm_depends_on),
         )
-        task = edit.apply(stored.task)
+        now = datetime.now(UTC)
+        task = edit.apply(stored.task, now, edit_actor)
         if task.frontmatter.status == "dropped":
             if previous_status == "done":
                 raise ChittyError(f"{task_id} is done; it cannot be dropped")
@@ -1278,7 +1279,6 @@ class Repo:
         actor_name = None
         if edit.status is not None and edit.status != stored.task.frontmatter.status or action:
             actor_name = edit_actor
-            now = datetime.now(UTC)
             if action:
                 task = task.with_history_event(now, actor_name, action)
             if edit.status is not None and edit.status != stored.task.frontmatter.status:

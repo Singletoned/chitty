@@ -118,6 +118,7 @@ SECTION_ORDER: tuple[SectionName, ...] = (
 DELIMITER = "---\n"
 KEY_LINE_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*:(?:[ \t]|$)")
 HEADING_RE = re.compile(r"( {0,3})(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
+NOTE_REFERENCE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z .+")
 SETEXT_UNDERLINE_RE = re.compile(r" {0,3}(?:=+|-+)[ \t]*$")
 FENCE_OPEN_RE = re.compile(r" {0,3}(`{3,}|~{3,})")
 CRITERION_RE = re.compile(r"- \[([ xX])\](?:[ \t]+(.*?))?[ \t]*$")
@@ -154,6 +155,13 @@ YAML_TYPED_RE = re.compile(
 
 class TaskError(ChittyError):
     """A task file, or an edit to one, is invalid."""
+
+
+def _note_reference(line: str) -> str | None:
+    heading = HEADING_RE.fullmatch(line)
+    if heading and heading[2] == "###" and heading[3] and NOTE_REFERENCE_RE.fullmatch(heading[3]):
+        return heading[3]
+    return None
 
 
 def section_name(text: str) -> SectionName:
@@ -425,6 +433,30 @@ class Task:
         except TaskError as error:
             raise _section_text_error(NOTES) from error
         return _verify_section_edit(self, candidate, NOTES, text, append=True)
+
+    def note_references(self) -> list[str]:
+        """Return stamped note headings in file order."""
+        return [ref for line in (self.section(NOTES) or "").split("\n")
+                if (ref := _note_reference(line)) is not None]
+
+    def with_stamped_note(self, texts: Sequence[str], when: datetime, actor: str) -> "Task":
+        """Append one attributed entry, joining an immediately repeated reference."""
+        if not texts:
+            return self
+        for text in texts:
+            if any(_note_reference(line) is not None for line in text.split("\n")):
+                raise TaskError("note text contains a note reference heading")
+        timestamp = when.astimezone(UTC).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+        reference = f"{timestamp} {actor}"
+        references = self.note_references()
+        if reference in references and reference != references[-1]:
+            raise TaskError(f"note reference already exists: {reference}")
+        task = self
+        if not references or reference != references[-1]:
+            task = task.with_note(f"### {reference}")
+        for text in texts:
+            task = task.with_note(text)
+        return task
 
     def timed_transitions(self) -> list[tuple[datetime, str | None, str]]:
         """History transitions with UTC timestamps, in file order; date-only lines are skipped."""

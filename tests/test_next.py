@@ -1798,7 +1798,7 @@ class TestNext(CliTestCase):
         )
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1")).task
         self.assertEqual(
-            task.section("Notes"),
+            (task.section("Notes") or "").split("\n\n", 1)[1],
             "Review failed (work): the branch changes `chitty.toml`; "
             "only `chitty init` on the main checkout may change it.",
         )
@@ -1844,7 +1844,7 @@ class TestNext(CliTestCase):
         self.assertEqual(result.stdout, "TASK-1: review → doing\n")
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1")).task
         self.assertEqual(
-            task.section("Notes"),
+            (task.section("Notes") or "").split("\n\n", 1)[1],
             "Review failed (work): the branch changes `chitty.toml`; "
             "only `chitty init` on the main checkout may change it.",
         )
@@ -1911,7 +1911,7 @@ class TestNext(CliTestCase):
         self.assertEqual(result.stdout, "TASK-2: review → doing\n")
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-2")).task
         self.assertEqual(
-            task.section("Notes"),
+            (task.section("Notes") or "").split("\n\n", 1)[1],
             "Review failed (work): the branch changes `pyproject.toml`; "
             "only `chitty init` on the main checkout may change it.",
         )
