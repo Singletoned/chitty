@@ -1,6 +1,6 @@
 ---
 title: Add `scripts/plan_loop.py run --loop` with a limit on tickets waiting for a person
-status: review
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -23,8 +23,8 @@ Out of scope: a pause or schedule, notifications, removing stale records.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_waiting_limit`: with `WAITING_LIMIT` waiting records, `run` exits 3 with a message naming the waiting limit, without claiming a ticket or starting an agent; records whose ticket is no longer `planning` or `to-approve` do not count; with one more record that is answered, `run` resumes it and exits 0 after the fake agent rewrites it.
-- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_loop_repeats_until_non_zero`: with two `to-plan` tickets and a fake agent that writes valid records, `run --loop` plans both, then exits 3 with the idle message; with a fake agent that writes no record, it stops after the first ticket with that run's non-zero exit.
+- [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_waiting_limit`: with `WAITING_LIMIT` waiting records, `run` exits 3 with a message naming the waiting limit, without claiming a ticket or starting an agent; records whose ticket is no longer `planning` or `to-approve` do not count; with one more record that is answered, `run` resumes it and exits 0 after the fake agent rewrites it.
+- [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_loop_repeats_until_non_zero`: with two `to-plan` tickets and a fake agent that writes valid records, `run --loop` plans both, then exits 3 with the idle message; with a fake agent that writes no record, it stops after the first ticket with that run's non-zero exit.
 
 ## Plan
 
@@ -33,6 +33,10 @@ Resume answered records first, then count unanswered records for tickets in wait
 ## Notes
 
 Both acceptance tests failed against the previous implementation (with only the missing constant supplied): the limit did not stop a claim and run --loop was rejected. make check passed.
+
+Reviewed: make check passed (1486 tests); inspected the complete branch diff.
+1: pass - test_waiting_limit passed in make check; on the merge base with the new test and constant only, it failed with 0 != 3 because a ticket was claimed at the limit. It also exercises stale records, discussed answers and priority resumption.
+2: pass - test_loop_repeats_until_non_zero passed in make check; on the merge base with the new test and constant only, it failed with 1 != 3 and the old usage message. The test exercises both idle and missing-record termination.
 
 ## Summary
 
@@ -50,3 +54,5 @@ Added the waiting-record limit and continuous run mode, preserving answered-sess
 - 2026-11-30T23:51:18Z zesty-fawn-quail: wrote the plan
 - 2026-11-30T23:55:50Z zesty-fawn-quail: changed notes, summary
 - 2026-11-30T23:57:54Z zesty-fawn-quail doing → review
+- 2026-12-01T00:03:47Z nimble-ochre-otter: changed notes; ticked acceptance criteria
+- 2026-12-01T00:03:47Z nimble-ochre-otter review → done
