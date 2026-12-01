@@ -36,6 +36,10 @@ Add focused CLI and MCP show tests and verify they fail first, then expose the e
 
 Before the fix, the three focused tests failed: the text line and JSON field were missing. The MCP assertion is reached after the CLI assertion.
 
+### 2026-12-01T15:23:28Z honest-ochre-falcon
+
+Full check exposed two existing tests comparing show output with add or renumber output; updated them to account for the show-only field.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -60,3 +64,4 @@ Before the fix, the three focused tests failed: the text line and JSON field wer
 - 2026-12-01T15:18:01Z honest-ochre-falcon todo → doing
 - 2026-12-01T15:20:12Z honest-ochre-falcon: wrote the plan
 - 2026-12-01T15:20:49Z honest-ochre-falcon: changed notes
+- 2026-12-01T15:23:28Z honest-ochre-falcon: changed notes
