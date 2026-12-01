@@ -1,10 +1,9 @@
 ---
 title: Triage new errors in `chitty run` before choosing a ticket
-status: to-approve
+status: todo
 labels:
   - plan-next
   - epic:TASK-10153
-owner: plan-loop
 depends_on:
   - TASK-10179
   - TASK-10178
@@ -57,3 +56,5 @@ No property test: the step runs external commands and has no pure core. Add the 
 - 2026-12-01T20:21:51Z plan-loop cold-read → planning
 - 2026-12-01T20:22:02Z plan-loop: changed description
 - 2026-12-01T20:22:14Z plan-loop planning → to-approve
+- 2026-12-01T21:55:56Z human: changed owner
+- 2026-12-01T21:55:56Z human to-approve → todo
