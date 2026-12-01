@@ -42,6 +42,10 @@ Add fake-agent failure scenarios and prove the new tests fail, then release only
 
 Before the fix, both new tests failed: the clean case produced a traceback and all three retained-work subtests lacked a resume command. Decided: quiet Git worktree creation -> use git worktree add -q, because its progress message otherwise violates the single stderr line requirement.
 
+## Summary
+
+Failed planning sessions release untouched claims after removing their worktree and branch; sessions with work retain the claim and print a quoted resume command. New failure tests failed before the fix and pass with it; make check passed.
+
 ## History
 
 - 2026-12-01T17:43:23Z vivid-khaki-otter → to-plan
@@ -57,3 +61,4 @@ Before the fix, both new tests failed: the clean case produced a traceback and a
 - 2026-12-01T20:48:20Z friendly-zinc-urchin todo → doing
 - 2026-12-01T20:50:34Z friendly-zinc-urchin: wrote the plan
 - 2026-12-01T20:51:10Z friendly-zinc-urchin: changed notes
+- 2026-12-01T20:53:45Z friendly-zinc-urchin: changed summary
