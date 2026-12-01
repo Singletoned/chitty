@@ -1,6 +1,6 @@
 ---
 title: "`chitty list --blockers`: what each chain end holds up"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-70
 depends_on:
@@ -61,3 +61,5 @@ No property test of its own: the set and order come from `TASK-565`'s pure funct
 - 2026-12-01T21:56:22Z plan-loop: changed description
 - 2026-12-01T21:56:46Z plan-loop: changed owner
 - 2026-12-01T21:56:46Z plan-loop cold-read → to-approve
+- 2026-12-01T22:02:50Z human: changed owner
+- 2026-12-01T22:02:50Z human to-approve → todo
