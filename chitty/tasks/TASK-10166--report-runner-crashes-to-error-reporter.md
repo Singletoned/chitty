@@ -1,10 +1,9 @@
 ---
 title: Report runner crashes to `error_reporter`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
 priority: next
-owner: plan-loop
 depends_on:
   - TASK-10061
 created: 2026-12-01
@@ -45,3 +44,5 @@ No property test: one fixed code path, tested by example.
 - 2026-12-01T14:53:38Z plan-loop planning → cold-read
 - 2026-12-01T14:54:53Z plan-loop cold-read → to-approve
 - 2026-12-01T14:55:03Z plan-loop: renumbered from TASK-ATB5NA
+- 2026-12-01T16:24:21Z human: changed owner
+- 2026-12-01T16:24:21Z human to-approve → todo
