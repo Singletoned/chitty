@@ -27,6 +27,10 @@ Out of scope: deleting dead inbox directories from disk (they are tiny and harml
 - [ ] A Hypothesis property test `tests/test_property_inbox.py::TestInboxProperties::test_registered_projects_hides_only_dead_inboxes` creates a fresh temporary `XDG_DATA_HOME` inside each example (a `TemporaryDirectory` plus `mock.patch.dict(os.environ, ...)`) and builds several inboxes there, varying the `repo` file (missing, empty, whitespace only, an existing directory, a missing path, a regular file) and other entries (none, a `suggestion-*.md`, an `observation-*.md`, a `.processing` file). `registered_projects()` returns exactly the sorted names that the rule in the Description, restated in the test, marks as not dead, and the sorted paths and bytes of every file under the inbox root are the same before and after. Fails today because dead inboxes are listed.
 - [ ] Regression tests: a new `tests/test_inbox.py::TestInbox::test_suggest_still_delivers_to_hidden_dead_registration` writes a dead, empty inbox `gone` and runs `suggest("gone", "Title", None, False, self.root)`; it succeeds and the suggestion file is in `inbox_path("gone")`. `tests/test_inbox.py::TestInbox::test_pull_replaces_stale_registration` and `make check` pass.
 
+## Plan
+
+Add an isolated property test for listing and filesystem immutability, plus delivery and resolution regressions. Confirm the property fails before implementing a read-only dead-registration filter and directory-based name lookup; run formatting and checks.
+
 ## History
 
 - 2026-10-28 → backlog
@@ -43,3 +47,4 @@ Out of scope: deleting dead inbox directories from disk (they are tiny and harml
 - 2026-12-01T20:04:29Z human: changed owner
 - 2026-12-01T20:04:29Z human to-approve → todo
 - 2026-12-01T22:56:42Z kind-teal-toad todo → doing
+- 2026-12-01T22:59:11Z kind-teal-toad: wrote the plan
