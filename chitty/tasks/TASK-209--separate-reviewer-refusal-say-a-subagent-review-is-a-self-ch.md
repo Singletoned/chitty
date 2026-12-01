@@ -1,6 +1,6 @@
 ---
 title: "Separate-reviewer refusal: say a subagent review is a self-check"
-status: review
+status: done
 labels:
   - epic:TASK-283
 created: 2026-11-06
@@ -33,6 +33,12 @@ Add focused assertions to the existing independence test and verify they fail, t
 
 The added independence-message assertions failed before the fix: the refusal lacked subagent and still used the old suffix.
 
+### 2026-12-01T23:44:58Z upbeat-jade-otter
+
+Reviewed: The refusal preserves its prefix and explains the separate-session rule.
+1: pass - The focused pytest passes; applying the test diff to the merge base and running it with PYTHONPATH pointing to the base fails: 'subagent' not found in the old refusal.
+2: pass - pytest on the three specified regression targets and the focused test: 11 passed, 4 subtests passed.
+
 ## Summary
 
 Updated the independent-review refusal to explain that subagent reviews are self-checks and require a different session. Confirmed the new assertion fails before the fix; focused regressions and make check pass.
@@ -59,3 +65,5 @@ Updated the independent-review refusal to explain that subagent reviews are self
 - 2026-12-01T23:37:07Z brisk-pearl-gannet: changed notes
 - 2026-12-01T23:39:22Z brisk-pearl-gannet: changed summary; ticked acceptance criteria
 - 2026-12-01T23:41:24Z brisk-pearl-gannet doing → review
+- 2026-12-01T23:44:58Z upbeat-jade-otter: changed notes
+- 2026-12-01T23:44:58Z upbeat-jade-otter review → done
