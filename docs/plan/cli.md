@@ -32,6 +32,11 @@ file holds the decisions behind them.
   also accept a bare `-` for stdin. Only one option may use stdin.
 - Group related tickets with an `epic:<name>` label.
 
+## `show`
+
+- Piped text summarises History; `--history` or terminal output shows it in full.
+  JSON and all other sections remain unchanged.
+
 ## `list`
 
 - Non-archived tickets only. Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
