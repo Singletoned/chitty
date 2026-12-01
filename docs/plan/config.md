@@ -38,7 +38,7 @@ review = true # done only through review → done; default follows workflow
 # job_order = ["review", "doing", "todo"] # statuses `next`/`run` pick, in order
 # priorities = ["⏫high", "➖medium", "", "⏬low"] # highest first; "" places tickets with no priority
 archive = "move" # or "delete"
-# list_width = 100 # titles fit the smaller of this and terminal width when stdout is a terminal
+# list_width = 100 # terminal titles fit the smaller of this and terminal width; piped titles are whole
 # protected_paths = ["src/chitty/__init__.py"] # files only main may change
 
 [contexts.tasks]
