@@ -1,9 +1,10 @@
 ---
 title: Define label conventions for review kind and difficulty
-status: to-plan
+status: planning
 labels:
   - needs-discussion
   - epic:TASK-308
+owner: plan-loop
 created: 2026-11-01
 ---
 
@@ -26,3 +27,5 @@ Backlog triage, 2026-11-30: the difficulty half is overtaken by the `difficulty`
 - 2026-11-30T20:35:48Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T21:38:19Z sunny-bronze-yellowhammer: replaced notes
 - 2026-12-01T16:40:19Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T20:10:41Z plan-loop: changed owner
+- 2026-12-01T20:10:41Z plan-loop to-plan → planning
