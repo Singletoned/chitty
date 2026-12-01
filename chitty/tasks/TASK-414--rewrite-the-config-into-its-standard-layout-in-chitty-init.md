@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: review
+status: doing
 labels:
   - needs-minor
 priority: first
@@ -53,6 +53,13 @@ Define the shared setting groups, parse complete TOML entries and attached comme
 
 Decided: the review-merge timeout fixture must insert its settings in standard order, because the runner upgrades configuration before landing and otherwise creates an unrelated main commit. The shuffled fresh-config test fails with the layout step disabled and passes with it enabled.
 
+### 2026-12-01T17:24:17Z jolly-indigo-newt
+
+Review failed (tests): The layout property does not exercise valid CRLF input, and `standard_layout` rejects a valid CRLF `[tool.chitty]` header. Extend the property inputs and fix the header recognition.
+1: fail - `.venv/bin/python` calling `standard_layout('[tool.chitty]\r\nformat = 1\r\n[tool.other]\r\nx=1\r\n', True)` raises `AssertionError`, although `tomllib.loads` accepts the input. The required pure function must handle valid section headers, not only LF. The property passed with the implementation, and failed on a temporary worktree with `standard_layout` replaced by `return text` (`test_layout_keeps_config`: key order `[17, 0, 1, 6]` != `[0, 1, 6, 17]`).
+2: pass - `make check` passed; in a temporary worktree replacing `standard_layout` with `return text`, `test_init_restores_shuffled_fresh_config` failed with a reordered config.
+3: pass - `make check` passed all 1500 tests, including `test_upgrade_keeps_old_config`; `upgrade_config` calls `standard_layout` as its last step.
+
 ## Summary
 
 Standardized fresh and upgraded configuration settings, preserving TOML entries, comments and surrounding tables. Added property and init regression coverage; the shuffled-config test fails without the layout step. make check passed (1500 tests).
@@ -94,3 +101,5 @@ Standardized fresh and upgraded configuration settings, preserving TOML entries,
 - 2026-12-01T17:11:56Z golden-quartz-otter: changed notes
 - 2026-12-01T17:16:22Z golden-quartz-otter: changed summary
 - 2026-12-01T17:18:21Z golden-quartz-otter doing → review
+- 2026-12-01T17:24:17Z jolly-indigo-newt: changed acceptance criteria, notes
+- 2026-12-01T17:24:17Z jolly-indigo-newt review → doing
