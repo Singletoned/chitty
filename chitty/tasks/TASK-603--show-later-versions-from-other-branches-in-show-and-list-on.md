@@ -1,9 +1,10 @@
 ---
 title: Show later versions from other branches in `show` and `list` on `main`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
 priority: next
+owner: plan-loop
 depends_on:
   - TASK-604
 created: 2026-11-23
@@ -32,3 +33,5 @@ Needs a once-per-command index of the tickets each other branch changed since it
 - 2026-11-30T20:30:36Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:30Z sunny-bronze-yellowhammer: changed priority
 - 2026-12-01T14:20:10Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T14:42:48Z plan-loop: changed owner
+- 2026-12-01T14:42:48Z plan-loop to-plan → planning
