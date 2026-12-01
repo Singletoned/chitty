@@ -293,6 +293,18 @@ class TestSectionEdits(unittest.TestCase):
         task = parse(SAMPLE).with_note("Second note.")
         self.assertTrue(task.render().endswith("First note.\n\nSecond note.\n"))
 
+    def test_stamped_note_rejects_reference_headings(self):
+        task = parse(SAMPLE)
+        before = task.render()
+        for prefix in ("", "   "):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(TaskError, "reference"):
+                task.with_stamped_note(
+                    [prefix + "### 2026-11-01T14:32:05Z fake"],
+                    datetime(2026, 1, 1, tzinfo=UTC),
+                    "actor",
+                )
+            self.assertEqual(task.render(), before)
+
     def test_history_is_appended_after_existing_sections(self):
         when = datetime(2026, 10, 28, 14, 3, 5, tzinfo=UTC)
         task = parse(SAMPLE).with_history(when, "test-agent", "todo", "doing")

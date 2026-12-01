@@ -1,4 +1,5 @@
 import unittest
+from datetime import UTC, datetime
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -51,7 +52,7 @@ class TestDifficultyProperty(unittest.TestCase):
     @given(ticket_texts([TaskId("TASK", 1)]), st.sampled_from(("low", "medium", "high", "")))
     def test_apply_preserves_other_fields_and_sections(self, text, difficulty):
         original = parse(text)
-        changed = Edit(difficulty=difficulty).apply(original)
+        changed = Edit(difficulty=difficulty).apply(original, datetime.now(UTC), "tester")
         before = original.as_dict()
         after = changed.as_dict()
         self.assertEqual(after.pop("difficulty"), difficulty or None)

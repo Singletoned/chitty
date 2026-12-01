@@ -80,7 +80,9 @@ class TestReturnValidation(unittest.TestCase):
         edit = (
             Edit(status="to-plan", notes=(note,)) if repeated else Edit(status="to-plan", note=note)
         )
-        result = check_edit(task, edit, "fresh-reviewer").apply(task)
+        result = check_edit(task, edit, "fresh-reviewer").apply(
+            task, datetime.now(UTC), "fresh-reviewer"
+        )
         self.assertEqual(result.frontmatter.status, "to-plan")
         self.assertIsNone(result.frontmatter.owner)
         self.assertEqual(result.criteria, task.criteria)

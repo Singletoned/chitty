@@ -58,6 +58,8 @@ class TestTextFiles(RepoTestCase):
                     )
                     task_id = result["id"]
                     shown = self.run_cli("show", task_id, "--json")
+                    if option == "--note":
+                        shown["notes"] = shown["notes"].split("\n\n", 1)[1]
                     results.append({field: shown[field] for field in FIELDS})
         self.assertEqual(results[0], results[1])
         self.assertEqual(results[0], results[2])
@@ -81,7 +83,9 @@ class TestTextFiles(RepoTestCase):
                         else ["--file", str(file) if mode == "file" else "-"]
                     )
                     self.run_cli("note", task_id, *args, input=text if mode == "stdin" else None)
-                    notes.append(self.run_cli("show", task_id, "--json")["notes"])
+                    notes.append(
+                        self.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1]
+                    )
         self.assertEqual(notes[0], notes[1])
         self.assertEqual(notes[0], notes[2])
         self.assertEqual(notes[0].split(), escape_literal_asterisks(text).split())
@@ -90,7 +94,9 @@ class TestTextFiles(RepoTestCase):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
             task_id = self.run_cli("add", "T", "-d", "x", "--json")["id"]
             self.run_cli("note", task_id, "-")
-            self.assertEqual(self.run_cli("show", task_id, "--json")["notes"], "-")
+            self.assertEqual(
+                self.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1], "-"
+            )
 
     def test_suggest_stdin(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):

@@ -1101,7 +1101,10 @@ class TestAddShowList(CliTestCase):
             catch_exceptions=False,
         )
         self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(json.loads(result.stdout)["notes"], "Keep `chitty list --all` unchanged.")
+        self.assertEqual(
+            json.loads(result.stdout)["notes"].split("\n\n", 1)[1],
+            "Keep `chitty list --all` unchanged.",
+        )
 
     def test_add_backlog_uses_a_default_description(self):
         self.run_cli("add", "Explore sync", "-s", "backlog")
@@ -1451,9 +1454,10 @@ class TestReviewStatus(CliTestCase):
         )
         self.assertEqual(self.json("show", "1")["status"], "done")
 
-    def fail_review(self, reason):
+    def fail_review(self, reason, reviewer="reviewer"):
         self.run_cli("edit", "1", "-s", "review")
         os.environ["CHITTY_ACTOR"] = "reviewer"
+        os.environ["CHITTY_ACTOR"] = reviewer
         result = self.run_cli("edit", "1", "-s", "doing", "--note", f"{reason}\n1: fail - {reason}")
         os.environ["CHITTY_ACTOR"] = "test-agent"
         return result
@@ -1500,7 +1504,7 @@ class TestReviewStatus(CliTestCase):
         for reason in ("First.", "Second.", "Third."):
             self.fail_review(reason)
         self.run_cli("edit", "1", "-s", "doing", "--note", "Human: try again.")
-        self.fail_review("Fourth.")
+        self.fail_review("Fourth.", reviewer="another-reviewer")
         self.assertEqual(self.json("show", "1")["status"], "doing")
 
     def test_review_verdict_requires_complete_matching_lines(self):
@@ -1768,7 +1772,10 @@ class TestEdit(CliTestCase):
             [(c["checked"], c["text"]) for c in data["acceptance_criteria"]],
             [(True, "One"), (False, "Three")],
         )
-        self.assertEqual((data["plan"], data["notes"]), ("Do it.", "Noted."))
+        self.assertEqual(data["plan"], "Do it.")
+        self.assertRegex(
+            data["notes"], r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent\n\nNoted\.$"
+        )
         timestamp = rf"{date.today().isoformat()}T\d{{2}}:\d{{2}}:\d{{2}}Z"
         self.assertRegex(
             data["history"],
@@ -1790,7 +1797,13 @@ class TestEdit(CliTestCase):
 
     def test_edit_appends_repeated_notes_in_order(self):
         self.run_cli("edit", "1", "--note", "First.", "--note", "Second.")
-        self.assertEqual(self.json("show", "1")["notes"], "First.\n\nSecond.")
+        data = self.json("show", "1")
+        heading, body = data["notes"].split("\n\n", 1)
+        self.assertRegex(heading, r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent$")
+        self.assertEqual(body, "First.\n\nSecond.")
+        self.assertIn(f"- {heading[4:]}: changed notes", data["history"])
+        self.run_cli("edit", "1", "--set-notes", "Verbatim")
+        self.assertEqual(self.json("show", "1")["notes"], "Verbatim")
 
     def test_edit_replaces_notes_and_records_history(self):
         self.run_cli("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
@@ -1907,7 +1920,10 @@ class TestEdit(CliTestCase):
             catch_exceptions=False,
         )
         self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(self.json("show", "1")["notes"], "Keep `chitty list --all` unchanged.")
+        self.assertEqual(
+            self.json("show", "1")["notes"].split("\n\n", 1)[1],
+            "Keep `chitty list --all` unchanged.",
+        )
 
     def test_edit_note_file_follows_inline_notes(self):
         note_file = self.tmp / "note.md"
@@ -1915,12 +1931,14 @@ class TestEdit(CliTestCase):
 
         self.run_cli("edit", "1", "--note", "Inline.", "--note-file", str(note_file))
 
-        self.assertEqual(self.json("show", "1")["notes"], "Inline.\n\nFrom a file.")
+        self.assertEqual(
+            self.json("show", "1")["notes"].split("\n\n", 1)[1], "Inline.\n\nFrom a file."
+        )
 
     def test_note_appends_a_note(self):
         self.run_cli("note", "1", "Started work.")
 
-        self.assertEqual(self.json("show", "1")["notes"], "Started work.")
+        self.assertEqual(self.json("show", "1")["notes"].split("\n\n", 1)[1], "Started work.")
 
     def test_unchanged_edit_does_not_write(self):
         before = self.path.read_text()

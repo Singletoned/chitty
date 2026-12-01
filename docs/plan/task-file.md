@@ -133,8 +133,10 @@ A patch over the original text, never parse-then-dump:
 - Lists are written block style. Flow style is read and left alone unless that
   key changes.
 - Unchanged content is not written.
-- `--note TEXT` appends a paragraph to `## Notes`, creating it if needed.
-  `--note-file F` reads it from a UTF-8 file. All long-text file options on
-  `add`, `edit` and `suggest` accept `-` for stdin, one per command. No date prefix.
+- `--note TEXT` appends to `## Notes` under a `### <UTC timestamp> <actor>`
+  heading, one entry per call. Repeated adjacent references join; a non-adjacent
+  duplicate or a note containing a reference heading is refused. `--note-file F`
+  reads from a UTF-8 file. Long-text file options on `add`, `edit` and `suggest`
+  accept `-` for stdin, one per command.
 - Criterion numbers in one `edit` refer to the list before it. `show` prints
   them.
