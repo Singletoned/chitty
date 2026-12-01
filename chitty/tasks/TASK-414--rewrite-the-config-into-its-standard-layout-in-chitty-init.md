@@ -66,7 +66,7 @@ The extended layout property failed before the fix on a CRLF pyproject header an
 
 ## Summary
 
-Standardized fresh and upgraded configuration settings, preserving TOML entries, comments and surrounding tables. Added property and init regression coverage; the shuffled-config test fails without the layout step. make check passed (1500 tests).
+Standardized fresh and upgraded config layouts, preserving entries, comments and surrounding tables. Added layout properties including CRLF and fresh-init regression coverage. The CRLF property failed before the fix; make check passed (1500 tests).
 
 ## History
 
@@ -109,3 +109,4 @@ Standardized fresh and upgraded configuration settings, preserving TOML entries,
 - 2026-12-01T17:24:17Z jolly-indigo-newt review → doing
 - 2026-12-01T17:27:32Z jolly-fawn-eel: wrote the plan
 - 2026-12-01T17:28:04Z jolly-fawn-eel: changed notes
+- 2026-12-01T17:30:06Z jolly-fawn-eel: changed summary
