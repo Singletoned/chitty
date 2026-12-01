@@ -9,7 +9,7 @@ created: 2026-11-11
 
 ## Description
 
-`chitty list` prints labels as text, which takes most of an 80-column row and leaves titles a few characters long (for example `Flaky t…  [epic:TASK-10152,guide,untestable]`). An `epic:<ID>` label names a ticket number nobody remembers.
+`chitty list` prints labels as text, which can leave titles a few characters long. An `epic:<ID>` label names a ticket number nobody remembers.
 
 Decided by the person, 2026-11-30 and 2026-12-01: show common labels as an emoji, any `epic:<ID>` label as one emoji meaning "part of a group", and show "untestable" only through its label, not in the marker column.
 
@@ -70,3 +70,4 @@ Out of scope: `--json` and `chitty show` keep full labels. So does the plain pip
 - 2026-12-01T22:10:51Z plan-loop: changed description
 - 2026-12-01T22:10:51Z plan-loop planning → cold-read
 - 2026-12-01T22:10:54Z plan-loop cold-read → to-approve
+- 2026-12-01T22:11:05Z plan-loop: changed description
