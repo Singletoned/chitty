@@ -12,6 +12,15 @@ class TestUpgradeConfig(RepoTestCase):
     @example(
         (
             (
+                '[tool.chitty] # settings\nformat = 1\ndefault_context = "tasks"\n'
+                'autocommit = false\n[tool.chitty.contexts.tasks]\nprefix = "TASK"\n'
+            ),
+            True,
+        )
+    )
+    @example(
+        (
+            (
                 'format = 1\ndefault_context = "tasks"\nautocommit = false\n'
                 'chitty_version = "0.4.2" # old\n[contexts.tasks]\nprefix = "TASK"\n'
             ),

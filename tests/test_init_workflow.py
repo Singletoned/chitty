@@ -170,6 +170,23 @@ class TestFirstTimeWorktreeInit(CliTestCase):
         self.assertIn("cannot run in linked worktree", self.run_cli("init", exit_code=1).output)
 
 
+class TestCommentedChittyHeader(RepoTestCase):
+    def test_autocommit_with_commented_header(self):
+        (self.root / "chitty.toml").unlink()
+        text = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
+        (self.root / "pyproject.toml").write_text("[tool.chitty] # settings\n" + text)
+        for args in (
+            ("init", "-b", "main"),
+            ("config", "user.name", "Test"),
+            ("config", "user.email", "test@example.com"),
+            ("add", "pyproject.toml"),
+            ("commit", "-m", "setup"),
+        ):
+            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+        init_repo(self.root, True, "upgrade")
+        self.assertTrue(config_module.load_repo_config(self.root).autocommit)
+
+
 class TestUpgradeSettings(RepoTestCase):
     @example(upgrade_case(False, "tickets", "", ("absent",) * 6, False, False))
     @example(upgrade_case(False, "runner", "# review = true", ("absent",) * 6, False, False))
@@ -213,6 +230,10 @@ class TestUpgradeSettings(RepoTestCase):
 
 
 class TestAddRunnerWorkflow(RepoTestCase):
+    def test_missing_pyproject_header_fails_clearly(self):
+        with self.assertRaisesRegex(ChittyError, r"init needs a \[tool.chitty\] table header"):
+            add_runner_workflow("[tool.other]\n", None, True)
+
     @example(('chitty_version = "0.4.2"\n', "0.4.2", False, 0, None))
     @example(('chitty_version = "0.5.0"\n', "0.5.0", False, 0, None))
     @example(('chitty_version = "0.5.0.0"\n', "0.5.0.0", False, 0, None))
