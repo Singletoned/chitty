@@ -36,6 +36,10 @@ Use a temporary copy of the Git index to hash the on-disk tree, test it against 
 
 Before implementation, both tree hash tests failed because the script did not exist (pytest exit 1).
 
+## Summary
+
+Added temporary-index tree hashing and included the full hash in check and test JUnit report names; documented older reports. Property and clean-tree tests pass; make check passed with an uncommitted tree and its report hash matched the script. Both new tests failed before the script existed.
+
 ## History
 
 - 2026-12-01T15:16:48Z plan-loop → to-plan
@@ -52,3 +56,4 @@ Before implementation, both tree hash tests failed because the script did not ex
 - 2026-12-01T20:00:42Z witty-jade-wren todo → doing
 - 2026-12-01T20:03:01Z witty-jade-wren: wrote the plan
 - 2026-12-01T20:03:30Z witty-jade-wren: changed notes
+- 2026-12-01T20:06:07Z witty-jade-wren: changed summary
