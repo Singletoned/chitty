@@ -26,6 +26,8 @@ AGENT_COMMAND = (
 REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
 OUTCOMES = {"ready", "questions", "drop"}
 WAITING_LIMIT = 10
+# A record waits for the person only while its ticket has one of these statuses.
+WAITING_STATUSES = ("planning", "to-approve")
 # CommonMark with raw HTML escaped: records are written by agents.
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
@@ -176,7 +178,13 @@ def run():
         return 0
 
     waiting_tickets = json.loads(
-        command(chitty, "list", "-s", "planning", "-s", "to-approve", "--json", capture=True)
+        command(
+            chitty,
+            "list",
+            *(arg for status in WAITING_STATUSES for arg in ("-s", status)),
+            "--json",
+            capture=True,
+        )
     )
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
     directory = main / "var" / "plan-loop"
@@ -231,8 +239,9 @@ def run():
 def render_page(records, tickets):
     escape = html.escape
     cards = []
+    waiting = [r for r in records if tickets[r["id"]]["status"] in WAITING_STATUSES]
     for record in sorted(
-        records, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
+        waiting, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
     ):
         task_id = record["id"]
         ticket = tickets[task_id]
