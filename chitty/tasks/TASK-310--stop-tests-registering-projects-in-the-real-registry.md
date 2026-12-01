@@ -1,8 +1,9 @@
 ---
 title: Stop tests registering projects in the real registry
-status: to-plan
+status: planning
 labels:
   - epic:TASK-635
+owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -31,3 +32,5 @@ Merged from TASK-10073 (2026-11-27): the inbox also held junk projects such as t
 - 2026-11-30T19:13:58Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T20:31:13Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:49Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:02:34Z plan-loop: changed owner
+- 2026-12-01T23:02:34Z plan-loop to-plan → planning
