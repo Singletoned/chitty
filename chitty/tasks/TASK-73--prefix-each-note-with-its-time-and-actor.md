@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: review
+status: doing
 labels:
   - epic:TASK-10150
 priority: next
@@ -42,6 +42,11 @@ Add a shared note-reference parser and immutable stamped-note operation, reuse o
 
 Baseline verification: the new property and model tests fail against the original model because stamped notes do not exist; the CLI test fails because notes have no heading. Decided: rapid test reviews separated by another actor in the same second use a different reviewer, because reusing the earlier reference must be refused.
 
+Review failed (tests): The property test samples only two valid note texts and two actors, rather than exercising arbitrary varying note text and actors as criterion 1 requires. Expand the generators to cover varied valid text and embedded heading lines, while respecting the task's existing section-text constraints. Also fix the demonstrated check failure: `make check` failed in `TestTextFiles.test_arbitrary_stdin_matches_file_twin` because two equivalent `--note` calls crossed a second boundary and their stamped timestamps differed (`14:57:44Z` versus `14:57:45Z`); compare the note bodies or control time.
+1: fail - `test_stamped_writes` restricts text to `alpha`, `beta` and two fixed headings, and actors to `alice` and `bob`, so it does not cover the requested varying text and actors. The targeted test passes on this branch; in a temporary merge-base worktree it fails with `AttributeError: Task has no attribute with_stamped_note`.
+2: pass - `tests/test_cli.py::TestEdit::test_edit_appends_repeated_notes_in_order` passes and checks the shared History reference and verbatim replacement; on the merge base it fails because the first paragraph is not a heading.
+3: pass - `tests/test_model.py::TestSectionEdits::test_stamped_note_rejects_reference_headings` passes for both indentations and checks immutability; on the merge base both cases fail with `AttributeError: Task has no attribute with_stamped_note`.
+
 ## Summary
 
 Stamped appended notes with one UTC timestamp and actor per call, sharing the History timestamp; reject embedded reference headings and non-adjacent duplicate references. Added model, property, CLI and compatibility tests; make check passed. Baseline tests failed against the original implementation as recorded in Notes.
@@ -76,3 +81,5 @@ Stamped appended notes with one UTC timestamp and actor per call, sharing the Hi
 - 2026-12-01T14:51:50Z witty-teal-newt: changed notes
 - 2026-12-01T14:51:56Z witty-teal-newt: changed summary
 - 2026-12-01T14:53:54Z witty-teal-newt doing → review
+- 2026-12-01T14:59:31Z brisk-ginger-gannet: changed acceptance criteria, notes
+- 2026-12-01T14:59:31Z brisk-ginger-gannet review → doing
