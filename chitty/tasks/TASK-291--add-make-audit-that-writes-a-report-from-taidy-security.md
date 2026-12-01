@@ -1,8 +1,9 @@
 ---
 title: Add `make audit` that writes a report from `taidy security`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-290
+owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -32,3 +33,5 @@ From taidy (2026-11-22, was TASK-581): `taidy security --json PATH` (taidy TASK-
 - 2026-12-01T22:33:14Z plan-loop to-plan → planning
 - 2026-12-01T22:33:22Z plan-loop: changed owner
 - 2026-12-01T22:33:22Z plan-loop planning → to-plan
+- 2026-12-01T22:41:56Z plan-loop: changed owner
+- 2026-12-01T22:41:56Z plan-loop to-plan → planning
