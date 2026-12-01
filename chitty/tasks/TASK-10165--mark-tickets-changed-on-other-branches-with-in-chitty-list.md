@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: doing
+status: review
 labels:
   - epic:TASK-376
 priority: next
@@ -61,3 +61,4 @@ List shows branch-change markers and JSON details using the cached index, with w
 - 2026-12-01T18:02:46Z daring-umber-vole todo → doing
 - 2026-12-01T18:04:56Z daring-umber-vole: wrote the plan
 - 2026-12-01T18:10:17Z daring-umber-vole: changed notes, summary
+- 2026-12-01T18:12:22Z daring-umber-vole doing → review
