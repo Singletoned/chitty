@@ -1808,6 +1808,25 @@ class TestEdit(CliTestCase):
         self.run_cli("edit", "1", "--set-notes", "Verbatim")
         self.assertEqual(self.json("show", "1")["notes"], "Verbatim")
 
+    def test_edit_rm_note_replaces_one_note(self):
+        with patch.dict(os.environ, {"CHITTY_ACTOR": "first"}):
+            self.run_cli("edit", "1", "--note", "First")
+        with patch.dict(os.environ, {"CHITTY_ACTOR": "second"}):
+            self.run_cli("edit", "1", "--note", "Second")
+        first = self.json("show", "1")["notes"].splitlines()[0][4:]
+        with patch.dict(os.environ, {"CHITTY_ACTOR": "third"}):
+            self.run_cli("edit", "1", "--rm-note", first, "--note", "new")
+        shown = self.run_cli("show", "1").stdout
+        self.assertNotIn("### " + first, shown)
+        self.assertIn("second\n\nSecond", shown)
+        self.assertIn("third\n\nnew", shown)
+        self.assertIn("removed note " + first, shown)
+        self.run_cli("edit", "1", "--rm-note", first, "--set-notes", "x", exit_code=1)
+        self.run_cli("edit", "1", "-s", "review")
+        before = self.run_cli("show", "1").stdout
+        self.run_cli("edit", "1", "--rm-note", first, exit_code=1)
+        self.assertEqual(self.run_cli("show", "1").stdout, before)
+
     def test_edit_replaces_notes_and_records_history(self):
         self.run_cli("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
         self.run_cli("edit", "1", "--set-notes", "Only this")

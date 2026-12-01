@@ -120,6 +120,45 @@ class TestSectionProperty(unittest.TestCase):
                 body = notes.split(f"### {reference}\n\n", 1)[1].split("\n\n### ", 1)[0]
                 self.assertEqual(body, "\n\n".join(accepted))
 
+    @given(
+        st.data(),
+        st.lists(
+            st.tuples(NOTE_ACTOR, st.one_of(NOTE_TEXT, st.just("### Plan\nbody"))), max_size=8
+        ),
+    )
+    def test_without_note(self, data, writes):
+        task = base_task()
+        base = datetime(2026, 1, 1, tzinfo=UTC)
+        for i, (actor, text) in enumerate(writes):
+            task = task.with_stamped_note([text], base + timedelta(seconds=i), actor)
+        refs = task.note_references()
+        original = task.section(NOTES) or ""
+        entries = {
+            ref: original.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
+            for ref in refs
+        }
+        remove = data.draw(st.permutations(refs)) if refs else []
+        count = data.draw(st.integers(min_value=0, max_value=len(refs)))
+        for ref in remove[:count]:
+            task = task.without_note(ref)
+        kept = [ref for ref in refs if ref not in remove[:count]]
+        self.assertEqual(task.note_references(), kept)
+        notes = task.section(NOTES) or ""
+        for ref in kept:
+            self.assertEqual(
+                notes.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n"),
+                entries[ref],
+            )
+        before = task.render()
+        with self.assertRaises(TaskError):
+            task.without_note("unknown")
+        self.assertEqual(task.render(), before)
+
+    def test_without_note_removes_duplicates_and_empty_section(self):
+        ref = "2026-01-01T00:00:00Z actor"
+        task = base_task().with_section(NOTES, f"### {ref}\n\none\n\n### {ref}\n\ntwo")
+        self.assertIsNone(task.without_note(ref).section(NOTES))
+
     @given(section=st.sampled_from((DESCRIPTION, PLAN, NOTES, SUMMARY)), text=BODY)
     def test_with_section_keeps_text_in_its_section(self, section: SectionName, text: str):
         task = base_task()

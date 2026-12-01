@@ -292,6 +292,7 @@ class Edit:
     plan: str | None = None  # "" removes
     note: str | None = None
     notes: Sequence[str] = ()
+    rm_notes: Sequence[str] = ()
     set_notes: str | None = None  # "" removes
     summary: str | None = None  # "" removes
     override_review_independence: bool = False
@@ -347,6 +348,8 @@ class Edit:
         )
         if self.plan is not None:
             task = task.with_section(PLAN, escape_literal_asterisks(self.plan))
+        for reference in self.rm_notes:
+            task = task.without_note(reference)
         notes = ([self.note] if self.note is not None else []) + list(self.notes)
         task = task.with_stamped_note(
             [escape_literal_asterisks(note) for note in notes], when, actor_name
@@ -2027,8 +2030,12 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
     previous_status = task.frontmatter.status
     if edit.set_notes is not None and (edit.note is not None or edit.notes):
         raise ChittyError("--set-notes cannot be combined with --note or --note-file")
+    if edit.set_notes is not None and edit.rm_notes:
+        raise ChittyError("--set-notes cannot be combined with --rm-note")
     if previous_status == "review" and edit.set_notes is not None:
         raise ChittyError("--set-notes is not allowed while a task is in review")
+    if previous_status == "review" and edit.rm_notes:
+        raise ChittyError("--rm-note is not allowed while a task is in review")
     if previous_status == "review":
         for criteria, option in (
             (edit.add_criteria, "--ac"),
@@ -3132,6 +3139,8 @@ def _history_action(edit: Edit) -> str | None:
         changes.append("description")
     if edit.add_criteria or edit.rm_criteria or edit.set_criteria or edit.uncheck:
         changes.append("acceptance criteria")
+    for reference in edit.rm_notes:
+        actions.append(f"removed note {reference}")
     if edit.set_notes is not None:
         actions.append("replaced notes")
     elif edit.note is not None or edit.notes:
