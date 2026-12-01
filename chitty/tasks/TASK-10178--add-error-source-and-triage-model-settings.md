@@ -1,0 +1,37 @@
+---
+title: Add `error_source` and `triage_model` settings
+status: to-approve
+labels:
+  - epic:TASK-10153
+owner: plan-loop
+created: 2026-12-01
+moved_from: TASK-N3PGAR
+---
+
+## Description
+
+`chitty run` will triage new errors before it chooses a ticket (TASK-256). This ticket adds the two settings it reads, their checks, and their docs. Nothing uses them yet.
+
+- New optional settings in `RepoConfig` (`src/chitty/config.py`), placed (in the class, `CONFIG_LAYOUT` and `tests/config_strategies.py`) with `error_source` after `error_reporter` and `triage_model` after `rebase_model`:
+  - `error_source`: a command, split with `shlex` like `error_reporter` and run without a shell. It prints new errors on stdout, and empty or whitespace-only output means there are none. Reject a blank value, using the existing `_command` validator.
+  - `triage_model`: the model for triage sessions. Reject a blank value, using the existing `_model` validator.
+- `_preflight` (`src/chitty/run.py`): when `error_source` is set and the selected agent command exists but lacks `{prompt}`, append a problem naming `error_source` and `{prompt}` to its `problems` list. Triage passes its errors in the prompt. Do not call `_agent_setting` there: it raises on its own when no command is set, and the existing problem already covers that.
+- Docs: the settings block and its text in `docs/plan/config.md`, and in `README.md` a paragraph after the `error_reporter` one.
+
+Out of scope: running the source or a triage session (TASK-256), and machine-wide defaults for `triage_model` (leave the machine-wide key lists in `README.md` and `docs/plan/config.md` as they are).
+
+No property test: both checks reuse validators that are already tested, so example tests are enough. Put the tests in a new `tests/test_run_triage.py::TestRunTriage(CliTestCase)`. TASK-256 adds to that class.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_run_triage.py::TestRunTriage::test_blank_triage_settings_are_rejected`: a blank `error_source` or `triage_model` (`"  "`) in `chitty.toml` makes `Repo.open` raise `ChittyError` naming the setting.
+- [ ] `tests/test_run_triage.py::TestRunTriage::test_preflight_refuses_source_without_prompt_command`: in a Git repository on `main` with `autocommit = true`, `setup = "true"`, `check` set (as `tests/test_next.py` does around line 1157), `error_source` set and `agent_command = "pi --chitty-{mode} {id}"`, `chitty run` exits non-zero with a message naming `error_source` and `{prompt}`, and `.worktrees` is not created.
+
+## History
+
+- 2026-12-01T20:20:16Z plan-loop → planning
+- 2026-12-01T20:20:47Z plan-loop planning → cold-read
+- 2026-12-01T20:21:38Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T20:22:11Z plan-loop cold-read → planning
+- 2026-12-01T20:22:13Z plan-loop planning → to-approve
+- 2026-12-01T20:22:17Z plan-loop: renumbered from TASK-N3PGAR
