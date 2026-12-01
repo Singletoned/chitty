@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -189,6 +190,13 @@ class TestTextFiles(RepoTestCase):
                             else:
                                 shown = self.run_cli("show", "TASK-1", "--json")
                                 value = {field: shown[field] for field in FIELDS}
+                                if option == "--note" and value["notes"]:
+                                    value["notes"] = re.sub(
+                                        r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ ",
+                                        "### TIMESTAMP ",
+                                        value["notes"],
+                                        count=1,
+                                    )
                         else:
                             value = result.output
                         results.append((result.exit_code, value))
