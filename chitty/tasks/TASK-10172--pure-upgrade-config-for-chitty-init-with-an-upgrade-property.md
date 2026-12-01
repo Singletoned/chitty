@@ -1,6 +1,6 @@
 ---
 title: Pure `upgrade_config` for `chitty init`, with an upgrade property
-status: review
+status: done
 priority: first
 created: 2026-12-01
 moved_from: TASK-PVKFYS
@@ -27,7 +27,7 @@ Regression tests: the existing upgrade tests in `tests/test_init_workflow.py` an
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` (Hypothesis, inputs from `valid_configs()`): written back to the repository, the result of `upgrade_config` loads with `load_repo_config`; every key and value in the old data (`tomllib`, nested tables included) is in the new data unchanged, except `chitty_version`, which equals `CHITTY_VERSION`; and calling `upgrade_config` on the result changes nothing. It fails before the two bug fixes, with `@example` cases for a trailing-comment `chitty_version` line and a text with no final newline.
+- [x] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` (Hypothesis, inputs from `valid_configs()`): written back to the repository, the result of `upgrade_config` loads with `load_repo_config`; every key and value in the old data (`tomllib`, nested tables included) is in the new data unchanged, except `chitty_version`, which equals `CHITTY_VERSION`; and calling `upgrade_config` on the result changes nothing. It fails before the two bug fixes, with `@example` cases for a trailing-comment `chitty_version` line and a text with no final newline.
 
 ## Plan
 
@@ -38,6 +38,11 @@ Extract the existing text upgrade steps into a pure function, preserving migrati
 ### 2026-12-01T16:47:37Z rosy-teal-kestrel
 
 The new property failed before fixes on both explicit examples: the commented version stayed 0.4.2, and missing final newline produced invalid TOML.
+
+### 2026-12-01T17:00:27Z open-teal-raven
+
+Reviewed: upgrade extraction and preservation property verified.
+1: pass - make check: 1497 passed, including unchanged regression tests. In a temporary worktree, reverting both fixes and running python -m pytest tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config -q produced two explicit-example failures: version 0.4.2 instead of 0.10.0, and invalid TOML after the missing newline. The property passes with the fixes.
 
 ## Summary
 
@@ -58,3 +63,5 @@ Extracted pure config upgrades and added reusable Hypothesis coverage for preser
 - 2026-12-01T16:47:37Z rosy-teal-kestrel: changed notes
 - 2026-12-01T16:52:26Z rosy-teal-kestrel: changed summary
 - 2026-12-01T16:54:29Z rosy-teal-kestrel doing → review
+- 2026-12-01T17:00:27Z open-teal-raven: changed notes; ticked acceptance criteria
+- 2026-12-01T17:00:27Z open-teal-raven review → done
