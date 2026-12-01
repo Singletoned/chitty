@@ -10,6 +10,8 @@ check = "make check"
 agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p --no-extensions --no-skills --skill ~/.pi/agent/skills/python-dev {prompt}"
 
 project = "chitty"
+# Send `chitty run` failures to the local Sump queue (TASK-289, TASK-10061).
+error_reporter = "sump capture chitty --message {message} --context-json {context}"
 archive = "move"
 workflow = "runner"
 review = true
