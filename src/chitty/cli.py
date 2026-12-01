@@ -875,6 +875,7 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     type=click.File(encoding="utf-8"),
     help="Read a note from a file ('-' for stdin).",
 )
+@click.option("--rm-note", multiple=True, help="Remove a note by reference (repeatable).")
 @click.option("--set-notes", help="Replace the Notes section; '' removes it.")
 @click.option(
     "--set-notes-file",
@@ -923,6 +924,7 @@ def edit(
     plan_file: TextIO | None,
     notes: tuple[str, ...],
     note_file: TextIO | None,
+    rm_note: tuple[str, ...],
     set_notes: str | None,
     set_notes_file: TextIO | None,
     summary: str | None,
@@ -973,6 +975,7 @@ def edit(
         uncheck=uncheck,
         plan=_text(plan, plan_file, "plan"),
         notes=(*notes, note_file.read()) if note_file is not None else notes,
+        rm_notes=rm_note,
         set_notes=_text(set_notes, set_notes_file, "set-notes"),
         summary=_text(summary, summary_file, "summary"),
         override_review_independence=override_review_independence,

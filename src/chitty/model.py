@@ -439,6 +439,21 @@ class Task:
         return [ref for line in (self.section(NOTES) or "").split("\n")
                 if (ref := _note_reference(line)) is not None]
 
+    def without_note(self, reference: str) -> "Task":
+        """Remove all entries bearing a reference, preserving other entries."""
+        if reference not in self.note_references():
+            raise TaskError(f"unknown note reference: {reference}")
+        kept: list[str] = []
+        removing = False
+        for line in (self.section(NOTES) or "").split("\n"):
+            ref = _note_reference(line)
+            if ref is not None:
+                removing = ref == reference
+            if not removing:
+                kept.append(line)
+        text = "\n".join(kept)
+        return self.with_section(NOTES, text if text.strip() else "")
+
     def with_stamped_note(self, texts: Sequence[str], when: datetime, actor: str) -> "Task":
         """Append one attributed entry, joining an immediately repeated reference."""
         if not texts:
