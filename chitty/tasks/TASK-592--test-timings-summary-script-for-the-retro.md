@@ -1,6 +1,6 @@
 ---
 title: Test timings summary script for the retro
-status: todo
+status: doing
 labels:
   - epic:TASK-10152
 priority: next
@@ -63,3 +63,4 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 - 2026-12-01T16:44:04Z plan-loop: changed description
 - 2026-12-01T20:05:44Z human: changed owner
 - 2026-12-01T20:05:44Z human to-approve → todo
+- 2026-12-01T21:04:34Z calm-hazel-crane todo → doing
