@@ -444,10 +444,9 @@ class TestReviewMerge(ReviewMergeTestCase):
         slow.chmod(slow.stat().st_mode | stat.S_IXUSR)
         config = self.root / "chitty.toml"
         config.write_text(
-            config.read_text().replace(
-                "autocommit = true",
-                f'autocommit = true\ncommand_timeout = 1\nlanding_check = "{slow}"',
-            )
+            config.read_text()
+            .replace("agent_command = ", f'landing_check = "{slow}"\nagent_command = ')
+            .replace("\n\n# work_model", "\ncommand_timeout = 1\n\n# work_model")
         )
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "configure landing timeout")
