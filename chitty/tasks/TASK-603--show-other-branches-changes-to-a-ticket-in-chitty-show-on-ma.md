@@ -1,6 +1,6 @@
 ---
 title: Show other branches' changes to a ticket in `chitty show` on `main`
-status: doing
+status: review
 labels:
   - epic:TASK-376
 priority: next
@@ -86,3 +86,4 @@ Show unmerged branch ticket changes on main in text, JSON and MCP, using a cache
 - 2026-12-01T17:45:44Z golden-white-heron: changed notes
 - 2026-12-01T17:48:59Z golden-white-heron: changed notes
 - 2026-12-01T17:51:46Z golden-white-heron: changed summary; ticked acceptance criteria
+- 2026-12-01T17:53:52Z golden-white-heron doing → review
