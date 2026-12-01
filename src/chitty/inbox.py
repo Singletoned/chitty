@@ -47,19 +47,16 @@ def suggest(
         raise ChittyError("suggestion title does not round-trip through task storage")
     if candidate.section("Description") != normalized:
         raise ChittyError("suggestion Description does not round-trip through task storage")
-    projects = registered_projects()
-    if project in projects:
-        pass
-    elif _is_project_path(project):
+    if _is_project_path(project):
         target = Path(project).expanduser()
         config = load_repo_config(target)
         if not config.project:
             raise ChittyError(f"{target} has no project name")
         project = config.project
         register_project(project, target)
-    else:
+    elif not inbox_path(project).is_dir():
         if not create:
-            known = ", ".join(projects) or "none"
+            known = ", ".join(registered_projects()) or "none"
             raise ChittyError(f"unknown project {project!r}; known projects: {known}; use --create")
         register_project(project, None)
     directory = inbox_path(project)
@@ -97,17 +94,16 @@ def parse_suggestion_id(value: str) -> str:
 
 def resolve_project(project: str) -> str:
     """Resolve a registered name or repository path without registering it."""
-    projects = registered_projects()
-    if project not in projects:
-        if not _is_project_path(project):
-            known = ", ".join(projects) or "none"
-            raise ChittyError(f"unknown project {project!r}; known projects: {known}")
+    if _is_project_path(project):
         target = Path(project).expanduser()
         config = load_repo_config(target)
         if not config.project:
             raise ChittyError(f"{target} has no project name")
         project = config.project
         check_project_owner(project, target)
+    elif not inbox_path(project).is_dir():
+        known = ", ".join(registered_projects()) or "none"
+        raise ChittyError(f"unknown project {project!r}; known projects: {known}")
     return project
 
 
