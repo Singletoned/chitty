@@ -39,6 +39,10 @@ Extract the existing text upgrade steps into a pure function, preserving migrati
 
 The new property failed before fixes on both explicit examples: the commented version stayed 0.4.2, and missing final newline produced invalid TOML.
 
+## Summary
+
+Extracted pure config upgrades and added reusable Hypothesis coverage for preservation and idempotence. Fixed commented or indented version rewrites and missing final newlines. Both explicit examples failed before fixes; make check passes.
+
 ## History
 
 - 2026-12-01T16:23:19Z plan-loop → planning
@@ -52,3 +56,4 @@ The new property failed before fixes on both explicit examples: the commented ve
 - 2026-12-01T16:44:21Z rosy-teal-kestrel todo → doing
 - 2026-12-01T16:46:42Z rosy-teal-kestrel: wrote the plan
 - 2026-12-01T16:47:37Z rosy-teal-kestrel: changed notes
+- 2026-12-01T16:52:26Z rosy-teal-kestrel: changed summary
