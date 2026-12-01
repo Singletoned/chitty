@@ -1,9 +1,10 @@
 ---
 title: Make suggest --create work with a path
-status: to-plan
+status: planning
 labels:
   - epic:TASK-635
   - quick-win
+owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -24,3 +25,5 @@ Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
 - 2026-11-30T20:31:15Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:27Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:44Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:54:41Z plan-loop: changed owner
+- 2026-12-01T22:54:41Z plan-loop to-plan → planning
