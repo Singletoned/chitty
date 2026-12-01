@@ -33,6 +33,12 @@ Regression tests: the existing upgrade tests in `tests/test_init_workflow.py` an
 
 Extract the existing text upgrade steps into a pure function, preserving migration ordering and conditions. Add reusable valid TOML strategies and an upgrade preservation/idempotence property with explicit bug examples; demonstrate failures before fixing newline insertion and version rewriting, then run formatting and checks.
 
+## Notes
+
+### 2026-12-01T16:47:37Z rosy-teal-kestrel
+
+The new property failed before fixes on both explicit examples: the commented version stayed 0.4.2, and missing final newline produced invalid TOML.
+
 ## History
 
 - 2026-12-01T16:23:19Z plan-loop → planning
@@ -45,3 +51,4 @@ Extract the existing text upgrade steps into a pure function, preserving migrati
 - 2026-12-01T16:36:32Z human to-approve → todo
 - 2026-12-01T16:44:21Z rosy-teal-kestrel todo → doing
 - 2026-12-01T16:46:42Z rosy-teal-kestrel: wrote the plan
+- 2026-12-01T16:47:37Z rosy-teal-kestrel: changed notes
