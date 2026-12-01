@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: review
+status: doing
 labels:
   - guide
   - untestable
@@ -26,6 +26,13 @@ Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `bloc
 
 Update the work and review guides to stop without changes when another run holds the ticket, retaining the stale lock-file and genuine blocker guidance. Format and run the project checks.
 
+## Notes
+
+### 2026-12-01T21:32:35Z nimble-dusky-wren
+
+Review failed (work): Both new lock instructions can be shorter while retaining every requirement. Replace the new wording in both guides with: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds the ticket. Make no file edits or status changes (including `blocked`); stop and report it for retry after the run ends.” Keep the existing stale lock-file sentence in the work guide.
+No numbered acceptance criteria are present. The full diff preserves the genuine blocker rules and changes no locking behavior; no guide wording tests were added.
+
 ## Summary
 
 Updated the work and review guides to leave tickets unchanged when another run holds the lock, while preserving stale lock-file and genuine blocker guidance. make format and make check passed.
@@ -50,3 +57,5 @@ Updated the work and review guides to leave tickets unchanged when another run h
 - 2026-12-01T21:24:10Z youthful-white-ibis: wrote the plan
 - 2026-12-01T21:26:43Z youthful-white-ibis: changed summary
 - 2026-12-01T21:28:59Z youthful-white-ibis doing → review
+- 2026-12-01T21:32:35Z nimble-dusky-wren: changed notes
+- 2026-12-01T21:32:35Z nimble-dusky-wren review → doing
