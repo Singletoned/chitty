@@ -1,8 +1,9 @@
 ---
 title: Crash on `[tool.chitty]` header with a comment in `init`
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 depends_on:
   - TASK-10172
 created: 2026-12-01
@@ -18,3 +19,5 @@ moved_from: TASK-TZR73D
 - 2026-12-01T16:25:24Z plan-loop → backlog
 - 2026-12-01T16:25:46Z plan-loop: renumbered from TASK-TZR73D
 - 2026-12-01T16:39:57Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:45:57Z plan-loop: changed owner
+- 2026-12-01T16:45:57Z plan-loop to-plan → planning
