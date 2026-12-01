@@ -1,9 +1,8 @@
 ---
 title: "Landing: ticket edits in any `chitty/` directory"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-B8E8GC
 ---
@@ -29,3 +28,5 @@ moved_from: TASK-B8E8GC
 - 2026-12-01T22:11:57Z plan-loop: changed description
 - 2026-12-01T22:13:24Z plan-loop cold-read → to-approve
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-B8E8GC
+- 2026-12-01T22:23:25Z human: changed owner
+- 2026-12-01T22:23:25Z human to-approve → todo
