@@ -1,10 +1,9 @@
 ---
 title: Remove `chitty move`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - needs-minor
-owner: plan-loop
 depends_on:
   - TASK-10185
 created: 2026-12-01
@@ -33,3 +32,5 @@ moved_from: TASK-MNPGKV
 - 2026-12-01T22:11:51Z plan-loop: changed dependencies, description
 - 2026-12-01T22:13:32Z plan-loop cold-read → to-approve
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-MNPGKV
+- 2026-12-01T22:26:54Z human: changed owner
+- 2026-12-01T22:26:54Z human to-approve → todo
