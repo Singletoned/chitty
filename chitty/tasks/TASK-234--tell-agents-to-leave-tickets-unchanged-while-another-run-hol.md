@@ -1,10 +1,11 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: review
+status: blocked
 labels:
   - guide
   - untestable
 priority: medium
+owner: human
 created: 2026-11-09
 ---
 
@@ -37,9 +38,16 @@ No numbered acceptance criteria are present. The full diff preserves the genuine
 
 Review failed (work): The wording requested in the earlier review was applied, but can still be shorter while keeping every requirement. In both guides use: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds the ticket: change no files or status (including `blocked`); stop and report it for retry after the run ends.” Keep the existing stale lock-file sentence in the work guide. There are no numbered acceptance criteria. The complete diff preserves real blocker rules and adds no wording tests or locking changes.
 
+### 2026-12-01T21:55:34Z intrepid-umber-adder
+
+Review failed (work): The wording from the earlier review notes was applied but can still be shorter without losing a requirement. In both guides use: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds it: change no files or status (including `blocked`); stop and report it for retry after the run ends.” Preserve the stale-lock sentence.
+There are no numbered acceptance criteria. The complete diff preserves genuine blocker rules and adds no wording tests or locking changes.
+
+Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
+
 ## Summary
 
-Applied the shorter wording requested in review to both guides, preserving stale-lock and genuine blocker guidance. make format and make check passed.
+Failed review 3 times: Review failed (work): The wording from the earlier review notes was applied but can still be shorter without losing a requirement. In both guides use: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds it: change no files or status (including `blocked`); stop and report it for retry after the run ends.” Preserve the stale-lock sentence.
 
 ## History
 
@@ -71,3 +79,5 @@ Applied the shorter wording requested in review to both guides, preserving stale
 - 2026-12-01T21:47:40Z calm-ebony-adder: wrote the plan
 - 2026-12-01T21:49:58Z calm-ebony-adder: changed summary
 - 2026-12-01T21:52:03Z calm-ebony-adder doing → review
+- 2026-12-01T21:55:34Z intrepid-umber-adder: changed owner, notes, summary
+- 2026-12-01T21:55:34Z intrepid-umber-adder review → blocked
