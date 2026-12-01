@@ -43,6 +43,10 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 - [ ] Test `tests/test_config_layout.py::TestStandardLayout::test_init_restores_shuffled_fresh_config`: `standard_layout` leaves a fresh config from `init_repo` unchanged; with the non-blank lines of its settings section put in reverse order, a second `init_repo` restores it byte for byte.
 - [ ] Regression test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` still passes with `standard_layout` as the last step of `upgrade_config`.
 
+## Plan
+
+Define the shared setting groups, parse complete TOML entries and attached comments into sortable blocks, preserve surrounding tables, and apply the layout at the end of upgrades. Add property and fresh-init coverage, adjust existing placement assertions, then format and run checks.
+
 ## History
 
 - 2026-11-19T10:01:39Z quick-ginger-lapwing → backlog
@@ -76,3 +80,4 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 - 2026-12-01T16:36:45Z human: changed owner
 - 2026-12-01T16:36:45Z human to-approve → todo
 - 2026-12-01T17:03:28Z golden-quartz-otter todo → doing
+- 2026-12-01T17:05:39Z golden-quartz-otter: wrote the plan
