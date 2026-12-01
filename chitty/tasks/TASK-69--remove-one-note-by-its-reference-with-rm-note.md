@@ -26,6 +26,10 @@ Out of scope: text before the first reference heading (older notes; use `--set-n
 - [ ] A Hypothesis property test `tests/test_property_sections.py::TestSectionProperty::test_without_note` builds a task from any sequence of `with_stamped_note` writes (varying text, including non-reference headings such as `### Plan`, actor and times), then removes any subset of its references in any order. `note_references()` afterwards is the original list minus the removed ones, in order; every line of each kept entry is unchanged; an unknown reference raises `TaskError` and leaves the task unchanged.
 - [ ] A CLI test `tests/test_cli.py::TestEdit::test_edit_rm_note_replaces_one_note` adds two notes with different `CHITTY_ACTOR` values (so their references differ even within one second), then, as a third actor, runs `chitty edit <ID> --rm-note <first reference> --note new`: `chitty show` no longer has the first entry, keeps the second, ends with `new` under that third actor's heading, and History has `removed note <first reference>`. The same `--rm-note` is refused while the task is in `review`.
 
+## Plan
+
+Implement reference-based note removal in the model, validate and record it in store edits, expose it through CLI and MCP, and document it. Add property and CLI coverage plus focused validation tests; run formatting and checks before review.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -47,3 +51,4 @@ Out of scope: text before the first reference heading (older notes; use `--set-n
 - 2026-12-01T21:52:40Z human: changed owner
 - 2026-12-01T21:52:40Z human to-approve → todo
 - 2026-12-01T23:13:03Z witty-fawn-jay todo → doing
+- 2026-12-01T23:15:21Z witty-fawn-jay: wrote the plan
