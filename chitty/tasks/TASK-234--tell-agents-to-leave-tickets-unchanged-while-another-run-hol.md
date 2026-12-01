@@ -22,6 +22,10 @@ Keep the existing rules for real `blocked` cases unchanged.
 
 Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `blocked` automatically. Do not add tests that check guide wording (`AGENTS.md`).
 
+## Plan
+
+Update the work and review guides to stop without changes when another run holds the ticket, retaining the stale lock-file and genuine blocker guidance. Format and run the project checks.
+
 ## History
 
 - 2026-11-09T12:03:08Z eager-puffin → backlog
@@ -39,3 +43,4 @@ Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `bloc
 - 2026-12-01T20:03:56Z human: changed owner
 - 2026-12-01T20:03:56Z human to-approve → todo
 - 2026-12-01T21:21:57Z youthful-white-ibis todo → doing
+- 2026-12-01T21:24:10Z youthful-white-ibis: wrote the plan
