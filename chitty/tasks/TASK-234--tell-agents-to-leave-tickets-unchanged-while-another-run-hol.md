@@ -1,11 +1,10 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: to-approve
+status: todo
 labels:
   - guide
   - untestable
 priority: medium
-owner: untestable
 created: 2026-11-09
 ---
 
@@ -37,3 +36,5 @@ Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `bloc
 - 2026-12-01T16:48:43Z plan-loop to-plan → planning
 - 2026-12-01T16:49:10Z plan-loop planning → to-approve
 - 2026-12-01T16:49:21Z plan-loop: replaced notes; changed labels, owner, description, acceptance criteria
+- 2026-12-01T20:03:56Z human: changed owner
+- 2026-12-01T20:03:56Z human to-approve → todo
