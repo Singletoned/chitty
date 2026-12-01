@@ -36,6 +36,10 @@ Implement reference-based note removal in the model, validate and record it in s
 
 The new property and CLI tests fail on the original code: Task.without_note is absent and --rm-note is not recognized.
 
+## Summary
+
+Implemented repeatable note removal by reference in the model, store, CLI and MCP, with review restrictions and history. Property and CLI tests failed before implementation and pass now; make check passes.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -59,3 +63,4 @@ The new property and CLI tests fail on the original code: Task.without_note is a
 - 2026-12-01T23:13:03Z witty-fawn-jay todo → doing
 - 2026-12-01T23:15:21Z witty-fawn-jay: wrote the plan
 - 2026-12-01T23:15:59Z witty-fawn-jay: changed notes
+- 2026-12-01T23:20:54Z witty-fawn-jay: changed summary
