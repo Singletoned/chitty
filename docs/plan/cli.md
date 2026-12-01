@@ -41,7 +41,10 @@ file holds the decisions behind them.
 - Order: selected statuses, then tickets labelled `bug`, then `high`, `medium`
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
-- Rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
+- Piped output groups tickets under `## <status> (<count>)`, with full titles and
+  optional priority, marker words and sorted labels separated by ` | `. It is
+  intended for reading, not parsing; use `--json` for structured data.
+- Terminal rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
   - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `🛂 apprv`, `📋 todo`, `🔨 doing`,
     `⛔ blckd`, `💥 error`, `👀 revw`, `✅ done`.
   - Priority column only when a listed ticket has one: the configured priority

@@ -217,7 +217,8 @@ class TestListPerformance(RepoTestCase):
         )
         self.assertEqual(result.stderr, "")
         self.assertIn(
-            "🚧", next(line for line in result.stdout.splitlines() if "TASK-1000" in line)
+            " | blocking",
+            next(line for line in result.stdout.splitlines() if line.startswith("TASK-1000 ")),
         )
         return sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
 

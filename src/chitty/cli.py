@@ -583,6 +583,14 @@ def list_(
     show_priority = any(t.task.frontmatter.priority is not None for t in tasks)
     blocking = blocking_ids_for(repo)
     reasons = [list_marker(repo, stored, blocking) for stored in tasks]
+    terminal = _terminal_columns()
+    if terminal is None:
+        if tasks:
+            click.echo(plain_list(tasks, reasons))
+        for reason in reasons:
+            if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
+                click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
+        return
     show_markers = any(reasons)
     for stored, reason, task_changes in zip(tasks, reasons, changes, strict=True):
         fm = stored.task.frontmatter
@@ -594,7 +602,7 @@ def list_(
         label_text = f"  [{','.join(sorted(fm.labels))}]" if fm.labels else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
-            _list_width(repo.config.list_width, _terminal_columns())
+            _list_width(repo.config.list_width, terminal)
             - _columns(line)
             - 2
             - _columns(label_text)
@@ -603,6 +611,25 @@ def list_(
         click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}{branch_text}")
         if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
+
+
+def plain_list(tickets: list[StoredTask], markers: list[str | None]) -> str:
+    lines: list[str] = []
+    for status in dict.fromkeys(ticket.task.frontmatter.status for ticket in tickets):
+        group = [(ticket, marker) for ticket, marker in zip(tickets, markers, strict=True)
+                 if ticket.task.frontmatter.status == status]
+        lines.append(f"## {status} ({len(group)})")
+        for ticket, marker in group:
+            fm = ticket.task.frontmatter
+            fields: list[str] = []
+            if fm.priority is not None:
+                fields.append(f"priority: {fm.priority}")
+            if marker:
+                fields.append(marker.split(" ", 1)[1] if " " in marker else "blocking")
+            if fm.labels:
+                fields.append(f"labels: {', '.join(sorted(fm.labels))}")
+            lines.append(f"{ticket.id} {fm.title}" + "".join(f" | {field}" for field in fields))
+    return "\n".join(lines)
 
 
 def _terminal_columns() -> int | None:

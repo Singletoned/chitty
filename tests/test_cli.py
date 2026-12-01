@@ -79,6 +79,9 @@ On a ticket branch, never edit `chitty.toml` or Chitty's block in `AGENTS.md`, o
 class CliTestCase(RepoTestCase):
     def setUp(self):
         super().setUp()
+        terminal = patch("chitty.cli._terminal_columns", return_value=100)
+        terminal.start()
+        self.addCleanup(terminal.stop)
         os.environ["CHITTY_ACTOR"] = "test-agent"
         previous = os.getcwd()
         os.chdir(self.root)

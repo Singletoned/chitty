@@ -91,7 +91,8 @@ class GlyphPriorityCliTests(RepoTestCase):
             "---\ntitle: high\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
             "\n## Description\n\nTest.\n"
         )
-        result = runner.invoke(cli, ["list"], catch_exceptions=False)
+        with patch("chitty.cli._terminal_columns", return_value=100):
+            result = runner.invoke(cli, ["list"], catch_exceptions=False)
         self.assertEqual(result.exit_code, 0, result.output)
         lines = {
             number: next(line for line in result.output.splitlines() if f"TASK-{number} " in line)
