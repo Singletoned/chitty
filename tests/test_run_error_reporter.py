@@ -66,6 +66,25 @@ class TestRunErrorReporter(CliTestCase):
         with patch.dict(os.environ, env):
             return self.run_cli("run", "--mode", "work")
 
+    def test_crash_reports_and_reraises(self):
+        reporter, record = self.write_reporter()
+        self.setup_repo(reporter)
+        with (
+            patch("chitty.run._preflight", side_effect=RuntimeError("boom")),
+            self.assertRaisesRegex(RuntimeError, "boom"),
+        ):
+            self.run_cli("run", "--mode", "work")
+        message, context = json.loads(record.read_text())
+        self.assertEqual(message, "RuntimeError: boom")
+        self.assertIn("boom", json.loads(context)["traceback"])
+
+    def test_keyboard_interrupt_outside_phases_does_not_report(self):
+        reporter, record = self.write_reporter()
+        self.setup_repo(reporter)
+        with patch("chitty.run._preflight", side_effect=KeyboardInterrupt):
+            self.run_cli("run", "--mode", "work", exit_code=130)
+        self.assertFalse(record.exists())
+
     def test_failing_ticket_run_becomes_error_and_reports(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
