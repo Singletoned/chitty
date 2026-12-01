@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: review
+status: done
 labels:
   - needs-minor
 priority: first
@@ -39,9 +39,9 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_config_layout.py::TestStandardLayout::test_layout_keeps_config` (Hypothesis): inputs are `valid_configs()` from `tests/config_strategies.py` with comment lines, commented-out setting lines, unknown keys, blank lines and multi-line arrays mixed into the settings section. The result of `standard_layout`, written into a `RepoTestCase` repository, loads with `load_repo_config`, parses with `tomllib` to the same data, keeps every comment line the same number of times, lists known keys (from key lines and commented-out setting lines together) in the layout order, leaves text before the section and from the next table header on unchanged, and is unchanged by a second call.
-- [ ] Test `tests/test_config_layout.py::TestStandardLayout::test_init_restores_shuffled_fresh_config`: `standard_layout` leaves a fresh config from `init_repo` unchanged; with the non-blank lines of its settings section put in reverse order, a second `init_repo` restores it byte for byte.
-- [ ] Regression test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` still passes with `standard_layout` as the last step of `upgrade_config`.
+- [x] Property test `tests/test_config_layout.py::TestStandardLayout::test_layout_keeps_config` (Hypothesis): inputs are `valid_configs()` from `tests/config_strategies.py` with comment lines, commented-out setting lines, unknown keys, blank lines and multi-line arrays mixed into the settings section. The result of `standard_layout`, written into a `RepoTestCase` repository, loads with `load_repo_config`, parses with `tomllib` to the same data, keeps every comment line the same number of times, lists known keys (from key lines and commented-out setting lines together) in the layout order, leaves text before the section and from the next table header on unchanged, and is unchanged by a second call.
+- [x] Test `tests/test_config_layout.py::TestStandardLayout::test_init_restores_shuffled_fresh_config`: `standard_layout` leaves a fresh config from `init_repo` unchanged; with the non-blank lines of its settings section put in reverse order, a second `init_repo` restores it byte for byte.
+- [x] Regression test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` still passes with `standard_layout` as the last step of `upgrade_config`.
 
 ## Plan
 
@@ -63,6 +63,13 @@ Review failed (tests): The layout property does not exercise valid CRLF input, a
 ### 2026-12-01T17:28:04Z jolly-fawn-eel
 
 The extended layout property failed before the fix on a CRLF pyproject header and passes afterward. Decided: CRLF section separators use CRLF -> preserve the input line-ending style, because layout should not introduce mixed line endings.
+
+### 2026-12-01T17:37:54Z lively-fawn-lapwing
+
+Reviewed: The layout and CRLF fix meet the criteria; the earlier CRLF failure is resolved.
+1: pass - `make check` passed, including the layout property. In a temporary worktree, replacing `standard_layout` with `return text` made `test_layout_keeps_config` fail: key order `[17, 0, 1, 6]` != `[0, 1, 6, 17]`.
+2: pass - `make check` passed; with the same temporary mutation, `test_init_restores_shuffled_fresh_config` failed on the reordered config.
+3: pass - `make check` passed all 1500 tests, including `test_upgrade_keeps_old_config`; `upgrade_config` calls `standard_layout` last.
 
 ## Summary
 
@@ -111,3 +118,5 @@ Standardized fresh and upgraded config layouts, preserving entries, comments and
 - 2026-12-01T17:28:04Z jolly-fawn-eel: changed notes
 - 2026-12-01T17:30:06Z jolly-fawn-eel: changed summary
 - 2026-12-01T17:32:04Z jolly-fawn-eel doing → review
+- 2026-12-01T17:37:54Z lively-fawn-lapwing: changed notes; ticked acceptance criteria
+- 2026-12-01T17:37:54Z lively-fawn-lapwing review → done
