@@ -32,6 +32,10 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 - [ ] A CLI test in `tests/test_cli.py` shows `chitty edit <ID> --note a --note b` writes one `### <timestamp> <actor>` heading followed by `a` and `b`, with the same timestamp and actor as that edit's History line, and that `--set-notes` text is written without a heading.
 - [ ] A test in `tests/test_model.py` shows note text containing a line `### 2026-11-01T14:32:05Z fake`, or the same line indented by three spaces, is refused with an error and the task is unchanged.
 
+## Plan
+
+Add a shared note-reference parser and immutable stamped-note operation, reuse one timestamp and actor for notes and history in create and edit, and cover the rules with model, property, and CLI tests. Update the task-file design and run formatting and checks.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -58,3 +62,4 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 - 2026-12-01T14:43:09Z human: changed owner
 - 2026-12-01T14:43:09Z human to-approve → todo
 - 2026-12-01T14:43:15Z witty-teal-newt todo → doing
+- 2026-12-01T14:45:30Z witty-teal-newt: wrote the plan
