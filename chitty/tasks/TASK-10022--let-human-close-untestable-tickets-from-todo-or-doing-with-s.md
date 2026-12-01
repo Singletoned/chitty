@@ -41,6 +41,10 @@ In `docs/plan/pipeline-and-feedback.md`, add to the `untestable` bullet that the
 - [ ] In `tests/test_check_edit.py::TestDirectDoneRefusal::test_direct_done_refusal_matrix`, the Hypothesis property also draws a boolean `untestable` and asserts, without using the module constants: the result is `None` iff `human` and one of (`previous_status == "error"` and `has_note`), (`previous_status` in `{"backlog", "to-plan", "planning"}` and `has_summary`), or (`untestable` and `previous_status` in `{"todo", "doing"}` and `has_summary`); a human `untestable` `todo`/`doing` move without a summary names `--summary` and `previous_status`; a non-human `untestable` `todo`/`doing` move names `--human` and `--summary` and is not `setting status done requires -s review first`; every other case gives the same result as today. Fails without the change.
 - [ ] In `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_for_untestable`, for `todo` and `doing`, a ticket labelled `untestable` moves to `done` with `chitty edit <ID> -s done --human --summary "Landed in abc1234."` (exit 0; file has `status: done`, the summary, and `human <status> → done`), while omitting `--human`, omitting `--summary`, or the same ticket without the label exits 1 and leaves the status unchanged. Fails without the change. Regression tests: `tests/test_edit_human.py::TestHumanEdit::test_human_summary_does_not_bypass_review_for_other_statuses`, `tests/test_edit_human.py::TestHumanEdit::test_human_direct_done_from_planning_statuses` and `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_matrix` pass unchanged; `make check` passes.
 
+## Plan
+
+Extend the direct-done decision using the untestable label, first proving the property and CLI tests fail without the change; update the pipeline documentation, run formatting and checks, then hand off for review.
+
 ## History
 
 - 2026-11-25T22:28:36Z calm-ochre-quail → backlog
@@ -61,3 +65,4 @@ In `docs/plan/pipeline-and-feedback.md`, add to the `untestable` bullet that the
 - 2026-12-01T20:00:01Z human: changed owner
 - 2026-12-01T20:00:01Z human to-approve → todo
 - 2026-12-01T21:56:45Z rosy-ebony-puffin todo → doing
+- 2026-12-01T21:59:11Z rosy-ebony-puffin: wrote the plan
