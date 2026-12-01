@@ -2272,7 +2272,8 @@ def _add_missing_settings(
     ]
     if not additions:
         return text
-    return text[:position] + "\n".join(additions) + "\n\n" + text[position:]
+    separator = "\n" if position and text[position - 1] != "\n" else ""
+    return text[:position] + separator + "\n".join(additions) + "\n\n" + text[position:]
 
 
 def _add_missing_agent_commands_table(
@@ -2331,6 +2332,36 @@ def _add_missing_human_review(text: str, config: RepoConfig, pyproject: bool) ->
     following = re.search(r"(?m)^\[", text[match.end() :])
     position = match.end() + following.start() if following else len(text)
     return text[:position] + "\nreview = false\n" + text[position:]
+
+
+def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig) -> str:
+    """Apply the existing configuration upgrades without touching the repository."""
+    data = tomllib.loads(text)
+    settings = data["tool"]["chitty"] if pyproject else data
+    updated = _add_missing_settings(text, settings, pyproject, project, workflow=config.workflow)
+    recorded_version = settings.get("chitty_version")
+    if recorded_version != CHITTY_VERSION:
+        updated = add_runner_workflow(
+            updated, recorded_version if isinstance(recorded_version, str) else None, pyproject
+        )
+    if config.workflow == "runner":
+        updated = _add_missing_agent_commands_table(updated, settings, pyproject)
+    updated = _add_missing_human_review(updated, config, pyproject)
+    updated = _add_missing_backlog_context(updated, config, pyproject)
+    if pyproject:
+        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*$", updated)
+        assert header is not None
+        start = header.end()
+    else:
+        start = 0
+    following = re.search(r"(?m)^\[", updated[start:])
+    end = start + following.start() if following else len(updated)
+    section = re.sub(
+        r'''(?m)^([ \t]*chitty_version[ \t]*=[ \t]*)["'][^"']*["'](?=[ \t]*(?:#.*)?$)''',
+        rf'\g<1>"{CHITTY_VERSION}"',
+        updated[start:end],
+    )
+    return updated[:start] + section + updated[end:]
 
 
 def _set_autocommit(text: str, pyproject: bool) -> str:
@@ -2565,8 +2596,8 @@ def init_repo(
             text = source.read_text()
             data = tomllib.loads(text)
             settings = data if source == config_path else data["tool"]["chitty"]
-            updated = _add_missing_settings(
-                text, settings, source == pyproject_path, _default_project(directory.name), workflow=config.workflow
+            updated = upgrade_config(
+                text, source == pyproject_path, _default_project(directory.name), config
             )
             repo = Repo(directory, config)
             for context in repo.contexts():
@@ -2598,20 +2629,6 @@ def init_repo(
                                 path.write_text(task.render())
                                 if path not in written:
                                     written.append(path)
-                updated = add_runner_workflow(
-                    updated,
-                    recorded_version if isinstance(recorded_version, str) else None,
-                    source == pyproject_path,
-                )
-            if config.workflow == "runner":
-                updated = _add_missing_agent_commands_table(updated, settings, source == pyproject_path)
-            updated = _add_missing_human_review(updated, config, source == pyproject_path)
-            updated = _add_missing_backlog_context(updated, config, source == pyproject_path)
-            updated = re.sub(
-                r'(?m)^(chitty_version\s*=\s*)["\'][^"\']*["\']\s*$',
-                rf'\g<1>"{CHITTY_VERSION}"',
-                updated,
-            )
             if enable_autocommit:
                 updated = _set_autocommit(updated, source == pyproject_path)
             if updated != text:
