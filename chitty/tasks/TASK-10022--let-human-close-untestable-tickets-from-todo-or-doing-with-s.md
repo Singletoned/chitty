@@ -51,6 +51,10 @@ Extend the direct-done decision using the untestable label, first proving the pr
 
 Before the fix, the direct-done property failed on the missing untestable argument and the CLI test failed for both todo and doing with the review-first refusal.
 
+## Summary
+
+Human-approved closure now permits labelled untestable tickets in todo or doing with a same-command summary; the refusal directs agents to the human command. Added property and CLI coverage and updated the pipeline plan. make check passed.
+
 ## History
 
 - 2026-11-25T22:28:36Z calm-ochre-quail → backlog
@@ -73,3 +77,4 @@ Before the fix, the direct-done property failed on the missing untestable argume
 - 2026-12-01T21:56:45Z rosy-ebony-puffin todo → doing
 - 2026-12-01T21:59:11Z rosy-ebony-puffin: wrote the plan
 - 2026-12-01T21:59:47Z rosy-ebony-puffin: changed notes
+- 2026-12-01T22:02:15Z rosy-ebony-puffin: changed summary
