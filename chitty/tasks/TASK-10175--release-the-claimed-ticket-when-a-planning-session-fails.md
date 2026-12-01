@@ -32,6 +32,10 @@ Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_releases_clean_claim` passes: the fake agent exits 1 without a record or changes; `run --loop` starts the agent once, exits 1 with exactly one stderr line and no `Traceback`, and the ticket is `to-plan` with no owner, with its worktree directory and `plan/loop-<id>` branch gone.
 - [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_with_work_keeps_claim` passes, with a subtest each for an uncommitted file in the worktree, a commit on the branch, and a written record before the agent exits 1: `run` exits 1, the ticket stays `planning` owned by `plan-loop`, the worktree remains, and stderr contains `--resume <session>` and the worktree path.
 
+## Plan
+
+Add fake-agent failure scenarios and prove the new tests fail, then release only untouched failed sessions and report safe resume commands for retained work. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-12-01T17:43:23Z vivid-khaki-otter → to-plan
@@ -45,3 +49,4 @@ Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_
 - 2026-12-01T20:01:58Z human: changed owner
 - 2026-12-01T20:01:58Z human to-approve → todo
 - 2026-12-01T20:48:20Z friendly-zinc-urchin todo → doing
+- 2026-12-01T20:50:34Z friendly-zinc-urchin: wrote the plan
