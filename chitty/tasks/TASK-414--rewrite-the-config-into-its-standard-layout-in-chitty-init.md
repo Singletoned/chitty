@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: doing
+status: review
 labels:
   - needs-minor
 priority: first
@@ -93,3 +93,4 @@ Standardized fresh and upgraded configuration settings, preserving TOML entries,
 - 2026-12-01T17:05:39Z golden-quartz-otter: wrote the plan
 - 2026-12-01T17:11:56Z golden-quartz-otter: changed notes
 - 2026-12-01T17:16:22Z golden-quartz-otter: changed summary
+- 2026-12-01T17:18:21Z golden-quartz-otter doing → review
