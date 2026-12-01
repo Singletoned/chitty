@@ -1,8 +1,9 @@
 ---
 title: "Label emoji in `chitty list`: 🐞 for bug, one emoji for any epic"
-status: to-plan
+status: planning
 labels:
   - quick-win
+owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -24,3 +25,5 @@ Labels are shown in `src/chitty/cli.py` (`label_text`); status glyphs are `STATU
 - 2026-11-30T22:11:20Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T22:24:19Z sunny-bronze-yellowhammer: replaced notes; changed title, description
 - 2026-12-01T16:40:29Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:00:13Z plan-loop: changed owner
+- 2026-12-01T22:00:13Z plan-loop to-plan → planning
