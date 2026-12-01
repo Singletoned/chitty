@@ -1,0 +1,30 @@
+---
+title: Add the `triage` role guide
+status: to-approve
+labels:
+  - untestable
+  - epic:TASK-10153
+owner: untestable
+created: 2026-12-01
+moved_from: TASK-TRW6BY
+---
+
+## Description
+
+`chitty run` will start a triage session when the configured error source has new errors (TASK-256). That session needs a role guide. Add `src/chitty/roles/triage.md`, and add `triage` to `ROLE_NAMES` in `src/chitty/store.py` but not to `TICKETS_ROLE_NAMES`, so `chitty guide triage` prints it.
+
+The guide reaches every repository that uses Chitty, so keep it general and short. It says:
+
+- The errors that follow come from the project's error sources, and several may share one cause.
+- For each cause, search with `chitty list --all --search`. If a ticket already covers it, add a note to that ticket instead of a new one.
+- A small bug with a clear fix gets `chitty add -l bug` (status `todo`). Give it a regression-test criterion.
+- Anything that needs a person's decision, or is large, gets a `backlog` ticket.
+- Do not change code. Change only tickets, through `chitty`.
+- If the error text says how to mark errors as handled, do it after the tickets are saved.
+
+This is a new guide read only by triage sessions, so no other guide gets longer.
+
+## History
+
+- 2026-12-01T20:17:21Z plan-loop → to-approve
+- 2026-12-01T20:22:17Z plan-loop: renumbered from TASK-TRW6BY
