@@ -1,6 +1,6 @@
 ---
 title: "Init crash: `[tool.chitty]` header with a comment"
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -23,8 +23,8 @@ Regression tests: the rest of `tests/test_init_workflow.py` passes unchanged.
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` passes with `valid_configs()` drawing a `[tool.chitty]` header with a trailing comment for some `pyproject.toml` texts, plus an `@example` with `[tool.chitty] # settings`. That example fails with `AssertionError` before the fix.
-- [ ] New class `tests/test_init_workflow.py::TestCommentedChittyHeader` (a `RepoTestCase`), test `test_autocommit_with_commented_header`: a clean, committed repository with no `chitty.toml` and a `pyproject.toml` holding `tests/support.py` `CONFIG` under `[tool.chitty] # settings` (context tables as `[tool.chitty.contexts.<name>]`) with `autocommit = false`. `init_repo` with `enable_autocommit=True` succeeds and the file then loads with `autocommit = true`. It fails with `AssertionError` before the fix.
+- [x] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` passes with `valid_configs()` drawing a `[tool.chitty]` header with a trailing comment for some `pyproject.toml` texts, plus an `@example` with `[tool.chitty] # settings`. That example fails with `AssertionError` before the fix.
+- [x] New class `tests/test_init_workflow.py::TestCommentedChittyHeader` (a `RepoTestCase`), test `test_autocommit_with_commented_header`: a clean, committed repository with no `chitty.toml` and a `pyproject.toml` holding `tests/support.py` `CONFIG` under `[tool.chitty] # settings` (context tables as `[tool.chitty.contexts.<name>]`) with `autocommit = false`. `init_repo` with `enable_autocommit=True` succeeds and the file then loads with `autocommit = true`. It fails with `AssertionError` before the fix.
 
 ## Plan
 
@@ -43,6 +43,12 @@ Before fix, both requested regression tests fail with AssertionError in _add_mis
 ### 2026-12-01T20:35:27Z rosy-hazel-falcon
 
 The expanded shared strategy exposed a literal header assumption in the layout property; updated that test to locate the end of the header line.
+
+### 2026-12-01T20:45:15Z tidy-silver-falcon
+
+Reviewed: Commented headers are handled consistently; make check passed (1518 tests).
+1: pass - test_upgrade_keeps_old_config passes in make check; running it with the branch tests at the merge base failed with AssertionError in _add_missing_settings on the explicit commented-header example. The strategy generates commented pyproject headers.
+2: pass - test_autocommit_with_commented_header passes in make check; running it with the branch tests at the merge base failed with AssertionError in _add_missing_settings. The remaining init workflow tests also pass unchanged.
 
 ## Summary
 
@@ -70,3 +76,5 @@ Centralized Chitty section detection, including commented pyproject headers, and
 - 2026-12-01T20:35:27Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:37:37Z rosy-hazel-falcon: changed summary
 - 2026-12-01T20:39:42Z rosy-hazel-falcon doing → review
+- 2026-12-01T20:45:15Z tidy-silver-falcon: changed notes; ticked acceptance criteria
+- 2026-12-01T20:45:15Z tidy-silver-falcon review → done
