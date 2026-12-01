@@ -1,9 +1,8 @@
 ---
 title: "Init crash: `[tool.chitty]` header with a comment"
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 depends_on:
   - TASK-10172
 created: 2026-12-01
@@ -40,3 +39,5 @@ Regression tests: the rest of `tests/test_init_workflow.py` passes unchanged.
 - 2026-12-01T16:48:16Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T16:48:16Z plan-loop cold-read → planning
 - 2026-12-01T16:48:23Z plan-loop planning → to-approve
+- 2026-12-01T20:01:24Z human: changed owner
+- 2026-12-01T20:01:24Z human to-approve → todo
