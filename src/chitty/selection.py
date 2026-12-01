@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from chitty.ids import TaskId
+from chitty.model import DEFAULT_LIST_STATUSES
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,19 @@ def priority_rank(priority: str | None, priorities: Sequence[str]) -> int:
 
 
 UNTESTABLE_OWNER = "untestable"
+NEEDS_HUMAN_ORDER = (
+    "error", "blocked", "to-approve", "to-plan", "planning", "cold-read", "todo", "doing", "review"
+)
+
+
+def needs_human(status: str, context: str, owner: str | None) -> bool:
+    """Whether an active ticket waits on the person."""
+    return status in {"error", "blocked", "to-approve"} or (
+        status in DEFAULT_LIST_STATUSES
+        and (context == "human" or owner in {"human", UNTESTABLE_OWNER})
+    )
+
+
 CONFLICT_GLYPH = "🔀"
 DEPENDENCY_GLYPH = "🔗"
 BLOCKER_GLYPH = "🚧"

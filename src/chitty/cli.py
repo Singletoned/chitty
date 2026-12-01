@@ -50,7 +50,13 @@ from chitty.model import (
 )
 from chitty.run import RunInterrupted, cold_read, run_loop
 from chitty.run import run as run_next
-from chitty.selection import BRANCH_CHANGE_GLYPH, BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH
+from chitty.selection import (
+    BRANCH_CHANGE_GLYPH,
+    BROKEN_DEPENDENCY_GLYPH,
+    CONFLICT_GLYPH,
+    NEEDS_HUMAN_ORDER,
+    needs_human as ticket_needs_human,
+)
 from chitty.store import (
     summary_sections,
     Change,
@@ -538,6 +544,7 @@ def add(
 @click.option("--owner")
 @click.option("--search", help="Case-insensitive match on title and body.")
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
+@click.option("--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first.")
 @json_option
 def list_(
     contexts: tuple[str, ...],
@@ -546,19 +553,29 @@ def list_(
     owner: str | None,
     search: str | None,
     all_: bool,
+    needs_human: bool,
     as_json: bool,
 ) -> None:
     """List tasks, one per line."""
+    if needs_human and (statuses or all_):
+        raise click.UsageError("--needs-human cannot be combined with --status or --all")
     repo = _repo()
     selected = (
         [repo.context(context) for context in contexts] if contexts else repo.discovered_contexts()
     )
-    selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
+    if needs_human:
+        selected_statuses = NEEDS_HUMAN_ORDER
+    else:
+        selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
     tasks = [
         task
         for context in selected
         for task in repo.tasks(context, "active")
         if matches(task, selected_statuses, labels, owner, search)
+        and (
+            not needs_human
+            or ticket_needs_human(task.task.frontmatter.status, task.context, task.task.frontmatter.owner)
+        )
     ]
     tasks = ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
     if not tasks:

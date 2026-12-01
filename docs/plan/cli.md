@@ -43,6 +43,11 @@ file holds the decisions behind them.
   `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-c` and `-s`
   narrow and repeat; `-s` can add `backlog` and `done`. `--all` is every
   status, still without archives.
+- `--needs-human` selects errors, blocked tickets and approvals in any context,
+  plus default-status tickets in the human context or owned by `human` or
+  `untestable`. It orders statuses as error, blocked, to-approve, to-plan,
+  planning, cold-read, todo, doing, review; it cannot be combined with `-s` or
+  `--all`. Other filters still apply.
 - Order: selected statuses, then tickets labelled `bug`, then `high`, `medium`
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
