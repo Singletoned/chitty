@@ -5,16 +5,18 @@ labels:
   - needs-minor
 priority: first
 owner: plan-loop
+depends_on:
+  - TASK-10172
 created: 2026-11-19
 ---
 
 ## Description
 
-On upgrade, `chitty init` (`init_repo` in `src/chitty/store.py`) appends missing settings before the first table (`_add_missing_settings`) and, when the recorded version changes, inserts `workflow` after `chitty_version` (`add_runner_workflow`). So upgraded configs drift from fresh ones. Instead, every `init` on an existing config puts its top-level settings in one standard order.
+On upgrade, `chitty init` (`upgrade_config` in `src/chitty/store.py`, from `TASK-10172`) appends missing settings before the first table (`_add_missing_settings`) and, when the recorded version changes, inserts `workflow` after `chitty_version` (`add_runner_workflow`). So upgraded configs drift from fresh ones. Instead, every `init` on an existing config puts its top-level settings in one standard order.
 
-Add a pure function `standard_layout(text: str, pyproject: bool) -> str` in `src/chitty/store.py`. In `init_repo`, call it once on the upgraded text, after the existing additions and before the `updated != text` check. The caller has already checked the text is valid TOML.
+Add a pure function `standard_layout(text: str, pyproject: bool) -> str` in `src/chitty/store.py`. Call it as the last step of `upgrade_config`.
 
-The settings section runs from the start of `chitty.toml`, or from the line after `[tool.chitty]` in `pyproject.toml`, to the next table header: a line starting `[` where the section text before it parses with `tomllib`. Text after that header stays byte for byte, including all tables.
+The settings section runs from the start of `chitty.toml`, or from the line after `[tool.chitty]` in `pyproject.toml`, to the next table header: a line starting `[` where the section text before it parses with `tomllib`. Text from that header on stays byte for byte.
 
 Order of known settings, one blank line between non-empty groups, none inside a group:
 
@@ -23,14 +25,14 @@ Order of known settings, one blank line between non-empty groups, none inside a 
 3. `work_model`, `review_model`, `rebase_model`
 4. `archive`, `job_order`, `priorities`, `list_width`, `protected_paths`
 
-Any other key (unknown, quoted or dotted) follows in a last group, in its original order. Keep the order as a module-level constant in `src/chitty/config.py`, and rewrite `INITIAL_CONFIG` in this layout so fresh and upgraded configs match.
+Other keys (unknown, quoted or dotted) follow last, in their original order. Keep the order as a module-level constant in `src/chitty/config.py`, and rewrite `INITIAL_CONFIG` in this layout so fresh and upgraded configs match.
 
 How lines move:
 
 - An entry is a key line plus the following lines up to the first point where the entry alone parses with `tomllib`. Lines inside an entry never move or change.
-- A commented-out setting is a line matching `#`, optional spaces, a known key, optional spaces, `=`. It takes that key's place; several keep their order, and if the key is also set they go directly above it.
-- Any other comment line moves with the next entry; comments after the last entry stay last.
-- Blank lines between entries are dropped; the groups decide them. A non-empty section ends with exactly one blank line when a table follows; an empty section stays empty.
+- A commented-out setting is a line matching `#`, optional spaces, a known key, optional spaces, `=`. It always takes that key's place, even after the last entry; several keep their order, and if the key is also set they go directly above it.
+- Any other comment line moves with the next entry; other comments after the last entry stay last.
+- Blank lines between entries are dropped; the groups decide them. A non-empty section ends with exactly one blank line when a table follows, and with one newline at the end of the file; an empty section stays empty.
 
 Out of scope: what `init` adds, the wording of commented lines (`TASK-10140`), tables, and the existing crash on a `[tool.chitty]` header with a trailing comment.
 
@@ -38,8 +40,9 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_config_layout.py::TestStandardLayout::test_layout_keeps_values_and_comments` (Hypothesis): for a `chitty.toml` or `pyproject.toml` text whose settings section holds any subset of the known settings plus unknown keys, in any order, with comment lines, commented-out setting lines, blank lines and multi-line arrays mixed in, `standard_layout` gives text that `tomllib` parses to the same data, keeps every comment line the same number of times, lists known keys, read from key lines and commented-out setting lines together, in the layout order, leaves text before the section and from the next table header on unchanged, and is unchanged by a second call.
+- [ ] Property test `tests/test_config_layout.py::TestStandardLayout::test_layout_keeps_config` (Hypothesis): inputs are `valid_configs()` from `tests/config_strategies.py` with comment lines, commented-out setting lines, unknown keys, blank lines and multi-line arrays mixed into the settings section. The result of `standard_layout`, written into a `RepoTestCase` repository, loads with `load_repo_config`, parses with `tomllib` to the same data, keeps every comment line the same number of times, lists known keys (from key lines and commented-out setting lines together) in the layout order, leaves text before the section and from the next table header on unchanged, and is unchanged by a second call.
 - [ ] Test `tests/test_config_layout.py::TestStandardLayout::test_init_restores_shuffled_fresh_config`: `standard_layout` leaves a fresh config from `init_repo` unchanged; with the non-blank lines of its settings section put in reverse order, a second `init_repo` restores it byte for byte.
+- [ ] Regression test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` still passes with `standard_layout` as the last step of `upgrade_config`.
 
 ## History
 
@@ -62,3 +65,12 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 - 2026-12-01T14:26:33Z plan-loop to-approve → planning
 - 2026-12-01T14:26:34Z plan-loop: changed description
 - 2026-12-01T14:26:34Z plan-loop planning → to-approve
+- 2026-12-01T16:23:29Z plan-loop to-approve → planning
+- 2026-12-01T16:23:30Z plan-loop: changed dependencies, description, acceptance criteria
+- 2026-12-01T16:23:30Z plan-loop planning → cold-read
+- 2026-12-01T16:25:34Z plan-loop cold-read → planning
+- 2026-12-01T16:25:36Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T16:25:36Z plan-loop planning → to-approve
+- 2026-12-01T16:25:42Z plan-loop to-approve → planning
+- 2026-12-01T16:25:44Z plan-loop: changed description
+- 2026-12-01T16:25:44Z plan-loop planning → to-approve
