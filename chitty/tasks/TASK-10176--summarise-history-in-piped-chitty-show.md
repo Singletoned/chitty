@@ -37,6 +37,10 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 - [ ] `tests/test_show_history.py::TestShowHistory::test_piped_show_summarises_history_unless_asked`: through `CliRunner`, `chitty show <ID>` prints the summary line and `chitty show <ID> --history` prints every History entry.
 - [ ] Regression test: `tests/test_cli.py::TestAddShowList::test_add_and_show` passes.
 
+## Plan
+
+Add a history-aware formatting option and select it from terminal detection or --history; cover generated section preservation and CLI modes, then run formatting and checks.
+
 ## History
 
 - 2026-12-01T18:21:29Z plan-loop → planning
@@ -48,3 +52,4 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 - 2026-12-01T20:03:15Z human: changed owner
 - 2026-12-01T20:03:15Z human to-approve → todo
 - 2026-12-01T22:33:56Z friendly-violet-toad todo → doing
+- 2026-12-01T22:36:23Z friendly-violet-toad: wrote the plan
