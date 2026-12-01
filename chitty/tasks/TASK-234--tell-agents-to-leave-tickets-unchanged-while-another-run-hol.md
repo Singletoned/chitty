@@ -35,7 +35,7 @@ No numbered acceptance criteria are present. The full diff preserves the genuine
 
 ## Summary
 
-Updated the work and review guides to leave tickets unchanged when another run holds the lock, while preserving stale lock-file and genuine blocker guidance. make format and make check passed.
+Shortened both lock instructions per review, preserving stale-lock and genuine blocker guidance. make format and make check passed.
 
 ## History
 
@@ -60,3 +60,4 @@ Updated the work and review guides to leave tickets unchanged when another run h
 - 2026-12-01T21:32:35Z nimble-dusky-wren: changed notes
 - 2026-12-01T21:32:35Z nimble-dusky-wren review → doing
 - 2026-12-01T21:35:56Z calm-zinc-adder: wrote the plan
+- 2026-12-01T21:38:29Z calm-zinc-adder: changed summary
