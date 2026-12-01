@@ -19,7 +19,7 @@ Follow `scripts/retro.py`: standard library only, no LLM, changes nothing, plain
 Reading (the boundary):
 
 - Directory: `git rev-parse --path-format=absolute --git-common-dir` plus `chitty/test-runs`. If it does not exist, exit non-zero with an error naming the path.
-- Read every `*.xml` there. A name not matching `^(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]+)\.xml$`, or a file that is not valid XML, stops the script with an error naming the file.
+- Read every `*.xml` there. A name not matching `^(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]+)(?:-[0-9a-f]+)?\.xml$` (the optional last part is the working-tree hash from `TASK-10169`, ignored here), or a file that is not valid XML, stops the script with an error naming the file.
 - Each `<testcase>` is one `Result(seconds: float, outcome: str)`, keyed by test ID `<classname>.<name>`: `seconds` from `time`, `outcome` `failed` if it has a `<failure>` or `<error>` child, `skipped` if it has `<skipped>`, else `passed`. A repeated test ID in one file, or a `time` that is missing, negative or not finite, stops the script with an error naming the file.
 
 Summary (pure, frozen dataclasses):
@@ -61,3 +61,4 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 - 2026-12-01T14:37:57Z plan-loop: changed description
 - 2026-12-01T14:37:59Z plan-loop cold-read → planning
 - 2026-12-01T14:38:00Z plan-loop planning → to-approve
+- 2026-12-01T16:44:04Z plan-loop: changed description
