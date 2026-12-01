@@ -23,6 +23,10 @@ Property test: none; the change is fixed message text.
 - [ ] Add assertions to `tests/test_store.py::TestStore::test_review_must_be_independent_and_can_be_explicitly_overridden` that the refusal contains `subagent`, `self-check` and `different session` and no longer contains `leave the review to another agent`; they fail before the change.
 - [ ] Regression tests: `tests/test_store.py::TestStore::test_combined_edit_history_still_marks_review_involvement`, `tests/test_cli.py::TestReviewStatus::test_self_review_requires_an_explicit_override_flag` and `tests/test_return_to_planning.py` still pass.
 
+## Plan
+
+Add focused assertions to the existing independence test and verify they fail, then update only the refusal suffix. Run the specified regression tests, format and run make check before committing.
+
 ## History
 
 - 2026-11-06T13:43:46Z youthful-toad → backlog
@@ -41,3 +45,4 @@ Property test: none; the change is fixed message text.
 - 2026-12-01T21:58:57Z human: changed owner
 - 2026-12-01T21:58:57Z human to-approve → todo
 - 2026-12-01T23:34:35Z brisk-pearl-gannet todo → doing
+- 2026-12-01T23:36:52Z brisk-pearl-gannet: wrote the plan
