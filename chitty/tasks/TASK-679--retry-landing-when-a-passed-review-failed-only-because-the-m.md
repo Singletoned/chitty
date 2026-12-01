@@ -1,6 +1,6 @@
 ---
 title: Retry landing when a passed review failed only because the main checkout was dirty
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 created: 2026-11-24
@@ -23,3 +23,4 @@ Triage 2026-11-24, merged from TASK-666 (same TASK-199 landing failure): `edit -
 - 2026-11-24T22:39:27Z zesty-coral-newt: changed notes
 - 2026-11-30T20:29:38Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:53Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:42:10Z sunny-bronze-yellowhammer backlog → to-plan

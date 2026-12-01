@@ -1,6 +1,6 @@
 ---
 title: Add mutation testing to the audit
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-290
 depends_on:
@@ -25,3 +25,4 @@ created: 2026-11-11
 - 2026-11-11T18:50:44Z vivid-yellowhammer: changed description
 - 2026-11-16T10:28:59Z intrepid-coral-raven: changed description
 - 2026-11-16T10:29:20Z intrepid-coral-raven: changed acceptance criteria
+- 2026-12-01T16:40:43Z sunny-bronze-yellowhammer backlog → to-plan

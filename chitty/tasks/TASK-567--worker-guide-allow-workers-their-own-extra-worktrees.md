@@ -1,6 +1,6 @@
 ---
 title: "Worker guide: allow workers their own extra worktrees"
-status: backlog
+status: to-plan
 labels:
   - quick-win
   - guide
@@ -27,3 +27,4 @@ Suggestion origin: chitty
 - 2026-11-22T09:47:36Z friendly-jade-stoat: changed notes
 - 2026-11-30T20:31:32Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:42Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:38Z sunny-bronze-yellowhammer backlog → to-plan

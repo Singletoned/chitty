@@ -1,6 +1,6 @@
 ---
 title: Start the worker when a `doing` ticket's own branch fails the pre-agent check
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10149
 created: 2026-11-21
@@ -20,3 +20,4 @@ Suggestion origin: chitty
 - 2026-11-21T07:57:51Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:29:26Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:21Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:10Z sunny-bronze-yellowhammer backlog → to-plan

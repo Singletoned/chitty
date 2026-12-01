@@ -1,6 +1,6 @@
 ---
 title: Decide how dependents, releases and guides treat a `dropped` ticket
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-70
 depends_on:
@@ -21,3 +21,4 @@ Decided with the person, 2026-11-22: `chitty archive` must not delete tickets un
 - 2026-11-22T22:09:28Z plucky-umber-wren → backlog
 - 2026-11-22T22:49:08Z plucky-umber-wren: changed notes
 - 2026-11-30T20:30:59Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:50Z sunny-bronze-yellowhammer backlog → to-plan

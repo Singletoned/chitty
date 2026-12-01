@@ -1,6 +1,6 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-262
 depends_on:
@@ -16,3 +16,4 @@ created: 2026-11-11
 ## History
 
 - 2026-11-11T13:42:18Z vivid-yellowhammer → backlog
+- 2026-12-01T16:40:36Z sunny-bronze-yellowhammer backlog → to-plan

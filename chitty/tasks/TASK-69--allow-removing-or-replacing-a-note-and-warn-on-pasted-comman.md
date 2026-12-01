@@ -1,6 +1,6 @@
 ---
 title: Allow removing or replacing a note, and warn on pasted command output
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10150
 created: 2026-11-01
@@ -29,3 +29,4 @@ Backlog triage, 2026-11-30: partly done. `chitty edit --set-notes` replaces the 
 - 2026-11-30T20:35:46Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T20:41:02Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:17Z sunny-bronze-yellowhammer: replaced notes
+- 2026-12-01T16:40:14Z sunny-bronze-yellowhammer backlog → to-plan

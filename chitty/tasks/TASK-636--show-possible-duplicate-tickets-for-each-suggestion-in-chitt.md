@@ -1,6 +1,6 @@
 ---
 title: Show possible duplicate tickets for each suggestion in `chitty inbox`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-635
 created: 2026-11-23
@@ -13,3 +13,4 @@ For each waiting suggestion, `chitty inbox` (and `--json`) lists existing ticket
 ## History
 
 - 2026-11-23T10:41:19Z witty-russet-gannet → backlog
+- 2026-12-01T16:42:03Z sunny-bronze-yellowhammer backlog → to-plan

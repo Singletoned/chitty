@@ -1,6 +1,6 @@
 ---
 title: "Retro: find out whether tickets reach a third failed review because of planning"
-status: backlog
+status: to-plan
 labels:
   - retro
   - epic:TASK-10151
@@ -24,3 +24,4 @@ Folded in from `TASK-449` (echonomicon, 2026-11-13): if the retro finds a recurr
 - 2026-11-19T20:59:02Z sunny-white-dormouse: changed notes
 - 2026-11-30T20:30:30Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:15Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:59Z sunny-bronze-yellowhammer backlog → to-plan

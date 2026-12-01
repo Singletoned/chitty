@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: backlog
+status: to-plan
 labels:
   - guide
 priority: medium
@@ -35,3 +35,4 @@ Backlog triage, 2026-11-30: still open. The work and review guides say nothing a
 - 2026-11-11T10:18:05Z vivid-yellowhammer: changed parent
 - 2026-11-30T20:31:41Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:10:55Z sunny-bronze-yellowhammer: changed notes
+- 2026-12-01T16:39:59Z sunny-bronze-yellowhammer backlog → to-plan

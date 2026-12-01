@@ -1,12 +1,13 @@
 ---
 title: Token-efficient output for LLM agents
-status: backlog
+status: to-plan
 labels:
   - cli
   - workflow
   - epic:TASK-10150
 priority: medium
 created: 2026-11-13
+moved_from: TASK-Y9C6E6
 ---
 
 ## Description
@@ -33,3 +34,5 @@ Triage 2026-11-24, merged from TASK-673 (circuitry): `chitty show CIRCUIT-106` p
 - 2026-11-30T20:40:58Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:11:26Z sunny-bronze-yellowhammer: changed title
 - 2026-11-30T22:11:28Z sunny-bronze-yellowhammer: changed description
+- 2026-12-01T16:40:06Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:42:46Z sunny-bronze-yellowhammer: renumbered from TASK-Y9C6E6

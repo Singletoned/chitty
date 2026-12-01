@@ -1,6 +1,6 @@
 ---
 title: Repair agent cannot edit a ticket from its worktree when the run recorded branch main
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -22,3 +22,4 @@ Backlog triage, 2026-11-30: unsure whether still reproducible. The refusal is un
 - 2026-11-21T07:57:56Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:30:44Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:10:53Z sunny-bronze-yellowhammer: changed notes
+- 2026-12-01T16:41:14Z sunny-bronze-yellowhammer backlog → to-plan

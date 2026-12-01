@@ -1,6 +1,6 @@
 ---
 title: Decide how a reviewing subagent meets the separate-reviewer check
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-283
 created: 2026-11-06
@@ -29,3 +29,4 @@ Backlog triage, 2026-11-30: still open. The refusal in `src/chitty/store.py` and
 - 2026-11-11T10:18:38Z vivid-yellowhammer: changed title, description, notes
 - 2026-11-30T20:31:18Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:10:56Z sunny-bronze-yellowhammer: changed notes
+- 2026-12-01T16:40:21Z sunny-bronze-yellowhammer backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: Keep `make check` within agent command timeouts
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10152
 created: 2026-11-21
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-11-21T07:58:03Z nimble-umber-gannet: changed notes
 - 2026-11-30T20:30:03Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:27Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:20Z sunny-bronze-yellowhammer backlog → to-plan

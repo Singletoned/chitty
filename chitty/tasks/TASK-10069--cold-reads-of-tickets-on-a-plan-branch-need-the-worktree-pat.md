@@ -1,6 +1,6 @@
 ---
 title: Cold reads of tickets on a plan branch need the worktree path
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-376
 created: 2026-11-27
@@ -19,3 +19,4 @@ Suggestion origin: chitty
 - 2026-11-27T08:49:06Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:07Z mellow-amber-wren: changed notes
 - 2026-11-30T20:30:47Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:42:19Z sunny-bronze-yellowhammer backlog → to-plan

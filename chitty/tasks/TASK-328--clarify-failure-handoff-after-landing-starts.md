@@ -1,6 +1,6 @@
 ---
 title: Clarify failure handoff after landing starts
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 created: 2026-11-13
@@ -16,3 +16,4 @@ Investigate failure handling once landing begins. `src/chitty/run.py` can fail a
 - 2026-11-13T23:28:34Z mellow-umber-lapwing: changed description
 - 2026-11-30T20:31:20Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:14Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:58Z sunny-bronze-yellowhammer backlog → to-plan

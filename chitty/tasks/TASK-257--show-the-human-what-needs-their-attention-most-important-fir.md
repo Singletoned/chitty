@@ -1,6 +1,6 @@
 ---
 title: Show the human what needs their attention, most important first
-status: backlog
+status: to-plan
 labels:
   - plan-next
   - epic:TASK-10153
@@ -17,3 +17,4 @@ created: 2026-11-11
 - 2026-11-11T10:02:53Z jolly-heron → backlog
 - 2026-11-30T20:29:52Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:06Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:40:26Z sunny-bronze-yellowhammer backlog → to-plan

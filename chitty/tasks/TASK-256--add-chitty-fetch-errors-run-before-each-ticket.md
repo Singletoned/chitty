@@ -1,6 +1,6 @@
 ---
 title: Add `chitty fetch-errors`, run before each ticket
-status: backlog
+status: to-plan
 labels:
   - plan-next
   - epic:TASK-10153
@@ -27,3 +27,4 @@ created: 2026-11-11
 - 2026-11-30T21:38:09Z sunny-bronze-yellowhammer: replaced notes
 - 2026-11-30T21:38:11Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:47:55Z sunny-bronze-yellowhammer: replaced notes
+- 2026-12-01T16:40:24Z sunny-bronze-yellowhammer backlog → to-plan

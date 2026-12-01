@@ -1,6 +1,6 @@
 ---
 title: Add `chitty edit --question TEXT` and `--answer N TEXT`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-621
 depends_on:
@@ -15,3 +15,4 @@ created: 2026-11-23
 ## History
 
 - 2026-11-23T10:40:15Z witty-russet-gannet → backlog
+- 2026-12-01T16:41:56Z sunny-bronze-yellowhammer backlog → to-plan

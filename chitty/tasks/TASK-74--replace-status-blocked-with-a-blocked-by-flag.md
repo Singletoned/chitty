@@ -1,6 +1,6 @@
 ---
 title: Replace status `blocked` with a `blocked_by` flag
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-70
 depends_on:
@@ -39,3 +39,4 @@ Restored from the archive (human, 2026-11-11): kept as its own ticket after TASK
 - 2026-11-11T10:36:45Z vivid-yellowhammer: changed notes
 - 2026-11-30T20:30:58Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:47Z sunny-bronze-yellowhammer: changed dependencies
+- 2026-12-01T16:40:17Z sunny-bronze-yellowhammer backlog → to-plan

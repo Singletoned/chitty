@@ -1,6 +1,6 @@
 ---
 title: Remove contexts
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-262
 depends_on:
@@ -20,3 +20,4 @@ created: 2026-11-11
 - 2026-11-11T11:39:08Z vivid-yellowhammer: changed description
 - 2026-11-30T21:38:01Z sunny-bronze-yellowhammer: changed description
 - 2026-11-30T22:11:04Z sunny-bronze-yellowhammer: changed dependencies
+- 2026-12-01T16:40:33Z sunny-bronze-yellowhammer backlog → to-plan

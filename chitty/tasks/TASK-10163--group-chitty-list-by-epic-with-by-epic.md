@@ -1,6 +1,6 @@
 ---
 title: Group `chitty list` by epic with `--by-epic`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10150
 created: 2026-11-30
@@ -17,3 +17,4 @@ With `--by-epic`, list each parent (the ticket an `epic:<ID>` label names) follo
 
 - 2026-11-30T22:42:41Z sunny-bronze-yellowhammer → backlog
 - 2026-11-30T22:42:43Z sunny-bronze-yellowhammer: renumbered from TASK-YAWNKY
+- 2026-12-01T16:42:32Z sunny-bronze-yellowhammer backlog → to-plan

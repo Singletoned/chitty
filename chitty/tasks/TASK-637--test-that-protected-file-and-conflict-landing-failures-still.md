@@ -1,6 +1,6 @@
 ---
 title: Test that protected-file and conflict landing failures still end in `error`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 depends_on:
@@ -17,3 +17,4 @@ Split from TASK-609 (third cold read, 2026-11-23). TASK-609 sends a landing chec
 - 2026-11-23T10:42:57Z witty-russet-gannet → backlog
 - 2026-11-30T20:29:45Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:50Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:42:05Z sunny-bronze-yellowhammer backlog → to-plan

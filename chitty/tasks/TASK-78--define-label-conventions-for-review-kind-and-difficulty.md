@@ -1,6 +1,6 @@
 ---
 title: Define label conventions for review kind and difficulty
-status: backlog
+status: to-plan
 labels:
   - needs-discussion
   - epic:TASK-308
@@ -25,3 +25,4 @@ Backlog triage, 2026-11-30: the difficulty half is overtaken by the `difficulty`
 - 2026-11-30T20:31:09Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:35:48Z sunny-bronze-yellowhammer: changed notes
 - 2026-11-30T21:38:19Z sunny-bronze-yellowhammer: replaced notes
+- 2026-12-01T16:40:19Z sunny-bronze-yellowhammer backlog → to-plan

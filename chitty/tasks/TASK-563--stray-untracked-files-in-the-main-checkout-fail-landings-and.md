@@ -1,6 +1,6 @@
 ---
 title: Stray untracked files in the main checkout fail landings and stop `run --loop`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10154
 created: 2026-11-22
@@ -33,3 +33,4 @@ Point 2 (leave a ticket whose landing was stopped only by a dirty main checkout 
 - 2026-11-25T20:45:00Z golden-coral-stoat: changed notes
 - 2026-11-30T20:29:36Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:35Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:34Z sunny-bronze-yellowhammer backlog → to-plan
