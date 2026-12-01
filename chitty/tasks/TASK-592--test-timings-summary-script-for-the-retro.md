@@ -1,10 +1,9 @@
 ---
 title: Test timings summary script for the retro
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
 priority: next
-owner: plan-loop
 depends_on:
   - TASK-591
 created: 2026-11-22
@@ -62,3 +61,5 @@ Out of scope: pruning old reports, changing what `make check` records, and addin
 - 2026-12-01T14:37:59Z plan-loop cold-read → planning
 - 2026-12-01T14:38:00Z plan-loop planning → to-approve
 - 2026-12-01T16:44:04Z plan-loop: changed description
+- 2026-12-01T20:05:44Z human: changed owner
+- 2026-12-01T20:05:44Z human to-approve → todo
