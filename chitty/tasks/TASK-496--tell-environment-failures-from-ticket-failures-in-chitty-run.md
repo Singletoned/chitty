@@ -1,6 +1,6 @@
 ---
 title: Tell environment failures from ticket failures in `chitty run`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10149
 priority: next
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-11-30T20:29:21Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:24Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:28Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:05Z sunny-bronze-yellowhammer backlog → to-plan

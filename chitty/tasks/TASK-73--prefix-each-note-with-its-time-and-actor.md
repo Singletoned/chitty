@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10150
 priority: next
@@ -23,3 +23,4 @@ With the human (2026-11-01): a note's reference is its timestamp plus actor, for
 - 2026-11-30T20:30:19Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:03Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:31Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:04Z sunny-bronze-yellowhammer backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: Mark tasks with `depends_on` as queued, and clear finished dependencies automatically
-status: backlog
+status: to-plan
 priority: first
 depends_on:
   - TASK-82
@@ -50,3 +50,4 @@ Owner, 2026-11-19: the glyph for a ticket waiting on unfinished dependencies cha
 - 2026-11-11T10:36:44Z vivid-yellowhammer: changed notes
 - 2026-11-19T21:56:39Z sunny-white-dormouse: changed notes
 - 2026-11-30T21:38:20Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:01Z sunny-bronze-yellowhammer backlog → to-plan

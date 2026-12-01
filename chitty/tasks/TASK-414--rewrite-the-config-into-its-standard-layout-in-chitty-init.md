@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: backlog
+status: to-plan
 priority: first
 created: 2026-11-19
 ---
@@ -13,3 +13,4 @@ Today `chitty init` adds each missing setting as one block at the end of the Chi
 
 - 2026-11-19T10:01:39Z quick-ginger-lapwing → backlog
 - 2026-11-30T21:38:22Z sunny-bronze-yellowhammer: changed priority
+- 2026-12-01T14:20:02Z sunny-bronze-yellowhammer backlog → to-plan
