@@ -53,6 +53,10 @@ Define the shared setting groups, parse complete TOML entries and attached comme
 
 Decided: the review-merge timeout fixture must insert its settings in standard order, because the runner upgrades configuration before landing and otherwise creates an unrelated main commit. The shuffled fresh-config test fails with the layout step disabled and passes with it enabled.
 
+## Summary
+
+Standardized fresh and upgraded configuration settings, preserving TOML entries, comments and surrounding tables. Added property and init regression coverage; the shuffled-config test fails without the layout step. make check passed (1500 tests).
+
 ## History
 
 - 2026-11-19T10:01:39Z quick-ginger-lapwing → backlog
@@ -88,3 +92,4 @@ Decided: the review-merge timeout fixture must insert its settings in standard o
 - 2026-12-01T17:03:28Z golden-quartz-otter todo → doing
 - 2026-12-01T17:05:39Z golden-quartz-otter: wrote the plan
 - 2026-12-01T17:11:56Z golden-quartz-otter: changed notes
+- 2026-12-01T17:16:22Z golden-quartz-otter: changed summary
