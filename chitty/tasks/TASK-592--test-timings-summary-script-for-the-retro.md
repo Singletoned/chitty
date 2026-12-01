@@ -52,6 +52,10 @@ Implement a read-only standard-library report parser and pure summary, with dete
 
 Decided: runs tied on time and commit at the recent-run cutoff -> order by their results as a deterministic tiebreaker, because reports can share those fields and the summary must be invariant to input order.
 
+## Summary
+
+Added a read-only JUnit timing and pass-and-fail summary with boundary validation, property and temporary-repository tests, and retro documentation. make check passed (1524 tests); running the script shows check timings. Without the new script, the new test suite fails collection with FileNotFoundError.
+
 ## History
 
 - 2026-11-22T17:16:34Z plucky-umber-wren → backlog
@@ -75,3 +79,4 @@ Decided: runs tied on time and commit at the recent-run cutoff -> order by their
 - 2026-12-01T20:05:44Z human to-approve → todo
 - 2026-12-01T21:04:34Z calm-hazel-crane todo → doing
 - 2026-12-01T21:07:00Z calm-hazel-crane: changed notes; wrote the plan
+- 2026-12-01T21:10:43Z calm-hazel-crane: changed summary
