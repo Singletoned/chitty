@@ -306,7 +306,9 @@ def render_page(records, tickets, invalid):
             f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
             f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
             f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p>"
-            f'{answers}{approve}<form method="post" action="{path}/drop">'
+            f'{answers}{approve}<form method="post" action="{path}/backlog">'
+            "<button>Back to backlog</button></form>"
+            f'<form method="post" action="{path}/drop">'
             "<button>Drop</button></form>"
             f'<form method="post" action="{path}/discuss">'
             "<button>Needs conversation</button></form></article>"
@@ -366,7 +368,7 @@ def serve():
             if (
                 len(parts) != 4
                 or parts[1] != "tickets"
-                or parts[3] not in {"approve", "drop", "answers", "discuss"}
+                or parts[3] not in {"approve", "drop", "backlog", "answers", "discuss"}
             ):
                 self.reply(404, "Not found")
                 return
@@ -394,6 +396,19 @@ def serve():
             elif action == "drop":
                 result = self.chitty_command(
                     "edit", task_id, "-s", "dropped", "--summary", record["summary"], "--human"
+                )
+            elif action == "backlog":
+                result = self.chitty_command(
+                    "edit",
+                    task_id,
+                    "-s",
+                    "backlog",
+                    "--owner",
+                    "",
+                    "--note",
+                    "Sent back to backlog from planning. Planner's summary:\n\n"
+                    + record["summary"],
+                    "--human",
                 )
             else:
                 if action == "answers":
