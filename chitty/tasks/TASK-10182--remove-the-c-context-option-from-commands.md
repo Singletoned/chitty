@@ -1,10 +1,9 @@
 ---
 title: Remove the `-c` context option from commands
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - needs-minor
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-CRTYHV
 ---
@@ -36,3 +35,5 @@ moved_from: TASK-CRTYHV
 - 2026-12-01T22:11:49Z plan-loop: changed description
 - 2026-12-01T22:13:22Z plan-loop cold-read → to-approve
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-CRTYHV
+- 2026-12-01T22:25:12Z human: changed owner
+- 2026-12-01T22:25:12Z human to-approve → todo
