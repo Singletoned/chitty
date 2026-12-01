@@ -1,6 +1,6 @@
 ---
 title: Remove one note by its reference with `--rm-note`
-status: doing
+status: review
 labels:
   - epic:TASK-10150
 created: 2026-11-01
@@ -64,3 +64,4 @@ Implemented repeatable note removal by reference in the model, store, CLI and MC
 - 2026-12-01T23:15:21Z witty-fawn-jay: wrote the plan
 - 2026-12-01T23:15:59Z witty-fawn-jay: changed notes
 - 2026-12-01T23:20:54Z witty-fawn-jay: changed summary
+- 2026-12-01T23:23:38Z witty-fawn-jay doing → review
