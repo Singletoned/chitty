@@ -1,6 +1,7 @@
 ---
 title: Run each ticket with an agent matched to its difficulty
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: chitty
 - 2026-11-12T21:44:01Z kind-yellow-vole: changed title, description
 - 2026-11-12T22:13:07Z kind-yellow-vole: changed description
 - 2026-12-01T16:40:48Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:01:27Z plan-loop: changed owner
+- 2026-12-01T23:01:27Z plan-loop to-plan → planning
