@@ -40,6 +40,10 @@ Decided: upgrade_config and standard_layout also locate the header -> update bot
 
 Before fix, both requested regression tests fail with AssertionError in _add_missing_settings (pytest, 2 failed).
 
+### 2026-12-01T20:35:27Z rosy-hazel-falcon
+
+The expanded shared strategy exposed a literal header assumption in the layout property; updated that test to locate the end of the header line.
+
 ## History
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
@@ -59,3 +63,4 @@ Before fix, both requested regression tests fail with AssertionError in _add_mis
 - 2026-12-01T20:32:14Z rosy-hazel-falcon: wrote the plan
 - 2026-12-01T20:32:25Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:32:41Z rosy-hazel-falcon: changed notes
+- 2026-12-01T20:35:27Z rosy-hazel-falcon: changed notes
