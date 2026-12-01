@@ -26,6 +26,10 @@ Regression tests: the rest of `tests/test_init_workflow.py` passes unchanged.
 - [ ] Property test `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` passes with `valid_configs()` drawing a `[tool.chitty]` header with a trailing comment for some `pyproject.toml` texts, plus an `@example` with `[tool.chitty] # settings`. That example fails with `AssertionError` before the fix.
 - [ ] New class `tests/test_init_workflow.py::TestCommentedChittyHeader` (a `RepoTestCase`), test `test_autocommit_with_commented_header`: a clean, committed repository with no `chitty.toml` and a `pyproject.toml` holding `tests/support.py` `CONFIG` under `[tool.chitty] # settings` (context tables as `[tool.chitty.contexts.<name>]`) with `autocommit = false`. `init_repo` with `enable_autocommit=True` succeeds and the file then loads with `autocommit = true`. It fails with `AssertionError` before the fix.
 
+## Plan
+
+Add regression examples and commented-header generation, confirm both requested tests fail, then centralize section boundaries and run formatting and checks.
+
 ## History
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
@@ -42,3 +46,4 @@ Regression tests: the rest of `tests/test_init_workflow.py` passes unchanged.
 - 2026-12-01T20:01:24Z human: changed owner
 - 2026-12-01T20:01:24Z human to-approve → todo
 - 2026-12-01T20:29:54Z rosy-hazel-falcon todo → doing
+- 2026-12-01T20:32:14Z rosy-hazel-falcon: wrote the plan
