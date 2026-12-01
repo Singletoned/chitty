@@ -1,6 +1,6 @@
 ---
 title: "Separate-reviewer refusal: say a subagent review is a self-check"
-status: todo
+status: doing
 labels:
   - epic:TASK-283
 created: 2026-11-06
@@ -40,3 +40,4 @@ Property test: none; the change is fixed message text.
 - 2026-12-01T20:13:39Z plan-loop planning → to-approve
 - 2026-12-01T21:58:57Z human: changed owner
 - 2026-12-01T21:58:57Z human to-approve → todo
+- 2026-12-01T23:34:35Z brisk-pearl-gannet todo → doing
