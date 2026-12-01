@@ -1,10 +1,9 @@
 ---
 title: Report runner `error` moves to `error_reporter`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
 priority: next
-owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -57,3 +56,5 @@ No property test: these are a few fixed failure paths around subprocesses, each 
 - 2026-12-01T14:53:36Z plan-loop planning → cold-read
 - 2026-12-01T14:54:51Z plan-loop: changed description
 - 2026-12-01T14:54:51Z plan-loop cold-read → to-approve
+- 2026-12-01T16:25:10Z human: changed owner
+- 2026-12-01T16:25:10Z human to-approve → todo
