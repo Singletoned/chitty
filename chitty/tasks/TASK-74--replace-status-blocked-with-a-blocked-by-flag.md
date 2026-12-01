@@ -1,8 +1,9 @@
 ---
 title: Replace status `blocked` with a `blocked_by` flag
-status: to-plan
+status: planning
 labels:
   - epic:TASK-70
+owner: plan-loop
 depends_on:
   - TASK-82
   - TASK-73
@@ -40,3 +41,5 @@ Restored from the archive (human, 2026-11-11): kept as its own ticket after TASK
 - 2026-11-30T20:30:58Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:47Z sunny-bronze-yellowhammer: changed dependencies
 - 2026-12-01T16:40:17Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T20:09:43Z plan-loop: changed owner
+- 2026-12-01T20:09:43Z plan-loop to-plan → planning
