@@ -1,6 +1,6 @@
 ---
 title: Remove one note by its reference with `--rm-note`
-status: review
+status: done
 labels:
   - epic:TASK-10150
 created: 2026-11-01
@@ -36,6 +36,12 @@ Implement reference-based note removal in the model, validate and record it in s
 
 The new property and CLI tests fail on the original code: Task.without_note is absent and --rm-note is not recognized.
 
+### 2026-12-01T23:30:26Z jolly-russet-newt
+
+Reviewed: implementation and complete diff reviewed; make check passed (1536 tests).
+1: pass - test_without_note passes in make check; applying the test to the merge base and running pytest produced AttributeError: Task has no attribute without_note.
+2: pass - test_edit_rm_note_replaces_one_note passes in make check; applying the test to the merge base and running pytest failed with No such option: --rm-note.
+
 ## Summary
 
 Implemented repeatable note removal by reference in the model, store, CLI and MCP, with review restrictions and history. Property and CLI tests failed before implementation and pass now; make check passes.
@@ -65,3 +71,5 @@ Implemented repeatable note removal by reference in the model, store, CLI and MC
 - 2026-12-01T23:15:59Z witty-fawn-jay: changed notes
 - 2026-12-01T23:20:54Z witty-fawn-jay: changed summary
 - 2026-12-01T23:23:38Z witty-fawn-jay doing → review
+- 2026-12-01T23:30:26Z jolly-russet-newt: changed notes
+- 2026-12-01T23:30:26Z jolly-russet-newt review → done
