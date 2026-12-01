@@ -1,31 +1,27 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: planning
+status: to-approve
 labels:
   - guide
+  - untestable
 priority: medium
-owner: plan-loop
+owner: untestable
 created: 2026-11-09
 ---
 
 ## Description
 
-In Chladnify TASK-3, agents manually moved a ticket to `blocked` twice because another live `chitty run` held it (PIDs 16653 and 36226). When the other runs ended, the kernel released their locks, but the explicit blocked status remained and required human recovery. This is not stale runner ownership: TASK-200 already releases run locks on exit. Update `chitty guide work` and `chitty guide review` to tell manually started agents who find another active Chitty run on the same ticket not to edit its files or status, especially not to set `blocked` solely for that transient lock. Stop and let the operator retry after that run finishes. Preserve `blocked` for real human-intervention problems; do not make the runner clear blocked tickets automatically. Out of scope: changing locking or `chitty run` behavior.
+In Chladnify TASK-3, agents started by hand moved a ticket to `blocked` twice because another live `chitty run` held it. When those runs ended, their locks were released (TASK-200), but the `blocked` status stayed and a person had to recover the ticket.
 
-## Acceptance Criteria
+`chitty show <ID>` already reports a held lock as a `running:` line. That line starts with `you (` when the lock belongs to the agent's own session (`_running_line` in `src/chitty/cli.py`).
 
-- [ ] Dedicated fail-first guide tests show both `chitty guide work` and `chitty guide review` tell agents to leave the ticket and status unchanged when another run holds its lock, and to retry after release rather than mark it blocked.
-- [ ] The existing rules for actual human-intervention blocks remain intact, and `make check` passes.
+Add one bullet to `src/chitty/roles/work.md` and one to `src/chitty/roles/review.md` saying, in substance: if `chitty show` has a `running:` line that is not `you`, another run holds the ticket. Change nothing (no file edits, no status change, and never `blocked` for this alone); stop and report it so the person can retry after that run ends.
 
-## Notes
+Room: in `work.md`, merge this into the existing lock-file bullet ("An empty, untracked lock file you did not create...") as one bullet about locks. `review.md` grows by one short bullet; that is worth it because each wrong `blocked` costs a person a manual recovery.
 
-Suggestion origin: chladnify
+Keep the existing rules for real `blocked` cases unchanged.
 
-Triage against the Chladnify TASK-3 history: the ticket was explicitly moved to blocked by agents when they saw another live chitty run PID, and explicitly unblocked by a human after the processes ended. Chitty did not leave a stale kernel lock or automatically mark the ticket blocked; TASK-200 already releases flock locks on process exit. Automatically clearing any blocked ticket after an agent exits would erase genuine human-intervention blocks. Pending a decision on whether to add guide instructions not to set blocked solely for another live run, or close as a manual-session misuse.
-
-Decision from the user: guide-only fix, not automatic unblock. The imported description misattributed two manual blocked transitions in Chladnify TASK-3 to stale ownership after child exit; the ticket was explicitly blocked by agents while other PIDs were alive. Replaced scope accordingly; backlog pending implementing cold read.
-
-Backlog triage, 2026-11-30: still open. The work and review guides say nothing about another active run.
+Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `blocked` automatically. Do not add tests that check guide wording (`AGENTS.md`).
 
 ## History
 
@@ -39,3 +35,5 @@ Backlog triage, 2026-11-30: still open. The work and review guides say nothing a
 - 2026-12-01T16:39:59Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T16:48:43Z plan-loop: changed owner
 - 2026-12-01T16:48:43Z plan-loop to-plan → planning
+- 2026-12-01T16:49:10Z plan-loop planning → to-approve
+- 2026-12-01T16:49:21Z plan-loop: replaced notes; changed labels, owner, description, acceptance criteria
