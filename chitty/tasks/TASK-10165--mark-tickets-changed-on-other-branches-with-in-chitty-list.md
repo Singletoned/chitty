@@ -34,6 +34,16 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 
 Reuse the cached branch-change index in list output, matching show JSON semantics and reserving marker width; add branch/worktree and Git-call tests, then run formatting and checks.
 
+## Notes
+
+### 2026-12-01T18:10:17Z daring-umber-vole
+
+The new list branch-change tests failed before implementation because markers were absent. Existing MCP parity tests needed to exclude the new CLI-only JSON field; MCP list remains unchanged.
+
+## Summary
+
+List shows branch-change markers and JSON details using the cached index, with width and Git-call coverage. make check passes.
+
 ## History
 
 - 2026-12-01T14:44:41Z plan-loop → planning
@@ -50,3 +60,4 @@ Reuse the cached branch-change index in list output, matching show JSON semantic
 - 2026-12-01T16:29:40Z human to-approve → todo
 - 2026-12-01T18:02:46Z daring-umber-vole todo → doing
 - 2026-12-01T18:04:56Z daring-umber-vole: wrote the plan
+- 2026-12-01T18:10:17Z daring-umber-vole: changed notes, summary
