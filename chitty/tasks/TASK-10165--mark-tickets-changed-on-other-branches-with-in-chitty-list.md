@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: review
+status: done
 labels:
   - epic:TASK-376
 priority: next
@@ -26,9 +26,9 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 
 ## Acceptance Criteria
 
-- [ ] Tests in `tests/test_list_branch_changes.py`, class `ListBranchChanges`, on `main`, where each branch has a commit of its own: with `plan/x` changing `TASK-1` and `plan/y` deleting `TASK-3`, the `TASK-1` and `TASK-3` lines of `chitty list` end with `🌿` and the `TASK-2` line does not; at a narrow `list_width` the `TASK-1` title is shortened and the line still ends with `🌿`; `--json` items carry `changed_on`; from a worktree on `plan/x`, no line has `🌿`. They fail before the change
-- [ ] In `tests/test_list_performance.py`, `GIT_CALLS_PER_TICKET_BRANCH` becomes 5 (the new diff), and a new test `TestScanCounts.test_git_calls_per_other_branch` shows that 3 unmerged `plan/` branches, each with a commit changing only a file outside `chitty/`, cost 2 more Git calls than 1 such branch. Regression tests: `TestListPerformance`, `tests/test_list_terminal_width.py`, `tests/test_list_glyphs.py`
-- [ ] `make check` passes
+- [x] Tests in `tests/test_list_branch_changes.py`, class `ListBranchChanges`, on `main`, where each branch has a commit of its own: with `plan/x` changing `TASK-1` and `plan/y` deleting `TASK-3`, the `TASK-1` and `TASK-3` lines of `chitty list` end with `🌿` and the `TASK-2` line does not; at a narrow `list_width` the `TASK-1` title is shortened and the line still ends with `🌿`; `--json` items carry `changed_on`; from a worktree on `plan/x`, no line has `🌿`. They fail before the change
+- [x] In `tests/test_list_performance.py`, `GIT_CALLS_PER_TICKET_BRANCH` becomes 5 (the new diff), and a new test `TestScanCounts.test_git_calls_per_other_branch` shows that 3 unmerged `plan/` branches, each with a commit changing only a file outside `chitty/`, cost 2 more Git calls than 1 such branch. Regression tests: `TestListPerformance`, `tests/test_list_terminal_width.py`, `tests/test_list_glyphs.py`
+- [x] `make check` passes
 
 ## Plan
 
@@ -39,6 +39,13 @@ Reuse the cached branch-change index in list output, matching show JSON semantic
 ### 2026-12-01T18:10:17Z daring-umber-vole
 
 The new list branch-change tests failed before implementation because markers were absent. Existing MCP parity tests needed to exclude the new CLI-only JSON field; MCP list remains unchanged.
+
+### 2026-12-01T18:18:12Z youthful-maroon-gannet
+
+Reviewed: Complete diff inspected; checks pass.
+1: pass - ListBranchChanges passes in make check; against merge-base with branch tests applied, pytest tests/test_list_branch_changes.py failed both tests with missing marker assertions.
+2: pass - TestScanCounts.test_git_calls_per_other_branch and listed regression tests pass in make check; against merge-base, pytest tests/test_list_performance.py::TestScanCounts::test_git_calls_per_other_branch failed with 0 != 2 ([15, 15]). The per-ticket constant is 5.
+3: pass - make check: 1509 passed, 823 subtests passed; ruff and pyright passed.
 
 ## Summary
 
@@ -62,3 +69,5 @@ List shows branch-change markers and JSON details using the cached index, with w
 - 2026-12-01T18:04:56Z daring-umber-vole: wrote the plan
 - 2026-12-01T18:10:17Z daring-umber-vole: changed notes, summary
 - 2026-12-01T18:12:22Z daring-umber-vole doing → review
+- 2026-12-01T18:18:12Z youthful-maroon-gannet: changed notes; ticked acceptance criteria
+- 2026-12-01T18:18:12Z youthful-maroon-gannet review → done
