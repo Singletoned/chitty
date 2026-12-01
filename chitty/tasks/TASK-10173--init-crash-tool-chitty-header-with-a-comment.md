@@ -1,6 +1,6 @@
 ---
 title: "Init crash: `[tool.chitty]` header with a comment"
-status: doing
+status: review
 labels:
   - bug
 depends_on:
@@ -69,3 +69,4 @@ Centralized Chitty section detection, including commented pyproject headers, and
 - 2026-12-01T20:32:41Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:35:27Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:37:37Z rosy-hazel-falcon: changed summary
+- 2026-12-01T20:39:42Z rosy-hazel-falcon doing → review
