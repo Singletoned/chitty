@@ -2718,6 +2718,11 @@ def blocking_ids_for(repo: Repo) -> set[str]:
     return blocking_ids(facts)
 
 
+def dependency_reason(repo: Repo, stored: StoredTask) -> str | None:
+    """Describe unfinished or broken dependencies independently of selection."""
+    return dependency_marker(_selection_facts(repo, stored, locked=False, dependencies=True))
+
+
 def list_marker(repo: Repo, stored: StoredTask, blocking: set[str]) -> str | None:
     """Return the list marker, retaining selection reasons before blockers."""
     reason = skip_reason(repo, stored)

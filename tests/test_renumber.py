@@ -109,6 +109,7 @@ class TestRenumber(SharedIdFixture):
         assert content is not None
         shown = self.json("show", "25")
         shown.pop("running")
+        self.assertIsNone(shown.pop("dependency_marker"))
         self.assertEqual(content["task"], shown)
         self.assertEqual(
             [reference["id"] for reference in content["references"]], ["TASK-3", "TASK-4"]

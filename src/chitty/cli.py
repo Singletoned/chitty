@@ -57,6 +57,7 @@ from chitty.store import (
     Repo,
     StoredTask,
     blocking_ids_for,
+    dependency_reason,
     guide,
     init_from_cli,
     list_marker,
@@ -714,14 +715,17 @@ def show(task_id: str, as_json: bool) -> None:
     except ChittyError:
         worked_on = []
     running = locks.holder(repo.root, str(stored.id))
+    dependencies = dependency_reason(repo, stored)
     if as_json:
-        _print_json({**stored.as_dict(), "running": running})
+        _print_json({**stored.as_dict(), "running": running, "dependency_marker": dependencies})
     else:
         output = _format(stored)
         if worked_on:
             output += "\nworked on: " + ", ".join(worked_on)
         if running is not None:
             output += "\nrunning: " + _running_line(running)
+        if dependencies is not None:
+            output += "\ndependencies: " + dependencies
         click.echo(output)
 
 
