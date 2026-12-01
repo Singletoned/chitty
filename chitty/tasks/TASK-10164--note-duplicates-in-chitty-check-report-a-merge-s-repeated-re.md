@@ -1,6 +1,6 @@
 ---
 title: "Note duplicates in `chitty check`: report a merge's repeated references"
-status: todo
+status: doing
 labels:
   - epic:TASK-10150
 depends_on:
@@ -31,3 +31,4 @@ Out of scope: `chitty fix` repairs nothing here; a person chooses which note to 
 - 2026-12-01T14:33:26Z plan-loop: renumbered from TASK-G5T5X2
 - 2026-12-01T16:25:43Z human: changed owner
 - 2026-12-01T16:25:43Z human to-approve → todo
+- 2026-12-01T18:37:16Z able-yellow-toad todo → doing
