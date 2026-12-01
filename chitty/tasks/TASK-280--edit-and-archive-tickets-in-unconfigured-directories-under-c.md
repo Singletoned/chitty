@@ -1,9 +1,8 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
-owner: plan-loop
 depends_on:
   - TASK-266
 created: 2026-11-11
@@ -34,3 +33,5 @@ created: 2026-11-11
 - 2026-12-01T22:30:45Z plan-loop planning → cold-read
 - 2026-12-01T22:31:39Z plan-loop: changed description
 - 2026-12-01T22:31:39Z plan-loop cold-read → to-approve
+- 2026-12-01T22:44:41Z human: changed owner
+- 2026-12-01T22:44:41Z human to-approve → todo
