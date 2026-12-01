@@ -1,8 +1,9 @@
 ---
 title: Preserve interruption output in runner reports
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10153
+owner: plan-loop
 created: 2026-11-13
 ---
 
@@ -17,3 +18,5 @@ Investigate whether runner interruption reports retain the output already captur
 - 2026-11-30T20:31:21Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:12Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:56Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:12:07Z plan-loop: changed owner
+- 2026-12-01T23:12:07Z plan-loop to-plan → planning
