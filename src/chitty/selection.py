@@ -61,6 +61,7 @@ BROKEN_DEPENDENCY_GLYPH = "💔"
 HUMAN_GLYPH = "👤"
 UNTESTABLE_GLYPH = "🙋"
 RUNNING_GLYPH = "🏃"
+BRANCH_CHANGE_GLYPH = "🌿"
 
 
 def blocking_ids(facts: Iterable[TicketFacts]) -> set[str]:

@@ -49,7 +49,7 @@ from chitty.model import (
 )
 from chitty.run import RunInterrupted, cold_read, run_loop
 from chitty.run import run as run_next
-from chitty.selection import BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH
+from chitty.selection import BRANCH_CHANGE_GLYPH, BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH
 from chitty.store import (
     summary_sections,
     Change,
@@ -568,15 +568,23 @@ def list_(
         )
     if repo.config.project and waiting(repo.config.project):
         click.echo("suggestions waiting: run chitty inbox --pull", err=True)
+    changes = [
+        [change for change in repo.branch_changes(task.id) if change.branch != task.branch]
+        for task in tasks
+    ]
     if as_json:
-        _print_json([{**task.as_dict(), "skipped": skip_reason(repo, task)} for task in tasks])
+        _print_json([
+            {**task.as_dict(), "skipped": skip_reason(repo, task),
+             "changed_on": [{"branch": c.branch, "status": c.status} for c in task_changes]}
+            for task, task_changes in zip(tasks, changes, strict=True)
+        ])
         return
     width = max((len(str(t.id)) for t in tasks), default=0)
     show_priority = any(t.task.frontmatter.priority is not None for t in tasks)
     blocking = blocking_ids_for(repo)
     reasons = [list_marker(repo, stored, blocking) for stored in tasks]
     show_markers = any(reasons)
-    for stored, reason in zip(tasks, reasons, strict=True):
+    for stored, reason, task_changes in zip(tasks, reasons, changes, strict=True):
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
@@ -584,13 +592,15 @@ def list_(
         if show_markers:
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
         label_text = f"  [{','.join(sorted(fm.labels))}]" if fm.labels else ""
+        branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
             _list_width(repo.config.list_width, _terminal_columns())
             - _columns(line)
             - 2
             - _columns(label_text)
+            - _columns(branch_text)
         )
-        click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}")
+        click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}{branch_text}")
         if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
 

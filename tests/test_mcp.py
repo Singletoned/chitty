@@ -79,7 +79,10 @@ class TestMcp(CliTestCase):
         call("add", title="Task", description="x")
         call("edit", id="1", status="dropped", summary="Superseded")
         dropped = call("list", status=["dropped"])
-        self.assertEqual(dropped, self.json("list", "-s", "dropped"))
+        cli_dropped = self.json("list", "-s", "dropped")
+        for task in cli_dropped:
+            self.assertEqual(task.pop("changed_on"), [])
+        self.assertEqual(dropped, cli_dropped)
         self.assertEqual([task["id"] for task in dropped], ["TASK-1"])
         self.assertEqual(call("list"), [])
 
@@ -234,7 +237,10 @@ class TestMcp(CliTestCase):
         noted = self.json("show", "1")
         noted.pop("running")
         self.assertEqual(call("show", id="1"), {**noted, "running": None})
-        self.assertEqual(call("list", status=["doing"]), self.json("list", "-s", "doing"))
+        cli_list = self.json("list", "-s", "doing")
+        for task in cli_list:
+            self.assertEqual(task.pop("changed_on"), [])
+        self.assertEqual(call("list", status=["doing"]), cli_list)
         self.assertEqual(call("path", id="1"), self.json("path", "1"))
         self.assertEqual(call("check"), [])
         self.assertEqual(call("move", id="1", context="human")["id"], "HUMAN-1")
