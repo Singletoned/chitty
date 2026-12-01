@@ -1,0 +1,32 @@
+---
+title: "Note duplicates in `chitty check`: report a merge's repeated references"
+status: to-approve
+labels:
+  - epic:TASK-10150
+owner: plan-loop
+depends_on:
+  - TASK-73
+created: 2026-12-01
+moved_from: TASK-G5T5X2
+---
+
+## Description
+
+`TASK-73` makes each note's heading (`### <timestamp> <actor>`) its reference, and refuses a duplicate when writing. A Git merge of two branches that both added notes can still leave two notes with the same reference in one ticket, which would make a citation ambiguous. `chitty check` should report this.
+
+In `check()` in `src/chitty/check.py`, next to the other per-task problems, add an error-level `Problem` for each reference that `Task.note_references()` (added by `TASK-73`) returns more than once, naming the reference. Error level matches the duplicate-ID check: the file is ambiguous until a person fixes it.
+
+Out of scope: `chitty fix` repairs nothing here; a person chooses which note to rename.
+
+## Acceptance Criteria
+
+- [ ] A test in `tests/test_check.py` (`TestCheck`) writes a ticket file directly (as `test_reports_every_problem` does, since `chitty edit` refuses duplicates) whose Notes hold two `### 2026-11-01T14:32:05Z peach-fox` headings, and shows `chitty check` reports an error whose message contains `2026-11-01T14:32:05Z peach-fox`.
+
+## History
+
+- 2026-12-01T14:30:31Z plan-loop → planning
+- 2026-12-01T14:30:38Z plan-loop planning → cold-read
+- 2026-12-01T14:31:12Z plan-loop: changed acceptance criteria
+- 2026-12-01T14:31:12Z plan-loop cold-read → planning
+- 2026-12-01T14:33:24Z plan-loop planning → to-approve
+- 2026-12-01T14:33:26Z plan-loop: renumbered from TASK-G5T5X2
