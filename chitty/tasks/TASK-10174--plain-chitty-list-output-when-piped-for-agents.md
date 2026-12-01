@@ -1,0 +1,65 @@
+---
+title: Plain `chitty list` output when piped, for agents
+status: to-approve
+labels:
+  - cli
+  - epic:TASK-10150
+  - needs-minor
+priority: medium
+owner: plan-loop
+created: 2026-11-13
+moved_from: TASK-Y9C6E6
+---
+
+## Description
+
+`chitty list` prints a table built for a person at a terminal: status emoji with five-letter codes, priority and marker glyphs, padding to align columns, and titles cut with `…` to fit `list_width` (default 100 columns). Agents read it through a pipe on almost every step. Emoji and padding waste tokens, and a cut title sends the agent to `chitty show`.
+
+When stdout is not a terminal, print a plain format written for an LLM reader. Keep the decorated table when stdout is a terminal; `--json` is unchanged. Not a flag, which every agent must remember, nor session variables, which make test output depend on who runs the tests. Use the plain format when `_terminal_columns()` in `src/chitty/cli.py` returns `None`; it already makes this check.
+
+Plain format:
+
+    ## todo (2)
+    TASK-359 Resolve ticket-file conflicts mechanically | priority: high | labels: bug
+    TASK-603 Show other branches' changes to a ticket | waits on TASK-3 | labels: epic:TASK-376
+    ## review (1)
+    TASK-12 Add the thing
+
+- One `## <status> (<count>)` heading per status that has tickets, in the existing order; full status names (`to-plan`, not `plan`).
+- One line per ticket: ID, a space, the full title (never cut), then only the fields that are set, each after ` | `: `priority: <name>`, the marker in words, `labels: <a>, <b>` (sorted).
+- Every marker is the text `list_marker` in `src/chitty/store.py` returns after its glyph (for example `waits on TASK-3`, `running`, `human`), or `blocking` for the bare blocker glyph.
+- Fields are not escaped: a title containing ` | ` is printed as it is. The reader is an LLM, and `--json` is the format for parsing.
+- No emoji and no padding. Ticket order, filters and the stderr lines (`no tasks:`, `suggestions waiting:`, `warning:`) stay as they are.
+
+Put the formatting in a pure function in `src/chitty/cli.py`, for example `plain_list(tickets, markers)` returning the text.
+
+Existing decorated-table tests run through `CliRunner`, which is not a terminal (about 45 `list` calls in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py`). Make those tests run as a terminal by patching `chitty.cli._terminal_columns`, as `tests/test_list_terminal_width.py` does, rather than rewriting their expected output. Patching `sys.stdout.isatty` does not work: `CliRunner` replaces `sys.stdout` during `invoke`.
+
+Update the `chitty list` entry in `docs/plan/cli.md` and the `list_width` comment in `docs/plan/config.md`.
+
+Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
+
+## Acceptance Criteria
+
+- [ ] Property test `tests/test_list_plain.py::TestPlainList::test_plain_list_keeps_every_ticket_and_field` (Hypothesis): for generated tickets (statuses, priorities set or unset, labels, titles of any length including non-ASCII and ` | `), piped `chitty list --all` lists every ID once, in the same order as `chitty list --all --json`, under its status heading, on a line starting `<ID> <full title>`; the rest of each line holds its priority and every label, and the headings and the rest of each line contain no glyph from `STATUS_GLYPHS`, `RepoConfig.priority_glyphs` or `src/chitty/selection.py`.
+- [ ] `tests/test_list_plain.py::TestPlainList::test_plain_list_shows_markers_as_words`: piped `chitty list` prints `waits on TASK-1` on a ticket that depends on unfinished, unowned TASK-1, and `blocking` on TASK-1.
+- [ ] Regression tests: the decorated-table tests in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py` pass, with their expected output unchanged, when `chitty.cli._terminal_columns` is patched to report a terminal.
+
+## History
+
+- 2026-11-13T19:52:04Z zesty-umber-puffin → backlog
+- 2026-11-24T22:40:09Z zesty-coral-newt: changed notes
+- 2026-11-30T20:30:26Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:40:58Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T22:11:26Z sunny-bronze-yellowhammer: changed title
+- 2026-11-30T22:11:28Z sunny-bronze-yellowhammer: changed description
+- 2026-12-01T16:40:06Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:42:46Z sunny-bronze-yellowhammer: renumbered from TASK-Y9C6E6
+- 2026-12-01T16:53:05Z plan-loop: changed owner
+- 2026-12-01T16:53:05Z plan-loop to-plan → planning
+- 2026-12-01T18:21:42Z plan-loop: replaced notes; changed title, labels, description, acceptance criteria
+- 2026-12-01T18:21:49Z plan-loop planning → cold-read
+- 2026-12-01T18:23:03Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T18:23:13Z plan-loop cold-read → to-approve
+- 2026-12-01T18:23:21Z plan-loop: changed description
+- 2026-12-01T18:23:31Z plan-loop: changed description
