@@ -148,6 +148,7 @@ class TestPlanLoopPage(PlanLoopCase):
                 self.assertIn(f'<label>{markdown(question)}<textarea name="answer-{i}"', card)
             self.assertIn(f"scripts/plan_loop.py resume {task_id}", card)
             self.assertEqual(">Approve</button>" in card, ticket["status"] == "to-approve")
+            self.assertIn(f'action="/tickets/{task_id}/backlog"', card)
 
     def test_page_hides_tickets_not_waiting(self):
         records = [dict(VALID, id=f"TASK-{i}") for i in (1, 2, 3, 4)]
@@ -240,6 +241,18 @@ class TestPlanLoopPage(PlanLoopCase):
         self.assertFalse(second.exists())
         ticket = json.loads(self.chitty("show", drop, "--json"))
         self.assertEqual((ticket["status"], ticket["summary"]), ("dropped", "Drop summary"))
+
+    def test_back_to_backlog(self):
+        self.add_ticket("Later")
+        ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
+        self.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
+        record = self.record(ticket, summary="Planner summary")
+        url = self.start_server()
+        self.assertEqual(self.post(url, ticket, "backlog"), 200)
+        self.assertFalse(record.exists())
+        shown = json.loads(self.chitty("show", ticket, "--json"))
+        self.assertEqual((shown["status"], shown["owner"]), ("backlog", None))
+        self.assertIn("Planner summary", self.chitty("show", ticket))
 
     def test_answer_and_discuss(self):
         self.add_ticket("Questions")
