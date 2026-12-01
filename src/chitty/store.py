@@ -124,16 +124,20 @@ Which = Literal["active", "archived", "all"]
 # Appended to "requires --note" errors: a note from an earlier command does not count.
 SAME_COMMAND = " in the same `chitty edit` command; an earlier note does not count"
 HUMAN_DONE_SUMMARY_STATUSES = frozenset({"backlog", "to-plan", "planning"})
+HUMAN_DONE_UNTESTABLE_STATUSES = frozenset({"todo", "doing"})
 
 
 def direct_done_refusal(
-    previous_status: str, *, human: bool, has_note: bool, has_summary: bool
+    previous_status: str, *, human: bool, has_note: bool, has_summary: bool, untestable: bool
 ) -> str | None:
+    untestable_direct = untestable and previous_status in HUMAN_DONE_UNTESTABLE_STATUSES
     if not human:
+        if untestable_direct:
+            return 'a person closes an untestable ticket with -s done --human --summary "<reason>"'
         return "setting status done requires -s review first"
     if previous_status == "error":
         return None if has_note else "moving error → done requires --note with the reason" + SAME_COMMAND
-    if previous_status in HUMAN_DONE_SUMMARY_STATUSES:
+    if previous_status in HUMAN_DONE_SUMMARY_STATUSES or untestable_direct:
         if has_summary:
             return None
         return (
@@ -1210,6 +1214,7 @@ class Repo:
             refusal = direct_done_refusal(
                 previous_status,
                 human=edit.human,
+                untestable="untestable" in stored.task.frontmatter.labels,
                 has_note=any(note and note.strip() for note in (edit.note, *edit.notes)),
                 has_summary=bool(edit.summary and edit.summary.strip()),
             )

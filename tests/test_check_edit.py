@@ -42,26 +42,42 @@ class TestDirectDoneRefusal(unittest.TestCase):
         st.booleans(),
         st.booleans(),
         st.booleans(),
+        st.booleans(),
     )
-    def test_direct_done_refusal_matrix(self, previous_status, human, has_note, has_summary):
+    def test_direct_done_refusal_matrix(
+        self, previous_status, human, has_note, has_summary, untestable
+    ):
         from chitty.store import direct_done_refusal
 
         refusal = direct_done_refusal(
-            previous_status, human=human, has_note=has_note, has_summary=has_summary
+            previous_status,
+            human=human,
+            has_note=has_note,
+            has_summary=has_summary,
+            untestable=untestable,
         )
         if human and (
             (previous_status == "error" and has_note)
             or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
+            or (untestable and previous_status in {"todo", "doing"} and has_summary)
         ):
             self.assertIsNone(refusal)
         elif human and previous_status == "error":
             assert refusal is not None
             self.assertIn("--note", refusal)
             self.assertIn(previous_status, refusal)
-        elif human and previous_status in {"backlog", "to-plan", "planning"}:
+        elif human and (
+            previous_status in {"backlog", "to-plan", "planning"}
+            or (untestable and previous_status in {"todo", "doing"})
+        ):
             assert refusal is not None
             self.assertIn("--summary", refusal)
             self.assertIn(previous_status, refusal)
+        elif not human and untestable and previous_status in {"todo", "doing"}:
+            assert refusal is not None
+            self.assertIn("--human", refusal)
+            self.assertIn("--summary", refusal)
+            self.assertNotEqual(refusal, "setting status done requires -s review first")
         else:
             self.assertEqual(refusal, "setting status done requires -s review first")
 

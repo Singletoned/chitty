@@ -12,7 +12,8 @@
   a strong agent do them. Wording in guides, docs and prompts, and content
   writing, are the usual case: quicker to make than to specify, and review only
   checks them against their criteria (`TASK-336`, a guide rewrite, passed review
-  while deleting unrelated advice).
+  while deleting unrelated advice). The person closes the ticket with
+  `chitty edit <ID> -s done --human --summary "<reason>"`.
 - Scripted gates come first: they cost no tokens and cannot be argued with.
   They never relax. Only the human's sampling rate moves, and only on measured
   escapes.
