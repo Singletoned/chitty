@@ -1,9 +1,8 @@
 ---
 title: Add `make mutate` report of surviving mutants
-status: to-approve
+status: todo
 labels:
   - epic:TASK-290
-owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -54,3 +53,5 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 - 2026-12-01T22:54:12Z plan-loop: changed description
 - 2026-12-01T22:54:12Z plan-loop cold-read → planning
 - 2026-12-01T22:54:17Z plan-loop planning → to-approve
+- 2026-12-01T22:58:26Z human: changed owner
+- 2026-12-01T22:58:26Z human to-approve → todo
