@@ -1,0 +1,45 @@
+---
+title: Stop `chitty run`, not `error`, when a stalled agent committed nothing
+status: to-approve
+labels:
+  - epic:TASK-10149
+owner: plan-loop
+created: 2026-11-19
+---
+
+## Description
+
+When a work agent exits 0 every session without committing anything, the runner continues it (up to `MAX_CONTINUATIONS`), then `_agent_sessions` in `src/chitty/run.py` raises a plain `ChittyError`: "`TASK-N` is still `doing` after N continuations with no new work committed". The `except ChittyError` in `_run_ticket_with_log` moves the ticket to `error`, and `chitty run --errors` then gives a whole unimplemented ticket to a repair agent. In echonomicon TASK-161 the cause was a misconfigured `agent_command` that did nothing; the repair agent stopped halfway.
+
+An agent session that fails before anything is committed already gets better handling (TASK-486): `_run_ticket_with_log` records `head` just before calling `_agent_sessions`, and its `except AgentSessionFailed` clause, if `HEAD` still equals `head`, restores the selected status, writes no note, leaves uncommitted files alone and raises `AgentStartFailed` ("agent failed before committing anything; `TASK-N` left at `<status>`: ..."), which stops the run with exit 1.
+
+Give a work-mode stall the same handling: add a `ChittyError` subclass (for example `AgentStalled`), raise it for the stall only when `action.mode == "work"`, and widen the clause to `except (AgentSessionFailed, AgentStalled)`. A `doing` ticket is likewise left `doing`. Stopping the run (not just returning to `todo`) matters: a broken agent command would otherwise stall on every ticket in turn.
+
+Unchanged: a stall where the agent made any commit, even an empty one or a note, still goes to `error`; review-mode stalls still go to `error`. Repair sessions cannot stall (`_agent_sessions` returns as soon as a repair ticket is still `error`). The repair prompt is out of scope.
+
+Also update the continuation bullet in `docs/plan/next-action-and-runner.md`: it says "fail with `was unchanged`"; say instead that the runner fails with "still `<status>` after N continuations with no new work committed", recorded as `error` unless a work agent committed nothing, which stops the run as above.
+
+No property test: this is runner behaviour around external agent processes with no pure core; the condition is one `HEAD` comparison.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_run_continue.py::TestRunContinue::test_stall_without_commits_stops_and_leaves_todo`: a `todo` ticket whose fake agent (a new script, since `FAKE_AGENT` always commits; the command keeps `{prompt}`) only logs its argv and exits 0. `chitty run --ticket <ID>` exits 1 after 6 agent invocations; stderr contains "agent failed before committing anything; <ID> left at todo" and "with no new work committed"; the ticket is `todo` on its branch and in `chitty show`, with no `Runner error` note.
+- [ ] Regression tests: in `tests/test_run_continue.py::TestRunContinue`, `test_unchanged_ticket_is_continued_five_times_then_fails`, `test_notes_are_not_progress` and `test_command_without_prompt_is_not_continued` (agents that commit still go to `error`); `tests/test_run_errors_on_branch.py::TestRunErrorsOnBranch::test_agent_start_failure_on_todo_stops_and_leaves_todo`.
+
+## History
+
+- 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
+- 2026-11-19T20:55:19Z sunny-white-dormouse: changed notes
+- 2026-11-30T20:29:23Z sunny-bronze-yellowhammer: changed labels
+- 2026-11-30T20:41:18Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-01T16:41:04Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:39:21Z plan-loop: changed owner
+- 2026-12-01T23:39:21Z plan-loop to-plan → planning
+- 2026-12-01T23:40:29Z plan-loop: changed title, description
+- 2026-12-01T23:40:39Z plan-loop: changed acceptance criteria
+- 2026-12-01T23:40:39Z plan-loop planning → cold-read
+- 2026-12-01T23:41:38Z plan-loop: changed description
+- 2026-12-01T23:41:40Z plan-loop: changed acceptance criteria
+- 2026-12-01T23:42:40Z plan-loop: replaced notes; changed description
+- 2026-12-01T23:42:40Z plan-loop cold-read → planning
+- 2026-12-01T23:42:42Z plan-loop planning → to-approve
