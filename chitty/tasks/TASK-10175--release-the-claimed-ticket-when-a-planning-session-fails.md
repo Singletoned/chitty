@@ -1,6 +1,6 @@
 ---
 title: Release the claimed ticket when a planning session fails
-status: todo
+status: doing
 labels:
   - epic:plan-loop
   - bug
@@ -44,3 +44,4 @@ Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_
 - 2026-12-01T18:11:00Z plan-loop planning → to-approve
 - 2026-12-01T20:01:58Z human: changed owner
 - 2026-12-01T20:01:58Z human to-approve → todo
+- 2026-12-01T20:48:20Z friendly-zinc-urchin todo → doing
