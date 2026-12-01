@@ -1,6 +1,6 @@
 ---
 title: Plain `chitty list` output when piped, for agents
-status: review
+status: done
 labels:
   - cli
   - epic:TASK-10150
@@ -40,9 +40,9 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_list_plain.py::TestPlainList::test_plain_list_keeps_every_ticket_and_field` (Hypothesis): for generated tickets (statuses, priorities set or unset, labels, titles of any length including non-ASCII and ` | `), piped `chitty list --all` lists every ID once, in the same order as `chitty list --all --json`, under its status heading, on a line starting `<ID> <full title>`; the rest of each line holds its priority and every label, and the headings and the rest of each line contain no glyph from `STATUS_GLYPHS`, `RepoConfig.priority_glyphs` or `src/chitty/selection.py`.
-- [ ] `tests/test_list_plain.py::TestPlainList::test_plain_list_shows_markers_as_words`: piped `chitty list` prints `waits on TASK-1` on a ticket that depends on unfinished, unowned TASK-1, and `blocking` on TASK-1.
-- [ ] Regression tests: the decorated-table tests in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py` pass, with their expected output unchanged, when `chitty.cli._terminal_columns` is patched to report a terminal.
+- [x] Property test `tests/test_list_plain.py::TestPlainList::test_plain_list_keeps_every_ticket_and_field` (Hypothesis): for generated tickets (statuses, priorities set or unset, labels, titles of any length including non-ASCII and ` | `), piped `chitty list --all` lists every ID once, in the same order as `chitty list --all --json`, under its status heading, on a line starting `<ID> <full title>`; the rest of each line holds its priority and every label, and the headings and the rest of each line contain no glyph from `STATUS_GLYPHS`, `RepoConfig.priority_glyphs` or `src/chitty/selection.py`.
+- [x] `tests/test_list_plain.py::TestPlainList::test_plain_list_shows_markers_as_words`: piped `chitty list` prints `waits on TASK-1` on a ticket that depends on unfinished, unowned TASK-1, and `blocking` on TASK-1.
+- [x] Regression tests: the decorated-table tests in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py` pass, with their expected output unchanged, when `chitty.cli._terminal_columns` is patched to report a terminal.
 
 ## Plan
 
@@ -53,6 +53,13 @@ Select plain output when stdout is not a terminal, using a pure formatter and pr
 ### 2026-12-01T22:22:32Z witty-fawn-dormouse
 
 Before the fix, both plain-list tests failed against decorated output; the generated done and dropped fixtures needed direct status setup because the CLI restricts creating those statuses. The full suite also identified two additional decorated-output assumptions, now updated.
+
+### 2026-12-01T22:30:41Z mellow-khaki-jay
+
+Reviewed: Plain piped lists, terminal output and documentation meet the ticket.
+1: pass - make check passes; applying tests/test_list_plain.py to the merge base and running PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_list_plain.py fails on decorated output (TASK-1 glyph row instead of full plain prefix).
+2: pass - make check passes; the same merge-base run fails because the blocker and dependent use glyphs rather than words.
+3: pass - make check passes all decorated-table regression tests with terminal columns patched; expected output is unchanged.
 
 ## Summary
 
@@ -82,3 +89,5 @@ Piped lists now group full titles and plain fields by status; terminal and JSON 
 - 2026-12-01T22:15:55Z witty-fawn-dormouse: wrote the plan
 - 2026-12-01T22:22:32Z witty-fawn-dormouse: changed notes, summary
 - 2026-12-01T22:24:41Z witty-fawn-dormouse doing → review
+- 2026-12-01T22:30:41Z mellow-khaki-jay: changed notes; ticked acceptance criteria
+- 2026-12-01T22:30:41Z mellow-khaki-jay review → done
