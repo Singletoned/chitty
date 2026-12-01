@@ -47,6 +47,8 @@ Review failed (tests): The property test samples only two valid note texts and t
 2: pass - `tests/test_cli.py::TestEdit::test_edit_appends_repeated_notes_in_order` passes and checks the shared History reference and verbatim replacement; on the merge base it fails because the first paragraph is not a heading.
 3: pass - `tests/test_model.py::TestSectionEdits::test_stamped_note_rejects_reference_headings` passes for both indentations and checks immutability; on the merge base both cases fail with `AttributeError: Task has no attribute with_stamped_note`.
 
+Check failed before this session: check exited with status 2; output in `.chitty/check.log`
+
 ## Summary
 
 Stamped appended notes with one UTC timestamp and actor per call, sharing the History timestamp; reject embedded reference headings and non-adjacent duplicate references. Added model, property, CLI and compatibility tests; make check passed. Baseline tests failed against the original implementation as recorded in Notes.
@@ -83,3 +85,4 @@ Stamped appended notes with one UTC timestamp and actor per call, sharing the Hi
 - 2026-12-01T14:53:54Z witty-teal-newt doing → review
 - 2026-12-01T14:59:31Z brisk-ginger-gannet: changed acceptance criteria, notes
 - 2026-12-01T14:59:31Z brisk-ginger-gannet review → doing
+- 2026-12-01T15:04:01Z tidy-violet-otter: changed notes
