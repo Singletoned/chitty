@@ -30,6 +30,10 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 - [ ] In `tests/test_list_performance.py`, `GIT_CALLS_PER_TICKET_BRANCH` becomes 5 (the new diff), and a new test `TestScanCounts.test_git_calls_per_other_branch` shows that 3 unmerged `plan/` branches, each with a commit changing only a file outside `chitty/`, cost 2 more Git calls than 1 such branch. Regression tests: `TestListPerformance`, `tests/test_list_terminal_width.py`, `tests/test_list_glyphs.py`
 - [ ] `make check` passes
 
+## Plan
+
+Reuse the cached branch-change index in list output, matching show JSON semantics and reserving marker width; add branch/worktree and Git-call tests, then run formatting and checks.
+
 ## History
 
 - 2026-12-01T14:44:41Z plan-loop → planning
@@ -45,3 +49,4 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 - 2026-12-01T16:29:40Z human: changed owner
 - 2026-12-01T16:29:40Z human to-approve → todo
 - 2026-12-01T18:02:46Z daring-umber-vole todo → doing
+- 2026-12-01T18:04:56Z daring-umber-vole: wrote the plan
