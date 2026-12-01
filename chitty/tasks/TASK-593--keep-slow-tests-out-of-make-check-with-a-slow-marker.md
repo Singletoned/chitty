@@ -12,13 +12,20 @@ created: 2026-11-22
 
 ## Description
 
-`make check` takes about 115 s on a 16-core machine (JUnit reports in `$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/`), right at the 120-second agent shell timeout (`TASK-498`). Decided with the person, 2026-11-22: `make check` should be fast, and the split is rough at first and watched with the timing reports (`TASK-592`). CI, release and (after `HUMAN-16`) landing still run every test.
+`make check` takes about 115 s on a 16-core machine (JUnit reports in `$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/`), right at the 120-second agent shell timeout (`TASK-498`). Decided with the person, 2026-11-22: `make check` should be fast, and CI, release and (after `HUMAN-16`) landing still run every test.
 
-Rule for this first split: take the `*-check-*.xml` reports in that directory sorted by file name, up to and including `20261201T143132Z-check-c479c6068.xml`, and keep the newest 40 (fixed, so the set does not move while you work). Pool each test's non-skipped `<testcase>` `time` values across those 40 reports; the test is slow when their median is at least 3.0 s. Test ID is `classname` plus `.` plus `name`, for example `tests.test_edit_human.TestHumanEdit.test_error_to_done_matrix` (28 s, the slowest); `pytest` prints it as `tests/test_edit_human.py::TestHumanEdit::test_error_to_done_matrix`. On 2026-12-01 this gave 184 tests, all still collected, about 55% of the serial test time.
+Which tests leave `make check` is not settled. Decided with the person, 2026-12-01:
 
-Changes:
+- No fixed time threshold and no time budget: both are arbitrary. The aim is to stop wasting time, not to fit a slot.
+- Choose by utility against median run time, from `TASK-10167`'s plot. Utility combines failures a test caught on changed code (needs `TASK-10169`'s working-tree hash) and lines only that test covers. Slow, low-utility tests leave `make check`; useful tests stay even when slow.
+- Every area keeps basic coverage in `make check`, though not necessarily one test per file.
+- Speeding up and deleting tests is `TASK-10168`, not this ticket.
 
-- Mark each slow test with `@pytest.mark.slow` on its method (not its class). `pytest -m` deselects marked `unittest` methods (tried while planning).
+Evidence from 2026-12-01, over the 40 newest `check` reports up to `20261201T143132Z-check-c479c6068.xml` (1487 tests, about 1632 s run one after another): times spread smoothly with no natural cut (918 tests under 0.5 s; 261 at 0.5–2 s; 124 at 2–3 s; 130 at 3–5 s; 54 over 5 s). Near any cut, time is mostly noise: 170 of the 194 tests with a median of 2–4 s fell on both sides of 3 s across runs. The slow tests are mostly `chitty run` tests against real Git (`tests/test_next.py`, `tests/test_review_merge.py`, the repair and rebase tests), and slow tests failed more often than fast ones (66 of 168 against 147 of 1333), so a pure time cut would drop useful tests. A 3 s cut would also have emptied `tests/test_command_timeout.py`, `tests/test_run_progress.py`, `tests/test_run_return_to_planning.py`, `tests/test_ticket_placement_reads.py` and `tests/test_ref_snapshot.py`.
+
+The mechanism is settled and does not depend on the selection:
+
+- Mark each chosen test with `@pytest.mark.slow` on its method (not its class). `pytest -m` deselects marked `unittest` methods (tried while planning).
 - `pyproject.toml`: add `[tool.pytest.ini_options]` registering the `slow` marker, with `--strict-markers` in `addopts` so a misspelt marker fails collection.
 - `Makefile` `check`: add `-m 'not slow'` to the `pytest` line unless the make variable `INCLUDE_SLOW_TESTS` is `1` (command line or environment). Unset or empty means leave them out. Any other value stops `make check` with an error naming `INCLUDE_SLOW_TESTS` before any other step, including the `node_modules/.bin/prettier` prerequisite (so check it in a prerequisite listed first, not in the recipe); `make install` and `make test` must not be affected. `make test` keeps running every test. Update the `check` `##` description.
 - Run every test where `make check` is a gate: `make check INCLUDE_SLOW_TESTS=1` in `.github/workflows/check.yml`, `.github/workflows/release.yml`, `scripts/release.sh` and inside `scripts/check_linux.sh`.
@@ -26,19 +33,17 @@ Changes:
 
 Landing uses `check = "make check"` from `chitty.toml`, which a ticket branch must not edit (`AGENTS.md`). `HUMAN-16` sets `landing_check` on `main` after this ticket lands; until then landing leaves slow tests out.
 
-Out of scope: speeding up slow tests, a test that fails when an unmarked test is slow, and `chitty.toml`.
+Before `todo`: once `TASK-10167` exists, agree the selection with the person and write the list (or a rule that reproduces it) into this ticket, then fix criterion 1.
+
+Out of scope: speeding up or deleting tests (`TASK-10168`), a test that fails when an unmarked test is slow, and `chitty.toml`.
 
 No new test: build configuration, checked by the commands in the criteria.
 
 ## Acceptance Criteria
 
-- [ ] `uv run pytest --collect-only -q -m slow tests` lists exactly the tests the rule in the description selects (184 at planning; compare as `classname.name`); on `main` it selects none. Record the script you used to apply the rule in a note
+- [ ] To settle after `TASK-10167`: `uv run pytest --collect-only -q -m slow tests` lists exactly the agreed selection; on `main` it selects none
 - [ ] `make check` passes and its `pytest` summary reports as many `deselected` as criterion 1 lists; `make check INCLUDE_SLOW_TESTS=1` passes with no `deselected`; `make check INCLUDE_SLOW_TESTS=yes` exits non-zero with a message naming `INCLUDE_SLOW_TESTS` and runs no tests. Record the wall time of the first two in a note
 - [ ] A temporary test file (deleted afterwards) with a test decorated `@pytest.mark.slwo` makes `uv run pytest <that file>` exit non-zero naming `slwo`; `git grep -n 'make check' .github scripts/release.sh scripts/check_linux.sh` shows `INCLUDE_SLOW_TESTS=1` on every line that runs it
-
-## Notes
-
-Person, 2026-12-01: a 3 s threshold or a time budget is arbitrary; choose tests by utility against time (`TASK-10167`) and keep basic coverage of every area in `make check` (not necessarily one test per file). Rewrite the selection rule once that view exists; the marker, `INCLUDE_SLOW_TESTS` and gate wiring stand.
 
 ## History
 
@@ -59,3 +64,4 @@ Person, 2026-12-01: a 3 s threshold or a time budget is arbitrary; choose tests 
 - 2026-12-01T14:42:18Z plan-loop planning → to-approve
 - 2026-12-01T15:09:47Z plan-loop: changed dependencies, notes
 - 2026-12-01T15:09:47Z plan-loop to-approve → planning
+- 2026-12-01T16:16:54Z plan-loop: replaced notes; changed description, acceptance criteria
