@@ -1,6 +1,7 @@
 import fcntl
 import json
 import os
+import shlex
 import subprocess
 import sys
 import uuid
@@ -49,7 +50,7 @@ class PlanLoopCase(RepoTestCase):
         self.git("add", "chitty.toml")
         self.git("commit", "-qm", "setup")
         self.agent = self.tmp / "fake agent.py"
-        self.agent.write_text("""import json, os, pathlib, re, sys
+        self.agent.write_text("""import json, os, pathlib, re, subprocess, sys
 args = sys.argv[1:]
 prompt = args[args.index("-p") + 1]
 ticket = re.search(r"Plan ticket (\\S+)", prompt).group(1)
@@ -57,6 +58,15 @@ record = pathlib.Path(re.search(r"record to (\\S+);", prompt).group(1))
 log = {"args": args, "cwd": os.getcwd(), "actor": os.environ["CHITTY_ACTOR"]}
 with pathlib.Path(os.environ["AGENT_LOG"]).open("a") as f:
     f.write(json.dumps(log) + "\\n")
+mode = os.environ.get("FAIL_MODE")
+if mode:
+    if mode in ("file", "commit"):
+        pathlib.Path("work.txt").write_text("work")
+    if mode == "commit":
+        subprocess.run(["git", "add", "work.txt"], check=True)
+        subprocess.run(["git", "commit", "-qm", "work"], check=True)
+    if mode == "record": record.write_text("partial record")
+    sys.exit(1)
 if os.environ.get("RECORD_MODE") == "missing": sys.exit(0)
 if os.environ.get("RECORD_MODE") == "invalid": record.write_text("outcome: wrong\\n"); sys.exit(0)
 data = {"id": ticket, "session": args[args.index("--session-id") + 1],
@@ -250,6 +260,45 @@ class TestPlanLoopPage(PlanLoopCase):
 
 
 class TestPlanLoopRun(PlanLoopCase):
+    def test_failed_session_releases_clean_claim(self):
+        self.add_ticket("Clean failure")
+        self.add_ticket("Another ticket")
+        ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
+        os.environ["FAIL_MODE"] = "clean"
+        result = self.run_loop("--loop")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 1)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertIn(ticket, result.stderr)
+        self.assertIn("1", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        data = json.loads(self.chitty("show", ticket, "--json"))
+        self.assertEqual((data["status"], data["owner"]), ("to-plan", None))
+        self.assertFalse((self.root / ".worktrees" / f"plan-loop-{ticket.lower()}").exists())
+        self.assertNotIn(f"plan/loop-{ticket.lower()}", self.git("branch", "--list"))
+
+    def test_failed_session_with_work_keeps_claim(self):
+        for mode in ("file", "commit", "record"):
+            with self.subTest(mode=mode):
+                self.add_ticket(mode)
+                ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
+                os.environ["FAIL_MODE"] = mode
+                result = self.run_loop()
+                self.assertEqual(result.returncode, 1)
+                data = json.loads(self.chitty("show", ticket, "--json"))
+                self.assertEqual((data["status"], data["owner"]), ("planning", "plan-loop"))
+                worktree = self.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
+                self.assertTrue(worktree.is_dir())
+                self.assertIn(f"plan/loop-{ticket.lower()}", self.git("branch", "--list"))
+                log = json.loads((self.tmp / "agent.json").read_text().splitlines()[-1])
+                session = log["args"][log["args"].index("--session-id") + 1]
+                expected = f"cd {shlex.quote(str(worktree))} && " + shlex.join(
+                    [sys.executable, str(self.agent), "--resume", session]
+                )
+                self.assertIn(expected, result.stderr)
+                self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def test_waiting_limit(self):
         for i in range(WAITING_LIMIT + 1):
             self.add_ticket(f"Ticket {i}")
