@@ -1,6 +1,6 @@
 ---
 title: Release the claimed ticket when a planning session fails
-status: review
+status: done
 labels:
   - epic:plan-loop
   - bug
@@ -29,8 +29,8 @@ Regression tests: `tests/test_plan_loop.py::TestPlanLoopRun::test_agent_missing_
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_releases_clean_claim` passes: the fake agent exits 1 without a record or changes; `run --loop` starts the agent once, exits 1 with exactly one stderr line and no `Traceback`, and the ticket is `to-plan` with no owner, with its worktree directory and `plan/loop-<id>` branch gone.
-- [ ] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_with_work_keeps_claim` passes, with a subtest each for an uncommitted file in the worktree, a commit on the branch, and a written record before the agent exits 1: `run` exits 1, the ticket stays `planning` owned by `plan-loop`, the worktree remains, and stderr contains `--resume <session>` and the worktree path.
+- [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_releases_clean_claim` passes: the fake agent exits 1 without a record or changes; `run --loop` starts the agent once, exits 1 with exactly one stderr line and no `Traceback`, and the ticket is `to-plan` with no owner, with its worktree directory and `plan/loop-<id>` branch gone.
+- [x] `tests/test_plan_loop.py::TestPlanLoopRun::test_failed_session_with_work_keeps_claim` passes, with a subtest each for an uncommitted file in the worktree, a commit on the branch, and a written record before the agent exits 1: `run` exits 1, the ticket stays `planning` owned by `plan-loop`, the worktree remains, and stderr contains `--resume <session>` and the worktree path.
 
 ## Plan
 
@@ -41,6 +41,12 @@ Add fake-agent failure scenarios and prove the new tests fail, then release only
 ### 2026-12-01T20:51:10Z friendly-zinc-urchin
 
 Before the fix, both new tests failed: the clean case produced a traceback and all three retained-work subtests lacked a resume command. Decided: quiet Git worktree creation -> use git worktree add -q, because its progress message otherwise violates the single stderr line requirement.
+
+### 2026-12-01T21:01:28Z vivid-dusky-ibis
+
+Reviewed:
+1: pass - make check passes; the new test on merge-base 68b82a132 fails with 18 stderr lines and CalledProcessError instead of one line.
+2: pass - make check passes; the new test on merge-base 68b82a132 fails all file, commit and record subtests because stderr lacks the resume command. Regression tests also pass in make check.
 
 ## Summary
 
@@ -63,3 +69,5 @@ Failed planning sessions release untouched claims after removing their worktree 
 - 2026-12-01T20:51:10Z friendly-zinc-urchin: changed notes
 - 2026-12-01T20:53:45Z friendly-zinc-urchin: changed summary
 - 2026-12-01T20:55:52Z friendly-zinc-urchin doing → review
+- 2026-12-01T21:01:28Z vivid-dusky-ibis: changed notes; ticked acceptance criteria
+- 2026-12-01T21:01:28Z vivid-dusky-ibis review → done
