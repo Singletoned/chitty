@@ -1,6 +1,6 @@
 ---
 title: "Separate-reviewer refusal: say a subagent review is a self-check"
-status: doing
+status: review
 labels:
   - epic:TASK-283
 created: 2026-11-06
@@ -58,3 +58,4 @@ Updated the independent-review refusal to explain that subagent reviews are self
 - 2026-12-01T23:36:52Z brisk-pearl-gannet: wrote the plan
 - 2026-12-01T23:37:07Z brisk-pearl-gannet: changed notes
 - 2026-12-01T23:39:22Z brisk-pearl-gannet: changed summary; ticked acceptance criteria
+- 2026-12-01T23:41:24Z brisk-pearl-gannet doing → review
