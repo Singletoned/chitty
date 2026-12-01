@@ -457,7 +457,13 @@ class TestUpgradeWorkflow(RepoTestCase):
         original_top = text.split("[", 1)[0].replace(
             'chitty_version = "0.4.2"', 'chitty_version = "0.5.1"'
         )
-        expected_top = original_top + f'project = "{self.root.name}"\narchive = "move"\n\n'
+        expected_top = (
+            original_top.replace(
+                'default_context = "tasks"\n',
+                f'default_context = "tasks"\nproject = "{self.root.name}"\n',
+            ).replace('check = "true"', '\ncheck = "true"')
+            + 'archive = "move"\n\n'
+        )
         self.assertEqual(result.split("[", 1)[0], expected_top)
         self.assertNotIn("[agent_commands]", result)
         self.assertIn("review = false", result)

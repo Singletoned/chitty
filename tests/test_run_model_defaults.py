@@ -198,8 +198,7 @@ class TestRunModelDefaults(CliTestCase):
         self.run_cli("init")
         self.run_cli("init")
 
-        # An upgrade adds missing settings together, as for `work_model`; only a
-        # fresh `init` puts `rebase_model` directly after `review_model`.
+        # Both fresh and upgraded configs put the models in the same order.
         text = config.read_text()
         self.assertEqual(text.count("# rebase_model ="), 1)
         tomllib.loads(text)

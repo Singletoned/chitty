@@ -25,6 +25,7 @@ from chitty.config import (
     BACKLOG_DIR,
     CHITTY_VERSION,
     CONFIG_NAME,
+    CONFIG_LAYOUT,
     INITIAL_CONFIG,
     LAST_SHARED_PLANNING_VERSION,
     RepoConfig,
@@ -2334,6 +2335,73 @@ def _add_missing_human_review(text: str, config: RepoConfig, pyproject: bool) ->
     return text[:position] + "\nreview = false\n" + text[position:]
 
 
+def standard_layout(text: str, pyproject: bool) -> str:
+    """Order top-level settings without changing entries or surrounding tables."""
+    if pyproject:
+        header = re.search(r"(?m)^\[tool\.chitty\][ \t]*\n", text)
+        assert header is not None
+        start = header.end()
+    else:
+        start = 0
+    lines = text[start:].splitlines(keepends=True)
+    section: list[str] = []
+    end = start
+    for line in lines:
+        if line.startswith("["):
+            try:
+                tomllib.loads("".join(section))
+            except tomllib.TOMLDecodeError:
+                pass
+            else:
+                break
+        section.append(line)
+        end += len(line)
+
+    order = {key: (group, index) for group, keys in enumerate(CONFIG_LAYOUT) for index, key in enumerate(keys)}
+    blocks: list[tuple[str | None, bool, str]] = []
+    pending: list[str] = []
+    i = 0
+    while i < len(section):
+        line = section[i]
+        i += 1
+        if not line.strip():
+            continue
+        comment = re.match(r"^[ \t]*#[ \t]*([A-Za-z0-9_-]+)[ \t]*=", line)
+        if comment and comment.group(1) in order:
+            blocks.append((comment.group(1), True, "".join(pending) + line))
+            pending = []
+        elif line.lstrip().startswith("#"):
+            pending.append(line)
+        else:
+            entry = line
+            while True:
+                try:
+                    tomllib.loads(entry)
+                    break
+                except tomllib.TOMLDecodeError:
+                    entry += section[i]
+                    i += 1
+            match = re.match(r"^[ \t]*([A-Za-z0-9_-]+)[ \t]*=", line)
+            key = match.group(1) if match and match.group(1) in order else None
+            blocks.append((key, False, "".join(pending) + entry))
+            pending = []
+    blocks.sort(key=lambda block: (*order[block[0]], not block[1]) if block[0] else (len(CONFIG_LAYOUT), 0, False))
+    groups: list[str] = []
+    previous = -1
+    for key, _, block in blocks:
+        group = order[key][0] if key else len(CONFIG_LAYOUT)
+        if group != previous:
+            groups.append("")
+            previous = group
+        groups[-1] += block.rstrip("\n") + "\n"
+    result = "\n".join(groups) + "".join(pending)
+    if result and end < len(text):
+        result = result.rstrip("\n") + "\n\n"
+    elif result:
+        result = result.rstrip("\n") + "\n"
+    return text[:start] + result + text[end:]
+
+
 def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig) -> str:
     """Apply the existing configuration upgrades without touching the repository."""
     data = tomllib.loads(text)
@@ -2361,7 +2429,7 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
         rf'\g<1>"{CHITTY_VERSION}"',
         updated[start:end],
     )
-    return updated[:start] + section + updated[end:]
+    return standard_layout(updated[:start] + section + updated[end:], pyproject)
 
 
 def _set_autocommit(text: str, pyproject: bool) -> str:

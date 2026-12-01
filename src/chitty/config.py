@@ -31,6 +31,12 @@ CONTEXT_NAME_RE = re.compile(r"[a-z0-9][a-z0-9_-]*")
 PROJECT_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?")
 RESERVED_CONTEXT_NAMES = ("archive",)
 _WARNED_UNKNOWN_KEYS: set[Path] = set()
+CONFIG_LAYOUT = (
+    ("format", "default_context", "project", "main_branch", "chitty_version", "workflow", "autocommit", "review"),
+    ("autoformat", "setup", "check", "landing_check", "agent_command", "cold_read_command", "error_reporter", "agent_timeout", "command_timeout"),
+    ("work_model", "review_model", "rebase_model"),
+    ("archive", "job_order", "priorities", "list_width", "protected_paths"),
+)
 INITIAL_CONFIG = """\
 format = 1
 default_context = "tasks"
@@ -38,13 +44,16 @@ project = {project}
 chitty_version = "{version}"
 autocommit = false
 review = true
+
 # autoformat = "taidy format" # run on every written task file
 # setup = "make install" # run in every ticket worktree before the agent starts
 # check = "make check" # validate the ticket worktree before the agent starts
 # agent_command = "pi -p {{prompt}}"
+
 # work_model = "provider/model" # default for work sessions when the command has no model
 # review_model = "provider/model" # default for review sessions when the command has no model
 # rebase_model = "provider/model" # default for rebase sessions when the command has no model
+
 archive = "move" # or "delete"; retain completed files or delete them
 
 [contexts.tasks]
