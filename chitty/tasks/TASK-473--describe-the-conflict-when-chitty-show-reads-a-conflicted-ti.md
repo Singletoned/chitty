@@ -1,8 +1,9 @@
 ---
 title: Describe the conflict when `chitty show` reads a conflicted ticket
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
+owner: plan-loop
 depends_on:
   - TASK-378
 created: 2026-11-20
@@ -16,3 +17,5 @@ Owner decision 2026-11-20: once `TASK-378` lands, `chitty show` of a ticket whos
 
 - 2026-11-20T11:10:14Z lively-bronze-crane → backlog
 - 2026-12-01T16:41:09Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:48:25Z plan-loop: changed owner
+- 2026-12-01T23:48:25Z plan-loop to-plan → planning
