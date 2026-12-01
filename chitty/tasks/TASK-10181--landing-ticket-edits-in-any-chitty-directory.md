@@ -1,0 +1,31 @@
+---
+title: "Landing: ticket edits in any `chitty/` directory"
+status: to-approve
+labels:
+  - epic:TASK-262
+owner: plan-loop
+created: 2026-12-01
+moved_from: TASK-B8E8GC
+---
+
+## Description
+
+- Part of removing contexts (`TASK-262`). Landing decides whether a branch changes only tickets by checking paths against the configured contexts. Once `TASK-10185` leaves only `tasks` configured, edits to tickets in `chitty/human/` or `chitty/backlog/` would stop counting as ticket edits.
+- Make both checks accept a path under any directory directly beneath `chitty/` whose name is a valid context name (`CONTEXT_NAME_RE` in `src/chitty/config.py`) and is not `archive`, configured or not. `archive` can never be a context name (`RESERVED_CONTEXT_NAMES`); archived tickets sit in `chitty/<context>/archive/` and still count. Split the path into parts rather than matching string prefixes:
+  - `_only_ticket_paths` in `src/chitty/run.py` (called at the two quick-rebase sites in the landing loop): drop its `contexts` argument.
+  - `_ticket_id` in `src/chitty/land.py`, used by `chitty land`.
+- Out of scope: anything else that reads `config.contexts` (`TASK-10185`).
+
+## Acceptance Criteria
+
+- [ ] Property test `tests/test_property_landing_paths.py::TestOnlyTicketPaths::test_property`, rewritten for the one-argument `_only_ticket_paths(paths)` (Hypothesis): for any list of paths, in any order, the result is true exactly when every path splits into `chitty`, a valid context name other than `archive`, and at least one more part (so `chitty/human/x.md` and `chitty/human/archive/x.md` pass; `chitty/archive/x.md`, `chitty/tasks.d/x.md` and `chitty/human/` do not). To see it fail today, call the old `_only_ticket_paths([...], ["tasks"])` on a `chitty/human/` path: it is rejected.
+- [ ] New test `tests/test_land.py::TestLandUnconfiguredDirectory`: on a `plan/` branch whose only change is an edit to `chitty/other/OTHER-1--x.md` (no `other` context configured), `chitty land` fast-forwards `main` instead of failing with `not a ticket file`. It fails today.
+
+## History
+
+- 2026-12-01T22:09:05Z plan-loop → planning
+- 2026-12-01T22:09:59Z plan-loop planning → cold-read
+- 2026-12-01T22:10:43Z plan-loop: changed description, acceptance criteria
+- 2026-12-01T22:11:57Z plan-loop: changed description
+- 2026-12-01T22:13:24Z plan-loop cold-read → to-approve
+- 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-B8E8GC
