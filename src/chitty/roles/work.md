@@ -23,8 +23,8 @@ Optimise for less human work first, then cost-effective simplicity (automation
   ticket edits only). Chitty adds a `Task: <ID>` trailer on landing.
 - For a bug-fix test, confirm it fails without the fix and note the result.
 - If `chitty show <ID>` has a `running:` line not starting `you (`, another run
-  holds the ticket. Make no file edits or status changes (including `blocked`);
-  stop and report it for retry after the run ends. An empty, untracked lock file
+  holds the ticket: change no files or status (including `blocked`); stop and
+  report it for retry after the run ends. An empty, untracked lock file
   you did not create, which no process has open, is a tool leftover: delete it
   rather than blocking the ticket.
 - Format and commit your changes, write a concise handoff in `--summary`, and
