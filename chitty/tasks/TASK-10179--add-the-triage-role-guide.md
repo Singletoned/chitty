@@ -1,10 +1,9 @@
 ---
 title: Add the `triage` role guide
-status: to-approve
+status: todo
 labels:
   - untestable
   - epic:TASK-10153
-owner: untestable
 created: 2026-12-01
 moved_from: TASK-TRW6BY
 ---
@@ -28,3 +27,5 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 
 - 2026-12-01T20:17:21Z plan-loop → to-approve
 - 2026-12-01T20:22:17Z plan-loop: renumbered from TASK-TRW6BY
+- 2026-12-01T21:59:26Z human: changed owner
+- 2026-12-01T21:59:26Z human to-approve → todo
