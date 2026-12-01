@@ -1,9 +1,10 @@
 ---
 title: Give untestable tickets a direct path to done after a human-approved landing
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10148
 priority: medium
+owner: plan-loop
 created: 2026-11-25
 moved_from: TASK-W8FA7M
 ---
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:30:15Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:40:57Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:04Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:50:17Z plan-loop: changed owner
+- 2026-12-01T16:50:17Z plan-loop to-plan → planning
