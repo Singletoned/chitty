@@ -1,9 +1,10 @@
 ---
 title: Summarise recorded test timings and outcomes for the retro
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
 priority: next
+owner: plan-loop
 depends_on:
   - TASK-591
 created: 2026-11-22
@@ -21,3 +22,5 @@ Planner, 2026-11-27: a script (for example `scripts/test_timings.py`) reading th
 - 2026-11-30T20:41:44Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T21:38:23Z sunny-bronze-yellowhammer: changed priority
 - 2026-12-01T14:20:07Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T14:35:16Z plan-loop: changed owner
+- 2026-12-01T14:35:16Z plan-loop to-plan → planning
