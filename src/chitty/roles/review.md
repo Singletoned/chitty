@@ -8,10 +8,9 @@ weak tests, and accept sensible choices.
 
 - Pass text containing backticks or apostrophes through a file option such as `--description-file`, using
   `-` and a quoted heredoc (`<<'EOF'`) for stdin.
-- If `chitty show <ID>` has a `running:` line not starting with `you (`, another
-  run holds the ticket: change nothing (no file edits or status change, never
-  `blocked` for this alone), stop and report it so the person can retry after
-  that run ends.
+- If `chitty show <ID>` has a `running:` line not starting `you (`, another run
+  holds the ticket. Make no file edits or status changes (including `blocked`);
+  stop and report it for retry after the run ends.
 - Review in the ticket's branch worktree. First run `git status --short`; if
   there are uncommitted changes, do not inspect or fix them: write a short
   `--summary` naming the dirty paths, set `-s blocked --owner human`, and stop.
