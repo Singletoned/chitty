@@ -41,6 +41,7 @@ from chitty.model import (
     DEFAULT_LIST_STATUSES,
     DIFFICULTIES,
     FIELD_ORDER,
+    HISTORY,
     QUESTIONS,
     SECTION_ORDER,
     STATUS_GLYPHS,
@@ -742,8 +743,9 @@ def run(
 
 @cli.command()
 @click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
+@click.option("--history", is_flag=True, help="Show full history even when piped.")
 @json_option
-def show(task_id: str, as_json: bool) -> None:
+def show(task_id: str, as_json: bool, history: bool) -> None:
     """Show a task, with acceptance criteria numbered."""
     repo = _repo()
     stored = repo.find_for_show(repo.resolve(task_id))
@@ -758,7 +760,7 @@ def show(task_id: str, as_json: bool) -> None:
         _print_json({**stored.as_dict(), "running": running, "dependency_marker": dependencies,
                      "changed_on": [{"branch": c.branch, "status": c.status} for c in changes]})
     else:
-        output = _format(stored)
+        output = _format(stored, full_history=history or _terminal_columns() is not None)
         if worked_on:
             output += "\nworked on: " + ", ".join(worked_on)
         if running is not None:
@@ -782,7 +784,7 @@ def _running_line(record: dict[str, Any]) -> str:
     return f"{mode} by {record['actor']}, process {pid}, since {local_time}"
 
 
-def _format(stored: StoredTask) -> str:
+def _format(stored: StoredTask, *, full_history: bool) -> str:
     fm = stored.task.frontmatter.model_dump(mode="json", exclude_defaults=True)
     lines = [f"{stored.id}{'  (archived)' if stored.archived else ''}"]
     for key in FIELD_ORDER:
@@ -812,6 +814,12 @@ def _format(stored: StoredTask) -> str:
         else:
             content = stored.task.section(name)
         if content:
+            if name == HISTORY and not full_history:
+                entries = [line[2:] for line in content.splitlines() if line.startswith("- ")]
+                content = (
+                    f"{len(entries)} entries; last: {entries[-1]}. "
+                    f"`chitty show {stored.id} --history` prints all."
+                )
             lines += ["", f"## {name}", "", content]
     return "\n".join(lines)
 

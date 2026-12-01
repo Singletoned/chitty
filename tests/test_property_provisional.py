@@ -56,7 +56,8 @@ class TestProvisionalProperties(unittest.TestCase):
                 path=Path("task.md"),
                 context="default",
                 archived=False,
-            )
+            ),
+            full_history=True,
         )
         self.assertEqual("provisional: true" in shown, provisional)
 
