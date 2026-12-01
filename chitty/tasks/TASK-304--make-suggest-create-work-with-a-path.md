@@ -1,10 +1,9 @@
 ---
 title: Make suggest --create work with a path
-status: to-approve
+status: todo
 labels:
   - epic:TASK-635
   - quick-win
-owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -49,3 +48,5 @@ Out of scope: `resolve_project` and `--withdraw` with a path, the MCP `suggest` 
 - 2026-12-01T22:57:49Z plan-loop cold-read → planning
 - 2026-12-01T22:57:52Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T22:57:55Z plan-loop planning → to-approve
+- 2026-12-01T22:59:27Z human: changed owner
+- 2026-12-01T22:59:27Z human to-approve → todo
