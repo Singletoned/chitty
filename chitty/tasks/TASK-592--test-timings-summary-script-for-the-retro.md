@@ -1,6 +1,6 @@
 ---
 title: Test timings summary script for the retro
-status: doing
+status: review
 labels:
   - epic:TASK-10152
 priority: next
@@ -80,3 +80,4 @@ Added a read-only JUnit timing and pass-and-fail summary with boundary validatio
 - 2026-12-01T21:04:34Z calm-hazel-crane todo → doing
 - 2026-12-01T21:07:00Z calm-hazel-crane: changed notes; wrote the plan
 - 2026-12-01T21:10:43Z calm-hazel-crane: changed summary
+- 2026-12-01T21:12:54Z calm-hazel-crane doing → review
