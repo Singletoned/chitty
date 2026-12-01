@@ -1,6 +1,6 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: review
+status: done
 labels:
   - epic:TASK-376
 priority: next
@@ -67,6 +67,13 @@ Retry: fix the cause, then `chitty run --errors` starts a repair agent, which re
 
 The landing blocker has cleared: the main checkout now has a clean working tree. Preserved implementation and prior review are unchanged; returning for review and landing.
 
+### 2026-12-01T20:25:04Z sunny-teal-jay
+
+Reviewed: Complete diff inspected; checks pass.
+1: pass - make check passes ListBranchChanges; applying its tests to the merge base and running pytest tests/test_list_branch_changes.py fails both marker assertions.
+2: pass - make check passes the performance and specified regression tests; with the performance test applied to the merge base and PYTHONPATH pointing to its source, pytest tests/test_list_performance.py::TestScanCounts::test_git_calls_per_other_branch fails with 0 != 2 ([15, 15]); the constant is 5.
+3: pass - make check: 1514 passed, 823 subtests passed; ruff and pyright passed.
+
 ## Summary
 
 List shows branch-change markers and JSON details using the cached index, with width and Git-call coverage. make check passes.
@@ -95,3 +102,5 @@ List shows branch-change markers and JSON details using the cached index, with w
 - 2026-12-01T18:20:20Z youthful-maroon-gannet done → error
 - 2026-12-01T20:18:34Z vivid-white-heron: changed notes
 - 2026-12-01T20:18:34Z vivid-white-heron error → review
+- 2026-12-01T20:25:04Z sunny-teal-jay: changed notes
+- 2026-12-01T20:25:04Z sunny-teal-jay review → done
