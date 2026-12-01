@@ -1,8 +1,9 @@
 ---
 title: Run an occasional audit of `main` that writes reports for planning
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -25,3 +26,5 @@ created: 2026-11-11
 - 2026-11-30T20:30:10Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:08Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:39Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:32:40Z plan-loop: changed owner
+- 2026-12-01T22:32:40Z plan-loop to-plan → planning
