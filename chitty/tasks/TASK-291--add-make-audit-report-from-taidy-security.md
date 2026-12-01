@@ -1,9 +1,8 @@
 ---
 title: Add `make audit` report from `taidy security`
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-290
-owner: plan-loop
 created: 2026-11-11
 ---
 
@@ -63,3 +62,5 @@ Out of scope: turning findings into tickets, changes to taidy, and mutation test
 - 2026-12-01T22:44:43Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T22:44:43Z plan-loop cold-read → planning
 - 2026-12-01T22:44:49Z plan-loop planning → to-approve
+- 2026-12-01T22:46:41Z plan-loop: changed owner
+- 2026-12-01T22:46:41Z plan-loop to-approve → backlog
