@@ -26,6 +26,10 @@ Out of scope: reading or summarising reports (`TASK-592`), renaming old reports.
 - [ ] `tests/test_tree_hash.py::TestTreeHash::test_clean_tree_is_head_tree`: with no changes, the script prints `git rev-parse 'HEAD^{tree}'`
 - [ ] `make -n check` and `make -n test` each show `scripts/tree_hash.sh` before `pytest` and a `--junitxml=` name ending `-$tree.xml`; after `make check` in a worktree with an uncommitted change, the newest report in `$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/` ends in `-<hash>.xml`, where `<hash>` is what the script prints
 
+## Plan
+
+Use a temporary copy of the Git index to hash the on-disk tree, test it against staging generated changes and a clean commit, then include the hash in both report names and document legacy reports. Verify the report name with an uncommitted change and run the project checks.
+
 ## History
 
 - 2026-12-01T15:16:48Z plan-loop → to-plan
@@ -40,3 +44,4 @@ Out of scope: reading or summarising reports (`TASK-592`), renaming old reports.
 - 2026-12-01T20:00:34Z human: changed owner
 - 2026-12-01T20:00:34Z human to-approve → todo
 - 2026-12-01T20:00:42Z witty-jade-wren todo → doing
+- 2026-12-01T20:03:01Z witty-jade-wren: wrote the plan
