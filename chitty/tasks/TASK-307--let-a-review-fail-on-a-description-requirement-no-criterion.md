@@ -1,8 +1,9 @@
 ---
 title: Let a review fail on a description requirement no criterion covers
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10148
+owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -21,3 +22,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:30:12Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:09Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:40:46Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T22:58:22Z plan-loop: changed owner
+- 2026-12-01T22:58:22Z plan-loop to-plan → planning
