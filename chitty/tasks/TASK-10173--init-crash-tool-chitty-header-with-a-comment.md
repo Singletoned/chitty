@@ -44,6 +44,10 @@ Before fix, both requested regression tests fail with AssertionError in _add_mis
 
 The expanded shared strategy exposed a literal header assumption in the layout property; updated that test to locate the end of the header line.
 
+## Summary
+
+Centralized Chitty section detection, including commented pyproject headers, and updated configuration upgrade and layout regression coverage. Both requested regression tests failed before the fix; make check passes.
+
 ## History
 
 - 2026-12-01T16:25:24Z plan-loop → backlog
@@ -64,3 +68,4 @@ The expanded shared strategy exposed a literal header assumption in the layout p
 - 2026-12-01T20:32:25Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:32:41Z rosy-hazel-falcon: changed notes
 - 2026-12-01T20:35:27Z rosy-hazel-falcon: changed notes
+- 2026-12-01T20:37:37Z rosy-hazel-falcon: changed summary
