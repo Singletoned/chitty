@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: doing
+status: review
 labels:
   - guide
   - untestable
@@ -61,3 +61,4 @@ Shortened both lock instructions per review, preserving stale-lock and genuine b
 - 2026-12-01T21:32:35Z nimble-dusky-wren review → doing
 - 2026-12-01T21:35:56Z calm-zinc-adder: wrote the plan
 - 2026-12-01T21:38:29Z calm-zinc-adder: changed summary
+- 2026-12-01T21:40:40Z calm-zinc-adder doing → review
