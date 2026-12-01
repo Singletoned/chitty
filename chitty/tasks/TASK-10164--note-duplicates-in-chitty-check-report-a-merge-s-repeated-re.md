@@ -21,6 +21,10 @@ Out of scope: `chitty fix` repairs nothing here; a person chooses which note to 
 
 - [ ] A test in `tests/test_check.py` (`TestCheck`) writes a ticket file directly (as `test_reports_every_problem` does, since `chitty edit` refuses duplicates) whose Notes hold two `### 2026-11-01T14:32:05Z peach-fox` headings, and shows `chitty check` reports an error whose message contains `2026-11-01T14:32:05Z peach-fox`.
 
+## Plan
+
+Count note references during per-task validation and report each repeated reference once as an error. Add a direct-file test for duplicates and verify fix leaves them untouched.
+
 ## History
 
 - 2026-12-01T14:30:31Z plan-loop → planning
@@ -32,3 +36,4 @@ Out of scope: `chitty fix` repairs nothing here; a person chooses which note to 
 - 2026-12-01T16:25:43Z human: changed owner
 - 2026-12-01T16:25:43Z human to-approve → todo
 - 2026-12-01T18:37:16Z able-yellow-toad todo → doing
+- 2026-12-01T18:39:38Z able-yellow-toad: wrote the plan
