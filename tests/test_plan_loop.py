@@ -1,5 +1,4 @@
 import fcntl
-import html
 import json
 import os
 import subprocess
@@ -14,7 +13,14 @@ import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
-from scripts.plan_loop import REQUIRED, WAITING_LIMIT, render_page, resume_prompt, validate_record
+from scripts.plan_loop import (
+    REQUIRED,
+    WAITING_LIMIT,
+    markdown,
+    render_page,
+    resume_prompt,
+    validate_record,
+)
 from tests.support import RepoTestCase
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "plan_loop.py"
@@ -124,11 +130,27 @@ class TestPlanLoopPage(PlanLoopCase):
             ):
                 value = record[key]
                 assert isinstance(value, str)
-                self.assertIn(f"<strong>{label}:</strong> {html.escape(value)}", card)
+                self.assertIn(f"<h3>{label}</h3>{markdown(value)}", card)
             for i, question in enumerate(record["questions"], 1):
-                self.assertIn(f'<label>{html.escape(question)}<textarea name="answer-{i}"', card)
+                self.assertIn(f'<label>{markdown(question)}<textarea name="answer-{i}"', card)
             self.assertIn(f"scripts/plan_loop.py resume {task_id}", card)
             self.assertEqual(">Approve</button>" in card, ticket["status"] == "to-approve")
+
+    def test_record_text_is_rendered_as_markdown(self):
+        question = "1. **Scope.** Keep `depends_on`?\n\n   - **A)** Drop it.\n   - **B)** Keep it."
+        record = dict(
+            VALID,
+            id="TASK-1",
+            outcome="questions",
+            summary="Uses `chitty show`.\n\nSecond paragraph <script>x</script>.",
+            questions=[question],
+        )
+        page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}})
+        self.assertIn("<code>chitty show</code>", page)
+        self.assertIn("<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>", page)
+        self.assertNotIn("<script>", page)
+        self.assertIn("<strong>Scope.</strong> Keep <code>depends_on</code>?", page)
+        self.assertIn("<li><strong>A)</strong> Drop it.</li>", page)
 
     def start_server(self):
         env = os.environ.copy()
