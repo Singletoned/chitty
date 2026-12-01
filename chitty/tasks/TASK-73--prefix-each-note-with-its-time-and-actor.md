@@ -42,6 +42,10 @@ Add a shared note-reference parser and immutable stamped-note operation, reuse o
 
 Baseline verification: the new property and model tests fail against the original model because stamped notes do not exist; the CLI test fails because notes have no heading. Decided: rapid test reviews separated by another actor in the same second use a different reviewer, because reusing the earlier reference must be refused.
 
+## Summary
+
+Stamped appended notes with one UTC timestamp and actor per call, sharing the History timestamp; reject embedded reference headings and non-adjacent duplicate references. Added model, property, CLI and compatibility tests; make check passed. Baseline tests failed against the original implementation as recorded in Notes.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -70,3 +74,4 @@ Baseline verification: the new property and model tests fail against the origina
 - 2026-12-01T14:43:15Z witty-teal-newt todo → doing
 - 2026-12-01T14:45:30Z witty-teal-newt: wrote the plan
 - 2026-12-01T14:51:50Z witty-teal-newt: changed notes
+- 2026-12-01T14:51:56Z witty-teal-newt: changed summary
