@@ -1,6 +1,6 @@
 ---
 title: Plain `chitty list` output when piped, for agents
-status: doing
+status: review
 labels:
   - cli
   - epic:TASK-10150
@@ -81,3 +81,4 @@ Piped lists now group full titles and plain fields by status; terminal and JSON 
 - 2026-12-01T22:13:27Z witty-fawn-dormouse todo → doing
 - 2026-12-01T22:15:55Z witty-fawn-dormouse: wrote the plan
 - 2026-12-01T22:22:32Z witty-fawn-dormouse: changed notes, summary
+- 2026-12-01T22:24:41Z witty-fawn-dormouse doing → review
