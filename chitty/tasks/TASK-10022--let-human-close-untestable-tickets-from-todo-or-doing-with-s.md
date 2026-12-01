@@ -1,6 +1,6 @@
 ---
 title: Let `--human` close `untestable` tickets from `todo` or `doing` with `--summary`
-status: doing
+status: review
 labels:
   - epic:TASK-10148
 priority: medium
@@ -78,3 +78,4 @@ Human-approved closure now permits labelled untestable tickets in todo or doing 
 - 2026-12-01T21:59:11Z rosy-ebony-puffin: wrote the plan
 - 2026-12-01T21:59:47Z rosy-ebony-puffin: changed notes
 - 2026-12-01T22:02:15Z rosy-ebony-puffin: changed summary
+- 2026-12-01T22:04:25Z rosy-ebony-puffin doing → review
