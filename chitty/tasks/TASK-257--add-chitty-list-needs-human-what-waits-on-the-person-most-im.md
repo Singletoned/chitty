@@ -1,6 +1,6 @@
 ---
 title: "Add `chitty list --needs-human`: what waits on the person, most important first"
-status: todo
+status: doing
 labels:
   - plan-next
   - epic:TASK-10153
@@ -45,3 +45,4 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 - 2026-12-01T21:59:54Z plan-loop planning → to-approve
 - 2026-12-01T22:01:58Z human: changed owner
 - 2026-12-01T22:01:58Z human to-approve → todo
+- 2026-12-01T23:48:03Z daring-violet-yellowhammer todo → doing
