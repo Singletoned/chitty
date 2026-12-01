@@ -1,6 +1,6 @@
 ---
 title: Show 🚧 beside other list markers
-status: to-approve
+status: todo
 labels:
   - epic:TASK-70
 depends_on:
@@ -44,3 +44,5 @@ No property test: this moves an existing pure function, already covered by `test
 - 2026-12-01T21:56:43Z plan-loop: changed owner
 - 2026-12-01T21:56:43Z plan-loop cold-read → to-approve
 - 2026-12-01T21:56:58Z plan-loop: renumbered from TASK-GTCWSN
+- 2026-12-01T22:00:24Z human: changed owner
+- 2026-12-01T22:00:24Z human to-approve → todo
