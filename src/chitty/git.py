@@ -402,6 +402,17 @@ def branch_tips(root: Path) -> dict[str, str]:
     }
 
 
+def branch_changed_ticket_paths(root: Path, main_tip: str, tip: str) -> list[Path]:
+    """Paths changed on a branch since its split from main."""
+    args = ("diff", "-z", "--no-renames", "--name-only", f"{main_tip}...{tip}", "--", "chitty/")
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=False)
+    if result.returncode:
+        if result.returncode == 128 and common_ancestor(root, main_tip, tip) is None:
+            return []
+        raise ChittyError(f"`git {' '.join(args)}` failed in {root}:\n{result.stderr.decode().strip()}")
+    return [Path(p) for p in result.stdout.decode().split("\0") if p]
+
+
 def merged_branch_tips(root: Path, main_tip: str) -> set[str]:
     """Return the tips of local and remote refs reachable from main."""
     output = _git(
@@ -702,23 +713,25 @@ def read_blobs(
     if not objects:
         return {}
     process = subprocess.Popen(
-        ["git", "cat-file", "--batch"],
+        ["git", "cat-file", "--batch", "-z"],
         cwd=root,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    input_data = "".join(f"{object_id}\n" for object_id, _ in objects).encode()
+    input_data = "".join(f"{object_id}\0" for object_id, _ in objects).encode()
     stdout, stderr = process.communicate(input_data)
     result: dict[tuple[str, Path], tuple[str, str]] = {}
     position = 0
     for object_id, path in objects:
+        missing = f"{object_id} missing\n".encode()
+        if stdout.startswith(missing, position):
+            position += len(missing)
+            continue
         end = stdout.find(b"\n", position)
         header = stdout[position:end].decode() if end >= 0 else stdout[position:].decode()
         position = end + 1 if end >= 0 else len(stdout)
         parts = header.split()
-        if len(parts) == 2 and parts[1] == "missing":
-            continue
         if len(parts) != 3:
             raise ChittyError(f"cannot read Git object {object_id}: {header}")
         returned, kind, size = parts

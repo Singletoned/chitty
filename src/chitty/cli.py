@@ -716,8 +716,10 @@ def show(task_id: str, as_json: bool) -> None:
         worked_on = []
     running = locks.holder(repo.root, str(stored.id))
     dependencies = dependency_reason(repo, stored)
+    changes = [change for change in repo.branch_changes(stored.id) if change.branch != stored.branch]
     if as_json:
-        _print_json({**stored.as_dict(), "running": running, "dependency_marker": dependencies})
+        _print_json({**stored.as_dict(), "running": running, "dependency_marker": dependencies,
+                     "changed_on": [{"branch": c.branch, "status": c.status} for c in changes]})
     else:
         output = _format(stored)
         if worked_on:
@@ -726,6 +728,8 @@ def show(task_id: str, as_json: bool) -> None:
             output += "\nrunning: " + _running_line(running)
         if dependencies is not None:
             output += "\ndependencies: " + dependencies
+        for change in changes:
+            output += f"\nchanged on {change.branch}: {change.status or 'deleted'}"
         click.echo(output)
 
 

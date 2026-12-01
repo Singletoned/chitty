@@ -230,6 +230,12 @@ class StoredTask:
 
 
 @dataclass(frozen=True)
+class BranchChange:
+    branch: str
+    status: str | None
+
+
+@dataclass(frozen=True)
 class Change:
     """The result of a write: its representative task, affected tasks, and paths."""
 
@@ -375,6 +381,7 @@ class Repo:
         self._branch_tips_value: dict[str, str] | None = None
         self._merged_branch_tips_value: set[str] | None = None
         self._main_branch_value: str | None = None
+        self._branch_changes_index: dict[TaskId, list[tuple[str, list[tuple[Path, str]]]]] | None = None
 
     @classmethod
     def open(cls, root: Path) -> "Repo":
@@ -554,6 +561,54 @@ class Repo:
         self._branch_tips_value = None
         self._merged_branch_tips_value = None
         self._main_branch_value = None
+        self._branch_changes_index = None
+
+    def branch_changes(self, task_id: TaskId) -> list[BranchChange]:
+        """Return unmerged branch copies that differ from committed main."""
+        if not self._is_repository() or self._current_branch() != self._main_branch():
+            return []
+        main_tip = self._main_tip()
+        if main_tip is None:
+            return []
+        if self._branch_changes_index is None:
+            self._build_branch_changes_index(main_tip)
+        assert self._branch_changes_index is not None
+        main = self._ref_ticket_files(f"refs/heads/{self._main_branch()}", task_id)
+        main_content = main[0][1] if main else None
+        changes: list[BranchChange] = []
+        for ref, copies in self._branch_changes_index.get(task_id, []):
+            content = copies[0][1] if copies else None
+            if content == main_content:
+                continue
+            source = self._parse_source_copy(task_id, ref, copies)
+            branch = ref.removeprefix("refs/heads/").removeprefix("refs/remotes/")
+            changes.append(BranchChange(branch, source.task.frontmatter.status if source else None))
+        return sorted(changes, key=lambda change: change.branch)
+
+    def _build_branch_changes_index(self, main_tip: str) -> None:
+        if self._merged_branch_tips_value is None:
+            self._merged_branch_tips_value = git.merged_branch_tips(self.root, main_tip)
+        candidates: list[tuple[str, str, TaskId, list[Path]]] = []
+        for ref, tip in self._branch_tips().items():
+            if ref == f"refs/heads/{self._main_branch()}" or tip in self._merged_branch_tips_value:
+                continue
+            paths_by_id: dict[TaskId, list[Path]] = {}
+            for path in git.branch_changed_ticket_paths(self.root, main_tip, tip):
+                try:
+                    task_id = _ticket_path_id(path)
+                except ids.IdError:
+                    continue
+                if task_id is not None:
+                    paths_by_id.setdefault(task_id, []).append(path)
+            candidates.extend((ref, tip, task_id, paths) for task_id, paths in paths_by_id.items())
+        objects = [(f"{tip}:{path}", path) for _, tip, _, paths in candidates for path in paths]
+        blobs = git.read_blobs(self.root, objects)
+        index: dict[TaskId, list[tuple[str, list[tuple[Path, str]]]]] = {}
+        for ref, tip, task_id, paths in candidates:
+            copies = [(path, blobs[(f"{tip}:{path}", path)][1]) for path in paths
+                      if (f"{tip}:{path}", path) in blobs]
+            index.setdefault(task_id, []).append((ref, copies[:1]))
+        self._branch_changes_index = index
 
     def source_of(self, task_id: TaskId) -> str | None:
         """Return the short ref selected for a ticket, or None for the working tree."""

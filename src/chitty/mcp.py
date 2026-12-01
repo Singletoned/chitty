@@ -205,6 +205,10 @@ def show(id: str) -> dict[str, Any]:
         **stored.as_dict(),
         "running": locks.holder(repo.root, str(stored.id)),
         "dependency_marker": dependency_reason(repo, stored),
+        "changed_on": [
+            {"branch": change.branch, "status": change.status}
+            for change in repo.branch_changes(stored.id) if change.branch != stored.branch
+        ],
     }
 
 
