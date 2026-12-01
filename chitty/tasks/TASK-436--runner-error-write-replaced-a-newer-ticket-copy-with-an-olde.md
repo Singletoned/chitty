@@ -1,8 +1,9 @@
 ---
 title: Runner error write replaced a newer ticket copy with an older one (TASK-388, 2026-11-19)
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
+owner: plan-loop
 created: 2026-11-19
 ---
 
@@ -23,3 +24,5 @@ Backlog triage, 2026-11-30: still possible. `_record_ticket_error` in `src/chitt
 - 2026-11-30T20:30:39Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:10:51Z sunny-bronze-yellowhammer: changed notes
 - 2026-12-01T16:41:02Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T23:18:11Z plan-loop: changed owner
+- 2026-12-01T23:18:11Z plan-loop to-plan → planning
