@@ -1,9 +1,10 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: to-plan
+status: planning
 labels:
   - guide
 priority: medium
+owner: plan-loop
 created: 2026-11-09
 ---
 
@@ -36,3 +37,5 @@ Backlog triage, 2026-11-30: still open. The work and review guides say nothing a
 - 2026-11-30T20:31:41Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T22:10:55Z sunny-bronze-yellowhammer: changed notes
 - 2026-12-01T16:39:59Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T16:48:43Z plan-loop: changed owner
+- 2026-12-01T16:48:43Z plan-loop to-plan → planning
