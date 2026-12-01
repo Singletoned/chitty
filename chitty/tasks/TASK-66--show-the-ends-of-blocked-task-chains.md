@@ -1,10 +1,9 @@
 ---
 title: Show the ends of blocked-task chains
-status: planning
+status: to-plan
 labels:
   - needs-discussion
   - epic:TASK-70
-owner: plan-loop
 depends_on:
   - TASK-70
 created: 2026-11-01
@@ -41,3 +40,5 @@ Backlog triage, 2026-11-30: near-duplicate of `TASK-565` (rank tickets by how ma
 - 2026-12-01T16:40:11Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T16:57:59Z plan-loop: changed owner
 - 2026-12-01T16:57:59Z plan-loop to-plan → planning
+- 2026-12-01T17:43:09Z plan-loop: changed owner
+- 2026-12-01T17:43:09Z plan-loop planning → to-plan
