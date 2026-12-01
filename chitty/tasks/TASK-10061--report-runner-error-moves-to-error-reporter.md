@@ -41,6 +41,10 @@ Add failing reporter coverage for agent and setup failures, then thread run cont
 
 The three new reporter tests failed against the unfixed runner: no report file was created for agent or setup errors.
 
+## Summary
+
+Runner error moves now invoke the configured reporter with phase and log context, including setup/check output tails. Added agent and setup regression coverage; make check passed.
+
 ## History
 
 - 2026-11-27T08:48:56Z mellow-amber-wren → backlog
@@ -71,3 +75,4 @@ The three new reporter tests failed against the unfixed runner: no report file w
 - 2026-12-01T16:25:46Z calm-white-dormouse todo → doing
 - 2026-12-01T16:28:00Z calm-white-dormouse: wrote the plan
 - 2026-12-01T16:28:33Z calm-white-dormouse: changed notes
+- 2026-12-01T16:32:05Z calm-white-dormouse: changed summary
