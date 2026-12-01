@@ -45,6 +45,10 @@ Build a lazy main-only index from branch diffs and batched blobs, expose filtere
 
 Decided: parse changed copies only when their ticket is requested -> retain batched blob indexing but defer parsing, because showing one ticket must not fail on an unrelated malformed ticket (existing authoritative-children regression). The new example tests failed before implementation with missing changed_on and branch_changes and absent text lines.
 
+### 2026-12-01T17:48:59Z golden-white-heron
+
+Decided: property example count -> examples(50), which runs 10 under make check, because the repository requires profile-scaled Hypothesis counts. Full check exposed two existing JSON comparisons needing the new field and the example-count convention; adjusted those tests.
+
 ## History
 
 - 2026-11-23T08:22:18Z plucky-umber-wren → todo
@@ -76,3 +80,4 @@ Decided: parse changed copies only when their ticket is requested -> retain batc
 - 2026-12-01T17:40:55Z golden-white-heron todo → doing
 - 2026-12-01T17:43:11Z golden-white-heron: wrote the plan
 - 2026-12-01T17:45:44Z golden-white-heron: changed notes
+- 2026-12-01T17:48:59Z golden-white-heron: changed notes
