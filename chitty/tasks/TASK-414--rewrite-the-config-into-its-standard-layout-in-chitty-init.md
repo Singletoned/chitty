@@ -1,6 +1,6 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: doing
+status: review
 labels:
   - needs-minor
 priority: first
@@ -110,3 +110,4 @@ Standardized fresh and upgraded config layouts, preserving entries, comments and
 - 2026-12-01T17:27:32Z jolly-fawn-eel: wrote the plan
 - 2026-12-01T17:28:04Z jolly-fawn-eel: changed notes
 - 2026-12-01T17:30:06Z jolly-fawn-eel: changed summary
+- 2026-12-01T17:32:04Z jolly-fawn-eel doing → review
