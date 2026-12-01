@@ -1,6 +1,6 @@
 ---
 title: Prefix each note with its time and actor
-status: review
+status: done
 labels:
   - epic:TASK-10150
 priority: next
@@ -28,9 +28,9 @@ Keep `Task.with_note` unchanged for `src/chitty/import_backlog.py`. Out of scope
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in `tests/test_property_sections.py` calls `Task.with_stamped_note` directly over any sequence of writes (varying note text, notes per write, actor, and non-decreasing times including repeats within a second). Each outcome matches the rule: refused if the text has a note-heading line or the reference equals an earlier reference that is not the last; joined if it equals the last; otherwise a new heading. A refusal leaves the task unchanged. Afterwards the task parses back, `note_references()` has no duplicates and is in write order, and each accepted text appears under the heading for its reference.
-- [ ] A CLI test in `tests/test_cli.py` shows `chitty edit <ID> --note a --note b` writes one `### <timestamp> <actor>` heading followed by `a` and `b`, with the same timestamp and actor as that edit's History line, and that `--set-notes` text is written without a heading.
-- [ ] A test in `tests/test_model.py` shows note text containing a line `### 2026-11-01T14:32:05Z fake`, or the same line indented by three spaces, is refused with an error and the task is unchanged.
+- [x] A Hypothesis property test in `tests/test_property_sections.py` calls `Task.with_stamped_note` directly over any sequence of writes (varying note text, notes per write, actor, and non-decreasing times including repeats within a second). Each outcome matches the rule: refused if the text has a note-heading line or the reference equals an earlier reference that is not the last; joined if it equals the last; otherwise a new heading. A refusal leaves the task unchanged. Afterwards the task parses back, `note_references()` has no duplicates and is in write order, and each accepted text appears under the heading for its reference.
+- [x] A CLI test in `tests/test_cli.py` shows `chitty edit <ID> --note a --note b` writes one `### <timestamp> <actor>` heading followed by `a` and `b`, with the same timestamp and actor as that edit's History line, and that `--set-notes` text is written without a heading.
+- [x] A test in `tests/test_model.py` shows note text containing a line `### 2026-11-01T14:32:05Z fake`, or the same line indented by three spaces, is refused with an error and the task is unchanged.
 
 ## Plan
 
@@ -52,6 +52,11 @@ Check failed before this session: check exited with status 2; output in `.chitty
 ### 2026-12-01T15:07:15Z tidy-violet-otter
 
 Expanded generated note bodies, actors and embedded headings; stdin/file comparison now ignores the generated timestamp. The initial expanded generator exposed invalid setext headings, so it excludes those section-boundary violations.
+
+Reviewed: `make check` passed (1489 tests); the earlier property coverage and timestamp-flakiness findings are resolved.
+1: pass - `test_stamped_writes` exercises varied texts, actors and repeated seconds; in a temporary merge-base worktree it fails with `AttributeError: Task has no attribute with_stamped_note`.
+2: pass - `test_edit_appends_repeated_notes_in_order` checks the shared History reference and verbatim replacement; on the merge base it fails because `First.` is not a heading.
+3: pass - `test_stamped_note_rejects_reference_headings` checks both indentations and immutability; on the merge base both subtests fail with `AttributeError: Task has no attribute with_stamped_note`.
 
 ## Summary
 
@@ -93,3 +98,5 @@ Stamped appended notes with a shared UTC timestamp and actor, rejecting embedded
 - 2026-12-01T15:04:17Z tidy-violet-otter: wrote the plan
 - 2026-12-01T15:07:15Z tidy-violet-otter: changed notes, summary
 - 2026-12-01T15:09:17Z tidy-violet-otter doing → review
+- 2026-12-01T15:14:56Z jolly-lilac-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-01T15:14:56Z jolly-lilac-yellowhammer review → done
