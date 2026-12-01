@@ -1,6 +1,6 @@
 ---
 title: Report runner crashes to `error_reporter`
-status: review
+status: done
 labels:
   - epic:TASK-10153
 priority: next
@@ -26,9 +26,9 @@ No property test: one fixed code path, tested by example.
 
 ## Acceptance Criteria
 
-- [ ] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_crash_reports_and_reraises`: with `chitty.run._preflight` patched to raise `RuntimeError("boom")`, `self.run_cli("run", "--mode", "work")` raises `RuntimeError` (use `assertRaises`; `run_cli` passes `catch_exceptions=False`). The reporter receives the message `RuntimeError: boom` and a context whose `traceback` contains `boom`.
-- [ ] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_keyboard_interrupt_outside_phases_does_not_report` (regression test): with `chitty.run._preflight` patched to raise `KeyboardInterrupt`, `self.run_cli("run", "--mode", "work", exit_code=130)` passes (the CLI turns it into exit 130) and the reporter record does not exist.
-- [ ] Regression tests: the other tests in `tests/test_run_error_reporter.py` pass, so Chitty errors are still reported once and empty queues are not reported.
+- [x] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_crash_reports_and_reraises`: with `chitty.run._preflight` patched to raise `RuntimeError("boom")`, `self.run_cli("run", "--mode", "work")` raises `RuntimeError` (use `assertRaises`; `run_cli` passes `catch_exceptions=False`). The reporter receives the message `RuntimeError: boom` and a context whose `traceback` contains `boom`.
+- [x] New `tests/test_run_error_reporter.py::TestRunErrorReporter::test_keyboard_interrupt_outside_phases_does_not_report` (regression test): with `chitty.run._preflight` patched to raise `KeyboardInterrupt`, `self.run_cli("run", "--mode", "work", exit_code=130)` passes (the CLI turns it into exit 130) and the reporter record does not exist.
+- [x] Regression tests: the other tests in `tests/test_run_error_reporter.py` pass, so Chitty errors are still reported once and empty queues are not reported.
 
 ## Plan
 
@@ -39,6 +39,13 @@ Add crash and interrupt examples, confirm the crash example fails before the fix
 ### 2026-12-01T18:26:37Z zesty-umber-raven
 
 Before the fix, the crash reporter test failed because no reporter record existed; the interrupt regression passed.
+
+### 2026-12-01T18:34:11Z upbeat-violet-urchin
+
+Reviewed: Implementation and README match the requested crash reporting behavior; complete diff inspected.
+1: pass - make check passed; on the merge-base with the new test applied, python -m pytest -q tests/test_run_error_reporter.py::TestRunErrorReporter::test_crash_reports_and_reraises failed with FileNotFoundError for the absent reporter record.
+2: pass - make check passed the interrupt regression test.
+3: pass - make check passed all existing reporter tests (1508 tests passed overall).
 
 ## Summary
 
@@ -64,3 +71,5 @@ Unexpected runner exceptions are reported with their traceback and re-raised; in
 - 2026-12-01T18:23:47Z zesty-umber-raven: wrote the plan
 - 2026-12-01T18:26:37Z zesty-umber-raven: changed notes, summary
 - 2026-12-01T18:28:40Z zesty-umber-raven doing → review
+- 2026-12-01T18:34:11Z upbeat-violet-urchin: changed notes; ticked acceptance criteria
+- 2026-12-01T18:34:11Z upbeat-violet-urchin review → done
