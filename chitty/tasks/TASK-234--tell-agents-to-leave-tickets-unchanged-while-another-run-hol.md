@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: review
+status: doing
 labels:
   - guide
   - untestable
@@ -33,6 +33,10 @@ Shorten both lock instructions as requested in review, preserve stale-lock guida
 Review failed (work): Both new lock instructions can be shorter while retaining every requirement. Replace the new wording in both guides with: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds the ticket. Make no file edits or status changes (including `blocked`); stop and report it for retry after the run ends.” Keep the existing stale lock-file sentence in the work guide.
 No numbered acceptance criteria are present. The full diff preserves the genuine blocker rules and changes no locking behavior; no guide wording tests were added.
 
+### 2026-12-01T21:44:18Z calm-fawn-zander
+
+Review failed (work): The wording requested in the earlier review was applied, but can still be shorter while keeping every requirement. In both guides use: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds the ticket: change no files or status (including `blocked`); stop and report it for retry after the run ends.” Keep the existing stale lock-file sentence in the work guide. There are no numbered acceptance criteria. The complete diff preserves real blocker rules and adds no wording tests or locking changes.
+
 ## Summary
 
 Shortened both lock instructions per review, preserving stale-lock and genuine blocker guidance. make format and make check passed.
@@ -62,3 +66,5 @@ Shortened both lock instructions per review, preserving stale-lock and genuine b
 - 2026-12-01T21:35:56Z calm-zinc-adder: wrote the plan
 - 2026-12-01T21:38:29Z calm-zinc-adder: changed summary
 - 2026-12-01T21:40:40Z calm-zinc-adder doing → review
+- 2026-12-01T21:44:18Z calm-fawn-zander: changed notes
+- 2026-12-01T21:44:18Z calm-fawn-zander review → doing
