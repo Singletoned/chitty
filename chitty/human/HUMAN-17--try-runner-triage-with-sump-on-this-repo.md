@@ -1,9 +1,8 @@
 ---
 title: Try runner triage with Sump on this repo
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
-owner: human
 depends_on:
   - TASK-256
 created: 2026-12-01
@@ -22,3 +21,5 @@ After TASK-256 lands, connect this repository's Sump queue to runner triage, the
 
 - 2026-12-01T20:16:42Z plan-loop → to-approve
 - 2026-12-01T20:22:17Z plan-loop: renumbered from HUMAN-SR9X8Z
+- 2026-12-01T21:19:17Z human: changed owner
+- 2026-12-01T21:19:17Z human to-approve → todo
