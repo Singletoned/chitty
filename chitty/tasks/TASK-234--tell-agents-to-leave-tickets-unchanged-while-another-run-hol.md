@@ -26,6 +26,10 @@ Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `bloc
 
 Update the work and review guides to stop without changes when another run holds the ticket, retaining the stale lock-file and genuine blocker guidance. Format and run the project checks.
 
+## Summary
+
+Updated the work and review guides to leave tickets unchanged when another run holds the lock, while preserving stale lock-file and genuine blocker guidance. make format and make check passed.
+
 ## History
 
 - 2026-11-09T12:03:08Z eager-puffin → backlog
@@ -44,3 +48,4 @@ Update the work and review guides to stop without changes when another run holds
 - 2026-12-01T20:03:56Z human to-approve → todo
 - 2026-12-01T21:21:57Z youthful-white-ibis todo → doing
 - 2026-12-01T21:24:10Z youthful-white-ibis: wrote the plan
+- 2026-12-01T21:26:43Z youthful-white-ibis: changed summary
