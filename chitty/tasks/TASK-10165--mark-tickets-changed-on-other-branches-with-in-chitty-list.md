@@ -1,10 +1,9 @@
 ---
 title: Mark tickets changed on other branches with 🌿 in `chitty list`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-376
 priority: next
-owner: plan-loop
 depends_on:
   - TASK-603
 created: 2026-12-01
@@ -43,3 +42,5 @@ Out of scope: `next`, `run` and the MCP `list` tool.
 - 2026-12-01T14:48:04Z plan-loop cold-read → to-approve
 - 2026-12-01T14:48:19Z plan-loop: renumbered from TASK-JPQ67H
 - 2026-12-01T16:29:12Z plan-loop: changed title, description, acceptance criteria
+- 2026-12-01T16:29:40Z human: changed owner
+- 2026-12-01T16:29:40Z human to-approve → todo
