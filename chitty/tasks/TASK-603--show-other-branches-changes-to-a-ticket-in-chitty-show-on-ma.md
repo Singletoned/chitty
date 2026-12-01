@@ -39,6 +39,12 @@ Out of scope: `chitty list` (TASK-10165); which copy `show`, `next` and `run` ch
 
 Build a lazy main-only index from branch diffs and batched blobs, expose filtered changes in both show front ends, and cover branch histories with example and property tests. Verify the new tests fail before implementation, then format and run make check.
 
+## Notes
+
+### 2026-12-01T17:45:44Z golden-white-heron
+
+Decided: parse changed copies only when their ticket is requested -> retain batched blob indexing but defer parsing, because showing one ticket must not fail on an unrelated malformed ticket (existing authoritative-children regression). The new example tests failed before implementation with missing changed_on and branch_changes and absent text lines.
+
 ## History
 
 - 2026-11-23T08:22:18Z plucky-umber-wren → todo
@@ -69,3 +75,4 @@ Build a lazy main-only index from branch diffs and batched blobs, expose filtere
 - 2026-12-01T16:33:57Z human to-approve → todo
 - 2026-12-01T17:40:55Z golden-white-heron todo → doing
 - 2026-12-01T17:43:11Z golden-white-heron: wrote the plan
+- 2026-12-01T17:45:44Z golden-white-heron: changed notes
