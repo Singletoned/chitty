@@ -24,7 +24,7 @@ Out of scope: changes to locking, `chitty run`, `chitty show`, or clearing `bloc
 
 ## Plan
 
-Shorten both lock instructions as requested in review, preserve stale-lock guidance, then format and run checks.
+Apply the shorter wording requested by review to both role guides, preserve stale-lock guidance, format and run checks.
 
 ## Notes
 
@@ -68,3 +68,4 @@ Shortened both lock instructions per review, preserving stale-lock and genuine b
 - 2026-12-01T21:40:40Z calm-zinc-adder doing → review
 - 2026-12-01T21:44:18Z calm-fawn-zander: changed notes
 - 2026-12-01T21:44:18Z calm-fawn-zander review → doing
+- 2026-12-01T21:47:40Z calm-ebony-adder: wrote the plan
