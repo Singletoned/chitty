@@ -30,6 +30,12 @@ No property test: this wires an existing pure function, already covered by `test
 
 Add focused CLI and MCP show tests and verify they fail first, then expose the existing dependency marker through the store and both show front ends. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+### 2026-12-01T15:20:49Z honest-ochre-falcon
+
+Before the fix, the three focused tests failed: the text line and JSON field were missing. The MCP assertion is reached after the CLI assertion.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -53,3 +59,4 @@ Add focused CLI and MCP show tests and verify they fail first, then expose the e
 - 2026-12-01T14:51:48Z human to-approve → todo
 - 2026-12-01T15:18:01Z honest-ochre-falcon todo → doing
 - 2026-12-01T15:20:12Z honest-ochre-falcon: wrote the plan
+- 2026-12-01T15:20:49Z honest-ochre-falcon: changed notes
