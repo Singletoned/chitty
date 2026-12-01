@@ -35,6 +35,12 @@ No property test: these are a few fixed failure paths around subprocesses, each 
 
 Add failing reporter coverage for agent and setup failures, then thread run context through ticket error paths and attach the appropriate log tail. Update runner documentation, run formatting and checks, and hand off for review.
 
+## Notes
+
+### 2026-12-01T16:28:33Z calm-white-dormouse
+
+The three new reporter tests failed against the unfixed runner: no report file was created for agent or setup errors.
+
 ## History
 
 - 2026-11-27T08:48:56Z mellow-amber-wren → backlog
@@ -64,3 +70,4 @@ Add failing reporter coverage for agent and setup failures, then thread run cont
 - 2026-12-01T16:25:10Z human to-approve → todo
 - 2026-12-01T16:25:46Z calm-white-dormouse todo → doing
 - 2026-12-01T16:28:00Z calm-white-dormouse: wrote the plan
+- 2026-12-01T16:28:33Z calm-white-dormouse: changed notes
