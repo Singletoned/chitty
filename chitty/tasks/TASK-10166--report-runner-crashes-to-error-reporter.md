@@ -1,6 +1,6 @@
 ---
 title: Report runner crashes to `error_reporter`
-status: todo
+status: doing
 labels:
   - epic:TASK-10153
 priority: next
@@ -46,3 +46,4 @@ No property test: one fixed code path, tested by example.
 - 2026-12-01T14:55:03Z plan-loop: renumbered from TASK-ATB5NA
 - 2026-12-01T16:24:21Z human: changed owner
 - 2026-12-01T16:24:21Z human to-approve → todo
+- 2026-12-01T18:21:22Z zesty-umber-raven todo → doing
