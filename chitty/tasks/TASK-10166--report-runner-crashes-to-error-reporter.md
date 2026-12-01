@@ -1,6 +1,6 @@
 ---
 title: Report runner crashes to `error_reporter`
-status: doing
+status: review
 labels:
   - epic:TASK-10153
 priority: next
@@ -63,3 +63,4 @@ Unexpected runner exceptions are reported with their traceback and re-raised; in
 - 2026-12-01T18:21:22Z zesty-umber-raven todo → doing
 - 2026-12-01T18:23:47Z zesty-umber-raven: wrote the plan
 - 2026-12-01T18:26:37Z zesty-umber-raven: changed notes, summary
+- 2026-12-01T18:28:40Z zesty-umber-raven doing → review
