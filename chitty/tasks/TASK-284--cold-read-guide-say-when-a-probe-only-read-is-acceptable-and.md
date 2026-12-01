@@ -1,6 +1,6 @@
 ---
 title: "Cold-read guide: say when a probe-only read is acceptable and give readers the mutant list"
-status: planning
+status: dropped
 owner: plan-loop
 created: 2026-11-11
 ---
@@ -21,6 +21,13 @@ Suggestion origin: echonomicon
 
 Split 2026-11-11 into TASK-298 (implementing reads), TASK-299 (mutants in the cold-read guide) and TASK-300 (repeated `--replace-in-description`).
 
+## Summary
+
+Nothing is left to do on this ticket, so it should be archived rather than planned.
+On 2026-11-11 it was split into three tickets: implementing reads (`TASK-298`), mutants in the cold-read guide (`TASK-299`) and repeated `--replace-in-description` (`TASK-300`). All three are `done`.
+Later, "Make cold reads a read-only scan" (`TASK-336`, done) deliberately reversed the first two. Cold reads no longer implement, and the mutant list is gone.
+The third part is in the code: `--replace-in-description` is repeatable and applied in order (`src/chitty/cli.py`).
+
 ## History
 
 - 2026-11-11T16:08:27Z vivid-yellowhammer → backlog
@@ -29,3 +36,5 @@ Split 2026-11-11 into TASK-298 (implementing reads), TASK-299 (mutants in the co
 - 2026-12-01T16:40:38Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T22:32:03Z plan-loop: changed owner
 - 2026-12-01T22:32:03Z plan-loop to-plan → planning
+- 2026-12-01T22:48:36Z human: changed summary
+- 2026-12-01T22:48:36Z human planning → dropped
