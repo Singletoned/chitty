@@ -45,7 +45,7 @@ Update tests that assert where `init` places a line, and the stale comment in `t
 
 ## Plan
 
-Define the shared setting groups, parse complete TOML entries and attached comments into sortable blocks, preserve surrounding tables, and apply the layout at the end of upgrades. Add property and fresh-init coverage, adjust existing placement assertions, then format and run checks.
+Extend the layout property to cover CRLF inputs, demonstrate the failure, then recognize CRLF section headers and verify formatting and checks.
 
 ## Notes
 
@@ -103,3 +103,4 @@ Standardized fresh and upgraded configuration settings, preserving TOML entries,
 - 2026-12-01T17:18:21Z golden-quartz-otter doing → review
 - 2026-12-01T17:24:17Z jolly-indigo-newt: changed acceptance criteria, notes
 - 2026-12-01T17:24:17Z jolly-indigo-newt review → doing
+- 2026-12-01T17:27:32Z jolly-fawn-eel: wrote the plan
