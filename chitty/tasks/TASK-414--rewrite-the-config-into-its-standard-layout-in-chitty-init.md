@@ -1,7 +1,8 @@
 ---
 title: Rewrite the config into its standard layout in `chitty init`
-status: to-plan
+status: planning
 priority: first
+owner: plan-loop
 created: 2026-11-19
 ---
 
@@ -14,3 +15,5 @@ Today `chitty init` adds each missing setting as one block at the end of the Chi
 - 2026-11-19T10:01:39Z quick-ginger-lapwing → backlog
 - 2026-11-30T21:38:22Z sunny-bronze-yellowhammer: changed priority
 - 2026-12-01T14:20:02Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-01T14:22:14Z plan-loop: changed owner
+- 2026-12-01T14:22:14Z plan-loop to-plan → planning
