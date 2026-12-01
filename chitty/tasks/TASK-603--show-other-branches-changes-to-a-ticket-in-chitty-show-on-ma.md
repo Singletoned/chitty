@@ -1,6 +1,6 @@
 ---
 title: Show other branches' changes to a ticket in `chitty show` on `main`
-status: review
+status: done
 labels:
   - epic:TASK-376
 priority: next
@@ -49,6 +49,13 @@ Decided: parse changed copies only when their ticket is requested -> retain batc
 
 Decided: property example count -> examples(50), which runs 10 under make check, because the repository requires profile-scaled Hypothesis counts. Full check exposed two existing JSON comparisons needing the new field and the example-count convention; adjusted those tests.
 
+### 2026-12-01T17:59:42Z intrepid-indigo-heron
+
+Reviewed: implementation and complete diff inspected.
+1: pass - `make check` passes the text, JSON/MCP and off-main tests; on merge base those tests fail respectively with missing lines, missing `changed_on`, and missing `branch_changes`.
+2: pass - `make check` passes the history property; on merge base the property fails with missing `branch_changes`.
+3: pass - `make check` passes: 1506 tests, including the three specified regression files.
+
 ## Summary
 
 Show unmerged branch ticket changes on main in text, JSON and MCP, using a cached batched Git index. Added history property, remote twin, unusual path and worktree tests; make check passes (1506 tests). Example tests failed before the implementation.
@@ -87,3 +94,5 @@ Show unmerged branch ticket changes on main in text, JSON and MCP, using a cache
 - 2026-12-01T17:48:59Z golden-white-heron: changed notes
 - 2026-12-01T17:51:46Z golden-white-heron: changed summary; ticked acceptance criteria
 - 2026-12-01T17:53:52Z golden-white-heron doing → review
+- 2026-12-01T17:59:42Z intrepid-indigo-heron: changed notes
+- 2026-12-01T17:59:42Z intrepid-indigo-heron review → done
