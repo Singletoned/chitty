@@ -1,10 +1,12 @@
 ---
 title: Keep slow tests out of `make check` with a `slow` marker
-status: to-approve
+status: planning
 labels:
   - epic:TASK-10152
 priority: next
 owner: plan-loop
+depends_on:
+  - TASK-10167
 created: 2026-11-22
 ---
 
@@ -34,6 +36,10 @@ No new test: build configuration, checked by the commands in the criteria.
 - [ ] `make check` passes and its `pytest` summary reports as many `deselected` as criterion 1 lists; `make check INCLUDE_SLOW_TESTS=1` passes with no `deselected`; `make check INCLUDE_SLOW_TESTS=yes` exits non-zero with a message naming `INCLUDE_SLOW_TESTS` and runs no tests. Record the wall time of the first two in a note
 - [ ] A temporary test file (deleted afterwards) with a test decorated `@pytest.mark.slwo` makes `uv run pytest <that file>` exit non-zero naming `slwo`; `git grep -n 'make check' .github scripts/release.sh scripts/check_linux.sh` shows `INCLUDE_SLOW_TESTS=1` on every line that runs it
 
+## Notes
+
+Person, 2026-12-01: a 3 s threshold or a time budget is arbitrary; choose tests by utility against time (`TASK-10167`) and keep basic coverage of every area in `make check` (not necessarily one test per file). Rewrite the selection rule once that view exists; the marker, `INCLUDE_SLOW_TESTS` and gate wiring stand.
+
 ## History
 
 - 2026-11-22T17:16:36Z plucky-umber-wren → backlog
@@ -51,3 +57,5 @@ No new test: build configuration, checked by the commands in the criteria.
 - 2026-12-01T14:41:34Z plan-loop: changed description
 - 2026-12-01T14:41:34Z plan-loop cold-read → planning
 - 2026-12-01T14:42:18Z plan-loop planning → to-approve
+- 2026-12-01T15:09:47Z plan-loop: changed dependencies, notes
+- 2026-12-01T15:09:47Z plan-loop to-approve → planning
