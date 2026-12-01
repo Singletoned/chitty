@@ -1,6 +1,6 @@
 ---
 title: Plain `chitty list` output when piped, for agents
-status: todo
+status: doing
 labels:
   - cli
   - epic:TASK-10150
@@ -64,3 +64,4 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 - 2026-12-01T18:23:31Z plan-loop: changed description
 - 2026-12-01T20:02:54Z human: changed owner
 - 2026-12-01T20:02:54Z human to-approve → todo
+- 2026-12-01T22:13:27Z witty-fawn-dormouse todo → doing
