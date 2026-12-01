@@ -197,12 +197,16 @@ class TestStore(StoreTestCase):
 
         with self.assertRaisesRegex(
             ChittyError,
-            "test-agent cannot review this task: wrote the plan, moved the task to review",
-        ):
+            "test-agent cannot review this task: wrote the plan, moved the task to review;",
+        ) as refusal:
             self.repo.edit(
                 stored.id,
                 Edit(status="done", note="Reviewed: looks good\n1: pass - looks good"),
             )
+        message = str(refusal.exception)
+        for phrase in ("subagent", "self-check", "different session"):
+            self.assertIn(phrase, message)
+        self.assertNotIn("leave the review to another agent", message)
 
         completed = self.repo.edit(
             stored.id,

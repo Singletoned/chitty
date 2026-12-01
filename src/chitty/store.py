@@ -2075,7 +2075,8 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
         if work and not edit.override_review_independence:
             raise ChittyError(
                 f"{reviewer} cannot review this task: {', '.join(work)}; "
-                "leave the review to another agent"
+                "a subagent counts as its parent session, so treat this review as a self-check "
+                "and leave the ticket in review for a different session"
             )
     if (
         previous_status == "blocked"
