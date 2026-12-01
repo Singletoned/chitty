@@ -1,9 +1,8 @@
 ---
 title: "Separate-reviewer refusal: say a subagent review is a self-check"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-283
-owner: plan-loop
 created: 2026-11-06
 ---
 
@@ -39,3 +38,5 @@ Property test: none; the change is fixed message text.
 - 2026-12-01T20:13:14Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T20:13:27Z plan-loop cold-read → planning
 - 2026-12-01T20:13:39Z plan-loop planning → to-approve
+- 2026-12-01T21:58:57Z human: changed owner
+- 2026-12-01T21:58:57Z human to-approve → todo
