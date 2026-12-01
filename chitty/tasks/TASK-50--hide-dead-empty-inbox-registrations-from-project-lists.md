@@ -37,6 +37,10 @@ Add an isolated property test for listing and filesystem immutability, plus deli
 
 Before the fix, the new property failed for one gone owner with no other entries: registered_projects returned project-00 instead of an empty list.
 
+## Summary
+
+Dead empty registrations are omitted from project listings without modifying inbox files; direct name delivery and resolution still work. Added isolated property and regression coverage. The property failed before the fix; make check passes.
+
 ## History
 
 - 2026-10-28 → backlog
@@ -55,3 +59,4 @@ Before the fix, the new property failed for one gone owner with no other entries
 - 2026-12-01T22:56:42Z kind-teal-toad todo → doing
 - 2026-12-01T22:59:11Z kind-teal-toad: wrote the plan
 - 2026-12-01T22:59:36Z kind-teal-toad: changed notes
+- 2026-12-01T23:02:18Z kind-teal-toad: changed summary
