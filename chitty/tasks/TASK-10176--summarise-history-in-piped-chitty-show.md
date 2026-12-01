@@ -1,6 +1,6 @@
 ---
 title: Summarise History in piped `chitty show`
-status: review
+status: done
 labels:
   - cli
   - epic:TASK-10150
@@ -41,6 +41,15 @@ Out of scope: shortening Notes (TASK-69 handles note bloat at the source) and te
 
 Add a history-aware formatting option and select it from terminal detection or --history; cover generated section preservation and CLI modes, then run formatting and checks.
 
+## Notes
+
+### 2026-12-01T22:53:30Z brisk-umber-zander
+
+Reviewed: Implementation and complete diff inspected; make check passed (1530 tests).
+1: pass - test_summary_replaces_only_history passes in make check; running it on merge-base with the new test fails with TypeError: _format() got an unexpected keyword argument 'full_history'.
+2: pass - test_piped_show_summarises_history_unless_asked passes in make check; running it on merge-base with the new test fails with No such option '--history'.
+3: pass - regression test test_add_and_show passes in make check.
+
 ## Summary
 
 Piped show summarises History; --history and terminal output retain it in full. Added property and CLI coverage, including absent History. Both new acceptance tests fail against the original CLI and pass with the change; make check passes (1530 tests).
@@ -59,3 +68,5 @@ Piped show summarises History; --history and terminal output retain it in full. 
 - 2026-12-01T22:36:23Z friendly-violet-toad: wrote the plan
 - 2026-12-01T22:44:06Z friendly-violet-toad: changed summary; ticked acceptance criteria
 - 2026-12-01T22:46:27Z friendly-violet-toad doing → review
+- 2026-12-01T22:53:30Z brisk-umber-zander: changed notes
+- 2026-12-01T22:53:30Z brisk-umber-zander review → done
