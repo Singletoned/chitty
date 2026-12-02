@@ -1,8 +1,9 @@
 ---
 title: Add `chitty edit --question TEXT` and `--answer N TEXT`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-621
+owner: plan-loop
 depends_on:
   - TASK-629
 created: 2026-11-23
@@ -16,3 +17,5 @@ created: 2026-11-23
 
 - 2026-11-23T10:40:15Z witty-russet-gannet → backlog
 - 2026-12-01T16:41:56Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T22:52:36Z plan-loop: changed owner
+- 2026-12-02T22:52:36Z plan-loop to-plan → planning
