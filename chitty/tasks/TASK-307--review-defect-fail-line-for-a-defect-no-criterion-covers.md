@@ -25,6 +25,10 @@ Edits with `skip_verdicts=True` (runner-made) still skip the gate.
 - [ ] Extend `tests/test_cli.py::TestReviewStatus::test_review_verdict_allows_a_failed_review_and_requires_a_failure`: the refusal for `1: pass - good` also contains `defect: fail - <reason>`, and `chitty edit 1 -s doing --note` with `1: pass - good` and `defect: fail - bad` lines moves the ticket to `doing`.
 - [ ] A reviewer reading `src/chitty/roles/review.md` finds, in the bullet listing the per-criterion lines, an instruction to add a `defect: fail - <reason>` line for a demonstrated defect no criterion covers.
 
+## Plan
+
+Add the specified property and CLI regression tests and verify they fail first; recognize valid defect failure lines alongside criterion verdicts, update the refusal and review guide, then format and run checks.
+
 ## History
 
 - 2026-11-12T21:43:31Z kind-yellow-vole → backlog
@@ -44,3 +48,4 @@ Edits with `skip_verdicts=True` (runner-made) still skip the gate.
 - 2026-12-02T11:05:00Z human: changed owner
 - 2026-12-02T11:05:00Z human to-approve → todo
 - 2026-12-02T12:23:33Z able-hazel-kestrel todo → doing
+- 2026-12-02T12:25:57Z able-hazel-kestrel: wrote the plan
