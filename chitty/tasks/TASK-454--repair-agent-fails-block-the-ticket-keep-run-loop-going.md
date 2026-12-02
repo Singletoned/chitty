@@ -1,6 +1,6 @@
 ---
 title: "Repair agent fails: block the ticket, keep `run --loop` going"
-status: doing
+status: review
 labels:
   - epic:TASK-10149
 created: 2026-11-19
@@ -75,3 +75,4 @@ Repair failures now block the ticket on its branch, record the agent HEAD, workt
 - 2026-12-02T13:37:06Z eager-ochre-newt: changed notes
 - 2026-12-02T13:41:06Z eager-ochre-newt: changed notes
 - 2026-12-02T13:43:21Z eager-ochre-newt: changed summary
+- 2026-12-02T13:45:28Z eager-ochre-newt doing → review
