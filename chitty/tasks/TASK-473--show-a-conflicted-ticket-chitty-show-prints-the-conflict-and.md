@@ -26,10 +26,10 @@ Migration: in `tests/test_show_authoritative_children.py` `ShowAuthoritativeChil
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_show_conflict.py` `ShowConflict.test_diverged_text` (fixtures from `SourceCopyErrorChecks` in `tests/test_source_copy_errors.py`) fails before the change: after `setup_diverged`, `show TASK-1` exits 0 and prints `title: original`, the `conflict:` line with summary and hint, `changes on origin/task-1:` with a diff holding `+title: branch`, then `changes on task-1:` with `+title: local`. Regression test: `ShowConflict.test_writes_still_refused` (`edit TASK-1 --note x` after `setup_diverged` exits 1 with `has diverged refs`)
-- [ ] New test `ShowConflict.test_changed_both_json_and_mcp` fails before the change: with the remote-only changed-on-both fixture of `TestSourceCopyErrors.test_changed_both`, CLI `show TASK-1 --json` and MCP `show` give equal `conflict`, `conflict_hint` and `conflict_changes`, with refs `origin/task-1` then `main` and diffs holding `+title: branch` and `+title: main`
-- [ ] A Hypothesis property test `ShowConflict.test_show_matches_list` (examples scaled with `tests.examples`, as in `tests/test_property_listing_conflicts.py`): for 1 to 4 tickets, each drawn as plain, changed on both with only a local branch (expected: no conflict), changed on both with only a remote branch, or diverged (all refs share history), `show <id> --json` exits 0 for every ticket; it has `conflict` exactly when `list --json` does, with the same text; and its `conflict_changes` refs are exactly the refs named in that text
-- [ ] `make check` passes, with only the conflict case of `ShowAuthoritativeChildren.test_changed_on_both_candidate` migrated as the Description says. Regression tests: `tests/test_source_copy_errors.py`, `tests/test_property_listing_conflicts.py`, `tests/test_show_branch_changes.py`, `tests/test_reference_isolation.py`
+- [x] New test `tests/test_show_conflict.py` `ShowConflict.test_diverged_text` (fixtures from `SourceCopyErrorChecks` in `tests/test_source_copy_errors.py`) fails before the change: after `setup_diverged`, `show TASK-1` exits 0 and prints `title: original`, the `conflict:` line with summary and hint, `changes on origin/task-1:` with a diff holding `+title: branch`, then `changes on task-1:` with `+title: local`. Regression test: `ShowConflict.test_writes_still_refused` (`edit TASK-1 --note x` after `setup_diverged` exits 1 with `has diverged refs`)
+- [x] New test `ShowConflict.test_changed_both_json_and_mcp` fails before the change: with the remote-only changed-on-both fixture of `TestSourceCopyErrors.test_changed_both`, CLI `show TASK-1 --json` and MCP `show` give equal `conflict`, `conflict_hint` and `conflict_changes`, with refs `origin/task-1` then `main` and diffs holding `+title: branch` and `+title: main`
+- [x] A Hypothesis property test `ShowConflict.test_show_matches_list` (examples scaled with `tests.examples`, as in `tests/test_property_listing_conflicts.py`): for 1 to 4 tickets, each drawn as plain, changed on both with only a local branch (expected: no conflict), changed on both with only a remote branch, or diverged (all refs share history), `show <id> --json` exits 0 for every ticket; it has `conflict` exactly when `list --json` does, with the same text; and its `conflict_changes` refs are exactly the refs named in that text
+- [x] `make check` passes, with only the conflict case of `ShowAuthoritativeChildren.test_changed_on_both_candidate` migrated as the Description says. Regression tests: `tests/test_source_copy_errors.py`, `tests/test_property_listing_conflicts.py`, `tests/test_show_branch_changes.py`, `tests/test_reference_isolation.py`
 
 ## Plan
 
@@ -40,6 +40,10 @@ Expose structured source-conflict refs and hints, use the existing list fallback
 ### 2026-12-02T14:23:13Z honest-zinc-stoat
 
 Failing-first: test_diverged_text and test_changed_both_json_and_mcp both failed before the fix because show exited 1; the write refusal regression passed.
+
+## Summary
+
+Show now displays the list fallback and per-ref ticket diffs for source conflicts in text, JSON and MCP. Writes still refuse conflicts; unrelated histories fail clearly. Added example, property and no-common-history coverage. make check passed.
 
 ## History
 
@@ -60,3 +64,4 @@ Failing-first: test_diverged_text and test_changed_both_json_and_mcp both failed
 - 2026-12-02T14:16:42Z honest-zinc-stoat todo → doing
 - 2026-12-02T14:20:44Z honest-zinc-stoat: wrote the plan
 - 2026-12-02T14:23:13Z honest-zinc-stoat: changed notes
+- 2026-12-02T14:25:47Z honest-zinc-stoat: changed summary; ticked acceptance criteria
