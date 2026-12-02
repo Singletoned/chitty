@@ -1,6 +1,6 @@
 ---
 title: Stale write after a branch retitle leaves two files for one ID
-status: doing
+status: review
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -73,3 +73,4 @@ Reconcile the checkout filename before stale-allowed saves, preserving selected 
 - 2026-12-02T15:01:48Z lively-ebony-eel: changed notes
 - 2026-12-02T15:02:34Z lively-ebony-eel: changed notes
 - 2026-12-02T15:07:17Z lively-ebony-eel: changed notes, summary
+- 2026-12-02T15:09:31Z lively-ebony-eel doing → review
