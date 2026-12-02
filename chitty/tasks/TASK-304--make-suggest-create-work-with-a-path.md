@@ -34,6 +34,12 @@ Out of scope: `resolve_project` and `--withdraw` with a path, the MCP `suggest` 
 
 Validate path targets before loading configuration; register unconfigured directories using the resolved init-derived name when create is enabled. Add property and integration tests, verify they fail before the fix, then run formatting and checks.
 
+## Notes
+
+### 2026-12-02T01:21:11Z witty-pearl-marten
+
+Before the fix, all four new tests fail: unconfigured paths are rejected and the missing-config error lacks the create hint.
+
 ## History
 
 - 2026-11-12T21:43:28Z kind-yellow-vole → backlog
@@ -56,3 +62,4 @@ Validate path targets before loading configuration; register unconfigured direct
 - 2026-12-01T22:59:27Z human to-approve → todo
 - 2026-12-02T01:18:25Z witty-pearl-marten todo → doing
 - 2026-12-02T01:20:36Z witty-pearl-marten: wrote the plan
+- 2026-12-02T01:21:11Z witty-pearl-marten: changed notes
