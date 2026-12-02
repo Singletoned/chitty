@@ -1,6 +1,6 @@
 ---
 title: Label emoji in `chitty list`, and 🙋 only as a label
-status: review
+status: done
 labels:
   - quick-win
 created: 2026-11-11
@@ -54,6 +54,13 @@ Add and property-test deterministic label summaries, integrate them into termina
 
 The owner-marker regression test failed before the fix: the untestable owner displayed 🙋 instead of 👤.
 
+### 2026-12-02T00:32:39Z mellow-yellow-toad
+
+Reviewed: complete diff inspected; make check passed (1542 tests).
+1: pass - TestLabelSummary passes; in a temporary merge-base worktree the test could not import the missing baseline symbols, and with the new model fault-injected to omit glyphs, pytest failed for labels=['bug'] ('' != '🐞').
+2: pass - TestListAlignment::test_list_shows_label_glyphs passes, including JSON; with the new test and model applied to the merge base, pytest failed at the expected line-ending assertion.
+3: pass - TestListUntestable::test_untestable_owner_shows_owned_marker passes; on the merge base pytest failed because the line contained 🙋 rather than 👤.
+
 ## Summary
 
 Terminal lists summarise common labels and epic membership with glyphs; other labels remain sorted text. Untestable owners use the normal owned marker. JSON and piped labels remain unchanged. Added property and list regression tests and updated marker documentation. make check passed; the owner-marker regression failed before the fix.
@@ -91,3 +98,5 @@ Terminal lists summarise common labels and epic membership with glyphs; other la
 - 2026-12-02T00:21:45Z upbeat-indigo-raven: changed notes
 - 2026-12-02T00:24:53Z upbeat-indigo-raven: changed summary
 - 2026-12-02T00:26:55Z upbeat-indigo-raven doing → review
+- 2026-12-02T00:32:39Z mellow-yellow-toad: changed notes
+- 2026-12-02T00:32:39Z mellow-yellow-toad review → done
