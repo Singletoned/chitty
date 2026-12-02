@@ -7,10 +7,10 @@ from unittest import mock
 from click.testing import CliRunner
 
 from chitty.cli import cli
-from chitty.config import inbox_path, load_repo_config, register_project
+from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.inbox import list_waiting, pull, suggest
-from chitty.store import Repo
+from chitty.store import Repo, _default_project, init_repo
 from tests.support import RepoTestCase
 
 
@@ -185,6 +185,44 @@ class TestInbox(RepoTestCase):
         repo = Repo(self.root, load_repo_config(self.root))
         self.assertEqual(pull(repo), ["TASK-1"])
         self.assertEqual(repo.find(repo.resolve("TASK-1")).task.section("Description"), expected)
+
+    def test_create_with_path_is_pulled_after_init(self):
+        directory = self.tmp / "new-project"
+        directory.mkdir()
+        subprocess.run(["git", "init", "-q", str(directory)], check=True)
+        suggest(str(directory), "A suggestion", None, True, self.root)
+        init_repo(directory, False, None)
+        repo = Repo(directory, load_repo_config(directory))
+        ids = pull(repo)
+        self.assertEqual(len(ids), 1)
+        self.assertEqual(repo.find(repo.resolve(ids[0])).task.frontmatter.title, "A suggestion")
+
+    def test_create_with_dot_uses_directory_name(self):
+        directory = self.tmp / "new-project"
+        directory.mkdir()
+        previous = Path.cwd()
+        try:
+            os.chdir(directory)
+            path = suggest(".", "Title", None, True, self.root)
+        finally:
+            os.chdir(previous)
+        self.assertEqual(path.parent, inbox_path(_default_project(directory.name)))
+
+    def test_path_errors_without_config_or_directory(self):
+        directory = self.tmp / "new-project"
+        directory.mkdir()
+        file = self.tmp / "file"
+        file.write_text("file")
+        with self.assertRaisesRegex(ChittyError, "no Chitty configuration in .*; use --create"):
+            suggest(str(directory), "Title", None, False, self.root)
+        for target in (self.tmp / "missing", file):
+            for create in (False, True):
+                with (
+                    self.subTest(target=target, create=create),
+                    self.assertRaisesRegex(ChittyError, "is not a directory"),
+                ):
+                    suggest(str(target), "Title", None, create, self.root)
+        self.assertEqual(registered_projects(), [])
 
     def test_create_writes_atomic_suggestion_with_origin(self):
         path = suggest("open-source", "Improve docs", "Explain setup.", True, self.root)

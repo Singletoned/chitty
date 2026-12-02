@@ -13,11 +13,12 @@ from uuid import uuid4
 
 import yaml
 
-from chitty.config import check_project_owner, inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import check_project_owner, config_source, inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import new_task, render_scalar
 from chitty.store import BACKLOG_DESCRIPTION, Change, Edit, Repo
+from chitty.store import _default_project as _default_project  # pyright: ignore[reportPrivateUsage]
 
 
 def suggest(
@@ -49,10 +50,17 @@ def suggest(
         raise ChittyError("suggestion Description does not round-trip through task storage")
     if _is_project_path(project):
         target = Path(project).expanduser()
-        config = load_repo_config(target)
-        if not config.project:
-            raise ChittyError(f"{target} has no project name")
-        project = config.project
+        if not target.is_dir():
+            raise ChittyError(f"{target} is not a directory")
+        if config_source(target) is None:
+            if not create:
+                raise ChittyError(f"no Chitty configuration in {target}; use --create")
+            project = _default_project(target.resolve().name)
+        else:
+            config = load_repo_config(target)
+            if not config.project:
+                raise ChittyError(f"{target} has no project name")
+            project = config.project
         register_project(project, target)
     elif not inbox_path(project).is_dir():
         if not create:
