@@ -12,8 +12,9 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - Pass text containing backticks or apostrophes through a file option such as `--description-file`, using
   `-` and a quoted heredoc (`<<'EOF'`) for stdin.
 - Work on one ticket per session. Start with `chitty show <ID>`.
-- Stay inside the ticket's worktree (temp dirs for tests and reading other
-  branches via Git or `chitty` are fine).
+- Change files only in the ticket's worktree, your own extra worktrees, or temp
+  dirs; remove extra worktrees before handoff. Never change the main checkout or
+  another agent's worktree. Reading other branches via Git or `chitty` is fine.
 - Keep the design simple and ship a clean working version. Prefer boundary
   validation to defensive error handling — loud early failures are cheap to fix
   later, while defensive branches add complexity to maintain.
