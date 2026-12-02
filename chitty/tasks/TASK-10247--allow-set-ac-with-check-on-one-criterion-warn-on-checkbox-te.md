@@ -9,7 +9,7 @@ created: 2026-12-02
 
 ## Description
 
-Rewording a criterion and ticking it in one edit is a normal step, for example when closing a human ticket. Today `chitty edit HUMAN-6 --set-ac 1 "..." --check 1` fails with "criterion 1 is given to both --set-ac and --check". An agent in another project worked round it with `--set-ac 1 "[x] text"`. Chitty stored `- [ ] [x] text`, a literal checkbox inside the text, silently, and a third edit was needed to fix it.
+`chitty edit X --set-ac 1 "..." --check 1` fails with "criterion 1 is given to both --set-ac and --check", though rewording and ticking a criterion at once is normal. An agent worked round it with `--set-ac 1 "[x] text"`, and Chitty silently stored `- [ ] [x] text`.
 
 Changes:
 
@@ -52,3 +52,4 @@ Suggestion origin: circuitry
 - 2026-12-02T20:57:35Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T20:57:35Z plan-loop cold-read → planning
 - 2026-12-02T20:57:38Z plan-loop planning → to-approve
+- 2026-12-02T20:57:46Z plan-loop: changed description
