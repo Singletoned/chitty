@@ -1,11 +1,12 @@
 import subprocess
 
-from tests.test_cli import CliTestCase
+import pytest
+
+from tests.conftest import CliRepo
 
 
-class TestCommitEmptyPaths(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class CommitEmptyPathsRepo(CliRepo):
+    def set_up(self) -> None:
         config = self.root / "chitty.toml"
         config.write_text(
             config.read_text()
@@ -24,38 +25,51 @@ class TestCommitEmptyPaths(CliTestCase):
         )
         return result.stdout
 
-    def test_deleting_archive_does_not_repair_unrelated_ticket(self):
-        self.run_cli("add", "Archived", "-d", "x")
-        self.run_cli("add", "Dependent", "-d", "x")
-        archived = self.root / "chitty/tasks/TASK-1--archived.md"
-        other = self.root / "chitty/tasks/TASK-2--dependent.md"
-        self.run_cli("edit", "1", "-s", "review")
-        self.run_cli(
-            "edit",
-            "1",
-            "-s",
-            "done",
-            "--note",
-            "Reviewed: ready.",
-            "--override-review-independence",
-        )
-        content = other.read_text().replace("created:", "depends_on: [task-1]\ncreated:")
-        other.write_text(content)
-        self.git("add", str(other.relative_to(self.root)))
-        self.git("commit", "--quiet", "-m", "write lower-case dependency")
-        original = other.read_bytes()
 
-        self.run_cli("archive", "1")
+@pytest.fixture
+def empty_paths(cli: CliRepo) -> CommitEmptyPathsRepo:
+    case = CommitEmptyPathsRepo(cli.tmp, cli.root, cli.config_home)
+    case.set_up()
+    return case
 
-        assert not archived.exists()
-        assert other.read_bytes() == original
-        assert self.git("status", "--porcelain") == ""
 
-    def test_fix_without_paths_still_repairs_lowercase_reference(self):
-        self.run_cli("add", "First", "-d", "x")
-        self.run_cli("add", "Second", "-d", "x")
-        path = self.root / "chitty/tasks/TASK-2--second.md"
-        path.write_text(path.read_text().replace("created:", "depends_on: [task-1]\ncreated:"))
-        self.run_cli("fix")
-        assert "TASK-1" in path.read_text()
-        assert "task-1" not in path.read_text()
+def test_deleting_archive_does_not_repair_unrelated_ticket(
+    empty_paths: CommitEmptyPathsRepo,
+):
+    empty_paths.run("add", "Archived", "-d", "x")
+    empty_paths.run("add", "Dependent", "-d", "x")
+    archived = empty_paths.root / "chitty/tasks/TASK-1--archived.md"
+    other = empty_paths.root / "chitty/tasks/TASK-2--dependent.md"
+    empty_paths.run("edit", "1", "-s", "review")
+    empty_paths.run(
+        "edit",
+        "1",
+        "-s",
+        "done",
+        "--note",
+        "Reviewed: ready.",
+        "--override-review-independence",
+    )
+    content = other.read_text().replace("created:", "depends_on: [task-1]\ncreated:")
+    other.write_text(content)
+    empty_paths.git("add", str(other.relative_to(empty_paths.root)))
+    empty_paths.git("commit", "--quiet", "-m", "write lower-case dependency")
+    original = other.read_bytes()
+
+    empty_paths.run("archive", "1")
+
+    assert not archived.exists()
+    assert other.read_bytes() == original
+    assert empty_paths.git("status", "--porcelain") == ""
+
+
+def test_fix_without_paths_still_repairs_lowercase_reference(
+    empty_paths: CommitEmptyPathsRepo,
+):
+    empty_paths.run("add", "First", "-d", "x")
+    empty_paths.run("add", "Second", "-d", "x")
+    path = empty_paths.root / "chitty/tasks/TASK-2--second.md"
+    path.write_text(path.read_text().replace("created:", "depends_on: [task-1]\ncreated:"))
+    empty_paths.run("fix")
+    assert "TASK-1" in path.read_text()
+    assert "task-1" not in path.read_text()
