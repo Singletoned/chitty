@@ -110,12 +110,16 @@ def whoami() -> str:
     return actor()
 
 
-@_tool("inbox", "List waiting suggestions, or import all of them with pull=true.")
-def inbox(pull: bool = False, project: str | None = None) -> list[dict[str, object]] | list[str]:
+@_tool("inbox", "List waiting suggestions, or import them with pull=true; ids selects suggestions.")
+def inbox(
+    pull: bool = False, project: str | None = None, ids: list[str] | None = None
+) -> list[dict[str, object]] | list[str]:
+    if ids is not None and not pull:
+        raise ChittyError("ids requires pull=true")
     if pull and project is not None:
         raise ChittyError("pull cannot be combined with project")
     if pull:
-        return pull_suggestions(_repo())
+        return pull_suggestions(_repo(), ids or ())
     return list_waiting(project if project is not None else _repo())
 
 

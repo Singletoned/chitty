@@ -30,6 +30,15 @@ class TestMcp(CliTestCase):
         with self.assertRaisesRegex(ToolError, "pull cannot be combined with project"):
             call("inbox", project="external", pull=True)
 
+    def test_inbox_pull_with_ids(self):
+        self.run_cli("init")
+        first = call("suggest", project=self.root.name, title="First").split("  ")[0]
+        second = call("suggest", project=self.root.name, title="Second").split("  ")[0]
+        with self.assertRaises(ToolError):
+            call("inbox", ids=[second])
+        self.assertEqual(call("inbox", pull=True, ids=[first]), ["TASK-1"])
+        self.assertEqual([item["id"] for item in call("inbox")], [second])
+
     def test_suggest_withdraw(self):
         self.run_cli("init")
         sent = call("suggest", project=self.root.name, title="Waiting")

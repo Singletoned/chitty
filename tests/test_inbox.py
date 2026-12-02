@@ -183,7 +183,7 @@ class TestInbox(RepoTestCase):
         )
         (self.root / "chitty.toml").write_text(config)
         repo = Repo(self.root, load_repo_config(self.root))
-        self.assertEqual(pull(repo), ["TASK-1"])
+        self.assertEqual(pull(repo, ()), ["TASK-1"])
         self.assertEqual(repo.find(repo.resolve("TASK-1")).task.section("Description"), expected)
 
     def test_create_with_path_is_pulled_after_init(self):
@@ -193,7 +193,7 @@ class TestInbox(RepoTestCase):
         suggest(str(directory), "A suggestion", None, True, self.root)
         init_repo(directory, False, None)
         repo = Repo(directory, load_repo_config(directory))
-        ids = pull(repo)
+        ids = pull(repo, ())
         self.assertEqual(len(ids), 1)
         self.assertEqual(repo.find(repo.resolve(ids[0])).task.frontmatter.title, "A suggestion")
 
@@ -247,7 +247,7 @@ class TestInbox(RepoTestCase):
         (self.root / "chitty.toml").write_text(config)
 
         repo = Repo(self.root, load_repo_config(self.root))
-        self.assertEqual(pull(repo), ["TASK-1"])
+        self.assertEqual(pull(repo, ()), ["TASK-1"])
         self.assertFalse(path.exists())
         self.assertTrue((self.root / "chitty/tasks/TASK-1--inbox-task.md").exists())
 
@@ -261,7 +261,7 @@ class TestInbox(RepoTestCase):
         (self.root / "chitty.toml").write_text(config)
 
         repo = Repo(self.root, load_repo_config(self.root))
-        ids = pull(repo)
+        ids = pull(repo, ())
 
         self.assertEqual(ids, ["TASK-1"])
         self.assertFalse(path.exists())
@@ -285,7 +285,7 @@ class TestInbox(RepoTestCase):
         configured = repo.config
 
         with self.assertRaisesRegex(ChittyError, "invalid suggestion frontmatter"):
-            pull(repo)
+            pull(repo, ())
 
         self.assertTrue(path.exists())
         self.assertFalse(path.with_suffix(".processing").exists())
@@ -306,7 +306,7 @@ class TestInbox(RepoTestCase):
             mock.patch.object(repo, "add", side_effect=ChittyError("write failed")),
             self.assertRaisesRegex(ChittyError, "write failed"),
         ):
-            pull(repo)
+            pull(repo, ())
 
         self.assertTrue(path.exists())
         self.assertFalse(path.with_suffix(".processing").exists())
@@ -326,7 +326,7 @@ class TestInbox(RepoTestCase):
             mock.patch.object(repo, "edit", side_effect=ChittyError("write failed")),
             self.assertRaisesRegex(ChittyError, "write failed"),
         ):
-            pull(repo)
+            pull(repo, ())
 
         self.assertTrue(path.exists())
         self.assertEqual(list((self.root / "chitty" / "tasks").glob("*.md")), [])
@@ -356,7 +356,7 @@ class TestInbox(RepoTestCase):
             mock.patch.object(Path, "unlink", fail_second_cleanup),
             self.assertRaisesRegex(OSError, "cleanup failed"),
         ):
-            pull(repo)
+            pull(repo, ())
 
         self.assertEqual(len(list((self.root / "chitty/tasks").glob("*.md"))), 2)
 
