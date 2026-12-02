@@ -124,6 +124,35 @@ class TestRunContinue(CliTestCase):
         self.assertEqual(seen[1][-1], "-c")
         self.assertIn("Continue working only on Chitty ticket " + ticket, seen[1][2])
 
+    def test_stall_without_commits_stops_and_leaves_todo(self):
+        ticket = self.ticket()
+        fake = self.bindir / "fake-agent"
+        fake.write_text(
+            f"#!{sys.executable}\nimport sys\nfrom pathlib import Path\n"
+            f"with Path({str(self.invocations)!r}).open('a') as stream:\n"
+            "    stream.write(repr(sys.argv[1:]) + '\\n')\n"
+        )
+        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+
+        result = self.run_cli("run", "--ticket", ticket, exit_code=1)
+        self.assertEqual(len(self.invocations_seen()), 6)
+        self.assertIn(
+            f"agent failed before committing anything; {ticket} left at todo", result.stderr
+        )
+        self.assertIn("with no new work committed", result.stderr)
+        shown = self.json("show", ticket)
+        self.assertEqual(shown["status"], "todo")
+        self.assertNotIn("Runner error", str(shown["notes"]))
+        branch_ticket = subprocess.run(
+            ["git", "show", f"{ticket.lower()}:chitty/tasks/{ticket}--continue-ticket.md"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        self.assertIn("status: todo", branch_ticket)
+        self.assertNotIn("Runner error", branch_ticket)
+
     def test_unchanged_ticket_is_continued_five_times_then_fails(self):
         ticket = self.ticket()
         self.write_fake(NO_CHANGE)

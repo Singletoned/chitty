@@ -68,7 +68,7 @@ class TestRunClaimsOnBranch(CliTestCase):
 
     def test_new_branch_claims_before_agent(self):
         main = self.git("rev-parse", "main").strip()
-        self.run_cli("run")
+        self.run_cli("run", exit_code=1)
         self.assertEqual(self.git("rev-parse", "main").strip(), main)
         rel = self.ticket(self.root).relative_to(self.root)
         self.assertIn("status: todo", self.git("show", f"main:{rel}"))
@@ -89,7 +89,7 @@ class TestRunClaimsOnBranch(CliTestCase):
         )
         previous = self.git("rev-parse", "task-1").strip()
         main = self.git("rev-parse", "main").strip()
-        self.run_cli("run")
+        self.run_cli("run", exit_code=1)
         self.assertEqual(self.git("rev-parse", "main").strip(), main)
         claim = (self.logs / "head").read_text().strip()
         self.assertEqual(self.git("rev-parse", f"{claim}^").strip(), previous)

@@ -160,6 +160,10 @@ class AgentSessionFailed(ChittyError):
     """An agent session exited unsuccessfully."""
 
 
+class AgentStalled(ChittyError):
+    """A work agent left its ticket unchanged after continuing."""
+
+
 class AgentStartFailed(ChittyError):
     """An agent failed without committing work."""
 
@@ -799,7 +803,7 @@ def _run_ticket_with_log(
                 "error" if repairing else old_status,
                 log,
             )
-        except AgentSessionFailed as error:
+        except (AgentSessionFailed, AgentStalled) as error:
             if run_git(worktree, "rev-parse", "HEAD").strip() != head:
                 raise
             repo = Repo(worktree, main_repo.config)
@@ -964,7 +968,8 @@ def _agent_sessions(
                 "only committed changes are visible to `chitty run`"
             )
             output = completed.stdout.decode(errors="replace") if completed.stdout else ""
-            raise ChittyError(stalled_agent_message(first_line, seconds, completed.returncode, output))
+            error_type = AgentStalled if action.mode == "work" else ChittyError
+            raise error_type(stalled_agent_message(first_line, seconds, completed.returncode, output))
         continuations += 1
         command = _agent_command(
             main_repo, action, agent, worktree=worktree, mode=action.mode, continuation=True
