@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `a`–`i`
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -68,3 +68,4 @@ Converted assertions in the requested test files, retaining test classes and exc
 - 2026-12-02T15:17:19Z quick-fawn-jay todo → doing
 - 2026-12-02T15:19:39Z quick-fawn-jay: wrote the plan
 - 2026-12-02T15:22:38Z quick-fawn-jay: changed summary
+- 2026-12-02T15:24:53Z quick-fawn-jay doing → review
