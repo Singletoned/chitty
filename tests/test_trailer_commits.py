@@ -1,5 +1,6 @@
 import subprocess
-from pathlib import PurePosixPath
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 import pytest
 from hypothesis import given
@@ -8,7 +9,7 @@ from hypothesis import strategies as st
 from chitty.errors import ChittyError
 from chitty.git import TRAILER_LOG_OPTIONS, TrailerCommit, parse_trailer_log, trailer_commits
 from chitty.ids import TaskId
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 sha = st.text(alphabet="0123456789abcdef", min_size=40, max_size=40)
 subject = st.text(alphabet=st.characters(blacklist_categories=("C",)), max_size=20).filter(
@@ -47,67 +48,86 @@ def render(commits, junk):
     )
 
 
-class GitTrailerTests(RepoTestCase):
-    def git(self, *args, input=None):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, input=input, capture_output=True, check=True
-        ).stdout
+def run_git(root: Path, *args, input=None):
+    return subprocess.run(
+        ["git", *args], cwd=root, input=input, capture_output=True, check=True
+    ).stdout
 
-    def setUp(self):
-        super().setUp()
-        self.git("init")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.com")
-        (self.root / "src").mkdir()
-        (self.root / "src/a.py").write_text("a")
-        (self.root / "src/b\rc.py").write_text("b")
-        self.git("add", "src")
-        self.git("commit", "-m", "Add ü", "-m", "Task: TASK-1\nTask: TASK-2")
-        first = self.git("rev-parse", "HEAD").decode().strip()
-        path = 'chitty/tasks/TASK-1 ü "q".md'
-        (self.root / path).parent.mkdir(parents=True)
-        (self.root / path).write_text("ticket")
-        self.git("add", path)
-        self.git("commit", "-m", "Ticket")
-        second = self.git("rev-parse", "HEAD").decode().strip()
-        self.git("commit", "--allow-empty", "-m", "chitty: edit TASK-1")
-        third = self.git("rev-parse", "HEAD").decode().strip()
-        self.expected = [
-            TrailerCommit(third, "chitty: edit TASK-1", (), ()),
-            TrailerCommit(second, "Ticket", (), (PurePosixPath(path),)),
-            TrailerCommit(
-                first,
-                "Add ü",
-                (TaskId.parse("TASK-1"), TaskId.parse("TASK-2")),
-                (PurePosixPath("src/a.py"), PurePosixPath("src/b\rc.py")),
-            ),
-        ]
 
-    def test_log(self):
-        assert self.git("log", "main", *TRAILER_LOG_OPTIONS) == render(self.expected, []).encode()
-        assert trailer_commits(self.root, "main") == self.expected
+@dataclass
+class Trailers:
+    root: Path
+    expected: list[TrailerCommit]
 
-    def test_config(self):
-        for key, value in [
-            ("log.showSignature", "true"),
-            ("i18n.logOutputEncoding", "ISO-8859-1"),
-            ("log.showRoot", "false"),
-        ]:
-            self.git("config", key, value)
-        assert trailer_commits(self.root, "main") == self.expected
 
-    def test_invalid_utf8(self):
-        blob = self.git("hash-object", "-w", "--stdin", input=b"data").strip()
-        tree = self.git("mktree", input=b"100644 blob " + blob + b"\tbad\xff\n").strip().decode()
-        commit = self.git("commit-tree", tree, "-p", "main", "-m", "bad").strip().decode()
-        with pytest.raises(ChittyError):
-            trailer_commits(self.root, commit)
+@pytest.fixture
+def trailers(repo: RepoDirs) -> Trailers:
+    root = repo.root
+    run_git(root, "init")
+    run_git(root, "config", "user.name", "Test")
+    run_git(root, "config", "user.email", "test@example.com")
+    (root / "src").mkdir()
+    (root / "src/a.py").write_text("a")
+    (root / "src/b\rc.py").write_text("b")
+    run_git(root, "add", "src")
+    run_git(root, "commit", "-m", "Add ü", "-m", "Task: TASK-1\nTask: TASK-2")
+    first = run_git(root, "rev-parse", "HEAD").decode().strip()
+    path = 'chitty/tasks/TASK-1 ü "q".md'
+    (root / path).parent.mkdir(parents=True)
+    (root / path).write_text("ticket")
+    run_git(root, "add", path)
+    run_git(root, "commit", "-m", "Ticket")
+    second = run_git(root, "rev-parse", "HEAD").decode().strip()
+    run_git(root, "commit", "--allow-empty", "-m", "chitty: edit TASK-1")
+    third = run_git(root, "rev-parse", "HEAD").decode().strip()
+    expected = [
+        TrailerCommit(third, "chitty: edit TASK-1", (), ()),
+        TrailerCommit(second, "Ticket", (), (PurePosixPath(path),)),
+        TrailerCommit(
+            first,
+            "Add ü",
+            (TaskId.parse("TASK-1"), TaskId.parse("TASK-2")),
+            (PurePosixPath("src/a.py"), PurePosixPath("src/b\rc.py")),
+        ),
+    ]
+    return Trailers(root, expected)
 
-    def test_unknown_ref(self):
-        with pytest.raises(ChittyError) as caught:
-            trailer_commits(self.root, "nope")
-        assert "git log" in str(caught.value)
-        assert str(self.root) in str(caught.value)
+
+def test_log(trailers: Trailers):
+    assert (
+        run_git(trailers.root, "log", "main", *TRAILER_LOG_OPTIONS)
+        == render(trailers.expected, []).encode()
+    )
+    assert trailer_commits(trailers.root, "main") == trailers.expected
+
+
+def test_config(trailers: Trailers):
+    for key, value in [
+        ("log.showSignature", "true"),
+        ("i18n.logOutputEncoding", "ISO-8859-1"),
+        ("log.showRoot", "false"),
+    ]:
+        run_git(trailers.root, "config", key, value)
+    assert trailer_commits(trailers.root, "main") == trailers.expected
+
+
+def test_invalid_utf8(trailers: Trailers):
+    blob = run_git(trailers.root, "hash-object", "-w", "--stdin", input=b"data").strip()
+    tree = (
+        run_git(trailers.root, "mktree", input=b"100644 blob " + blob + b"\tbad\xff\n")
+        .strip()
+        .decode()
+    )
+    commit = run_git(trailers.root, "commit-tree", tree, "-p", "main", "-m", "bad").strip().decode()
+    with pytest.raises(ChittyError):
+        trailer_commits(trailers.root, commit)
+
+
+def test_unknown_ref(trailers: Trailers):
+    with pytest.raises(ChittyError) as caught:
+        trailer_commits(trailers.root, "nope")
+    assert "git log" in str(caught.value)
+    assert str(trailers.root) in str(caught.value)
 
 
 @given(

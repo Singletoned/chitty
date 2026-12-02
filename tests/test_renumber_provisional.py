@@ -16,9 +16,9 @@ from chitty.ids import TaskId
 from chitty.model import RENUMBERABLE_STATUSES, STATUSES
 from chitty.store import Repo
 from tests import examples
-from tests.support import CONFIG, RepoTestCase
+from tests.conftest import RepoDirs
+from tests.support import CONFIG, commit_all, git, init_git
 from tests.test_cli import CliTestCase
-from tests.test_source_copy_errors import SourceCopyErrorChecks
 
 
 def build_provisional_repo(root: Path, provisional: int) -> None:
@@ -63,165 +63,161 @@ def build_split_repo(
     return branch_ids, before
 
 
-class TestRenumberOutsideGit(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        self.old = self.root / "chitty/tasks/TASK-AAAAAA--alpha.md"
-        self.old.parent.mkdir(parents=True)
-        self.old.write_text(
-            "---\ntitle: Alpha\nstatus: todo\ncreated: 2026-01-01\n"
-            "provisional: true\n---\n\n## Description\n\nFixture.\n"
+@pytest.fixture
+def outside(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
+    old = repo.root / "chitty/tasks/TASK-AAAAAA--alpha.md"
+    old.parent.mkdir(parents=True)
+    old.write_text(
+        "---\ntitle: Alpha\nstatus: todo\ncreated: 2026-01-01\n"
+        "provisional: true\n---\n\n## Description\n\nFixture.\n"
+    )
+    monkeypatch.setenv("CHITTY_ACTOR", "tester")
+    return old
+
+
+def test_without_autocommit(repo: RepoDirs, outside: Path):
+    changes = Repo.open(repo.root).renumber_provisional().changes
+    assert [str(change.task.id) for change in changes] == ["TASK-1"]
+    assert (outside.parent / "TASK-1--alpha.md").is_file()
+    assert not outside.exists()
+    assert not (repo.root / ".git").exists()
+
+
+def test_autocommit_requires_git_without_changes(repo: RepoDirs, outside: Path):
+    root = repo.root
+    config = root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    before = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    with pytest.raises(ChittyError) as caught:
+        Repo.open(root).renumber_provisional()
+    assert "requires" in str(caught.value)
+    assert "to be in a Git work tree" in str(caught.value)
+    assert before == {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    assert not (root / ".git").exists()
+
+
+def prepare_fixture(root: Path) -> None:
+    init_git(root)
+
+    def put(name, title, extra="", body="Fixture."):
+        path = root / "chitty" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n"
+            f"{extra}---\n\n## Description\n\n{body}\n"
         )
-        patcher = mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"})
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
-    def test_without_autocommit(self):
-        changes = Repo.open(self.root).renumber_provisional().changes
-        assert [str(change.task.id) for change in changes] == ["TASK-1"]
-        assert (self.old.parent / "TASK-1--alpha.md").is_file()
-        assert not self.old.exists()
-        assert not (self.root / ".git").exists()
-
-    def test_autocommit_requires_git_without_changes(self):
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        before = {
-            p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()
-        }
-        with pytest.raises(ChittyError) as caught:
-            Repo.open(self.root).renumber_provisional()
-        assert "requires" in str(caught.value)
-        assert "to be in a Git work tree" in str(caught.value)
-        assert before == {
-            p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()
-        }
-        assert not (self.root / ".git").exists()
+    put("tasks/archive/TASK-AAAAAA--alpha.md", "Alpha", "provisional: true\n")
+    put("tasks/TASK-BAAAAA--beta.md", "Beta", "provisional: true\ndepends_on: [TASK-AAAAAA]\n")
+    put(
+        "tasks/TASK-3--after-task-aaaaaa.md",
+        "After TASK-AAAAAA",
+        "depends_on: [TASK-BAAAAA]\n",
+        "TASK-AAAAAA TASK-BAAAAA TASK-4\n\n## History\n\n"
+        "- 2026-01-01T00:00:00Z tester: TASK-AAAAAA",
+    )
+    put("human/HUMAN-1--old-name.md", "Human one")
+    commit_all(root)
 
 
-class TestPrepareRenumbering(RepoTestCase):
-    git = SourceCopyErrorChecks.git
-    init_git = SourceCopyErrorChecks.init_git
-    commit = SourceCopyErrorChecks.commit
+def test_prepare(repo: RepoDirs):
+    root = repo.root
+    prepare_fixture(root)
+    before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+    store = Repo.open(root)
+    mapping, writable, _, _ = store._plan_provisional_renumbering(None)
+    assert {str(k): str(v) for k, v in mapping.items()} == {
+        "TASK-AAAAAA": "TASK-5",
+        "TASK-BAAAAA": "TASK-6",
+    }
+    with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}):
+        result = store._prepare_renumbering(mapping, writable)
+    assert len(result) == 3
+    entries = {str(old.id): (old, task, path) for old, task, path in result}
+    assert set(entries) == {"TASK-AAAAAA", "TASK-BAAAAA", "TASK-3"}
+    for old_id, expected in [
+        ("TASK-AAAAAA", "tasks/archive/TASK-5--alpha.md"),
+        ("TASK-BAAAAA", "tasks/TASK-6--beta.md"),
+        ("TASK-3", "tasks/TASK-3--after-task-5.md"),
+    ]:
+        old, task, path = entries[old_id]
+        assert path == root / "chitty" / expected
+        if old_id != "TASK-3":
+            assert task.frontmatter.provisional is None
+            assert task.frontmatter.moved_from == old_id
+            history = task.section("History") or ""
+            assert history.rstrip().splitlines()[-1].endswith(f"renumbered from {old_id}")
+    assert entries["TASK-BAAAAA"][1].frontmatter.depends_on == ["TASK-5"]
+    old, task, _ = entries["TASK-3"]
+    assert task.frontmatter.depends_on == ["TASK-6"]
+    assert "TASK-5 TASK-6 TASK-4" in (task.section("Description") or "")
+    assert task.section("History") == old.task.section("History")
+    assert before == {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
 
-    def fixture(self):
-        self.init_git()
 
-        def put(name, title, extra="", body="Fixture."):
-            path = self.root / "chitty" / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n"
-                f"{extra}---\n\n## Description\n\n{body}\n"
-            )
+def test_failed_commit_restores_transaction(repo: RepoDirs):
+    root = repo.root
+    prepare_fixture(root)
+    config = root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    commit_all(root)
+    hook = root / ".git/hooks/pre-commit"
+    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.chmod(0o755)
 
-        put("tasks/archive/TASK-AAAAAA--alpha.md", "Alpha", "provisional: true\n")
-        put("tasks/TASK-BAAAAA--beta.md", "Beta", "provisional: true\ndepends_on: [TASK-AAAAAA]\n")
-        put(
-            "tasks/TASK-3--after-task-aaaaaa.md",
-            "After TASK-AAAAAA",
-            "depends_on: [TASK-BAAAAA]\n",
-            "TASK-AAAAAA TASK-BAAAAA TASK-4\n\n## History\n\n"
-            "- 2026-01-01T00:00:00Z tester: TASK-AAAAAA",
+    def snapshot():
+        files = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+        return (
+            files,
+            git(root, "rev-parse", "HEAD"),
+            git(root, "ls-files", "-s"),
+            git(root, "status", "--porcelain"),
         )
-        put("human/HUMAN-1--old-name.md", "Human one")
-        self.commit()
 
-    def test_prepare(self):
-        self.fixture()
-        before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-        repo = Repo.open(self.root)
-        mapping, writable, _, _ = repo._plan_provisional_renumbering(None)
-        assert {str(k): str(v) for k, v in mapping.items()} == {
-            "TASK-AAAAAA": "TASK-5",
-            "TASK-BAAAAA": "TASK-6",
-        }
-        with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}):
-            result = repo._prepare_renumbering(mapping, writable)
-        assert len(result) == 3
-        entries = {str(old.id): (old, task, path) for old, task, path in result}
-        assert set(entries) == {"TASK-AAAAAA", "TASK-BAAAAA", "TASK-3"}
-        for old_id, expected in [
-            ("TASK-AAAAAA", "tasks/archive/TASK-5--alpha.md"),
-            ("TASK-BAAAAA", "tasks/TASK-6--beta.md"),
-            ("TASK-3", "tasks/TASK-3--after-task-5.md"),
-        ]:
-            old, task, path = entries[old_id]
-            assert path == self.root / "chitty" / expected
-            if old_id != "TASK-3":
-                assert task.frontmatter.provisional is None
-                assert task.frontmatter.moved_from == old_id
-                history = task.section("History") or ""
-                assert history.rstrip().splitlines()[-1].endswith(f"renumbered from {old_id}")
-        assert entries["TASK-BAAAAA"][1].frontmatter.depends_on == ["TASK-5"]
-        old, task, _ = entries["TASK-3"]
-        assert task.frontmatter.depends_on == ["TASK-6"]
-        assert "TASK-5 TASK-6 TASK-4" in (task.section("Description") or "")
-        assert task.section("History") == old.task.section("History")
-        assert before == {
-            p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
-        }
+    before = snapshot()
+    with (
+        mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
+        pytest.raises(ChittyError, match="autocommit failed"),
+    ):
+        Repo.open(root).renumber_provisional()
+    assert snapshot() == before
 
-    def test_failed_commit_restores_transaction(self):
-        self.fixture()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        self.commit()
-        hook = self.root / ".git/hooks/pre-commit"
-        hook.write_text("#!/bin/sh\nexit 1\n")
-        hook.chmod(0o755)
 
-        def snapshot():
-            files = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-            return (
-                files,
-                self.git("rev-parse", "HEAD"),
-                self.git("ls-files", "-s"),
-                self.git("status", "--porcelain"),
-            )
-
-        before = snapshot()
-        with (
-            mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
-            pytest.raises(ChittyError, match="autocommit failed"),
-        ):
-            Repo.open(self.root).renumber_provisional()
-        assert snapshot() == before
-
-    def test_transaction(self):
-        self.fixture()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        self.commit()
-        repo = Repo.open(self.root)
-        human = self.root / "chitty/human/HUMAN-1--old-name.md"
-        human_before = human.read_bytes()
-        mapping, writable, _, _ = repo._plan_provisional_renumbering(None)
-        with (
-            mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
-            mock.patch("chitty.store.datetime") as clock,
-        ):
-            clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
-            prepared = repo._prepare_renumbering(mapping, writable)
-            count = int(self.git("rev-list", "--count", "HEAD"))
-            changes = repo.renumber_provisional().changes
-        assert {str(c.task.id) for c in changes} == {"TASK-5", "TASK-6"}
-        assert int(self.git("rev-list", "--count", "HEAD")) == count + 1
-        message = self.git("show", "-s", "--format=%B", "HEAD")
-        for task_id in ("TASK-3", "TASK-5", "TASK-6"):
-            assert f"Task: {task_id}" in message
-        names = self.git("show", "--name-status", "--format=", "--no-renames", "HEAD")
-        for old, task, path in prepared:
-            assert not old.path.exists()
-            assert path.read_text() == task.render()
-            assert f"D\t{old.path.relative_to(self.root)}" in names
-            assert f"A\t{path.relative_to(self.root)}" in names
-        assert human.read_bytes() == human_before
-        head = self.git("rev-parse", "HEAD")
-        before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-        assert repo.renumber_provisional().changes == ()
-        assert self.git("rev-parse", "HEAD") == head
-        assert before == {p: p.read_bytes() for p in before}
+def test_transaction(repo: RepoDirs):
+    root = repo.root
+    prepare_fixture(root)
+    config = root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    commit_all(root)
+    store = Repo.open(root)
+    human = root / "chitty/human/HUMAN-1--old-name.md"
+    human_before = human.read_bytes()
+    mapping, writable, _, _ = store._plan_provisional_renumbering(None)
+    with (
+        mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
+        mock.patch("chitty.store.datetime") as clock,
+    ):
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+        prepared = store._prepare_renumbering(mapping, writable)
+        count = int(git(root, "rev-list", "--count", "HEAD"))
+        changes = store.renumber_provisional().changes
+    assert {str(c.task.id) for c in changes} == {"TASK-5", "TASK-6"}
+    assert int(git(root, "rev-list", "--count", "HEAD")) == count + 1
+    message = git(root, "show", "-s", "--format=%B", "HEAD")
+    for task_id in ("TASK-3", "TASK-5", "TASK-6"):
+        assert f"Task: {task_id}" in message
+    names = git(root, "show", "--name-status", "--format=", "--no-renames", "HEAD")
+    for old, task, path in prepared:
+        assert not old.path.exists()
+        assert path.read_text() == task.render()
+        assert f"D\t{old.path.relative_to(root)}" in names
+        assert f"A\t{path.relative_to(root)}" in names
+    assert human.read_bytes() == human_before
+    head = git(root, "rev-parse", "HEAD")
+    before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+    assert store.renumber_provisional().changes == ()
+    assert git(root, "rev-parse", "HEAD") == head
+    assert before == {p: p.read_bytes() for p in before}
 
 
 class TestCliProvisionalRenumbering(CliTestCase):
