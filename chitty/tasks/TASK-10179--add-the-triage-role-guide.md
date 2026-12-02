@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: review
+status: done
 labels:
   - untestable
   - epic:TASK-10153
@@ -83,6 +83,13 @@ Escalated to human review: failed review 3 times. A human should decide how to p
 
 Unblocked: three reviews each asked for slightly shorter wording. The review guide now asks for shorter wording only once per ticket (eb2790a9e); the current wording is acceptable, so review only for real defects.
 
+### 2026-12-02T11:39:01Z nimble-khaki-falcon
+
+Reviewed: The guide meets the requested instructions; the earlier wording findings are resolved and further shortening is not grounds for failure.
+1: pass - The triage guide covers shared causes, search and notes, ticket routing, ticket-only changes and handling errors after saving.
+2: pass - `.venv/bin/chitty guide triage` prints the guide; the diff adds `triage` to `ROLE_NAMES`, not `TICKETS_ROLE_NAMES`.
+3: pass - The complete diff changes no other guide; `make check` passed (1563 tests, 871 subtests).
+
 ## Summary
 
 Failed review 3 times: Review failed (work): The guide can be shorter while retaining the requested instructions. The earlier reviews also requested concision; their wording has been applied, but further shortening is possible:
@@ -111,3 +118,5 @@ Failed review 3 times: Review failed (work): The guide can be shorter while reta
 - 2026-12-02T02:49:44Z lively-coral-crane review → blocked
 - 2026-12-02T11:21:18Z human: changed owner, notes
 - 2026-12-02T11:21:18Z human blocked → review
+- 2026-12-02T11:39:01Z nimble-khaki-falcon: changed notes
+- 2026-12-02T11:39:01Z nimble-khaki-falcon review → done
