@@ -25,6 +25,12 @@ Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473
 
 Add a focused listing regression on a ticket branch based on the original commit and verify it fails. Extract the conflict fallback helper using the full main ref, then run formatting and checks and hand off for review.
 
+## Notes
+
+### 2026-12-02T11:06:50Z intrepid-yellow-wren
+
+Regression test failed before the fix: listing returned original rather than main on task-2.
+
 ## History
 
 - 2026-12-01T23:52:19Z plan-loop → planning
@@ -37,3 +43,4 @@ Add a focused listing regression on a ticket branch based on the original commit
 - 2026-12-02T11:03:42Z human to-approve → todo
 - 2026-12-02T11:03:45Z intrepid-yellow-wren todo → doing
 - 2026-12-02T11:06:30Z intrepid-yellow-wren: wrote the plan
+- 2026-12-02T11:06:50Z intrepid-yellow-wren: changed notes
