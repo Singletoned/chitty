@@ -35,6 +35,16 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 
 Record the collection baseline, run the requested converter and formatter, restore the problematic property test and excluded files, then fix remaining conversions and type errors. Verify assertion search, collection count and make check before committing and handing off.
 
+## Notes
+
+### 2026-12-02T16:01:48Z eager-khaki-quail
+
+The requested converter reported parse errors for the two expected excluded files; restored the display-path property test before manually converting its assertions.
+
+## Summary
+
+Converted in-scope test assertions to pytest style, retaining classes and excluded files. The assertion search is clean, collection remains 1593 tests, and make check passes (1593 passed).
+
 ## History
 
 - 2026-12-02T14:21:45Z plan-loop → cold-read
@@ -45,3 +55,4 @@ Record the collection baseline, run the requested converter and formatter, resto
 - 2026-12-02T15:09:38Z human to-approve → todo
 - 2026-12-02T15:56:16Z eager-khaki-quail todo → doing
 - 2026-12-02T15:58:50Z eager-khaki-quail: wrote the plan
+- 2026-12-02T16:01:48Z eager-khaki-quail: changed notes, summary
