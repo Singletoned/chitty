@@ -1,6 +1,6 @@
 ---
 title: "Review `defect: fail` line for a defect no criterion covers"
-status: review
+status: done
 labels:
   - epic:TASK-10148
 created: 2026-11-12
@@ -21,9 +21,9 @@ Edits with `skip_verdicts=True` (runner-made) still skip the gate.
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_check_edit.py::TestCheckEdit::test_defect_line_counts_as_a_review_failure` (Hypothesis), modelled on `test_done_review_requires_reviewed_note_and_all_pass_verdicts` in the same class: a `review` task with 1-5 criteria and no owner, reviewer `fresh-reviewer`, default `Edit`; the note always has exactly one `<number>: pass|fail - x` line per criterion (verdict varied), plus 0-3 extra lines drawn from valid `defect: fail - <reason>` and invalid shapes (`defect: fail - ` with blank reason, `Defect: fail - x`, `defect: pass - x`); target status varies over `doing`, `to-plan`, `done` (the note starts `Reviewed:` for `done`). `check_edit` accepts exactly when the target is `doing` or `to-plan` and some criterion line is `fail` or some extra line is valid, or the target is `done` and no criterion line is `fail` and no extra line is valid.
-- [ ] Extend `tests/test_cli.py::TestReviewStatus::test_review_verdict_allows_a_failed_review_and_requires_a_failure`: the refusal for `1: pass - good` also contains `defect: fail - <reason>`, and `chitty edit 1 -s doing --note` with `1: pass - good` and `defect: fail - bad` lines moves the ticket to `doing`.
-- [ ] A reviewer reading `src/chitty/roles/review.md` finds, in the bullet listing the per-criterion lines, an instruction to add a `defect: fail - <reason>` line for a demonstrated defect no criterion covers.
+- [x] Property test `tests/test_check_edit.py::TestCheckEdit::test_defect_line_counts_as_a_review_failure` (Hypothesis), modelled on `test_done_review_requires_reviewed_note_and_all_pass_verdicts` in the same class: a `review` task with 1-5 criteria and no owner, reviewer `fresh-reviewer`, default `Edit`; the note always has exactly one `<number>: pass|fail - x` line per criterion (verdict varied), plus 0-3 extra lines drawn from valid `defect: fail - <reason>` and invalid shapes (`defect: fail - ` with blank reason, `Defect: fail - x`, `defect: pass - x`); target status varies over `doing`, `to-plan`, `done` (the note starts `Reviewed:` for `done`). `check_edit` accepts exactly when the target is `doing` or `to-plan` and some criterion line is `fail` or some extra line is valid, or the target is `done` and no criterion line is `fail` and no extra line is valid.
+- [x] Extend `tests/test_cli.py::TestReviewStatus::test_review_verdict_allows_a_failed_review_and_requires_a_failure`: the refusal for `1: pass - good` also contains `defect: fail - <reason>`, and `chitty edit 1 -s doing --note` with `1: pass - good` and `defect: fail - bad` lines moves the ticket to `doing`.
+- [x] A reviewer reading `src/chitty/roles/review.md` finds, in the bullet listing the per-criterion lines, an instruction to add a `defect: fail - <reason>` line for a demonstrated defect no criterion covers.
 
 ## Plan
 
@@ -34,6 +34,13 @@ Add the specified property and CLI regression tests and verify they fail first; 
 ### 2026-12-02T12:26:28Z able-hazel-kestrel
 
 Before the fix, both targeted tests failed: the property exposed acceptance of done and refusal of doing with a valid defect line; the CLI refusal omitted the defect format.
+
+### 2026-12-02T12:36:58Z rosy-teal-quail
+
+Reviewed: implementation and complete diff checked; make check passed (1571 tests).
+1: pass - Property test passes in make check; on merge base with branch tests applied, pytest exposed acceptance of done and refusal of doing for a valid defect line.
+2: pass - CLI test passes in make check; on merge base with branch tests applied, pytest failed because the refusal omitted defect: fail - <reason>.
+3: pass - src/chitty/roles/review.md instructs reviewers to add the defect line for demonstrated defects outside the criteria.
 
 ## Summary
 
@@ -62,3 +69,5 @@ Review verdicts now recognize demonstrated uncovered defects, while still requir
 - 2026-12-02T12:26:28Z able-hazel-kestrel: changed notes
 - 2026-12-02T12:29:07Z able-hazel-kestrel: changed summary
 - 2026-12-02T12:31:12Z able-hazel-kestrel doing → review
+- 2026-12-02T12:36:58Z rosy-teal-quail: changed notes; ticked acceptance criteria
+- 2026-12-02T12:36:58Z rosy-teal-quail review → done
