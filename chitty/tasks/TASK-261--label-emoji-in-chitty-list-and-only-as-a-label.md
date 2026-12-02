@@ -1,6 +1,6 @@
 ---
 title: Label emoji in `chitty list`, and 🙋 only as a label
-status: doing
+status: review
 labels:
   - quick-win
 created: 2026-11-11
@@ -90,3 +90,4 @@ Terminal lists summarise common labels and epic membership with glyphs; other la
 - 2026-12-02T00:21:28Z upbeat-indigo-raven: wrote the plan
 - 2026-12-02T00:21:45Z upbeat-indigo-raven: changed notes
 - 2026-12-02T00:24:53Z upbeat-indigo-raven: changed summary
+- 2026-12-02T00:26:55Z upbeat-indigo-raven doing → review
