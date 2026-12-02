@@ -1,129 +1,142 @@
 import asyncio
-import os
 import re
 import subprocess
 from pathlib import Path
 
+import pytest
 from mcp_types import CallToolResult
 
 from chitty.mcp import create_server
+from tests.conftest import CliRepo
 from tests.test_cli import CliTestCase
 from tests.test_renumber_provisional import build_provisional_repo
 
 
-class SharedIdFixture(CliTestCase):
-    def make_shared_id(self):
-        tasks = self.root / "chitty/tasks"
-        for title in ("First", "Second"):
-            self.run_cli("add", title, "-d", "Description.")
-        self.run_cli("add", "Dependent", "-d", "Description.", "--depends-on", "1")
-        self.run_cli("add", "Child", "-d", "Description.")
-        child = tasks / "TASK-4--child.md"
-        child.write_text(child.read_text().replace("status: ", "depends_on: [TASK-1]\nstatus: ", 1))
-        # A merge left two files with `TASK-24`, and two tickets naming it.
-        (tasks / "TASK-1--first.md").rename(tasks / "TASK-24--first.md")
-        (tasks / "TASK-2--second.md").rename(tasks / "TASK-24--second.md")
-        for name, old, new in (
-            ("TASK-3--dependent.md", "- TASK-1\n", "- TASK-24\n"),
-            ("TASK-4--child.md", "depends_on: [TASK-1]\n", "depends_on: [TASK-24]\n"),
-        ):
-            path = tasks / name
-            text = path.read_text()
-            assert old in text
-            path.write_text(text.replace(old, new))
-        self.tasks = tasks
+def make_shared_id(cli: CliRepo) -> Path:
+    tasks = cli.root / "chitty/tasks"
+    for title in ("First", "Second"):
+        cli.run("add", title, "-d", "Description.")
+    cli.run("add", "Dependent", "-d", "Description.", "--depends-on", "1")
+    cli.run("add", "Child", "-d", "Description.")
+    child = tasks / "TASK-4--child.md"
+    child.write_text(child.read_text().replace("status: ", "depends_on: [TASK-1]\nstatus: ", 1))
+    # A merge left two files with `TASK-24`, and two tickets naming it.
+    (tasks / "TASK-1--first.md").rename(tasks / "TASK-24--first.md")
+    (tasks / "TASK-2--second.md").rename(tasks / "TASK-24--second.md")
+    for name, old, new in (
+        ("TASK-3--dependent.md", "- TASK-1\n", "- TASK-24\n"),
+        ("TASK-4--child.md", "depends_on: [TASK-1]\n", "depends_on: [TASK-24]\n"),
+    ):
+        path = tasks / name
+        text = path.read_text()
+        assert old in text
+        path.write_text(text.replace(old, new))
+    return tasks
 
 
-class TestRenumber(SharedIdFixture):
-    def setUp(self):
-        super().setUp()
-        self.make_shared_id()
+@pytest.fixture
+def tasks(cli: CliRepo) -> Path:
+    return make_shared_id(cli)
 
-    def snapshot(self) -> dict[Path, bytes]:
-        return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
 
-    def test_renumbers_only_that_file_and_lists_references(self):
-        assert "used by more than one file" in self.run_cli("check", exit_code=1).stdout
-        before = self.snapshot()
+def snapshot(root: Path) -> dict[Path, bytes]:
+    return {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
-        result = self.run_cli("renumber", "chitty/tasks/TASK-24--second.md")
 
-        renumbered = self.tasks / "TASK-25--second.md"
-        assert not (self.tasks / "TASK-24--second.md").exists()
-        assert "moved_from: TASK-24\n" in renumbered.read_text()
-        assert f"renumbered TASK-25 {renumbered}" in result.stdout
-        for name in ("TASK-24--first.md", "TASK-3--dependent.md", "TASK-4--child.md"):
-            path = self.tasks / name
-            assert path.read_bytes() == before[path], name
-        references = [line for line in result.stdout.splitlines() if line.startswith("check")]
-        assert references == [
-            f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
-            f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
-        ]
-        self.run_cli("check")
-        assert self.json("show", "25")["moved_from"] == "TASK-24"
+def run_git(root: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
-    def test_refuses_without_changing_anything(self):
-        before = self.snapshot()
-        cases = (
-            ("chitty.toml", "not a task file in a context"),
-            ("chitty/tasks/TASK-99--missing.md", "not a task file in a context"),
-        )
-        for path, message in cases:
-            with self.subTest(path):
-                assert message in self.run_cli("renumber", path, exit_code=1).stderr
-                assert self.snapshot() == before
 
-    def test_id_errors_leave_files_unchanged(self):
-        before = self.snapshot()
-        result = self.run_cli("renumber", "TASK-24", exit_code=1)
-        assert "TASK-24 is used by more than one file" in result.stderr
-        assert self.snapshot() == before
-        result = self.run_cli("renumber", "TASK-999", exit_code=1)
-        assert result.stderr.strip() == "Error: no task TASK-999"
-        assert self.snapshot() == before
+def test_renumbers_only_that_file_and_lists_references(cli: CliRepo, tasks: Path):
+    assert "used by more than one file" in cli.run("check", exit_code=1).stdout
+    before = snapshot(cli.root)
 
-    def test_accepts_an_archived_path_relative_to_the_working_directory(self):
-        archive = self.tasks / "archive"
-        archive.mkdir()
-        (self.tasks / "TASK-24--second.md").rename(archive / "TASK-24--second.md")
-        os.chdir(archive)
+    result = cli.run("renumber", "chitty/tasks/TASK-24--second.md")
 
-        self.run_cli("renumber", "TASK-24--second.md")
+    renumbered = tasks / "TASK-25--second.md"
+    assert not (tasks / "TASK-24--second.md").exists()
+    assert "moved_from: TASK-24\n" in renumbered.read_text()
+    assert f"renumbered TASK-25 {renumbered}" in result.stdout
+    for name in ("TASK-24--first.md", "TASK-3--dependent.md", "TASK-4--child.md"):
+        path = tasks / name
+        assert path.read_bytes() == before[path], name
+    references = [line for line in result.stdout.splitlines() if line.startswith("check")]
+    assert references == [
+        f"check reference to TASK-24 in TASK-3 {tasks / 'TASK-3--dependent.md'}",
+        f"check reference to TASK-24 in TASK-4 {tasks / 'TASK-4--child.md'}",
+    ]
+    cli.run("check")
+    assert cli.json("show", "25")["moved_from"] == "TASK-24"
 
-        assert "moved_from: TASK-24\n" in (archive / "TASK-25--second.md").read_text()
-        assert (self.tasks / "TASK-24--first.md").exists()
-        self.run_cli("check")
 
-    def test_mcp_tool_matches_the_cli_json(self):
-        result = asyncio.run(
-            create_server(Path.cwd()).call_tool(
-                "renumber", {"path": str(self.tasks / "TASK-24--second.md")}
-            )
-        )
-        assert isinstance(result, CallToolResult)
-        content = result.structured_content
-        assert content is not None
-        shown = self.json("show", "25")
-        shown.pop("running")
-        assert shown.pop("dependency_marker") is None
-        assert shown.pop("changed_on") == []
-        assert content["task"] == shown
-        assert [reference["id"] for reference in content["references"]] == ["TASK-3", "TASK-4"]
+def test_refuses_without_changing_anything(cli: CliRepo, tasks: Path, subtests: pytest.Subtests):
+    before = snapshot(cli.root)
+    cases = (
+        ("chitty.toml", "not a task file in a context"),
+        ("chitty/tasks/TASK-99--missing.md", "not a task file in a context"),
+    )
+    for path, message in cases:
+        with subtests.test(path):
+            assert message in cli.run("renumber", path, exit_code=1).stderr
+            assert snapshot(cli.root) == before
 
-    def test_json_lists_references(self):
-        data = self.json("renumber", str(self.tasks / "TASK-24--first.md"))
-        assert data["task"]["id"] == "TASK-25"
-        assert data["references"] == [
-            {"id": "TASK-3", "path": str(self.tasks / "TASK-3--dependent.md")},
-            {"id": "TASK-4", "path": str(self.tasks / "TASK-4--child.md")},
-        ]
 
-    def test_help(self):
-        help_text = self.run_cli("renumber", "--help").stdout
-        assert "TICKET (ID or path)" in help_text
-        assert "A unique ID is renumbered" in help_text
-        assert "its references are rewritten" in help_text
+@pytest.mark.usefixtures("tasks")
+def test_id_errors_leave_files_unchanged(cli: CliRepo):
+    before = snapshot(cli.root)
+    result = cli.run("renumber", "TASK-24", exit_code=1)
+    assert "TASK-24 is used by more than one file" in result.stderr
+    assert snapshot(cli.root) == before
+    result = cli.run("renumber", "TASK-999", exit_code=1)
+    assert result.stderr.strip() == "Error: no task TASK-999"
+    assert snapshot(cli.root) == before
+
+
+def test_accepts_an_archived_path_relative_to_the_working_directory(
+    cli: CliRepo, tasks: Path, monkeypatch: pytest.MonkeyPatch
+):
+    archive = tasks / "archive"
+    archive.mkdir()
+    (tasks / "TASK-24--second.md").rename(archive / "TASK-24--second.md")
+    monkeypatch.chdir(archive)
+
+    cli.run("renumber", "TASK-24--second.md")
+
+    assert "moved_from: TASK-24\n" in (archive / "TASK-25--second.md").read_text()
+    assert (tasks / "TASK-24--first.md").exists()
+    cli.run("check")
+
+
+def test_mcp_tool_matches_the_cli_json(cli: CliRepo, tasks: Path):
+    result = asyncio.run(
+        create_server(Path.cwd()).call_tool("renumber", {"path": str(tasks / "TASK-24--second.md")})
+    )
+    assert isinstance(result, CallToolResult)
+    content = result.structured_content
+    assert content is not None
+    shown = cli.json("show", "25")
+    shown.pop("running")
+    assert shown.pop("dependency_marker") is None
+    assert shown.pop("changed_on") == []
+    assert content["task"] == shown
+    assert [reference["id"] for reference in content["references"]] == ["TASK-3", "TASK-4"]
+
+
+def test_json_lists_references(cli: CliRepo, tasks: Path):
+    data = cli.json("renumber", str(tasks / "TASK-24--first.md"))
+    assert data["task"]["id"] == "TASK-25"
+    assert data["references"] == [
+        {"id": "TASK-3", "path": str(tasks / "TASK-3--dependent.md")},
+        {"id": "TASK-4", "path": str(tasks / "TASK-4--child.md")},
+    ]
+
+
+@pytest.mark.usefixtures("tasks")
+def test_help(cli: CliRepo):
+    help_text = cli.run("renumber", "--help").stdout
+    assert "TICKET (ID or path)" in help_text
+    assert "A unique ID is renumbered" in help_text
+    assert "its references are rewritten" in help_text
 
 
 class TestRenumberProvisionalId(CliTestCase):
@@ -165,85 +178,86 @@ class TestRenumberProvisionalId(CliTestCase):
         assert outcomes[0] == outcomes[2]
 
 
-class TestRenumberAll(SharedIdFixture):
-    def test_shared_and_provisional(self):
-        self.make_shared_id()
-        for name, timestamp in (
-            ("first", "2020-01-02T00:00:00Z"),
-            ("second", "2020-01-01T00:00:00Z"),
-        ):
-            path = self.tasks / f"TASK-24--{name}.md"
-            path.write_text(
-                re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", timestamp, path.read_text(), count=1)
-            )
-        provisional = Path(self.json("add", "Provisional", "-d", "Description.")["path"])
-        provisional.write_text(
-            provisional.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
+def test_shared_and_provisional(cli: CliRepo):
+    tasks = make_shared_id(cli)
+    for name, timestamp in (
+        ("first", "2020-01-02T00:00:00Z"),
+        ("second", "2020-01-01T00:00:00Z"),
+    ):
+        path = tasks / f"TASK-24--{name}.md"
+        path.write_text(
+            re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", timestamp, path.read_text(), count=1)
         )
-        result = self.run_cli("renumber")
-        lines = result.stdout.splitlines()
-        assert lines[:2] == [
-            f"renumbered TASK-24 -> TASK-26 {self.tasks / 'TASK-26--first.md'}",
-            f"renumbered TASK-25 -> TASK-27 {self.tasks / 'TASK-27--provisional.md'}",
-        ]
-        assert lines[2:] == [
-            f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
-            f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
-        ]
-        assert (self.tasks / "TASK-24--second.md").exists()
-        self.run_cli("check")
+    provisional = Path(cli.json("add", "Provisional", "-d", "Description.")["path"])
+    provisional.write_text(
+        provisional.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
+    )
+    result = cli.run("renumber")
+    lines = result.stdout.splitlines()
+    assert lines[:2] == [
+        f"renumbered TASK-24 -> TASK-26 {tasks / 'TASK-26--first.md'}",
+        f"renumbered TASK-25 -> TASK-27 {tasks / 'TASK-27--provisional.md'}",
+    ]
+    assert lines[2:] == [
+        f"check reference to TASK-24 in TASK-3 {tasks / 'TASK-3--dependent.md'}",
+        f"check reference to TASK-24 in TASK-4 {tasks / 'TASK-4--child.md'}",
+    ]
+    assert (tasks / "TASK-24--second.md").exists()
+    cli.run("check")
 
-    def test_stale_branch_does_not_touch_shared_files(self):
-        self.make_shared_id()
-        self.git("init", "-b", "main")
-        self.git(
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.com",
-            "commit",
-            "--allow-empty",
-            "-m",
-            "base",
-        )
-        self.git("branch", "feature")
-        self.git(
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.com",
-            "commit",
-            "--allow-empty",
-            "-m",
-            "advance",
-        )
-        self.git("switch", "feature")
-        before = {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
-        result = self.run_cli("renumber")
-        assert result.stderr.strip() == "rebase onto main first; nothing changed"
-        assert before == {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
 
-    def git(self, *args):
-        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+def test_stale_branch_does_not_touch_shared_files(cli: CliRepo):
+    tasks = make_shared_id(cli)
+    run_git(cli.root, "init", "-b", "main")
+    run_git(
+        cli.root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+    run_git(cli.root, "branch", "feature")
+    run_git(
+        cli.root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "advance",
+    )
+    run_git(cli.root, "switch", "feature")
+    before = {path: path.read_bytes() for path in tasks.rglob("*.md")}
+    result = cli.run("renumber")
+    assert result.stderr.strip() == "rebase onto main first; nothing changed"
+    assert before == {path: path.read_bytes() for path in tasks.rglob("*.md")}
 
-    def test_branch_containing_main_renumbers_shared_files(self):
-        self.make_shared_id()
-        self.git("init", "-b", "main")
-        self.git(
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.com",
-            "commit",
-            "--allow-empty",
-            "-m",
-            "base",
-        )
-        self.git("switch", "-c", "feature")
-        result = self.run_cli("renumber")
-        assert "renumbered TASK-24 -> TASK-" in result.stdout
-        assert " -> TASK-25 " in result.stdout
-        self.run_cli("check")
+
+def test_branch_containing_main_renumbers_shared_files(cli: CliRepo):
+    make_shared_id(cli)
+    run_git(cli.root, "init", "-b", "main")
+    run_git(
+        cli.root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+    run_git(cli.root, "switch", "-c", "feature")
+    result = cli.run("renumber")
+    assert "renumbered TASK-24 -> TASK-" in result.stdout
+    assert " -> TASK-25 " in result.stdout
+    cli.run("check")
 
 
 class TestRenumberUnique(CliTestCase):
