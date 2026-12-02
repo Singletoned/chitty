@@ -1,6 +1,6 @@
 ---
 title: Run reused test setups once, as pytest fixtures
-status: to-plan
+status: doing
 labels:
   - epic:pytest-style
 priority: first
@@ -93,3 +93,4 @@ This is too large for one safe work/review session: 11 modules span 1,412 lines 
 - 2026-12-02T16:34:01Z zesty-bronze-ibis: changed notes
 - 2026-12-02T16:34:27Z zesty-bronze-ibis: changed owner, notes
 - 2026-12-02T16:34:27Z zesty-bronze-ibis doing → to-plan
+- 2026-12-02T17:17:46Z upbeat-coral-stoat to-plan → doing
