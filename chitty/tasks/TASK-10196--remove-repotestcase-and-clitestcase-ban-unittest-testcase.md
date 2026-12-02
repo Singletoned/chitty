@@ -1,10 +1,9 @@
 ---
 title: Remove `RepoTestCase` and `CliTestCase`; ban `unittest.TestCase`
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10190
 created: 2026-12-02
@@ -30,3 +29,5 @@ Last step of the move to pytest style (`epic:pytest-style`). Once every test cla
 - 2026-12-02T12:02:27Z plan-loop cold-read → planning
 - 2026-12-02T12:02:31Z plan-loop planning → to-approve
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-YTQQGF
+- 2026-12-02T13:54:54Z human: changed owner
+- 2026-12-02T13:54:54Z human to-approve → todo
