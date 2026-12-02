@@ -4,12 +4,18 @@ import subprocess
 import sys
 from unittest.mock import patch
 
-from tests.test_cli import CliTestCase
+import pytest
+
+from tests.conftest import CliRepo
 
 
-class TestRunLandsTicketOnlyBranch(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class RunLandsTicketOnlyBranchRepo(CliRepo):
+    cleanups: list
+
+    def add_cleanup(self, function, *args, **kwargs) -> None:
+        self.cleanups.append((function, args, kwargs))
+
+    def set_up(self) -> None:
         config = self.root / "chitty.toml"
         config.write_text(
             config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -19,8 +25,8 @@ class TestRunLandsTicketOnlyBranch(CliTestCase):
         self.git("config", "user.name", "Test")
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "configure")
-        self.run_cli("init")
-        self.run_cli("add", "Decision needed", "-d", "Description.")
+        self.run("init")
+        self.run("add", "Decision needed", "-d", "Description.")
         config.write_text(
             config.read_text().replace(
                 'agent_command = "pi --chitty-{mode} {id}"',
@@ -47,7 +53,7 @@ class TestRunLandsTicketOnlyBranch(CliTestCase):
         self.git("commit", "--quiet", "-m", "initial")
         self.path_patch = patch.dict(os.environ, {"PATH": f"{fake.parent}:{os.environ['PATH']}"})
         self.path_patch.start()
-        self.addCleanup(self.path_patch.stop)
+        self.add_cleanup(self.path_patch.stop)
 
     def git(self, *args):
         return subprocess.run(
@@ -58,23 +64,39 @@ class TestRunLandsTicketOnlyBranch(CliTestCase):
         path = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
         return self.git("show", f"main:{path.relative_to(self.root)}")
 
-    def test_ticket_only_return_lands(self):
-        self.run_cli("run")
-        assert "status: to-plan" in self.main_ticket()
-        assert "Needs a decision." in self.main_ticket()
 
-    def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(self):
-        with patch.dict(os.environ, {"DIRTY_WORKTREE": "1"}):
-            result = self.run_cli("run")
-        assert "not landed TASK-1: uncommitted changes" in result.stderr
-        assert "status: todo" in self.main_ticket()
-        assert "status: to-plan" in self.git(
-            "show",
-            "task-1:chitty/tasks/" + next((self.root / "chitty/tasks").glob("TASK-1--*.md")).name,
-        )
+@pytest.fixture
+def landing_run(cli: CliRepo):
+    case = RunLandsTicketOnlyBranchRepo(cli.tmp, cli.root, cli.config_home)
+    case.cleanups = []
+    case.set_up()
+    yield case
+    for function, args, kwargs in reversed(case.cleanups):
+        function(*args, **kwargs)
 
-    def test_code_change_does_not_land(self):
-        with patch.dict(os.environ, {"COMMIT_CODE": "1"}):
-            self.run_cli("run")
-        assert "status: todo" in self.main_ticket()
-        assert "Needs a decision." not in self.main_ticket()
+
+def test_ticket_only_return_lands(landing_run: RunLandsTicketOnlyBranchRepo):
+    landing_run.run("run")
+    assert "status: to-plan" in landing_run.main_ticket()
+    assert "Needs a decision." in landing_run.main_ticket()
+
+
+def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(
+    landing_run: RunLandsTicketOnlyBranchRepo,
+):
+    with patch.dict(os.environ, {"DIRTY_WORKTREE": "1"}):
+        result = landing_run.run("run")
+    assert "not landed TASK-1: uncommitted changes" in result.stderr
+    assert "status: todo" in landing_run.main_ticket()
+    assert "status: to-plan" in landing_run.git(
+        "show",
+        "task-1:chitty/tasks/"
+        + next((landing_run.root / "chitty/tasks").glob("TASK-1--*.md")).name,
+    )
+
+
+def test_code_change_does_not_land(landing_run: RunLandsTicketOnlyBranchRepo):
+    with patch.dict(os.environ, {"COMMIT_CODE": "1"}):
+        landing_run.run("run")
+    assert "status: todo" in landing_run.main_ticket()
+    assert "Needs a decision." not in landing_run.main_ticket()
