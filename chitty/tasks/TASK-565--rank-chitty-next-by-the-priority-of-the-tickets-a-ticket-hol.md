@@ -1,6 +1,6 @@
 ---
 title: Rank `chitty next` by the priority of the tickets a ticket holds up
-status: review
+status: done
 labels:
   - epic:TASK-70
 created: 2026-11-22
@@ -47,6 +47,14 @@ Build reverse unfinished dependency reachability for all active facts, rank cand
 
 Before the fix, the new CLI regression failed as expected: next selected TASK-2 rather than the low-priority blocker TASK-1.
 
+### 2026-12-02T01:51:57Z tidy-zinc-dormouse
+
+Reviewed: implementation and complete diff checked; make check passed (1556 tests).
+1: pass - reachability and order property passed; in a temporary merge-base worktree, changing unfinished edges to done made test_held_up_matches_reachability fail.
+2: pass - old-key and effective-rank properties passed; with TEST_TIER=thorough in a temporary merge-base worktree, replacing effective rank with own priority failed test_choose_ranks_by_effective_priority, as did removing the held-count tie-break.
+3: pass - test_low_blocker_of_high_ticket_comes_first passed; reverting ranking to the old key in a temporary merge-base worktree failed with work TASK-2 instead of work TASK-1.
+4: pass - make check passed the specified regression properties, priority tests and dependent-ticket Git trace test.
+
 ## Summary
 
 Next ranks tickets by effective priority inherited from transitive unfinished dependents, then by dependent count. Added reachability and ordering properties, CLI regression and constant Git-call coverage. make check passed (1556 tests); the CLI regression failed before the fix.
@@ -81,3 +89,5 @@ Next ranks tickets by effective priority inherited from transitive unfinished de
 - 2026-12-02T01:37:17Z plucky-amber-raven: changed notes
 - 2026-12-02T01:43:48Z plucky-amber-raven: changed summary; ticked acceptance criteria
 - 2026-12-02T01:45:48Z plucky-amber-raven doing → review
+- 2026-12-02T01:51:57Z tidy-zinc-dormouse: changed notes
+- 2026-12-02T01:51:57Z tidy-zinc-dormouse review → done
