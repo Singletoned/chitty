@@ -10,7 +10,19 @@ import pytest
 from click.testing import CliRunner, Result
 
 from chitty.cli import cli as command
-from tests.support import CONFIG, git, isolated_environ
+from tests.support import CONFIG, duplicate_test_runs, git, isolated_environ
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Refuse a test collected more than once, such as an imported or inherited copy."""
+    groups = duplicate_test_runs(
+        (item.nodeid, (getattr(obj, "__func__", obj), item.name))
+        for item in items
+        if (obj := getattr(item, "obj", None)) is not None
+    )
+    if groups:
+        listed = "\n".join("  " + ", ".join(group) for group in groups)
+        raise pytest.UsageError(f"tests collected more than once:\n{listed}")
 
 
 @dataclass
