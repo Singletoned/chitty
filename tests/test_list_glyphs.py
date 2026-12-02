@@ -1,10 +1,10 @@
 import json
 import string
 import unicodedata
-import unittest
 from collections import Counter
 from unittest.mock import patch
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -20,50 +20,48 @@ from chitty.selection import (
 from tests.test_cli import CliTestCase
 
 
-class TestListGlyphs(unittest.TestCase):
-    def test_glyphs_are_single_wide_characters(self):
-        for glyph in (
-            *STATUS_GLYPHS.values(),
-            *(split_priority(entry)[0] for entry in RepoConfig.model_fields["priorities"].default),
-            BLOCKER_GLYPH,
-            BROKEN_DEPENDENCY_GLYPH,
-            DEPENDENCY_GLYPH,
-            HUMAN_GLYPH,
-            RUNNING_GLYPH,
-            *LABEL_GLYPHS.values(),
-            EPIC_GLYPH,
-        ):
-            if glyph:
-                with self.subTest(glyph=glyph):
-                    assert len(glyph) == 1
-                    assert "\ufe0f" not in glyph
-                    assert unicodedata.east_asian_width(glyph) == "W"
+def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
+    for glyph in (
+        *STATUS_GLYPHS.values(),
+        *(split_priority(entry)[0] for entry in RepoConfig.model_fields["priorities"].default),
+        BLOCKER_GLYPH,
+        BROKEN_DEPENDENCY_GLYPH,
+        DEPENDENCY_GLYPH,
+        HUMAN_GLYPH,
+        RUNNING_GLYPH,
+        *LABEL_GLYPHS.values(),
+        EPIC_GLYPH,
+    ):
+        if glyph:
+            with subtests.test(glyph=glyph):
+                assert len(glyph) == 1
+                assert "\ufe0f" not in glyph
+                assert unicodedata.east_asian_width(glyph) == "W"
 
 
-class TestLabelSummary(unittest.TestCase):
-    @given(
-        st.lists(
-            st.one_of(
-                st.sampled_from(list(LABEL_GLYPHS)),
-                st.text(alphabet=string.ascii_letters + string.digits + "-", min_size=1).map(
-                    lambda value: "epic:" + value
-                ),
-                st.text(alphabet=string.ascii_letters + string.digits + "-", min_size=1).filter(
-                    lambda value: value not in LABEL_GLYPHS
-                ),
+@given(
+    st.lists(
+        st.one_of(
+            st.sampled_from(list(LABEL_GLYPHS)),
+            st.text(alphabet=string.ascii_letters + string.digits + "-", min_size=1).map(
+                lambda value: "epic:" + value
             ),
-            unique=True,
-        )
+            st.text(alphabet=string.ascii_letters + string.digits + "-", min_size=1).filter(
+                lambda value: value not in LABEL_GLYPHS
+            ),
+        ),
+        unique=True,
     )
-    def test_label_summary(self, labels):
-        glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
-        if any(label.startswith("epic:") for label in labels):
-            glyphs += EPIC_GLYPH
-        other = sorted(
-            label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
-        )
-        expected = " ".join(filter(None, (glyphs, f"[{','.join(other)}]" if other else "")))
-        assert label_summary(labels) == expected
+)
+def test_label_summary(labels):
+    glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
+    if any(label.startswith("epic:") for label in labels):
+        glyphs += EPIC_GLYPH
+    other = sorted(
+        label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
+    )
+    expected = " ".join(filter(None, (glyphs, f"[{','.join(other)}]" if other else "")))
+    assert label_summary(labels) == expected
 
 
 class TestListAlignment(CliTestCase):

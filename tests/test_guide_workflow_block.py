@@ -3,7 +3,6 @@ import asyncio
 import os
 import re
 import subprocess
-import unittest
 from pathlib import Path
 
 import pytest
@@ -224,22 +223,20 @@ class TestWorkflowChangesReplaceOnlyTheBlock(WorkflowCase):
         assert not (self.root / "chitty.toml").exists()
 
 
-class TestNoPrivateMcpNames(unittest.TestCase):
-    def test_mcp_module_uses_no_underscore_names_from_the_library(self):
-        tree = ast.parse((SRC / "mcp.py").read_text())
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("mcp"):
-                for alias in node.names:
-                    assert not alias.name.startswith("_"), alias.name
-            if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-                assert not node.attr.startswith("_"), node.attr
+def test_mcp_module_uses_no_underscore_names_from_the_library():
+    tree = ast.parse((SRC / "mcp.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("mcp"):
+            for alias in node.names:
+                assert not alias.name.startswith("_"), alias.name
+        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+            assert not node.attr.startswith("_"), node.attr
 
 
-class TestSplitGuide(unittest.TestCase):
-    def test_no_sentence_of_the_tickets_block_is_repeated_in_runner(self):
-        body = TICKETS_TEXT.split("\n", 1)[1]
-        runner_file = flat((SRC / "guide-runner.md").read_text())
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", flat(body)) if s.strip()]
-        assert sentences
-        for sentence in sentences:
-            assert sentence not in runner_file
+def test_no_sentence_of_the_tickets_block_is_repeated_in_runner():
+    body = TICKETS_TEXT.split("\n", 1)[1]
+    runner_file = flat((SRC / "guide-runner.md").read_text())
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", flat(body)) if s.strip()]
+    assert sentences
+    for sentence in sentences:
+        assert sentence not in runner_file

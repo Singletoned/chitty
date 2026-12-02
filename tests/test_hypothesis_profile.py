@@ -1,10 +1,10 @@
 import os
 import subprocess
 import sys
-import unittest
 from pathlib import Path
 
 import hypothesis
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = """
@@ -23,58 +23,56 @@ print(seen)
 """
 
 
-class TestHypothesisProfile(unittest.TestCase):
-    def test_deadline_is_disabled(self):
-        assert hypothesis.settings().deadline is None
-
-    def run_probe(self, tier, code, ci=False):
-        env = os.environ.copy()
-        env.pop("TEST_TIER", None)
-        # Hypothesis loads its own `ci` profile when `CI` is set (as on GitHub
-        # Actions); the tiers must behave the same either way.
-        env.pop("CI", None)
-        if ci:
-            env["CI"] = "true"
-        if tier is not None:
-            env["TEST_TIER"] = tier
-        return subprocess.run(
-            [sys.executable, "-c", code],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-
-    def test_examples_and_database(self):
-        for ci in (False, True):
-            for tier in (None, "check", "thorough"):
-                with self.subTest(tier=tier, ci=ci):
-                    self.check_tier(tier, ci)
-
-    def check_tier(self, tier, ci):
-        runs = [self.run_probe(tier, PROBE, ci) for _ in range(2)]
-        for run in runs:
-            assert run.returncode == 0, run.stderr
-        if tier == "thorough":
-            assert runs[0].stdout != runs[1].stdout
-        else:
-            assert runs[0].stdout == runs[1].stdout
-        database = self.run_probe(
-            tier,
-            "import tests; from hypothesis import settings; "
-            "print(settings.default.database is None)",
-            ci,
-        )
-        assert database.returncode == 0, database.stderr
-        assert database.stdout.strip() == str(tier != "thorough")
-
-    def test_unknown_tier_fails(self):
-        result = self.run_probe("nope", "import tests")
-        assert result.returncode != 0
-        assert "InvalidArgument" in result.stderr
-        assert "nope" in result.stderr
+def test_deadline_is_disabled():
+    assert hypothesis.settings().deadline is None
 
 
-if __name__ == "__main__":
-    unittest.main()
+def run_probe(tier, code, ci=False):
+    env = os.environ.copy()
+    env.pop("TEST_TIER", None)
+    # Hypothesis loads its own `ci` profile when `CI` is set (as on GitHub
+    # Actions); the tiers must behave the same either way.
+    env.pop("CI", None)
+    if ci:
+        env["CI"] = "true"
+    if tier is not None:
+        env["TEST_TIER"] = tier
+    return subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_examples_and_database(subtests: pytest.Subtests):
+    for ci in (False, True):
+        for tier in (None, "check", "thorough"):
+            with subtests.test(tier=tier, ci=ci):
+                check_tier(tier, ci)
+
+
+def check_tier(tier, ci):
+    runs = [run_probe(tier, PROBE, ci) for _ in range(2)]
+    for run in runs:
+        assert run.returncode == 0, run.stderr
+    if tier == "thorough":
+        assert runs[0].stdout != runs[1].stdout
+    else:
+        assert runs[0].stdout == runs[1].stdout
+    database = run_probe(
+        tier,
+        "import tests; from hypothesis import settings; print(settings.default.database is None)",
+        ci,
+    )
+    assert database.returncode == 0, database.stderr
+    assert database.stdout.strip() == str(tier != "thorough")
+
+
+def test_unknown_tier_fails():
+    result = run_probe("nope", "import tests")
+    assert result.returncode != 0
+    assert "InvalidArgument" in result.stderr
+    assert "nope" in result.stderr
