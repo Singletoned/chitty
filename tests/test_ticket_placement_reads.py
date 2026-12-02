@@ -10,7 +10,7 @@ from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo, StoredTask
 from tests import examples
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 from tests.ticket_placements import (
     PLACEMENTS,
     Expected,
@@ -181,132 +181,138 @@ def own_worktree_mismatches(parent: Path) -> list[str]:
     return mismatches
 
 
-class TestTicketPlacementReads(RepoTestCase):
-    @settings(max_examples=examples(30), deadline=None)
-    @given(case=generated_cases())
-    def test_generated_placements(self, case):
-        assert generated_mismatches(self.tmp, case) == []
+@settings(max_examples=examples(30), deadline=None)
+@given(case=generated_cases())
+def test_generated_placements(repo: RepoDirs, case):
+    assert generated_mismatches(repo.tmp, case) == []
 
-    def test_generated_mutant_swapped_contains(self):
-        real = store.ticket_source
 
-        def mutant(*args, planning):
-            args = list(args)
-            contains = args[7]
-            args[7] = lambda a, b: contains(b, a)
-            return real(*args, planning=planning)
+def test_generated_mutant_swapped_contains(repo: RepoDirs):
+    real = store.ticket_source
 
-        with patch("chitty.store.ticket_source", mutant):
-            find(
-                generated_cases(),
-                lambda case: bool(generated_mismatches(self.tmp, case)),
-                settings=settings(max_examples=100, deadline=None, database=None),
-            )
+    def mutant(*args, planning):
+        args = list(args)
+        contains = args[7]
+        args[7] = lambda a, b: contains(b, a)
+        return real(*args, planning=planning)
 
-    def test_own_worktree_placements(self):
-        assert own_worktree_mismatches(self.tmp) == []
+    with patch("chitty.store.ticket_source", mutant):
+        find(
+            generated_cases(),
+            lambda case: bool(generated_mismatches(repo.tmp, case)),
+            settings=settings(max_examples=100, deadline=None, database=None),
+        )
 
-    def test_own_worktree_mutant_main_branch(self):
-        real = store.ticket_source
 
-        def mutant(*args, planning):
-            args = list(args)
-            args[2] = "main"
-            return real(*args, planning=planning)
+def test_own_worktree_placements(repo: RepoDirs):
+    assert own_worktree_mismatches(repo.tmp) == []
 
-        with patch("chitty.store.ticket_source", mutant):
-            assert own_worktree_mismatches(self.tmp)
 
-    def test_main_checkout_placements(self):
-        assert placement_mismatches(self.tmp) == []
+def test_own_worktree_mutant_main_branch(repo: RepoDirs):
+    real = store.ticket_source
 
-    def test_mutant_swapped_contains(self):
-        real = store.ticket_source
+    def mutant(*args, planning):
+        args = list(args)
+        args[2] = "main"
+        return real(*args, planning=planning)
 
-        def mutant(*args, planning):
-            args = list(args)
-            contains = args[7]
-            args[7] = lambda a, b: contains(b, a)
-            return real(*args, planning=planning)
+    with patch("chitty.store.ticket_source", mutant):
+        assert own_worktree_mismatches(repo.tmp)
 
-        with patch("chitty.store.ticket_source", mutant):
-            assert placement_mismatches(self.tmp)
 
-    def test_mutant_no_main_tip(self):
-        real = store.ticket_source
+def test_main_checkout_placements(repo: RepoDirs):
+    assert placement_mismatches(repo.tmp) == []
 
-        def mutant(*args, planning):
-            args = list(args)
-            args[4] = None
-            return real(*args, planning=planning)
 
-        with patch("chitty.store.ticket_source", mutant):
-            assert placement_mismatches(self.tmp)
+def test_mutant_swapped_contains(repo: RepoDirs):
+    real = store.ticket_source
 
-    def test_linked_worktree_placements(self):
-        for kind in (3, 4, 5):
-            for placement in PLACEMENTS:
-                for edit in ("none", "linked", "main"):
-                    if edit == "main" and placement != "a":
-                        continue
-                    with self.subTest(kind=kind, placement=placement, edit=edit):
-                        root = make_repo(self.tmp)
-                        expected = place(root, placement, 5)
-                        linked = checkout(root, kind, 5)
-                        if placement == "i":
-                            expected = Expected(None)
-                        if edit == "linked":
-                            if not (linked / "chitty/tasks/TASK-5--example.md").exists():
-                                continue
-                            edit_uncommitted(linked, 5)
-                        elif edit == "main":
-                            edit_uncommitted(root, 5)
-                        if kind == 4 and placement not in ("f", "i"):
-                            title = (
-                                "uncommitted"
-                                if edit == "linked"
-                                else {
-                                    "j": "main-2",
-                                    "k": "main-2",
-                                    "l": "branch",
-                                    "m": "main-2",
-                                }.get(placement, "main")
-                            )
-                            expected = Expected(title)
-                        repo = Repo.open(linked)
-                        task_id = TaskId("TASK", 5)
-                        if expected.errors:
-                            with pytest.raises(ChittyError) as caught:
-                                repo.find(task_id)
-                            for text in expected.errors:
-                                assert text in str(caught.value)
-                            listed = [
-                                t
-                                for t in repo.tasks(repo.context("tasks"), "all")
-                                if t.id == task_id
-                            ]
-                            assert len(listed) == 1
-                            for text in expected.errors:
-                                assert text in (listed[0].conflict or "")
-                        elif expected.title is None:
-                            with pytest.raises(ChittyError, match="no task"):
-                                repo.find(task_id)
-                            assert [
-                                t
-                                for t in repo.tasks(repo.context("tasks"), "all")
-                                if t.id == task_id
-                            ] == []
-                        else:
-                            found = repo.find(task_id)
-                            listed = [
-                                t
-                                for t in repo.tasks(repo.context("tasks"), "all")
-                                if t.id == task_id
-                            ]
-                            assert (found.task.frontmatter.title, found.archived) == (
-                                expected.title,
-                                expected.archived,
-                            )
-                            assert [(t.task.frontmatter.title, t.archived) for t in listed] == [
-                                (expected.title, expected.archived)
-                            ]
+    def mutant(*args, planning):
+        args = list(args)
+        contains = args[7]
+        args[7] = lambda a, b: contains(b, a)
+        return real(*args, planning=planning)
+
+    with patch("chitty.store.ticket_source", mutant):
+        assert placement_mismatches(repo.tmp)
+
+
+def test_mutant_no_main_tip(repo: RepoDirs):
+    real = store.ticket_source
+
+    def mutant(*args, planning):
+        args = list(args)
+        args[4] = None
+        return real(*args, planning=planning)
+
+    with patch("chitty.store.ticket_source", mutant):
+        assert placement_mismatches(repo.tmp)
+
+
+def test_linked_worktree_placements(repo: RepoDirs, subtests: pytest.Subtests):
+    for kind in (3, 4, 5):
+        for placement in PLACEMENTS:
+            for edit in ("none", "linked", "main"):
+                if edit == "main" and placement != "a":
+                    continue
+                with subtests.test(kind=kind, placement=placement, edit=edit):
+                    root = make_repo(repo.tmp)
+                    expected = place(root, placement, 5)
+                    linked = checkout(root, kind, 5)
+                    if placement == "i":
+                        expected = Expected(None)
+                    if edit == "linked":
+                        if not (linked / "chitty/tasks/TASK-5--example.md").exists():
+                            continue
+                        edit_uncommitted(linked, 5)
+                    elif edit == "main":
+                        edit_uncommitted(root, 5)
+                    if kind == 4 and placement not in ("f", "i"):
+                        title = (
+                            "uncommitted"
+                            if edit == "linked"
+                            else {
+                                "j": "main-2",
+                                "k": "main-2",
+                                "l": "branch",
+                                "m": "main-2",
+                            }.get(placement, "main")
+                        )
+                        expected = Expected(title)
+                    linked_repo = Repo.open(linked)
+                    task_id = TaskId("TASK", 5)
+                    if expected.errors:
+                        with pytest.raises(ChittyError) as caught:
+                            linked_repo.find(task_id)
+                        for text in expected.errors:
+                            assert text in str(caught.value)
+                        listed = [
+                            t
+                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
+                            if t.id == task_id
+                        ]
+                        assert len(listed) == 1
+                        for text in expected.errors:
+                            assert text in (listed[0].conflict or "")
+                    elif expected.title is None:
+                        with pytest.raises(ChittyError, match="no task"):
+                            linked_repo.find(task_id)
+                        assert [
+                            t
+                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
+                            if t.id == task_id
+                        ] == []
+                    else:
+                        found = linked_repo.find(task_id)
+                        listed = [
+                            t
+                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
+                            if t.id == task_id
+                        ]
+                        assert (found.task.frontmatter.title, found.archived) == (
+                            expected.title,
+                            expected.archived,
+                        )
+                        assert [(t.task.frontmatter.title, t.archived) for t in listed] == [
+                            (expected.title, expected.archived)
+                        ]
