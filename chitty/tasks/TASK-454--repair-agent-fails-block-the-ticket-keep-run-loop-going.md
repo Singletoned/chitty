@@ -40,6 +40,10 @@ Decided: JSON notes is a Markdown string, not a list -> inspect its last heading
 
 The full check found a further repair regression expectation in test_run_work_rebases: the unresolved rebase repair now blocks instead of exiting 1. Updated that test while retaining its rebase-prompt assertion.
 
+## Summary
+
+Repair failures now block the ticket on its branch, record the agent HEAD, worktree and run log, and report the error without stopping the queue. Updated repair and rebase regression tests; make check passes.
+
 ## History
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
@@ -70,3 +74,4 @@ The full check found a further repair regression expectation in test_run_work_re
 - 2026-12-02T13:36:25Z eager-ochre-newt: changed notes
 - 2026-12-02T13:37:06Z eager-ochre-newt: changed notes
 - 2026-12-02T13:41:06Z eager-ochre-newt: changed notes
+- 2026-12-02T13:43:21Z eager-ochre-newt: changed summary
