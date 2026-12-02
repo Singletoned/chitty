@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `a`–`i`
-status: todo
+status: doing
 labels:
   - epic:pytest-style
 priority: first
@@ -57,3 +57,4 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - 2026-12-02T14:23:50Z plan-loop cold-read → to-approve
 - 2026-12-02T15:09:22Z human: changed owner
 - 2026-12-02T15:09:22Z human to-approve → todo
+- 2026-12-02T15:17:19Z quick-fawn-jay todo → doing
