@@ -154,7 +154,7 @@ class TestConflictAgent(ReviewMergeTestCase):
             "run",
             "--errors" if status == "error" else "--mode",
             *([] if status == "error" else ["work"]),
-            exit_code=1 if status == "error" else 0,
+            exit_code=1,
         )
 
     def assert_stopped(self):
@@ -179,7 +179,7 @@ class TestConflictAgent(ReviewMergeTestCase):
         path.write_text(path.read_text().replace("Description.", "Main description."))
         self.git("add", str(path))
         self.git("commit", "--quiet", "-m", "main ticket")
-        result = self.run_cli("run", "--mode", "work")
+        result = self.run_cli("run", "--mode", "work", exit_code=1)
         self.assertTrue((self.logs / "prompt").exists(), result.output)
         self.assert_stopped()
         ticket = self.git("show", f"task-1:{path.relative_to(self.root)}")

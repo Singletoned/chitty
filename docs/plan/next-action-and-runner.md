@@ -87,8 +87,10 @@
   outcomes.
 - Exit 0 with the status unchanged, and the command has `{prompt}`: run again
   with the continuation prompt and `-c` appended, up to `MAX_CONTINUATIONS`
-  (5) times, then fail with `was unchanged`. `{mode} {id}` commands are not
-  continued.
+  (5) times, then fail with `still <status> after N continuations with no new
+  work committed`. The failure is recorded as `error` unless a work agent
+  committed nothing, in which case the selected status is restored and the run
+  stops. `{mode} {id}` commands are not continued.
 - `agent_timeout` (default 7200 seconds, `0` no limit) applies per session. On
   expiry: `SIGTERM` the agent and its descendants, `SIGKILL` after
   `AGENT_KILL_GRACE_SECONDS`, print `agent timed out after N seconds`, exit 1.

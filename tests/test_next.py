@@ -1004,8 +1004,8 @@ class TestNext(CliTestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("TASK-1: doing → error", result.stdout)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("TASK-1 left at todo", result.stderr)
 
     def test_run_refreshes_setup_before_starting_pi(self):
         self.add("Todo")
@@ -1036,7 +1036,7 @@ class TestNext(CliTestCase):
         old_path = os.environ.get("PATH", "")
         os.environ.update(PATH=f"{fake.parent}:{old_path}", SEEN=str(seen))
         try:
-            result = self.run_cli("run")
+            result = self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = old_path
             os.environ.pop("SEEN", None)
@@ -1131,7 +1131,7 @@ class TestNext(CliTestCase):
         os.environ["PATH"] = f"{fake.parent}:{old_path}"
         try:
             before = self.git("rev-parse", "HEAD")
-            current = self.run_cli("run")
+            current = self.run_cli("run", exit_code=1)
             self.assertEqual(self.git("rev-parse", "HEAD"), before)
             self.assertNotIn("setup", current.stderr)
             worktree = self.tmp / "worktree"
@@ -1140,7 +1140,7 @@ class TestNext(CliTestCase):
             previous = Path.cwd()
             os.chdir(worktree)
             try:
-                linked = self.run_cli("run", exit_code=3)
+                linked = self.run_cli("run", exit_code=1)
             finally:
                 os.chdir(previous)
             self.assertEqual(self.git("rev-parse", "HEAD"), before)
@@ -1720,21 +1720,21 @@ class TestNext(CliTestCase):
         os.environ["PATH"] = f"{fake.parent}:{previous}"
         os.environ["EXPECTED_ROOT"] = str(self.root / ".worktrees" / "task-1")
         try:
-            unchanged = self.run_cli("run")
+            unchanged = self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = previous
             if previous_root is None:
                 os.environ.pop("EXPECTED_ROOT", None)
             else:
                 os.environ["EXPECTED_ROOT"] = previous_root
-        self.assertIn("doing → error", unchanged.stdout)
+        self.assertIn("TASK-1 left at todo", unchanged.stderr)
         worktree = self.root / ".worktrees" / "task-1"
         self.assertEqual(
             self.git("-C", str(worktree), "branch", "--show-current").strip(), "task-1"
         )
         branch_ticket = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
         self.assertIn(
-            "status: error", self.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
+            "status: todo", self.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
         )
 
         self.git("worktree", "remove", "--force", str(worktree))
@@ -2052,7 +2052,8 @@ class TestNext(CliTestCase):
             "if os.environ.get('PI_SIGNAL'):\n"
             "    signal.signal(signal.SIGINT, signal.SIG_DFL)\n"
             "    os.kill(os.getpid(), signal.SIGINT)\n"
-            "if os.environ.get('PI_EXIT'):\n"
+            "if os.environ.get('PI_EXIT') or not "
+            "(os.environ.get('CHANGE') or os.environ.get('PI_SIGNAL')):\n"
             "    subprocess.run(['git', 'commit', '--allow-empty', '--quiet', '-m', 'agent'], "
             "check=True)\n"
             "sys.exit(int(os.environ.get('PI_EXIT', '0')))\n"
@@ -2078,7 +2079,7 @@ class TestNext(CliTestCase):
             main_after_claim = self.git("rev-parse", "main").strip()
             self.assertEqual(self.git("rev-list", "--count", f"{main_head}..main").strip(), "0")
             self.assertEqual(self.git("status", "--porcelain"), main_status)
-            self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "2")
+            self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "3")
             invalid = self.run_cli("run", "--errors", exit_code=1)
             self.assertIn("repair agent left TASK-1 in invalid status error", invalid.stderr)
             os.environ["PI_EXIT"] = "3"
@@ -2434,7 +2435,7 @@ class TestNext(CliTestCase):
         previous = os.environ.get("PATH", "")
         os.environ["PATH"] = f"{fake.parent}:{previous}"
         try:
-            self.run_cli("run")
+            self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = previous
         self.assertTrue(pending.exists())
@@ -2491,6 +2492,8 @@ class TestNext(CliTestCase):
             "assert os.getcwd() == os.environ['EXPECTED_ROOT']\n"
             "assert Path('setup-ran').read_text() in {'1', '2', '3'}\n"
             "Path('pi-ran').write_text('yes')\n"
+            "import subprocess\n"
+            "subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'agent'], check=True)\n"
         )
         fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
         previous = os.environ.get("PATH", "")
@@ -2656,7 +2659,7 @@ class TestNext(CliTestCase):
         previous = os.environ.get("PATH", "")
         os.environ["PATH"] = f"{fake.parent}:{previous}"
         try:
-            self.run_cli("run")
+            self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = previous
         self.assertIn("Description changed.", ticket.read_text())

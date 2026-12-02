@@ -178,7 +178,7 @@ class TestRunLog(CliTestCase):
             locks.run_lock(self.root, "TASK-2", actor="test", mode="work"),
             patch("chitty.run.datetime", FrozenDatetime),
         ):
-            self.run_cli("run", "--ticket", ticket)
+            self.run_cli("run", "--ticket", ticket, exit_code=1)
         self.assertFalse(files["old"].exists())
         for key in ("locked", "recent", "boundary", "other", "lock"):
             self.assertTrue(files[key].exists(), key)
@@ -199,11 +199,11 @@ class TestRunLog(CliTestCase):
             return original(target, *args, **kwargs)
 
         with patch.object(Path, "unlink", fail_one):
-            result = self.run_cli("run")
+            result = self.run_cli("run", exit_code=1)
         self.assertIn("warning:", result.stderr)
         self.assertIn(str(path), result.stderr)
         self.assertIn("injected failure", result.stderr)
-        self.assertIn("TASK-1:", result.stdout)
+        self.assertIn("TASK-1 left at todo", result.stderr)
         self.assertTrue(path.exists())
 
     def test_continuation(self):
@@ -252,7 +252,11 @@ class TestRunLog(CliTestCase):
         self.assert_error_log(ticket, result, "nonzero-marker")
 
     def test_stalled_agent_error_note_names_log(self):
-        ticket = self.fixture("print('stalled-marker', flush=True)\n")["id"]
+        ticket = self.fixture(
+            "import subprocess\n"
+            "subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'agent'], check=True)\n"
+            "print('stalled-marker', flush=True)\n"
+        )["id"]
         result = self.run_cli("run", "--ticket", ticket)
         self.assert_error_log(ticket, result, "stalled-marker")
 
