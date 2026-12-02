@@ -24,6 +24,10 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 
 - [ ] Regression test (passes on current code): `tests/test_run_error_reporter.py::TestRunErrorReporter::test_interrupted_agent_calls_reporter` asserts that `INTERRUPT_MARKER`, printed by the agent before `SIGINT`, is in the reporter context's `log_tail`.
 
+## Plan
+
+Extend the existing interruption test with flushed agent output and assert that the reporter receives it in log_tail; run the focused test and project checks.
+
 ## History
 
 - 2026-11-13T23:27:58Z mellow-umber-lapwing → backlog
@@ -40,3 +44,4 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 - 2026-12-02T11:08:21Z human: changed owner
 - 2026-12-02T11:08:21Z human to-approve → todo
 - 2026-12-02T12:40:06Z eager-zinc-toad todo → doing
+- 2026-12-02T12:42:33Z eager-zinc-toad: wrote the plan
