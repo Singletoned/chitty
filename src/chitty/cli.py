@@ -65,6 +65,7 @@ from chitty.store import (
     Repo,
     StoredTask,
     blocking_ids_for,
+    blocker_rows,
     dependency_reason,
     guide,
     init_from_cli,
@@ -546,6 +547,7 @@ def add(
 @click.option("--search", help="Case-insensitive match on title and body.")
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
 @click.option("--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first.")
+@click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
 @json_option
 def list_(
     contexts: tuple[str, ...],
@@ -555,6 +557,7 @@ def list_(
     search: str | None,
     all_: bool,
     needs_human: bool,
+    blockers: bool,
     as_json: bool,
 ) -> None:
     """List tasks, one per line."""
@@ -578,7 +581,10 @@ def list_(
             or ticket_needs_human(task.task.frontmatter.status, task.context, task.task.frontmatter.owner)
         )
     ]
-    tasks = ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
+    rows = blocker_rows(repo, tasks) if blockers else []
+    tasks = [task for task, _ in rows] if blockers else ordered(
+        tasks, selected_statuses, priorities=repo.config.priority_names
+    )
     if not tasks:
         click.echo(
             f"no tasks: contexts={','.join(context.name for context in selected)}; "
@@ -587,6 +593,19 @@ def list_(
         )
     if repo.config.project and waiting(repo.config.project):
         click.echo("suggestions waiting: run chitty inbox --pull", err=True)
+    if blockers:
+        if as_json:
+            _print_json([
+                {"id": str(task.id), "status": task.task.frontmatter.status,
+                 "title": task.task.frontmatter.title, "priority": task.task.frontmatter.priority,
+                 "holds_up": held}
+                for task, held in rows
+            ])
+        else:
+            for task, held in rows:
+                fm = task.task.frontmatter
+                click.echo(f"{task.id} [{fm.status}] {fm.title} | holds up {len(held)}: {', '.join(held)}")
+        return
     changes = [
         [change for change in repo.branch_changes(task.id) if change.branch != task.branch]
         for task in tasks
