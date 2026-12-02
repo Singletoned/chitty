@@ -59,6 +59,10 @@ def rewrite_task(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
     title = replace_ids(task.frontmatter.title, mapping)
     if title != task.frontmatter.title:
         result = result.with_field("title", title)
+    epic_labels = {f"epic:{old}": f"epic:{new}" for old, new in mapping.items()}
+    labels = [epic_labels.get(label, label) for label in task.frontmatter.labels]
+    if labels != task.frontmatter.labels:
+        result = result.with_field("labels", labels)
     dependencies = [replace_ids(value, mapping) for value in task.frontmatter.depends_on]
     if dependencies != task.frontmatter.depends_on:
         result = result.with_field("depends_on", dependencies)

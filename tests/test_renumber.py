@@ -283,6 +283,32 @@ class TestRenumberUnique(CliTestCase):
                 assert old not in uses["description"]
                 self.run_cli("check")
 
+    def test_rewrites_epic_labels_naming_the_renumbered_ticket(self):
+        for provisional in (False, True):
+            with self.subTest(provisional=provisional):
+                target = self.json("add", f"Epic {provisional}", "-d", "Description.")
+                old = target["id"]
+                child = self.json(
+                    "add",
+                    f"Child {provisional}",
+                    "-d",
+                    "Description.",
+                    "--label",
+                    f"epic:{old}",
+                    "--label",
+                    "epic:other",
+                )
+                path = Path(target["path"])
+                if provisional:
+                    path.write_text(
+                        path.read_text().replace(
+                            "status: todo\n", "status: todo\nprovisional: true\n"
+                        )
+                    )
+                new = self.json("renumber", str(path))["task"]["id"]
+                assert self.json("show", child["id"])["labels"] == [f"epic:{new}", "epic:other"]
+                self.run_cli("check")
+
     def test_refuses_unique_ticket_in_random_id_context(self):
         config = self.root / "chitty.toml"
         config.write_text(
