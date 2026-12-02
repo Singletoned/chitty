@@ -1,6 +1,6 @@
 ---
 title: Do not rerun the landing check when `main` moved only by ticket-file commits
-status: planning
+status: dropped
 labels:
   - epic:TASK-10154
 owner: plan-loop
@@ -19,6 +19,14 @@ Planner, 2026-11-21: duplicate of `TASK-468`, which landed and is `done`. Archiv
 
 Triage 2026-11-24, merged from TASK-690: a landing by hand hits the same race. TASK-624's hand landing failed twice on 2026-11-23: during the 2-2.5 minute `make check`, other agents committed `chitty:` ticket edits to `main`, so `--ff-only` was refused. Whatever this ticket builds should be usable by a reviewer landing by hand too (see TASK-340).
 
+## Summary
+
+This ticket asks the runner to skip the landing check when `main` moved only by ticket-file commits. `TASK-468` (Land without a new check when `main` moved only by ticket-file commits) already built exactly that and is `done`: `_land_locked` in `src/chitty/run.py` has the quick path, with `QUICK_LANDING_ATTEMPTS = 10` next to `LANDING_ATTEMPTS`.
+
+The note merged in from `TASK-690` asks for the same help when a reviewer lands by hand. That is covered by `TASK-10075` (Give hand reviewers one command to land a passed ticket), now in `to-plan`, which asks for a command that lands "the way the runner does", so it would inherit the quick path.
+
+Nothing is left for this ticket to do, so I recommend dropping it.
+
 ## History
 
 - 2026-11-21T07:57:51Z nimble-umber-gannet → backlog
@@ -30,3 +38,5 @@ Triage 2026-11-24, merged from TASK-690: a landing by hand hits the same race. T
 - 2026-12-01T16:41:12Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:56:18Z plan-loop: changed owner
 - 2026-12-01T23:56:18Z plan-loop to-plan → planning
+- 2026-12-02T19:58:24Z human: changed summary
+- 2026-12-02T19:58:24Z human planning → dropped
