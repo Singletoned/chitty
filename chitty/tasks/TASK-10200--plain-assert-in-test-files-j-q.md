@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `j`–`q`
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -28,8 +28,8 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 
 ## Acceptance Criteria
 
-- [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[j-q]*.py' -g '!test_next.py' -g '!test_property_inbox.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
-- [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+- [x] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[j-q]*.py' -g '!test_next.py' -g '!test_property_inbox.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
+- [x] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
 ## Plan
 
@@ -40,6 +40,12 @@ Record the collection baseline, run the requested converter and formatter, resto
 ### 2026-12-02T16:01:48Z eager-khaki-quail
 
 The requested converter reported parse errors for the two expected excluded files; restored the display-path property test before manually converting its assertions.
+
+### 2026-12-02T16:10:22Z sunny-russet-crane
+
+Reviewed: assertion conversions preserve the tests; checked the complete diff.
+1: pass - the specified rg assertion search exits successfully with no matches.
+2: pass - make check: 1593 passed; uv run pytest --collect-only -q tests: 1593 collected, matching the recorded baseline. In a temporary worktree, injecting an incorrect expected title made pytest -q tests/test_model.py::TestParse::test_parses_sample fail with AssertionError; the worktree was removed.
 
 ## Summary
 
@@ -57,3 +63,5 @@ Converted in-scope test assertions to pytest style, retaining classes and exclud
 - 2026-12-02T15:58:50Z eager-khaki-quail: wrote the plan
 - 2026-12-02T16:01:48Z eager-khaki-quail: changed notes, summary
 - 2026-12-02T16:04:05Z eager-khaki-quail doing → review
+- 2026-12-02T16:10:22Z sunny-russet-crane: changed notes; ticked acceptance criteria
+- 2026-12-02T16:10:22Z sunny-russet-crane review → done
