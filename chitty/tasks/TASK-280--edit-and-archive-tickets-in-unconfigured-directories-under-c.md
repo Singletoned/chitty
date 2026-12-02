@@ -33,6 +33,10 @@ Add failing CLI tests for editing and archiving discovered directories, includin
 
 Before the fix, all three new tests failed: editing and move-archiving were refused, and bulk delete left the unconfigured ticket in place.
 
+### 2026-12-02T00:57:26Z rosy-navy-stoat
+
+Decided: review to done in the acceptance test uses a Reviewed note and independence override, because existing workflow validation requires them.
+
 ## History
 
 - 2026-11-11T13:42:18Z vivid-yellowhammer → backlog
@@ -48,3 +52,4 @@ Before the fix, all three new tests failed: editing and move-archiving were refu
 - 2026-12-02T00:54:06Z rosy-navy-stoat todo → doing
 - 2026-12-02T00:56:31Z rosy-navy-stoat: wrote the plan
 - 2026-12-02T00:56:51Z rosy-navy-stoat: changed notes
+- 2026-12-02T00:57:26Z rosy-navy-stoat: changed notes
