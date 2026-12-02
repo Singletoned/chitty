@@ -1,9 +1,8 @@
 ---
 title: Keep `--ac`/`--ac-file` in command-line order
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -36,3 +35,5 @@ Out of scope: MCP (`ac` there is a single list), `--set-ac`, `--rm-ac`, and the 
 - 2026-12-02T20:05:20Z plan-loop planning → cold-read
 - 2026-12-02T20:06:00Z plan-loop: replaced notes; changed description, acceptance criteria
 - 2026-12-02T20:06:00Z plan-loop cold-read → to-approve
+- 2026-12-02T20:40:43Z human: changed owner
+- 2026-12-02T20:40:43Z human to-approve → todo
