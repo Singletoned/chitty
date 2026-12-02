@@ -1,6 +1,6 @@
 ---
 title: Stale task-branch ticket copy overrides a newer replan on main
-status: backlog
+status: dropped
 labels:
   - bug
   - epic:TASK-376
@@ -23,9 +23,15 @@ Suggested fix: pick the latest version by history timestamp (or the newest statu
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Folded into TASK-376 as an edge case (see the note there).
+
 ## History
 
 - 2026-12-02T15:48:14Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:14Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:18Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:57Z kind-ebony-gannet: changed labels
+- 2026-12-02T18:10:24Z kind-ebony-gannet: changed summary
+- 2026-12-02T18:10:24Z kind-ebony-gannet backlog → dropped

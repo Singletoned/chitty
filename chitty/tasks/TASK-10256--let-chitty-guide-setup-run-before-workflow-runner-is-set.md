@@ -1,6 +1,6 @@
 ---
 title: Let `chitty guide setup` run before `workflow = "runner"` is set
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-02
@@ -18,8 +18,14 @@ Suggestion: let `chitty guide setup` work under any workflow, with step 1 saying
 
 Suggestion origin: tiro
 
+### 2026-12-02T18:10:22Z kind-ebony-gannet
+
+Decided (the person, 2026-12-02): `chitty guide setup` only prints information, so it must not refuse under any workflow. Separate from TASK-331.
+
 ## History
 
 - 2026-12-02T15:48:37Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:37Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:12Z kind-ebony-gannet: changed labels
+- 2026-12-02T18:10:22Z kind-ebony-gannet: changed notes
+- 2026-12-02T18:10:22Z kind-ebony-gannet backlog → to-plan

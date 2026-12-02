@@ -14,9 +14,14 @@ Planning on a plan/ worktree as the guide says, new tickets exist only on that b
 
 Suggestion origin: chitty
 
+### 2026-12-02T18:10:38Z kind-ebony-gannet
+
+Merged in TASK-10239 (2026-12-02, decided by the person): plan worktrees have no `.venv`, so a cold reader told to run `.venv/bin/chitty` got exit 127 (`.claude/agents/cold-reader.md`). Scope: `chitty guide cold-read <ID>` tells the reader both the worktree that holds the ticket and the Chitty command to run there.
+
 ## History
 
 - 2026-11-27T08:49:06Z mellow-amber-wren → backlog
 - 2026-11-27T08:49:07Z mellow-amber-wren: changed notes
 - 2026-11-30T20:30:47Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:19Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T18:10:38Z kind-ebony-gannet: changed notes
