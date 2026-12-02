@@ -1,10 +1,9 @@
 ---
 title: Plain `assert` instead of `unittest` assertions, most files
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10193
 created: 2026-12-02
@@ -40,3 +39,5 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1` on your
 - 2026-12-02T12:01:52Z plan-loop cold-read → planning
 - 2026-12-02T12:01:56Z plan-loop planning → to-approve
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-G58D84
+- 2026-12-02T13:53:01Z human: changed owner
+- 2026-12-02T13:53:01Z human to-approve → todo
