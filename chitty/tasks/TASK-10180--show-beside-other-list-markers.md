@@ -30,6 +30,10 @@ No property test: this moves an existing pure function, already covered by `test
 - [ ] Regression test: new `tests/test_list_blockers.py::TestListBlockers::test_no_blocker_cell_without_blockers`: with two `todo` tickets and no dependencies, `chitty list` rows have no blocker cell
 - [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_plain_output_shows_blocking_field`: with the same fixture, piped `chitty list --all` has a line equal to `TASK-6 Owned six | agent | blocking` and one equal to `TASK-1 Blocker one | blocking`
 
+## Plan
+
+Separate blocker calculation from skip and dependency markers, render independent terminal and piped fields, update the existing fixtures and add coverage for both column presence and absence, then update the marker documentation and run checks.
+
 ## History
 
 - 2026-12-01T21:52:17Z plan-loop → cold-read
@@ -47,3 +51,4 @@ No property test: this moves an existing pure function, already covered by `test
 - 2026-12-01T22:00:24Z human: changed owner
 - 2026-12-01T22:00:24Z human to-approve → todo
 - 2026-12-02T03:30:33Z able-indigo-gannet todo → doing
+- 2026-12-02T03:32:57Z able-indigo-gannet: wrote the plan
