@@ -38,6 +38,10 @@ Add the requested stop-report regression test and verify it fails, then pass the
 
 The new stop-report test fails against the original implementation: run_loop takes one argument rather than the required repository and arguments.
 
+## Summary
+
+Loop stops now report their exit code and forwarded arguments; Ctrl-C remains unreported. The new stop test failed before the fix, and make check passes.
+
 ## History
 
 - 2026-11-21T07:58:07Z nimble-umber-gannet → backlog
@@ -61,3 +65,4 @@ The new stop-report test fails against the original implementation: run_loop tak
 - 2026-12-02T16:50:43Z upbeat-umber-zander todo → doing
 - 2026-12-02T16:53:10Z upbeat-umber-zander: wrote the plan
 - 2026-12-02T16:53:37Z upbeat-umber-zander: changed notes
+- 2026-12-02T16:57:02Z upbeat-umber-zander: changed summary
