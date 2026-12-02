@@ -1,10 +1,9 @@
 ---
 title: Run reused test setups once, as pytest fixtures
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10193
   - TASK-10188
@@ -69,3 +68,5 @@ Out of scope: other test files (later tickets in `epic:pytest-style`) and slow t
 - 2026-12-02T11:59:39Z plan-loop planning → cold-read
 - 2026-12-02T12:01:28Z plan-loop cold-read → planning
 - 2026-12-02T12:01:30Z plan-loop planning → to-approve
+- 2026-12-02T13:57:26Z human: changed owner
+- 2026-12-02T13:57:26Z human to-approve → todo
