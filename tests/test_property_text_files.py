@@ -279,6 +279,35 @@ class TestTextFiles(RepoTestCase):
     def test_edit_ac(self, text):
         self.compare_option("edit", "--ac", text)
 
+    @settings(max_examples=examples(50), deadline=None)
+    @given(
+        kinds=st.lists(st.sampled_from(["inline", "file", "stdin"]), max_size=8).filter(
+            lambda kinds: kinds.count("stdin") <= 1
+        )
+    )
+    def test_ac_and_ac_file_keep_command_line_order(self, kinds):
+        with tempfile.TemporaryDirectory(dir=self.tmp) as directory:
+            root = Path(directory)
+            (root / "chitty.toml").write_text(CONFIG)
+            options = []
+            expected = []
+            for index, kind in enumerate(kinds):
+                text = f"criterion {index}"
+                expected.append(text)
+                if kind == "file":
+                    path = root / f"criterion-{index}.txt"
+                    path.write_text(text, encoding="utf-8")
+                    options.extend(["--ac-file", str(path)])
+                else:
+                    options.extend(["--ac", "-" if kind == "stdin" else text])
+            stdin = f"criterion {kinds.index('stdin')}" if "stdin" in kinds else None
+            with mock.patch("pathlib.Path.cwd", return_value=root):
+                task_id = self.run_cli("add", "Existing", "-d", "x", "--json")["id"]
+                for args in (("add", "New", "-d", "x"), ("edit", task_id, "--title", "Changed")):
+                    result = self.run_cli(*args, *options, "--json", input=stdin)
+                    criteria = self.run_cli("show", result["id"], "--json")["acceptance_criteria"]
+                    assert [criterion["text"] for criterion in criteria] == expected
+
     def test_ac_file_repeatable_and_stdin_conflicts(self):
         first = self.root / "first.txt"
         second = self.root / "second.txt"
@@ -310,10 +339,10 @@ class TestTextFiles(RepoTestCase):
                     )
                     criteria = self.run_cli("show", result["id"], "--json")["acceptance_criteria"]
                     assert [c["text"] for c in criteria] == [
-                        "inline one",
-                        "inline two",
                         "file one",
+                        "inline one",
                         "file two",
+                        "inline two",
                     ]
                     for options in conflicts:
                         with self.subTest(options=options):
