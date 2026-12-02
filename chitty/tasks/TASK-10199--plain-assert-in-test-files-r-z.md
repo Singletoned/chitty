@@ -1,0 +1,40 @@
+---
+title: Plain `assert` in test files `r`–`z`
+status: to-approve
+labels:
+  - epic:pytest-style
+priority: first
+owner: plan-loop
+depends_on:
+  - TASK-10193
+created: 2026-12-02
+moved_from: TASK-AZS8F8
+---
+
+## Description
+
+Part of the move to pytest style (`epic:pytest-style`). In the test files matching `tests/test_[r-z]*.py`, replace the `unittest` assertion methods (`self.assertEqual`, `self.assertIn`, `self.assertRaisesRegex` and the rest) with a plain `assert` or `pytest.raises`, `self.fail(msg)` with `pytest.fail(msg)`, and `self.assertCountEqual(a, b)` with `assert Counter(a) == Counter(b)`. Tests stay in their classes; later tickets turn the classes into functions. The other letter ranges are separate tickets, so change no file outside this range. `tests/test_renumber_provisional.py`, `tests/test_run_loop.py` and `tests/test_upgrade.py` are also out of scope: `TASK-10188` converts them with the other files `unittest2pytest` cannot parse.
+
+Before editing, record `uv run pytest --collect-only -q tests | tail -1`.
+
+Run `uvx unittest2pytest -w -n tests/test_[r-z]*.py` (do not add it as a project dependency), then `make format`, then fix what is left by hand. The tool leaves the files it cannot parse unchanged. Tried on 2026-12-02, it converted all but a handful of calls (it skips `assertCountEqual`). What it got wrong:
+
+- Code that reads `cm.exception` after `with self.assertRaises(...) as cm` must read `cm.value` from the `pytest.raises` result.
+- It removed the `TestMainCheckFailureMessage` class around a `@given` test in `test_run_log.py` and wrote invalid Python (spaces dropped, as in `deftest_tail_and_paths`). Restore that file with `git checkout --` and change only its assertions, keeping the class and `@given`.
+- Tests or type errors needed fixing in: `test_setup_upgrade_dirty.py`, `test_show_authoritative_children.py`, `test_source_copy_errors.py`, `test_store.py`, `test_ticket_ids.py`, `test_ticket_placement_reads.py` and `test_trailer_commits.py`.
+
+Leave assertions inside string literals alone (test source that a test writes to disk, as in `test_mutate.py` and `test_worker_trial_hidden_tests.py`); the criterion skips lines that start with a quote. Keep `self.subTest` and `self.addCleanup`, and helper methods whose names start `assert_` (such as `assert_no_rebase_in_progress`): they are not `unittest` assertions and move with the class conversion.
+
+No property test: this is a mechanical rewrite of tests, and the existing suite still passing with the same number of tests is the check.
+
+## Acceptance Criteria
+
+- [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[r-z]*.py' -g '!test_renumber_provisional.py' -g '!test_run_loop.py' -g '!test_upgrade.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
+- [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+
+## History
+
+- 2026-12-02T14:21:46Z plan-loop → cold-read
+- 2026-12-02T14:23:38Z plan-loop: changed description, acceptance criteria
+- 2026-12-02T14:23:58Z plan-loop cold-read → to-approve
+- 2026-12-02T14:24:01Z plan-loop: renumbered from TASK-AZS8F8
