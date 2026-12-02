@@ -1,8 +1,6 @@
 import json
-import os
 import string
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
@@ -17,126 +15,127 @@ from chitty.model import TaskError, parse
 from chitty.selection import TicketFacts, choose, priority_rank
 from chitty.store import StoredTask, ordered
 from tests import examples
-from tests.support import CONFIG, RepoTestCase
+from tests.conftest import RepoDirs
+from tests.support import CONFIG
 
 
-class PriorityOrderingCliTests(RepoTestCase):
-    def test_default_priority_order(self) -> None:
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
-        runner = CliRunner()
-        for priority in ("low", None, "medium", "high"):
-            args = ["add", str(priority), "-d", "x"]
-            if priority is not None:
-                args.extend(("-p", priority))
-            result = runner.invoke(cli, args, catch_exceptions=False)
-            assert result.exit_code == 0, result.output
-        result = runner.invoke(cli, ["list", "--json"], catch_exceptions=False)
+@pytest.fixture
+def custom_root(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A repository configured with custom priorities, as the working directory."""
+    config = CONFIG.replace(
+        "[contexts.tasks]", 'priorities = ["now", "soon", "", "later"]\n\n[contexts.tasks]', 1
+    )
+    (repo.root / "chitty.toml").write_text(config)
+    monkeypatch.chdir(repo.root)
+    return repo.root
+
+
+def test_default_priority_order(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(repo.root)
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    runner = CliRunner()
+    for priority in ("low", None, "medium", "high"):
+        args = ["add", str(priority), "-d", "x"]
+        if priority is not None:
+            args.extend(("-p", priority))
+        result = runner.invoke(cli, args, catch_exceptions=False)
         assert result.exit_code == 0, result.output
-        assert [task["priority"] for task in json.loads(result.stdout)] == [
-            "high",
-            "medium",
-            None,
-            "low",
-        ]
+    result = runner.invoke(cli, ["list", "--json"], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    assert [task["priority"] for task in json.loads(result.stdout)] == [
+        "high",
+        "medium",
+        None,
+        "low",
+    ]
 
 
-class CustomPriorityTests(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        config = CONFIG.replace(
-            "[contexts.tasks]", 'priorities = ["now", "soon", "", "later"]\n\n[contexts.tasks]', 1
-        )
-        (self.root / "chitty.toml").write_text(config)
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        self.runner = CliRunner()
+def test_write_configured_priorities(custom_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    message = "priority 'high' is not configured; choose from now, soon, later"
+    result = CliRunner().invoke(cli, ["add", "T", "-d", "x", "-p", "high"])
+    assert result.exit_code != 0
+    assert message in result.output
+    assert list((custom_root / "chitty").rglob("TASK-*.md")) == []
+    result = CliRunner().invoke(cli, ["add", "T", "-d", "x", "-p", "now"])
+    assert result.exit_code == 0, result.output
+    path = next((custom_root / "chitty").rglob("TASK-*.md"))
+    assert "priority: now" in path.read_text()
+    result = CliRunner().invoke(cli, ["edit", "TASK-1", "-p", "later"])
+    assert result.exit_code == 0, result.output
+    before = path.read_bytes()
+    result = CliRunner().invoke(cli, ["edit", "TASK-1", "-p", "high"])
+    assert result.exit_code != 0
+    assert message in result.output
+    assert path.read_bytes() == before
+    result = CliRunner().invoke(cli, ["edit", "TASK-1", "-p", ""])
+    assert result.exit_code == 0, result.output
+    assert "priority:" not in path.read_text()
+    result = CliRunner().invoke(cli, ["add", "T", "-d", "x", "-p", ""])
+    assert result.exit_code != 0
+    assert "priority '' is not configured" in result.output
 
-    def test_write_configured_priorities(self) -> None:
-        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
-        message = "priority 'high' is not configured; choose from now, soon, later"
-        result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", "high"])
-        assert result.exit_code != 0
-        assert message in result.output
-        assert list((self.root / "chitty").rglob("TASK-*.md")) == []
-        result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", "now"])
-        assert result.exit_code == 0, result.output
-        path = next((self.root / "chitty").rglob("TASK-*.md"))
-        assert "priority: now" in path.read_text()
-        result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", "later"])
-        assert result.exit_code == 0, result.output
-        before = path.read_bytes()
-        result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", "high"])
-        assert result.exit_code != 0
-        assert message in result.output
-        assert path.read_bytes() == before
-        result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", ""])
-        assert result.exit_code == 0, result.output
-        assert "priority:" not in path.read_text()
-        result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", ""])
-        assert result.exit_code != 0
-        assert "priority '' is not configured" in result.output
 
-    def test_check_unconfigured_priority(self) -> None:
-        tasks = self.root / "chitty" / "tasks"
-        tasks.mkdir(parents=True)
-        path = tasks / "TASK-1--ticket.md"
-        path.write_text(
-            "---\ntitle: Ticket\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
+def test_check_unconfigured_priority(custom_root: Path) -> None:
+    tasks = custom_root / "chitty" / "tasks"
+    tasks.mkdir(parents=True)
+    path = tasks / "TASK-1--ticket.md"
+    path.write_text(
+        "---\ntitle: Ticket\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nTest.\n"
+    )
+    result = CliRunner().invoke(cli, ["check"])
+    assert result.exit_code != 0
+    assert f"{path}: priority 'high' is not configured" in result.output
+
+
+def test_mcp_configured_priorities(custom_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    from tests.test_mcp import call
+
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    task = call("add", title="T", description="x", priority="now")
+    assert task["priority"] == "now"
+    with pytest.raises(
+        ToolError, match="priority 'high' is not configured; choose from now, soon, later"
+    ):
+        call("add", title="T", description="x", priority="high")
+
+
+def test_empty_priority_is_rejected() -> None:
+    with pytest.raises(TaskError, match="priority must not be empty; remove the key instead"):
+        parse('---\ntitle: Empty\nstatus: todo\npriority: ""\ncreated: 2026-01-01\n---\n')
+
+
+def test_custom_priorities_list_and_next(custom_root: Path) -> None:
+    tasks = custom_root / "chitty" / "tasks"
+    tasks.mkdir(parents=True)
+    for number, priority in enumerate(("later", None, "soon", "now", "high"), 1):
+        field = f"priority: {priority}\n" if priority else ""
+        (tasks / f"TASK-{number}--ticket.md").write_text(
+            f"---\ntitle: {priority}\nstatus: todo\n{field}created: 2026-01-0{number}\n---\n"
             "\n## Description\n\nTest.\n"
         )
-        result = self.runner.invoke(cli, ["check"])
-        assert result.exit_code != 0
-        assert f"{path}: priority 'high' is not configured" in result.output
-
-    def test_mcp_configured_priorities(self) -> None:
-        from mcp.server.mcpserver.exceptions import ToolError
-
-        from tests.test_mcp import call
-
-        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
-        task = call("add", title="T", description="x", priority="now")
-        assert task["priority"] == "now"
-        with pytest.raises(
-            ToolError, match="priority 'high' is not configured; choose from now, soon, later"
-        ):
-            call("add", title="T", description="x", priority="high")
-
-    def test_empty_priority_is_rejected(self) -> None:
-        with pytest.raises(TaskError, match="priority must not be empty; remove the key instead"):
-            parse('---\ntitle: Empty\nstatus: todo\npriority: ""\ncreated: 2026-01-01\n---\n')
-
-    def test_custom_priorities_list_and_next(self) -> None:
-        tasks = self.root / "chitty" / "tasks"
-        tasks.mkdir(parents=True)
-        for number, priority in enumerate(("later", None, "soon", "now", "high"), 1):
-            field = f"priority: {priority}\n" if priority else ""
-            (tasks / f"TASK-{number}--ticket.md").write_text(
-                f"---\ntitle: {priority}\nstatus: todo\n{field}created: 2026-01-0{number}\n---\n"
-                "\n## Description\n\nTest.\n"
-            )
-        result = self.runner.invoke(cli, ["list", "--json"], catch_exceptions=False)
-        assert result.exit_code == 0, result.output
-        assert [task["priority"] for task in json.loads(result.stdout)] == [
-            "now",
-            "soon",
-            None,
-            "later",
-            "high",
-        ]
-        result = self.runner.invoke(cli, ["list"], catch_exceptions=False)
-        assert result.exit_code == 0, result.output
-        now = next(line for line in result.output.splitlines() if "TASK-4" in line)
-        high = next(line for line in result.output.splitlines() if "TASK-5" in line)
-        for glyph in ("⏫", "➖", "⏬"):
-            assert glyph not in now
-        assert "⏫" not in high
-        result = self.runner.invoke(cli, ["next", "--mode", "work"], catch_exceptions=False)
-        assert result.exit_code == 0, result.output
-        assert result.stdout == "work TASK-4\n"
+    result = CliRunner().invoke(cli, ["list", "--json"], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    assert [task["priority"] for task in json.loads(result.stdout)] == [
+        "now",
+        "soon",
+        None,
+        "later",
+        "high",
+    ]
+    result = CliRunner().invoke(cli, ["list"], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    now = next(line for line in result.output.splitlines() if "TASK-4" in line)
+    high = next(line for line in result.output.splitlines() if "TASK-5" in line)
+    for glyph in ("⏫", "➖", "⏬"):
+        assert glyph not in now
+    assert "⏫" not in high
+    result = CliRunner().invoke(cli, ["next", "--mode", "work"], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    assert result.stdout == "work TASK-4\n"
 
 
 @settings(max_examples=examples(50))
