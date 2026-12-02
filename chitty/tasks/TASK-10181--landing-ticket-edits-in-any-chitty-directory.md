@@ -30,6 +30,10 @@ Share path validation between landing checks using valid, non-reserved context n
 
 Before the fix, the unconfigured-directory integration test failed with not a ticket file; the property test failed on the old signature, and an explicit assertion for chitty/human/x.md with only tasks configured failed.
 
+## Summary
+
+Landing and quick rebases now recognize valid unconfigured ticket directories; added property and landing integration coverage. Both bug cases were verified against the old behavior. make check passed.
+
 ## History
 
 - 2026-12-01T22:09:05Z plan-loop → planning
@@ -43,3 +47,4 @@ Before the fix, the unconfigured-directory integration test failed with not a ti
 - 2026-12-02T02:50:51Z able-fawn-adder todo → doing
 - 2026-12-02T02:53:07Z able-fawn-adder: wrote the plan
 - 2026-12-02T02:53:42Z able-fawn-adder: changed notes
+- 2026-12-02T02:56:35Z able-fawn-adder: changed summary
