@@ -1,6 +1,6 @@
 ---
 title: Test interruption output in reporter context
-status: review
+status: done
 labels:
   - epic:TASK-10153
   - test
@@ -22,11 +22,18 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 
 ## Acceptance Criteria
 
-- [ ] Regression test (passes on current code): `tests/test_run_error_reporter.py::TestRunErrorReporter::test_interrupted_agent_calls_reporter` asserts that `INTERRUPT_MARKER`, printed by the agent before `SIGINT`, is in the reporter context's `log_tail`.
+- [x] Regression test (passes on current code): `tests/test_run_error_reporter.py::TestRunErrorReporter::test_interrupted_agent_calls_reporter` asserts that `INTERRUPT_MARKER`, printed by the agent before `SIGINT`, is in the reporter context's `log_tail`.
 
 ## Plan
 
 Extend the existing interruption test with flushed agent output and assert that the reporter receives it in log_tail; run the focused test and project checks.
+
+## Notes
+
+### 2026-12-02T12:51:28Z honest-russet-dormouse
+
+Reviewed:
+1: pass - `.venv/bin/python -m pytest -q tests/test_run_error_reporter.py::TestRunErrorReporter::test_interrupted_agent_calls_reporter` passed; the regression test checks the flushed marker in `log_tail`.
 
 ## Summary
 
@@ -51,3 +58,5 @@ Extended the interruption regression test to check flushed agent output reaches 
 - 2026-12-02T12:42:33Z eager-zinc-toad: wrote the plan
 - 2026-12-02T12:45:01Z eager-zinc-toad: changed summary
 - 2026-12-02T12:47:26Z eager-zinc-toad doing → review
+- 2026-12-02T12:51:28Z honest-russet-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-02T12:51:28Z honest-russet-dormouse review → done
