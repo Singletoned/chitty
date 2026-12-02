@@ -30,6 +30,12 @@ Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping
 
 Add the specified real-Git landing test and confirm it fails before the change. Build ticket directories once and invoke the existing bookkeeping squash after adding trailers on each landing attempt. Run the requested regression tests and make check, then commit and hand off.
 
+## Notes
+
+### 2026-12-02T19:53:14Z lively-ebony-dormouse
+
+The new landing integration test fails before the fix: main retains both chitty: edit TASK-1 commits around work instead of the expected single land commit.
+
 ## History
 
 - 2026-11-22T10:10:57Z friendly-jade-stoat → todo
@@ -52,3 +58,4 @@ Add the specified real-Git landing test and confirm it fails before the change. 
 - 2026-12-02T15:12:16Z human to-approve → todo
 - 2026-12-02T19:50:34Z lively-ebony-dormouse todo → doing
 - 2026-12-02T19:52:51Z lively-ebony-dormouse: wrote the plan
+- 2026-12-02T19:53:14Z lively-ebony-dormouse: changed notes
