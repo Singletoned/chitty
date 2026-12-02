@@ -36,6 +36,10 @@ Before the fix, both repair failure subtests and test_run_cases failed with exit
 
 Decided: JSON notes is a Markdown string, not a list -> inspect its last heading-delimited entry, because show returns the entire Notes section as text.
 
+### 2026-12-02T13:41:06Z eager-ochre-newt
+
+The full check found a further repair regression expectation in test_run_work_rebases: the unresolved rebase repair now blocks instead of exiting 1. Updated that test while retaining its rebase-prompt assertion.
+
 ## History
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
@@ -65,3 +69,4 @@ Decided: JSON notes is a Markdown string, not a list -> inspect its last heading
 - 2026-12-02T13:35:48Z eager-ochre-newt: wrote the plan
 - 2026-12-02T13:36:25Z eager-ochre-newt: changed notes
 - 2026-12-02T13:37:06Z eager-ochre-newt: changed notes
+- 2026-12-02T13:41:06Z eager-ochre-newt: changed notes
