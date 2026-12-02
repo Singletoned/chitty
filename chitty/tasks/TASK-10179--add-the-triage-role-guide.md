@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: doing
+status: review
 labels:
   - untestable
   - epic:TASK-10153
@@ -84,3 +84,4 @@ Applied the latest review wording to the triage guide. make format and make chec
 - 2026-12-02T02:36:46Z jolly-silver-falcon review → doing
 - 2026-12-02T02:40:07Z jolly-teal-puffin: wrote the plan
 - 2026-12-02T02:42:20Z jolly-teal-puffin: changed summary
+- 2026-12-02T02:44:21Z jolly-teal-puffin doing → review
