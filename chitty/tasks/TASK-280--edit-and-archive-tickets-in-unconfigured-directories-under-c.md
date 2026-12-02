@@ -1,6 +1,6 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: review
+status: done
 labels:
   - epic:TASK-262
 depends_on:
@@ -37,6 +37,13 @@ Before the fix, all three new tests failed: editing and move-archiving were refu
 
 Decided: review to done in the acceptance test uses a Reviewed note and independence override, because existing workflow validation requires them.
 
+### 2026-12-02T01:07:11Z open-silver-kestrel
+
+Reviewed: implementation and complete diff checked; no defects found.
+1: pass - test_edit_and_done_follow_top_level_review passes in make check; with branch test changes on the merge base and PYTHONPATH set to its src, pytest failed with "cannot write ticket in unconfigured context 'other'".
+2: pass - test_archive_by_id_and_all_done passes in make check; the same merge-base pytest run failed with "cannot write ticket in unconfigured context 'other'". Delete-mode test also failed before the change and passes now.
+3: pass - make check passed all 1548 tests, including both specified regression files, plus ruff and pyright.
+
 ## Summary
 
 Enabled edits and archive-by-ID or bulk archive in discovered unconfigured directories, honoring top-level review and both archive modes. New tests failed before the fix; regression tests and make check pass.
@@ -59,3 +66,5 @@ Enabled edits and archive-by-ID or bulk archive in discovered unconfigured direc
 - 2026-12-02T00:57:26Z rosy-navy-stoat: changed notes
 - 2026-12-02T00:59:35Z rosy-navy-stoat: changed summary; ticked acceptance criteria
 - 2026-12-02T01:01:38Z rosy-navy-stoat doing → review
+- 2026-12-02T01:07:11Z open-silver-kestrel: changed notes
+- 2026-12-02T01:07:11Z open-silver-kestrel review → done
