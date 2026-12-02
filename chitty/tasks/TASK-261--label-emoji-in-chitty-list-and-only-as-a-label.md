@@ -44,6 +44,10 @@ Out of scope: `--json` and `chitty show` keep full labels. So does the plain pip
 - [ ] `tests/test_list_glyphs.py::TestListAlignment::test_list_shows_label_glyphs`: add a ticket with labels `bug`, `epic:TASK-1`, `epic:TASK-2` and `cli`; with `chitty.cli._terminal_columns` patched to return 80, which selects the terminal table (as in `tests/test_list_terminal_width.py::TestListTerminalWidth::test_list_fits_terminal`), its `chitty list` line ends with `🐞🧩 [cli]`. As a regression check, `chitty list --json` still gives all four labels.
 - [ ] `tests/test_list_untestable.py::TestListUntestable::test_untestable_owner_has_distinct_marker_without_shifting_titles`, renamed `test_untestable_owner_shows_owned_marker`: a ticket owned by `untestable` with no labels shows `👤` and no `🙋` in `chitty list`, and its title lines up with a ticket owned by `alice`.
 
+## Plan
+
+Add and property-test deterministic label summaries, integrate them into terminal lists, replace the untestable owner marker with the normal owned marker, and update the affected documentation and regression tests. Run formatting and checks before committing and handing off for review.
+
 ## History
 
 - 2026-11-11T10:37:05Z vivid-yellowhammer → backlog
@@ -73,3 +77,4 @@ Out of scope: `--json` and `chitty show` keep full labels. So does the plain pip
 - 2026-12-01T22:27:42Z human: changed owner
 - 2026-12-01T22:27:42Z human to-approve → todo
 - 2026-12-02T00:19:17Z upbeat-indigo-raven todo → doing
+- 2026-12-02T00:21:28Z upbeat-indigo-raven: wrote the plan
