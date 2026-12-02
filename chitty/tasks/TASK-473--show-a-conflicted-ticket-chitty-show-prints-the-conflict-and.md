@@ -31,6 +31,10 @@ Migration: in `tests/test_show_authoritative_children.py` `ShowAuthoritativeChil
 - [ ] A Hypothesis property test `ShowConflict.test_show_matches_list` (examples scaled with `tests.examples`, as in `tests/test_property_listing_conflicts.py`): for 1 to 4 tickets, each drawn as plain, changed on both with only a local branch (expected: no conflict), changed on both with only a remote branch, or diverged (all refs share history), `show <id> --json` exits 0 for every ticket; it has `conflict` exactly when `list --json` does, with the same text; and its `conflict_changes` refs are exactly the refs named in that text
 - [ ] `make check` passes, with only the conflict case of `ShowAuthoritativeChildren.test_changed_on_both_candidate` migrated as the Description says. Regression tests: `tests/test_source_copy_errors.py`, `tests/test_property_listing_conflicts.py`, `tests/test_show_branch_changes.py`, `tests/test_reference_isolation.py`
 
+## Plan
+
+Expose structured source-conflict refs and hints, use the existing list fallback for show, and compute per-ref ticket diffs from the shared merge base. Surface the same details through CLI and MCP; add failing-first examples and a list/show property regression, then run formatting and checks.
+
 ## History
 
 - 2026-11-20T11:10:14Z lively-bronze-crane → backlog
@@ -48,3 +52,4 @@ Migration: in `tests/test_show_authoritative_children.py` `ShowAuthoritativeChil
 - 2026-12-02T11:18:54Z human: changed owner
 - 2026-12-02T11:18:54Z human to-approve → todo
 - 2026-12-02T14:16:42Z honest-zinc-stoat todo → doing
+- 2026-12-02T14:20:44Z honest-zinc-stoat: wrote the plan
