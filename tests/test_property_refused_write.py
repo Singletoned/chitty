@@ -1,6 +1,5 @@
 import os
 import subprocess
-import unittest
 from datetime import date
 from unittest import mock
 
@@ -41,26 +40,26 @@ TITLES = st.text(
 ).filter(lambda title: any(character.isalnum() for character in title))
 
 
-class TestPlainNote(unittest.TestCase):
-    def test_rejects_section_boundaries_and_blank_text(self):
-        for text in (
-            "0\n=",
-            "x\n-",
-            "x\n  ---",
-            "x\n=  ",
-            " # x",
-            "x\n  ## y",
-            " ```",
-            "  ~~~",
-            "   ",
-        ):
-            with self.subTest(text=text):
-                assert not plain_note(text)
+def test_rejects_section_boundaries_and_blank_text(subtests):
+    for text in (
+        "0\n=",
+        "x\n-",
+        "x\n  ---",
+        "x\n=  ",
+        " # x",
+        "x\n  ## y",
+        " ```",
+        "  ~~~",
+        "   ",
+    ):
+        with subtests.test(text=text):
+            assert not plain_note(text)
 
-    def test_accepts_plain_text(self):
-        for text in ("plain text", "a\nb = c", "x - y"):
-            with self.subTest(text=text):
-                assert plain_note(text)
+
+def test_accepts_plain_text(subtests):
+    for text in ("plain text", "a\nb = c", "x - y"):
+        with subtests.test(text=text):
+            assert plain_note(text)
 
 
 class TestRefusedEditProperty(RepoTestCase):
