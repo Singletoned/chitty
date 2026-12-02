@@ -1,6 +1,6 @@
 ---
 title: Add `make mutate` report of surviving mutants
-status: doing
+status: blocked
 labels:
   - epic:TASK-290
 created: 2026-11-11
@@ -43,6 +43,16 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 
 Pin and configure mutmut; build a detached-main worktree runner with strict result and diff parsing, deterministic Markdown formatting and guaranteed cleanup. Add property and real subprocess tests, document the Make target, and run formatting and checks.
 
+## Notes
+
+### 2026-12-02T01:17:13Z nimble-ebony-gannet
+
+Validation: the format property fails against a NotImplementedError stub; the subprocess tests fail to collect without the script. The focused tests pass. Full make check found an unrelated stamped-section property failure for trailing whitespace; reported as a Chitty suggestion.
+
+## Summary
+
+Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor reporting, documentation and focused tests. Review is blocked: make check fails in the existing stamped-section property on trailing whitespace. Fix that independent defect on main, then rerun make check and move this ticket to review.
+
 ## History
 
 - 2026-11-11T16:18:27Z vivid-yellowhammer → backlog
@@ -61,3 +71,5 @@ Pin and configure mutmut; build a detached-main worktree runner with strict resu
 - 2026-12-01T22:58:26Z human to-approve → todo
 - 2026-12-02T01:10:17Z nimble-ebony-gannet todo → doing
 - 2026-12-02T01:12:34Z nimble-ebony-gannet: wrote the plan
+- 2026-12-02T01:17:13Z nimble-ebony-gannet: changed notes, summary
+- 2026-12-02T01:17:13Z nimble-ebony-gannet doing → blocked
