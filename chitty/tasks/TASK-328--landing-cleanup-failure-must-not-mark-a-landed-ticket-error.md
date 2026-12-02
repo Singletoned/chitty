@@ -1,10 +1,9 @@
 ---
 title: Landing cleanup failure must not mark a landed ticket error
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10154
 difficulty: low
-owner: plan-loop
 created: 2026-11-13
 ---
 
@@ -46,3 +45,5 @@ No property test: each case is a single Git subprocess failing at a fixed point,
 - 2026-12-01T23:16:21Z plan-loop cold-read → planning
 - 2026-12-01T23:16:23Z plan-loop planning → to-approve
 - 2026-12-01T23:16:30Z plan-loop: changed description
+- 2026-12-02T11:09:17Z human: changed owner
+- 2026-12-02T11:09:17Z human to-approve → todo
