@@ -32,7 +32,7 @@ PROJECT_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?")
 RESERVED_CONTEXT_NAMES = ("archive",)
 _WARNED_UNKNOWN_KEYS: set[Path] = set()
 CONFIG_LAYOUT = (
-    ("format", "default_context", "project", "main_branch", "chitty_version", "workflow", "autocommit", "review"),
+    ("format", "prefix", "old_prefixes", "default_context", "project", "main_branch", "chitty_version", "workflow", "autocommit", "review"),
     ("autoformat", "setup", "check", "landing_check", "agent_command", "cold_read_command", "error_reporter", "agent_timeout", "command_timeout"),
     ("work_model", "review_model", "rebase_model"),
     ("archive", "job_order", "priorities", "list_width", "protected_paths"),
@@ -127,6 +127,8 @@ class RepoConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     format: Literal[1]
+    prefix: str | None = None
+    old_prefixes: list[str] = []
     default_context: str
     project: str | None = None
     main_branch: str = "main"
@@ -176,6 +178,47 @@ class RepoConfig(BaseModel):
         if "review" not in settings:
             settings["review"] = settings["workflow"] == "runner"
         return settings
+
+    @model_validator(mode="before")
+    @classmethod
+    def _resolve_prefixes(cls, data: object) -> object:
+        if not isinstance(data, Mapping):
+            return data
+        settings = dict(cast(Mapping[str, object], data))
+        if "prefix" not in settings:
+            if "old_prefixes" in settings:
+                raise ValueError("old_prefixes requires prefix")
+            if "default_context" not in settings:
+                raise ValueError("prefix is required when default_context is omitted")
+            return settings
+        settings.setdefault("default_context", "tasks")
+        selected = settings["default_context"]
+        contexts = settings.get("contexts", {})
+        if isinstance(contexts, Mapping) and isinstance(selected, str):
+            tables = dict(cast(Mapping[str, object], contexts))
+            if selected in tables or selected == "tasks":
+                context = tables.get(selected, {})
+                if isinstance(context, Mapping):
+                    table = dict(cast(Mapping[str, object], context))
+                    table["prefix"] = settings["prefix"]
+                    table["old_prefixes"] = settings.get("old_prefixes", [])
+                    tables[selected] = table
+            settings["contexts"] = tables
+        return settings
+
+    @field_validator("prefix")
+    @classmethod
+    def _prefix(cls, value: str | None) -> str | None:
+        if value is not None and not PREFIX_RE.fullmatch(value):
+            raise ValueError(f"{value!r} must be upper-case letters only, e.g. TASK")
+        return value
+
+    @field_validator("old_prefixes")
+    @classmethod
+    def _old_prefixes(cls, values: list[str]) -> list[str]:
+        for value in values:
+            cls._prefix(value)
+        return values
 
     @field_validator("workflow", mode="before")
     @classmethod

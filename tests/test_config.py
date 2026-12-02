@@ -244,6 +244,81 @@ class TestRepoConfig(RepoTestCase):
         else:
             load_repo_config(self.root)
 
+    @settings(max_examples=examples(300))
+    @given(
+        st.one_of(st.none(), st.sampled_from(["A", "B", "bad"])),
+        st.one_of(st.none(), st.lists(st.sampled_from(["A", "B", "bad"]), max_size=2)),
+        st.sampled_from([None, "tasks", "other", "missing"]),
+        st.dictionaries(
+            st.sampled_from(["tasks", "other"]),
+            st.tuples(
+                st.one_of(st.none(), st.sampled_from(["A", "B", "bad"])),
+                st.one_of(st.none(), st.lists(st.sampled_from(["A", "B", "bad"]), max_size=2)),
+            ),
+        ),
+    )
+    def test_top_level_prefix_resolution(self, prefix, old, default, tables):
+        lines = ["format = 1", "autocommit = false"]
+        if prefix is not None:
+            lines.append(f"prefix = {prefix!r}")
+        if old is not None:
+            lines.append(f"old_prefixes = {old!r}")
+        if default is not None:
+            lines.append(f"default_context = {default!r}")
+        for name, (current, previous) in tables.items():
+            lines.append(f"[contexts.{name}]")
+            if current is not None:
+                lines.append(f"prefix = {current!r}")
+            if previous is not None:
+                lines.append(f"old_prefixes = {previous!r}")
+        (self.root / "chitty.toml").write_text("\n".join(lines) + "\n")
+        effective = dict(tables)
+        selected = default or "tasks"
+        if prefix is not None and (selected in effective or selected == "tasks"):
+            effective[selected] = (prefix, old or [])
+        values = [
+            p
+            for current, previous in effective.values()
+            for p in ([current] + (previous or []))
+            if p is not None
+        ]
+        valid = (
+            not (prefix is None and (old is not None or default is None))
+            and selected in effective
+            and all(current is not None for current, _ in effective.values())
+            and all(PREFIX_RE.fullmatch(p) for p in values)
+            and len(values) == len(set(values))
+        )
+        if not valid:
+            with self.assertRaises(ChittyError):
+                load_repo_config(self.root)
+        else:
+            config = load_repo_config(self.root)
+            self.assertEqual(config.default_context, selected)
+            for name, (current, previous) in effective.items():
+                self.assertEqual(config.contexts[name].prefix, current)
+                self.assertEqual(config.contexts[name].old_prefixes, previous or [])
+
+    def test_top_level_prefix_errors_and_ignored_context_values(self):
+        path = self.root / "chitty.toml"
+        for text, message in (
+            ("old_prefixes = []", "old_prefixes"),
+            ("", "prefix"),
+            ('prefix = "bad"', "prefix"),
+            ('prefix = "A"\nold_prefixes = ["bad"]', "old_prefixes"),
+        ):
+            path.write_text(f"format = 1\nautocommit = false\n{text}\n")
+            with self.subTest(text=text), self.assertRaisesRegex(ChittyError, message):
+                load_repo_config(self.root)
+        path.write_text(
+            'format = 1\nautocommit = false\nprefix = "A"\n'
+            "[contexts.tasks]\nprefix = 42\nold_prefixes = false\nreview = false\n"
+        )
+        context = load_repo_config(self.root).contexts["tasks"]
+        self.assertEqual(context.prefix, "A")
+        self.assertEqual(context.old_prefixes, [])
+        self.assertFalse(context.review)
+
     def test_context_old_prefixes(self):
         path = self.root / "chitty.toml"
         path.write_text(CONFIG.replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]'))

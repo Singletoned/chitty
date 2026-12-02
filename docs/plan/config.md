@@ -75,10 +75,10 @@ validates and writes repository configuration without copying machine defaults.
 ## Contexts
 
 - Directory `chitty/<name>/`; not configurable.
-- To restart numbering under a new prefix, on `main` set the context's `prefix`
-  to the new prefix and add the old prefix to `old_prefixes` (a list of strings).
-  All current and old prefixes must be unique across contexts. Old-prefix ticket
-  lookup and numbering are not yet implemented.
+- To restart numbering under a new prefix, on `main` set the top-level `prefix`
+  to the new prefix and add the old prefix to top-level `old_prefixes` (a list
+  of strings). Old IDs remain resolvable. All current and old prefixes must be
+  unique across contexts.
 - A context's `review` overrides the repository's; unset inherits it.
 - `chitty init` gives new `human` contexts `review = false`.
 - `chitty init` adds a `backlog` context after the last context table. It
