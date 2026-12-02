@@ -1,9 +1,8 @@
 ---
 title: Stop `chitty run`, not `error`, when a stalled agent committed nothing
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10149
-owner: plan-loop
 created: 2026-11-19
 ---
 
@@ -43,3 +42,5 @@ No property test: this is runner behaviour around external agent processes with 
 - 2026-12-01T23:42:40Z plan-loop: replaced notes; changed description
 - 2026-12-01T23:42:40Z plan-loop cold-read → planning
 - 2026-12-01T23:42:42Z plan-loop planning → to-approve
+- 2026-12-02T11:11:15Z human: changed owner
+- 2026-12-02T11:11:15Z human to-approve → todo
