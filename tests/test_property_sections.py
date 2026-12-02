@@ -1,7 +1,7 @@
 import unittest
 from datetime import UTC, date, datetime, timedelta
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty.model import (
@@ -90,6 +90,7 @@ class TestSectionProperty(unittest.TestCase):
             max_size=20,
         )
     )
+    @example(writes=[(0, "alice", ["0 "])])
     def test_stamped_writes(self, writes):
         task = base_task()
         base = datetime(2026, 1, 1, tzinfo=UTC)
@@ -111,7 +112,10 @@ class TestSectionProperty(unittest.TestCase):
             if not refs or ref != refs[-1]:
                 refs.append(ref)
                 entries[ref] = []
-            entries[ref].extend(texts)
+            # Writes strip trailing spaces from each line.
+            entries[ref].extend(
+                "\n".join(line.rstrip() for line in text.split("\n")) for text in texts
+            )
             task = parse(task.render())
             self.assertEqual(task.note_references(), refs)
             self.assertEqual(len(refs), len(set(refs)))
