@@ -1,6 +1,6 @@
 ---
 title: "Config: top-level `prefix` and `old_prefixes`"
-status: todo
+status: doing
 labels:
   - epic:TASK-262
   - needs-minor
@@ -47,3 +47,4 @@ created: 2026-11-11
 - 2026-12-01T22:13:26Z plan-loop cold-read → to-approve
 - 2026-12-01T22:26:32Z human: changed owner
 - 2026-12-01T22:26:32Z human to-approve → todo
+- 2026-12-02T00:35:45Z plucky-maroon-dormouse todo → doing
