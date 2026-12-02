@@ -1,6 +1,6 @@
 ---
 title: Report a `chitty run --loop` stop to `error_reporter`
-status: todo
+status: doing
 labels:
   - epic:TASK-10153
 created: 2026-11-21
@@ -48,3 +48,4 @@ No property test: one fixed code path; `loop_step` is already property-tested in
 - 2026-12-02T11:44:56Z plan-loop planning → to-approve
 - 2026-12-02T13:56:08Z human: changed owner
 - 2026-12-02T13:56:08Z human to-approve → todo
+- 2026-12-02T16:50:43Z upbeat-umber-zander todo → doing
