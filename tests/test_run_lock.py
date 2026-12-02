@@ -5,11 +5,14 @@ import stat
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from chitty.locks import is_locked, run_lock
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 from tests.test_mcp import call
 
 WAIT_SECONDS = 60
@@ -59,35 +62,9 @@ with run_lock(Path(sys.argv[1]), sys.argv[2], actor="holder", mode="work"):
 """
 
 
-class RunLockTestCase(CliTestCase):
-    def setUp(self):
-        super().setUp()
-        self.logs = self.tmp / "logs"
-        self.logs.mkdir()
-        agent = self.tmp / "bin" / "fake"
-        agent.parent.mkdir()
-        agent.write_text("#!" + sys.executable + "\n" + AGENT)
-        agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
-        previous_path = os.environ["PATH"]
-        os.environ["PATH"] = f"{agent.parent}:{previous_path}"
-        self.addCleanup(os.environ.__setitem__, "PATH", previous_path)
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text()
-            .replace("autocommit = false", 'autocommit = true\nsetup = "true"')
-            .replace(
-                'agent_command = "pi --chitty-{mode} {id}"',
-                f'agent_command = "fake {{mode}} {{id}} {self.logs}"',
-            )
-        )
-        self.git("init", "--quiet", "-b", "main")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure")
-        self.run_cli("init")
-        self.git("add", "--all")
-        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
+@dataclass
+class RunLock(CliRepo):
+    logs: Path
 
     def git(self, *args: str) -> str:
         return subprocess.run(
@@ -95,12 +72,12 @@ class RunLockTestCase(CliTestCase):
         ).stdout
 
     def add(self, title: str) -> str:
-        return self.run_cli("add", title, "-d", "Description.").stdout.split()[1]
+        return self.run("add", title, "-d", "Description.").stdout.split()[1]
 
     def add_review(self, title: str) -> str:
         ticket = self.add(title)
-        self.run_cli("edit", ticket, "-s", "doing")
-        self.run_cli("edit", ticket, "-s", "review")
+        self.run("edit", ticket, "-s", "doing")
+        self.run("edit", ticket, "-s", "review")
         self.git("branch", ticket.lower())
         return ticket
 
@@ -111,142 +88,178 @@ class RunLockTestCase(CliTestCase):
             time.sleep(POLL_SECONDS)
 
 
-class TestRunLock(RunLockTestCase):
-    def test_the_lock_is_free_once_its_holder_is_killed(self):
-        holder = subprocess.Popen(
-            [sys.executable, "-c", HOLDER, str(self.root), "TASK-1"],
-            stdin=subprocess.PIPE,
+@pytest.fixture
+def lock(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> RunLock:
+    logs = cli.tmp / "logs"
+    logs.mkdir()
+    agent = cli.tmp / "bin" / "fake"
+    agent.parent.mkdir()
+    agent.write_text("#!" + sys.executable + "\n" + AGENT)
+    agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setenv("PATH", f"{agent.parent}:{os.environ['PATH']}")
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        .replace("autocommit = false", 'autocommit = true\nsetup = "true"')
+        .replace(
+            'agent_command = "pi --chitty-{mode} {id}"',
+            f'agent_command = "fake {{mode}} {{id}} {logs}"',
+        )
+    )
+    result = RunLock(cli.tmp, cli.root, cli.config_home, logs)
+    result.git("init", "--quiet", "-b", "main")
+    result.git("config", "user.email", "test@example.com")
+    result.git("config", "user.name", "Test")
+    result.git("add", "chitty.toml")
+    result.git("commit", "--quiet", "-m", "configure")
+    result.run("init")
+    result.git("add", "--all")
+    result.git("commit", "--allow-empty", "--quiet", "-m", "setup")
+    return result
+
+
+def test_the_lock_is_free_once_its_holder_is_killed(lock: RunLock, request: pytest.FixtureRequest):
+    holder = subprocess.Popen(
+        [sys.executable, "-c", HOLDER, str(lock.root), "TASK-1"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    request.addfinalizer(holder.wait)
+    assert holder.stdout is not None
+    assert holder.stdout.readline() == "held\n"
+    assert is_locked(lock.root, "TASK-1")
+    assert not is_locked(lock.root, "TASK-2")
+
+    holder.send_signal(signal.SIGKILL)
+    holder.wait()
+    assert holder.stdin is not None and holder.stdout is not None
+    holder.stdin.close()
+    holder.stdout.close()
+
+    assert not is_locked(lock.root, "TASK-1")
+
+
+def test_show_and_list_report_the_lock_record(lock: RunLock):
+    ticket = lock.add("Visible")
+
+    with run_lock(lock.root, ticket, actor="alice", mode="review"):
+        record = lock.json("show", ticket)["running"]
+        assert record["actor"] == "alice"
+        assert record["mode"] == "review"
+        assert record["pid"] == os.getpid()
+        assert "running: review by alice, process" in lock.run("show", ticket).stdout
+        assert "🏃  Visible" in lock.run("list").stdout
+
+        lock_path = next((lock.root / ".git/chitty/run").glob(f"{ticket}.lock"))
+        lock_path.write_text("12345\n")
+        assert lock.json("show", ticket)["running"] == {"pid": "12345", "you": False}
+        assert "running: process 12345" in lock.run("show", ticket).stdout
+
+
+def test_show_says_when_the_lock_is_its_own(lock: RunLock):
+    ticket = lock.add("Mine")
+
+    with run_lock(lock.root, ticket, actor="lively-adder", mode="work"):
+        with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
+            shown = lock.run("show", ticket).stdout
+            record = lock.json("show", ticket)["running"]
+        assert "running: you (lively-adder, work," in shown
+        assert record["you"] is True
+
+        with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
+            shown = lock.run("show", ticket).stdout
+            record = lock.json("show", ticket)["running"]
+        assert "running: work by lively-adder," in shown
+        assert record["you"] is False
+
+        with mock.patch.dict(os.environ):
+            del os.environ["CHITTY_ACTOR"]
+            record = lock.json("show", ticket)["running"]
+        assert record["you"] is False
+
+    assert lock.json("show", ticket)["running"] is None
+
+
+def test_mcp_show_says_when_the_lock_is_its_own(lock: RunLock):
+    ticket = lock.add("Mine over MCP")
+
+    with run_lock(lock.root, ticket, actor="lively-adder", mode="work"):
+        with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
+            assert call("show", id=ticket)["running"]["you"] is True
+        with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
+            assert call("show", id=ticket)["running"]["you"] is False
+
+
+def test_next_skips_a_locked_ticket_and_run_ticket_refuses_it(lock: RunLock):
+    first = lock.add("First")
+    second = lock.add("Second")
+
+    with run_lock(lock.root, first, actor="test", mode="work"):
+        assert lock.run("next").stdout == f"work {second}\n"
+        refused = lock.run("run", "--ticket", first, exit_code=1)
+        assert f"{first} is being run by process {os.getpid()}" in refused.stderr
+        with run_lock(lock.root, second, actor="test", mode="work"):
+            lock.run("next", exit_code=3)
+
+    assert lock.run("next").stdout == f"work {first}\n"
+    assert not (lock.logs / f"{first}.started").exists()
+
+
+def test_agent_can_read_its_running_record(lock: RunLock):
+    ticket = lock.add("Captured")
+    (lock.logs / "capture").touch()
+
+    lock.run("run", "--ticket", ticket)
+
+    record = json.loads((lock.logs / f"{ticket}.running.json").read_text())["running"]
+    assert record["actor"] == (lock.logs / f"{ticket}.actor").read_text()
+    assert record["mode"] == "work"
+
+
+def test_a_run_holds_the_lock_and_frees_it_however_it_ends(lock: RunLock):
+    succeeded = lock.add("Succeeds")
+    assert lock.run("run").stdout.splitlines()[-1] == f"{succeeded}: doing → review"
+    assert (lock.logs / f"{succeeded}.locked").read_text() == "True"
+    assert not is_locked(lock.root, succeeded)
+
+    failed = lock.add("Fails")
+    (lock.logs / "fail").touch()
+    lock.run("run", "--ticket", failed)
+    assert (lock.logs / f"{failed}.locked").read_text() == "True"
+    assert not is_locked(lock.root, failed)
+    (lock.logs / "fail").unlink()
+
+    with mock.patch("chitty.git.rebase_onto", side_effect=KeyboardInterrupt):
+        lock.run("run", "--ticket", succeeded, exit_code=130)
+    assert not is_locked(lock.root, succeeded)
+
+
+def test_concurrent_reviewers_take_different_tickets(lock: RunLock):
+    tickets = {lock.add_review("Review one"), lock.add_review("Review two")}
+    (lock.logs / "wait").touch()
+    command = [sys.executable, "-c", "from chitty.cli import cli; cli()", "run"]
+    reviewers = [
+        subprocess.Popen(
+            [*command, "--mode", "review"],
+            cwd=lock.root,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
         )
-        self.addCleanup(holder.wait)
-        assert holder.stdout is not None
-        assert holder.stdout.readline() == "held\n"
-        assert is_locked(self.root, "TASK-1")
-        assert not is_locked(self.root, "TASK-2")
+        for _ in tickets
+    ]
+    try:
+        lock.wait_for(*(lock.logs / f"{ticket}.started" for ticket in tickets))
+        idle = lock.run("run", "--mode", "review", exit_code=3)
+        assert idle.stderr.endswith("no next ticket for --mode review\n2 running\n")
+    finally:
+        (lock.logs / "go").touch()
+        outputs = [reviewer.communicate(timeout=WAIT_SECONDS) for reviewer in reviewers]
 
-        holder.send_signal(signal.SIGKILL)
-        holder.wait()
-        assert holder.stdin is not None and holder.stdout is not None
-        holder.stdin.close()
-        holder.stdout.close()
-
-        assert not is_locked(self.root, "TASK-1")
-
-    def test_show_and_list_report_the_lock_record(self):
-        ticket = self.add("Visible")
-
-        with run_lock(self.root, ticket, actor="alice", mode="review"):
-            record = self.json("show", ticket)["running"]
-            assert record["actor"] == "alice"
-            assert record["mode"] == "review"
-            assert record["pid"] == os.getpid()
-            assert "running: review by alice, process" in self.run_cli("show", ticket).stdout
-            assert "🏃  Visible" in self.run_cli("list").stdout
-
-            lock_path = next((self.root / ".git/chitty/run").glob(f"{ticket}.lock"))
-            lock_path.write_text("12345\n")
-            assert self.json("show", ticket)["running"] == {"pid": "12345", "you": False}
-            assert "running: process 12345" in self.run_cli("show", ticket).stdout
-
-    def test_show_says_when_the_lock_is_its_own(self):
-        ticket = self.add("Mine")
-
-        with run_lock(self.root, ticket, actor="lively-adder", mode="work"):
-            with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
-                shown = self.run_cli("show", ticket).stdout
-                record = self.json("show", ticket)["running"]
-            assert "running: you (lively-adder, work," in shown
-            assert record["you"] is True
-
-            with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
-                shown = self.run_cli("show", ticket).stdout
-                record = self.json("show", ticket)["running"]
-            assert "running: work by lively-adder," in shown
-            assert record["you"] is False
-
-            with mock.patch.dict(os.environ):
-                del os.environ["CHITTY_ACTOR"]
-                record = self.json("show", ticket)["running"]
-            assert record["you"] is False
-
-        assert self.json("show", ticket)["running"] is None
-
-    def test_mcp_show_says_when_the_lock_is_its_own(self):
-        ticket = self.add("Mine over MCP")
-
-        with run_lock(self.root, ticket, actor="lively-adder", mode="work"):
-            with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
-                assert call("show", id=ticket)["running"]["you"] is True
-            with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
-                assert call("show", id=ticket)["running"]["you"] is False
-
-    def test_next_skips_a_locked_ticket_and_run_ticket_refuses_it(self):
-        first = self.add("First")
-        second = self.add("Second")
-
-        with run_lock(self.root, first, actor="test", mode="work"):
-            assert self.run_cli("next").stdout == f"work {second}\n"
-            refused = self.run_cli("run", "--ticket", first, exit_code=1)
-            assert f"{first} is being run by process {os.getpid()}" in refused.stderr
-            with run_lock(self.root, second, actor="test", mode="work"):
-                self.run_cli("next", exit_code=3)
-
-        assert self.run_cli("next").stdout == f"work {first}\n"
-        assert not (self.logs / f"{first}.started").exists()
-
-    def test_agent_can_read_its_running_record(self):
-        ticket = self.add("Captured")
-        (self.logs / "capture").touch()
-
-        self.run_cli("run", "--ticket", ticket)
-
-        record = json.loads((self.logs / f"{ticket}.running.json").read_text())["running"]
-        assert record["actor"] == (self.logs / f"{ticket}.actor").read_text()
-        assert record["mode"] == "work"
-
-    def test_a_run_holds_the_lock_and_frees_it_however_it_ends(self):
-        succeeded = self.add("Succeeds")
-        assert self.run_cli("run").stdout.splitlines()[-1] == f"{succeeded}: doing → review"
-        assert (self.logs / f"{succeeded}.locked").read_text() == "True"
-        assert not is_locked(self.root, succeeded)
-
-        failed = self.add("Fails")
-        (self.logs / "fail").touch()
-        self.run_cli("run", "--ticket", failed)
-        assert (self.logs / f"{failed}.locked").read_text() == "True"
-        assert not is_locked(self.root, failed)
-        (self.logs / "fail").unlink()
-
-        with mock.patch("chitty.git.rebase_onto", side_effect=KeyboardInterrupt):
-            self.run_cli("run", "--ticket", succeeded, exit_code=130)
-        assert not is_locked(self.root, succeeded)
-
-    def test_concurrent_reviewers_take_different_tickets(self):
-        tickets = {self.add_review("Review one"), self.add_review("Review two")}
-        (self.logs / "wait").touch()
-        command = [sys.executable, "-c", "from chitty.cli import cli; cli()", "run"]
-        reviewers = [
-            subprocess.Popen(
-                [*command, "--mode", "review"],
-                cwd=self.root,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            for _ in tickets
-        ]
-        try:
-            self.wait_for(*(self.logs / f"{ticket}.started" for ticket in tickets))
-            idle = self.run_cli("run", "--mode", "review", exit_code=3)
-            assert idle.stderr.endswith("no next ticket for --mode review\n2 running\n")
-        finally:
-            (self.logs / "go").touch()
-            outputs = [reviewer.communicate(timeout=WAIT_SECONDS) for reviewer in reviewers]
-
-        for reviewer, (_, stderr) in zip(reviewers, outputs, strict=True):
-            assert reviewer.returncode == 0, stderr
-        assert sorted(stdout.splitlines()[-1] + "\n" for stdout, _ in outputs) == sorted(
-            f"{ticket}: review → done\n" for ticket in tickets
-        )
+    for reviewer, (_, stderr) in zip(reviewers, outputs, strict=True):
+        assert reviewer.returncode == 0, stderr
+    assert sorted(stdout.splitlines()[-1] + "\n" for stdout, _ in outputs) == sorted(
+        f"{ticket}: review → done\n" for ticket in tickets
+    )
