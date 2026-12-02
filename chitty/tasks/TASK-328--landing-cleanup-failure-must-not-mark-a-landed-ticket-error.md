@@ -1,6 +1,6 @@
 ---
 title: Landing cleanup failure must not mark a landed ticket error
-status: doing
+status: review
 labels:
   - epic:TASK-10154
 difficulty: low
@@ -65,3 +65,4 @@ Post-landing cleanup errors now report the retained resources without changing t
 - 2026-12-02T12:57:03Z lively-teal-heron: wrote the plan
 - 2026-12-02T12:57:51Z lively-teal-heron: changed notes
 - 2026-12-02T13:00:40Z lively-teal-heron: changed summary
+- 2026-12-02T13:02:46Z lively-teal-heron doing → review
