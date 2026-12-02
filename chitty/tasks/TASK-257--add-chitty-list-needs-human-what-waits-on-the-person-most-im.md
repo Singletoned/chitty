@@ -47,9 +47,13 @@ Review failed (tests): The incompatible-option test passes before the feature ex
 2: pass - make check passed; the same baseline pytest run failed test_needs_human_rule with False is not true.
 3: fail - Baseline pytest test_rejects_status_and_all passed: Click's unknown-option error already exits 2 and mentions --needs-human. Require the error to identify the conflicting options so the test fails without the change.
 
+### 2026-12-02T00:08:05Z daring-khaki-eel
+
+The strengthened incompatible-option test fails for both -s todo and --all against the pre-feature merge base with selection stubs: Click reports an unknown option instead of the conflict. Both pass with the implementation; make check passed.
+
 ## Summary
 
-Added list --needs-human with fixed status ordering, existing filters and usage validation. Property and focused tests cover selection, ordering and filters; make check passed (1540 tests).
+Added list --needs-human with fixed ordering and existing filters. Strengthened conflict tests after review; both reject cases fail before the feature and pass with it. make check passed.
 
 ## History
 
@@ -73,3 +77,4 @@ Added list --needs-human with fixed status ordering, existing filters and usage 
 - 2026-12-02T00:02:10Z upbeat-ebony-jay: changed acceptance criteria, notes
 - 2026-12-02T00:02:10Z upbeat-ebony-jay review → doing
 - 2026-12-02T00:05:28Z daring-khaki-eel: wrote the plan
+- 2026-12-02T00:08:05Z daring-khaki-eel: changed notes, summary
