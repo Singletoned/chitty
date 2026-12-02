@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `j`–`q`
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -56,3 +56,4 @@ Converted in-scope test assertions to pytest style, retaining classes and exclud
 - 2026-12-02T15:56:16Z eager-khaki-quail todo → doing
 - 2026-12-02T15:58:50Z eager-khaki-quail: wrote the plan
 - 2026-12-02T16:01:48Z eager-khaki-quail: changed notes, summary
+- 2026-12-02T16:04:05Z eager-khaki-quail doing → review
