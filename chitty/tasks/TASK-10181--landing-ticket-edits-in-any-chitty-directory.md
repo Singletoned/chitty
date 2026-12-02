@@ -24,6 +24,12 @@ moved_from: TASK-B8E8GC
 
 Share path validation between landing checks using valid, non-reserved context names; update the property test and add an unconfigured-directory landing integration test, verify both fail before the fix, then format and run checks.
 
+## Notes
+
+### 2026-12-02T02:53:42Z able-fawn-adder
+
+Before the fix, the unconfigured-directory integration test failed with not a ticket file; the property test failed on the old signature, and an explicit assertion for chitty/human/x.md with only tasks configured failed.
+
 ## History
 
 - 2026-12-01T22:09:05Z plan-loop → planning
@@ -36,3 +42,4 @@ Share path validation between landing checks using valid, non-reserved context n
 - 2026-12-01T22:23:25Z human to-approve → todo
 - 2026-12-02T02:50:51Z able-fawn-adder todo → doing
 - 2026-12-02T02:53:07Z able-fawn-adder: wrote the plan
+- 2026-12-02T02:53:42Z able-fawn-adder: changed notes
