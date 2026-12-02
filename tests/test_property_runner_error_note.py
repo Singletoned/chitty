@@ -1,4 +1,3 @@
-import unittest
 from pathlib import Path
 
 from hypothesis import given
@@ -8,37 +7,35 @@ from chitty.commands import code_block
 from chitty.run import ERROR_RETRY, _runner_error_note
 
 
-class TestRunnerErrorNoteProperties(unittest.TestCase):
-    @given(log_path=st.text(alphabet="abc012 /", min_size=1).map(Path))
-    def test_extra_output_has_blank_line_before_fence(self, log_path: Path):
-        assert (
-            _runner_error_note("check", "first\nsecond", Path("/w"), log_path)
-            == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
-            "Error output:\n\n```text\nsecond\n```\n\n"
-            "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
-            "which returns it to `review` or sets it to `blocked` with the reason."
-        )
-
-    @given(
-        phase=st.sampled_from(("setup", "review preparation", "check", "agent", "landing")),
-        log_path=st.text(alphabet="abc012 /", min_size=1).map(Path),
-        parts=st.lists(
-            st.one_of(
-                st.text(),
-                st.sampled_from(
-                    ("\n", "\r\n", "\r", "\x85", "\u2028", "```", "Error output:", "Runner error")
-                ),
-            )
-        ),
+@given(log_path=st.text(alphabet="abc012 /", min_size=1).map(Path))
+def test_extra_output_has_blank_line_before_fence(log_path: Path):
+    assert (
+        _runner_error_note("check", "first\nsecond", Path("/w"), log_path)
+        == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
+        "Error output:\n\n```text\nsecond\n```\n\n"
+        "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
+        "which returns it to `review` or sets it to `blocked` with the reason."
     )
-    def test_note(self, phase: str, parts: list[str], log_path: Path):
-        error = "".join(parts)
-        worktree = Path("/work/tree")
-        lines = error.splitlines() or [""]
-        head = f"Runner error ({phase}): {lines[0]}\n\nWorktree: `{worktree}`\n\nLog: `{log_path}`"
-        expected = head
-        if any(line.strip() for line in lines[1:]):
-            expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-        assert (
-            _runner_error_note(phase, error, worktree, log_path) == expected + "\n\n" + ERROR_RETRY
+
+
+@given(
+    phase=st.sampled_from(("setup", "review preparation", "check", "agent", "landing")),
+    log_path=st.text(alphabet="abc012 /", min_size=1).map(Path),
+    parts=st.lists(
+        st.one_of(
+            st.text(),
+            st.sampled_from(
+                ("\n", "\r\n", "\r", "\x85", "\u2028", "```", "Error output:", "Runner error")
+            ),
         )
+    ),
+)
+def test_note(phase: str, parts: list[str], log_path: Path):
+    error = "".join(parts)
+    worktree = Path("/work/tree")
+    lines = error.splitlines() or [""]
+    head = f"Runner error ({phase}): {lines[0]}\n\nWorktree: `{worktree}`\n\nLog: `{log_path}`"
+    expected = head
+    if any(line.strip() for line in lines[1:]):
+        expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
+    assert _runner_error_note(phase, error, worktree, log_path) == expected + "\n\n" + ERROR_RETRY

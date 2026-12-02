@@ -1,5 +1,4 @@
 import re
-import unittest
 from collections.abc import Callable, Mapping
 from datetime import date
 from unittest.mock import patch
@@ -111,172 +110,176 @@ def examples(fn):
     return fn
 
 
-class TestRenumberingProperties(unittest.TestCase):
+@settings(deadline=None)
+@examples
+@given(cases())
+def test_blocking_link(case):
+    check_blocking_link(blocking_link, case)
+
+
+def test_mutant_case_sensitive():
     @settings(deadline=None)
     @examples
     @given(cases())
-    def test_blocking_link(self, case):
-        check_blocking_link(blocking_link, case)
+    def check(case):
+        check_blocking_link(mutant_case_sensitive, case)
 
-    def test_mutant_case_sensitive(self):
-        @settings(deadline=None)
-        @examples
-        @given(cases())
-        def check(case):
-            check_blocking_link(mutant_case_sensitive, case)
+    with pytest.raises(AssertionError):
+        check()
 
-        with pytest.raises(AssertionError):
-            check()
 
-    @given(
-        prefix=PREFIX,
-        used_numbers=st.sets(st.integers(1, 100), min_size=2).filter(
-            lambda values: max(values) - min(values) + 1 > len(values)
-        ),
-        seed=st.randoms(),
-    )
-    def test_plan_allocates_sorted_ids_after_highest_used(self, prefix, used_numbers, seed):
-        ids = provisional_ids(prefix, seed, 1 + seed.randrange(5))
-        mapping = plan_renumbering({prefix: used_numbers}, ids, avoid={})
-        start = max(used_numbers) + 1
-        assert mapping == {
-            task_id: TaskId(prefix, start + index) for index, task_id in enumerate(ids)
+@given(
+    prefix=PREFIX,
+    used_numbers=st.sets(st.integers(1, 100), min_size=2).filter(
+        lambda values: max(values) - min(values) + 1 > len(values)
+    ),
+    seed=st.randoms(),
+)
+def test_plan_allocates_sorted_ids_after_highest_used(prefix, used_numbers, seed):
+    ids = provisional_ids(prefix, seed, 1 + seed.randrange(5))
+    mapping = plan_renumbering({prefix: used_numbers}, ids, avoid={})
+    start = max(used_numbers) + 1
+    assert mapping == {task_id: TaskId(prefix, start + index) for index, task_id in enumerate(ids)}
+    assert len(mapping) == len(ids)
+    assert all(new_id.number not in used_numbers for new_id in mapping.values())
+
+
+@settings(max_examples=example_count(100))
+@given(
+    used_numbers=st.sets(st.integers(1, 100), max_size=20),
+    avoid_numbers=st.sets(st.one_of(st.integers(1, 110), st.just(9999)), max_size=30),
+    seed=st.randoms(),
+)
+def test_plan_skips_mentions_without_raising_start(used_numbers, avoid_numbers, seed):
+    ids = provisional_ids("TASK", seed, 1 + seed.randrange(5))
+    mapping = plan_renumbering({"TASK": used_numbers}, ids, avoid={"TASK": avoid_numbers})
+    values = [mapping[task_id].number for task_id in ids]
+    assert all(isinstance(n, int) for n in values)
+    numbers = [n for n in values if isinstance(n, int)]
+    start = max(used_numbers, default=0) + 1
+    assert numbers == sorted(set(numbers))
+    assert all(n >= start for n in numbers)
+    assert set(numbers).isdisjoint(used_numbers | avoid_numbers)
+    assert set(range(start, max(numbers) + 1)) <= set(numbers) | avoid_numbers
+
+
+@given(
+    used=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 20))),
+    avoid=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 25))),
+    seed=st.randoms(),
+)
+def test_passed_over_partitions_allocation_range(used, avoid, seed):
+    provisional = [
+        task_id
+        for prefix in ("A", "B", "C")
+        for task_id in provisional_ids(prefix, seed, seed.randrange(4))
+    ]
+    mapping = plan_renumbering(used, provisional, avoid=avoid)
+    skipped = passed_over(used, avoid, mapping)
+    assert set(skipped) == {task_id.prefix for task_id in mapping.values()}
+    for prefix, numbers in skipped.items():
+        allocated = {
+            task_id.number
+            for task_id in mapping.values()
+            if task_id.prefix == prefix and isinstance(task_id.number, int)
         }
-        assert len(mapping) == len(ids)
-        assert all(new_id.number not in used_numbers for new_id in mapping.values())
-
-    @settings(max_examples=example_count(100))
-    @given(
-        used_numbers=st.sets(st.integers(1, 100), max_size=20),
-        avoid_numbers=st.sets(st.one_of(st.integers(1, 110), st.just(9999)), max_size=30),
-        seed=st.randoms(),
-    )
-    def test_plan_skips_mentions_without_raising_start(self, used_numbers, avoid_numbers, seed):
-        ids = provisional_ids("TASK", seed, 1 + seed.randrange(5))
-        mapping = plan_renumbering({"TASK": used_numbers}, ids, avoid={"TASK": avoid_numbers})
-        values = [mapping[task_id].number for task_id in ids]
-        assert all(isinstance(n, int) for n in values)
-        numbers = [n for n in values if isinstance(n, int)]
-        start = max(used_numbers, default=0) + 1
+        expected = set(range(max(used.get(prefix, set()), default=0) + 1, max(allocated) + 1))
+        assert set(numbers) | allocated == expected
+        assert set(numbers).isdisjoint(allocated)
         assert numbers == sorted(set(numbers))
-        assert all(n >= start for n in numbers)
-        assert set(numbers).isdisjoint(used_numbers | avoid_numbers)
-        assert set(range(start, max(numbers) + 1)) <= set(numbers) | avoid_numbers
 
-    @given(
-        used=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 20))),
-        avoid=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 25))),
-        seed=st.randoms(),
-    )
-    def test_passed_over_partitions_allocation_range(self, used, avoid, seed):
-        provisional = [
-            task_id
-            for prefix in ("A", "B", "C")
-            for task_id in provisional_ids(prefix, seed, seed.randrange(4))
-        ]
-        mapping = plan_renumbering(used, provisional, avoid=avoid)
-        skipped = passed_over(used, avoid, mapping)
-        assert set(skipped) == {task_id.prefix for task_id in mapping.values()}
-        for prefix, numbers in skipped.items():
-            allocated = {
-                task_id.number
-                for task_id in mapping.values()
-                if task_id.prefix == prefix and isinstance(task_id.number, int)
-            }
-            expected = set(range(max(used.get(prefix, set()), default=0) + 1, max(allocated) + 1))
-            assert set(numbers) | allocated == expected
-            assert set(numbers).isdisjoint(allocated)
-            assert numbers == sorted(set(numbers))
 
-    def test_distant_mention_does_not_raise_start(self):
-        task_id = TaskId("TASK", "ABCDEF")
-        mapping = plan_renumbering({"TASK": {1}}, [task_id], avoid={"TASK": {9999}})
-        assert mapping[task_id] == TaskId("TASK", 2)
+def test_distant_mention_does_not_raise_start():
+    task_id = TaskId("TASK", "ABCDEF")
+    mapping = plan_renumbering({"TASK": {1}}, [task_id], avoid={"TASK": {9999}})
+    assert mapping[task_id] == TaskId("TASK", 2)
 
-    @given(seed=st.randoms())
-    def test_mixed_prefix_shuffled_ids_allocate_independently(self, seed):
-        prefixes = ["A", "BC", "XYZ"]
-        ids_by_prefix = {
-            prefix: provisional_ids(prefix, seed, 1 + seed.randrange(4)) for prefix in prefixes
-        }
-        provisional = [task_id for ids in ids_by_prefix.values() for task_id in ids]
-        seed.shuffle(provisional)
-        used = {"A": {1, 5}, "BC": {2, 8, 11}, "UNUSED": {4}}
 
-        mapping = plan_renumbering(used, provisional, avoid={})
+@given(seed=st.randoms())
+def test_mixed_prefix_shuffled_ids_allocate_independently(seed):
+    prefixes = ["A", "BC", "XYZ"]
+    ids_by_prefix = {
+        prefix: provisional_ids(prefix, seed, 1 + seed.randrange(4)) for prefix in prefixes
+    }
+    provisional = [task_id for ids in ids_by_prefix.values() for task_id in ids]
+    seed.shuffle(provisional)
+    used = {"A": {1, 5}, "BC": {2, 8, 11}, "UNUSED": {4}}
 
-        expected = {}
-        for prefix, ids in ids_by_prefix.items():
-            number = max(used.get(prefix, set()), default=0) + 1
-            expected.update(
-                (task_id, TaskId(prefix, number + index))
-                for index, task_id in enumerate(sorted(ids))
-            )
-        assert mapping == expected
-        assert len(mapping) == len(provisional)
-        assert all(
-            new_id.number not in used.get(new_id.prefix, set()) for new_id in mapping.values()
+    mapping = plan_renumbering(used, provisional, avoid={})
+
+    expected = {}
+    for prefix, ids in ids_by_prefix.items():
+        number = max(used.get(prefix, set()), default=0) + 1
+        expected.update(
+            (task_id, TaskId(prefix, number + index)) for index, task_id in enumerate(sorted(ids))
         )
+    assert mapping == expected
+    assert len(mapping) == len(provisional)
+    assert all(new_id.number not in used.get(new_id.prefix, set()) for new_id in mapping.values())
 
-    @given(prefix=PREFIX, seed=st.randoms())
-    def test_missing_prefix_starts_at_one(self, prefix, seed):
-        ids = provisional_ids(prefix, seed, 1 + seed.randrange(4))
-        assert list(plan_renumbering({}, ids, avoid={}).values()) == [
-            TaskId(prefix, number) for number in range(1, len(ids) + 1)
-        ]
 
-    @given(prefix=PREFIX, seed=st.randoms())
-    @settings(deadline=None)
-    def test_duplicate_ids_are_errors(self, prefix, seed):
-        task_id = provisional_ids(prefix, seed, 1)[0]
-        with pytest.raises(ChittyError, match=str(task_id)):
-            plan_renumbering({}, [task_id, task_id], avoid={})
+@given(prefix=PREFIX, seed=st.randoms())
+def test_missing_prefix_starts_at_one(prefix, seed):
+    ids = provisional_ids(prefix, seed, 1 + seed.randrange(4))
+    assert list(plan_renumbering({}, ids, avoid={}).values()) == [
+        TaskId(prefix, number) for number in range(1, len(ids) + 1)
+    ]
 
-    @given(
-        seed=st.randoms(),
-        filler=st.text(alphabet=" .,/()[]_\n", min_size=1, max_size=40),
-    )
-    def test_replace_mentions_only_at_specified_boundaries(self, seed, filler):
-        prefixes = ["TASK", "NOTE", "BUG"]
-        olds = [provisional_ids(prefix, seed, 1)[0] for prefix in prefixes]
-        mapping = {old: TaskId(old.prefix, 123 + index) for index, old in enumerate(olds)}
-        old = olds[0]
-        new = mapping[old]
-        old_text = str(old)
-        # Build the oracle from explicitly selected occurrences, independent of regex.
-        pieces = [
-            (old_text, str(new)),
-            (f"`{old_text}`", f"`{new}`"),
-            (f"({old_text})", f"({new})"),
-            (f"[{old_text}]", f"[{new}]"),
-            (f'"{old_text}"', f'"{new}"'),
-            (f"/{old_text}/", f"/{new}/"),
-            (f"_{old_text}_", f"_{new}_"),
-            (f"{old_text}--slug.md", f"{new}--slug.md"),
-            (f"{old_text}-foo", f"{new}-foo"),
-            (f"X{old_text}", f"X{old_text}"),
-            (f"-{old_text}", f"-{old_text}"),
-            (f"{old_text}Y", f"{old_text}Y"),
-            (old_text.lower(), old_text.lower()),
-            (
-                f"{old.prefix}-{str(old).split('-', 1)[1].lower()}",
-                f"{old.prefix}-{str(old).split('-', 1)[1].lower()}",
-            ),
-        ]
-        for other in olds[1:]:
-            other_text = str(other)
-            other_new = str(mapping[other])
-            pieces.append((other_text, other_new))
-            pieces.append((f"`{other_text}`", f"`{other_new}`"))
-        text = filler.join(source for source, _ in pieces)
-        expected = filler.join(result for _, result in pieces)
-        rewritten = replace_ids(text, mapping)
-        assert rewritten == expected
-        assert replace_ids(rewritten, mapping) == rewritten
 
-    @given(text=st.text(alphabet=" .,/()[]_\n", max_size=100))
-    def test_text_without_id_is_unchanged(self, text):
-        assert replace_ids(text, {TaskId("TASK", "K7Q2MX"): TaskId("TASK", 1)}) == text
+@given(prefix=PREFIX, seed=st.randoms())
+@settings(deadline=None)
+def test_duplicate_ids_are_errors(prefix, seed):
+    task_id = provisional_ids(prefix, seed, 1)[0]
+    with pytest.raises(ChittyError, match=str(task_id)):
+        plan_renumbering({}, [task_id, task_id], avoid={})
+
+
+@given(
+    seed=st.randoms(),
+    filler=st.text(alphabet=" .,/()[]_\n", min_size=1, max_size=40),
+)
+def test_replace_mentions_only_at_specified_boundaries(seed, filler):
+    prefixes = ["TASK", "NOTE", "BUG"]
+    olds = [provisional_ids(prefix, seed, 1)[0] for prefix in prefixes]
+    mapping = {old: TaskId(old.prefix, 123 + index) for index, old in enumerate(olds)}
+    old = olds[0]
+    new = mapping[old]
+    old_text = str(old)
+    # Build the oracle from explicitly selected occurrences, independent of regex.
+    pieces = [
+        (old_text, str(new)),
+        (f"`{old_text}`", f"`{new}`"),
+        (f"({old_text})", f"({new})"),
+        (f"[{old_text}]", f"[{new}]"),
+        (f'"{old_text}"', f'"{new}"'),
+        (f"/{old_text}/", f"/{new}/"),
+        (f"_{old_text}_", f"_{new}_"),
+        (f"{old_text}--slug.md", f"{new}--slug.md"),
+        (f"{old_text}-foo", f"{new}-foo"),
+        (f"X{old_text}", f"X{old_text}"),
+        (f"-{old_text}", f"-{old_text}"),
+        (f"{old_text}Y", f"{old_text}Y"),
+        (old_text.lower(), old_text.lower()),
+        (
+            f"{old.prefix}-{str(old).split('-', 1)[1].lower()}",
+            f"{old.prefix}-{str(old).split('-', 1)[1].lower()}",
+        ),
+    ]
+    for other in olds[1:]:
+        other_text = str(other)
+        other_new = str(mapping[other])
+        pieces.append((other_text, other_new))
+        pieces.append((f"`{other_text}`", f"`{other_new}`"))
+    text = filler.join(source for source, _ in pieces)
+    expected = filler.join(result for _, result in pieces)
+    rewritten = replace_ids(text, mapping)
+    assert rewritten == expected
+    assert replace_ids(rewritten, mapping) == rewritten
+
+
+@given(text=st.text(alphabet=" .,/()[]_\n", max_size=100))
+def test_text_without_id_is_unchanged(text):
+    assert replace_ids(text, {TaskId("TASK", "K7Q2MX"): TaskId("TASK", 1)}) == text
 
 
 Rewrite = Callable[[Task, Mapping[TaskId, TaskId]], Task]
@@ -413,63 +416,65 @@ def rendered_rewrite(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
     return parse(replace_ids(task.render(), mapping))
 
 
-class TestRewriteProperties(unittest.TestCase):
-    def test_sequential_mutation_fails_fields(self):
-        task = parse(
-            "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n"
-            "---\n\n## Description\n\nTASK-1\n"
-        )
-        mapping = {TaskId("TASK", 1): TaskId("TASK", 100), TaskId("TASK", 100): TaskId("TASK", 101)}
-        with pytest.raises(AssertionError):
-            property_fields(sequential_rewrite, task, mapping)
-
-    def test_rendered_mutation_fails_preserved(self):
-        task = parse(
-            "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n"
-            "labels: [example]\n---\n\n## Description\n\nTASK-1\n\n"
-            "## History\n\n- 2024-01-01T00:00:00Z actor: TASK-1\n"
-        )
-        with pytest.raises(AssertionError):
-            property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
-
-    def test_rendered_mutation_fails_preserved_multiline_labels(self):
-        task = parse(
-            "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n"
-            "labels:\n  - TASK-1\n---\n\n## Description\n\nExample\n"
-        )
-        with pytest.raises(AssertionError):
-            property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_fields(self, case):
-        property_fields(rewrite_task, *case)
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_boundaries(self, case):
-        property_boundaries(rewrite_task, *case)
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_preserved(self, case):
-        property_preserved(rewrite_task, *case)
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_checks(self, case):
-        property_checks(rewrite_task, *case)
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_empty(self, case):
-        property_empty(rewrite_task, *case)
-
-    @given(rewrite_cases())
-    @settings(deadline=None)
-    def test_formatting(self, case):
-        property_formatting(rewrite_task, *case)
+def test_sequential_mutation_fails_fields():
+    task = parse(
+        "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n---\n\n## Description\n\nTASK-1\n"
+    )
+    mapping = {TaskId("TASK", 1): TaskId("TASK", 100), TaskId("TASK", 100): TaskId("TASK", 101)}
+    with pytest.raises(AssertionError):
+        property_fields(sequential_rewrite, task, mapping)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_rendered_mutation_fails_preserved():
+    task = parse(
+        "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n"
+        "labels: [example]\n---\n\n## Description\n\nTASK-1\n\n"
+        "## History\n\n- 2024-01-01T00:00:00Z actor: TASK-1\n"
+    )
+    with pytest.raises(AssertionError):
+        property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
+
+
+def test_rendered_mutation_fails_preserved_multiline_labels():
+    task = parse(
+        "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n"
+        "labels:\n  - TASK-1\n---\n\n## Description\n\nExample\n"
+    )
+    with pytest.raises(AssertionError):
+        property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_fields(case):
+    property_fields(rewrite_task, *case)
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_boundaries(case):
+    property_boundaries(rewrite_task, *case)
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_preserved(case):
+    property_preserved(rewrite_task, *case)
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_checks(case):
+    property_checks(rewrite_task, *case)
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_empty(case):
+    property_empty(rewrite_task, *case)
+
+
+@given(rewrite_cases())
+@settings(deadline=None)
+def test_formatting(case):
+    property_formatting(rewrite_task, *case)
