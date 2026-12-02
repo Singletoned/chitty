@@ -1,5 +1,4 @@
 import json
-import os
 import string
 from unittest.mock import patch
 
@@ -11,7 +10,8 @@ from pydantic import ValidationError
 
 from chitty.cli import cli
 from chitty.config import ContextConfig, RepoConfig, split_priority
-from tests.support import CONFIG, RepoTestCase
+from tests.conftest import RepoDirs
+from tests.support import CONFIG
 
 
 def test_examples(subtests) -> None:
@@ -67,60 +67,56 @@ def test_validation_and_properties(subtests) -> None:
     assert result.priority_glyphs == {"now": "🔥", "": "", "later": ""}
 
 
-class GlyphPriorityCliTests(RepoTestCase):
-    def test_list_shows_configured_glyphs(self) -> None:
-        (self.root / "chitty.toml").write_text(
-            CONFIG.replace(
-                "[contexts.tasks]",
-                'priorities = ["🔥now", "⬆️soon", "", "later"]\n\n[contexts.tasks]',
-                1,
-            )
+def test_list_shows_configured_glyphs(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    (repo.root / "chitty.toml").write_text(
+        CONFIG.replace(
+            "[contexts.tasks]",
+            'priorities = ["🔥now", "⬆️soon", "", "later"]\n\n[contexts.tasks]',
+            1,
         )
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
-        runner = CliRunner()
-        for priority in ("now", "soon", "later", None):
-            args = ["add", str(priority), "-d", "x"]
-            if priority is not None:
-                args.extend(("-p", priority))
-            result = runner.invoke(cli, args, catch_exceptions=False)
-            assert result.exit_code == 0, result.output
-        tasks = self.root / "chitty" / "tasks"
-        (tasks / "TASK-5--high.md").write_text(
-            "---\ntitle: high\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
-            "\n## Description\n\nTest.\n"
-        )
-        with patch("chitty.cli._terminal_columns", return_value=100):
-            result = runner.invoke(cli, ["list"], catch_exceptions=False)
+    )
+    monkeypatch.chdir(repo.root)
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    runner = CliRunner()
+    for priority in ("now", "soon", "later", None):
+        args = ["add", str(priority), "-d", "x"]
+        if priority is not None:
+            args.extend(("-p", priority))
+        result = runner.invoke(cli, args, catch_exceptions=False)
         assert result.exit_code == 0, result.output
-        lines = {
-            number: next(line for line in result.output.splitlines() if f"TASK-{number} " in line)
-            for number in range(1, 6)
-        }
-        assert "🔥" in lines[1]
-        assert "⬆️" in lines[2]
-        for number in (3, 4, 5):
-            for glyph in ("🔥", "⬆️", "⏫", "➖", "⏬"):
-                assert glyph not in lines[number]
+    tasks = repo.root / "chitty" / "tasks"
+    (tasks / "TASK-5--high.md").write_text(
+        "---\ntitle: high\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nTest.\n"
+    )
+    with patch("chitty.cli._terminal_columns", return_value=100):
+        result = runner.invoke(cli, ["list"], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    lines = {
+        number: next(line for line in result.output.splitlines() if f"TASK-{number} " in line)
+        for number in range(1, 6)
+    }
+    assert "🔥" in lines[1]
+    assert "⬆️" in lines[2]
+    for number in (3, 4, 5):
+        for glyph in ("🔥", "⬆️", "⏫", "➖", "⏬"):
+            assert glyph not in lines[number]
 
-    def test_add_and_list(self) -> None:
-        (self.root / "chitty.toml").write_text(
-            CONFIG.replace(
-                "[contexts.tasks]", 'priorities = ["🔥now", "", "later"]\n\n[contexts.tasks]', 1
-            )
+
+def test_add_and_list(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    (repo.root / "chitty.toml").write_text(
+        CONFIG.replace(
+            "[contexts.tasks]", 'priorities = ["🔥now", "", "later"]\n\n[contexts.tasks]', 1
         )
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
-        runner = CliRunner()
-        for priority in ("later", "now"):
-            result = runner.invoke(cli, ["add", priority, "-d", "x", "-p", priority])
-            assert result.exit_code == 0, result.output
-        result = runner.invoke(cli, ["list", "--json"])
+    )
+    monkeypatch.chdir(repo.root)
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    runner = CliRunner()
+    for priority in ("later", "now"):
+        result = runner.invoke(cli, ["add", priority, "-d", "x", "-p", priority])
         assert result.exit_code == 0, result.output
-        assert [task["priority"] for task in json.loads(result.stdout)] == ["now", "later"]
-        result = runner.invoke(cli, ["check"])
-        assert result.exit_code == 0, result.output
+    result = runner.invoke(cli, ["list", "--json"])
+    assert result.exit_code == 0, result.output
+    assert [task["priority"] for task in json.loads(result.stdout)] == ["now", "later"]
+    result = runner.invoke(cli, ["check"])
+    assert result.exit_code == 0, result.output
