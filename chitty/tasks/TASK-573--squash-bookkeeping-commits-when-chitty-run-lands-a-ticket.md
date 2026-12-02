@@ -1,6 +1,6 @@
 ---
 title: Squash bookkeeping commits when `chitty run` lands a ticket
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10154
 owner: plan-loop
@@ -12,7 +12,20 @@ created: 2026-11-22
 
 ## Description
 
-After `TASK-339` lands (`git.squash_bookkeeping`), call it in `_land_locked` in `src/chitty/run.py` right after `git.add_task_trailers`, on every landing attempt, with the context directories relative to the main checkout. To be planned against what `TASK-339` lands.
+`git.squash_bookkeeping` (`src/chitty/git.py`, from `TASK-574`) collapses a ticket branch's two or more `chitty: ` bookkeeping commits into one `chitty: land <ID>` commit, keeping implementation commits as they are. Nothing calls it yet. Call it when `chitty run` lands a ticket, so `main` gets one bookkeeping commit per ticket instead of dozens.
+
+Change `_land_locked` in `src/chitty/run.py`: in the landing-attempt loop, right after `git.add_task_trailers(worktree, main_branch, branch, action.id)`, call `git.squash_bookkeeping(worktree, main_branch, branch, action.id, ticket_directories)`. Build `ticket_directories` once, before the loop, the way `_agent_sessions` already does: each of `main_repo.contexts()`'s `directory` relative to `main_repo.root`, as a `PurePosixPath`. It runs on every attempt; a later attempt may squash again, which leaves the tree unchanged.
+
+A `ChittyError` from it fails the landing like any other landing error. It leaves the branch as it was (it rolls back any rewrite), so the ticket can land on a later run. An interrupt during the rewrite is out of scope.
+
+Out of scope: `chitty land` for `plan/` branches, reviewers landing by hand, and the quick rebase retries inside the loop (they only rebase the already-squashed branch).
+
+Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits`, using `LandingTestCase`. On the ticket worktree, commit in order: a ticket-file edit (replace `Description.` in its Description) with subject `chitty: edit TASK-1`, a new file `src/work.py` with subject `work`, then the ticket set to `done` with subject `chitty: edit TASK-1`. Call `self.land()`. Then the subjects of the commits from the old `main` tip to `main`, oldest first, are exactly `work` then `chitty: land TASK-1`, and `main`'s tree equals the branch tip's tree from before landing. No property test: this is a real-Git integration check, and `TASK-339` and `TASK-574` already have property tests for the planning and the rewrite.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits` passes, and fails without the new call. Regression tests: `tests/test_landing.py`, `tests/test_landing_retry.py` and `tests/test_review_merge.py` pass
+- [ ] `make check` passes
 
 ## History
 
@@ -25,3 +38,10 @@ After `TASK-339` lands (`git.squash_bookkeeping`), call it in `_land_locked` in 
 - 2026-12-01T16:41:41Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-02T14:36:46Z plan-loop: changed owner
 - 2026-12-02T14:36:46Z plan-loop to-plan → planning
+- 2026-12-02T14:37:35Z plan-loop: changed description, acceptance criteria
+- 2026-12-02T14:37:35Z plan-loop planning → cold-read
+- 2026-12-02T14:37:46Z plan-loop: changed description
+- 2026-12-02T14:40:38Z plan-loop: changed description
+- 2026-12-02T14:40:38Z plan-loop cold-read → planning
+- 2026-12-02T14:40:42Z plan-loop planning → to-approve
+- 2026-12-02T14:40:49Z plan-loop: changed description
