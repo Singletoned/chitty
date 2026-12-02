@@ -126,6 +126,10 @@ class TestListPerformance(RepoTestCase):
         counts = [self._list_git_calls(task_count) for task_count in (2, 10)]
         self.assertEqual(counts[0], counts[1])
 
+    def test_next_git_trace_is_constant_in_task_count(self):
+        counts = [self._list_git_calls(task_count, command="next") for task_count in (2, 10)]
+        self.assertEqual(counts[0], counts[1])
+
     def test_lookup_git_trace_is_constant_in_task_count(self):
         counts = [self._lookup_git_calls(count) for count in (2, 10)]
         self.assertEqual(counts[0], counts[1])
@@ -170,8 +174,8 @@ class TestListPerformance(RepoTestCase):
         self.assertEqual(result.stdout.strip(), f"{task_count} {task_count}")
         return sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
 
-    def _list_git_calls(self, task_count: int) -> int:
-        root = self.tmp / f"repo-{task_count}"
+    def _list_git_calls(self, task_count: int, *, command: str = "list") -> int:
+        root = self.tmp / f"{command}-repo-{task_count}"
         root.mkdir()
         (root / "chitty.toml").write_text(
             "format = 1\n"
@@ -179,6 +183,7 @@ class TestListPerformance(RepoTestCase):
             f'chitty_version = "{CHITTY_VERSION}"\n'
             "review = false\n"
             "autocommit = false\n"
+            'workflow = "runner"\n'
             'check = "true"\n'
             "[contexts.tasks]\n"
             'prefix = "TASK"\n'
@@ -191,7 +196,8 @@ class TestListPerformance(RepoTestCase):
             (tasks / f"TASK-{number}--{status}.md").write_text(
                 self._task(f"Dependent {number}", status, ["TASK-1", "TASK-1000"])
             )
-        (tasks / "TASK-1000--planning.md").write_text(self._task("Blocker", "planning", []))
+        blocker_status = "todo" if command == "next" else "planning"
+        (tasks / "TASK-1000--planning.md").write_text(self._task("Blocker", blocker_status, []))
         self._git(root, "init", "-b", "main")
         self._git(root, "add", ".")
         self._git(
@@ -208,18 +214,22 @@ class TestListPerformance(RepoTestCase):
         environment = os.environ.copy()
         environment.update(CHITTY_ACTOR="test-agent", GIT_TRACE=str(trace))
         result = subprocess.run(
-            [sys.executable, "-c", "from chitty.cli import main; main()", "list"],
+            [sys.executable, "-c", "from chitty.cli import main; main()", command],
+            check=False,
             cwd=root,
             env=environment,
             capture_output=True,
             text=True,
-            check=True,
         )
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
-        self.assertIn(
-            " | blocking",
-            next(line for line in result.stdout.splitlines() if line.startswith("TASK-1000 ")),
-        )
+        if command == "list":
+            self.assertIn(
+                " | blocking",
+                next(line for line in result.stdout.splitlines() if line.startswith("TASK-1000 ")),
+            )
+        else:
+            self.assertEqual(result.stdout, "work TASK-1000\n")
         return sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
 
     @staticmethod

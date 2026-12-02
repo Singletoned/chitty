@@ -13,12 +13,14 @@ from chitty.selection import (
     MAX_EMPTY_QUEUE_BLOCKERS,
     DependencyFact,
     TicketFacts,
-    choose,
     dependency_marker,
     empty_queue_summary,
     skip_reason,
 )
 from chitty.selection import STATUSES as PICK_ORDER
+from chitty.selection import (
+    choose as select,
+)
 from tests import examples
 
 STATUSES = (
@@ -86,6 +88,15 @@ def independently_choosable(fact, mode=None, owner=None):
         and fact.status in allowed
         and (fact.owner == owner if owner is not None else fact.owner is None)
         and not (fact.status == "todo" and any(d.state != "done" for d in fact.dependencies))
+    )
+
+
+def choose(facts, **kwargs):
+    return select(
+        facts,
+        held={f.id: frozenset() for f in facts},
+        priority_of={f.id: f.priority for f in facts},
+        **kwargs,
     )
 
 

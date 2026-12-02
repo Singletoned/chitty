@@ -72,7 +72,7 @@ from chitty.selection import (
     choose,
     dependency_marker,
     empty_queue_summary,
-    mode_statuses,
+    held_up,
     priority_rank,
 )
 from chitty.selection import skip_reason as pure_skip_reason
@@ -3005,24 +3005,13 @@ def next_action(
     if owner in ("", "human"):
         raise ChittyError("--owner must name an agent, not human or empty")
     locked = locks.locked_ids(repo.root)
-    statuses = mode_statuses(modes)
     facts: list[TicketFacts] = []
     stored_by_id: dict[str, StoredTask] = {}
     for stored in repo.all_tasks():
-        fm = stored.task.frontmatter
-        if statuses is not None and fm.status not in statuses:
+        if stored.archived:
             continue
         is_locked = str(stored.id) in locked
-        # Keep dependency reads lazy: only otherwise-eligible todo tickets need them.
-        eligible = (
-            not stored.archived
-            and fm.status == "todo"
-            and not is_locked
-            and stored.context != "human"
-            and fm.owner != "human"
-            and (fm.owner is None if owner is None else fm.owner == owner)
-        )
-        fact = _selection_facts(repo, stored, locked=is_locked, dependencies=eligible)
+        fact = _selection_facts(repo, stored, locked=is_locked, dependencies=True)
         facts.append(fact)
         stored_by_id[str(stored.id)] = stored
     # Keep omitted statuses out of selection; error tickets are opt-in.
@@ -3032,7 +3021,8 @@ def next_action(
     else:
         order = tuple(status for status in configured_order if status != "error")
     selected = choose(
-        tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priority_names
+        tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priority_names,
+        held=held_up(facts), priority_of={fact.id: fact.priority for fact in facts},
     )
     if selected is None:
         message = (

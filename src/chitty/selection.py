@@ -1,7 +1,7 @@
 """Pure ticket eligibility and ordering rules for next-ticket selection."""
 
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -89,6 +89,44 @@ def blocking_ids(facts: Iterable[TicketFacts]) -> set[str]:
             if dependency.state == "unfinished"
         )
     return result
+
+
+def held_up(facts: Iterable[TicketFacts]) -> dict[str, frozenset[str]]:
+    """Find distinct transitive dependents of each given ticket."""
+    facts = tuple(facts)
+    reverse: dict[str, set[str]] = {fact.id: set() for fact in facts}
+    for fact in facts:
+        if fact.archived or fact.status == "done":
+            continue
+        for dependency in fact.dependencies:
+            if dependency.state == "unfinished":
+                target = str(TaskId.parse(dependency.reference))
+                if target in reverse:
+                    reverse[target].add(fact.id)
+    result: dict[str, frozenset[str]] = {}
+    for ticket_id in reverse:
+        seen = {ticket_id}
+        pending = list(reverse[ticket_id])
+        while pending:
+            current = pending.pop()
+            if current not in seen:
+                seen.add(current)
+                pending.extend(reverse[current])
+        result[ticket_id] = frozenset(seen - {ticket_id})
+    return result
+
+
+def effective_rank(
+    fact: TicketFacts,
+    held: Mapping[str, frozenset[str]],
+    priority_of: Mapping[str, str | None],
+    priorities: Sequence[str],
+) -> int:
+    """Rank a ticket by its own and its dependents' priorities."""
+    return min(
+        [priority_rank(fact.priority, priorities)]
+        + [priority_rank(priority_of[ticket_id], priorities) for ticket_id in held[fact.id]]
+    )
 
 
 def blocker_marker(fact: TicketFacts, blocking: set[str]) -> str | None:
@@ -206,11 +244,13 @@ def choose(
     facts: tuple[TicketFacts, ...],
     *,
     priorities: Sequence[str],
+    held: Mapping[str, frozenset[str]],
+    priority_of: Mapping[str, str | None],
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
 ) -> TicketFacts | None:
-    """Return the first ticket in configured status, bug label, priority, ID order."""
+    """Return the first ticket by status, bug, effective priority, dependents, and ID."""
     statuses = mode_statuses(modes)
     candidates: list[TicketFacts] = []
     for fact in facts:
@@ -228,7 +268,8 @@ def choose(
         key=lambda fact: (
             order.index(fact.status),
             "bug" not in fact.labels,
-            priority_rank(fact.priority, priorities),
+            effective_rank(fact, held, priority_of, priorities),
+            -len(held[fact.id]),
             _id_key(fact.id),
         ),
         default=None,
