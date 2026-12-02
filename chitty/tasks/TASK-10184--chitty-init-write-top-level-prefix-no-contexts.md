@@ -29,6 +29,12 @@ moved_from: TASK-NJJAA4
 
 Extend generated configurations and add failing upgrade and empty-repository init tests; copy the effective default context prefix into existing configurations, simplify new setup, update affected tests and config documentation, then format and run checks.
 
+## Notes
+
+### 2026-12-02T03:50:16Z quick-khaki-newt
+
+Before the fix, the upgrade property failed on the missing prefix and unwanted context changes; the empty-repository init test failed on the missing top-level prefix.
+
 ## History
 
 - 2026-12-01T22:07:30Z plan-loop → planning
@@ -41,3 +47,4 @@ Extend generated configurations and add failing upgrade and empty-repository ini
 - 2026-12-01T22:25:50Z human to-approve → todo
 - 2026-12-02T03:47:07Z quick-khaki-newt todo → doing
 - 2026-12-02T03:49:34Z quick-khaki-newt: wrote the plan
+- 2026-12-02T03:50:16Z quick-khaki-newt: changed notes
