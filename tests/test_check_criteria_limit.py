@@ -1,5 +1,6 @@
 import os
 import shutil
+from collections import Counter
 from datetime import date
 
 from hypothesis import given, settings
@@ -65,4 +66,4 @@ class TestCriteriaLimit(RepoTestCase):
             if problem.severity == "warning"
             and "acceptance criteria; split tickets above" in problem.message
         ]
-        self.assertCountEqual(actual, expected.items())
+        assert Counter(actual) == Counter(expected.items())

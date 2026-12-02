@@ -40,25 +40,25 @@ class TestDiscoveredContexts(CliTestCase):
     def test_main_tip_directory(self):
         self.commit_file("chitty/other/TASK-3--x.md")
         shutil.rmtree(self.root / "chitty/other")
-        self.assertEqual(self.names(), {"tasks", "other"})
+        assert self.names() == {"tasks", "other"}
 
     def test_ticket_branch_own_file(self):
         self.git("switch", "--quiet", "-c", "task-5")
         self.commit_file("chitty/fifth/TASK-5--x.md")
         self.git("switch", "--quiet", "main")
-        self.assertEqual(self.names(), {"tasks", "fifth"})
+        assert self.names() == {"tasks", "fifth"}
 
     def test_ticket_branch_other_file(self):
         self.git("switch", "--quiet", "-c", "task-6")
         self.commit_file("chitty/sixth/TASK-9--y.md")
         self.git("switch", "--quiet", "main")
-        self.assertEqual(self.names(), {"tasks"})
+        assert self.names() == {"tasks"}
 
     def test_unrelated_branch(self):
         self.git("switch", "--quiet", "-c", "feature")
         self.commit_file("chitty/feat/TASK-7--z.md")
         self.git("switch", "--quiet", "main")
-        self.assertEqual(self.names(), {"tasks"})
+        assert self.names() == {"tasks"}
 
     def test_does_not_read_history_or_parse_tickets(self):
         self.commit_file("chitty/tasks/TASK-1--x.md")
@@ -68,4 +68,4 @@ class TestDiscoveredContexts(CliTestCase):
         self.commit_file("chitty/tasks/TASK-1--x.md", "main edit")
         self.commit_file("chitty/tasks/TASK-2--x.md", "malformed")
         self.commit_file("chitty/other/TASK-3--x.md")
-        self.assertEqual(self.names(), {"tasks", "other"})
+        assert self.names() == {"tasks", "other"}

@@ -16,11 +16,11 @@ class TestInitWritesPrefix(RepoTestCase):
         self.addCleanup(os.chdir, previous)
         os.chdir(self.root)
         result = CliRunner().invoke(cli, ["init"])
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         config = tomllib.loads((self.root / "chitty.toml").read_text())
-        self.assertEqual(config["prefix"], "TASK")
-        self.assertNotIn("default_context", config)
-        self.assertNotIn("contexts", config)
-        self.assertTrue((self.root / "chitty/tasks").is_dir())
-        self.assertFalse((self.root / "chitty/human").exists())
-        self.assertFalse((self.root / "chitty/backlog").exists())
+        assert config["prefix"] == "TASK"
+        assert "default_context" not in config
+        assert "contexts" not in config
+        assert (self.root / "chitty/tasks").is_dir()
+        assert not (self.root / "chitty/human").exists()
+        assert not (self.root / "chitty/backlog").exists()

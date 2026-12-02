@@ -16,20 +16,16 @@ class TestEditWarnings(CliTestCase):
         task_id = task["id"]
         for status in ("cold-read", "planning", "todo"):
             result = self.run_cli("edit", task_id, "-s", status)
-            self.assertEqual(
-                "warning: 6 acceptance criteria" in result.output, status != "planning"
-            )
-        self.assertNotIn(
-            "warning: 6 acceptance criteria",
-            self.run_cli("add", "Other", "-s", "todo", "-d", "Description", *criteria).output,
+            assert ("warning: 6 acceptance criteria" in result.output) == (status != "planning")
+        assert (
+            "warning: 6 acceptance criteria"
+            not in self.run_cli("add", "Other", "-s", "todo", "-d", "Description", *criteria).output
         )
         self.run_cli("edit", task_id, "-s", "planning")
         result = call("edit", id=task_id, status="todo")
-        self.assertTrue(
-            any("warning: 6 acceptance criteria" in warning for warning in result["warnings"])
-        )
-        self.assertNotIn("warnings", call("edit", id=task_id, status="planning"))
-        self.assertNotIn("warning:", self.run_cli("edit", task_id, "-s", "todo", "--json").output)
+        assert any("warning: 6 acceptance criteria" in warning for warning in result["warnings"])
+        assert "warnings" not in call("edit", id=task_id, status="planning")
+        assert "warning:" not in self.run_cli("edit", task_id, "-s", "todo", "--json").output
 
     def test_missing_dependency_refuses_move_without_changing_file(self):
         task = self.json("add", "Ticket", "-s", "planning", "-d", "Description")
@@ -38,5 +34,5 @@ class TestEditWarnings(CliTestCase):
         path = Path(task["path"])
         path.write_text(parse(path.read_text()).with_field("depends_on", ["TASK-999999"]).render())
         result = self.run_cli("edit", task["id"], "-s", "todo", exit_code=1)
-        self.assertIn("TASK-999999", result.output)
-        self.assertEqual(parse(path.read_text()).frontmatter.status, "planning")
+        assert "TASK-999999" in result.output
+        assert parse(path.read_text()).frontmatter.status == "planning"

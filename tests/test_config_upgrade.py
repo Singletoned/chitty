@@ -24,12 +24,10 @@ class TestUpgradeConfig(RepoTestCase):
         new_data = tomllib.loads(updated)
         old = data["tool"]["chitty"] if pyproject else data
         new = new_data["tool"]["chitty"] if pyproject else new_data
-        self.assertEqual(new["prefix"], selected.prefix)
-        self.assertEqual(
-            result.contexts[result.default_context].old_prefixes, selected.old_prefixes
-        )
-        self.assertEqual(new.get("contexts"), old.get("contexts"))
-        self.assertEqual(upgrade_config(updated, pyproject, "example", result), updated)
+        assert new["prefix"] == selected.prefix
+        assert result.contexts[result.default_context].old_prefixes == selected.old_prefixes
+        assert new.get("contexts") == old.get("contexts")
+        assert upgrade_config(updated, pyproject, "example", result) == updated
 
     @example(
         (
@@ -74,15 +72,15 @@ class TestUpgradeConfig(RepoTestCase):
         old_settings = old_data["tool"]["chitty"] if pyproject else old_data
         new_settings = new_data["tool"]["chitty"] if pyproject else new_data
         old_settings.pop("chitty_version", None)
-        self.assertEqual(new_settings["chitty_version"], CHITTY_VERSION)
+        assert new_settings["chitty_version"] == CHITTY_VERSION
 
         def contains(old, new):
             for key, value in old.items():
-                self.assertIn(key, new)
+                assert key in new
                 if isinstance(value, dict):
                     contains(value, new[key])
                 else:
-                    self.assertEqual(value, new[key])
+                    assert value == new[key]
 
         contains(old_data, new_data)
-        self.assertEqual(upgrade_config(updated, pyproject, "example", new_config), updated)
+        assert upgrade_config(updated, pyproject, "example", new_config) == updated

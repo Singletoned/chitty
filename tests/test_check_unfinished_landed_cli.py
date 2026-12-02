@@ -32,25 +32,23 @@ class TestUnfinishedLandedCli(CliTestCase):
     def test_warns_on_main_for_unfinished_landed_work(self):
         sha = self.commit_work()
         result = self.run_cli("check")
-        self.assertIn(
-            f"commit {sha[:10]} on main has work for TASK-1, which is todo", result.output
-        )
-        self.assertIn("TASK-1--task.md: warning:", result.output)
+        assert f"commit {sha[:10]} on main has work for TASK-1, which is todo" in result.output
+        assert "TASK-1--task.md: warning:" in result.output
 
     def test_no_warning_for_ticket_only_commit(self):
         self.run_cli("edit", "1", "--note", "Update.")
         self.git("add", "chitty/tasks/TASK-1--task.md")
         self.git("commit", "--quiet", "-m", "Update\n\nTask: TASK-1")
-        self.assertNotIn("has work for TASK-1", self.run_cli("check").output)
+        assert "has work for TASK-1" not in self.run_cli("check").output
 
     def test_no_warning_for_chitty_commit(self):
         self.commit_work("chitty: update\n\nTask: TASK-1")
-        self.assertNotIn("has work for TASK-1", self.run_cli("check").output)
+        assert "has work for TASK-1" not in self.run_cli("check").output
 
     def test_no_warning_for_archived_ticket(self):
         self.commit_work()
         self.run_cli("archive", "1")
-        self.assertNotIn("has work for TASK-1", self.run_cli("check").output)
+        assert "has work for TASK-1" not in self.run_cli("check").output
 
     def test_no_warning_in_linked_worktree(self):
         self.commit_work()
@@ -60,6 +58,6 @@ class TestUnfinishedLandedCli(CliTestCase):
         previous = Path.cwd()
         try:
             os.chdir(worktree)
-            self.assertNotIn("has work for TASK-1", self.run_cli("check").output)
+            assert "has work for TASK-1" not in self.run_cli("check").output
         finally:
             os.chdir(previous)

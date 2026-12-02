@@ -27,6 +27,6 @@ class TestAgentCommandWarnings(unittest.TestCase):
             if value.strip() and "{prompt}" not in value
         )
         warnings = agent_command_warnings(command, commands)
-        self.assertEqual(len(warnings), len(expected))
+        assert len(warnings) == len(expected)
         for warning, setting in zip(warnings, expected, strict=True):
-            self.assertTrue(warning.startswith(f"{setting} has no {{prompt}}"), warning)
+            assert warning.startswith(f"{setting} has no {{prompt}}"), warning

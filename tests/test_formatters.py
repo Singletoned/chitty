@@ -68,24 +68,24 @@ class TestFormattersAreNoOps(unittest.TestCase):
         text = sample().render()
         for name in ("prettier", "mdformat"):
             with self.subTest(formatter=name):
-                self.assertEqual(run_formatter(name, text), text)
+                assert run_formatter(name, text) == text
 
 
 class TestFormattersPreserveMeaning(unittest.TestCase):
     def test_wrapped_criterion_is_one_criterion(self):
         task = sample()
         wrapped = run_formatter("prettier-wrap", task.render())
-        self.assertNotEqual(wrapped, task.render())
+        assert wrapped != task.render()
         reparsed = parse(wrapped)
-        self.assertEqual(reparsed.as_dict(), task.as_dict())
+        assert reparsed.as_dict() == task.as_dict()
 
     def test_ticking_a_wrapped_criterion_keeps_the_wrapping(self):
         wrapped = run_formatter("prettier-wrap", sample().render())
         ticked = parse(wrapped).with_criteria(
             add=(), remove=(), set_criteria=(), check=[2], uncheck=()
         )
-        self.assertEqual(ticked.render(), wrapped.replace("- [ ] a criterion", "- [x] a criterion"))
-        self.assertEqual(run_formatter("prettier-wrap", ticked.render()), ticked.render())
+        assert ticked.render() == wrapped.replace("- [ ] a criterion", "- [x] a criterion")
+        assert run_formatter("prettier-wrap", ticked.render()) == ticked.render()
 
     def test_awkward_scalars_keep_their_meaning(self):
         task = sample()
@@ -94,7 +94,7 @@ class TestFormattersPreserveMeaning(unittest.TestCase):
             for name in FORMATTERS:
                 with self.subTest(value=value, formatter=name):
                     reparsed = parse(run_formatter(name, edited.render()))
-                    self.assertEqual(reparsed.as_dict(), edited.as_dict())
+                    assert reparsed.as_dict() == edited.as_dict()
 
 
 if __name__ == "__main__":

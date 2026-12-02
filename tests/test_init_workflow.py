@@ -1,11 +1,13 @@
 import json
 import os
+import re
 import subprocess
 import tomllib
 from datetime import date
 from pathlib import Path
 from unittest import mock
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -149,17 +151,17 @@ class TestFirstTimeWorktreeInit(CliTestCase):
         os.chdir(worktree)
         self.run_cli("init")
         config = tomllib.loads((worktree / "chitty.toml").read_text())
-        self.assertEqual(config["main_branch"], "integration")
+        assert config["main_branch"] == "integration"
 
     def test_init_and_configured_main_refusal(self):
         worktree, git = unconfigured_worktree(self)
         os.chdir(worktree)
         self.run_cli("init")
-        self.assertTrue((worktree / "chitty.toml").is_file())
-        self.assertTrue((worktree / "AGENTS.md").is_file())
-        self.assertTrue((worktree / "CLAUDE.md").is_symlink())
-        self.assertNotIn('main_branch = "plan/setup"', (worktree / "chitty.toml").read_text())
-        self.assertEqual(git("status", "--porcelain"), "")
+        assert (worktree / "chitty.toml").is_file()
+        assert (worktree / "AGENTS.md").is_file()
+        assert (worktree / "CLAUDE.md").is_symlink()
+        assert 'main_branch = "plan/setup"' not in (worktree / "chitty.toml").read_text()
+        assert git("status", "--porcelain") == ""
         (self.root / "chitty.toml").write_text(CONFIG)
         git("add", "chitty.toml")
         git("commit", "-m", "configure main")
@@ -167,7 +169,7 @@ class TestFirstTimeWorktreeInit(CliTestCase):
         git("worktree", "add", "-b", "plan/other", str(other))
         self.addCleanup(git, "worktree", "remove", "--force", str(other))
         os.chdir(other)
-        self.assertIn("cannot run in linked worktree", self.run_cli("init", exit_code=1).output)
+        assert "cannot run in linked worktree" in self.run_cli("init", exit_code=1).output
 
 
 class TestCommentedChittyHeader(RepoTestCase):
@@ -184,7 +186,7 @@ class TestCommentedChittyHeader(RepoTestCase):
         ):
             subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
         init_repo(self.root, True, "upgrade")
-        self.assertTrue(config_module.load_repo_config(self.root).autocommit)
+        assert config_module.load_repo_config(self.root).autocommit
 
 
 class TestUpgradeSettings(RepoTestCase):
@@ -220,18 +222,18 @@ class TestUpgradeSettings(RepoTestCase):
         result = store_module._add_missing_settings(
             text, section(text), pyproject, "p", workflow=workflow
         )
-        self.assertEqual(result, expected)
-        self.assertEqual(
+        assert result == expected
+        assert (
             store_module._add_missing_settings(
                 result, section(result), pyproject, "p", workflow=workflow
-            ),
-            result,
+            )
+            == result
         )
 
 
 class TestAddRunnerWorkflow(RepoTestCase):
     def test_missing_pyproject_header_fails_clearly(self):
-        with self.assertRaisesRegex(ChittyError, r"init needs a \[tool.chitty\] table header"):
+        with pytest.raises(ChittyError, match=r"init needs a \[tool.chitty\] table header"):
             add_runner_workflow("[tool.other]\n", None, True)
 
     @example(('chitty_version = "0.4.2"\n', "0.4.2", False, 0, None))
@@ -248,26 +250,26 @@ class TestAddRunnerWorkflow(RepoTestCase):
         if should_add:
             lines = text.splitlines()
             lines.insert(version_index + 1, 'workflow = "runner"')
-            self.assertEqual(result.splitlines(), lines)
+            assert result.splitlines() == lines
             data = tomllib.loads(result)
             section = data["tool"]["chitty"] if pyproject else data
-            self.assertEqual(section["workflow"], "runner")
+            assert section["workflow"] == "runner"
         else:
-            self.assertEqual(result, text)
-        self.assertEqual(add_runner_workflow(result, version, pyproject), result)
+            assert result == text
+        assert add_runner_workflow(result, version, pyproject) == result
 
     def test_missing_version_cases(self):
-        with self.assertRaisesRegex(ChittyError, "chitty_version"):
+        with pytest.raises(ChittyError, match="chitty_version"):
             add_runner_workflow("format = 1\n", None, False)
-        with self.assertRaisesRegex(ChittyError, "chitty_version"):
+        with pytest.raises(ChittyError, match="chitty_version"):
             add_runner_workflow("format = 1\n", "0.4.2", False)
-        self.assertEqual(add_runner_workflow("format = 1\n", "0.6.0", False), "format = 1\n")
+        assert add_runner_workflow("format = 1\n", "0.6.0", False) == "format = 1\n"
 
     def test_version_at_eof_gets_separating_newline(self):
         text = 'chitty_version = "0.4.2"'
         result = add_runner_workflow(text, "0.4.2", False)
-        self.assertEqual(result, text + '\nworkflow = "runner"\n')
-        self.assertEqual(tomllib.loads(result)["workflow"], "runner")
+        assert result == text + '\nworkflow = "runner"\n'
+        assert tomllib.loads(result)["workflow"] == "runner"
 
 
 class TestParentMigration(RepoTestCase):
@@ -284,9 +286,9 @@ class TestParentMigration(RepoTestCase):
             .replace("created:", "parent: TASK-2\ncreated:")
         )
         result = store_module.parent_to_label(text)
-        self.assertNotIn("parent:", result)
-        self.assertEqual(parse(result).frontmatter.labels, ["epic:TASK-2"])
-        self.assertEqual(result.partition("\n---\n")[2], text.partition("\n---\n")[2])
+        assert "parent:" not in result
+        assert parse(result).frontmatter.labels == ["epic:TASK-2"]
+        assert result.partition("\n---\n")[2] == text.partition("\n---\n")[2]
 
     @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans(), st.booleans())
     def test_parent_to_label_property(self, text, already_labelled, has_parent):
@@ -301,16 +303,16 @@ class TestParentMigration(RepoTestCase):
             text = text.replace("created:", f"parent: {parent}\ncreated:", 1)
         result = store_module.parent_to_label(text)
         if parent is None:
-            self.assertEqual(result, text)
+            assert result == text
         else:
             migrated = parse(result)
             expected = list(task.frontmatter.labels)
             if f"epic:{parent}" not in expected:
                 expected.append(f"epic:{parent}")
-            self.assertEqual(migrated.frontmatter.labels, expected)
-            self.assertNotIn("parent:", result.split("---\n", 2)[1])
-            self.assertEqual(result.split("---\n", 2)[2], text.split("---\n", 2)[2])
-        self.assertEqual(store_module.parent_to_label(result), result)
+            assert migrated.frontmatter.labels == expected
+            assert "parent:" not in result.split("---\n", 2)[1]
+            assert result.split("---\n", 2)[2] == text.split("---\n", 2)[2]
+        assert store_module.parent_to_label(result) == result
 
 
 class TestSharedPlanningUpgrade(RepoTestCase):
@@ -348,33 +350,31 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         untouched = self.todo.read_bytes(), self.archived.read_bytes()
         written = init_repo(self.root, False, "chitty: upgrade repository setup")
         task = parse(self.planning.read_text())
-        self.assertEqual(task.frontmatter.status, "to-plan")
-        self.assertIsNone(task.frontmatter.owner)
-        self.assertRegex(task.section("History") or "", r"chitty planning → to-plan")
-        self.assertEqual((self.todo.read_bytes(), self.archived.read_bytes()), untouched)
-        self.assertIn(self.planning, written)
-        self.assertIn(
-            str(self.planning.relative_to(self.root)), self.git("log", "-1", "--name-only")
-        )
+        assert task.frontmatter.status == "to-plan"
+        assert task.frontmatter.owner is None
+        assert re.search(r"chitty planning → to-plan", task.section("History") or "")
+        assert (self.todo.read_bytes(), self.archived.read_bytes()) == untouched
+        assert self.planning in written
+        assert str(self.planning.relative_to(self.root)) in self.git("log", "-1", "--name-only")
 
     def test_second_upgrade_changes_nothing(self):
         self.commit_version("0.7.1")
         init_repo(self.root, False, "chitty: upgrade repository setup")
         before = self.planning.read_bytes(), self.git("rev-parse", "HEAD")
-        self.assertEqual(init_repo(self.root, False, "chitty: upgrade repository setup"), [])
-        self.assertEqual((self.planning.read_bytes(), self.git("rev-parse", "HEAD")), before)
+        assert init_repo(self.root, False, "chitty: upgrade repository setup") == []
+        assert (self.planning.read_bytes(), self.git("rev-parse", "HEAD")) == before
 
     def test_legacy_parent_is_rejected_then_migrated(self):
         self.planning.write_text(
             self.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
         )
-        with self.assertRaisesRegex(
-            ChittyError, r"parent was replaced by epic:<ID> labels; run `chitty init`"
+        with pytest.raises(
+            ChittyError, match=r"parent was replaced by epic:<ID> labels; run `chitty init`"
         ):
             parse(self.planning.read_text())
         self.commit_version(config_module.CHITTY_VERSION)
         init_repo(self.root, False, "chitty: upgrade repository setup")
-        self.assertEqual(parse(self.planning.read_text()).frontmatter.labels, ["epic:TASK-1"])
+        assert parse(self.planning.read_text()).frontmatter.labels == ["epic:TASK-1"]
 
     def test_current_version_migrates_parents_in_active_and_archive(self):
         for path in (self.planning, self.archived):
@@ -384,10 +384,10 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         written = init_repo(self.root, False, "chitty: upgrade repository setup")
         for path in (self.planning, self.archived):
             task = parse(path.read_text())
-            self.assertNotIn("parent:", path.read_text())
-            self.assertEqual(task.frontmatter.labels, ["epic:TASK-1"])
-            self.assertIn(path, written)
-        self.assertEqual(self.todo.read_bytes(), untouched)
+            assert "parent:" not in path.read_text()
+            assert task.frontmatter.labels == ["epic:TASK-1"]
+            assert path in written
+        assert self.todo.read_bytes() == untouched
 
     def test_failed_upgrade_restores_before_both_migrations(self):
         self.planning.write_text(
@@ -397,16 +397,16 @@ class TestSharedPlanningUpgrade(RepoTestCase):
         before = self.planning.read_bytes()
         with (
             mock.patch.object(store_module.git, "commit", side_effect=RuntimeError("failed")),
-            self.assertRaisesRegex(RuntimeError, "failed"),
+            pytest.raises(RuntimeError, match="failed"),
         ):
             init_repo(self.root, False, "chitty: upgrade repository setup")
-        self.assertEqual(self.planning.read_bytes(), before)
+        assert self.planning.read_bytes() == before
 
     def test_current_version_does_not_migrate(self):
         self.commit_version(config_module.CHITTY_VERSION)
         before = self.planning.read_bytes()
         init_repo(self.root, False, "chitty: upgrade repository setup")
-        self.assertEqual(self.planning.read_bytes(), before)
+        assert self.planning.read_bytes() == before
 
 
 class TestUpgradeWorkflow(RepoTestCase):
@@ -445,7 +445,7 @@ class TestUpgradeWorkflow(RepoTestCase):
         config = self.root / "chitty.toml"
         agents = self.root / "AGENTS.md"
         text = config.read_text()
-        self.assertIn('workflow = "runner"', text)
+        assert 'workflow = "runner"' in text
         for line in (
             "# review = true",
             "# setup",
@@ -453,13 +453,13 @@ class TestUpgradeWorkflow(RepoTestCase):
             "# review_model",
             "# rebase_model",
         ):
-            self.assertIn(line, text)
-        self.assertTrue(text.rstrip().endswith("[agent_commands]"))
-        self.assertNotIn("review", tomllib.loads(text))
+            assert line in text
+        assert text.rstrip().endswith("[agent_commands]")
+        assert "review" not in tomllib.loads(text)
         before = config.read_bytes(), agents.read_bytes()
         self.invoke("init")
-        self.assertEqual((config.read_bytes(), agents.read_bytes()), before)
-        self.assertIn("chitty guide work", agents.read_text())
+        assert (config.read_bytes(), agents.read_bytes()) == before
+        assert "chitty guide work" in agents.read_text()
 
     def assert_tickets_upgrade(self, explicit):
         config = self.root / "chitty.toml"
@@ -490,10 +490,10 @@ class TestUpgradeWorkflow(RepoTestCase):
             .replace('check = "true"', '\ncheck = "true"')
             + 'archive = "move"\n\n'
         )
-        self.assertEqual(result.split("[", 1)[0], expected_top)
-        self.assertNotIn("[agent_commands]", result)
+        assert result.split("[", 1)[0] == expected_top
+        assert "[agent_commands]" not in result
         self.invoke("init")
-        self.assertEqual(config.read_text(), result)
+        assert config.read_text() == result
 
     def test_tickets_upgrade_from_version(self):
         self.assert_tickets_upgrade(False)
@@ -519,12 +519,10 @@ class TestUpgradeWorkflow(RepoTestCase):
         self.git("add", "AGENTS.md")
         self.git("commit", "-m", "edit guide")
         result = self.invoke("init")
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(agents.read_text(), original)
-        self.assertEqual(self.output("status", "--porcelain"), "")
-        self.assertEqual(
-            self.output("log", "-1", "--format=%s"), "chitty: upgrade repository setup"
-        )
+        assert result.exit_code == 0, result.output
+        assert agents.read_text() == original
+        assert self.output("status", "--porcelain") == ""
+        assert self.output("log", "-1", "--format=%s") == "chitty: upgrade repository setup"
 
     def test_init_refuses_dirty_setup_without_writing(self):
         self.setup_init()
@@ -534,17 +532,19 @@ class TestUpgradeWorkflow(RepoTestCase):
         agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
         before = config.read_bytes(), agents.read_bytes(), self.output("rev-parse", "HEAD")
         result = self.invoke("init")
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn("repository setup files have uncommitted changes", result.output)
-        self.assertEqual(
-            (config.read_bytes(), agents.read_bytes(), self.output("rev-parse", "HEAD")), before
-        )
+        assert result.exit_code != 0
+        assert "repository setup files have uncommitted changes" in result.output
+        assert (
+            config.read_bytes(),
+            agents.read_bytes(),
+            self.output("rev-parse", "HEAD"),
+        ) == before
 
     def test_init_no_change_makes_no_commit(self):
         self.setup_init()
         before = self.output("rev-parse", "HEAD")
-        self.assertEqual(self.invoke("init").exit_code, 0)
-        self.assertEqual(self.output("rev-parse", "HEAD"), before)
+        assert self.invoke("init").exit_code == 0
+        assert self.output("rev-parse", "HEAD") == before
 
     def test_init_without_autocommit_leaves_changes(self):
         self.setup_init()
@@ -557,9 +557,9 @@ class TestUpgradeWorkflow(RepoTestCase):
         self.git("add", "AGENTS.md")
         self.git("commit", "-m", "edit guide")
         before = self.output("rev-parse", "HEAD")
-        self.assertEqual(self.invoke("init").exit_code, 0)
-        self.assertEqual(self.output("rev-parse", "HEAD"), before)
-        self.assertIn("AGENTS.md", self.output("status", "--porcelain"))
+        assert self.invoke("init").exit_code == 0
+        assert self.output("rev-parse", "HEAD") == before
+        assert "AGENTS.md" in self.output("status", "--porcelain")
 
     def test_autocommit_upgrade_precedes_add(self):
         self.invoke("add", "First", "--description", "x")
@@ -577,5 +577,5 @@ class TestUpgradeWorkflow(RepoTestCase):
             text=True,
             check=True,
         ).stdout.strip()
-        self.assertEqual(subject, "chitty: upgrade repository setup")
-        self.assertIn('workflow = "runner"', commit)
+        assert subject == "chitty: upgrade repository setup"
+        assert 'workflow = "runner"' in commit

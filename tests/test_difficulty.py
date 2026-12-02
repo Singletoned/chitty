@@ -16,26 +16,26 @@ class TestDifficultyCli(CliTestCase):
     def test_add_edit_and_unset(self):
         self.run_cli("add", "T", "-d", "x", "-p", "low", "--difficulty", "high")
         path = next((self.root / "chitty" / "tasks").glob("TASK-1--*.md"))
-        self.assertIn("priority: low\ndifficulty: high\n", path.read_text())
-        self.assertIn("difficulty: high", self.run_cli("show", "TASK-1").output)
-        self.assertEqual(self.json("show", "TASK-1")["difficulty"], "high")
+        assert "priority: low\ndifficulty: high\n" in path.read_text()
+        assert "difficulty: high" in self.run_cli("show", "TASK-1").output
+        assert self.json("show", "TASK-1")["difficulty"] == "high"
         self.run_cli("edit", "TASK-1", "--difficulty", "low")
-        self.assertIn("difficulty: low\n", path.read_text())
-        self.assertIn("changed difficulty", path.read_text())
+        assert "difficulty: low\n" in path.read_text()
+        assert "changed difficulty" in path.read_text()
         self.run_cli("edit", "TASK-1", "--difficulty", "")
-        self.assertNotIn("difficulty:", path.read_text())
-        self.assertIsNone(self.json("show", "TASK-1")["difficulty"])
+        assert "difficulty:" not in path.read_text()
+        assert self.json("show", "TASK-1")["difficulty"] is None
 
     def test_invalid_options_do_not_write(self):
         result = self.run_cli("add", "T", "-d", "x", "--difficulty", "hard", exit_code=2)
-        self.assertIn("'hard' is not one of", result.output)
-        self.assertFalse(list((self.root / "chitty" / "tasks").glob("TASK-*.md")))
+        assert "'hard' is not one of" in result.output
+        assert not list((self.root / "chitty" / "tasks").glob("TASK-*.md"))
         self.run_cli("add", "T", "-d", "x")
         path = next((self.root / "chitty" / "tasks").glob("TASK-1--*.md"))
         before = path.read_bytes()
         result = self.run_cli("edit", "TASK-1", "--difficulty", "hard", exit_code=2)
-        self.assertIn("'hard' is not one of", result.output)
-        self.assertEqual(path.read_bytes(), before)
+        assert "'hard' is not one of" in result.output
+        assert path.read_bytes() == before
 
     def test_check_rejects_invalid_frontmatter(self):
         self.run_cli("add", "T", "-d", "x")
@@ -44,7 +44,7 @@ class TestDifficultyCli(CliTestCase):
             path.read_text().replace("status: todo\n", "status: todo\ndifficulty: hard\n")
         )
         result = self.run_cli("check", exit_code=1)
-        self.assertIn("difficulty: Input should be 'low', 'medium' or 'high'", result.output)
+        assert "difficulty: Input should be 'low', 'medium' or 'high'" in result.output
 
 
 class TestDifficultyProperty(unittest.TestCase):
@@ -55,6 +55,6 @@ class TestDifficultyProperty(unittest.TestCase):
         changed = Edit(difficulty=difficulty).apply(original, datetime.now(UTC), "tester")
         before = original.as_dict()
         after = changed.as_dict()
-        self.assertEqual(after.pop("difficulty"), difficulty or None)
+        assert after.pop("difficulty") == (difficulty or None)
         before.pop("difficulty")
-        self.assertEqual(after, before)
+        assert after == before

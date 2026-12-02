@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
@@ -42,17 +43,16 @@ class TestRoleGuidesUnderTickets(GuideWorkflowTestCase):
             for workflow in ("bogus", "", "Runner"):
                 with (
                     self.subTest(role=role, workflow=workflow),
-                    self.assertRaisesRegex(ChittyError, "unknown workflow"),
+                    pytest.raises(ChittyError, match="unknown workflow"),
                 ):
                     guide(role, directory=self.root, workflow=workflow)
             with self.subTest(role=role, workflow="tickets"):
                 if role in {"plan", "cold-read"}:
-                    self.assertEqual(
-                        guide(role, directory=self.root, workflow="tickets"),
-                        guide(role, directory=self.root, workflow="runner"),
+                    assert guide(role, directory=self.root, workflow="tickets") == guide(
+                        role, directory=self.root, workflow="runner"
                     )
                 else:
-                    with self.assertRaisesRegex(ChittyError, 'needs workflow = "runner"'):
+                    with pytest.raises(ChittyError, match='needs workflow = "runner"'):
                         guide(role, directory=self.root, workflow="tickets")
 
     def test_each_role_guide_is_refused(self):
@@ -65,11 +65,11 @@ class TestRoleGuidesUnderTickets(GuideWorkflowTestCase):
         for role in ("plan", "cold-read"):
             with self.subTest(role=role):
                 result = self.invoke("guide", role)
-                self.assertEqual(result.exit_code, 0, result.output)
-                self.assertEqual(result.stdout, guide(role, directory=self.root, workflow="runner"))
+                assert result.exit_code == 0, result.output
+                assert result.stdout == guide(role, directory=self.root, workflow="runner")
         result = self.invoke("guide", "plan", "TASK-1")
-        self.assertEqual(result.exit_code, 1)
-        self.assertIn("does not take a ticket ID", result.stderr)
+        assert result.exit_code == 1
+        assert "does not take a ticket ID" in result.stderr
 
         repo = Repo.open(self.root)
         with patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}):
@@ -83,36 +83,33 @@ class TestRoleGuidesUnderTickets(GuideWorkflowTestCase):
                     date(2026, 1, 1),
                 )
         result = self.invoke("guide", "cold-read", "TASK-1")
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            result.stdout,
-            "Work only on Chitty ticket TASK-1.\n\n"
-            + guide("cold-read", directory=self.root, workflow="runner"),
+        assert result.exit_code == 0, result.output
+        assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
+            "cold-read", directory=self.root, workflow="runner"
         )
         result = self.invoke("guide", "cold-read", "TASK-2")
-        self.assertEqual(result.exit_code, 1)
-        self.assertIn("not cold-read", result.stderr)
+        assert result.exit_code == 1
+        assert "not cold-read" in result.stderr
 
     def assert_refused(self, role, args):
         result = self.invoke("guide", *args)
-        self.assertEqual(result.exit_code, 1)
-        self.assertEqual(result.stdout, "")
-        self.assertIn(
-            f'chitty guide {role} needs workflow = "runner" in the Chitty config',
-            result.stderr,
+        assert result.exit_code == 1
+        assert result.stdout == ""
+        assert (
+            f'chitty guide {role} needs workflow = "runner" in the Chitty config' in result.stderr
         )
 
     def test_general_guide_and_help(self):
         result = self.invoke("guide")
-        self.assertEqual(result.exit_code, 0)
-        self.assertEqual(result.stdout, managed_guide("tickets"))
+        assert result.exit_code == 0
+        assert result.stdout == managed_guide("tickets")
         help_result = self.invoke("guide", "--help")
-        self.assertEqual(help_result.exit_code, 0)
+        assert help_result.exit_code == 0
         help_text = help_result.stdout
         for role in set(ROLE_NAMES) - {"plan", "cold-read"}:
-            self.assertIsNone(re.search(rf"\b{re.escape(role)}\b", help_text, re.IGNORECASE))
+            assert re.search(rf"\b{re.escape(role)}\b", help_text, re.IGNORECASE) is None
         for example in ("chitty guide", "chitty guide plan", "chitty guide cold-read TASK-12"):
-            self.assertIn(example, help_text)
+            assert example in help_text
 
 
 class TestRoleGuidesRunnerCompatibility(GuideWorkflowTestCase):
@@ -137,35 +134,32 @@ class TestRoleGuidesRunnerCompatibility(GuideWorkflowTestCase):
                 with self.subTest(role=role, args=args):
                     result = self.invoke("guide", role, *args)
                     expected = ("Work only on Chitty ticket TASK-1.\n\n" if args else "") + text
-                    self.assertEqual(
-                        (result.exit_code, result.stderr, result.stdout), (0, "", expected)
-                    )
+                    assert (result.exit_code, result.stderr, result.stdout) == (0, "", expected)
         help_result = self.invoke("guide", "--help")
-        self.assertEqual(help_result.exit_code, 0)
+        assert help_result.exit_code == 0
         self.assert_runner_help(help_result.stdout)
 
     def assert_runner_help(self, help_text):
         command = cli.commands["guide"]
         assert command.help is not None
         expected = " ".join(command.help.replace("\b", "").split())
-        self.assertIn(expected, " ".join(help_text.split()))
+        assert expected in " ".join(help_text.split())
 
     def test_outside_repository_and_broken_config(self):
         previous = os.getcwd()
         os.chdir(self.tmp)
         self.addCleanup(os.chdir, previous)
-        self.assertEqual(
-            self.invoke("guide", "work").stdout,
-            guide("work", directory=self.tmp, workflow="runner"),
+        assert self.invoke("guide", "work").stdout == guide(
+            "work", directory=self.tmp, workflow="runner"
         )
-        self.assertIn("chitty guide work TASK-12", self.invoke("guide", "--help").stdout)
+        assert "chitty guide work TASK-12" in self.invoke("guide", "--help").stdout
         os.chdir(self.root)
         self.write_workflow("bogus")
         broken = self.invoke("guide", "work")
-        self.assertEqual(broken.exit_code, 1)
-        self.assertIn("workflow", broken.stderr)
+        assert broken.exit_code == 1
+        assert "workflow" in broken.stderr
         help_result = self.invoke("guide", "--help")
-        self.assertEqual(help_result.exit_code, 0)
+        assert help_result.exit_code == 0
         self.assert_runner_help(help_result.stdout)
 
 

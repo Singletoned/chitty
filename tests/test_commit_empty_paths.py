@@ -47,9 +47,9 @@ class TestCommitEmptyPaths(CliTestCase):
 
         self.run_cli("archive", "1")
 
-        self.assertFalse(archived.exists())
-        self.assertEqual(other.read_bytes(), original)
-        self.assertEqual(self.git("status", "--porcelain"), "")
+        assert not archived.exists()
+        assert other.read_bytes() == original
+        assert self.git("status", "--porcelain") == ""
 
     def test_fix_without_paths_still_repairs_lowercase_reference(self):
         self.run_cli("add", "First", "-d", "x")
@@ -57,5 +57,5 @@ class TestCommitEmptyPaths(CliTestCase):
         path = self.root / "chitty/tasks/TASK-2--second.md"
         path.write_text(path.read_text().replace("created:", "depends_on: [task-1]\ncreated:"))
         self.run_cli("fix")
-        self.assertIn("TASK-1", path.read_text())
-        self.assertNotIn("task-1", path.read_text())
+        assert "TASK-1" in path.read_text()
+        assert "task-1" not in path.read_text()

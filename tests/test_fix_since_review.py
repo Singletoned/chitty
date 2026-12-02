@@ -19,7 +19,7 @@ class TestHasFixSince(unittest.TestCase):
     )
     def test_exactly_later_non_bookkeeping(self, failed_at, commits):
         expected = any(t > failed_at and not s.startswith("chitty: ") for t, s in commits)
-        self.assertEqual(has_fix_since(failed_at, commits), expected)
+        assert has_fix_since(failed_at, commits) == expected
 
 
 class TestFixSinceReview(TestLeaveDoingClean):
@@ -37,13 +37,12 @@ class TestFixSinceReview(TestLeaveDoingClean):
         head = self.git("rev-parse", "HEAD", cwd=self.worktree)
         ticket = self.run_cli("show", "TASK-1").output
         result = self.run_cli("edit", "TASK-1", "-s", "review", exit_code=1)
-        self.assertIn(
+        assert (
             f"cannot move TASK-1 to review: no commit since the failed review at {failed_at}; "
-            "commit the fix first",
-            result.output,
+            "commit the fix first" in result.output
         )
-        self.assertEqual(head, self.git("rev-parse", "HEAD", cwd=self.worktree))
-        self.assertEqual(ticket, self.run_cli("show", "TASK-1").output)
+        assert head == self.git("rev-parse", "HEAD", cwd=self.worktree)
+        assert ticket == self.run_cli("show", "TASK-1").output
         env = dict(os.environ, GIT_AUTHOR_DATE=f"@{int(time.time()) + 5} +0000")
         subprocess.run(
             ["git", "commit", "--allow-empty", "-m", "main change"],

@@ -46,17 +46,17 @@ class TestColdReadCommand(CliTestCase):
     def test_runs_reader_with_prompt_and_checkout_executable_without_writes(self):
         self.configure(self.command() + " {id} {prompt}")
         expected = self.invoke("guide", "cold-read", "TASK-1")
-        self.assertEqual(expected.returncode, 0, expected.stderr)
+        assert expected.returncode == 0, expected.stderr
         before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
         result = self.invoke("cold-read", "TASK-1", "the fixture")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("FINDINGS", result.stdout)
+        assert result.returncode == 0, result.stderr
+        assert "FINDINGS" in result.stdout
         args, executable = json.loads(self.record.read_text())
-        self.assertEqual(args, ["TASK-1", expected.stdout + "\n\nThe planner doubts: the fixture"])
-        self.assertEqual(executable, os.path.realpath(Path(sys.executable).parent / "chitty"))
-        self.assertEqual(
-            before, {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-        )
+        assert args == ["TASK-1", expected.stdout + "\n\nThe planner doubts: the fixture"]
+        assert executable == os.path.realpath(Path(sys.executable).parent / "chitty")
+        assert before == {
+            p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
+        }
 
     def test_invalid_commands(self):
         original = (self.root / "chitty.toml").read_text()
@@ -66,20 +66,20 @@ class TestColdReadCommand(CliTestCase):
                 if command is not None:
                     self.configure(command)
                 result = self.invoke("cold-read", "TASK-1")
-                self.assertEqual(result.returncode, 1, result.stderr)
-                self.assertIn("cold_read_command", result.stderr)
-                self.assertNotIn("Traceback", result.stderr)
-                self.assertFalse(self.record.exists())
+                assert result.returncode == 1, result.stderr
+                assert "cold_read_command" in result.stderr
+                assert "Traceback" not in result.stderr
+                assert not self.record.exists()
 
     def test_status_refusal_and_exit_code(self):
         self.configure(self.command() + " {prompt}")
         self.run_cli("edit", "TASK-1", "-s", "planning")
         self.run_cli("edit", "TASK-1", "-s", "todo")
         result = self.invoke("cold-read", "TASK-1")
-        self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertIn("is todo in this checkout, not cold-read", result.stderr)
-        self.assertFalse(self.record.exists())
+        assert result.returncode == 1, result.stderr
+        assert "is todo in this checkout, not cold-read" in result.stderr
+        assert not self.record.exists()
         self.run_cli("edit", "TASK-1", "-s", "planning")
         self.run_cli("edit", "TASK-1", "-s", "cold-read")
         self.script.write_text("raise SystemExit(3)\n")
-        self.assertEqual(self.invoke("cold-read", "TASK-1").returncode, 3)
+        assert self.invoke("cold-read", "TASK-1").returncode == 3

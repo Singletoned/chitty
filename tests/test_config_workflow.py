@@ -3,6 +3,7 @@
 import itertools
 import unittest
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -50,13 +51,13 @@ class TestResolveWorkflow(unittest.TestCase):
     @example("0.0")
     @example(None)
     def test_missing_workflow_follows_setup_version(self, version):
-        self.assertEqual(config_module.resolve_workflow(None, version), expected_workflow(version))
+        assert config_module.resolve_workflow(None, version) == expected_workflow(version)
 
     @given(st.sampled_from(WORKFLOWS), VERSIONS)
     @example("tickets", "0.4.9")
     @example("runner", "0.5.0")
     def test_explicit_workflow_is_returned_as_is(self, workflow, version):
-        self.assertEqual(config_module.resolve_workflow(workflow, version), workflow)
+        assert config_module.resolve_workflow(workflow, version) == workflow
 
 
 class TestFixtureConfig(RepoTestCase):
@@ -66,8 +67,8 @@ class TestFixtureConfig(RepoTestCase):
 
         config = load_repo_config(self.root)
 
-        self.assertEqual(config.workflow, "runner")
-        self.assertIs(config.review, True)
+        assert config.workflow == "runner"
+        assert config.review is True
 
 
 class TestWorkflowConfig(RepoTestCase):
@@ -88,8 +89,8 @@ class TestWorkflowConfig(RepoTestCase):
             with self.subTest(version_line=version_line):
                 (self.root / "chitty.toml").write_text(self.config_text(version_line))
                 config = load_repo_config(self.root)
-                self.assertEqual(config.workflow, expected)
-                self.assertIs(config.review, review)
+                assert config.workflow == expected
+                assert config.review is review
 
     def test_explicit_workflow_wins_over_setup_version(self):
         cases = (
@@ -99,7 +100,7 @@ class TestWorkflowConfig(RepoTestCase):
         for version_line, extra, expected in cases:
             with self.subTest(extra=extra):
                 (self.root / "chitty.toml").write_text(self.config_text(version_line, extra))
-                self.assertEqual(load_repo_config(self.root).workflow, expected)
+                assert load_repo_config(self.root).workflow == expected
 
     def test_invalid_workflow_names_the_setting_and_allowed_values(self):
         for value in ('"bogus"', "1", "[]", "{}"):
@@ -107,20 +108,20 @@ class TestWorkflowConfig(RepoTestCase):
                 (self.root / "chitty.toml").write_text(
                     self.config_text(extra=f"workflow = {value}\n")
                 )
-                with self.assertRaises(ChittyError) as caught:
+                with pytest.raises(ChittyError) as caught:
                     load_repo_config(self.root)
-                message = str(caught.exception)
-                self.assertIn("workflow", message)
-                self.assertIn("tickets", message)
-                self.assertIn("runner", message)
+                message = str(caught.value)
+                assert "workflow" in message
+                assert "tickets" in message
+                assert "runner" in message
 
     def test_non_string_setup_version_gives_only_its_own_error(self):
         (self.root / "chitty.toml").write_text(self.config_text("chitty_version = 1\n"))
-        with self.assertRaises(ChittyError) as caught:
+        with pytest.raises(ChittyError) as caught:
             load_repo_config(self.root)
-        message = str(caught.exception)
-        self.assertIn("chitty_version", message)
-        self.assertNotIn("workflow", message)
+        message = str(caught.value)
+        assert "chitty_version" in message
+        assert "workflow" not in message
 
     def test_review_default_and_overrides_under_each_workflow(self):
         for workflow, repo_review, context_review in itertools.product(
@@ -145,5 +146,5 @@ class TestWorkflowConfig(RepoTestCase):
                 expected_review = default if repo_review is None else repo_review
                 expected_required = expected_review if context_review is None else context_review
 
-                self.assertIs(repo.config.review, expected_review)
-                self.assertIs(repo.review_required(repo.default_context), expected_required)
+                assert repo.config.review is expected_review
+                assert repo.review_required(repo.default_context) is expected_required

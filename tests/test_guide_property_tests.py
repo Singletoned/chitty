@@ -17,22 +17,23 @@ def _flat(text: str) -> str:
 class TestPropertyTestGuides(unittest.TestCase):
     def run_guide(self, *args: str) -> str:
         result = CliRunner().invoke(cli, ["guide", *args], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         return result.stdout
 
     def test_property_signals_are_shared_and_guides_are_language_agnostic(self):
         role_files = list(ROLES.glob("*.md"))
         contents = {path.name: path.read_text() for path in role_files}
         sources = [name for name, text in contents.items() if "These signal a property" in text]
-        self.assertEqual(sources, ["property-signals.md"])
-        self.assertIn("<!-- property-signals -->", contents["plan.md"].splitlines())
-        self.assertIn("<!-- property-signals -->", contents["cold-read.md"].splitlines())
+        assert sources == ["property-signals.md"]
+        assert "<!-- property-signals -->" in contents["plan.md"].splitlines()
+        assert "<!-- property-signals -->" in contents["cold-read.md"].splitlines()
         for name, text in contents.items():
             with self.subTest(role=name):
-                self.assertIsNone(
+                assert (
                     re.search(
                         r"python|pytest|unittest|quickcheck|fast-check|jest", text, re.IGNORECASE
                     )
+                    is None
                 )
 
 

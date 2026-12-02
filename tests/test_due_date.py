@@ -3,6 +3,7 @@ import string
 import unittest
 from datetime import date
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -23,21 +24,21 @@ WITH_DUE = TEXT.replace("moved_from:", DUE + "moved_from:")
 class TestDueDate(unittest.TestCase):
     def test_parse_render_json(self):
         task = parse(WITH_DUE)
-        self.assertEqual(task.frontmatter.due, date(2026, 12, 1))
-        self.assertEqual(task.render(), WITH_DUE)
-        self.assertEqual(task.as_dict()["due"], "2026-12-01")
+        assert task.frontmatter.due == date(2026, 12, 1)
+        assert task.render() == WITH_DUE
+        assert task.as_dict()["due"] == "2026-12-01"
 
     def test_missing(self):
         task = parse(TEXT)
-        self.assertIsNone(task.frontmatter.due)
-        self.assertIsNone(task.as_dict()["due"])
+        assert task.frontmatter.due is None
+        assert task.as_dict()["due"] is None
 
     def test_with_field(self):
         task = parse(TEXT)
         for value in (date(2026, 12, 1), "2026-12-01"):
             updated = task.with_field("due", value)
-            self.assertEqual(updated.render(), WITH_DUE)
-            self.assertEqual(updated.with_field("due", None).render(), TEXT)
+            assert updated.render() == WITH_DUE
+            assert updated.with_field("due", None).render() == TEXT
 
     def test_malformed(self):
         for value, message in (
@@ -50,17 +51,17 @@ class TestDueDate(unittest.TestCase):
                 ),
             ),
         ):
-            with self.subTest(value=value), self.assertRaises(TaskError) as error:
+            with self.subTest(value=value), pytest.raises(TaskError) as error:
                 parse(TEXT.replace("moved_from:", f"due: {value}\nmoved_from:"))
-            self.assertEqual(str(error.exception), f"due: {message}")
+            assert str(error.value) == f"due: {message}"
 
     @settings(max_examples=examples(50))
     @given(st.dates())
     def test_dates(self, value):
         text = parse(TEXT).with_field("due", value).render()
         task = parse(text)
-        self.assertEqual(task.frontmatter.due, value)
-        self.assertEqual(task.render(), text)
+        assert task.frontmatter.due == value
+        assert task.render() == text
 
     @settings(max_examples=examples(50))
     @given(st.text(alphabet=string.printable[:95]))
@@ -69,7 +70,7 @@ class TestDueDate(unittest.TestCase):
         try:
             parse(text)
         except TaskError as error:
-            self.assertTrue(str(error).startswith("due: "), str(error))
+            assert str(error).startswith("due: "), str(error)
 
 
 class TestDueCheck(RepoTestCase):
@@ -84,7 +85,5 @@ class TestDueCheck(RepoTestCase):
             result = CliRunner().invoke(cli, ["check"])
         finally:
             os.chdir(old)
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn(
-            f"{path}: due: '01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)", result.output
-        )
+        assert result.exit_code != 0
+        assert f"{path}: due: '01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)" in result.output

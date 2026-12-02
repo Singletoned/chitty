@@ -48,8 +48,8 @@ class TestHumanEdit(CliTestCase):
         os.environ.pop("CHITTY_ACTOR")
         os.environ["PI_SESSION_ID"] = "session-123"
         change = Repo.open(self.root).edit(TaskId("TASK", 2), Edit(note="direct", human=True))
-        self.assertEqual(change.actor, "human")
-        self.assertIn("human: changed notes", self.ticket_path(self.root, "TASK-2").read_text())
+        assert change.actor == "human"
+        assert "human: changed notes" in self.ticket_path(self.root, "TASK-2").read_text()
 
     def test_cli_human_edit_preserves_environment_with_session(self):
         for override in ("human", None):
@@ -63,8 +63,8 @@ class TestHumanEdit(CliTestCase):
                 path = self.ticket_path(self.root, "TASK-2")
                 previous_count = path.read_text().count("human: changed notes")
                 self.run_cli("edit", "TASK-2", "--note", str(override), "--human")
-                self.assertEqual(dict(os.environ), before)
-                self.assertEqual(path.read_text().count("human: changed notes"), previous_count + 1)
+                assert dict(os.environ) == before
+                assert path.read_text().count("human: changed notes") == previous_count + 1
 
     def test_error_to_done_matrix(self):
         statuses = ("backlog", "planning", "cold-read", "todo", "doing", "blocked", "error")
@@ -90,21 +90,18 @@ class TestHumanEdit(CliTestCase):
                         result = self.run_cli(*args, exit_code=0 if success else 1)
                         if success:
                             content = self.ticket_path(self.root, task).read_text()
-                            self.assertIn("status: done", content)
-                            self.assertIn("reason", content)
-                            self.assertIn("human error → done", content)
+                            assert "status: done" in content
+                            assert "reason" in content
+                            assert "human error → done" in content
                         elif status in ("backlog", "planning") and human:
-                            self.assertIn(
-                                f"moving {status} → done requires --summary", result.output
-                            )
+                            assert f"moving {status} → done requires --summary" in result.output
                         elif status == "error" and human:
-                            self.assertIn(
-                                "moving error → done requires --note with the reason", result.output
+                            assert (
+                                "moving error → done requires --note with the reason"
+                                in result.output
                             )
                         else:
-                            self.assertIn(
-                                "setting status done requires -s review first", result.output
-                            )
+                            assert "setting status done requires -s review first" in result.output
 
     def test_human_direct_done_from_planning_statuses(self):
         number = 4
@@ -127,11 +124,11 @@ class TestHumanEdit(CliTestCase):
                     self.run_cli(*args, exit_code=0 if case == "success" else 1)
                     content = self.ticket_path(self.root, task).read_text()
                     if case == "success":
-                        self.assertIn("status: done", content)
-                        self.assertIn("Fixed in abc1234.", content)
-                        self.assertIn(f"human {status} → done", content)
+                        assert "status: done" in content
+                        assert "Fixed in abc1234." in content
+                        assert f"human {status} → done" in content
                     else:
-                        self.assertIn(f"status: {status}", content)
+                        assert f"status: {status}" in content
 
     def test_human_direct_done_for_untestable(self):
         number = 4
@@ -152,11 +149,11 @@ class TestHumanEdit(CliTestCase):
                     self.run_cli(*args, exit_code=0 if case == "success" else 1)
                     content = self.ticket_path(self.root, task).read_text()
                     if case == "success":
-                        self.assertIn("status: done", content)
-                        self.assertIn("Landed in abc1234.", content)
-                        self.assertIn(f"human {status} → done", content)
+                        assert "status: done" in content
+                        assert "Landed in abc1234." in content
+                        assert f"human {status} → done" in content
                     else:
-                        self.assertIn(f"status: {status}", content)
+                        assert f"status: {status}" in content
 
     def test_human_summary_does_not_bypass_review_for_other_statuses(self):
         for number, status in enumerate(("cold-read", "todo", "doing", "blocked", "dropped"), 4):
@@ -172,8 +169,8 @@ class TestHumanEdit(CliTestCase):
                 result = self.run_cli(
                     "edit", task, "-s", "done", "--human", "--summary", "Fixed.", exit_code=1
                 )
-                self.assertIn("setting status done requires -s review first", result.output)
-                self.assertIn(f"status: {status}", self.ticket_path(self.root, task).read_text())
+                assert "setting status done requires -s review first" in result.output
+                assert f"status: {status}" in self.ticket_path(self.root, task).read_text()
 
     def test_error_to_done_rejects_whitespace_note(self):
         self.run_cli("add", "Ticket 4", "-d", "Description.")
@@ -181,23 +178,23 @@ class TestHumanEdit(CliTestCase):
         result = self.run_cli(
             "edit", "TASK-4", "-s", "done", "--human", "--note", "   ", exit_code=1
         )
-        self.assertIn("moving error → done requires --note with the reason", result.output)
+        assert "moving error → done requires --note with the reason" in result.output
 
     def test_human_edit_writes_in_the_worktree(self):
         main = self.git("rev-parse", "main").strip()
         result = self.run_cli("edit", "TASK-1", "-s", "done", "--note", "Reviewed: ok", "--human")
-        self.assertIn(".worktrees/task-1", result.output)
+        assert ".worktrees/task-1" in result.output
         content = self.git("show", f"task-1:{self.ticket_path(self.root).relative_to(self.root)}")
-        self.assertIn("status: done", content)
-        self.assertIn("human review → done", content)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
-        self.assertEqual(self.git("status", "--porcelain").strip(), "")
-        self.assertEqual(self.git("status", "--porcelain", cwd=self.worktree).strip(), "")
-        self.assertEqual(os.environ["CHITTY_ACTOR"], "test-agent")
+        assert "status: done" in content
+        assert "human review → done" in content
+        assert self.git("rev-parse", "main").strip() == main
+        assert self.git("status", "--porcelain").strip() == ""
+        assert self.git("status", "--porcelain", cwd=self.worktree).strip() == ""
+        assert os.environ["CHITTY_ACTOR"] == "test-agent"
 
     def test_edit_without_human_still_refuses(self):
         result = self.run_cli("edit", "TASK-1", "-s", "done", "--note", "Reviewed: ok", exit_code=1)
-        self.assertIn("latest committed version is on branch task-1", result.output)
+        assert "latest committed version is on branch task-1" in result.output
 
     def test_human_edit_without_a_worktree_keeps_the_refusal(self):
         self.git("switch", "-q", "-c", "task-3")
@@ -206,19 +203,19 @@ class TestHumanEdit(CliTestCase):
         before_task = self.git("rev-parse", "task-3").strip()
         before_main = self.git("rev-parse", "main").strip()
         result = self.run_cli("edit", "TASK-3", "--note", "y", "--human", exit_code=1)
-        self.assertIn("run `git switch task-3` first", result.output)
-        self.assertEqual(self.git("rev-parse", "task-3").strip(), before_task)
-        self.assertEqual(self.git("rev-parse", "main").strip(), before_main)
-        self.assertEqual(os.environ.get("CHITTY_ACTOR"), "test-agent")
+        assert "run `git switch task-3` first" in result.output
+        assert self.git("rev-parse", "task-3").strip() == before_task
+        assert self.git("rev-parse", "main").strip() == before_main
+        assert os.environ.get("CHITTY_ACTOR") == "test-agent"
         del os.environ["CHITTY_ACTOR"]
         try:
             self.run_cli("edit", "TASK-3", "--note", "y", "--human", exit_code=1)
-            self.assertNotIn("CHITTY_ACTOR", os.environ)
+            assert "CHITTY_ACTOR" not in os.environ
         finally:
             os.environ["CHITTY_ACTOR"] = "test-agent"
 
     def test_human_edit_of_a_ticket_on_main_uses_main(self):
         result = self.run_cli("edit", "TASK-2", "--note", "x", "--human")
-        self.assertNotIn(".worktrees", result.output)
+        assert ".worktrees" not in result.output
         content = self.ticket_path(self.root, "TASK-2").read_text()
-        self.assertIn("human", content)
+        assert "human" in content

@@ -33,12 +33,12 @@ class TestCriteriaLineBreaks(unittest.TestCase):
     def test_replacement_round_trip(self, case):
         task, index, text = case
         result = parse(task.with_criteria([], [], [(index, text)], [], []).render())
-        self.assertEqual(len(result.criteria), len(task.criteria))
+        assert len(result.criteria) == len(task.criteria)
         for number, (before, after) in enumerate(zip(task.criteria, result.criteria), start=1):
             if number == index:
-                self.assertEqual((after.text, after.checked), (text.strip(), False))
+                assert (after.text, after.checked) == (text.strip(), False)
             else:
-                self.assertEqual((after.text, after.checked), (before.text, before.checked))
+                assert (after.text, after.checked) == (before.text, before.checked)
 
     def test_replacement_strips_trailing_separators(self):
         source = (
@@ -48,7 +48,7 @@ class TestCriteriaLineBreaks(unittest.TestCase):
         for text in ("a\u2028", "a\n", "a\r"):
             with self.subTest(text=text):
                 task = parse(source).with_criteria([], [], [(1, text)], [], [])
-                self.assertEqual(parse(task.render()).criteria[0].text, "a")
+                assert parse(task.render()).criteria[0].text == "a"
 
     def test_parse_and_render_unicode_separator(self):
         source = (
@@ -56,12 +56,12 @@ class TestCriteriaLineBreaks(unittest.TestCase):
             "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] a\u2028b\n"
         )
         task = parse(source)
-        self.assertEqual([item.text for item in task.criteria], ["a\u2028b"])
-        self.assertEqual(task.render(), source)
+        assert [item.text for item in task.criteria] == ["a\u2028b"]
+        assert task.render() == source
 
 
 class TestCliCriteriaLineBreaks(CliTestCase):
     def test_edit_unicode_separator(self):
         self.run_cli("add", "T", "-d", "x", "--ac", "one")
         self.run_cli("edit", "TASK-1", "--set-ac", "1", "a\u2028b")
-        self.assertEqual(self.json("show", "TASK-1")["acceptance_criteria"][0]["text"], "a\u2028b")
+        assert self.json("show", "TASK-1")["acceptance_criteria"][0]["text"] == "a\u2028b"

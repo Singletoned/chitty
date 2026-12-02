@@ -37,12 +37,12 @@ class TestArchiveReferencedTickets(CliTestCase):
         )
 
     def assert_archived_commit(self):
-        self.assertEqual(self.git("status", "--short"), "")
+        assert self.git("status", "--short") == ""
         paths = self.git("ls-files", "chitty/tasks").splitlines()
-        self.assertIn("chitty/tasks/archive/TASK-1--one.md", paths)
-        self.assertNotIn("chitty/tasks/TASK-1--one.md", paths)
-        self.assertTrue(self.git("log", "-1", "--format=%s").startswith("chitty: archive TASK-1"))
-        self.assertTrue(self.json("show", "TASK-1")["archived"])
+        assert "chitty/tasks/archive/TASK-1--one.md" in paths
+        assert "chitty/tasks/TASK-1--one.md" not in paths
+        assert self.git("log", "-1", "--format=%s").startswith("chitty: archive TASK-1")
+        assert self.json("show", "TASK-1")["archived"]
 
     def test_archive_ticket_named_as_parent(self):
         self.run_cli("add", "One", "-d", "Description.")
@@ -71,9 +71,9 @@ class TestArchiveReferencedTickets(CliTestCase):
         self.git("commit", "--quiet", "-m", "Add epic label")
         self.done("TASK-1")
         self.run_cli("archive")
-        self.assertEqual(self.git("status", "--short"), "")
-        self.assertTrue(self.json("show", "TASK-1")["archived"])
-        self.assertFalse(self.json("show", "TASK-2")["archived"])
+        assert self.git("status", "--short") == ""
+        assert self.json("show", "TASK-1")["archived"]
+        assert not self.json("show", "TASK-2")["archived"]
 
     def test_older_worktree_sees_ticket_archived_on_main(self):
         self.run_cli("add", "One", "-d", "Description.")
@@ -85,4 +85,4 @@ class TestArchiveReferencedTickets(CliTestCase):
         os.chdir(worktree)
         self.addCleanup(os.chdir, self.root)
         self.run_cli("edit", "TASK-1", "--depends-on", "TASK-2")
-        self.assertTrue(self.json("show", "TASK-2")["archived"])
+        assert self.json("show", "TASK-2")["archived"]

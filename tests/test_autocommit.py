@@ -42,8 +42,8 @@ class TestAutocommit(CliTestCase):
         self.run_cli("add", "First", "-d", "x")
 
         subjects = self.git("log", "-2", "--format=%s").splitlines()
-        self.assertEqual(subjects, ["chitty: add TASK-1 First", "chitty: upgrade repository setup"])
-        self.assertIn(CHITTY_VERSION, config.read_text())
+        assert subjects == ["chitty: add TASK-1 First", "chitty: upgrade repository setup"]
+        assert CHITTY_VERSION in config.read_text()
 
     def stale_linked_worktree(self) -> Path:
         self.run_cli("init")
@@ -71,8 +71,8 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("add", "First", "-d", "x")
 
-        self.assertEqual((worktree / "chitty.toml").read_text(), config)
-        self.assertEqual((worktree / "AGENTS.md").read_text(), agents)
+        assert (worktree / "chitty.toml").read_text() == config
+        assert (worktree / "AGENTS.md").read_text() == agents
         log = subprocess.run(
             ["git", "log", "--format=%s", f"{before}..HEAD"],
             cwd=worktree,
@@ -80,8 +80,8 @@ class TestAutocommit(CliTestCase):
             text=True,
             check=True,
         ).stdout
-        self.assertNotIn("chitty: upgrade repository setup", log)
-        self.assertIn("chitty: add TASK-", log)
+        assert "chitty: upgrade repository setup" not in log
+        assert "chitty: add TASK-" in log
 
     def test_linked_worktree_write_with_stale_setup_succeeds_without_autocommit(self):
         worktree = self.stale_linked_worktree()
@@ -90,42 +90,36 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("add", "First", "-d", "x")
 
-        self.assertTrue(list((worktree / "chitty" / "tasks").glob("TASK-*--first.md")))
+        assert list((worktree / "chitty" / "tasks").glob("TASK-*--first.md"))
 
     def test_each_write_is_one_commit_of_its_own_paths(self):
         (self.root / "unrelated.txt").write_text("staged by the user\n")
         self.git("add", "unrelated.txt")
         self.run_cli("add", "Blocker", "-d", "x")
-        self.assertEqual(
-            self.last_commit(),
-            ("chitty: add TASK-1 Blocker", ["A\tchitty/tasks/TASK-1--blocker.md"]),
+        assert self.last_commit() == (
+            "chitty: add TASK-1 Blocker",
+            ["A\tchitty/tasks/TASK-1--blocker.md"],
         )
-        self.assertEqual(self.last_message(), "chitty: add TASK-1 Blocker\n\nTask: TASK-1")
+        assert self.last_message() == "chitty: add TASK-1 Blocker\n\nTask: TASK-1"
         self.run_cli("add", "Blocked", "-d", "x", "--depends-on", "1")
         self.run_cli("edit", "1", "-s", "doing")
-        self.assertEqual(self.last_commit()[0], "chitty: edit TASK-1 Blocker")
+        assert self.last_commit()[0] == "chitty: edit TASK-1 Blocker"
         commits = int(self.git("rev-list", "--count", "HEAD"))
         self.run_cli("edit", "1", "-s", "doing")
-        self.assertEqual(int(self.git("rev-list", "--count", "HEAD")), commits)
+        assert int(self.git("rev-list", "--count", "HEAD")) == commits
         self.run_cli("move", "1", "human")
         subject, files = self.last_commit()
-        self.assertEqual(subject, "chitty: move HUMAN-1 Blocker")
-        self.assertEqual(
-            self.last_message(),
-            "chitty: move HUMAN-1 Blocker\n\nTask: HUMAN-1\nTask: TASK-2",
-        )
-        self.assertEqual(
-            sorted(files),
-            [
-                "A\tchitty/human/HUMAN-1--blocker.md",
-                "D\tchitty/tasks/TASK-1--blocker.md",
-                "M\tchitty/tasks/TASK-2--blocked.md",
-            ],
-        )
+        assert subject == "chitty: move HUMAN-1 Blocker"
+        assert self.last_message() == "chitty: move HUMAN-1 Blocker\n\nTask: HUMAN-1\nTask: TASK-2"
+        assert sorted(files) == [
+            "A\tchitty/human/HUMAN-1--blocker.md",
+            "D\tchitty/tasks/TASK-1--blocker.md",
+            "M\tchitty/tasks/TASK-2--blocked.md",
+        ]
         self.run_cli("archive", "2")
-        self.assertEqual(self.last_commit()[0], "chitty: archive TASK-2 Blocked")
-        self.assertIn("A  unrelated.txt", self.git("status", "--porcelain"))
-        self.assertEqual(self.git("status", "--porcelain", "chitty"), "")
+        assert self.last_commit()[0] == "chitty: archive TASK-2 Blocked"
+        assert "A  unrelated.txt" in self.git("status", "--porcelain")
+        assert self.git("status", "--porcelain", "chitty") == ""
 
     def test_renaming_a_task_commits_both_paths_without_unrelated_staged_files(self):
         self.run_cli("add", "Original", "-d", "x")
@@ -134,18 +128,15 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("edit", "1", "--title", "Renamed")
 
-        self.assertEqual(
-            self.last_commit(),
-            (
-                "chitty: edit TASK-1 Renamed",
-                [
-                    "D\tchitty/tasks/TASK-1--original.md",
-                    "A\tchitty/tasks/TASK-1--renamed.md",
-                ],
-            ),
+        assert self.last_commit() == (
+            "chitty: edit TASK-1 Renamed",
+            [
+                "D\tchitty/tasks/TASK-1--original.md",
+                "A\tchitty/tasks/TASK-1--renamed.md",
+            ],
         )
-        self.assertEqual(self.git("status", "--porcelain", "chitty"), "")
-        self.assertEqual(self.git("status", "--porcelain"), "A  unrelated.txt\n")
+        assert self.git("status", "--porcelain", "chitty") == ""
+        assert self.git("status", "--porcelain") == "A  unrelated.txt\n"
 
     def test_failed_autocommit_restores_the_index(self):
         hook = self.root / ".git/hooks/pre-commit"
@@ -154,7 +145,7 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("add", "Blocked", "-d", "x", exit_code=1)
 
-        self.assertEqual(self.git("status", "--porcelain", "chitty"), "")
+        assert self.git("status", "--porcelain", "chitty") == ""
 
     def test_delete_mode_preserves_ids_from_git_history(self):
         config = self.root / "chitty.toml"
@@ -187,9 +178,9 @@ class TestAutocommit(CliTestCase):
         )
 
         self.run_cli("archive")
-        self.assertEqual(self.run_cli("add", "Third", "-d", "x").stdout.split()[1], "TASK-3")
+        assert self.run_cli("add", "Third", "-d", "x").stdout.split()[1] == "TASK-3"
         (self.root / "chitty/tasks/TASK-3--third.md").unlink()
-        self.assertEqual(self.run_cli("add", "Fourth", "-d", "x").stdout.split()[1], "TASK-4")
+        assert self.run_cli("add", "Fourth", "-d", "x").stdout.split()[1] == "TASK-4"
 
     def test_archive_done_tasks_makes_one_commit(self):
         self.run_cli("add", "Task done", "-d", "x")
@@ -218,11 +209,11 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("archive")
 
-        self.assertEqual(int(self.git("rev-list", "--count", "HEAD")), commits + 1)
-        self.assertEqual(len(self.last_commit()[1]), 4)
-        self.assertEqual(
-            self.last_message(),
-            "chitty: archive done tasks HUMAN-1 Human done\n\nTask: TASK-1\nTask: HUMAN-1",
+        assert int(self.git("rev-list", "--count", "HEAD")) == commits + 1
+        assert len(self.last_commit()[1]) == 4
+        assert (
+            self.last_message()
+            == "chitty: archive done tasks HUMAN-1 Human done\n\nTask: TASK-1\nTask: HUMAN-1"
         )
 
     def test_import_runs_autoformat_and_autocommit(self):
@@ -251,10 +242,10 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("import", "backlog-md")
 
-        self.assertIn("Formatted.", self.git("show", "HEAD:chitty/tasks/TASK-1--legacy.md"))
-        self.assertIn("## Chitty", self.git("show", "HEAD:AGENTS.md"))
-        self.assertIn("D\tbacklog/tasks/task-1.md", self.last_commit()[1])
-        self.assertEqual(self.last_commit()[0], "chitty: import TASK-1 Legacy")
+        assert "Formatted." in self.git("show", "HEAD:chitty/tasks/TASK-1--legacy.md")
+        assert "## Chitty" in self.git("show", "HEAD:AGENTS.md")
+        assert "D\tbacklog/tasks/task-1.md" in self.last_commit()[1]
+        assert self.last_commit()[0] == "chitty: import TASK-1 Legacy"
 
     def test_autoformat_runs_before_autocommit(self):
         formatter = self.tmp / "formatter.py"
@@ -273,7 +264,7 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("add", "Formatted", "-d", "Describe.")
 
-        self.assertIn("Formatted.", self.git("show", "HEAD:chitty/tasks/TASK-1--formatted.md"))
+        assert "Formatted." in self.git("show", "HEAD:chitty/tasks/TASK-1--formatted.md")
 
     def test_fix_runs_before_autocommit(self):
         self.run_cli("add", "Blocker", "-d", "x")
@@ -283,7 +274,7 @@ class TestAutocommit(CliTestCase):
 
         self.run_cli("note", "2", "Trigger autocommit.")
 
-        self.assertIn("- TASK-1", self.git("show", "HEAD:chitty/tasks/TASK-2--dependent.md"))
+        assert "- TASK-1" in self.git("show", "HEAD:chitty/tasks/TASK-2--dependent.md")
 
     def test_failure_is_loud(self):
         self.git("config", "core.hooksPath", str(self.tmp / "hooks"))
@@ -292,5 +283,5 @@ class TestAutocommit(CliTestCase):
         hook.write_text("#!/bin/sh\necho nope >&2\nexit 1\n")
         hook.chmod(0o755)
         result = self.run_cli("add", "X", "-d", "x", exit_code=1)
-        self.assertIn("autocommit failed", result.stderr)
-        self.assertIn("nope", result.stderr)
+        assert "autocommit failed" in result.stderr
+        assert "nope" in result.stderr
