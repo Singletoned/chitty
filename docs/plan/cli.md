@@ -59,17 +59,18 @@ file holds the decisions behind them.
     `⛔ blckd`, `💥 error`, `👀 revw`, `✅ done`.
   - Priority column only when a listed ticket has one: the configured priority
     glyph, or blank for unset, unconfigured, or glyphless priorities.
-  - Skip column, only when needed: `👤` human or owned, `🙋` untestable,
+  - Skip column, only when needed: `👤` human or owned,
     `🔗` waiting, `🏃` running, `💔` broken (message on stderr), or `🚧` for an
     active ticket with waiting dependents and no unfinished or broken dependency
     of its own. Every unfinished ticket that is not running, human or owned shows
     `🔗` or `💔` for its dependencies, whatever its status; running, human,
     owner and dependency markers come before `🚧`. `🚧` considers dependents across
     all active tickets, even when the list is filtered.
+  - Labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs.
   - Titles are cut with `…` to fit the smaller of `list_width` and the terminal width when stdout is a terminal, counting emoji as two
     columns; labels stay whole. No branch.
 - JSON keeps status words and adds `skipped`: `👤 human` or owned,
-  `🙋 untestable`, `🔗 waits on ID[, ID...]`, or `💔 <message>`.
+  `🔗 waits on ID[, ID...]`, or `💔 <message>`.
 - An empty result reports its filters on stderr; stdout (JSON too) stays empty.
 
 ## `check` and `fix`

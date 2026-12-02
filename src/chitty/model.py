@@ -64,6 +64,30 @@ STATUS_GLYPHS = {
     "done": "✅",
     "dropped": "🚫",
 }
+EPIC_GLYPH = "🧩"
+LABEL_GLYPHS = {
+    "bug": "🐞",
+    "untestable": "🙋",
+    "needs-minor": "📣",
+    "blocks-release": "🛑",
+    "parent": "👑",
+    "quick-win": "⚡",
+    "guide": "📖",
+    "needs-discussion": "💬",
+    "question": "❓",
+}
+
+
+def label_summary(labels: list[str]) -> str:
+    """Summarise known labels as glyphs and retain other labels as text."""
+    glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
+    if any(label.startswith("epic:") for label in labels):
+        glyphs += EPIC_GLYPH
+    remaining = sorted(label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:"))
+    text = f"[{','.join(remaining)}]" if remaining else ""
+    return " ".join(part for part in (glyphs, text) if part)
+
+
 STATUS_LABELS = {
     "backlog": "bklog",
     "to-plan": "plan",

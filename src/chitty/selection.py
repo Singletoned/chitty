@@ -73,7 +73,6 @@ DEPENDENCY_GLYPH = "🔗"
 BLOCKER_GLYPH = "🚧"
 BROKEN_DEPENDENCY_GLYPH = "💔"
 HUMAN_GLYPH = "👤"
-UNTESTABLE_GLYPH = "🙋"
 RUNNING_GLYPH = "🏃"
 BRANCH_CHANGE_GLYPH = "🌿"
 
@@ -116,9 +115,7 @@ def skip_reason(fact: TicketFacts, *, include_owner: bool = True) -> str | None:
     if fact.context == "human" or fact.owner == "human":
         return f"{HUMAN_GLYPH} human"
     if include_owner and fact.owner is not None:
-        # Give planners' untestable tickets a distinct list marker.
-        glyph = UNTESTABLE_GLYPH if fact.owner == UNTESTABLE_OWNER else HUMAN_GLYPH
-        return f"{glyph} {fact.owner}"
+        return f"{HUMAN_GLYPH} {fact.owner}"
     if fact.status != "todo":
         return None
     return dependency_marker(fact)
