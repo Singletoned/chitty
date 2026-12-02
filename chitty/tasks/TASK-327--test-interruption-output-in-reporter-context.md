@@ -28,6 +28,10 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 
 Extend the existing interruption test with flushed agent output and assert that the reporter receives it in log_tail; run the focused test and project checks.
 
+## Summary
+
+Extended the interruption regression test to check flushed agent output reaches the reporter log tail. Focused test and make check pass.
+
 ## History
 
 - 2026-11-13T23:27:58Z mellow-umber-lapwing → backlog
@@ -45,3 +49,4 @@ Extend the existing interruption test with flushed agent output and assert that 
 - 2026-12-02T11:08:21Z human to-approve → todo
 - 2026-12-02T12:40:06Z eager-zinc-toad todo → doing
 - 2026-12-02T12:42:33Z eager-zinc-toad: wrote the plan
+- 2026-12-02T12:45:01Z eager-zinc-toad: changed summary
