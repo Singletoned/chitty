@@ -1,6 +1,6 @@
 ---
 title: Tell agents to leave tickets unchanged while another run holds the lock
-status: review
+status: done
 labels:
   - guide
   - untestable
@@ -48,9 +48,9 @@ Escalated to human review: failed review 3 times. A human should decide how to p
 
 Unblocked: three reviews each asked for slightly shorter wording. The review guide now asks for shorter wording only once per ticket (eb2790a9e); the current wording is acceptable, so review only for real defects.
 
-## Summary
+### 2026-12-02T11:31:20Z friendly-yellow-yellowhammer
 
-Failed review 3 times: Review failed (work): The wording from the earlier review notes was applied but can still be shorter without losing a requirement. In both guides use: “If `chitty show <ID>` has a `running:` line not starting `you (`, another run holds it: change no files or status (including `blocked`); stop and report it for retry after the run ends.” Preserve the stale-lock sentence.
+Reviewed: No numbered acceptance criteria. The complete diff adds the held-lock instruction to both role guides, preserves stale-lock and genuine blocker guidance, and changes no locking behavior or wording tests. The prior shortening requests are superseded by the human's acceptance. `make check` passed: 1563 tests and 859 subtests.
 
 ## History
 
@@ -86,3 +86,5 @@ Failed review 3 times: Review failed (work): The wording from the earlier review
 - 2026-12-01T21:55:34Z intrepid-umber-adder review → blocked
 - 2026-12-02T11:18:06Z human: changed owner, notes
 - 2026-12-02T11:18:06Z human blocked → review
+- 2026-12-02T11:31:20Z friendly-yellow-yellowhammer: changed notes, summary
+- 2026-12-02T11:31:20Z friendly-yellow-yellowhammer review → done
