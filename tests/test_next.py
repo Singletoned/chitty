@@ -362,6 +362,14 @@ class TestNext(CliTestCase):
         assert "--ticket ID" in result.stdout
         assert "or the one named by --ticket" in result.stdout
 
+    def test_untestable_label_without_owner_is_not_selected(self):
+        """Approving on the plan-loop page once cleared the owner and a runner took the ticket."""
+        ticket = self.add("Labelled untestable", labels=["untestable"])
+        result = self.run_cli("next", "--mode", "work", exit_code=3)
+        assert result.stderr == "no next ticket for --mode work\n1 untestable\n"
+        result = self.run_cli("next", "--mode", "work", "--owner", "untestable")
+        assert ticket in result.stdout
+
     def test_next_explains_empty_queue_on_stderr(self):
         first = self.add("First blocker", status="blocked")
         second = self.add("Second blocker", status="planning")

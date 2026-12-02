@@ -8,7 +8,8 @@
 - Planning, cold reading, work and review use different sessions; nobody reviews
   their own work.
 - Tickets that can't be tested get the label and owner `untestable`
-  (decided 2026-11-16), and skip the cold read, work and review: a human has
+  (decided 2026-11-16; selection treats the label alone as that owner, so
+  clearing the owner cannot hand one to a runner), and skip the cold read, work and review: a human has
   a strong agent do them. Wording in guides, docs and prompts, and content
   writing, are the usual case: quicker to make than to specify, and review only
   checks them against their criteria (`TASK-336`, a guide rewrite, passed review

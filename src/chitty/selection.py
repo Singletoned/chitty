@@ -60,6 +60,13 @@ NEEDS_HUMAN_ORDER = (
 )
 
 
+def selection_owner(fact: TicketFacts) -> str | None:
+    """Return the owner selection uses: an unowned `untestable` label counts as that owner."""
+    if fact.owner is None and UNTESTABLE_OWNER in fact.labels:
+        return UNTESTABLE_OWNER
+    return fact.owner
+
+
 def needs_human(status: str, context: str, owner: str | None) -> bool:
     """Whether an active ticket waits on the person."""
     return status in {"error", "blocked", "to-approve"} or (
@@ -152,8 +159,8 @@ def skip_reason(fact: TicketFacts, *, include_owner: bool = True) -> str | None:
         return f"{RUNNING_GLYPH} running"
     if fact.context == "human" or fact.owner == "human":
         return f"{HUMAN_GLYPH} human"
-    if include_owner and fact.owner is not None:
-        return f"{HUMAN_GLYPH} {fact.owner}"
+    if include_owner and (owner := selection_owner(fact)) is not None:
+        return f"{HUMAN_GLYPH} {owner}"
     if fact.status != "todo":
         return None
     return dependency_marker(fact)
@@ -201,11 +208,11 @@ def empty_queue_summary(
             reason = "running"
         elif fact.status in STATUS_RANK and (fact.context == "human" or fact.owner == "human"):
             reason = "human"
-        elif fact.status in STATUS_RANK and owner is None and fact.owner == UNTESTABLE_OWNER:
+        elif fact.status in STATUS_RANK and owner is None and selection_owner(fact) == UNTESTABLE_OWNER:
             reason = "untestable"
-        elif fact.status in STATUS_RANK and owner is None and fact.owner is not None:
+        elif fact.status in STATUS_RANK and owner is None and selection_owner(fact) is not None:
             reason = "owned"
-        elif owner is not None and fact.owner != owner:
+        elif owner is not None and selection_owner(fact) != owner:
             reason = f"not owned by {owner}"
         elif fact.status == "todo":
             if any(d.state == "broken" for d in fact.dependencies):
@@ -260,7 +267,7 @@ def choose(
             continue
         if skip_reason(fact, include_owner=owner is None) is not None:
             continue
-        if owner is not None and fact.owner != owner:
+        if owner is not None and selection_owner(fact) != owner:
             continue
         candidates.append(fact)
     return min(
