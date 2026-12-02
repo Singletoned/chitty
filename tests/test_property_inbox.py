@@ -10,7 +10,7 @@ from chitty import inbox
 from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.inbox import pull, suggest
-from chitty.store import BACKLOG_DESCRIPTION, Repo
+from chitty.store import BACKLOG_DESCRIPTION, Repo, _default_project
 from tests import examples
 from tests.support import RepoTestCase
 
@@ -123,6 +123,31 @@ class TestInboxProperties(RepoTestCase):
             path.unlink()
             (inbox_path(name) / "repo").unlink(missing_ok=True)
             inbox_path(name).rmdir()
+
+    @settings(max_examples=examples(EXAMPLES), deadline=None)
+    @given(
+        st.text(
+            alphabet=st.characters(min_codepoint=32, max_codepoint=126, blacklist_characters="/"),
+            min_size=1,
+            max_size=40,
+        ).filter(lambda name: any(c.isascii() and c.isalnum() for c in name))
+    )
+    def test_create_with_path_registers_init_name(self, name):
+        with (
+            TemporaryDirectory(dir=self.tmp) as tmp,
+            mock.patch.dict(os.environ, {"XDG_DATA_HOME": str(Path(tmp) / "data")}),
+        ):
+            directory = Path(tmp) / name
+            directory.mkdir()
+            path = suggest(str(directory), "Title", None, True, self.root)
+            expected = inbox_path(_default_project(directory.resolve().name))
+            try:
+                self.assertEqual(path.parent, expected)
+                self.assertEqual((expected / "repo").read_text().strip(), str(directory.resolve()))
+            finally:
+                path.unlink()
+                (expected / "repo").unlink()
+                expected.rmdir()
 
     @given(st.uuids(), st.booleans(), st.booleans())
     def test_parse_suggestion_id(self, value, prefix, suffix):
