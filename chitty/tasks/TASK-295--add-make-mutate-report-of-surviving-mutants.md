@@ -1,6 +1,6 @@
 ---
 title: Add `make mutate` report of surviving mutants
-status: review
+status: done
 labels:
   - epic:TASK-290
 created: 2026-11-11
@@ -35,9 +35,9 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property in `tests/test_mutate.py::FormatReportTest`: for 0 to 10 survivors with file names from a small set, any line numbers, names and statuses, and diffs of any text including backticks, `format_report` gives one `### ` line per survivor in the item format of the description, under the `## ` heading of its file, with its diff in the fenced block that follows exactly. With none, the output is `No surviving mutants.`. It fails against a stub that raises `NotImplementedError`.
-- [ ] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: in the temporary repository the script exits 0 and prints the path of the only file in `tmp/mutate/`. The report lists `## src/foo/mod.py`, a `### line 2: survived:` heading and a diff that removes `return a + b`. `install.log` has one line, under `.worktrees/mutate-`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
-- [ ] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: when `tests/test_mod.py` fails unmutated (`self.fail()`), the script exits non-zero, writes nothing under `tmp/mutate/`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
+- [x] Hypothesis property in `tests/test_mutate.py::FormatReportTest`: for 0 to 10 survivors with file names from a small set, any line numbers, names and statuses, and diffs of any text including backticks, `format_report` gives one `### ` line per survivor in the item format of the description, under the `## ` heading of its file, with its diff in the fenced block that follows exactly. With none, the output is `No surviving mutants.`. It fails against a stub that raises `NotImplementedError`.
+- [x] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: in the temporary repository the script exits 0 and prints the path of the only file in `tmp/mutate/`. The report lists `## src/foo/mod.py`, a `### line 2: survived:` heading and a diff that removes `return a + b`. `install.log` has one line, under `.worktrees/mutate-`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
+- [x] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: when `tests/test_mod.py` fails unmutated (`self.fail()`), the script exits non-zero, writes nothing under `tmp/mutate/`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
 
 ## Plan
 
@@ -59,6 +59,13 @@ Review failed (tests): The format property restricts names and statuses to short
 1: fail - `tests/test_mutate.py::FormatReportTest` uses `st.text(alphabet="abc012", max_size=10)` and `st.text(alphabet="xyz012", max_size=10)`, not any names and statuses. In a temporary merge-base worktree, the test with `format_report` replaced by a raising stub failed with `NotImplementedError`.
 2: pass - `make check` passed, including the survivor subprocess test; in a temporary merge-base worktree, removing `scripts/mutate.py` made pytest fail collection with `FileNotFoundError`.
 3: pass - `make check` passed, including the unmutated-failure subprocess test; in the same temporary worktree, removing `scripts/mutate.py` made pytest fail collection with `FileNotFoundError`.
+
+### 2026-12-02T12:01:39Z quick-ebony-urchin
+
+Reviewed: All criteria pass; the earlier restriction on generated names and statuses is resolved.
+1: pass - make check passed; in a temporary merge-base worktree, pytest tests/test_mutate.py::FormatReportTest with format_report replaced by a raising stub failed with NotImplementedError.
+2: pass - make check passed the survivor subprocess test; in the temporary merge-base worktree, pytest tests/test_mutate.py::MutateScriptTest without scripts/mutate.py failed collection with FileNotFoundError.
+3: pass - make check passed the unmutated-failure subprocess test; the same missing-script check failed collection with FileNotFoundError.
 
 ## Summary
 
@@ -91,3 +98,5 @@ Broadened the report property to unrestricted names and statuses; the property p
 - 2026-12-02T11:50:46Z brisk-navy-zander: wrote the plan
 - 2026-12-02T11:53:26Z brisk-navy-zander: changed summary
 - 2026-12-02T11:55:35Z brisk-navy-zander doing → review
+- 2026-12-02T12:01:39Z quick-ebony-urchin: changed notes; ticked acceptance criteria
+- 2026-12-02T12:01:39Z quick-ebony-urchin review → done
