@@ -27,6 +27,12 @@ created: 2026-11-11
 
 Add failing CLI tests for editing and archiving discovered directories, including both archive modes. Resolve discovered contexts for writes and fall back to top-level review and non-random IDs. Run regression tests, format and full checks.
 
+## Notes
+
+### 2026-12-02T00:56:51Z rosy-navy-stoat
+
+Before the fix, all three new tests failed: editing and move-archiving were refused, and bulk delete left the unconfigured ticket in place.
+
 ## History
 
 - 2026-11-11T13:42:18Z vivid-yellowhammer → backlog
@@ -41,3 +47,4 @@ Add failing CLI tests for editing and archiving discovered directories, includin
 - 2026-12-01T22:44:41Z human to-approve → todo
 - 2026-12-02T00:54:06Z rosy-navy-stoat todo → doing
 - 2026-12-02T00:56:31Z rosy-navy-stoat: wrote the plan
+- 2026-12-02T00:56:51Z rosy-navy-stoat: changed notes
