@@ -36,7 +36,12 @@ Out of scope: other test files (later tickets in `epic:pytest-style`) and slow t
 
 ## Plan
 
-Convert the eleven test modules to functions using shared pytest fixtures and repository helpers; preserve file-specific setup. Add and property-test a duplicate-collection guard, verify the collection count and copy probe, then run formatting and checks.
+Convert the 11 files to pytest functions in one pass, family by family, committing each family:
+
+1. `tests/support.py`: `git(root, *args)`, `init_git(root)`, `commit_all(root)`, `duplicate_test_runs(items)`, and `ticket_file(...)` (the provisional files' `file` helper).
+2. `tests/conftest.py`: fixtures `runner` (old `TestRunContinue.setUp` plus helpers), `claims` (old `TestRunClaimsOnBranch.setUp`) and `doing` (old `TestLeaveDoingClean.setUp`), each a small dataclass built on `cli`; the provisional files use `repo` plus the support functions. Environment and cwd changes go through `monkeypatch`.
+3. Fresh-repository subtests in `test_repair_requires_work.py` become `pytest.mark.parametrize`; `test_repair_start_failure_stops_and_leaves_error` calls a shared helper instead of another test.
+4. Guard hook in `conftest.py`, property test in `tests/test_duplicate_test_runs.py`, then collect-count and copy-probe checks.
 
 ## Notes
 
@@ -94,3 +99,4 @@ This is too large for one safe work/review session: 11 modules span 1,412 lines 
 - 2026-12-02T16:34:27Z zesty-bronze-ibis: changed owner, notes
 - 2026-12-02T16:34:27Z zesty-bronze-ibis doing → to-plan
 - 2026-12-02T17:17:46Z upbeat-coral-stoat to-plan → doing
+- 2026-12-02T17:18:26Z upbeat-coral-stoat: wrote the plan
