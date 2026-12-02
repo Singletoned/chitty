@@ -54,6 +54,10 @@ Add and property-test deterministic label summaries, integrate them into termina
 
 The owner-marker regression test failed before the fix: the untestable owner displayed 🙋 instead of 👤.
 
+## Summary
+
+Terminal lists summarise common labels and epic membership with glyphs; other labels remain sorted text. Untestable owners use the normal owned marker. JSON and piped labels remain unchanged. Added property and list regression tests and updated marker documentation. make check passed; the owner-marker regression failed before the fix.
+
 ## History
 
 - 2026-11-11T10:37:05Z vivid-yellowhammer → backlog
@@ -85,3 +89,4 @@ The owner-marker regression test failed before the fix: the untestable owner dis
 - 2026-12-02T00:19:17Z upbeat-indigo-raven todo → doing
 - 2026-12-02T00:21:28Z upbeat-indigo-raven: wrote the plan
 - 2026-12-02T00:21:45Z upbeat-indigo-raven: changed notes
+- 2026-12-02T00:24:53Z upbeat-indigo-raven: changed summary
