@@ -1,6 +1,6 @@
 ---
 title: Stale write after a branch retitle leaves two files for one ID
-status: todo
+status: doing
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -46,3 +46,4 @@ No property test: the case needs a Git repository with a second branch, and the 
 - 2026-12-02T00:07:23Z plan-loop cold-read → to-approve
 - 2026-12-02T13:55:38Z human: changed owner
 - 2026-12-02T13:55:38Z human to-approve → todo
+- 2026-12-02T14:58:33Z lively-ebony-eel todo → doing
