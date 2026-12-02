@@ -35,6 +35,16 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 
 Record the collection baseline, run the requested converter, restore excluded files and repair its malformed and incomplete conversions, then format, check collection and the full suite, and commit.
 
+## Notes
+
+### 2026-12-02T15:44:18Z rosy-coral-falcon
+
+Converter required repairs to exception values, the preserved run-log property test, and mutant tests that catch pytest failure exceptions. Collection was 1593 before and after; make check passes.
+
+## Summary
+
+Converted in-scope r–z test assertions to pytest style, preserving classes and test source strings. The assertion scan is clear, collection remains 1593, and make check passes.
+
 ## History
 
 - 2026-12-02T14:21:46Z plan-loop → cold-read
@@ -45,3 +55,4 @@ Record the collection baseline, run the requested converter, restore excluded fi
 - 2026-12-02T15:09:31Z human to-approve → todo
 - 2026-12-02T15:34:54Z rosy-coral-falcon todo → doing
 - 2026-12-02T15:37:44Z rosy-coral-falcon: wrote the plan
+- 2026-12-02T15:44:18Z rosy-coral-falcon: changed notes, summary
