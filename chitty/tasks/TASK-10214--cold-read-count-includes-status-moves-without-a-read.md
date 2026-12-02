@@ -1,8 +1,9 @@
 ---
 title: Cold-read count includes status moves without a read
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-02T15:48:17Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:27Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:28Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T20:02:27Z plan-loop: changed owner
+- 2026-12-02T20:02:27Z plan-loop to-plan → planning
