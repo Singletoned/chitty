@@ -22,7 +22,7 @@ def examples(base: int) -> int:
 # Fixed examples make checks repeatable; thorough runs explore and replay failures.
 # Start from Hypothesis's plain defaults: when `CI` is set, Hypothesis loads its
 # own `ci` profile (no example database), and a profile registered without a
-# parent would inherit that, so `make check` would behave differently on CI.
+# parent would inherit that, so `make test` would behave differently on CI.
 DEFAULTS = settings.get_profile("default")
 settings.register_profile(
     "check",
@@ -51,9 +51,9 @@ for _name in list(os.environ):
         del os.environ[_name]
 
 # A hung test (for example a subprocess that never exits) must fail loudly
-# rather than stall `make check` forever. Every process that imports the test
+# rather than stall `make test` forever. Every process that imports the test
 # package dumps all thread tracebacks and exits non-zero once this long has
-# passed. The slowest `make check` seen took about 320 seconds on a heavily
+# passed. The slowest `make test` seen took about 320 seconds on a heavily
 # loaded machine.
 SUITE_TIMEOUT_SECONDS = 1200
 # The `pytest` controller only waits on its workers, so its dump names no

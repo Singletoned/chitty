@@ -4,7 +4,7 @@
 # the release. Run by `make release`; takes no arguments.
 #
 # Steps: fetch; make a detached worktree at `main`; install, choose the version,
-# bump `src/chitty/__init__.py`, run `make check`, commit, run the Linux check,
+# bump `src/chitty/__init__.py`, run `make check test`, commit, run the Linux check,
 # and tag there; push the
 # commit to `origin/main` and the tag atomically; merge the tag into the local
 # `main`; remove the worktree; wait for the publish workflow.
@@ -56,7 +56,7 @@ from pathlib import Path
 path = Path("src/chitty/__init__.py")
 path.write_text(re.sub(r"__version__ = \"[^\"]+\"", f"__version__ = \"{sys.argv[1]}\"", path.read_text()))
 ' "$version"
-if ! make check; then
+if ! make check test; then
 	echo "release: checks failed at $version; nothing was committed" >&2
 	exit 1
 fi

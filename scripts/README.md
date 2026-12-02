@@ -1,6 +1,6 @@
 # Test reports
 
-`make check` and `make test` save JUnit reports under the common Git
+`make test` and `make thorough` save JUnit reports under the common Git
 directory's `chitty/test-runs/` as `<UTC time>-<tier>-<commit>-<tree>.xml`.
 The tree is the full hash of the working tree as tested. Older reports without
 a tree hash have an unknown tree, not necessarily a clean one.

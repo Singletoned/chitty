@@ -43,7 +43,7 @@ jobs:
           = "${GITHUB_REF_NAME}"
 
       - name: Check project
-        run: make check
+        run: make check test
 
       - name: Build distributions
         run: make build

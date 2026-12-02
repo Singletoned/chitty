@@ -1,4 +1,4 @@
-.PHONY: install check test format build release mutate
+.PHONY: install check test thorough format build release mutate
 
 # Keep every checkout self-contained: direnv may export a shared environment,
 # but `make` always creates and uses this worktree's disposable `.venv`.
@@ -11,21 +11,24 @@ install: ## install Python and node dev dependencies
 	npm ci
 
 # The formatter tests need the pinned prettier; install it on first use so a
-# fresh worktree's `make check` works without a separate `make install`.
+# fresh worktree's `make test` works without a separate `make install`.
 node_modules/.bin/prettier: package-lock.json
 	npm ci
 	touch $@
 
-check: node_modules/.bin/prettier ## lint, type-check and run the tests
+check: ## lint and type-check; cheap enough for every commit
 	@if test -L "$(CURDIR)/.venv"; then echo '.venv is a symlink; run `rm .venv`, then `make install`' >&2; exit 1; fi
 	! git grep -nE '^(<<<<<<< |>>>>>>> |=======$$)'
 	uv sync --all-extras --quiet
 	uv run ruff format --check .
 	uv run ruff check --no-fix .
 	uv run pyright
+
+test: node_modules/.bin/prettier ## run the tests with fixed property-test examples
+	uv sync --all-extras --quiet
 	tree=$$(sh scripts/tree_hash.sh) && TEST_TIER=check uv run pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-check-$$(git rev-parse --short HEAD)-$$tree.xml"
 
-test: node_modules/.bin/prettier ## run every test, drawing new random property-test examples
+thorough: node_modules/.bin/prettier ## run every test, drawing new random property-test examples, with coverage
 	tree=$$(sh scripts/tree_hash.sh) && COVERAGE_ROOT=$(CURDIR) TEST_TIER=thorough uv run coverage run -m pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-thorough-$$(git rev-parse --short HEAD)-$$tree.xml"
 	uv run coverage combine -q
 	uv run coverage report

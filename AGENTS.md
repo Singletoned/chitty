@@ -9,14 +9,14 @@ rules, and parts are old: update it when a decision changes.
   prettier used by the round-trip tests).
 - In this repository run `main`'s Chitty, `.venv/bin/chitty` in the main
   checkout, not the global PyPI `chitty`: `main` is usually ahead of PyPI.
-- `make check` (ruff, pyright and pytest; formatter tests use pinned prettier)
-  before every commit. `sh scripts/check_linux.sh` checks committed `HEAD` in a
+- `make check` (ruff and pyright) before every commit; `make test` (pytest;
+  formatter tests use pinned prettier) before handing work to review. `sh scripts/check_linux.sh` checks committed `HEAD` in a
   Linux container. `make format` to fix formatting.
 - Tests are pytest functions using fixtures and write real files in temp dirs; no filesystem
   mocking. Tests that use the inbox must take the `repo` or `cli` fixture, which assigns
   a temporary `XDG_DATA_HOME` so they never touch the real inbox. The formatter
   tests fail, never skip, if prettier or mdformat is missing.
-- `make check` uses fixed examples (profile `check`) so it repeats; `make test`
+- `make test` uses fixed examples (profile `check`) so it repeats; `make thorough`
   draws new random examples (profile `thorough`) to find new edge cases and
   reports coverage, with HTML at `tmp/coverage/index.html`. Both save a JUnit XML
   report to `.git/chitty/test-runs/` in the main checkout. A property test that
