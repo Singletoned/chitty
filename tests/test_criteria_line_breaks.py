@@ -6,7 +6,7 @@ from hypothesis import strategies as st
 from chitty.ids import TaskId
 from chitty.model import parse
 from tests import examples
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 from tests.ticket_strategies import ticket_texts
 
 OTHER_LINE_BREAKS = "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"
@@ -60,8 +60,7 @@ def test_parse_and_render_unicode_separator():
     assert task.render() == source
 
 
-class TestCliCriteriaLineBreaks(CliTestCase):
-    def test_edit_unicode_separator(self):
-        self.run_cli("add", "T", "-d", "x", "--ac", "one")
-        self.run_cli("edit", "TASK-1", "--set-ac", "1", "a\u2028b")
-        assert self.json("show", "TASK-1")["acceptance_criteria"][0]["text"] == "a\u2028b"
+def test_edit_unicode_separator(cli: CliRepo):
+    cli.run("add", "T", "-d", "x", "--ac", "one")
+    cli.run("edit", "TASK-1", "--set-ac", "1", "a\u2028b")
+    assert cli.json("show", "TASK-1")["acceptance_criteria"][0]["text"] == "a\u2028b"

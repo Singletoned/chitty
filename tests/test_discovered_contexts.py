@@ -1,13 +1,14 @@
 import shutil
 import subprocess
 
+import pytest
+
 from chitty.store import Repo
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestDiscoveredContexts(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class DiscoveredContextsRepo(CliRepo):
+    def set_up(self) -> None:
         config = self.root / "chitty.toml"
         config.write_text(
             config.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n")
@@ -37,35 +38,47 @@ class TestDiscoveredContexts(CliTestCase):
     def names(self):
         return {context.name for context in Repo.open(self.root).discovered_contexts()}
 
-    def test_main_tip_directory(self):
-        self.commit_file("chitty/other/TASK-3--x.md")
-        shutil.rmtree(self.root / "chitty/other")
-        assert self.names() == {"tasks", "other"}
 
-    def test_ticket_branch_own_file(self):
-        self.git("switch", "--quiet", "-c", "task-5")
-        self.commit_file("chitty/fifth/TASK-5--x.md")
-        self.git("switch", "--quiet", "main")
-        assert self.names() == {"tasks", "fifth"}
+@pytest.fixture
+def contexts_repo(cli: CliRepo) -> DiscoveredContextsRepo:
+    case = DiscoveredContextsRepo(cli.tmp, cli.root, cli.config_home)
+    case.set_up()
+    return case
 
-    def test_ticket_branch_other_file(self):
-        self.git("switch", "--quiet", "-c", "task-6")
-        self.commit_file("chitty/sixth/TASK-9--y.md")
-        self.git("switch", "--quiet", "main")
-        assert self.names() == {"tasks"}
 
-    def test_unrelated_branch(self):
-        self.git("switch", "--quiet", "-c", "feature")
-        self.commit_file("chitty/feat/TASK-7--z.md")
-        self.git("switch", "--quiet", "main")
-        assert self.names() == {"tasks"}
+def test_main_tip_directory(contexts_repo: DiscoveredContextsRepo):
+    contexts_repo.commit_file("chitty/other/TASK-3--x.md")
+    shutil.rmtree(contexts_repo.root / "chitty/other")
+    assert contexts_repo.names() == {"tasks", "other"}
 
-    def test_does_not_read_history_or_parse_tickets(self):
-        self.commit_file("chitty/tasks/TASK-1--x.md")
-        self.git("switch", "--quiet", "-c", "task-1")
-        self.commit_file("chitty/tasks/TASK-1--x.md", "branch edit")
-        self.git("switch", "--quiet", "main")
-        self.commit_file("chitty/tasks/TASK-1--x.md", "main edit")
-        self.commit_file("chitty/tasks/TASK-2--x.md", "malformed")
-        self.commit_file("chitty/other/TASK-3--x.md")
-        assert self.names() == {"tasks", "other"}
+
+def test_ticket_branch_own_file(contexts_repo: DiscoveredContextsRepo):
+    contexts_repo.git("switch", "--quiet", "-c", "task-5")
+    contexts_repo.commit_file("chitty/fifth/TASK-5--x.md")
+    contexts_repo.git("switch", "--quiet", "main")
+    assert contexts_repo.names() == {"tasks", "fifth"}
+
+
+def test_ticket_branch_other_file(contexts_repo: DiscoveredContextsRepo):
+    contexts_repo.git("switch", "--quiet", "-c", "task-6")
+    contexts_repo.commit_file("chitty/sixth/TASK-9--y.md")
+    contexts_repo.git("switch", "--quiet", "main")
+    assert contexts_repo.names() == {"tasks"}
+
+
+def test_unrelated_branch(contexts_repo: DiscoveredContextsRepo):
+    contexts_repo.git("switch", "--quiet", "-c", "feature")
+    contexts_repo.commit_file("chitty/feat/TASK-7--z.md")
+    contexts_repo.git("switch", "--quiet", "main")
+    assert contexts_repo.names() == {"tasks"}
+
+
+def test_does_not_read_history_or_parse_tickets(contexts_repo: DiscoveredContextsRepo):
+    contexts_repo.commit_file("chitty/tasks/TASK-1--x.md")
+    contexts_repo.git("switch", "--quiet", "-c", "task-1")
+    contexts_repo.commit_file("chitty/tasks/TASK-1--x.md", "branch edit")
+    contexts_repo.git("switch", "--quiet", "main")
+    contexts_repo.commit_file("chitty/tasks/TASK-1--x.md", "main edit")
+    contexts_repo.commit_file("chitty/tasks/TASK-2--x.md", "malformed")
+    contexts_repo.commit_file("chitty/other/TASK-3--x.md")
+    assert contexts_repo.names() == {"tasks", "other"}

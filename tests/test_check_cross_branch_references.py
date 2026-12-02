@@ -1,18 +1,19 @@
 import subprocess
 
-from tests.test_cli import CliTestCase
+import pytest
+
+from tests.conftest import CliRepo
 
 
-class TestCrossBranchReferences(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class CrossBranchReferencesRepo(CliRepo):
+    def set_up(self) -> None:
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
         self.git("init", "--quiet")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.git("branch", "-M", "main")
-        self.run_cli("add", "One", "-d", "Describe.")
+        self.run("add", "One", "-d", "Describe.")
         self.commit("initial")
         self.initial_commit = self.git("rev-parse", "HEAD")
 
@@ -27,11 +28,13 @@ class TestCrossBranchReferences(CliTestCase):
         self.git("commit", "--quiet", "--allow-empty", "-m", message)
 
     def add_second(self) -> None:
-        self.run_cli("add", "Two", "-d", "Describe.")
+        self.run("add", "Two", "-d", "Describe.")
         self.commit("second task")
 
-    def check_reference(self, field: str, location: str, missing: bool) -> None:
-        with self.subTest(field=field, location=location):
+    def check_reference(
+        self, subtests: pytest.Subtests, field: str, location: str, missing: bool
+    ) -> None:
+        with subtests.test(field=field, location=location):
             self.git("checkout", "main")
             subprocess.run(
                 ["git", "branch", "-D", "other"],
@@ -45,7 +48,7 @@ class TestCrossBranchReferences(CliTestCase):
                 self.add_second()
             elif location == "archived":
                 self.add_second()
-                self.run_cli("archive", "2")
+                self.run("archive", "2")
                 self.commit("archive second")
             elif location == "other branch":
                 self.git("checkout", "-B", "other", "main")
@@ -60,47 +63,63 @@ class TestCrossBranchReferences(CliTestCase):
             text = text.replace("status: todo\n", f"status: todo\n{reference}\n")
             path.write_text(text)
             self.commit("add reference")
-            show = self.run_cli(
+            show = self.run(
                 "show", "2", exit_code=1 if location in {"nowhere", "other branch"} else 0
             )
-            check = self.run_cli("check", exit_code=1 if missing else 0)
+            check = self.run("check", exit_code=1 if missing else 0)
             assert ("no such task" in check.stdout) == (show.exit_code != 0)
             if missing:
                 assert f"{field} TASK-2: no such task" in check.stdout
 
-    def test_reference_existence_matches_show(self):
-        for field in ("depends_on",):
-            for location, missing in (
-                ("active", False),
-                ("archived", False),
-                ("other branch", True),
-                ("nowhere", True),
-            ):
-                self.check_reference(field, location, missing)
 
-    def test_malformed_task_on_another_branch_is_not_read(self):
-        self.git("checkout", "-b", "broken")
-        malformed = self.root / "chitty/tasks/TASK-3--broken.md"
-        malformed.write_text("not task frontmatter\n")
-        self.commit("malformed task")
-        self.git("checkout", "main")
-        task = self.root / "chitty/tasks/TASK-1--one.md"
-        task.write_text(
-            task.read_text().replace("status: todo\n", "status: todo\ndepends_on:\n  - TASK-3\n")
-        )
-        self.commit("reference malformed task")
+@pytest.fixture
+def branches(cli: CliRepo) -> CrossBranchReferencesRepo:
+    case = CrossBranchReferencesRepo(cli.tmp, cli.root, cli.config_home)
+    case.set_up()
+    return case
 
-        result = self.run_cli("check", exit_code=1)
 
-        assert "depends_on TASK-3: no such task" in result.stdout
-        assert "file must start with '---' frontmatter" not in result.stderr
+def test_reference_existence_matches_show(
+    branches: CrossBranchReferencesRepo, subtests: pytest.Subtests
+):
+    for field in ("depends_on",):
+        for location, missing in (
+            ("active", False),
+            ("archived", False),
+            ("other branch", True),
+            ("nowhere", True),
+        ):
+            branches.check_reference(subtests, field, location, missing)
 
-    def test_edit_on_another_branch_writes_local_copy(self):
-        self.git("checkout", "-B", "b", "main")
-        self.git("checkout", "main")
-        self.add_second()
-        self.git("checkout", "b")
 
-        self.run_cli("edit", "1", "--depends-on", "2")
+def test_malformed_task_on_another_branch_is_not_read(
+    branches: CrossBranchReferencesRepo,
+):
+    branches.git("checkout", "-b", "broken")
+    malformed = branches.root / "chitty/tasks/TASK-3--broken.md"
+    malformed.write_text("not task frontmatter\n")
+    branches.commit("malformed task")
+    branches.git("checkout", "main")
+    task = branches.root / "chitty/tasks/TASK-1--one.md"
+    task.write_text(
+        task.read_text().replace("status: todo\n", "status: todo\ndepends_on:\n  - TASK-3\n")
+    )
+    branches.commit("reference malformed task")
 
-        assert "TASK-2" in (self.root / "chitty/tasks/TASK-1--one.md").read_text()
+    result = branches.run("check", exit_code=1)
+
+    assert "depends_on TASK-3: no such task" in result.stdout
+    assert "file must start with '---' frontmatter" not in result.stderr
+
+
+def test_edit_on_another_branch_writes_local_copy(
+    branches: CrossBranchReferencesRepo,
+):
+    branches.git("checkout", "-B", "b", "main")
+    branches.git("checkout", "main")
+    branches.add_second()
+    branches.git("checkout", "b")
+
+    branches.run("edit", "1", "--depends-on", "2")
+
+    assert "TASK-2" in (branches.root / "chitty/tasks/TASK-1--one.md").read_text()

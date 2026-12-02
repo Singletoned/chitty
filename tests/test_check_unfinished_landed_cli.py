@@ -2,17 +2,23 @@ import os
 import subprocess
 from pathlib import Path
 
-from tests.test_cli import CliTestCase
+import pytest
+
+from tests.conftest import CliRepo
 
 
-class TestUnfinishedLandedCli(CliTestCase):
-    def setUp(self):
-        super().setUp()
+class UnfinishedLandedCliRepo(CliRepo):
+    cleanups: list
+
+    def add_cleanup(self, function, *args, **kwargs) -> None:
+        self.cleanups.append((function, args, kwargs))
+
+    def set_up(self) -> None:
         self.git("init", "--quiet")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.git("branch", "-M", "main")
-        self.run_cli("add", "Task", "-d", "Describe.")
+        self.run("add", "Task", "-d", "Describe.")
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "base")
 
@@ -29,35 +35,50 @@ class TestUnfinishedLandedCli(CliTestCase):
         self.git("commit", "--quiet", "-m", message)
         return self.git("rev-parse", "HEAD")
 
-    def test_warns_on_main_for_unfinished_landed_work(self):
-        sha = self.commit_work()
-        result = self.run_cli("check")
-        assert f"commit {sha[:10]} on main has work for TASK-1, which is todo" in result.output
-        assert "TASK-1--task.md: warning:" in result.output
 
-    def test_no_warning_for_ticket_only_commit(self):
-        self.run_cli("edit", "1", "--note", "Update.")
-        self.git("add", "chitty/tasks/TASK-1--task.md")
-        self.git("commit", "--quiet", "-m", "Update\n\nTask: TASK-1")
-        assert "has work for TASK-1" not in self.run_cli("check").output
+@pytest.fixture
+def landed(cli: CliRepo):
+    case = UnfinishedLandedCliRepo(cli.tmp, cli.root, cli.config_home)
+    case.cleanups = []
+    case.set_up()
+    yield case
+    for function, args, kwargs in reversed(case.cleanups):
+        function(*args, **kwargs)
 
-    def test_no_warning_for_chitty_commit(self):
-        self.commit_work("chitty: update\n\nTask: TASK-1")
-        assert "has work for TASK-1" not in self.run_cli("check").output
 
-    def test_no_warning_for_archived_ticket(self):
-        self.commit_work()
-        self.run_cli("archive", "1")
-        assert "has work for TASK-1" not in self.run_cli("check").output
+def test_warns_on_main_for_unfinished_landed_work(landed: UnfinishedLandedCliRepo):
+    sha = landed.commit_work()
+    result = landed.run("check")
+    assert f"commit {sha[:10]} on main has work for TASK-1, which is todo" in result.output
+    assert "TASK-1--task.md: warning:" in result.output
 
-    def test_no_warning_in_linked_worktree(self):
-        self.commit_work()
-        worktree = self.tmp / "task-1"
-        self.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))
-        self.addCleanup(self.git, "worktree", "remove", "--force", str(worktree))
-        previous = Path.cwd()
-        try:
-            os.chdir(worktree)
-            assert "has work for TASK-1" not in self.run_cli("check").output
-        finally:
-            os.chdir(previous)
+
+def test_no_warning_for_ticket_only_commit(landed: UnfinishedLandedCliRepo):
+    landed.run("edit", "1", "--note", "Update.")
+    landed.git("add", "chitty/tasks/TASK-1--task.md")
+    landed.git("commit", "--quiet", "-m", "Update\n\nTask: TASK-1")
+    assert "has work for TASK-1" not in landed.run("check").output
+
+
+def test_no_warning_for_chitty_commit(landed: UnfinishedLandedCliRepo):
+    landed.commit_work("chitty: update\n\nTask: TASK-1")
+    assert "has work for TASK-1" not in landed.run("check").output
+
+
+def test_no_warning_for_archived_ticket(landed: UnfinishedLandedCliRepo):
+    landed.commit_work()
+    landed.run("archive", "1")
+    assert "has work for TASK-1" not in landed.run("check").output
+
+
+def test_no_warning_in_linked_worktree(landed: UnfinishedLandedCliRepo):
+    landed.commit_work()
+    worktree = landed.tmp / "task-1"
+    landed.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))
+    landed.add_cleanup(landed.git, "worktree", "remove", "--force", str(worktree))
+    previous = Path.cwd()
+    try:
+        os.chdir(worktree)
+        assert "has work for TASK-1" not in landed.run("check").output
+    finally:
+        os.chdir(previous)
