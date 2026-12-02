@@ -1,9 +1,9 @@
 # Triage
 
-The following errors come from the project's error sources; several may share a cause.
+Errors follow from project error sources; several may share a cause.
 
-- For each cause, search `chitty list --all --search`. Note an existing ticket instead of creating one.
+- For each cause, search `chitty list --all --search`. Note a covering ticket instead of creating one.
 - For a small bug with a clear fix, use `chitty add -l bug` for a `todo` ticket with a regression-test criterion.
-- For anything large or needing a person's decision, create a `backlog` ticket.
-- Do not change code; change only tickets through `chitty`.
-- If the error text explains how to mark errors handled, do so after saving tickets.
+- For large issues or ones needing a person's decision, create a `backlog` ticket.
+- Change only tickets through `chitty`, not code.
+- If error text says how to mark errors handled, do so after saving tickets.
