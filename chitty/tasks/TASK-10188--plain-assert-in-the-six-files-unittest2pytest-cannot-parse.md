@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in the six files `unittest2pytest` cannot parse
-status: todo
+status: doing
 labels:
   - epic:pytest-style
 priority: first
@@ -36,3 +36,4 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1`; every 
 - 2026-12-02T13:52:31Z human to-approve → todo
 - 2026-12-02T14:21:52Z plan-loop: changed dependencies, description
 - 2026-12-02T14:23:41Z plan-loop: changed description, acceptance criteria
+- 2026-12-02T16:13:39Z brisk-hazel-adder todo → doing
