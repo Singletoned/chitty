@@ -23,6 +23,10 @@ Out of scope: warnings for `doing`, `review` or done tickets; trimming or rewrit
 - [ ] New property test method `test_file_size_warning` in the existing `tests/test_check_ticket_size.py::TestTicketSizeWarnings`, using Hypothesis like `test_limits` beside it: varying the status over `STATUSES` and the sizes of Description and Notes so the file falls either side of `MAX_TICKET_BYTES`, `check()` returns exactly one `warning`-severity problem for the ticket containing `ticket file is` when the status is one of `to-plan`, `planning`, `cold-read`, `to-approve`, `todo` and the file's `st_size` is larger than `MAX_TICKET_BYTES`, and none otherwise; the warning names the largest section by the tie rule above.
 - [ ] Regression tests: `tests/test_check_ticket_size.py::TestTicketSizeWarnings::test_limits` and `tests/test_check.py` pass.
 
+## Plan
+
+Add a property test covering file size, status, UTF-8 section sizes and ties; verify it fails first. Add the warning alongside existing size checks, then format, run checks and hand off.
+
 ## History
 
 - 2026-11-21T07:58:03Z nimble-umber-gannet → backlog
@@ -40,3 +44,4 @@ Out of scope: warnings for `doing`, `review` or done tickets; trimming or rewrit
 - 2026-12-02T11:40:14Z human: changed owner
 - 2026-12-02T11:40:14Z human to-approve → todo
 - 2026-12-02T16:35:38Z zesty-yellow-vole todo → doing
+- 2026-12-02T16:38:14Z zesty-yellow-vole: wrote the plan
