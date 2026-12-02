@@ -1,6 +1,7 @@
 import subprocess
 from pathlib import Path
 
+from chitty.config import load_repo_config
 from tests.test_cli import CliTestCase
 
 
@@ -34,9 +35,12 @@ class TestOldPrefixes(CliTestCase):
         (self.root / ".gitignore").write_text(".worktrees/\n")
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "base")
-        config.write_text(
-            config.read_text().replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]')
-        )
+        text = config.read_text().split("[contexts.")[0]
+        text = text.replace('default_context = "tasks"', 'prefix = "TK"\nold_prefixes = ["TASK"]')
+        config.write_text(text)
+        loaded = load_repo_config(self.root)
+        self.assertEqual(loaded.contexts["tasks"].prefix, "TK")
+        self.assertEqual(loaded.contexts["tasks"].old_prefixes, ["TASK"])
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "change prefix")
 
