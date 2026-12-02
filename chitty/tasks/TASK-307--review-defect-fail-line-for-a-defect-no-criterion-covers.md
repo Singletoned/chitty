@@ -29,6 +29,12 @@ Edits with `skip_verdicts=True` (runner-made) still skip the gate.
 
 Add the specified property and CLI regression tests and verify they fail first; recognize valid defect failure lines alongside criterion verdicts, update the refusal and review guide, then format and run checks.
 
+## Notes
+
+### 2026-12-02T12:26:28Z able-hazel-kestrel
+
+Before the fix, both targeted tests failed: the property exposed acceptance of done and refusal of doing with a valid defect line; the CLI refusal omitted the defect format.
+
 ## History
 
 - 2026-11-12T21:43:31Z kind-yellow-vole → backlog
@@ -49,3 +55,4 @@ Add the specified property and CLI regression tests and verify they fail first; 
 - 2026-12-02T11:05:00Z human to-approve → todo
 - 2026-12-02T12:23:33Z able-hazel-kestrel todo → doing
 - 2026-12-02T12:25:57Z able-hazel-kestrel: wrote the plan
+- 2026-12-02T12:26:28Z able-hazel-kestrel: changed notes
