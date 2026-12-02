@@ -47,6 +47,7 @@ dev = [
     "mdformat==0.7.22",
     "mdformat-frontmatter==2.0.8",
     "mdformat-gfm==0.4.1",
+    "mutmut==3.9.0",
     "hypothesis",
     "pyright",
     "ruff",
@@ -54,6 +55,11 @@ dev = [
     "pytest==9.2.0",
     "pytest-xdist==3.8.0",
 ]
+
+[tool.mutmut]
+source_paths = ["src/chitty/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["README.md", "scripts/", "node_modules/"]
 
 [tool.coverage.run]
 branch = true

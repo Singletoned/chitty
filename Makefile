@@ -1,4 +1,4 @@
-.PHONY: install check test format build release
+.PHONY: install check test format build release mutate
 
 # Keep every checkout self-contained: direnv may export a shared environment,
 # but `make` always creates and uses this worktree's disposable `.venv`.
@@ -30,6 +30,9 @@ test: node_modules/.bin/prettier ## run every test, drawing new random property-
 	uv run coverage combine -q
 	uv run coverage report
 	uv run coverage html -q -d tmp/coverage
+
+mutate: ## mutation-test main in a temporary worktree; write a report to tmp/mutate/
+	uv run python scripts/mutate.py
 
 format: ## format and auto-fix Python code
 	uv run ruff check --exit-zero .

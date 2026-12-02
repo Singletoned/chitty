@@ -5,6 +5,12 @@ directory's `chitty/test-runs/` as `<UTC time>-<tier>-<commit>-<tree>.xml`.
 The tree is the full hash of the working tree as tested. Older reports without
 a tree hash have an unknown tree, not necessarily a clean one.
 
+# Mutation testing
+
+Run `make mutate` to test `main` overnight in a disposable worktree and write a
+survivor report under `tmp/mutate/`. The report is for a planner; mutants in
+subprocesses can be false survivors. No suggestions or tickets are created.
+
 # Planning loop
 
 Run `.venv/bin/python scripts/plan_loop.py run` from a Chitty repository to
