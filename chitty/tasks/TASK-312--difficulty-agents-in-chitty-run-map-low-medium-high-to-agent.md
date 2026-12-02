@@ -1,10 +1,9 @@
 ---
 title: "Difficulty agents in `chitty run`: map `low`/`medium`/`high` to `[agent_commands]`"
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-308
 difficulty: medium
-owner: plan-loop
 depends_on:
   - TASK-311
 created: 2026-11-12
@@ -33,6 +32,17 @@ Out of scope: `[difficulty]` in the machine config, `chitty init` writing the ta
 - [ ] New test in `tests/test_next.py`, next to the existing `run --agent missing` test: `chitty run` with `[difficulty]` naming a command not in `[agent_commands]` exits 1, and stderr contains `difficulty.<level>` and the missing name.
 - [ ] New test in `tests/test_config.py`: a `[difficulty]` table with a key other than `low`, `medium` or `high` makes `load_repo_config` raise `ChittyError` naming the bad key.
 
+## Notes
+
+### 2026-12-02T22:45:02Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+A new `[difficulty]` table in the repository config maps `low`, `medium` and `high` to names in `[agent_commands]`.
+`chitty run` uses it to choose each session's agent: work runs at the ticket's level (`low` when unset) and review runs one level higher, capped at `high`.
+`--agent NAME` still overrides it, and a level with no entry falls back to `agent_command`.
+A pure function, `session_agent`, holds the rule and gets a property test. `chitty run` refuses to start if a level names a command that does not exist.
+
 ## History
 
 - 2026-11-12T21:44:05Z kind-yellow-vole → backlog
@@ -51,3 +61,5 @@ Out of scope: `[difficulty]` in the machine config, `chitty init` writing the ta
 - 2026-12-01T23:07:53Z plan-loop planning → cold-read
 - 2026-12-01T23:08:53Z plan-loop: replaced notes
 - 2026-12-01T23:08:53Z plan-loop cold-read → to-approve
+- 2026-12-02T22:45:02Z human: changed owner, notes
+- 2026-12-02T22:45:02Z human to-approve → backlog
