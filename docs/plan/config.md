@@ -30,11 +30,13 @@ review = true # done only through review → done; default follows workflow
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
+# error_source = "sump new chitty" # future triage source
 # agent_timeout = 7200 # seconds; 0 is no limit
 # command_timeout = 3600 # seconds per setup or check invocation; 0 is no limit
 # work_model = "provider/model" # when the agent command names no model
 # review_model = "provider/model"
 # rebase_model = "provider/model" # default for rebase sessions when the command has no model
+# triage_model = "provider/model" # future triage sessions
 # job_order = ["review", "doing", "todo"] # statuses `next`/`run` pick, in order
 # priorities = ["⏫high", "➖medium", "", "⏬low"] # highest first; "" places tickets with no priority
 archive = "move" # or "delete"
@@ -62,6 +64,10 @@ sessions; when unset, the agent command's model is left unchanged.
 `command_timeout` applies separately to setup, pre-agent check and landing
 validation commands. Timeouts follow the existing setup, check and landing
 failure routing; a check failure may still allow an unfinished work session.
+`error_source` and `triage_model` are reserved for future error triage and are not
+used yet. The source will run without a shell and print new errors on stdout;
+empty or whitespace-only output means none. With a source configured, the
+selected agent command must include `{prompt}`. Both settings must be non-blank.
 
 ## Machine-wide runner defaults
 

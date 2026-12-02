@@ -33,8 +33,8 @@ RESERVED_CONTEXT_NAMES = ("archive",)
 _WARNED_UNKNOWN_KEYS: set[Path] = set()
 CONFIG_LAYOUT = (
     ("format", "prefix", "old_prefixes", "default_context", "project", "main_branch", "chitty_version", "workflow", "autocommit", "review"),
-    ("autoformat", "setup", "check", "landing_check", "agent_command", "cold_read_command", "error_reporter", "agent_timeout", "command_timeout"),
-    ("work_model", "review_model", "rebase_model"),
+    ("autoformat", "setup", "check", "landing_check", "agent_command", "cold_read_command", "error_reporter", "error_source", "agent_timeout", "command_timeout"),
+    ("work_model", "review_model", "rebase_model", "triage_model"),
     ("archive", "job_order", "priorities", "list_width", "protected_paths"),
 )
 INITIAL_CONFIG = """\
@@ -143,12 +143,14 @@ class RepoConfig(BaseModel):
     agent_command: str | None = None
     cold_read_command: str | None = None
     error_reporter: str | None = None
+    error_source: str | None = None
     agent_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_TIMEOUT, ge=0)
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)
     agent_commands: dict[str, str] = {}
     work_model: str | None = None
     review_model: str | None = None
     rebase_model: str | None = None
+    triage_model: str | None = None
     archive: Literal["move", "delete"] = "move"
     job_order: list[str] | None = None
     priorities: list[str] = ["⏫high", "➖medium", "", "⏬low"]
@@ -243,14 +245,14 @@ class RepoConfig(BaseModel):
             raise ValueError("must not be empty")
         return value
 
-    @field_validator("work_model", "review_model", "rebase_model")
+    @field_validator("work_model", "review_model", "rebase_model", "triage_model")
     @classmethod
     def _model(cls, value: str | None) -> str | None:
         if value is not None and not value.strip():
             raise ValueError("must not be blank")
         return value
 
-    @field_validator("setup", "check", "landing_check", "error_reporter")
+    @field_validator("setup", "check", "landing_check", "error_reporter", "error_source")
     @classmethod
     def _command(cls, value: str | None) -> str | None:
         if value is not None and not value.strip():
