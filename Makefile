@@ -6,6 +6,12 @@ export UV_PROJECT_ENVIRONMENT := $(CURDIR)/.venv
 export VIRTUAL_ENV := $(UV_PROJECT_ENVIRONMENT)
 export PATH := $(VIRTUAL_ENV)/bin:$(PATH)
 
+# `uv` syncs into `.venv`, so a symlink to another checkout's environment
+# would be rewritten to import this checkout's code. Refuse every target.
+ifneq ($(shell test -L "$(CURDIR)/.venv" && echo symlink),)
+$(error .venv is a symlink to a shared environment; run `rm .venv`, then `make install`)
+endif
+
 install: ## install Python and node dev dependencies
 	uv sync --all-extras
 	npm ci
@@ -17,7 +23,6 @@ node_modules/.bin/prettier: package-lock.json
 	touch $@
 
 check: ## lint and type-check; cheap enough for every commit
-	@if test -L "$(CURDIR)/.venv"; then echo '.venv is a symlink; run `rm .venv`, then `make install`' >&2; exit 1; fi
 	! git grep -nE '^(<<<<<<< |>>>>>>> |=======$$)'
 	uv sync --all-extras --quiet
 	uv run ruff format --check .
