@@ -27,7 +27,7 @@ Out of scope:
 
 - [ ] New test `tests/test_isolation.py::test_tests_start_outside_any_chitty_repo` (a pytest function) asserts that `search_root(Path.cwd())` returns `None` and that `CHITTY_ROOT` is not in `os.environ`. Evidence: with the fixture removed it fails, and with the fixture it passes even when run as `CHITTY_ROOT=$PWD pytest tests/test_isolation.py`.
 - [ ] New test `tests/test_isolation.py::TestIsolation::test_unittest_tests_start_outside_any_chitty_repo` (a plain `unittest.TestCase`, not `RepoTestCase`) makes the same assertions, with the same evidence.
-- [ ] `make check` passes. No property test: this is one fixed fact about the test environment, with no varying input.
+- [ ] `make check` and `make test` pass. No property test: this is one fixed fact about the test environment, with no varying input.
 
 ## History
 
@@ -44,3 +44,4 @@ Out of scope:
 - 2026-12-02T14:34:16Z plan-loop: changed owner, acceptance criteria
 - 2026-12-02T14:35:11Z plan-loop: changed acceptance criteria
 - 2026-12-02T14:35:11Z plan-loop cold-read → to-approve
+- 2026-12-02T20:17:02Z plan-loop: changed acceptance criteria
