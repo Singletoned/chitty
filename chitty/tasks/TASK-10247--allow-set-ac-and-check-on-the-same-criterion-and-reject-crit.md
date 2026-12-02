@@ -1,8 +1,9 @@
 ---
 title: Allow --set-ac and --check on the same criterion, and reject criterion text starting with a checkbox
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: circuitry
 - 2026-12-02T15:48:33Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:55Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:47Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T20:15:32Z plan-loop: changed owner
+- 2026-12-02T20:15:32Z plan-loop to-plan → planning
