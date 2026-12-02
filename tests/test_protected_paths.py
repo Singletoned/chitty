@@ -3,115 +3,124 @@ import pytest
 from chitty.errors import ChittyError
 from chitty.run import _land
 from chitty.store import NextAction, Repo
-from tests.test_review_merge import ReviewMergeTestCase
+from tests.conftest import ReviewMergeRepo
 
 
-class TestProtectedPaths(ReviewMergeTestCase):
-    def protect(self, *paths: str) -> None:
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                "autocommit = true", f"protected_paths = {list(paths)!r}\nautocommit = true"
-            )
+def protect(review_repo: ReviewMergeRepo, *paths: str) -> None:
+    config = review_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = true", f"protected_paths = {list(paths)!r}\nautocommit = true"
         )
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure protected paths")
+    )
+    review_repo.git("add", "chitty.toml")
+    review_repo.git("commit", "--quiet", "-m", "configure protected paths")
 
-    def change_branch_file(self, operation: str, path: str) -> None:
-        self.git("switch", "--quiet", "task-1")
-        target = self.root / path
-        if operation == "add":
-            target.write_text("branch file\n")
-        elif operation == "change":
-            target.write_text("changed\n")
-        elif operation == "delete":
-            target.unlink()
-        elif operation == "rename":
-            target.rename(target.with_name(target.name + ".renamed"))
-        else:
-            raise AssertionError(operation)
-        self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", f"{operation} protected file")
-        self.git("switch", "--quiet", "main")
 
-    def assert_review_blocked(self, path: str) -> None:
-        result = self.run_cli("run", "--mode", "review")
-        assert not (self.logs / "agent").exists()
-        assert result.stdout == "TASK-1: review → doing\n"
-        assert (
-            f"Review failed (work): the branch changes protected files: `{path}`. "
-            "Restore them from `main`." in (self.ticket().section("Notes") or "")
-        )
+def change_branch_file(review_repo: ReviewMergeRepo, operation: str, path: str) -> None:
+    review_repo.git("switch", "--quiet", "task-1")
+    target = review_repo.root / path
+    if operation == "add":
+        target.write_text("branch file\n")
+    elif operation == "change":
+        target.write_text("changed\n")
+    elif operation == "delete":
+        target.unlink()
+    elif operation == "rename":
+        target.rename(target.with_name(target.name + ".renamed"))
+    else:
+        raise AssertionError(operation)
+    review_repo.git("add", "--all")
+    review_repo.git("commit", "--quiet", "-m", f"{operation} protected file")
+    review_repo.git("switch", "--quiet", "main")
 
-    def test_protected_file_is_added(self):
-        self.protect("new.txt")
-        self.branch_for_review()
-        self.change_branch_file("add", "new.txt")
-        self.assert_review_blocked("new.txt")
 
-    def test_protected_file_is_changed(self):
-        self.protect("shared.txt")
-        self.branch_for_review()
-        self.change_branch_file("change", "shared.txt")
-        self.assert_review_blocked("shared.txt")
+def assert_review_blocked(review_repo: ReviewMergeRepo, path: str) -> None:
+    result = review_repo.run("run", "--mode", "review")
+    assert not (review_repo.logs / "agent").exists()
+    assert result.stdout == "TASK-1: review → doing\n"
+    assert (
+        f"Review failed (work): the branch changes protected files: `{path}`. "
+        "Restore them from `main`." in (review_repo.ticket().section("Notes") or "")
+    )
 
-    def test_protected_file_is_deleted(self):
-        self.protect("shared.txt")
-        self.branch_for_review()
-        self.change_branch_file("delete", "shared.txt")
-        self.assert_review_blocked("shared.txt")
 
-    def test_protected_file_is_renamed(self):
-        self.protect("shared.txt")
-        self.branch_for_review()
-        self.change_branch_file("rename", "shared.txt")
-        self.assert_review_blocked("shared.txt")
+def test_protected_file_is_added(review_repo: ReviewMergeRepo):
+    protect(review_repo, "new.txt")
+    review_repo.branch_for_review()
+    change_branch_file(review_repo, "add", "new.txt")
+    assert_review_blocked(review_repo, "new.txt")
 
-    def test_similarly_named_unprotected_files_reach_reviewer(self):
-        self.protect("__init__.py", "a*b.py")
-        self.branch_for_review()
-        self.git("switch", "--quiet", "task-1")
-        (self.root / "__init__.py.bak").write_text("not protected\n")
-        (self.root / "ab.py").write_text("literal glob name\n")
-        self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "change unprotected neighbors")
-        self.git("switch", "--quiet", "main")
-        result = self.run_cli("run", "--mode", "review")
-        assert result.stdout == "TASK-1: review → done\n"
-        assert (self.logs / "agent").exists()
 
-    def test_main_change_to_protected_file_merges_and_lands(self):
-        self.protect("shared.txt")
-        self.branch_for_review()
-        self.move_main("main protected update\n")
-        result = self.run_cli("run", "--mode", "review")
-        assert result.stdout == "TASK-1: review → done\n"
-        assert (self.logs / "agent").exists()
+def test_protected_file_is_changed(review_repo: ReviewMergeRepo):
+    protect(review_repo, "shared.txt")
+    review_repo.branch_for_review()
+    change_branch_file(review_repo, "change", "shared.txt")
+    assert_review_blocked(review_repo, "shared.txt")
 
-    def test_absent_protected_paths_reaches_reviewer(self):
-        self.branch_for_review()
-        result = self.run_cli("run", "--mode", "review")
-        assert result.stdout == "TASK-1: review → done\n"
-        assert (self.logs / "agent").exists()
 
-    def test_landing_refuses_protected_change_without_moving_main(self):
-        self.protect("shared.txt")
-        self.branch_for_review()
-        self.git("switch", "--quiet", "task-1")
-        task = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
-        task.write_text(task.read_text().replace("status: review", "status: done"))
-        (self.root / "shared.txt").write_text("protected branch version\n")
-        self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", "finish with protected change")
-        self.git("switch", "--quiet", "main")
-        self.git("worktree", "add", "--quiet", str(self.worktree), "task-1")
-        before = self.git("rev-parse", "main").strip()
-        repo = Repo.open(self.root)
-        action = NextAction("review", repo.resolve("1"))
-        with pytest.raises(
-            ChittyError,
-            match="cannot land TASK-1; the branch changes protected files: `shared.txt`",
-        ):
-            _land(repo, self.worktree, action, "true", "true")
-        assert self.git("rev-parse", "main").strip() == before
-        assert self.worktree.exists()
+def test_protected_file_is_deleted(review_repo: ReviewMergeRepo):
+    protect(review_repo, "shared.txt")
+    review_repo.branch_for_review()
+    change_branch_file(review_repo, "delete", "shared.txt")
+    assert_review_blocked(review_repo, "shared.txt")
+
+
+def test_protected_file_is_renamed(review_repo: ReviewMergeRepo):
+    protect(review_repo, "shared.txt")
+    review_repo.branch_for_review()
+    change_branch_file(review_repo, "rename", "shared.txt")
+    assert_review_blocked(review_repo, "shared.txt")
+
+
+def test_similarly_named_unprotected_files_reach_reviewer(review_repo: ReviewMergeRepo):
+    protect(review_repo, "__init__.py", "a*b.py")
+    review_repo.branch_for_review()
+    review_repo.git("switch", "--quiet", "task-1")
+    (review_repo.root / "__init__.py.bak").write_text("not protected\n")
+    (review_repo.root / "ab.py").write_text("literal glob name\n")
+    review_repo.git("add", "--all")
+    review_repo.git("commit", "--quiet", "-m", "change unprotected neighbors")
+    review_repo.git("switch", "--quiet", "main")
+    result = review_repo.run("run", "--mode", "review")
+    assert result.stdout == "TASK-1: review → done\n"
+    assert (review_repo.logs / "agent").exists()
+
+
+def test_main_change_to_protected_file_merges_and_lands(review_repo: ReviewMergeRepo):
+    protect(review_repo, "shared.txt")
+    review_repo.branch_for_review()
+    review_repo.move_main("main protected update\n")
+    result = review_repo.run("run", "--mode", "review")
+    assert result.stdout == "TASK-1: review → done\n"
+    assert (review_repo.logs / "agent").exists()
+
+
+def test_absent_protected_paths_reaches_reviewer(review_repo: ReviewMergeRepo):
+    review_repo.branch_for_review()
+    result = review_repo.run("run", "--mode", "review")
+    assert result.stdout == "TASK-1: review → done\n"
+    assert (review_repo.logs / "agent").exists()
+
+
+def test_landing_refuses_protected_change_without_moving_main(review_repo: ReviewMergeRepo):
+    protect(review_repo, "shared.txt")
+    review_repo.branch_for_review()
+    review_repo.git("switch", "--quiet", "task-1")
+    task = next((review_repo.root / "chitty/tasks").glob("TASK-1--*.md"))
+    task.write_text(task.read_text().replace("status: review", "status: done"))
+    (review_repo.root / "shared.txt").write_text("protected branch version\n")
+    review_repo.git("add", "--all")
+    review_repo.git("commit", "--quiet", "-m", "finish with protected change")
+    review_repo.git("switch", "--quiet", "main")
+    review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
+    before = review_repo.git("rev-parse", "main").strip()
+    repo = Repo.open(review_repo.root)
+    action = NextAction("review", repo.resolve("1"))
+    with pytest.raises(
+        ChittyError,
+        match="cannot land TASK-1; the branch changes protected files: `shared.txt`",
+    ):
+        _land(repo, review_repo.worktree, action, "true", "true")
+    assert review_repo.git("rev-parse", "main").strip() == before
+    assert review_repo.worktree.exists()
