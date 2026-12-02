@@ -1,6 +1,6 @@
 ---
 title: Add `error_source` and `triage_model` settings
-status: doing
+status: review
 labels:
   - epic:TASK-10153
 created: 2026-12-01
@@ -54,3 +54,4 @@ Added repository error source and triage model settings, validation, preflight p
 - 2026-12-02T01:57:19Z zesty-amber-crane: wrote the plan
 - 2026-12-02T01:58:21Z zesty-amber-crane: changed notes
 - 2026-12-02T02:00:32Z zesty-amber-crane: changed summary; ticked acceptance criteria
+- 2026-12-02T02:02:40Z zesty-amber-crane doing → review
