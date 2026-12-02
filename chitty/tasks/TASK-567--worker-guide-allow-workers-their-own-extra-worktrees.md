@@ -1,9 +1,10 @@
 ---
 title: "Worker guide: allow workers their own extra worktrees"
-status: to-plan
+status: planning
 labels:
   - quick-win
   - guide
+owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -28,3 +29,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:31:32Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:31:42Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:38Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T14:35:40Z plan-loop: changed owner
+- 2026-12-02T14:35:40Z plan-loop to-plan → planning
