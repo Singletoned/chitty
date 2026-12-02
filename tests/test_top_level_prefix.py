@@ -1,15 +1,13 @@
 from chitty.config import CHITTY_VERSION
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestTopLevelPrefixAdd(CliTestCase):
-    def test_add_with_minimal_config(self):
-        import subprocess
+def test_add_with_minimal_config(cli: CliRepo):
+    import subprocess
 
-        subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=self.root, check=True)
-        (self.root / "chitty.toml").write_text(
-            f'format = 1\nchitty_version = "{CHITTY_VERSION}"\n'
-            'prefix = "WORK"\nautocommit = false\n'
-        )
-        self.run_cli("add", "x", "-d", "y")
-        assert (self.root / "chitty/tasks/WORK-1--x.md").is_file()
+    subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
+    (cli.root / "chitty.toml").write_text(
+        f'format = 1\nchitty_version = "{CHITTY_VERSION}"\nprefix = "WORK"\nautocommit = false\n'
+    )
+    cli.run("add", "x", "-d", "y")
+    assert (cli.root / "chitty/tasks/WORK-1--x.md").is_file()

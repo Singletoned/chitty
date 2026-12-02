@@ -1,16 +1,16 @@
 """Workflow-specific CLI and MCP command availability."""
 
 import asyncio
-import os
 import re
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
-from chitty.cli import cli
+from chitty.cli import cli as cli_command
 from chitty.mcp import create_server
+from tests.conftest import CliRepo
 from tests.support import CONFIG
-from tests.test_cli import CliTestCase
 
 
 def config_with(workflow: str) -> str:
@@ -27,71 +27,94 @@ def tool_names(start: Path) -> set[str]:
     return {tool.name for tool in asyncio.run(create_server(start).list_tools())}
 
 
-class TestWorkflowCommands(CliTestCase):
+class WorkflowCommandsRepo(CliRepo):
     def write_config(self, workflow: str) -> None:
         (self.root / "chitty.toml").write_text(config_with(workflow))
 
-    def test_tickets_help_hides_run_and_next(self):
-        self.write_config("tickets")
-        commands = listed_commands(self.run_cli("--help").output)
-        assert "run" not in commands
-        assert "next" not in commands
-        assert "list" in commands
-        assert "add" in commands
 
-    def test_tickets_commands_refuse(self):
-        self.write_config("tickets")
-        for command in ("run", "next"):
-            with self.subTest(command=command):
-                for args in ([command], [command, "--json"], [command, "--help"]):
-                    with self.subTest(args=args):
-                        result = CliRunner().invoke(cli, args)
-                        assert result.exit_code == 1, result.output
-                        assert (
-                            f'chitty {command} needs workflow = "runner" in the Chitty config'
-                            in result.stderr
-                        )
+@pytest.fixture
+def workflow_commands(cli: CliRepo) -> WorkflowCommandsRepo:
+    case = WorkflowCommandsRepo(cli.tmp, cli.root, cli.config_home)
+    return case
 
-    def test_runner_help_lists_runner_commands(self):
-        self.write_config("runner")
-        commands = listed_commands(self.run_cli("--help").output)
-        assert "run" in commands
-        assert "next" in commands
-        for command in ("run", "next"):
-            with self.subTest(command=command):
-                result = CliRunner().invoke(cli, [command])
-                assert 'needs workflow = "runner"' not in result.output
-                assert "No such command" not in result.output
 
-    def test_missing_config_keeps_commands_visible(self):
-        (self.root / "chitty.toml").unlink()
-        outside = self.tmp / "outside"
-        outside.mkdir()
-        os.chdir(outside)
-        commands = listed_commands(self.run_cli("--help").output)
-        assert "run" in commands
-        assert "next" in commands
-        for command in ("run", "next"):
-            with self.subTest(command=command):
-                result = CliRunner().invoke(cli, [command])
-                assert "No such command" not in result.output
-                assert 'needs workflow = "runner"' not in result.output
+def test_tickets_help_hides_run_and_next(workflow_commands: WorkflowCommandsRepo):
+    workflow_commands.write_config("tickets")
+    commands = listed_commands(workflow_commands.run("--help").output)
+    assert "run" not in commands
+    assert "next" not in commands
+    assert "list" in commands
+    assert "add" in commands
 
-    def test_broken_config_keeps_help_available_and_reports_error(self):
-        (self.root / "chitty.toml").write_text("this is = not [valid toml\\n")
-        commands = listed_commands(self.run_cli("--help").output)
-        assert "run" in commands
-        assert "next" in commands
-        result = CliRunner().invoke(cli, ["next"])
-        assert result.exit_code == 1
-        assert "invalid TOML" in result.output
 
-    def test_mcp_next_follows_workflow(self):
-        self.write_config("tickets")
-        assert "next" not in tool_names(self.root)
-        self.write_config("runner")
-        assert "next" in tool_names(self.root)
+def test_tickets_commands_refuse(
+    workflow_commands: WorkflowCommandsRepo, subtests: pytest.Subtests
+):
+    workflow_commands.write_config("tickets")
+    for command in ("run", "next"):
+        with subtests.test(command=command):
+            for args in ([command], [command, "--json"], [command, "--help"]):
+                with subtests.test(args=args):
+                    result = CliRunner().invoke(cli_command, args)
+                    assert result.exit_code == 1, result.output
+                    assert (
+                        f'chitty {command} needs workflow = "runner" in the Chitty config'
+                        in result.stderr
+                    )
 
-    def test_mcp_outside_repository_lists_next(self):
-        (self.root / "chitty.toml").unlink()
-        assert "next" in tool_names(self.root)
+
+def test_runner_help_lists_runner_commands(
+    workflow_commands: WorkflowCommandsRepo, subtests: pytest.Subtests
+):
+    workflow_commands.write_config("runner")
+    commands = listed_commands(workflow_commands.run("--help").output)
+    assert "run" in commands
+    assert "next" in commands
+    for command in ("run", "next"):
+        with subtests.test(command=command):
+            result = CliRunner().invoke(cli_command, [command])
+            assert 'needs workflow = "runner"' not in result.output
+            assert "No such command" not in result.output
+
+
+def test_missing_config_keeps_commands_visible(
+    workflow_commands: WorkflowCommandsRepo,
+    subtests: pytest.Subtests,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    (workflow_commands.root / "chitty.toml").unlink()
+    outside = workflow_commands.tmp / "outside"
+    outside.mkdir()
+    monkeypatch.chdir(outside)
+    commands = listed_commands(workflow_commands.run("--help").output)
+    assert "run" in commands
+    assert "next" in commands
+    for command in ("run", "next"):
+        with subtests.test(command=command):
+            result = CliRunner().invoke(cli_command, [command])
+            assert "No such command" not in result.output
+            assert 'needs workflow = "runner"' not in result.output
+
+
+def test_broken_config_keeps_help_available_and_reports_error(
+    workflow_commands: WorkflowCommandsRepo,
+):
+    (workflow_commands.root / "chitty.toml").write_text("this is = not [valid toml\\n")
+    commands = listed_commands(workflow_commands.run("--help").output)
+    assert "run" in commands
+    assert "next" in commands
+    result = CliRunner().invoke(cli_command, ["next"])
+    assert result.exit_code == 1
+    assert "invalid TOML" in result.output
+
+
+def test_mcp_next_follows_workflow(workflow_commands: WorkflowCommandsRepo):
+    workflow_commands.write_config("tickets")
+    assert "next" not in tool_names(workflow_commands.root)
+    workflow_commands.write_config("runner")
+    assert "next" in tool_names(workflow_commands.root)
+
+
+def test_mcp_outside_repository_lists_next(workflow_commands: WorkflowCommandsRepo):
+    (workflow_commands.root / "chitty.toml").unlink()
+    assert "next" in tool_names(workflow_commands.root)
