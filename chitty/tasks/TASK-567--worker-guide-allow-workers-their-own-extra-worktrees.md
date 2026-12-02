@@ -1,11 +1,10 @@
 ---
 title: "Worker guide: allow workers their own extra worktrees"
-status: to-approve
+status: todo
 labels:
   - quick-win
   - guide
   - untestable
-owner: untestable
 created: 2026-11-22
 ---
 
@@ -45,3 +44,5 @@ This replaces the bullet rather than adding one, so the guide grows by at most a
 - 2026-12-02T14:35:40Z plan-loop to-plan → planning
 - 2026-12-02T14:36:28Z plan-loop: replaced notes; changed labels, owner, description
 - 2026-12-02T14:36:28Z plan-loop planning → to-approve
+- 2026-12-02T15:11:28Z human: changed owner
+- 2026-12-02T15:11:28Z human to-approve → todo
