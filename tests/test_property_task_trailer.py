@@ -1,5 +1,3 @@
-import unittest
-
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -25,34 +23,34 @@ message = (
 )
 
 
-class TestTaskTrailer(unittest.TestCase):
-    @given(message)
-    def test_trailer_is_added_once_and_is_detected(self, source):
-        result = with_task_trailer(source, TASK_ID)
-        missing = commits_missing_trailer([Commit("", source)], TASK_ID)
-        assert commits_missing_trailer([Commit("", result)], TASK_ID) == []
-        assert with_task_trailer(result, TASK_ID) == result
-        if not missing:
-            assert result == source
-        else:
-            assert result.startswith(source.rstrip())
-            assert (
-                sum(line.rstrip() == "Task: TASK-1" for line in result.splitlines())
-                == sum(line.rstrip() == "Task: TASK-1" for line in source.splitlines()) + 1
-            )
-
-    def test_fixed_examples(self):
-        examples = (
-            (
-                "Fix\n\nSigned-off-by: A <a@example.com>",
-                "Fix\n\nSigned-off-by: A <a@example.com>\nTask: TASK-1\n",
-            ),
-            ("Fix", "Fix\n\nTask: TASK-1\n"),
-            ("Key: value", "Key: value\n\nTask: TASK-1\n"),
+@given(message)
+def test_trailer_is_added_once_and_is_detected(source):
+    result = with_task_trailer(source, TASK_ID)
+    missing = commits_missing_trailer([Commit("", source)], TASK_ID)
+    assert commits_missing_trailer([Commit("", result)], TASK_ID) == []
+    assert with_task_trailer(result, TASK_ID) == result
+    if not missing:
+        assert result == source
+    else:
+        assert result.startswith(source.rstrip())
+        assert (
+            sum(line.rstrip() == "Task: TASK-1" for line in result.splitlines())
+            == sum(line.rstrip() == "Task: TASK-1" for line in source.splitlines()) + 1
         )
-        for source in ("", "  \n"):
-            with self.subTest(source=source), pytest.raises(ValueError):
-                with_task_trailer(source, TASK_ID)
-        for source, expected in examples:
-            with self.subTest(source=source):
-                assert with_task_trailer(source, TASK_ID) == expected
+
+
+def test_fixed_examples(subtests):
+    examples = (
+        (
+            "Fix\n\nSigned-off-by: A <a@example.com>",
+            "Fix\n\nSigned-off-by: A <a@example.com>\nTask: TASK-1\n",
+        ),
+        ("Fix", "Fix\n\nTask: TASK-1\n"),
+        ("Key: value", "Key: value\n\nTask: TASK-1\n"),
+    )
+    for source in ("", "  \n"):
+        with subtests.test(source=source), pytest.raises(ValueError):
+            with_task_trailer(source, TASK_ID)
+    for source, expected in examples:
+        with subtests.test(source=source):
+            assert with_task_trailer(source, TASK_ID) == expected
