@@ -1,9 +1,8 @@
 ---
 title: "`chitty cold-read` unconfigured error names both routes"
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -44,3 +43,5 @@ No property test: this is one fixed message for one input state.
 - 2026-12-02T19:57:47Z plan-loop: changed description
 - 2026-12-02T19:57:47Z plan-loop cold-read → planning
 - 2026-12-02T19:57:50Z plan-loop planning → to-approve
+- 2026-12-02T20:02:13Z human: changed owner
+- 2026-12-02T20:02:13Z human to-approve → todo
