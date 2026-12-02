@@ -1,9 +1,8 @@
 ---
 title: "Review `defect: fail` line for a defect no criterion covers"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10148
-owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -42,3 +41,5 @@ Edits with `skip_verdicts=True` (runner-made) still skip the gate.
 - 2026-12-01T23:00:21Z plan-loop planning → cold-read
 - 2026-12-01T23:00:58Z plan-loop cold-read → planning
 - 2026-12-01T23:01:01Z plan-loop planning → to-approve
+- 2026-12-02T11:05:00Z human: changed owner
+- 2026-12-02T11:05:00Z human to-approve → todo
