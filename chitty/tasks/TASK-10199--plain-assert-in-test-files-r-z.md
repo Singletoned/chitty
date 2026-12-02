@@ -31,6 +31,10 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[r-z]*.py' -g '!test_renumber_provisional.py' -g '!test_run_loop.py' -g '!test_upgrade.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Plan
+
+Record the collection baseline, run the requested converter, restore excluded files and repair its malformed and incomplete conversions, then format, check collection and the full suite, and commit.
+
 ## History
 
 - 2026-12-02T14:21:46Z plan-loop → cold-read
@@ -40,3 +44,4 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - 2026-12-02T15:09:31Z human: changed owner
 - 2026-12-02T15:09:31Z human to-approve → todo
 - 2026-12-02T15:34:54Z rosy-coral-falcon todo → doing
+- 2026-12-02T15:37:44Z rosy-coral-falcon: wrote the plan
