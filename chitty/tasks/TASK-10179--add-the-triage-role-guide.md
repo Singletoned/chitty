@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: review
+status: doing
 labels:
   - untestable
   - epic:TASK-10153
@@ -45,6 +45,22 @@ The following errors come from the project's error sources; several may share a 
 2: pass - `chitty guide triage` prints the guide; `ROLE_NAMES` includes triage and `TICKETS_ROLE_NAMES` does not.
 3: pass - The complete diff changes no other guide; `make check` passed (1559 tests, 873 subtests).
 
+### 2026-12-02T02:36:46Z jolly-silver-falcon
+
+Review failed (work): The guide can be shorter while preserving every instruction. The earlier review requested shortening; this further concise wording retains the requirements:
+
+Errors follow from project error sources; several may share a cause.
+
+- For each cause, search `chitty list --all --search`. Note a covering ticket instead of creating one.
+- For a small bug with a clear fix, use `chitty add -l bug` for a `todo` ticket with a regression-test criterion.
+- For large issues or ones needing a person's decision, create a `backlog` ticket.
+- Change only tickets through `chitty`, not code.
+- If error text says how to mark errors handled, do so after saving tickets.
+
+1: fail - Shorten the guide as above while retaining all instructions.
+2: pass - `.venv/bin/chitty guide triage` prints the guide; the diff adds triage to `ROLE_NAMES`, not `TICKETS_ROLE_NAMES`.
+3: pass - The complete diff changes no other guide; `make check` passed (1559 tests, 873 subtests).
+
 ## Summary
 
 Shortened the triage guide as requested in review. The guide remains registered for triage only; make check passed.
@@ -64,3 +80,5 @@ Shortened the triage guide as requested in review. The guide remains registered 
 - 2026-12-02T02:27:02Z brisk-yellow-badger: wrote the plan
 - 2026-12-02T02:29:13Z brisk-yellow-badger: changed summary
 - 2026-12-02T02:31:15Z brisk-yellow-badger doing → review
+- 2026-12-02T02:36:46Z jolly-silver-falcon: changed notes
+- 2026-12-02T02:36:46Z jolly-silver-falcon review → doing
