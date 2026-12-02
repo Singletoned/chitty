@@ -1,6 +1,6 @@
 ---
 title: Make suggest --create work with a path
-status: review
+status: done
 labels:
   - epic:TASK-635
   - quick-win
@@ -25,10 +25,10 @@ Out of scope: `resolve_project` and `--withdraw` with a path, the MCP `suggest` 
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_property_inbox.py::TestInboxProperties::test_create_with_path_registers_init_name` (Hypothesis): for generated directory names (printable ASCII except `/`, 1 to 40 characters, at least one letter or digit), `suggest(str(directory), ..., create=True, ...)` on a new, empty directory with no Chitty configuration returns a path whose parent is `inbox_path(_default_project(directory.resolve().name))`, and that inbox's `repo` file holds `directory.resolve()`. Different names can map to the same project name, so each example makes its own directory and then removes the suggestion file, the `repo` file and the inbox directory, as `test_resolve_and_list_project_names` does.
-- [ ] Test `tests/test_inbox.py::TestInbox::test_create_with_path_is_pulled_after_init`: in a new directory with `git init` run and no Chitty configuration, `suggest` with the path and `create=True`, then `init_repo(directory, False, None)`, then `pull` on `Repo(directory, load_repo_config(directory))` returns one task ID, and that task's title is the suggestion title. Test `tests/test_inbox.py::TestInbox::test_create_with_dot_uses_directory_name`: with the process working directory changed to a fresh directory with no configuration, `suggest(".", ..., create=True, ...)` returns a path whose parent is `inbox_path(_default_project(directory.name))`.
-- [ ] Test `tests/test_inbox.py::TestInbox::test_path_errors_without_config_or_directory`: an existing directory with no configuration and `create=False` raises `ChittyError` matching `no Chitty configuration in .*; use --create`; a missing path and a path to a file each raise `ChittyError` matching `is not a directory` for both `create` values; none of these calls adds a name to `registered_projects()`.
-- [ ] Regression tests: `tests/test_inbox.py::TestInbox::test_path_resolves_project_config`, `tests/test_inbox.py::TestInbox::test_unknown_project_lists_known_names_and_create` and `tests/test_inbox.py::TestInbox::test_create_writes_atomic_suggestion_with_origin` pass.
+- [x] Property test `tests/test_property_inbox.py::TestInboxProperties::test_create_with_path_registers_init_name` (Hypothesis): for generated directory names (printable ASCII except `/`, 1 to 40 characters, at least one letter or digit), `suggest(str(directory), ..., create=True, ...)` on a new, empty directory with no Chitty configuration returns a path whose parent is `inbox_path(_default_project(directory.resolve().name))`, and that inbox's `repo` file holds `directory.resolve()`. Different names can map to the same project name, so each example makes its own directory and then removes the suggestion file, the `repo` file and the inbox directory, as `test_resolve_and_list_project_names` does.
+- [x] Test `tests/test_inbox.py::TestInbox::test_create_with_path_is_pulled_after_init`: in a new directory with `git init` run and no Chitty configuration, `suggest` with the path and `create=True`, then `init_repo(directory, False, None)`, then `pull` on `Repo(directory, load_repo_config(directory))` returns one task ID, and that task's title is the suggestion title. Test `tests/test_inbox.py::TestInbox::test_create_with_dot_uses_directory_name`: with the process working directory changed to a fresh directory with no configuration, `suggest(".", ..., create=True, ...)` returns a path whose parent is `inbox_path(_default_project(directory.name))`.
+- [x] Test `tests/test_inbox.py::TestInbox::test_path_errors_without_config_or_directory`: an existing directory with no configuration and `create=False` raises `ChittyError` matching `no Chitty configuration in .*; use --create`; a missing path and a path to a file each raise `ChittyError` matching `is not a directory` for both `create` values; none of these calls adds a name to `registered_projects()`.
+- [x] Regression tests: `tests/test_inbox.py::TestInbox::test_path_resolves_project_config`, `tests/test_inbox.py::TestInbox::test_unknown_project_lists_known_names_and_create` and `tests/test_inbox.py::TestInbox::test_create_writes_atomic_suggestion_with_origin` pass.
 
 ## Plan
 
@@ -39,6 +39,14 @@ Validate path targets before loading configuration; register unconfigured direct
 ### 2026-12-02T01:21:11Z witty-pearl-marten
 
 Before the fix, all four new tests fail: unconfigured paths are rejected and the missing-config error lacks the create hint.
+
+### 2026-12-02T01:31:31Z rosy-ginger-wren
+
+Reviewed: complete diff inspected; make check passed (1552 tests).
+1: pass - property test passes in make check; applying test changes to merge base and running PYTHONPATH=<base>/src .venv/bin/python -m pytest -q on the four new tests fails with no Chitty configuration.
+2: pass - both integration tests pass in make check; the same merge-base run fails both with no Chitty configuration.
+3: pass - boundary test passes in make check; the merge-base run fails because the error lacks the --create hint.
+4: pass - all three regression tests pass in make check.
 
 ## Summary
 
@@ -69,3 +77,5 @@ Suggest --create now registers unconfigured directories using the init-derived n
 - 2026-12-02T01:21:11Z witty-pearl-marten: changed notes
 - 2026-12-02T01:23:58Z witty-pearl-marten: changed summary
 - 2026-12-02T01:26:00Z witty-pearl-marten doing → review
+- 2026-12-02T01:31:31Z rosy-ginger-wren: changed notes; ticked acceptance criteria
+- 2026-12-02T01:31:31Z rosy-ginger-wren review → done
