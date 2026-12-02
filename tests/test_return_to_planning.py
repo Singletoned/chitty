@@ -1,5 +1,4 @@
 import os
-import unittest
 from datetime import UTC, date, datetime
 
 import pytest
@@ -35,87 +34,87 @@ def return_note(count):
     )
 
 
-class TestReturnValidation(unittest.TestCase):
-    @given(SOURCE, st.text(), st.text())
-    def test_direct_return_to_planning_is_refused(self, source, note, reviewer):
-        task = task_for_return(source, [], None)
-        with pytest.raises(ChittyError, match="to-plan"):
-            check_edit(task, Edit(status="planning", note=note), reviewer)
+@given(SOURCE, st.text(), st.text())
+def test_direct_return_to_planning_is_refused(source, note, reviewer):
+    task = task_for_return(source, [], None)
+    with pytest.raises(ChittyError, match="to-plan"):
+        check_edit(task, Edit(status="planning", note=note), reviewer)
 
-    def test_mixed_old_and_new_returns_escalate(self):
-        task = task_for_return("doing", [], None)
-        when = datetime(2026, 1, 1, tzinfo=UTC)
-        task = task.with_history(when, "other", "doing", "planning")
-        task = task.with_history(when, "other", "doing", "to-plan")
-        result = check_edit(task, Edit(status="to-plan", note="Needs a decision"), "reviewer")
-        assert (result.status, result.owner) == ("blocked", "human")
 
-    @given(
-        SOURCE,
-        st.lists(TEXT, max_size=4),
-        st.one_of(st.none(), TEXT),
-        st.sampled_from((None, "", " ", "\n\t")),
-        st.booleans(),
+def test_mixed_old_and_new_returns_escalate():
+    task = task_for_return("doing", [], None)
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    task = task.with_history(when, "other", "doing", "planning")
+    task = task.with_history(when, "other", "doing", "to-plan")
+    result = check_edit(task, Edit(status="to-plan", note="Needs a decision"), "reviewer")
+    assert (result.status, result.owner) == ("blocked", "human")
+
+
+@given(
+    SOURCE,
+    st.lists(TEXT, max_size=4),
+    st.one_of(st.none(), TEXT),
+    st.sampled_from((None, "", " ", "\n\t")),
+    st.booleans(),
+)
+def test_blank_reason_is_refused_before_mutation(source, criteria, owner, reason, repeated):
+    task = task_for_return(source, criteria, owner)
+    original = task.render()
+    edit = (
+        Edit(status="to-plan", notes=(() if reason is None else (reason,)))
+        if repeated
+        else Edit(status="to-plan", note=reason)
     )
-    def test_blank_reason_is_refused_before_mutation(
-        self, source, criteria, owner, reason, repeated
-    ):
-        task = task_for_return(source, criteria, owner)
-        original = task.render()
-        edit = (
-            Edit(status="to-plan", notes=(() if reason is None else (reason,)))
-            if repeated
-            else Edit(status="to-plan", note=reason)
-        )
-        with pytest.raises(ChittyError, match="to-plan requires --note"):
-            check_edit(task, edit, "fresh-reviewer")
-        assert task.render() == original
+    with pytest.raises(ChittyError, match="to-plan requires --note"):
+        check_edit(task, edit, "fresh-reviewer")
+    assert task.render() == original
 
-    @given(SOURCE, st.lists(TEXT, max_size=4), st.one_of(st.none(), TEXT), TEXT, st.booleans())
-    def test_return_releases_owner_and_preserves_unrelated_content(
-        self, source, criteria, owner, reason, repeated
-    ):
-        task = task_for_return(source, criteria, owner)
-        original = task.render()
-        note = reason.strip() + "\n" + return_note(len(criteria))
-        edit = (
-            Edit(status="to-plan", notes=(note,)) if repeated else Edit(status="to-plan", note=note)
-        )
-        result = check_edit(task, edit, "fresh-reviewer").apply(
-            task, datetime.now(UTC), "fresh-reviewer"
-        )
-        assert result.frontmatter.status == "to-plan"
-        assert result.frontmatter.owner is None
-        assert result.criteria == task.criteria
-        assert "Original description." in result.render()
-        assert "Existing note." in result.render()
-        assert note in result.render()
-        assert task.render() == original
 
-    @given(st.integers(min_value=1, max_value=5), st.sampled_from(("missing", "pass", "duplicate")))
-    def test_review_return_requires_complete_failing_verdict(self, count, invalid):
-        task = task_for_return("review", ["Criterion"] * count, None)
-        note = return_note(count)
-        if invalid == "missing":
-            note = return_note(count - 1)
-        elif invalid == "pass":
-            note = note.replace(": fail -", ": pass -")
-        else:
-            note += "\n1: fail - duplicated"
-        with pytest.raises(ChittyError):
-            check_edit(task, Edit(status="to-plan", note=note), "fresh-reviewer")
+@given(SOURCE, st.lists(TEXT, max_size=4), st.one_of(st.none(), TEXT), TEXT, st.booleans())
+def test_return_releases_owner_and_preserves_unrelated_content(
+    source, criteria, owner, reason, repeated
+):
+    task = task_for_return(source, criteria, owner)
+    original = task.render()
+    note = reason.strip() + "\n" + return_note(len(criteria))
+    edit = Edit(status="to-plan", notes=(note,)) if repeated else Edit(status="to-plan", note=note)
+    result = check_edit(task, edit, "fresh-reviewer").apply(
+        task, datetime.now(UTC), "fresh-reviewer"
+    )
+    assert result.frontmatter.status == "to-plan"
+    assert result.frontmatter.owner is None
+    assert result.criteria == task.criteria
+    assert "Original description." in result.render()
+    assert "Existing note." in result.render()
+    assert note in result.render()
+    assert task.render() == original
 
-    def test_reviewer_must_be_independent_but_worker_can_return_own_work(self):
-        task = task_for_return("doing", [], "worker").with_history(
-            datetime(2026, 1, 1, tzinfo=UTC), "worker", "todo", "doing"
-        )
-        edit = Edit(status="to-plan", note="Missing contract; planning must choose it.")
-        assert check_edit(task, edit, "worker").status == "to-plan"
-        task = task.with_field("status", "review").with_history(
-            datetime(2026, 1, 1, tzinfo=UTC), "worker", "doing", "review"
-        )
-        with pytest.raises(ChittyError, match="cannot review this task"):
-            check_edit(task, edit, "worker")
+
+@given(st.integers(min_value=1, max_value=5), st.sampled_from(("missing", "pass", "duplicate")))
+def test_review_return_requires_complete_failing_verdict(count, invalid):
+    task = task_for_return("review", ["Criterion"] * count, None)
+    note = return_note(count)
+    if invalid == "missing":
+        note = return_note(count - 1)
+    elif invalid == "pass":
+        note = note.replace(": fail -", ": pass -")
+    else:
+        note += "\n1: fail - duplicated"
+    with pytest.raises(ChittyError):
+        check_edit(task, Edit(status="to-plan", note=note), "fresh-reviewer")
+
+
+def test_reviewer_must_be_independent_but_worker_can_return_own_work():
+    task = task_for_return("doing", [], "worker").with_history(
+        datetime(2026, 1, 1, tzinfo=UTC), "worker", "todo", "doing"
+    )
+    edit = Edit(status="to-plan", note="Missing contract; planning must choose it.")
+    assert check_edit(task, edit, "worker").status == "to-plan"
+    task = task.with_field("status", "review").with_history(
+        datetime(2026, 1, 1, tzinfo=UTC), "worker", "doing", "review"
+    )
+    with pytest.raises(ChittyError, match="cannot review this task"):
+        check_edit(task, edit, "worker")
 
 
 class TestReturnInterfaces(CliTestCase):

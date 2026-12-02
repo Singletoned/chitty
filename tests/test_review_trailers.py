@@ -1,5 +1,3 @@
-import unittest
-
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -9,62 +7,60 @@ from chitty.store import Edit, Repo
 from tests.test_review_merge import ReviewMergeTestCase
 
 
-class TestCommitTrailers(unittest.TestCase):
-    @given(
-        st.lists(
-            st.tuples(
-                st.booleans(),
+@given(
+    st.lists(
+        st.tuples(
+            st.booleans(),
+            st.lists(
                 st.lists(
-                    st.lists(
-                        st.tuples(
-                            st.sampled_from(
-                                ("Task: TASK-1", "Task: TASK-2", "Other: value", "text")
-                            ),
-                            st.sampled_from(("", " ", "  ", "\t")),
-                            st.sampled_from(("", " ", "  ", "\t")),
-                        ),
-                        max_size=3,
+                    st.tuples(
+                        st.sampled_from(("Task: TASK-1", "Task: TASK-2", "Other: value", "text")),
+                        st.sampled_from(("", " ", "  ", "\t")),
+                        st.sampled_from(("", " ", "  ", "\t")),
                     ),
-                    max_size=4,
+                    max_size=3,
                 ),
+                max_size=4,
             ),
-            max_size=20,
-        )
+        ),
+        max_size=20,
     )
-    def test_missing_trailers(self, samples):
-        commits = []
-        expected = []
-        for index, (chitty, paragraphs) in enumerate(samples):
-            subject = "chitty: generated" if chitty else "Fix"
-            message = subject
-            for paragraph in paragraphs:
-                message += "\n\n" + "\n".join(
-                    f"{before}{line}{after}" for line, before, after in paragraph
-                )
-            message += "\n\n" * (index % 3)
-            commit = Commit(str(index), message)
-            commits.append(commit)
-            last_paragraph = paragraphs
-            while last_paragraph and not any(line.strip() for line, _, _ in last_paragraph[-1]):
-                last_paragraph = last_paragraph[:-1]
-            has_trailer = bool(last_paragraph) and any(
-                line.strip() == "Task: TASK-1" for line, _, _ in last_paragraph[-1]
+)
+def test_missing_trailers(samples):
+    commits = []
+    expected = []
+    for index, (chitty, paragraphs) in enumerate(samples):
+        subject = "chitty: generated" if chitty else "Fix"
+        message = subject
+        for paragraph in paragraphs:
+            message += "\n\n" + "\n".join(
+                f"{before}{line}{after}" for line, before, after in paragraph
             )
-            if not chitty and not has_trailer:
-                expected.append(commit)
-        assert commits_missing_trailer(commits, TaskId.parse("TASK-1")) == expected
-
-    def test_examples(self):
-        messages = (
-            ("Task: TASK-1", True),
-            ("Fix\n\nTask: TASK-1", False),
-            ("Fix\n\nTask: TASK-1\n\nMore text", True),
-            ("Fix\n\nTask: TASK-10", True),
+        message += "\n\n" * (index % 3)
+        commit = Commit(str(index), message)
+        commits.append(commit)
+        last_paragraph = paragraphs
+        while last_paragraph and not any(line.strip() for line, _, _ in last_paragraph[-1]):
+            last_paragraph = last_paragraph[:-1]
+        has_trailer = bool(last_paragraph) and any(
+            line.strip() == "Task: TASK-1" for line, _, _ in last_paragraph[-1]
         )
-        for message, missing in messages:
-            with self.subTest(message=message):
-                result = commits_missing_trailer([Commit("sha", message)], TaskId.parse("TASK-1"))
-                assert bool(result) == missing
+        if not chitty and not has_trailer:
+            expected.append(commit)
+    assert commits_missing_trailer(commits, TaskId.parse("TASK-1")) == expected
+
+
+def test_examples(subtests):
+    messages = (
+        ("Task: TASK-1", True),
+        ("Fix\n\nTask: TASK-1", False),
+        ("Fix\n\nTask: TASK-1\n\nMore text", True),
+        ("Fix\n\nTask: TASK-10", True),
+    )
+    for message, missing in messages:
+        with subtests.test(message=message):
+            result = commits_missing_trailer([Commit("sha", message)], TaskId.parse("TASK-1"))
+            assert bool(result) == missing
 
 
 class TestReviewTrailerGate(ReviewMergeTestCase):

@@ -3,7 +3,6 @@ import shlex
 import sys
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from unittest import TestCase
 from unittest.mock import patch
 
 from hypothesis import example, given
@@ -16,80 +15,80 @@ from tests.test_cli import CliTestCase
 from tests.test_source_copy_errors import SourceCopyErrorChecks
 
 
-class TestMainCheckFailureMessage(TestCase):
-    @given(
-        st.integers(1, 255),
-        st.text(alphabet="abc012/", min_size=1),
-        st.text(alphabet="abc012", min_size=1).map(lambda name: Path("/") / name),
-        st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
+@given(
+    st.integers(1, 255),
+    st.text(alphabet="abc012/", min_size=1),
+    st.text(alphabet="abc012", min_size=1).map(lambda name: Path("/") / name),
+    st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
+)
+def test_tail_and_paths(returncode, check_log, run_log, output):
+    from chitty.run import main_check_failure_message
+
+    message = main_check_failure_message(returncode, check_log, run_log, output)
+    first, separator, tail = message.partition("\n\n")
+    assert "main fails the check" in first
+    assert f"status {returncode}" in first
+    assert f"`{check_log}`" in first
+    assert f"`{run_log}`" in first
+    if output.splitlines():
+        assert separator == "\n\n"
+        assert tail.split("\n") == output.splitlines()[-30:]
+    else:
+        assert separator == ""
+
+
+@given(
+    st.text(alphabet="abc012", min_size=1, max_size=8),
+    st.text(alphabet="ABC", min_size=1, max_size=4),
+    st.one_of(st.integers(1, 9999), st.text(alphabet="ABC012", max_size=5).map("A".__add__)),
+    st.datetimes(min_value=datetime(2, 1, 1), max_value=datetime(9998, 12, 31)),
+    st.integers(-720, 720),
+)
+def test_utc_filename(directory, prefix, suffix, instant, offset):
+    common = Path("/") / directory
+    task_id = TaskId(prefix, suffix)
+    utc = instant.replace(tzinfo=UTC)
+    aware = utc.astimezone(timezone(timedelta(minutes=offset)))
+    stamp = (
+        utc.isoformat(timespec="microseconds")
+        .split("+")[0]
+        .translate(str.maketrans("", "", "-:T."))
     )
-    def test_tail_and_paths(self, returncode, check_log, run_log, output):
-        from chitty.run import main_check_failure_message
-
-        message = main_check_failure_message(returncode, check_log, run_log, output)
-        first, separator, tail = message.partition("\n\n")
-        assert "main fails the check" in first
-        assert f"status {returncode}" in first
-        assert f"`{check_log}`" in first
-        assert f"`{run_log}`" in first
-        if output.splitlines():
-            assert separator == "\n\n"
-            assert tail.split("\n") == output.splitlines()[-30:]
-        else:
-            assert separator == ""
+    assert log_path(common, task_id, aware) == common / f"chitty/run/{task_id}-{stamp}Z.log"
 
 
-class TestLogPath(TestCase):
-    @given(
-        st.text(alphabet="abc012", min_size=1, max_size=8),
-        st.text(alphabet="ABC", min_size=1, max_size=4),
-        st.one_of(st.integers(1, 9999), st.text(alphabet="ABC012", max_size=5).map("A".__add__)),
-        st.datetimes(min_value=datetime(2, 1, 1), max_value=datetime(9998, 12, 31)),
-        st.integers(-720, 720),
+@given(
+    st.text(alphabet="ABC", min_size=1, max_size=4),
+    st.one_of(st.integers(1, 9999), st.text(alphabet="ABC012", max_size=5).map("A".__add__)),
+    st.datetimes(min_value=datetime(2000, 1, 1), max_value=datetime(9000, 1, 1)),
+    st.sampled_from([timedelta(days=29), timedelta(days=30), timedelta(days=30, seconds=1)]),
+    st.booleans(),
+    st.sampled_from(["valid", "lock", "lower", "unicode", "stamp"]),
+)
+@example("TASK", 1, datetime(2026, 1, 31), timedelta(days=31), False, "lower")
+def test_should_prune_log_properties(prefix, suffix, instant, age, locked, kind):
+    from chitty.run import should_prune_log
+
+    task = TaskId(prefix, suffix)
+    now = instant.replace(tzinfo=UTC)
+    name = log_path(Path("/git"), task, now).name
+    if kind == "lock":
+        name = name.removesuffix(".log") + ".lock"
+    elif kind == "lower":
+        name = f"{str(task).lower()}-{name.rsplit('-', 1)[1]}"
+    elif kind == "unicode":
+        name = f"{task}-" + "١" * 20 + "Z.log"
+    elif kind == "stamp":
+        name = f"{task}-123Z.log"
+    assert should_prune_log(name, now - age, now, {str(task)} if locked else set()) == (
+        kind == "valid" and not locked and age > timedelta(days=30)
     )
-    def test_utc_filename(self, directory, prefix, suffix, instant, offset):
-        common = Path("/") / directory
-        task_id = TaskId(prefix, suffix)
-        utc = instant.replace(tzinfo=UTC)
-        aware = utc.astimezone(timezone(timedelta(minutes=offset)))
-        stamp = (
-            utc.isoformat(timespec="microseconds")
-            .split("+")[0]
-            .translate(str.maketrans("", "", "-:T."))
-        )
-        assert log_path(common, task_id, aware) == common / f"chitty/run/{task_id}-{stamp}Z.log"
 
-    @given(
-        st.text(alphabet="ABC", min_size=1, max_size=4),
-        st.one_of(st.integers(1, 9999), st.text(alphabet="ABC012", max_size=5).map("A".__add__)),
-        st.datetimes(min_value=datetime(2000, 1, 1), max_value=datetime(9000, 1, 1)),
-        st.sampled_from([timedelta(days=29), timedelta(days=30), timedelta(days=30, seconds=1)]),
-        st.booleans(),
-        st.sampled_from(["valid", "lock", "lower", "unicode", "stamp"]),
+
+def test_small_year():
+    assert log_path(Path("/git"), TaskId("TASK", 1), datetime(9, 1, 2, tzinfo=UTC)) == Path(
+        "/git/chitty/run/TASK-1-00090102000000000000Z.log"
     )
-    @example("TASK", 1, datetime(2026, 1, 31), timedelta(days=31), False, "lower")
-    def test_should_prune_log_properties(self, prefix, suffix, instant, age, locked, kind):
-        from chitty.run import should_prune_log
-
-        task = TaskId(prefix, suffix)
-        now = instant.replace(tzinfo=UTC)
-        name = log_path(Path("/git"), task, now).name
-        if kind == "lock":
-            name = name.removesuffix(".log") + ".lock"
-        elif kind == "lower":
-            name = f"{str(task).lower()}-{name.rsplit('-', 1)[1]}"
-        elif kind == "unicode":
-            name = f"{task}-" + "١" * 20 + "Z.log"
-        elif kind == "stamp":
-            name = f"{task}-123Z.log"
-        assert should_prune_log(name, now - age, now, {str(task)} if locked else set()) == (
-            kind == "valid" and not locked and age > timedelta(days=30)
-        )
-
-    def test_small_year(self):
-        assert log_path(Path("/git"), TaskId("TASK", 1), datetime(9, 1, 2, tzinfo=UTC)) == Path(
-            "/git/chitty/run/TASK-1-00090102000000000000Z.log"
-        )
 
 
 class TestRunLog(CliTestCase):
