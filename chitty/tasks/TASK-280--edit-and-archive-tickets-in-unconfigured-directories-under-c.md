@@ -1,6 +1,6 @@
 ---
 title: Edit and archive tickets in unconfigured directories under `chitty/`
-status: doing
+status: review
 labels:
   - epic:TASK-262
 depends_on:
@@ -58,3 +58,4 @@ Enabled edits and archive-by-ID or bulk archive in discovered unconfigured direc
 - 2026-12-02T00:56:51Z rosy-navy-stoat: changed notes
 - 2026-12-02T00:57:26Z rosy-navy-stoat: changed notes
 - 2026-12-02T00:59:35Z rosy-navy-stoat: changed summary; ticked acceptance criteria
+- 2026-12-02T01:01:38Z rosy-navy-stoat doing → review
