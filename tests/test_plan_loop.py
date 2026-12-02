@@ -243,6 +243,17 @@ class TestPlanLoopPage(PlanLoopCase):
         ticket = json.loads(self.chitty("show", drop, "--json"))
         assert (ticket["status"], ticket["summary"]) == ("dropped", "Drop summary")
 
+    def test_approve_keeps_untestable_owner(self):
+        self.add_ticket("Wording")
+        ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
+        self.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
+        self.chitty("edit", ticket, "-s", "to-approve", "--owner", "untestable", "--human")
+        self.record(ticket)
+        url = self.start_server()
+        assert self.post(url, ticket, "approve") == 200
+        shown = json.loads(self.chitty("show", ticket, "--json"))
+        assert (shown["status"], shown["owner"]) == ("todo", "untestable")
+
     def test_back_to_backlog(self):
         self.add_ticket("Later")
         ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
