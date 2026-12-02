@@ -1,6 +1,6 @@
 ---
 title: chitty init migration misses ticket branches, so list stays broken
-status: backlog
+status: dropped
 labels:
   - bug
 created: 2026-12-02
@@ -27,8 +27,14 @@ What would have prevented it:
 
 Suggestion origin: shelfpath
 
+## Summary
+
+Dropped by the person: the `parent` to `epic:` migration was one-off and has mostly run its course.
+
 ## History
 
 - 2026-12-02T15:48:25Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:25Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:34Z kind-ebony-gannet: changed labels
+- 2026-12-02T17:14:08Z kind-ebony-gannet: changed summary
+- 2026-12-02T17:14:08Z kind-ebony-gannet backlog → dropped
