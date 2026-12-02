@@ -1,5 +1,4 @@
 import re
-import unittest
 
 import pytest
 from hypothesis import find, given, settings
@@ -11,62 +10,75 @@ from tests.ticket_strategies import ticket_texts
 IDS = [TaskId.parse("TASK-1"), TaskId.parse("TASK-22")]
 
 
-class TestTicketStrategies(unittest.TestCase):
-    @given(ticket_texts(IDS))
-    def test_round_trip(self, text):
-        rendered = parse(text).render()
-        assert parse(rendered).render() == rendered
+@given(ticket_texts(IDS))
+def test_round_trip(text):
+    rendered = parse(text).render()
+    assert parse(rendered).render() == rendered
 
-    def test_empty_ids(self):
-        with pytest.raises(ValueError):
-            ticket_texts([])
 
-    def check_find(self, predicate):
-        find(ticket_texts(IDS), predicate, settings=settings(max_examples=2000, deadline=None))
+def test_empty_ids():
+    with pytest.raises(ValueError):
+        ticket_texts([])
 
-    def test_uppercase_checked(self):
-        self.check_find(lambda text: "\n- [X] " in text)
 
-    def test_continuation(self):
-        self.check_find(lambda text: re.search(r"(?m)^- \[[ xX]\] .+\n  Text ", text) is not None)
+def check_find(predicate):
+    find(ticket_texts(IDS), predicate, settings=settings(max_examples=2000, deadline=None))
 
-    def test_difficulty_present(self):
-        self.check_find(lambda text: "\ndifficulty: " in text)
 
-    def test_plan_present(self):
-        self.check_find(lambda text: "\n## Plan\n" in text)
+def test_uppercase_checked():
+    check_find(lambda text: "\n- [X] " in text)
 
-    def test_plan_absent(self):
-        self.check_find(lambda text: "\n## Plan\n" not in text)
 
-    def test_title_id(self):
-        self.check_find(lambda text: has_id(parse(text).frontmatter.title))
+def test_continuation():
+    check_find(lambda text: re.search(r"(?m)^- \[[ xX]\] .+\n  Text ", text) is not None)
 
-    def test_labels_id(self):
-        self.check_find(lambda text: any(has_id(x) for x in parse(text).frontmatter.labels))
 
-    def test_owner_id(self):
-        self.check_find(lambda text: has_id(parse(text).frontmatter.owner or ""))
+def test_difficulty_present():
+    check_find(lambda text: "\ndifficulty: " in text)
 
-    def test_depends_on_id(self):
-        self.check_find(
-            lambda text: any(TaskId.parse(x) in IDS for x in parse(text).frontmatter.depends_on)
-        )
 
-    def test_moved_from_id(self):
-        self.check_find(lambda text: id_field_matches(parse(text).frontmatter.moved_from))
+def test_plan_present():
+    check_find(lambda text: "\n## Plan\n" in text)
 
-    def test_suffix_dash(self):
-        self.check_find(lambda text: "TASK-1-x" in text and "TASK-12" not in text)
 
-    def test_suffix_letter(self):
-        self.check_find(lambda text: "TASK-1A" in text and "TASK-12" not in text)
+def test_plan_absent():
+    check_find(lambda text: "\n## Plan\n" not in text)
 
-    def test_prefix_letter(self):
-        self.check_find(lambda text: "XTASK-1" in text and "TASK-12" not in text)
 
-    def test_prefix_dash(self):
-        self.check_find(lambda text: "X-TASK-1" in text and "TASK-12" not in text)
+def test_title_id():
+    check_find(lambda text: has_id(parse(text).frontmatter.title))
+
+
+def test_labels_id():
+    check_find(lambda text: any(has_id(x) for x in parse(text).frontmatter.labels))
+
+
+def test_owner_id():
+    check_find(lambda text: has_id(parse(text).frontmatter.owner or ""))
+
+
+def test_depends_on_id():
+    check_find(lambda text: any(TaskId.parse(x) in IDS for x in parse(text).frontmatter.depends_on))
+
+
+def test_moved_from_id():
+    check_find(lambda text: id_field_matches(parse(text).frontmatter.moved_from))
+
+
+def test_suffix_dash():
+    check_find(lambda text: "TASK-1-x" in text and "TASK-12" not in text)
+
+
+def test_suffix_letter():
+    check_find(lambda text: "TASK-1A" in text and "TASK-12" not in text)
+
+
+def test_prefix_letter():
+    check_find(lambda text: "XTASK-1" in text and "TASK-12" not in text)
+
+
+def test_prefix_dash():
+    check_find(lambda text: "X-TASK-1" in text and "TASK-12" not in text)
 
 
 def id_field_matches(value):
