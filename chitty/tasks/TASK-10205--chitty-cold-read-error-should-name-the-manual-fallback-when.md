@@ -1,8 +1,9 @@
 ---
 title: "`chitty cold-read` error should name the manual fallback when no reader is configured"
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: circuitry
 - 2026-12-02T15:48:12Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:14Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:19Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T19:56:39Z plan-loop: changed owner
+- 2026-12-02T19:56:39Z plan-loop to-plan → planning
