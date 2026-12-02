@@ -1,9 +1,8 @@
 ---
 title: Name a `dropped` dependency in the waits-on marker
-status: to-approve
+status: todo
 labels:
   - epic:TASK-70
-owner: plan-loop
 depends_on:
   - TASK-599
 created: 2026-11-22
@@ -37,3 +36,5 @@ Out of scope: which tickets `chitty next` selects (unchanged), the blocker glyph
 - 2026-12-02T14:48:57Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T14:48:57Z plan-loop cold-read → planning
 - 2026-12-02T14:49:03Z plan-loop planning → to-approve
+- 2026-12-02T22:44:20Z human: changed owner
+- 2026-12-02T22:44:20Z human to-approve → todo
