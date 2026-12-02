@@ -1,6 +1,6 @@
 ---
 title: Rank `chitty next` by the priority of the tickets a ticket holds up
-status: doing
+status: review
 labels:
   - epic:TASK-70
 created: 2026-11-22
@@ -80,3 +80,4 @@ Next ranks tickets by effective priority inherited from transitive unfinished de
 - 2026-12-02T01:36:53Z plucky-amber-raven: wrote the plan
 - 2026-12-02T01:37:17Z plucky-amber-raven: changed notes
 - 2026-12-02T01:43:48Z plucky-amber-raven: changed summary; ticked acceptance criteria
+- 2026-12-02T01:45:48Z plucky-amber-raven doing → review
