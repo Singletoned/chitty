@@ -1,8 +1,9 @@
 ---
 title: Say loudly when a `chitty run --loop` stops
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10153
+owner: plan-loop
 created: 2026-11-21
 ---
 
@@ -21,3 +22,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:29:48Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:32Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:25Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T00:15:39Z plan-loop: changed owner
+- 2026-12-02T00:15:39Z plan-loop to-plan → planning
