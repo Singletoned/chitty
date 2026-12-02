@@ -1,21 +1,17 @@
-import os
 import subprocess
+from dataclasses import dataclass
 
-from tests.test_cli import CliTestCase
+import pytest
+
+from tests.conftest import CliRepo
 
 
-class TestFixSources(CliTestCase):
+@dataclass
+class FixRepo(CliRepo):
     def git(self, *args):
         return subprocess.run(
             ["git", *args], cwd=self.root, check=True, text=True, capture_output=True
         ).stdout.strip()
-
-    def setUp(self):
-        super().setUp()
-        self.git("init", "-b", "main")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.com")
-        self.ticket("3", "dependency", False)
 
     def ticket(self, number, title, defect=True):
         path = self.root / "chitty" / "tasks" / f"TASK-{number}--{title}.md"
@@ -31,109 +27,123 @@ class TestFixSources(CliTestCase):
         self.git("add", ".")
         self.git("commit", "-m", "fixture")
 
-    def test_planning_edit_repairs_and_commits_draft(self):
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        task = self.ticket("5", "own")
-        self.commit()
-        self.git("checkout", "-b", "plan/x")
 
-        self.run_cli("edit", "TASK-5", "--note", "x")
+@pytest.fixture
+def fix(cli: CliRepo) -> FixRepo:
+    fix = FixRepo(cli.tmp, cli.root, cli.config_home)
+    fix.git("init", "-b", "main")
+    fix.git("config", "user.name", "Test")
+    fix.git("config", "user.email", "test@example.com")
+    fix.ticket("3", "dependency", False)
+    return fix
 
-        committed = self.git("show", f"HEAD:{task.relative_to(self.root)}")
-        assert "  - TASK-3" in committed
-        assert "x" in committed
 
-    def test_main_copy_with_branch_ahead_on_other_file(self):
-        task = self.ticket("5", "own")
-        other = self.ticket("6", "other")
-        self.commit()
-        self.git("checkout", "-b", "task-5")
-        (self.root / "unrelated").write_text("changed\n")
-        self.commit()
-        self.git("checkout", "main")
-        before = task.read_bytes()
-        head = self.git("rev-parse", "HEAD")
-        result = self.run_cli("fix", exit_code=1)
-        assert "skipped: read from task-5" in result.output
-        assert task.read_bytes() == before
-        assert "TASK-3" in other.read_text()
-        assert self.git("rev-parse", "HEAD") == head
+def test_planning_edit_repairs_and_commits_draft(fix: FixRepo):
+    config = fix.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    task = fix.ticket("5", "own")
+    fix.commit()
+    fix.git("checkout", "-b", "plan/x")
 
-    def test_main_branch_and_renamed_file(self):
-        old = self.ticket("5", "old")
-        other = self.ticket("6", "other")
-        self.commit()
-        self.git("checkout", "-b", "task-5")
-        self.git("mv", str(old), str(old.with_name("TASK-5--new.md")))
-        self.commit()
-        self.git("checkout", "main")
-        before = old.read_bytes()
-        head = self.git("rev-parse", "HEAD")
-        filtered = self.run_cli("fix", str(other))
-        assert "TASK-5" not in filtered.output
-        result = self.run_cli("fix", exit_code=1)
-        assert "skipped: read from task-5" in result.output
-        assert old.read_bytes() == before
-        assert "TASK-3" in other.read_text()
-        assert self.git("rev-parse", "HEAD") == head
+    fix.run("edit", "TASK-5", "--note", "x")
 
-    def test_duplicate_files_and_filter(self):
-        a = self.ticket("6", "a")
-        b = self.ticket("6", "b")
-        self.commit()
-        before = (a.read_bytes(), b.read_bytes())
-        result = self.run_cli("fix", exit_code=1)
-        for path in (a, b):
-            assert (
-                f"{path}: warning: skipped: TASK-6 is used by more than one file" in result.output
-            )
-        assert (a.read_bytes(), b.read_bytes()) == before
-        result = self.run_cli("fix", str(a), exit_code=1)
-        assert "skipped: TASK-6 is used by more than one file" in result.output
-        assert f"{b}: warning: skipped" not in result.output
-        assert (a.read_bytes(), b.read_bytes()) == before
-        assert "used by more than one file" in self.run_cli("check", exit_code=1).output
+    committed = fix.git("show", f"HEAD:{task.relative_to(fix.root)}")
+    assert "  - TASK-3" in committed
+    assert "x" in committed
 
-    def test_worktree_sources_and_malformed(self):
-        own = self.ticket("5", "own", False)
-        self.ticket("6", "other", False)
-        self.commit()
-        self.git("branch", "task-5")
-        worktree = self.tmp / "task-5"
-        self.git("worktree", "add", str(worktree), "task-5")
-        self.root = worktree
-        own = worktree / own.relative_to(self.tmp / "repo")
-        own.write_text(own.read_text().replace("title: own", "title: Own"))
-        self.commit()
-        own.write_text(own.read_text().replace("created:", "depends_on: [task-3]\ncreated:"))
-        bad = self.ticket("9", "bad", False)
-        bad.write_text("not frontmatter")
-        provisional = self.ticket("K7Q2MX", "new")
-        numbered = self.ticket("10", "numbered")
-        numbered_before = numbered.read_bytes()
-        os.chdir(worktree)
-        result = self.run_cli("fix", exit_code=1)
-        assert "skipped: read from main" in result.output
-        assert "TASK-9--bad.md: file must end with a newline" in result.output
-        assert f"{numbered}: warning: skipped: read from main" in result.output
-        assert numbered.read_bytes() == numbered_before
-        assert bad.read_text() == "not frontmatter"
-        assert "TASK-3" in own.read_text()
-        assert "TASK-3" in provisional.read_text()
 
-    def test_diverged_refs_fail(self):
-        task = self.ticket("7", "seven", False)
-        self.commit()
-        self.git("checkout", "-b", "task-7")
-        task.write_text(task.read_text() + "\nlocal\n")
-        self.commit()
-        self.git("checkout", "main")
-        self.git("checkout", "-b", "remote-fixture")
-        task.write_text(task.read_text() + "\nremote\n")
-        self.commit()
-        self.git("update-ref", "refs/remotes/origin/task-7", "HEAD")
-        self.git("checkout", "main")
-        result = self.run_cli("fix", exit_code=1)
-        assert "task-7" in result.output
-        assert "origin/task-7" in result.output
+def test_main_copy_with_branch_ahead_on_other_file(fix: FixRepo):
+    task = fix.ticket("5", "own")
+    other = fix.ticket("6", "other")
+    fix.commit()
+    fix.git("checkout", "-b", "task-5")
+    (fix.root / "unrelated").write_text("changed\n")
+    fix.commit()
+    fix.git("checkout", "main")
+    before = task.read_bytes()
+    head = fix.git("rev-parse", "HEAD")
+    result = fix.run("fix", exit_code=1)
+    assert "skipped: read from task-5" in result.output
+    assert task.read_bytes() == before
+    assert "TASK-3" in other.read_text()
+    assert fix.git("rev-parse", "HEAD") == head
+
+
+def test_main_branch_and_renamed_file(fix: FixRepo):
+    old = fix.ticket("5", "old")
+    other = fix.ticket("6", "other")
+    fix.commit()
+    fix.git("checkout", "-b", "task-5")
+    fix.git("mv", str(old), str(old.with_name("TASK-5--new.md")))
+    fix.commit()
+    fix.git("checkout", "main")
+    before = old.read_bytes()
+    head = fix.git("rev-parse", "HEAD")
+    filtered = fix.run("fix", str(other))
+    assert "TASK-5" not in filtered.output
+    result = fix.run("fix", exit_code=1)
+    assert "skipped: read from task-5" in result.output
+    assert old.read_bytes() == before
+    assert "TASK-3" in other.read_text()
+    assert fix.git("rev-parse", "HEAD") == head
+
+
+def test_duplicate_files_and_filter(fix: FixRepo):
+    a = fix.ticket("6", "a")
+    b = fix.ticket("6", "b")
+    fix.commit()
+    before = (a.read_bytes(), b.read_bytes())
+    result = fix.run("fix", exit_code=1)
+    for path in (a, b):
+        assert f"{path}: warning: skipped: TASK-6 is used by more than one file" in result.output
+    assert (a.read_bytes(), b.read_bytes()) == before
+    result = fix.run("fix", str(a), exit_code=1)
+    assert "skipped: TASK-6 is used by more than one file" in result.output
+    assert f"{b}: warning: skipped" not in result.output
+    assert (a.read_bytes(), b.read_bytes()) == before
+    assert "used by more than one file" in fix.run("check", exit_code=1).output
+
+
+def test_worktree_sources_and_malformed(fix: FixRepo, monkeypatch: pytest.MonkeyPatch):
+    own = fix.ticket("5", "own", False)
+    fix.ticket("6", "other", False)
+    fix.commit()
+    fix.git("branch", "task-5")
+    worktree = fix.tmp / "task-5"
+    fix.git("worktree", "add", str(worktree), "task-5")
+    fix.root = worktree
+    own = worktree / own.relative_to(fix.tmp / "repo")
+    own.write_text(own.read_text().replace("title: own", "title: Own"))
+    fix.commit()
+    own.write_text(own.read_text().replace("created:", "depends_on: [task-3]\ncreated:"))
+    bad = fix.ticket("9", "bad", False)
+    bad.write_text("not frontmatter")
+    provisional = fix.ticket("K7Q2MX", "new")
+    numbered = fix.ticket("10", "numbered")
+    numbered_before = numbered.read_bytes()
+    monkeypatch.chdir(worktree)
+    result = fix.run("fix", exit_code=1)
+    assert "skipped: read from main" in result.output
+    assert "TASK-9--bad.md: file must end with a newline" in result.output
+    assert f"{numbered}: warning: skipped: read from main" in result.output
+    assert numbered.read_bytes() == numbered_before
+    assert bad.read_text() == "not frontmatter"
+    assert "TASK-3" in own.read_text()
+    assert "TASK-3" in provisional.read_text()
+
+
+def test_diverged_refs_fail(fix: FixRepo):
+    task = fix.ticket("7", "seven", False)
+    fix.commit()
+    fix.git("checkout", "-b", "task-7")
+    task.write_text(task.read_text() + "\nlocal\n")
+    fix.commit()
+    fix.git("checkout", "main")
+    fix.git("checkout", "-b", "remote-fixture")
+    task.write_text(task.read_text() + "\nremote\n")
+    fix.commit()
+    fix.git("update-ref", "refs/remotes/origin/task-7", "HEAD")
+    fix.git("checkout", "main")
+    result = fix.run("fix", exit_code=1)
+    assert "task-7" in result.output
+    assert "origin/task-7" in result.output
