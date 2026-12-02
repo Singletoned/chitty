@@ -1,7 +1,8 @@
 import json
-import os
 import shutil
+from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import given
 from hypothesis import strategies as st
@@ -10,127 +11,130 @@ from chitty.cli import cli
 from chitty.config import load_repo_config
 from chitty.model import STATUSES
 from chitty.selection import NEEDS_HUMAN_ORDER, needs_human, priority_rank
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 
-class TestListNeedsHuman(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        os.environ["CHITTY_ACTOR"] = "test-agent"
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
+@pytest.fixture
+def root(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    monkeypatch.chdir(repo.root)
+    return repo.root
 
-    def invoke(self, *args):
-        return CliRunner().invoke(cli, list(args), catch_exceptions=False)
 
-    @given(
-        st.lists(
-            st.tuples(
-                st.sampled_from(["tasks", "human"]),
-                st.sampled_from(STATUSES),
-                st.sampled_from([None, "human", "untestable", "plan-loop"]),
-                st.booleans(),
-                st.sampled_from([None, "high", "medium", "low"]),
-            ),
-            min_size=1,
-            max_size=8,
-        )
+def invoke(*args):
+    return CliRunner().invoke(cli, list(args), catch_exceptions=False)
+
+
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["tasks", "human"]),
+            st.sampled_from(STATUSES),
+            st.sampled_from([None, "human", "untestable", "plan-loop"]),
+            st.booleans(),
+            st.sampled_from([None, "high", "medium", "low"]),
+        ),
+        min_size=1,
+        max_size=8,
     )
-    def test_lists_exactly_tickets_needing_a_person(self, cases):
-        shutil.rmtree(self.root / "chitty", ignore_errors=True)
-        expected = set()
-        for i, (context, status, owner, bug, priority) in enumerate(cases):
-            args = [
-                "add",
-                f"Ticket {i}",
-                "-c",
-                context,
-                "-s",
-                "todo" if status in {"done", "dropped"} else status,
-                "-d",
-                "Description",
-            ]
-            if owner:
-                args += ["--owner", owner]
-            if bug:
-                args += ["-l", "bug"]
-            if priority:
-                args += ["-p", priority]
-            result = self.invoke(*args)
-            assert result.exit_code == 0, result.output
-            if status in {"done", "dropped"}:
-                path = self.root / result.stdout.split()[2]
-                path.write_text(path.read_text().replace("status: todo", f"status: {status}"))
-            if needs_human(status, context, owner):
-                expected.add(f"Ticket {i}")
-        result = self.invoke("list", "--needs-human", "--json")
-        assert result.exit_code == 0, result.output
-        tasks = json.loads(result.stdout)
-        assert len(tasks) == len(expected)
-        assert {task["title"] for task in tasks} == expected
-        priorities = load_repo_config(self.root).priority_names
-        keys = [
-            (
-                NEEDS_HUMAN_ORDER.index(t["status"]),
-                "bug" not in t["labels"],
-                priority_rank(t["priority"], priorities),
-            )
-            for t in tasks
-        ]
-        assert keys == sorted(keys)
-
-    def test_needs_human_rule(self):
-        for status in ("error", "blocked", "to-approve"):
-            for context in ("tasks", "human"):
-                for owner in (None, "human", "untestable", "plan-loop"):
-                    assert needs_human(status, context, owner)
-        for case in [
-            ("todo", "human", None),
-            ("planning", "tasks", "human"),
-            ("todo", "tasks", "untestable"),
-        ]:
-            assert needs_human(*case), case
-        for case in [
-            ("todo", "tasks", "plan-loop"),
-            ("planning", "tasks", "plan-loop"),
-            ("review", "tasks", None),
-            ("done", "human", None),
-            ("backlog", "human", None),
-        ]:
-            assert not needs_human(*case), case
-
-    def test_other_filters_apply(self):
-        for context, title, owner, label in [
-            ("tasks", "Needle match", "human", "bug"),
-            ("human", "Needle other context", "human", "bug"),
-            ("tasks", "Needle other owner", "untestable", "bug"),
-            ("tasks", "Needle other label", "human", "cli"),
-            ("tasks", "Different title", "human", "bug"),
-        ]:
-            result = self.invoke(
-                "add", title, "-c", context, "-d", "Description", "--owner", owner, "-l", label
-            )
-            assert result.exit_code == 0, result.output
-        result = self.invoke(
-            "list",
-            "--needs-human",
+)
+def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
+    shutil.rmtree(root / "chitty", ignore_errors=True)
+    expected = set()
+    for i, (context, status, owner, bug, priority) in enumerate(cases):
+        args = [
+            "add",
+            f"Ticket {i}",
             "-c",
-            "tasks",
-            "-l",
-            "bug",
-            "--owner",
-            "human",
-            "--search",
-            "Needle",
-            "--json",
+            context,
+            "-s",
+            "todo" if status in {"done", "dropped"} else status,
+            "-d",
+            "Description",
+        ]
+        if owner:
+            args += ["--owner", owner]
+        if bug:
+            args += ["-l", "bug"]
+        if priority:
+            args += ["-p", priority]
+        result = invoke(*args)
+        assert result.exit_code == 0, result.output
+        if status in {"done", "dropped"}:
+            path = root / result.stdout.split()[2]
+            path.write_text(path.read_text().replace("status: todo", f"status: {status}"))
+        if needs_human(status, context, owner):
+            expected.add(f"Ticket {i}")
+    result = invoke("list", "--needs-human", "--json")
+    assert result.exit_code == 0, result.output
+    tasks = json.loads(result.stdout)
+    assert len(tasks) == len(expected)
+    assert {task["title"] for task in tasks} == expected
+    priorities = load_repo_config(root).priority_names
+    keys = [
+        (
+            NEEDS_HUMAN_ORDER.index(t["status"]),
+            "bug" not in t["labels"],
+            priority_rank(t["priority"], priorities),
+        )
+        for t in tasks
+    ]
+    assert keys == sorted(keys)
+
+
+def test_needs_human_rule():
+    for status in ("error", "blocked", "to-approve"):
+        for context in ("tasks", "human"):
+            for owner in (None, "human", "untestable", "plan-loop"):
+                assert needs_human(status, context, owner)
+    for case in [
+        ("todo", "human", None),
+        ("planning", "tasks", "human"),
+        ("todo", "tasks", "untestable"),
+    ]:
+        assert needs_human(*case), case
+    for case in [
+        ("todo", "tasks", "plan-loop"),
+        ("planning", "tasks", "plan-loop"),
+        ("review", "tasks", None),
+        ("done", "human", None),
+        ("backlog", "human", None),
+    ]:
+        assert not needs_human(*case), case
+
+
+def test_other_filters_apply(root: Path):
+    for context, title, owner, label in [
+        ("tasks", "Needle match", "human", "bug"),
+        ("human", "Needle other context", "human", "bug"),
+        ("tasks", "Needle other owner", "untestable", "bug"),
+        ("tasks", "Needle other label", "human", "cli"),
+        ("tasks", "Different title", "human", "bug"),
+    ]:
+        result = invoke(
+            "add", title, "-c", context, "-d", "Description", "--owner", owner, "-l", label
         )
         assert result.exit_code == 0, result.output
-        assert [task["title"] for task in json.loads(result.stdout)] == ["Needle match"]
+    result = invoke(
+        "list",
+        "--needs-human",
+        "-c",
+        "tasks",
+        "-l",
+        "bug",
+        "--owner",
+        "human",
+        "--search",
+        "Needle",
+        "--json",
+    )
+    assert result.exit_code == 0, result.output
+    assert [task["title"] for task in json.loads(result.stdout)] == ["Needle match"]
 
-    def test_rejects_status_and_all(self):
-        for args in [("-s", "todo"), ("--all",)]:
-            with self.subTest(args=args):
-                result = self.invoke("list", "--needs-human", *args)
-                assert result.exit_code == 2, result.output
-                assert "--needs-human cannot be combined with --status or --all" in result.output
+
+def test_rejects_status_and_all(root: Path, subtests: pytest.Subtests):
+    for args in [("-s", "todo"), ("--all",)]:
+        with subtests.test(args=args):
+            result = invoke("list", "--needs-human", *args)
+            assert result.exit_code == 2, result.output
+            assert "--needs-human cannot be combined with --status or --all" in result.output
