@@ -269,7 +269,9 @@ def render_page(records, tickets, invalid):
         f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p></article>"
         for task_id, error in invalid
     ]
-    waiting = [r for r in records if tickets[r["id"]]["status"] in WAITING_STATUSES]
+    waiting = [
+        r for r in records if r["id"] in tickets and tickets[r["id"]]["status"] in WAITING_STATUSES
+    ]
     for record in sorted(
         waiting, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
     ):
@@ -354,13 +356,13 @@ def serve():
                     records.append(read_record(path, path.stem))
                 except ValueError as exc:
                     invalid.append((path.stem, str(exc)))
-            tickets = {}
-            for record in records:
-                result = self.chitty_command("show", record["id"], "--json")
-                if result.returncode:
-                    self.reply(409, html.escape(result.stderr or result.stdout))
-                    return
-                tickets[record["id"]] = json.loads(result.stdout)
+            # One list call: a show per record took about a second each.
+            status_options = [option for status in WAITING_STATUSES for option in ("-s", status)]
+            result = self.chitty_command("list", *status_options, "--json")
+            if result.returncode:
+                self.reply(409, html.escape(result.stderr or result.stdout))
+                return
+            tickets = {ticket["id"]: ticket for ticket in json.loads(result.stdout)}
             self.reply(200, render_page(records, tickets, invalid))
 
         def do_POST(self):
