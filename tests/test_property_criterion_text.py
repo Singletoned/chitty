@@ -1,5 +1,4 @@
 import string
-import unittest
 
 import pytest
 from hypothesis import given
@@ -20,47 +19,51 @@ def criterion_cases(draw):
     return task, index, text
 
 
-class TestCriterionText(unittest.TestCase):
-    @given(criterion_cases())
-    def test_text_and_checked(self, case):
-        task, index, text = case
-        result = parse(task.with_criterion_text(index, text).render())
-        assert result.criteria[index - 1].text == text.strip()
-        assert result.criteria[index - 1].checked == task.criteria[index - 1].checked
+@given(criterion_cases())
+def test_text_and_checked(case):
+    task, index, text = case
+    result = parse(task.with_criterion_text(index, text).render())
+    assert result.criteria[index - 1].text == text.strip()
+    assert result.criteria[index - 1].checked == task.criteria[index - 1].checked
 
-    @given(criterion_cases())
-    def test_marker(self, case):
-        task, index, text = case
-        result = task.with_criterion_text(index, text)
-        assert criterion_bytes(result, index - 1)[3] == criterion_bytes(task, index - 1)[3]
 
-    @given(criterion_cases())
-    def test_other_items_and_sections(self, case):
-        task, index, text = case
-        result = task.with_criterion_text(index, text)
-        for i in range(len(task.criteria)):
-            if i != index - 1:
-                assert criterion_bytes(result, i) == criterion_bytes(task, i)
-        for name in SECTION_ORDER:
-            if name != "Acceptance Criteria":
-                assert section_bytes(result, name) == section_bytes(task, name)
+@given(criterion_cases())
+def test_marker(case):
+    task, index, text = case
+    result = task.with_criterion_text(index, text)
+    assert criterion_bytes(result, index - 1)[3] == criterion_bytes(task, index - 1)[3]
 
-    @given(criterion_cases())
-    def test_count(self, case):
-        task, index, text = case
-        assert len(task.with_criterion_text(index, text).criteria) == len(task.criteria)
 
-    @given(criterion_cases())
-    def test_idempotent(self, case):
-        task, index, text = case
-        once = task.with_criterion_text(index, text)
-        assert once.with_criterion_text(index, text).render() == once.render()
+@given(criterion_cases())
+def test_other_items_and_sections(case):
+    task, index, text = case
+    result = task.with_criterion_text(index, text)
+    for i in range(len(task.criteria)):
+        if i != index - 1:
+            assert criterion_bytes(result, i) == criterion_bytes(task, i)
+    for name in SECTION_ORDER:
+        if name != "Acceptance Criteria":
+            assert section_bytes(result, name) == section_bytes(task, name)
 
-    def test_invalid_arguments(self):
-        task = parse(
-            "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
-            "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [x] Example\n"
-        )
-        for index, text in [(0, "text"), (2, "text"), (1, ""), (1, "a\nb")]:
-            with self.subTest(index=index, text=text), pytest.raises(TaskError):
-                task.with_criterion_text(index, text)
+
+@given(criterion_cases())
+def test_count(case):
+    task, index, text = case
+    assert len(task.with_criterion_text(index, text).criteria) == len(task.criteria)
+
+
+@given(criterion_cases())
+def test_idempotent(case):
+    task, index, text = case
+    once = task.with_criterion_text(index, text)
+    assert once.with_criterion_text(index, text).render() == once.render()
+
+
+def test_invalid_arguments(subtests):
+    task = parse(
+        "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
+        "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [x] Example\n"
+    )
+    for index, text in [(0, "text"), (2, "text"), (1, ""), (1, "a\nb")]:
+        with subtests.test(index=index, text=text), pytest.raises(TaskError):
+            task.with_criterion_text(index, text)
