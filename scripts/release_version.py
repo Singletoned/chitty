@@ -18,7 +18,7 @@ def release_blockers(tickets: list[tuple[Path, Task]]) -> list[tuple[Path, Task]
         (path, task)
         for path, task in tickets
         if "archive" not in path.parts
-        and task.frontmatter.status != "done"
+        and task.frontmatter.status not in {"done", "dropped"}
         and "blocks-release" in task.frontmatter.labels
     ]
 

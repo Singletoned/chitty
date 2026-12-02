@@ -51,7 +51,7 @@ rules, and parts are old: update it when a decision changes.
   doubts. `pi-as` is in `~/.pi/agent/scripts/`. A Claude session may still
   use its Haiku `cold-reader` agent instead; Pi will not always be used.
 - Releases: `make release` refuses while any ticket labelled `blocks-release`
-  is not `done`. It works in a temporary worktree at `main` (`scripts/release.sh`),
+  is neither `done` nor `dropped`. It works in a temporary worktree at `main` (`scripts/release.sh`),
   so the main checkout may be dirty and runners may keep landing: it bumps and
   checks the version there, runs the Linux check, pushes the release commit and
   tag, then merges the
