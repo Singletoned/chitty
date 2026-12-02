@@ -19,9 +19,9 @@ created: 2026-11-11
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_edit_and_done_follow_top_level_review`: with the test `CONFIG` (top-level `review` resolves to true; no `other` context), a `todo` ticket written at `chitty/other/OTHER-1--x.md` accepts `chitty edit OTHER-1 -s doing` and stays at that path with status `doing`; `chitty edit OTHER-1 -s done` is then refused with `setting status done requires -s review first`; after `-s review`, `-s done` succeeds. It fails today.
-- [ ] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_archive_by_id_and_all_done`: a `done` ticket `chitty/other/OTHER-1--x.md` is moved to `chitty/other/archive/OTHER-1--x.md` by `chitty archive OTHER-1`; a second `done` ticket `chitty/other/OTHER-2--y.md` is moved to `chitty/other/archive/` by `chitty archive` with no ID. It fails today.
-- [ ] Regression tests: `tests/test_unconfigured_directories.py`, `tests/test_archive_referenced_tickets.py`.
+- [x] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_edit_and_done_follow_top_level_review`: with the test `CONFIG` (top-level `review` resolves to true; no `other` context), a `todo` ticket written at `chitty/other/OTHER-1--x.md` accepts `chitty edit OTHER-1 -s doing` and stays at that path with status `doing`; `chitty edit OTHER-1 -s done` is then refused with `setting status done requires -s review first`; after `-s review`, `-s done` succeeds. It fails today.
+- [x] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_archive_by_id_and_all_done`: a `done` ticket `chitty/other/OTHER-1--x.md` is moved to `chitty/other/archive/OTHER-1--x.md` by `chitty archive OTHER-1`; a second `done` ticket `chitty/other/OTHER-2--y.md` is moved to `chitty/other/archive/` by `chitty archive` with no ID. It fails today.
+- [x] Regression tests: `tests/test_unconfigured_directories.py`, `tests/test_archive_referenced_tickets.py`.
 
 ## Plan
 
@@ -36,6 +36,10 @@ Before the fix, all three new tests failed: editing and move-archiving were refu
 ### 2026-12-02T00:57:26Z rosy-navy-stoat
 
 Decided: review to done in the acceptance test uses a Reviewed note and independence override, because existing workflow validation requires them.
+
+## Summary
+
+Enabled edits and archive-by-ID or bulk archive in discovered unconfigured directories, honoring top-level review and both archive modes. New tests failed before the fix; regression tests and make check pass.
 
 ## History
 
@@ -53,3 +57,4 @@ Decided: review to done in the acceptance test uses a Reviewed note and independ
 - 2026-12-02T00:56:31Z rosy-navy-stoat: wrote the plan
 - 2026-12-02T00:56:51Z rosy-navy-stoat: changed notes
 - 2026-12-02T00:57:26Z rosy-navy-stoat: changed notes
+- 2026-12-02T00:59:35Z rosy-navy-stoat: changed summary; ticked acceptance criteria
