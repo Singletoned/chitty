@@ -1,6 +1,6 @@
 ---
 title: Pytest functions for plain `TestCase` tests, files `a`–`p`
-status: todo
+status: to-plan
 labels:
   - epic:pytest-style
 priority: first
@@ -21,6 +21,12 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 - [ ] `! rg -n '^class \w+\((unittest\.)?TestCase\)' tests -g 'test_[a-p]*.py'` succeeds (no matches).
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Notes
+
+### 2026-12-02T19:49:24Z tidy-hazel-urchin
+
+This is too large for one safe work/review session: 66 direct TestCase classes across 49 files (5,680 lines including other content), with independent repository setup, subtests, and Hypothesis properties. For comparison, TASK-498 converted 11 related files in 1,412 lines. Split by independent file families into approximately 5–6 tickets: actor/config/edit; formatting/git/guides; IDs/import/model/priority; and two or more property-test groups, keeping shared setup families together. Each ticket should preserve its own collection count and run make check; the final ticket can verify the original no-matches criterion. Baseline before any changes: `uv run pytest --collect-only -q tests | tail -1` reported 1485 tests collected. No code was changed.
+
 ## History
 
 - 2026-12-02T11:51:29Z plan-loop → planning
@@ -33,3 +39,6 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-TXWSYZ
 - 2026-12-02T13:53:43Z human: changed owner
 - 2026-12-02T13:53:43Z human to-approve → todo
+- 2026-12-02T19:46:44Z tidy-hazel-urchin todo → doing
+- 2026-12-02T19:49:24Z tidy-hazel-urchin: changed owner, notes
+- 2026-12-02T19:49:24Z tidy-hazel-urchin doing → to-plan
