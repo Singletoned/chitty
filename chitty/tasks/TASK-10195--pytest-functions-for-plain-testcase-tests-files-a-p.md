@@ -1,6 +1,6 @@
 ---
 title: Pytest functions for plain `TestCase` tests, files `a`–`p`
-status: to-plan
+status: planning
 labels:
   - epic:pytest-style
 priority: first
@@ -42,3 +42,4 @@ This is too large for one safe work/review session: 66 direct TestCase classes a
 - 2026-12-02T19:46:44Z tidy-hazel-urchin todo → doing
 - 2026-12-02T19:49:24Z tidy-hazel-urchin: changed owner, notes
 - 2026-12-02T19:49:24Z tidy-hazel-urchin doing → to-plan
+- 2026-12-02T21:37:57Z zesty-jade-newt to-plan → planning
