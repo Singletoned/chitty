@@ -131,7 +131,7 @@ class NextRepo(CliRepo):
 
 @pytest.fixture
 def next_repo(cli: CliRepo) -> Iterator[NextRepo]:
-    # `CliTestCase` restored the whole environment after each test; keep that.
+    # Tests write to `os.environ` directly; restore the whole environment after each one.
     with patch.dict(os.environ):
         repo = NextRepo(cli.tmp, cli.root, cli.config_home)
         yield repo
