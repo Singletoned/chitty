@@ -30,6 +30,10 @@ Out of scope: short prefixes of the ID (agents copy the full ID from the listing
 
 Validate and deduplicate requested IDs before importing, claim selected suggestions atomically with rollback on missing IDs, and expose selection through CLI and MCP. Add property and frontend tests, update callers and help, then run formatting and checks.
 
+## Summary
+
+Added selective inbox pulls by repeatable CLI IDs and MCP ids, with atomic claim rollback and deduplication. Property, CLI and MCP coverage added; make check passes.
+
 ## History
 
 - 2026-11-21T07:57:56Z nimble-umber-gannet → backlog
@@ -49,3 +53,4 @@ Validate and deduplicate requested IDs before importing, claim selected suggesti
 - 2026-12-02T11:10:32Z human to-approve → todo
 - 2026-12-02T14:40:26Z lively-dusky-vole todo → doing
 - 2026-12-02T14:43:02Z lively-dusky-vole: wrote the plan
+- 2026-12-02T14:46:53Z lively-dusky-vole: changed summary
