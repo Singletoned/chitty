@@ -40,6 +40,16 @@ CONFIG_PRIORITIES = ("high", "medium", "", "low")
 TEST_PRIORITY_RANK = {"high": 0, "medium": 1, None: 2, "low": 3}
 
 
+LABELS = ((), ("bug",), ("cli",), ("cli", "bug"), ("bugs",), ("untestable",), ("untestable", "bug"))
+
+
+def model_owner(fact):
+    """An unowned ticket labelled `untestable` is selected as if owned by `untestable`."""
+    if fact.owner is None and "untestable" in fact.labels:
+        return "untestable"
+    return fact.owner
+
+
 @st.composite
 def facts_strategy(draw):
     dependency = st.lists(st.sampled_from(("done", "unfinished", "broken")), max_size=2).map(
@@ -55,7 +65,7 @@ def facts_strategy(draw):
         archived=st.booleans(),
         locked=st.booleans(),
         dependencies=dependency,
-        labels=st.sampled_from(((), ("bug",), ("cli",), ("cli", "bug"), ("bugs",))),
+        labels=st.sampled_from(LABELS),
     )
     # Most samples contain several eligible tickets, making ordering meaningful.
     preferred = st.builds(
@@ -68,7 +78,7 @@ def facts_strategy(draw):
         archived=st.just(False),
         locked=st.just(False),
         dependencies=st.just(()),
-        labels=st.sampled_from(((), ("bug",), ("cli",), ("cli", "bug"), ("bugs",))),
+        labels=st.sampled_from(LABELS),
     )
     count = draw(st.integers(min_value=2, max_value=5))
     return draw(st.lists(preferred, min_size=count, max_size=count) | st.lists(fact, max_size=20))
@@ -86,7 +96,7 @@ def independently_choosable(fact, mode=None, owner=None):
         and fact.context != "human"
         and fact.owner != "human"
         and fact.status in allowed
-        and (fact.owner == owner if owner is not None else fact.owner is None)
+        and (model_owner(fact) == owner if owner is not None else model_owner(fact) is None)
         and not (fact.status == "todo" and any(d.state != "done" for d in fact.dependencies))
     )
 
@@ -147,11 +157,11 @@ class TestPropertyNext(unittest.TestCase):
                 reason = "running"
             elif f.status in TEST_STATUS_RANK and (f.context == "human" or f.owner == "human"):
                 reason = "human"
-            elif f.status in TEST_STATUS_RANK and owner is None and f.owner == "untestable":
+            elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) == "untestable":
                 reason = "untestable"
-            elif f.status in TEST_STATUS_RANK and owner is None and f.owner is not None:
+            elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) is not None:
                 reason = "owned"
-            elif owner is not None and f.owner != owner:
+            elif owner is not None and model_owner(f) != owner:
                 reason = f"not owned by {owner}"
             elif f.status == "todo" and any(d.state == "broken" for d in f.dependencies):
                 reason = "broken dependency"
@@ -269,8 +279,8 @@ class TestPropertyNext(unittest.TestCase):
                     expected = "🏃 running"
                 elif fact.context == "human" or fact.owner == "human":
                     expected = "👤 human"
-                elif include_owner and fact.owner is not None:
-                    expected = f"👤 {fact.owner}"
+                elif include_owner and model_owner(fact) is not None:
+                    expected = f"👤 {model_owner(fact)}"
                 elif fact.status == "todo":
                     unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
                     broken = next((d for d in fact.dependencies if d.state == "broken"), None)
