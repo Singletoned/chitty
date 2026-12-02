@@ -35,6 +35,10 @@ Add the specified property and CLI regression tests and verify they fail first; 
 
 Before the fix, both targeted tests failed: the property exposed acceptance of done and refusal of doing with a valid defect line; the CLI refusal omitted the defect format.
 
+## Summary
+
+Review verdicts now recognize demonstrated uncovered defects, while still requiring every criterion verdict. Added property and CLI coverage and updated the review guide; make check passed.
+
 ## History
 
 - 2026-11-12T21:43:31Z kind-yellow-vole → backlog
@@ -56,3 +60,4 @@ Before the fix, both targeted tests failed: the property exposed acceptance of d
 - 2026-12-02T12:23:33Z able-hazel-kestrel todo → doing
 - 2026-12-02T12:25:57Z able-hazel-kestrel: wrote the plan
 - 2026-12-02T12:26:28Z able-hazel-kestrel: changed notes
+- 2026-12-02T12:29:07Z able-hazel-kestrel: changed summary
