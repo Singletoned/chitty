@@ -1,10 +1,9 @@
 ---
 title: Plain `assert` in test files `a`–`i`
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10193
 created: 2026-12-02
@@ -56,3 +55,5 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - 2026-12-02T14:21:43Z plan-loop planning → cold-read
 - 2026-12-02T14:23:30Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T14:23:50Z plan-loop cold-read → to-approve
+- 2026-12-02T15:09:22Z human: changed owner
+- 2026-12-02T15:09:22Z human to-approve → todo
