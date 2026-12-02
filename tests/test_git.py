@@ -12,373 +12,391 @@ from hypothesis import strategies as st
 from chitty import git
 from chitty.errors import ChittyError
 from tests import examples
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 # Standard output for non-zero statuses: `true`, padded `true`, or any text.
 STDOUTS = st.one_of(st.sampled_from(("true", " \ttrue ")), st.text())
 
 
-class TestRepositoryAnswer(RepoTestCase):
-    command = ("git", "rev-parse", "--is-inside-work-tree")
-    not_repository = "not a git repository"
-
-    @settings(max_examples=examples(30), deadline=None)
-    @given(st.text())
-    def test_success_requires_exact_true_output(self, stderr):
-        assert git.repository_answer(self.command, self.root, 0, " \ttrue\n", stderr)
-        for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", ""):
-            assert not git.repository_answer(self.command, self.root, 0, stdout, stderr)
-
-    @settings(max_examples=examples(30), deadline=None)
-    @given(st.text().filter(lambda text: text.strip() != "true"), st.text())
-    def test_success_other_output_is_false(self, stdout, stderr):
-        assert not git.repository_answer(self.command, self.root, 0, stdout, stderr)
-
-    def assert_error_context(self, directory, stderr, code, stdout):
-        with pytest.raises(ChittyError) as raised:
-            git.repository_answer(self.command, directory, code, stdout, stderr)
-        message = str(raised.value)
-        assert "`git rev-parse --is-inside-work-tree`" in message
-        assert str(directory) in message
-        assert stderr.strip() in message
-
-    @settings(max_examples=examples(50), deadline=None)
-    @given(
-        st.integers(min_value=-64, max_value=255).filter(lambda code: code != 0),
-        st.text(),
-        st.text(),
-        STDOUTS,
-        st.text(),
-    )
-    def test_phrase_only_classifies_status_128(self, code, before, after, stdout, directory_name):
-        stderr = before + self.not_repository + after
-        directory = self.root / directory_name
-        if code == 128:
-            assert not git.repository_answer(self.command, directory, code, stdout, stderr)
-        else:
-            self.assert_error_context(directory, stderr, code, stdout)
-
-    @settings(max_examples=examples(50), deadline=None)
-    @given(st.text(), st.text(), STDOUTS, st.text())
-    def test_status_128_phrase_always_means_not_a_repository(
-        self, before, after, stdout, directory_name
-    ):
-        stderr = before + self.not_repository + after
-        answer = git.repository_answer(
-            self.command, self.root / directory_name, 128, stdout, stderr
-        )
-        assert not answer
-
-    @settings(max_examples=examples(30), deadline=None)
-    @given(
-        st.sampled_from(("Not a git repository", "NOT A GIT REPOSITORY")),
-        STDOUTS,
-        st.text(),
-    )
-    def test_repository_phrase_is_case_sensitive(self, stderr, stdout, directory_name):
-        self.assert_error_context(self.root / directory_name, stderr, 128, stdout)
-
-    @settings(max_examples=examples(100), deadline=None)
-    @given(
-        st.integers(min_value=-64, max_value=255).filter(lambda code: code != 0),
-        st.text().filter(lambda text: "not a git repository" not in text),
-        STDOUTS,
-        st.text(),
-    )
-    def test_other_failures_raise_with_context(self, code, stderr, stdout, directory_name):
-        self.assert_error_context(self.root / directory_name, stderr, code, stdout)
-
-    def test_status_128_without_repository_phrase_raises(self):
-        self.assert_error_context(self.root, "", 128, "true")
-
-    @settings(max_examples=examples(100), deadline=None)
-    @given(st.integers(), st.text(), st.text())
-    def test_arbitrary_results_return_bool_or_raise_chitty_error(self, code, stdout, stderr):
-        try:
-            result = git.repository_answer(self.command, self.root, code, stdout, stderr)
-        except ChittyError:
-            return
-        assert type(result) is bool
+COMMAND = ("git", "rev-parse", "--is-inside-work-tree")
+NOT_REPOSITORY = "not a git repository"
 
 
-class TestIsRepository(RepoTestCase):
-    @settings(max_examples=examples(30), deadline=None)
-    @given(
-        depth=st.integers(min_value=1, max_value=4),
-        marker=st.one_of(st.none(), st.integers(min_value=0, max_value=4)),
-        kind=st.sampled_from(("directory", "file", "symlink")),
-    )
-    def test_missing_git_distinguishes_repository_markers(
-        self, depth: int, marker: int | None, kind: str
-    ):
-        with tempfile.TemporaryDirectory() as temporary:
-            base = Path(temporary).resolve()
-            assert not any(os.path.lexists(parent / ".git") for parent in base.parents)
-            directories = [base]
-            for _ in range(depth):
-                child = directories[-1] / "nested"
-                child.mkdir()
-                directories.append(child)
-            if marker is not None:
-                level = min(marker, depth)
-                marker_path = directories[level] / ".git"
-                if kind == "directory":
-                    marker_path.mkdir()
-                elif kind == "file":
-                    marker_path.touch()
-                else:
-                    marker_path.symlink_to(base / "missing-target")
-            empty_path = base / "empty-path"
-            empty_path.mkdir()
-            with mock.patch.dict(os.environ, {"PATH": str(empty_path)}):
-                if marker is None:
-                    assert not git.is_repository(directories[-1])
-                else:
-                    with pytest.raises(ChittyError) as raised:
-                        git.is_repository(directories[-1])
-                    message = str(raised.value)
-                    assert "`git`" in message
-                    assert "PATH" in message
-                    assert str(directories[min(int(marker), depth)] / ".git") in message
+@settings(max_examples=examples(30), deadline=None)
+@given(st.text())
+def test_success_requires_exact_true_output(repo: RepoDirs, stderr):
+    assert git.repository_answer(COMMAND, repo.root, 0, " \ttrue\n", stderr)
+    for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", ""):
+        assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
 
-    def test_invalid_directories_raise_with_or_without_git(self):
-        path = self.tmp / "missing"
-        regular_file = self.tmp / "file"
-        regular_file.touch()
-        empty_path = self.tmp / "empty-path"
+
+@settings(max_examples=examples(30), deadline=None)
+@given(st.text().filter(lambda text: text.strip() != "true"), st.text())
+def test_success_other_output_is_false(repo: RepoDirs, stdout, stderr):
+    assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
+
+
+def assert_error_context(directory, stderr, code, stdout):
+    with pytest.raises(ChittyError) as raised:
+        git.repository_answer(COMMAND, directory, code, stdout, stderr)
+    message = str(raised.value)
+    assert "`git rev-parse --is-inside-work-tree`" in message
+    assert str(directory) in message
+    assert stderr.strip() in message
+
+
+@settings(max_examples=examples(50), deadline=None)
+@given(
+    st.integers(min_value=-64, max_value=255).filter(lambda code: code != 0),
+    st.text(),
+    st.text(),
+    STDOUTS,
+    st.text(),
+)
+def test_phrase_only_classifies_status_128(
+    repo: RepoDirs, code, before, after, stdout, directory_name
+):
+    stderr = before + NOT_REPOSITORY + after
+    directory = repo.root / directory_name
+    if code == 128:
+        assert not git.repository_answer(COMMAND, directory, code, stdout, stderr)
+    else:
+        assert_error_context(directory, stderr, code, stdout)
+
+
+@settings(max_examples=examples(50), deadline=None)
+@given(st.text(), st.text(), STDOUTS, st.text())
+def test_status_128_phrase_always_means_not_a_repository(
+    repo: RepoDirs, before, after, stdout, directory_name
+):
+    stderr = before + NOT_REPOSITORY + after
+    answer = git.repository_answer(COMMAND, repo.root / directory_name, 128, stdout, stderr)
+    assert not answer
+
+
+@settings(max_examples=examples(30), deadline=None)
+@given(
+    st.sampled_from(("Not a git repository", "NOT A GIT REPOSITORY")),
+    STDOUTS,
+    st.text(),
+)
+def test_repository_phrase_is_case_sensitive(repo: RepoDirs, stderr, stdout, directory_name):
+    assert_error_context(repo.root / directory_name, stderr, 128, stdout)
+
+
+@settings(max_examples=examples(100), deadline=None)
+@given(
+    st.integers(min_value=-64, max_value=255).filter(lambda code: code != 0),
+    st.text().filter(lambda text: "not a git repository" not in text),
+    STDOUTS,
+    st.text(),
+)
+def test_other_failures_raise_with_context(repo: RepoDirs, code, stderr, stdout, directory_name):
+    assert_error_context(repo.root / directory_name, stderr, code, stdout)
+
+
+def test_status_128_without_repository_phrase_raises(repo: RepoDirs):
+    assert_error_context(repo.root, "", 128, "true")
+
+
+@settings(max_examples=examples(100), deadline=None)
+@given(st.integers(), st.text(), st.text())
+def test_arbitrary_results_return_bool_or_raise_chitty_error(repo: RepoDirs, code, stdout, stderr):
+    try:
+        result = git.repository_answer(COMMAND, repo.root, code, stdout, stderr)
+    except ChittyError:
+        return
+    assert type(result) is bool
+
+
+@settings(max_examples=examples(30), deadline=None)
+@given(
+    depth=st.integers(min_value=1, max_value=4),
+    marker=st.one_of(st.none(), st.integers(min_value=0, max_value=4)),
+    kind=st.sampled_from(("directory", "file", "symlink")),
+)
+def test_missing_git_distinguishes_repository_markers(
+    repo: RepoDirs, depth: int, marker: int | None, kind: str
+):
+    with tempfile.TemporaryDirectory() as temporary:
+        base = Path(temporary).resolve()
+        assert not any(os.path.lexists(parent / ".git") for parent in base.parents)
+        directories = [base]
+        for _ in range(depth):
+            child = directories[-1] / "nested"
+            child.mkdir()
+            directories.append(child)
+        if marker is not None:
+            level = min(marker, depth)
+            marker_path = directories[level] / ".git"
+            if kind == "directory":
+                marker_path.mkdir()
+            elif kind == "file":
+                marker_path.touch()
+            else:
+                marker_path.symlink_to(base / "missing-target")
+        empty_path = base / "empty-path"
         empty_path.mkdir()
-        for git_path in (os.environ["PATH"], str(empty_path)):
-            with mock.patch.dict(os.environ, {"PATH": git_path}):
-                for invalid in (path, regular_file):
-                    with pytest.raises(ChittyError, match=str(invalid.resolve())):
-                        git.is_repository(invalid)
-
-    def test_repository_detection_without_missing_git(self):
-        self.git_init()
-        nested = self.root / "nested"
-        nested.mkdir()
-        assert git.is_repository(self.root)
-        assert git.is_repository(nested)
-        assert not git.is_repository(self.root / ".git")
-        with tempfile.TemporaryDirectory() as temporary:
-            assert not git.is_repository(Path(temporary))
-
-    def test_invalid_repository_format_raises(self):
-        self.git_init()
-        config = self.root / ".git" / "config"
-        config.write_text(
-            config.read_text().replace(
-                "repositoryformatversion = 0", "repositoryformatversion = 99"
-            )
-        )
-        with pytest.raises(ChittyError, match="found 99"):
-            git.is_repository(self.root)
-
-    def test_not_repository_detection_uses_c_locale(self):
-        fake_bin = self.tmp / "fake-bin"
-        fake_bin.mkdir()
-        fake_git = fake_bin / "git"
-        fake_git.write_text(
-            "#!/bin/sh\n"
-            'if [ "$LC_ALL" = C ]; then\n'
-            '  echo "fatal: not a git repository" >&2\n'
-            "else\n"
-            '  echo "Schwerwiegend: Kein Git-Repository" >&2\n'
-            "fi\n"
-            "exit 128\n"
-        )
-        fake_git.chmod(0o755)
-        with (
-            tempfile.TemporaryDirectory() as temporary,
-            mock.patch.dict(os.environ, {"PATH": str(fake_bin), "LANG": "de_DE.UTF-8"}),
-        ):
-            os.environ.pop("LC_ALL", None)
-            assert not git.is_repository(Path(temporary))
-
-    def git_init(self):
-        subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True)
+        with mock.patch.dict(os.environ, {"PATH": str(empty_path)}):
+            if marker is None:
+                assert not git.is_repository(directories[-1])
+            else:
+                with pytest.raises(ChittyError) as raised:
+                    git.is_repository(directories[-1])
+                message = str(raised.value)
+                assert "`git`" in message
+                assert "PATH" in message
+                assert str(directories[min(int(marker), depth)] / ".git") in message
 
 
-class TestWorktreeForBranch(RepoTestCase):
-    def test_non_repository_surfaces_git_failure(self):
-        with pytest.raises(ChittyError, match="git worktree list"):
-            git.worktree_for_branch(self.root, "task-1")
+def test_invalid_directories_raise_with_or_without_git(repo: RepoDirs):
+    path = repo.tmp / "missing"
+    regular_file = repo.tmp / "file"
+    regular_file.touch()
+    empty_path = repo.tmp / "empty-path"
+    empty_path.mkdir()
+    for git_path in (os.environ["PATH"], str(empty_path)):
+        with mock.patch.dict(os.environ, {"PATH": git_path}):
+            for invalid in (path, regular_file):
+                with pytest.raises(ChittyError, match=str(invalid.resolve())):
+                    git.is_repository(invalid)
 
 
-class TestRebaseOnto(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        self._git("init", "--quiet", "-b", "main")
-        self._git("config", "user.email", "test@example.com")
-        self._git("config", "user.name", "Test")
-        (self.root / "shared.txt").write_text("base\n")
-        self._commit("base")
-        self._git("checkout", "-b", "task-1")
-
-    def _git(self, *args: str) -> str:
-        result = subprocess.run(
-            ["git", *args], cwd=self.root, capture_output=True, text=True, check=True
-        )
-        return result.stdout
-
-    def _commit(self, message: str) -> None:
-        self._git("add", "--all")
-        self._git("commit", "--quiet", "-m", message)
-
-    def test_clean_rebase_returns_empty(self):
-        (self.root / "branch.txt").write_text("branch\n")
-        self._commit("branch change")
-        self._git("checkout", "main")
-        (self.root / "main.txt").write_text("main\n")
-        self._commit("main change")
-        self._git("checkout", "task-1")
-
-        assert git.rebase_onto(self.root, "main") == []
-        assert not git.rebase_in_progress(self.root)
-        assert git.is_ancestor(self.root, "main", "task-1")
-
-    def test_conflicting_rebase_preserves_paths_containing_spaces(self):
-        (self.root / "shared.txt").rename(self.root / "shared file.txt")
-        self._commit("rename shared file")
-        path = self.root / "shared file.txt"
-        path.write_text("branch\n")
-        self._commit("branch change")
-        self._git("checkout", "main")
-        (self.root / "shared file.txt").write_text("main\n")
-        self._commit("main change")
-        self._git("checkout", "task-1")
-
-        assert git.rebase_onto(self.root, "main") == ["shared file.txt"]
-        assert git.rebase_in_progress(self.root)
-        assert self._git("diff", "--name-only", "--diff-filter=U").splitlines() == [
-            "shared file.txt"
-        ]
+def test_repository_detection_without_missing_git(repo: RepoDirs):
+    git_init(repo.root)
+    nested = repo.root / "nested"
+    nested.mkdir()
+    assert git.is_repository(repo.root)
+    assert git.is_repository(nested)
+    assert not git.is_repository(repo.root / ".git")
+    with tempfile.TemporaryDirectory() as temporary:
+        assert not git.is_repository(Path(temporary))
 
 
-class TestBranchTipFiles(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        self.git("init", "--quiet", "-b", "main")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-
-    def git(self, *args: str) -> str:
-        result = subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        )
-        return result.stdout
-
-    def commit(self, message: str) -> str:
-        self.git("add", "--all")
-        self.git("commit", "--quiet", "-m", message)
-        return self.git("rev-parse", "HEAD").strip()
-
-    def test_branch_tips_keep_full_refs_distinct(self):
-        (self.root / "base").write_text("base")
-        self.commit("base")
-        self.git("branch", "origin/task-5")
-        self.git("checkout", "-b", "task-5")
-        (self.root / "different").write_text("different")
-        remote = self.commit("different tip")
-        local = self.git("rev-parse", "refs/heads/origin/task-5").strip()
-        self.git("update-ref", "refs/remotes/origin/task-5", remote)
-        self.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/task-5")
-        tips = git.branch_tips(self.root)
-        assert tips["refs/heads/origin/task-5"] == local
-        assert tips["refs/remotes/origin/task-5"] == remote
-        assert tips["refs/heads/origin/task-5"] != tips["refs/remotes/origin/task-5"]
-        assert "refs/remotes/origin/HEAD" not in tips
-
-    def test_ref_resolution_and_ancestry(self):
-        (self.root / "one").write_text("one")
-        first = self.commit("one")
-        self.git("checkout", "-b", "worker")
-        (self.root / "two").write_text("two")
-        second = self.commit("two")
-        assert git.is_ancestor(self.root, first, second)
-        assert git.is_ancestor(self.root, first, first)
-        assert not git.is_ancestor(self.root, second, first)
-        assert git.ref_commit(self.root, "worker") == second
-        assert git.ref_commit(self.root, "missing") is None
-        self.git("checkout", "--orphan", "unborn")
-        assert git.ref_commit(self.root, "unborn") is None
-        self.git("checkout", "worker")
-        self.git("tag", "-a", "annotated", "-m", "tag")
-        assert git.ref_commit(self.root, "annotated") == second
-        with pytest.raises(ChittyError):
-            git.is_ancestor(self.root, "unknown", second)
-
-    @settings(max_examples=examples(8), deadline=None)
-    @given(
-        st.dictionaries(
-            st.tuples(
-                st.sampled_from(("chitty/tasks", "chitty/tasks/archive")),
-                st.integers(min_value=0, max_value=20),
-            ),
-            st.text(alphabet="abcé", min_size=1, max_size=12),
-            min_size=1,
-            max_size=8,
-        )
+def test_invalid_repository_format_raises(repo: RepoDirs):
+    git_init(repo.root)
+    config = repo.root / ".git" / "config"
+    config.write_text(
+        config.read_text().replace("repositoryformatversion = 0", "repositoryformatversion = 99")
     )
-    def test_files_at_preserves_odd_paths_and_content(self, tree):
-        shutil.rmtree(self.root / ".git", ignore_errors=True)
-        shutil.rmtree(self.root / "chitty", ignore_errors=True)
-        self.git("init", "--quiet", "-b", "main")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        expected = {}
-        for (directory, index), content in tree.items():
-            filename = f'{index}"quote\ttab\nnewline-é[x].md'
-            path = Path(directory) / filename
-            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / path).write_text(content)
-            expected[path] = content
-        self.commit("tickets")
-        entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
-        contents = git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
-        assert {path: contents[object_id, path][1] for path, object_id in entries} == expected
+    with pytest.raises(ChittyError, match="found 99"):
+        git.is_repository(repo.root)
 
-    def test_files_at_rejects_non_utf8(self):
-        path = Path("chitty/tasks/TASK-1.md")
-        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-        (self.root / path).write_bytes(b"\xff")
-        self.commit("invalid utf8")
-        with pytest.raises(ChittyError, match=str(path)):
-            entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
-            git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
 
-    def test_changed_since_split_point(self):
-        path = Path("ticket[x].md")
-        (self.root / path).write_text("base")
-        self.commit("base")
-        self.git("checkout", "-b", "ref")
-        (self.root / path).write_text("changed")
-        self.commit("change")
-        assert git.changed_since_split_point(self.root, "ref", "main", [path])
-        assert not git.changed_since_split_point(self.root, "main", "ref", [path])
-        assert not git.changed_since_split_point(self.root, "invalid", "invalid", [])
-        self.git("checkout", "--orphan", "other")
-        self.git("rm", "-rf", ".")
-        (self.root / "other").write_text("other")
-        self.commit("unrelated")
-        with pytest.raises(ChittyError, match="unrelated histories"):
-            git.changed_since_split_point(self.root, "other", "main", [path])
+def test_not_repository_detection_uses_c_locale(repo: RepoDirs):
+    fake_bin = repo.tmp / "fake-bin"
+    fake_bin.mkdir()
+    fake_git = fake_bin / "git"
+    fake_git.write_text(
+        "#!/bin/sh\n"
+        'if [ "$LC_ALL" = C ]; then\n'
+        '  echo "fatal: not a git repository" >&2\n'
+        "else\n"
+        '  echo "Schwerwiegend: Kein Git-Repository" >&2\n'
+        "fi\n"
+        "exit 128\n"
+    )
+    fake_git.chmod(0o755)
+    with (
+        tempfile.TemporaryDirectory() as temporary,
+        mock.patch.dict(os.environ, {"PATH": str(fake_bin), "LANG": "de_DE.UTF-8"}),
+    ):
+        os.environ.pop("LC_ALL", None)
+        assert not git.is_repository(Path(temporary))
 
-    def test_changed_since_split_literal_path_and_unrelated_history(self):
-        path = Path("ticket[x].md")
-        (self.root / path).write_text("base")
-        self.commit("base")
-        self.git("checkout", "-b", "against")
-        (self.root / path).write_text("against")
-        self.commit("against change")
-        self.git("checkout", "-b", "ref", "main")
-        assert not git.changed_since_split(self.root, "ref", "against", [path])
-        (self.root / path).write_text("ref")
-        self.commit("ref change")
-        assert git.changed_since_split(self.root, "ref", "against", [path])
-        self.git("checkout", "--orphan", "other")
-        self.git("rm", "-rf", ".")
-        (self.root / "other").write_text("other")
-        self.commit("unrelated")
-        with pytest.raises(ChittyError, match="unrelated histories"):
-            git.changed_since_split(self.root, "other", "main", [path])
+
+def git_init(root: Path) -> None:
+    subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+
+
+def test_non_repository_surfaces_git_failure(repo: RepoDirs):
+    with pytest.raises(ChittyError, match="git worktree list"):
+        git.worktree_for_branch(repo.root, "task-1")
+
+
+def run_git(root: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True)
+    return result.stdout
+
+
+def commit(root: Path, message: str) -> str:
+    run_git(root, "add", "--all")
+    run_git(root, "commit", "--quiet", "-m", message)
+    return run_git(root, "rev-parse", "HEAD").strip()
+
+
+def init_main(root: Path) -> None:
+    run_git(root, "init", "--quiet", "-b", "main")
+    run_git(root, "config", "user.email", "test@example.com")
+    run_git(root, "config", "user.name", "Test")
+
+
+@pytest.fixture
+def rebase_root(repo: RepoDirs) -> Path:
+    root = repo.root
+    init_main(root)
+    (root / "shared.txt").write_text("base\n")
+    commit(root, "base")
+    run_git(root, "checkout", "-b", "task-1")
+    return root
+
+
+def test_clean_rebase_returns_empty(rebase_root: Path):
+    root = rebase_root
+    (root / "branch.txt").write_text("branch\n")
+    commit(root, "branch change")
+    run_git(root, "checkout", "main")
+    (root / "main.txt").write_text("main\n")
+    commit(root, "main change")
+    run_git(root, "checkout", "task-1")
+
+    assert git.rebase_onto(root, "main") == []
+    assert not git.rebase_in_progress(root)
+    assert git.is_ancestor(root, "main", "task-1")
+
+
+def test_conflicting_rebase_preserves_paths_containing_spaces(rebase_root: Path):
+    root = rebase_root
+    (root / "shared.txt").rename(root / "shared file.txt")
+    commit(root, "rename shared file")
+    path = root / "shared file.txt"
+    path.write_text("branch\n")
+    commit(root, "branch change")
+    run_git(root, "checkout", "main")
+    (root / "shared file.txt").write_text("main\n")
+    commit(root, "main change")
+    run_git(root, "checkout", "task-1")
+
+    assert git.rebase_onto(root, "main") == ["shared file.txt"]
+    assert git.rebase_in_progress(root)
+    assert run_git(root, "diff", "--name-only", "--diff-filter=U").splitlines() == [
+        "shared file.txt"
+    ]
+
+
+@pytest.fixture
+def tips_root(repo: RepoDirs) -> Path:
+    init_main(repo.root)
+    return repo.root
+
+
+def test_branch_tips_keep_full_refs_distinct(tips_root: Path):
+    root = tips_root
+    (root / "base").write_text("base")
+    commit(root, "base")
+    run_git(root, "branch", "origin/task-5")
+    run_git(root, "checkout", "-b", "task-5")
+    (root / "different").write_text("different")
+    remote = commit(root, "different tip")
+    local = run_git(root, "rev-parse", "refs/heads/origin/task-5").strip()
+    run_git(root, "update-ref", "refs/remotes/origin/task-5", remote)
+    run_git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/task-5")
+    tips = git.branch_tips(root)
+    assert tips["refs/heads/origin/task-5"] == local
+    assert tips["refs/remotes/origin/task-5"] == remote
+    assert tips["refs/heads/origin/task-5"] != tips["refs/remotes/origin/task-5"]
+    assert "refs/remotes/origin/HEAD" not in tips
+
+
+def test_ref_resolution_and_ancestry(tips_root: Path):
+    root = tips_root
+    (root / "one").write_text("one")
+    first = commit(root, "one")
+    run_git(root, "checkout", "-b", "worker")
+    (root / "two").write_text("two")
+    second = commit(root, "two")
+    assert git.is_ancestor(root, first, second)
+    assert git.is_ancestor(root, first, first)
+    assert not git.is_ancestor(root, second, first)
+    assert git.ref_commit(root, "worker") == second
+    assert git.ref_commit(root, "missing") is None
+    run_git(root, "checkout", "--orphan", "unborn")
+    assert git.ref_commit(root, "unborn") is None
+    run_git(root, "checkout", "worker")
+    run_git(root, "tag", "-a", "annotated", "-m", "tag")
+    assert git.ref_commit(root, "annotated") == second
+    with pytest.raises(ChittyError):
+        git.is_ancestor(root, "unknown", second)
+
+
+@settings(max_examples=examples(8), deadline=None)
+@given(
+    st.dictionaries(
+        st.tuples(
+            st.sampled_from(("chitty/tasks", "chitty/tasks/archive")),
+            st.integers(min_value=0, max_value=20),
+        ),
+        st.text(alphabet="abcé", min_size=1, max_size=12),
+        min_size=1,
+        max_size=8,
+    )
+)
+def test_files_at_preserves_odd_paths_and_content(tips_root: Path, tree):
+    root = tips_root
+    shutil.rmtree(root / ".git", ignore_errors=True)
+    shutil.rmtree(root / "chitty", ignore_errors=True)
+    run_git(root, "init", "--quiet", "-b", "main")
+    run_git(root, "config", "user.email", "test@example.com")
+    run_git(root, "config", "user.name", "Test")
+    expected = {}
+    for (directory, index), content in tree.items():
+        filename = f'{index}"quote\ttab\nnewline-é[x].md'
+        path = Path(directory) / filename
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(content)
+        expected[path] = content
+    commit(root, "tickets")
+    entries = git.tree_entries(root, "main", [Path("chitty/tasks")])
+    contents = git.read_blobs(root, [(object_id, path) for path, object_id in entries])
+    assert {path: contents[object_id, path][1] for path, object_id in entries} == expected
+
+
+def test_files_at_rejects_non_utf8(tips_root: Path):
+    root = tips_root
+    path = Path("chitty/tasks/TASK-1.md")
+    (root / path).parent.mkdir(parents=True, exist_ok=True)
+    (root / path).write_bytes(b"\xff")
+    commit(root, "invalid utf8")
+    with pytest.raises(ChittyError, match=str(path)):
+        entries = git.tree_entries(root, "main", [Path("chitty/tasks")])
+        git.read_blobs(root, [(object_id, path) for path, object_id in entries])
+
+
+def test_changed_since_split_point(tips_root: Path):
+    root = tips_root
+    path = Path("ticket[x].md")
+    (root / path).write_text("base")
+    commit(root, "base")
+    run_git(root, "checkout", "-b", "ref")
+    (root / path).write_text("changed")
+    commit(root, "change")
+    assert git.changed_since_split_point(root, "ref", "main", [path])
+    assert not git.changed_since_split_point(root, "main", "ref", [path])
+    assert not git.changed_since_split_point(root, "invalid", "invalid", [])
+    run_git(root, "checkout", "--orphan", "other")
+    run_git(root, "rm", "-rf", ".")
+    (root / "other").write_text("other")
+    commit(root, "unrelated")
+    with pytest.raises(ChittyError, match="unrelated histories"):
+        git.changed_since_split_point(root, "other", "main", [path])
+
+
+def test_changed_since_split_literal_path_and_unrelated_history(tips_root: Path):
+    root = tips_root
+    path = Path("ticket[x].md")
+    (root / path).write_text("base")
+    commit(root, "base")
+    run_git(root, "checkout", "-b", "against")
+    (root / path).write_text("against")
+    commit(root, "against change")
+    run_git(root, "checkout", "-b", "ref", "main")
+    assert not git.changed_since_split(root, "ref", "against", [path])
+    (root / path).write_text("ref")
+    commit(root, "ref change")
+    assert git.changed_since_split(root, "ref", "against", [path])
+    run_git(root, "checkout", "--orphan", "other")
+    run_git(root, "rm", "-rf", ".")
+    (root / "other").write_text("other")
+    commit(root, "unrelated")
+    with pytest.raises(ChittyError, match="unrelated histories"):
+        git.changed_since_split(root, "other", "main", [path])
