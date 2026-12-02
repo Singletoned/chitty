@@ -1,6 +1,6 @@
 ---
 title: Do not start a run on a ticket whose latest version is on another branch
-status: planning
+status: dropped
 labels:
   - epic:TASK-376
 owner: plan-loop
@@ -19,6 +19,13 @@ Suggestion origin: chitty
 
 Planner, 2026-11-19: held, not planned. The ticket-state migration (`TASK-378`, `TASK-385`, `TASK-386`) reads each ticket only from `task-<n>` or `main`; `TASK-386` deletes `git.historical_files`, the cross-branch scan that let `chitty run` see `TASK-319` as `doing` from branch `backlog-93769170`. After that the runner cannot see a ticket on an unconventionally named branch, so this bug should disappear. Re-check once `TASK-386` is done, then archive or plan.
 
+## Summary
+
+The bug this ticket describes can no longer happen, so I recommend archiving it.
+`chitty run` picked up TASK-319 because Chitty used to scan every branch's history and saw it as `doing` on a branch called `backlog-93769170`.
+TASK-386 (done) deleted that scan. Chitty now reads a ticket only from `main` and its own `task-<id>` branch (`Repo._ref_files` in `src/chitty/store.py`).
+The existing test `tests/test_ticket_reads.py::TestTicketReads::test_unrelated_branch_only` already shows that a ticket which exists only on a `feature` branch is not found.
+
 ## History
 
 - 2026-11-19T20:55:19Z sunny-white-dormouse → backlog
@@ -29,3 +36,5 @@ Planner, 2026-11-19: held, not planned. The ticket-state migration (`TASK-378`, 
 - 2026-12-01T16:41:06Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:43:07Z plan-loop: changed owner
 - 2026-12-01T23:43:07Z plan-loop to-plan → planning
+- 2026-12-02T13:56:54Z human: changed summary
+- 2026-12-02T13:56:54Z human planning → dropped
