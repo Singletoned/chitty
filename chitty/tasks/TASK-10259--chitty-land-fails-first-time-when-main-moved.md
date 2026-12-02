@@ -1,0 +1,20 @@
+---
+title: "`chitty land` fails first time when `main` moved"
+status: backlog
+created: 2026-12-02
+---
+
+## Description
+
+Planning TASK-73 on `plan/loop-task-73`: the first `chitty land` printed git's 'Not possible to fast-forward, aborting' hint block and exited; an immediate second `chitty land` with no changes succeeded (it rebased). Expected: `land` rebases onto a moved `main` the first time, or says plainly to rerun. Cost: one confusing failure and a retry.
+
+## Notes
+
+### 2026-12-02T15:48:39Z kind-ebony-gannet
+
+Suggestion origin: chitty
+
+## History
+
+- 2026-12-02T15:48:38Z kind-ebony-gannet → backlog
+- 2026-12-02T15:48:39Z kind-ebony-gannet: changed notes

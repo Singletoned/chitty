@@ -1,0 +1,20 @@
+---
+title: chitty init writes a chitty.toml that crashes taidy
+status: backlog
+created: 2026-12-02
+---
+
+## Description
+
+chitty 0.10.0 init wrote 'review_model = "..." # default for review sessions when the command has no model' into shelfpath's chitty.toml. taidy 0.1.2 (taplo) panics on that inline comment, so 'make check' failed repo-wide and every 'chitty edit -s review' was refused. Fixed in shelfpath by moving the comment onto its own line, matching the 'work_model' comment style one line above. Suggest: have init write all explanatory comments on their own lines (the work_model line already does), and consider running the configured check after init upgrades so a broken check is reported immediately.
+
+## Notes
+
+### 2026-12-02T15:48:27Z kind-ebony-gannet
+
+Suggestion origin: shelfpath
+
+## History
+
+- 2026-12-02T15:48:26Z kind-ebony-gannet → backlog
+- 2026-12-02T15:48:27Z kind-ebony-gannet: changed notes
