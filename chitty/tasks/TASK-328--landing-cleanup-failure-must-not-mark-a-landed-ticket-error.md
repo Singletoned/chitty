@@ -30,6 +30,10 @@ No property test: each case is a single Git subprocess failing at a fixed point,
 - [ ] New test `tests/test_review_merge.py::TestReviewMerge::test_cleanup_failure_after_landing_keeps_ticket_done` (fails today because the ticket goes to `error`), in the style of `test_landing_failure_records_error_on_branch_without_advancing_main`. The reviewer sets the ticket to `done`, and the landing check writes `stray.txt` at the worktree root. `chitty run --mode review` exits 0 and its last stdout line is `TASK-1: review → done`. The ticket file on both `main` and `task-1` says `status: done` and has no `Runner error` note.
 - [ ] Rewrite `tests/test_landing.py::TestLanding::test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed`: drop the `remove_worktree` patch and use a real `stray.txt` written by the landing check. The first `_land` call returns `True`. After `stray.txt` is deleted, `chitty run` removes the worktree and branch and prints `removed merged branch task-1` to stderr. Regression tests: `tests/test_run_removes_merged_branches.py::TestRunRemovesMergedBranches`, `tests/test_landing.py::TestLanding::test_failed_landing_check_keeps_main_unchanged`.
 
+## Plan
+
+Add real-repository regression tests for cleanup failures and retry, verify they fail before the fix, then catch post-landing Git cleanup errors and report the remaining resources without changing ticket status. Run formatting and checks, commit, and hand off for review.
+
 ## History
 
 - 2026-11-13T23:28:01Z mellow-umber-lapwing → backlog
@@ -48,3 +52,4 @@ No property test: each case is a single Git subprocess failing at a fixed point,
 - 2026-12-02T11:09:17Z human: changed owner
 - 2026-12-02T11:09:17Z human to-approve → todo
 - 2026-12-02T12:54:40Z lively-teal-heron todo → doing
+- 2026-12-02T12:57:03Z lively-teal-heron: wrote the plan
