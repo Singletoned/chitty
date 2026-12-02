@@ -81,7 +81,7 @@ class ReleaseVersionTest(unittest.TestCase):
             pair
             for pair in tickets
             if "blocks-release" in pair[1].frontmatter.labels
-            and pair[1].frontmatter.status != "done"
+            and pair[1].frontmatter.status not in {"done", "dropped"}
             and "archive" not in pair[0].parts
         ]
         minors = [
