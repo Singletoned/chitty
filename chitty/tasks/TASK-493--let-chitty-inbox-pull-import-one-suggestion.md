@@ -26,6 +26,10 @@ Out of scope: short prefixes of the ID (agents copy the full ID from the listing
 - [ ] `tests/test_cli.py::TestInbox::test_inbox_pull_with_ids` passes: with two waiting suggestions, the `pulled` lines of `chitty inbox --pull --id <first ID>` equal exactly `["pulled TASK-1"]` and `chitty inbox` still lists the second; `chitty inbox --id <second ID>` without `--pull` exits 2; `chitty inbox --pull` then imports the second.
 - [ ] `tests/test_mcp.py::TestMcp::test_inbox_pull_with_ids` passes: `inbox(pull=True, ids=[<ID>])` imports only that suggestion, and `inbox(ids=[<ID>])` without `pull=True` raises `ToolError`.
 
+## Plan
+
+Validate and deduplicate requested IDs before importing, claim selected suggestions atomically with rollback on missing IDs, and expose selection through CLI and MCP. Add property and frontend tests, update callers and help, then run formatting and checks.
+
 ## History
 
 - 2026-11-21T07:57:56Z nimble-umber-gannet → backlog
@@ -44,3 +48,4 @@ Out of scope: short prefixes of the ID (agents copy the full ID from the listing
 - 2026-12-02T11:10:32Z human: changed owner
 - 2026-12-02T11:10:32Z human to-approve → todo
 - 2026-12-02T14:40:26Z lively-dusky-vole todo → doing
+- 2026-12-02T14:43:02Z lively-dusky-vole: wrote the plan
