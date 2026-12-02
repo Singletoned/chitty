@@ -29,6 +29,12 @@ No property test: this is runner behaviour around external agent processes with 
 
 Add a failing runner test for a no-commit work stall, then route that stall through existing agent-start failure handling. Update runner documentation and verify the requested regressions and full checks.
 
+## Notes
+
+### 2026-12-02T13:14:37Z friendly-hazel-lapwing
+
+Before the fix, the new no-commit stall test failed: the run exited 0 and moved the ticket to error instead of exiting 1.
+
 ## History
 
 - 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
@@ -50,3 +56,4 @@ Add a failing runner test for a no-commit work stall, then route that stall thro
 - 2026-12-02T11:11:15Z human to-approve → todo
 - 2026-12-02T13:11:47Z friendly-hazel-lapwing todo → doing
 - 2026-12-02T13:14:06Z friendly-hazel-lapwing: wrote the plan
+- 2026-12-02T13:14:37Z friendly-hazel-lapwing: changed notes
