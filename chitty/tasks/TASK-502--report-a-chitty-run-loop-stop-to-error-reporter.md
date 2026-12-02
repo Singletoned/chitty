@@ -1,6 +1,6 @@
 ---
 title: Report a `chitty run --loop` stop to `error_reporter`
-status: doing
+status: review
 labels:
   - epic:TASK-10153
 created: 2026-11-21
@@ -66,3 +66,4 @@ Loop stops now report their exit code and forwarded arguments; Ctrl-C remains un
 - 2026-12-02T16:53:10Z upbeat-umber-zander: wrote the plan
 - 2026-12-02T16:53:37Z upbeat-umber-zander: changed notes
 - 2026-12-02T16:57:02Z upbeat-umber-zander: changed summary
+- 2026-12-02T16:59:18Z upbeat-umber-zander doing → review
