@@ -1,6 +1,6 @@
 ---
 title: Squash bookkeeping commits when `chitty run` lands a ticket
-status: todo
+status: doing
 labels:
   - epic:TASK-10154
 depends_on:
@@ -46,3 +46,4 @@ Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping
 - 2026-12-02T14:40:49Z plan-loop: changed description
 - 2026-12-02T15:12:16Z human: changed owner
 - 2026-12-02T15:12:16Z human to-approve → todo
+- 2026-12-02T19:50:34Z lively-ebony-dormouse todo → doing
