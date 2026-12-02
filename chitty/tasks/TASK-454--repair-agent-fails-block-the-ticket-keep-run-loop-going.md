@@ -1,9 +1,8 @@
 ---
 title: "Repair agent fails: block the ticket, keep `run --loop` going"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10149
-owner: plan-loop
 created: 2026-11-19
 ---
 
@@ -46,3 +45,5 @@ Out of scope: why the agent could not set the status (TASK-492), the repair prom
 - 2026-12-01T23:47:52Z plan-loop: changed acceptance criteria
 - 2026-12-01T23:47:57Z plan-loop cold-read → planning
 - 2026-12-01T23:47:58Z plan-loop planning → to-approve
+- 2026-12-02T11:20:16Z human: changed owner
+- 2026-12-02T11:20:16Z human to-approve → todo
