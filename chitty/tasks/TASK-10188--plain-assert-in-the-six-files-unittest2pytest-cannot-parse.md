@@ -25,6 +25,10 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1`; every 
 - [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests; test $? -eq 1` succeeds (no unittest assertions are left), and `pyproject.toml` selects `PT009` and `PT027`.
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Plan
+
+Record the collection baseline (1593 tests), convert the six files using automated Ruff fixes where possible and manual edits for the remainder, enable PT009 and PT027, then format, verify collection and run make check.
+
 ## History
 
 - 2026-12-02T11:53:39Z plan-loop → planning
@@ -37,3 +41,4 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1`; every 
 - 2026-12-02T14:21:52Z plan-loop: changed dependencies, description
 - 2026-12-02T14:23:41Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T16:13:39Z brisk-hazel-adder todo → doing
+- 2026-12-02T16:16:18Z brisk-hazel-adder: wrote the plan
