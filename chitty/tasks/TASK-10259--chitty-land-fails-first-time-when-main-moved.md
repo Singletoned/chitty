@@ -3,6 +3,7 @@ title: "`chitty land` fails first time when `main` moved"
 status: to-plan
 labels:
   - bug
+  - epic:TASK-10154
 created: 2026-12-02
 ---
 
@@ -22,3 +23,4 @@ Suggestion origin: chitty
 - 2026-12-02T15:48:39Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:15Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:54Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T18:10:45Z kind-ebony-gannet: changed labels

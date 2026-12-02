@@ -1,6 +1,6 @@
 ---
 title: Branch-change warning lists branches that only carry main's copy
-status: backlog
+status: dropped
 labels:
   - bug
   - epic:TASK-376
@@ -17,9 +17,15 @@ Editing TASK-685 in its own worktree (.worktrees/task-685, branch task-685, newe
 
 Suggestion origin: chitty
 
+## Summary
+
+Folded into TASK-376 as an edge case (see the note there).
+
 ## History
 
 - 2026-12-02T15:48:36Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:36Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:01Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:07:04Z kind-ebony-gannet: changed labels
+- 2026-12-02T18:10:26Z kind-ebony-gannet: changed summary
+- 2026-12-02T18:10:26Z kind-ebony-gannet backlog → dropped

@@ -1,6 +1,6 @@
 ---
 title: cold-reader agent assumes .venv in plan worktrees
-status: to-plan
+status: dropped
 labels:
   - bug
 created: 2026-12-02
@@ -16,9 +16,15 @@ The `cold-reader` agent (`.claude/agents/cold-reader.md`) ran `.venv/bin/chitty 
 
 Suggestion origin: chitty
 
+## Summary
+
+Merged into TASK-10069 (cold reads in plan worktrees).
+
 ## History
 
 - 2026-12-02T15:48:29Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:29Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:48Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:41Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T18:10:34Z kind-ebony-gannet: changed summary
+- 2026-12-02T18:10:34Z kind-ebony-gannet to-plan → dropped
