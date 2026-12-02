@@ -12,7 +12,7 @@ from mcp_types import CallToolResult
 from chitty.mcp import Status, create_server
 from chitty.model import STATUSES
 from chitty.store import repository_guide
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
 def call(name: str, **arguments: Any) -> Any:
@@ -23,316 +23,339 @@ def call(name: str, **arguments: Any) -> Any:
     return content.get("result", content)
 
 
-class TestMcp(CliTestCase):
-    def test_inbox_lists_named_project_and_refuses_pull_with_project(self):
-        call("suggest", project="external", title="Waiting", create=True)
-        os.chdir(self.tmp)
-        assert call("inbox", project="external")[0]["title"] == "Waiting"
-        with pytest.raises(ToolError, match="pull cannot be combined with project"):
-            call("inbox", project="external", pull=True)
+def test_inbox_lists_named_project_and_refuses_pull_with_project(
+    cli: CliRepo, monkeypatch: pytest.MonkeyPatch
+):
+    call("suggest", project="external", title="Waiting", create=True)
+    monkeypatch.chdir(cli.tmp)
+    assert call("inbox", project="external")[0]["title"] == "Waiting"
+    with pytest.raises(ToolError, match="pull cannot be combined with project"):
+        call("inbox", project="external", pull=True)
 
-    def test_inbox_pull_with_ids(self):
-        self.run_cli("init")
-        first = call("suggest", project=self.root.name, title="First").split("  ")[0]
-        second = call("suggest", project=self.root.name, title="Second").split("  ")[0]
+
+def test_inbox_pull_with_ids(cli: CliRepo):
+    cli.run("init")
+    first = call("suggest", project=cli.root.name, title="First").split("  ")[0]
+    second = call("suggest", project=cli.root.name, title="Second").split("  ")[0]
+    with pytest.raises(ToolError):
+        call("inbox", ids=[second])
+    assert call("inbox", pull=True, ids=[first]) == ["TASK-1"]
+    assert [item["id"] for item in call("inbox")] == [second]
+
+
+def test_suggest_withdraw(cli: CliRepo):
+    cli.run("init")
+    sent = call("suggest", project=cli.root.name, title="Waiting")
+    ident, path = sent.split("  ")
+    assert call("inbox")[0]["id"] == ident
+    for kwargs in (
+        {"title": ""},
+        {"description": ""},
+        {"task": ""},
+        {"create": True},
+        {"observation": True},
+    ):
         with pytest.raises(ToolError):
-            call("inbox", ids=[second])
-        assert call("inbox", pull=True, ids=[first]) == ["TASK-1"]
-        assert [item["id"] for item in call("inbox")] == [second]
+            call("suggest", project=cli.root.name, withdraw=ident, **kwargs)
+    assert call("suggest", project=cli.root.name, withdraw=ident) == f"withdrew {ident} {path}"
+    with pytest.raises(ToolError):
+        call("suggest", project=cli.root.name)
 
-    def test_suggest_withdraw(self):
-        self.run_cli("init")
-        sent = call("suggest", project=self.root.name, title="Waiting")
-        ident, path = sent.split("  ")
-        assert call("inbox")[0]["id"] == ident
-        for kwargs in (
-            {"title": ""},
-            {"description": ""},
-            {"task": ""},
-            {"create": True},
-            {"observation": True},
-        ):
-            with pytest.raises(ToolError):
-                call("suggest", project=self.root.name, withdraw=ident, **kwargs)
-        assert call("suggest", project=self.root.name, withdraw=ident) == f"withdrew {ident} {path}"
-        with pytest.raises(ToolError):
-            call("suggest", project=self.root.name)
 
-    def test_parent_removed_from_tool_schemas(self):
-        tools = asyncio.run(create_server(Path.cwd()).list_tools())
-        for tool in tools:
-            if tool.name in {"add", "edit", "list"}:
-                with self.subTest(tool=tool.name):
-                    assert "parent" not in tool.input_schema["properties"]
+def test_parent_removed_from_tool_schemas(cli: CliRepo, subtests: pytest.Subtests):
+    tools = asyncio.run(create_server(Path.cwd()).list_tools())
+    for tool in tools:
+        if tool.name in {"add", "edit", "list"}:
+            with subtests.test(tool=tool.name):
+                assert "parent" not in tool.input_schema["properties"]
 
-    def test_status_literal_matches_model(self):
-        assert get_args(Status) == STATUSES
 
-    def test_edit_dropped_with_summary(self):
-        call("add", title="Task", description="x")
-        edited = call("edit", id="1", status="dropped", summary="Superseded")
-        assert edited["status"] == "dropped"
-        assert edited["summary"] == "Superseded"
-        assert "status: dropped" in (self.root / "chitty/tasks/TASK-1--task.md").read_text()
+def test_status_literal_matches_model(cli: CliRepo):
+    assert get_args(Status) == STATUSES
 
-    def test_edit_dropped_requires_summary_without_writing(self):
-        call("add", title="Task", description="x")
-        path = self.root / "chitty/tasks/TASK-1--task.md"
-        before = path.read_bytes()
-        with pytest.raises(ToolError, match="dropping TASK-1 needs a --summary saying why"):
-            call("edit", id="1", status="dropped")
-        assert path.read_bytes() == before
 
-    def test_list_dropped(self):
-        call("add", title="Task", description="x")
-        call("edit", id="1", status="dropped", summary="Superseded")
-        dropped = call("list", status=["dropped"])
-        cli_dropped = self.json("list", "-s", "dropped")
-        for task in cli_dropped:
-            assert task.pop("changed_on") == []
-        assert dropped == cli_dropped
-        assert [task["id"] for task in dropped] == ["TASK-1"]
-        assert call("list") == []
+def test_edit_dropped_with_summary(cli: CliRepo):
+    call("add", title="Task", description="x")
+    edited = call("edit", id="1", status="dropped", summary="Superseded")
+    assert edited["status"] == "dropped"
+    assert edited["summary"] == "Superseded"
+    assert "status: dropped" in (cli.root / "chitty/tasks/TASK-1--task.md").read_text()
 
-    def test_add_dropped_is_rejected_without_creating_file(self):
-        before = set((self.root / "chitty").rglob("*.md"))
-        with pytest.raises(
-            ToolError, match="create the ticket, then drop it with chitty edit -s dropped --summary"
-        ):
-            call("add", title="Task", description="x", status="dropped")
-        assert set((self.root / "chitty").rglob("*.md")) == before
 
-    def test_plain_add_in_a_linked_worktree_uses_default_context(self):
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text() + '\n[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
-        )
-        git = ["git", "-C", str(self.root)]
-        for command in (
-            ["init", "--quiet", "-b", "main"],
-            ["config", "user.email", "test@example.com"],
-            ["config", "user.name", "Test"],
-            ["add", "--all"],
-            ["commit", "--quiet", "-m", "setup"],
-        ):
-            subprocess.run([*git, *command], check=True)
-        worktree = self.tmp / "worktree"
-        subprocess.run(
-            [*git, "worktree", "add", "--quiet", "-b", "worker", str(worktree)], check=True
-        )
-        self.addCleanup(
-            subprocess.run,
-            [*git, "worktree", "remove", "--force", str(worktree)],
-            check=True,
-        )
-        os.chdir(worktree)
+def test_edit_dropped_requires_summary_without_writing(cli: CliRepo):
+    call("add", title="Task", description="x")
+    path = cli.root / "chitty/tasks/TASK-1--task.md"
+    before = path.read_bytes()
+    with pytest.raises(ToolError, match="dropping TASK-1 needs a --summary saying why"):
+        call("edit", id="1", status="dropped")
+    assert path.read_bytes() == before
 
-        with mock.patch("chitty.store._provisional_draw", return_value=0):
-            task = call("add", title="Idea", description="Description.")
 
-        assert task["id"] == "TASK-AAAAAA"
-        assert task["provisional"]
+def test_list_dropped(cli: CliRepo):
+    call("add", title="Task", description="x")
+    call("edit", id="1", status="dropped", summary="Superseded")
+    dropped = call("list", status=["dropped"])
+    cli_dropped = cli.json("list", "-s", "dropped")
+    for task in cli_dropped:
+        assert task.pop("changed_on") == []
+    assert dropped == cli_dropped
+    assert [task["id"] for task in dropped] == ["TASK-1"]
+    assert call("list") == []
 
-    def test_tools_mirror_the_cli(self):
-        tools = asyncio.run(create_server(Path.cwd()).list_tools())
-        assert sorted(t.name for t in tools) == sorted(
-            [
-                "add",
-                "suggest",
-                "whoami",
-                "inbox",
-                "list",
-                "next",
-                "show",
-                "edit",
-                "note",
-                "fix",
-                "move",
-                "renumber",
-                "archive",
-                "check",
-                "path",
-            ]
-        )
 
-    def test_whoami_matches_the_cli(self):
-        os.environ["PI_SESSION_ID"] = "session-123"
-        assert call("whoami") == self.run_cli("whoami").stdout.strip()
+def test_add_dropped_is_rejected_without_creating_file(cli: CliRepo):
+    before = set((cli.root / "chitty").rglob("*.md"))
+    with pytest.raises(
+        ToolError, match="create the ticket, then drop it with chitty edit -s dropped --summary"
+    ):
+        call("add", title="Task", description="x", status="dropped")
+    assert set((cli.root / "chitty").rglob("*.md")) == before
 
-    def test_inbox_without_a_project_name_is_actionable(self):
-        self.run_cli("init")
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace(f'project = "{self.root.name}"\n', ""))
 
-        with pytest.raises(ToolError, match="this repository has no project name"):
-            call("inbox")
+def test_plain_add_in_a_linked_worktree_uses_default_context(
+    cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text() + '\n[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
+    )
+    git = ["git", "-C", str(cli.root)]
+    for command in (
+        ["init", "--quiet", "-b", "main"],
+        ["config", "user.email", "test@example.com"],
+        ["config", "user.name", "Test"],
+        ["add", "--all"],
+        ["commit", "--quiet", "-m", "setup"],
+    ):
+        subprocess.run([*git, *command], check=True)
+    worktree = cli.tmp / "worktree"
+    subprocess.run([*git, "worktree", "add", "--quiet", "-b", "worker", str(worktree)], check=True)
+    request.addfinalizer(
+        lambda: subprocess.run([*git, "worktree", "remove", "--force", str(worktree)], check=True)
+    )
+    monkeypatch.chdir(worktree)
 
-    def test_check_and_fix_include_problem_severity(self):
-        call("add", title="Warning", description="static/photos/*.jpg")
+    with mock.patch("chitty.store._provisional_draw", return_value=0):
+        task = call("add", title="Idea", description="Description.")
 
-        assert call("check") == self.json("check")
-        assert call("fix") == self.json("fix")
+    assert task["id"] == "TASK-AAAAAA"
+    assert task["provisional"]
 
-    def test_add_difficulty(self):
-        call("add", title="Difficulty", description="x", difficulty="medium")
-        path = self.root / "chitty/tasks/TASK-1--difficulty.md"
-        assert "difficulty: medium" in path.read_text()
 
-    def test_edit_unsets_difficulty(self):
-        call("add", title="Difficulty", description="x")
-        path = self.root / "chitty/tasks/TASK-1--difficulty.md"
-        path.write_text(
-            path.read_text().replace("status: todo", "status: todo\ndifficulty: medium")
-        )
-        call("edit", id="1", difficulty="")
-        assert "difficulty:" not in path.read_text()
-
-    def test_edit_rejects_invalid_difficulty_without_writing(self):
-        call("add", title="Difficulty", description="x")
-        path = self.root / "chitty/tasks/TASK-1--difficulty.md"
-        before = path.read_bytes()
-        with pytest.raises(ToolError, match="difficulty"):
-            call("edit", id="1", difficulty="hard")
-        assert path.read_bytes() == before
-
-    def test_edit_replaces_text_in_description(self):
-        call("add", title="Description", description="Keep this phrase; retain that phrase.")
-        edited = call(
+def test_tools_mirror_the_cli(cli: CliRepo):
+    tools = asyncio.run(create_server(Path.cwd()).list_tools())
+    assert sorted(t.name for t in tools) == sorted(
+        [
+            "add",
+            "suggest",
+            "whoami",
+            "inbox",
+            "list",
+            "next",
+            "show",
             "edit",
-            id="1",
-            replace_in_description=[("this phrase", "that phrase"), ("retain", "preserve")],
-        )
-        assert edited["description"] == "Keep that phrase; preserve that phrase."
-        assert edited["history"].count("changed description") == 1
-
-    def test_edit_replaces_notes(self):
-        call("add", title="Notes", description="x", note=["First", "Second"])
-        edited = call("edit", id="1", set_notes="Only this")
-        assert edited["notes"] == "Only this"
-        assert "replaced notes" in edited["history"]
-
-    def test_edit_replaces_criterion_in_place_and_unticks_it(self):
-        call("add", title="Criteria", description="x", ac=["One", "Two", "Three"])
-        call("edit", id="1", check=[2])
-
-        edited = call("edit", id="1", set_ac=[(2, "Reworded")])
-
-        assert [(c["checked"], c["text"]) for c in edited["acceptance_criteria"]] == [
-            (False, "One"),
-            (False, "Reworded"),
-            (False, "Three"),
+            "note",
+            "fix",
+            "move",
+            "renumber",
+            "archive",
+            "check",
+            "path",
         ]
+    )
 
-    def test_same_json_as_cli(self):
-        added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
-        shown = self.json("show", "1")
-        shown.pop("running")
-        assert shown.pop("dependency_marker") is None
-        assert shown.pop("changed_on") == []
-        assert added == shown
-        edited = call("edit", id="1", status="doing", check=[1], plan="Do it.", note="Started.")
-        assert "todo → doing" in edited["history"]
-        assert "ticked acceptance criteria" in edited["history"]
-        shown = self.json("show", "1")
-        shown.pop("running")
-        assert call("show", id="TASK-1") == {**shown, "running": None}
-        call("note", id="1", text="Started.")
-        noted = self.json("show", "1")
-        noted.pop("running")
-        assert call("show", id="1") == {**noted, "running": None}
-        cli_list = self.json("list", "-s", "doing")
-        for task in cli_list:
-            assert task.pop("changed_on") == []
-        assert call("list", status=["doing"]) == cli_list
-        assert call("path", id="1") == self.json("path", "1")
-        assert call("check") == []
-        assert call("move", id="1", context="human")["id"] == "HUMAN-1"
-        assert call("archive", id="HUMAN-1")["archived"]
 
-    def test_archives_every_done_task_without_an_id(self):
-        call("add", title="Done", description="x")
-        call("add", title="Human done", description="x", context="human")
-        call("edit", id="1", status="review")
-        os.environ["CHITTY_ACTOR"] = "reviewer"
+def test_whoami_matches_the_cli(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("PI_SESSION_ID", "session-123")
+    assert call("whoami") == cli.run("whoami").stdout.strip()
+
+
+def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
+    cli.run("init")
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace(f'project = "{cli.root.name}"\n', ""))
+
+    with pytest.raises(ToolError, match="this repository has no project name"):
+        call("inbox")
+
+
+def test_check_and_fix_include_problem_severity(cli: CliRepo):
+    call("add", title="Warning", description="static/photos/*.jpg")
+
+    assert call("check") == cli.json("check")
+    assert call("fix") == cli.json("fix")
+
+
+def test_add_difficulty(cli: CliRepo):
+    call("add", title="Difficulty", description="x", difficulty="medium")
+    path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
+    assert "difficulty: medium" in path.read_text()
+
+
+def test_edit_unsets_difficulty(cli: CliRepo):
+    call("add", title="Difficulty", description="x")
+    path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
+    path.write_text(path.read_text().replace("status: todo", "status: todo\ndifficulty: medium"))
+    call("edit", id="1", difficulty="")
+    assert "difficulty:" not in path.read_text()
+
+
+def test_edit_rejects_invalid_difficulty_without_writing(cli: CliRepo):
+    call("add", title="Difficulty", description="x")
+    path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
+    before = path.read_bytes()
+    with pytest.raises(ToolError, match="difficulty"):
+        call("edit", id="1", difficulty="hard")
+    assert path.read_bytes() == before
+
+
+def test_edit_replaces_text_in_description(cli: CliRepo):
+    call("add", title="Description", description="Keep this phrase; retain that phrase.")
+    edited = call(
+        "edit",
+        id="1",
+        replace_in_description=[("this phrase", "that phrase"), ("retain", "preserve")],
+    )
+    assert edited["description"] == "Keep that phrase; preserve that phrase."
+    assert edited["history"].count("changed description") == 1
+
+
+def test_edit_replaces_notes(cli: CliRepo):
+    call("add", title="Notes", description="x", note=["First", "Second"])
+    edited = call("edit", id="1", set_notes="Only this")
+    assert edited["notes"] == "Only this"
+    assert "replaced notes" in edited["history"]
+
+
+def test_edit_replaces_criterion_in_place_and_unticks_it(cli: CliRepo):
+    call("add", title="Criteria", description="x", ac=["One", "Two", "Three"])
+    call("edit", id="1", check=[2])
+
+    edited = call("edit", id="1", set_ac=[(2, "Reworded")])
+
+    assert [(c["checked"], c["text"]) for c in edited["acceptance_criteria"]] == [
+        (False, "One"),
+        (False, "Reworded"),
+        (False, "Three"),
+    ]
+
+
+def test_same_json_as_cli(cli: CliRepo):
+    added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
+    shown = cli.json("show", "1")
+    shown.pop("running")
+    assert shown.pop("dependency_marker") is None
+    assert shown.pop("changed_on") == []
+    assert added == shown
+    edited = call("edit", id="1", status="doing", check=[1], plan="Do it.", note="Started.")
+    assert "todo → doing" in edited["history"]
+    assert "ticked acceptance criteria" in edited["history"]
+    shown = cli.json("show", "1")
+    shown.pop("running")
+    assert call("show", id="TASK-1") == {**shown, "running": None}
+    call("note", id="1", text="Started.")
+    noted = cli.json("show", "1")
+    noted.pop("running")
+    assert call("show", id="1") == {**noted, "running": None}
+    cli_list = cli.json("list", "-s", "doing")
+    for task in cli_list:
+        assert task.pop("changed_on") == []
+    assert call("list", status=["doing"]) == cli_list
+    assert call("path", id="1") == cli.json("path", "1")
+    assert call("check") == []
+    assert call("move", id="1", context="human")["id"] == "HUMAN-1"
+    assert call("archive", id="HUMAN-1")["archived"]
+
+
+def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    call("add", title="Done", description="x")
+    call("add", title="Human done", description="x", context="human")
+    call("edit", id="1", status="review")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    call("edit", id="1", status="done", note="Reviewed: ready.")
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    call("edit", id="HUMAN-1", status="review")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    call("edit", id="HUMAN-1", status="done", note="Reviewed: ready.")
+
+    archived = call("archive")
+
+    assert [task["id"] for task in archived] == ["TASK-1", "HUMAN-1"]
+
+
+def test_adds_backlog_without_a_description(cli: CliRepo):
+    with pytest.raises(ToolError, match="requires -s review first"):
+        call("add", title="Done immediately", description="x", status="done")
+    task = call("add", title="Explore sync", status="backlog")
+
+    assert task["status"] == "backlog"
+    assert task["description"] == "This ticket needs refining."
+
+
+def test_review_verdict_is_required_and_complete(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    call("add", title="Review", description="x", ac=["One"])
+    call("edit", id="1", status="review")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    before = call("show", id="1")
+    with pytest.raises(ToolError, match="missing 1"):
         call("edit", id="1", status="done", note="Reviewed: ready.")
-        os.environ["CHITTY_ACTOR"] = "test-agent"
-        call("edit", id="HUMAN-1", status="review")
-        os.environ["CHITTY_ACTOR"] = "reviewer"
-        call("edit", id="HUMAN-1", status="done", note="Reviewed: ready.")
+    assert call("show", id="1") == before
+    completed = call("edit", id="1", status="done", note="Reviewed: ready.\n1: pass - complete")
+    assert completed["status"] == "done"
 
-        archived = call("archive")
 
-        assert [task["id"] for task in archived] == ["TASK-1", "HUMAN-1"]
+def test_errors_reach_the_client(cli: CliRepo):
+    with pytest.raises(ToolError, match="no task TASK-9"):
+        call("show", id="9")
+    with pytest.raises(ToolError, match="nothing to change"):
+        call("edit", id="9")
+    call("add", title="Review", description="x")
+    call("edit", id="1", status="review")
+    with pytest.raises(ToolError, match="review → doing requires --note"):
+        call("edit", id="1", status="doing")
 
-    def test_adds_backlog_without_a_description(self):
-        with pytest.raises(ToolError, match="requires -s review first"):
-            call("add", title="Done immediately", description="x", status="done")
-        task = call("add", title="Explore sync", status="backlog")
 
-        assert task["status"] == "backlog"
-        assert task["description"] == "This ticket needs refining."
+def test_cross_branch_write_error_matches_the_cli(cli: CliRepo):
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=cli.root, check=True, capture_output=True)
 
-    def test_review_verdict_is_required_and_complete(self):
-        call("add", title="Review", description="x", ac=["One"])
-        call("edit", id="1", status="review")
-        os.environ["CHITTY_ACTOR"] = "reviewer"
-        before = call("show", id="1")
-        with pytest.raises(ToolError, match="missing 1"):
-            call("edit", id="1", status="done", note="Reviewed: ready.")
-        assert call("show", id="1") == before
-        completed = call("edit", id="1", status="done", note="Reviewed: ready.\n1: pass - complete")
-        assert completed["status"] == "done"
+    commit_seconds = 0
 
-    def test_errors_reach_the_client(self):
-        with pytest.raises(ToolError, match="no task TASK-9"):
-            call("show", id="9")
-        with pytest.raises(ToolError, match="nothing to change"):
-            call("edit", id="9")
-        call("add", title="Review", description="x")
-        call("edit", id="1", status="review")
-        with pytest.raises(ToolError, match="review → doing requires --note"):
-            call("edit", id="1", status="doing")
+    def commit(message: str) -> None:
+        nonlocal commit_seconds
+        commit_seconds += 1
+        environment = {
+            **os.environ,
+            "GIT_AUTHOR_DATE": f"2026-10-23T00:00:{commit_seconds:02}+00:00",
+            "GIT_COMMITTER_DATE": f"2026-10-23T00:00:{commit_seconds:02}+00:00",
+        }
+        git("add", "--all")
+        subprocess.run(
+            ["git", "commit", "--quiet", "-m", message],
+            cwd=cli.root,
+            check=True,
+            capture_output=True,
+            env=environment,
+        )
 
-    def test_cross_branch_write_error_matches_the_cli(self):
-        def git(*args: str) -> None:
-            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+    git("init", "--quiet")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    git("branch", "-M", "main")
+    call("add", title="Task", description="x")
+    commit("main task")
+    git("checkout", "--quiet", "-b", "task-1")
+    path = cli.root / "chitty/tasks/TASK-1--task.md"
+    path.write_text(path.read_text().replace("status: todo", "status: doing"))
+    commit("claim task")
+    git("checkout", "--quiet", "main")
 
-        commit_seconds = 0
+    with pytest.raises(ToolError, match="task-1"):
+        call("note", id="1", text="Blocked.")
 
-        def commit(message: str) -> None:
-            nonlocal commit_seconds
-            commit_seconds += 1
-            environment = {
-                **os.environ,
-                "GIT_AUTHOR_DATE": f"2026-10-23T00:00:{commit_seconds:02}+00:00",
-                "GIT_COMMITTER_DATE": f"2026-10-23T00:00:{commit_seconds:02}+00:00",
-            }
-            git("add", "--all")
-            subprocess.run(
-                ["git", "commit", "--quiet", "-m", message],
-                cwd=self.root,
-                check=True,
-                capture_output=True,
-                env=environment,
-            )
 
-        git("init", "--quiet")
-        git("config", "user.email", "test@example.com")
-        git("config", "user.name", "Test")
-        git("branch", "-M", "main")
-        call("add", title="Task", description="x")
-        commit("main task")
-        git("checkout", "--quiet", "-b", "task-1")
-        path = self.root / "chitty/tasks/TASK-1--task.md"
-        path.write_text(path.read_text().replace("status: todo", "status: doing"))
-        commit("claim task")
-        git("checkout", "--quiet", "main")
-
-        with pytest.raises(ToolError, match="task-1"):
-            call("note", id="1", text="Blocked.")
-
-    def test_guide_resource(self):
-        server = create_server(Path.cwd())
-        contents = asyncio.run(server.read_resource("chitty://guide"))
-        assert [c.content for c in contents] == [repository_guide(Path.cwd())]  # type: ignore[union-attr]
-        assert server.instructions == repository_guide(Path.cwd())
+def test_guide_resource(cli: CliRepo):
+    server = create_server(Path.cwd())
+    contents = asyncio.run(server.read_resource("chitty://guide"))
+    assert [c.content for c in contents] == [repository_guide(Path.cwd())]  # type: ignore[union-attr]
+    assert server.instructions == repository_guide(Path.cwd())

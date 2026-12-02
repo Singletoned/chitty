@@ -1,18 +1,18 @@
 from unittest.mock import patch
 
 from chitty.cli import _columns, _list_width
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestListTerminalWidth(CliTestCase):
-    def test_list_width(self):
-        assert _list_width(100, None) == 100
-        assert _list_width(100, 60) == 60
-        assert _list_width(100, 200) == 100
+def test_list_width(cli: CliRepo):
+    assert _list_width(100, None) == 100
+    assert _list_width(100, 60) == 60
+    assert _list_width(100, 200) == 100
 
-    def test_list_fits_terminal(self):
-        self.run_cli("add", "x" * 90, "-d", "x")
-        with patch("chitty.cli._terminal_columns", return_value=60, create=True):
-            line = self.run_cli("list").stdout.splitlines()[0]
-        assert _columns(line) <= 60
-        assert line.endswith("…")
+
+def test_list_fits_terminal(cli: CliRepo):
+    cli.run("add", "x" * 90, "-d", "x")
+    with patch("chitty.cli._terminal_columns", return_value=60, create=True):
+        line = cli.run("list").stdout.splitlines()[0]
+    assert _columns(line) <= 60
+    assert line.endswith("…")

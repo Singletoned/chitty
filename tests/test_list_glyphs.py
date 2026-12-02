@@ -17,7 +17,7 @@ from chitty.selection import (
     HUMAN_GLYPH,
     RUNNING_GLYPH,
 )
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
 def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
@@ -64,32 +64,32 @@ def test_label_summary(labels):
     assert label_summary(labels) == expected
 
 
-class TestListAlignment(CliTestCase):
-    def test_list_shows_label_glyphs(self):
-        labels = ["bug", "epic:TASK-1", "epic:TASK-2", "cli"]
-        args = [arg for label in labels for arg in ("-l", label)]
-        self.run_cli("add", "Labelled ticket", "-d", "x", *args)
-        with patch("chitty.cli._terminal_columns", return_value=80):
-            line = self.run_cli("list").stdout.splitlines()[0]
-        assert line.endswith("🐞🧩 [cli]")
-        items = json.loads(self.run_cli("list", "--json").stdout)
-        assert Counter(items[0]["labels"]) == Counter(labels)
+def test_list_shows_label_glyphs(cli: CliRepo):
+    labels = ["bug", "epic:TASK-1", "epic:TASK-2", "cli"]
+    args = [arg for label in labels for arg in ("-l", label)]
+    cli.run("add", "Labelled ticket", "-d", "x", *args)
+    with patch("chitty.cli._terminal_columns", return_value=80):
+        line = cli.run("list").stdout.splitlines()[0]
+    assert line.endswith("🐞🧩 [cli]")
+    items = json.loads(cli.run("list", "--json").stdout)
+    assert Counter(items[0]["labels"]) == Counter(labels)
 
-    @staticmethod
-    def terminal_width(text):
-        width = 0
-        for char in text:
-            if char == "\ufe0f" or unicodedata.combining(char):
-                continue
-            width += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
-        return width
 
-    def test_priority_and_unset_titles_align(self):
-        self.run_cli("add", "High title", "-d", "x", "-p", "high")
-        self.run_cli("add", "Unset title", "-d", "x")
-        lines = self.run_cli("list").stdout.splitlines()
-        offsets = [
-            self.terminal_width(line[: line.index(title)])
-            for line, title in zip(lines, ("High title", "Unset title"))
-        ]
-        assert offsets[0] == offsets[1]
+def terminal_width(text):
+    width = 0
+    for char in text:
+        if char == "\ufe0f" or unicodedata.combining(char):
+            continue
+        width += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+    return width
+
+
+def test_priority_and_unset_titles_align(cli: CliRepo):
+    cli.run("add", "High title", "-d", "x", "-p", "high")
+    cli.run("add", "Unset title", "-d", "x")
+    lines = cli.run("list").stdout.splitlines()
+    offsets = [
+        terminal_width(line[: line.index(title)])
+        for line, title in zip(lines, ("High title", "Unset title"))
+    ]
+    assert offsets[0] == offsets[1]
