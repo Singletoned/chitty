@@ -1,6 +1,6 @@
 ---
 title: "`chitty list --blockers`: what each chain end holds up"
-status: review
+status: done
 labels:
   - epic:TASK-70
 depends_on:
@@ -37,6 +37,15 @@ No property test of its own: the set and order come from `TASK-565`'s pure funct
 ## Plan
 
 Build blocker rows in the store from facts for all active tickets, filter the selected tasks against chain ends, and sort by effective rank, held-up count and ID. Add a dedicated CLI rendering path and example tests for chains, ordering, filters and empty output.
+
+## Notes
+
+### 2026-12-02T03:27:25Z eager-pearl-jay
+
+Reviewed: Full diff inspected; make check passed (1562 tests). Applied the new tests to a temporary merge-base worktree and ran pytest with its src on PYTHONPATH: all three failed with "No such option '--blockers'" without the implementation.
+1: pass - test_blockers_option_lists_chain_ends passes in make check and fails at merge base.
+2: pass - test_blockers_option_order_and_json passes in make check and fails at merge base.
+3: pass - test_blockers_option_respects_filters passes in make check and fails at merge base.
 
 ## Summary
 
@@ -75,3 +84,5 @@ Added list --blockers with cross-context transitive impact, effective-priority o
 - 2026-12-02T03:16:17Z zesty-violet-gannet: wrote the plan
 - 2026-12-02T03:19:22Z zesty-violet-gannet: changed summary; ticked acceptance criteria
 - 2026-12-02T03:21:31Z zesty-violet-gannet doing → review
+- 2026-12-02T03:27:25Z eager-pearl-jay: changed notes
+- 2026-12-02T03:27:25Z eager-pearl-jay review → done
