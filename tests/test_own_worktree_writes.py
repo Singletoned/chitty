@@ -3,7 +3,7 @@ import subprocess
 
 from chitty import ids
 from chitty.model import parse
-from chitty.store import ChittyError, Repo, StoredTask, branch_change_warning
+from chitty.store import ChittyError, Edit, Repo, StoredTask, branch_change_warning
 from tests.test_cli import CliTestCase
 
 
@@ -58,6 +58,42 @@ class TestOwnWorktreeWrites(CliTestCase):
         shown = self.run_cli("show", "TASK-6")
         self.assertIn("Description.", shown.output)
         self.assertNotIn("Main change.", shown.output)
+
+    def test_stale_write_after_branch_retitle_keeps_one_file(self):
+        os.chdir(self.worktree)
+        self.run_cli("edit", "TASK-6", "--title", "New title here")
+        Repo.open(self.root).edit(
+            ids.TaskId("TASK", 6),
+            Edit(status="error", note="x", skip_verdicts=True, skip_current_version=True),
+        )
+        self.assertEqual(
+            [path.name for path in (self.root / "chitty/tasks").glob("TASK-6--*.md")],
+            ["TASK-6--new-title-here.md"],
+        )
+        self.assertEqual(self.git(self.root, "status", "--porcelain"), "")
+        os.chdir(self.root)
+        self.assertNotIn("used by more than one file", self.run_cli("check").output)
+
+    def test_stale_title_edit_after_branch_retitle_keeps_one_file(self):
+        os.chdir(self.worktree)
+        self.run_cli("edit", "TASK-6", "--title", "New title here")
+        Repo.open(self.root).edit(
+            ids.TaskId("TASK", 6), Edit(title="Third name", skip_current_version=True)
+        )
+        self.assertEqual(
+            [path.name for path in (self.root / "chitty/tasks").glob("TASK-6--*.md")],
+            ["TASK-6--third-name.md"],
+        )
+        self.assertEqual(self.git(self.root, "status", "--porcelain"), "")
+
+    def test_stale_noop_after_branch_retitle_commits_branch_content(self):
+        os.chdir(self.worktree)
+        self.run_cli("edit", "TASK-6", "--title", "New title here")
+        Repo.open(self.root).edit(ids.TaskId("TASK", 6), Edit(skip_current_version=True))
+        path = self.root / "chitty/tasks/TASK-6--new-title-here.md"
+        self.assertEqual([p.name for p in path.parent.glob("TASK-6--*.md")], [path.name])
+        self.assertEqual(parse(path.read_text()).frontmatter.title, "New title here")
+        self.assertEqual(self.git(self.root, "status", "--porcelain"), "")
 
     def test_guard_allows_unchanged_main(self):
         Repo.open(self.worktree)._require_current_version(self.stored(self.worktree, "main"))
