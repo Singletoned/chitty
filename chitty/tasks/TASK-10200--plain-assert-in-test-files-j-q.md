@@ -31,6 +31,10 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[j-q]*.py' -g '!test_next.py' -g '!test_property_inbox.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Plan
+
+Record the collection baseline, run the requested converter and formatter, restore the problematic property test and excluded files, then fix remaining conversions and type errors. Verify assertion search, collection count and make check before committing and handing off.
+
 ## History
 
 - 2026-12-02T14:21:45Z plan-loop → cold-read
@@ -40,3 +44,4 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - 2026-12-02T15:09:38Z human: changed owner
 - 2026-12-02T15:09:38Z human to-approve → todo
 - 2026-12-02T15:56:16Z eager-khaki-quail todo → doing
+- 2026-12-02T15:58:50Z eager-khaki-quail: wrote the plan
