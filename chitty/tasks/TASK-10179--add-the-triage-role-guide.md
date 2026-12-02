@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: review
+status: doing
 labels:
   - untestable
   - epic:TASK-10153
@@ -27,6 +27,24 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 
 Add a concise triage role guide and register it as runner-only; verify guide serving and workflow restrictions with the existing role tests, then run the project checks.
 
+## Notes
+
+### 2026-12-02T02:23:46Z intrepid-ebony-lapwing
+
+Review failed (work): The untestable guide can be shorter without losing requirements. Replace its body with:
+
+The following errors come from the project's error sources; several may share a cause.
+
+- For each cause, search `chitty list --all --search`. Note an existing ticket instead of creating one.
+- For a small bug with a clear fix, use `chitty add -l bug` for a `todo` ticket with a regression-test criterion.
+- For anything large or needing a person's decision, create a `backlog` ticket.
+- Do not change code; change only tickets through `chitty`.
+- If the error text explains how to mark errors handled, do so after saving tickets.
+
+1: fail - Shorten the guide as above; all requested instructions remain.
+2: pass - `chitty guide triage` prints the guide; `ROLE_NAMES` includes triage and `TICKETS_ROLE_NAMES` does not.
+3: pass - The complete diff changes no other guide; `make check` passed (1559 tests, 873 subtests).
+
 ## Summary
 
 Added a concise runner-only triage guide and registered the role. Existing workflow tests cover role serving and tickets-only rejection; make check passed.
@@ -41,3 +59,5 @@ Added a concise runner-only triage guide and registered the role. Existing workf
 - 2026-12-02T02:13:48Z nimble-quartz-crane: wrote the plan
 - 2026-12-02T02:16:12Z nimble-quartz-crane: changed summary
 - 2026-12-02T02:18:14Z nimble-quartz-crane doing → review
+- 2026-12-02T02:23:46Z intrepid-ebony-lapwing: changed notes
+- 2026-12-02T02:23:46Z intrepid-ebony-lapwing review → doing
