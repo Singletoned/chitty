@@ -481,14 +481,17 @@ class TestUpgradeWorkflow(RepoTestCase):
         expected_top = (
             original_top.replace(
                 'default_context = "tasks"\n',
+                'prefix = "TASK"\ndefault_context = "tasks"\n',
+            )
+            .replace(
+                'default_context = "tasks"\n',
                 f'default_context = "tasks"\nproject = "{self.root.name}"\n',
-            ).replace('check = "true"', '\ncheck = "true"')
+            )
+            .replace('check = "true"', '\ncheck = "true"')
             + 'archive = "move"\n\n'
         )
         self.assertEqual(result.split("[", 1)[0], expected_top)
         self.assertNotIn("[agent_commands]", result)
-        self.assertIn("review = false", result)
-        self.assertIn("[contexts.backlog]", result)
         self.invoke("init")
         self.assertEqual(config.read_text(), result)
 

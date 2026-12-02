@@ -1,9 +1,7 @@
 import os
 import subprocess
-import tomllib
 from unittest import mock
 
-from chitty.config import CHITTY_VERSION
 from tests.test_cli import CliTestCase
 
 BACKLOG = '\n[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
@@ -120,81 +118,3 @@ class TestRandomIds(CliTestCase):
         )
         dependent = self.json("show", "TASK-1")
         self.assertEqual(dependent["depends_on"], ["TASK-2"])
-
-
-class TestInitAddsBacklogContext(CliTestCase):
-    def test_keeps_unknown_configuration_keys(self):
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace("agent_command =", "colour = true\nagent_command =")
-        )
-
-        self.run_cli("init")
-
-        self.assertIn("colour = true", config.read_text())
-
-    def test_adds_the_table_after_the_last_context(self):
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text() + '\n[agent_commands]\nother = "x {mode} {id}"\n')
-
-        self.run_cli("init")
-
-        text = config.read_text()
-        backlog = tomllib.loads(text)["contexts"]["backlog"]
-        self.assertEqual(backlog, {"prefix": "BACKLOG", "random_ids": True})
-        self.assertIn(
-            'review = false\n\n[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
-            "\n[agent_commands]\n",
-            text,
-        )
-        self.assertTrue((self.root / "chitty/backlog").is_dir())
-        self.assertEqual(self.run_cli("init").stdout, "already up to date\n")
-
-    def test_adds_the_table_to_pyproject_before_a_later_table(self):
-        (self.root / "chitty.toml").unlink()
-        pyproject = self.root / "pyproject.toml"
-        pyproject.write_text(
-            "[tool.chitty]\nformat = 1\ndefault_context = 'tasks'\nautocommit = false\n"
-            f"chitty_version = '{CHITTY_VERSION}'\n"
-            "\n[tool.chitty.contexts.tasks]\nprefix = 'TASK'\n[tool.other]\nvalue = true\n"
-        )
-
-        self.run_cli("init")
-
-        text = pyproject.read_text()
-        data = tomllib.loads(text)
-        self.assertEqual(
-            data["tool"]["chitty"]["contexts"]["backlog"], {"prefix": "BACKLOG", "random_ids": True}
-        )
-        self.assertEqual(data["tool"]["other"], {"value": True})
-        self.assertIn(
-            "prefix = 'TASK'\n\n[tool.chitty.contexts.backlog]\n"
-            'prefix = "BACKLOG"\nrandom_ids = true\n\n[tool.other]\n',
-            text,
-        )
-
-    def test_leaves_a_repository_that_already_has_one_alone(self):
-        cases = {
-            "backlog context": '\n[contexts.backlog]\nprefix = "IDEA"\n',
-            "BACKLOG prefix": '\n[contexts.ideas]\nprefix = "BACKLOG"\n',
-        }
-        config = self.root / "chitty.toml"
-        original = config.read_text()
-        for name, table in cases.items():
-            with self.subTest(name):
-                config.write_text(original + table)
-                self.run_cli("init")
-                self.assertNotIn("random_ids", config.read_text())
-
-    def test_skips_contexts_written_as_dotted_keys(self):
-        config = self.root / "chitty.toml"
-        text = config.read_text()
-        start = text.index("[contexts.tasks]")
-        config.write_text(
-            text[:start] + 'contexts.tasks.prefix = "TASK"\ncontexts.human.prefix = "HUMAN"\n'
-        )
-        os.chdir(self.root)
-
-        self.run_cli("init")
-
-        self.assertNotIn("backlog", tomllib.loads(config.read_text())["contexts"])

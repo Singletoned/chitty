@@ -123,10 +123,10 @@ class TestRunModelDefaults(CliTestCase):
 
     def test_initial_template_places_models_before_tables(self):
         self.assertLess(
-            INITIAL_CONFIG.index("# work_model ="), INITIAL_CONFIG.index("[contexts.tasks]")
+            INITIAL_CONFIG.index("# work_model ="), INITIAL_CONFIG.index("[agent_commands]")
         )
         self.assertLess(
-            INITIAL_CONFIG.index("# review_model ="), INITIAL_CONFIG.index("[contexts.tasks]")
+            INITIAL_CONFIG.index("# review_model ="), INITIAL_CONFIG.index("[agent_commands]")
         )
         self.assertLess(
             INITIAL_CONFIG.index("# review_model ="), INITIAL_CONFIG.index("# rebase_model =")

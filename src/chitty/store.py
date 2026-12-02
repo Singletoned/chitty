@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import ValidationError
 
 from chitty import commands, formatter, git, ids, locks
 from chitty.actor import actor
@@ -2359,46 +2358,6 @@ def _random_number() -> int:
     return RANDOM_ID_MIN + secrets.randbelow(RANDOM_ID_MAX - RANDOM_ID_MIN + 1)
 
 
-def _add_missing_backlog_context(text: str, config: RepoConfig, pyproject: bool) -> str:
-    """Add the generated `backlog` context after the last context table."""
-    if "backlog" in config.contexts or any(
-        context.prefix == "BACKLOG" for context in config.contexts.values()
-    ):
-        return text
-    prefix = "tool.chitty." if pyproject else ""
-    headers = list(re.finditer(rf"(?m)^\[{re.escape(prefix)}contexts\.[^\]]+\]\s*$", text))
-    if not headers:
-        # Contexts written as dotted keys or inline tables have no header to follow.
-        return text
-    last = headers[-1]
-    following = re.search(r"(?m)^\[", text[last.end() :])
-    position = last.end() + following.start() if following else len(text)
-    table = f'[{prefix}contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
-    rest = text[position:]
-    updated = text[:position].rstrip("\n") + "\n\n" + table + ("\n" + rest if rest else "")
-    data = tomllib.loads(updated)
-    settings = data["tool"]["chitty"] if pyproject else data
-    try:
-        RepoConfig.model_validate(settings)
-    except ValidationError:
-        return text
-    return updated
-
-
-def _add_missing_human_review(text: str, config: RepoConfig, pyproject: bool) -> str:
-    """Set the generated human context's review policy without changing explicit settings."""
-    human = config.contexts.get("human")
-    if human is None or human.review is not None:
-        return text
-    header = r"\[tool\.chitty\.contexts\.human\]" if pyproject else r"\[contexts\.human\]"
-    match = re.search(rf"(?m)^{header}\s*$", text)
-    if match is None:
-        return text
-    following = re.search(r"(?m)^\[", text[match.end() :])
-    position = match.end() + following.start() if following else len(text)
-    return text[:position] + "\nreview = false\n" + text[position:]
-
-
 def standard_layout(text: str, pyproject: bool) -> str:
     """Order top-level settings without changing entries or surrounding tables."""
     if pyproject:
@@ -2471,6 +2430,14 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
     """Apply the existing configuration upgrades without touching the repository."""
     data = tomllib.loads(text)
     settings = data["tool"]["chitty"] if pyproject else data
+    if "prefix" not in settings:
+        context = config.contexts[config.default_context]
+        _, position = _chitty_section(text, pyproject)
+        separator = "\n" if position and text[position - 1] != "\n" else ""
+        additions = f"prefix = {json.dumps(context.prefix)}\n"
+        if context.old_prefixes:
+            additions += f"old_prefixes = {json.dumps(context.old_prefixes)}\n"
+        text = text[:position] + separator + additions + text[position:]
     updated = _add_missing_settings(text, settings, pyproject, project, workflow=config.workflow)
     recorded_version = settings.get("chitty_version")
     if recorded_version != CHITTY_VERSION:
@@ -2479,8 +2446,6 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
         )
     if config.workflow == "runner":
         updated = _add_missing_agent_commands_table(updated, settings, pyproject)
-    updated = _add_missing_human_review(updated, config, pyproject)
-    updated = _add_missing_backlog_context(updated, config, pyproject)
     start, end = _chitty_section(updated, pyproject)
     section = re.sub(
         r'''(?m)^([ \t]*chitty_version[ \t]*=[ \t]*)["'][^"']*["'](?=[ \t]*(?:#.*)?$)''',
