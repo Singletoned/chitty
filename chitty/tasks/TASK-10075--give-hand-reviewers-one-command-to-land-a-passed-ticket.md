@@ -3,6 +3,7 @@ title: Give hand reviewers one command to land a passed ticket
 status: to-plan
 labels:
   - epic:TASK-10148
+  - epic:TASK-10260
 created: 2026-11-27
 ---
 
@@ -27,3 +28,4 @@ Suggestion origin: chitty
 - 2026-11-30T20:30:18Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:03Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:23Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T17:14:28Z kind-ebony-gannet: changed labels

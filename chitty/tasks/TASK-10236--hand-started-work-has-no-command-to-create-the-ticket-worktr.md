@@ -1,6 +1,8 @@
 ---
 title: Hand-started work has no command to create the ticket worktree
 status: to-plan
+labels:
+  - epic:TASK-10260
 created: 2026-12-02
 ---
 
@@ -19,3 +21,4 @@ Suggestion origin: tiro
 - 2026-12-02T15:48:27Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:28Z kind-ebony-gannet: changed notes
 - 2026-12-02T17:14:06Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T17:14:23Z kind-ebony-gannet: changed labels
