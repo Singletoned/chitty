@@ -28,6 +28,10 @@ No property test: one fixed code path; `loop_step` is already property-tested in
 - [ ] New `tests/test_run_loop.py::TestRunLoop::test_stop_reports_once`: with `chitty.run.report_error` and `chitty.run.Path.is_file` (returning `True`) patched, `chitty.run.subprocess.run` returning exit codes 0, `NO_NEXT_TICKET_EXIT`, then 2, and `chitty.run.time.sleep` patched, `run_loop(Repo.open(self.root), ("--mode", "work"))` returns 2 and `report_error` is called exactly once, with message `chitty run --loop stopped: exit 2` and a context whose `phase` is `loop`, `exit_code` is 2 and `arguments` is `["--mode", "work"]`.
 - [ ] Regression tests: every test in `tests/test_run_loop.py::TestRunLoop` (including `test_loop_runs_agent_then_waits_for_idle_work`, where Ctrl-C during the wait exits 130), `tests/test_next.py::TestNext::test_run_loop_forwards_every_mode`, and every test in `tests/test_run_error_reporter.py::TestRunErrorReporter` pass.
 
+## Plan
+
+Add the requested stop-report regression test and verify it fails, then pass the repository into the loop, report non-idle stops, update callers and documentation, and run formatting and checks.
+
 ## History
 
 - 2026-11-21T07:58:07Z nimble-umber-gannet → backlog
@@ -49,3 +53,4 @@ No property test: one fixed code path; `loop_step` is already property-tested in
 - 2026-12-02T13:56:08Z human: changed owner
 - 2026-12-02T13:56:08Z human to-approve → todo
 - 2026-12-02T16:50:43Z upbeat-umber-zander todo → doing
+- 2026-12-02T16:53:10Z upbeat-umber-zander: wrote the plan
