@@ -2,12 +2,12 @@ import os
 import shutil
 from datetime import date
 
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 import chitty.check as check_module
 from chitty.check import check, errors
-from chitty.model import STATUSES, parse
+from chitty.model import SECTION_ORDER, STATUSES, parse
 from chitty.store import Repo
 from tests import examples
 from tests.support import RepoTestCase
@@ -72,6 +72,55 @@ class TestTicketSizeWarnings(RepoTestCase):
                 if p.path == path and "cold reads;" in p.message
             ]
             assert bool(warnings) == (not retitled)
+
+    @settings(max_examples=examples(100), deadline=None)
+    @given(
+        status=st.sampled_from(STATUSES),
+        description_size=st.sampled_from([1, 9900, 10000, 20000, 21000]),
+        notes_size=st.sampled_from([0, 9900, 10000, 20000, 21000]),
+        character=st.sampled_from(["a", "é"]),
+    )
+    @example(status="todo", description_size=10000, notes_size=10000, character="a")
+    def test_file_size_warning(self, status, description_size, notes_size, character):
+        os.environ["CHITTY_ACTOR"] = "test-agent"
+        for directory in (self.root / "chitty").glob("*"):
+            if directory.is_dir():
+                shutil.rmtree(directory)
+            else:
+                directory.unlink()
+        repo = Repo.open(self.root)
+        context = repo.context("tasks")
+        path = repo.add(
+            context,
+            "Ticket",
+            character * description_size,
+            [],
+            {"status": "review" if status in {"done", "dropped"} else status},
+            date(2026, 1, 1),
+        ).task.path
+        task = parse(path.read_text()).with_field("status", status)
+        if notes_size:
+            task = task.with_section("Notes", character * notes_size)
+        path.write_text(task.render())
+        task = parse(path.read_text())
+        sizes = {name: len((task.section(name) or "").encode("utf-8")) for name in SECTION_ORDER}
+        largest = max(SECTION_ORDER, key=sizes.__getitem__)
+        size = path.stat().st_size
+        warnings = [
+            p
+            for p in check(repo, repo.contexts(), [])
+            if p.path == path and "ticket file is" in p.message
+        ]
+        expected = (
+            status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and size > 20_000
+        )
+        assert len(warnings) == int(expected)
+        if expected:
+            assert warnings[0].severity == "warning"
+            assert warnings[0].message == (
+                f"ticket file is {size} bytes; trim it below 20000 "
+                f"(largest section: {largest}, {sizes[largest]} bytes)"
+            )
 
     @settings(max_examples=examples(100), deadline=None)
     @given(

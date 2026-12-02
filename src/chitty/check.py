@@ -16,6 +16,7 @@ from chitty.model import (
     HISTORY_ACTION_SEPARATOR,
     HISTORY_EVENT_RE,
     HISTORY_LINE_RE,
+    SECTION_ORDER,
     SectionName,
     Task,
     parse,
@@ -55,6 +56,7 @@ MARKDOWN_FIELDS: tuple[SectionName, ...] = ("Description", "Plan", "Notes", "Sum
 DELIMITERS = "*_"
 MAX_CRITERIA = 5
 MAX_SPEC_WORDS = 500
+MAX_TICKET_BYTES = 20_000
 MAX_TODO_NOTES_WORDS = 200
 MAX_COLD_READS = 2
 
@@ -303,6 +305,19 @@ def check(
                             path, f"specification has {spec_words} words; simplify or split "
                             f"tickets above {MAX_SPEC_WORDS} words", "warning"
                         ))
+                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}:
+                        size = path.stat().st_size
+                        if size > MAX_TICKET_BYTES:
+                            section_sizes = {
+                                name: len((task.section(name) or "").encode("utf-8"))
+                                for name in SECTION_ORDER
+                            }
+                            largest = max(SECTION_ORDER, key=section_sizes.__getitem__)
+                            problems.append(Problem(
+                                path, f"ticket file is {size} bytes; trim it below {MAX_TICKET_BYTES} "
+                                f"(largest section: {largest}, {section_sizes[largest]} bytes)",
+                                "warning",
+                            ))
                     notes_words = len((task.section("Notes") or "").split())
                     if status in {"to-approve", "todo"} and notes_words > MAX_TODO_NOTES_WORDS:
                         problems.append(Problem(
