@@ -1,6 +1,6 @@
 ---
 title: Pytest functions for plain `TestCase` tests, files `a`–`p`
-status: planning
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -18,14 +18,32 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 
 ## Acceptance Criteria
 
-- [ ] `! rg -n '^class \w+\((unittest\.)?TestCase\)' tests -g 'test_[a-p]*.py'` succeeds (no matches).
-- [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+- [x] `! rg -n '^class \w+\((unittest\.)?TestCase\)' tests -g 'test_[a-p]*.py'` succeeds (no matches).
+- [x] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+
+## Plan
+
+Mechanical conversion, file by file, in four parallel batches over disjoint files (`a`–`f`, `g`–`l`, `m`–`p` without `test_property_*`, `test_property_*`). Classes become module-level `test_*` functions; `self.assert*` becomes plain `assert` or `pytest.raises`; `setUp`/`addCleanup` become local fixtures (`tmp_path`, `monkeypatch`, yield fixtures); `self.subTest` becomes the `subtests` fixture; `TemporaryDirectory` becomes `tmp_path` where it is per-test. Keep each fixture in its own file unless several files need it. Commit per batch. Baseline: whole suite 1500 collected; the 49 files 273 collected.
 
 ## Notes
 
-### 2026-12-02T19:49:24Z tidy-hazel-urchin
+### 2026-12-02T21:40:24Z zesty-jade-newt
 
-This is too large for one safe work/review session: 66 direct TestCase classes across 49 files (5,680 lines including other content), with independent repository setup, subtests, and Hypothesis properties. For comparison, TASK-498 converted 11 related files in 1,412 lines. Split by independent file families into approximately 5–6 tickets: actor/config/edit; formatting/git/guides; IDs/import/model/priority; and two or more property-test groups, keeping shared setup families together. Each ticket should preserve its own collection count and run make check; the final ticket can verify the original no-matches criterion. Baseline before any changes: `uv run pytest --collect-only -q tests | tail -1` reported 1485 tests collected. No code was changed.
+Baseline: `uv run pytest --collect-only -q tests | tail -1` gives 1500 tests collected; the 49 files in scope give 273. Decided: the earlier split request -> do it in one session as four batches of mechanical rewrites, because the human asked for the conversion to be implemented rather than split again.
+
+### 2026-12-02T21:47:28Z zesty-jade-newt
+
+Collection after: `uv run pytest --collect-only -q tests | tail -1` gives 1500 tests collected, same as the baseline; the 49 files give 273, same as before. `make check test`: 1500 passed, 837 subtests passed. Decided: `self.subTest` inside a Hypothesis test -> plain loop, not `subtests`, because a failure caught by `subtests` never reaches Hypothesis (`test_field_round_trips` in `tests/test_property_provisional.py`); no other `@given` test takes `subtests`.
+
+### 2026-12-02T22:32:46Z mellow-fawn-quail
+
+Reviewed: Conversion preserves the tests and their intent; the Hypothesis loop choice is sensible.
+1: pass - `! rg -n '^class \w+\((unittest\.)?TestCase\)' tests -g 'test_[a-p]*.py'` exits 0.
+2: pass - `make check` passes; `uv run pytest --collect-only -q tests | tail -1` reports 1500 tests, matching the recorded baseline. `make test` reports 1500 passed and 837 subtests passed.
+
+## Summary
+
+Converted every class inheriting `TestCase` directly in `tests/test_[a-p]*.py` (49 files) to module-level pytest functions, one commit per batch of files. Classes on `RepoTestCase`, `CliTestCase` and other bases stay for later tickets in `epic:pytest-style`. `setUp`/`addCleanup` became local fixtures (`root` in `test_git_saved_work.py` and `test_mutate.py`, `runner` in `test_guide_setup.py`); `self.subTest` became `subtests`; per-test temp dirs became `tmp_path` or `tmp_path_factory`. `tests/conftest.py` and `tests/support.py` are unchanged. Counts unchanged: 1500 in the suite, 273 in these files.
 
 ## History
 
@@ -43,3 +61,10 @@ This is too large for one safe work/review session: 66 direct TestCase classes a
 - 2026-12-02T19:49:24Z tidy-hazel-urchin: changed owner, notes
 - 2026-12-02T19:49:24Z tidy-hazel-urchin doing → to-plan
 - 2026-12-02T21:37:57Z zesty-jade-newt to-plan → planning
+- 2026-12-02T21:40:22Z zesty-jade-newt: replaced notes; wrote the plan
+- 2026-12-02T21:40:22Z zesty-jade-newt planning → doing
+- 2026-12-02T21:40:24Z zesty-jade-newt: changed notes
+- 2026-12-02T21:47:28Z zesty-jade-newt: changed notes, summary; ticked acceptance criteria
+- 2026-12-02T21:47:28Z zesty-jade-newt doing → review
+- 2026-12-02T22:32:46Z mellow-fawn-quail: changed notes
+- 2026-12-02T22:32:46Z mellow-fawn-quail review → done
