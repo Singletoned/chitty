@@ -1,9 +1,8 @@
 ---
 title: Show `due` in `chitty list` and filter with `--due-before`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-619
-owner: plan-loop
 created: 2026-11-23
 ---
 
@@ -44,3 +43,5 @@ Out of scope: `chitty next` preferring overdue tickets, `--blockers` output, set
 - 2026-12-02T14:52:48Z plan-loop: changed acceptance criteria
 - 2026-12-02T14:52:48Z plan-loop cold-read → planning
 - 2026-12-02T14:52:51Z plan-loop planning → to-approve
+- 2026-12-02T22:49:17Z human: changed owner
+- 2026-12-02T22:49:17Z human to-approve → todo
