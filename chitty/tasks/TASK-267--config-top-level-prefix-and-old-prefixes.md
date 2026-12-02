@@ -1,6 +1,6 @@
 ---
 title: "Config: top-level `prefix` and `old_prefixes`"
-status: doing
+status: review
 labels:
   - epic:TASK-262
   - needs-minor
@@ -64,3 +64,4 @@ Added top-level prefix and old_prefixes resolution, preserving legacy contexts a
 - 2026-12-02T00:35:45Z plucky-maroon-dormouse todo → doing
 - 2026-12-02T00:38:00Z plucky-maroon-dormouse: wrote the plan
 - 2026-12-02T00:43:20Z plucky-maroon-dormouse: changed notes, summary; ticked acceptance criteria
+- 2026-12-02T00:45:24Z plucky-maroon-dormouse doing → review
