@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
-from collections.abc import Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from pathlib import Path
 from unittest import mock
 
@@ -82,6 +82,17 @@ def ticket_file(
         f"\n## Description\n\n{text}\n"
     )
     return path
+
+
+def duplicate_test_runs(items: Iterable[tuple[str, Hashable]]) -> list[list[str]]:
+    """Group node IDs that share a key, for every key seen more than once.
+
+    Groups keep input order and are ordered by their key's first appearance.
+    """
+    groups: dict[Hashable, list[str]] = {}
+    for node_id, key in items:
+        groups.setdefault(key, []).append(node_id)
+    return [node_ids for node_ids in groups.values() if len(node_ids) > 1]
 
 
 class RepoTestCase(unittest.TestCase):
