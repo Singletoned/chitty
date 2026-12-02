@@ -27,6 +27,16 @@ Out of scope: warnings for `doing`, `review` or done tickets; trimming or rewrit
 
 Add a property test covering file size, status, UTF-8 section sizes and ties; verify it fails first. Add the warning alongside existing size checks, then format, run checks and hand off.
 
+## Notes
+
+### 2026-12-02T16:41:20Z zesty-yellow-vole
+
+The new property test failed before the implementation: a 20000-byte UTF-8 Notes section in a to-plan ticket produced no file-size warning. It passes with the change; make check passed.
+
+## Summary
+
+Added the 20000-byte planning-ticket warning, reporting the largest UTF-8 section with stable tie ordering. Property tests cover statuses, section sizes, Unicode and ties; make check passed.
+
 ## History
 
 - 2026-11-21T07:58:03Z nimble-umber-gannet → backlog
@@ -45,3 +55,4 @@ Add a property test covering file size, status, UTF-8 section sizes and ties; ve
 - 2026-12-02T11:40:14Z human to-approve → todo
 - 2026-12-02T16:35:38Z zesty-yellow-vole todo → doing
 - 2026-12-02T16:38:14Z zesty-yellow-vole: wrote the plan
+- 2026-12-02T16:41:20Z zesty-yellow-vole: changed notes, summary
