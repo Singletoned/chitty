@@ -1,6 +1,6 @@
 ---
 title: "Landing: ticket edits in any `chitty/` directory"
-status: doing
+status: review
 labels:
   - epic:TASK-262
 created: 2026-12-01
@@ -48,3 +48,4 @@ Landing and quick rebases now recognize valid unconfigured ticket directories; a
 - 2026-12-02T02:53:07Z able-fawn-adder: wrote the plan
 - 2026-12-02T02:53:42Z able-fawn-adder: changed notes
 - 2026-12-02T02:56:35Z able-fawn-adder: changed summary
+- 2026-12-02T02:58:42Z able-fawn-adder doing → review
