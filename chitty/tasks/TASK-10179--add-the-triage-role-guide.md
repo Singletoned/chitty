@@ -63,7 +63,7 @@ Errors follow from project error sources; several may share a cause.
 
 ## Summary
 
-Shortened the triage guide as requested in review. The guide remains registered for triage only; make check passed.
+Applied the latest review wording to the triage guide. make format and make check passed (1559 tests, 873 subtests).
 
 ## History
 
@@ -83,3 +83,4 @@ Shortened the triage guide as requested in review. The guide remains registered 
 - 2026-12-02T02:36:46Z jolly-silver-falcon: changed notes
 - 2026-12-02T02:36:46Z jolly-silver-falcon review → doing
 - 2026-12-02T02:40:07Z jolly-teal-puffin: wrote the plan
+- 2026-12-02T02:42:20Z jolly-teal-puffin: changed summary
