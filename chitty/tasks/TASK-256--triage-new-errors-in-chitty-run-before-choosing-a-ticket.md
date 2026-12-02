@@ -33,6 +33,10 @@ No property test: the step runs external commands and has no pure core. Add the 
 - [ ] `tests/test_run_triage.py::TestRunTriage::test_failing_source_or_triage_session_stops_the_run`: in one subtest the source exits 3; in the other it prints one line and the agent exits 4 in `triage` mode. Each makes `chitty run` exit non-zero with an error naming `error_source` or `agent_command` and that status. `error_reporter` gets `phase` `triage`, and no ticket is claimed.
 - [ ] Regression tests: `tests/test_run_triage.py::TestRunTriage::test_blank_source_output_starts_no_triage_session` and `test_triage_skipped_when_lock_held_or_ticket_named`. In the first, whitespace-only output starts no `triage` session. In the second, one subtest holds `triage_lock` and another passes `--ticket`: the source does not run. In every case the `work` session still runs.
 
+## Plan
+
+Add a nonblocking shared triage lock and run the configured source and triage agent before landing and selection; reuse agent resolution and model selection, document the behavior, and cover success, failures and skips with real command scripts.
+
 ## History
 
 - 2026-11-11T10:02:52Z jolly-heron → backlog
@@ -59,3 +63,4 @@ No property test: the step runs external commands and has no pure core. Add the 
 - 2026-12-01T21:55:56Z human: changed owner
 - 2026-12-01T21:55:56Z human to-approve → todo
 - 2026-12-02T12:04:54Z upbeat-coral-vole todo → doing
+- 2026-12-02T12:07:19Z upbeat-coral-vole: wrote the plan
