@@ -47,6 +47,7 @@ from chitty.model import (
     STATUS_GLYPHS,
     STATUS_LABELS,
     STATUSES,
+    label_summary,
 )
 from chitty.run import RunInterrupted, cold_read, run_loop
 from chitty.run import run as run_next
@@ -617,7 +618,7 @@ def list_(
             line += f"  {_two_columns(repo.config.priority_glyphs.get(fm.priority or '', ''))}"
         if show_markers:
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
-        label_text = f"  [{','.join(sorted(fm.labels))}]" if fm.labels else ""
+        label_text = "  " + label_summary(fm.labels) if fm.labels else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
             _list_width(repo.config.list_width, terminal)

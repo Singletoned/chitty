@@ -95,7 +95,7 @@ done tickets. Each row shows the status as a glyph and at most five letters: `�
 the priority
 as `⏫` high, `➖` medium or `⏬` low. Titles are cut with `…` so rows fit in
 `list_width` columns (100 unless `chitty.toml` sets it). Rows skipped by
-`chitty next` carry a glyph in a column before the title: `👤` owned or human, `🙋` untestable,
+`chitty next` carry a glyph in a column before the title: `👤` owned or human,
 `🔗` waiting on a dependency, `🏃` running, or `💔` a broken dependency, whose
 message goes to stderr, or `🚧` for an active ticket with waiting dependents
 and no unfinished or broken dependencies of its own. Existing skip and

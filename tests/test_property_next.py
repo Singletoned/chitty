@@ -251,7 +251,7 @@ class TestPropertyNext(unittest.TestCase):
 
     @settings(max_examples=examples(300))
     @given(facts_strategy(), st.booleans())
-    def test_untestable_marker_only_replaces_owned_skip_reason(self, facts, include_owner):
+    def test_untestable_owner_is_owned_skip_reason(self, facts, include_owner):
         for fact in facts:
             expected = None
             if not fact.archived and fact.status in TEST_STATUS_RANK:
@@ -268,11 +268,7 @@ class TestPropertyNext(unittest.TestCase):
                         expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
                     elif unfinished:
                         expected = f"🔗 waits on {', '.join(unfinished)}"
-            actual = skip_reason(fact, include_owner=include_owner)
-            if expected == "👤 untestable":
-                self.assertEqual(actual, "🙋 untestable")
-            else:
-                self.assertEqual(actual, expected)
+            self.assertEqual(skip_reason(fact, include_owner=include_owner), expected)
 
     @settings(max_examples=examples(200))
     @given(facts_strategy())
