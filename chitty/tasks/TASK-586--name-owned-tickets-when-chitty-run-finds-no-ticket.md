@@ -1,9 +1,8 @@
 ---
 title: Name owned tickets when `chitty run` finds no ticket
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-10153
-owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -29,6 +28,14 @@ Out of scope: clearing an owner automatically when an agent returns a ticket to 
 - [ ] `tests/test_property_next.py::TestPropertyNext::test_empty_queue_summary_properties` builds its expected text in the line order of the Description, naming `human` and `owned` tickets in `TaskId` order with the per-line cap, and with the owner in parentheses for `owned`. Hypothesis varies ticket facts, modes and `--owner`; the test fails on the current code.
 - [ ] `tests/test_next.py::TestNext::test_next_explains_empty_queue_on_stderr` expects `1 human: <ID>` and then `1 untestable` on separate lines in `chitty next --mode work` stderr, with and without `--json`; it fails on the current code.
 
+## Notes
+
+### 2026-12-02T22:42:09Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+When `chitty next` or `chitty run` finds no ticket, the empty-queue summary will name the skipped tickets owned by `human` or by an agent, with the owner. Today it only gives counts such as `1 human, 1 owned`. In taidy, this left two tickets sitting for over 30 minutes until someone found their owners by hand. The change is in `empty_queue_summary` in `src/chitty/selection.py`, covered by its existing property test and a CLI test.
+
 ## History
 
 - 2026-11-22T13:57:51Z friendly-jade-stoat → backlog
@@ -43,3 +50,5 @@ Out of scope: clearing an owner automatically when an agent returns a ticket to 
 - 2026-12-02T14:44:55Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T14:45:03Z plan-loop cold-read → to-approve
 - 2026-12-02T14:45:15Z plan-loop: changed description
+- 2026-12-02T22:42:09Z human: changed owner, notes
+- 2026-12-02T22:42:09Z human to-approve → backlog
