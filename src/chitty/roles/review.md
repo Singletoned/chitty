@@ -23,7 +23,8 @@ weak tests, and accept sensible choices.
   runtime claim; reasoning alone demonstrates nothing. File a ticket for
   non-blocking improvements. For an `untestable` ticket changing guide or
   prompt text, if you can give a shorter wording that keeps every requirement,
-  fail with cause `work`, set `-s doing`, and give that wording in the note.
+  fail with cause `work`, set `-s doing`, and give that wording in the note;
+  once a review has asked for shorter wording, do not fail for wording again.
 - Accept a worker's `Decided:` choice when it is sensible, fits the intent and
   criteria, and has no clear defect.
 - Set `-s to-plan` with cause `design` (not `doing`) only when the ticket
