@@ -66,6 +66,25 @@ class TestTaskLand(LandingTestCase):
                     self.assertEqual(case.git("rev-parse", "main"), before)
 
 
+class TestLandUnconfiguredDirectory(LandingTestCase):
+    def test_land_edit(self):
+        path = self.root / "chitty/other/OTHER-1--x.md"
+        path.parent.mkdir()
+        path.write_text("original\n")
+        self.git("add", "chitty/other")
+        self.git("commit", "--quiet", "-m", "existing ticket")
+        self.git("reset", "--hard", "main", cwd=self.worktree)
+        self.git("branch", "-m", "plan/example", cwd=self.worktree)
+        (self.worktree / path.relative_to(self.root)).write_text("edited\n")
+        self.git("add", "chitty/other", cwd=self.worktree)
+        self.git("commit", "--quiet", "-m", "edit ticket", cwd=self.worktree)
+        before = self.git("rev-parse", "main").strip()
+        os.chdir(self.worktree)
+        self.run_cli("land")
+        self.assertEqual(self.git("rev-parse", "main^").strip(), before)
+        self.assertEqual(path.read_text(), "edited\n")
+
+
 class TestPlanLand(LandingTestCase):
     @settings(max_examples=examples(4), deadline=None)
     @given(

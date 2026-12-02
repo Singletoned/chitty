@@ -175,7 +175,8 @@ On a pass, under the landing lock:
   changed managed block in `AGENTS.md`, before or after merging.
 - Rebase the branch onto `main_branch`, run `setup` and `check`, fast-forward
   `main_branch`, then remove the worktree and branch. If fast-forward loses a
-  race and the new commits touch only configured context ticket directories,
+  race and the new commits touch only valid context ticket directories (whether
+  configured or not),
   Chitty rebases and retries without rerunning the check, assuming checks do not
   depend on ticket files. Repositories whose check validates tickets (for
   example `chitty check`) or scans `chitty/` for conflict markers (this

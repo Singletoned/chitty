@@ -5,12 +5,23 @@ from pathlib import PurePosixPath
 
 from chitty import git, ids, locks
 from chitty.check import check, errors
+from chitty.config import CONTEXT_NAME_RE, RESERVED_CONTEXT_NAMES
 from chitty.errors import ChittyError
 from chitty.store import Repo
 
 
-def _ticket_id(path: PurePosixPath, repo: Repo) -> str:
-    if len(path.parts) < 3 or path.parts[0] != "chitty" or path.parts[1] not in repo.config.contexts:
+def is_ticket_path(path: PurePosixPath) -> bool:
+    parts = path.parts
+    return (
+        len(parts) >= 3
+        and parts[0] == "chitty"
+        and CONTEXT_NAME_RE.fullmatch(parts[1]) is not None
+        and parts[1] not in RESERVED_CONTEXT_NAMES
+    )
+
+
+def _ticket_id(path: PurePosixPath) -> str:
+    if not is_ticket_path(path):
         raise ChittyError(f"not a ticket file: `{path}`")
     try:
         task_id, _ = ids.parse_filename(path.name)
@@ -38,7 +49,7 @@ def land(repo: Repo) -> str:
         raise ChittyError("branch has no ticket changes")
     if task_id is None:
         for path in paths:
-            _ticket_id(path, repo)
+            _ticket_id(path)
     conflicts = git.rebase_onto(root, base)
     if conflicts:
         git.abort_rebase(root)
@@ -60,7 +71,7 @@ def land(repo: Repo) -> str:
         other: list[str] = []
         for path in changed:
             try:
-                matches = _ticket_id(path, repo) == str(task_id)
+                matches = _ticket_id(path) == str(task_id)
             except ChittyError:
                 matches = False
             if not matches:
@@ -72,7 +83,7 @@ def land(repo: Repo) -> str:
             raise ChittyError(f"no current ticket file for {task_id}")
         if blocking := errors(check(repo, repo.discovered_contexts(), current)):
             raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
-    ticket_ids = sorted({_ticket_id(path, repo) for path in changed})
+    ticket_ids = sorted({_ticket_id(path) for path in changed})
     subprocess.run(
         ["git", "commit", "--quiet", "-m", f"chitty: plan {', '.join(ticket_ids)}"],
         cwd=root, check=True, capture_output=True,
