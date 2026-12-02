@@ -1056,6 +1056,9 @@ def _preflight(repo: Repo, agent: str | None) -> None:
         problems.append(
             'agent_command is the default agent command; example: agent_command = "pi -p {prompt}"'
         )
+    command = repo.config.agent_command if agent is None else repo.config.agent_commands.get(agent)
+    if repo.config.error_source and command and command.strip() and "{prompt}" not in command:
+        problems.append("error_source requires the selected agent command to include {prompt}")
     if problems:
         details = "\n".join(f"- {problem}" for problem in problems)
         raise ChittyError(f"`chitty run` configuration is incomplete in {config_file}:\n{details}")
