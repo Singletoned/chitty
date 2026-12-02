@@ -25,7 +25,7 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 
 ## Plan
 
-Shorten the triage guide as requested in review, preserving every instruction; run formatting and project checks, then return it for review.
+Apply the latest review wording to the triage guide, format and check the project, then return it for review.
 
 ## Notes
 
@@ -82,3 +82,4 @@ Shortened the triage guide as requested in review. The guide remains registered 
 - 2026-12-02T02:31:15Z brisk-yellow-badger doing → review
 - 2026-12-02T02:36:46Z jolly-silver-falcon: changed notes
 - 2026-12-02T02:36:46Z jolly-silver-falcon review → doing
+- 2026-12-02T02:40:07Z jolly-teal-puffin: wrote the plan
