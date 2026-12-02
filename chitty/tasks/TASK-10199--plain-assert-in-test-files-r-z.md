@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `r`–`z`
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -41,6 +41,12 @@ Record the collection baseline, run the requested converter, restore excluded fi
 
 Converter required repairs to exception values, the preserved run-log property test, and mutant tests that catch pytest failure exceptions. Collection was 1593 before and after; make check passes.
 
+### 2026-12-02T15:52:52Z able-navy-quail
+
+Reviewed: Mechanical conversion preserves the in-scope tests and their assertions.
+1: pass - the specified rg assertion scan returns no matches.
+2: pass - make check passes (1593 passed); uv run pytest --collect-only -q tests reports 1593, matching the recorded baseline.
+
 ## Summary
 
 Converted in-scope r–z test assertions to pytest style, preserving classes and test source strings. The assertion scan is clear, collection remains 1593, and make check passes.
@@ -57,3 +63,5 @@ Converted in-scope r–z test assertions to pytest style, preserving classes and
 - 2026-12-02T15:37:44Z rosy-coral-falcon: wrote the plan
 - 2026-12-02T15:44:18Z rosy-coral-falcon: changed notes, summary
 - 2026-12-02T15:46:34Z rosy-coral-falcon doing → review
+- 2026-12-02T15:52:52Z able-navy-quail: changed notes
+- 2026-12-02T15:52:52Z able-navy-quail review → done
