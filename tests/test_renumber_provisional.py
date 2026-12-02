@@ -8,17 +8,25 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+from click.testing import CliRunner, Result
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
+from chitty.cli import cli as command
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.model import RENUMBERABLE_STATUSES, STATUSES
 from chitty.store import Repo
 from tests import examples
-from tests.conftest import RepoDirs
+from tests.conftest import CliRepo, RepoDirs
 from tests.support import CONFIG, commit_all, git, init_git
-from tests.test_cli import CliTestCase
+
+
+def run_cli(*args: str, exit_code: int = 0) -> Result:
+    """Run the CLI in the current directory and environment, checking its exit code."""
+    result = CliRunner().invoke(command, list(args), catch_exceptions=False)
+    assert result.exit_code == exit_code, result.output
+    return result
 
 
 def build_provisional_repo(root: Path, provisional: int) -> None:
@@ -30,7 +38,6 @@ def build_provisional_repo(root: Path, provisional: int) -> None:
     git("init", "-b", "main")
     git("config", "user.name", "Tester")
     git("config", "user.email", "tester@example.com")
-    run_cli = CliTestCase().run_cli
     run_cli("add", "Numbered", "-d", "Fixture.")
     git("switch", "-c", "feature")
     for i in range(provisional):
@@ -58,7 +65,7 @@ def build_split_repo(
     before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
     subprocess.run(["git", "switch", "-c", "split"], cwd=root, check=True, capture_output=True)
     for i in range(branch_count):
-        CliTestCase().run_cli("add", f"Branch {i}", "-d", "Fixture.")
+        run_cli("add", f"Branch {i}", "-d", "Fixture.")
     branch_ids = {p.name.split("--")[0] for p in tasks.glob("TASK-*--branch-*.md")}
     return branch_ids, before
 
@@ -220,267 +227,276 @@ def test_transaction(repo: RepoDirs):
     assert before == {p: p.read_bytes() for p in before}
 
 
-class TestCliProvisionalRenumbering(CliTestCase):
-    def git(self, *args):
-        import subprocess
+def cli_git(cli: CliRepo, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=cli.root, check=True, capture_output=True, text=True
+    ).stdout
 
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout
 
-    def fixture(self):
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        self.git("init", "-b", "main")
-        self.git("config", "user.name", "Tester")
-        self.git("config", "user.email", "tester@example.com")
-        self.git("add", ".")
-        self.git("commit", "-m", "fixture")
-        self.git("switch", "-c", "feature")
-        self.run_cli("add", "One", "-d", "Fixture.")
-        self.run_cli("add", "Two", "-d", "Fixture.")
-        self.git("switch", "main")
-        self.git("merge", "feature")
+def feature_fixture(cli: CliRepo) -> None:
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    cli_git(cli, "init", "-b", "main")
+    cli_git(cli, "config", "user.name", "Tester")
+    cli_git(cli, "config", "user.email", "tester@example.com")
+    cli_git(cli, "add", ".")
+    cli_git(cli, "commit", "-m", "fixture")
+    cli_git(cli, "switch", "-c", "feature")
+    cli.run("add", "One", "-d", "Fixture.")
+    cli.run("add", "Two", "-d", "Fixture.")
+    cli_git(cli, "switch", "main")
+    cli_git(cli, "merge", "feature")
 
-    def test_reports_passed_over_mention(self):
-        build_provisional_repo(self.root, 1)
-        numbered = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
-        numbered.write_text(numbered.read_text().replace("Fixture.", "See TASK-2."))
-        self.git("add", ".")
-        self.git("commit", "-m", "Mention next number")
-        result = self.run_cli("renumber")
-        assert "TASK-3" in result.stdout
-        assert "passed over TASK-2: mentioned in TASK-1" in result.stderr
 
-    def test_path_reports_new_owner_without_duplicates(self):
-        build_provisional_repo(self.root, 1)
-        path = next((self.root / "chitty/tasks").glob("TASK-*--p*.md"))
-        path.write_text(path.read_text().replace("Fixture.", "TASK-2 TASK-2."))
-        self.git("add", ".")
-        self.git("commit", "-m", "Mention next number")
-        result = self.run_cli("renumber", str(path))
-        assert "passed over TASK-2: mentioned in TASK-3" in result.stderr
+def test_reports_passed_over_mention(cli: CliRepo):
+    build_provisional_repo(cli.root, 1)
+    numbered = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
+    numbered.write_text(numbered.read_text().replace("Fixture.", "See TASK-2."))
+    cli_git(cli, "add", ".")
+    cli_git(cli, "commit", "-m", "Mention next number")
+    result = cli.run("renumber")
+    assert "TASK-3" in result.stdout
+    assert "passed over TASK-2: mentioned in TASK-1" in result.stderr
 
-    @settings(max_examples=examples(15), deadline=None)
-    @example(statuses=["todo", "done"])
-    @given(statuses=st.lists(st.sampled_from(STATUSES), min_size=1, max_size=4))
-    def test_only_unstarted_provisional_tickets_are_renumbered(self, statuses):
-        root = Path(tempfile.mkdtemp(dir=self.tmp))
-        previous = Path.cwd()
-        try:
-            os.chdir(root)
-            assert RENUMBERABLE_STATUSES == STATUSES[:6]
-            build_provisional_repo(root, len(statuses))
-            paths = sorted((root / "chitty/tasks").glob("TASK-*--p*.md"))
-            ids = [path.name.split("--")[0] for path in paths]
-            before = {}
-            for i, (path, status) in enumerate(zip(paths, statuses, strict=True)):
-                text = path.read_text().replace("status: todo", f"status: {status}")
-                text = text.replace("Fixture.", f"Fixture. See {ids[(i + 1) % len(ids)]}.")
-                path.write_text(text)
-                before[path] = text
-            subprocess.run(["git", "add", "."], check=True, capture_output=True)
-            subprocess.run(["git", "commit", "-m", "Set statuses"], check=True, capture_output=True)
-            result = self.run_cli("renumber")
-            mapping = {
-                parts[1]: parts[3] for line in result.stdout.splitlines() if (parts := line.split())
-            }
-            expected = {
-                task_id
-                for task_id, status in zip(ids, statuses, strict=True)
-                if status in RENUMBERABLE_STATUSES
-            }
-            assert set(mapping) == expected
-            assert "not renumbered" not in result.stderr
-            for path, status in zip(paths, statuses, strict=True):
-                if status not in RENUMBERABLE_STATUSES:
-                    text = before[path]
-                    for old, new in mapping.items():
-                        text = text.replace(old, new)
-                    assert path.read_text() == text
-                    assert "provisional: true" in text
-        finally:
-            os.chdir(previous)
 
-    def test_explicit_done_provisional_is_refused_without_changes(self):
-        build_provisional_repo(self.root, 1)
-        path = next((self.root / "chitty/tasks").glob("TASK-*--p*.md"))
-        path.write_text(path.read_text().replace("status: todo", "status: done"))
-        self.git("add", ".")
-        self.git("commit", "-m", "Finish ticket")
-        before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
-        head = self.git("rev-parse", "HEAD")
-        result = self.run_cli("renumber", str(path), exit_code=1)
-        assert f"cannot renumber {path.name.split('--')[0]}: status done" in result.stderr
-        assert before == {p: p.read_bytes() for p in before}
-        assert self.git("rev-parse", "HEAD") == head
-        assert self.git("status", "--porcelain") == ""
+def test_path_reports_new_owner_without_duplicates(cli: CliRepo):
+    build_provisional_repo(cli.root, 1)
+    path = next((cli.root / "chitty/tasks").glob("TASK-*--p*.md"))
+    path.write_text(path.read_text().replace("Fixture.", "TASK-2 TASK-2."))
+    cli_git(cli, "add", ".")
+    cli_git(cli, "commit", "-m", "Mention next number")
+    result = cli.run("renumber", str(path))
+    assert "passed over TASK-2: mentioned in TASK-3" in result.stderr
 
-    def test_unconfigured_link_skips_provisional(self):
-        self.git("init", "-b", "main")
-        self.git("config", "user.name", "Tester")
-        self.git("config", "user.email", "tester@example.com")
 
-        def put(location, task_id, provisional=False):
-            path = self.root / "chitty" / location / f"{task_id}--example.md"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            flag = "provisional: true\n" if provisional else ""
-            path.write_text(
-                f"---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n{flag}---\n"
-                "\n## Description\n\nFixture.\n"
-            )
-            return path
+@settings(max_examples=examples(15), deadline=None)
+@example(statuses=["todo", "done"])
+@given(statuses=st.lists(st.sampled_from(STATUSES), min_size=1, max_size=4))
+def test_only_unstarted_provisional_tickets_are_renumbered(cli: CliRepo, statuses):
+    root = Path(tempfile.mkdtemp(dir=cli.tmp))
+    previous = Path.cwd()
+    try:
+        os.chdir(root)
+        assert RENUMBERABLE_STATUSES == STATUSES[:6]
+        build_provisional_repo(root, len(statuses))
+        paths = sorted((root / "chitty/tasks").glob("TASK-*--p*.md"))
+        ids = [path.name.split("--")[0] for path in paths]
+        before = {}
+        for i, (path, status) in enumerate(zip(paths, statuses, strict=True)):
+            text = path.read_text().replace("status: todo", f"status: {status}")
+            text = text.replace("Fixture.", f"Fixture. See {ids[(i + 1) % len(ids)]}.")
+            path.write_text(text)
+            before[path] = text
+        subprocess.run(["git", "add", "."], check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "Set statuses"], check=True, capture_output=True)
+        result = cli.run("renumber")
+        mapping = {
+            parts[1]: parts[3] for line in result.stdout.splitlines() if (parts := line.split())
+        }
+        expected = {
+            task_id
+            for task_id, status in zip(ids, statuses, strict=True)
+            if status in RENUMBERABLE_STATUSES
+        }
+        assert set(mapping) == expected
+        assert "not renumbered" not in result.stderr
+        for path, status in zip(paths, statuses, strict=True):
+            if status not in RENUMBERABLE_STATUSES:
+                text = before[path]
+                for old, new in mapping.items():
+                    text = text.replace(old, new)
+                assert path.read_text() == text
+                assert "provisional: true" in text
+    finally:
+        os.chdir(previous)
 
-        put("tasks", "TASK-AAAAAA", provisional=True)
-        blocked = put("tasks", "TASK-BAAAAA", provisional=True)
-        other = put("other", "OTHER-1")
-        other.write_text(
-            other.read_text().replace("status: todo\n", "status: todo\ndepends_on: [TASK-BAAAAA]\n")
+
+def test_explicit_done_provisional_is_refused_without_changes(cli: CliRepo):
+    build_provisional_repo(cli.root, 1)
+    path = next((cli.root / "chitty/tasks").glob("TASK-*--p*.md"))
+    path.write_text(path.read_text().replace("status: todo", "status: done"))
+    cli_git(cli, "add", ".")
+    cli_git(cli, "commit", "-m", "Finish ticket")
+    before = {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*.md")}
+    head = cli_git(cli, "rev-parse", "HEAD")
+    result = cli.run("renumber", str(path), exit_code=1)
+    assert f"cannot renumber {path.name.split('--')[0]}: status done" in result.stderr
+    assert before == {p: p.read_bytes() for p in before}
+    assert cli_git(cli, "rev-parse", "HEAD") == head
+    assert cli_git(cli, "status", "--porcelain") == ""
+
+
+def test_unconfigured_link_skips_provisional(cli: CliRepo):
+    cli_git(cli, "init", "-b", "main")
+    cli_git(cli, "config", "user.name", "Tester")
+    cli_git(cli, "config", "user.email", "tester@example.com")
+
+    def put(location, task_id, provisional=False):
+        path = cli.root / "chitty" / location / f"{task_id}--example.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        flag = "provisional: true\n" if provisional else ""
+        path.write_text(
+            f"---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n{flag}---\n"
+            "\n## Description\n\nFixture.\n"
         )
-        self.git("add", ".")
-        self.git("commit", "-m", "fixture")
-        repo = Repo.open(self.root)
-        with pytest.raises(
-            ChittyError, match="cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
-        ):
-            repo._plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))
-        result = self.run_cli("renumber")
-        assert len(result.stdout.splitlines()) == 1
-        assert "renumbered TASK-AAAAAA -> TASK-1 " in result.stdout
-        assert "not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on" in result.stderr
-        assert "provisional: true" in blocked.read_text()
+        return path
 
-    @settings(max_examples=examples(5), deadline=None)
-    @given(provisional=st.integers(min_value=0, max_value=3))
-    def test_renumber_is_idempotent(self, provisional):
-        root = Path(tempfile.mkdtemp(dir=self.tmp))
-        previous = Path.cwd()
-        try:
-            os.chdir(root)
-            build_provisional_repo(root, provisional)
-            first = self.run_cli("renumber")
-            lines = first.stdout.splitlines()
-            assert len(lines) == provisional
-            assert all(line.startswith("renumbered ") for line in lines)
-            head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True)
-            before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
-            second = self.run_cli("renumber")
-            assert second.stderr.strip() == "nothing to renumber"
-            assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True) == head
-            assert before == {
-                p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()
-            }
-        finally:
-            os.chdir(previous)
+    put("tasks", "TASK-AAAAAA", provisional=True)
+    blocked = put("tasks", "TASK-BAAAAA", provisional=True)
+    other = put("other", "OTHER-1")
+    other.write_text(
+        other.read_text().replace("status: todo\n", "status: todo\ndepends_on: [TASK-BAAAAA]\n")
+    )
+    cli_git(cli, "add", ".")
+    cli_git(cli, "commit", "-m", "fixture")
+    repo = Repo.open(cli.root)
+    with pytest.raises(
+        ChittyError, match="cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
+    ):
+        repo._plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))
+    result = cli.run("renumber")
+    assert len(result.stdout.splitlines()) == 1
+    assert "renumbered TASK-AAAAAA -> TASK-1 " in result.stdout
+    assert "not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on" in result.stderr
+    assert "provisional: true" in blocked.read_text()
 
-    @settings(max_examples=examples(5), deadline=None)
-    @example(main_count=1, branch_count=1, linked=True)
-    @given(main_count=st.integers(0, 3), branch_count=st.integers(1, 3), linked=st.booleans())
-    def test_branch_renumbers_only_added_tickets(self, main_count, branch_count, linked):
-        root = Path(tempfile.mkdtemp(dir=self.tmp))
-        previous = Path.cwd()
-        try:
-            os.chdir(root)
-            branch_ids, before = build_split_repo(root, main_count, branch_count, linked)
-            assert len(branch_ids) == branch_count
-            result = self.run_cli("renumber")
-            lines = result.stdout.splitlines()
-            assert len(lines) == branch_count
-            assert {line.split()[1] for line in lines} == branch_ids
-            assert before == {p: p.read_bytes() for p in before}
-        finally:
-            os.chdir(previous)
 
-    def test_mentions_are_skipped_but_do_not_raise_start(self):
-        build_provisional_repo(self.root, 1)
-        numbered = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
-        numbered.write_text(numbered.read_text().replace("Fixture.", "TASK-9999 and TASK-2."))
-        self.git("add", str(numbered))
-        self.git("commit", "-m", "Mention unused numbers")
-        result = self.run_cli("renumber", "--json")
-        assert [item["id"] for item in json.loads(result.stdout)] == ["TASK-3"]
+@settings(max_examples=examples(5), deadline=None)
+@given(provisional=st.integers(min_value=0, max_value=3))
+def test_renumber_is_idempotent(cli: CliRepo, provisional):
+    root = Path(tempfile.mkdtemp(dir=cli.tmp))
+    previous = Path.cwd()
+    try:
+        os.chdir(root)
+        build_provisional_repo(root, provisional)
+        first = cli.run("renumber")
+        lines = first.stdout.splitlines()
+        assert len(lines) == provisional
+        assert all(line.startswith("renumbered ") for line in lines)
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True)
+        before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+        second = cli.run("renumber")
+        assert second.stderr.strip() == "nothing to renumber"
+        assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True) == head
+        assert before == {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
+    finally:
+        os.chdir(previous)
 
-    def test_branch_containing_main_renumbers_and_commits(self):
-        self.fixture()
-        self.git("switch", "-c", "fresh")
-        self.run_cli("add", "Fresh", "-d", "Fixture.")
-        before = self.git("rev-parse", "HEAD")
-        result = self.run_cli("renumber")
-        assert len(result.stdout.splitlines()) == 1
-        assert before != self.git("rev-parse", "HEAD")
-        assert "chitty: renumber" in self.git("log", "-1", "--format=%s")
-        assert self.git("branch", "--show-current").strip() == "fresh"
 
-    def test_main(self):
-        self.fixture()
-        old = sorted(p.name.split("--")[0] for p in (self.root / "chitty/tasks").glob("TASK-*.md"))
-        result = self.run_cli("renumber")
+@settings(max_examples=examples(5), deadline=None)
+@example(main_count=1, branch_count=1, linked=True)
+@given(main_count=st.integers(0, 3), branch_count=st.integers(1, 3), linked=st.booleans())
+def test_branch_renumbers_only_added_tickets(cli: CliRepo, main_count, branch_count, linked):
+    root = Path(tempfile.mkdtemp(dir=cli.tmp))
+    previous = Path.cwd()
+    try:
+        os.chdir(root)
+        branch_ids, before = build_split_repo(root, main_count, branch_count, linked)
+        assert len(branch_ids) == branch_count
+        result = cli.run("renumber")
         lines = result.stdout.splitlines()
-        assert len(lines) == 2
-        for i, old_id in enumerate(old, 1):
-            assert re.search(
-                rf"^renumbered {old_id} -> TASK-{i} /.*TASK-{i}--.*\.md$", lines[i - 1]
-            )
-        assert self.run_cli("renumber").stderr.strip() == "nothing to renumber"
+        assert len(lines) == branch_count
+        assert {line.split()[1] for line in lines} == branch_ids
+        assert before == {p: p.read_bytes() for p in before}
+    finally:
+        os.chdir(previous)
 
-    def test_json(self):
-        self.fixture()
-        old = sorted(p.name.split("--")[0] for p in (self.root / "chitty/tasks").glob("TASK-*.md"))
-        result = self.run_cli("renumber", "--json")
-        items = json.loads(result.stdout)
-        assert len(items) == 2
-        assert [item["id"] for item in items] == ["TASK-1", "TASK-2"]
-        assert [item["moved_from"] for item in items] == old
-        result = self.run_cli("renumber", "--json")
-        assert json.loads(result.stdout) == []
-        assert result.stderr.strip() == "nothing to renumber"
-        self.git("switch", "feature")
-        result = self.run_cli("renumber", "--json")
-        assert json.loads(result.stdout) == []
-        assert result.stderr.strip() == "rebase onto main first; nothing changed"
 
-    def test_outside_git(self):
-        for ident, title in [("AAAAAA", "Alpha"), ("BAAAAA", "Beta")]:
-            path = self.root / f"chitty/tasks/TASK-{ident}--{title.lower()}.md"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n"
-                "provisional: true\n---\n\n## Description\n\nFixture.\n"
-            )
-        result = self.run_cli("renumber")
-        assert len(result.stdout.splitlines()) == 2
-        assert all(line.startswith("renumbered ") for line in result.stdout.splitlines())
+def test_mentions_are_skipped_but_do_not_raise_start(cli: CliRepo):
+    build_provisional_repo(cli.root, 1)
+    numbered = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
+    numbered.write_text(numbered.read_text().replace("Fixture.", "TASK-9999 and TASK-2."))
+    cli_git(cli, "add", str(numbered))
+    cli_git(cli, "commit", "-m", "Mention unused numbers")
+    result = cli.run("renumber", "--json")
+    assert [item["id"] for item in json.loads(result.stdout)] == ["TASK-3"]
 
-    def test_outside_git_after_prefix_change(self):
-        for _ in range(3):
-            self.run_cli("add", "Old", "-d", "Text.")
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace('prefix = "TASK"', 'prefix = "TK"'))
-        provisional = self.root / "chitty/tasks/TK-AAAAAA--alpha.md"
-        provisional.write_text(
-            "---\ntitle: Alpha\nstatus: todo\ncreated: 2026-01-01\n"
+
+def test_branch_containing_main_renumbers_and_commits(cli: CliRepo):
+    feature_fixture(cli)
+    cli_git(cli, "switch", "-c", "fresh")
+    cli.run("add", "Fresh", "-d", "Fixture.")
+    before = cli_git(cli, "rev-parse", "HEAD")
+    result = cli.run("renumber")
+    assert len(result.stdout.splitlines()) == 1
+    assert before != cli_git(cli, "rev-parse", "HEAD")
+    assert "chitty: renumber" in cli_git(cli, "log", "-1", "--format=%s")
+    assert cli_git(cli, "branch", "--show-current").strip() == "fresh"
+
+
+def test_main(cli: CliRepo):
+    feature_fixture(cli)
+    old = sorted(p.name.split("--")[0] for p in (cli.root / "chitty/tasks").glob("TASK-*.md"))
+    result = cli.run("renumber")
+    lines = result.stdout.splitlines()
+    assert len(lines) == 2
+    for i, old_id in enumerate(old, 1):
+        assert re.search(rf"^renumbered {old_id} -> TASK-{i} /.*TASK-{i}--.*\.md$", lines[i - 1])
+    assert cli.run("renumber").stderr.strip() == "nothing to renumber"
+
+
+def test_json(cli: CliRepo):
+    feature_fixture(cli)
+    old = sorted(p.name.split("--")[0] for p in (cli.root / "chitty/tasks").glob("TASK-*.md"))
+    result = cli.run("renumber", "--json")
+    items = json.loads(result.stdout)
+    assert len(items) == 2
+    assert [item["id"] for item in items] == ["TASK-1", "TASK-2"]
+    assert [item["moved_from"] for item in items] == old
+    result = cli.run("renumber", "--json")
+    assert json.loads(result.stdout) == []
+    assert result.stderr.strip() == "nothing to renumber"
+    cli_git(cli, "switch", "feature")
+    result = cli.run("renumber", "--json")
+    assert json.loads(result.stdout) == []
+    assert result.stderr.strip() == "rebase onto main first; nothing changed"
+
+
+def test_outside_git(cli: CliRepo):
+    for ident, title in [("AAAAAA", "Alpha"), ("BAAAAA", "Beta")]:
+        path = cli.root / f"chitty/tasks/TASK-{ident}--{title.lower()}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n"
             "provisional: true\n---\n\n## Description\n\nFixture.\n"
         )
-        result = self.run_cli("renumber")
-        assert "TK-AAAAAA -> TK-1 " in result.stdout
-        assert (provisional.parent / "TK-1--alpha.md").is_file()
-        assert not (self.root / ".git").exists()
+    result = cli.run("renumber")
+    assert len(result.stdout.splitlines()) == 2
+    assert all(line.startswith("renumbered ") for line in result.stdout.splitlines())
 
-    def test_off_main(self):
-        self.fixture()
-        (self.root / "advance").write_text("advance")
-        self.git("add", "advance")
-        self.git("commit", "-m", "advance main")
-        for args in [("switch", "feature"), ("switch", "--detach")]:
-            self.git(*args)
-            before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
-            status = self.git("status", "--porcelain")
-            result = self.run_cli("renumber")
-            assert result.stderr.strip() == "rebase onto main first; nothing changed"
-            assert before == {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
-            assert status == self.git("status", "--porcelain")
 
-    def test_invalid_config(self):
-        self.fixture()
-        (self.root / "chitty.toml").write_text("bad = [\n")
-        assert "invalid TOML" in self.run_cli("renumber", exit_code=1).stderr
+def test_outside_git_after_prefix_change(cli: CliRepo):
+    for _ in range(3):
+        cli.run("add", "Old", "-d", "Text.")
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('prefix = "TASK"', 'prefix = "TK"'))
+    provisional = cli.root / "chitty/tasks/TK-AAAAAA--alpha.md"
+    provisional.write_text(
+        "---\ntitle: Alpha\nstatus: todo\ncreated: 2026-01-01\n"
+        "provisional: true\n---\n\n## Description\n\nFixture.\n"
+    )
+    result = cli.run("renumber")
+    assert "TK-AAAAAA -> TK-1 " in result.stdout
+    assert (provisional.parent / "TK-1--alpha.md").is_file()
+    assert not (cli.root / ".git").exists()
+
+
+def test_off_main(cli: CliRepo):
+    feature_fixture(cli)
+    (cli.root / "advance").write_text("advance")
+    cli_git(cli, "add", "advance")
+    cli_git(cli, "commit", "-m", "advance main")
+    for args in [("switch", "feature"), ("switch", "--detach")]:
+        cli_git(cli, *args)
+        before = {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*.md")}
+        status = cli_git(cli, "status", "--porcelain")
+        result = cli.run("renumber")
+        assert result.stderr.strip() == "rebase onto main first; nothing changed"
+        assert before == {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*.md")}
+        assert status == cli_git(cli, "status", "--porcelain")
+
+
+def test_invalid_config(cli: CliRepo):
+    feature_fixture(cli)
+    (cli.root / "chitty.toml").write_text("bad = [\n")
+    assert "invalid TOML" in cli.run("renumber", exit_code=1).stderr

@@ -8,7 +8,6 @@ from mcp_types import CallToolResult
 
 from chitty.mcp import create_server
 from tests.conftest import CliRepo
-from tests.test_cli import CliTestCase
 from tests.test_renumber_provisional import build_provisional_repo
 
 
@@ -139,43 +138,38 @@ def test_help(cli: CliRepo):
     assert "its references are rewritten" in help_text
 
 
-class TestRenumberProvisionalId(CliTestCase):
-    def test_cli_and_mcp_ids_match_path(self):
-        build_provisional_repo(self.root, 1)
-        subprocess.run(["git", "switch", "-c", "renumber-test"], check=True, capture_output=True)
-        path = next((self.root / "chitty/tasks").glob("TASK-*--p0.md"))
-        task_id = path.name.split("--")[0]
-        baseline = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        outcomes = []
-        for target in ("path", "cli", "mcp"):
-            with self.subTest(target=target):
-                if target == "mcp":
-                    result = asyncio.run(
-                        create_server(self.root).call_tool("renumber", {"path": task_id})
-                    )
-                    assert isinstance(result, CallToolResult)
-                    assert not result.is_error
-                else:
-                    self.run_cli("renumber", str(path) if target == "path" else task_id)
-                new = self.root / "chitty/tasks/TASK-2--p0.md"
-                assert not path.exists()
-                outcomes.append(
-                    (
-                        re.sub(
-                            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ(?= test-agent: renumbered)",
-                            "<timestamp>",
-                            new.read_text(),
-                        ),
-                        subprocess.check_output(
-                            ["git", "log", "-1", "--format=%s"], text=True
-                        ).strip(),
-                    )
+def test_cli_and_mcp_ids_match_path(cli: CliRepo, subtests: pytest.Subtests):
+    build_provisional_repo(cli.root, 1)
+    subprocess.run(["git", "switch", "-c", "renumber-test"], check=True, capture_output=True)
+    path = next((cli.root / "chitty/tasks").glob("TASK-*--p0.md"))
+    task_id = path.name.split("--")[0]
+    baseline = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    outcomes = []
+    for target in ("path", "cli", "mcp"):
+        with subtests.test(target=target):
+            if target == "mcp":
+                result = asyncio.run(
+                    create_server(cli.root).call_tool("renumber", {"path": task_id})
                 )
-                subprocess.run(
-                    ["git", "reset", "--hard", baseline], check=True, capture_output=True
+                assert isinstance(result, CallToolResult)
+                assert not result.is_error
+            else:
+                cli.run("renumber", str(path) if target == "path" else task_id)
+            new = cli.root / "chitty/tasks/TASK-2--p0.md"
+            assert not path.exists()
+            outcomes.append(
+                (
+                    re.sub(
+                        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ(?= test-agent: renumbered)",
+                        "<timestamp>",
+                        new.read_text(),
+                    ),
+                    subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip(),
                 )
-        assert outcomes[0] == outcomes[1]
-        assert outcomes[0] == outcomes[2]
+            )
+            subprocess.run(["git", "reset", "--hard", baseline], check=True, capture_output=True)
+    assert outcomes[0] == outcomes[1]
+    assert outcomes[0] == outcomes[2]
 
 
 def test_shared_and_provisional(cli: CliRepo):
@@ -260,85 +254,84 @@ def test_branch_containing_main_renumbers_shared_files(cli: CliRepo):
     cli.run("check")
 
 
-class TestRenumberUnique(CliTestCase):
-    def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(self):
-        task = self.json("add", "Archived", "-d", "Description.")
-        path = Path(task["path"])
-        archive = path.parent / "archive"
-        archive.mkdir()
-        path.rename(archive / path.name)
-        (self.root / "1").write_text("not a ticket")
-        self.run_cli("renumber", "1")
-        assert (archive / "TASK-2--archived.md").exists()
-        assert (self.root / "1").read_text() == "not a ticket"
+def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(cli: CliRepo):
+    task = cli.json("add", "Archived", "-d", "Description.")
+    path = Path(task["path"])
+    archive = path.parent / "archive"
+    archive.mkdir()
+    path.rename(archive / path.name)
+    (cli.root / "1").write_text("not a ticket")
+    cli.run("renumber", "1")
+    assert (archive / "TASK-2--archived.md").exists()
+    assert (cli.root / "1").read_text() == "not a ticket"
 
-    def test_rewrites_references_for_numbered_and_provisional_tickets(self):
-        for provisional in (False, True):
-            with self.subTest(provisional=provisional):
-                target = self.json("add", f"Target {provisional}", "-d", "Description.")
-                old = target["id"]
-                self.run_cli("add", f"Uses {provisional}", "-d", f"See {old}.", "--depends-on", old)
-                path = Path(target["path"])
-                if provisional:
-                    path.write_text(
-                        path.read_text().replace(
-                            "status: todo\n", "status: todo\nprovisional: true\n"
-                        )
-                    )
-                result = self.json("renumber", str(path))
-                new = result["task"]["id"]
-                assert new == f"TASK-{int(old.split('-')[1]) + 2}"
-                assert result["task"]["moved_from"] == old
-                assert not result["task"].get("provisional")
-                assert result["references"] == []
-                uses = self.json("show", f"TASK-{int(old.split('-')[1]) + 1}")
-                assert uses["depends_on"] == [new]
-                assert new in uses["description"]
-                assert old not in uses["description"]
-                self.run_cli("check")
 
-    def test_rewrites_epic_labels_naming_the_renumbered_ticket(self):
-        for provisional in (False, True):
-            with self.subTest(provisional=provisional):
-                target = self.json("add", f"Epic {provisional}", "-d", "Description.")
-                old = target["id"]
-                child = self.json(
-                    "add",
-                    f"Child {provisional}",
-                    "-d",
-                    "Description.",
-                    "--label",
-                    f"epic:{old}",
-                    "--label",
-                    "epic:other",
+def test_rewrites_references_for_numbered_and_provisional_tickets(
+    cli: CliRepo, subtests: pytest.Subtests
+):
+    for provisional in (False, True):
+        with subtests.test(provisional=provisional):
+            target = cli.json("add", f"Target {provisional}", "-d", "Description.")
+            old = target["id"]
+            cli.run("add", f"Uses {provisional}", "-d", f"See {old}.", "--depends-on", old)
+            path = Path(target["path"])
+            if provisional:
+                path.write_text(
+                    path.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
                 )
-                path = Path(target["path"])
-                if provisional:
-                    path.write_text(
-                        path.read_text().replace(
-                            "status: todo\n", "status: todo\nprovisional: true\n"
-                        )
-                    )
-                new = self.json("renumber", str(path))["task"]["id"]
-                assert self.json("show", child["id"])["labels"] == [f"epic:{new}", "epic:other"]
-                self.run_cli("check")
-
-    def test_refuses_unique_ticket_in_random_id_context(self):
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace("[contexts.tasks]", "[contexts.tasks]\nrandom_ids = true")
-        )
-        target = self.json("add", "Target", "-d", "Description.")
-        path = Path(target["path"])
-        before = path.read_bytes()
-        result = self.run_cli("renumber", str(path), exit_code=1)
-        assert "random-ID context" in result.stderr
-        assert path.read_bytes() == before
+            result = cli.json("renumber", str(path))
+            new = result["task"]["id"]
+            assert new == f"TASK-{int(old.split('-')[1]) + 2}"
+            assert result["task"]["moved_from"] == old
+            assert not result["task"].get("provisional")
+            assert result["references"] == []
+            uses = cli.json("show", f"TASK-{int(old.split('-')[1]) + 1}")
+            assert uses["depends_on"] == [new]
+            assert new in uses["description"]
+            assert old not in uses["description"]
+            cli.run("check")
 
 
-class TestMoveReportsTheMovedTask(CliTestCase):
-    def test_move_reports_the_moved_task_not_the_last_one_rewritten(self):
-        self.run_cli("add", "Moved one", "-c", "human", "-d", "Description.")
-        self.run_cli("add", "Zzz other", "-c", "human", "-d", "Description.")
-        moved = self.json("move", "HUMAN-1", "tasks")
-        assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")
+def test_rewrites_epic_labels_naming_the_renumbered_ticket(cli: CliRepo, subtests: pytest.Subtests):
+    for provisional in (False, True):
+        with subtests.test(provisional=provisional):
+            target = cli.json("add", f"Epic {provisional}", "-d", "Description.")
+            old = target["id"]
+            child = cli.json(
+                "add",
+                f"Child {provisional}",
+                "-d",
+                "Description.",
+                "--label",
+                f"epic:{old}",
+                "--label",
+                "epic:other",
+            )
+            path = Path(target["path"])
+            if provisional:
+                path.write_text(
+                    path.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
+                )
+            new = cli.json("renumber", str(path))["task"]["id"]
+            assert cli.json("show", child["id"])["labels"] == [f"epic:{new}", "epic:other"]
+            cli.run("check")
+
+
+def test_refuses_unique_ticket_in_random_id_context(cli: CliRepo):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace("[contexts.tasks]", "[contexts.tasks]\nrandom_ids = true")
+    )
+    target = cli.json("add", "Target", "-d", "Description.")
+    path = Path(target["path"])
+    before = path.read_bytes()
+    result = cli.run("renumber", str(path), exit_code=1)
+    assert "random-ID context" in result.stderr
+    assert path.read_bytes() == before
+
+
+def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
+    cli.run("add", "Moved one", "-c", "human", "-d", "Description.")
+    cli.run("add", "Zzz other", "-c", "human", "-d", "Description.")
+    moved = cli.json("move", "HUMAN-1", "tasks")
+    assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")
