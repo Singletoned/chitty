@@ -32,6 +32,12 @@ No property test: the case needs a Git repository with a second branch, and the 
 
 Reproduce both stale writes in the existing worktree tests, then reconcile the checkout path before saving and include renamed paths in commits. Run the regression suite and full checks.
 
+## Notes
+
+### 2026-12-02T15:01:48Z lively-ebony-eel
+
+Both new tests fail before the fix: the status edit reports duplicate TASK-6 files and the title edit raises FileNotFoundError.
+
 ## History
 
 - 2026-11-21T07:57:57Z nimble-umber-gannet → backlog
@@ -52,3 +58,4 @@ Reproduce both stale writes in the existing worktree tests, then reconcile the c
 - 2026-12-02T13:55:38Z human to-approve → todo
 - 2026-12-02T14:58:33Z lively-ebony-eel todo → doing
 - 2026-12-02T15:01:02Z lively-ebony-eel: wrote the plan
+- 2026-12-02T15:01:48Z lively-ebony-eel: changed notes
