@@ -58,6 +58,16 @@ class TestColdReadCommand(CliTestCase):
             p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
         }
 
+    def test_unconfigured_error_names_both_routes(self):
+        result = self.invoke("cold-read", "TASK-1")
+        assert result.returncode == 1, result.stderr
+        assert "chitty.toml" in result.stderr
+        assert 'cold_read_command = "pi -p {prompt}"' in result.stderr
+        assert "chitty guide cold-read TASK-1" in result.stderr
+        assert "ticket in cold-read in this checkout" in result.stderr
+        assert "fresh cheap-model agent" in result.stderr
+        assert not self.record.exists()
+
     def test_invalid_commands(self):
         original = (self.root / "chitty.toml").read_text()
         for command in (None, self.command(), "'unbalanced {prompt}"):
