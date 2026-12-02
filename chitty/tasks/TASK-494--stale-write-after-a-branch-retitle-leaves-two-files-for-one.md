@@ -28,6 +28,10 @@ No property test: the case needs a Git repository with a second branch, and the 
 - [ ] New test `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_stale_title_edit_after_branch_retitle_keeps_one_file`: same setup, but the step-3 edit is `Edit(title="Third name", skip_current_version=True)`. It succeeds, `self.root/chitty/tasks` holds only `TASK-6--third-name.md`, and `git status --porcelain` in `self.root` is empty. It fails before the fix with `FileNotFoundError`.
 - [ ] Regression tests: `tests/test_own_worktree_writes.py`, `tests/test_leave_doing_clean.py` and `tests/test_review_trailers.py` pass.
 
+## Plan
+
+Reproduce both stale writes in the existing worktree tests, then reconcile the checkout path before saving and include renamed paths in commits. Run the regression suite and full checks.
+
 ## History
 
 - 2026-11-21T07:57:57Z nimble-umber-gannet → backlog
@@ -47,3 +51,4 @@ No property test: the case needs a Git repository with a second branch, and the 
 - 2026-12-02T13:55:38Z human: changed owner
 - 2026-12-02T13:55:38Z human to-approve → todo
 - 2026-12-02T14:58:33Z lively-ebony-eel todo → doing
+- 2026-12-02T15:01:02Z lively-ebony-eel: wrote the plan
