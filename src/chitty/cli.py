@@ -777,7 +777,7 @@ def run(
                 options.extend(("--mode", mode))
             if ctx.args:
                 options.extend(("--", *ctx.args))
-            raise click.exceptions.Exit(run_loop(tuple(options)))
+            raise click.exceptions.Exit(run_loop(_repo(warn_setup_version=False), tuple(options)))
         result = run_next(
             _repo(warn_setup_version=False),
             ticket,

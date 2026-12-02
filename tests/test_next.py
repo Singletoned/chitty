@@ -603,13 +603,14 @@ class TestNext(CliTestCase):
         assert result.stdout == f"{todo}: doing → blocked\n"
 
     def test_run_loop_forwards_every_mode(self):
+        repo = Repo.open(self.root)
         with (
             patch("chitty.run.Path.is_file", return_value=True),
             patch(
                 "chitty.run.subprocess.run", return_value=subprocess.CompletedProcess([], 1)
             ) as run,
         ):
-            assert run_loop(("--mode", "review", "--mode", "work")) == 1
+            assert run_loop(repo, ("--mode", "review", "--mode", "work")) == 1
         assert run.call_args.args[0][-4:] == ["--mode", "review", "--mode", "work"]
 
     def test_run_overlaps_one_worker_and_one_reviewer(self):
