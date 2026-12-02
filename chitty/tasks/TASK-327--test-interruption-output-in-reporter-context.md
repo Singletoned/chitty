@@ -1,6 +1,6 @@
 ---
 title: Test interruption output in reporter context
-status: doing
+status: review
 labels:
   - epic:TASK-10153
   - test
@@ -50,3 +50,4 @@ Extended the interruption regression test to check flushed agent output reaches 
 - 2026-12-02T12:40:06Z eager-zinc-toad todo → doing
 - 2026-12-02T12:42:33Z eager-zinc-toad: wrote the plan
 - 2026-12-02T12:45:01Z eager-zinc-toad: changed summary
+- 2026-12-02T12:47:26Z eager-zinc-toad doing → review
