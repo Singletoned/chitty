@@ -1,6 +1,6 @@
 ---
 title: Keep per-machine runner settings out of each repo's `chitty.toml`
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -16,7 +16,13 @@ Suggestion: read defaults for `agent_command`, `work_model`, `review_model` and 
 
 Suggestion origin: tiro
 
+## Summary
+
+Junk: already done as TASK-10138 (read machine-wide defaults for runner agent settings). tiro can move its runner settings to the user-level config.
+
 ## History
 
 - 2026-12-02T15:48:28Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:29Z kind-ebony-gannet: changed notes
+- 2026-12-02T17:14:55Z kind-ebony-gannet: changed summary
+- 2026-12-02T17:14:55Z kind-ebony-gannet backlog → dropped
