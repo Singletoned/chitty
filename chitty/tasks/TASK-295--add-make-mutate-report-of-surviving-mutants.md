@@ -41,7 +41,7 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 
 ## Plan
 
-Pin and configure mutmut; build a detached-main worktree runner with strict result and diff parsing, deterministic Markdown formatting and guaranteed cleanup. Add property and real subprocess tests, document the Make target, and run formatting and checks.
+Broaden the report property to generate unrestricted names and statuses, verify it against the formatter and a raising stub, then format, check and return for review.
 
 ## Notes
 
@@ -88,3 +88,4 @@ Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor 
 - 2026-12-02T11:24:33Z human blocked → review
 - 2026-12-02T11:47:20Z zesty-zinc-adder: changed acceptance criteria, notes
 - 2026-12-02T11:47:20Z zesty-zinc-adder review → doing
+- 2026-12-02T11:50:46Z brisk-navy-zander: wrote the plan
