@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: todo
+status: doing
 labels:
   - untestable
   - epic:TASK-10153
@@ -29,3 +29,4 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 - 2026-12-01T20:22:17Z plan-loop: renumbered from TASK-TRW6BY
 - 2026-12-01T21:59:26Z human: changed owner
 - 2026-12-01T21:59:26Z human to-approve → todo
+- 2026-12-02T02:11:26Z nimble-quartz-crane todo → doing
