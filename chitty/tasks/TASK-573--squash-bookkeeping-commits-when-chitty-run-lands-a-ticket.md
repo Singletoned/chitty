@@ -1,6 +1,6 @@
 ---
 title: Squash bookkeeping commits when `chitty run` lands a ticket
-status: doing
+status: review
 labels:
   - epic:TASK-10154
 depends_on:
@@ -64,3 +64,4 @@ Runner landing now squashes bookkeeping commits after adding task trailers, pres
 - 2026-12-02T19:52:51Z lively-ebony-dormouse: wrote the plan
 - 2026-12-02T19:53:14Z lively-ebony-dormouse: changed notes
 - 2026-12-02T19:56:50Z lively-ebony-dormouse: changed summary
+- 2026-12-02T19:58:51Z lively-ebony-dormouse doing → review
