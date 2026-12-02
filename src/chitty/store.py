@@ -92,7 +92,7 @@ BACKLOG_DESCRIPTION = "This ticket needs refining."
 # Failed reviews (review → doing) before a task is escalated to a human.
 REVIEW_FAILURE_LIMIT = 3
 PLANNING_RETURN_LIMIT = 3
-ROLE_NAMES = ("work", "review", "repair", "plan", "cold-read", "setup", "rebase")
+ROLE_NAMES = ("work", "review", "repair", "plan", "cold-read", "setup", "rebase", "triage")
 TICKETS_ROLE_NAMES = frozenset({"plan", "cold-read"})
 # Random IDs have eight digits with no leading zero, which `ID_RE` requires.
 RANDOM_ID_MIN = 10_000_000
