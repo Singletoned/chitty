@@ -42,6 +42,14 @@ Both new tests fail before the fix: the status edit reports duplicate TASK-6 fil
 
 Decided: a stale no-op after a retitle -> write the selected branch content as well as recording the rename, because the old checkout content otherwise retains the old title. Added a focused test.
 
+### 2026-12-02T15:07:17Z lively-ebony-eel
+
+Full check initially exposed a cached working-tree index during archive deletion; reconciliation now runs only for stale-allowed writes. The full check passes.
+
+## Summary
+
+Reconcile the checkout filename before stale-allowed saves, preserving selected branch content and committing the rename. Added two reproductions and a no-op regression; make check passes.
+
 ## History
 
 - 2026-11-21T07:57:57Z nimble-umber-gannet → backlog
@@ -64,3 +72,4 @@ Decided: a stale no-op after a retitle -> write the selected branch content as w
 - 2026-12-02T15:01:02Z lively-ebony-eel: wrote the plan
 - 2026-12-02T15:01:48Z lively-ebony-eel: changed notes
 - 2026-12-02T15:02:34Z lively-ebony-eel: changed notes
+- 2026-12-02T15:07:17Z lively-ebony-eel: changed notes, summary
