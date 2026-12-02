@@ -1,9 +1,8 @@
 ---
 title: Renumber rewrites `epic:<ID>` labels naming the old ID
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -41,3 +40,5 @@ Out of scope: a ticket that already holds a dangling `epic:<new>` before renumbe
 - 2026-12-02T20:01:14Z plan-loop: changed description
 - 2026-12-02T20:01:14Z plan-loop cold-read → planning
 - 2026-12-02T20:01:18Z plan-loop planning → to-approve
+- 2026-12-02T20:39:13Z human: changed owner
+- 2026-12-02T20:39:13Z human to-approve → todo
