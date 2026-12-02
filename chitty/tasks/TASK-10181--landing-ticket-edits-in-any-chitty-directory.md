@@ -1,6 +1,6 @@
 ---
 title: "Landing: ticket edits in any `chitty/` directory"
-status: review
+status: done
 labels:
   - epic:TASK-262
 created: 2026-12-01
@@ -30,6 +30,12 @@ Share path validation between landing checks using valid, non-reserved context n
 
 Before the fix, the unconfigured-directory integration test failed with not a ticket file; the property test failed on the old signature, and an explicit assertion for chitty/human/x.md with only tasks configured failed.
 
+### 2026-12-02T03:04:21Z upbeat-pearl-heron
+
+Reviewed: implementation and complete diff checked; `make check` passed (1559 tests).
+1: pass - `make check` passes the property test; at the merge base, applying the test and adapting its call to the old signature with `["tasks"]` makes `pytest -q tests/test_property_landing_paths.py::TestOnlyTicketPaths::test_property` fail on `chitty/human/x.md` (False != True).
+2: pass - `make check` passes the landing integration test; at the merge base, `pytest -q tests/test_land.py::TestLandUnconfiguredDirectory` fails with `not a ticket file: chitty/other/OTHER-1--x.md`.
+
 ## Summary
 
 Landing and quick rebases now recognize valid unconfigured ticket directories; added property and landing integration coverage. Both bug cases were verified against the old behavior. make check passed.
@@ -49,3 +55,5 @@ Landing and quick rebases now recognize valid unconfigured ticket directories; a
 - 2026-12-02T02:53:42Z able-fawn-adder: changed notes
 - 2026-12-02T02:56:35Z able-fawn-adder: changed summary
 - 2026-12-02T02:58:42Z able-fawn-adder doing → review
+- 2026-12-02T03:04:21Z upbeat-pearl-heron: changed notes
+- 2026-12-02T03:04:21Z upbeat-pearl-heron review → done
