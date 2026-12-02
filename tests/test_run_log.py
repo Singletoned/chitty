@@ -11,8 +11,8 @@ from hypothesis import strategies as st
 from chitty import locks
 from chitty.ids import TaskId
 from chitty.run import log_path
+from tests import support
 from tests.test_cli import CliTestCase
-from tests.test_source_copy_errors import SourceCopyErrorChecks
 
 
 @given(
@@ -92,9 +92,14 @@ def test_small_year():
 
 
 class TestRunLog(CliTestCase):
-    git = SourceCopyErrorChecks.git
-    init_git = SourceCopyErrorChecks.init_git
-    commit = SourceCopyErrorChecks.commit
+    def git(self, *args: str) -> str:
+        return support.git(self.root, *args)
+
+    def init_git(self) -> None:
+        support.init_git(self.root)
+
+    def commit(self) -> None:
+        support.commit_all(self.root)
 
     def fixture(self, body: str, *, setup="true", timeout=0):
         script = self.tmp / "agent.py"

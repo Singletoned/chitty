@@ -11,15 +11,19 @@ from hypothesis import strategies as st
 from chitty import mcp
 from chitty.ids import TaskId
 from chitty.store import Repo
-from tests import examples
+from tests import examples, support
 from tests.test_cli import CliTestCase
-from tests.test_source_copy_errors import SourceCopyErrorChecks
 
 
 class ShowBranchChanges(CliTestCase):
-    git = SourceCopyErrorChecks.git
-    init_git = SourceCopyErrorChecks.init_git
-    commit = SourceCopyErrorChecks.commit
+    def git(self, *args: str) -> str:
+        return support.git(self.root, *args)
+
+    def init_git(self) -> None:
+        support.init_git(self.root)
+
+    def commit(self) -> None:
+        support.commit_all(self.root)
 
     def fixture(self):
         self.init_git()
