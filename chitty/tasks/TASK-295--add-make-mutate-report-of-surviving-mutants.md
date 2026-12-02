@@ -1,6 +1,6 @@
 ---
 title: Add `make mutate` report of surviving mutants
-status: doing
+status: review
 labels:
   - epic:TASK-290
 created: 2026-11-11
@@ -90,3 +90,4 @@ Broadened the report property to unrestricted names and statuses; the property p
 - 2026-12-02T11:47:20Z zesty-zinc-adder review → doing
 - 2026-12-02T11:50:46Z brisk-navy-zander: wrote the plan
 - 2026-12-02T11:53:26Z brisk-navy-zander: changed summary
+- 2026-12-02T11:55:35Z brisk-navy-zander doing → review
