@@ -1,10 +1,9 @@
 ---
 title: Pytest `repo` and `cli` fixtures, and pytest style rule
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 created: 2026-12-02
 moved_from: TASK-QMHB28
 ---
@@ -46,3 +45,5 @@ Out of scope: converting existing tests, and removing `RepoTestCase` and `CliTes
 - 2026-12-02T12:02:06Z plan-loop cold-read → planning
 - 2026-12-02T12:02:10Z plan-loop planning → to-approve
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-QMHB28
+- 2026-12-02T13:53:23Z human: changed owner
+- 2026-12-02T13:53:23Z human to-approve → todo
