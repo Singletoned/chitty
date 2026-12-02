@@ -32,6 +32,10 @@ Out of scope: converting existing tests, and removing `RepoTestCase` and `CliTes
 - [ ] `uv run pytest -q tests/test_fixtures.py::test_isolated_environ` passes: a Hypothesis property test that, for environments mixing excluded agent variables, `HOME`, `XDG_*`, `GIT_CONFIG_*` and other variables, `isolated_environ` drops every excluded variable, points `HOME`, `XDG_CONFIG_HOME` and `XDG_DATA_HOME` inside `tmp`, sets the three Git settings to `init.defaultBranch=main`, and keeps every other variable unchanged.
 - [ ] `uv run pytest -q tests/test_fixtures.py::test_cli_fixture` passes: using `cli`, the working directory is `cli.root`, `os.environ["XDG_DATA_HOME"]` is inside `cli.tmp`, and the output of `cli.run("show", <id>)` contains `Fixture ticket`, where `<id>` is `cli.json("add", "Fixture ticket", "-d", "Description.")["id"]`.
 
+## Plan
+
+Extract the shared isolated environment, add repo and cli fixtures with focused property and CLI tests, configure Hypothesis fixture health checks, and update testing conventions. Run formatting and checks before committing and requesting review.
+
 ## History
 
 - 2026-12-02T11:50:05Z plan-loop → planning
@@ -48,3 +52,4 @@ Out of scope: converting existing tests, and removing `RepoTestCase` and `CliTes
 - 2026-12-02T13:53:23Z human: changed owner
 - 2026-12-02T13:53:23Z human to-approve → todo
 - 2026-12-02T13:55:02Z rosy-white-lapwing todo → doing
+- 2026-12-02T13:57:29Z rosy-white-lapwing: wrote the plan
