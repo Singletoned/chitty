@@ -23,6 +23,10 @@ The guide reaches every repository that uses Chitty, so keep it general and shor
 
 This is a new guide read only by triage sessions, so no other guide gets longer.
 
+## Plan
+
+Add a concise triage role guide and register it as runner-only; verify guide serving and workflow restrictions with the existing role tests, then run the project checks.
+
 ## History
 
 - 2026-12-01T20:17:21Z plan-loop → to-approve
@@ -30,3 +34,4 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 - 2026-12-01T21:59:26Z human: changed owner
 - 2026-12-01T21:59:26Z human to-approve → todo
 - 2026-12-02T02:11:26Z nimble-quartz-crane todo → doing
+- 2026-12-02T02:13:48Z nimble-quartz-crane: wrote the plan
