@@ -48,6 +48,12 @@ Out of scope: `--json` and `chitty show` keep full labels. So does the plain pip
 
 Add and property-test deterministic label summaries, integrate them into terminal lists, replace the untestable owner marker with the normal owned marker, and update the affected documentation and regression tests. Run formatting and checks before committing and handing off for review.
 
+## Notes
+
+### 2026-12-02T00:21:45Z upbeat-indigo-raven
+
+The owner-marker regression test failed before the fix: the untestable owner displayed 🙋 instead of 👤.
+
 ## History
 
 - 2026-11-11T10:37:05Z vivid-yellowhammer → backlog
@@ -78,3 +84,4 @@ Add and property-test deterministic label summaries, integrate them into termina
 - 2026-12-01T22:27:42Z human to-approve → todo
 - 2026-12-02T00:19:17Z upbeat-indigo-raven todo → doing
 - 2026-12-02T00:21:28Z upbeat-indigo-raven: wrote the plan
+- 2026-12-02T00:21:45Z upbeat-indigo-raven: changed notes
