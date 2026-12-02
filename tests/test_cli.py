@@ -1034,6 +1034,21 @@ class TestInbox(CliTestCase):
         self.assertEqual(empty.stdout, "")
         self.assertIn("no suggestions waiting", empty.stderr)
 
+    def test_inbox_pull_with_ids(self):
+        self.run_cli("init")
+        self.run_cli("suggest", self.root.name, "First")
+        self.run_cli("suggest", self.root.name, "Second")
+        items = {item["title"]: item["id"] for item in self.json("inbox")}
+        result = self.run_cli("inbox", "--pull", "--id", items["First"])
+        self.assertEqual(
+            [line for line in result.stdout.splitlines() if line.startswith("pulled ")],
+            ["pulled TASK-1"],
+        )
+        self.assertEqual([item["title"] for item in self.json("inbox")], ["Second"])
+        self.run_cli("inbox", "--id", items["Second"], exit_code=2)
+        self.run_cli("inbox", "--pull")
+        self.assertEqual(self.json("inbox"), [])
+
     def test_inbox_without_a_project_name_is_actionable(self):
         self.run_cli("init")
         config = self.root / "chitty.toml"

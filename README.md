@@ -44,7 +44,7 @@ chitty init --autocommit          # enable autocommit and commit the clean setup
 chitty import backlog-md          # convert a reviewed legacy backlog/ directory
 chitty suggest other "Improve docs" -d "Explain setup."  # machine-local inbox
 chitty inbox                      # list this repo's waiting inbox suggestions
-chitty inbox --pull               # print your actor name and collect them as backlog tasks
+chitty inbox --pull               # collect all as backlog tasks; add --id ID to select
 chitty whoami                     # print your stable actor name
 # `add -c` names only a context in this repository; use `suggest` across projects.
 chitty add "Add search" -d "Search titles and bodies." \

@@ -336,11 +336,16 @@ def pull() -> None:
 
 @cli.command()
 @click.argument("project", required=False, shell_complete=_complete_project)
-@click.option("--pull", "import_suggestions", is_flag=True, help="Import all waiting suggestions.")
+@click.option("--pull", "import_suggestions", is_flag=True, help="Import waiting suggestions.")
+@click.option("--id", "ids", multiple=True, help="Import this suggestion ID (repeatable; requires --pull).")
 @click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
-def inbox(project: str | None, import_suggestions: bool, observations: bool, as_json: bool) -> None:
-    """List waiting suggestions, or import all of them with --pull."""
+def inbox(
+    project: str | None, import_suggestions: bool, ids: tuple[str, ...], observations: bool, as_json: bool
+) -> None:
+    """List waiting suggestions, or import them with --pull."""
+    if ids and not import_suggestions:
+        raise click.UsageError("--id requires --pull")
     if import_suggestions and project is not None:
         raise click.UsageError("--pull cannot be combined with PROJECT")
     if import_suggestions and observations:
@@ -348,7 +353,7 @@ def inbox(project: str | None, import_suggestions: bool, observations: bool, as_
     if import_suggestions:
         repo = _repo()
         click.echo(f"actor {actor()}")
-        task_ids = pull_suggestions(repo)
+        task_ids = pull_suggestions(repo, ids)
         if task_ids:
             for task_id in task_ids:
                 click.echo(f"pulled {task_id}")

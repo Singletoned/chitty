@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any, cast
@@ -137,7 +137,7 @@ def _project(repo: Repo) -> str:
     return repo.config.project
 
 
-def pull(repo: Repo) -> list[str]:
+def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     """Turn claimed suggestions into backlog tasks in one repository."""
     project = _project(repo)
     register_project(project, repo.root)
@@ -149,7 +149,7 @@ def pull(repo: Repo) -> list[str]:
     claimed: list[tuple[Path, dict[str, object]]] = []
     finalized = False
     try:
-        claimed = claim(project)
+        claimed = claim_selected(project, ids) if ids else claim(project)
         repo.config = configured.model_copy(update={"autocommit": False})
         for _, item in claimed:
             created = repo.add(
@@ -236,10 +236,27 @@ def _read_suggestion(path: Path) -> dict[str, object]:
 
 def claim(project: str) -> list[tuple[Path, dict[str, object]]]:
     """Atomically hide waiting suggestions from other pullers before reading."""
+    return _claim_paths(waiting(project))
+
+
+def claim_selected(project: str, ids: Sequence[str]) -> list[tuple[Path, dict[str, object]]]:
+    """Claim every requested suggestion or release all claims on failure."""
+    selected = list(dict.fromkeys(parse_suggestion_id(value) for value in ids))
+    paths = [inbox_path(project) / f"suggestion-{ident}.md" for ident in selected]
+    claimed = _claim_paths(paths)
+    claimed_ids = {suggestion_id(path) for path, _ in claimed}
+    for ident in selected:
+        if ident not in claimed_ids:
+            release(path for path, _ in claimed)
+            raise ChittyError(f"no waiting suggestion {ident!r} in project {project!r}")
+    return claimed
+
+
+def _claim_paths(paths: Iterable[Path]) -> list[tuple[Path, dict[str, object]]]:
     claimed: list[tuple[Path, dict[str, object]]] = []
     processing_paths: list[Path] = []
     try:
-        for path in waiting(project):
+        for path in paths:
             processing = path.with_suffix(".processing")
             try:
                 path.replace(processing)

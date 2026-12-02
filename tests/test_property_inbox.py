@@ -170,11 +170,42 @@ class TestInboxProperties(RepoTestCase):
                 inbox.withdraw("target", path.name)
                 with self.assertRaises(ChittyError):
                     inbox.withdraw("target", path.name)
-        ids = pull(self.repo)
+        ids = pull(self.repo, ())
         titles = {
             self.repo.find(self.repo.resolve(task_id)).task.frontmatter.title for task_id in ids
         }
         self.assertEqual(titles, {f"Item {i}" for i, remove in enumerate(withdrawn) if not remove})
+
+    @settings(max_examples=examples(10), deadline=None)
+    @given(count=st.integers(min_value=1, max_value=5), data=st.data())
+    def test_pull_selected_ids_imports_only_those(self, count, data):
+        paths = [suggest("target", f"Selected {i}", None, False, self.root) for i in range(count)]
+        ids = [inbox.suggestion_id(path) for path in paths]
+        selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
+        before = set((self.root / "chitty").rglob("*.md"))
+        missing = "f" * 32
+        if missing in ids:
+            missing = "e" * 32
+        try:
+            with self.assertRaisesRegex(ChittyError, missing):
+                pull(self.repo, [*selected, missing])
+            self.assertEqual(set((self.root / "chitty").rglob("*.md")), before)
+            self.assertEqual({item["id"] for item in inbox.list_waiting(self.repo)}, set(ids))
+            result = pull(self.repo, selected)
+            self.assertEqual(len(result), len(set(selected)))
+            titles = {
+                self.repo.find(self.repo.resolve(task_id)).task.frontmatter.title
+                for task_id in result
+            }
+            self.assertEqual(
+                titles, {f"Selected {i}" for i, ident in enumerate(ids) if ident in selected}
+            )
+            self.assertEqual(
+                {item["id"] for item in inbox.list_waiting(self.repo)}, set(ids) - set(selected)
+            )
+        finally:
+            for path in paths:
+                path.unlink(missing_ok=True)
 
     def _suggestion_files(self):
         return sorted(inbox_path("target").glob("suggestion-*.md"))
@@ -201,7 +232,7 @@ class TestInboxProperties(RepoTestCase):
             self.assertEqual(item["task"], "TASK-1")
             self.assertEqual(item["description"], _expected_description(description))
             self.assertEqual(inbox.list_waiting(self.repo), waiting)
-            self.assertEqual(pull(self.repo), [])
+            self.assertEqual(pull(self.repo, ()), [])
             self.assertEqual(inbox.list_observations(self.repo), observations)
         finally:
             path.unlink()
@@ -226,7 +257,7 @@ class TestInboxProperties(RepoTestCase):
 
         self.assertEqual(len(self._suggestion_files()), len(before) + 1)
         try:
-            task_ids = pull(self.repo)
+            task_ids = pull(self.repo, ())
         except BaseException:
             for path in set(self._suggestion_files()) - before:
                 path.unlink(missing_ok=True)
