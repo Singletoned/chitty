@@ -37,6 +37,10 @@ Property tests with Hypothesis, in a new `tests/test_property_held_up.py`, over 
 - [ ] New test `tests/test_next_held_up.py::TestNextHeldUp::test_low_blocker_of_high_ticket_comes_first`: with `todo` `TASK-1` at priority `low`, `todo` `TASK-2` at `medium`, and `planning` `TASK-3` at `high` depending on `TASK-1`, `chitty next` prints `work TASK-1`; with the dependency removed it prints `work TASK-2`
 - [ ] Regression tests: `tests/test_property_next.py` and `tests/test_priorities_config.py`, with `choose` callers passing `held` and `priority_of`; and new `tests/test_list_performance.py::TestListPerformance::test_next_git_trace_is_constant_in_task_count`, modelled on `test_list_git_trace_is_constant_in_task_count`, with tickets that have dependencies
 
+## Plan
+
+Build reverse unfinished dependency reachability for all active facts, rank candidates by inherited priority and downstream count, and add property, CLI and Git trace regression tests. Verify the new CLI regression fails before the fix, then format and run checks.
+
 ## History
 
 - 2026-11-22T09:47:35Z friendly-jade-stoat → backlog
@@ -63,3 +67,4 @@ Property tests with Hypothesis, in a new `tests/test_property_held_up.py`, over 
 - 2026-12-01T22:02:25Z human: changed owner
 - 2026-12-01T22:02:25Z human to-approve → todo
 - 2026-12-02T01:34:38Z plucky-amber-raven todo → doing
+- 2026-12-02T01:36:53Z plucky-amber-raven: wrote the plan
