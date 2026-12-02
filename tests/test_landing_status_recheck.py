@@ -25,13 +25,13 @@ class TestLandingStatusRecheck(LandingTestCase):
                 stderr = io.StringIO()
                 with contextlib.redirect_stderr(stderr):
                     result = self.land()
-                self.assertFalse(result)
-                self.assertEqual(self.git("rev-parse", "main"), main)
-                self.assertEqual(self.git("rev-parse", self.branch), branch)
-                self.assertTrue(self.worktree.is_dir())
-                self.assertIn(f"not landing TASK-1: it is {status}", stderr.getvalue())
+                assert not result
+                assert self.git("rev-parse", "main") == main
+                assert self.git("rev-parse", self.branch) == branch
+                assert self.worktree.is_dir()
+                assert f"not landing TASK-1: it is {status}" in stderr.getvalue()
 
     def test_done_lands(self):
         self.finish_ticket()
-        self.assertTrue(self.land())
-        self.assertFalse(self.worktree.exists())
+        assert self.land()
+        assert not self.worktree.exists()

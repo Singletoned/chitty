@@ -44,12 +44,12 @@ class TestLeaveDoingClean(CliTestCase):
                     result = self.run_cli(
                         "edit", "TASK-1", "-s", status, "--note", "reason", exit_code=1
                     )
-                    self.assertIn("`left.py`", result.output)
-                    self.assertIn("uncommitted changes", result.output)
-                    self.assertEqual(self.git("rev-parse", "HEAD", cwd=self.worktree), head)
+                    assert "`left.py`" in result.output
+                    assert "uncommitted changes" in result.output
+                    assert self.git("rev-parse", "HEAD", cwd=self.worktree) == head
                     shown = self.run_cli("show", "TASK-1").output
-                    self.assertIn("status: doing", shown)
-                    self.assertNotIn("reason", shown)
+                    assert "status: doing" in shown
+                    assert "reason" not in shown
                 finally:
                     os.chdir(self.root)
                     self.git("worktree", "remove", "--force", str(self.worktree))
@@ -64,35 +64,35 @@ class TestLeaveDoingClean(CliTestCase):
         self.git("add", "staged.txt", cwd=self.worktree)
         self.run_cli("edit", "TASK-1", "-s", "blocked", "--note", "External obstacle")
         shown = self.run_cli("show", "TASK-1").output
-        self.assertIn("status: blocked", shown)
-        self.assertIn("External obstacle", shown)
+        assert "status: blocked" in shown
+        assert "External obstacle" in shown
         committed = self.git("show", "--name-only", "--format=", "HEAD", cwd=self.worktree)
-        self.assertEqual(committed.splitlines(), ["chitty/tasks/TASK-1--one.md"])
+        assert committed.splitlines() == ["chitty/tasks/TASK-1--one.md"]
         status = self.git("status", "--short", "--branch", cwd=self.worktree).splitlines()
-        self.assertEqual(set(status[1:]), {" M chitty.toml", "A  staged.txt", "?? left.py"})
+        assert set(status[1:]) == {" M chitty.toml", "A  staged.txt", "?? left.py"}
 
     def test_clean_transition(self):
         self.make_worktree()
         self.run_cli("edit", "TASK-1", "-s", "todo")
-        self.assertIn("status: todo", self.run_cli("show", "TASK-1").output)
+        assert "status: todo" in self.run_cli("show", "TASK-1").output
 
     def test_note_only_when_dirty(self):
         self.make_worktree()
         self.dirty()
         self.run_cli("edit", "TASK-1", "--note", "reason")
-        self.assertIn("reason", self.run_cli("show", "TASK-1").output)
+        assert "reason" in self.run_cli("show", "TASK-1").output
 
     def test_transition_from_todo_when_dirty(self):
         self.make_worktree()
         self.run_cli("edit", "TASK-1", "-s", "todo")
         self.dirty()
         self.run_cli("edit", "TASK-1", "-s", "planning")
-        self.assertIn("status: planning", self.run_cli("show", "TASK-1").output)
+        assert "status: planning" in self.run_cli("show", "TASK-1").output
 
     def test_main_checkout_when_dirty(self):
         (self.root / "scratch.txt").write_text("scratch\n")
         self.run_cli("edit", "TASK-1", "-s", "to-plan", "--note", "reason")
-        self.assertIn("status: to-plan", self.run_cli("show", "TASK-1").output)
+        assert "status: to-plan" in self.run_cli("show", "TASK-1").output
 
     def test_runner_edit_when_dirty(self):
         self.make_worktree()
@@ -102,4 +102,4 @@ class TestLeaveDoingClean(CliTestCase):
             repo.resolve("TASK-1"),
             Edit(status="error", note="runner", skip_verdicts=True, skip_current_version=True),
         )
-        self.assertIn("status: error", self.run_cli("show", "TASK-1").output)
+        assert "status: error" in self.run_cli("show", "TASK-1").output

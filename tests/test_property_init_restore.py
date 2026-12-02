@@ -6,6 +6,7 @@ import tomllib
 from pathlib import Path
 from unittest import mock
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -55,7 +56,7 @@ class TestInitRestore(RepoTestCase):
 
     def stale(self, root, agents_removed, ignore_removed, extra_present):
         result = CliRunner().invoke(cli, ["init", "--autocommit"])
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         path = root / "chitty.toml"
         text = re.sub(r'chitty_version = "[^"]+"', 'chitty_version = "0.1.0"', path.read_text())
         path.write_text(text + '\n[contexts.extra]\nprefix = "EXTRA"\n')
@@ -142,18 +143,17 @@ class TestInitRestore(RepoTestCase):
                 if kind == "refresh":
                     from chitty.store import Repo
 
-                    with self.assertRaises(ChittyError) as error:
+                    with pytest.raises(ChittyError) as error:
                         Repo.open(root).refresh_setup()
-                    self.assertIn("HOOKSTDERR", str(error.exception))
+                    assert "HOOKSTDERR" in str(error.value)
                 else:
                     args = ["add", "T", "-d", "x"] if kind == "stale" else ["init", "--autocommit"]
                     result = CliRunner().invoke(cli, args)
-                    self.assertNotEqual(result.exit_code, 0, result.output)
-                    self.assertIn(
-                        "is registered to" if failure == "registration" else "HOOKSTDERR",
-                        result.output,
-                    )
-                self.assertEqual(snapshot(root), before)
+                    assert result.exit_code != 0, result.output
+                    assert (
+                        "is registered to" if failure == "registration" else "HOOKSTDERR"
+                    ) in result.output
+                assert snapshot(root) == before
         finally:
             os.chdir(old)
 
@@ -168,18 +168,18 @@ class TestInitRestore(RepoTestCase):
                     if kind == "stale":
                         self.stale(root, True, True, False)
                         result = CliRunner().invoke(cli, ["add", "T", "-d", "x"])
-                        self.assertEqual(result.exit_code, 0, result.output)
-                        self.assertEqual(
-                            tomllib.loads((root / "chitty.toml").read_text())["chitty_version"],
-                            config.CHITTY_VERSION,
+                        assert result.exit_code == 0, result.output
+                        assert (
+                            tomllib.loads((root / "chitty.toml").read_text())["chitty_version"]
+                            == config.CHITTY_VERSION
                         )
                     else:
                         result = CliRunner().invoke(cli, ["init", "--autocommit"])
-                        self.assertEqual(result.exit_code, 0, result.output)
-                        self.assertEqual(
-                            git(root, "log", "-1", "--format=%s"),
-                            "chitty: initialize and enable autocommit",
+                        assert result.exit_code == 0, result.output
+                        assert (
+                            git(root, "log", "-1", "--format=%s")
+                            == "chitty: initialize and enable autocommit"
                         )
-                    self.assertEqual(git(root, "status", "--porcelain"), "")
+                    assert git(root, "status", "--porcelain") == ""
             finally:
                 os.chdir(old)

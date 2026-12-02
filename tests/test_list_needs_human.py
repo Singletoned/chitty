@@ -58,17 +58,17 @@ class TestListNeedsHuman(RepoTestCase):
             if priority:
                 args += ["-p", priority]
             result = self.invoke(*args)
-            self.assertEqual(result.exit_code, 0, result.output)
+            assert result.exit_code == 0, result.output
             if status in {"done", "dropped"}:
                 path = self.root / result.stdout.split()[2]
                 path.write_text(path.read_text().replace("status: todo", f"status: {status}"))
             if needs_human(status, context, owner):
                 expected.add(f"Ticket {i}")
         result = self.invoke("list", "--needs-human", "--json")
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         tasks = json.loads(result.stdout)
-        self.assertEqual(len(tasks), len(expected))
-        self.assertEqual({task["title"] for task in tasks}, expected)
+        assert len(tasks) == len(expected)
+        assert {task["title"] for task in tasks} == expected
         priorities = load_repo_config(self.root).priority_names
         keys = [
             (
@@ -78,19 +78,19 @@ class TestListNeedsHuman(RepoTestCase):
             )
             for t in tasks
         ]
-        self.assertEqual(keys, sorted(keys))
+        assert keys == sorted(keys)
 
     def test_needs_human_rule(self):
         for status in ("error", "blocked", "to-approve"):
             for context in ("tasks", "human"):
                 for owner in (None, "human", "untestable", "plan-loop"):
-                    self.assertTrue(needs_human(status, context, owner))
+                    assert needs_human(status, context, owner)
         for case in [
             ("todo", "human", None),
             ("planning", "tasks", "human"),
             ("todo", "tasks", "untestable"),
         ]:
-            self.assertTrue(needs_human(*case), case)
+            assert needs_human(*case), case
         for case in [
             ("todo", "tasks", "plan-loop"),
             ("planning", "tasks", "plan-loop"),
@@ -98,7 +98,7 @@ class TestListNeedsHuman(RepoTestCase):
             ("done", "human", None),
             ("backlog", "human", None),
         ]:
-            self.assertFalse(needs_human(*case), case)
+            assert not needs_human(*case), case
 
     def test_other_filters_apply(self):
         for context, title, owner, label in [
@@ -111,7 +111,7 @@ class TestListNeedsHuman(RepoTestCase):
             result = self.invoke(
                 "add", title, "-c", context, "-d", "Description", "--owner", owner, "-l", label
             )
-            self.assertEqual(result.exit_code, 0, result.output)
+            assert result.exit_code == 0, result.output
         result = self.invoke(
             "list",
             "--needs-human",
@@ -125,14 +125,12 @@ class TestListNeedsHuman(RepoTestCase):
             "Needle",
             "--json",
         )
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual([task["title"] for task in json.loads(result.stdout)], ["Needle match"])
+        assert result.exit_code == 0, result.output
+        assert [task["title"] for task in json.loads(result.stdout)] == ["Needle match"]
 
     def test_rejects_status_and_all(self):
         for args in [("-s", "todo"), ("--all",)]:
             with self.subTest(args=args):
                 result = self.invoke("list", "--needs-human", *args)
-                self.assertEqual(result.exit_code, 2, result.output)
-                self.assertIn(
-                    "--needs-human cannot be combined with --status or --all", result.output
-                )
+                assert result.exit_code == 2, result.output
+                assert "--needs-human cannot be combined with --status or --all" in result.output

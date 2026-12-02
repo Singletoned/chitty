@@ -4,6 +4,7 @@ import string
 import unittest
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import given
 from hypothesis import strategies as st
@@ -27,7 +28,7 @@ class SplitPriorityTests(unittest.TestCase):
             ("^urgent", ("", "^urgent")),
         ]:
             with self.subTest(entry=entry):
-                self.assertEqual(split_priority(entry), expected)
+                assert split_priority(entry) == expected
 
     @given(
         st.lists(st.sampled_from(["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]), max_size=3),
@@ -37,7 +38,7 @@ class SplitPriorityTests(unittest.TestCase):
     def test_round_trip(self, glyphs: list[str], name: str, space: bool) -> None:
         glyph = "".join(glyphs)
         separator = " " if glyph and space else ""
-        self.assertEqual(split_priority(glyph + separator + name), (glyph, name))
+        assert split_priority(glyph + separator + name) == (glyph, name)
 
     def test_validation_and_properties(self) -> None:
         def config(priorities: list[str]) -> RepoConfig:
@@ -58,12 +59,12 @@ class SplitPriorityTests(unittest.TestCase):
             (["🔥x", "x", ""], "priorities lists 'x' twice"),
         ]:
             with self.subTest(values=values):
-                with self.assertRaises(ValidationError) as raised:
+                with pytest.raises(ValidationError) as raised:
                     config(values)
-                self.assertIn(message, str(raised.exception))
+                assert message in str(raised.value)
         result = config(["🔥now", "", "later"])
-        self.assertEqual(result.priority_names, ["now", "", "later"])
-        self.assertEqual(result.priority_glyphs, {"now": "🔥", "": "", "later": ""})
+        assert result.priority_names == ["now", "", "later"]
+        assert result.priority_glyphs == {"now": "🔥", "": "", "later": ""}
 
 
 class GlyphPriorityCliTests(RepoTestCase):
@@ -85,7 +86,7 @@ class GlyphPriorityCliTests(RepoTestCase):
             if priority is not None:
                 args.extend(("-p", priority))
             result = runner.invoke(cli, args, catch_exceptions=False)
-            self.assertEqual(result.exit_code, 0, result.output)
+            assert result.exit_code == 0, result.output
         tasks = self.root / "chitty" / "tasks"
         (tasks / "TASK-5--high.md").write_text(
             "---\ntitle: high\nstatus: todo\npriority: high\ncreated: 2026-01-01\n---\n"
@@ -93,16 +94,16 @@ class GlyphPriorityCliTests(RepoTestCase):
         )
         with patch("chitty.cli._terminal_columns", return_value=100):
             result = runner.invoke(cli, ["list"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         lines = {
             number: next(line for line in result.output.splitlines() if f"TASK-{number} " in line)
             for number in range(1, 6)
         }
-        self.assertIn("🔥", lines[1])
-        self.assertIn("⬆️", lines[2])
+        assert "🔥" in lines[1]
+        assert "⬆️" in lines[2]
         for number in (3, 4, 5):
             for glyph in ("🔥", "⬆️", "⏫", "➖", "⏬"):
-                self.assertNotIn(glyph, lines[number])
+                assert glyph not in lines[number]
 
     def test_add_and_list(self) -> None:
         (self.root / "chitty.toml").write_text(
@@ -117,9 +118,9 @@ class GlyphPriorityCliTests(RepoTestCase):
         runner = CliRunner()
         for priority in ("later", "now"):
             result = runner.invoke(cli, ["add", priority, "-d", "x", "-p", priority])
-            self.assertEqual(result.exit_code, 0, result.output)
+            assert result.exit_code == 0, result.output
         result = runner.invoke(cli, ["list", "--json"])
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual([task["priority"] for task in json.loads(result.stdout)], ["now", "later"])
+        assert result.exit_code == 0, result.output
+        assert [task["priority"] for task in json.loads(result.stdout)] == ["now", "later"]
         result = runner.invoke(cli, ["check"])
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output

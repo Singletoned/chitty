@@ -39,12 +39,8 @@ class TestMachineConfig(RepoTestCase):
             machine_path.write_text(render(machine, machine_commands))
         config = load_repo_config(self.root)
         for name in FIELDS:
-            self.assertEqual(
-                getattr(config, name), repo.get(name, machine.get(name) if has_file else None)
-            )
-        self.assertEqual(
-            config.agent_commands, {**(machine_commands if has_file else {}), **repo_commands}
-        )
+            assert getattr(config, name) == repo.get(name, machine.get(name) if has_file else None)
+        assert config.agent_commands == {**(machine_commands if has_file else {}), **repo_commands}
 
     def test_invalid_machine_file_fails_cli(self):
         path = self.config_home / "chitty" / "config.toml"
@@ -59,5 +55,5 @@ class TestMachineConfig(RepoTestCase):
             with self.subTest(text=text):
                 path.write_text(text)
                 result = CliRunner().invoke(cli, ["list"], env={"CHITTY_ROOT": str(self.root)})
-                self.assertNotEqual(result.exit_code, 0)
-                self.assertIn(str(path), result.output)
+                assert result.exit_code != 0
+                assert str(path) in result.output

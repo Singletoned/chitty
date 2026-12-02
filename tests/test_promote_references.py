@@ -29,7 +29,7 @@ class TestTicketReferences(unittest.TestCase):
             for index, (prefix, number) in enumerate(parts)
         )
         expected = list(dict.fromkeys(TaskId(prefix, number) for prefix, number in parts))
-        self.assertEqual(ticket_references(text, PREFIXES, foreign=()), expected)
+        assert ticket_references(text, PREFIXES, foreign=()) == expected
 
     @settings(max_examples=examples(100))
     @given(
@@ -52,14 +52,14 @@ class TestTicketReferences(unittest.TestCase):
             for index, (prefix, number) in enumerate(parts)
             if index != selected
         ]
-        self.assertEqual(ticket_references(text, PREFIXES, foreign=()), expected)
+        assert ticket_references(text, PREFIXES, foreign=()) == expected
 
     @settings(max_examples=examples(200))
     @given(st.text(), st.sets(st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1)))
     def test_arbitrary_text_never_raises_and_matches_requested_prefix(self, text, prefixes):
         result = ticket_references(text, prefixes, foreign=())
-        self.assertTrue(all(task_id.prefix in prefixes for task_id in result))
-        self.assertTrue(all(str(task_id) in text.upper() for task_id in result))
+        assert all(task_id.prefix in prefixes for task_id in result)
+        assert all(str(task_id) in text.upper() for task_id in result)
 
     @settings(max_examples=examples(150))
     @given(
@@ -87,8 +87,8 @@ class TestTicketReferences(unittest.TestCase):
             )
         )
         all_ids = list(dict.fromkeys(TaskId(*part) for part in parts))
-        self.assertEqual(ticket_references(text, PREFIXES, foreign=(name,)), expected)
-        self.assertEqual(ticket_references(text, PREFIXES, foreign=()), all_ids)
+        assert ticket_references(text, PREFIXES, foreign=(name,)) == expected
+        assert ticket_references(text, PREFIXES, foreign=()) == all_ids
 
     def test_foreign_name_boundary(self):
         for text in (
@@ -100,10 +100,8 @@ class TestTicketReferences(unittest.TestCase):
             "other  TASK-9",
         ):
             with self.subTest(text=text):
-                self.assertEqual(
-                    ticket_references(text, PREFIXES, foreign=("other",)), [TaskId("TASK", 9)]
-                )
-        self.assertEqual(ticket_references("OTHER `TASK-9`", PREFIXES, foreign=("other",)), [])
+                assert ticket_references(text, PREFIXES, foreign=("other",)) == [TaskId("TASK", 9)]
+        assert ticket_references("OTHER `TASK-9`", PREFIXES, foreign=("other",)) == []
 
     def test_documented_examples(self):
         cases = {
@@ -120,7 +118,6 @@ class TestTicketReferences(unittest.TestCase):
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
-                self.assertEqual(
-                    ticket_references(text, PREFIXES, foreign=()),
-                    [TaskId.parse(item) for item in expected],
-                )
+                assert ticket_references(text, PREFIXES, foreign=()) == [
+                    TaskId.parse(item) for item in expected
+                ]

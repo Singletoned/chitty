@@ -33,30 +33,30 @@ class FormatReportTest(unittest.TestCase):
     def test_format(self, survivors):
         report = module.format_report(survivors)
         if not survivors:
-            self.assertEqual(report, "No surviving mutants.")
+            assert report == "No surviving mutants."
             return
         remainder = report
         for file in sorted({s.file for s in survivors}):
             prefix = f"## {file}\n\n"
-            self.assertTrue(remainder.startswith(prefix))
+            assert remainder.startswith(prefix)
             remainder = remainder[len(prefix) :]
             for survivor in sorted(
                 (s for s in survivors if s.file == file), key=lambda s: (s.line, s.name)
             ):
                 heading = f"### line {survivor.line}: {survivor.status}: {survivor.name}\n\n"
-                self.assertTrue(remainder.startswith(heading))
+                assert remainder.startswith(heading)
                 remainder = remainder[len(heading) :]
                 fence, remainder = remainder.split("\n", 1)
-                self.assertGreaterEqual(len(fence), 3)
-                self.assertEqual(set(fence), {"`"})
-                self.assertNotIn(fence, survivor.diff)
+                assert len(fence) >= 3
+                assert set(fence) == {"`"}
+                assert fence not in survivor.diff
                 block = survivor.diff + "\n" + fence + "\n"
-                self.assertTrue(remainder.startswith(block))
+                assert remainder.startswith(block)
                 remainder = remainder[len(block) :]
                 if remainder:
-                    self.assertTrue(remainder.startswith("\n"))
+                    assert remainder.startswith("\n")
                     remainder = remainder[1:]
-        self.assertEqual(remainder, "")
+        assert remainder == ""
 
 
 class MutateScriptTest(unittest.TestCase):
@@ -105,18 +105,18 @@ class MutateScriptTest(unittest.TestCase):
 
     def test_survivors(self):
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert result.returncode == 0, result.stderr
         reports = list((self.root / "tmp/mutate").glob("*.md"))
-        self.assertEqual(len(reports), 1)
-        self.assertEqual(result.stdout.strip(), str(reports[0]))
+        assert len(reports) == 1
+        assert result.stdout.strip() == str(reports[0])
         report = reports[0].read_text()
-        self.assertIn("## src/foo/mod.py", report)
-        self.assertIn("### line 2: survived:", report)
-        self.assertIn("-    return a + b", report)
+        assert "## src/foo/mod.py" in report
+        assert "### line 2: survived:" in report
+        assert "-    return a + b" in report
         installs = (self.root / "install.log").read_text().splitlines()
-        self.assertEqual(len(installs), 1)
-        self.assertTrue(installs[0].startswith(str(self.root / ".worktrees/mutate-")))
-        self.assertEqual(self.git("worktree", "list", "--porcelain").count("worktree "), 1)
+        assert len(installs) == 1
+        assert installs[0].startswith(str(self.root / ".worktrees/mutate-"))
+        assert self.git("worktree", "list", "--porcelain").count("worktree ") == 1
 
     def test_unmutated_failure(self):
         self.write(
@@ -127,8 +127,8 @@ class MutateScriptTest(unittest.TestCase):
         self.git("add", "tests/test_mod.py")
         self.git("commit", "--quiet", "-m", "fail")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("CalledProcessError", result.stderr)
-        self.assertIn("mutmut', 'run'", result.stderr)
-        self.assertFalse(list((self.root / "tmp/mutate").glob("*")))
-        self.assertEqual(self.git("worktree", "list", "--porcelain").count("worktree "), 1)
+        assert result.returncode != 0
+        assert "CalledProcessError" in result.stderr
+        assert "mutmut', 'run'" in result.stderr
+        assert not list((self.root / "tmp/mutate").glob("*"))
+        assert self.git("worktree", "list", "--porcelain").count("worktree ") == 1

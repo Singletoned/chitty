@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -28,26 +29,26 @@ class TestProvisionalProperties(unittest.TestCase):
     @given(prefix=PREFIX, seed=st.randoms())
     def test_suffix_round_trips(self, prefix, seed):
         suffix = provisional_suffix(lambda n: seed.randrange(n))
-        self.assertEqual(len(suffix), PROVISIONAL_LENGTH)
-        self.assertIn(suffix[0], PROVISIONAL_LETTERS)
-        self.assertTrue(set(suffix) <= set(PROVISIONAL_LETTERS + PROVISIONAL_DIGITS))
-        self.assertEqual(TaskId.parse(f"{prefix}-{suffix}").number, suffix)
+        assert len(suffix) == PROVISIONAL_LENGTH
+        assert suffix[0] in PROVISIONAL_LETTERS
+        assert set(suffix) <= set(PROVISIONAL_LETTERS + PROVISIONAL_DIGITS)
+        assert TaskId.parse(f"{prefix}-{suffix}").number == suffix
 
     def test_suffix_uses_boundary_draws(self):
-        self.assertEqual(provisional_suffix(lambda _n: 0), "AAAAAA")
-        self.assertEqual(provisional_suffix(lambda n: n - 1), "Z99999")
+        assert provisional_suffix(lambda _n: 0) == "AAAAAA"
+        assert provisional_suffix(lambda n: n - 1) == "Z99999"
 
     @given(task=st.builds(base_task), provisional=st.booleans())
     def test_field_round_trips(self, task, provisional):
         if provisional:
             task = task.with_field("provisional", True)
         reparsed = parse(task.render())
-        self.assertEqual(reparsed.frontmatter.provisional, True if provisional else None)
-        self.assertEqual(reparsed.as_dict()["provisional"], True if provisional else None)
-        self.assertIsNone(reparsed.with_field("provisional", None).frontmatter.provisional)
-        self.assertNotIn("provisional:", reparsed.with_field("provisional", None).render())
+        assert reparsed.frontmatter.provisional == (True if provisional else None)
+        assert reparsed.as_dict()["provisional"] == (True if provisional else None)
+        assert reparsed.with_field("provisional", None).frontmatter.provisional is None
+        assert "provisional:" not in reparsed.with_field("provisional", None).render()
         for invalid in (False, 1, 1.0, "true"):
-            with self.subTest(invalid=invalid), self.assertRaises(TaskError):
+            with self.subTest(invalid=invalid), pytest.raises(TaskError):
                 reparsed.with_field("provisional", invalid)  # type: ignore[arg-type]
         shown = _format(
             StoredTask(
@@ -59,7 +60,7 @@ class TestProvisionalProperties(unittest.TestCase):
             ),
             full_history=True,
         )
-        self.assertEqual("provisional: true" in shown, provisional)
+        assert ("provisional: true" in shown) == provisional
 
     @given(
         text=st.text(alphabet=st.characters().filter(str.isprintable)).filter(
@@ -72,10 +73,10 @@ class TestProvisionalProperties(unittest.TestCase):
             "created: 2026-01-01\n",
             f"created: 2026-01-01\nprovisional: {json.dumps(text, ensure_ascii=False)}\n",
         )
-        with self.assertRaises(TaskError) as caught:
+        with pytest.raises(TaskError) as caught:
             parse(malformed)
-        self.assertIn("provisional", str(caught.exception))
-        self.assertNotIn("unknown frontmatter key", str(caught.exception))
+        assert "provisional" in str(caught.value)
+        assert "unknown frontmatter key" not in str(caught.value)
 
     def test_yaml_boolean_lookalikes_are_rejected(self):
         for text in ("yes", "on", "True", "false", "1"):
@@ -88,15 +89,15 @@ class TestProvisionalProperties(unittest.TestCase):
                         f"created: 2026-01-01\nprovisional: {json.dumps(text)}\n",
                     )
                 )
-                with self.assertRaises(TaskError) as caught:
+                with pytest.raises(TaskError) as caught:
                     parse(malformed)
-                self.assertIn("provisional", str(caught.exception))
-                self.assertNotIn("unknown frontmatter key", str(caught.exception))
+                assert "provisional" in str(caught.value)
+                assert "unknown frontmatter key" not in str(caught.value)
 
     def test_true_parses(self):
-        self.assertIs(
-            parse(base_task().with_field("provisional", True).render()).frontmatter.provisional,
-            True,
+        assert (
+            parse(base_task().with_field("provisional", True).render()).frontmatter.provisional
+            is True
         )
 
 

@@ -51,25 +51,24 @@ class TestListingConflicts(SourceCopyErrorChecks):
 
                 output = self.run_cli("list").output
                 listed = self.json("list")
-                self.assertEqual(
-                    {item["id"] for item in listed},
-                    {f"TASK-{n}" for n in range(1, len(states) + 1)},
-                )
-                self.assertEqual(len(listed), len(states))
+                assert {item["id"] for item in listed} == {
+                    f"TASK-{n}" for n in range(1, len(states) + 1)
+                }
+                assert len(listed) == len(states)
                 for item in listed:
                     ticket = item["id"]
                     line = next(
                         line for line in output.splitlines() if line.startswith(ticket + " ")
                     )
                     if ticket in errors:
-                        self.assertIn("🔀", line)
-                        self.assertIn(errors[ticket], output)
-                        self.assertEqual(item["conflict"], errors[ticket])
+                        assert "🔀" in line
+                        assert errors[ticket] in output
+                        assert item["conflict"] == errors[ticket]
                     else:
-                        self.assertNotIn("🔀", line)
-                        self.assertNotIn("conflict", item)
+                        assert "🔀" not in line
+                        assert "conflict" not in item
                         if states[int(ticket.split("-")[1]) - 1] == "both":
-                            self.assertEqual(item["title"], "branch")
+                            assert item["title"] == "branch"
             finally:
                 os.chdir(original_cwd)
                 self.root = original_root
@@ -79,5 +78,5 @@ class TestListingConflicts(SourceCopyErrorChecks):
         path = self.file(1, "main")
         path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
         self.commit()
-        self.assertIn("TASK-1", self.run_cli("next").output)
-        self.assertIn("title: branch", self.run_cli("show", "TASK-1").output)
+        assert "TASK-1" in self.run_cli("next").output
+        assert "title: branch" in self.run_cli("show", "TASK-1").output

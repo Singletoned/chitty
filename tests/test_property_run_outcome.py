@@ -21,13 +21,13 @@ class TestRunOutcomeProperties(unittest.TestCase):
                 "interrupted" if returncode == -signal.SIGINT else "failed" if returncode else "ok"
             )
         )
-        self.assertEqual(agent_exit(returncode, timed_out), expected)
+        assert agent_exit(returncode, timed_out) == expected
 
     @given(old=st.text(), new=st.text())
     @example(old="doing", new="done")
     def test_status_outcome(self, old: str, new: str):
         expected = "unchanged" if old == new else "land" if new == "done" else "changed"
-        self.assertEqual(status_outcome(old, new), expected)
+        assert status_outcome(old, new) == expected
 
     @given(returncode=st.integers())
     @example(returncode=0)
@@ -39,7 +39,7 @@ class TestRunOutcomeProperties(unittest.TestCase):
             if returncode in (0, 3)
             else (False, returncode if returncode > 0 else 128 - returncode)
         )
-        self.assertEqual(loop_step(returncode), expected)
+        assert loop_step(returncode) == expected
 
 
 if __name__ == "__main__":

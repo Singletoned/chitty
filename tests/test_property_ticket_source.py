@@ -3,6 +3,7 @@ import unittest
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -176,7 +177,7 @@ class TestTicketSource(unittest.TestCase):
         )
         main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
         current = data.draw(current_branches(task_id, main_branch))
-        self.assertEqual(
+        assert (
             ticket_source(
                 task_id,
                 provisional,
@@ -188,8 +189,8 @@ class TestTicketSource(unittest.TestCase):
                 graph.contains,
                 lambda ref: changed,
                 planning=True,
-            ),
-            WORKING_TREE,
+            )
+            == WORKING_TREE
         )
 
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
@@ -223,9 +224,9 @@ class TestTicketSource(unittest.TestCase):
         if ordinary == ("value", main_branch) or (
             ordinary[0] == "error" and "has no tip" in ordinary[1]
         ):
-            self.assertEqual(provisional, ("value", WORKING_TREE))
+            assert provisional == ("value", WORKING_TREE)
         else:
-            self.assertEqual(provisional, ordinary)
+            assert provisional == ordinary
 
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
     def test_rules_2_and_3_candidates_main_contains_are_dropped(
@@ -236,7 +237,7 @@ class TestTicketSource(unittest.TestCase):
         maps = data.draw(ref_maps(task_id, behind, graph.commits, True))
         current = data.draw(current_branches(task_id, main_branch))
         result = call(task_id, False, current, main_branch, main_tip, maps, graph.contains, changed)
-        self.assertEqual(result, WORKING_TREE if current == main_branch else main_branch)
+        assert result == (WORKING_TREE if current == main_branch else main_branch)
 
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
     def test_rule_3_no_candidates_reads_main(self, data, graph, task_id, main_branch, changed):
@@ -250,12 +251,12 @@ class TestTicketSource(unittest.TestCase):
             )
 
         if current == main_branch:
-            self.assertEqual(result(), WORKING_TREE)
+            assert result() == WORKING_TREE
         elif main_tip is None:
-            with self.assertRaisesRegex(ChittyError, f"`{main_branch}`"):
+            with pytest.raises(ChittyError, match=f"`{main_branch}`"):
                 result()
         else:
-            self.assertEqual(result(), main_branch)
+            assert result() == main_branch
 
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
     def test_rules_4_and_6_choose_among_generated_candidates(
@@ -339,19 +340,19 @@ class TestTicketSource(unittest.TestCase):
             (local_tips, remote_tips),
             graph.contains,
         )
-        self.assertEqual(call(*args, False), result)
+        assert call(*args, False) == result
         changed_ref = chosen
         if chosen == branch:
-            self.assertEqual(call(*args, lambda ref: ref == changed_ref), result)
+            assert call(*args, lambda ref: ref == changed_ref) == result
         else:
-            with self.assertRaises(SourceConflict) as raised:
+            with pytest.raises(SourceConflict) as raised:
                 call(*args, lambda ref: ref == changed_ref)
             for name in (str(task_id), changed_ref, main_branch):
-                self.assertIn(f"`{name}`", str(raised.exception))
+                assert f"`{name}`" in str(raised.value)
         candidate_refs = set(args[5][0]) | set(args[5][1])
         other = next(ref for ref in candidate_refs if ref != chosen)
         unchanged_result = call(*args, lambda ref: ref == other)
-        self.assertEqual(unchanged_result, result)
+        assert unchanged_result == result
 
     @given(st.data(), graphs().filter(lambda graph: bool(graph.arms)), task_ids())
     def test_rule_5_divergence_names_generated_remaining_candidates(self, data, graph, task_id):
@@ -364,7 +365,7 @@ class TestTicketSource(unittest.TestCase):
         if main_tip is not None and data.draw(st.booleans()):
             remote_tips[dropped_name] = main_tip
 
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             call(
                 task_id,
                 False,
@@ -375,11 +376,11 @@ class TestTicketSource(unittest.TestCase):
                 graph.contains,
                 False,
             )
-        message = str(raised.exception)
-        self.assertIn(f"`{branch}`", message)
-        self.assertIn(f"`origin/{branch}`", message)
+        message = str(raised.value)
+        assert f"`{branch}`" in message
+        assert f"`origin/{branch}`" in message
         if dropped_name in remote_tips:
-            self.assertNotIn(f"`{dropped_name}`", message)
+            assert f"`{dropped_name}`" not in message
 
     @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
     def test_decoys_and_unrelated_refs_do_not_change_generated_result(
@@ -417,6 +418,4 @@ class TestTicketSource(unittest.TestCase):
             except ChittyError as error:
                 return ("error", str(error))
 
-        self.assertEqual(
-            outcome((expanded_local, expanded_remote)), outcome((local_tips, remote_tips))
-        )
+        assert outcome((expanded_local, expanded_remote)) == outcome((local_tips, remote_tips))

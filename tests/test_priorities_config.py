@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -32,13 +33,15 @@ class PriorityOrderingCliTests(RepoTestCase):
             if priority is not None:
                 args.extend(("-p", priority))
             result = runner.invoke(cli, args, catch_exceptions=False)
-            self.assertEqual(result.exit_code, 0, result.output)
+            assert result.exit_code == 0, result.output
         result = runner.invoke(cli, ["list", "--json"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            [task["priority"] for task in json.loads(result.stdout)],
-            ["high", "medium", None, "low"],
-        )
+        assert result.exit_code == 0, result.output
+        assert [task["priority"] for task in json.loads(result.stdout)] == [
+            "high",
+            "medium",
+            None,
+            "low",
+        ]
 
 
 class CustomPriorityTests(RepoTestCase):
@@ -57,26 +60,26 @@ class CustomPriorityTests(RepoTestCase):
         self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
         message = "priority 'high' is not configured; choose from now, soon, later"
         result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", "high"])
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn(message, result.output)
-        self.assertEqual(list((self.root / "chitty").rglob("TASK-*.md")), [])
+        assert result.exit_code != 0
+        assert message in result.output
+        assert list((self.root / "chitty").rglob("TASK-*.md")) == []
         result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", "now"])
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         path = next((self.root / "chitty").rglob("TASK-*.md"))
-        self.assertIn("priority: now", path.read_text())
+        assert "priority: now" in path.read_text()
         result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", "later"])
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         before = path.read_bytes()
         result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", "high"])
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn(message, result.output)
-        self.assertEqual(path.read_bytes(), before)
+        assert result.exit_code != 0
+        assert message in result.output
+        assert path.read_bytes() == before
         result = self.runner.invoke(cli, ["edit", "TASK-1", "-p", ""])
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertNotIn("priority:", path.read_text())
+        assert result.exit_code == 0, result.output
+        assert "priority:" not in path.read_text()
         result = self.runner.invoke(cli, ["add", "T", "-d", "x", "-p", ""])
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn("priority '' is not configured", result.output)
+        assert result.exit_code != 0
+        assert "priority '' is not configured" in result.output
 
     def test_check_unconfigured_priority(self) -> None:
         tasks = self.root / "chitty" / "tasks"
@@ -87,8 +90,8 @@ class CustomPriorityTests(RepoTestCase):
             "\n## Description\n\nTest.\n"
         )
         result = self.runner.invoke(cli, ["check"])
-        self.assertNotEqual(result.exit_code, 0)
-        self.assertIn(f"{path}: priority 'high' is not configured", result.output)
+        assert result.exit_code != 0
+        assert f"{path}: priority 'high' is not configured" in result.output
 
     def test_mcp_configured_priorities(self) -> None:
         from mcp.server.mcpserver.exceptions import ToolError
@@ -97,16 +100,14 @@ class CustomPriorityTests(RepoTestCase):
 
         self.enterContext(patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}))
         task = call("add", title="T", description="x", priority="now")
-        self.assertEqual(task["priority"], "now")
-        with self.assertRaisesRegex(
-            ToolError, "priority 'high' is not configured; choose from now, soon, later"
+        assert task["priority"] == "now"
+        with pytest.raises(
+            ToolError, match="priority 'high' is not configured; choose from now, soon, later"
         ):
             call("add", title="T", description="x", priority="high")
 
     def test_empty_priority_is_rejected(self) -> None:
-        with self.assertRaisesRegex(
-            TaskError, "priority must not be empty; remove the key instead"
-        ):
+        with pytest.raises(TaskError, match="priority must not be empty; remove the key instead"):
             parse('---\ntitle: Empty\nstatus: todo\npriority: ""\ncreated: 2026-01-01\n---\n')
 
     def test_custom_priorities_list_and_next(self) -> None:
@@ -119,21 +120,24 @@ class CustomPriorityTests(RepoTestCase):
                 "\n## Description\n\nTest.\n"
             )
         result = self.runner.invoke(cli, ["list", "--json"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            [task["priority"] for task in json.loads(result.stdout)],
-            ["now", "soon", None, "later", "high"],
-        )
+        assert result.exit_code == 0, result.output
+        assert [task["priority"] for task in json.loads(result.stdout)] == [
+            "now",
+            "soon",
+            None,
+            "later",
+            "high",
+        ]
         result = self.runner.invoke(cli, ["list"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         now = next(line for line in result.output.splitlines() if "TASK-4" in line)
         high = next(line for line in result.output.splitlines() if "TASK-5" in line)
         for glyph in ("⏫", "➖", "⏬"):
-            self.assertNotIn(glyph, now)
-        self.assertNotIn("⏫", high)
+            assert glyph not in now
+        assert "⏫" not in high
         result = self.runner.invoke(cli, ["next", "--mode", "work"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(result.stdout, "work TASK-4\n")
+        assert result.exit_code == 0, result.output
+        assert result.stdout == "work TASK-4\n"
 
 
 class PriorityOrderingProperties(unittest.TestCase):
@@ -161,18 +165,16 @@ class PriorityOrderingProperties(unittest.TestCase):
             return priorities.index("" if value is None else value)
 
         result = ordered(tasks, statuses=(status,), priorities=priorities)
-        self.assertEqual(
-            result, sorted(tasks, key=lambda task: rank(task.task.frontmatter.priority))
-        )
+        assert result == sorted(tasks, key=lambda task: rank(task.task.frontmatter.priority))
         selected = choose(
             tuple(facts),
             priorities=priorities,
             held={f.id: frozenset() for f in facts},
             priority_of={f.id: f.priority for f in facts},
         )
-        self.assertIsNotNone(selected)
         assert selected is not None
-        self.assertEqual(rank(selected.priority), min(map(rank, values)))
+        assert selected is not None
+        assert rank(selected.priority) == min(map(rank, values))
 
     @settings(max_examples=examples(50))
     @given(
@@ -185,7 +187,7 @@ class PriorityOrderingProperties(unittest.TestCase):
         priorities.insert(position, "")
         value = "" if name is None else name
         expected = next((i for i, item in enumerate(priorities) if item == value), len(priorities))
-        self.assertEqual(priority_rank(name, priorities), expected)
+        assert priority_rank(name, priorities) == expected
 
 
 class PrioritiesConfigTests(unittest.TestCase):
@@ -201,12 +203,12 @@ class PrioritiesConfigTests(unittest.TestCase):
         )
 
     def assert_refused(self, priorities: list[str], message: str) -> None:
-        with self.assertRaises(ValidationError) as caught:
+        with pytest.raises(ValidationError) as caught:
             self.config(priorities=priorities)
-        self.assertIn(message, str(caught.exception))
+        assert message in str(caught.value)
 
     def test_default(self) -> None:
-        self.assertEqual(self.config().priorities, ["⏫high", "➖medium", "", "⏬low"])
+        assert self.config().priorities == ["⏫high", "➖medium", "", "⏬low"]
 
     def test_missing_empty(self) -> None:
         self.assert_refused(

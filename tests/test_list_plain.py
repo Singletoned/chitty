@@ -57,32 +57,30 @@ class TestPlainList(CliTestCase):
         for line in lines:
             if line.startswith("## "):
                 current = line[3:].split(" (")[0]
-                self.assertEqual(
-                    line, f"## {current} ({sum(t['status'] == current for t in expected)})"
-                )
+                assert line == f"## {current} ({sum(t['status'] == current for t in expected)})"
                 for glyph in glyphs:
-                    self.assertNotIn(glyph, line)
+                    assert glyph not in line
                 continue
             task = expected[len(found)]
             prefix = f"{task['id']} {task['title']}"
-            self.assertTrue(line.startswith(prefix), (line, prefix))
-            self.assertEqual(current, task["status"])
+            assert line.startswith(prefix), (line, prefix)
+            assert current == task["status"]
             fields = []
             if task["priority"]:
                 fields.append(f"priority: {task['priority']}")
             if task["labels"]:
                 fields.append(f"labels: {', '.join(sorted(task['labels']))}")
             suffix = line[len(prefix) :]
-            self.assertEqual(suffix, "".join(f" | {field}" for field in fields))
+            assert suffix == "".join(f" | {field}" for field in fields)
             for glyph in glyphs:
-                self.assertNotIn(glyph, suffix)
+                assert glyph not in suffix
             found.append(task["id"])
-        self.assertEqual(found, [task["id"] for task in expected])
+        assert found == [task["id"] for task in expected]
 
     def test_plain_list_shows_markers_as_words(self):
         self.run_cli("add", "Blocker", "-d", "x")
         self.run_cli("add", "Dependent", "-d", "x", "--depends-on", "TASK-1")
         with patch("chitty.cli._terminal_columns", return_value=None):
             output = self.run_cli("list").stdout
-        self.assertIn("TASK-1 Blocker | blocking", output)
-        self.assertIn("TASK-2 Dependent | waits on TASK-1", output)
+        assert "TASK-1 Blocker | blocking" in output
+        assert "TASK-2 Dependent | waits on TASK-1" in output

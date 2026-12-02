@@ -21,10 +21,10 @@ class TestRunLogExcludeProperties(unittest.TestCase):
         if source_lines and source_lines[-1] == "":
             source_lines.pop()
         expected = [line for line in source_lines if line != RUN_LOG_EXCLUDE]
-        self.assertTrue(result.endswith("\n"))
-        self.assertEqual(result_lines.count(RUN_LOG_EXCLUDE), 1)
-        self.assertEqual([line for line in result_lines if line != RUN_LOG_EXCLUDE], expected)
-        self.assertEqual(with_exclude_line(result), result)
+        assert result.endswith("\n")
+        assert result_lines.count(RUN_LOG_EXCLUDE) == 1
+        assert [line for line in result_lines if line != RUN_LOG_EXCLUDE] == expected
+        assert with_exclude_line(result) == result
 
 
 if __name__ == "__main__":

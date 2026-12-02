@@ -48,32 +48,32 @@ class TestLandPendingSource(LandingTestCase):
         self.remote_done_ahead()
         before = self.git("rev-parse", "main")
         result, stderr = self.land_pending()
-        self.assertIsNone(result)
-        self.assertIn("not landing task-5: TASK-5 is read from origin/task-5", stderr)
-        self.assertEqual(self.git("rev-parse", "main"), before)
+        assert result is None
+        assert "not landing task-5: TASK-5 is read from origin/task-5" in stderr
+        assert self.git("rev-parse", "main") == before
 
     def test_local_done_ahead_lands(self):
         self.remote_at(self.git("rev-parse", "task-5").strip())
         self.set_status("done")
         tip = self.git("rev-parse", "task-5")
         result, _ = self.land_pending()
-        self.assertIsNotNone(result)
-        self.assertEqual(self.git("rev-parse", "main"), tip)
+        assert result is not None
+        assert self.git("rev-parse", "main") == tip
 
     def test_equal_tips_land(self):
         self.set_status("done")
         self.remote_at(self.git("rev-parse", "task-5").strip())
         tip = self.git("rev-parse", "task-5")
         result, _ = self.land_pending()
-        self.assertIsNotNone(result)
-        self.assertEqual(self.git("rev-parse", "main"), tip)
+        assert result is not None
+        assert self.git("rev-parse", "main") == tip
 
     def test_no_remote_lands(self):
         self.set_status("done")
         tip = self.git("rev-parse", "task-5")
         result, _ = self.land_pending()
-        self.assertIsNotNone(result)
-        self.assertEqual(self.git("rev-parse", "main"), tip)
+        assert result is not None
+        assert self.git("rev-parse", "main") == tip
 
     def test_skipped_branch_does_not_stop_next(self):
         self.remote_done_ahead()
@@ -86,5 +86,5 @@ class TestLandPendingSource(LandingTestCase):
         self.git("commit", "--quiet", "-m", "done\n\nTask: TASK-6", cwd=sixth)
         result, stderr = self.land_pending()
         assert result is not None
-        self.assertEqual(str(result.action.id), "TASK-6")
-        self.assertIn("not landing task-5:", stderr)
+        assert str(result.action.id) == "TASK-6"
+        assert "not landing task-5:" in stderr

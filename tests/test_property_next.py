@@ -157,10 +157,10 @@ class TestPropertyNext(unittest.TestCase):
                 reason = "broken dependency"
             else:
                 reason = "waiting"
-                self.assertEqual(f.status, "todo")
+                assert f.status == "todo"
                 blockers.update({TaskId.parse(d.reference) for d in f.dependencies})
             counts[reason] += 1
-        self.assertEqual(sum(counts.values()), len(scope))
+        assert sum(counts.values()) == len(scope)
         lines = []
         if counts["waiting"]:
             ranked = sorted(blockers, key=lambda b: (-blockers[b], b))
@@ -183,12 +183,10 @@ class TestPropertyNext(unittest.TestCase):
             lines.append(", ".join(other))
         expected = "\n".join(lines) or None
         actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
-        self.assertEqual(actual, expected)
-        self.assertEqual(actual is None, not scope)
+        assert actual == expected
+        assert (actual is None) == (not scope)
         shuffled = data.draw(st.permutations(facts))
-        self.assertEqual(
-            actual, empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
-        )
+        assert actual == empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
 
     def test_unfinished_and_broken_todo_dependencies_are_excluded(self):
         blocked = TicketFacts(
@@ -212,8 +210,9 @@ class TestPropertyNext(unittest.TestCase):
             (DependencyFact("TASK-901", "broken", "missing"),),
         )
         ready = TicketFacts("TASK-3", "work", "todo", "low", None, False, False)
-        self.assertEqual(
-            choose((ready, blocked, broken), order=PICK_ORDER, priorities=CONFIG_PRIORITIES), ready
+        assert (
+            choose((ready, blocked, broken), order=PICK_ORDER, priorities=CONFIG_PRIORITIES)
+            == ready
         )
 
     @settings(max_examples=examples(300))
@@ -242,9 +241,9 @@ class TestPropertyNext(unittest.TestCase):
                 (f.id.rsplit("-", 1)[0], int(f.id.rsplit("-", 1)[1])),
             ),
         )
-        self.assertEqual(selected, expected[0] if expected else None)
+        assert selected == (expected[0] if expected else None)
         if selected is not None:
-            self.assertTrue(independently_choosable(selected, mode, owner))
+            assert independently_choosable(selected, mode, owner)
 
     @settings(max_examples=examples(300))
     @given(facts_strategy())
@@ -258,7 +257,7 @@ class TestPropertyNext(unittest.TestCase):
                     expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
                 elif unfinished:
                     expected = f"🔗 waits on {', '.join(unfinished)}"
-            self.assertEqual(dependency_marker(fact), expected)
+            assert dependency_marker(fact) == expected
 
     @settings(max_examples=examples(300))
     @given(facts_strategy(), st.booleans())
@@ -279,16 +278,15 @@ class TestPropertyNext(unittest.TestCase):
                         expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
                     elif unfinished:
                         expected = f"🔗 waits on {', '.join(unfinished)}"
-            self.assertEqual(skip_reason(fact, include_owner=include_owner), expected)
+            assert skip_reason(fact, include_owner=include_owner) == expected
 
     @settings(max_examples=examples(200))
     @given(facts_strategy())
     def test_skip_reason_agrees_with_single_ticket_choice(self, facts):
         for fact in facts:
             if fact.status in {"review", "doing", "todo"} and not fact.archived:
-                self.assertEqual(
-                    skip_reason(fact) is None,
-                    choose((fact,), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == fact,
+                assert (skip_reason(fact) is None) == (
+                    choose((fact,), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == fact
                 )
             if fact.status in {"done", "backlog", "blocked"}:
-                self.assertIsNone(skip_reason(fact))
+                assert skip_reason(fact) is None

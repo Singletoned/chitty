@@ -14,8 +14,8 @@ class TestNewPrefixNumbering(CliTestCase):
 
         for number in (1, 2):
             result = self.run_cli("add", "New", "-d", "Text.")
-            self.assertIn(f"TK-{number}", result.stdout)
-        self.assertFalse((self.root / ".git").exists())
+            assert f"TK-{number}" in result.stdout
+        assert not (self.root / ".git").exists()
 
 
 class TestOldPrefixes(CliTestCase):
@@ -39,8 +39,8 @@ class TestOldPrefixes(CliTestCase):
         text = text.replace('default_context = "tasks"', 'prefix = "TK"\nold_prefixes = ["TASK"]')
         config.write_text(text)
         loaded = load_repo_config(self.root)
-        self.assertEqual(loaded.contexts["tasks"].prefix, "TK")
-        self.assertEqual(loaded.contexts["tasks"].old_prefixes, ["TASK"])
+        assert loaded.contexts["tasks"].prefix == "TK"
+        assert loaded.contexts["tasks"].old_prefixes == ["TASK"]
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "change prefix")
 
@@ -57,11 +57,11 @@ class TestOldPrefixes(CliTestCase):
         task.write_text(task.read_text().replace("Main description.", "Branch description."))
         self.git("add", str(task), cwd=worktree)
         self.git("commit", "--quiet", "-m", "edit ticket", cwd=worktree)
-        self.assertIn("Branch description.", self.run_cli("show", "TASK-2").stdout)
+        assert "Branch description." in self.run_cli("show", "TASK-2").stdout
 
     def test_references_and_dependencies(self):
-        self.assertIn("First description.", self.run_cli("show", "TASK-1").stdout)
+        assert "First description." in self.run_cli("show", "TASK-1").stdout
         ticket = self.json("add", "Planning", "-d", "See TASK-1.", "-s", "planning")["id"]
         self.run_cli("edit", ticket, "--depends-on", "TASK-1")
         result = self.run_cli("edit", ticket, "-s", "todo")
-        self.assertIn("TASK-1 todo First", result.stdout)
+        assert "TASK-1 todo First" in result.stdout

@@ -1,6 +1,8 @@
 import re
 import sys
 
+import pytest
+
 from chitty.config import landing_command
 from chitty.errors import ChittyError
 from chitty.run import _land_pending
@@ -12,20 +14,20 @@ from tests.test_review_merge import ReviewMergeTestCase
 
 class TestLandingCommand(CliTestCase):
     def test_prefers_landing_check_when_set(self):
-        self.assertEqual(landing_command("a", "b"), "b")
+        assert landing_command("a", "b") == "b"
 
     def test_landing_check_can_be_used_without_check(self):
-        self.assertEqual(landing_command(None, "b"), "b")
+        assert landing_command(None, "b") == "b"
 
     def test_falls_back_to_check(self):
-        self.assertEqual(landing_command("a", None), "a")
+        assert landing_command("a", None) == "a"
 
     def test_missing_both_names_check(self):
-        with self.assertRaisesRegex(ChittyError, "check"):
+        with pytest.raises(ChittyError, match="check"):
             landing_command(None, None)
 
     def test_empty_landing_check_is_not_treated_as_unset(self):
-        self.assertEqual(landing_command("a", ""), "")
+        assert landing_command("a", "") == ""
 
 
 class TestLandingCheckLoading(CliTestCase):
@@ -35,7 +37,7 @@ class TestLandingCheckLoading(CliTestCase):
 
         result = self.run_cli("list", exit_code=1)
 
-        self.assertIn("landing_check: must not be empty", result.stderr)
+        assert "landing_check: must not be empty" in result.stderr
 
     def test_landing_check_is_a_known_setting(self):
         config = self.root / "chitty.toml"
@@ -43,7 +45,7 @@ class TestLandingCheckLoading(CliTestCase):
 
         result = self.run_cli("list")
 
-        self.assertNotIn("unknown configuration key", result.stderr)
+        assert "unknown configuration key" not in result.stderr
 
 
 class TestLandingCheckReview(ReviewMergeTestCase):
@@ -55,8 +57,8 @@ class TestLandingCheckReview(ReviewMergeTestCase):
 
         result = self.run_cli("run", "--mode", "review")
 
-        self.assertEqual(result.stdout.splitlines()[-1], "TASK-1: review → done")
-        self.assertEqual((self.logs / "calls").read_text(), "check\ncheck\nlanding\n")
+        assert result.stdout.splitlines()[-1] == "TASK-1: review → done"
+        assert (self.logs / "calls").read_text() == "check\ncheck\nlanding\n"
 
     def test_review_falls_back_to_check_when_unset(self):
         self._configure_checks(landing=False)
@@ -66,7 +68,7 @@ class TestLandingCheckReview(ReviewMergeTestCase):
 
         self.run_cli("run", "--mode", "review")
 
-        self.assertEqual((self.logs / "calls").read_text(), "check\ncheck\ncheck\n")
+        assert (self.logs / "calls").read_text() == "check\ncheck\ncheck\n"
 
     def _configure_checks(self, landing: bool):
         script = self.tmp / "record.py"
@@ -107,6 +109,6 @@ class TestLandingCheckPending(LandingTestCase):
 
         result = _land_pending(Repo.open(self.root))
 
-        self.assertIsNotNone(result)
-        self.assertEqual(calls.read_text(), "landing\n")
-        self.assertFalse(self.worktree.exists())
+        assert result is not None
+        assert calls.read_text() == "landing\n"
+        assert not self.worktree.exists()

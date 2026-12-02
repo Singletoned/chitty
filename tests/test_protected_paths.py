@@ -1,3 +1,5 @@
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.run import _land
 from chitty.store import NextAction, Repo
@@ -34,12 +36,11 @@ class TestProtectedPaths(ReviewMergeTestCase):
 
     def assert_review_blocked(self, path: str) -> None:
         result = self.run_cli("run", "--mode", "review")
-        self.assertFalse((self.logs / "agent").exists())
-        self.assertEqual(result.stdout, "TASK-1: review → doing\n")
-        self.assertIn(
+        assert not (self.logs / "agent").exists()
+        assert result.stdout == "TASK-1: review → doing\n"
+        assert (
             f"Review failed (work): the branch changes protected files: `{path}`. "
-            "Restore them from `main`.",
-            self.ticket().section("Notes") or "",
+            "Restore them from `main`." in (self.ticket().section("Notes") or "")
         )
 
     def test_protected_file_is_added(self):
@@ -76,22 +77,22 @@ class TestProtectedPaths(ReviewMergeTestCase):
         self.git("commit", "--quiet", "-m", "change unprotected neighbors")
         self.git("switch", "--quiet", "main")
         result = self.run_cli("run", "--mode", "review")
-        self.assertEqual(result.stdout, "TASK-1: review → done\n")
-        self.assertTrue((self.logs / "agent").exists())
+        assert result.stdout == "TASK-1: review → done\n"
+        assert (self.logs / "agent").exists()
 
     def test_main_change_to_protected_file_merges_and_lands(self):
         self.protect("shared.txt")
         self.branch_for_review()
         self.move_main("main protected update\n")
         result = self.run_cli("run", "--mode", "review")
-        self.assertEqual(result.stdout, "TASK-1: review → done\n")
-        self.assertTrue((self.logs / "agent").exists())
+        assert result.stdout == "TASK-1: review → done\n"
+        assert (self.logs / "agent").exists()
 
     def test_absent_protected_paths_reaches_reviewer(self):
         self.branch_for_review()
         result = self.run_cli("run", "--mode", "review")
-        self.assertEqual(result.stdout, "TASK-1: review → done\n")
-        self.assertTrue((self.logs / "agent").exists())
+        assert result.stdout == "TASK-1: review → done\n"
+        assert (self.logs / "agent").exists()
 
     def test_landing_refuses_protected_change_without_moving_main(self):
         self.protect("shared.txt")
@@ -107,9 +108,10 @@ class TestProtectedPaths(ReviewMergeTestCase):
         before = self.git("rev-parse", "main").strip()
         repo = Repo.open(self.root)
         action = NextAction("review", repo.resolve("1"))
-        with self.assertRaisesRegex(
-            ChittyError, "cannot land TASK-1; the branch changes protected files: `shared.txt`"
+        with pytest.raises(
+            ChittyError,
+            match="cannot land TASK-1; the branch changes protected files: `shared.txt`",
         ):
             _land(repo, self.worktree, action, "true", "true")
-        self.assertEqual(self.git("rev-parse", "main").strip(), before)
-        self.assertTrue(self.worktree.exists())
+        assert self.git("rev-parse", "main").strip() == before
+        assert self.worktree.exists()

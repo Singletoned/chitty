@@ -32,7 +32,7 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
                 path.write_text(path.read_text() + "\nBranch.\n")
             self.commit()
             self.git("switch", "main")
-            self.assertEqual(Repo.open(self.root).source_of(TaskId.parse("TASK-3")), "task-3")
+            assert Repo.open(self.root).source_of(TaskId.parse("TASK-3")) == "task-3"
         return path
 
     def ref_fixture(self, case: str) -> None:
@@ -61,15 +61,15 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
                 path.write_text(path.read_text() + "See TASK-AAAAAA.\n")
         self.commit()
         self.git("switch", "main")
-        self.assertEqual(Repo.open(self.root).source_of(TaskId.parse("TASK-3")), "task-3")
+        assert Repo.open(self.root).source_of(TaskId.parse("TASK-3")) == "task-3"
 
     def check_ref_link(self, case, field):
         self.ref_fixture(case)
         before = self.state()
         mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(mapping, {})
-        self.assertEqual(skipped, (f"TASK-AAAAAA: TASK-3 links to it in {field}",))
-        self.assertEqual(self.state(), before)
+        assert mapping == {}
+        assert skipped == (f"TASK-AAAAAA: TASK-3 links to it in {field}",)
+        assert self.state() == before
 
     def test_branch_only_link(self):
         self.check_ref_link("branch-only", "depends_on")
@@ -81,8 +81,8 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         self.ref_fixture("branch-only-prose")
         before = self.state()
         mapping, _, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(mapping, {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-4")})
-        self.assertEqual(self.state(), before)
+        assert mapping == {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-4")}
+        assert self.state() == before
 
     def state(self):
         return (
@@ -116,18 +116,15 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         self.commit()
         before = self.state()
         mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(mapping, {})
-        self.assertEqual(
-            skipped,
-            (
-                "TASK-AAAAAA: OTHER-1 links to it in depends_on",
-                "TASK-BAAAAA: OTHER-1 links to it in depends_on",
-            ),
+        assert mapping == {}
+        assert skipped == (
+            "TASK-AAAAAA: OTHER-1 links to it in depends_on",
+            "TASK-BAAAAA: OTHER-1 links to it in depends_on",
         )
         result = Repo.open(self.root).renumber_provisional()
-        self.assertEqual(result.changes, ())
-        self.assertEqual(result.skipped, skipped)
-        self.assertEqual(self.state(), before)
+        assert result.changes == ()
+        assert result.skipped == skipped
+        assert self.state() == before
 
     def check_refusal(self, stale):
         self.fixture(stale, "structured")
@@ -138,11 +135,11 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
             else "TASK-BAAAAA: OTHER-1 links to it in depends_on"
         )
         mapping, _, skipped, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(skipped, (expected,))
-        self.assertEqual(
-            {str(k): str(v) for k, v in mapping.items()}, {} if stale else {"TASK-AAAAAA": "TASK-1"}
+        assert skipped == (expected,)
+        assert {str(k): str(v) for k, v in mapping.items()} == (
+            {} if stale else {"TASK-AAAAAA": "TASK-1"}
         )
-        self.assertEqual(self.state(), before)
+        assert self.state() == before
 
     def check_success(self, stale, link):
         path = self.fixture(stale, link)
@@ -151,9 +148,9 @@ class TestProvisionalLinkGuard(TestProvisionalPreflight):
         expected = {"TASK-AAAAAA": "TASK-4" if stale else "TASK-1"}
         if not stale:
             expected["TASK-BAAAAA"] = "TASK-2"
-        self.assertEqual({str(k): str(v) for k, v in mapping.items()}, expected)
-        self.assertNotIn(path, [t.path for t in writable])
-        self.assertEqual(self.state(), before)
+        assert {str(k): str(v) for k, v in mapping.items()} == expected
+        assert path not in [t.path for t in writable]
+        assert self.state() == before
 
     def test_unconfigured_prose(self):
         self.check_success(False, "prose")

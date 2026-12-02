@@ -39,5 +39,5 @@ class TestOnlyTicketPaths(unittest.TestCase):
             )
 
         expected = all(is_ticket(value) for value in paths)
-        self.assertEqual(_only_ticket_paths(paths), expected)
-        self.assertEqual(_only_ticket_paths(list(reversed(paths))), expected)
+        assert _only_ticket_paths(paths) == expected
+        assert _only_ticket_paths(list(reversed(paths))) == expected

@@ -36,9 +36,10 @@ class TestRenderCommand(unittest.TestCase):
             word.replace("{mode}", mode).replace("{id}", ticket_id).replace("{prompt}", prompt)
             for word in words
         )
-        self.assertEqual(render_command(words, mode, ticket_id, prompt), expected)
+        assert render_command(words, mode, ticket_id, prompt) == expected
 
     def test_expands_only_leading_tilde(self):
-        self.assertEqual(
-            render_command(("~/x", "a~b"), "work", "TASK-1", ""), (os.path.expanduser("~/x"), "a~b")
+        assert render_command(("~/x", "a~b"), "work", "TASK-1", "") == (
+            os.path.expanduser("~/x"),
+            "a~b",
         )

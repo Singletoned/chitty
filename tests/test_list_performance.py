@@ -7,6 +7,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -88,7 +89,7 @@ def write_ticket_dirs(root: Path) -> None:
 class TestListPerformance(RepoTestCase):
     def test_dependency_filename_parsing_scales_linearly(self):
         counts = [self._dependency_parse_count(n) for n in (10, 40)]
-        self.assertLessEqual(counts[1], 8 * counts[0], counts)
+        assert counts[1] <= 8 * counts[0], counts
 
     def _dependency_parse_count(self, n: int) -> int:
         root = self.tmp / f"dependencies-{n}"
@@ -124,15 +125,15 @@ class TestListPerformance(RepoTestCase):
 
     def test_list_git_trace_is_constant_in_task_count(self):
         counts = [self._list_git_calls(task_count) for task_count in (2, 10)]
-        self.assertEqual(counts[0], counts[1])
+        assert counts[0] == counts[1]
 
     def test_next_git_trace_is_constant_in_task_count(self):
         counts = [self._list_git_calls(task_count, command="next") for task_count in (2, 10)]
-        self.assertEqual(counts[0], counts[1])
+        assert counts[0] == counts[1]
 
     def test_lookup_git_trace_is_constant_in_task_count(self):
         counts = [self._lookup_git_calls(count) for count in (2, 10)]
-        self.assertEqual(counts[0], counts[1])
+        assert counts[0] == counts[1]
 
     def _lookup_git_calls(self, task_count: int) -> int:
         root = self.tmp / f"lookup-{task_count}"
@@ -171,7 +172,7 @@ class TestListPerformance(RepoTestCase):
             text=True,
             check=True,
         )
-        self.assertEqual(result.stdout.strip(), f"{task_count} {task_count}")
+        assert result.stdout.strip() == f"{task_count} {task_count}"
         return sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
 
     def _list_git_calls(self, task_count: int, *, command: str = "list") -> int:
@@ -221,15 +222,14 @@ class TestListPerformance(RepoTestCase):
             capture_output=True,
             text=True,
         )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stderr, "")
+        assert result.returncode == 0, result.stderr
+        assert result.stderr == ""
         if command == "list":
-            self.assertIn(
-                " | blocking",
-                next(line for line in result.stdout.splitlines() if line.startswith("TASK-1000 ")),
+            assert " | blocking" in next(
+                line for line in result.stdout.splitlines() if line.startswith("TASK-1000 ")
             )
         else:
-            self.assertEqual(result.stdout, "work TASK-1000\n")
+            assert result.stdout == "work TASK-1000\n"
         return sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
 
     @staticmethod
@@ -270,7 +270,7 @@ class TestScanCounts(RepoTestCase):
             counts.append(
                 sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
             )
-        self.assertEqual(counts[1] - counts[0], 2, counts)
+        assert counts[1] - counts[0] == 2, counts
 
     def test_git_calls_per_unmerged_ticket_branch(self):
         counts = []
@@ -298,7 +298,7 @@ class TestScanCounts(RepoTestCase):
             counts.append(
                 sum("trace: built-in: git" in line for line in trace.read_text().splitlines())
             )
-        self.assertEqual(counts[1] - counts[0], 2 * GIT_CALLS_PER_TICKET_BRANCH, counts)
+        assert counts[1] - counts[0] == 2 * GIT_CALLS_PER_TICKET_BRANCH, counts
 
     def test_cat_file_runs_are_constant_in_branch_count(self):
         counts = []
@@ -329,7 +329,7 @@ class TestScanCounts(RepoTestCase):
                     for line in trace.read_text().splitlines()
                 )
             )
-        self.assertEqual(counts[0], counts[1], counts)
+        assert counts[0] == counts[1], counts
 
     def test_other_ticket_branch_blob_need_not_be_utf8(self):
         root, worktree = self._fixture(2)
@@ -340,19 +340,19 @@ class TestScanCounts(RepoTestCase):
         first = repo.lookup(TaskId("TASK", 1))
         second = repo.lookup(TaskId("TASK", 2))
         assert first is not None and second is not None
-        self.assertEqual(first.task.frontmatter.title, "Ticket 1")
-        self.assertEqual(second.task.frontmatter.title, "Branch copy")
+        assert first.task.frontmatter.title == "Ticket 1"
+        assert second.task.frontmatter.title == "Branch copy"
 
     def test_list_scans_are_constant_in_ticket_count(self):
         counts = [self._scans(n, LIST_SCRIPT)[0] for n in (2, 20)]
-        self.assertEqual(counts[0], counts[1])
-        self.assertTrue(MIN_SCANS <= counts[0] <= MAX_SCANS, counts)
+        assert counts[0] == counts[1]
+        assert MIN_SCANS <= counts[0] <= MAX_SCANS, counts
 
     def test_lookup_scans_are_constant_in_ticket_count(self):
         results = [self._scans(n, LOOKUP_SCRIPT) for n in (2, 20)]
-        self.assertEqual(results[0][0], results[1][0])
-        self.assertTrue(MIN_SCANS <= results[0][0] <= MAX_SCANS, results)
-        self.assertEqual([title for _, title in results], ["Branch copy", "Branch copy"])
+        assert results[0][0] == results[1][0]
+        assert MIN_SCANS <= results[0][0] <= MAX_SCANS, results
+        assert [title for _, title in results] == ["Branch copy", "Branch copy"]
 
     def test_ref_files_with_unparseable_names_are_skipped(self):
         root, worktree = self._fixture(2)
@@ -363,8 +363,8 @@ class TestScanCounts(RepoTestCase):
         first = repo.lookup(TaskId("TASK", 1))
         second = repo.lookup(TaskId("TASK", 2))
         assert first is not None and second is not None
-        self.assertEqual(first.task.frontmatter.title, "Ticket 1")
-        self.assertEqual(second.task.frontmatter.title, "Branch copy")
+        assert first.task.frontmatter.title == "Ticket 1"
+        assert second.task.frontmatter.title == "Branch copy"
 
     def _fixture(self, n: int) -> tuple[Path, Path]:
         root = self.tmp / f"scans-{n}"
@@ -414,36 +414,36 @@ class TestWorkingTreeIndex(RepoTestCase):
     def test_invalid_active_entry_raises_for_any_lookup(self):
         root = self._root()
         (root / "chitty/tasks/not-a-ticket.md").write_text("x\n")
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             Repo.open(root).lookup(TaskId("TASK", 1))
-        self.assertEqual(
-            str(raised.exception),
-            f"{root / 'chitty/tasks/not-a-ticket.md'}: invalid task ID 'not-a-ticket': "
-            "expected PREFIX-N or PREFIX-SUFFIX, e.g. TASK-13",
+        assert (
+            str(raised.value)
+            == f"{root / 'chitty/tasks/not-a-ticket.md'}: invalid task ID 'not-a-ticket': "
+            "expected PREFIX-N or PREFIX-SUFFIX, e.g. TASK-13"
         )
 
     def test_invalid_archived_entry_raises_for_any_lookup(self):
         root = self._root()
         (root / "chitty/backlog/archive").mkdir()
         (root / "chitty/backlog/archive/not-a-ticket.md").write_text("x\n")
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             Repo.open(root).lookup(TaskId("TASK", 1))
-        self.assertEqual(
-            str(raised.exception),
-            f"{root / 'chitty/backlog/archive/not-a-ticket.md'}: invalid task ID "
-            "'not-a-ticket': expected PREFIX-N or PREFIX-SUFFIX, e.g. TASK-13",
+        assert (
+            str(raised.value)
+            == f"{root / 'chitty/backlog/archive/not-a-ticket.md'}: invalid task ID "
+            "'not-a-ticket': expected PREFIX-N or PREFIX-SUFFIX, e.g. TASK-13"
         )
 
     def test_duplicate_lists_active_then_archived(self):
         root = self._root()
         (root / "chitty/tasks/TASK-3--a.md").write_text(ticket_text("A"))
         (root / "chitty/tasks/archive/TASK-3--b.md").write_text(ticket_text("B"))
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             Repo.open(root).lookup(TaskId("TASK", 3))
-        self.assertEqual(
-            str(raised.exception),
-            f"TASK-3 is used by more than one file: {root / 'chitty/tasks/TASK-3--a.md'}, "
-            f"{root / 'chitty/tasks/archive/TASK-3--b.md'}",
+        assert (
+            str(raised.value)
+            == f"TASK-3 is used by more than one file: {root / 'chitty/tasks/TASK-3--a.md'}, "
+            f"{root / 'chitty/tasks/archive/TASK-3--b.md'}"
         )
 
     def test_writes_clear_the_index(self):
@@ -454,13 +454,13 @@ class TestWorkingTreeIndex(RepoTestCase):
         (root / "chitty/tasks/TASK-1--one.md").write_text(ticket_text("One", "done"))
         repo = Repo.open(root)
         task_id = TaskId("TASK", 1)
-        self.assertIsNotNone(repo.lookup(task_id))
+        assert repo.lookup(task_id) is not None
         repo.archive(task_id)
         archived = repo.lookup(task_id)
         assert archived is not None
-        self.assertTrue(archived.archived)
+        assert archived.archived
         change = repo.add(repo.context("tasks"), "New", "Description.", [], {}, date(2026, 11, 23))
-        self.assertIsNotNone(repo.lookup(change.task.id))
+        assert repo.lookup(change.task.id) is not None
 
     @settings(max_examples=examples(100))
     @given(
@@ -492,20 +492,20 @@ class TestWorkingTreeIndex(RepoTestCase):
                 ),
             )
             if not found:
-                self.assertIsNone(repo.lookup(task_id))
+                assert repo.lookup(task_id) is None
             elif len(found) == 1:
                 stored = repo.lookup(task_id)
                 assert stored is not None
-                self.assertEqual(stored.task.frontmatter.title, found[0].stem)
+                assert stored.task.frontmatter.title == found[0].stem
                 expected_context = str(found[0].parent.relative_to(root / "chitty").parts[0])
-                self.assertEqual(stored.context, expected_context)
+                assert stored.context == expected_context
             else:
-                with self.assertRaises(ChittyError) as raised:
+                with pytest.raises(ChittyError) as raised:
                     repo.lookup(task_id)
-                self.assertEqual(
-                    str(raised.exception),
-                    f"{task_id} is used by more than one file: "
-                    + ", ".join(str(path) for path in found),
+                assert str(
+                    raised.value
+                ) == f"{task_id} is used by more than one file: " + ", ".join(
+                    str(path) for path in found
                 )
 
 
@@ -525,7 +525,7 @@ class TestRepoCacheInvalidation(RepoTestCase):
         task_id = repo.resolve("TASK-1")
         baseline = repo.lookup(task_id)
         assert baseline is not None
-        self.assertEqual((baseline.task.frontmatter.title, baseline.branch), ("Baseline", None))
+        assert (baseline.task.frontmatter.title, baseline.branch) == ("Baseline", None)
 
         git("switch", "-c", "task-1")
         path.write_text(TestListPerformance._task("Branch title", "todo", []))
@@ -535,13 +535,13 @@ class TestRepoCacheInvalidation(RepoTestCase):
         repo._invalidate()
         branch = repo.lookup(task_id)
         assert branch is not None
-        self.assertEqual((branch.task.frontmatter.title, branch.branch), ("Branch title", "task-1"))
+        assert (branch.task.frontmatter.title, branch.branch) == ("Branch title", "task-1")
 
         git("merge", "--ff-only", "task-1")
         repo._invalidate()
         merged = repo.lookup(task_id)
         assert merged is not None
-        self.assertEqual((merged.task.frontmatter.title, merged.branch), ("Branch title", None))
+        assert (merged.task.frontmatter.title, merged.branch) == ("Branch title", None)
 
     def test_tasks_and_find_see_an_edit_on_the_same_repo(self):
         os.environ["CHITTY_ACTOR"] = "test-agent"
@@ -549,12 +549,12 @@ class TestRepoCacheInvalidation(RepoTestCase):
         context = repo.context("tasks")
         change = repo.add(context, "A task", "Description.", [], {}, date(2026, 11, 8))
         task_id = change.task.id
-        self.assertEqual(repo.find(task_id).task.frontmatter.status, "todo")
+        assert repo.find(task_id).task.frontmatter.status == "todo"
 
         repo.edit(task_id, Edit(status="doing"))
 
-        self.assertEqual(repo.find(task_id).task.frontmatter.status, "doing")
-        self.assertEqual(repo.tasks(context, "active")[0].task.frontmatter.status, "doing")
+        assert repo.find(task_id).task.frontmatter.status == "doing"
+        assert repo.tasks(context, "active")[0].task.frontmatter.status == "doing"
 
 
 if __name__ == "__main__":
