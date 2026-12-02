@@ -1545,8 +1545,12 @@ class TestReviewStatus(CliTestCase):
             "edit", "1", "-s", "doing", "--note", "Review\n1: pass - good", exit_code=1
         )
         self.assertIn("at least one fail verdict", refused.stderr)
+        self.assertIn("defect: fail - <reason>", refused.stderr)
         self.assertEqual(self.json("show", "1")["status"], "review")
-        self.run_cli("edit", "1", "-s", "doing", "--note", "Review\n1: fail - bad")
+        self.run_cli(
+            "edit", "1", "-s", "doing", "--note", "Review\n1: pass - good\ndefect: fail - bad"
+        )
+        self.assertEqual(self.json("show", "1")["status"], "doing")
 
     def test_self_review_requires_an_explicit_override_flag(self):
         self.run_cli("add", "Review me", "-d", "x", "--ac", "Reviewable")

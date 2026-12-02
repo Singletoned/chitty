@@ -2027,6 +2027,7 @@ class Repo:
 
 
 VERDICT_LINE_RE = re.compile(r"^(\d+): (pass|fail) - (\S.*)$")
+DEFECT_LINE_RE = re.compile(r"^defect: fail - (\S.*)$")
 UNBLOCK_CLEAR_OWNER_STATUSES = frozenset(
     {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
 )
@@ -2142,13 +2143,16 @@ def _validate_review_verdict(task: Task, edit: Edit) -> None:
             + ". Give each criterion one such line in the note"
         )
 
-    verdict_by_number = {number: verdict for number, verdict in verdicts}
-    if edit.status == "done" and any(verdict == "fail" for verdict in verdict_by_number.values()):
+    has_failure = any(verdict == "fail" for _, verdict in verdicts) or any(
+        DEFECT_LINE_RE.fullmatch(line) for line in lines
+    )
+    if edit.status == "done" and has_failure:
         raise ChittyError("moving review → done requires every verdict to be pass")
-    if edit.status in {"doing", "to-plan"} and not any(
-        verdict == "fail" for verdict in verdict_by_number.values()
-    ):
-        raise ChittyError(f"moving review → {edit.status} requires at least one fail verdict")
+    if edit.status in {"doing", "to-plan"} and not has_failure:
+        raise ChittyError(
+            f"moving review → {edit.status} requires at least one fail verdict "
+            "or defect: fail - <reason>"
+        )
 
 
 def _escalate_repeated_failure(task: Task, edit: Edit) -> Edit:
