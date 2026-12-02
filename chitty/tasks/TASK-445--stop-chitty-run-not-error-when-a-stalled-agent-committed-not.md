@@ -35,6 +35,10 @@ Add a failing runner test for a no-commit work stall, then route that stall thro
 
 Before the fix, the new no-commit stall test failed: the run exited 0 and moved the ticket to error instead of exiting 1.
 
+### 2026-12-02T13:17:41Z friendly-hazel-lapwing
+
+Full check exposed existing runner tests whose no-op fake agents depended on the old error outcome; updating those fixtures and expectations to preserve their intended coverage.
+
 ## History
 
 - 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
@@ -57,3 +61,4 @@ Before the fix, the new no-commit stall test failed: the run exited 0 and moved 
 - 2026-12-02T13:11:47Z friendly-hazel-lapwing todo → doing
 - 2026-12-02T13:14:06Z friendly-hazel-lapwing: wrote the plan
 - 2026-12-02T13:14:37Z friendly-hazel-lapwing: changed notes
+- 2026-12-02T13:17:41Z friendly-hazel-lapwing: changed notes
