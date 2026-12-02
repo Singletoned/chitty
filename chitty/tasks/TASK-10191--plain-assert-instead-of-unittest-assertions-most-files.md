@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` instead of `unittest` assertions, most files
-status: todo
+status: to-plan
 labels:
   - epic:pytest-style
 priority: first
@@ -25,6 +25,12 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1` on your
 - [ ] `! rg -n 'self\.(assert[A-Z]|fail\()' tests -g '!test_git.py' -g '!test_next.py' -g '!test_property_inbox.py' -g '!test_renumber_provisional.py' -g '!test_run_loop.py' -g '!test_upgrade.py'` succeeds (no matches).
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Notes
+
+### 2026-12-02T14:15:31Z witty-russet-badger
+
+This ticket is too large for one independently reviewable session: the scoped search finds 3,452 assertion calls across 176 files, and the description records 96 failing tests plus 273 lint/type errors after the proposed conversion. Collection baseline before editing: 1,582 tests. Split by disjoint groups of test files into small tickets, each converting its group and requiring unchanged collection plus `make check`; retain the six excluded files for their separate ticket. Decide the file groups and dependencies in planning so each can land and be reviewed independently.
+
 ## History
 
 - 2026-12-02T11:50:18Z plan-loop → planning
@@ -41,3 +47,6 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1` on your
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-G58D84
 - 2026-12-02T13:53:01Z human: changed owner
 - 2026-12-02T13:53:01Z human to-approve → todo
+- 2026-12-02T14:12:50Z witty-russet-badger todo → doing
+- 2026-12-02T14:15:31Z witty-russet-badger: changed owner, notes
+- 2026-12-02T14:15:31Z witty-russet-badger doing → to-plan
