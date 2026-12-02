@@ -1,10 +1,9 @@
 ---
 title: Pytest functions for other `CliTestCase` tests, files `a`–`n`
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10198
 created: 2026-12-02
@@ -32,3 +31,5 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 - 2026-12-02T12:02:34Z plan-loop cold-read → planning
 - 2026-12-02T12:02:38Z plan-loop planning → to-approve
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-Z8W94R
+- 2026-12-02T13:54:06Z human: changed owner
+- 2026-12-02T13:54:06Z human to-approve → todo
