@@ -1,6 +1,6 @@
 ---
 title: Conflicted `list` fallback reads the working tree, not `main`
-status: review
+status: done
 labels:
   - bug
   - epic:TASK-376
@@ -18,8 +18,8 @@ Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_authoritative_listing.py` `TestAuthoritativeListing.test_conflict_falls_back_to_main` fails before the change: `TASK-1` changed on both a remote-only `origin/task-1` and `main` (as `test_conflict_and_isolated_allocation` sets up), then `git checkout -b task-2 <commit from setup_base>` (a ticket branch, so the checkout is not a planning branch and the conflict is raised); `list --json` gives `TASK-1` title `main` and a `conflict`. No property: one fixed lookup key; `tests/test_property_listing_conflicts.py` covers the rest
-- [ ] `make check` passes. Regression tests: `tests/test_property_listing_conflicts.py`, `tests/test_authoritative_listing.py`
+- [x] New test `tests/test_authoritative_listing.py` `TestAuthoritativeListing.test_conflict_falls_back_to_main` fails before the change: `TASK-1` changed on both a remote-only `origin/task-1` and `main` (as `test_conflict_and_isolated_allocation` sets up), then `git checkout -b task-2 <commit from setup_base>` (a ticket branch, so the checkout is not a planning branch and the conflict is raised); `list --json` gives `TASK-1` title `main` and a `conflict`. No property: one fixed lookup key; `tests/test_property_listing_conflicts.py` covers the rest
+- [x] `make check` passes. Regression tests: `tests/test_property_listing_conflicts.py`, `tests/test_authoritative_listing.py`
 
 ## Plan
 
@@ -30,6 +30,12 @@ Add a focused listing regression on a ticket branch based on the original commit
 ### 2026-12-02T11:06:50Z intrepid-yellow-wren
 
 Regression test failed before the fix: listing returned original rather than main on task-2.
+
+### 2026-12-02T11:23:28Z golden-indigo-eel
+
+Reviewed: Conflicted listings use the main copy.
+1: pass - The focused test passed in make check; with its test diff applied to the merge base, PYTHONPATH=src python -m pytest tests/test_authoritative_listing.py::TestAuthoritativeListing::test_conflict_falls_back_to_main -q failed with 'original' != 'main'.
+2: pass - make check passed: 1563 tests and 859 subtests, including both listing regression files.
 
 ## Summary
 
@@ -50,3 +56,5 @@ Conflicted listings now use main via its full ref, falling back to the working t
 - 2026-12-02T11:06:50Z intrepid-yellow-wren: changed notes
 - 2026-12-02T11:10:52Z intrepid-yellow-wren: changed summary
 - 2026-12-02T11:14:35Z intrepid-yellow-wren doing → review
+- 2026-12-02T11:23:28Z golden-indigo-eel: changed notes; ticked acceptance criteria
+- 2026-12-02T11:23:28Z golden-indigo-eel review → done
