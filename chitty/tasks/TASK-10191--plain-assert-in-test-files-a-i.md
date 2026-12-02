@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `a`–`i`
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -33,6 +33,14 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 ## Plan
 
 Record the collection baseline, run the requested converter and formatter, repair remaining assertions and conversion errors within scope, then run checks and confirm the collection count before committing.
+
+## Notes
+
+### 2026-12-02T15:31:11Z tidy-silver-stoat
+
+Reviewed: conversion is within scope and preserves the collected suite.
+1: pass - specified rg command returned no matches and test exit status 0.
+2: pass - make check passed 1593 tests; uv run pytest --collect-only -q tests | tail -1 reported 1593, matching the recorded baseline.
 
 ## Summary
 
@@ -69,3 +77,5 @@ Converted assertions in the requested test files, retaining test classes and exc
 - 2026-12-02T15:19:39Z quick-fawn-jay: wrote the plan
 - 2026-12-02T15:22:38Z quick-fawn-jay: changed summary
 - 2026-12-02T15:24:53Z quick-fawn-jay doing → review
+- 2026-12-02T15:31:11Z tidy-silver-stoat: changed notes
+- 2026-12-02T15:31:11Z tidy-silver-stoat review → done
