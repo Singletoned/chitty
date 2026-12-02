@@ -1,6 +1,6 @@
 ---
 title: "`chitty init`: write top-level `prefix`, no contexts"
-status: todo
+status: doing
 labels:
   - epic:TASK-262
   - needs-minor
@@ -35,3 +35,4 @@ moved_from: TASK-NJJAA4
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-NJJAA4
 - 2026-12-01T22:25:50Z human: changed owner
 - 2026-12-01T22:25:50Z human to-approve → todo
+- 2026-12-02T03:47:07Z quick-khaki-newt todo → doing
