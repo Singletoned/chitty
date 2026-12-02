@@ -1,4 +1,3 @@
-import unittest
 from pathlib import PurePosixPath
 
 from hypothesis import given
@@ -26,18 +25,17 @@ path = st.one_of(
 )
 
 
-class TestOnlyTicketPaths(unittest.TestCase):
-    @given(st.lists(path, max_size=20))
-    def test_property(self, paths):
-        def is_ticket(value):
-            parts = PurePosixPath(value).parts
-            return (
-                len(parts) >= 3
-                and parts[0] == "chitty"
-                and CONTEXT_NAME_RE.fullmatch(parts[1]) is not None
-                and parts[1] not in RESERVED_CONTEXT_NAMES
-            )
+@given(st.lists(path, max_size=20))
+def test_property(paths):
+    def is_ticket(value):
+        parts = PurePosixPath(value).parts
+        return (
+            len(parts) >= 3
+            and parts[0] == "chitty"
+            and CONTEXT_NAME_RE.fullmatch(parts[1]) is not None
+            and parts[1] not in RESERVED_CONTEXT_NAMES
+        )
 
-        expected = all(is_ticket(value) for value in paths)
-        assert _only_ticket_paths(paths) == expected
-        assert _only_ticket_paths(list(reversed(paths))) == expected
+    expected = all(is_ticket(value) for value in paths)
+    assert _only_ticket_paths(paths) == expected
+    assert _only_ticket_paths(list(reversed(paths))) == expected

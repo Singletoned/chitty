@@ -1,4 +1,3 @@
-import unittest
 from pathlib import PurePosixPath
 
 from hypothesis import given
@@ -21,10 +20,9 @@ work = st.one_of(
 ).map(lambda path: (path, True))
 
 
-class TestBranchWorkProperty(unittest.TestCase):
-    @given(st.lists(st.one_of(ticket, work), max_size=20))
-    def test_has_work(self, entries):
-        paths = [path for path, _ in entries]
-        expected = any(is_work for _, is_work in entries)
-        assert _has_work(paths) == expected
-        assert _has_work(list(reversed(paths))) == expected
+@given(st.lists(st.one_of(ticket, work), max_size=20))
+def test_has_work(entries):
+    paths = [path for path, _ in entries]
+    expected = any(is_work for _, is_work in entries)
+    assert _has_work(paths) == expected
+    assert _has_work(list(reversed(paths))) == expected

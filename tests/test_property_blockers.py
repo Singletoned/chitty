@@ -1,5 +1,3 @@
-import unittest
-
 import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
@@ -160,15 +158,14 @@ def run_property(get_blocking_ids, get_blocker_marker):
     property_test()
 
 
-class TestBlockerPropertyMutants(unittest.TestCase):
-    def test_rule_rejects_each_wrong_implementation(self):
-        mutants = (
-            (blocking_ids, unfinished_marker_mutant),
-            (inactive_dependents_mutant, blocker_marker),
-            (done_dependency_mutant, blocker_marker),
-            (owner_lock_mutant, blocker_marker),
-            (raw_reference_mutant, blocker_marker),
-        )
-        for index, mutant in enumerate(mutants, start=1):
-            with self.subTest(mutant=index), pytest.raises(AssertionError):
-                run_property(*mutant)
+def test_rule_rejects_each_wrong_implementation(subtests):
+    mutants = (
+        (blocking_ids, unfinished_marker_mutant),
+        (inactive_dependents_mutant, blocker_marker),
+        (done_dependency_mutant, blocker_marker),
+        (owner_lock_mutant, blocker_marker),
+        (raw_reference_mutant, blocker_marker),
+    )
+    for index, mutant in enumerate(mutants, start=1):
+        with subtests.test(mutant=index), pytest.raises(AssertionError):
+            run_property(*mutant)

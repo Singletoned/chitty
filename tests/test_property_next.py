@@ -1,7 +1,6 @@
 """Properties of pure next-ticket selection."""
 
 import random
-import unittest
 from collections import Counter
 from dataclasses import replace
 
@@ -110,193 +109,188 @@ def choose(facts, **kwargs):
     )
 
 
-class TestPropertyNext(unittest.TestCase):
-    @settings(max_examples=examples(300))
-    @given(
-        facts_strategy(),
-        st.lists(st.lists(st.tuples(st.integers(1, 8), st.booleans()), max_size=10), max_size=20),
-        st.lists(st.booleans(), max_size=20),
-        st.data(),
-        st.sampled_from(((), ("work",), ("review",), ("errors",))),
-        st.sampled_from((None, "agent", "untestable")),
-        st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
-    )
-    def test_empty_queue_summary_properties(
-        self, facts, dependencies, conflicts, data, modes, owner, order
-    ):
-        facts = [
-            replace(
-                f,
-                dependencies=tuple(
-                    DependencyFact(
-                        f"{'task' if lower else 'TASK'}-{n}", "unfinished", status="blocked"
-                    )
-                    for n, lower in (dependencies[i] if i < len(dependencies) else [])
-                )
-                + tuple(d for d in f.dependencies if d.state == "broken"),
-                conflict="conflict" if i < len(conflicts) and conflicts[i] else None,
+@settings(max_examples=examples(300))
+@given(
+    facts_strategy(),
+    st.lists(st.lists(st.tuples(st.integers(1, 8), st.booleans()), max_size=10), max_size=20),
+    st.lists(st.booleans(), max_size=20),
+    st.data(),
+    st.sampled_from(((), ("work",), ("review",), ("errors",))),
+    st.sampled_from((None, "agent", "untestable")),
+    st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
+)
+def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, modes, owner, order):
+    facts = [
+        replace(
+            f,
+            dependencies=tuple(
+                DependencyFact(f"{'task' if lower else 'TASK'}-{n}", "unfinished", status="blocked")
+                for n, lower in (dependencies[i] if i < len(dependencies) else [])
             )
-            for i, f in enumerate(facts)
-        ]
-        if choose(
-            tuple(facts), priorities=CONFIG_PRIORITIES, modes=modes, owner=owner, order=order
-        ):
-            return
-        allowed = {"work": {"doing", "todo"}, "review": {"review"}, "errors": {"error"}}
-        scope = [
-            f
-            for f in facts
-            if not f.archived and f.status in order and (not modes or f.status in allowed[modes[0]])
-        ]
-        counts = Counter()
-        blockers = Counter()
-        for f in scope:
-            if f.conflict is not None:
-                reason = "conflict"
-            elif f.status in TEST_STATUS_RANK and f.locked:
-                reason = "running"
-            elif f.status in TEST_STATUS_RANK and (f.context == "human" or f.owner == "human"):
-                reason = "human"
-            elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) == "untestable":
-                reason = "untestable"
-            elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) is not None:
-                reason = "owned"
-            elif owner is not None and model_owner(f) != owner:
-                reason = f"not owned by {owner}"
-            elif f.status == "todo" and any(d.state == "broken" for d in f.dependencies):
-                reason = "broken dependency"
-            else:
-                reason = "waiting"
-                assert f.status == "todo"
-                blockers.update({TaskId.parse(d.reference) for d in f.dependencies})
-            counts[reason] += 1
-        assert sum(counts.values()) == len(scope)
-        lines = []
-        if counts["waiting"]:
-            ranked = sorted(blockers, key=lambda b: (-blockers[b], b))
-            text = ", ".join(
-                f"{b} (blocked) blocks {blockers[b]}" for b in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]
-            )
-            if len(ranked) > MAX_EMPTY_QUEUE_BLOCKERS:
-                text += f", and {len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS} more"
-            lines.append(f"{counts['waiting']} waiting: {text}")
-        labels = (
-            "running",
-            "human",
-            "untestable",
-            "owned" if owner is None else f"not owned by {owner}",
-            "broken dependency",
-            "conflict",
+            + tuple(d for d in f.dependencies if d.state == "broken"),
+            conflict="conflict" if i < len(conflicts) and conflicts[i] else None,
         )
-        other = [f"{counts[label]} {label}" for label in labels if counts[label]]
-        if other:
-            lines.append(", ".join(other))
-        expected = "\n".join(lines) or None
-        actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
-        assert actual == expected
-        assert (actual is None) == (not scope)
-        shuffled = data.draw(st.permutations(facts))
-        assert actual == empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
-
-    def test_unfinished_and_broken_todo_dependencies_are_excluded(self):
-        blocked = TicketFacts(
-            "TASK-1",
-            "work",
-            "todo",
-            "high",
-            None,
-            False,
-            False,
-            (DependencyFact("TASK-900", "unfinished"),),
+        for i, f in enumerate(facts)
+    ]
+    if choose(tuple(facts), priorities=CONFIG_PRIORITIES, modes=modes, owner=owner, order=order):
+        return
+    allowed = {"work": {"doing", "todo"}, "review": {"review"}, "errors": {"error"}}
+    scope = [
+        f
+        for f in facts
+        if not f.archived and f.status in order and (not modes or f.status in allowed[modes[0]])
+    ]
+    counts = Counter()
+    blockers = Counter()
+    for f in scope:
+        if f.conflict is not None:
+            reason = "conflict"
+        elif f.status in TEST_STATUS_RANK and f.locked:
+            reason = "running"
+        elif f.status in TEST_STATUS_RANK and (f.context == "human" or f.owner == "human"):
+            reason = "human"
+        elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) == "untestable":
+            reason = "untestable"
+        elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) is not None:
+            reason = "owned"
+        elif owner is not None and model_owner(f) != owner:
+            reason = f"not owned by {owner}"
+        elif f.status == "todo" and any(d.state == "broken" for d in f.dependencies):
+            reason = "broken dependency"
+        else:
+            reason = "waiting"
+            assert f.status == "todo"
+            blockers.update({TaskId.parse(d.reference) for d in f.dependencies})
+        counts[reason] += 1
+    assert sum(counts.values()) == len(scope)
+    lines = []
+    if counts["waiting"]:
+        ranked = sorted(blockers, key=lambda b: (-blockers[b], b))
+        text = ", ".join(
+            f"{b} (blocked) blocks {blockers[b]}" for b in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]
         )
-        broken = TicketFacts(
-            "TASK-2",
-            "work",
-            "todo",
-            "high",
-            None,
-            False,
-            False,
-            (DependencyFact("TASK-901", "broken", "missing"),),
-        )
-        ready = TicketFacts("TASK-3", "work", "todo", "low", None, False, False)
-        assert (
-            choose((ready, blocked, broken), order=PICK_ORDER, priorities=CONFIG_PRIORITIES)
-            == ready
-        )
-
-    @settings(max_examples=examples(300))
-    @given(
-        facts_strategy(),
-        st.sampled_from((None, "work", "review")),
-        st.sampled_from((None, "agent")),
-        st.permutations(PICK_ORDER),
+        if len(ranked) > MAX_EMPTY_QUEUE_BLOCKERS:
+            text += f", and {len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS} more"
+        lines.append(f"{counts['waiting']} waiting: {text}")
+    labels = (
+        "running",
+        "human",
+        "untestable",
+        "owned" if owner is None else f"not owned by {owner}",
+        "broken dependency",
+        "conflict",
     )
-    def test_choice_obeys_filters_and_independent_order(self, facts, mode, owner, order):
-        # Shuffle so source ordering cannot accidentally satisfy ranking.
-        random.Random(len(facts) * 173 + sum(map(len, (f.id for f in facts)))).shuffle(facts)
-        selected = choose(
-            tuple(facts),
-            modes=(mode,) if mode else (),
-            owner=owner,
-            order=order,
-            priorities=CONFIG_PRIORITIES,
-        )
-        expected = sorted(
-            (fact for fact in facts if independently_choosable(fact, mode, owner)),
-            key=lambda f: (
-                order.index(f.status),
-                "bug" not in f.labels,
-                TEST_PRIORITY_RANK[f.priority],
-                (f.id.rsplit("-", 1)[0], int(f.id.rsplit("-", 1)[1])),
-            ),
-        )
-        assert selected == (expected[0] if expected else None)
-        if selected is not None:
-            assert independently_choosable(selected, mode, owner)
+    other = [f"{counts[label]} {label}" for label in labels if counts[label]]
+    if other:
+        lines.append(", ".join(other))
+    expected = "\n".join(lines) or None
+    actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
+    assert actual == expected
+    assert (actual is None) == (not scope)
+    shuffled = data.draw(st.permutations(facts))
+    assert actual == empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
 
-    @settings(max_examples=examples(300))
-    @given(facts_strategy())
-    def test_dependency_marker_matches_independent_expectation(self, facts):
-        for fact in facts:
-            expected = None
-            if not fact.archived and fact.status != "done":
-                broken = next((d for d in fact.dependencies if d.state == "broken"), None)
+
+def test_unfinished_and_broken_todo_dependencies_are_excluded():
+    blocked = TicketFacts(
+        "TASK-1",
+        "work",
+        "todo",
+        "high",
+        None,
+        False,
+        False,
+        (DependencyFact("TASK-900", "unfinished"),),
+    )
+    broken = TicketFacts(
+        "TASK-2",
+        "work",
+        "todo",
+        "high",
+        None,
+        False,
+        False,
+        (DependencyFact("TASK-901", "broken", "missing"),),
+    )
+    ready = TicketFacts("TASK-3", "work", "todo", "low", None, False, False)
+    assert choose((ready, blocked, broken), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == ready
+
+
+@settings(max_examples=examples(300))
+@given(
+    facts_strategy(),
+    st.sampled_from((None, "work", "review")),
+    st.sampled_from((None, "agent")),
+    st.permutations(PICK_ORDER),
+)
+def test_choice_obeys_filters_and_independent_order(facts, mode, owner, order):
+    # Shuffle so source ordering cannot accidentally satisfy ranking.
+    random.Random(len(facts) * 173 + sum(map(len, (f.id for f in facts)))).shuffle(facts)
+    selected = choose(
+        tuple(facts),
+        modes=(mode,) if mode else (),
+        owner=owner,
+        order=order,
+        priorities=CONFIG_PRIORITIES,
+    )
+    expected = sorted(
+        (fact for fact in facts if independently_choosable(fact, mode, owner)),
+        key=lambda f: (
+            order.index(f.status),
+            "bug" not in f.labels,
+            TEST_PRIORITY_RANK[f.priority],
+            (f.id.rsplit("-", 1)[0], int(f.id.rsplit("-", 1)[1])),
+        ),
+    )
+    assert selected == (expected[0] if expected else None)
+    if selected is not None:
+        assert independently_choosable(selected, mode, owner)
+
+
+@settings(max_examples=examples(300))
+@given(facts_strategy())
+def test_dependency_marker_matches_independent_expectation(facts):
+    for fact in facts:
+        expected = None
+        if not fact.archived and fact.status != "done":
+            broken = next((d for d in fact.dependencies if d.state == "broken"), None)
+            unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
+            if broken:
+                expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
+            elif unfinished:
+                expected = f"🔗 waits on {', '.join(unfinished)}"
+        assert dependency_marker(fact) == expected
+
+
+@settings(max_examples=examples(300))
+@given(facts_strategy(), st.booleans())
+def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
+    for fact in facts:
+        expected = None
+        if not fact.archived and fact.status in TEST_STATUS_RANK:
+            if fact.locked:
+                expected = "🏃 running"
+            elif fact.context == "human" or fact.owner == "human":
+                expected = "👤 human"
+            elif include_owner and model_owner(fact) is not None:
+                expected = f"👤 {model_owner(fact)}"
+            elif fact.status == "todo":
                 unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
+                broken = next((d for d in fact.dependencies if d.state == "broken"), None)
                 if broken:
                     expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
                 elif unfinished:
                     expected = f"🔗 waits on {', '.join(unfinished)}"
-            assert dependency_marker(fact) == expected
+        assert skip_reason(fact, include_owner=include_owner) == expected
 
-    @settings(max_examples=examples(300))
-    @given(facts_strategy(), st.booleans())
-    def test_untestable_owner_is_owned_skip_reason(self, facts, include_owner):
-        for fact in facts:
-            expected = None
-            if not fact.archived and fact.status in TEST_STATUS_RANK:
-                if fact.locked:
-                    expected = "🏃 running"
-                elif fact.context == "human" or fact.owner == "human":
-                    expected = "👤 human"
-                elif include_owner and model_owner(fact) is not None:
-                    expected = f"👤 {model_owner(fact)}"
-                elif fact.status == "todo":
-                    unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
-                    broken = next((d for d in fact.dependencies if d.state == "broken"), None)
-                    if broken:
-                        expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
-                    elif unfinished:
-                        expected = f"🔗 waits on {', '.join(unfinished)}"
-            assert skip_reason(fact, include_owner=include_owner) == expected
 
-    @settings(max_examples=examples(200))
-    @given(facts_strategy())
-    def test_skip_reason_agrees_with_single_ticket_choice(self, facts):
-        for fact in facts:
-            if fact.status in {"review", "doing", "todo"} and not fact.archived:
-                assert (skip_reason(fact) is None) == (
-                    choose((fact,), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == fact
-                )
-            if fact.status in {"done", "backlog", "blocked"}:
-                assert skip_reason(fact) is None
+@settings(max_examples=examples(200))
+@given(facts_strategy())
+def test_skip_reason_agrees_with_single_ticket_choice(facts):
+    for fact in facts:
+        if fact.status in {"review", "doing", "todo"} and not fact.archived:
+            assert (skip_reason(fact) is None) == (
+                choose((fact,), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == fact
+            )
+        if fact.status in {"done", "backlog", "blocked"}:
+            assert skip_reason(fact) is None
