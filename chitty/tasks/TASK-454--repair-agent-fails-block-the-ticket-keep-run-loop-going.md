@@ -32,6 +32,10 @@ Update repair failure tests first and confirm they fail; block invalid repair ou
 
 Before the fix, both repair failure subtests and test_run_cases failed with exit 1 as expected; code and blocked regression subtests passed.
 
+### 2026-12-02T13:37:06Z eager-ochre-newt
+
+Decided: JSON notes is a Markdown string, not a list -> inspect its last heading-delimited entry, because show returns the entire Notes section as text.
+
 ## History
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
@@ -60,3 +64,4 @@ Before the fix, both repair failure subtests and test_run_cases failed with exit
 - 2026-12-02T13:33:24Z eager-ochre-newt todo → doing
 - 2026-12-02T13:35:48Z eager-ochre-newt: wrote the plan
 - 2026-12-02T13:36:25Z eager-ochre-newt: changed notes
+- 2026-12-02T13:37:06Z eager-ochre-newt: changed notes
