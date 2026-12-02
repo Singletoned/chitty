@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in test files `r`–`z`
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -56,3 +56,4 @@ Converted in-scope r–z test assertions to pytest style, preserving classes and
 - 2026-12-02T15:34:54Z rosy-coral-falcon todo → doing
 - 2026-12-02T15:37:44Z rosy-coral-falcon: wrote the plan
 - 2026-12-02T15:44:18Z rosy-coral-falcon: changed notes, summary
+- 2026-12-02T15:46:34Z rosy-coral-falcon doing → review
