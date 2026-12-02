@@ -1,13 +1,17 @@
+import inspect
 import os
 import subprocess
 import tempfile
 import textwrap
 import unittest
 from collections.abc import Hashable, Iterable, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass
+from functools import wraps
 from pathlib import Path
 from unittest import mock
 
+import chitty.git as chitty_git
 from chitty.config import CHITTY_VERSION
 
 CONFIG = textwrap.dedent(
@@ -69,6 +73,31 @@ def init_git(root: Path) -> None:
     git(root, "config", "user.name", "Test")
     git(root, "branch", "-M", "main")
     commit_all(root)
+
+
+def wrapped_git(stack: ExitStack) -> list:
+    """Patch every `chitty.git` function to record top-level calls; return the call list."""
+    calls = []
+    depth = 0
+
+    def wrap(name, function):
+        @wraps(function)
+        def record(*args, **kwargs):
+            nonlocal depth
+            if depth == 0:
+                calls.append((name, args, kwargs))
+            depth += 1
+            try:
+                return function(*args, **kwargs)
+            finally:
+                depth -= 1
+
+        return record
+
+    for name, value in inspect.getmembers(chitty_git, inspect.isfunction):
+        if value.__module__ == chitty_git.__name__:
+            stack.enter_context(mock.patch.object(chitty_git, name, wrap(name, value)))
+    return calls
 
 
 def ticket_file(

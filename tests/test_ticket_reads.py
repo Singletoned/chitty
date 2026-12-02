@@ -2,171 +2,200 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from chitty.ids import TaskId
 from chitty.store import Repo
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestTicketReads(CliTestCase):
-    def setUp(self):
-        super().setUp()
-        self.git("init", "--quiet")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        self.git("branch", "-M", "main")
-        self.file("1", "main")
-        self.file("2", "second")
-        self.commit("2030-01-01T00:00:00Z")
+@pytest.fixture
+def ticket_reads_setup(cli: CliRepo):
+    git(cli, "init", "--quiet")
+    git(cli, "config", "user.email", "test@example.com")
+    git(cli, "config", "user.name", "Test")
+    git(cli, "branch", "-M", "main")
+    file(cli, "1", "main")
+    file(cli, "2", "second")
+    commit(cli, "2030-01-01T00:00:00Z")
 
-    def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout.strip()
 
-    def commit(self, date="2026-01-01T00:00:00Z"):
-        self.git("add", "--all")
-        subprocess.run(
-            ["git", "commit", "--quiet", "--allow-empty", "-m", "fixture"],
-            cwd=self.root,
-            env={**os.environ, "GIT_COMMITTER_DATE": date},
-            check=True,
-            capture_output=True,
-        )
+def git(cli: CliRepo, *args):
+    return subprocess.run(
+        ["git", *args], cwd=cli.root, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
-    def file(self, number, title, name="example"):
-        path = self.root / f"chitty/tasks/TASK-{number}--{name}.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n---\n"
-            "\n## Description\n\nFixture.\n"
-        )
-        return path
 
-    def branch(self, name="task-1"):
-        self.git("checkout", "-b", name)
+def commit(cli: CliRepo, date="2026-01-01T00:00:00Z"):
+    git(cli, "add", "--all")
+    subprocess.run(
+        ["git", "commit", "--quiet", "--allow-empty", "-m", "fixture"],
+        cwd=cli.root,
+        env={**os.environ, "GIT_COMMITTER_DATE": date},
+        check=True,
+        capture_output=True,
+    )
 
-    def main(self):
-        self.git("checkout", "main")
 
-    def test_branch_edit(self):
-        self.branch()
-        self.file("1", "branch")
-        self.commit()
-        self.main()
-        result = self.run_cli("show", "TASK-1")
-        assert "title: branch" in result.stdout
-        assert "branch: task-1" in result.stdout
+def file(cli: CliRepo, number, title, name="example"):
+    path = cli.root / f"chitty/tasks/TASK-{number}--{name}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"---\ntitle: {title}\nstatus: todo\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nFixture.\n"
+    )
+    return path
 
-    def test_branch_retitle(self):
-        self.branch()
-        self.file("1", "branch").rename(self.root / "chitty/tasks/TASK-1--branch.md")
-        self.commit()
-        self.main()
-        assert (
-            "TASK-1--branch.md"
-            in self.run_cli("show", "TASK-1").stdout.split("path: ")[1].splitlines()[0]
-        )
 
-    def test_branch_archive(self):
-        self.branch()
-        path = self.root / "chitty/tasks/TASK-1--example.md"
-        archive = path.parent / "archive"
-        archive.mkdir(exist_ok=True)
-        path.rename(archive / path.name)
-        self.commit()
-        self.main()
-        assert (
-            self.run_cli("show", "TASK-1")
-            .stdout.split("path: ")[1]
-            .splitlines()[0]
-            .endswith("chitty/tasks/archive/TASK-1--example.md")
-        )
+def branch(cli: CliRepo, name="task-1"):
+    git(cli, "checkout", "-b", name)
 
-    def test_unrelated_branch_only(self):
-        self.branch("feature")
-        self.file("3", "feature")
-        self.commit()
-        self.main()
-        result = self.run_cli("show", "TASK-3", exit_code=1)
-        assert result.stderr.startswith("Error: no task TASK-3"), result.stderr
 
-    def test_provisional_branch_only(self):
-        self.branch("task-k7q2mx")
-        path = self.file("K7Q2MX", "provisional")
-        path.write_text(path.read_text().replace("status: todo", "provisional: true\nstatus: todo"))
-        self.commit()
-        self.main()
-        result = self.run_cli("show", "TASK-K7Q2MX")
-        assert "title: provisional" in result.stdout
-        assert "branch: task-k7q2mx" in result.stdout
+def main(cli: CliRepo):
+    git(cli, "checkout", "main")
 
-    def test_conflict_does_not_prevent_other_reads_or_edit(self):
-        self.branch()
-        self.file("1", "branch")
-        self.commit()
-        self.main()
-        self.file("1", "changed main")
-        self.commit()
-        self.run_cli("show", "TASK-2")
-        self.run_cli("edit", "TASK-2", "--note", "x")
 
-    def test_conflicted_ticket_fails(self):
-        self.branch()
-        self.file("1", "branch")
-        self.commit()
-        self.main()
-        self.file("1", "changed main")
-        self.commit()
-        result = self.run_cli("show", "TASK-1")
-        assert "title: branch" in result.output
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_branch_edit(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch")
+    commit(cli)
+    main(cli)
+    result = cli.run("show", "TASK-1")
+    assert "title: branch" in result.stdout
+    assert "branch: task-1" in result.stdout
 
-    def test_malformed_branch_copy(self):
-        self.branch()
-        path = self.root / "chitty/tasks/TASK-1--example.md"
-        path.write_text("not frontmatter\n")
-        self.commit()
-        self.main()
-        result = self.run_cli("show", "TASK-1", exit_code=1)
-        assert (
-            "task-1:chitty/tasks/TASK-1--example.md: file must start with '---' frontmatter"
-            in result.stderr
-        )
 
-    def test_malformed_branch_context(self):
-        self.branch()
-        path = self.root / "chitty/tasks/TASK-1--example.md"
-        path.write_text("not frontmatter\n")
-        self.commit()
-        self.main()
-        assert Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_branch_retitle(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch").rename(cli.root / "chitty/tasks/TASK-1--branch.md")
+    commit(cli)
+    main(cli)
+    assert (
+        "TASK-1--branch.md" in cli.run("show", "TASK-1").stdout.split("path: ")[1].splitlines()[0]
+    )
 
-    def test_malformed_main_working_tree_context(self):
-        self.branch()
-        self.file("1", "branch")
-        self.commit()
-        self.main()
-        (self.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
-        assert Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
 
-    def test_malformed_main_working_tree_find(self):
-        self.branch()
-        self.file("1", "branch")
-        self.commit()
-        self.main()
-        (self.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
-        task = Repo.open(self.root).find(TaskId.parse("TASK-1")).task
-        assert task.frontmatter.title == "branch"
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_branch_archive(cli: CliRepo):
+    branch(cli)
+    path = cli.root / "chitty/tasks/TASK-1--example.md"
+    archive = path.parent / "archive"
+    archive.mkdir(exist_ok=True)
+    path.rename(archive / path.name)
+    commit(cli)
+    main(cli)
+    assert (
+        cli.run("show", "TASK-1")
+        .stdout.split("path: ")[1]
+        .splitlines()[0]
+        .endswith("chitty/tasks/archive/TASK-1--example.md")
+    )
 
-    def test_unrelated_linked_worktree_shows_uncommitted_title(self):
-        linked = self.root / "linked"
-        self.git("worktree", "add", "-b", "feature", str(linked))
-        path = linked / "chitty/tasks/TASK-2--example.md"
-        path.write_text(path.read_text().replace("title: second", "title: uncommitted"))
-        previous = Path.cwd()
-        try:
-            os.chdir(linked)
-            result = self.run_cli("show", "TASK-2")
-        finally:
-            os.chdir(previous)
-        assert "title: uncommitted" in result.stdout
-        assert "title: second" not in result.stdout
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_unrelated_branch_only(cli: CliRepo):
+    branch(cli, "feature")
+    file(cli, "3", "feature")
+    commit(cli)
+    main(cli)
+    result = cli.run("show", "TASK-3", exit_code=1)
+    assert result.stderr.startswith("Error: no task TASK-3"), result.stderr
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_provisional_branch_only(cli: CliRepo):
+    branch(cli, "task-k7q2mx")
+    path = file(cli, "K7Q2MX", "provisional")
+    path.write_text(path.read_text().replace("status: todo", "provisional: true\nstatus: todo"))
+    commit(cli)
+    main(cli)
+    result = cli.run("show", "TASK-K7Q2MX")
+    assert "title: provisional" in result.stdout
+    assert "branch: task-k7q2mx" in result.stdout
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_conflict_does_not_prevent_other_reads_or_edit(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch")
+    commit(cli)
+    main(cli)
+    file(cli, "1", "changed main")
+    commit(cli)
+    cli.run("show", "TASK-2")
+    cli.run("edit", "TASK-2", "--note", "x")
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_conflicted_ticket_fails(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch")
+    commit(cli)
+    main(cli)
+    file(cli, "1", "changed main")
+    commit(cli)
+    result = cli.run("show", "TASK-1")
+    assert "title: branch" in result.output
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_malformed_branch_copy(cli: CliRepo):
+    branch(cli)
+    path = cli.root / "chitty/tasks/TASK-1--example.md"
+    path.write_text("not frontmatter\n")
+    commit(cli)
+    main(cli)
+    result = cli.run("show", "TASK-1", exit_code=1)
+    assert (
+        "task-1:chitty/tasks/TASK-1--example.md: file must start with '---' frontmatter"
+        in result.stderr
+    )
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_malformed_branch_context(cli: CliRepo):
+    branch(cli)
+    path = cli.root / "chitty/tasks/TASK-1--example.md"
+    path.write_text("not frontmatter\n")
+    commit(cli)
+    main(cli)
+    assert Repo.open(cli.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_malformed_main_working_tree_context(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch")
+    commit(cli)
+    main(cli)
+    (cli.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
+    assert Repo.open(cli.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_malformed_main_working_tree_find(cli: CliRepo):
+    branch(cli)
+    file(cli, "1", "branch")
+    commit(cli)
+    main(cli)
+    (cli.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
+    task = Repo.open(cli.root).find(TaskId.parse("TASK-1")).task
+    assert task.frontmatter.title == "branch"
+
+
+@pytest.mark.usefixtures("ticket_reads_setup")
+def test_unrelated_linked_worktree_shows_uncommitted_title(cli: CliRepo):
+    linked = cli.root / "linked"
+    git(cli, "worktree", "add", "-b", "feature", str(linked))
+    path = linked / "chitty/tasks/TASK-2--example.md"
+    path.write_text(path.read_text().replace("title: second", "title: uncommitted"))
+    previous = Path.cwd()
+    try:
+        os.chdir(linked)
+        result = cli.run("show", "TASK-2")
+    finally:
+        os.chdir(previous)
+    assert "title: uncommitted" in result.stdout
+    assert "title: second" not in result.stdout
