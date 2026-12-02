@@ -36,6 +36,10 @@ Add the specified real-Git landing test and confirm it fails before the change. 
 
 The new landing integration test fails before the fix: main retains both chitty: edit TASK-1 commits around work instead of the expected single land commit.
 
+## Summary
+
+Runner landing now squashes bookkeeping commits after adding task trailers, preserving the final tree. The new integration test failed before the change and passes afterward; landing regression tests and make check pass.
+
 ## History
 
 - 2026-11-22T10:10:57Z friendly-jade-stoat → todo
@@ -59,3 +63,4 @@ The new landing integration test fails before the fix: main retains both chitty:
 - 2026-12-02T19:50:34Z lively-ebony-dormouse todo → doing
 - 2026-12-02T19:52:51Z lively-ebony-dormouse: wrote the plan
 - 2026-12-02T19:53:14Z lively-ebony-dormouse: changed notes
+- 2026-12-02T19:56:50Z lively-ebony-dormouse: changed summary
