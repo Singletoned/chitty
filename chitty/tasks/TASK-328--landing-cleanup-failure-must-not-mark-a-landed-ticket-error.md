@@ -40,6 +40,10 @@ Add real-repository regression tests for cleanup failures and retry, verify they
 
 Before the fix, all three cleanup regression tests failed: both direct landing tests raised ChittyError and the review run reported done → error.
 
+## Summary
+
+Post-landing cleanup errors now report the retained resources without changing the landed ticket; subsequent runs retry cleanup. Real Git tests cover landing, review, and retry. All three regression tests failed before the fix; make check passed.
+
 ## History
 
 - 2026-11-13T23:28:01Z mellow-umber-lapwing → backlog
@@ -60,3 +64,4 @@ Before the fix, all three cleanup regression tests failed: both direct landing t
 - 2026-12-02T12:54:40Z lively-teal-heron todo → doing
 - 2026-12-02T12:57:03Z lively-teal-heron: wrote the plan
 - 2026-12-02T12:57:51Z lively-teal-heron: changed notes
+- 2026-12-02T13:00:40Z lively-teal-heron: changed summary
