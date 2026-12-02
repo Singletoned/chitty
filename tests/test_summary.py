@@ -12,7 +12,7 @@ from chitty.ids import TaskId
 from chitty.model import STATUSES
 from chitty.store import StoredTask, SummaryLine, summary_sections
 from tests import examples
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 NOW = datetime(2026, 11, 22, 12, 0, tzinfo=UTC)
 WINDOW_HOURS = 72
@@ -204,50 +204,54 @@ def test_latest_eligible_transition_per_ticket(drawn):
         assert item.new == (first_old is None and start <= first_when <= NOW)
 
 
-class TestSummaryCommand(RepoTestCase):
-    def write(self, name: str, title: str, history: list[str]) -> None:
-        directory = self.root / "chitty" / "tasks"
-        directory.mkdir(parents=True, exist_ok=True)
-        (directory / name).write_text(ticket_text(title, history))
+def write(root: Path, name: str, title: str, history: list[str]) -> None:
+    directory = root / "chitty" / "tasks"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / name).write_text(ticket_text(title, history))
 
-    def invoke(self, *args: str):
-        env = {"CHITTY_ROOT": str(self.root), "CHITTY_ACTOR": "test"}
-        return CliRunner().invoke(cli, ["summary", *args], env=env)
 
-    def test_output(self):
-        now = datetime.now(UTC).replace(microsecond=0)
-        one_created, one_done = now - timedelta(hours=2), now - timedelta(hours=1)
-        two_created, three_created = now - timedelta(hours=10), now - timedelta(hours=30)
-        self.write(
-            "TASK-1--one.md",
-            "One",
-            [line(one_created, None, "todo"), line(one_done, "todo", "done")],
-        )
-        self.write("TASK-2--two.md", "Two", [line(two_created, None, "todo")])
-        self.write("TASK-3--three.md", "Three", [line(three_created, None, "todo")])
+def invoke(root: Path, *args: str):
+    env = {"CHITTY_ROOT": str(root), "CHITTY_ACTOR": "test"}
+    return CliRunner().invoke(cli, ["summary", *args], env=env)
 
-        def hm(when: datetime) -> str:
-            return when.strftime("%H:%M")
 
-        result = self.invoke()
-        assert result.exit_code == 0, result.output
-        assert (
-            result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
-            f"todo (1)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
-        )
-        result = self.invoke("--hours", "48")
-        assert result.exit_code == 0, result.output
-        assert (
-            result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
-            f"todo (2)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
-            f"  TASK-3  Three (new)  {hm(three_created)} tester\n"
-        )
+def test_output(repo: RepoDirs):
+    now = datetime.now(UTC).replace(microsecond=0)
+    one_created, one_done = now - timedelta(hours=2), now - timedelta(hours=1)
+    two_created, three_created = now - timedelta(hours=10), now - timedelta(hours=30)
+    write(
+        repo.root,
+        "TASK-1--one.md",
+        "One",
+        [line(one_created, None, "todo"), line(one_done, "todo", "done")],
+    )
+    write(repo.root, "TASK-2--two.md", "Two", [line(two_created, None, "todo")])
+    write(repo.root, "TASK-3--three.md", "Three", [line(three_created, None, "todo")])
 
-    def test_nothing_changed(self):
-        result = self.invoke("--hours", "1")
-        assert result.exit_code == 0, result.output
-        assert result.output == "nothing changed in the last 1 hours\n"
+    def hm(when: datetime) -> str:
+        return when.strftime("%H:%M")
 
-    def test_invalid_hours(self):
-        assert self.invoke("--hours", "0").exit_code == 2
-        assert self.invoke("--hours", "x").exit_code == 2
+    result = invoke(repo.root)
+    assert result.exit_code == 0, result.output
+    assert (
+        result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
+        f"todo (1)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
+    )
+    result = invoke(repo.root, "--hours", "48")
+    assert result.exit_code == 0, result.output
+    assert (
+        result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
+        f"todo (2)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
+        f"  TASK-3  Three (new)  {hm(three_created)} tester\n"
+    )
+
+
+def test_nothing_changed(repo: RepoDirs):
+    result = invoke(repo.root, "--hours", "1")
+    assert result.exit_code == 0, result.output
+    assert result.output == "nothing changed in the last 1 hours\n"
+
+
+def test_invalid_hours(repo: RepoDirs):
+    assert invoke(repo.root, "--hours", "0").exit_code == 2
+    assert invoke(repo.root, "--hours", "x").exit_code == 2

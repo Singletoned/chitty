@@ -10,7 +10,7 @@ from chitty import config as config_module
 from chitty.commands import terminate_process_tree
 from chitty.config import load_repo_config
 from chitty.run import _run_agent
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 from tests.test_cli import CliTestCase
 
 
@@ -73,98 +73,98 @@ class TestAgentTimeout(CliTestCase):
             assert not state or state.startswith("Z")
 
 
-class TestDirectAgentTimeout(RepoTestCase):
-    def test_timeout_terminates_agent_and_child_but_preserves_process_group(self):
-        record = self.root / "pids"
-        script = (
-            "import os, subprocess, sys, time\n"
-            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-            f"open({str(record)!r}, 'w').write("
-            "str(os.getpid()) + ' ' + str(child.pid) + ' ' + str(os.getpgid(0)))\n"
-            "time.sleep(60)\n"
+def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: RepoDirs):
+    record = repo.root / "pids"
+    script = (
+        "import os, subprocess, sys, time\n"
+        "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        f"open({str(record)!r}, 'w').write("
+        "str(os.getpid()) + ' ' + str(child.pid) + ' ' + str(os.getpgid(0)))\n"
+        "time.sleep(60)\n"
+    )
+    started_group = os.getpgid(0)
+    with tempfile.TemporaryFile() as log:
+        result = _run_agent(
+            [sys.executable, "-c", script],
+            cwd=repo.root,
+            env=os.environ.copy(),
+            timeout=1,
+            log=log,
         )
-        started_group = os.getpgid(0)
-        with tempfile.TemporaryFile() as log:
-            result = _run_agent(
-                [sys.executable, "-c", script],
-                cwd=self.root,
-                env=os.environ.copy(),
-                timeout=1,
-                log=log,
-            )
-        assert result.stderr == b"timed out"
+    assert result.stderr == b"timed out"
 
-        agent, child, group = map(int, record.read_text().split())
-        assert group == started_group
-        for pid in (agent, child):
-            result = subprocess.run(
-                ["ps", "-o", "stat=", "-p", str(pid)],
-                check=False,
-                capture_output=True,
-                text=True,
-            )
-            assert not result.stdout.strip() or result.stdout.strip().startswith("Z")
+    agent, child, group = map(int, record.read_text().split())
+    assert group == started_group
+    for pid in (agent, child):
+        result = subprocess.run(
+            ["ps", "-o", "stat=", "-p", str(pid)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert not result.stdout.strip() or result.stdout.strip().startswith("Z")
 
-    def test_descendant_gets_grace_period_after_agent_exits(self):
-        marker = self.root / "child-cleanup"
-        ready = self.root / "child-ready"
-        stderr = self.root / "agent-stderr.log"
-        child_script = (
-            "import signal, time\n"
-            "def cleanup(signum, frame):\n"
-            "    time.sleep(0.5)\n"
-            f"    with open({str(marker)!r}, 'w') as f:\n"
-            "        f.write('done')\n"
-            "    raise SystemExit(0)\n"
-            "signal.signal(signal.SIGTERM, cleanup)\n"
-            f"with open({str(ready)!r}, 'w') as f:\n"
-            "    f.write('ready')\n"
-            "time.sleep(60)\n"
-        )
-        agent_script = (
-            "import subprocess, sys, time\n"
-            f"subprocess.Popen([sys.executable, '-c', {child_script!r}])\n"
-            "time.sleep(60)\n"
-        )
-        with stderr.open("w") as log:
-            process = subprocess.Popen(
-                [sys.executable, "-c", agent_script], cwd=self.root, stderr=log
-            )
-            try:
-                deadline = time.monotonic() + 10
-                while not ready.exists() and time.monotonic() < deadline:
-                    if process.poll() is not None:
-                        break
-                    time.sleep(0.02)
-                assert ready.exists(), f"Child not ready; stderr: {stderr.read_text()}"
+
+def test_descendant_gets_grace_period_after_agent_exits(repo: RepoDirs):
+    marker = repo.root / "child-cleanup"
+    ready = repo.root / "child-ready"
+    stderr = repo.root / "agent-stderr.log"
+    child_script = (
+        "import signal, time\n"
+        "def cleanup(signum, frame):\n"
+        "    time.sleep(0.5)\n"
+        f"    with open({str(marker)!r}, 'w') as f:\n"
+        "        f.write('done')\n"
+        "    raise SystemExit(0)\n"
+        "signal.signal(signal.SIGTERM, cleanup)\n"
+        f"with open({str(ready)!r}, 'w') as f:\n"
+        "    f.write('ready')\n"
+        "time.sleep(60)\n"
+    )
+    agent_script = (
+        "import subprocess, sys, time\n"
+        f"subprocess.Popen([sys.executable, '-c', {child_script!r}])\n"
+        "time.sleep(60)\n"
+    )
+    with stderr.open("w") as log:
+        process = subprocess.Popen([sys.executable, "-c", agent_script], cwd=repo.root, stderr=log)
+        try:
+            deadline = time.monotonic() + 10
+            while not ready.exists() and time.monotonic() < deadline:
+                if process.poll() is not None:
+                    break
+                time.sleep(0.02)
+            assert ready.exists(), f"Child not ready; stderr: {stderr.read_text()}"
+            terminate_process_tree(process)
+            assert marker.exists(), "descendant cleanup was cut short by SIGKILL"
+        finally:
+            if process.poll() is None:
                 terminate_process_tree(process)
-                assert marker.exists(), "descendant cleanup was cut short by SIGKILL"
-            finally:
-                if process.poll() is None:
-                    terminate_process_tree(process)
 
-    def test_patched_default_enforces_two_second_deadline(self):
-        with patch.object(config_module, "DEFAULT_AGENT_TIMEOUT", 2):
-            timeout = load_repo_config(self.root).agent_timeout
-        with tempfile.TemporaryFile() as log:
-            result = _run_agent(
-                [sys.executable, "-c", "import time; time.sleep(60)"],
-                cwd=self.root,
-                env=os.environ.copy(),
-                timeout=timeout,
-                log=log,
-            )
-        assert result.stderr == b"timed out"
 
-    def test_zero_timeout_waits_for_normal_completion(self):
-        started = time.monotonic()
-        with tempfile.TemporaryFile() as log:
-            result = _run_agent(
-                [sys.executable, "-c", "import time; time.sleep(3)"],
-                cwd=self.root,
-                env=os.environ.copy(),
-                timeout=0,
-                log=log,
-            )
-        assert result.returncode == 0
-        assert time.monotonic() - started >= 3
+def test_patched_default_enforces_two_second_deadline(repo: RepoDirs):
+    with patch.object(config_module, "DEFAULT_AGENT_TIMEOUT", 2):
+        timeout = load_repo_config(repo.root).agent_timeout
+    with tempfile.TemporaryFile() as log:
+        result = _run_agent(
+            [sys.executable, "-c", "import time; time.sleep(60)"],
+            cwd=repo.root,
+            env=os.environ.copy(),
+            timeout=timeout,
+            log=log,
+        )
+    assert result.stderr == b"timed out"
+
+
+def test_zero_timeout_waits_for_normal_completion(repo: RepoDirs):
+    started = time.monotonic()
+    with tempfile.TemporaryFile() as log:
+        result = _run_agent(
+            [sys.executable, "-c", "import time; time.sleep(3)"],
+            cwd=repo.root,
+            env=os.environ.copy(),
+            timeout=0,
+            log=log,
+        )
+    assert result.returncode == 0
+    assert time.monotonic() - started >= 3
