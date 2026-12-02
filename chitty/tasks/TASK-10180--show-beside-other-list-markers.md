@@ -34,6 +34,12 @@ No property test: this moves an existing pure function, already covered by `test
 
 Separate blocker calculation from skip and dependency markers, render independent terminal and piped fields, update the existing fixtures and add coverage for both column presence and absence, then update the marker documentation and run checks.
 
+## Notes
+
+### 2026-12-02T03:34:05Z able-indigo-gannet
+
+Before the fix, the updated terminal fixtures and the new piped-output test all failed: the owned blocker lacked its blocker marker and blocking field. They pass after the change.
+
 ## History
 
 - 2026-12-01T21:52:17Z plan-loop → cold-read
@@ -52,3 +58,4 @@ Separate blocker calculation from skip and dependency markers, render independen
 - 2026-12-01T22:00:24Z human to-approve → todo
 - 2026-12-02T03:30:33Z able-indigo-gannet todo → doing
 - 2026-12-02T03:32:57Z able-indigo-gannet: wrote the plan
+- 2026-12-02T03:34:05Z able-indigo-gannet: changed notes
