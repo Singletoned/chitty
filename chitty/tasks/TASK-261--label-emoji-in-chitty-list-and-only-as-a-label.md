@@ -1,6 +1,6 @@
 ---
 title: Label emoji in `chitty list`, and 🙋 only as a label
-status: todo
+status: doing
 labels:
   - quick-win
 created: 2026-11-11
@@ -72,3 +72,4 @@ Out of scope: `--json` and `chitty show` keep full labels. So does the plain pip
 - 2026-12-01T22:11:05Z plan-loop: changed description
 - 2026-12-01T22:27:42Z human: changed owner
 - 2026-12-01T22:27:42Z human to-approve → todo
+- 2026-12-02T00:19:17Z upbeat-indigo-raven todo → doing
