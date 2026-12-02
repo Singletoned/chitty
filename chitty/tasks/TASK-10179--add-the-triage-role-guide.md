@@ -47,7 +47,7 @@ The following errors come from the project's error sources; several may share a 
 
 ## Summary
 
-Added a concise runner-only triage guide and registered the role. Existing workflow tests cover role serving and tickets-only rejection; make check passed.
+Shortened the triage guide as requested in review. The guide remains registered for triage only; make check passed.
 
 ## History
 
@@ -62,3 +62,4 @@ Added a concise runner-only triage guide and registered the role. Existing workf
 - 2026-12-02T02:23:46Z intrepid-ebony-lapwing: changed notes
 - 2026-12-02T02:23:46Z intrepid-ebony-lapwing review → doing
 - 2026-12-02T02:27:02Z brisk-yellow-badger: wrote the plan
+- 2026-12-02T02:29:13Z brisk-yellow-badger: changed summary
