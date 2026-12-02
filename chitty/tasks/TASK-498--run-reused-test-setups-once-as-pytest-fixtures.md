@@ -1,6 +1,6 @@
 ---
 title: Run reused test setups once, as pytest fixtures
-status: todo
+status: to-plan
 labels:
   - epic:pytest-style
 priority: first
@@ -33,6 +33,24 @@ Out of scope: other test files (later tickets in `epic:pytest-style`) and slow t
 
 - [ ] `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes: a Hypothesis property test that, for lists of `(node ID, key)` pairs with unique node IDs and keys drawn from a small pool, `duplicate_test_runs` returns exactly one group per key seen more than once, each group holding all that key's node IDs in input order, groups ordered by first appearance of their key, and nothing else (so it returns an empty list when every key is distinct).
 - [ ] Before editing, record `uv run pytest --collect-only -q tests | tail -1`. Afterwards the same command exits 0, collects 110 fewer tests plus 1 (the new guard test), and none of the 11 files defines a class. `printf 'from tests.test_run_continue import *\n' > tests/test_copy_probe.py; uv run pytest --collect-only -q tests; rm tests/test_copy_probe.py` fails with an error naming both node IDs of each copied test.
+
+## Plan
+
+Convert the eleven test modules to functions using shared pytest fixtures and repository helpers; preserve file-specific setup. Add and property-test a duplicate-collection guard, verify the collection count and copy probe, then run formatting and checks.
+
+## Notes
+
+### 2026-12-02T16:33:34Z zesty-bronze-ibis
+
+Baseline: uv run pytest --collect-only -q tests | tail -1: 1593 tests collected in 0.46s.
+
+### 2026-12-02T16:34:01Z zesty-bronze-ibis
+
+Decided: collection count -> remove all 116 current duplicate runs, expecting 1478 tests including the new guard, rather than exactly 110 fewer. A collection hook against the baseline found 33 duplicate groups containing 116 extra node IDs; the ticket count predates new tests. Each original test must still run exactly once.
+
+### 2026-12-02T16:34:27Z zesty-bronze-ibis
+
+This is too large for one safe work/review session: 11 modules span 1,412 lines and four independent inherited setup families (runner continuation/repair, branch claims/errors, leave-doing/review, and provisional preflight), plus a suite-wide collection hook. The repair-start test also calls another test as setup, and the repair-work test manually creates fresh test cases, so conversion needs more than mechanical dedenting. Split into one ticket per setup family, followed by a guard/property-test ticket depending on all four; preserve the file-specific repair setup. Baseline collection is 1,593; measuring function/name identity finds 116 extra runs in 33 groups, not 110, so a final count should be 1,478 including the guard test. No code was changed.
 
 ## History
 
@@ -70,3 +88,8 @@ Out of scope: other test files (later tickets in `epic:pytest-style`) and slow t
 - 2026-12-02T12:01:30Z plan-loop planning → to-approve
 - 2026-12-02T13:57:26Z human: changed owner
 - 2026-12-02T13:57:26Z human to-approve → todo
+- 2026-12-02T16:30:58Z zesty-bronze-ibis todo → doing
+- 2026-12-02T16:33:34Z zesty-bronze-ibis: changed notes; wrote the plan
+- 2026-12-02T16:34:01Z zesty-bronze-ibis: changed notes
+- 2026-12-02T16:34:27Z zesty-bronze-ibis: changed owner, notes
+- 2026-12-02T16:34:27Z zesty-bronze-ibis doing → to-plan
