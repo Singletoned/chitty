@@ -6,77 +6,74 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from tests import examples
-from tests.test_source_copy_errors import SourceCopyErrorChecks
+from tests.conftest import CliRepo
+from tests.support import SourceCopy
 
 
-class TestListingConflicts(SourceCopyErrorChecks):
-    @settings(max_examples=examples(25), deadline=None)
-    @given(states=st.lists(st.sampled_from(["plain", "both", "diverged"]), min_size=1, max_size=4))
-    def test_conflicts(self, states):
-        original_root = self.root
-        original_cwd = Path.cwd()
-        with tempfile.TemporaryDirectory() as temp:
-            self.root = Path(temp)
-            os.chdir(self.root)
-            try:
-                (self.root / "chitty.toml").write_text((original_root / "chitty.toml").read_text())
-                self.init_git()
-                for number in range(1, len(states) + 1):
-                    self.file(number)
-                self.commit()
-                errors = {}
-                for number, state in enumerate(states, 1):
-                    if state == "plain":
-                        continue
-                    self.git("checkout", "-b", f"task-{number}")
-                    self.file(number, "branch")
-                    self.commit()
-                    if state == "diverged":
-                        self.git(
-                            "update-ref",
-                            f"refs/remotes/origin/task-{number}",
-                            self.git("rev-parse", "HEAD"),
-                        )
-                        self.git("reset", "--hard", "main")
-                        self.file(number, "local")
-                        self.commit()
-                        errors[f"TASK-{number}"] = (
-                            f"ticket `TASK-{number}` has diverged refs: "
-                            f"`origin/task-{number}`, `task-{number}`"
-                        )
-                    self.git("checkout", "main")
-                    if state == "both":
-                        self.file(number, "main")
-                        self.commit()
-
-                output = self.run_cli("list").output
-                listed = self.json("list")
-                assert {item["id"] for item in listed} == {
-                    f"TASK-{n}" for n in range(1, len(states) + 1)
-                }
-                assert len(listed) == len(states)
-                for item in listed:
-                    ticket = item["id"]
-                    line = next(
-                        line for line in output.splitlines() if line.startswith(ticket + " ")
+@settings(max_examples=examples(25), deadline=None)
+@given(states=st.lists(st.sampled_from(["plain", "both", "diverged"]), min_size=1, max_size=4))
+def test_conflicts(cli: CliRepo, states):
+    original_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as temp:
+        example = SourceCopy(Path(temp))
+        os.chdir(example.root)
+        try:
+            (example.root / "chitty.toml").write_text((cli.root / "chitty.toml").read_text())
+            example.init_git()
+            for number in range(1, len(states) + 1):
+                example.file(number)
+            example.commit()
+            errors = {}
+            for number, state in enumerate(states, 1):
+                if state == "plain":
+                    continue
+                example.git("checkout", "-b", f"task-{number}")
+                example.file(number, "branch")
+                example.commit()
+                if state == "diverged":
+                    example.git(
+                        "update-ref",
+                        f"refs/remotes/origin/task-{number}",
+                        example.git("rev-parse", "HEAD"),
                     )
-                    if ticket in errors:
-                        assert "🔀" in line
-                        assert errors[ticket] in output
-                        assert item["conflict"] == errors[ticket]
-                    else:
-                        assert "🔀" not in line
-                        assert "conflict" not in item
-                        if states[int(ticket.split("-")[1]) - 1] == "both":
-                            assert item["title"] == "branch"
-            finally:
-                os.chdir(original_cwd)
-                self.root = original_root
+                    example.git("reset", "--hard", "main")
+                    example.file(number, "local")
+                    example.commit()
+                    errors[f"TASK-{number}"] = (
+                        f"ticket `TASK-{number}` has diverged refs: "
+                        f"`origin/task-{number}`, `task-{number}`"
+                    )
+                example.git("checkout", "main")
+                if state == "both":
+                    example.file(number, "main")
+                    example.commit()
 
-    def test_next_and_show_use_branch_changed_on_both(self):
-        self.setup_changed_both()
-        path = self.file(1, "main")
-        path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
-        self.commit()
-        assert "TASK-1" in self.run_cli("next").output
-        assert "title: branch" in self.run_cli("show", "TASK-1").output
+            output = cli.run("list").output
+            listed = cli.json("list")
+            assert {item["id"] for item in listed} == {
+                f"TASK-{n}" for n in range(1, len(states) + 1)
+            }
+            assert len(listed) == len(states)
+            for item in listed:
+                ticket = item["id"]
+                line = next(line for line in output.splitlines() if line.startswith(ticket + " "))
+                if ticket in errors:
+                    assert "🔀" in line
+                    assert errors[ticket] in output
+                    assert item["conflict"] == errors[ticket]
+                else:
+                    assert "🔀" not in line
+                    assert "conflict" not in item
+                    if states[int(ticket.split("-")[1]) - 1] == "both":
+                        assert item["title"] == "branch"
+        finally:
+            os.chdir(original_cwd)
+
+
+def test_next_and_show_use_branch_changed_on_both(cli: CliRepo, source: SourceCopy):
+    source.setup_changed_both()
+    path = source.file(1, "main")
+    path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
+    source.commit()
+    assert "TASK-1" in cli.run("next").output
+    assert "title: branch" in cli.run("show", "TASK-1").output
