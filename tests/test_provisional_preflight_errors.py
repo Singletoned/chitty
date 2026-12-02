@@ -1,89 +1,88 @@
-import os
-
 import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
 from chitty.errors import ChittyError, ProvisionalOffMain
 from chitty.store import Repo
-from tests.support import RepoTestCase
-from tests.test_provisional_preflight import TestProvisionalPreflight
+from tests.conftest import RepoDirs
+from tests.support import commit_all, git, init_git, ticket_file
 
 
-class TestProvisionalPreflightErrors(RepoTestCase):
-    git = TestProvisionalPreflight.git
-    init_git = TestProvisionalPreflight.init_git
-    commit = TestProvisionalPreflight.commit
-    file = TestProvisionalPreflight.file
-
-    def setUp(self):
-        super().setUp()
-        self.init_git()
-        self.file("tasks", "TASK-AAAAAA", provisional=True)
-        self.commit()
-        config = self.root / "chitty.toml"
-        config.write_text(
-            "".join(
-                line
-                for line in config.read_text().splitlines(keepends=True)
-                if not line.startswith("chitty_version")
-            )
+@pytest.fixture(autouse=True)
+def provisional_without_version(repo: RepoDirs) -> None:
+    """A provisional ticket in a repository whose config records no Chitty version."""
+    init_git(repo.root)
+    ticket_file(repo.root, "tasks", "TASK-AAAAAA", provisional=True)
+    commit_all(repo.root)
+    config = repo.root / "chitty.toml"
+    config.write_text(
+        "".join(
+            line
+            for line in config.read_text().splitlines(keepends=True)
+            if not line.startswith("chitty_version")
         )
-        self.commit()
+    )
+    commit_all(repo.root)
 
-    def snapshot(self):
-        return (
-            self.git("rev-parse", "HEAD"),
-            (self.root / ".git/index").read_bytes(),
-            {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")},
-            (self.root / "chitty.toml").read_bytes(),
-        )
 
-    def check_error(self, expected, *parts):
-        before = self.snapshot()
-        with pytest.raises(expected) as caught:
-            Repo.open(self.root)._plan_provisional_renumbering(None)
-        for part in parts:
-            assert str(part) in str(caught.value)
-        assert before == self.snapshot()
-        return str(caught.value)
+def snapshot(repo: RepoDirs):
+    return (
+        git(repo.root, "rev-parse", "HEAD"),
+        (repo.root / ".git/index").read_bytes(),
+        {p: p.read_bytes() for p in (repo.root / "chitty").rglob("*.md")},
+        (repo.root / "chitty.toml").read_bytes(),
+    )
 
-    def stale_feature(self):
-        self.git("branch", "feature")
-        (self.root / "advance").write_text("advance")
-        self.commit()
-        self.git("switch", "feature")
 
-    def test_feature(self):
-        self.stale_feature()
-        self.check_error(ProvisionalOffMain, "feature", "rebase onto main first")
+def check_error(repo: RepoDirs, expected, *parts):
+    before = snapshot(repo)
+    with pytest.raises(expected) as caught:
+        Repo.open(repo.root)._plan_provisional_renumbering(None)
+    for part in parts:
+        assert str(part) in str(caught.value)
+    assert before == snapshot(repo)
+    return str(caught.value)
 
-    def test_unique_numbered_ticket_on_feature_branch(self):
-        path = self.file("tasks", "TASK-1")
-        self.commit()
-        self.stale_feature()
-        before = self.snapshot()
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        result = CliRunner().invoke(cli, ["renumber", str(path)])
-        assert result.exit_code == 1, result.output
-        assert "rebase onto main first" in result.output
-        assert before == self.snapshot()
 
-    def test_detached(self):
-        self.stale_feature()
-        self.git("checkout", "--detach")
-        self.check_error(ProvisionalOffMain, "detached HEAD", "rebase onto main first")
+def stale_feature(repo: RepoDirs):
+    git(repo.root, "branch", "feature")
+    (repo.root / "advance").write_text("advance")
+    commit_all(repo.root)
+    git(repo.root, "switch", "feature")
 
-    def test_malformed(self):
-        path = self.root / "chitty/tasks/TASK-BAAAAA--bad.md"
-        path.write_text("not a ticket")
-        self.commit()
-        assert self.check_error(ChittyError, path).startswith(str(path))
 
-    def test_duplicate(self):
-        first = self.root / "chitty/tasks/TASK-AAAAAA--example.md"
-        second = self.file("tasks/archive", "TASK-AAAAAA", provisional=True)
-        self.commit()
-        self.check_error(ChittyError, first, second)
+def test_feature(repo: RepoDirs):
+    stale_feature(repo)
+    check_error(repo, ProvisionalOffMain, "feature", "rebase onto main first")
+
+
+def test_unique_numbered_ticket_on_feature_branch(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    path = ticket_file(repo.root, "tasks", "TASK-1")
+    commit_all(repo.root)
+    stale_feature(repo)
+    before = snapshot(repo)
+    monkeypatch.chdir(repo.root)
+    result = CliRunner().invoke(cli, ["renumber", str(path)])
+    assert result.exit_code == 1, result.output
+    assert "rebase onto main first" in result.output
+    assert before == snapshot(repo)
+
+
+def test_detached(repo: RepoDirs):
+    stale_feature(repo)
+    git(repo.root, "checkout", "--detach")
+    check_error(repo, ProvisionalOffMain, "detached HEAD", "rebase onto main first")
+
+
+def test_malformed(repo: RepoDirs):
+    path = repo.root / "chitty/tasks/TASK-BAAAAA--bad.md"
+    path.write_text("not a ticket")
+    commit_all(repo.root)
+    assert check_error(repo, ChittyError, path).startswith(str(path))
+
+
+def test_duplicate(repo: RepoDirs):
+    first = repo.root / "chitty/tasks/TASK-AAAAAA--example.md"
+    second = ticket_file(repo.root, "tasks/archive", "TASK-AAAAAA", provisional=True)
+    commit_all(repo.root)
+    check_error(repo, ChittyError, first, second)
