@@ -1,5 +1,4 @@
 import subprocess
-import unittest
 from pathlib import PurePosixPath
 
 import pytest
@@ -111,32 +110,33 @@ class GitTrailerTests(RepoTestCase):
         assert str(self.root) in str(caught.value)
 
 
-class TrailerTests(unittest.TestCase):
-    @given(
-        st.lists(commit, max_size=5),
-        st.lists(st.sampled_from(["x", "TASK-", "TASK-1-2", "1"]), max_size=2),
-    )
-    def test_round_trip(self, commits, junk):
-        assert parse_trailer_log(render(commits, junk)) == commits
+@given(
+    st.lists(commit, max_size=5),
+    st.lists(st.sampled_from(["x", "TASK-", "TASK-1-2", "1"]), max_size=2),
+)
+def test_round_trip(commits, junk):
+    assert parse_trailer_log(render(commits, junk)) == commits
 
-    @given(sha, subject)
-    def test_malformed(self, digest, title):
-        c = TrailerCommit(digest, title, (), (PurePosixPath("ab"),))
-        text = render([c], [])
-        cases = [
-            text.replace(title + "\x1f", title + "\x1fX\x1f", 1),
-            text.replace("ab\0", "a\x1eb\0"),
-            "junk" + text,
-            text + "\0",
-            text.replace(digest, digest[:-1]),
-            text.replace(digest, digest[:-1] + "g"),
-            text[:-1],
-        ]
-        for case in cases:
-            with pytest.raises(ChittyError):
-                parse_trailer_log(case)
 
-    @given(st.lists(commit, min_size=1, max_size=5))
-    def test_without_z(self, commits):
+@given(sha, subject)
+def test_malformed(digest, title):
+    c = TrailerCommit(digest, title, (), (PurePosixPath("ab"),))
+    text = render([c], [])
+    cases = [
+        text.replace(title + "\x1f", title + "\x1fX\x1f", 1),
+        text.replace("ab\0", "a\x1eb\0"),
+        "junk" + text,
+        text + "\0",
+        text.replace(digest, digest[:-1]),
+        text.replace(digest, digest[:-1] + "g"),
+        text[:-1],
+    ]
+    for case in cases:
         with pytest.raises(ChittyError):
-            parse_trailer_log(render(commits, []).replace("\0", "\n"))
+            parse_trailer_log(case)
+
+
+@given(st.lists(commit, min_size=1, max_size=5))
+def test_without_z(commits):
+    with pytest.raises(ChittyError):
+        parse_trailer_log(render(commits, []).replace("\0", "\n"))

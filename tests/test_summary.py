@@ -1,5 +1,4 @@
 import random
-import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -46,102 +45,108 @@ def hours_ago(hours: float) -> datetime:
     return NOW - timedelta(hours=hours)
 
 
-class TestTimedTransitions(unittest.TestCase):
-    def test_skips_date_only_and_event_lines(self):
-        task = chitty.model.parse(
-            ticket_text(
-                "T",
-                [
-                    "- 2026-11-20 → todo",
-                    line(hours_ago(3), "todo", "doing"),
-                    f"- {stamp(hours_ago(2))} tester: changed notes",
-                    line(hours_ago(1), "doing", "review"),
-                ],
-            )
-        )
-        assert task.timed_transitions() == [
-            (hours_ago(3), "todo", "doing"),
-            (hours_ago(1), "doing", "review"),
-        ]
-
-
-class TestSummarySections(unittest.TestCase):
-    def test_full_path_appears_only_under_done(self):
-        task = stored(
-            1,
+def test_skips_date_only_and_event_lines():
+    task = chitty.model.parse(
+        ticket_text(
+            "T",
             [
-                line(hours_ago(4), "todo", "doing"),
-                line(hours_ago(3), "doing", "review"),
-                line(hours_ago(2), "review", "done"),
-            ],
-        )
-        assert summary_sections([task], NOW, 24) == [
-            ("done", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(2), "tester", False)])
-        ]
-
-    def test_window_boundary(self):
-        task = stored(1, [line(hours_ago(25), "todo", "doing")])
-        assert summary_sections([task], NOW, 24) == []
-        assert summary_sections([task], NOW, 48) == [
-            ("doing", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(25), "tester", False)])
-        ]
-
-    def test_new_only_when_created_in_window(self):
-        created = stored(1, [line(hours_ago(2), None, "todo")])
-        older = stored(2, [line(hours_ago(30), None, "todo"), line(hours_ago(1), "todo", "doing")])
-        sections = dict(summary_sections([created, older], NOW, 24))
-        assert sections["todo"][0].new
-        assert not sections["doing"][0].new
-
-    def test_section_ordering_newest_first_then_id(self):
-        tasks = [
-            stored(10, [line(hours_ago(1), "todo", "doing")]),
-            stored(9, [line(hours_ago(1), "todo", "doing")]),
-            stored(3, [line(hours_ago(5), "todo", "doing")]),
-            stored(4, [line(hours_ago(0.5), "todo", "doing")]),
-        ]
-        [(status, lines)] = summary_sections(tasks, NOW, 24)
-        assert status == "doing"
-        assert [str(item.id) for item in lines] == ["TASK-4", "TASK-9", "TASK-10", "TASK-3"]
-
-    def test_date_only_line_contributes_nothing(self):
-        assert summary_sections([stored(1, ["- 2026-11-22 → todo"])], NOW, 24) == []
-
-    def test_unknown_status_sorts_after_statuses(self):
-        tasks = [
-            stored(1, [line(hours_ago(1), "todo", "zzz")]),
-            stored(2, [line(hours_ago(1), "doing", "done")]),
-            stored(3, [line(hours_ago(1), "todo", "backlog")]),
-        ]
-        assert [status for status, _ in summary_sections(tasks, NOW, 24)] == [
-            "done",
-            "backlog",
-            "zzz",
-        ]
-
-    def test_future_transition_left_out(self):
-        task = stored(
-            1,
-            [
-                line(hours_ago(2), "todo", "doing"),
-                line(NOW + timedelta(minutes=1), "doing", "review"),
-            ],
-        )
-        assert [status for status, _ in summary_sections([task], NOW, 24)] == ["doing"]
-
-    def test_event_line_ignored(self):
-        task = stored(
-            1,
-            [
-                line(hours_ago(2), "todo", "doing"),
-                f"- {stamp(hours_ago(1.5))} tester: changed notes",
+                "- 2026-11-20 → todo",
+                line(hours_ago(3), "todo", "doing"),
+                f"- {stamp(hours_ago(2))} tester: changed notes",
                 line(hours_ago(1), "doing", "review"),
             ],
         )
-        assert [status for status, _ in summary_sections([task], NOW, 24)] == ["review"]
+    )
+    assert task.timed_transitions() == [
+        (hours_ago(3), "todo", "doing"),
+        (hours_ago(1), "doing", "review"),
+    ]
 
-    def test_nothing_in_window(self):
-        assert summary_sections([stored(1, [line(hours_ago(30), None, "todo")])], NOW, 24) == []
+
+def test_full_path_appears_only_under_done():
+    task = stored(
+        1,
+        [
+            line(hours_ago(4), "todo", "doing"),
+            line(hours_ago(3), "doing", "review"),
+            line(hours_ago(2), "review", "done"),
+        ],
+    )
+    assert summary_sections([task], NOW, 24) == [
+        ("done", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(2), "tester", False)])
+    ]
+
+
+def test_window_boundary():
+    task = stored(1, [line(hours_ago(25), "todo", "doing")])
+    assert summary_sections([task], NOW, 24) == []
+    assert summary_sections([task], NOW, 48) == [
+        ("doing", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(25), "tester", False)])
+    ]
+
+
+def test_new_only_when_created_in_window():
+    created = stored(1, [line(hours_ago(2), None, "todo")])
+    older = stored(2, [line(hours_ago(30), None, "todo"), line(hours_ago(1), "todo", "doing")])
+    sections = dict(summary_sections([created, older], NOW, 24))
+    assert sections["todo"][0].new
+    assert not sections["doing"][0].new
+
+
+def test_section_ordering_newest_first_then_id():
+    tasks = [
+        stored(10, [line(hours_ago(1), "todo", "doing")]),
+        stored(9, [line(hours_ago(1), "todo", "doing")]),
+        stored(3, [line(hours_ago(5), "todo", "doing")]),
+        stored(4, [line(hours_ago(0.5), "todo", "doing")]),
+    ]
+    [(status, lines)] = summary_sections(tasks, NOW, 24)
+    assert status == "doing"
+    assert [str(item.id) for item in lines] == ["TASK-4", "TASK-9", "TASK-10", "TASK-3"]
+
+
+def test_date_only_line_contributes_nothing():
+    assert summary_sections([stored(1, ["- 2026-11-22 → todo"])], NOW, 24) == []
+
+
+def test_unknown_status_sorts_after_statuses():
+    tasks = [
+        stored(1, [line(hours_ago(1), "todo", "zzz")]),
+        stored(2, [line(hours_ago(1), "doing", "done")]),
+        stored(3, [line(hours_ago(1), "todo", "backlog")]),
+    ]
+    assert [status for status, _ in summary_sections(tasks, NOW, 24)] == [
+        "done",
+        "backlog",
+        "zzz",
+    ]
+
+
+def test_future_transition_left_out():
+    task = stored(
+        1,
+        [
+            line(hours_ago(2), "todo", "doing"),
+            line(NOW + timedelta(minutes=1), "doing", "review"),
+        ],
+    )
+    assert [status for status, _ in summary_sections([task], NOW, 24)] == ["doing"]
+
+
+def test_event_line_ignored():
+    task = stored(
+        1,
+        [
+            line(hours_ago(2), "todo", "doing"),
+            f"- {stamp(hours_ago(1.5))} tester: changed notes",
+            line(hours_ago(1), "doing", "review"),
+        ],
+    )
+    assert [status for status, _ in summary_sections([task], NOW, 24)] == ["review"]
+
+
+def test_nothing_in_window():
+    assert summary_sections([stored(1, [line(hours_ago(30), None, "todo")])], NOW, 24) == []
 
 
 TIMES = st.integers(-WINDOW_HOURS * 3600, FUTURE_HOURS * 3600).map(
@@ -172,32 +177,31 @@ def scenario(draw):
     return hours, tickets, seed
 
 
-class TestSummaryProperty(unittest.TestCase):
-    @settings(max_examples=examples(50))
-    @given(scenario())
-    def test_latest_eligible_transition_per_ticket(self, drawn):
-        hours, tickets, seed = drawn
-        start = NOW - timedelta(hours=hours)
-        tasks = [stored(n, [line(w, o, s) for w, o, s in ts]) for n, ts in tickets]
-        random.Random(seed).shuffle(tasks)
-        sections = summary_sections(tasks, NOW, hours)
-        placed = {item.id: (status, item) for status, items in sections for item in items}
-        assert sum(len(items) for _, items in sections) == len(placed)
-        for _, items in sections:
-            whens = [item.when for item in items]
-            assert whens == sorted(whens, reverse=True)
-        for number, transitions in tickets:
-            task_id = TaskId("TASK", number)
-            eligible = [t for t in transitions if start <= t[0] <= NOW]
-            if not eligible:
-                assert task_id not in placed
-                continue
-            # Times are sorted ascending, so the last eligible is latest, later line on a tie.
-            when, _, new = eligible[-1]
-            status, item = placed[task_id]
-            assert (status, item.when, item.actor) == (new, when, "tester")
-            first_when, first_old, _ = transitions[0]
-            assert item.new == (first_old is None and start <= first_when <= NOW)
+@settings(max_examples=examples(50))
+@given(scenario())
+def test_latest_eligible_transition_per_ticket(drawn):
+    hours, tickets, seed = drawn
+    start = NOW - timedelta(hours=hours)
+    tasks = [stored(n, [line(w, o, s) for w, o, s in ts]) for n, ts in tickets]
+    random.Random(seed).shuffle(tasks)
+    sections = summary_sections(tasks, NOW, hours)
+    placed = {item.id: (status, item) for status, items in sections for item in items}
+    assert sum(len(items) for _, items in sections) == len(placed)
+    for _, items in sections:
+        whens = [item.when for item in items]
+        assert whens == sorted(whens, reverse=True)
+    for number, transitions in tickets:
+        task_id = TaskId("TASK", number)
+        eligible = [t for t in transitions if start <= t[0] <= NOW]
+        if not eligible:
+            assert task_id not in placed
+            continue
+        # Times are sorted ascending, so the last eligible is latest, later line on a tie.
+        when, _, new = eligible[-1]
+        status, item = placed[task_id]
+        assert (status, item.when, item.actor) == (new, when, "tester")
+        first_when, first_old, _ = transitions[0]
+        assert item.new == (first_old is None and start <= first_when <= NOW)
 
 
 class TestSummaryCommand(RepoTestCase):

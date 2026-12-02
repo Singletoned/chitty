@@ -1,4 +1,3 @@
-import unittest
 from pathlib import PurePosixPath
 
 from hypothesis import find, given, settings
@@ -43,30 +42,31 @@ def oracle(commits, prefix_path=False, skip_impl=False, ignore_empty=False):
     return SquashPlan(tuple(keep), tuple(squashed)) if len(squashed) >= 2 else None
 
 
-class TestSquashPlan(unittest.TestCase):
-    @given(rows)
-    def test_property(self, drawn):
-        commits = make_commits(drawn)
-        assert squash_plan(commits, DIRS) == oracle(commits)
+@given(rows)
+def test_property(drawn):
+    commits = make_commits(drawn)
+    assert squash_plan(commits, DIRS) == oracle(commits)
 
-    def test_empty_commit(self):
-        p = PurePosixPath("chitty/tasks/a.md")
-        commits = [
-            BranchCommit("1", "chitty: a", (p,)),
-            BranchCommit("2", "chitty: b", (p,)),
-            BranchCommit("3", "chitty: c", ()),
-        ]
-        assert squash_plan(commits, DIRS) is None
 
-    def test_mutants(self):
-        for option in ("prefix_path", "skip_impl", "ignore_empty"):
-            with self.subTest(option=option):
-                example = find(
-                    rows,
-                    lambda drawn, option=option: (
-                        oracle(make_commits(drawn)) != oracle(make_commits(drawn), **{option: True})
-                    ),
-                    settings=settings(max_examples=10000, deadline=None),
-                )
-                commits = make_commits(example)
-                assert squash_plan(commits, DIRS) != oracle(commits, **{option: True})
+def test_empty_commit():
+    p = PurePosixPath("chitty/tasks/a.md")
+    commits = [
+        BranchCommit("1", "chitty: a", (p,)),
+        BranchCommit("2", "chitty: b", (p,)),
+        BranchCommit("3", "chitty: c", ()),
+    ]
+    assert squash_plan(commits, DIRS) is None
+
+
+def test_mutants(subtests):
+    for option in ("prefix_path", "skip_impl", "ignore_empty"):
+        with subtests.test(option=option):
+            example = find(
+                rows,
+                lambda drawn, option=option: (
+                    oracle(make_commits(drawn)) != oracle(make_commits(drawn), **{option: True})
+                ),
+                settings=settings(max_examples=10000, deadline=None),
+            )
+            commits = make_commits(example)
+            assert squash_plan(commits, DIRS) != oracle(commits, **{option: True})
