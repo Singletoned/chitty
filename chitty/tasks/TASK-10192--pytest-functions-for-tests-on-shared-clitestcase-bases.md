@@ -1,6 +1,6 @@
 ---
 title: Pytest functions for tests on shared `CliTestCase` bases
-status: todo
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -18,8 +18,28 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 
 ## Acceptance Criteria
 
-- [ ] `! rg -n '\b(ReviewMergeTestCase|LandingTestCase|RunLockTestCase|SharedIdFixture|SourceCopyErrorChecks|WorkflowCase)\b' tests` succeeds (no matches).
-- [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+- [x] `! rg -n '\b(ReviewMergeTestCase|LandingTestCase|RunLockTestCase|SharedIdFixture|SourceCopyErrorChecks|WorkflowCase)\b' tests` succeeds (no matches).
+- [x] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+
+## Plan
+
+Four parallel sub-agents by base family: `ReviewMergeTestCase` users; `LandingTestCase` users (including the `LandingTestCase()` objects in `tests/test_land.py`); `SourceCopyErrorChecks` users (borrowed helpers move to `tests/support.py`); `RunLockTestCase`, `SharedIdFixture` and `WorkflowCase`. The review-merge and landing setups become fixtures in `tests/conftest.py`. `tests/test_landing_check_setting.py`, which uses both, is converted after those two land in the branch. One commit per family. Branched from `task-10194` (stacked chain, decided with the human). Baseline: 1500 tests collected.
+
+## Notes
+
+### 2026-12-02T22:58:44Z zesty-jade-newt
+
+Baseline 1500 tests collected; after 1500. Criterion 1 `rg` finds no matches. `make check test`: 1500 passed, 837 subtests passed. Every multi-line string literal in the changed files matches `task-10194` (checked with `ast`). Decided: the five pure `TestLandingCommand` tests and two `TestLandingCheckLoading` tests in `tests/test_landing_check_setting.py` (direct `CliTestCase` classes) were converted too, because that file had to be rewritten to drop both removed bases. Decided: `repo` and `cli` fixture bodies became `make_repo`/`make_cli` so `new_landing` can build fresh landing repositories for `tests/test_land.py` per subtest and per Hypothesis example through the same code as the `landing` fixture.
+
+### 2026-12-02T23:24:08Z upbeat-bronze-raven
+
+Reviewed: Converted shared-base tests and retained the recorded collection count; full suite passes.
+1: pass - The specified rg command returned no matches.
+2: pass - make check passed; uv run pytest --collect-only -q tests reported 1500 tests, matching the recorded baseline. make test passed: 1500 tests and 837 subtests.
+
+## Summary
+
+Removed the six shared `CliTestCase` bases. `ReviewMergeTestCase` and `LandingTestCase` became `ReviewMergeRepo`/`review_repo` and `LandingRepo`/`landing` (plus `make_landing`/`new_landing`) in `tests/conftest.py`; `SourceCopyErrorChecks` became `SourceCopy` in `tests/support.py` with a `source` fixture; `RunLockTestCase`, `SharedIdFixture` and `WorkflowCase` became per-file fixtures. Files that only borrowed `SourceCopyErrorChecks` helpers now call `tests/support.py` and keep their own `CliTestCase` classes for their family tickets. Branch is stacked on `task-10194`.
 
 ## History
 
@@ -33,3 +53,9 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-HCMMSF
 - 2026-12-02T13:53:16Z human: changed owner
 - 2026-12-02T13:53:16Z human to-approve → todo
+- 2026-12-02T22:47:48Z zesty-jade-newt: wrote the plan
+- 2026-12-02T22:47:48Z zesty-jade-newt todo → doing
+- 2026-12-02T22:58:44Z zesty-jade-newt: changed notes, summary; ticked acceptance criteria
+- 2026-12-02T22:58:44Z zesty-jade-newt doing → review
+- 2026-12-02T23:24:08Z upbeat-bronze-raven: changed notes
+- 2026-12-02T23:24:08Z upbeat-bronze-raven review → done
