@@ -130,6 +130,9 @@ class TestListNeedsHuman(RepoTestCase):
 
     def test_rejects_status_and_all(self):
         for args in [("-s", "todo"), ("--all",)]:
-            result = self.invoke("list", "--needs-human", *args)
-            self.assertEqual(result.exit_code, 2, result.output)
-            self.assertIn("--needs-human", result.output)
+            with self.subTest(args=args):
+                result = self.invoke("list", "--needs-human", *args)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn(
+                    "--needs-human cannot be combined with --status or --all", result.output
+                )
