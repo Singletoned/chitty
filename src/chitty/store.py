@@ -72,6 +72,7 @@ from chitty.selection import (
     choose,
     dependency_marker,
     empty_queue_summary,
+    effective_rank,
     held_up,
     priority_rank,
 )
@@ -2855,6 +2856,32 @@ def blocking_ids_for(repo: Repo) -> set[str]:
         for stored in repo.tasks(context, "active")
     )
     return blocking_ids(facts)
+
+
+def blocker_rows(repo: Repo, selected: Sequence[StoredTask]) -> list[tuple[StoredTask, list[str]]]:
+    """Return selected chain ends and their dependents, ordered by impact."""
+    facts = [
+        _selection_facts(repo, stored, locked=False, dependencies=True)
+        for context in repo.discovered_contexts()
+        for stored in repo.tasks(context, "active")
+    ]
+    by_id = {fact.id: fact for fact in facts}
+    blocking = blocking_ids(facts)
+    held = held_up(facts)
+    priority_of = {fact.id: fact.priority for fact in facts}
+    rows = [
+        (stored, sorted(held[str(stored.id)], key=TaskId.parse))
+        for stored in selected
+        if blocker_marker(by_id[str(stored.id)], blocking)
+    ]
+    return sorted(
+        rows,
+        key=lambda row: (
+            effective_rank(by_id[str(row[0].id)], held, priority_of, repo.config.priority_names),
+            -len(row[1]),
+            row[0].id,
+        ),
+    )
 
 
 def dependency_reason(repo: Repo, stored: StoredTask) -> str | None:

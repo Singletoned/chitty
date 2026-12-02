@@ -48,6 +48,11 @@ file holds the decisions behind them.
   `untestable`. It orders statuses as error, blocked, to-approve, to-plan,
   planning, cold-read, todo, doing, review; it cannot be combined with `-s` or
   `--all`. Other filters still apply.
+- `--blockers` lists only chain ends, ordered by effective priority (including
+  all transitive dependents), then descending dependent count and ID. Filters
+  select chain ends, but dependents come from all active tickets. Text always
+  shows full status, title, count and sorted IDs; JSON returns `id`, `status`,
+  `title`, `priority` and `holds_up`.
 - Order: selected statuses, then tickets labelled `bug`, then `high`, `medium`
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.

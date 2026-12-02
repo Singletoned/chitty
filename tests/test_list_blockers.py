@@ -4,6 +4,88 @@ from tests.test_cli import CliTestCase
 
 
 class TestListBlockers(CliTestCase):
+    def seed_blockers(self, tickets):
+        self.git("init", "--quiet", "-b", "main")
+        self.git("config", "user.email", "test@example.com")
+        self.git("config", "user.name", "Test")
+        for title, status, priority, dependencies in tickets:
+            self.run_cli("add", title, "-d", "Description.")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "seed tickets")
+        for number, (title, status, priority, dependencies) in enumerate(tickets, 1):
+            path = self.root / f"chitty/tasks/TASK-{number}--{title.lower().replace(' ', '-')}.md"
+            text = path.read_text().replace("status: todo", f"status: {status}")
+            if priority:
+                text = text.replace("created:", f"priority: {priority}\ncreated:")
+            if dependencies:
+                refs = "".join(f"  - TASK-{ref}\n" for ref in dependencies)
+                text = text.replace("created:", f"depends_on:\n{refs}created:")
+            path.write_text(text)
+
+    def test_blockers_option_lists_chain_ends(self):
+        self.seed_blockers(
+            [
+                ("First", "planning", None, []),
+                ("Second", "todo", None, [1]),
+                ("Third", "todo", None, [2]),
+                ("Fourth", "todo", None, [2]),
+            ]
+        )
+        self.assertEqual(
+            self.run_cli("list", "--blockers").stdout,
+            "TASK-1 [planning] First | holds up 3: TASK-2, TASK-3, TASK-4\n",
+        )
+
+    def test_blockers_option_order_and_json(self):
+        self.seed_blockers(
+            [
+                ("Low", "planning", "low", []),
+                ("High dependent", "todo", "high", [1]),
+                ("Medium", "planning", "medium", []),
+                ("Dependent four", "todo", None, [3]),
+                ("Dependent five", "todo", None, [3]),
+            ]
+        )
+        rows = self.json("list", "--blockers")
+        self.assertEqual(
+            rows,
+            [
+                {
+                    "id": "TASK-1",
+                    "status": "planning",
+                    "title": "Low",
+                    "priority": "low",
+                    "holds_up": ["TASK-2"],
+                },
+                {
+                    "id": "TASK-3",
+                    "status": "planning",
+                    "title": "Medium",
+                    "priority": "medium",
+                    "holds_up": ["TASK-4", "TASK-5"],
+                },
+            ],
+        )
+        self.assertEqual(
+            [line.split()[0] for line in self.run_cli("list", "--blockers").stdout.splitlines()],
+            ["TASK-1", "TASK-3"],
+        )
+
+    def test_blockers_option_respects_filters(self):
+        self.seed_blockers(
+            [
+                ("Planning", "planning", None, []),
+                ("Dependent", "todo", None, [1]),
+                ("Owned", "doing", None, []),
+                ("Other dependent", "todo", None, [3]),
+            ]
+        )
+        self.assertEqual(
+            self.run_cli("list", "--blockers", "-s", "planning").stdout,
+            "TASK-1 [planning] Planning | holds up 1: TASK-2\n",
+        )
+        self.assertEqual(self.json("list", "--blockers", "--search", "missing"), [])
+
     def test_blockers_are_visible_across_list_filters(self):
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
