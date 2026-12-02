@@ -30,6 +30,12 @@ No property test: both checks reuse validators that are already tested, so examp
 
 Add the two repository settings using existing validators and configuration layout, reject incompatible agent commands during preflight, and document their intended future use. Add focused example tests, verify they fail before implementation, then run formatting and checks.
 
+## Notes
+
+### 2026-12-02T01:58:21Z zesty-amber-crane
+
+Before implementation, the focused tests failed: both blank values were accepted and run proceeded past preflight with the source ignored. After implementation all focused tests pass.
+
 ## History
 
 - 2026-12-01T20:20:16Z plan-loop → planning
@@ -42,3 +48,4 @@ Add the two repository settings using existing validators and configuration layo
 - 2026-12-01T21:51:46Z human to-approve → todo
 - 2026-12-02T01:55:02Z zesty-amber-crane todo → doing
 - 2026-12-02T01:57:19Z zesty-amber-crane: wrote the plan
+- 2026-12-02T01:58:21Z zesty-amber-crane: changed notes
