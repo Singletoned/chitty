@@ -1,4 +1,3 @@
-import os
 from datetime import UTC, date, datetime
 
 import pytest
@@ -9,7 +8,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from chitty.errors import ChittyError
 from chitty.model import new_task
 from chitty.store import Edit, check_edit
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 from tests.test_mcp import call
 
 SOURCE = st.sampled_from(("doing", "review"))
@@ -117,52 +116,52 @@ def test_reviewer_must_be_independent_but_worker_can_return_own_work():
         check_edit(task, edit, "worker")
 
 
-class TestReturnInterfaces(CliTestCase):
-    def test_cli_and_mcp_returns_preserve_work_and_expose_planning(self):
-        for source in ("doing", "review"):
-            for interface in ("cli", "mcp"):
-                with self.subTest(source=source, interface=interface):
-                    os.environ["CHITTY_ACTOR"] = "worker"
-                    ticket = self.json("add", "Return me", "-d", "Original", "--ac", "Contract")[
-                        "id"
-                    ]
-                    self.run_cli("edit", ticket, "-s", "doing", "--owner", "worker")
-                    if source == "review":
-                        self.run_cli("edit", ticket, "-s", "review")
-                        os.environ["CHITTY_ACTOR"] = "reviewer"
-                    artifact = self.root / f"{ticket}.txt"
-                    artifact.write_text("Partial implementation\n")
-                    path = self.json("show", ticket)["path"]
-                    before = self.root.joinpath(path).read_text()
-                    if interface == "cli":
-                        self.run_cli("edit", ticket, "-s", "to-plan", exit_code=1)
-                        assert self.root.joinpath(path).read_text() == before
-                        self.run_cli("edit", ticket, "-s", "to-plan", "--note", return_note(1))
-                    else:
-                        with pytest.raises(ToolError):
-                            call("edit", id=ticket, status="to-plan")
-                        assert self.root.joinpath(path).read_text() == before
-                        call("edit", id=ticket, status="to-plan", note=return_note(1))
-                    task = self.json("show", ticket)
-                    assert task["status"] == "to-plan"
-                    assert task["owner"] is None
-                    text = self.root.joinpath(task["path"]).read_text()
-                    assert f"{source} → to-plan" in text
-                    assert "missing contract" in text
-                    assert artifact.read_text() == "Partial implementation\n"
-                    assert ticket in self.run_cli("list", "-s", "to-plan").stdout
-        self.run_cli("next", exit_code=3)
-        assert not (self.root / ".worktrees").exists()
+def test_cli_and_mcp_returns_preserve_work_and_expose_planning(
+    cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
+):
+    for source in ("doing", "review"):
+        for interface in ("cli", "mcp"):
+            with subtests.test(source=source, interface=interface):
+                monkeypatch.setenv("CHITTY_ACTOR", "worker")
+                ticket = cli.json("add", "Return me", "-d", "Original", "--ac", "Contract")["id"]
+                cli.run("edit", ticket, "-s", "doing", "--owner", "worker")
+                if source == "review":
+                    cli.run("edit", ticket, "-s", "review")
+                    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+                artifact = cli.root / f"{ticket}.txt"
+                artifact.write_text("Partial implementation\n")
+                path = cli.json("show", ticket)["path"]
+                before = cli.root.joinpath(path).read_text()
+                if interface == "cli":
+                    cli.run("edit", ticket, "-s", "to-plan", exit_code=1)
+                    assert cli.root.joinpath(path).read_text() == before
+                    cli.run("edit", ticket, "-s", "to-plan", "--note", return_note(1))
+                else:
+                    with pytest.raises(ToolError):
+                        call("edit", id=ticket, status="to-plan")
+                    assert cli.root.joinpath(path).read_text() == before
+                    call("edit", id=ticket, status="to-plan", note=return_note(1))
+                task = cli.json("show", ticket)
+                assert task["status"] == "to-plan"
+                assert task["owner"] is None
+                text = cli.root.joinpath(task["path"]).read_text()
+                assert f"{source} → to-plan" in text
+                assert "missing contract" in text
+                assert artifact.read_text() == "Partial implementation\n"
+                assert ticket in cli.run("list", "-s", "to-plan").stdout
+    cli.run("next", exit_code=3)
+    assert not (cli.root / ".worktrees").exists()
 
-    def test_invalid_review_verdict_does_not_write(self):
-        self.run_cli("add", "Return me", "-d", "Original", "--ac", "Contract")
-        self.run_cli("edit", "1", "-s", "review")
-        os.environ["CHITTY_ACTOR"] = "reviewer"
-        path = self.root.joinpath(self.json("show", "1")["path"])
-        before = path.read_text()
-        note = "Review failed (design): missing contract"
-        self.run_cli("edit", "1", "-s", "to-plan", "--note", note, exit_code=1)
-        assert path.read_text() == before
-        with pytest.raises(ToolError):
-            call("edit", id="TASK-1", status="to-plan", note=note)
-        assert path.read_text() == before
+
+def test_invalid_review_verdict_does_not_write(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    cli.run("add", "Return me", "-d", "Original", "--ac", "Contract")
+    cli.run("edit", "1", "-s", "review")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    path = cli.root.joinpath(cli.json("show", "1")["path"])
+    before = path.read_text()
+    note = "Review failed (design): missing contract"
+    cli.run("edit", "1", "-s", "to-plan", "--note", note, exit_code=1)
+    assert path.read_text() == before
+    with pytest.raises(ToolError):
+        call("edit", id="TASK-1", status="to-plan", note=note)
+    assert path.read_text() == before
