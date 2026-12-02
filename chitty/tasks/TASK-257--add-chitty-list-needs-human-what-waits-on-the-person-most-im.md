@@ -1,6 +1,6 @@
 ---
 title: "Add `chitty list --needs-human`: what waits on the person, most important first"
-status: review
+status: done
 labels:
   - plan-next
   - epic:TASK-10153
@@ -28,7 +28,7 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 
 - [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_lists_exactly_tickets_needing_a_person`: property test with Hypothesis. It generates tickets in contexts `tasks` and `human`, with any status from `STATUSES`, owner unset, `human`, `untestable` or another name, and optional `bug` label and priority. `chitty list --needs-human --json` lists exactly the tickets for which `needs_human` is true, each once, and the key (index in `NEEDS_HUMAN_ORDER`, not `bug`, priority rank) never decreases down the list.
 - [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_needs_human_rule`: `needs_human` is true for `error`, `blocked` and `to-approve` in any context with any owner; true for `todo` in context `human`, `planning` owned by `human`, and `todo` owned by `untestable`; false for `todo` and `planning` in `tasks` owned by `plan-loop`, `review` with no owner, and `done` or `backlog` in context `human`.
-- [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
+- [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
 
 ## Plan
 
@@ -50,6 +50,13 @@ Review failed (tests): The incompatible-option test passes before the feature ex
 ### 2026-12-02T00:08:05Z daring-khaki-eel
 
 The strengthened incompatible-option test fails for both -s todo and --all against the pre-feature merge base with selection stubs: Click reports an unknown option instead of the conflict. Both pass with the implementation; make check passed.
+
+### 2026-12-02T00:16:09Z quick-umber-stoat
+
+Reviewed: implementation and complete diff checked; make check passed (1540 tests).
+1: pass - property test passes in make check; merge-base pytest with selection stubs failed with No such option --needs-human.
+2: pass - rule test passes in make check; merge-base pytest with selection stubs failed with False is not true.
+3: pass - both conflict subtests pass in make check; merge-base pytest failed both because it reported No such option instead of the conflict, resolving the earlier review finding.
 
 ## Summary
 
@@ -79,3 +86,5 @@ Added list --needs-human with fixed ordering and existing filters. Strengthened 
 - 2026-12-02T00:05:28Z daring-khaki-eel: wrote the plan
 - 2026-12-02T00:08:05Z daring-khaki-eel: changed notes, summary
 - 2026-12-02T00:10:09Z daring-khaki-eel doing → review
+- 2026-12-02T00:16:09Z quick-umber-stoat: changed notes; ticked acceptance criteria
+- 2026-12-02T00:16:09Z quick-umber-stoat review → done
