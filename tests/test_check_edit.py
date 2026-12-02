@@ -83,6 +83,50 @@ class TestDirectDoneRefusal(unittest.TestCase):
 
 
 class TestCheckEdit(unittest.TestCase):
+    @given(
+        st.sampled_from(tuple(MODEL_STATUSES)),
+        st.sampled_from(("last", "other", "human")),
+        st.lists(
+            st.tuples(
+                st.sampled_from(("planner-a", "planner-b", "human")),
+                st.sampled_from(("planning", "todo")),
+                st.integers(min_value=1, max_value=28),
+            ),
+            max_size=6,
+        ),
+    )
+    def test_replanning_refused_for_other_planner(self, status, actor_kind, history):
+        task = make_task(status, [], None, [])
+        claims = []
+        for planner, destination, day in history:
+            when = datetime(2026, 1, day, tzinfo=UTC)
+            task = task.with_history(when, planner, "to-plan", destination)
+            if destination == "planning":
+                claims.append((when, planner))
+        last = claims[-1] if claims else None
+        actor = {
+            "last": last[1] if last else "planner-a",
+            "other": "different-planner",
+            "human": "human",
+        }[actor_kind]
+        refused = bool(
+            status in {"cold-read", "to-approve", "todo"}
+            and last
+            and last[1] != actor
+            and actor != "human"
+        )
+        try:
+            check_edit(task, Edit(status="planning"), actor, "TASK-1")
+        except ChittyError as error:
+            assert refused or status in {"doing", "review"}
+            if refused:
+                assert last is not None
+                assert last[1] in str(error)
+                assert last[0].strftime("%Y-%m-%dT%H:%M:%SZ") in str(error)
+                assert "chitty edit TASK-1 -s to-plan --note" in str(error)
+        else:
+            assert not refused and status not in {"doing", "review"}
+
     @example("blocked", "cold-read", "human", None)
     @given(
         st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"doing", "review"})),
