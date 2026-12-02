@@ -1,9 +1,8 @@
 ---
 title: "Check warns: blocked ticket with all dependencies done"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-70
-owner: plan-loop
 created: 2026-11-13
 ---
 
@@ -39,3 +38,5 @@ Out of scope:
 - 2026-12-01T23:11:03Z plan-loop planning → cold-read
 - 2026-12-01T23:11:47Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T23:11:47Z plan-loop cold-read → to-approve
+- 2026-12-02T20:00:21Z human: changed owner
+- 2026-12-02T20:00:21Z human to-approve → todo
