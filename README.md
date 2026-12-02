@@ -260,7 +260,9 @@ to `error`. `{message}` is the error text and `{context}` is JSON containing
 `actor`, `phase` and, where known, `project`, `ticket`, `mode`, `worktree`,
 `log`, `log_tail` and `traceback`. The tail contains up to 40 lines from the
 setup or check log for those phases, otherwise from the run log. Empty queues are not reported.
-A failing reporter prints a warning and does not hide the original error.
+It also runs when `chitty run --loop` stops, with phase `loop` and context keys
+`arguments` and `exit_code`. A failing reporter prints a warning and does not
+hide the original error.
 
 Optional `error_source` runs in the main checkout before landing or selecting a
 ticket, unless `--ticket` is named or another runner holds the triage lock. It is

@@ -15,7 +15,33 @@ from tests.test_cli import CliTestCase
 
 
 class TestRunLoop(CliTestCase):
+    def test_stop_reports_once(self):
+        repo = Repo.open(self.root)
+        with (
+            patch("chitty.run.report_error") as report,
+            patch("chitty.run.Path.is_file", return_value=True),
+            patch(
+                "chitty.run.subprocess.run",
+                side_effect=[
+                    subprocess.CompletedProcess([], 0),
+                    subprocess.CompletedProcess([], NO_NEXT_TICKET_EXIT),
+                    subprocess.CompletedProcess([], 2),
+                ],
+            ),
+            patch("chitty.run.time.sleep"),
+        ):
+            assert run_loop(repo, ("--mode", "work")) == 2
+        report.assert_called_once()
+        actual_repo, message, context = report.call_args.args
+        assert actual_repo is repo
+        assert message == "chitty run --loop stopped: exit 2"
+        assert context["phase"] == "loop"
+        assert context["exit_code"] == 2
+        assert context["arguments"] == ["--mode", "work"]
+        assert context["actor"]
+
     def test_loop_marks_attempts_and_outcomes_on_stderr(self):
+        repo = Repo.open(self.root)
         output = io.StringIO()
         children = [
             subprocess.CompletedProcess([], 0),
@@ -28,7 +54,7 @@ class TestRunLoop(CliTestCase):
             patch("chitty.run.shutil.get_terminal_size", return_value=os.terminal_size((80, 24))),
             redirect_stderr(output),
         ):
-            assert run_loop(()) == 2
+            assert run_loop(repo, ()) == 2
         assert run.call_count == 2
         lines = output.getvalue().splitlines()
         assert len(lines) == 4, lines
@@ -38,6 +64,7 @@ class TestRunLoop(CliTestCase):
         assert re.search(r"^━━━━ stopped · exit 2 ━+$", lines[3])
 
     def test_loop_marks_idle_queue_and_schedules_from_attempt_end(self):
+        repo = Repo.open(self.root)
         output = io.StringIO()
         attempt_end = datetime(2026, 1, 1, 12, 0, 0)
         with (
@@ -60,7 +87,7 @@ class TestRunLoop(CliTestCase):
                 attempt_end,
             ]
             clock.side_effect = datetime
-            assert run_loop(()) == 2
+            assert run_loop(repo, ()) == 2
         next_run = attempt_end + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)
         assert f"no ticket · next run at {next_run:%H:%M:%S}" in output.getvalue()
         sleep.assert_called_once_with(RUN_LOOP_PAUSE_SECONDS)
@@ -103,6 +130,7 @@ class TestRunLoop(CliTestCase):
         with (
             patch.dict(os.environ, {"PATH": f"{fake.parent}:{os.environ.get('PATH', '')}"}),
             patch("chitty.run.time.sleep", side_effect=[None, KeyboardInterrupt]) as sleep,
+            patch("chitty.run.report_error") as report,
         ):
             result = self.run_cli(
                 "run",
@@ -118,6 +146,7 @@ class TestRunLoop(CliTestCase):
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1"))
         assert task.task.frontmatter.status == "review"
         assert sleep.call_count == 2
+        report.assert_not_called()
         assert "'--model', 'gpt-6-luna'" in (self.root / ".worktrees/task-1/agent-args").read_text()
 
     def test_loop_rejects_ticket_and_stops_on_errors(self):

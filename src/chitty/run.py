@@ -370,7 +370,7 @@ def _loop_rule(label: str) -> str:
     return title + "━" * max(0, shutil.get_terminal_size().columns - len(title))
 
 
-def run_loop(arguments: tuple[str, ...]) -> int:
+def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
     """Run each attempt in a fresh process so newly landed code is used."""
     executable = Path(sys.executable).parent / "chitty"
     if not executable.is_file():
@@ -381,6 +381,11 @@ def run_loop(arguments: tuple[str, ...]) -> int:
         keep_running, exit_code = loop_step(completed.returncode)
         if not keep_running:
             print(_loop_rule(f"stopped · exit {exit_code}"), file=sys.stderr)
+            report_error(
+                repo,
+                f"chitty run --loop stopped: exit {exit_code}",
+                {"actor": actor(), "phase": "loop", "arguments": list(arguments), "exit_code": exit_code},
+            )
             return exit_code
         # Schedule from completion, so attempt duration does not shorten the wait.
         next_run = datetime.now() + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)
