@@ -2,9 +2,8 @@ import contextlib
 import io
 import json
 import os
-import tempfile
 import threading
-import unittest
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -32,109 +31,108 @@ class _PyPIHandler(BaseHTTPRequestHandler):
         pass
 
 
-class UpgradeTest(unittest.TestCase):
-    def setUp(self):
-        self.data = tempfile.TemporaryDirectory()
-        self.addCleanup(self.data.cleanup)
-        self.pending = Path(self.data.name) / "chitty" / "pending-release"
-        self.count = self.pending.parent / "upgrade-count"
-        self.pending.parent.mkdir(parents=True)
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), _PyPIHandler)
-        self.thread = threading.Thread(target=self.server.serve_forever)
-        self.thread.start()
-        self.addCleanup(self.thread.join)
-        self.addCleanup(self.server.server_close)
-        self.addCleanup(self.server.shutdown)
-        _PyPIHandler.requests = 0
-        self.patchers = [
-            mock.patch.dict(os.environ, {"XDG_DATA_HOME": self.data.name}, clear=False),
-            mock.patch.object(upgrade, "_is_editable_install", return_value=False),
-            mock.patch.object(
-                upgrade,
-                "PYPI_URL",
-                f"http://{self.server.server_address[0]}:{self.server.server_address[1]}",
-            ),
-            mock.patch.object(upgrade, "UPGRADE_RETRY_SECONDS", 0),
-            mock.patch.object(upgrade, "__version__", "0.1.30"),
-        ]
-        for patcher in self.patchers:
-            patcher.start()
-            self.addCleanup(patcher.stop)
+@dataclass
+class Data:
+    pending: Path
+    count: Path
 
-    def test_main_alerts_after_release_and_preserves_exit(self):
-        self.pending.write_text("0.1.31\n")
-        os.utime(self.pending, (0, 0))
-        output = io.StringIO()
-        with contextlib.redirect_stderr(output):
-            _PyPIHandler.version = "0.1.30"
-            upgrade.check_for_upgrade()
-        assert output.getvalue() == ""
-        assert _PyPIHandler.requests == 1
 
-        _PyPIHandler.version = "0.1.31"
-        with (
-            mock.patch("chitty.cli.cli", side_effect=SystemExit(7)),
-            pytest.raises(SystemExit) as raised,
-            contextlib.redirect_stderr(output),
-        ):
-            main()
-        assert raised.value.code == 7
-        assert _PyPIHandler.requests == 2
-        assert self.pending.read_text() == "0.1.31\nout\n"
-        assert "chitty 0.1.31 is out" in output.getvalue()
+@pytest.fixture
+def data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    pending = tmp_path / "chitty" / "pending-release"
+    pending.parent.mkdir(parents=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _PyPIHandler)
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    _PyPIHandler.requests = 0
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr(upgrade, "_is_editable_install", lambda: False)
+    monkeypatch.setattr(
+        upgrade, "PYPI_URL", f"http://{server.server_address[0]}:{server.server_address[1]}"
+    )
+    monkeypatch.setattr(upgrade, "UPGRADE_RETRY_SECONDS", 0)
+    monkeypatch.setattr(upgrade, "__version__", "0.1.30")
+    yield Data(pending, pending.parent / "upgrade-count")
+    server.shutdown()
+    server.server_close()
+    thread.join()
 
-        with mock.patch.object(upgrade, "__version__", "0.1.31"):
-            upgrade.check_for_upgrade()
-        assert not self.pending.exists()
-        assert _PyPIHandler.requests == 2
 
-    def test_recent_failure_is_not_retried(self):
-        self.pending.write_text("0.1.31\n")
-        with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
-            upgrade.check_for_upgrade()
-            upgrade.check_for_upgrade()
-        assert self.pending.read_text() == "0.1.31\n"
-
-    def test_unreadable_file_is_ignored(self):
-        self.pending.write_text("0.1.31\n")
-        original_read_text = Path.read_text
-
-        def unreadable(path: Path) -> str:
-            if path == self.pending:
-                raise OSError("unreadable")
-            return original_read_text(path)
-
-        with mock.patch.object(Path, "read_text", unreadable):
-            upgrade.check_for_upgrade()
-        assert self.pending.exists()
-        assert _PyPIHandler.requests == 0
-
-    def test_checks_pypi_on_100th_command(self):
-        for _ in range(99):
-            upgrade.check_for_upgrade()
-        assert _PyPIHandler.requests == 0
-        assert self.count.read_text() == "99"
-
+def test_main_alerts_after_release_and_preserves_exit(data: Data):
+    data.pending.write_text("0.1.31\n")
+    os.utime(data.pending, (0, 0))
+    output = io.StringIO()
+    with contextlib.redirect_stderr(output):
+        _PyPIHandler.version = "0.1.30"
         upgrade.check_for_upgrade()
+    assert output.getvalue() == ""
+    assert _PyPIHandler.requests == 1
 
-        assert _PyPIHandler.requests == 1
-        assert self.count.read_text() == "0"
-        assert self.pending.read_text() == "0.1.31\nout\n"
+    _PyPIHandler.version = "0.1.31"
+    with (
+        mock.patch("chitty.cli.cli", side_effect=SystemExit(7)),
+        pytest.raises(SystemExit) as raised,
+        contextlib.redirect_stderr(output),
+    ):
+        main()
+    assert raised.value.code == 7
+    assert _PyPIHandler.requests == 2
+    assert data.pending.read_text() == "0.1.31\nout\n"
+    assert "chitty 0.1.31 is out" in output.getvalue()
 
-    def test_failed_pypi_check_leaves_reset_count(self):
-        self.count.write_text("99")
-        with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
-            upgrade.check_for_upgrade()
-        assert self.count.read_text() == "0"
-        assert not self.pending.exists()
-
-    def test_editable_install_is_silent(self):
-        self.pending.write_text("0.1.31\n")
-        with mock.patch.object(upgrade, "_is_editable_install", return_value=True):
-            upgrade.check_for_upgrade()
-        assert self.pending.exists()
-        assert not self.count.exists()
+    with mock.patch.object(upgrade, "__version__", "0.1.31"):
+        upgrade.check_for_upgrade()
+    assert not data.pending.exists()
+    assert _PyPIHandler.requests == 2
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_recent_failure_is_not_retried(data: Data):
+    data.pending.write_text("0.1.31\n")
+    with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
+        upgrade.check_for_upgrade()
+        upgrade.check_for_upgrade()
+    assert data.pending.read_text() == "0.1.31\n"
+
+
+def test_unreadable_file_is_ignored(data: Data):
+    data.pending.write_text("0.1.31\n")
+    original_read_text = Path.read_text
+
+    def unreadable(path: Path) -> str:
+        if path == data.pending:
+            raise OSError("unreadable")
+        return original_read_text(path)
+
+    with mock.patch.object(Path, "read_text", unreadable):
+        upgrade.check_for_upgrade()
+    assert data.pending.exists()
+    assert _PyPIHandler.requests == 0
+
+
+def test_checks_pypi_on_100th_command(data: Data):
+    for _ in range(99):
+        upgrade.check_for_upgrade()
+    assert _PyPIHandler.requests == 0
+    assert data.count.read_text() == "99"
+
+    upgrade.check_for_upgrade()
+
+    assert _PyPIHandler.requests == 1
+    assert data.count.read_text() == "0"
+    assert data.pending.read_text() == "0.1.31\nout\n"
+
+
+def test_failed_pypi_check_leaves_reset_count(data: Data):
+    data.count.write_text("99")
+    with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
+        upgrade.check_for_upgrade()
+    assert data.count.read_text() == "0"
+    assert not data.pending.exists()
+
+
+def test_editable_install_is_silent(data: Data):
+    data.pending.write_text("0.1.31\n")
+    with mock.patch.object(upgrade, "_is_editable_install", return_value=True):
+        upgrade.check_for_upgrade()
+    assert data.pending.exists()
+    assert not data.count.exists()
