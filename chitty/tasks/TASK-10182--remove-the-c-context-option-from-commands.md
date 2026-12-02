@@ -1,6 +1,6 @@
 ---
 title: Remove the `-c` context option from commands
-status: todo
+status: to-plan
 labels:
   - epic:TASK-262
   - needs-minor
@@ -25,6 +25,20 @@ moved_from: TASK-CRTYHV
 - [ ] New test `tests/test_no_context_option.py::TestNoContextParameter`: the MCP `add`, `list`, `check` and `fix` tools have no `context` parameter, checked through the tool schemas the server publishes, as `tests/test_mcp.py` reads them. It fails today.
 - [ ] Regression tests: `make check` passes, including `tests/test_mcp.py` and `tests/test_cli.py` after removing their `-c` cases.
 
+## Plan
+
+Add failing CLI and MCP schema tests, remove context selection at the specified boundaries while preserving default behavior, update affected tests and documentation, then format and run checks.
+
+## Notes
+
+### 2026-12-02T03:10:06Z friendly-violet-stoat
+
+Before implementation, tests/test_no_context_option.py failed for all five CLI options and all four MCP schemas as expected.
+
+### 2026-12-02T03:12:43Z friendly-violet-stoat
+
+Planning blocker: removing these options breaks 63 tests across at least 13 test modules, including shared test setup and additional suites not listed in the ticket (status, provisional IDs, renumber, property tests and needs-human). This is too large for one focused implementation session. Split into a preparatory ticket migrating fixtures and tests away from context-selecting CLI/MCP calls while preserving existing behavior, then a removal ticket for the options, schemas and documentation. The new acceptance tests were verified to fail on all five CLI commands and four MCP schemas; no implementation changes were retained.
+
 ## History
 
 - 2026-12-01T22:06:38Z plan-loop → planning
@@ -37,3 +51,8 @@ moved_from: TASK-CRTYHV
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-CRTYHV
 - 2026-12-01T22:25:12Z human: changed owner
 - 2026-12-01T22:25:12Z human to-approve → todo
+- 2026-12-02T03:07:29Z friendly-violet-stoat todo → doing
+- 2026-12-02T03:09:46Z friendly-violet-stoat: wrote the plan
+- 2026-12-02T03:10:06Z friendly-violet-stoat: changed notes
+- 2026-12-02T03:12:43Z friendly-violet-stoat: changed owner, notes
+- 2026-12-02T03:12:43Z friendly-violet-stoat doing → to-plan
