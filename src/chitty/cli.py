@@ -86,6 +86,26 @@ SUMMARY_MAX_HOURS = 8784
 RUNNER_COMMANDS = ("run", "next")
 
 
+class CriteriaOrderCommand(click.Command):
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        _, _, order = self.make_parser(ctx).parse_args(args.copy())
+        ctx.meta["criteria_order"] = [param.name for param in order]
+        return super().parse_args(ctx, args)
+
+
+def _ordered_criteria(values: tuple[str, ...], files: tuple[TextIO, ...]) -> tuple[str, ...]:
+    inline = iter(values)
+    streams = iter(files)
+    result: list[str] = []
+    for name in click.get_current_context().meta["criteria_order"]:
+        if name in ("criteria", "ac"):
+            value = next(inline)
+            result.append(sys.stdin.read() if value == "-" else value)
+        elif name == "ac_file":
+            result.append(next(streams).read())
+    return tuple(result)
+
+
 def _tickets_workflow() -> bool:
     """Keep runner commands visible when config is absent or cannot be read."""
     try:
@@ -447,7 +467,7 @@ def import_backlog_md(context: str | None, keep_source: bool) -> None:
         click.echo(report)
 
 
-@cli.command()
+@cli.command(cls=CriteriaOrderCommand)
 @click.argument("title")
 @context_option
 @click.option("-d", "--description", help="The Description section (required except for backlog).")
@@ -506,10 +526,7 @@ def add(
         ac_stdin_count=criteria.count("-"),
         ac_files=ac_file,
     )
-    criteria = (
-        *tuple(sys.stdin.read() if value == "-" else value for value in criteria),
-        *(file.read() for file in ac_file),
-    )
+    criteria = _ordered_criteria(criteria, ac_file)
     notes = tuple(sys.stdin.read() if note == "-" else note for note in notes)
     description = _text(description, description_file, "description")
     root = search_root(Path.cwd())
@@ -887,7 +904,7 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     return "\n".join(lines)
 
 
-@cli.command()
+@cli.command(cls=CriteriaOrderCommand)
 @click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
 @click.option("-t", "--title")
 @click.option("-s", "--status", type=click.Choice(STATUSES))
@@ -1028,10 +1045,7 @@ def edit(
         rm_depends_on=rm_depends_on,
         description=_text(description, description_file, "description"),
         replace_in_description=replace_in_description,
-        add_criteria=(
-            *tuple(sys.stdin.read() if value == "-" else value for value in ac),
-            *(file.read() for file in ac_file),
-        ),
+        add_criteria=_ordered_criteria(ac, ac_file),
         rm_criteria=rm_ac,
         set_criteria=set_ac,
         check=check,
