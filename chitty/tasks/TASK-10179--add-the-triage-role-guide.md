@@ -1,9 +1,10 @@
 ---
 title: Add the `triage` role guide
-status: review
+status: blocked
 labels:
   - untestable
   - epic:TASK-10153
+owner: human
 created: 2026-12-01
 moved_from: TASK-TRW6BY
 ---
@@ -61,9 +62,27 @@ Errors follow from project error sources; several may share a cause.
 2: pass - `.venv/bin/chitty guide triage` prints the guide; the diff adds triage to `ROLE_NAMES`, not `TICKETS_ROLE_NAMES`.
 3: pass - The complete diff changes no other guide; `make check` passed (1559 tests, 873 subtests).
 
+### 2026-12-02T02:49:44Z lively-coral-crane
+
+Review failed (work): The guide can be shorter while retaining the requested instructions. The earlier reviews also requested concision; their wording has been applied, but further shortening is possible:
+
+Errors below come from project error sources; several may share a cause.
+
+- For each cause, search `chitty list --all --search`. Note a covering ticket instead of creating one.
+- For a small bug with a clear fix, use `chitty add -l bug` for a `todo` ticket with a regression-test criterion.
+- For large issues or ones needing a person's decision, create a `backlog` ticket.
+- Change only tickets through `chitty`, not code.
+- If error text says how to mark errors handled, do so after saving tickets.
+
+1: fail - Shorten the guide as above, preserving the requested instructions.
+2: pass - `.venv/bin/chitty guide triage` prints the guide; the diff adds triage to `ROLE_NAMES`, not `TICKETS_ROLE_NAMES`.
+3: pass - The complete diff changes no other guide; `make check` passed (1559 tests, 873 subtests).
+
+Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
+
 ## Summary
 
-Applied the latest review wording to the triage guide. make format and make check passed (1559 tests, 873 subtests).
+Failed review 3 times: Review failed (work): The guide can be shorter while retaining the requested instructions. The earlier reviews also requested concision; their wording has been applied, but further shortening is possible:
 
 ## History
 
@@ -85,3 +104,5 @@ Applied the latest review wording to the triage guide. make format and make chec
 - 2026-12-02T02:40:07Z jolly-teal-puffin: wrote the plan
 - 2026-12-02T02:42:20Z jolly-teal-puffin: changed summary
 - 2026-12-02T02:44:21Z jolly-teal-puffin doing → review
+- 2026-12-02T02:49:44Z lively-coral-crane: changed owner, notes, summary
+- 2026-12-02T02:49:44Z lively-coral-crane review → blocked
