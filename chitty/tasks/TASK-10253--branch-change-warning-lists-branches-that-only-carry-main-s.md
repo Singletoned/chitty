@@ -3,6 +3,7 @@ title: Branch-change warning lists branches that only carry main's copy
 status: backlog
 labels:
   - bug
+  - epic:TASK-376
 created: 2026-12-02
 ---
 
@@ -21,3 +22,4 @@ Suggestion origin: chitty
 - 2026-12-02T15:48:36Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:36Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:01Z kind-ebony-gannet: changed labels
+- 2026-12-02T16:07:04Z kind-ebony-gannet: changed labels
