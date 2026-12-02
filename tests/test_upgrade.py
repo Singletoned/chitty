@@ -9,6 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from chitty import upgrade
 from chitty.cli import main
 
@@ -66,32 +68,32 @@ class UpgradeTest(unittest.TestCase):
         with contextlib.redirect_stderr(output):
             _PyPIHandler.version = "0.1.30"
             upgrade.check_for_upgrade()
-        self.assertEqual(output.getvalue(), "")
-        self.assertEqual(_PyPIHandler.requests, 1)
+        assert output.getvalue() == ""
+        assert _PyPIHandler.requests == 1
 
         _PyPIHandler.version = "0.1.31"
         with (
             mock.patch("chitty.cli.cli", side_effect=SystemExit(7)),
-            self.assertRaises(SystemExit) as raised,
+            pytest.raises(SystemExit) as raised,
             contextlib.redirect_stderr(output),
         ):
             main()
-        self.assertEqual(raised.exception.code, 7)
-        self.assertEqual(_PyPIHandler.requests, 2)
-        self.assertEqual(self.pending.read_text(), "0.1.31\nout\n")
-        self.assertIn("chitty 0.1.31 is out", output.getvalue())
+        assert raised.value.code == 7
+        assert _PyPIHandler.requests == 2
+        assert self.pending.read_text() == "0.1.31\nout\n"
+        assert "chitty 0.1.31 is out" in output.getvalue()
 
         with mock.patch.object(upgrade, "__version__", "0.1.31"):
             upgrade.check_for_upgrade()
-        self.assertFalse(self.pending.exists())
-        self.assertEqual(_PyPIHandler.requests, 2)
+        assert not self.pending.exists()
+        assert _PyPIHandler.requests == 2
 
     def test_recent_failure_is_not_retried(self):
         self.pending.write_text("0.1.31\n")
         with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
             upgrade.check_for_upgrade()
             upgrade.check_for_upgrade()
-        self.assertEqual(self.pending.read_text(), "0.1.31\n")
+        assert self.pending.read_text() == "0.1.31\n"
 
     def test_unreadable_file_is_ignored(self):
         self.pending.write_text("0.1.31\n")
@@ -104,34 +106,34 @@ class UpgradeTest(unittest.TestCase):
 
         with mock.patch.object(Path, "read_text", unreadable):
             upgrade.check_for_upgrade()
-        self.assertTrue(self.pending.exists())
-        self.assertEqual(_PyPIHandler.requests, 0)
+        assert self.pending.exists()
+        assert _PyPIHandler.requests == 0
 
     def test_checks_pypi_on_100th_command(self):
         for _ in range(99):
             upgrade.check_for_upgrade()
-        self.assertEqual(_PyPIHandler.requests, 0)
-        self.assertEqual(self.count.read_text(), "99")
+        assert _PyPIHandler.requests == 0
+        assert self.count.read_text() == "99"
 
         upgrade.check_for_upgrade()
 
-        self.assertEqual(_PyPIHandler.requests, 1)
-        self.assertEqual(self.count.read_text(), "0")
-        self.assertEqual(self.pending.read_text(), "0.1.31\nout\n")
+        assert _PyPIHandler.requests == 1
+        assert self.count.read_text() == "0"
+        assert self.pending.read_text() == "0.1.31\nout\n"
 
     def test_failed_pypi_check_leaves_reset_count(self):
         self.count.write_text("99")
         with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
             upgrade.check_for_upgrade()
-        self.assertEqual(self.count.read_text(), "0")
-        self.assertFalse(self.pending.exists())
+        assert self.count.read_text() == "0"
+        assert not self.pending.exists()
 
     def test_editable_install_is_silent(self):
         self.pending.write_text("0.1.31\n")
         with mock.patch.object(upgrade, "_is_editable_install", return_value=True):
             upgrade.check_for_upgrade()
-        self.assertTrue(self.pending.exists())
-        self.assertFalse(self.count.exists())
+        assert self.pending.exists()
+        assert not self.count.exists()
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID
 
+import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolResult
 
@@ -111,7 +112,7 @@ class TestNext(CliTestCase):
                         assert isinstance(status, str)
                         self.add(title, status=status, **options)
                     action = next_action(Repo.open(self.root))
-                    self.assertEqual((action.mode, str(action.id)), expected)
+                    assert (action.mode, str(action.id)) == expected
                 finally:
                     for path in (self.root / "chitty/tasks").glob("*.md"):
                         path.unlink()
@@ -125,30 +126,30 @@ class TestNext(CliTestCase):
                 "autocommit = false", 'job_order = ["todo", "review"]\nautocommit = false'
             )
         )
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), todo)
+        assert str(next_action(Repo.open(self.root)).id) == todo
         config.write_text(config.read_text().replace('["todo", "review"]', '["todo"]'))
         for path in (self.root / "chitty/tasks").glob("*.md"):
             if path.name.startswith(f"{todo}--"):
                 path.unlink()
-        with self.assertRaisesRegex(ChittyError, "no next ticket"):
+        with pytest.raises(ChittyError, match="no next ticket"):
             next_action(Repo.open(self.root))
 
     def test_numeric_id_ordering_and_unmet_doing_dependency(self):
         for number in range(1, 13):
             self.add(f"Task {number}", status="blocked" if number < 9 else "todo")
         first = next_action(Repo.open(self.root))
-        self.assertEqual(str(first.id), "TASK-9")
+        assert str(first.id) == "TASK-9"
         dependency = self.add("Dependency")
         doing = self.add("Started", status="doing", depends_on=[dependency])
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), "TASK-14")
-        self.assertEqual(doing, "TASK-14")
+        assert str(next_action(Repo.open(self.root)).id) == "TASK-14"
+        assert doing == "TASK-14"
 
     def test_tie_breaks_across_contexts_by_task_id(self):
         config = self.root / "chitty.toml"
         config.write_text(config.read_text() + '\n[contexts.alpha]\nprefix = "ALPHA"\n')
         self.add("Task")
         self.add("Alpha", context="alpha")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), "ALPHA-1")
+        assert str(next_action(Repo.open(self.root)).id) == "ALPHA-1"
 
     def test_selection_excludes_each_ineligible_ticket(self):
         config = self.root / "chitty.toml"
@@ -166,30 +167,30 @@ class TestNext(CliTestCase):
             with self.subTest(title):
                 fallback = self.add("Fallback")
                 self.add(title, **fields)
-                self.assertEqual(str(next_action(Repo.open(self.root)).id), fallback)
+                assert str(next_action(Repo.open(self.root)).id) == fallback
                 for path in (self.root / "chitty").glob("*/*.md"):
                     path.unlink()
         dependency = self.add("Unfinished", status="blocked")
         fallback = self.add("Fallback")
         self.add("Waiting", depends_on=[dependency])
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), fallback)
+        assert str(next_action(Repo.open(self.root)).id) == fallback
         for path in (self.root / "chitty/tasks").glob("*.md"):
             path.unlink()
         completed = self.add("Complete", status="done")
         ready = self.add("Ready", depends_on=[completed])
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), ready)
+        assert str(next_action(Repo.open(self.root)).id) == ready
         for path in (self.root / "chitty/tasks").glob("*.md"):
             path.unlink()
         archived = self.add("Archived dependency")
         Repo.open(self.root).archive(Repo.open(self.root).resolve(archived))
         ready = self.add("Ready after archive", depends_on=[archived])
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), ready)
+        assert str(next_action(Repo.open(self.root)).id) == ready
 
     def test_unselected_owner_dependency_influences_ranking(self):
         dependency = self.add("Dependency", priority="low")
         self.add("Agent-owned", owner="agent", priority="high", depends_on=[dependency])
         self.add("Ready", priority="medium")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), dependency)
+        assert str(next_action(Repo.open(self.root)).id) == dependency
 
     def test_todo_dependency_must_be_done_on_main(self):
         config = self.root / "chitty.toml"
@@ -211,12 +212,12 @@ class TestNext(CliTestCase):
         self.git("commit", "--quiet", "-m", "finish dependency")
         self.git("checkout", "--quiet", "main")
 
-        with self.assertRaisesRegex(ChittyError, "no next ticket"):
+        with pytest.raises(ChittyError, match="no next ticket"):
             next_action(Repo.open(self.root))
 
         self.git("merge", "--quiet", "task-1")
         self.git("branch", "-D", "task-1")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), waiting)
+        assert str(next_action(Repo.open(self.root)).id) == waiting
 
         self.git("checkout", "--quiet", "-b", "task-1")
         self.run_cli("edit", dependency, "--title", "Renamed dependency")
@@ -225,7 +226,7 @@ class TestNext(CliTestCase):
         self.git("checkout", "--quiet", "main")
         self.git("merge", "--quiet", "task-1")
         self.git("branch", "-D", "task-1")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), waiting)
+        assert str(next_action(Repo.open(self.root)).id) == waiting
 
     def commit_done_tickets_on_main(self, count: int) -> list[str]:
         config = self.root / "chitty.toml"
@@ -247,8 +248,8 @@ class TestNext(CliTestCase):
         dependency_id = TaskId.parse(done[3])
         dependency = repo.find(dependency_id)
         with patch("chitty.store.parse", wraps=store.parse) as counted:
-            self.assertTrue(store._dependency_is_done(repo, dependency_id, dependency))
-        self.assertEqual(counted.call_count, 1)
+            assert store._dependency_is_done(repo, dependency_id, dependency)
+        assert counted.call_count == 1
 
     def test_malformed_other_ticket_on_main_does_not_break_a_dependency(self):
         done = self.commit_done_tickets_on_main(2)
@@ -260,7 +261,7 @@ class TestNext(CliTestCase):
         other.write_text("---\ntitle: [unclosed\n---\n")
         self.git("commit", "--quiet", "--all", "-m", "break another ticket")
         other.write_text(good)
-        self.assertTrue(store._dependency_is_done(repo, dependency_id, dependency))
+        assert store._dependency_is_done(repo, dependency_id, dependency)
 
     def test_unmerged_archive_does_not_complete_dependency(self):
         config = self.root / "chitty.toml"
@@ -282,11 +283,11 @@ class TestNext(CliTestCase):
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "archive dependency")
         self.git("checkout", "--quiet", "main")
-        with self.assertRaisesRegex(ChittyError, "no next ticket"):
+        with pytest.raises(ChittyError, match="no next ticket"):
             next_action(Repo.open(self.root))
         self.git("merge", "--quiet", "task-1")
         self.git("branch", "-D", "task-1")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), waiting)
+        assert str(next_action(Repo.open(self.root)).id) == waiting
 
     def test_no_main_keeps_dependency_behavior_and_human_context_works(self):
         config = self.root / "chitty.toml"
@@ -302,8 +303,8 @@ class TestNext(CliTestCase):
         self.git("config", "user.name", "test")
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "setup")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), waiting)
-        self.assertNotEqual(waiting, human_waiting)
+        assert str(next_action(Repo.open(self.root)).id) == waiting
+        assert waiting != human_waiting
 
     def test_dependencies_human_and_ids(self):
         config = self.root / "chitty.toml"
@@ -317,7 +318,7 @@ class TestNext(CliTestCase):
         path.write_text(path.read_text().replace("created:", "depends_on:\n  - TASK-99\ncreated:"))
         self.add("Human context", context="human")
         self.add("Human owner", owner="human")
-        self.assertEqual(str(next_action(Repo.open(self.root)).id), ready)
+        assert str(next_action(Repo.open(self.root)).id) == ready
 
     def test_cli_and_mcp_return_the_same_action(self):
         self.add("Todo")
@@ -326,7 +327,7 @@ class TestNext(CliTestCase):
         assert isinstance(result, CallToolResult)
         content = result.structured_content
         assert content is not None
-        self.assertEqual(content.get("result", content), cli)
+        assert content.get("result", content) == cli
 
     def test_explicit_ticket_action_validates_status_and_dependencies(self):
         cases = (
@@ -336,30 +337,30 @@ class TestNext(CliTestCase):
         for title, fields, message in cases:
             with self.subTest(title):
                 task_id = self.add(title, **fields)
-                with self.assertRaisesRegex(ChittyError, message):
+                with pytest.raises(ChittyError, match=message):
                     ticket_action(Repo.open(self.root), Repo.open(self.root).resolve(task_id))
                 path = self.root / "chitty/tasks" / f"{task_id}--{title.lower().replace(' ', '-')}"
                 path = path.with_suffix(".md")
                 path.unlink()
         human_ticket = self.add("Human ticket", context="human")
-        with self.assertRaisesRegex(ChittyError, "human ticket"):
+        with pytest.raises(ChittyError, match="human ticket"):
             ticket_action(Repo.open(self.root), Repo.open(self.root).resolve(human_ticket))
         dependency = self.add("Unfinished", status="blocked")
         waiting = self.add("Waiting", depends_on=[dependency])
-        with self.assertRaisesRegex(ChittyError, "unfinished dependencies"):
+        with pytest.raises(ChittyError, match="unfinished dependencies"):
             ticket_action(Repo.open(self.root), Repo.open(self.root).resolve(waiting))
         repo = Repo.open(self.root)
         archived = self.add("Archived")
         repo.archive(repo.resolve(archived))
-        with self.assertRaisesRegex(ChittyError, "archived"):
+        with pytest.raises(ChittyError, match="archived"):
             ticket_action(repo, repo.resolve(archived))
-        with self.assertRaisesRegex(ChittyError, "unknown ticket"):
+        with pytest.raises(ChittyError, match="unknown ticket"):
             ticket_action(repo, repo.resolve("99"))
 
     def test_run_help_describes_explicit_ticket(self):
         result = self.run_cli("run", "--help")
-        self.assertIn("--ticket ID", result.stdout)
-        self.assertIn("or the one named by --ticket", result.stdout)
+        assert "--ticket ID" in result.stdout
+        assert "or the one named by --ticket" in result.stdout
 
     def test_next_explains_empty_queue_on_stderr(self):
         first = self.add("First blocker", status="blocked")
@@ -375,38 +376,38 @@ class TestNext(CliTestCase):
         )
         for extra in ((), ("--json",)):
             result = self.run_cli("next", "--mode", "work", *extra, exit_code=3)
-            self.assertEqual(result.stdout, "")
-            self.assertEqual(result.stderr, expected)
+            assert result.stdout == ""
+            assert result.stderr == expected
 
     def test_next_output_and_empty_queue(self):
         for number in range(1, 12):
             self.add(f"Blocked {number}", status="blocked")
         self.add("Todo")
-        self.assertEqual(self.run_cli("next").stdout, "work TASK-12\n")
-        self.assertEqual(
-            self.run_cli("next", "--json").stdout, '{\n  "mode": "work",\n  "id": "TASK-12"\n}\n'
+        assert self.run_cli("next").stdout == "work TASK-12\n"
+        assert (
+            self.run_cli("next", "--json").stdout == '{\n  "mode": "work",\n  "id": "TASK-12"\n}\n'
         )
         for path in (self.root / "chitty/tasks").glob("*.md"):
             path.unlink()
         # An idle queue is not an error, so it gets no `Error:` prefix.
         result = self.run_cli("next", exit_code=3)
-        self.assertEqual(result.stdout, "")
-        self.assertEqual(result.stderr, "no next ticket\n")
+        assert result.stdout == ""
+        assert result.stderr == "no next ticket\n"
         result = self.run_cli("next", "--json", exit_code=3)
-        self.assertEqual(result.stdout, "")
-        self.assertEqual(result.stderr, "no next ticket\n")
-        with self.assertRaisesRegex(ToolError, "no next ticket"):
+        assert result.stdout == ""
+        assert result.stderr == "no next ticket\n"
+        with pytest.raises(ToolError, match="no next ticket"):
             asyncio.run(create_server(Path.cwd()).call_tool("next", {}))
 
     def test_next_mode_selects_only_its_own_tickets(self):
         self.add("Todo")
         review = self.add("Review", status="review")
         doing = self.add("Doing", status="doing")
-        self.assertEqual(self.run_cli("next").stdout, f"review {review}\n")
-        self.assertEqual(self.run_cli("next", "--mode", "review").stdout, f"review {review}\n")
-        self.assertEqual(self.run_cli("next", "--mode", "work").stdout, f"work {doing}\n")
-        self.assertEqual(self.json("next", "--mode", "work"), {"mode": "work", "id": doing})
-        self.assertIn("'work'", self.run_cli("next", "--mode", "other", exit_code=2).stderr)
+        assert self.run_cli("next").stdout == f"review {review}\n"
+        assert self.run_cli("next", "--mode", "review").stdout == f"review {review}\n"
+        assert self.run_cli("next", "--mode", "work").stdout == f"work {doing}\n"
+        assert self.json("next", "--mode", "work") == {"mode": "work", "id": doing}
+        assert "'work'" in self.run_cli("next", "--mode", "other", exit_code=2).stderr
 
         # A bad reference on a ticket in the other mode does not stop this mode.
         path = next((self.root / "chitty/tasks").glob(f"{review}--*.md"))
@@ -415,47 +416,44 @@ class TestNext(CliTestCase):
                 "status: review\n", "status: review\ndepends_on:\n  - TASK-99\n"
             )
         )
-        self.assertEqual(self.run_cli("next").stdout, f"review {review}\n")
-        self.assertEqual(self.run_cli("next", "--mode", "work").stdout, f"work {doing}\n")
+        assert self.run_cli("next").stdout == f"review {review}\n"
+        assert self.run_cli("next", "--mode", "work").stdout == f"work {doing}\n"
         path.unlink()
 
         result = self.run_cli("next", "--mode", "review", exit_code=3)
-        self.assertEqual(result.stdout, "")
-        self.assertEqual(result.stderr, "no next ticket for --mode review\n")
+        assert result.stdout == ""
+        assert result.stderr == "no next ticket for --mode review\n"
 
     def test_next_repeated_modes_include_both_modes(self):
         todo = self.add("Todo")
         review = self.add("Review", status="review")
-        self.assertEqual(
-            self.run_cli("next", "--mode", "review", "--mode", "work").stdout,
-            f"review {review}\n",
+        assert (
+            self.run_cli("next", "--mode", "review", "--mode", "work").stdout
+            == f"review {review}\n"
         )
-        self.assertEqual(self.run_cli("next", "--mode", "work").stdout, f"work {todo}\n")
+        assert self.run_cli("next", "--mode", "work").stdout == f"work {todo}\n"
         for path in (self.root / "chitty/tasks").glob("*.md"):
             path.unlink()
         result = self.run_cli("next", "--mode", "review", "--mode", "work", exit_code=3)
-        self.assertEqual(result.stderr, "no next ticket for --mode review or work\n")
+        assert result.stderr == "no next ticket for --mode review or work\n"
 
     def test_owner_filter_reserves_work_and_review(self):
         unowned = self.add("Unowned")
         opus_todo = self.add("Opus todo", owner="opus")
         opus_review = self.add("Opus review", status="review", owner="opus")
-        self.assertEqual(self.run_cli("next").stdout, f"work {unowned}\n")
-        self.assertEqual(self.run_cli("next", "--mode", "work").stdout, f"work {unowned}\n")
-        self.assertEqual(self.run_cli("next", "--owner", "opus").stdout, f"review {opus_review}\n")
-        self.assertEqual(
-            self.run_cli("next", "--owner", "opus", "--mode", "work").stdout,
-            f"work {opus_todo}\n",
+        assert self.run_cli("next").stdout == f"work {unowned}\n"
+        assert self.run_cli("next", "--mode", "work").stdout == f"work {unowned}\n"
+        assert self.run_cli("next", "--owner", "opus").stdout == f"review {opus_review}\n"
+        assert (
+            self.run_cli("next", "--owner", "opus", "--mode", "work").stdout
+            == f"work {opus_todo}\n"
         )
         result = asyncio.run(create_server(Path.cwd()).call_tool("next", {"owner": "opus"}))
         assert isinstance(result, CallToolResult)
-        self.assertEqual(
-            result.structured_content.get("result", result.structured_content),
-            {
-                "mode": "review",
-                "id": opus_review,
-            },
-        )
+        assert result.structured_content.get("result", result.structured_content) == {
+            "mode": "review",
+            "id": opus_review,
+        }
 
     def test_run_owner_refusals_happen_before_preflight(self):
         for args, message in (
@@ -465,7 +463,7 @@ class TestNext(CliTestCase):
         ):
             with self.subTest(args=args):
                 result = self.run_cli("run", *args, exit_code=1)
-                self.assertIn(message, result.stderr)
+                assert message in result.stderr
 
     def test_run_explicit_ticket_accepts_agent_owner_but_not_human(self):
         config = self.root / "chitty.toml"
@@ -504,11 +502,11 @@ class TestNext(CliTestCase):
             result = self.run_cli("run", "--ticket", opus)
         finally:
             os.environ["PATH"] = old_path
-        self.assertEqual(result.stdout, f"{opus}: doing → blocked\n")
+        assert result.stdout == f"{opus}: doing → blocked\n"
 
         human = self.add("Human work", owner="human")
         result = self.run_cli("run", "--ticket", human, exit_code=1)
-        self.assertIn("owner is human", result.stderr)
+        assert "owner is human" in result.stderr
 
     def test_run_mode_selects_only_its_own_tickets_and_is_not_forwarded(self):
         config = self.root / "chitty.toml"
@@ -545,27 +543,27 @@ class TestNext(CliTestCase):
         os.environ["PATH"] = f"{fake.parent}:{old_path}"
         try:
             idle = self.run_cli("run", "--mode", "review", exit_code=3)
-            self.assertEqual(idle.stdout, "")
-            self.assertEqual(idle.stderr.splitlines()[-1], "no next ticket for --mode review")
+            assert idle.stdout == ""
+            assert idle.stderr.splitlines()[-1] == "no next ticket for --mode review"
 
             review = self.add("Review", status="review")
             self.git("add", "--all")
             self.git("commit", "--quiet", "-m", "review")
             self.git("branch", review.lower())
             worked = self.run_cli("run", "--mode", "work", "--", "--forwarded")
-            self.assertEqual(worked.stdout, f"{todo}: doing → blocked\n")
+            assert worked.stdout == f"{todo}: doing → blocked\n"
             invocation = (self.root / f".worktrees/{todo.lower()}/invocation").read_text()
-            self.assertEqual(invocation, f"work {todo} --forwarded")
+            assert invocation == f"work {todo} --forwarded"
 
             self.add("Another todo")  # `autocommit` commits it on `main`.
             reviewed = self.run_cli("run", "--mode", "review", "--", "--forwarded")
-            self.assertEqual(reviewed.stdout, f"{review}: review → blocked\n")
+            assert reviewed.stdout == f"{review}: review → blocked\n"
             invocation = (self.root / f".worktrees/{review.lower()}/invocation").read_text()
-            self.assertEqual(invocation, f"review {review} --forwarded")
+            assert invocation == f"review {review} --forwarded"
 
             idle = self.run_cli("run", "--mode", "review", exit_code=3)
-            self.assertEqual(idle.stdout, "")
-            self.assertEqual(idle.stderr.splitlines()[-1], "no next ticket for --mode review")
+            assert idle.stdout == ""
+            assert idle.stderr.splitlines()[-1] == "no next ticket for --mode review"
         finally:
             os.environ["PATH"] = old_path
 
@@ -602,7 +600,7 @@ class TestNext(CliTestCase):
             result = self.run_cli("run", "--mode", "review", "--mode", "work")
         finally:
             os.environ["PATH"] = previous
-        self.assertEqual(result.stdout, f"{todo}: doing → blocked\n")
+        assert result.stdout == f"{todo}: doing → blocked\n"
 
     def test_run_loop_forwards_every_mode(self):
         with (
@@ -611,8 +609,8 @@ class TestNext(CliTestCase):
                 "chitty.run.subprocess.run", return_value=subprocess.CompletedProcess([], 1)
             ) as run,
         ):
-            self.assertEqual(run_loop(("--mode", "review", "--mode", "work")), 1)
-        self.assertEqual(run.call_args.args[0][-4:], ["--mode", "review", "--mode", "work"])
+            assert run_loop(("--mode", "review", "--mode", "work")) == 1
+        assert run.call_args.args[0][-4:] == ["--mode", "review", "--mode", "work"]
 
     def test_run_overlaps_one_worker_and_one_reviewer(self):
         config = self.root / "chitty.toml"
@@ -678,13 +676,13 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous_path
 
-        self.assertEqual(result.stdout, f"{worker_id}: doing → blocked\n")
+        assert result.stdout == f"{worker_id}: doing → blocked\n"
         worker = self.root / ".worktrees" / worker_id.lower()
-        self.assertTrue(worker.exists())
+        assert worker.exists()
         worker_task = Repo.open(worker).find(Repo.open(worker).resolve(worker_id)).task
         review_task = Repo.open(self.root).find(Repo.open(self.root).resolve(reviewer_id)).task
-        self.assertEqual(worker_task.frontmatter.status, "blocked")
-        self.assertEqual(review_task.frontmatter.status, "done")
+        assert worker_task.frontmatter.status == "blocked"
+        assert review_task.frontmatter.status == "done"
         worker_history = worker_task.section("History") or ""
         review_history = review_task.section("History") or ""
         worker_actors = {
@@ -695,16 +693,16 @@ class TestNext(CliTestCase):
         review_actors = {
             line.split()[2] for line in review_history.splitlines() if "review → done" in line
         }
-        self.assertEqual(len(worker_actors), 1)
-        self.assertEqual(len(review_actors), 1)
-        self.assertNotEqual(worker_actors, review_actors)
+        assert len(worker_actors) == 1
+        assert len(review_actors) == 1
+        assert worker_actors != review_actors
 
     def test_run_refuses_mode_with_ticket_before_anything_else(self):
         # Outside Git, so any later step would fail with a different error.
         self.add("Todo")
         result = self.run_cli("run", "--mode", "work", "--ticket", "1", exit_code=1)
-        self.assertIn("--mode cannot be used with --ticket", result.stderr)
-        self.assertEqual(list(self.root.glob(".worktrees")), [])
+        assert "--mode cannot be used with --ticket" in result.stderr
+        assert list(self.root.glob(".worktrees")) == []
 
     def test_run_uses_committed_change_from_ticket_worktree(self):
         config = self.root / "chitty.toml"
@@ -745,14 +743,11 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = old_path
             os.environ.pop("WORKER", None)
-        self.assertEqual(result.stdout, "TASK-1: doing → blocked\n")
-        self.assertEqual(self.git("-C", str(worker), "branch", "--show-current").strip(), "task-1")
-        self.assertIn(
-            "status: todo",
-            (self.root / "chitty/tasks/TASK-1--todo.md").read_text(),
-        )
-        self.assertIn("not landed TASK-1:", result.stderr)
-        self.assertIn("status: blocked", self.git("show", "task-1:chitty/tasks/TASK-1--todo.md"))
+        assert result.stdout == "TASK-1: doing → blocked\n"
+        assert self.git("-C", str(worker), "branch", "--show-current").strip() == "task-1"
+        assert "status: todo" in (self.root / "chitty/tasks/TASK-1--todo.md").read_text()
+        assert "not landed TASK-1:" in result.stderr
+        assert "status: blocked" in self.git("show", "task-1:chitty/tasks/TASK-1--todo.md")
 
     def test_run_reports_success_when_agent_merges_and_removes_worktree(self):
         config = self.root / "chitty.toml"
@@ -794,10 +789,10 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
             os.environ.pop("MAIN", None)
-        self.assertEqual(result.stdout, "TASK-1: doing → done\n")
-        self.assertFalse(worker.exists())
-        self.assertEqual(self.git("branch", "--list", "task-1"), "")
-        self.assertEqual((self.root / "main-change.txt").read_text(), "new main commit\n")
+        assert result.stdout == "TASK-1: doing → done\n"
+        assert not worker.exists()
+        assert self.git("branch", "--list", "task-1") == ""
+        assert (self.root / "main-change.txt").read_text() == "new main commit\n"
 
     def test_run_reports_status_when_agent_removes_worktree_but_keeps_branch(self):
         config = self.root / "chitty.toml"
@@ -839,7 +834,7 @@ class TestNext(CliTestCase):
             os.environ["PATH"] = previous
             os.environ.pop("MAIN", None)
             os.environ.pop("TARGET_STATUS", None)
-        self.assertEqual(result.stdout, "TASK-1: doing → blocked\n")
+        assert result.stdout == "TASK-1: doing → blocked\n"
 
         self.add("Review", status="review")
         self.git("add", "--all")
@@ -854,7 +849,7 @@ class TestNext(CliTestCase):
             os.environ["PATH"] = previous
             os.environ.pop("MAIN", None)
             os.environ.pop("TARGET_STATUS", None)
-        self.assertEqual(result.stdout, "TASK-2: review → done\n")
+        assert result.stdout == "TASK-2: review → done\n"
 
     def test_run_rejects_lost_ticket_when_worktree_and_branch_are_removed(self):
         config = self.root / "chitty.toml"
@@ -892,8 +887,8 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
             os.environ.pop("MAIN", None)
-        self.assertIn("TASK-1", result.stderr)
-        self.assertIn("worktree and branch were removed", result.stderr)
+        assert "TASK-1" in result.stderr
+        assert "worktree and branch were removed" in result.stderr
 
         self.add("Review", status="review")
         self.git("add", "--all")
@@ -906,8 +901,8 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
             os.environ.pop("MAIN", None)
-        self.assertIn("TASK-2", result.stderr)
-        self.assertIn("worktree and branch were removed", result.stderr)
+        assert "TASK-2" in result.stderr
+        assert "worktree and branch were removed" in result.stderr
 
     def test_run_uses_runner_chitty_and_drops_usage_file(self):
         config = self.root / "chitty.toml"
@@ -968,10 +963,10 @@ class TestNext(CliTestCase):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
-        self.assertEqual(result.stdout, "TASK-1: doing → done\n")
+        assert result.stdout == "TASK-1: doing → done\n"
         environment = json.loads(report.read_text())
-        self.assertEqual(environment["chitty"], str(runner_chitty.resolve()))
-        self.assertIsNone(environment["usage_file"])
+        assert environment["chitty"] == str(runner_chitty.resolve())
+        assert environment["usage_file"] is None
 
     def test_run_inherits_stdin(self):
         config = self.root / "chitty.toml"
@@ -1004,8 +999,8 @@ class TestNext(CliTestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("TASK-1 left at todo", result.stderr)
+        assert result.returncode == 1
+        assert "TASK-1 left at todo" in result.stderr
 
     def test_run_refreshes_setup_before_starting_pi(self):
         self.add("Todo")
@@ -1041,24 +1036,18 @@ class TestNext(CliTestCase):
             os.environ["PATH"] = old_path
             os.environ.pop("SEEN", None)
 
-        self.assertEqual(seen.read_text(), CHITTY_VERSION)
-        self.assertIn(str(config), result.stderr)
-        self.assertNotIn("re-run `chitty init`", result.stderr)
-        self.assertIn(
-            "chitty: upgrade repository setup",
-            self.git("log", "-3", "--format=%s"),
-        )
+        assert seen.read_text() == CHITTY_VERSION
+        assert str(config) in result.stderr
+        assert "re-run `chitty init`" not in result.stderr
+        assert "chitty: upgrade repository setup" in self.git("log", "-3", "--format=%s")
         changed = self.git("show", "--format=", "--name-only", "HEAD").splitlines()
-        self.assertTrue(
-            set(changed)
-            <= {
-                "chitty.toml",
-                "AGENTS.md",
-                ".gitignore",
-                "CLAUDE.md",
-                "chitty/tasks/TASK-1--todo.md",
-            }
-        )
+        assert set(changed) <= {
+            "chitty.toml",
+            "AGENTS.md",
+            ".gitignore",
+            "CLAUDE.md",
+            "chitty/tasks/TASK-1--todo.md",
+        }
 
     def test_run_stops_before_pi_when_refresh_fails_or_setup_is_dirty(self):
         self.add("Todo")
@@ -1092,18 +1081,18 @@ class TestNext(CliTestCase):
             self.git("add", "chitty.toml")
             self.git("commit", "--quiet", "-m", "newer setup")
             newer = self.run_cli("run", exit_code=1)
-            self.assertIn("needs Chitty 99.0.0 or later", newer.stderr)
-            self.assertFalse(marker.exists())
+            assert "needs Chitty 99.0.0 or later" in newer.stderr
+            assert not marker.exists()
             config.write_text(config.read_text().replace("99.0.0", CHITTY_VERSION))
             self.git("add", "chitty.toml")
             self.git("commit", "--quiet", "-m", "current setup")
             agents = self.root / "AGENTS.md"
             agents.write_text(agents.read_text() + "local edit\n")
             dirty = self.run_cli("run", exit_code=1)
-            self.assertIn("AGENTS.md", dirty.stderr)
-            self.assertFalse(marker.exists())
-            self.assertIn("local edit", agents.read_text())
-            self.assertIn(" M AGENTS.md", self.git("status", "--short"))
+            assert "AGENTS.md" in dirty.stderr
+            assert not marker.exists()
+            assert "local edit" in agents.read_text()
+            assert " M AGENTS.md" in self.git("status", "--short")
         finally:
             os.environ["PATH"] = old_path
             os.environ.pop("MARKER", None)
@@ -1132,8 +1121,8 @@ class TestNext(CliTestCase):
         try:
             before = self.git("rev-parse", "HEAD")
             current = self.run_cli("run", exit_code=1)
-            self.assertEqual(self.git("rev-parse", "HEAD"), before)
-            self.assertNotIn("setup", current.stderr)
+            assert self.git("rev-parse", "HEAD") == before
+            assert "setup" not in current.stderr
             worktree = self.tmp / "worktree"
             self.git("worktree", "add", "--quiet", "-b", "worker", str(worktree))
             self.addCleanup(self.git, "worktree", "remove", "--force", str(worktree))
@@ -1143,8 +1132,8 @@ class TestNext(CliTestCase):
                 linked = self.run_cli("run", exit_code=1)
             finally:
                 os.chdir(previous)
-            self.assertEqual(self.git("rev-parse", "HEAD"), before)
-            self.assertNotIn("setup", linked.stderr)
+            assert self.git("rev-parse", "HEAD") == before
+            assert "setup" not in linked.stderr
         finally:
             os.environ["PATH"] = old_path
 
@@ -1171,13 +1160,13 @@ class TestNext(CliTestCase):
 
         result = self.run_cli("run", exit_code=1)
 
-        self.assertIn("`chitty run` configuration is incomplete in chitty.toml", result.stderr)
-        self.assertIn('setup = "make install"', result.stderr)
-        self.assertIn('check = "make check"', result.stderr)
-        self.assertIn("agent_command = ", result.stderr)
-        self.assertIn("requires `setup`", result.stderr)
-        self.assertIn("requires `check`", result.stderr)
-        self.assertFalse((self.root / ".worktrees").exists())
+        assert "`chitty run` configuration is incomplete in chitty.toml" in result.stderr
+        assert 'setup = "make install"' in result.stderr
+        assert 'check = "make check"' in result.stderr
+        assert "agent_command = " in result.stderr
+        assert "requires `setup`" in result.stderr
+        assert "requires `check`" in result.stderr
+        assert not (self.root / ".worktrees").exists()
 
     def test_run_refuses_preflight_without_mutating(self):
         config = self.root / "chitty.toml"
@@ -1267,13 +1256,13 @@ class TestNext(CliTestCase):
                     "missing": "agent_command",
                     "branch": "must be on branch main",
                 }[name]
-                self.assertIn(expected, result.stderr)
-                self.assertFalse((self.root / ".worktrees").exists())
-                self.assertEqual(
+                assert expected in result.stderr
+                assert not (self.root / ".worktrees").exists()
+                assert (
                     Repo.open(self.root)
                     .find(Repo.open(self.root).resolve("TASK-1"))
-                    .task.frontmatter.status,
-                    "todo",
+                    .task.frontmatter.status
+                    == "todo"
                 )
                 config.write_text(original)
 
@@ -1300,11 +1289,10 @@ class TestNext(CliTestCase):
 
         result = self.run_cli("run", exit_code=1)
 
-        self.assertIn(
+        assert (
             "`chitty run` requires `setup` in pyproject.toml: the command that installs "
             "a new ticket worktree's environment before the agent starts, for example "
-            'setup = "make install"',
-            result.stderr,
+            'setup = "make install"' in result.stderr
         )
 
     def test_run_setup_failure_does_not_start_pi_or_claim_ticket(self):
@@ -1334,13 +1322,13 @@ class TestNext(CliTestCase):
             result = self.run_cli("run")
         finally:
             os.environ["PATH"] = previous
-        self.assertIn("todo → error", result.stdout)
-        self.assertFalse(marker.exists())
+        assert "todo → error" in result.stdout
+        assert not marker.exists()
         worktree = self.root / ".worktrees" / "task-1"
-        self.assertTrue(worktree.is_dir())
-        self.assertEqual(
-            Repo.open(worktree).find(Repo.open(worktree).resolve("TASK-1")).task.frontmatter.status,
-            "error",
+        assert worktree.is_dir()
+        assert (
+            Repo.open(worktree).find(Repo.open(worktree).resolve("TASK-1")).task.frontmatter.status
+            == "error"
         )
 
     def test_run_check_failure_on_todo_ticket_stops_run(self):
@@ -1374,56 +1362,52 @@ class TestNext(CliTestCase):
         main_before = self.git("rev-parse", "main").strip()
         result = self.run_cli("run", exit_code=1)
 
-        self.assertEqual(result.stderr.count("main fails the check"), 1)
+        assert result.stderr.count("main fails the check") == 1
         checked = (self.root / ".worktrees/task-1/check-args").read_text()
-        self.assertIn("['quoted argument']", checked)
-        self.assertIn("status: doing", checked)
-        self.assertIn("running check in", result.stderr)
-        self.assertFalse((self.root / ".worktrees/task-1/started").exists())
+        assert "['quoted argument']" in checked
+        assert "status: doing" in checked
+        assert "running check in" in result.stderr
+        assert not (self.root / ".worktrees/task-1/started").exists()
         repo = Repo.open(self.root)
         task = repo.find(repo.resolve("TASK-1")).task
-        self.assertEqual(task.frontmatter.status, "todo")
-        self.assertEqual(str(next_action(repo).id), "TASK-1")
+        assert task.frontmatter.status == "todo"
+        assert str(next_action(repo).id) == "TASK-1"
         worktree = self.root / ".worktrees/task-1"
         detail = self.assert_saved_main_check(result, worktree)
         ticket_path = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
         relative_ticket_path = str(ticket_path.relative_to(worktree))
         main_ticket = self.git("show", f"main:{relative_ticket_path}")
-        self.assertIn("status: todo", main_ticket)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main_before)
+        assert "status: todo" in main_ticket
+        assert self.git("rev-parse", "main").strip() == main_before
         branch_commits = self.git("rev-list", "--reverse", "main..task-1").splitlines()
-        self.assertIn(
-            "status: doing", self.git("show", f"{branch_commits[0]}:{relative_ticket_path}")
-        )
+        assert "status: doing" in self.git("show", f"{branch_commits[0]}:{relative_ticket_path}")
         branch_ticket = self.git("show", f"task-1:{relative_ticket_path}")
-        self.assertIn("status: todo", branch_ticket)
-        self.assertNotIn("Runner error (check)", branch_ticket)
-        self.assertIn(detail, branch_ticket)
-        self.assertIn(
-            str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))), branch_ticket
-        )
-        self.assertIn("Not started: `main` fails the check", branch_ticket)
-        self.assertNotIn("check line", branch_ticket)
+        assert "status: todo" in branch_ticket
+        assert "Runner error (check)" not in branch_ticket
+        assert detail in branch_ticket
+        assert str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))) in branch_ticket
+        assert "Not started: `main` fails the check" in branch_ticket
+        assert "check line" not in branch_ticket
         log_path = worktree / ".chitty/check.log"
         log = log_path.read_text()
-        self.assertEqual(len(log.splitlines()), 42)
-        self.assertNotIn("check line 11\n", result.stderr)
-        self.assertTrue(log.startswith("# chitty check: "))
-        self.assertIn("check line 6\n", log)
-        self.assertTrue(log.endswith("# exit 1\n"))
+        assert len(log.splitlines()) == 42
+        assert "check line 11\n" not in result.stderr
+        assert log.startswith("# chitty check: ")
+        assert "check line 6\n" in log
+        assert log.endswith("# exit 1\n")
         status = self.git("-C", str(worktree), "status", "--short", "--untracked-files=all")
-        self.assertEqual(status, "?? check-args\n")
+        assert status == "?? check-args\n"
         self.git("-C", str(worktree), "check-ignore", "-q", ".chitty/check.log")
         log_path.write_text("old\n")
         from chitty.commands import run_logged
 
         command = tomllib.loads((self.root / "chitty.toml").read_text())["check"]
-        self.assertEqual(run_logged("check", command, worktree, 0), 1)
-        self.assertFalse(log_path.read_text().startswith("old\n"))
-        self.assertIn("check line 6\n", log_path.read_text())
-        self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "2")
+        assert run_logged("check", command, worktree, 0) == 1
+        assert not log_path.read_text().startswith("old\n")
+        assert "check line 6\n" in log_path.read_text()
+        assert self.git("rev-list", "--count", "main..task-1").strip() == "2"
         changed_paths = self.git("show", "--pretty=format:", "--name-only", "task-1").splitlines()
-        self.assertEqual(changed_paths, [relative_ticket_path])
+        assert changed_paths == [relative_ticket_path]
 
     def test_run_check_failure_names_uncommitted_worktree_changes(self):
         self.write_failing_checker()
@@ -1437,12 +1421,12 @@ class TestNext(CliTestCase):
 
         repo = Repo.open(self.root)
         task = repo.find(repo.resolve("TASK-1")).task
-        self.assertEqual(task.frontmatter.status, "error")
+        assert task.frontmatter.status == "error"
         notes = task.section("Notes") or ""
-        self.assertIn("uncommitted changes", notes)
-        self.assertIn("`left.py`", notes)
-        self.assertNotIn("no work yet", notes)
-        self.assertFalse(marker.exists())
+        assert "uncommitted changes" in notes
+        assert "`left.py`" in notes
+        assert "no work yet" not in notes
+        assert not marker.exists()
 
     def test_run_check_failure_records_markdown_like_output(self):
         config = self.root / "chitty.toml"
@@ -1474,15 +1458,15 @@ class TestNext(CliTestCase):
 
         repo = Repo.open(self.root / ".worktrees/task-1")
         task = repo.find(repo.resolve("TASK-1")).task
-        self.assertEqual(task.frontmatter.status, "todo")
+        assert task.frontmatter.status == "todo"
         notes = task.section("Notes") or ""
-        self.assertNotIn("FAIL: test_something", notes)
-        self.assertNotIn("# not a heading", notes)
+        assert "FAIL: test_something" not in notes
+        assert "# not a heading" not in notes
         log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
-        self.assertIn("FAIL: test_something\n", log)
-        self.assertIn("```\n", log)
-        self.assertIn("# not a heading\n", log)
-        self.assertTrue(log.endswith("tail without newline\n# exit 1\n"))
+        assert "FAIL: test_something\n" in log
+        assert "```\n" in log
+        assert "# not a heading\n" in log
+        assert log.endswith("tail without newline\n# exit 1\n")
 
     def check_project(self, check: str) -> None:
         """Set up a git repository whose configured check runs `check`."""
@@ -1529,23 +1513,23 @@ class TestNext(CliTestCase):
             "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
         )
         result = self.run_cli("run")
-        self.assertEqual(result.stdout, "TASK-1: doing → review\n", result.stderr)
-        self.assertIn("Check failed before this session", seen.read_text())
+        assert result.stdout == "TASK-1: doing → review\n", result.stderr
+        assert "Check failed before this session" in seen.read_text()
 
     def assert_saved_main_check(self, result, worktree):
         paths = list((self.root / ".git/chitty/run").glob("TASK-1-*.log"))
-        self.assertEqual(len(paths), 1)
+        assert len(paths) == 1
         run_log = paths[0]
         check_log = worktree / ".chitty/check.log"
         output = check_log.read_bytes()
-        self.assertEqual(run_log.read_bytes(), output)
+        assert run_log.read_bytes() == output
         qualified = ".worktrees/task-1/.chitty/check.log"
         detail = f"check exited with status 1; output in `{qualified}`"
-        self.assertIn(detail, result.stderr)
-        self.assertIn(str(run_log), result.stderr)
-        self.assertIn("\n".join(output.decode().splitlines()[-30:]), result.stderr)
+        assert detail in result.stderr
+        assert str(run_log) in result.stderr
+        assert "\n".join(output.decode().splitlines()[-30:]) in result.stderr
         check_log.write_bytes(b"overwritten\n")
-        self.assertEqual(run_log.read_bytes(), output)
+        assert run_log.read_bytes() == output
         check_log.write_bytes(output)
         return detail
 
@@ -1567,22 +1551,20 @@ class TestNext(CliTestCase):
         self.install_fake_pi(f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n")
         main_before = self.git("rev-parse", "main").strip()
         result = self.run_cli("run", exit_code=1)
-        self.assertEqual(result.stderr.count("main fails the check"), 1, result.stderr)
+        assert result.stderr.count("main fails the check") == 1, result.stderr
         detail = self.assert_saved_main_check(result, self.root / ".worktrees/task-1")
-        self.assertFalse(marker.exists())
-        self.assertEqual(self.git("rev-parse", "main").strip(), main_before)
+        assert not marker.exists()
+        assert self.git("rev-parse", "main").strip() == main_before
         repo = Repo.open(self.root)
-        self.assertEqual(repo.find(repo.resolve("TASK-1")).task.frontmatter.status, "todo")
-        self.assertEqual(str(next_action(repo).id), "TASK-1")
+        assert repo.find(repo.resolve("TASK-1")).task.frontmatter.status == "todo"
+        assert str(next_action(repo).id) == "TASK-1"
         branch_ticket = self.git("show", f"task-1:{ticket.relative_to(self.root)}")
-        self.assertIn("status: todo", branch_ticket)
-        self.assertIn("Not started: `main` fails the check", branch_ticket)
-        self.assertIn(detail, branch_ticket)
-        self.assertIn(
-            str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))), branch_ticket
-        )
-        self.assertNotIn("check line", branch_ticket)
-        self.assertNotIn("Runner error (check)", branch_ticket)
+        assert "status: todo" in branch_ticket
+        assert "Not started: `main` fails the check" in branch_ticket
+        assert detail in branch_ticket
+        assert str(next((self.root / ".git/chitty/run").glob("TASK-1-*.log"))) in branch_ticket
+        assert "check line" not in branch_ticket
+        assert "Runner error (check)" not in branch_ticket
 
     def test_passing_check_writes_the_log_and_ignores_it_once(self):
         self.check_project("true")
@@ -1597,20 +1579,20 @@ class TestNext(CliTestCase):
             "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
         )
         result = self.run_cli("run")
-        self.assertEqual(result.stdout, "TASK-1: doing → review\n", result.stderr)
+        assert result.stdout == "TASK-1: doing → review\n", result.stderr
         worktree = self.root / ".worktrees/task-1"
         log = worktree / ".chitty/check.log"
-        self.assertEqual(log.read_text(), "# chitty check: true\n# exit 0\n")
+        assert log.read_text() == "# chitty check: true\n# exit 0\n"
         exclude_path = Path(
             self.git("-C", str(worktree), "rev-parse", "--git-path", "info/exclude").strip()
         )
         if not exclude_path.is_absolute():
             exclude_path = worktree / exclude_path
-        self.assertEqual(exclude_path.read_text().splitlines().count("/.chitty/"), 1)
+        assert exclude_path.read_text().splitlines().count("/.chitty/") == 1
         from chitty.commands import ignore_run_log
 
         ignore_run_log(worktree)
-        self.assertEqual(exclude_path.read_text().splitlines().count("/.chitty/"), 1)
+        assert exclude_path.read_text().splitlines().count("/.chitty/") == 1
 
     def test_run_logged_keeps_output_ending_in_a_multibyte_character(self):
         from chitty.commands import run_logged
@@ -1618,9 +1600,9 @@ class TestNext(CliTestCase):
         worktree = self.root / "plain"
         worktree.mkdir()
         self.git("-C", str(worktree), "init", "--quiet")
-        self.assertEqual(run_logged("check", "printf é", worktree, 0), 0)
+        assert run_logged("check", "printf é", worktree, 0) == 0
         log = (worktree / ".chitty/check.log").read_text(encoding="utf-8")
-        self.assertEqual(log, "# chitty check: printf é\né\n# exit 0\n")
+        assert log == "# chitty check: printf é\né\n# exit 0\n"
 
     def test_run_check_failure_on_doing_ticket_starts_agent(self):
         self.write_failing_checker()
@@ -1639,16 +1621,16 @@ class TestNext(CliTestCase):
         )
         result = self.run_cli("run")
 
-        self.assertEqual(result.stdout, "TASK-1: doing → review\n", result.stderr)
+        assert result.stdout == "TASK-1: doing → review\n", result.stderr
         recorded = seen.read_text()
-        self.assertIn("status: doing", recorded)
-        self.assertIn("Check failed before this session", recorded)
-        self.assertIn("check exited with status 1; output in `.chitty/check.log`", recorded)
-        self.assertNotIn("check line", recorded)
+        assert "status: doing" in recorded
+        assert "Check failed before this session" in recorded
+        assert "check exited with status 1; output in `.chitty/check.log`" in recorded
+        assert "check line" not in recorded
         log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
         for number in range(1, 26):
-            self.assertIn(f"check line {number}\n", log)
-        self.assertEqual(self.json("show", "TASK-1")["status"], "review")
+            assert f"check line {number}\n" in log
+        assert self.json("show", "TASK-1")["status"] == "review"
 
     def test_run_check_failure_on_error_ticket_starts_repair_agent(self):
         self.write_failing_checker()
@@ -1669,16 +1651,16 @@ class TestNext(CliTestCase):
         )
         result = self.run_cli("run", "--errors")
 
-        self.assertEqual(result.stdout, "TASK-1: error → review\n", result.stderr)
+        assert result.stdout == "TASK-1: error → review\n", result.stderr
         recorded = seen.read_text()
-        self.assertIn("status: error", recorded)
-        self.assertIn("Check failed before this session", recorded)
-        self.assertIn("check exited with status 1; output in `.chitty/check.log`", recorded)
-        self.assertNotIn("check line", recorded)
+        assert "status: error" in recorded
+        assert "Check failed before this session" in recorded
+        assert "check exited with status 1; output in `.chitty/check.log`" in recorded
+        assert "check line" not in recorded
         log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
         for number in range(1, 26):
-            self.assertIn(f"check line {number}\n", log)
-        self.assertEqual(self.json("show", "TASK-1")["status"], "review")
+            assert f"check line {number}\n" in log
+        assert self.json("show", "TASK-1")["status"] == "review"
 
     def test_run_check_command_not_found_on_doing_ticket_errors_without_agent(self):
         self.check_project("no-such-chitty-check-command")
@@ -1687,12 +1669,12 @@ class TestNext(CliTestCase):
         self.install_fake_pi("from pathlib import Path\nPath('started').write_text('yes')\n")
         result = self.run_cli("run")
 
-        self.assertIn("doing → error", result.stdout)
-        self.assertFalse((self.root / ".worktrees/task-1/started").exists())
+        assert "doing → error" in result.stdout
+        assert not (self.root / ".worktrees/task-1/started").exists()
         repo = Repo.open(self.root)
         task = repo.find(repo.resolve("TASK-1")).task
-        self.assertEqual(task.frontmatter.status, "error")
-        self.assertIn("check command not found", task.section("Notes") or "")
+        assert task.frontmatter.status == "error"
+        assert "check command not found" in (task.section("Notes") or "")
 
     def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(self):
         config = self.root / "chitty.toml"
@@ -1727,15 +1709,11 @@ class TestNext(CliTestCase):
                 os.environ.pop("EXPECTED_ROOT", None)
             else:
                 os.environ["EXPECTED_ROOT"] = previous_root
-        self.assertIn("TASK-1 left at todo", unchanged.stderr)
+        assert "TASK-1 left at todo" in unchanged.stderr
         worktree = self.root / ".worktrees" / "task-1"
-        self.assertEqual(
-            self.git("-C", str(worktree), "branch", "--show-current").strip(), "task-1"
-        )
+        assert self.git("-C", str(worktree), "branch", "--show-current").strip() == "task-1"
         branch_ticket = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
-        self.assertIn(
-            "status: todo", self.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
-        )
+        assert "status: todo" in self.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
 
         self.git("worktree", "remove", "--force", str(worktree))
         self.git("branch", "-D", "task-1")
@@ -1747,11 +1725,11 @@ class TestNext(CliTestCase):
             result = self.run_cli("run")
         finally:
             os.environ["PATH"] = previous
-        self.assertEqual(result.stdout, "TASK-1: review → error\n")
+        assert result.stdout == "TASK-1: review → error\n"
         ticket = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1")).task
-        self.assertIn("TASK-1", ticket.section("Notes") or "")
-        self.assertIn("task-1", ticket.section("Notes") or "")
-        self.assertFalse(worktree.exists())
+        assert "TASK-1" in (ticket.section("Notes") or "")
+        assert "task-1" in (ticket.section("Notes") or "")
+        assert not worktree.exists()
 
     def test_run_reviews_branch_with_changed_config(self):
         config = self.root / "chitty.toml"
@@ -1791,17 +1769,14 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
 
-        self.assertEqual(
-            result.stdout,
-            "TASK-1: review → doing\n",
-        )
+        assert result.stdout == "TASK-1: review → doing\n"
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1")).task
-        self.assertEqual(
-            (task.section("Notes") or "").split("\n\n", 1)[1],
-            "Review failed (work): the branch changes `chitty.toml`; "
-            "only `chitty init` on the main checkout may change it.",
+        assert (
+            (task.section("Notes") or "").split("\n\n", 1)[1]
+            == "Review failed (work): the branch changes `chitty.toml`; "
+            "only `chitty init` on the main checkout may change it."
         )
-        self.assertFalse(marker.exists())
+        assert not marker.exists()
 
     def test_run_reviews_branch_with_deleted_config(self):
         config = self.root / "chitty.toml"
@@ -1840,14 +1815,14 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
 
-        self.assertEqual(result.stdout, "TASK-1: review → doing\n")
+        assert result.stdout == "TASK-1: review → doing\n"
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1")).task
-        self.assertEqual(
-            (task.section("Notes") or "").split("\n\n", 1)[1],
-            "Review failed (work): the branch changes `chitty.toml`; "
-            "only `chitty init` on the main checkout may change it.",
+        assert (
+            (task.section("Notes") or "").split("\n\n", 1)[1]
+            == "Review failed (work): the branch changes `chitty.toml`; "
+            "only `chitty init` on the main checkout may change it."
         )
-        self.assertFalse(marker.exists())
+        assert not marker.exists()
 
     def test_run_review_compares_only_tool_chitty_in_pyproject(self):
         config = self.root / "chitty.toml"
@@ -1892,7 +1867,7 @@ class TestNext(CliTestCase):
             "subprocess.run(['git', 'commit', '--quiet', '-m', 'finish'], check=True)\n"
         )
         passed = self.run_cli("run", "--ticket", "TASK-1")
-        self.assertEqual(passed.stdout, "TASK-1: review → done\n")
+        assert passed.stdout == "TASK-1: review → done\n"
 
         self.add("Config change")
         self.run_cli("edit", "TASK-2", "--status", "review")
@@ -1907,12 +1882,12 @@ class TestNext(CliTestCase):
         self.git("-C", str(branch_worktree), "commit", "--quiet", "-m", "change chitty config")
         self.git("worktree", "remove", "--force", str(branch_worktree))
         result = self.run_cli("run", "--ticket", "TASK-2")
-        self.assertEqual(result.stdout, "TASK-2: review → doing\n")
+        assert result.stdout == "TASK-2: review → doing\n"
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-2")).task
-        self.assertEqual(
-            (task.section("Notes") or "").split("\n\n", 1)[1],
-            "Review failed (work): the branch changes `pyproject.toml`; "
-            "only `chitty init` on the main checkout may change it.",
+        assert (
+            (task.section("Notes") or "").split("\n\n", 1)[1]
+            == "Review failed (work): the branch changes `pyproject.toml`; "
+            "only `chitty init` on the main checkout may change it."
         )
 
     def test_run_agent_rejects_unknown_and_invalid_without_claiming(self):
@@ -1934,23 +1909,23 @@ class TestNext(CliTestCase):
         self.git("commit", "--quiet", "-m", "setup")
 
         unknown = self.run_cli("run", "--agent", "missing", exit_code=1)
-        self.assertIn("available names: claude", unknown.stderr)
-        self.assertFalse((self.root / ".worktrees").exists())
-        self.assertEqual(
+        assert "available names: claude" in unknown.stderr
+        assert not (self.root / ".worktrees").exists()
+        assert (
             Repo.open(self.root)
             .find(Repo.open(self.root).resolve("TASK-1"))
-            .task.frontmatter.status,
-            "todo",
+            .task.frontmatter.status
+            == "todo"
         )
 
         invalid = self.run_cli("run", "--agent", "claude", exit_code=1)
-        self.assertIn("agent_commands.claude", invalid.stderr)
-        self.assertFalse((self.root / ".worktrees").exists())
-        self.assertEqual(
+        assert "agent_commands.claude" in invalid.stderr
+        assert not (self.root / ".worktrees").exists()
+        assert (
             Repo.open(self.root)
             .find(Repo.open(self.root).resolve("TASK-1"))
-            .task.frontmatter.status,
-            "todo",
+            .task.frontmatter.status
+            == "todo"
         )
 
     def test_run_agent_selects_command_and_forwards_arguments(self):
@@ -1995,8 +1970,8 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = old_path
         invocation = (self.root / ".worktrees/task-1/invocation").read_text()
-        self.assertIn("chosen work TASK-1 --forwarded value", invocation)
-        self.assertNotIn("--agent", invocation)
+        assert "chosen work TASK-1 --forwarded value" in invocation
+        assert "--agent" not in invocation
 
         self.add("Second")
         self.git("add", "--all")
@@ -2007,7 +1982,7 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = old_path
         default_invocation = (self.root / ".worktrees/task-2/invocation").read_text()
-        self.assertIn("default work TASK-2", default_invocation)
+        assert "default work TASK-2" in default_invocation
 
     def test_run_cases(self):
         # The fake agent reads descriptor 0; keep this test independent of the
@@ -2065,23 +2040,21 @@ class TestNext(CliTestCase):
         os.environ["EXPECTED_ROOT"] = str(self.root / ".worktrees" / "task-1")
         try:
             unchanged = self.run_cli("run")
-            self.assertEqual(unchanged.stdout, "TASK-1: doing → error\n")
+            assert unchanged.stdout == "TASK-1: doing → error\n"
             worktree = self.root / ".worktrees" / "task-1"
-            self.assertEqual(
-                self.git("-C", str(worktree), "branch", "--show-current").strip(), "task-1"
-            )
-            self.assertEqual(
+            assert self.git("-C", str(worktree), "branch", "--show-current").strip() == "task-1"
+            assert (
                 Repo.open(worktree)
                 .find(Repo.open(worktree).resolve("TASK-1"))
-                .task.frontmatter.status,
-                "error",
+                .task.frontmatter.status
+                == "error"
             )
             main_after_claim = self.git("rev-parse", "main").strip()
-            self.assertEqual(self.git("rev-list", "--count", f"{main_head}..main").strip(), "0")
-            self.assertEqual(self.git("status", "--porcelain"), main_status)
-            self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "3")
+            assert self.git("rev-list", "--count", f"{main_head}..main").strip() == "0"
+            assert self.git("status", "--porcelain") == main_status
+            assert self.git("rev-list", "--count", "main..task-1").strip() == "3"
             invalid = self.run_cli("run", "--errors")
-            self.assertEqual(invalid.stdout, "TASK-1: error → blocked\n")
+            assert invalid.stdout == "TASK-1: error → blocked\n"
             subprocess.run(
                 [str(Path(sys.executable).parent / "chitty"), "edit", "TASK-1", "-s", "error"],
                 cwd=worktree,
@@ -2091,35 +2064,35 @@ class TestNext(CliTestCase):
             )
             os.environ["PI_EXIT"] = "3"
             failed = self.run_cli("run", "--errors")
-            self.assertEqual(failed.stdout, "TASK-1: error → error\n")
+            assert failed.stdout == "TASK-1: error → error\n"
             os.environ["PI_EXIT"] = "7"
             failed = self.run_cli("run", "--errors")
-            self.assertEqual(failed.stdout, "TASK-1: error → error\n")
-            self.assertNotIn("cannot read usage file", failed.stderr)
-            self.assertGreater(int(self.git("rev-list", "--count", "main..task-1").strip()), 1)
-            self.assertEqual(self.git("rev-parse", "main").strip(), main_after_claim)
+            assert failed.stdout == "TASK-1: error → error\n"
+            assert "cannot read usage file" not in failed.stderr
+            assert int(self.git("rev-list", "--count", "main..task-1").strip()) > 1
+            assert self.git("rev-parse", "main").strip() == main_after_claim
             os.environ.pop("PI_EXIT")
             os.environ["PI_SIGNAL"] = "1"
             interrupted = self.run_cli("run", "--errors", exit_code=130)
-            self.assertIn("interrupted during agent", interrupted.stderr)
+            assert "interrupted during agent" in interrupted.stderr
             os.environ.pop("PI_SIGNAL")
             os.environ["CHANGE"] = "1"
             os.environ["TASK_PATH"] = str(
                 self.root / ".worktrees" / "task-1" / "chitty/tasks/TASK-1--todo.md"
             )
             changed = self.run_cli("run", "--errors")
-            self.assertEqual(changed.stdout, "TASK-1: error → blocked\n")
+            assert changed.stdout == "TASK-1: error → blocked\n"
             log = self.tmp / "data" / "chitty" / "usage" / "repo.jsonl"
             records = [json.loads(line) for line in log.read_text().splitlines()]
-            self.assertEqual(records[-1]["status_after"], "blocked")
-            self.assertTrue(all("models" not in record for record in records))
+            assert records[-1]["status_after"] == "blocked"
+            assert all("models" not in record for record in records)
             no_next = self.run_cli("run", exit_code=3)
-            self.assertEqual(no_next.stdout, "")
-            self.assertEqual(no_next.stderr, "no next ticket\n")
+            assert no_next.stdout == ""
+            assert no_next.stderr == "no next ticket\n"
             self.add("Again")
             os.environ["PATH"] = "/usr/bin:/bin"
             missing = self.run_cli("run", exit_code=1)
-            self.assertIn("agent_command executable is not on PATH", missing.stderr)
+            assert "agent_command executable is not on PATH" in missing.stderr
             os.environ["PATH"] = f"{fake.parent}:{old_path}"
         finally:
             os.environ["PATH"] = old_path
@@ -2156,32 +2129,29 @@ class TestNext(CliTestCase):
         old_path = os.environ.get("PATH", "")
         os.environ["PATH"] = f"{fake.parent}:{old_path}"
         try:
-            self.assertEqual(self.run_cli("run").stdout, "TASK-1: doing → blocked\n")
+            assert self.run_cli("run").stdout == "TASK-1: doing → blocked\n"
             self.add("Second")
             self.git("add", "--all")
             self.git("commit", "--quiet", "-m", "second ticket")
-            self.assertEqual(self.run_cli("run").stdout, "TASK-2: doing → blocked\n")
+            assert self.run_cli("run").stdout == "TASK-2: doing → blocked\n"
         finally:
             os.environ["PATH"] = old_path
 
         log = self.tmp / "data" / "chitty" / "usage" / "repo.jsonl"
         records = [json.loads(line) for line in log.read_text().splitlines()]
-        self.assertEqual(len(records), 2)
-        self.assertEqual(
-            set(records[0]),
-            {
-                "ticket",
-                "mode",
-                "actor",
-                "started",
-                "seconds",
-                "status_before",
-                "status_after",
-            },
-        )
-        self.assertEqual(records[0]["status_before"], "doing")
-        self.assertEqual(records[0]["status_after"], "blocked")
-        self.assertEqual(self.git("status", "--porcelain"), "")
+        assert len(records) == 2
+        assert set(records[0]) == {
+            "ticket",
+            "mode",
+            "actor",
+            "started",
+            "seconds",
+            "status_before",
+            "status_after",
+        }
+        assert records[0]["status_before"] == "doing"
+        assert records[0]["status_after"] == "blocked"
+        assert self.git("status", "--porcelain") == ""
 
     def test_run_without_usage_file_is_silent_and_logs_no_models(self):
         config = self.root / "chitty.toml"
@@ -2222,13 +2192,13 @@ class TestNext(CliTestCase):
                 else:
                     os.environ[key] = value
 
-        self.assertEqual(result.stdout, "TASK-1: doing → blocked\n")
-        self.assertNotIn("cannot read usage file", result.stderr)
-        self.assertEqual(report.read_text(), "False")
+        assert result.stdout == "TASK-1: doing → blocked\n"
+        assert "cannot read usage file" not in result.stderr
+        assert report.read_text() == "False"
         log = self.tmp / "data" / "chitty" / "usage" / "repo.jsonl"
         records = [json.loads(line) for line in log.read_text().splitlines()]
-        self.assertEqual(len(records), 1)
-        self.assertNotIn("models", records[0])
+        assert len(records) == 1
+        assert "models" not in records[0]
 
     def test_usage_log_write_failure_warns_without_raising(self):
         stderr = io.StringIO()
@@ -2237,7 +2207,7 @@ class TestNext(CliTestCase):
             redirect_stderr(stderr),
         ):
             _record_usage("repo", {})
-        self.assertIn("warning: cannot write usage log: disk full", stderr.getvalue())
+        assert "warning: cannot write usage log: disk full" in stderr.getvalue()
 
     def test_run_write_failure_warns_and_keeps_agent_exit_code(self):
         config = self.root / "chitty.toml"
@@ -2271,8 +2241,8 @@ class TestNext(CliTestCase):
                 result = self.run_cli("run")
         finally:
             os.environ["PATH"] = previous
-        self.assertIn("doing → error", result.stdout)
-        self.assertIn("warning: cannot write usage log: disk full", result.stderr)
+        assert "doing → error" in result.stdout
+        assert "warning: cannot write usage log: disk full" in result.stderr
 
     def test_run_logs_under_project_added_by_setup_refresh(self):
         config = self.root / "chitty.toml"
@@ -2302,14 +2272,14 @@ class TestNext(CliTestCase):
         previous = os.environ.get("PATH", "")
         os.environ["PATH"] = f"{fake.parent}:{previous}"
         try:
-            self.assertIsNone(Repo.open(self.root).config.project)
-            self.assertEqual(self.run_cli("run").stdout, "TASK-1: doing → blocked\n")
+            assert Repo.open(self.root).config.project is None
+            assert self.run_cli("run").stdout == "TASK-1: doing → blocked\n"
         finally:
             os.environ["PATH"] = previous
 
-        self.assertEqual(Repo.open(self.root).config.project, "repo")
+        assert Repo.open(self.root).config.project == "repo"
         log = self.tmp / "data" / "chitty" / "usage" / "repo.jsonl"
-        self.assertEqual(len(log.read_text().splitlines()), 1)
+        assert len(log.read_text().splitlines()) == 1
 
     def test_run_forwards_arguments_and_uses_a_fresh_actor_per_invocation(self):
         config = self.root / "chitty.toml"
@@ -2366,15 +2336,14 @@ class TestNext(CliTestCase):
                     UUID("00000000-0000-0000-0000-000000000002"),
                 ],
             ):
-                self.assertEqual(
-                    self.run_cli("run", "--", "--from-test").stdout,
-                    "TASK-1: doing → blocked\n",
+                assert (
+                    self.run_cli("run", "--", "--from-test").stdout == "TASK-1: doing → blocked\n"
                 )
                 worktree = self.root / ".worktrees" / "task-1"
                 pi_arguments = (worktree / "pi-arguments").read_text()
-                self.assertIn("['-p',", pi_arguments)
-                self.assertIn("Work only on Chitty ticket TASK-1", pi_arguments)
-                self.assertIn("'--from-test'", pi_arguments)
+                assert "['-p'," in pi_arguments
+                assert "Work only on Chitty ticket TASK-1" in pi_arguments
+                assert "'--from-test'" in pi_arguments
                 history = (
                     Repo.open(worktree)
                     .find(Repo.open(worktree).resolve("TASK-1"))
@@ -2386,11 +2355,11 @@ class TestNext(CliTestCase):
                     for line in history.splitlines()
                     if "todo → doing" in line or "doing → blocked" in line
                 }
-                self.assertEqual(len(actors), 1)
+                assert len(actors) == 1
                 first_actor = (worktree / "run-actor").read_text()
-                self.assertEqual(first_actor, next(iter(actors)))
-                self.assertEqual((worktree / "child-actor").read_text(), first_actor)
-                self.assertEqual((worktree / "pi-session-id").read_text(), "")
+                assert first_actor == next(iter(actors))
+                assert (worktree / "child-actor").read_text() == first_actor
+                assert (worktree / "pi-session-id").read_text() == ""
 
                 os.environ["CHITTY_ACTOR"] = "test-agent"
                 self.add("Second")
@@ -2398,7 +2367,7 @@ class TestNext(CliTestCase):
                 self.git("commit", "--quiet", "-m", "add second ticket")
                 os.environ["CHITTY_ACTOR"] = "fixed-actor"
                 os.environ["CLAUDE_CODE_SESSION_ID"] = "fixed-session"
-                self.assertEqual(self.run_cli("run").stdout, "TASK-2: doing → blocked\n")
+                assert self.run_cli("run").stdout == "TASK-2: doing → blocked\n"
                 second = self.root / ".worktrees" / "task-2"
                 second_history = (
                     Repo.open(second)
@@ -2408,11 +2377,11 @@ class TestNext(CliTestCase):
                 assert second_history is not None
                 second_actor = second_history.splitlines()[-1].split()[2]
                 second_run_actor = (second / "run-actor").read_text()
-                self.assertEqual(second_actor, second_run_actor)
-                self.assertEqual((second / "child-actor").read_text(), second_run_actor)
-                self.assertNotEqual(first_actor, second_run_actor)
-                self.assertNotIn("fixed-actor", {second_actor})
-                self.assertEqual((second / "pi-session-id").read_text(), "")
+                assert second_actor == second_run_actor
+                assert (second / "child-actor").read_text() == second_run_actor
+                assert first_actor != second_run_actor
+                assert "fixed-actor" not in {second_actor}
+                assert (second / "pi-session-id").read_text() == ""
         finally:
             for name, value in previous.items():
                 if value is None:
@@ -2445,9 +2414,9 @@ class TestNext(CliTestCase):
             self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = previous
-        self.assertTrue(pending.exists())
+        assert pending.exists()
         titles = [item.task.frontmatter.title for item in Repo.open(self.root).all_tasks()]
-        self.assertEqual(titles, ["Todo"])
+        assert titles == ["Todo"]
 
     def test_run_runs_setup_before_claim_and_leaves_review_unchanged(self):
         setup = self.root / "setup.py"
@@ -2517,15 +2486,14 @@ class TestNext(CliTestCase):
                 os.environ.pop("EXPECTED_ROOT", None)
             else:
                 os.environ["EXPECTED_ROOT"] = previous_root
-        self.assertEqual(result.stdout, "TASK-1: doing → error\n")
-        self.assertEqual(repeated.stderr, "no next ticket\n")
-        self.assertTrue((worktree / "pi-ran").exists())
-        self.assertEqual(
-            (worktree / "agent-arguments-work").read_text(),
-            repr([guide("work", "TASK-1", directory=Path.cwd(), workflow="runner")]),
+        assert result.stdout == "TASK-1: doing → error\n"
+        assert repeated.stderr == "no next ticket\n"
+        assert (worktree / "pi-ran").exists()
+        assert (worktree / "agent-arguments-work").read_text() == repr(
+            [guide("work", "TASK-1", directory=Path.cwd(), workflow="runner")]
         )
-        self.assertEqual((worktree / "setup-ran").read_text(), "1")
-        self.assertFalse((worktree / "interpreted").exists())
+        assert (worktree / "setup-ran").read_text() == "1"
+        assert not (worktree / "interpreted").exists()
 
         self.git("worktree", "remove", "--force", str(worktree))
         self.git("branch", "-D", "task-1")
@@ -2538,16 +2506,15 @@ class TestNext(CliTestCase):
         finally:
             os.environ["PATH"] = previous
             os.environ.pop("EXPECTED_ROOT", None)
-        self.assertEqual(review.stdout, "TASK-1: review → error\n")
+        assert review.stdout == "TASK-1: review → error\n"
         review_prompt = (worktree / "agent-arguments-review").read_text()
-        self.assertEqual(
-            review_prompt,
-            repr([guide("review", "TASK-1", directory=Path.cwd(), workflow="runner")]),
+        assert review_prompt == repr(
+            [guide("review", "TASK-1", directory=Path.cwd(), workflow="runner")]
         )
-        self.assertIn('"', review_prompt)
-        self.assertEqual(
-            Repo.open(worktree).find(Repo.open(worktree).resolve("TASK-1")).task.frontmatter.status,
-            "error",
+        assert '"' in review_prompt
+        assert (
+            Repo.open(worktree).find(Repo.open(worktree).resolve("TASK-1")).task.frontmatter.status
+            == "error"
         )
 
     def test_run_from_linked_worktree_refuses_older_main_setup(self):
@@ -2588,12 +2555,12 @@ class TestNext(CliTestCase):
         finally:
             os.chdir(previous_cwd)
             os.environ["PATH"] = previous_path
-        self.assertIn(CHITTY_VERSION, result.stderr)
-        self.assertIn("0.0.1", result.stderr)
-        self.assertIn("from the main checkout", result.stderr)
-        self.assertEqual(self.git("rev-parse", "HEAD"), before)
-        self.assertEqual(config.read_text(), main_config)
-        self.assertFalse(marker.exists())
+        assert CHITTY_VERSION in result.stderr
+        assert "0.0.1" in result.stderr
+        assert "from the main checkout" in result.stderr
+        assert self.git("rev-parse", "HEAD") == before
+        assert config.read_text() == main_config
+        assert not marker.exists()
 
     def test_run_from_another_worktree_uses_the_branch_not_main(self):
         config = self.root / "chitty.toml"
@@ -2642,8 +2609,8 @@ class TestNext(CliTestCase):
                 os.environ.pop("EXPECTED_ROOT", None)
             else:
                 os.environ["EXPECTED_ROOT"] = previous_root
-        self.assertNotIn("latest committed version is on branch main", result.stderr)
-        self.assertEqual(self.git("-C", str(target), "branch", "--show-current").strip(), "task-1")
+        assert "latest committed version is on branch main" not in result.stderr
+        assert self.git("-C", str(target), "branch", "--show-current").strip() == "task-1"
 
     def test_run_leaves_an_uncommitted_ticket_in_main_alone(self):
         config = self.root / "chitty.toml"
@@ -2669,9 +2636,9 @@ class TestNext(CliTestCase):
             self.run_cli("run", exit_code=1)
         finally:
             os.environ["PATH"] = previous
-        self.assertIn("Description changed.", ticket.read_text())
-        self.assertIn("status: todo", ticket.read_text())
-        self.assertTrue((self.root / ".worktrees/task-1").exists())
+        assert "Description changed." in ticket.read_text()
+        assert "status: todo" in ticket.read_text()
+        assert (self.root / ".worktrees/task-1").exists()
 
     def test_error_tickets_need_explicit_repair_and_repair_updates_main_state(self):
         config = self.root / "chitty.toml"
@@ -2685,7 +2652,7 @@ class TestNext(CliTestCase):
         self.add("Broken", status="error")
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "setup")
-        self.assertEqual(self.run_cli("next", exit_code=3).stderr, "no next ticket\n")
+        assert self.run_cli("next", exit_code=3).stderr == "no next ticket\n"
         self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
 
         self.install_fake_pi(
@@ -2700,5 +2667,5 @@ class TestNext(CliTestCase):
             "subprocess.run(['git', 'commit', '--quiet', '-m', 'Task: TASK-1'], check=True)\n"
         )
         result = self.run_cli("run", "--errors")
-        self.assertEqual(result.stdout, "TASK-1: error → review\n", result.stderr)
-        self.assertEqual(self.json("show", "TASK-1")["status"], "review")
+        assert result.stdout == "TASK-1: error → review\n", result.stderr
+        assert self.json("show", "TASK-1")["status"] == "review"
