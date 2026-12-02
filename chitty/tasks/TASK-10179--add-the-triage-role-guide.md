@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: doing
+status: review
 labels:
   - untestable
   - epic:TASK-10153
@@ -63,3 +63,4 @@ Shortened the triage guide as requested in review. The guide remains registered 
 - 2026-12-02T02:23:46Z intrepid-ebony-lapwing review → doing
 - 2026-12-02T02:27:02Z brisk-yellow-badger: wrote the plan
 - 2026-12-02T02:29:13Z brisk-yellow-badger: changed summary
+- 2026-12-02T02:31:15Z brisk-yellow-badger doing → review
