@@ -32,10 +32,10 @@ Property tests with Hypothesis, in a new `tests/test_property_held_up.py`, over 
 
 ## Acceptance Criteria
 
-- [ ] New property test `tests/test_property_held_up.py::TestPropertyHeldUp::test_held_up_matches_reachability`: `held_up` equals an independent reachability search and ignores fact order, as described above
-- [ ] New property test `tests/test_property_held_up.py::TestPropertyHeldUp::test_choose_ranks_by_effective_priority`: the second and third properties above
-- [ ] New test `tests/test_next_held_up.py::TestNextHeldUp::test_low_blocker_of_high_ticket_comes_first`: with `todo` `TASK-1` at priority `low`, `todo` `TASK-2` at `medium`, and `planning` `TASK-3` at `high` depending on `TASK-1`, `chitty next` prints `work TASK-1`; with the dependency removed it prints `work TASK-2`
-- [ ] Regression tests: `tests/test_property_next.py` and `tests/test_priorities_config.py`, with `choose` callers passing `held` and `priority_of`; and new `tests/test_list_performance.py::TestListPerformance::test_next_git_trace_is_constant_in_task_count`, modelled on `test_list_git_trace_is_constant_in_task_count`, with tickets that have dependencies
+- [x] New property test `tests/test_property_held_up.py::TestPropertyHeldUp::test_held_up_matches_reachability`: `held_up` equals an independent reachability search and ignores fact order, as described above
+- [x] New property test `tests/test_property_held_up.py::TestPropertyHeldUp::test_choose_ranks_by_effective_priority`: the second and third properties above
+- [x] New test `tests/test_next_held_up.py::TestNextHeldUp::test_low_blocker_of_high_ticket_comes_first`: with `todo` `TASK-1` at priority `low`, `todo` `TASK-2` at `medium`, and `planning` `TASK-3` at `high` depending on `TASK-1`, `chitty next` prints `work TASK-1`; with the dependency removed it prints `work TASK-2`
+- [x] Regression tests: `tests/test_property_next.py` and `tests/test_priorities_config.py`, with `choose` callers passing `held` and `priority_of`; and new `tests/test_list_performance.py::TestListPerformance::test_next_git_trace_is_constant_in_task_count`, modelled on `test_list_git_trace_is_constant_in_task_count`, with tickets that have dependencies
 
 ## Plan
 
@@ -46,6 +46,10 @@ Build reverse unfinished dependency reachability for all active facts, rank cand
 ### 2026-12-02T01:37:17Z plucky-amber-raven
 
 Before the fix, the new CLI regression failed as expected: next selected TASK-2 rather than the low-priority blocker TASK-1.
+
+## Summary
+
+Next ranks tickets by effective priority inherited from transitive unfinished dependents, then by dependent count. Added reachability and ordering properties, CLI regression and constant Git-call coverage. make check passed (1556 tests); the CLI regression failed before the fix.
 
 ## History
 
@@ -75,3 +79,4 @@ Before the fix, the new CLI regression failed as expected: next selected TASK-2 
 - 2026-12-02T01:34:38Z plucky-amber-raven todo → doing
 - 2026-12-02T01:36:53Z plucky-amber-raven: wrote the plan
 - 2026-12-02T01:37:17Z plucky-amber-raven: changed notes
+- 2026-12-02T01:43:48Z plucky-amber-raven: changed summary; ticked acceptance criteria
