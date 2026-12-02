@@ -1,6 +1,6 @@
 ---
 title: Warn on large ticket files in `chitty check`
-status: review
+status: done
 labels:
   - epic:TASK-10150
 created: 2026-11-21
@@ -20,8 +20,8 @@ Out of scope: warnings for `doing`, `review` or done tickets; trimming or rewrit
 
 ## Acceptance Criteria
 
-- [ ] New property test method `test_file_size_warning` in the existing `tests/test_check_ticket_size.py::TestTicketSizeWarnings`, using Hypothesis like `test_limits` beside it: varying the status over `STATUSES` and the sizes of Description and Notes so the file falls either side of `MAX_TICKET_BYTES`, `check()` returns exactly one `warning`-severity problem for the ticket containing `ticket file is` when the status is one of `to-plan`, `planning`, `cold-read`, `to-approve`, `todo` and the file's `st_size` is larger than `MAX_TICKET_BYTES`, and none otherwise; the warning names the largest section by the tie rule above.
-- [ ] Regression tests: `tests/test_check_ticket_size.py::TestTicketSizeWarnings::test_limits` and `tests/test_check.py` pass.
+- [x] New property test method `test_file_size_warning` in the existing `tests/test_check_ticket_size.py::TestTicketSizeWarnings`, using Hypothesis like `test_limits` beside it: varying the status over `STATUSES` and the sizes of Description and Notes so the file falls either side of `MAX_TICKET_BYTES`, `check()` returns exactly one `warning`-severity problem for the ticket containing `ticket file is` when the status is one of `to-plan`, `planning`, `cold-read`, `to-approve`, `todo` and the file's `st_size` is larger than `MAX_TICKET_BYTES`, and none otherwise; the warning names the largest section by the tie rule above.
+- [x] Regression tests: `tests/test_check_ticket_size.py::TestTicketSizeWarnings::test_limits` and `tests/test_check.py` pass.
 
 ## Plan
 
@@ -32,6 +32,12 @@ Add a property test covering file size, status, UTF-8 section sizes and ties; ve
 ### 2026-12-02T16:41:20Z zesty-yellow-vole
 
 The new property test failed before the implementation: a 20000-byte UTF-8 Notes section in a to-plan ticket produced no file-size warning. It passes with the change; make check passed.
+
+### 2026-12-02T16:47:26Z youthful-lilac-crane
+
+Reviewed: Implementation matches the specified size, status and section rules.
+1: pass - With PYTHONPATH=src, pytest test_file_size_warning passed; applying the test alone to the merge base failed with 0 warnings instead of 1 for the explicit todo example.
+2: pass - With PYTHONPATH=src, pytest test_limits and tests/test_check.py passed (18 tests including criterion 1, 8 subtests).
 
 ## Summary
 
@@ -57,3 +63,5 @@ Added the 20000-byte planning-ticket warning, reporting the largest UTF-8 sectio
 - 2026-12-02T16:38:14Z zesty-yellow-vole: wrote the plan
 - 2026-12-02T16:41:20Z zesty-yellow-vole: changed notes, summary
 - 2026-12-02T16:43:34Z zesty-yellow-vole doing → review
+- 2026-12-02T16:47:26Z youthful-lilac-crane: changed notes; ticked acceptance criteria
+- 2026-12-02T16:47:26Z youthful-lilac-crane review → done
