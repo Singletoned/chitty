@@ -40,6 +40,10 @@ Separate blocker calculation from skip and dependency markers, render independen
 
 Before the fix, the updated terminal fixtures and the new piped-output test all failed: the owned blocker lacked its blocker marker and blocking field. They pass after the change.
 
+## Summary
+
+Terminal lists show a separate blocker column, and piped lists add a blocking field independently of skip markers. Updated documentation and regression coverage; make check passes.
+
 ## History
 
 - 2026-12-01T21:52:17Z plan-loop → cold-read
@@ -59,3 +63,4 @@ Before the fix, the updated terminal fixtures and the new piped-output test all 
 - 2026-12-02T03:30:33Z able-indigo-gannet todo → doing
 - 2026-12-02T03:32:57Z able-indigo-gannet: wrote the plan
 - 2026-12-02T03:34:05Z able-indigo-gannet: changed notes
+- 2026-12-02T03:36:24Z able-indigo-gannet: changed summary
