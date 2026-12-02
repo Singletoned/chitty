@@ -1,10 +1,9 @@
 ---
 title: Test interruption output in reporter context
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
   - test
-owner: plan-loop
 created: 2026-11-13
 ---
 
@@ -38,3 +37,5 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 - 2026-12-01T23:12:55Z plan-loop planning → cold-read
 - 2026-12-01T23:13:31Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T23:13:31Z plan-loop cold-read → to-approve
+- 2026-12-02T11:08:21Z human: changed owner
+- 2026-12-02T11:08:21Z human to-approve → todo
