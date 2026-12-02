@@ -1,6 +1,6 @@
 ---
 title: Triage new errors in `chitty run` before choosing a ticket
-status: review
+status: done
 labels:
   - plan-next
   - epic:TASK-10153
@@ -29,9 +29,9 @@ No property test: the step runs external commands and has no pure core. Add the 
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_run_triage.py::TestRunTriage::test_source_output_starts_one_triage_session_before_selection`: the source prints errors. The fake agent records one `triage` call in the main checkout. Its prompt starts with the `triage` guide and ends with the source output, and it gets `--model <triage_model>`. The fake adds a `todo` ticket labelled `bug`, and `chitty run` then starts a `work` session for that ticket.
-- [ ] `tests/test_run_triage.py::TestRunTriage::test_failing_source_or_triage_session_stops_the_run`: in one subtest the source exits 3; in the other it prints one line and the agent exits 4 in `triage` mode. Each makes `chitty run` exit non-zero with an error naming `error_source` or `agent_command` and that status. `error_reporter` gets `phase` `triage`, and no ticket is claimed.
-- [ ] Regression tests: `tests/test_run_triage.py::TestRunTriage::test_blank_source_output_starts_no_triage_session` and `test_triage_skipped_when_lock_held_or_ticket_named`. In the first, whitespace-only output starts no `triage` session. In the second, one subtest holds `triage_lock` and another passes `--ticket`: the source does not run. In every case the `work` session still runs.
+- [x] `tests/test_run_triage.py::TestRunTriage::test_source_output_starts_one_triage_session_before_selection`: the source prints errors. The fake agent records one `triage` call in the main checkout. Its prompt starts with the `triage` guide and ends with the source output, and it gets `--model <triage_model>`. The fake adds a `todo` ticket labelled `bug`, and `chitty run` then starts a `work` session for that ticket.
+- [x] `tests/test_run_triage.py::TestRunTriage::test_failing_source_or_triage_session_stops_the_run`: in one subtest the source exits 3; in the other it prints one line and the agent exits 4 in `triage` mode. Each makes `chitty run` exit non-zero with an error naming `error_source` or `agent_command` and that status. `error_reporter` gets `phase` `triage`, and no ticket is claimed.
+- [x] Regression tests: `tests/test_run_triage.py::TestRunTriage::test_blank_source_output_starts_no_triage_session` and `test_triage_skipped_when_lock_held_or_ticket_named`. In the first, whitespace-only output starts no `triage` session. In the second, one subtest holds `triage_lock` and another passes `--ticket`: the source does not run. In every case the `work` session still runs.
 
 ## Plan
 
@@ -42,6 +42,13 @@ Add a nonblocking shared triage lock and run the configured source and triage ag
 ### 2026-12-02T12:12:08Z upbeat-coral-vole
 
 The success and both failure subtests fail against the original runner because it never invokes triage; all pass with the change. make check passed.
+
+### 2026-12-02T12:20:25Z honest-yellow-jay
+
+Reviewed: make check passed (1570 tests); inspected the complete diff.
+1: pass - success test passes; at merge base with branch test and lock helper, pytest reports no next ticket for --mode work.
+2: pass - failure test passes; at merge base both source and agent subtests report exit 3 instead of 1, no next ticket.
+3: pass - both regression tests pass in make check.
 
 ## Summary
 
@@ -76,3 +83,5 @@ Added nonblocking error triage before landing and ticket selection, with shared 
 - 2026-12-02T12:07:19Z upbeat-coral-vole: wrote the plan
 - 2026-12-02T12:12:08Z upbeat-coral-vole: changed notes, summary
 - 2026-12-02T12:14:18Z upbeat-coral-vole doing → review
+- 2026-12-02T12:20:25Z honest-yellow-jay: changed notes; ticked acceptance criteria
+- 2026-12-02T12:20:25Z honest-yellow-jay review → done
