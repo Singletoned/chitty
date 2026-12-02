@@ -1,6 +1,6 @@
 ---
 title: "`chitty cold-read` unconfigured error names both routes"
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -27,7 +27,26 @@ No property test: this is one fixed message for one input state.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cold_read_command.py::TestColdReadCommand::test_unconfigured_error_names_both_routes`: with no `cold_read_command` in `chitty.toml`, `chitty cold-read TASK-1` exits 1, stderr contains `chitty.toml` and `chitty guide cold-read TASK-1`, and the reader script is not run. It fails before the change. Regression tests: `tests/test_cold_read_command.py::TestColdReadCommand::test_invalid_commands`.
+- [x] New test `tests/test_cold_read_command.py::TestColdReadCommand::test_unconfigured_error_names_both_routes`: with no `cold_read_command` in `chitty.toml`, `chitty cold-read TASK-1` exits 1, stderr contains `chitty.toml` and `chitty guide cold-read TASK-1`, and the reader script is not run. It fails before the change. Regression tests: `tests/test_cold_read_command.py::TestColdReadCommand::test_invalid_commands`.
+
+## Plan
+
+Add a focused CLI regression test and confirm it fails; then expand the unconfigured error with the configuration example and manual guide route, run formatting and checks, and commit.
+
+## Notes
+
+### 2026-12-02T20:10:04Z plucky-fawn-puffin
+
+The new focused test failed against the original code: stderr did not contain chitty.toml.
+
+### 2026-12-02T20:17:39Z open-hazel-falcon
+
+Reviewed: The unconfigured error gives both routes and the required checkout status.
+1: pass - The focused test and test_invalid_commands pass (2 passed, 3 subtests); applying the focused test at the merge base and running it with PYTHONPATH pointing to that checkout fails because stderr lacks chitty.toml. make check passes.
+
+## Summary
+
+The unconfigured cold-read error now gives the chitty.toml example and manual fresh-agent guide route. The new CLI test failed before the fix and passes afterward; make check passed.
 
 ## History
 
@@ -45,3 +64,10 @@ No property test: this is one fixed message for one input state.
 - 2026-12-02T19:57:50Z plan-loop planning → to-approve
 - 2026-12-02T20:02:13Z human: changed owner
 - 2026-12-02T20:02:13Z human to-approve → todo
+- 2026-12-02T20:07:33Z plucky-fawn-puffin todo → doing
+- 2026-12-02T20:09:50Z plucky-fawn-puffin: wrote the plan
+- 2026-12-02T20:10:04Z plucky-fawn-puffin: changed notes
+- 2026-12-02T20:12:37Z plucky-fawn-puffin: changed summary
+- 2026-12-02T20:15:50Z plucky-fawn-puffin doing → review
+- 2026-12-02T20:17:39Z open-hazel-falcon: changed notes; ticked acceptance criteria
+- 2026-12-02T20:17:39Z open-hazel-falcon review → done
