@@ -1,6 +1,6 @@
 ---
 title: Test interruption output in reporter context
-status: todo
+status: doing
 labels:
   - epic:TASK-10153
   - test
@@ -39,3 +39,4 @@ Out of scope: changing `src/chitty/run.py`; interruptions during setup, check or
 - 2026-12-01T23:13:31Z plan-loop cold-read → to-approve
 - 2026-12-02T11:08:21Z human: changed owner
 - 2026-12-02T11:08:21Z human to-approve → todo
+- 2026-12-02T12:40:06Z eager-zinc-toad todo → doing
