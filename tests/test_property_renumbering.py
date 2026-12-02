@@ -298,7 +298,15 @@ def rewrite_cases(draw):
         mapping[targets[0]] = targets[1]
     elif draw(st.booleans()):
         mapping[IDS[1]] = targets[1]
-    return parse(text), mapping
+    task = parse(text)
+    labels = [f"epic:{IDS[0]}"] + draw(
+        st.lists(
+            st.sampled_from([f"epic:{IDS[1]}", "epic:OTHER-999", "epic:other", "epic:task-1"]),
+            max_size=4,
+            unique=True,
+        )
+    )
+    return task.with_field("labels", task.frontmatter.labels + labels), mapping
 
 
 def section_bytes(task, name):
@@ -318,6 +326,10 @@ def property_fields(rewrite, task, mapping):
     assert result.frontmatter.title == replace_ids(task.frontmatter.title, mapping)
     assert result.frontmatter.depends_on == [
         replace_ids(d, mapping) for d in task.frontmatter.depends_on
+    ]
+    replacements = {f"epic:{old}": f"epic:{new}" for old, new in mapping.items()}
+    assert result.frontmatter.labels == [
+        replacements.get(label, label) for label in task.frontmatter.labels
     ]
     for name in SECTION_ORDER:
         if name in ("History", "Acceptance Criteria"):
@@ -351,7 +363,18 @@ def property_preserved(rewrite, task, mapping):
     assert section_bytes(result, "History") == section_bytes(task, "History")
     before = task.render().split("---\n", 2)[1]
     after = result.render().split("---\n", 2)[1]
-    for field in ("labels", "owner", "moved_from", "priority", "status", "created", "provisional"):
+    mapped_labels = {f"epic:{old}" for old in mapping}
+    assert [label for label in task.frontmatter.labels if label not in mapped_labels] == [
+        label
+        for before_label, label in zip(
+            task.frontmatter.labels, result.frontmatter.labels, strict=True
+        )
+        if before_label not in mapped_labels
+    ]
+    fields = ["owner", "moved_from", "priority", "status", "created", "provisional"]
+    if mapped_labels.isdisjoint(task.frontmatter.labels):
+        fields.append("labels")
+    for field in fields:
         pattern = rf"(?m)^{field}:[^\n]*(?:\n[ \t]+[^\n]*)*(?:\n|$)"
         assert re.findall(pattern, before) == re.findall(pattern, after)
 
