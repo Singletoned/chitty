@@ -176,8 +176,9 @@ On a pass, under the landing lock:
 - The main checkout must be on `main_branch` and clean.
 - Refused: uncommitted files in the worktree, a changed Chitty config, or a
   changed managed block in `AGENTS.md`, before or after merging.
-- Rebase the branch onto `main_branch`, run `setup` and `check`, fast-forward
-  `main_branch`, then remove the worktree and branch. If fast-forward loses a
+- Rebase the branch onto `main_branch`, add task trailers and squash two or more
+  bookkeeping commits into one, then run `setup` and `check`, fast-forward
+  `main_branch`, and remove the worktree and branch. If fast-forward loses a
   race and the new commits touch only valid context ticket directories (whether
   configured or not),
   Chitty rebases and retries without rerunning the check, assuming checks do not
