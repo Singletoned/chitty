@@ -179,3 +179,35 @@ class RepoTestCase(unittest.TestCase):
         patcher = mock.patch.dict(os.environ, environ, clear=True)
         patcher.start()
         self.addCleanup(patcher.stop)
+
+
+@dataclass
+class CrossBranch:
+    root: Path
+    path: Path
+    commit_seconds: int = 0
+
+    def git(self, *args: str, cwd: Path | None = None) -> None:
+        subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True)
+
+    def commit(self, message: str, cwd: Path | None = None) -> None:
+        self.commit_seconds += 1
+        environment = {
+            **os.environ,
+            "GIT_AUTHOR_DATE": f"2026-10-23T00:00:{self.commit_seconds:02}+00:00",
+            "GIT_COMMITTER_DATE": f"2026-10-23T00:00:{self.commit_seconds:02}+00:00",
+        }
+        self.git("add", "--all", cwd=cwd)
+        subprocess.run(
+            ["git", "commit", "--quiet", "-m", message],
+            cwd=cwd or self.root,
+            check=True,
+            capture_output=True,
+            env=environment,
+        )
+
+    def claim_on_worker(self, worktree: Path | None = None) -> None:
+        root = worktree or self.root
+        path = root / "chitty/tasks/TASK-1--task.md"
+        path.write_text(path.read_text().replace("status: todo", "status: doing"))
+        self.commit("claim task", cwd=worktree)
