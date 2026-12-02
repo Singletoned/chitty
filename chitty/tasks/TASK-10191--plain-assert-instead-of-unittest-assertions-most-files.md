@@ -1,9 +1,10 @@
 ---
 title: Plain `assert` instead of `unittest` assertions, most files
-status: to-plan
+status: planning
 labels:
   - epic:pytest-style
 priority: first
+owner: plan-loop
 depends_on:
   - TASK-10193
 created: 2026-12-02
@@ -50,3 +51,5 @@ This ticket is too large for one independently reviewable session: the scoped se
 - 2026-12-02T14:12:50Z witty-russet-badger todo → doing
 - 2026-12-02T14:15:31Z witty-russet-badger: changed owner, notes
 - 2026-12-02T14:15:31Z witty-russet-badger doing → to-plan
+- 2026-12-02T14:15:42Z plan-loop: changed owner
+- 2026-12-02T14:15:42Z plan-loop to-plan → planning
