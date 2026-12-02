@@ -25,7 +25,7 @@ This is a new guide read only by triage sessions, so no other guide gets longer.
 
 ## Plan
 
-Add a concise triage role guide and register it as runner-only; verify guide serving and workflow restrictions with the existing role tests, then run the project checks.
+Shorten the triage guide as requested in review, preserving every instruction; run formatting and project checks, then return it for review.
 
 ## Notes
 
@@ -61,3 +61,4 @@ Added a concise runner-only triage guide and registered the role. Existing workf
 - 2026-12-02T02:18:14Z nimble-quartz-crane doing → review
 - 2026-12-02T02:23:46Z intrepid-ebony-lapwing: changed notes
 - 2026-12-02T02:23:46Z intrepid-ebony-lapwing review → doing
+- 2026-12-02T02:27:02Z brisk-yellow-badger: wrote the plan
