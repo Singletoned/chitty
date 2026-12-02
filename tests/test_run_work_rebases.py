@@ -150,11 +150,11 @@ class TestConflictAgent(ReviewMergeTestCase):
         if dirty:
             self.git("worktree", "add", ".worktrees/task-1", "task-1")
             (self.worktree / "uncommitted.txt").write_text("dirty\n")
-        self.run_cli(
+        return self.run_cli(
             "run",
             "--errors" if status == "error" else "--mode",
             *([] if status == "error" else ["work"]),
-            exit_code=1,
+            exit_code=0 if status == "error" else 1,
         )
 
     def assert_stopped(self):
@@ -192,7 +192,8 @@ class TestConflictAgent(ReviewMergeTestCase):
         self.ticket_conflict("todo")
 
     def test_conflict_error_starts_agent_with_rebase(self):
-        self.conflict("error")
+        result = self.conflict("error")
+        self.assertEqual(result.stdout, "TASK-1: error → blocked\n")
         self.assert_stopped()
 
     def test_dirty_conflict_aborts_rebase(self):

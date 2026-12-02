@@ -2080,8 +2080,15 @@ class TestNext(CliTestCase):
             self.assertEqual(self.git("rev-list", "--count", f"{main_head}..main").strip(), "0")
             self.assertEqual(self.git("status", "--porcelain"), main_status)
             self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "3")
-            invalid = self.run_cli("run", "--errors", exit_code=1)
-            self.assertIn("repair agent left TASK-1 in invalid status error", invalid.stderr)
+            invalid = self.run_cli("run", "--errors")
+            self.assertEqual(invalid.stdout, "TASK-1: error → blocked\n")
+            subprocess.run(
+                [str(Path(sys.executable).parent / "chitty"), "edit", "TASK-1", "-s", "error"],
+                cwd=worktree,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             os.environ["PI_EXIT"] = "3"
             failed = self.run_cli("run", "--errors")
             self.assertEqual(failed.stdout, "TASK-1: error → error\n")

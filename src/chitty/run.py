@@ -168,10 +168,6 @@ class AgentStartFailed(ChittyError):
     """An agent failed without committing work."""
 
 
-class RepairError(ChittyError):
-    """A repair agent finished without reaching an accepted final status."""
-
-
 @dataclass(frozen=True)
 class RunResult:
     action: NextAction
@@ -828,8 +824,9 @@ def _run_ticket_with_log(
                         land(Repo(worktree, main_repo.config))
             except ChittyError as error:
                 print(f"not landed {action.id}: {error}", file=sys.stderr)
+        repair_failure = None
         if repairing and new_status not in {"review", "blocked"}:
-            raise RepairError(
+            repair_failure = (
                 f"repair agent left {action.id} in invalid status {new_status}; "
                 "expected review or blocked"
             )
@@ -843,10 +840,21 @@ def _run_ticket_with_log(
                     for context in main_repo.contexts()
                 )
                 if not has_work_beyond_tickets(changed, ticket_directories):
-                    raise RepairError(
+                    repair_failure = (
                         f"repair agent returned {action.id} to review with no change beyond "
                         "its ticket files"
                     )
+            if repair_failure:
+                agent_head = run_git(worktree, "rev-parse", "HEAD").strip()
+                note = (f"{repair_failure}\n\nWorktree: `{worktree}`\n"
+                        f"Branch HEAD: `{agent_head}`\nRun log: `{run_log_path}`")
+                Repo(worktree, main_repo.config).edit(
+                    action.id,
+                    Edit(status="blocked", note=note, skip_verdicts=True, skip_current_version=True),
+                )
+                report_error(main_repo, repair_failure, context)
+                new_status = "blocked"
+                return RunResult(action, old_status, new_status)
             if new_status == "blocked":
                 # Keep the repair outcome on its ticket branch; the agent's note
                 # remains first, followed by the runner's handoff context.
@@ -870,7 +878,7 @@ def _run_ticket_with_log(
             )
     except RunInterrupted:
         raise
-    except (RepairError, AgentStartFailed):
+    except AgentStartFailed:
         raise
     except LandingCheckFailed as error:
         old = branch_repo.find(action.id).task.frontmatter.status

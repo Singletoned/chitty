@@ -83,8 +83,9 @@
   command or forwarded arguments already give `--model`. Chitty has no
   `--model` option of its own.
 - Success means the ticket's committed status changed. An error repair must
-  finish in `review`, `blocked`, or `error`; the repair prompt explains these
-  outcomes.
+  finish in `review` with committed work outside ticket directories, or `blocked`.
+  Otherwise the runner blocks it on its branch, records the error, worktree,
+  branch HEAD and run log, and continues the loop.
 - Exit 0 with the status unchanged, and the command has `{prompt}`: run again
   with the continuation prompt and `-c` appended, up to `MAX_CONTINUATIONS`
   (5) times, then fail with `still <status> after N continuations with no new
