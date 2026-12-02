@@ -1,6 +1,6 @@
 ---
 title: Show 🚧 beside other list markers
-status: review
+status: done
 labels:
   - epic:TASK-70
 depends_on:
@@ -26,9 +26,9 @@ No property test: this moves an existing pure function, already covered by `test
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_list_blockers.py::TestListBlockers::test_blockers_are_visible_across_list_filters` expects the blocker cell: for example `TASK-6  🔨 doing  👤  🚧  Owned six`, `TASK-1  📝 plnng      🚧  Blocker one`, and `TASK-5  📝 plnng          No dependent five`. In `tests/test_cli.py::TestAddShowList::test_list_shows_status_glyphs_and_skip_reasons`, every row gains the blank blocker cell and `TASK-1`'s `🚧` moves into it
-- [ ] Regression test: new `tests/test_list_blockers.py::TestListBlockers::test_no_blocker_cell_without_blockers`: with two `todo` tickets and no dependencies, `chitty list` rows have no blocker cell
-- [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_plain_output_shows_blocking_field`: with the same fixture, piped `chitty list --all` has a line equal to `TASK-6 Owned six | agent | blocking` and one equal to `TASK-1 Blocker one | blocking`
+- [x] `tests/test_list_blockers.py::TestListBlockers::test_blockers_are_visible_across_list_filters` expects the blocker cell: for example `TASK-6  🔨 doing  👤  🚧  Owned six`, `TASK-1  📝 plnng      🚧  Blocker one`, and `TASK-5  📝 plnng          No dependent five`. In `tests/test_cli.py::TestAddShowList::test_list_shows_status_glyphs_and_skip_reasons`, every row gains the blank blocker cell and `TASK-1`'s `🚧` moves into it
+- [x] Regression test: new `tests/test_list_blockers.py::TestListBlockers::test_no_blocker_cell_without_blockers`: with two `todo` tickets and no dependencies, `chitty list` rows have no blocker cell
+- [x] New test `tests/test_list_blockers.py::TestListBlockers::test_plain_output_shows_blocking_field`: with the same fixture, piped `chitty list --all` has a line equal to `TASK-6 Owned six | agent | blocking` and one equal to `TASK-1 Blocker one | blocking`
 
 ## Plan
 
@@ -39,6 +39,13 @@ Separate blocker calculation from skip and dependency markers, render independen
 ### 2026-12-02T03:34:05Z able-indigo-gannet
 
 Before the fix, the updated terminal fixtures and the new piped-output test all failed: the owned blocker lacked its blocker marker and blocking field. They pass after the change.
+
+### 2026-12-02T03:44:00Z sunny-bronze-marten
+
+Reviewed: Independent blocker output and documentation match the ticket; make check passed (1565 tests).
+1: pass - Updated terminal fixture tests pass in make check; applying them to merge-base cf2fbffc0 fails both list-filter and status-glyph assertions on missing blocker cells.
+2: pass - Regression test test_no_blocker_cell_without_blockers passes in make check.
+3: pass - test_plain_output_shows_blocking_field passes in make check; at merge-base it fails because TASK-6 Owned six | agent lacks | blocking.
 
 ## Summary
 
@@ -65,3 +72,5 @@ Terminal lists show a separate blocker column, and piped lists add a blocking fi
 - 2026-12-02T03:34:05Z able-indigo-gannet: changed notes
 - 2026-12-02T03:36:24Z able-indigo-gannet: changed summary
 - 2026-12-02T03:38:28Z able-indigo-gannet doing → review
+- 2026-12-02T03:44:00Z sunny-bronze-marten: changed notes; ticked acceptance criteria
+- 2026-12-02T03:44:00Z sunny-bronze-marten review → done
