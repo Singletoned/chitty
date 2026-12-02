@@ -1,9 +1,8 @@
 ---
 title: Warn on large ticket files in `chitty check`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10150
-owner: plan-loop
 created: 2026-11-21
 ---
 
@@ -38,3 +37,5 @@ Out of scope: warnings for `doing`, `review` or done tickets; trimming or rewrit
 - 2026-12-02T00:15:17Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T00:15:17Z plan-loop cold-read → planning
 - 2026-12-02T00:15:19Z plan-loop planning → to-approve
+- 2026-12-02T11:40:14Z human: changed owner
+- 2026-12-02T11:40:14Z human to-approve → todo
