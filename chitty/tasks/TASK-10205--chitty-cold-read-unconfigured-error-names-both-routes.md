@@ -1,0 +1,46 @@
+---
+title: "`chitty cold-read` unconfigured error names both routes"
+status: to-approve
+labels:
+  - bug
+owner: plan-loop
+created: 2026-12-02
+---
+
+## Description
+
+When `cold_read_command` is not set, `chitty cold-read <ID>` fails with only `Error: cold_read_command is not configured`. A planner in another repository ran seven of these in parallel and all failed the same way, with no hint of what to do next. The plan guide (`src/chitty/roles/plan.md`) already names both routes, but an agent that tries the command first should not need to go back to it.
+
+Change the error raised in `cold_read` in `src/chitty/run.py` so it also says:
+
+- how to set it up: add `cold_read_command` to `chitty.toml`, with an example such as `cold_read_command = "pi -p {prompt}"` (the example used in `docs/plan/config.md`);
+- the manual route: give the output of `chitty guide cold-read <ID>` (the ID as the user typed it) to a fresh cheap-model agent. That command needs the ticket in `cold-read` in this checkout, so the message says so.
+
+Keep it to one `ChittyError` of a few short lines. The other `cold_read_command` errors (invalid quoting, missing `{prompt}`) stay as they are.
+
+The config check runs before the status check (which lives in `guide()` in `src/chitty/store.py`), so the new test needs no particular ticket status.
+
+Out of scope: making `chitty guide plan` change its text depending on whether `cold_read_command` is set. The guide already gives both routes with the condition.
+
+Files: `src/chitty/run.py` (`cold_read`), `tests/test_cold_read_command.py`.
+
+No property test: this is one fixed message for one input state.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_cold_read_command.py::TestColdReadCommand::test_unconfigured_error_names_both_routes`: with no `cold_read_command` in `chitty.toml`, `chitty cold-read TASK-1` exits 1, stderr contains `chitty.toml` and `chitty guide cold-read TASK-1`, and the reader script is not run. It fails before the change. Regression tests: `tests/test_cold_read_command.py::TestColdReadCommand::test_invalid_commands`.
+
+## History
+
+- 2026-12-02T15:48:12Z kind-ebony-gannet → backlog
+- 2026-12-02T15:48:12Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:14Z kind-ebony-gannet: changed labels
+- 2026-12-02T16:06:19Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T19:56:39Z plan-loop: changed owner
+- 2026-12-02T19:56:39Z plan-loop to-plan → planning
+- 2026-12-02T19:57:04Z plan-loop: changed title, description
+- 2026-12-02T19:57:04Z plan-loop planning → cold-read
+- 2026-12-02T19:57:13Z plan-loop: replaced notes; changed acceptance criteria
+- 2026-12-02T19:57:47Z plan-loop: changed description
+- 2026-12-02T19:57:47Z plan-loop cold-read → planning
+- 2026-12-02T19:57:50Z plan-loop planning → to-approve
