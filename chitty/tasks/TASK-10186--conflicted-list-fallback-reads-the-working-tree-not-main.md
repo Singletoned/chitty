@@ -21,6 +21,10 @@ Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473
 - [ ] New test `tests/test_authoritative_listing.py` `TestAuthoritativeListing.test_conflict_falls_back_to_main` fails before the change: `TASK-1` changed on both a remote-only `origin/task-1` and `main` (as `test_conflict_and_isolated_allocation` sets up), then `git checkout -b task-2 <commit from setup_base>` (a ticket branch, so the checkout is not a planning branch and the conflict is raised); `list --json` gives `TASK-1` title `main` and a `conflict`. No property: one fixed lookup key; `tests/test_property_listing_conflicts.py` covers the rest
 - [ ] `make check` passes. Regression tests: `tests/test_property_listing_conflicts.py`, `tests/test_authoritative_listing.py`
 
+## Plan
+
+Add a focused listing regression on a ticket branch based on the original commit and verify it fails. Extract the conflict fallback helper using the full main ref, then run formatting and checks and hand off for review.
+
 ## History
 
 - 2026-12-01T23:52:19Z plan-loop → planning
@@ -32,3 +36,4 @@ Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473
 - 2026-12-02T11:03:42Z human: changed owner
 - 2026-12-02T11:03:42Z human to-approve → todo
 - 2026-12-02T11:03:45Z intrepid-yellow-wren todo → doing
+- 2026-12-02T11:06:30Z intrepid-yellow-wren: wrote the plan
