@@ -26,6 +26,10 @@ Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping
 - [ ] New test `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits` passes, and fails without the new call. Regression tests: `tests/test_landing.py`, `tests/test_landing_retry.py` and `tests/test_review_merge.py` pass
 - [ ] `make check` passes
 
+## Plan
+
+Add the specified real-Git landing test and confirm it fails before the change. Build ticket directories once and invoke the existing bookkeeping squash after adding trailers on each landing attempt. Run the requested regression tests and make check, then commit and hand off.
+
 ## History
 
 - 2026-11-22T10:10:57Z friendly-jade-stoat → todo
@@ -47,3 +51,4 @@ Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping
 - 2026-12-02T15:12:16Z human: changed owner
 - 2026-12-02T15:12:16Z human to-approve → todo
 - 2026-12-02T19:50:34Z lively-ebony-dormouse todo → doing
+- 2026-12-02T19:52:51Z lively-ebony-dormouse: wrote the plan
