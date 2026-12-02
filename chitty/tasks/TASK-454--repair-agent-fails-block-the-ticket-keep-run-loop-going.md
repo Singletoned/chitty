@@ -22,6 +22,10 @@ Out of scope: why the agent could not set the status (TASK-492), the repair prom
 - [ ] `tests/test_next.py::TestNext::test_run_cases` passes after updating its `invalid = self.run_cli("run", "--errors", exit_code=1)` step to expect exit 0 and stdout `TASK-1: error → blocked`; the test then runs `chitty edit TASK-1 -s error` inside `.worktrees/task-1` (committing on `task-1`) so the later `PI_EXIT` steps run as before.
 - [ ] `make check` passes.
 
+## Plan
+
+Update repair failure tests first and confirm they fail; block invalid repair outcomes on the ticket branch with diagnostic context, report the error, then run formatting and checks.
+
 ## History
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
@@ -48,3 +52,4 @@ Out of scope: why the agent could not set the status (TASK-492), the repair prom
 - 2026-12-02T11:20:16Z human: changed owner
 - 2026-12-02T11:20:16Z human to-approve → todo
 - 2026-12-02T13:33:24Z eager-ochre-newt todo → doing
+- 2026-12-02T13:35:48Z eager-ochre-newt: wrote the plan
