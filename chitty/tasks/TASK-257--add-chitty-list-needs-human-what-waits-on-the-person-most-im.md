@@ -1,6 +1,6 @@
 ---
 title: "Add `chitty list --needs-human`: what waits on the person, most important first"
-status: review
+status: doing
 labels:
   - plan-next
   - epic:TASK-10153
@@ -28,7 +28,7 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 
 - [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_lists_exactly_tickets_needing_a_person`: property test with Hypothesis. It generates tickets in contexts `tasks` and `human`, with any status from `STATUSES`, owner unset, `human`, `untestable` or another name, and optional `bug` label and priority. `chitty list --needs-human --json` lists exactly the tickets for which `needs_human` is true, each once, and the key (index in `NEEDS_HUMAN_ORDER`, not `bug`, priority rank) never decreases down the list.
 - [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_needs_human_rule`: `needs_human` is true for `error`, `blocked` and `to-approve` in any context with any owner; true for `todo` in context `human`, `planning` owned by `human`, and `todo` owned by `untestable`; false for `todo` and `planning` in `tasks` owned by `plan-loop`, `review` with no owner, and `done` or `backlog` in context `human`.
-- [x] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
+- [ ] `tests/test_list_needs_human.py::TestListNeedsHuman::test_rejects_status_and_all`: `chitty list --needs-human -s todo` and `chitty list --needs-human --all` exit with status 2 and an error naming `--needs-human`.
 
 ## Plan
 
@@ -39,6 +39,13 @@ Add the selection rule and status order, exercise the CLI with property and focu
 ### 2026-12-01T23:54:03Z daring-violet-yellowhammer
 
 Before implementation the new property test failed because --needs-human did not exist, and the rule test failed against the stub; both pass with the implementation.
+
+### 2026-12-02T00:02:10Z upbeat-ebony-jay
+
+Review failed (tests): The incompatible-option test passes before the feature exists, so it does not establish the requested behavior. Assert the specific incompatibility error (and verify the test fails against the pre-change code).
+1: pass - make check passed; in a merge-base worktree with selection stubs, pytest test_lists_exactly_tickets_needing_a_person failed with No such option --needs-human.
+2: pass - make check passed; the same baseline pytest run failed test_needs_human_rule with False is not true.
+3: fail - Baseline pytest test_rejects_status_and_all passed: Click's unknown-option error already exits 2 and mentions --needs-human. Require the error to identify the conflicting options so the test fails without the change.
 
 ## Summary
 
@@ -63,3 +70,5 @@ Added list --needs-human with fixed status ordering, existing filters and usage 
 - 2026-12-01T23:50:21Z daring-violet-yellowhammer: wrote the plan
 - 2026-12-01T23:54:03Z daring-violet-yellowhammer: changed notes, summary; ticked acceptance criteria
 - 2026-12-01T23:56:10Z daring-violet-yellowhammer doing → review
+- 2026-12-02T00:02:10Z upbeat-ebony-jay: changed acceptance criteria, notes
+- 2026-12-02T00:02:10Z upbeat-ebony-jay review → doing
