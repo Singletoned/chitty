@@ -1,6 +1,6 @@
 ---
 title: "Show a conflicted ticket: `chitty show` prints the conflict and each side's change"
-status: review
+status: done
 labels:
   - epic:TASK-376
 depends_on:
@@ -41,6 +41,14 @@ Expose structured source-conflict refs and hints, use the existing list fallback
 
 Failing-first: test_diverged_text and test_changed_both_json_and_mcp both failed before the fix because show exited 1; the write refusal regression passed.
 
+### 2026-12-02T14:37:05Z daring-ebony-urchin
+
+Reviewed: conflict display and write isolation verified.
+1: pass - `make check` passes; `test_diverged_text` on merge-base with the new test fails with exit 1 and diverged refs, while the write refusal regression passes.
+2: pass - `make check` passes; `test_changed_both_json_and_mcp` on merge-base with the new test fails with exit 1 and changed on both.
+3: pass - `make check` passes; `test_show_matches_list` on merge-base with the new test fails for `states=['remote']` with exit 1.
+4: pass - `make check` reports 1587 passed and 873 subtests passed; the authoritative-children diff changes only the conflict case.
+
 ## Summary
 
 Show now displays the list fallback and per-ref ticket diffs for source conflicts in text, JSON and MCP. Writes still refuse conflicts; unrelated histories fail clearly. Added example, property and no-common-history coverage. make check passed.
@@ -66,3 +74,5 @@ Show now displays the list fallback and per-ref ticket diffs for source conflict
 - 2026-12-02T14:23:13Z honest-zinc-stoat: changed notes
 - 2026-12-02T14:25:47Z honest-zinc-stoat: changed summary; ticked acceptance criteria
 - 2026-12-02T14:28:31Z honest-zinc-stoat doing → review
+- 2026-12-02T14:37:05Z daring-ebony-urchin: changed notes
+- 2026-12-02T14:37:05Z daring-ebony-urchin review → done
