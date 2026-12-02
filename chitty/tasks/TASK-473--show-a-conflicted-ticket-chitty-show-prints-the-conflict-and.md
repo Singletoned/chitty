@@ -35,6 +35,12 @@ Migration: in `tests/test_show_authoritative_children.py` `ShowAuthoritativeChil
 
 Expose structured source-conflict refs and hints, use the existing list fallback for show, and compute per-ref ticket diffs from the shared merge base. Surface the same details through CLI and MCP; add failing-first examples and a list/show property regression, then run formatting and checks.
 
+## Notes
+
+### 2026-12-02T14:23:13Z honest-zinc-stoat
+
+Failing-first: test_diverged_text and test_changed_both_json_and_mcp both failed before the fix because show exited 1; the write refusal regression passed.
+
 ## History
 
 - 2026-11-20T11:10:14Z lively-bronze-crane → backlog
@@ -53,3 +59,4 @@ Expose structured source-conflict refs and hints, use the existing list fallback
 - 2026-12-02T11:18:54Z human to-approve → todo
 - 2026-12-02T14:16:42Z honest-zinc-stoat todo → doing
 - 2026-12-02T14:20:44Z honest-zinc-stoat: wrote the plan
+- 2026-12-02T14:23:13Z honest-zinc-stoat: changed notes
