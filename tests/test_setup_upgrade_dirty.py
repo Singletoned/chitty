@@ -1,7 +1,7 @@
 import itertools
-import os
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -10,122 +10,130 @@ from chitty.cli import cli
 from chitty.config import CHITTY_VERSION
 from chitty.model import ChittyError
 from chitty.store import Repo
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 SETUP_FILES = ("chitty.toml", "pyproject.toml", "AGENTS.md", ".gitignore")
 EDIT = "\n# local edit\n"
 
 
-class SetupUpgradeDirtyTest(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        os.environ["CHITTY_ACTOR"] = "test-agent"
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
+@pytest.fixture
+def root(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+    monkeypatch.chdir(repo.root)
+    return repo.root
 
-    def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout
 
-    def run_cli(self, *args):
-        result = CliRunner().invoke(cli, args, catch_exceptions=False)
-        assert result.exit_code == 0, result.output
-        return result
+def git(root: Path, *args):
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, text=True
+    ).stdout
 
-    def setup_repo(self, tracked_pyproject):
-        (self.root / "chitty.toml").unlink()
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.com")
-        if tracked_pyproject:
-            (self.root / "pyproject.toml").write_text('[project]\nname = "x"\n')
-            self.git("add", "pyproject.toml")
-            self.git("commit", "-qm", "project")
-        else:
-            self.git("commit", "--allow-empty", "-qm", "initial")
-        self.run_cli("init", "--autocommit")
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                f'chitty_version = "{CHITTY_VERSION}"', 'chitty_version = "0.0.0"'
-            )
+
+def run_cli(*args):
+    result = CliRunner().invoke(cli, args, catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    return result
+
+
+def setup_repo(root: Path, tracked_pyproject):
+    (root / "chitty.toml").unlink()
+    git(root, "init", "-q", "-b", "main")
+    git(root, "config", "user.name", "Test")
+    git(root, "config", "user.email", "test@example.com")
+    if tracked_pyproject:
+        (root / "pyproject.toml").write_text('[project]\nname = "x"\n')
+        git(root, "add", "pyproject.toml")
+        git(root, "commit", "-qm", "project")
+    else:
+        git(root, "commit", "--allow-empty", "-qm", "initial")
+    run_cli("init", "--autocommit")
+    config = root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            f'chitty_version = "{CHITTY_VERSION}"', 'chitty_version = "0.0.0"'
         )
-        self.git("add", "chitty.toml")
-        self.git("commit", "-qm", "stale setup")
+    )
+    git(root, "add", "chitty.toml")
+    git(root, "commit", "-qm", "stale setup")
 
-    def count(self):
-        return int(self.git("rev-list", "--count", "HEAD"))
 
-    def warning(self, names):
-        return (
-            "warning: repository setup files have uncommitted changes: "
-            + ", ".join(names)
-            + "; skipping repository setup upgrade until they are committed or stashed"
-        )
+def count(root: Path):
+    return int(git(root, "rev-list", "--count", "HEAD"))
 
-    def test_nonempty_subsets(self):
-        for size in range(1, len(SETUP_FILES) + 1):
-            for names in itertools.combinations(SETUP_FILES, size):
-                with self.subTest(names=names):
-                    # Each subset has a fresh repository, including its Git history.
-                    if (self.root / ".git").exists():
-                        os.chdir(self.tmp)
-                        shutil.rmtree(self.root)
-                        self.root.mkdir()
-                        os.chdir(self.root)
-                        (self.root / "chitty.toml").touch()
-                    self.setup_repo(True)
-                    for name in names:
-                        path = self.root / name
-                        path.write_text(path.read_text() + EDIT)
-                    before = self.count()
-                    result = self.run_cli("add", "T", "-d", "x")
-                    assert self.warning(names) in result.stderr
-                    assert self.count() - before == 1
-                    assert set(self.git("status", "--porcelain").splitlines()) == {
-                        f" M {name}" for name in names
-                    }
-                    for name in names:
-                        assert (self.root / name).read_text().endswith(EDIT)
 
-    def test_untracked_pyproject(self):
-        self.setup_repo(False)
-        (self.root / "pyproject.toml").write_text('[project]\nname = "x"\n')
-        before = self.count()
-        result = self.run_cli("add", "T", "-d", "x")
-        assert self.warning(("pyproject.toml",)) in result.stderr
-        assert self.count() - before == 1
-        assert self.git("status", "--porcelain") == "?? pyproject.toml\n"
+def warning(names):
+    return (
+        "warning: repository setup files have uncommitted changes: "
+        + ", ".join(names)
+        + "; skipping repository setup upgrade until they are committed or stashed"
+    )
 
-    def test_clean_setup_upgrades(self):
-        self.setup_repo(True)
-        before = self.count()
-        self.run_cli("add", "T", "-d", "x")
-        assert self.count() - before == 2
-        assert self.git("status", "--porcelain") == ""
 
-    def test_unrelated_dirty_file_does_not_block_upgrade(self):
-        self.setup_repo(True)
-        notes = self.root / "NOTES.md"
-        notes.write_text("original\n")
-        self.git("add", "NOTES.md")
-        self.git("commit", "-qm", "notes")
-        notes.write_text("changed\n")
-        before = self.count()
-        self.run_cli("add", "T", "-d", "x")
-        assert self.count() - before == 2
-        assert "NOTES.md" not in self.git("show", "--format=", "--name-only", "HEAD^")
-        assert self.git("status", "--porcelain") == " M NOTES.md\n"
+def test_nonempty_subsets(repo: RepoDirs, root: Path, monkeypatch: pytest.MonkeyPatch, subtests):
+    for size in range(1, len(SETUP_FILES) + 1):
+        for names in itertools.combinations(SETUP_FILES, size):
+            with subtests.test(names=names):
+                # Each subset has a fresh repository, including its Git history.
+                if (root / ".git").exists():
+                    monkeypatch.chdir(repo.tmp)
+                    shutil.rmtree(root)
+                    root.mkdir()
+                    monkeypatch.chdir(root)
+                    (root / "chitty.toml").touch()
+                setup_repo(root, True)
+                for name in names:
+                    path = root / name
+                    path.write_text(path.read_text() + EDIT)
+                before = count(root)
+                result = run_cli("add", "T", "-d", "x")
+                assert warning(names) in result.stderr
+                assert count(root) - before == 1
+                assert set(git(root, "status", "--porcelain").splitlines()) == {
+                    f" M {name}" for name in names
+                }
+                for name in names:
+                    assert (root / name).read_text().endswith(EDIT)
 
-    def test_refresh_setup_refuses_dirty_agents(self):
-        self.setup_repo(True)
-        agents = self.root / "AGENTS.md"
-        agents.write_text(agents.read_text() + EDIT)
-        with pytest.raises(ChittyError) as raised:
-            Repo.open(self.root).refresh_setup()
-        assert (
-            str(raised.value) == "repository setup files have uncommitted changes; "
-            "commit or stash these first: AGENTS.md"
-        )
+
+def test_untracked_pyproject(root: Path):
+    setup_repo(root, False)
+    (root / "pyproject.toml").write_text('[project]\nname = "x"\n')
+    before = count(root)
+    result = run_cli("add", "T", "-d", "x")
+    assert warning(("pyproject.toml",)) in result.stderr
+    assert count(root) - before == 1
+    assert git(root, "status", "--porcelain") == "?? pyproject.toml\n"
+
+
+def test_clean_setup_upgrades(root: Path):
+    setup_repo(root, True)
+    before = count(root)
+    run_cli("add", "T", "-d", "x")
+    assert count(root) - before == 2
+    assert git(root, "status", "--porcelain") == ""
+
+
+def test_unrelated_dirty_file_does_not_block_upgrade(root: Path):
+    setup_repo(root, True)
+    notes = root / "NOTES.md"
+    notes.write_text("original\n")
+    git(root, "add", "NOTES.md")
+    git(root, "commit", "-qm", "notes")
+    notes.write_text("changed\n")
+    before = count(root)
+    run_cli("add", "T", "-d", "x")
+    assert count(root) - before == 2
+    assert "NOTES.md" not in git(root, "show", "--format=", "--name-only", "HEAD^")
+    assert git(root, "status", "--porcelain") == " M NOTES.md\n"
+
+
+def test_refresh_setup_refuses_dirty_agents(root: Path):
+    setup_repo(root, True)
+    agents = root / "AGENTS.md"
+    agents.write_text(agents.read_text() + EDIT)
+    with pytest.raises(ChittyError) as raised:
+        Repo.open(root).refresh_setup()
+    assert (
+        str(raised.value) == "repository setup files have uncommitted changes; "
+        "commit or stash these first: AGENTS.md"
+    )

@@ -1,6 +1,6 @@
 import json
-import os
 import string
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -12,7 +12,7 @@ from chitty.cli import cli
 from chitty.ids import TaskId
 from chitty.renumbering import rewrite_task
 from tests import examples
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 BASE = "---\ntitle: Test\nstatus: todo\ncreated: 2026-01-01\n---\n\n## Description\n\nTest.\n\n"
 
@@ -53,52 +53,53 @@ def question_bodies(draw):
     return body, expected
 
 
-class TestShowQuestions(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-        self.path = self.root / "chitty/tasks/TASK-1--test.md"
-        self.path.parent.mkdir(parents=True)
+@pytest.fixture
+def ticket(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.chdir(repo.root)
+    path = repo.root / "chitty/tasks/TASK-1--test.md"
+    path.parent.mkdir(parents=True)
+    return path
 
-    def show(self, *args):
-        result = CliRunner().invoke(cli, ["show", "TASK-1", *args], catch_exceptions=False)
-        assert result.exit_code == 0, result.output
-        return result.output
 
-    def test_show_questions(self):
-        self.path.write_text(
-            BASE + "## Acceptance Criteria\n\n- [ ] Done\n\n"
-            "## Questions\n\n- [x] Which database?\n\n"
-            "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n\n"
-            "## Plan\n\nNext.\n"
-        )
-        lines = self.show().splitlines()
-        start = lines.index("## Questions")
-        assert lines[start : start + 5] == [
-            "## Questions",
-            "",
-            "1. [x] Which database?",
-            "   Postgres, because we already run it.",
-            "2. [ ] Who owns the migration?",
-        ]
-        assert not lines[start + 5].startswith(" ")
-        assert lines.index("## Acceptance Criteria") < start
-        assert start < lines.index("## Plan")
-        assert json.loads(self.show("--json"))["questions"] == [
-            {
-                "index": 1,
-                "checked": True,
-                "text": "Which database?",
-                "answer": "Postgres, because we already run it.",
-            },
-            {"index": 2, "checked": False, "text": "Who owns the migration?", "answer": None},
-        ]
+def show(*args):
+    result = CliRunner().invoke(cli, ["show", "TASK-1", *args], catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    return result.output
 
-    def test_show_without_questions(self):
-        self.path.write_text(BASE)
-        assert "## Questions" not in self.show().splitlines()
+
+def test_show_questions(ticket: Path):
+    ticket.write_text(
+        BASE + "## Acceptance Criteria\n\n- [ ] Done\n\n"
+        "## Questions\n\n- [x] Which database?\n\n"
+        "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n\n"
+        "## Plan\n\nNext.\n"
+    )
+    lines = show().splitlines()
+    start = lines.index("## Questions")
+    assert lines[start : start + 5] == [
+        "## Questions",
+        "",
+        "1. [x] Which database?",
+        "   Postgres, because we already run it.",
+        "2. [ ] Who owns the migration?",
+    ]
+    assert not lines[start + 5].startswith(" ")
+    assert lines.index("## Acceptance Criteria") < start
+    assert start < lines.index("## Plan")
+    assert json.loads(show("--json"))["questions"] == [
+        {
+            "index": 1,
+            "checked": True,
+            "text": "Which database?",
+            "answer": "Postgres, because we already run it.",
+        },
+        {"index": 2, "checked": False, "text": "Who owns the migration?", "answer": None},
+    ]
+
+
+def test_show_without_questions(ticket: Path):
+    ticket.write_text(BASE)
+    assert "## Questions" not in show().splitlines()
 
 
 def test_as_dict():
