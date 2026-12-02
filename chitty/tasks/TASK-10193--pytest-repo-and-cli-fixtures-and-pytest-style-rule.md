@@ -1,6 +1,6 @@
 ---
 title: Pytest `repo` and `cli` fixtures, and pytest style rule
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -36,6 +36,14 @@ Out of scope: converting existing tests, and removing `RepoTestCase` and `CliTes
 
 Extract the shared isolated environment, add repo and cli fixtures with focused property and CLI tests, configure Hypothesis fixture health checks, and update testing conventions. Run formatting and checks before committing and requesting review.
 
+## Notes
+
+### 2026-12-02T14:09:35Z able-umber-otter
+
+Reviewed: Complete diff inspected; `make check` passed (1582 tests).
+1: pass - `uv run pytest -q tests/test_fixtures.py::test_isolated_environ` passed. On the merge base with the new tests and fixture wiring, collection failed because `isolated_environ` did not exist; additionally changing its Git value to `wrong` caused the test to fail with `wrong != main`.
+2: pass - `uv run pytest -q tests/test_fixtures.py::test_cli_fixture` passed. On the merge base with the new tests and fixture wiring, collection failed because `isolated_environ` did not exist; additionally removing the fixture's `chdir` caused the test to fail on the working-directory assertion.
+
 ## Summary
 
 Added shared isolated environment setup, pytest repo and CLI fixtures, Hypothesis profile configuration and testing conventions. Focused fixture tests and make check pass.
@@ -59,3 +67,5 @@ Added shared isolated environment setup, pytest repo and CLI fixtures, Hypothesi
 - 2026-12-02T13:57:29Z rosy-white-lapwing: wrote the plan
 - 2026-12-02T14:01:02Z rosy-white-lapwing: changed summary; ticked acceptance criteria
 - 2026-12-02T14:03:14Z rosy-white-lapwing doing → review
+- 2026-12-02T14:09:35Z able-umber-otter: changed notes
+- 2026-12-02T14:09:35Z able-umber-otter review → done
