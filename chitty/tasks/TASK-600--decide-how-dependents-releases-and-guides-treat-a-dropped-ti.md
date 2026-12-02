@@ -1,8 +1,9 @@
 ---
 title: Decide how dependents, releases and guides treat a `dropped` ticket
-status: to-plan
+status: planning
 labels:
   - epic:TASK-70
+owner: plan-loop
 depends_on:
   - TASK-599
 created: 2026-11-22
@@ -22,3 +23,5 @@ Decided with the person, 2026-11-22: `chitty archive` must not delete tickets un
 - 2026-11-22T22:49:08Z plucky-umber-wren: changed notes
 - 2026-11-30T20:30:59Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:50Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T14:45:38Z plan-loop: changed owner
+- 2026-12-02T14:45:38Z plan-loop to-plan → planning
