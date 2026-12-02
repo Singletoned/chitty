@@ -1,6 +1,6 @@
 ---
 title: Squash bookkeeping commits when `chitty run` lands a ticket
-status: review
+status: done
 labels:
   - epic:TASK-10154
 depends_on:
@@ -23,8 +23,8 @@ Test: add `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits` passes, and fails without the new call. Regression tests: `tests/test_landing.py`, `tests/test_landing_retry.py` and `tests/test_review_merge.py` pass
-- [ ] `make check` passes
+- [x] New test `tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits` passes, and fails without the new call. Regression tests: `tests/test_landing.py`, `tests/test_landing_retry.py` and `tests/test_review_merge.py` pass
+- [x] `make check` passes
 
 ## Plan
 
@@ -35,6 +35,12 @@ Add the specified real-Git landing test and confirm it fails before the change. 
 ### 2026-12-02T19:53:14Z lively-ebony-dormouse
 
 The new landing integration test fails before the fix: main retains both chitty: edit TASK-1 commits around work instead of the expected single land commit.
+
+### 2026-12-02T20:04:29Z friendly-hazel-wren
+
+Reviewed:
+1: pass - The new landing test and all three regression files pass (57 tests); applying the test to the merge base and running pytest tests/test_landing.py::TestLanding::test_landing_squashes_bookkeeping_commits fails because the two edit commits remain instead of a land commit.
+2: pass - make check: 1486 passed, 835 subtests passed; ruff and pyright pass.
 
 ## Summary
 
@@ -65,3 +71,5 @@ Runner landing now squashes bookkeeping commits after adding task trailers, pres
 - 2026-12-02T19:53:14Z lively-ebony-dormouse: changed notes
 - 2026-12-02T19:56:50Z lively-ebony-dormouse: changed summary
 - 2026-12-02T19:58:51Z lively-ebony-dormouse doing → review
+- 2026-12-02T20:04:29Z friendly-hazel-wren: changed notes; ticked acceptance criteria
+- 2026-12-02T20:04:29Z friendly-hazel-wren review → done
