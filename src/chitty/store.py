@@ -412,7 +412,8 @@ class Repo:
 
     def review_required(self, context: Context) -> bool:
         """Whether tasks in a context must pass through review before completion."""
-        override = self.config.contexts[context.name].review
+        config = self.config.contexts.get(context.name)
+        override = config.review if config is not None else None
         return self.config.review if override is None else override
 
     def context_of(self, task_id: TaskId) -> Context:
@@ -1196,13 +1197,13 @@ class Repo:
         edit_actor = "human" if edit.human else actor()
         if refusal := claim_refusal(str(task_id), stored.task, edit_actor, releasing):
             raise ChittyError(refusal)
-        if stored.context not in self.config.contexts:
-            raise ChittyError(f"cannot write ticket in unconfigured context {stored.context!r}")
+        context_config = self.config.contexts.get(stored.context)
         previous_status = stored.task.frontmatter.status
         if (
             edit.status is not None
             and edit.status != "backlog"
-            and self.config.contexts[stored.context].random_ids
+            and context_config is not None
+            and context_config.random_ids
         ):
             raise ChittyError(
                 f"{task_id} is in a random-ID context; "
@@ -1211,7 +1212,7 @@ class Repo:
         if (
             edit.status == "done"
             and edit.status != previous_status
-            and self.review_required(self.context(stored.context))
+            and self.review_required(self.context_of(task_id))
             and previous_status != "review"
         ):
             refusal = direct_done_refusal(
@@ -1684,7 +1685,9 @@ class Repo:
         """Archive every non-archived done task in one finalization."""
         self._prepare_write()
         with self._all_or_nothing():
-            tasks = [task for context in self.contexts() for task in self.tasks(context, "active")]
+            tasks = [
+                task for context in self.discovered_contexts() for task in self.tasks(context, "active")
+            ]
             for task in tasks:
                 if task.conflict is not None:
                     raise SourceConflict(
@@ -1953,9 +1956,7 @@ class Repo:
         if stored.archived == archived:
             state = "archived" if archived else "not archived"
             raise ChittyError(f"{task_id} is already {state}")
-        if stored.context not in self.config.contexts:
-            raise ChittyError(f"cannot write ticket in unconfigured context {stored.context!r}")
-        context = self.context(stored.context)
+        context = self.context_of(task_id)
         directory = context.archive_directory if archived else context.directory
         new_path = directory / stored.path.name
         directory.mkdir(parents=True, exist_ok=True)
