@@ -1,4 +1,7 @@
+from collections import Counter
 from pathlib import Path
+
+import pytest
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
@@ -46,12 +49,12 @@ class TestProvisionalPreflight(RepoTestCase):
     def check_plan(self, files: set[Path], first: int):
         before = self.snapshot()
         mapping, writable, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(
-            [(str(old), str(new)) for old, new in mapping.items()],
-            [("TASK-AAAAAA", f"TASK-{first}"), ("TASK-BAAAAA", f"TASK-{first + 1}")],
-        )
-        self.assertCountEqual([t.path for t in writable], files)
-        self.assertEqual(self.snapshot(), before)
+        assert [(str(old), str(new)) for old, new in mapping.items()] == [
+            ("TASK-AAAAAA", f"TASK-{first}"),
+            ("TASK-BAAAAA", f"TASK-{first + 1}"),
+        ]
+        assert Counter(t.path for t in writable) == Counter(files)
+        assert self.snapshot() == before
 
     def test_base(self):
         self.check_plan(self.base(), 4)
@@ -83,7 +86,7 @@ class TestProvisionalPreflight(RepoTestCase):
         self.file("tasks", task_id, "Branch version.")
         self.commit()
         self.git("switch", "main")
-        self.assertEqual(Repo.open(self.root).find(TaskId.parse(task_id)).branch, branch)
+        assert Repo.open(self.root).find(TaskId.parse(task_id)).branch == branch
 
     def test_branch_selected_number(self):
         files = self.base()
@@ -120,18 +123,18 @@ class TestProvisionalPreflight(RepoTestCase):
         self.git("branch", "-D", "task-3")
         repo = Repo.open(self.root)
         pattern = r"TASK-3.*changed on both"
-        with self.assertRaisesRegex(ChittyError, pattern):
+        with pytest.raises(ChittyError, match=pattern):
             repo.source_of(TaskId.parse("TASK-3"))
         before = self.snapshot()
-        with self.assertRaisesRegex(ChittyError, pattern):
+        with pytest.raises(ChittyError, match=pattern):
             repo._plan_provisional_renumbering(None)
-        self.assertEqual(self.snapshot(), before)
+        assert self.snapshot() == before
 
     def test_standalone(self):
-        self.assertEqual(Repo.open(self.root)._plan_provisional_renumbering(None), ({}, (), (), ()))
+        assert Repo.open(self.root)._plan_provisional_renumbering(None) == ({}, (), (), ())
         path = self.file("tasks", "TASK-AAAAAA", provisional=True)
         before = path.read_bytes()
         mapping, writable, _, _ = Repo.open(self.root)._plan_provisional_renumbering(None)
-        self.assertEqual(mapping, {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-1")})
-        self.assertEqual([t.path for t in writable], [path])
-        self.assertEqual(path.read_bytes(), before)
+        assert mapping == {TaskId.parse("TASK-AAAAAA"): TaskId.parse("TASK-1")}
+        assert [t.path for t in writable] == [path]
+        assert path.read_bytes() == before

@@ -31,9 +31,9 @@ class TestListBlockers(CliTestCase):
                 ("Fourth", "todo", None, [2]),
             ]
         )
-        self.assertEqual(
-            self.run_cli("list", "--blockers").stdout,
-            "TASK-1 [planning] First | holds up 3: TASK-2, TASK-3, TASK-4\n",
+        assert (
+            self.run_cli("list", "--blockers").stdout
+            == "TASK-1 [planning] First | holds up 3: TASK-2, TASK-3, TASK-4\n"
         )
 
     def test_blockers_option_order_and_json(self):
@@ -47,29 +47,25 @@ class TestListBlockers(CliTestCase):
             ]
         )
         rows = self.json("list", "--blockers")
-        self.assertEqual(
-            rows,
-            [
-                {
-                    "id": "TASK-1",
-                    "status": "planning",
-                    "title": "Low",
-                    "priority": "low",
-                    "holds_up": ["TASK-2"],
-                },
-                {
-                    "id": "TASK-3",
-                    "status": "planning",
-                    "title": "Medium",
-                    "priority": "medium",
-                    "holds_up": ["TASK-4", "TASK-5"],
-                },
-            ],
-        )
-        self.assertEqual(
-            [line.split()[0] for line in self.run_cli("list", "--blockers").stdout.splitlines()],
-            ["TASK-1", "TASK-3"],
-        )
+        assert rows == [
+            {
+                "id": "TASK-1",
+                "status": "planning",
+                "title": "Low",
+                "priority": "low",
+                "holds_up": ["TASK-2"],
+            },
+            {
+                "id": "TASK-3",
+                "status": "planning",
+                "title": "Medium",
+                "priority": "medium",
+                "holds_up": ["TASK-4", "TASK-5"],
+            },
+        ]
+        assert [
+            line.split()[0] for line in self.run_cli("list", "--blockers").stdout.splitlines()
+        ] == ["TASK-1", "TASK-3"]
 
     def test_blockers_option_respects_filters(self):
         self.seed_blockers(
@@ -80,11 +76,11 @@ class TestListBlockers(CliTestCase):
                 ("Other dependent", "todo", None, [3]),
             ]
         )
-        self.assertEqual(
-            self.run_cli("list", "--blockers", "-s", "planning").stdout,
-            "TASK-1 [planning] Planning | holds up 1: TASK-2\n",
+        assert (
+            self.run_cli("list", "--blockers", "-s", "planning").stdout
+            == "TASK-1 [planning] Planning | holds up 1: TASK-2\n"
         )
-        self.assertEqual(self.json("list", "--blockers", "--search", "missing"), [])
+        assert self.json("list", "--blockers", "--search", "missing") == []
 
     def seed_list_blocker_fixture(self):
         self.git("init", "--quiet", "-b", "main")
@@ -133,26 +129,23 @@ class TestListBlockers(CliTestCase):
             "TASK-9  ⛔ blckd      🚧  Blocked nine",
             "TASK-4  ✅ done           Done four",
         ]
-        self.assertEqual(lines, expected)
+        assert lines == expected
         for args in (("list", "-s", "planning"), ("list", "--search", "Blocker one")):
-            self.assertIn("🚧", self.run_cli(*args).stdout)
+            assert "🚧" in self.run_cli(*args).stdout
         task = next(item for item in self.json("list") if item["id"] == "TASK-1")
-        self.assertIsNone(task["skipped"])
+        assert task["skipped"] is None
 
     def test_no_blocker_cell_without_blockers(self):
         self.seed_blockers([("First", "todo", None, []), ("Second", "todo", None, [])])
-        self.assertEqual(
-            self.run_cli("list").stdout.splitlines(),
-            [
-                "TASK-1  📋 todo   First",
-                "TASK-2  📋 todo   Second",
-            ],
-        )
+        assert self.run_cli("list").stdout.splitlines() == [
+            "TASK-1  📋 todo   First",
+            "TASK-2  📋 todo   Second",
+        ]
 
     def test_blocker_cell_without_marker_cell(self):
         self.seed_blockers([("First", "todo", None, []), ("Second", "todo", None, [1])])
         lines = self.run_cli("list", "--search", "First").stdout.splitlines()
-        self.assertEqual(lines, ["TASK-1  📋 todo   🚧  First"])
+        assert lines == ["TASK-1  📋 todo   🚧  First"]
 
     def test_plain_output_shows_blocking_field(self):
         from unittest.mock import patch
@@ -160,8 +153,8 @@ class TestListBlockers(CliTestCase):
         self.seed_list_blocker_fixture()
         with patch("chitty.cli._terminal_columns", return_value=None):
             lines = self.run_cli("list", "--all").stdout.splitlines()
-        self.assertIn("TASK-6 Owned six | agent | blocking", lines)
-        self.assertIn("TASK-1 Blocker one | blocking", lines)
+        assert "TASK-6 Owned six | agent | blocking" in lines
+        assert "TASK-1 Blocker one | blocking" in lines
 
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True, text=True)

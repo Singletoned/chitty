@@ -10,6 +10,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import pytest
 import yaml
 from hypothesis import given
 from hypothesis import strategies as st
@@ -126,15 +127,15 @@ class TestPlanLoopPage(PlanLoopCase):
             "TASK-3": {"title": "Third", "status": "to-approve"},
         }
         page = render_page(records, tickets, [])
-        self.assertLess(page.index('id="TASK-3"'), page.index('id="TASK-2"'))
-        self.assertLess(page.index('id="TASK-2"'), page.index('id="TASK-1"'))
+        assert page.index('id="TASK-3"') < page.index('id="TASK-2"')
+        assert page.index('id="TASK-2"') < page.index('id="TASK-1"')
         for record in records:
             task_id = record["id"]
             assert isinstance(task_id, str)
             card = page.split(f'<article id="{task_id}">', 1)[1].split("</article>", 1)[0]
             ticket = tickets[task_id]
-            self.assertIn(f"{task_id}: {ticket['title']}", card)
-            self.assertIn(f"Status: {ticket['status']}", card)
+            assert f"{task_id}: {ticket['title']}" in card
+            assert f"Status: {ticket['status']}" in card
             for label, key in (
                 ("Outcome", "outcome"),
                 ("Summary", "summary"),
@@ -143,12 +144,12 @@ class TestPlanLoopPage(PlanLoopCase):
             ):
                 value = record[key]
                 assert isinstance(value, str)
-                self.assertIn(f"<h3>{label}</h3>{markdown(value)}", card)
+                assert f"<h3>{label}</h3>{markdown(value)}" in card
             for i, question in enumerate(record["questions"], 1):
-                self.assertIn(f'<label>{markdown(question)}<textarea name="answer-{i}"', card)
-            self.assertIn(f"scripts/plan_loop.py resume {task_id}", card)
-            self.assertEqual(">Approve</button>" in card, ticket["status"] == "to-approve")
-            self.assertIn(f'action="/tickets/{task_id}/backlog"', card)
+                assert f'<label>{markdown(question)}<textarea name="answer-{i}"' in card
+            assert f"scripts/plan_loop.py resume {task_id}" in card
+            assert (">Approve</button>" in card) == (ticket["status"] == "to-approve")
+            assert f'action="/tickets/{task_id}/backlog"' in card
 
     def test_page_hides_tickets_not_waiting(self):
         records = [dict(VALID, id=f"TASK-{i}") for i in (1, 2, 3, 4)]
@@ -158,16 +159,16 @@ class TestPlanLoopPage(PlanLoopCase):
             for i, status in zip((1, 2, 3, 4), statuses)
         }
         page = render_page(records, tickets, [])
-        self.assertIn('id="TASK-1"', page)
-        self.assertIn('id="TASK-2"', page)
-        self.assertNotIn('id="TASK-3"', page)
-        self.assertNotIn('id="TASK-4"', page)
+        assert 'id="TASK-1"' in page
+        assert 'id="TASK-2"' in page
+        assert 'id="TASK-3"' not in page
+        assert 'id="TASK-4"' not in page
 
     def test_page_shows_invalid_records(self):
         page = render_page([], {}, [("HUMAN-9", "record <bad>")])
         card = page.split('<article id="HUMAN-9">', 1)[1].split("</article>", 1)[0]
-        self.assertIn("record &lt;bad&gt;", card)
-        self.assertIn("scripts/plan_loop.py resume HUMAN-9", card)
+        assert "record &lt;bad&gt;" in card
+        assert "scripts/plan_loop.py resume HUMAN-9" in card
 
     def test_record_text_is_rendered_as_markdown(self):
         question = "1. **Scope.** Keep `depends_on`?\n\n   - **A)** Drop it.\n   - **B)** Keep it."
@@ -179,11 +180,11 @@ class TestPlanLoopPage(PlanLoopCase):
             questions=[question],
         )
         page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}}, [])
-        self.assertIn("<code>chitty show</code>", page)
-        self.assertIn("<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>", page)
-        self.assertNotIn("<script>", page)
-        self.assertIn("<strong>Scope.</strong> Keep <code>depends_on</code>?", page)
-        self.assertIn("<li><strong>A)</strong> Drop it.</li>", page)
+        assert "<code>chitty show</code>" in page
+        assert "<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>" in page
+        assert "<script>" not in page
+        assert "<strong>Scope.</strong> Keep <code>depends_on</code>?" in page
+        assert "<li><strong>A)</strong> Drop it.</li>" in page
 
     def start_server(self):
         env = os.environ.copy()
@@ -230,17 +231,17 @@ class TestPlanLoopPage(PlanLoopCase):
         url = self.start_server()
         before = self.chitty("show", drop, "--json")
         record_before = second.read_text()
-        self.assertEqual(self.post(url, drop, "approve"), 409)
-        self.assertEqual(self.chitty("show", drop, "--json"), before)
-        self.assertEqual(second.read_text(), record_before)
-        self.assertEqual(self.post(url, approve, "approve"), 200)
-        self.assertFalse(first.exists())
+        assert self.post(url, drop, "approve") == 409
+        assert self.chitty("show", drop, "--json") == before
+        assert second.read_text() == record_before
+        assert self.post(url, approve, "approve") == 200
+        assert not first.exists()
         ticket = json.loads(self.chitty("show", approve, "--json"))
-        self.assertEqual((ticket["status"], ticket["owner"]), ("todo", None))
-        self.assertEqual(self.post(url, drop, "drop"), 200)
-        self.assertFalse(second.exists())
+        assert (ticket["status"], ticket["owner"]) == ("todo", None)
+        assert self.post(url, drop, "drop") == 200
+        assert not second.exists()
         ticket = json.loads(self.chitty("show", drop, "--json"))
-        self.assertEqual((ticket["status"], ticket["summary"]), ("dropped", "Drop summary"))
+        assert (ticket["status"], ticket["summary"]) == ("dropped", "Drop summary")
 
     def test_back_to_backlog(self):
         self.add_ticket("Later")
@@ -248,11 +249,11 @@ class TestPlanLoopPage(PlanLoopCase):
         self.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
         record = self.record(ticket, summary="Planner summary")
         url = self.start_server()
-        self.assertEqual(self.post(url, ticket, "backlog"), 200)
-        self.assertFalse(record.exists())
+        assert self.post(url, ticket, "backlog") == 200
+        assert not record.exists()
         shown = json.loads(self.chitty("show", ticket, "--json"))
-        self.assertEqual((shown["status"], shown["owner"]), ("backlog", None))
-        self.assertIn("Planner summary", self.chitty("show", ticket))
+        assert (shown["status"], shown["owner"]) == ("backlog", None)
+        assert "Planner summary" in self.chitty("show", ticket)
 
     def test_answer_and_discuss(self):
         self.add_ticket("Questions")
@@ -261,15 +262,15 @@ class TestPlanLoopPage(PlanLoopCase):
         before = self.chitty("show", ticket, "--json")
         url = self.start_server()
         record_before = path.read_text()
-        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a"}), 400)
-        self.assertEqual(path.read_text(), record_before)
-        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": " "}), 400)
-        self.assertEqual(path.read_text(), record_before)
-        self.assertEqual(self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": "b"}), 200)
-        self.assertEqual(yaml.safe_load(path.read_text())["answers"], ["a", "b"])
-        self.assertEqual(self.post(url, ticket, "discuss"), 200)
-        self.assertTrue(yaml.safe_load(path.read_text())["discuss"])
-        self.assertEqual(self.chitty("show", ticket, "--json"), before)
+        assert self.post(url, ticket, "answers", {"answer-1": "a"}) == 400
+        assert path.read_text() == record_before
+        assert self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": " "}) == 400
+        assert path.read_text() == record_before
+        assert self.post(url, ticket, "answers", {"answer-1": "a", "answer-2": "b"}) == 200
+        assert yaml.safe_load(path.read_text())["answers"] == ["a", "b"]
+        assert self.post(url, ticket, "discuss") == 200
+        assert yaml.safe_load(path.read_text())["discuss"]
+        assert self.chitty("show", ticket, "--json") == before
 
 
 class TestPlanLoopRun(PlanLoopCase):
@@ -279,16 +280,16 @@ class TestPlanLoopRun(PlanLoopCase):
         ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
         os.environ["FAIL_MODE"] = "clean"
         result = self.run_loop("--loop")
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 1)
-        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
-        self.assertIn(ticket, result.stderr)
-        self.assertIn("1", result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
+        assert result.returncode == 1
+        assert len((self.tmp / "agent.json").read_text().splitlines()) == 1
+        assert len(result.stderr.splitlines()) == 1, result.stderr
+        assert ticket in result.stderr
+        assert "1" in result.stderr
+        assert "Traceback" not in result.stderr
         data = json.loads(self.chitty("show", ticket, "--json"))
-        self.assertEqual((data["status"], data["owner"]), ("to-plan", None))
-        self.assertFalse((self.root / ".worktrees" / f"plan-loop-{ticket.lower()}").exists())
-        self.assertNotIn(f"plan/loop-{ticket.lower()}", self.git("branch", "--list"))
+        assert (data["status"], data["owner"]) == ("to-plan", None)
+        assert not (self.root / ".worktrees" / f"plan-loop-{ticket.lower()}").exists()
+        assert f"plan/loop-{ticket.lower()}" not in self.git("branch", "--list")
 
     def test_failed_session_with_work_keeps_claim(self):
         for mode in ("file", "commit", "record"):
@@ -297,20 +298,20 @@ class TestPlanLoopRun(PlanLoopCase):
                 ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
                 os.environ["FAIL_MODE"] = mode
                 result = self.run_loop()
-                self.assertEqual(result.returncode, 1)
+                assert result.returncode == 1
                 data = json.loads(self.chitty("show", ticket, "--json"))
-                self.assertEqual((data["status"], data["owner"]), ("planning", "plan-loop"))
+                assert (data["status"], data["owner"]) == ("planning", "plan-loop")
                 worktree = self.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
-                self.assertTrue(worktree.is_dir())
-                self.assertIn(f"plan/loop-{ticket.lower()}", self.git("branch", "--list"))
+                assert worktree.is_dir()
+                assert f"plan/loop-{ticket.lower()}" in self.git("branch", "--list")
                 log = json.loads((self.tmp / "agent.json").read_text().splitlines()[-1])
                 session = log["args"][log["args"].index("--session-id") + 1]
                 expected = f"cd {shlex.quote(str(worktree))} && " + shlex.join(
                     [sys.executable, str(self.agent), "--resume", session]
                 )
-                self.assertIn(expected, result.stderr)
-                self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
-                self.assertNotIn("Traceback", result.stderr)
+                assert expected in result.stderr
+                assert len(result.stderr.splitlines()) == 1, result.stderr
+                assert "Traceback" not in result.stderr
 
     def test_waiting_limit(self):
         for i in range(WAITING_LIMIT + 1):
@@ -330,16 +331,16 @@ class TestPlanLoopRun(PlanLoopCase):
         stale = tickets[0]["id"]
         self.chitty("edit", stale, "-s", "dropped", "--summary", "Stale", "--human")
         result = self.run_loop()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert result.returncode == 0, result.stderr
         claimed = tickets[-1]["id"]
-        self.assertEqual(json.loads(self.chitty("show", claimed, "--json"))["status"], "planning")
+        assert json.loads(self.chitty("show", claimed, "--json"))["status"] == "planning"
         self.add_ticket("Unclaimed")
         (self.tmp / "agent.json").unlink()
         result = self.run_loop()
-        self.assertEqual(result.returncode, 3, result.stderr)
-        self.assertIn(str(WAITING_LIMIT), result.stdout)
-        self.assertFalse((self.tmp / "agent.json").exists())
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+        assert result.returncode == 3, result.stderr
+        assert str(WAITING_LIMIT) in result.stdout
+        assert not (self.tmp / "agent.json").exists()
+        assert len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))) == 1
 
         self.add_ticket("Answered")
         new_tickets = json.loads(self.chitty("list", "-s", "to-plan", "--json"))
@@ -364,24 +365,24 @@ path.write_text(json.dumps(data))
 """)
         os.environ["ANSWERED_RECORD"] = str(answered)
         result = self.run_loop()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("answers", json.loads(answered.read_text()))
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+        assert result.returncode == 0, result.stderr
+        assert "answers" not in json.loads(answered.read_text())
+        assert len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))) == 1
 
     def test_loop_repeats_until_non_zero(self):
         self.add_ticket("First")
         self.add_ticket("Second")
         result = self.run_loop("--loop")
-        self.assertEqual(result.returncode, 3, result.stderr)
-        self.assertIn("No unowned to-plan tickets", result.stdout)
-        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 2)
+        assert result.returncode == 3, result.stderr
+        assert "No unowned to-plan tickets" in result.stdout
+        assert len((self.tmp / "agent.json").read_text().splitlines()) == 2
         self.add_ticket("Missing")
         self.add_ticket("Unclaimed")
         os.environ["RECORD_MODE"] = "missing"
         result = self.run_loop("--loop")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(len((self.tmp / "agent.json").read_text().splitlines()), 3)
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+        assert result.returncode != 0
+        assert len((self.tmp / "agent.json").read_text().splitlines()) == 3
+        assert len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))) == 1
 
     def test_claims_ticket_and_starts_session(self):
         self.add_ticket("First")
@@ -389,30 +390,30 @@ path.write_text(json.dumps(data))
         tickets = json.loads(self.chitty("list", "-s", "to-plan", "--json"))
         ticket = tickets[0]["id"]
         result = self.run_loop()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert result.returncode == 0, result.stderr
         logs = (self.tmp / "agent.json").read_text().splitlines()
-        self.assertEqual(len(logs), 1)
+        assert len(logs) == 1
         log = json.loads(logs[0])
         worktree = self.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
-        self.assertEqual(log["cwd"], str(worktree))
-        self.assertEqual(log["actor"], "plan-loop")
+        assert log["cwd"] == str(worktree)
+        assert log["actor"] == "plan-loop"
         args = log["args"]
         uuid.UUID(args[args.index("--session-id") + 1])
-        self.assertEqual(args[args.index("--name") + 1], f"plan {ticket}")
-        self.assertIn(str(self.root / "var" / "plan-loop" / f"{ticket}.yaml"), args[-1])
-        self.assertEqual(
+        assert args[args.index("--name") + 1] == f"plan {ticket}"
+        assert str(self.root / "var" / "plan-loop" / f"{ticket}.yaml") in args[-1]
+        assert (
             subprocess.check_output(
                 ["git", "branch", "--show-current"], cwd=worktree, text=True
-            ).strip(),
-            f"plan/loop-{ticket.lower()}",
+            ).strip()
+            == f"plan/loop-{ticket.lower()}"
         )
         planning = json.loads(self.chitty("list", "-s", "planning", "--json"))
-        self.assertEqual([(t["id"], t["owner"]) for t in planning], [(ticket, "plan-loop")])
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+        assert [(t["id"], t["owner"]) for t in planning] == [(ticket, "plan-loop")]
+        assert len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))) == 1
         self.chitty("edit", tickets[1]["id"], "--owner", "someone")
         (self.tmp / "agent.json").unlink()
-        self.assertEqual(self.run_loop().returncode, 3)
-        self.assertFalse((self.tmp / "agent.json").exists())
+        assert self.run_loop().returncode == 3
+        assert not (self.tmp / "agent.json").exists()
 
     @given(
         st.sampled_from(sorted(REQUIRED)),
@@ -430,7 +431,7 @@ path.write_text(json.dumps(data))
             data["outcome"] = "questions"
         else:
             data["questions"] = ["Why?"]
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             validate_record(data)
 
     def test_agent_missing_or_invalid_record(self):
@@ -440,21 +441,19 @@ path.write_text(json.dumps(data))
                 ticket = json.loads(self.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
                 os.environ["RECORD_MODE"] = mode
                 result = self.run_loop()
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn(ticket, result.stderr)
-                self.assertIn(
-                    str(self.root / "var" / "plan-loop" / f"{ticket}.yaml"), result.stderr
-                )
+                assert result.returncode != 0
+                assert ticket in result.stderr
+                assert str(self.root / "var" / "plan-loop" / f"{ticket}.yaml") in result.stderr
                 planning = json.loads(self.chitty("list", "-s", "planning", "--json"))
-                self.assertIn((ticket, "plan-loop"), [(t["id"], t["owner"]) for t in planning])
+                assert (ticket, "plan-loop") in [(t["id"], t["owner"]) for t in planning]
 
     def test_agent_invalid_split_off_record(self):
         self.add_ticket("Split")
         os.environ["RECORD_MODE"] = "split-invalid"
         result = self.run_loop()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(str(self.root / "var" / "plan-loop" / "HUMAN-9.yaml"), result.stderr)
-        self.assertIn("questions outcome", result.stderr)
+        assert result.returncode != 0
+        assert str(self.root / "var" / "plan-loop" / "HUMAN-9.yaml") in result.stderr
+        assert "questions outcome" in result.stderr
 
 
 class TestPlanLoopResume(PlanLoopCase):
@@ -499,14 +498,14 @@ if os.environ.get("KEEP_ANSWERS") != "yes":
         self.add_ticket("Unclaimed")
         self.answered()
         result = self.run_loop()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert result.returncode == 0, result.stderr
         logs = (self.tmp / "agent.json").read_text().splitlines()
-        self.assertEqual(len(logs), 1)
+        assert len(logs) == 1
         log = json.loads(logs[0])
-        self.assertEqual(log["cwd"], str(self.root))
-        self.assertEqual(log["actor"], "plan-loop")
-        self.assertEqual(log["args"][:2], ["--resume", "session"])
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))), 1)
+        assert log["cwd"] == str(self.root)
+        assert log["actor"] == "plan-loop"
+        assert log["args"][:2] == ["--resume", "session"]
+        assert len(json.loads(self.chitty("list", "-s", "to-plan", "--json"))) == 1
 
     def test_oldest_answered_and_missing_cwd(self):
         record = self.answered()
@@ -516,15 +515,15 @@ if os.environ.get("KEEP_ANSWERS") != "yes":
         older.write_text(json.dumps(data))
         os.utime(older, (1, 1))
         result = self.run_loop()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(str(older), result.stderr)
-        self.assertIn("missing", result.stderr)
-        self.assertFalse((self.tmp / "agent.json").exists())
+        assert result.returncode != 0
+        assert str(older) in result.stderr
+        assert "missing" in result.stderr
+        assert not (self.tmp / "agent.json").exists()
 
     def test_optional_field_types(self):
         for extra in ({"discuss": 1}, {"answers": [None]}):
             data = dict(VALID, outcome="questions", questions=["q"], **extra)
-            with self.assertRaises(ValueError):
+            with pytest.raises(ValueError):
                 validate_record(data)
 
     def test_resumed_session_must_rewrite_record(self):
@@ -534,19 +533,19 @@ if os.environ.get("KEEP_ANSWERS") != "yes":
             result = self.run_loop()
         finally:
             del os.environ["KEEP_ANSWERS"]
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("TASK-42", result.stderr)
-        self.assertIn(str(record), result.stderr)
+        assert result.returncode != 0
+        assert "TASK-42" in result.stderr
+        assert str(record) in result.stderr
 
     def test_discuss_is_never_resumed(self):
         self.answered(discuss=True)
         self.add_ticket("Unclaimed")
         result = self.run_loop()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(json.loads(self.chitty("list", "-s", "planning", "--json"))), 1)
+        assert result.returncode == 0, result.stderr
+        assert len(json.loads(self.chitty("list", "-s", "planning", "--json"))) == 1
         log = json.loads((self.tmp / "agent.json").read_text())
-        self.assertIn("--session-id", log["args"])
-        self.assertNotIn("--resume", log["args"])
+        assert "--session-id" in log["args"]
+        assert "--resume" not in log["args"]
 
     @given(st.lists(st.tuples(st.text(), st.text()), min_size=1, max_size=10))
     def test_prompt_order(self, pairs):
@@ -567,7 +566,7 @@ if os.environ.get("KEEP_ANSWERS") != "yes":
             questions=["q"] * questions,
             answers=["a"] * answers,
         )
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             validate_record(data)
 
 
@@ -589,8 +588,8 @@ class TestPlanLoopJoin(PlanLoopCase):
 
     def test_resume_runs_session_interactively(self):
         missing = self.resume()
-        self.assertNotEqual(missing.returncode, 0)
-        self.assertIn(str(self.root / "var/plan-loop/TASK-42.yaml"), missing.stderr)
+        assert missing.returncode != 0
+        assert str(self.root / "var/plan-loop/TASK-42.yaml") in missing.stderr
         self.record()
         self.agent.write_text("""import json, os, sys
 print(json.dumps([sys.argv[1:], os.getcwd(), os.environ['CHITTY_ACTOR'],
@@ -605,13 +604,13 @@ sys.exit(7)
             capture_output=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 7, result.stderr)
+        assert result.returncode == 7, result.stderr
         args, cwd, actor, path, stdin = json.loads(result.stdout)
-        self.assertEqual(stdin, "terminal input")
-        self.assertEqual(args, ["--resume", "session"])
-        self.assertEqual(cwd, str(self.root))
-        self.assertEqual(actor, "plan-loop")
-        self.assertEqual(path.split(os.pathsep)[0], str(Path(sys.executable).parent))
+        assert stdin == "terminal input"
+        assert args == ["--resume", "session"]
+        assert cwd == str(self.root)
+        assert actor == "plan-loop"
+        assert path.split(os.pathsep)[0] == str(Path(sys.executable).parent)
 
     def test_run_skips_locked_answered_record(self):
         record = self.record()
@@ -621,8 +620,8 @@ sys.exit(7)
         with record.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             result = self.run_loop()
-        self.assertEqual(result.returncode, 3, result.stderr)
-        self.assertFalse((self.tmp / "agent.json").exists())
+        assert result.returncode == 3, result.stderr
+        assert not (self.tmp / "agent.json").exists()
 
     def test_resume_refuses_running_session(self):
         record = self.record()
@@ -656,12 +655,12 @@ if '-p' in sys.argv:
         deadline = time.monotonic() + 10
         while not started.exists() and process.poll() is None and time.monotonic() < deadline:
             time.sleep(0.01)
-        self.assertTrue(started.exists(), "agent did not start")
+        assert started.exists(), "agent did not start"
         result = self.resume()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("loop is running", result.stderr)
-        self.assertIn(str(record.with_suffix(".lock")), result.stderr)
+        assert result.returncode != 0
+        assert "loop is running" in result.stderr
+        assert str(record.with_suffix(".lock")) in result.stderr
         release.touch()
         stdout, stderr = process.communicate(timeout=10)
-        self.assertEqual(process.returncode, 0, stdout + stderr)
-        self.assertEqual(self.resume().returncode, 0)
+        assert process.returncode == 0, stdout + stderr
+        assert self.resume().returncode == 0

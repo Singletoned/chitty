@@ -11,12 +11,12 @@ from chitty.run import ERROR_RETRY, _runner_error_note
 class TestRunnerErrorNoteProperties(unittest.TestCase):
     @given(log_path=st.text(alphabet="abc012 /", min_size=1).map(Path))
     def test_extra_output_has_blank_line_before_fence(self, log_path: Path):
-        self.assertEqual(
-            _runner_error_note("check", "first\nsecond", Path("/w"), log_path),
-            f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
+        assert (
+            _runner_error_note("check", "first\nsecond", Path("/w"), log_path)
+            == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
             "Error output:\n\n```text\nsecond\n```\n\n"
             "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
-            "which returns it to `review` or sets it to `blocked` with the reason.",
+            "which returns it to `review` or sets it to `blocked` with the reason."
         )
 
     @given(
@@ -39,6 +39,6 @@ class TestRunnerErrorNoteProperties(unittest.TestCase):
         expected = head
         if any(line.strip() for line in lines[1:]):
             expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-        self.assertEqual(
-            _runner_error_note(phase, error, worktree, log_path), expected + "\n\n" + ERROR_RETRY
+        assert (
+            _runner_error_note(phase, error, worktree, log_path) == expected + "\n\n" + ERROR_RETRY
         )

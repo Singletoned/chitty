@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.run import _land
 from chitty.store import NextAction
@@ -74,21 +76,19 @@ class TestLandingRetry(LandingTestCase):
         branch_subjects = self.git("log", "--format=%s", f"main..{self.branch}").splitlines()
         count = self.land_with_script("ticket")
         landed = set(self.git("rev-list", "main").splitlines())
-        self.assertEqual(len(count.read_text().splitlines()), 1)
-        self.assertIn((self.tmp / "check-commit").read_text().strip(), landed)
-        self.assertIn(
-            "chitty/tasks/TASK-9--moved.md", self.git("ls-tree", "-r", "--name-only", "main")
-        )
+        assert len(count.read_text().splitlines()) == 1
+        assert (self.tmp / "check-commit").read_text().strip() in landed
+        assert "chitty/tasks/TASK-9--moved.md" in self.git("ls-tree", "-r", "--name-only", "main")
         landed_subjects = self.git("log", "--format=%s", "main").splitlines()
-        self.assertTrue(set(branch_subjects) <= set(landed_subjects))
-        self.assertFalse(self.worktree.exists())
-        self.assertEqual(self.git("branch", "--list", self.branch), "")
+        assert set(branch_subjects) <= set(landed_subjects)
+        assert not self.worktree.exists()
+        assert self.git("branch", "--list", self.branch) == ""
 
     def test_mixed_move_reruns_the_check(self):
         self.finish_ticket()
         count = self.land_with_script("mixed")
-        self.assertEqual(len(count.read_text().splitlines()), 2)
-        self.assertFalse(self.worktree.exists())
+        assert len(count.read_text().splitlines()) == 2
+        assert not self.worktree.exists()
 
     def test_retries_when_main_moves_once(self):
         self.finish_ticket()
@@ -96,12 +96,12 @@ class TestLandingRetry(LandingTestCase):
         count = self.land_with_script("once")
         landed_subjects = self.git("log", "--format=%s", "main").splitlines()
         landed = set(self.git("rev-list", "main").splitlines())
-        self.assertTrue(set(branch_subjects) <= set(landed_subjects))
+        assert set(branch_subjects) <= set(landed_subjects)
         check_commit = (self.tmp / "check-commit").read_text().strip()
-        self.assertIn(check_commit, landed)
-        self.assertEqual(len(count.read_text().splitlines()), 2)
-        self.assertFalse(self.worktree.exists())
-        self.assertEqual(self.git("branch", "--list", self.branch), "")
+        assert check_commit in landed
+        assert len(count.read_text().splitlines()) == 2
+        assert not self.worktree.exists()
+        assert self.git("branch", "--list", self.branch) == ""
 
     def test_stops_after_three_main_moves(self):
         self.finish_ticket()
@@ -112,16 +112,14 @@ class TestLandingRetry(LandingTestCase):
             [sys.executable, str(self.tmp / "check.py"), str(self.root), str(count), "always"]
         )
         action = NextAction("review", self.main_repo.resolve(self.ticket))
-        with self.assertRaisesRegex(
-            ChittyError, "main moved during each of the 3 landing attempts"
-        ):
+        with pytest.raises(ChittyError, match="main moved during each of the 3 landing attempts"):
             _land(self.main_repo, self.worktree, action, "true", command)
         moved = set(self.git("rev-list", f"{start}..main").splitlines())
-        self.assertEqual(len(count.read_text().splitlines()), 3)
-        self.assertEqual(len(moved), 3)
-        self.assertFalse(moved & branch_commits)
-        self.assertTrue(self.worktree.exists())
-        self.assertIn(self.branch, self.git("branch", "--list", self.branch))
+        assert len(count.read_text().splitlines()) == 3
+        assert len(moved) == 3
+        assert not moved & branch_commits
+        assert self.worktree.exists()
+        assert self.branch in self.git("branch", "--list", self.branch)
 
     def test_quick_path_stops_after_ten_ticket_moves(self):
         self.finish_ticket()
@@ -151,16 +149,16 @@ class TestLandingRetry(LandingTestCase):
 
         with (
             patch("chitty.run.git.fast_forward", side_effect=moving_fast_forward),
-            self.assertRaisesRegex(
-                ChittyError, "main moved during each of the 10 quick landing attempts"
+            pytest.raises(
+                ChittyError, match="main moved during each of the 10 quick landing attempts"
             ),
         ):
             action = NextAction("review", self.main_repo.resolve(self.ticket))
             _land(self.main_repo, self.worktree, action, "true", command)
-        self.assertEqual(calls, 11)
-        self.assertEqual(len(count.read_text().splitlines()), 1)
-        self.assertTrue(self.worktree.exists())
-        self.assertIn(self.branch, self.git("branch", "--list", self.branch))
+        assert calls == 11
+        assert len(count.read_text().splitlines()) == 1
+        assert self.worktree.exists()
+        assert self.branch in self.git("branch", "--list", self.branch)
 
     def test_conflict_on_retry_stops_before_second_check(self):
         self.finish_ticket()
@@ -170,11 +168,11 @@ class TestLandingRetry(LandingTestCase):
             [sys.executable, str(self.tmp / "check.py"), str(self.root), str(count), "conflict"]
         )
         action = NextAction("review", self.main_repo.resolve(self.ticket))
-        with self.assertRaisesRegex(ChittyError, "conflicts in"):
+        with pytest.raises(ChittyError, match="conflicts in"):
             _land(self.main_repo, self.worktree, action, "true", command)
-        self.assertEqual(len(count.read_text().splitlines()), 1)
-        self.assertFalse(branch_commits & set(self.git("rev-list", "main").splitlines()))
-        self.assertTrue(self.worktree.exists())
+        assert len(count.read_text().splitlines()) == 1
+        assert not branch_commits & set(self.git("rev-list", "main").splitlines())
+        assert self.worktree.exists()
 
     def test_fast_forward_failure_without_main_move_is_not_retried(self):
         self.finish_ticket()
@@ -191,17 +189,16 @@ class TestLandingRetry(LandingTestCase):
             [sys.executable, str(self.tmp / "check.py"), str(self.root), str(count), "untracked"]
         )
         action = NextAction("review", self.main_repo.resolve(self.ticket))
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             _land(self.main_repo, self.worktree, action, "true", command)
-        self.assertNotIn("main moved", str(raised.exception))
-        self.assertEqual(len(count.read_text().splitlines()), 1)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main_head)
-        self.assertEqual(
-            self.git("rev-parse", f"{self.branch}^{{tree}}", cwd=self.worktree),
-            self.git("rev-parse", f"{worktree_head}^{{tree}}", cwd=self.worktree),
+        assert "main moved" not in str(raised.value)
+        assert len(count.read_text().splitlines()) == 1
+        assert self.git("rev-parse", "main").strip() == main_head
+        assert self.git("rev-parse", f"{self.branch}^{{tree}}", cwd=self.worktree) == self.git(
+            "rev-parse", f"{worktree_head}^{{tree}}", cwd=self.worktree
         )
-        self.assertEqual(
-            self.git("status", "--porcelain", "--untracked-files=all", cwd=self.worktree),
-            worktree_status,
+        assert (
+            self.git("status", "--porcelain", "--untracked-files=all", cwd=self.worktree)
+            == worktree_status
         )
-        self.assertTrue(self.worktree.exists())
+        assert self.worktree.exists()

@@ -2,6 +2,7 @@ import json
 import string
 import unicodedata
 import unittest
+from collections import Counter
 from unittest.mock import patch
 
 from hypothesis import given
@@ -34,9 +35,9 @@ class TestListGlyphs(unittest.TestCase):
         ):
             if glyph:
                 with self.subTest(glyph=glyph):
-                    self.assertEqual(len(glyph), 1)
-                    self.assertNotIn("\ufe0f", glyph)
-                    self.assertEqual(unicodedata.east_asian_width(glyph), "W")
+                    assert len(glyph) == 1
+                    assert "\ufe0f" not in glyph
+                    assert unicodedata.east_asian_width(glyph) == "W"
 
 
 class TestLabelSummary(unittest.TestCase):
@@ -62,7 +63,7 @@ class TestLabelSummary(unittest.TestCase):
             label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
         )
         expected = " ".join(filter(None, (glyphs, f"[{','.join(other)}]" if other else "")))
-        self.assertEqual(label_summary(labels), expected)
+        assert label_summary(labels) == expected
 
 
 class TestListAlignment(CliTestCase):
@@ -72,9 +73,9 @@ class TestListAlignment(CliTestCase):
         self.run_cli("add", "Labelled ticket", "-d", "x", *args)
         with patch("chitty.cli._terminal_columns", return_value=80):
             line = self.run_cli("list").stdout.splitlines()[0]
-        self.assertTrue(line.endswith("🐞🧩 [cli]"))
+        assert line.endswith("🐞🧩 [cli]")
         items = json.loads(self.run_cli("list", "--json").stdout)
-        self.assertCountEqual(items[0]["labels"], labels)
+        assert Counter(items[0]["labels"]) == Counter(labels)
 
     @staticmethod
     def terminal_width(text):
@@ -93,4 +94,4 @@ class TestListAlignment(CliTestCase):
             self.terminal_width(line[: line.index(title)])
             for line, title in zip(lines, ("High title", "Unset title"))
         ]
-        self.assertEqual(offsets[0], offsets[1])
+        assert offsets[0] == offsets[1]

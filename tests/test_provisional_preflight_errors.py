@@ -1,5 +1,6 @@
 import os
 
+import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
@@ -40,12 +41,12 @@ class TestProvisionalPreflightErrors(RepoTestCase):
 
     def check_error(self, expected, *parts):
         before = self.snapshot()
-        with self.assertRaises(expected) as caught:
+        with pytest.raises(expected) as caught:
             Repo.open(self.root)._plan_provisional_renumbering(None)
         for part in parts:
-            self.assertIn(str(part), str(caught.exception))
-        self.assertEqual(before, self.snapshot())
-        return str(caught.exception)
+            assert str(part) in str(caught.value)
+        assert before == self.snapshot()
+        return str(caught.value)
 
     def stale_feature(self):
         self.git("branch", "feature")
@@ -66,9 +67,9 @@ class TestProvisionalPreflightErrors(RepoTestCase):
         os.chdir(self.root)
         self.addCleanup(os.chdir, previous)
         result = CliRunner().invoke(cli, ["renumber", str(path)])
-        self.assertEqual(result.exit_code, 1, result.output)
-        self.assertIn("rebase onto main first", result.output)
-        self.assertEqual(before, self.snapshot())
+        assert result.exit_code == 1, result.output
+        assert "rebase onto main first" in result.output
+        assert before == self.snapshot()
 
     def test_detached(self):
         self.stale_feature()
@@ -79,7 +80,7 @@ class TestProvisionalPreflightErrors(RepoTestCase):
         path = self.root / "chitty/tasks/TASK-BAAAAA--bad.md"
         path.write_text("not a ticket")
         self.commit()
-        self.assertTrue(self.check_error(ChittyError, path).startswith(str(path)))
+        assert self.check_error(ChittyError, path).startswith(str(path))
 
     def test_duplicate(self):
         first = self.root / "chitty/tasks/TASK-AAAAAA--example.md"

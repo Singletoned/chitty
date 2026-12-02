@@ -76,8 +76,8 @@ class TestPropertyHeldUp(unittest.TestCase):
                             expected[target].add(waiting.id)
                         pending.append(target)
         actual = held_up(facts)
-        self.assertEqual(actual, {key: frozenset(value) for key, value in expected.items()})
-        self.assertEqual(actual, held_up(data.draw(st.permutations(facts))))
+        assert actual == {key: frozenset(value) for key, value in expected.items()}
+        assert actual == held_up(data.draw(st.permutations(facts)))
 
     @settings(max_examples=examples(300))
     @given(fact_sets())
@@ -104,7 +104,7 @@ class TestPropertyHeldUp(unittest.TestCase):
             ),
             default=None,
         )
-        self.assertEqual(selected, expected)
+        assert selected == expected
 
         selected, held = pick(facts)
         if selected is None:
@@ -121,7 +121,7 @@ class TestPropertyHeldUp(unittest.TestCase):
                 and ("bug" in candidate.labels) == ("bug" in selected.labels)
                 and skip_reason(candidate) is None
             ):
-                self.assertLessEqual(
-                    (rank(selected), -len(held[selected.id])),
-                    (rank(candidate), -len(held[candidate.id])),
+                assert (rank(selected), -len(held[selected.id])) <= (
+                    rank(candidate),
+                    -len(held[candidate.id]),
                 )

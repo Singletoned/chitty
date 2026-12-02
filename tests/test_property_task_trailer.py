@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -29,15 +30,15 @@ class TestTaskTrailer(unittest.TestCase):
     def test_trailer_is_added_once_and_is_detected(self, source):
         result = with_task_trailer(source, TASK_ID)
         missing = commits_missing_trailer([Commit("", source)], TASK_ID)
-        self.assertEqual(commits_missing_trailer([Commit("", result)], TASK_ID), [])
-        self.assertEqual(with_task_trailer(result, TASK_ID), result)
+        assert commits_missing_trailer([Commit("", result)], TASK_ID) == []
+        assert with_task_trailer(result, TASK_ID) == result
         if not missing:
-            self.assertEqual(result, source)
+            assert result == source
         else:
-            self.assertTrue(result.startswith(source.rstrip()))
-            self.assertEqual(
-                sum(line.rstrip() == "Task: TASK-1" for line in result.splitlines()),
-                sum(line.rstrip() == "Task: TASK-1" for line in source.splitlines()) + 1,
+            assert result.startswith(source.rstrip())
+            assert (
+                sum(line.rstrip() == "Task: TASK-1" for line in result.splitlines())
+                == sum(line.rstrip() == "Task: TASK-1" for line in source.splitlines()) + 1
             )
 
     def test_fixed_examples(self):
@@ -50,8 +51,8 @@ class TestTaskTrailer(unittest.TestCase):
             ("Key: value", "Key: value\n\nTask: TASK-1\n"),
         )
         for source in ("", "  \n"):
-            with self.subTest(source=source), self.assertRaises(ValueError):
+            with self.subTest(source=source), pytest.raises(ValueError):
                 with_task_trailer(source, TASK_ID)
         for source, expected in examples:
             with self.subTest(source=source):
-                self.assertEqual(with_task_trailer(source, TASK_ID), expected)
+                assert with_task_trailer(source, TASK_ID) == expected

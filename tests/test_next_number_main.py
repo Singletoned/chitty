@@ -1,6 +1,8 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.store import Repo
 from tests.test_cli import CliTestCase
@@ -50,9 +52,7 @@ class TestNextNumberMain(CliTestCase):
         self.git("switch", "--quiet", "main")
         self.git("branch", "-D", "temporary")
         self.git("update-ref", "refs/remotes/origin/other", remote_commit)
-        self.assertEqual(
-            self.run_cli("add", "Next", "-d", "Description.").stdout.split()[1], "TASK-4"
-        )
+        assert self.run_cli("add", "Next", "-d", "Description.").stdout.split()[1] == "TASK-4"
 
     def test_add_counts_uncommitted_and_archived_numbers(self):
         self.run_cli("add", "Seed", "-d", "Description.")
@@ -64,19 +64,17 @@ class TestNextNumberMain(CliTestCase):
         (self.root / "chitty/tasks/archive").mkdir(parents=True)
         archived = self.root / "chitty/tasks/TASK-9--seed-9.md"
         archived.rename(self.root / "chitty/tasks/archive" / archived.name)
-        self.assertEqual(
-            self.run_cli("add", "Next", "-d", "Description.").stdout.split()[1], "TASK-10"
-        )
+        assert self.run_cli("add", "Next", "-d", "Description.").stdout.split()[1] == "TASK-10"
 
     def test_direct_sequential_allocation_refuses_feature_and_detached_head(self):
         self.init_git()
         self.git("switch", "--quiet", "-c", "feature")
         repo = Repo.open(self.root)
-        with self.assertRaisesRegex(ChittyError, "only be allocated on main"):
+        with pytest.raises(ChittyError, match="only be allocated on main"):
             repo.next_number(repo.context("tasks"))
         self.git("checkout", "--quiet", "--detach")
         repo = Repo.open(self.root)
-        with self.assertRaisesRegex(ChittyError, "only be allocated on main"):
+        with pytest.raises(ChittyError, match="only be allocated on main"):
             repo.next_number(repo.context("tasks"))
 
     def test_linked_worktree_refuses_sequential_allocation_but_random_works(self):
@@ -85,7 +83,7 @@ class TestNextNumberMain(CliTestCase):
         self.git("worktree", "add", "--quiet", "-b", "feature", str(worktree))
         self.addCleanup(self.git, "worktree", "remove", "--force", str(worktree))
         repo = Repo.open(worktree)
-        with self.assertRaisesRegex(ChittyError, "only be allocated on main"):
+        with pytest.raises(ChittyError, match="only be allocated on main"):
             repo.next_number(repo.context("tasks"))
 
         config = worktree / "chitty.toml"
@@ -93,7 +91,7 @@ class TestNextNumberMain(CliTestCase):
             config.read_text() + '\n[contexts.random]\nprefix = "RANDOM"\nrandom_ids = true\n'
         )
         repo = Repo.open(worktree)
-        self.assertGreaterEqual(repo.next_number(repo.context("random")), 10_000_000)
+        assert repo.next_number(repo.context("random")) >= 10_000_000
 
     def test_delete_mode_counts_a_number_deleted_on_another_branch(self):
         self.run_cli("add", "Seed", "-d", "Description.")
@@ -112,4 +110,4 @@ class TestNextNumberMain(CliTestCase):
             config.read_text().replace("default_context", 'archive = "delete"\ndefault_context')
         )
         repo = Repo.open(self.root)
-        self.assertEqual(repo.next_number(repo.context("tasks")), 10)
+        assert repo.next_number(repo.context("tasks")) == 10

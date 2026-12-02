@@ -46,7 +46,7 @@ class TestMainCheckoutLock(CliTestCase):
         deadline = time.monotonic() + 10
         while not held.exists() and process.poll() is None and time.monotonic() < deadline:
             time.sleep(0.05)
-        self.assertTrue(held.exists(), "lock holder did not acquire lock")
+        assert held.exists(), "lock holder did not acquire lock"
 
         def stop_holder():
             release.touch()
@@ -72,12 +72,12 @@ class TestMainCheckoutLock(CliTestCase):
         )
         try:
             time.sleep(2)
-            self.assertIsNone(process.poll())
-            self.assertEqual(self.git("log", "-1", "--format=%s"), previous)
+            assert process.poll() is None
+            assert self.git("log", "-1", "--format=%s") == previous
         finally:
             release.touch()
-        self.assertEqual(process.wait(timeout=30), 0)
-        self.assertTrue(self.git("log", "-1", "--format=%s").startswith("chitty: edit TASK-1"))
+        assert process.wait(timeout=30) == 0
+        assert self.git("log", "-1", "--format=%s").startswith("chitty: edit TASK-1")
 
     def test_ticket_worktree_write_does_not_wait(self):
         worktree = self.root / ".worktrees/task-1"
@@ -100,7 +100,7 @@ class TestMainCheckoutLock(CliTestCase):
             timeout=10,
             check=False,
         )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        assert result.returncode == 0, result.stderr
         subject = subprocess.run(
             ["git", "log", "-1", "--format=%s"],
             cwd=worktree,
@@ -108,7 +108,7 @@ class TestMainCheckoutLock(CliTestCase):
             check=True,
             text=True,
         ).stdout
-        self.assertTrue(subject.startswith("chitty: edit TASK-1"))
+        assert subject.startswith("chitty: edit TASK-1")
 
 
 NESTED = """import subprocess, sys
@@ -140,8 +140,8 @@ class TestMainCheckoutLockReentry(CliTestCase):
             text=True,
             timeout=20,
         )
-        self.assertEqual(
-            result.stdout.splitlines(), ["after inner: held", "after outer: free"], result.stderr
+        assert result.stdout.splitlines() == ["after inner: held", "after outer: free"], (
+            result.stderr
         )
 
     def test_different_threads_are_serialized(self):
@@ -155,7 +155,7 @@ class TestMainCheckoutLockReentry(CliTestCase):
         def first():
             with main_checkout_lock(self.root):
                 first_entered.set()
-                self.assertTrue(release_first.wait(timeout=10))
+                assert release_first.wait(timeout=10)
 
         def second():
             with main_checkout_lock(self.root):
@@ -164,14 +164,14 @@ class TestMainCheckoutLockReentry(CliTestCase):
         first_thread = threading.Thread(target=first)
         second_thread = threading.Thread(target=second)
         first_thread.start()
-        self.assertTrue(first_entered.wait(timeout=10))
+        assert first_entered.wait(timeout=10)
         second_thread.start()
         try:
-            self.assertFalse(second_entered.wait(timeout=0.2))
+            assert not second_entered.wait(timeout=0.2)
         finally:
             release_first.set()
         first_thread.join(timeout=10)
         second_thread.join(timeout=10)
-        self.assertFalse(first_thread.is_alive())
-        self.assertFalse(second_thread.is_alive())
-        self.assertTrue(second_entered.is_set())
+        assert not first_thread.is_alive()
+        assert not second_thread.is_alive()
+        assert second_entered.is_set()

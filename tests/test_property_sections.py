@@ -1,6 +1,7 @@
 import unittest
 from datetime import UTC, date, datetime, timedelta
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -104,9 +105,9 @@ class TestSectionProperty(unittest.TestCase):
             before = task.render()
             invalid = any("### 2026-11-01T14:32:05Z " in text for text in texts)
             if invalid or (ref in refs and ref != refs[-1]):
-                with self.assertRaises(TaskError):
+                with pytest.raises(TaskError):
                     task.with_stamped_note(texts, when, actor)
-                self.assertEqual(task.render(), before)
+                assert task.render() == before
                 continue
             task = task.with_stamped_note(texts, when, actor)
             if not refs or ref != refs[-1]:
@@ -117,12 +118,12 @@ class TestSectionProperty(unittest.TestCase):
                 "\n".join(line.rstrip() for line in text.split("\n")) for text in texts
             )
             task = parse(task.render())
-            self.assertEqual(task.note_references(), refs)
-            self.assertEqual(len(refs), len(set(refs)))
+            assert task.note_references() == refs
+            assert len(refs) == len(set(refs))
             notes = task.section(NOTES) or ""
             for reference, accepted in entries.items():
                 body = notes.split(f"### {reference}\n\n", 1)[1].split("\n\n### ", 1)[0]
-                self.assertEqual(body, "\n\n".join(accepted))
+                assert body == "\n\n".join(accepted)
 
     @given(
         st.data(),
@@ -146,22 +147,22 @@ class TestSectionProperty(unittest.TestCase):
         for ref in remove[:count]:
             task = task.without_note(ref)
         kept = [ref for ref in refs if ref not in remove[:count]]
-        self.assertEqual(task.note_references(), kept)
+        assert task.note_references() == kept
         notes = task.section(NOTES) or ""
         for ref in kept:
-            self.assertEqual(
-                notes.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n"),
-                entries[ref],
+            assert (
+                notes.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
+                == entries[ref]
             )
         before = task.render()
-        with self.assertRaises(TaskError):
+        with pytest.raises(TaskError):
             task.without_note("unknown")
-        self.assertEqual(task.render(), before)
+        assert task.render() == before
 
     def test_without_note_removes_duplicates_and_empty_section(self):
         ref = "2026-01-01T00:00:00Z actor"
         task = base_task().with_section(NOTES, f"### {ref}\n\none\n\n### {ref}\n\ntwo")
-        self.assertIsNone(task.without_note(ref).section(NOTES))
+        assert task.without_note(ref).section(NOTES) is None
 
     @given(section=st.sampled_from((DESCRIPTION, PLAN, NOTES, SUMMARY)), text=BODY)
     def test_with_section_keeps_text_in_its_section(self, section: SectionName, text: str):
@@ -172,8 +173,8 @@ class TestSectionProperty(unittest.TestCase):
             return
         reparsed = parse(edited.render())
         expected = "".join(_text_lines(text)).strip("\n")
-        self.assertEqual(reparsed.section(section), expected or None)
-        self.assertEqual(snapshot(reparsed, section), snapshot(task, section))
+        assert reparsed.section(section) == (expected or None)
+        assert snapshot(reparsed, section) == snapshot(task, section)
 
     @given(text=BODY)
     def test_with_note_appends_to_notes_only(self, text: str):
@@ -184,8 +185,8 @@ class TestSectionProperty(unittest.TestCase):
             return
         reparsed = parse(edited.render())
         expected = "".join(_text_lines(text)).strip("\n")
-        self.assertTrue((reparsed.section(NOTES) or "").endswith(expected))
-        self.assertEqual(snapshot(reparsed, NOTES), snapshot(task, NOTES))
+        assert (reparsed.section(NOTES) or "").endswith(expected)
+        assert snapshot(reparsed, NOTES) == snapshot(task, NOTES)
 
 
 if __name__ == "__main__":

@@ -40,11 +40,11 @@ class TestPlanningWorktrees(CliTestCase):
         before = self.path.read_bytes()
         with chdir(self.plan):
             self.run_cli("edit", "TASK-1", "--title", "Draft title")
-            self.assertIn("title: Draft title", self.run_cli("show", "TASK-1").stdout)
+            assert "title: Draft title" in self.run_cli("show", "TASK-1").stdout
             draft = self.json("show", "TASK-1")
-            self.assertEqual(draft["title"], "Draft title")
+            assert draft["title"] == "Draft title"
             expected = self.plan / "chitty/tasks/TASK-1--draft-title.md"
-            self.assertEqual(Path(draft["path"]), expected)
+            assert Path(draft["path"]) == expected
             for frontend in ("cli", "mcp"):
                 with self.subTest(frontend=frontend):
                     result = (
@@ -52,26 +52,26 @@ class TestPlanningWorktrees(CliTestCase):
                         if frontend == "cli"
                         else mcp.path("TASK-1")["path"]
                     )
-                    self.assertEqual(Path(result), expected)
-        self.assertEqual(self.git("rev-parse", "HEAD^", cwd=self.plan), head)
-        self.assertEqual(self.git("rev-parse", "HEAD"), head)
-        self.assertEqual(self.path.read_bytes(), before)
-        self.assertEqual(self.json("show", "TASK-1")["title"], "First")
+                    assert Path(result) == expected
+        assert self.git("rev-parse", "HEAD^", cwd=self.plan) == head
+        assert self.git("rev-parse", "HEAD") == head
+        assert self.path.read_bytes() == before
+        assert self.json("show", "TASK-1")["title"] == "First"
         stored = Repo.open(self.root).lookup(TaskId.parse("TASK-1"))
         assert stored is not None
-        self.assertEqual(stored.path, self.path)
-        self.assertEqual(stored.task.frontmatter.title, "First")
+        assert stored.path == self.path
+        assert stored.task.frontmatter.title == "First"
 
     def test_list_check_and_references_use_local_draft(self):
         with chdir(self.plan):
             self.run_cli("edit", "TASK-1", "-s", "planning", "--title", "Draft title")
             self.run_cli("edit", "TASK-2", "-s", "planning", "-d", "See TASK-1.")
             tasks = {task["id"]: task for task in self.json("list", "--all")}
-            self.assertEqual(tasks["TASK-1"]["title"], "Draft title")
-            self.assertEqual(tasks["TASK-1"]["status"], "planning")
-            self.assertNotIn("skipped: read from main", self.run_cli("check").stdout)
+            assert tasks["TASK-1"]["title"] == "Draft title"
+            assert tasks["TASK-1"]["status"] == "planning"
+            assert "skipped: read from main" not in self.run_cli("check").stdout
             result = self.run_cli("edit", "TASK-2", "-s", "todo")
-            self.assertIn("TASK-1 planning Draft title", result.stdout)
+            assert "TASK-1 planning Draft title" in result.stdout
 
     def test_sequential_renumber_rewrites_previously_renumbered_ticket(self):
         with chdir(self.plan):
@@ -82,9 +82,9 @@ class TestPlanningWorktrees(CliTestCase):
             a_path = next((self.plan / "chitty/tasks").glob("TASK-*--a.md"))
             b_path = next((self.plan / "chitty/tasks").glob("TASK-*--b.md"))
             b_id = b_path.name.split("--", 1)[0]
-            self.assertIn(b_id, a_path.read_text())
-            self.assertNotIn(b["id"], a_path.read_text())
-            self.assertIn(b_id, {task["id"] for task in self.json("list", "--all")})
+            assert b_id in a_path.read_text()
+            assert b["id"] not in a_path.read_text()
+            assert b_id in {task["id"] for task in self.json("list", "--all")}
 
     def test_cli_one_ticket_commands_on_branches(self):
         for branch in ("plan/one", "hotfix/x"):
@@ -99,12 +99,10 @@ class TestPlanningWorktrees(CliTestCase):
                     self.run_cli("note", "TASK-1", "Branch note")
                     self.run_cli("edit", "TASK-1", "--title", "Branch title")
                     self.run_cli("archive", "TASK-1")
-                self.assertEqual(self.git("rev-list", "--count", "main..HEAD", cwd=worktree), "3")
-                self.assertEqual(self.git("rev-parse", "main"), head)
-                self.assertEqual(self.path.read_bytes(), before)
-                self.assertTrue(
-                    (worktree / "chitty/tasks/archive/TASK-1--branch-title.md").exists()
-                )
+                assert self.git("rev-list", "--count", "main..HEAD", cwd=worktree) == "3"
+                assert self.git("rev-parse", "main") == head
+                assert self.path.read_bytes() == before
+                assert (worktree / "chitty/tasks/archive/TASK-1--branch-title.md").exists()
                 if branch == "plan/one":
                     self.git("reset", "--hard", "main", cwd=worktree)
 
@@ -116,15 +114,15 @@ class TestPlanningWorktrees(CliTestCase):
         before = self.path.read_bytes()
         with chdir(worktree):
             edit = mcp.edit("TASK-1", title="Branch title")
-            self.assertEqual(mcp.show("TASK-1")["title"], "Branch title")
+            assert mcp.show("TASK-1")["title"] == "Branch title"
             note = mcp.note("TASK-1", "Branch note")
             archive = mcp.archive("TASK-1")
             for result in (edit, note, archive):
-                self.assertNotIn("warnings", result)
-        self.assertEqual(self.git("rev-list", "--count", "main..HEAD", cwd=worktree), "3")
-        self.assertEqual(self.git("rev-parse", "main"), head)
-        self.assertEqual(self.path.read_bytes(), before)
-        self.assertTrue((worktree / "chitty/tasks/archive/TASK-1--branch-title.md").exists())
+                assert "warnings" not in result
+        assert self.git("rev-list", "--count", "main..HEAD", cwd=worktree) == "3"
+        assert self.git("rev-parse", "main") == head
+        assert self.path.read_bytes() == before
+        assert (worktree / "chitty/tasks/archive/TASK-1--branch-title.md").exists()
 
     def test_branch_selection(self):
         repo = Repo.open(self.root)
@@ -133,20 +131,20 @@ class TestPlanningWorktrees(CliTestCase):
                 self.subTest(branch=branch),
                 patch.object(repo, "_current_branch", return_value=branch),
             ):
-                self.assertEqual(repo.planning_branch(), expected)
+                assert repo.planning_branch() == expected
 
     def test_archive_requires_local_copy_and_move(self):
         with chdir(self.plan):
             local = self.plan / self.path.relative_to(self.root)
             local.unlink()
             result = self.run_cli("archive", "TASK-1", exit_code=1)
-            self.assertIn("no local draft", result.stderr)
+            assert "no local draft" in result.stderr
             self.git("restore", str(local), cwd=self.plan)
             config = self.plan / "chitty.toml"
             config.write_text(config.read_text().replace('archive = "move"', 'archive = "delete"'))
             result = self.run_cli("archive", "TASK-1", exit_code=1)
-            self.assertIn('archiving on a branch needs archive = "move"', result.stderr)
-            self.assertTrue(local.exists())
+            assert 'archiving on a branch needs archive = "move"' in result.stderr
+            assert local.exists()
 
     def snapshot(self):
         git_dir = Path(self.git("rev-parse", "--absolute-git-dir", cwd=self.plan))
@@ -160,10 +158,8 @@ class TestPlanningWorktrees(CliTestCase):
         with chdir(self.plan):
             result = self.run_cli("edit", "TASK-1", "--note", "Draft")
         expected = branch_change_warning(TaskId("TASK", 1), ref, status)
-        self.assertIn(expected, result.stdout)
-        self.assertIn(
-            "Draft", self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan)
-        )
+        assert expected in result.stdout
+        assert "Draft" in self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan)
 
     def test_main_conflict(self):
         self.path.write_text(self.path.read_text().replace("Initial body.", "Main changed."))
@@ -180,7 +176,7 @@ class TestPlanningWorktrees(CliTestCase):
             assert isinstance(archive, dict)
             for command, result in (("note", note), ("archive", archive)):
                 with self.subTest(command=command):
-                    self.assertEqual(result["warnings"], expected)
+                    assert result["warnings"] == expected
 
     def test_main_conflict_other_commands(self):
         with chdir(self.plan):
@@ -195,14 +191,13 @@ class TestPlanningWorktrees(CliTestCase):
             with self.subTest(args=args), chdir(self.plan):
                 result = self.run_cli(*args)
                 warning = branch_change_warning(TaskId("TASK", 1), "refs/heads/main", "todo")
-                self.assertIn(warning, result.stdout)
+                assert warning in result.stdout
                 if args[0] == "note":
-                    self.assertIn(
-                        "Draft",
-                        self.git("show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan),
+                    assert "Draft" in self.git(
+                        "show", "HEAD:chitty/tasks/TASK-1--first.md", cwd=self.plan
                     )
                 if args[-1] == "cold-read":
-                    self.assertNotIn("skipped: read from main", result.stdout)
+                    assert "skipped: read from main" not in result.stdout
                 self.git("reset", "--hard", "HEAD^", cwd=self.plan)
 
     def test_sibling_rename_conflict(self):
@@ -232,16 +227,16 @@ class TestPlanningWorktrees(CliTestCase):
         self.assert_warning(ref, "todo")
         with patch.object(Repo, "_planning_conflict_warnings", return_value=[]), chdir(self.plan):
             result = self.run_cli("note", "TASK-1", "Another draft")
-            self.assertNotIn("also changed on", result.stdout)
+            assert "also changed on" not in result.stdout
 
     def test_no_local_copy_refuses_edit_but_show_falls_back(self):
         (self.plan / self.path.relative_to(self.root)).unlink()
         before = self.snapshot()
         with chdir(self.plan):
             failed = self.run_cli("edit", "TASK-1", "--note", "Not local", exit_code=1)
-            self.assertIn(f"no local draft for TASK-1 in {self.plan / 'chitty'}", failed.stderr)
-            self.assertEqual(self.json("show", "TASK-1")["title"], "First")
-        self.assertEqual(self.snapshot(), before)
+            assert f"no local draft for TASK-1 in {self.plan / 'chitty'}" in failed.stderr
+            assert self.json("show", "TASK-1")["title"] == "First"
+        assert self.snapshot() == before
 
     def test_idle_branch_and_live_runner_lock(self):
         self.git("branch", "task-1")
@@ -254,9 +249,9 @@ class TestPlanningWorktrees(CliTestCase):
             with locks.run_lock(self.root, "TASK-1", actor="other-worker", mode="work"):
                 held = self.run_cli("edit", "TASK-1", "--note", "During lock", "--json")
             released = self.run_cli("edit", "TASK-1", "--note", "After lock")
-            self.assertEqual(json.loads(held.stdout)["id"], "TASK-1")
-        self.assertNotIn("coordinate", idle.stderr)
-        self.assertIn("coordinate", held.stderr)
-        self.assertIn("TASK-1", held.stderr)
-        self.assertNotIn("coordinate", released.stderr)
-        self.assertEqual(self.git("rev-list", "--count", "main..HEAD", cwd=self.plan), "3")
+            assert json.loads(held.stdout)["id"] == "TASK-1"
+        assert "coordinate" not in idle.stderr
+        assert "coordinate" in held.stderr
+        assert "TASK-1" in held.stderr
+        assert "coordinate" not in released.stderr
+        assert self.git("rev-list", "--count", "main..HEAD", cwd=self.plan) == "3"

@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from datetime import date
 from unittest.mock import patch
 
+import pytest
 from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
@@ -124,7 +125,7 @@ class TestRenumberingProperties(unittest.TestCase):
         def check(case):
             check_blocking_link(mutant_case_sensitive, case)
 
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             check()
 
     @given(
@@ -138,12 +139,11 @@ class TestRenumberingProperties(unittest.TestCase):
         ids = provisional_ids(prefix, seed, 1 + seed.randrange(5))
         mapping = plan_renumbering({prefix: used_numbers}, ids, avoid={})
         start = max(used_numbers) + 1
-        self.assertEqual(
-            mapping,
-            {task_id: TaskId(prefix, start + index) for index, task_id in enumerate(ids)},
-        )
-        self.assertEqual(len(mapping), len(ids))
-        self.assertTrue(all(new_id.number not in used_numbers for new_id in mapping.values()))
+        assert mapping == {
+            task_id: TaskId(prefix, start + index) for index, task_id in enumerate(ids)
+        }
+        assert len(mapping) == len(ids)
+        assert all(new_id.number not in used_numbers for new_id in mapping.values())
 
     @settings(max_examples=example_count(100))
     @given(
@@ -155,13 +155,13 @@ class TestRenumberingProperties(unittest.TestCase):
         ids = provisional_ids("TASK", seed, 1 + seed.randrange(5))
         mapping = plan_renumbering({"TASK": used_numbers}, ids, avoid={"TASK": avoid_numbers})
         values = [mapping[task_id].number for task_id in ids]
-        self.assertTrue(all(isinstance(n, int) for n in values))
+        assert all(isinstance(n, int) for n in values)
         numbers = [n for n in values if isinstance(n, int)]
         start = max(used_numbers, default=0) + 1
-        self.assertEqual(numbers, sorted(set(numbers)))
-        self.assertTrue(all(n >= start for n in numbers))
-        self.assertTrue(set(numbers).isdisjoint(used_numbers | avoid_numbers))
-        self.assertTrue(set(range(start, max(numbers) + 1)) <= set(numbers) | avoid_numbers)
+        assert numbers == sorted(set(numbers))
+        assert all(n >= start for n in numbers)
+        assert set(numbers).isdisjoint(used_numbers | avoid_numbers)
+        assert set(range(start, max(numbers) + 1)) <= set(numbers) | avoid_numbers
 
     @given(
         used=st.dictionaries(st.sampled_from(["A", "B", "C"]), st.sets(st.integers(1, 20))),
@@ -176,7 +176,7 @@ class TestRenumberingProperties(unittest.TestCase):
         ]
         mapping = plan_renumbering(used, provisional, avoid=avoid)
         skipped = passed_over(used, avoid, mapping)
-        self.assertEqual(set(skipped), {task_id.prefix for task_id in mapping.values()})
+        assert set(skipped) == {task_id.prefix for task_id in mapping.values()}
         for prefix, numbers in skipped.items():
             allocated = {
                 task_id.number
@@ -184,14 +184,14 @@ class TestRenumberingProperties(unittest.TestCase):
                 if task_id.prefix == prefix and isinstance(task_id.number, int)
             }
             expected = set(range(max(used.get(prefix, set()), default=0) + 1, max(allocated) + 1))
-            self.assertEqual(set(numbers) | allocated, expected)
-            self.assertTrue(set(numbers).isdisjoint(allocated))
-            self.assertEqual(numbers, sorted(set(numbers)))
+            assert set(numbers) | allocated == expected
+            assert set(numbers).isdisjoint(allocated)
+            assert numbers == sorted(set(numbers))
 
     def test_distant_mention_does_not_raise_start(self):
         task_id = TaskId("TASK", "ABCDEF")
         mapping = plan_renumbering({"TASK": {1}}, [task_id], avoid={"TASK": {9999}})
-        self.assertEqual(mapping[task_id], TaskId("TASK", 2))
+        assert mapping[task_id] == TaskId("TASK", 2)
 
     @given(seed=st.randoms())
     def test_mixed_prefix_shuffled_ids_allocate_independently(self, seed):
@@ -212,25 +212,24 @@ class TestRenumberingProperties(unittest.TestCase):
                 (task_id, TaskId(prefix, number + index))
                 for index, task_id in enumerate(sorted(ids))
             )
-        self.assertEqual(mapping, expected)
-        self.assertEqual(len(mapping), len(provisional))
-        self.assertTrue(
-            all(new_id.number not in used.get(new_id.prefix, set()) for new_id in mapping.values())
+        assert mapping == expected
+        assert len(mapping) == len(provisional)
+        assert all(
+            new_id.number not in used.get(new_id.prefix, set()) for new_id in mapping.values()
         )
 
     @given(prefix=PREFIX, seed=st.randoms())
     def test_missing_prefix_starts_at_one(self, prefix, seed):
         ids = provisional_ids(prefix, seed, 1 + seed.randrange(4))
-        self.assertEqual(
-            list(plan_renumbering({}, ids, avoid={}).values()),
-            [TaskId(prefix, number) for number in range(1, len(ids) + 1)],
-        )
+        assert list(plan_renumbering({}, ids, avoid={}).values()) == [
+            TaskId(prefix, number) for number in range(1, len(ids) + 1)
+        ]
 
     @given(prefix=PREFIX, seed=st.randoms())
     @settings(deadline=None)
     def test_duplicate_ids_are_errors(self, prefix, seed):
         task_id = provisional_ids(prefix, seed, 1)[0]
-        with self.assertRaisesRegex(ChittyError, str(task_id)):
+        with pytest.raises(ChittyError, match=str(task_id)):
             plan_renumbering({}, [task_id, task_id], avoid={})
 
     @given(
@@ -272,12 +271,12 @@ class TestRenumberingProperties(unittest.TestCase):
         text = filler.join(source for source, _ in pieces)
         expected = filler.join(result for _, result in pieces)
         rewritten = replace_ids(text, mapping)
-        self.assertEqual(rewritten, expected)
-        self.assertEqual(replace_ids(rewritten, mapping), rewritten)
+        assert rewritten == expected
+        assert replace_ids(rewritten, mapping) == rewritten
 
     @given(text=st.text(alphabet=" .,/()[]_\n", max_size=100))
     def test_text_without_id_is_unchanged(self, text):
-        self.assertEqual(replace_ids(text, {TaskId("TASK", "K7Q2MX"): TaskId("TASK", 1)}), text)
+        assert replace_ids(text, {TaskId("TASK", "K7Q2MX"): TaskId("TASK", 1)}) == text
 
 
 Rewrite = Callable[[Task, Mapping[TaskId, TaskId]], Task]
@@ -398,7 +397,7 @@ class TestRewriteProperties(unittest.TestCase):
             "---\n\n## Description\n\nTASK-1\n"
         )
         mapping = {TaskId("TASK", 1): TaskId("TASK", 100), TaskId("TASK", 100): TaskId("TASK", 101)}
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             property_fields(sequential_rewrite, task, mapping)
 
     def test_rendered_mutation_fails_preserved(self):
@@ -407,7 +406,7 @@ class TestRewriteProperties(unittest.TestCase):
             "labels: [example]\n---\n\n## Description\n\nTASK-1\n\n"
             "## History\n\n- 2024-01-01T00:00:00Z actor: TASK-1\n"
         )
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
 
     def test_rendered_mutation_fails_preserved_multiline_labels(self):
@@ -415,7 +414,7 @@ class TestRewriteProperties(unittest.TestCase):
             "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n"
             "labels:\n  - TASK-1\n---\n\n## Description\n\nExample\n"
         )
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
 
     @given(rewrite_cases())

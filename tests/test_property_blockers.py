@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -169,5 +170,5 @@ class TestBlockerPropertyMutants(unittest.TestCase):
             (raw_reference_mutant, blocker_marker),
         )
         for index, mutant in enumerate(mutants, start=1):
-            with self.subTest(mutant=index), self.assertRaises(AssertionError):
+            with self.subTest(mutant=index), pytest.raises(AssertionError):
                 run_property(*mutant)

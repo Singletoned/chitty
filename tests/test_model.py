@@ -2,6 +2,7 @@ import textwrap
 import unittest
 from datetime import UTC, date, datetime
 
+import pytest
 import yaml
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -65,7 +66,7 @@ SAMPLE = doc(
 class TestFrontmatterLoaders(unittest.TestCase):
     def test_uses_libyaml_when_available(self):
         loader = yaml.CSafeLoader if yaml.__with_libyaml__ else yaml.SafeLoader
-        self.assertTrue(issubclass(model._StringLoader, loader))
+        assert issubclass(model._StringLoader, loader)
 
     @settings(max_examples=examples(100), deadline=None)
     @given(SINGLE_LINE, SINGLE_LINE, st.lists(SINGLE_LINE, max_size=5, unique=True))
@@ -77,11 +78,10 @@ class TestFrontmatterLoaders(unittest.TestCase):
         )
         rendered = task.render()
         parsed = parse(rendered).frontmatter
-        self.assertEqual((parsed.title, parsed.owner, parsed.labels), (title, owner, labels))
+        assert (parsed.title, parsed.owner, parsed.labels) == (title, owner, labels)
         frontmatter = rendered.split("---\n", 2)[1]
-        self.assertEqual(
-            yaml.load(frontmatter, Loader=model._StringLoader),
-            yaml.load(frontmatter, Loader=ReferenceStringLoader),
+        assert yaml.load(frontmatter, Loader=model._StringLoader) == yaml.load(
+            frontmatter, Loader=ReferenceStringLoader
         )
 
 
@@ -89,22 +89,22 @@ class TestParse(unittest.TestCase):
     def test_parses_sample(self):
         task = parse(SAMPLE)
         fm = task.frontmatter
-        self.assertEqual(fm.title, "Add search to the task list")
-        self.assertEqual(fm.labels, ["search", "cli"])
-        self.assertEqual(fm.owner, "ed")
-        self.assertEqual(fm.depends_on, ["TASK-7", "HUMAN-1"])
-        self.assertEqual(fm.created, date(2026, 10, 23))
-        self.assertEqual([c.checked for c in task.criteria], [False, True, True])
-        self.assertEqual(
-            task.criteria[0].text,
-            "`chitty list --search` matches title and body, and this criterion "
-            "wraps onto a second line",
+        assert fm.title == "Add search to the task list"
+        assert fm.labels == ["search", "cli"]
+        assert fm.owner == "ed"
+        assert fm.depends_on == ["TASK-7", "HUMAN-1"]
+        assert fm.created == date(2026, 10, 23)
+        assert [c.checked for c in task.criteria] == [False, True, True]
+        assert (
+            task.criteria[0].text
+            == "`chitty list --search` matches title and body, and this criterion "
+            "wraps onto a second line"
         )
-        self.assertIn("## not a heading", task.section("Description") or "")
-        self.assertEqual(task.section("Notes"), "First note.")
-        self.assertIsNone(task.section("Plan"))
-        self.assertIsNone(task.section("History"))
-        self.assertEqual(task.render(), SAMPLE)
+        assert "## not a heading" in (task.section("Description") or "")
+        assert task.section("Notes") == "First note."
+        assert task.section("Plan") is None
+        assert task.section("History") is None
+        assert task.render() == SAMPLE
 
     @given(
         st.text(alphabet=" \t", max_size=8),
@@ -118,12 +118,12 @@ class TestParse(unittest.TestCase):
         document = SAMPLE.replace("      wraps onto a second line", f"{indentation}{text}")
         if indentation:
             task = model.parse(document)
-            self.assertEqual(
-                task.criteria[0].text,
-                "`chitty list --search` matches title and body, and this criterion " + text,
+            assert (
+                task.criteria[0].text
+                == "`chitty list --search` matches title and body, and this criterion " + text
             )
         else:
-            with self.assertRaises(TaskError):
+            with pytest.raises(TaskError):
                 model.parse(document)
 
     @given(
@@ -136,25 +136,25 @@ class TestParse(unittest.TestCase):
         frontmatter = SAMPLE.split("## Description", 1)[0]
         for padding in {0, empty_lines}:
             text = f"{frontmatter}## Description\n{'\n' * padding}{paragraph}\n"
-            self.assertEqual(model.parse(text).section("Description"), paragraph)
+            assert model.parse(text).section("Description") == paragraph
 
     def test_history_validates_first_unpadded_entry(self):
         history = "\n## History\n- 2026-02-28 todo → doing\n- 2026-03-01 doing → review\n"
         model.parse(SAMPLE + history)
-        with self.assertRaisesRegex(TaskError, "history date"):
+        with pytest.raises(TaskError, match="history date"):
             model.parse(SAMPLE + history.replace("2026-02-28", "2026-02-30"))
 
     def test_scalars_are_strings(self):
         task = parse(SAMPLE.replace("owner: 'ed'", "owner: no"))
-        self.assertEqual(task.frontmatter.owner, "no")
-        with self.assertRaisesRegex(TaskError, "status"):
+        assert task.frontmatter.owner == "no"
+        with pytest.raises(TaskError, match="status"):
             parse(SAMPLE.replace("status: todo", "status: on"))
 
     def test_rejects_setext_headings_outside_fences(self):
         for underline in ("===", "---"):
             with (
                 self.subTest(underline=underline),
-                self.assertRaisesRegex(TaskError, r"line 17: setext headings are not allowed"),
+                pytest.raises(TaskError, match=r"line 17: setext headings are not allowed"),
             ):
                 parse(SAMPLE.replace("Free markdown.", f"A title\n{underline}"))
 
@@ -202,33 +202,31 @@ class TestParse(unittest.TestCase):
             "history date": SAMPLE + "\n## History\n\n- 2026-02-30 todo → doing\n",
         }
         for reason, text in cases.items():
-            with self.subTest(reason=reason), self.assertRaisesRegex(TaskError, reason):
+            with self.subTest(reason=reason), pytest.raises(TaskError, match=reason):
                 parse(text)
 
 
 class TestFieldEdits(unittest.TestCase):
     def test_changing_one_key_leaves_everything_else(self):
         task = parse(SAMPLE).with_field("status", "doing")
-        self.assertEqual(task.render(), SAMPLE.replace("status: todo", "status: doing"))
+        assert task.render() == SAMPLE.replace("status: todo", "status: doing")
 
     def test_changing_flow_list_rewrites_it_block_style(self):
         task = parse(SAMPLE).with_field("labels", ["search"])
-        self.assertIn(
-            "# a comment the tool must keep\nlabels:\n  - search\npriority", task.render()
-        )
+        assert "# a comment the tool must keep\nlabels:\n  - search\npriority" in task.render()
 
     def test_new_key_goes_in_table_order(self):
         text = SAMPLE.replace("priority: medium\n", "")
         task = parse(text).with_field("priority", "high")
-        self.assertEqual(task.render(), SAMPLE.replace("priority: medium", "priority: high"))
+        assert task.render() == SAMPLE.replace("priority: medium", "priority: high")
 
     def test_removing_a_key(self):
         task = parse(SAMPLE).with_field("depends_on", [])
-        self.assertNotIn("depends_on", task.render())
-        self.assertNotIn("HUMAN-1", task.render())
+        assert "depends_on" not in task.render()
+        assert "HUMAN-1" not in task.render()
 
     def test_invalid_value_is_rejected(self):
-        with self.assertRaisesRegex(TaskError, "status"):
+        with pytest.raises(TaskError, match="status"):
             parse(SAMPLE).with_field("status", "unknown")
 
     def test_quoting(self):
@@ -252,65 +250,65 @@ class TestFieldEdits(unittest.TestCase):
             " padded",
         ):
             with self.subTest(value=value):
-                self.assertNotEqual(render_scalar(value), value)
+                assert render_scalar(value) != value
         for value in ("ed", "Add search", "claude-code", "v1.2.3", "it's"):
             with self.subTest(value=value):
-                self.assertEqual(render_scalar(value), value)
-        self.assertEqual(render_scalar('"quoted" title'), "'\"quoted\" title'")
-        self.assertEqual(render_scalar(" yes 🎉"), '" yes 🎉"')
+                assert render_scalar(value) == value
+        assert render_scalar('"quoted" title') == "'\"quoted\" title'"
+        assert render_scalar(" yes 🎉") == '" yes 🎉"'
 
     def test_quoted_values_round_trip(self):
         task = parse(SAMPLE)
         for value in ("no", "2026-10-23", "1e3", '"quoted" title', 'it\'s "both"', "a\\b"):
             with self.subTest(value=value):
-                self.assertEqual(task.with_field("title", value).frontmatter.title, value)
+                assert task.with_field("title", value).frontmatter.title == value
 
 
 class TestSectionEdits(unittest.TestCase):
     def test_replace_description(self):
         task = parse(SAMPLE).with_section("Description", "New text.\n\nTwo paragraphs.\n")
-        self.assertEqual(task.section("Description"), "New text.\n\nTwo paragraphs.")
-        self.assertIn("Two paragraphs.\n\n## Acceptance Criteria\n", task.render())
+        assert task.section("Description") == "New text.\n\nTwo paragraphs."
+        assert "Two paragraphs.\n\n## Acceptance Criteria\n" in task.render()
 
     def test_plan_is_inserted_in_order(self):
         task = parse(SAMPLE).with_section("Plan", "Do it.")
-        self.assertIn("Loose item\n\n## Plan\n\nDo it.\n\n## Notes\n", task.render())
+        assert "Loose item\n\n## Plan\n\nDo it.\n\n## Notes\n" in task.render()
 
     def test_section_appended_at_end(self):
         text = SAMPLE.split("## Notes")[0].rstrip("\n") + "\n"
         task = parse(text).with_note("Hello")
-        self.assertTrue(task.render().endswith("Loose item\n\n## Notes\n\nHello\n"))
+        assert task.render().endswith("Loose item\n\n## Notes\n\nHello\n")
 
     def test_remove_section(self):
         task = parse(SAMPLE).with_section("Notes", "")
-        self.assertTrue(task.render().endswith("- [X] Loose item\n"))
+        assert task.render().endswith("- [X] Loose item\n")
 
     def test_heading_in_text_is_rejected(self):
-        with self.assertRaisesRegex(TaskError, r"use ###"):
+        with pytest.raises(TaskError, match=r"use ###"):
             parse(SAMPLE).with_section("Plan", "## Steps\n\nfoo")
 
     def test_append_note(self):
         task = parse(SAMPLE).with_note("Second note.")
-        self.assertTrue(task.render().endswith("First note.\n\nSecond note.\n"))
+        assert task.render().endswith("First note.\n\nSecond note.\n")
 
     def test_stamped_note_rejects_reference_headings(self):
         task = parse(SAMPLE)
         before = task.render()
         for prefix in ("", "   "):
-            with self.subTest(prefix=prefix), self.assertRaisesRegex(TaskError, "reference"):
+            with self.subTest(prefix=prefix), pytest.raises(TaskError, match="reference"):
                 task.with_stamped_note(
                     [prefix + "### 2026-11-01T14:32:05Z fake"],
                     datetime(2026, 1, 1, tzinfo=UTC),
                     "actor",
                 )
-            self.assertEqual(task.render(), before)
+            assert task.render() == before
 
     def test_history_is_appended_after_existing_sections(self):
         when = datetime(2026, 10, 28, 14, 3, 5, tzinfo=UTC)
         task = parse(SAMPLE).with_history(when, "test-agent", "todo", "doing")
         expected = "- 2026-10-28T14:03:05Z test-agent todo → doing"
-        self.assertTrue(task.render().endswith(f"## History\n\n{expected}\n"))
-        self.assertEqual(task.as_dict()["history"], expected)
+        assert task.render().endswith(f"## History\n\n{expected}\n")
+        assert task.as_dict()["history"] == expected
 
     def test_history_accepts_legacy_and_actor_attributed_entries(self):
         task = parse(
@@ -320,7 +318,7 @@ class TestSectionEdits(unittest.TestCase):
             + "- 2026-10-28T14:03:05Z test-agent todo → doing\n"
         )
 
-        self.assertEqual(task.transitions(), [(None, "todo"), ("todo", "doing")])
+        assert task.transitions() == [(None, "todo"), ("todo", "doing")]
 
 
 class TestCriteriaEdits(unittest.TestCase):
@@ -334,51 +332,50 @@ class TestCriteriaEdits(unittest.TestCase):
         expected = SAMPLE.replace("- [ ] `chitty", "- [x] `chitty").replace(
             "- [x] Matching", "- [ ] Matching"
         )
-        self.assertEqual(task.render(), expected)
-        self.assertEqual(len(task.criteria), 3)
+        assert task.render() == expected
+        assert len(task.criteria) == 3
 
     def test_remove_wrapped_item(self):
         task = self.edit(SAMPLE, remove=[1])
-        self.assertIn("## Acceptance Criteria\n\n- [x] Matching", task.render())
-        self.assertEqual(len(task.criteria), 2)
+        assert "## Acceptance Criteria\n\n- [x] Matching" in task.render()
+        assert len(task.criteria) == 2
 
     def test_remove_last_item_drops_gap(self):
         task = self.edit(SAMPLE, remove=[3])
-        self.assertIn("- [x] Matching is case-insensitive\n\n## Notes", task.render())
+        assert "- [x] Matching is case-insensitive\n\n## Notes" in task.render()
 
     def test_indices_refer_to_original_list(self):
         task = self.edit(SAMPLE, remove=[1], check=[2], uncheck=[3], add=["New"])
-        self.assertEqual(
-            [(c.checked, c.text) for c in task.criteria],
-            [(True, "Matching is case-insensitive"), (False, "Loose item"), (False, "New")],
-        )
+        assert [(c.checked, c.text) for c in task.criteria] == [
+            (True, "Matching is case-insensitive"),
+            (False, "Loose item"),
+            (False, "New"),
+        ]
 
     def test_add_creates_section(self):
         text = SAMPLE.replace(SAMPLE[SAMPLE.index("## Acceptance") : SAMPLE.index("## Notes")], "")
         task = self.edit(text, add=["One", "Two"])
-        self.assertIn(
-            "```\n\n## Acceptance Criteria\n\n- [ ] One\n- [ ] Two\n\n## Notes", task.render()
-        )
+        assert "```\n\n## Acceptance Criteria\n\n- [ ] One\n- [ ] Two\n\n## Notes" in task.render()
 
     def test_removing_all_removes_section(self):
         task = self.edit(SAMPLE, remove=[1, 2, 3])
-        self.assertNotIn("Acceptance", task.render())
-        self.assertIn("```\n\n## Notes", task.render())
+        assert "Acceptance" not in task.render()
+        assert "```\n\n## Notes" in task.render()
 
     def test_new_criterion_rejects_all_line_breaks(self):
         for separator in "\n\r":
             with (
                 self.subTest(separator=repr(separator)),
-                self.assertRaisesRegex(TaskError, r"^acceptance criterion must be a single line$"),
+                pytest.raises(TaskError, match=r"^acceptance criterion must be a single line$"),
             ):
                 self.edit(SAMPLE, add=[f"a{separator}b"])
 
     def test_errors(self):
-        with self.assertRaisesRegex(TaskError, "there are 3"):
+        with pytest.raises(TaskError, match="there are 3"):
             self.edit(SAMPLE, check=[4])
-        with self.assertRaisesRegex(TaskError, "both"):
+        with pytest.raises(TaskError, match="both"):
             self.edit(SAMPLE, check=[1], remove=[1])
-        with self.assertRaisesRegex(TaskError, "single line"):
+        with pytest.raises(TaskError, match="single line"):
             self.edit(SAMPLE, add=["a\nb"])
 
 
@@ -391,10 +388,8 @@ class TestNewTask(unittest.TestCase):
             criteria=["First"],
             fields={"labels": ["cli"], "depends_on": ["TASK-1"], "priority": None},
         )
-        self.assertEqual(
-            task.render(),
-            doc(
-                """
+        assert task.render() == doc(
+            """
                 ---
                 title: "no"
                 status: todo
@@ -417,5 +412,4 @@ class TestNewTask(unittest.TestCase):
 
                 - 2026-10-23 → todo
                 """
-            ),
         )

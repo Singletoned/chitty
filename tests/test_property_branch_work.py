@@ -26,5 +26,5 @@ class TestBranchWorkProperty(unittest.TestCase):
     def test_has_work(self, entries):
         paths = [path for path, _ in entries]
         expected = any(is_work for _, is_work in entries)
-        self.assertEqual(_has_work(paths), expected)
-        self.assertEqual(_has_work(list(reversed(paths))), expected)
+        assert _has_work(paths) == expected
+        assert _has_work(list(reversed(paths))) == expected

@@ -4,6 +4,7 @@ import unittest
 from datetime import date
 from unittest import mock
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -54,12 +55,12 @@ class TestPlainNote(unittest.TestCase):
             "   ",
         ):
             with self.subTest(text=text):
-                self.assertFalse(plain_note(text))
+                assert not plain_note(text)
 
     def test_accepts_plain_text(self):
         for text in ("plain text", "a\nb = c", "x - y"):
             with self.subTest(text=text):
-                self.assertTrue(plain_note(text))
+                assert plain_note(text)
 
 
 class TestRefusedEditProperty(RepoTestCase):
@@ -118,14 +119,14 @@ class TestRefusedEditProperty(RepoTestCase):
     )
     def test_refused_edit_restores_repository(self, invalid, note, title):
         before = self._snapshot()
-        self.assertEqual(before[1], "")
+        assert before[1] == ""
         kwargs = {"note": note, "title": title}
         if invalid == "self-dependency":
             kwargs["depends_on"] = ["TASK-1"]
         else:
             kwargs["depends_on"] = ["TASK-2"]
-        with self.assertRaisesRegex(ChittyError, "cannot finalize task write"):
+        with pytest.raises(ChittyError, match="cannot finalize task write"):
             self.repo.edit(TaskId("TASK", 1), Edit(**kwargs))
         after = self._snapshot()
-        self.assertEqual(after[1], "")
-        self.assertEqual(after[0], before[0])
+        assert after[1] == ""
+        assert after[0] == before[0]

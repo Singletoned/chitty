@@ -1,6 +1,7 @@
 import os
 import re
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -26,13 +27,13 @@ class TestTaskLand(LandingTestCase):
                 case.run_cli(*args)
                 before = case.git("rev-parse", "main").strip()
                 case.run_cli("land")
-                self.assertEqual(case.git("rev-parse", "main^").strip(), before)
+                assert case.git("rev-parse", "main^").strip() == before
                 os.chdir(case.root)
                 case.run_cli("edit", "TASK-1", "-s", "planning")
                 ticket = next((case.root / "chitty/tasks").glob("TASK-1--*.md"))
-                self.assertIn("Needs planning.", ticket.read_text())
+                assert "Needs planning." in ticket.read_text()
                 if rename:
-                    self.assertEqual(ticket.name, "TASK-1--renamed-landing.md")
+                    assert ticket.name == "TASK-1--renamed-landing.md"
 
     def test_task_land_guards(self):
         for reason in ("pass", "other-ticket", "non-ticket", "invalid"):
@@ -60,10 +61,10 @@ class TestTaskLand(LandingTestCase):
                 before = case.git("rev-parse", "main")
                 result = case.run_cli("land", exit_code=0 if reason == "pass" else 1)
                 if reason == "pass":
-                    self.assertNotEqual(case.git("rev-parse", "main"), before)
+                    assert case.git("rev-parse", "main") != before
                 else:
-                    self.assertIn(expected, result.output)
-                    self.assertEqual(case.git("rev-parse", "main"), before)
+                    assert expected in result.output
+                    assert case.git("rev-parse", "main") == before
 
 
 class TestLandUnconfiguredDirectory(LandingTestCase):
@@ -81,8 +82,8 @@ class TestLandUnconfiguredDirectory(LandingTestCase):
         before = self.git("rev-parse", "main").strip()
         os.chdir(self.worktree)
         self.run_cli("land")
-        self.assertEqual(self.git("rev-parse", "main^").strip(), before)
-        self.assertEqual(path.read_text(), "edited\n")
+        assert self.git("rev-parse", "main^").strip() == before
+        assert path.read_text() == "edited\n"
 
 
 class TestPlanLand(LandingTestCase):
@@ -146,12 +147,12 @@ class TestPlanLand(LandingTestCase):
         if provisional in expected:
             final = next(name for name in actual if name.endswith("--new-0.md"))
             expected[final] = expected.pop(provisional)
-        self.assertEqual(set(actual), set(expected))
+        assert set(actual) == set(expected)
         for name, content in expected.items():
             if name.startswith(("chitty/tasks/", "chitty/human/")):
                 task_id, _ = ids.parse_filename(name.rsplit("/", 1)[-1])
-                self.assertIsInstance(task_id.number, int)
-                self.assertNotIn(b"provisional: true", actual[name])
+                assert isinstance(task_id.number, int)
+                assert b"provisional: true" not in actual[name]
                 body = actual[name].split(b"\n---\n", 1)[1]
                 if name == final:
                     body, removed = re.subn(
@@ -159,11 +160,11 @@ class TestPlanLand(LandingTestCase):
                         b"",
                         body,
                     )
-                    self.assertEqual(removed, 1)
-                self.assertEqual(body, content.split(b"\n---\n", 1)[1], name)
+                    assert removed == 1
+                assert body == content.split(b"\n---\n", 1)[1], name
             else:
-                self.assertEqual(actual[name], content, name)
-        self.assertEqual(case.git("rev-parse", "main^").strip(), before)
+                assert actual[name] == content, name
+        assert case.git("rev-parse", "main^").strip() == before
         changed_ids = []
         for index in range(count):
             if edited and index == count - 1:
@@ -172,18 +173,18 @@ class TestPlanLand(LandingTestCase):
                 ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
                 changed_ids.append(ticket.name.split("--")[0])
         changed_ids.sort()
-        self.assertEqual(
-            case.git("log", "-1", "--format=%s").strip(), "chitty: plan " + ", ".join(changed_ids)
+        assert case.git("log", "-1", "--format=%s").strip() == "chitty: plan " + ", ".join(
+            changed_ids
         )
         for index in range(count):
             if edited and index == count - 1:
-                self.assertIn(
-                    "Edited body.", (case.root / existing.relative_to(case.worktree)).read_text()
+                assert (
+                    "Edited body." in (case.root / existing.relative_to(case.worktree)).read_text()
                 )
                 continue
             ticket = next((case.root / "chitty/tasks").glob(f"*--new-{index}.md"))
-            self.assertIn(f"Body {index}.", ticket.read_text())
-            self.assertNotIn("provisional: true", ticket.read_text())
+            assert f"Body {index}." in ticket.read_text()
+            assert "provisional: true" not in ticket.read_text()
 
     def test_refusals(self):
         for reason in ("branch", "dirty", "non-ticket", "empty", "conflict"):
@@ -211,8 +212,8 @@ class TestPlanLand(LandingTestCase):
                     case.git("commit", "--quiet", "-m", "main change")
                 main_before = case.git("rev-parse", "main")
                 branch_before = case.git("rev-parse", "HEAD", cwd=case.worktree)
-                with self.assertRaises(ChittyError):
+                with pytest.raises(ChittyError):
                     land(Repo.open(case.worktree))
-                self.assertEqual(case.git("rev-parse", "main"), main_before)
-                self.assertEqual(case.git("rev-parse", "HEAD", cwd=case.worktree), branch_before)
-                self.assertFalse(git.rebase_in_progress(case.worktree))
+                assert case.git("rev-parse", "main") == main_before
+                assert case.git("rev-parse", "HEAD", cwd=case.worktree) == branch_before
+                assert not git.rebase_in_progress(case.worktree)

@@ -34,13 +34,13 @@ class TestHiddenEntries(CliTestCase):
                 added = subprocess.run(
                     ["git", "add", f"{name}/file"], check=False, cwd=temp, capture_output=True
                 )
-                self.assertEqual(added.returncode != 0, git_refuses(name))
+                assert (added.returncode != 0) == git_refuses(name)
 
     def test_non_hidden_file_remains_an_error(self):
         self.run_cli("add", "One", "-d", "x")
         (self.root / "chitty/tasks/notes.txt").write_text("x")
-        self.assertIn("must end with .md", self.run_cli("list", exit_code=1).output)
-        self.assertIn("must end with .md", self.run_cli("check", exit_code=1).output)
+        assert "must end with .md" in self.run_cli("list", exit_code=1).output
+        assert "must end with .md" in self.run_cli("check", exit_code=1).output
 
     @settings(max_examples=examples(25), deadline=None)
     @given(
@@ -100,11 +100,11 @@ class TestHiddenEntries(CliTestCase):
                     if committed:
                         subprocess.run(["git", "add", "-f", str(path)], check=True)
                         subprocess.run(["git", "commit", "-qm", "hidden"], check=True)
-                self.assertEqual(self.run_cli("list", "--all", "--json").stdout, before)
+                assert self.run_cli("list", "--all", "--json").stdout == before
                 for ticket, show in shows.items():
-                    self.assertEqual(self.run_cli("show", ticket).stdout, show)
+                    assert self.run_cli("show", ticket).stdout == show
                 self.run_cli("check")
                 result = self.run_cli("add", "Two", "-d", "x")
-                self.assertIn(f"TASK-{counts['tasks'] + 1}", result.stdout)
+                assert f"TASK-{counts['tasks'] + 1}" in result.stdout
             finally:
                 os.chdir(old)

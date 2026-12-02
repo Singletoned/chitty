@@ -33,7 +33,7 @@ class TestTextFiles(RepoTestCase):
 
     def run_cli(self, *args, input=None) -> Any:
         result = CliRunner().invoke(cli, list(args), input=input, catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         return json.loads(result.stdout) if "--json" in args else result.stdout
 
     def compare_option(self, command, option, text):
@@ -62,9 +62,9 @@ class TestTextFiles(RepoTestCase):
                     if option == "--note":
                         shown["notes"] = shown["notes"].split("\n\n", 1)[1]
                     results.append({field: shown[field] for field in FIELDS})
-        self.assertEqual(results[0], results[1])
-        self.assertEqual(results[0], results[2])
-        self.assertEqual(results[2], results[3])
+        assert results[0] == results[1]
+        assert results[0] == results[2]
+        assert results[2] == results[3]
 
     @settings(max_examples=examples(25), deadline=None)
     @given(text=TEXT)
@@ -87,17 +87,15 @@ class TestTextFiles(RepoTestCase):
                     notes.append(
                         self.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1]
                     )
-        self.assertEqual(notes[0], notes[1])
-        self.assertEqual(notes[0], notes[2])
-        self.assertEqual(notes[0].split(), escape_literal_asterisks(text).split())
+        assert notes[0] == notes[1]
+        assert notes[0] == notes[2]
+        assert notes[0].split() == escape_literal_asterisks(text).split()
 
     def test_note_dash_is_literal(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
             task_id = self.run_cli("add", "T", "-d", "x", "--json")["id"]
             self.run_cli("note", task_id, "-")
-            self.assertEqual(
-                self.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1], "-"
-            )
+            assert self.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1] == "-"
 
     def test_suggest_stdin(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
@@ -105,8 +103,8 @@ class TestTextFiles(RepoTestCase):
             self.run_cli("suggest", self.root.name, "T", "-d", "a é")
             self.run_cli("suggest", self.root.name, "T", "--description-file", "-", input="a é")
             items = self.run_cli("inbox", "--json")
-            self.assertEqual(len(items), 2)
-            self.assertEqual(items[0]["description"], items[1]["description"])
+            assert len(items) == 2
+            assert items[0]["description"] == items[1]["description"]
 
     @settings(max_examples=examples(25), deadline=None)
     @given(text=TEXT)
@@ -119,7 +117,7 @@ class TestTextFiles(RepoTestCase):
                 for option in ("--description", "--description-file"):
                     self.run_cli("suggest", str(root), "T", option, "-", input=text)
                 items = self.run_cli("inbox", "--json")
-                self.assertEqual(items[0]["description"], items[1]["description"])
+                assert items[0]["description"] == items[1]["description"]
 
     def test_bare_stdin_conflicts(self):
         cases = (
@@ -131,13 +129,13 @@ class TestTextFiles(RepoTestCase):
             with self.subTest(options=options):
                 with mock.patch("pathlib.Path.cwd", return_value=self.root):
                     result = CliRunner().invoke(cli, ["edit", "TASK-1", *options], input="text")
-                self.assertEqual(result.exit_code, 2, result.output)
-                self.assertIn("only one file option can read stdin:", result.output)
-                self.assertIn("--note-file", result.output)
+                assert result.exit_code == 2, result.output
+                assert "only one file option can read stdin:" in result.output
+                assert "--note-file" in result.output
                 if options[0] == "--plan":
-                    self.assertIn("--plan-file", result.output)
+                    assert "--plan-file" in result.output
                 else:
-                    self.assertEqual(result.output.count("--note-file"), 2)
+                    assert result.output.count("--note-file") == 2
 
     def test_bare_stdin_and_file_twin_are_mutually_exclusive(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
@@ -146,10 +144,8 @@ class TestTextFiles(RepoTestCase):
                     result = CliRunner().invoke(
                         cli, [*command, "--description", "-", "--description-file", "-"], input="x"
                     )
-                    self.assertEqual(result.exit_code, 2, result.output)
-                    self.assertIn(
-                        "give --description or --description-file, not both", result.output
-                    )
+                    assert result.exit_code == 2, result.output
+                    assert "give --description or --description-file, not both" in result.output
 
     @settings(max_examples=examples(15), deadline=None)
     @given(text=st.text(alphabet=st.characters(exclude_categories=("Cs",)), max_size=100))
@@ -200,7 +196,7 @@ class TestTextFiles(RepoTestCase):
                         else:
                             value = result.output
                         results.append((result.exit_code, value))
-            self.assertEqual(results[0], results[1], (command, option, text))
+            assert results[0] == results[1], (command, option, text)
 
     def test_two_stdin_options(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
@@ -209,9 +205,9 @@ class TestTextFiles(RepoTestCase):
                     result = CliRunner().invoke(
                         cli, [*args, "--description-file", "-", "--note-file", "-"], input="a"
                     )
-                    self.assertEqual(result.exit_code, 2, result.output)
-                    self.assertIn("--description-file", result.output)
-                    self.assertIn("--note-file", result.output)
+                    assert result.exit_code == 2, result.output
+                    assert "--description-file" in result.output
+                    assert "--note-file" in result.output
 
     @settings(max_examples=examples(100), deadline=None)
     @given(
@@ -246,11 +242,11 @@ class TestTextFiles(RepoTestCase):
             stdin_options = [
                 o for o, v in zip(options, values) if v in ("-", "/dev/stdin", "/dev/fd/0")
             ]
-            self.assertEqual(result.exit_code, 2 if len(stdin_options) > 1 else 0, result.output)
+            assert result.exit_code == (2 if len(stdin_options) > 1 else 0), result.output
             if len(stdin_options) > 1:
                 for option in stdin_options:
-                    self.assertIn(option, result.output)
-                self.assertEqual(task.read_bytes(), before)
+                    assert option in result.output
+                assert task.read_bytes() == before
 
     def test_add_stdin_alias(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
@@ -270,8 +266,8 @@ class TestTextFiles(RepoTestCase):
                 finally:
                     os.dup2(saved, 0)
                     os.close(saved)
-            self.assertEqual(result.exit_code, 2, result.output)
-            self.assertEqual(set(tasks.glob("*")), before)
+            assert result.exit_code == 2, result.output
+            assert set(tasks.glob("*")) == before
 
     @settings(max_examples=examples(25), deadline=None)
     @given(text=AC_TEXT)
@@ -313,10 +309,12 @@ class TestTextFiles(RepoTestCase):
                         "--json",
                     )
                     criteria = self.run_cli("show", result["id"], "--json")["acceptance_criteria"]
-                    self.assertEqual(
-                        [c["text"] for c in criteria],
-                        ["inline one", "inline two", "file one", "file two"],
-                    )
+                    assert [c["text"] for c in criteria] == [
+                        "inline one",
+                        "inline two",
+                        "file one",
+                        "file two",
+                    ]
                     for options in conflicts:
                         with self.subTest(options=options):
                             tasks = self.root / "chitty/tasks"
@@ -333,24 +331,20 @@ class TestTextFiles(RepoTestCase):
                                 finally:
                                     os.dup2(saved, 0)
                                     os.close(saved)
-                            self.assertEqual(result.exit_code, 2, result.output)
-                            self.assertIn("only one file option can read stdin:", result.output)
-                            self.assertIn("--ac-file", result.output)
-                            self.assertEqual(
-                                {p: p.read_bytes() for p in tasks.glob("*.md")}, before
-                            )
+                            assert result.exit_code == 2, result.output
+                            assert "only one file option can read stdin:" in result.output
+                            assert "--ac-file" in result.output
+                            assert {p: p.read_bytes() for p in tasks.glob("*.md")} == before
 
     def test_add_stdin_description_and_required_check(self):
         with mock.patch("pathlib.Path.cwd", return_value=self.root):
             result = CliRunner().invoke(cli, ["add", "T", "--note-file", "-"], input="note")
-            self.assertEqual(result.exit_code, 2, result.output)
-            self.assertIn("--description is required unless --status backlog", result.output)
+            assert result.exit_code == 2, result.output
+            assert "--description is required unless --status backlog" in result.output
             created = self.run_cli(
                 "add", "T", "--description-file", "-", "--json", input="description"
             )
-            self.assertEqual(
-                self.run_cli("show", created["id"], "--json")["description"], "description"
-            )
+            assert self.run_cli("show", created["id"], "--json")["description"] == "description"
 
 
 @given(

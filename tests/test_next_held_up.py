@@ -18,7 +18,7 @@ class TestNextHeldUp(CliTestCase):
             "TASK-1",
         )
         result = self.run_cli("next")
-        self.assertEqual(result.stdout, "work TASK-1\n")
+        assert result.stdout == "work TASK-1\n"
         self.json("edit", "TASK-3", "--rm-depends-on", "TASK-1")
         result = self.run_cli("next")
-        self.assertEqual(result.stdout, "work TASK-2\n")
+        assert result.stdout == "work TASK-2\n"
