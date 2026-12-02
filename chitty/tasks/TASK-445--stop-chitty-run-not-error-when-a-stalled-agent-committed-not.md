@@ -39,6 +39,10 @@ Before the fix, the new no-commit stall test failed: the run exited 0 and moved 
 
 Full check exposed existing runner tests whose no-op fake agents depended on the old error outcome; updating those fixtures and expectations to preserve their intended coverage.
 
+## Summary
+
+Work-agent stalls without commits now stop the run and restore the selected status; committed-work and review stalls still become errors. Added a failing-before-fix regression and updated existing runner tests and documentation. make check passes.
+
 ## History
 
 - 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
@@ -62,3 +66,4 @@ Full check exposed existing runner tests whose no-op fake agents depended on the
 - 2026-12-02T13:14:06Z friendly-hazel-lapwing: wrote the plan
 - 2026-12-02T13:14:37Z friendly-hazel-lapwing: changed notes
 - 2026-12-02T13:17:41Z friendly-hazel-lapwing: changed notes
+- 2026-12-02T13:21:57Z friendly-hazel-lapwing: changed summary
