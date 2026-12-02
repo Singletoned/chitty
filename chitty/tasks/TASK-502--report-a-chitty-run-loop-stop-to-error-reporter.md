@@ -1,6 +1,6 @@
 ---
 title: Report a `chitty run --loop` stop to `error_reporter`
-status: review
+status: done
 labels:
   - epic:TASK-10153
 created: 2026-11-21
@@ -25,8 +25,8 @@ No property test: one fixed code path; `loop_step` is already property-tested in
 
 ## Acceptance Criteria
 
-- [ ] New `tests/test_run_loop.py::TestRunLoop::test_stop_reports_once`: with `chitty.run.report_error` and `chitty.run.Path.is_file` (returning `True`) patched, `chitty.run.subprocess.run` returning exit codes 0, `NO_NEXT_TICKET_EXIT`, then 2, and `chitty.run.time.sleep` patched, `run_loop(Repo.open(self.root), ("--mode", "work"))` returns 2 and `report_error` is called exactly once, with message `chitty run --loop stopped: exit 2` and a context whose `phase` is `loop`, `exit_code` is 2 and `arguments` is `["--mode", "work"]`.
-- [ ] Regression tests: every test in `tests/test_run_loop.py::TestRunLoop` (including `test_loop_runs_agent_then_waits_for_idle_work`, where Ctrl-C during the wait exits 130), `tests/test_next.py::TestNext::test_run_loop_forwards_every_mode`, and every test in `tests/test_run_error_reporter.py::TestRunErrorReporter` pass.
+- [x] New `tests/test_run_loop.py::TestRunLoop::test_stop_reports_once`: with `chitty.run.report_error` and `chitty.run.Path.is_file` (returning `True`) patched, `chitty.run.subprocess.run` returning exit codes 0, `NO_NEXT_TICKET_EXIT`, then 2, and `chitty.run.time.sleep` patched, `run_loop(Repo.open(self.root), ("--mode", "work"))` returns 2 and `report_error` is called exactly once, with message `chitty run --loop stopped: exit 2` and a context whose `phase` is `loop`, `exit_code` is 2 and `arguments` is `["--mode", "work"]`.
+- [x] Regression tests: every test in `tests/test_run_loop.py::TestRunLoop` (including `test_loop_runs_agent_then_waits_for_idle_work`, where Ctrl-C during the wait exits 130), `tests/test_next.py::TestNext::test_run_loop_forwards_every_mode`, and every test in `tests/test_run_error_reporter.py::TestRunErrorReporter` pass.
 
 ## Plan
 
@@ -37,6 +37,12 @@ Add the requested stop-report regression test and verify it fails, then pass the
 ### 2026-12-02T16:53:37Z upbeat-umber-zander
 
 The new stop-report test fails against the original implementation: run_loop takes one argument rather than the required repository and arguments.
+
+### 2026-12-02T17:03:47Z golden-fawn-newt
+
+Reviewed:
+1: pass - test_stop_reports_once passes; applying the test to the merge base and running PYTHONPATH=<worktree>/src:<worktree> .venv/bin/python -m pytest -q tests/test_run_loop.py::TestRunLoop::test_stop_reports_once fails with TypeError: run_loop() takes 1 positional argument but 2 were given.
+2: pass - .venv/bin/pytest -q tests/test_run_loop.py::TestRunLoop tests/test_next.py::TestNext::test_run_loop_forwards_every_mode tests/test_run_error_reporter.py::TestRunErrorReporter: 19 passed, 2 subtests passed.
 
 ## Summary
 
@@ -67,3 +73,5 @@ Loop stops now report their exit code and forwarded arguments; Ctrl-C remains un
 - 2026-12-02T16:53:37Z upbeat-umber-zander: changed notes
 - 2026-12-02T16:57:02Z upbeat-umber-zander: changed summary
 - 2026-12-02T16:59:18Z upbeat-umber-zander doing → review
+- 2026-12-02T17:03:47Z golden-fawn-newt: changed notes; ticked acceptance criteria
+- 2026-12-02T17:03:47Z golden-fawn-newt review → done
