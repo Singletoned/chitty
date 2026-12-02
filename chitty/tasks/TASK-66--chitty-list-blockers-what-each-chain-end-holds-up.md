@@ -30,13 +30,17 @@ No property test of its own: the set and order come from `TASK-565`'s pure funct
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_lists_chain_ends`: with `TASK-3` and `TASK-4` both waiting on `TASK-2`, and `TASK-2` waiting on `TASK-1`, `chitty list --blockers` prints one line for `TASK-1` ending `| holds up 3: TASK-2, TASK-3, TASK-4`, and no line for `TASK-2`, `TASK-3` or `TASK-4`
-- [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_order_and_json`: of two chain ends, one at priority `low` holding up a `high` ticket comes before one at `medium` holding up two unset tickets; `chitty list --blockers --json` gives the same order with `holds_up` lists
-- [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_respects_filters`: `chitty list --blockers -s planning` lists only `planning` chain ends, and their held-up sets still include `todo` dependents
+- [x] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_lists_chain_ends`: with `TASK-3` and `TASK-4` both waiting on `TASK-2`, and `TASK-2` waiting on `TASK-1`, `chitty list --blockers` prints one line for `TASK-1` ending `| holds up 3: TASK-2, TASK-3, TASK-4`, and no line for `TASK-2`, `TASK-3` or `TASK-4`
+- [x] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_order_and_json`: of two chain ends, one at priority `low` holding up a `high` ticket comes before one at `medium` holding up two unset tickets; `chitty list --blockers --json` gives the same order with `holds_up` lists
+- [x] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_respects_filters`: `chitty list --blockers -s planning` lists only `planning` chain ends, and their held-up sets still include `todo` dependents
 
 ## Plan
 
 Build blocker rows in the store from facts for all active tickets, filter the selected tasks against chain ends, and sort by effective rank, held-up count and ID. Add a dedicated CLI rendering path and example tests for chains, ordering, filters and empty output.
+
+## Summary
+
+Added list --blockers with cross-context transitive impact, effective-priority ordering, filters, and text/JSON output. Verified with make check (1562 tests passed).
 
 ## History
 
@@ -69,3 +73,4 @@ Build blocker rows in the store from facts for all active tickets, filter the se
 - 2026-12-01T22:02:50Z human to-approve → todo
 - 2026-12-02T03:13:52Z zesty-violet-gannet todo → doing
 - 2026-12-02T03:16:17Z zesty-violet-gannet: wrote the plan
+- 2026-12-02T03:19:22Z zesty-violet-gannet: changed summary; ticked acceptance criteria
