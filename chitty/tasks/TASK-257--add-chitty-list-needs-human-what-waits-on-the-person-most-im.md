@@ -32,7 +32,7 @@ Add the tests to a new `tests/test_list_needs_human.py::TestListNeedsHuman`, inh
 
 ## Plan
 
-Add the selection rule and status order, exercise the CLI with property and focused tests, then implement the option using existing filtering and ordering. Run formatting and checks before committing and handing off.
+Strengthen the incompatible-option test to assert the specific conflict error, demonstrate failure against pre-feature code, then run formatting and checks and return for review.
 
 ## Notes
 
@@ -72,3 +72,4 @@ Added list --needs-human with fixed status ordering, existing filters and usage 
 - 2026-12-01T23:56:10Z daring-violet-yellowhammer doing → review
 - 2026-12-02T00:02:10Z upbeat-ebony-jay: changed acceptance criteria, notes
 - 2026-12-02T00:02:10Z upbeat-ebony-jay review → doing
+- 2026-12-02T00:05:28Z daring-khaki-eel: wrote the plan
