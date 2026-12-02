@@ -23,8 +23,8 @@ No property test: both checks reuse validators that are already tested, so examp
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_run_triage.py::TestRunTriage::test_blank_triage_settings_are_rejected`: a blank `error_source` or `triage_model` (`"  "`) in `chitty.toml` makes `Repo.open` raise `ChittyError` naming the setting.
-- [ ] `tests/test_run_triage.py::TestRunTriage::test_preflight_refuses_source_without_prompt_command`: in a Git repository on `main` with `autocommit = true`, `setup = "true"`, `check` set (as `tests/test_next.py` does around line 1157), `error_source` set and `agent_command = "pi --chitty-{mode} {id}"`, `chitty run` exits non-zero with a message naming `error_source` and `{prompt}`, and `.worktrees` is not created.
+- [x] `tests/test_run_triage.py::TestRunTriage::test_blank_triage_settings_are_rejected`: a blank `error_source` or `triage_model` (`"  "`) in `chitty.toml` makes `Repo.open` raise `ChittyError` naming the setting.
+- [x] `tests/test_run_triage.py::TestRunTriage::test_preflight_refuses_source_without_prompt_command`: in a Git repository on `main` with `autocommit = true`, `setup = "true"`, `check` set (as `tests/test_next.py` does around line 1157), `error_source` set and `agent_command = "pi --chitty-{mode} {id}"`, `chitty run` exits non-zero with a message naming `error_source` and `{prompt}`, and `.worktrees` is not created.
 
 ## Plan
 
@@ -35,6 +35,10 @@ Add the two repository settings using existing validators and configuration layo
 ### 2026-12-02T01:58:21Z zesty-amber-crane
 
 Before implementation, the focused tests failed: both blank values were accepted and run proceeded past preflight with the source ignored. After implementation all focused tests pass.
+
+## Summary
+
+Added repository error source and triage model settings, validation, preflight prompt check, and documentation. Focused tests failed before the change and pass afterward; make check passed.
 
 ## History
 
@@ -49,3 +53,4 @@ Before implementation, the focused tests failed: both blank values were accepted
 - 2026-12-02T01:55:02Z zesty-amber-crane todo → doing
 - 2026-12-02T01:57:19Z zesty-amber-crane: wrote the plan
 - 2026-12-02T01:58:21Z zesty-amber-crane: changed notes
+- 2026-12-02T02:00:32Z zesty-amber-crane: changed summary; ticked acceptance criteria
