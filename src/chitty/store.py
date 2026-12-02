@@ -2889,15 +2889,21 @@ def dependency_reason(repo: Repo, stored: StoredTask) -> str | None:
     return dependency_marker(_selection_facts(repo, stored, locked=False, dependencies=True))
 
 
-def list_marker(repo: Repo, stored: StoredTask, blocking: set[str]) -> str | None:
-    """Return the list marker, retaining selection reasons before blockers."""
+def list_marker(repo: Repo, stored: StoredTask) -> str | None:
+    """Return the skip or dependency marker for a listed ticket."""
     reason = skip_reason(repo, stored)
     if reason is not None:
         return reason
     fact = _selection_facts(
         repo, stored, locked=locks.is_locked(repo.root, str(stored.id)), dependencies=True
     )
-    return dependency_marker(fact) or blocker_marker(fact, blocking)
+    return dependency_marker(fact)
+
+
+def blocker_reason(repo: Repo, stored: StoredTask, blocking: set[str]) -> str | None:
+    """Return the blocker marker independently of selection reasons."""
+    fact = _selection_facts(repo, stored, locked=False, dependencies=True)
+    return blocker_marker(fact, blocking)
 
 
 def skip_reason(repo: Repo, stored: StoredTask) -> str | None:

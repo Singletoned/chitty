@@ -86,7 +86,7 @@ class TestListBlockers(CliTestCase):
         )
         self.assertEqual(self.json("list", "--blockers", "--search", "missing"), [])
 
-    def test_blockers_are_visible_across_list_filters(self):
+    def seed_list_blocker_fixture(self):
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
@@ -119,23 +119,49 @@ class TestListBlockers(CliTestCase):
         self.git("add", ".")
         self.git("commit", "--quiet", "-m", "add blocker fixture relationships")
 
+    def test_blockers_are_visible_across_list_filters(self):
+        self.seed_list_blocker_fixture()
         lines = self.run_cli("list", "--all").stdout.splitlines()
         expected = [
-            "TASK-8  💤 bklog  🔗  Backlog eight",
-            "TASK-1  📝 plnng  🚧  Blocker one",
-            "TASK-3  📝 plnng  🔗  Dependent three",
-            "TASK-5  📝 plnng      No dependent five",
-            "TASK-2  📋 todo   🔗  Dependent two",
-            "TASK-7  📋 todo   🔗  Dependent seven",
-            "TASK-6  🔨 doing  👤  Owned six",
-            "TASK-9  ⛔ blckd  🚧  Blocked nine",
-            "TASK-4  ✅ done       Done four",
+            "TASK-8  💤 bklog  🔗      Backlog eight",
+            "TASK-1  📝 plnng      🚧  Blocker one",
+            "TASK-3  📝 plnng  🔗      Dependent three",
+            "TASK-5  📝 plnng          No dependent five",
+            "TASK-2  📋 todo   🔗      Dependent two",
+            "TASK-7  📋 todo   🔗      Dependent seven",
+            "TASK-6  🔨 doing  👤  🚧  Owned six",
+            "TASK-9  ⛔ blckd      🚧  Blocked nine",
+            "TASK-4  ✅ done           Done four",
         ]
         self.assertEqual(lines, expected)
         for args in (("list", "-s", "planning"), ("list", "--search", "Blocker one")):
             self.assertIn("🚧", self.run_cli(*args).stdout)
         task = next(item for item in self.json("list") if item["id"] == "TASK-1")
         self.assertIsNone(task["skipped"])
+
+    def test_no_blocker_cell_without_blockers(self):
+        self.seed_blockers([("First", "todo", None, []), ("Second", "todo", None, [])])
+        self.assertEqual(
+            self.run_cli("list").stdout.splitlines(),
+            [
+                "TASK-1  📋 todo   First",
+                "TASK-2  📋 todo   Second",
+            ],
+        )
+
+    def test_blocker_cell_without_marker_cell(self):
+        self.seed_blockers([("First", "todo", None, []), ("Second", "todo", None, [1])])
+        lines = self.run_cli("list", "--search", "First").stdout.splitlines()
+        self.assertEqual(lines, ["TASK-1  📋 todo   🚧  First"])
+
+    def test_plain_output_shows_blocking_field(self):
+        from unittest.mock import patch
+
+        self.seed_list_blocker_fixture()
+        with patch("chitty.cli._terminal_columns", return_value=None):
+            lines = self.run_cli("list", "--all").stdout.splitlines()
+        self.assertIn("TASK-6 Owned six | agent | blocking", lines)
+        self.assertIn("TASK-1 Blocker one | blocking", lines)
 
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True, text=True)

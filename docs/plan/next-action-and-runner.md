@@ -19,7 +19,7 @@
 - `chitty list` marks skips: `👤` human or owned,
   `🔗` waiting on a dependency, `💔` a broken dependency. It marks `🚧` on
   active chain endpoints that have waiting dependents and no unfinished or
-  broken dependency of their own; skip and dependency markers take precedence.
+  broken dependency of their own, independently of skip and dependency markers.
 - Prints `work ID` or `review ID`. `--json` and the read-only MCP `next` tool
   give `{mode, id}`.
 - `--mode review` allows `review`; `--mode work` allows `doing` and `todo`.
