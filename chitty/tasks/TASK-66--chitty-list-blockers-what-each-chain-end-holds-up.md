@@ -1,6 +1,6 @@
 ---
 title: "`chitty list --blockers`: what each chain end holds up"
-status: doing
+status: review
 labels:
   - epic:TASK-70
 depends_on:
@@ -74,3 +74,4 @@ Added list --blockers with cross-context transitive impact, effective-priority o
 - 2026-12-02T03:13:52Z zesty-violet-gannet todo → doing
 - 2026-12-02T03:16:17Z zesty-violet-gannet: wrote the plan
 - 2026-12-02T03:19:22Z zesty-violet-gannet: changed summary; ticked acceptance criteria
+- 2026-12-02T03:21:31Z zesty-violet-gannet doing → review
