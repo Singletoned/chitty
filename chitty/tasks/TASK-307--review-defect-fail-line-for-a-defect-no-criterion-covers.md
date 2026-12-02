@@ -1,6 +1,6 @@
 ---
 title: "Review `defect: fail` line for a defect no criterion covers"
-status: doing
+status: review
 labels:
   - epic:TASK-10148
 created: 2026-11-12
@@ -61,3 +61,4 @@ Review verdicts now recognize demonstrated uncovered defects, while still requir
 - 2026-12-02T12:25:57Z able-hazel-kestrel: wrote the plan
 - 2026-12-02T12:26:28Z able-hazel-kestrel: changed notes
 - 2026-12-02T12:29:07Z able-hazel-kestrel: changed summary
+- 2026-12-02T12:31:12Z able-hazel-kestrel doing → review
