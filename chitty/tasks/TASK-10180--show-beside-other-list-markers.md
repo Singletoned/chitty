@@ -1,6 +1,6 @@
 ---
 title: Show 🚧 beside other list markers
-status: doing
+status: review
 labels:
   - epic:TASK-70
 depends_on:
@@ -64,3 +64,4 @@ Terminal lists show a separate blocker column, and piped lists add a blocking fi
 - 2026-12-02T03:32:57Z able-indigo-gannet: wrote the plan
 - 2026-12-02T03:34:05Z able-indigo-gannet: changed notes
 - 2026-12-02T03:36:24Z able-indigo-gannet: changed summary
+- 2026-12-02T03:38:28Z able-indigo-gannet doing → review
