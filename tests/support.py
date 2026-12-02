@@ -1,9 +1,7 @@
 import inspect
 import os
 import subprocess
-import tempfile
 import textwrap
-import unittest
 from collections.abc import Hashable, Iterable, Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -191,23 +189,6 @@ def duplicate_test_runs(items: Iterable[tuple[str, Hashable]]) -> list[list[str]
     for node_id, key in items:
         groups.setdefault(key, []).append(node_id)
     return [node_ids for node_ids in groups.values() if len(node_ids) > 1]
-
-
-class RepoTestCase(unittest.TestCase):
-    """Each test gets a fresh repo and XDG config/data homes in a temp dir."""
-
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.tmp = Path(directory.name).resolve()
-        self.root = self.tmp / "repo"
-        self.root.mkdir()
-        (self.root / "chitty.toml").write_text(CONFIG)
-        self.config_home = self.tmp / "config"
-        environ = isolated_environ(os.environ, self.tmp)
-        patcher = mock.patch.dict(os.environ, environ, clear=True)
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
 
 @dataclass

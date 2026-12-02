@@ -75,8 +75,11 @@ unsafe-fixes = true
 line-length = 100
 
 [tool.ruff.lint]
-extend-select = ["E", "F", "I", "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206", "PT009", "PT027"]
+extend-select = ["E", "F", "I", "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206", "PT009", "PT027", "TID251"]
 unfixable = ["F841"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"unittest.TestCase".msg = "Write pytest functions; use the `repo` or `cli` fixture in `tests/conftest.py` for a temporary repository."
 
 [tool.ruff.lint.per-file-ignores]
 "!src/**" = ["ANN"]

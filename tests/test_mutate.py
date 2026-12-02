@@ -97,9 +97,7 @@ def root(tmp_path: Path) -> Path:
     write(
         root,
         "tests/test_mod.py",
-        "import unittest\nfrom foo.mod import add\n\n"
-        "class TestAdd(unittest.TestCase):\n"
-        "    def test_add(self):\n        add(1, 2)\n",
+        "from foo.mod import add\n\n\ndef test_add():\n    add(1, 2)\n",
     )
     git(root, "add", ".")
     git(root, "commit", "--quiet", "-m", "initial")
@@ -126,8 +124,7 @@ def test_unmutated_failure(root: Path):
     write(
         root,
         "tests/test_mod.py",
-        "import unittest\nclass TestAdd(unittest.TestCase):\n"
-        "    def test_add(self):\n        self.fail()\n",
+        "def test_add():\n    assert False\n",
     )
     git(root, "add", "tests/test_mod.py")
     git(root, "commit", "--quiet", "-m", "fail")

@@ -9,14 +9,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from click.testing import CliRunner, Result
+from click.testing import CliRunner
 
 from chitty.cli import _complete_context, _complete_task_id
 from chitty.cli import cli as command
 from chitty.config import CHITTY_VERSION, resolve_workflow
 from chitty.store import _add_missing_settings, guide, managed_guide
 from tests.conftest import CliRepo
-from tests.support import CrossBranch, RepoTestCase
+from tests.support import CrossBranch
 
 LEGACY_MANAGED_GUIDE = """## Chitty
 
@@ -79,26 +79,6 @@ On a ticket branch, never edit `chitty.toml` or Chitty's block in `AGENTS.md`, o
   Suggest work for another project without touching its checkout using
   `chitty suggest PROJECT "title" -d "why"`. Don't do it in this session.
 """
-
-
-class CliTestCase(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        terminal = patch("chitty.cli._terminal_columns", return_value=100)
-        terminal.start()
-        self.addCleanup(terminal.stop)
-        os.environ["CHITTY_ACTOR"] = "test-agent"
-        previous = os.getcwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, previous)
-
-    def run_cli(self, *args: str, exit_code: int = 0) -> Result:
-        result = CliRunner().invoke(command, list(args), catch_exceptions=False)
-        assert result.exit_code == exit_code, result.output
-        return result
-
-    def json(self, *args: str):
-        return json.loads(self.run_cli(*args, "--json").stdout)
 
 
 def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests: pytest.Subtests):
