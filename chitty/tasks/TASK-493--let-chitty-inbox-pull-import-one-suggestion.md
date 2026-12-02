@@ -1,9 +1,8 @@
 ---
 title: Let `chitty inbox --pull` import one suggestion
-status: to-approve
+status: todo
 labels:
   - epic:TASK-635
-owner: plan-loop
 created: 2026-11-21
 ---
 
@@ -42,3 +41,5 @@ Out of scope: short prefixes of the ID (agents copy the full ID from the listing
 - 2026-12-02T00:02:15Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T00:02:15Z plan-loop cold-read → planning
 - 2026-12-02T00:02:20Z plan-loop planning → to-approve
+- 2026-12-02T11:10:32Z human: changed owner
+- 2026-12-02T11:10:32Z human to-approve → todo
