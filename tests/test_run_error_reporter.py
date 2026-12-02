@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from tests.test_cli import CliTestCase
 
 
@@ -71,27 +73,27 @@ class TestRunErrorReporter(CliTestCase):
         self.setup_repo(reporter)
         with (
             patch("chitty.run._preflight", side_effect=RuntimeError("boom")),
-            self.assertRaisesRegex(RuntimeError, "boom"),
+            pytest.raises(RuntimeError, match="boom"),
         ):
             self.run_cli("run", "--mode", "work")
         message, context = json.loads(record.read_text())
-        self.assertEqual(message, "RuntimeError: boom")
-        self.assertIn("boom", json.loads(context)["traceback"])
+        assert message == "RuntimeError: boom"
+        assert "boom" in json.loads(context)["traceback"]
 
     def test_keyboard_interrupt_outside_phases_does_not_report(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
         with patch("chitty.run._preflight", side_effect=KeyboardInterrupt):
             self.run_cli("run", "--mode", "work", exit_code=130)
-        self.assertFalse(record.exists())
+        assert not record.exists()
 
     def test_failing_ticket_run_becomes_error_and_reports(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
         self.add_ticket()
         self.run_failing_agent()
-        self.assertTrue(record.exists())
-        self.assertEqual(self.json("show", "TASK-1")["status"], "error")
+        assert record.exists()
+        assert self.json("show", "TASK-1")["status"] == "error"
 
     def test_setup_failure_output_goes_to_the_log(self):
         self.setup_repo(None)
@@ -116,32 +118,32 @@ class TestRunErrorReporter(CliTestCase):
             text=True,
             check=True,
         ).stdout
-        self.assertIn("status: doing", main_ticket)
+        assert "status: doing" in main_ticket
         note = self.json("show", "TASK-1")["notes"]
-        self.assertIn("setup exited with status 9; output in `.chitty/check.log`", note)
-        self.assertNotIn("SETUP_MARKER", note)
+        assert "setup exited with status 9; output in `.chitty/check.log`" in note
+        assert "SETUP_MARKER" not in note
         log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
-        self.assertTrue(log.startswith("# chitty setup: "))
-        self.assertIn("SETUP_MARKER", log)
-        self.assertIn("SETUP_ERR", log)
-        self.assertTrue(log.endswith("# exit 9\n"))
+        assert log.startswith("# chitty setup: ")
+        assert "SETUP_MARKER" in log
+        assert "SETUP_ERR" in log
+        assert log.endswith("# exit 9\n")
 
     def test_recoverable_ticket_failure_calls_reporter(self):
         reporter, record = self.write_reporter(exit_code=7)
         self.setup_repo(reporter)
         self.add_ticket()
         result = self.run_failing_agent()
-        self.assertIn("warning: error_reporter exited with status 7", result.stderr)
+        assert "warning: error_reporter exited with status 7" in result.stderr
         message, raw_context = json.loads(record.read_text())
         context = json.loads(raw_context)
-        self.assertTrue(message.startswith("TASK-1 moved to error (agent):"))
-        self.assertEqual(context["ticket"], "TASK-1")
-        self.assertEqual(context["phase"], "agent")
+        assert message.startswith("TASK-1 moved to error (agent):")
+        assert context["ticket"] == "TASK-1"
+        assert context["phase"] == "agent"
         log = Path(context["log"])
-        self.assertTrue(log.is_file())
-        self.assertTrue(log.is_relative_to(self.root / ".git/chitty/run"))
-        self.assertIsInstance(context["log_tail"], str)
-        self.assertEqual(self.json("show", "TASK-1")["status"], "error")
+        assert log.is_file()
+        assert log.is_relative_to(self.root / ".git/chitty/run")
+        assert isinstance(context["log_tail"], str)
+        assert self.json("show", "TASK-1")["status"] == "error"
 
     def test_setup_failure_reports_check_log_tail(self):
         reporter, record = self.write_reporter()
@@ -159,8 +161,8 @@ class TestRunErrorReporter(CliTestCase):
         self.git("branch", "task-1")
         self.run_cli("run", "--mode", "work")
         message, raw_context = json.loads(record.read_text())
-        self.assertTrue(message.startswith("TASK-1 moved to error (setup):"))
-        self.assertIn("SETUP_MARKER", json.loads(raw_context)["log_tail"])
+        assert message.startswith("TASK-1 moved to error (setup):")
+        assert "SETUP_MARKER" in json.loads(raw_context)["log_tail"]
 
     def test_agent_start_failure_calls_reporter(self):
         reporter, record = self.write_reporter()
@@ -175,8 +177,8 @@ class TestRunErrorReporter(CliTestCase):
         self.add_ticket()
         self.run_cli("run", "--mode", "work", exit_code=1)
         message, _ = json.loads(record.read_text())
-        self.assertIn("agent failed before committing anything", message)
-        self.assertEqual(count.read_text(), "x")
+        assert "agent failed before committing anything" in message
+        assert count.read_text() == "x"
 
     def test_interrupted_agent_calls_reporter(self):
         reporter, record = self.write_reporter()
@@ -200,21 +202,21 @@ class TestRunErrorReporter(CliTestCase):
 
         result = self.run_cli("run", "--mode", "work", exit_code=130)
 
-        self.assertIn("interrupted during agent", result.stderr)
+        assert "interrupted during agent" in result.stderr
         message, context = json.loads(record.read_text())
-        self.assertEqual(message, "interrupted during agent")
-        self.assertEqual(json.loads(context)["phase"], "agent")
-        self.assertIn("INTERRUPT_MARKER", json.loads(context)["log_tail"])
+        assert message == "interrupted during agent"
+        assert json.loads(context)["phase"] == "agent"
+        assert "INTERRUPT_MARKER" in json.loads(context)["log_tail"]
 
     def test_argument_error_reports_message_and_ticket_context(self):
         reporter, record = self.write_reporter()
         self.setup_repo(reporter)
         self.add_ticket()
         result = self.run_cli("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
-        self.assertIn("--mode cannot be used with --ticket", result.stderr)
+        assert "--mode cannot be used with --ticket" in result.stderr
         message, context = json.loads(record.read_text())
-        self.assertEqual(message, "--mode cannot be used with --ticket")
-        self.assertIn("actor", json.loads(context))
+        assert message == "--mode cannot be used with --ticket"
+        assert "actor" in json.loads(context)
 
     def test_reporter_failure_preserves_argument_error(self):
         reporter, _ = self.write_reporter(exit_code=7)
@@ -229,8 +231,8 @@ class TestRunErrorReporter(CliTestCase):
             with self.subTest(command=command):
                 config.write_text(original_config.replace(repr(missing), repr(command)))
                 result = self.run_cli("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
-                self.assertIn(warning, result.stderr)
-                self.assertIn("--mode cannot be used with --ticket", result.stderr)
+                assert warning in result.stderr
+                assert "--mode cannot be used with --ticket" in result.stderr
 
     def test_main_checkout_discovery_error_reports(self):
         reporter, record = self.write_reporter()
@@ -238,10 +240,10 @@ class TestRunErrorReporter(CliTestCase):
         self.add_ticket()
         (self.root / ".git").rename(self.root / "git-metadata")
         result = self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        self.assertIn("git rev-parse --git-common-dir", result.stderr)
+        assert "git rev-parse --git-common-dir" in result.stderr
         message, context = json.loads(record.read_text())
-        self.assertIn("git rev-parse --git-common-dir", message)
-        self.assertTrue(json.loads(context)["actor"])
+        assert "git rev-parse --git-common-dir" in message
+        assert json.loads(context)["actor"]
 
     def test_empty_queue_does_not_report_without_agent_identity(self):
         reporter, record = self.write_reporter()
@@ -259,4 +261,4 @@ class TestRunErrorReporter(CliTestCase):
             },
         ):
             self.run_cli("run", "--mode", "work", exit_code=3)
-        self.assertFalse(record.exists())
+        assert not record.exists()

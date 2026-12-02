@@ -91,11 +91,11 @@ class RetroTest(unittest.TestCase):
 
     def test_reports_reviews_cold_reads_sessions_and_commits_by_week(self):
         output = self.run_retro()
-        self.assertIn("## demo", output)
-        self.assertIn("| 2026-W45 | 1/1 | 100% of 1 | 0% of 1 | 2 | 1.5 | 1 | 2 | 50% |", output)
-        self.assertIn("| 2026-W46 | 1/0 | - of 0 | - of 0 | 0 | 0.0 | 0 | 0 | - |", output)
-        self.assertIn("Failed reviews by cause: tests 1", output)
-        self.assertIn("- 1 TASK-2", output)
+        assert "## demo" in output
+        assert "| 2026-W45 | 1/1 | 100% of 1 | 0% of 1 | 2 | 1.5 | 1 | 2 | 50% |" in output
+        assert "| 2026-W46 | 1/0 | - of 0 | - of 0 | 0 | 0.0 | 0 | 0 | - |" in output
+        assert "Failed reviews by cause: tests 1" in output
+        assert "- 1 TASK-2" in output
 
     def test_ticket_without_created_date_fails_loudly(self):
         (self.root / "chitty" / "tasks" / "TASK-3--broken.md").write_text("---\ntitle: x\n---\n")
@@ -106,8 +106,8 @@ class RetroTest(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("TASK-3: no `created:` date", result.stderr)
+        assert result.returncode != 0
+        assert "TASK-3: no `created:` date" in result.stderr
 
 
 if __name__ == "__main__":

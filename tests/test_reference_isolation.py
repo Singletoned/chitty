@@ -36,7 +36,7 @@ class TestReferenceIsolation(CliTestCase):
         for command in (("edit", "TASK-2", "--note", "x"), ("note", "TASK-2", "y")):
             before = self.git("rev-parse", "HEAD")
             self.run_cli(*command)
-            self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
+            assert before != self.git("rev-parse", "HEAD")
         path = self.root / "chitty/tasks/TASK-3--three.md"
         path.write_text(
             path.read_text().replace("status: todo\n", "status: todo\ndepends_on:\n  - TASK-1\n")
@@ -45,27 +45,27 @@ class TestReferenceIsolation(CliTestCase):
         self.git("commit", "--quiet", "-m", "references")
         before = self.git("rev-parse", "HEAD")
         self.run_cli("edit", "TASK-3", "--note", "x")
-        self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
+        assert before != self.git("rev-parse", "HEAD")
 
     def test_add_conflicted_dependency(self):
         before = self.git("rev-parse", "HEAD")
         self.run_cli("edit", "TASK-2", "--depends-on", "TASK-1")
-        self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
+        assert before != self.git("rev-parse", "HEAD")
 
     def test_missing_reference(self):
         result = self.run_cli("edit", "TASK-2", "--depends-on", "TASK-99", exit_code=1)
-        self.assertIn("no task TASK-99", result.output)
+        assert "no task TASK-99" in result.output
 
     def test_unreadable_mention(self):
         self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
         self.git("branch", "-D", "task-1")
         result = self.run_cli("edit", "TASK-4", "-s", "todo")
-        self.assertIn(
-            "TASK-1 unreadable: ticket `TASK-1` changed on both `origin/task-1` and `main`",
-            result.stdout,
+        assert (
+            "TASK-1 unreadable: ticket `TASK-1` changed on both `origin/task-1` and `main`"
+            in result.stdout
         )
-        self.assertIn("TASK-2 todo Two", result.stdout)
-        self.assertIn("status: todo", self.run_cli("show", "TASK-4").stdout)
+        assert "TASK-2 todo Two" in result.stdout
+        assert "status: todo" in self.run_cli("show", "TASK-4").stdout
 
     def test_unconfigured_context_reference(self):
         directory = self.root / "chitty/other"

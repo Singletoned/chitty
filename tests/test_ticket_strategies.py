@@ -1,6 +1,7 @@
 import re
 import unittest
 
+import pytest
 from hypothesis import find, given, settings
 
 from chitty.ids import TaskId
@@ -14,10 +15,10 @@ class TestTicketStrategies(unittest.TestCase):
     @given(ticket_texts(IDS))
     def test_round_trip(self, text):
         rendered = parse(text).render()
-        self.assertEqual(parse(rendered).render(), rendered)
+        assert parse(rendered).render() == rendered
 
     def test_empty_ids(self):
-        with self.assertRaises(ValueError):
+        with pytest.raises(ValueError):
             ticket_texts([])
 
     def check_find(self, predicate):

@@ -132,25 +132,23 @@ class TestReleaseScript(unittest.TestCase):
 
         result = self.release()
 
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse(self.sump_calls.exists())
-        self.assertEqual(
-            self.origin_git("log", "-1", "--format=%s", "main").strip(), "Release 0.1.1"
+        assert result.returncode == 0, result.stderr
+        assert not self.sump_calls.exists()
+        assert self.origin_git("log", "-1", "--format=%s", "main").strip() == "Release 0.1.1"
+        assert self.origin_git("rev-parse", "v0.1.1^{commit}") == self.origin_git(
+            "rev-parse", "main"
         )
-        self.assertEqual(
-            self.origin_git("rev-parse", "v0.1.1^{commit}"), self.origin_git("rev-parse", "main")
-        )
-        self.assertIn('__version__ = "0.1.1"', (self.root / "src/chitty/__init__.py").read_text())
+        assert '__version__ = "0.1.1"' in (self.root / "src/chitty/__init__.py").read_text()
         local = self.git("log", "--format=%s", "main").splitlines()
-        self.assertIn("Release 0.1.1", local)
-        self.assertIn("landed during release", local)
-        self.assertEqual((self.root / "notes.txt").read_text(), "uncommitted edit\n")
-        self.assertTrue((self.root / "untracked.txt").exists())
-        self.assertFalse((self.root / ".worktrees" / "release").exists())
-        self.assertEqual(self.watched.read_text(), "0.1.1")
-        self.assertEqual((self.tmp / "linux-ran").read_text(), "Release 0.1.1\n")
+        assert "Release 0.1.1" in local
+        assert "landed during release" in local
+        assert (self.root / "notes.txt").read_text() == "uncommitted edit\n"
+        assert (self.root / "untracked.txt").exists()
+        assert not (self.root / ".worktrees" / "release").exists()
+        assert self.watched.read_text() == "0.1.1"
+        assert (self.tmp / "linux-ran").read_text() == "Release 0.1.1\n"
         pending = self.tmp / "data" / "chitty" / "pending-release"
-        self.assertEqual(pending.read_text().strip(), "0.1.1")
+        assert pending.read_text().strip() == "0.1.1"
 
     def test_failed_linux_check_pushes_nothing_and_removes_the_worktree(self):
         self.linux_script.write_text("exit 1\n")
@@ -159,14 +157,14 @@ class TestReleaseScript(unittest.TestCase):
 
         result = self.release()
 
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Linux check failed at 0.1.1", result.stderr)
-        self.assertEqual(self.origin_git("rev-parse", "main"), origin_before)
-        self.assertEqual(self.git("rev-parse", "main"), main_before)
-        self.assertEqual(self.git("tag", "--list", "v0.1.1"), "")
-        self.assertEqual(self.origin_git("tag", "--list", "v0.1.1"), "")
-        self.assertFalse((self.root / ".worktrees" / "release").exists())
-        self.assertFalse(self.watched.exists())
+        assert result.returncode != 0
+        assert "Linux check failed at 0.1.1" in result.stderr
+        assert self.origin_git("rev-parse", "main") == origin_before
+        assert self.git("rev-parse", "main") == main_before
+        assert self.git("tag", "--list", "v0.1.1") == ""
+        assert self.origin_git("tag", "--list", "v0.1.1") == ""
+        assert not (self.root / ".worktrees" / "release").exists()
+        assert not self.watched.exists()
 
     def test_failed_check_publishes_nothing_and_removes_the_worktree(self):
         self.check_script.write_text("exit 1\n")
@@ -175,28 +173,28 @@ class TestReleaseScript(unittest.TestCase):
 
         result = self.release()
 
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("checks failed at 0.1.1", result.stderr)
-        self.assertEqual(self.git("rev-parse", "main"), main_before)
-        self.assertEqual(self.origin_git("rev-parse", "main"), origin_before)
-        self.assertEqual(self.git("tag", "--list", "v0.1.1"), "")
-        self.assertFalse((self.root / ".worktrees" / "release").exists())
-        self.assertFalse(self.watched.exists())
-        self.assertFalse((self.tmp / "linux-ran").exists())
+        assert result.returncode != 0
+        assert "checks failed at 0.1.1" in result.stderr
+        assert self.git("rev-parse", "main") == main_before
+        assert self.origin_git("rev-parse", "main") == origin_before
+        assert self.git("tag", "--list", "v0.1.1") == ""
+        assert not (self.root / ".worktrees" / "release").exists()
+        assert not self.watched.exists()
+        assert not (self.tmp / "linux-ran").exists()
 
     def test_failure_writes_a_log_and_captures_it_in_sump_once(self):
         self.check_script.write_text("echo check output line\nexit 1\n")
 
         result = self.release()
 
-        self.assertNotEqual(result.returncode, 0)
+        assert result.returncode != 0
         (log,) = (self.root / "tmp" / "release").glob("*.log")
-        self.assertIn(f"full log: {log}", result.stderr)
-        self.assertIn("check output line", log.read_text())
-        self.assertIn("checks failed at 0.1.1", log.read_text())
+        assert f"full log: {log}" in result.stderr
+        assert "check output line" in log.read_text()
+        assert "checks failed at 0.1.1" in log.read_text()
         (call,) = self.sump_calls.read_text().splitlines()
-        self.assertIn("capture chitty --message make release failed: release: checks failed", call)
-        self.assertIn(str(log), call)
+        assert "capture chitty --message make release failed: release: checks failed" in call
+        assert str(log) in call
 
     def test_main_behind_origin_is_refused(self):
         other = self.tmp / "other"
@@ -210,9 +208,9 @@ class TestReleaseScript(unittest.TestCase):
 
         result = self.release()
 
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("main is behind origin/main", result.stderr)
-        self.assertFalse((self.root / ".worktrees" / "release").exists())
+        assert result.returncode != 0
+        assert "main is behind origin/main" in result.stderr
+        assert not (self.root / ".worktrees" / "release").exists()
 
 
 if __name__ == "__main__":

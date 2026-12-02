@@ -2,6 +2,7 @@ import os
 import unittest
 from datetime import UTC, date, datetime
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from mcp.server.mcpserver.exceptions import ToolError
@@ -38,7 +39,7 @@ class TestReturnValidation(unittest.TestCase):
     @given(SOURCE, st.text(), st.text())
     def test_direct_return_to_planning_is_refused(self, source, note, reviewer):
         task = task_for_return(source, [], None)
-        with self.assertRaisesRegex(ChittyError, "to-plan"):
+        with pytest.raises(ChittyError, match="to-plan"):
             check_edit(task, Edit(status="planning", note=note), reviewer)
 
     def test_mixed_old_and_new_returns_escalate(self):
@@ -47,7 +48,7 @@ class TestReturnValidation(unittest.TestCase):
         task = task.with_history(when, "other", "doing", "planning")
         task = task.with_history(when, "other", "doing", "to-plan")
         result = check_edit(task, Edit(status="to-plan", note="Needs a decision"), "reviewer")
-        self.assertEqual((result.status, result.owner), ("blocked", "human"))
+        assert (result.status, result.owner) == ("blocked", "human")
 
     @given(
         SOURCE,
@@ -66,9 +67,9 @@ class TestReturnValidation(unittest.TestCase):
             if repeated
             else Edit(status="to-plan", note=reason)
         )
-        with self.assertRaisesRegex(ChittyError, "to-plan requires --note"):
+        with pytest.raises(ChittyError, match="to-plan requires --note"):
             check_edit(task, edit, "fresh-reviewer")
-        self.assertEqual(task.render(), original)
+        assert task.render() == original
 
     @given(SOURCE, st.lists(TEXT, max_size=4), st.one_of(st.none(), TEXT), TEXT, st.booleans())
     def test_return_releases_owner_and_preserves_unrelated_content(
@@ -83,13 +84,13 @@ class TestReturnValidation(unittest.TestCase):
         result = check_edit(task, edit, "fresh-reviewer").apply(
             task, datetime.now(UTC), "fresh-reviewer"
         )
-        self.assertEqual(result.frontmatter.status, "to-plan")
-        self.assertIsNone(result.frontmatter.owner)
-        self.assertEqual(result.criteria, task.criteria)
-        self.assertIn("Original description.", result.render())
-        self.assertIn("Existing note.", result.render())
-        self.assertIn(note, result.render())
-        self.assertEqual(task.render(), original)
+        assert result.frontmatter.status == "to-plan"
+        assert result.frontmatter.owner is None
+        assert result.criteria == task.criteria
+        assert "Original description." in result.render()
+        assert "Existing note." in result.render()
+        assert note in result.render()
+        assert task.render() == original
 
     @given(st.integers(min_value=1, max_value=5), st.sampled_from(("missing", "pass", "duplicate")))
     def test_review_return_requires_complete_failing_verdict(self, count, invalid):
@@ -101,7 +102,7 @@ class TestReturnValidation(unittest.TestCase):
             note = note.replace(": fail -", ": pass -")
         else:
             note += "\n1: fail - duplicated"
-        with self.assertRaises(ChittyError):
+        with pytest.raises(ChittyError):
             check_edit(task, Edit(status="to-plan", note=note), "fresh-reviewer")
 
     def test_reviewer_must_be_independent_but_worker_can_return_own_work(self):
@@ -109,11 +110,11 @@ class TestReturnValidation(unittest.TestCase):
             datetime(2026, 1, 1, tzinfo=UTC), "worker", "todo", "doing"
         )
         edit = Edit(status="to-plan", note="Missing contract; planning must choose it.")
-        self.assertEqual(check_edit(task, edit, "worker").status, "to-plan")
+        assert check_edit(task, edit, "worker").status == "to-plan"
         task = task.with_field("status", "review").with_history(
             datetime(2026, 1, 1, tzinfo=UTC), "worker", "doing", "review"
         )
-        with self.assertRaisesRegex(ChittyError, "cannot review this task"):
+        with pytest.raises(ChittyError, match="cannot review this task"):
             check_edit(task, edit, "worker")
 
 
@@ -136,23 +137,23 @@ class TestReturnInterfaces(CliTestCase):
                     before = self.root.joinpath(path).read_text()
                     if interface == "cli":
                         self.run_cli("edit", ticket, "-s", "to-plan", exit_code=1)
-                        self.assertEqual(self.root.joinpath(path).read_text(), before)
+                        assert self.root.joinpath(path).read_text() == before
                         self.run_cli("edit", ticket, "-s", "to-plan", "--note", return_note(1))
                     else:
-                        with self.assertRaises(ToolError):
+                        with pytest.raises(ToolError):
                             call("edit", id=ticket, status="to-plan")
-                        self.assertEqual(self.root.joinpath(path).read_text(), before)
+                        assert self.root.joinpath(path).read_text() == before
                         call("edit", id=ticket, status="to-plan", note=return_note(1))
                     task = self.json("show", ticket)
-                    self.assertEqual(task["status"], "to-plan")
-                    self.assertIsNone(task["owner"])
+                    assert task["status"] == "to-plan"
+                    assert task["owner"] is None
                     text = self.root.joinpath(task["path"]).read_text()
-                    self.assertIn(f"{source} → to-plan", text)
-                    self.assertIn("missing contract", text)
-                    self.assertEqual(artifact.read_text(), "Partial implementation\n")
-                    self.assertIn(ticket, self.run_cli("list", "-s", "to-plan").stdout)
+                    assert f"{source} → to-plan" in text
+                    assert "missing contract" in text
+                    assert artifact.read_text() == "Partial implementation\n"
+                    assert ticket in self.run_cli("list", "-s", "to-plan").stdout
         self.run_cli("next", exit_code=3)
-        self.assertFalse((self.root / ".worktrees").exists())
+        assert not (self.root / ".worktrees").exists()
 
     def test_invalid_review_verdict_does_not_write(self):
         self.run_cli("add", "Return me", "-d", "Original", "--ac", "Contract")
@@ -162,7 +163,7 @@ class TestReturnInterfaces(CliTestCase):
         before = path.read_text()
         note = "Review failed (design): missing contract"
         self.run_cli("edit", "1", "-s", "to-plan", "--note", note, exit_code=1)
-        self.assertEqual(path.read_text(), before)
-        with self.assertRaises(ToolError):
+        assert path.read_text() == before
+        with pytest.raises(ToolError):
             call("edit", id="TASK-1", status="to-plan", note=note)
-        self.assertEqual(path.read_text(), before)
+        assert path.read_text() == before

@@ -52,7 +52,7 @@ class TestCommitTrailers(unittest.TestCase):
             )
             if not chitty and not has_trailer:
                 expected.append(commit)
-        self.assertEqual(commits_missing_trailer(commits, TaskId.parse("TASK-1")), expected)
+        assert commits_missing_trailer(commits, TaskId.parse("TASK-1")) == expected
 
     def test_examples(self):
         messages = (
@@ -64,7 +64,7 @@ class TestCommitTrailers(unittest.TestCase):
         for message, missing in messages:
             with self.subTest(message=message):
                 result = commits_missing_trailer([Commit("sha", message)], TaskId.parse("TASK-1"))
-                self.assertEqual(bool(result), missing)
+                assert bool(result) == missing
 
 
 class TestReviewTrailerGate(ReviewMergeTestCase):
@@ -76,7 +76,7 @@ class TestReviewTrailerGate(ReviewMergeTestCase):
         self.git("commit", "--quiet", "-m", "Add x")
         self.run_cli("edit", "1", "-s", "review")
         repo = Repo.open(self.root)
-        self.assertEqual(repo.find(repo.resolve("1")).task.frontmatter.status, "review")
+        assert repo.find(repo.resolve("1")).task.frontmatter.status == "review"
 
     def test_skip_current_version_bypasses_gate(self):
         self.git("switch", "--quiet", "-c", "task-1")
@@ -86,7 +86,7 @@ class TestReviewTrailerGate(ReviewMergeTestCase):
         repo = Repo.open(self.root)
         repo.edit(repo.resolve("1"), Edit(status="review", skip_current_version=True))
         updated = Repo.open(self.root)
-        self.assertEqual(updated.find(updated.resolve("1")).task.frontmatter.status, "review")
+        assert updated.find(updated.resolve("1")).task.frontmatter.status == "review"
 
     def test_review_to_done_does_not_gate(self):
         self.git("switch", "--quiet", "-c", "task-1")

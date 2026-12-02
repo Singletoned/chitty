@@ -107,7 +107,7 @@ class RunLockTestCase(CliTestCase):
     def wait_for(self, *paths: Path) -> None:
         deadline = time.monotonic() + WAIT_SECONDS
         while not all(path.exists() for path in paths):
-            self.assertLess(time.monotonic(), deadline, f"timed out waiting for {paths}")
+            assert time.monotonic() < deadline, f"timed out waiting for {paths}"
             time.sleep(POLL_SECONDS)
 
 
@@ -121,9 +121,9 @@ class TestRunLock(RunLockTestCase):
         )
         self.addCleanup(holder.wait)
         assert holder.stdout is not None
-        self.assertEqual(holder.stdout.readline(), "held\n")
-        self.assertTrue(is_locked(self.root, "TASK-1"))
-        self.assertFalse(is_locked(self.root, "TASK-2"))
+        assert holder.stdout.readline() == "held\n"
+        assert is_locked(self.root, "TASK-1")
+        assert not is_locked(self.root, "TASK-2")
 
         holder.send_signal(signal.SIGKILL)
         holder.wait()
@@ -131,23 +131,23 @@ class TestRunLock(RunLockTestCase):
         holder.stdin.close()
         holder.stdout.close()
 
-        self.assertFalse(is_locked(self.root, "TASK-1"))
+        assert not is_locked(self.root, "TASK-1")
 
     def test_show_and_list_report_the_lock_record(self):
         ticket = self.add("Visible")
 
         with run_lock(self.root, ticket, actor="alice", mode="review"):
             record = self.json("show", ticket)["running"]
-            self.assertEqual(record["actor"], "alice")
-            self.assertEqual(record["mode"], "review")
-            self.assertEqual(record["pid"], os.getpid())
-            self.assertIn("running: review by alice, process", self.run_cli("show", ticket).stdout)
-            self.assertIn("🏃  Visible", self.run_cli("list").stdout)
+            assert record["actor"] == "alice"
+            assert record["mode"] == "review"
+            assert record["pid"] == os.getpid()
+            assert "running: review by alice, process" in self.run_cli("show", ticket).stdout
+            assert "🏃  Visible" in self.run_cli("list").stdout
 
             lock_path = next((self.root / ".git/chitty/run").glob(f"{ticket}.lock"))
             lock_path.write_text("12345\n")
-            self.assertEqual(self.json("show", ticket)["running"], {"pid": "12345", "you": False})
-            self.assertIn("running: process 12345", self.run_cli("show", ticket).stdout)
+            assert self.json("show", ticket)["running"] == {"pid": "12345", "you": False}
+            assert "running: process 12345" in self.run_cli("show", ticket).stdout
 
     def test_show_says_when_the_lock_is_its_own(self):
         ticket = self.add("Mine")
@@ -156,44 +156,44 @@ class TestRunLock(RunLockTestCase):
             with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
                 shown = self.run_cli("show", ticket).stdout
                 record = self.json("show", ticket)["running"]
-            self.assertIn("running: you (lively-adder, work,", shown)
-            self.assertIs(record["you"], True)
+            assert "running: you (lively-adder, work," in shown
+            assert record["you"] is True
 
             with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
                 shown = self.run_cli("show", ticket).stdout
                 record = self.json("show", ticket)["running"]
-            self.assertIn("running: work by lively-adder,", shown)
-            self.assertIs(record["you"], False)
+            assert "running: work by lively-adder," in shown
+            assert record["you"] is False
 
             with mock.patch.dict(os.environ):
                 del os.environ["CHITTY_ACTOR"]
                 record = self.json("show", ticket)["running"]
-            self.assertIs(record["you"], False)
+            assert record["you"] is False
 
-        self.assertIsNone(self.json("show", ticket)["running"])
+        assert self.json("show", ticket)["running"] is None
 
     def test_mcp_show_says_when_the_lock_is_its_own(self):
         ticket = self.add("Mine over MCP")
 
         with run_lock(self.root, ticket, actor="lively-adder", mode="work"):
             with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "lively-adder"}):
-                self.assertIs(call("show", id=ticket)["running"]["you"], True)
+                assert call("show", id=ticket)["running"]["you"] is True
             with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "other-name"}):
-                self.assertIs(call("show", id=ticket)["running"]["you"], False)
+                assert call("show", id=ticket)["running"]["you"] is False
 
     def test_next_skips_a_locked_ticket_and_run_ticket_refuses_it(self):
         first = self.add("First")
         second = self.add("Second")
 
         with run_lock(self.root, first, actor="test", mode="work"):
-            self.assertEqual(self.run_cli("next").stdout, f"work {second}\n")
+            assert self.run_cli("next").stdout == f"work {second}\n"
             refused = self.run_cli("run", "--ticket", first, exit_code=1)
-            self.assertIn(f"{first} is being run by process {os.getpid()}", refused.stderr)
+            assert f"{first} is being run by process {os.getpid()}" in refused.stderr
             with run_lock(self.root, second, actor="test", mode="work"):
                 self.run_cli("next", exit_code=3)
 
-        self.assertEqual(self.run_cli("next").stdout, f"work {first}\n")
-        self.assertFalse((self.logs / f"{first}.started").exists())
+        assert self.run_cli("next").stdout == f"work {first}\n"
+        assert not (self.logs / f"{first}.started").exists()
 
     def test_agent_can_read_its_running_record(self):
         ticket = self.add("Captured")
@@ -202,27 +202,25 @@ class TestRunLock(RunLockTestCase):
         self.run_cli("run", "--ticket", ticket)
 
         record = json.loads((self.logs / f"{ticket}.running.json").read_text())["running"]
-        self.assertEqual(record["actor"], (self.logs / f"{ticket}.actor").read_text())
-        self.assertEqual(record["mode"], "work")
+        assert record["actor"] == (self.logs / f"{ticket}.actor").read_text()
+        assert record["mode"] == "work"
 
     def test_a_run_holds_the_lock_and_frees_it_however_it_ends(self):
         succeeded = self.add("Succeeds")
-        self.assertEqual(
-            self.run_cli("run").stdout.splitlines()[-1], f"{succeeded}: doing → review"
-        )
-        self.assertEqual((self.logs / f"{succeeded}.locked").read_text(), "True")
-        self.assertFalse(is_locked(self.root, succeeded))
+        assert self.run_cli("run").stdout.splitlines()[-1] == f"{succeeded}: doing → review"
+        assert (self.logs / f"{succeeded}.locked").read_text() == "True"
+        assert not is_locked(self.root, succeeded)
 
         failed = self.add("Fails")
         (self.logs / "fail").touch()
         self.run_cli("run", "--ticket", failed)
-        self.assertEqual((self.logs / f"{failed}.locked").read_text(), "True")
-        self.assertFalse(is_locked(self.root, failed))
+        assert (self.logs / f"{failed}.locked").read_text() == "True"
+        assert not is_locked(self.root, failed)
         (self.logs / "fail").unlink()
 
         with mock.patch("chitty.git.rebase_onto", side_effect=KeyboardInterrupt):
             self.run_cli("run", "--ticket", succeeded, exit_code=130)
-        self.assertFalse(is_locked(self.root, succeeded))
+        assert not is_locked(self.root, succeeded)
 
     def test_concurrent_reviewers_take_different_tickets(self):
         tickets = {self.add_review("Review one"), self.add_review("Review two")}
@@ -242,14 +240,13 @@ class TestRunLock(RunLockTestCase):
         try:
             self.wait_for(*(self.logs / f"{ticket}.started" for ticket in tickets))
             idle = self.run_cli("run", "--mode", "review", exit_code=3)
-            self.assertTrue(idle.stderr.endswith("no next ticket for --mode review\n2 running\n"))
+            assert idle.stderr.endswith("no next ticket for --mode review\n2 running\n")
         finally:
             (self.logs / "go").touch()
             outputs = [reviewer.communicate(timeout=WAIT_SECONDS) for reviewer in reviewers]
 
         for reviewer, (_, stderr) in zip(reviewers, outputs, strict=True):
-            self.assertEqual(reviewer.returncode, 0, stderr)
-        self.assertEqual(
-            sorted(stdout.splitlines()[-1] + "\n" for stdout, _ in outputs),
-            sorted(f"{ticket}: review → done\n" for ticket in tickets),
+            assert reviewer.returncode == 0, stderr
+        assert sorted(stdout.splitlines()[-1] + "\n" for stdout, _ in outputs) == sorted(
+            f"{ticket}: review → done\n" for ticket in tickets
         )

@@ -37,28 +37,28 @@ class TestRunRepairOnBranch(TestRunContinue):
 
         self.run_cli("run", "--errors")
 
-        self.assertEqual(self.main_head(), main_head)
-        self.assertEqual(self.json("show", ticket)["status"], "review")
+        assert self.main_head() == main_head
+        assert self.json("show", ticket)["status"] == "review"
         branch = ticket.lower()
-        self.assertEqual(
+        assert (
             subprocess.run(
                 ["git", "branch", "--show-current"],
                 cwd=self.root,
                 check=True,
                 capture_output=True,
                 text=True,
-            ).stdout.strip(),
-            "main",
+            ).stdout.strip()
+            == "main"
         )
-        self.assertEqual(
+        assert (
             subprocess.run(
                 ["git", "rev-parse", branch],
                 cwd=self.root,
                 check=True,
                 capture_output=True,
                 text=True,
-            ).returncode,
-            0,
+            ).returncode
+            == 0
         )
 
     def prepare_main_setup(self):
@@ -89,11 +89,11 @@ class TestRunRepairOnBranch(TestRunContinue):
 
         result = self.run_cli("run", "--errors")
 
-        self.assertIn(f"kept merged branch {ticket.lower()}: {ticket} is error", result.stderr)
-        self.assertNotIn("removed merged branch", result.stderr)
-        self.assertEqual(result.stdout, f"{ticket}: error → review\n", result.stderr)
-        self.assertEqual(self.main_head(), main_head, result.stdout + result.stderr)
-        self.assertEqual(self.json("show", ticket)["status"], "review")
+        assert f"kept merged branch {ticket.lower()}: {ticket} is error" in result.stderr
+        assert "removed merged branch" not in result.stderr
+        assert result.stdout == f"{ticket}: error → review\n", result.stderr
+        assert self.main_head() == main_head, result.stdout + result.stderr
+        assert self.json("show", ticket)["status"] == "review"
         commits = subprocess.run(
             ["git", "log", "--format=%s", branch_head + ".." + ticket.lower()],
             cwd=self.root,
@@ -101,10 +101,7 @@ class TestRunRepairOnBranch(TestRunContinue):
             capture_output=True,
             text=True,
         ).stdout.splitlines()
-        self.assertEqual(
-            commits,
-            [f"chitty: edit {ticket} Repair branch", "repair"],
-        )
+        assert commits == [f"chitty: edit {ticket} Repair branch", "repair"]
 
     def test_blocked_repair_appends_runner_note_on_branch(self):
         ticket = self.repair_ticket("blocked")
@@ -115,16 +112,15 @@ class TestRunRepairOnBranch(TestRunContinue):
 
         run_result = self.run_cli("run", "--errors")
 
-        self.assertEqual(self.main_head(), main_head, run_result.stdout + run_result.stderr)
+        assert self.main_head() == main_head, run_result.stdout + run_result.stderr
         result = self.json("show", ticket)
-        self.assertEqual(result["status"], "blocked")
-        self.assertEqual(result["owner"], owner)
+        assert result["status"] == "blocked"
+        assert result["owner"] == owner
         path = next(
             (self.root / ".worktrees" / ticket.lower() / "chitty/tasks").glob(f"{ticket}--*.md")
         )
         text = path.read_text()
-        self.assertIn("Agent needs a person", text)
-        self.assertLess(
-            text.index("Agent needs a person"),
-            text.index("Repair agent determined that human action is required."),
+        assert "Agent needs a person" in text
+        assert text.index("Agent needs a person") < text.index(
+            "Repair agent determined that human action is required."
         )

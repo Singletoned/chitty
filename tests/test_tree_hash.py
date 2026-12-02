@@ -55,12 +55,12 @@ class TestTreeHash(unittest.TestCase):
                 (root / name).write_text(content)
             status = git("status", "--porcelain")
             actual = self.tree_hash(root)
-            self.assertEqual(git("status", "--porcelain"), status)
+            assert git("status", "--porcelain") == status
             git("add", "-A")
-            self.assertEqual(actual, git("write-tree"))
+            assert actual == git("write-tree")
 
     def test_clean_tree_is_head_tree(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             git = self.make_repo(root, 1)
-            self.assertEqual(self.tree_hash(root), git("rev-parse", "HEAD^{tree}"))
+            assert self.tree_hash(root) == git("rev-parse", "HEAD^{tree}")

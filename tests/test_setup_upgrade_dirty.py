@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 
+import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
@@ -30,7 +31,7 @@ class SetupUpgradeDirtyTest(RepoTestCase):
 
     def run_cli(self, *args):
         result = CliRunner().invoke(cli, args, catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         return result
 
     def setup_repo(self, tracked_pyproject):
@@ -81,30 +82,29 @@ class SetupUpgradeDirtyTest(RepoTestCase):
                         path.write_text(path.read_text() + EDIT)
                     before = self.count()
                     result = self.run_cli("add", "T", "-d", "x")
-                    self.assertIn(self.warning(names), result.stderr)
-                    self.assertEqual(self.count() - before, 1)
-                    self.assertEqual(
-                        set(self.git("status", "--porcelain").splitlines()),
-                        {f" M {name}" for name in names},
-                    )
+                    assert self.warning(names) in result.stderr
+                    assert self.count() - before == 1
+                    assert set(self.git("status", "--porcelain").splitlines()) == {
+                        f" M {name}" for name in names
+                    }
                     for name in names:
-                        self.assertTrue((self.root / name).read_text().endswith(EDIT))
+                        assert (self.root / name).read_text().endswith(EDIT)
 
     def test_untracked_pyproject(self):
         self.setup_repo(False)
         (self.root / "pyproject.toml").write_text('[project]\nname = "x"\n')
         before = self.count()
         result = self.run_cli("add", "T", "-d", "x")
-        self.assertIn(self.warning(("pyproject.toml",)), result.stderr)
-        self.assertEqual(self.count() - before, 1)
-        self.assertEqual(self.git("status", "--porcelain"), "?? pyproject.toml\n")
+        assert self.warning(("pyproject.toml",)) in result.stderr
+        assert self.count() - before == 1
+        assert self.git("status", "--porcelain") == "?? pyproject.toml\n"
 
     def test_clean_setup_upgrades(self):
         self.setup_repo(True)
         before = self.count()
         self.run_cli("add", "T", "-d", "x")
-        self.assertEqual(self.count() - before, 2)
-        self.assertEqual(self.git("status", "--porcelain"), "")
+        assert self.count() - before == 2
+        assert self.git("status", "--porcelain") == ""
 
     def test_unrelated_dirty_file_does_not_block_upgrade(self):
         self.setup_repo(True)
@@ -115,18 +115,17 @@ class SetupUpgradeDirtyTest(RepoTestCase):
         notes.write_text("changed\n")
         before = self.count()
         self.run_cli("add", "T", "-d", "x")
-        self.assertEqual(self.count() - before, 2)
-        self.assertNotIn("NOTES.md", self.git("show", "--format=", "--name-only", "HEAD^"))
-        self.assertEqual(self.git("status", "--porcelain"), " M NOTES.md\n")
+        assert self.count() - before == 2
+        assert "NOTES.md" not in self.git("show", "--format=", "--name-only", "HEAD^")
+        assert self.git("status", "--porcelain") == " M NOTES.md\n"
 
     def test_refresh_setup_refuses_dirty_agents(self):
         self.setup_repo(True)
         agents = self.root / "AGENTS.md"
         agents.write_text(agents.read_text() + EDIT)
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             Repo.open(self.root).refresh_setup()
-        self.assertEqual(
-            str(raised.exception),
-            "repository setup files have uncommitted changes; "
-            "commit or stash these first: AGENTS.md",
+        assert (
+            str(raised.value) == "repository setup files have uncommitted changes; "
+            "commit or stash these first: AGENTS.md"
         )

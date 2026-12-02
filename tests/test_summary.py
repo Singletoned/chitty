@@ -59,10 +59,10 @@ class TestTimedTransitions(unittest.TestCase):
                 ],
             )
         )
-        self.assertEqual(
-            task.timed_transitions(),
-            [(hours_ago(3), "todo", "doing"), (hours_ago(1), "doing", "review")],
-        )
+        assert task.timed_transitions() == [
+            (hours_ago(3), "todo", "doing"),
+            (hours_ago(1), "doing", "review"),
+        ]
 
 
 class TestSummarySections(unittest.TestCase):
@@ -75,25 +75,23 @@ class TestSummarySections(unittest.TestCase):
                 line(hours_ago(2), "review", "done"),
             ],
         )
-        self.assertEqual(
-            summary_sections([task], NOW, 24),
-            [("done", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(2), "tester", False)])],
-        )
+        assert summary_sections([task], NOW, 24) == [
+            ("done", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(2), "tester", False)])
+        ]
 
     def test_window_boundary(self):
         task = stored(1, [line(hours_ago(25), "todo", "doing")])
-        self.assertEqual(summary_sections([task], NOW, 24), [])
-        self.assertEqual(
-            summary_sections([task], NOW, 48),
-            [("doing", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(25), "tester", False)])],
-        )
+        assert summary_sections([task], NOW, 24) == []
+        assert summary_sections([task], NOW, 48) == [
+            ("doing", [SummaryLine(TaskId("TASK", 1), "Title", hours_ago(25), "tester", False)])
+        ]
 
     def test_new_only_when_created_in_window(self):
         created = stored(1, [line(hours_ago(2), None, "todo")])
         older = stored(2, [line(hours_ago(30), None, "todo"), line(hours_ago(1), "todo", "doing")])
         sections = dict(summary_sections([created, older], NOW, 24))
-        self.assertTrue(sections["todo"][0].new)
-        self.assertFalse(sections["doing"][0].new)
+        assert sections["todo"][0].new
+        assert not sections["doing"][0].new
 
     def test_section_ordering_newest_first_then_id(self):
         tasks = [
@@ -103,13 +101,11 @@ class TestSummarySections(unittest.TestCase):
             stored(4, [line(hours_ago(0.5), "todo", "doing")]),
         ]
         [(status, lines)] = summary_sections(tasks, NOW, 24)
-        self.assertEqual(status, "doing")
-        self.assertEqual(
-            [str(item.id) for item in lines], ["TASK-4", "TASK-9", "TASK-10", "TASK-3"]
-        )
+        assert status == "doing"
+        assert [str(item.id) for item in lines] == ["TASK-4", "TASK-9", "TASK-10", "TASK-3"]
 
     def test_date_only_line_contributes_nothing(self):
-        self.assertEqual(summary_sections([stored(1, ["- 2026-11-22 → todo"])], NOW, 24), [])
+        assert summary_sections([stored(1, ["- 2026-11-22 → todo"])], NOW, 24) == []
 
     def test_unknown_status_sorts_after_statuses(self):
         tasks = [
@@ -117,10 +113,11 @@ class TestSummarySections(unittest.TestCase):
             stored(2, [line(hours_ago(1), "doing", "done")]),
             stored(3, [line(hours_ago(1), "todo", "backlog")]),
         ]
-        self.assertEqual(
-            [status for status, _ in summary_sections(tasks, NOW, 24)],
-            ["done", "backlog", "zzz"],
-        )
+        assert [status for status, _ in summary_sections(tasks, NOW, 24)] == [
+            "done",
+            "backlog",
+            "zzz",
+        ]
 
     def test_future_transition_left_out(self):
         task = stored(
@@ -130,7 +127,7 @@ class TestSummarySections(unittest.TestCase):
                 line(NOW + timedelta(minutes=1), "doing", "review"),
             ],
         )
-        self.assertEqual([status for status, _ in summary_sections([task], NOW, 24)], ["doing"])
+        assert [status for status, _ in summary_sections([task], NOW, 24)] == ["doing"]
 
     def test_event_line_ignored(self):
         task = stored(
@@ -141,12 +138,10 @@ class TestSummarySections(unittest.TestCase):
                 line(hours_ago(1), "doing", "review"),
             ],
         )
-        self.assertEqual([status for status, _ in summary_sections([task], NOW, 24)], ["review"])
+        assert [status for status, _ in summary_sections([task], NOW, 24)] == ["review"]
 
     def test_nothing_in_window(self):
-        self.assertEqual(
-            summary_sections([stored(1, [line(hours_ago(30), None, "todo")])], NOW, 24), []
-        )
+        assert summary_sections([stored(1, [line(hours_ago(30), None, "todo")])], NOW, 24) == []
 
 
 TIMES = st.integers(-WINDOW_HOURS * 3600, FUTURE_HOURS * 3600).map(
@@ -187,22 +182,22 @@ class TestSummaryProperty(unittest.TestCase):
         random.Random(seed).shuffle(tasks)
         sections = summary_sections(tasks, NOW, hours)
         placed = {item.id: (status, item) for status, items in sections for item in items}
-        self.assertEqual(sum(len(items) for _, items in sections), len(placed))
+        assert sum(len(items) for _, items in sections) == len(placed)
         for _, items in sections:
             whens = [item.when for item in items]
-            self.assertEqual(whens, sorted(whens, reverse=True))
+            assert whens == sorted(whens, reverse=True)
         for number, transitions in tickets:
             task_id = TaskId("TASK", number)
             eligible = [t for t in transitions if start <= t[0] <= NOW]
             if not eligible:
-                self.assertNotIn(task_id, placed)
+                assert task_id not in placed
                 continue
             # Times are sorted ascending, so the last eligible is latest, later line on a tie.
             when, _, new = eligible[-1]
             status, item = placed[task_id]
-            self.assertEqual((status, item.when, item.actor), (new, when, "tester"))
+            assert (status, item.when, item.actor) == (new, when, "tester")
             first_when, first_old, _ = transitions[0]
-            self.assertEqual(item.new, first_old is None and start <= first_when <= NOW)
+            assert item.new == (first_old is None and start <= first_when <= NOW)
 
 
 class TestSummaryCommand(RepoTestCase):
@@ -231,26 +226,24 @@ class TestSummaryCommand(RepoTestCase):
             return when.strftime("%H:%M")
 
         result = self.invoke()
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            result.output,
-            f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
-            f"todo (1)\n  TASK-2  Two (new)  {hm(two_created)} tester\n",
+        assert result.exit_code == 0, result.output
+        assert (
+            result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
+            f"todo (1)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
         )
         result = self.invoke("--hours", "48")
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            result.output,
-            f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
+        assert result.exit_code == 0, result.output
+        assert (
+            result.output == f"done (1)\n  TASK-1  One (new)  {hm(one_done)} tester\n\n"
             f"todo (2)\n  TASK-2  Two (new)  {hm(two_created)} tester\n"
-            f"  TASK-3  Three (new)  {hm(three_created)} tester\n",
+            f"  TASK-3  Three (new)  {hm(three_created)} tester\n"
         )
 
     def test_nothing_changed(self):
         result = self.invoke("--hours", "1")
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(result.output, "nothing changed in the last 1 hours\n")
+        assert result.exit_code == 0, result.output
+        assert result.output == "nothing changed in the last 1 hours\n"
 
     def test_invalid_hours(self):
-        self.assertEqual(self.invoke("--hours", "0").exit_code, 2)
-        self.assertEqual(self.invoke("--hours", "x").exit_code, 2)
+        assert self.invoke("--hours", "0").exit_code == 2
+        assert self.invoke("--hours", "x").exit_code == 2

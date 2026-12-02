@@ -98,31 +98,31 @@ class TestReviewRebaseSession(ReviewMergeTestCase):
             for line in result.stderr.splitlines()
             if line.startswith("log: ")
         ]
-        self.assertEqual(len(logs), 1, result.stderr)
+        assert len(logs) == 1, result.stderr
         path = self.root / Path(logs[0])
-        self.assertEqual(list((self.root / ".git/chitty/run").glob("*.log")), [path])
+        assert list((self.root / ".git/chitty/run").glob("*.log")) == [path]
         markers = {"rebase-stdout", "rebase-stderr", "review-stdout", "review-stderr"}
-        self.assertEqual(
-            [line for line in path.read_text().splitlines() if line in markers],
-            ["rebase-stdout", "rebase-stderr", "review-stdout", "review-stderr"],
-        )
+        assert [line for line in path.read_text().splitlines() if line in markers] == [
+            "rebase-stdout",
+            "rebase-stderr",
+            "review-stdout",
+            "review-stderr",
+        ]
         starts = (self.tmp / "agent.log").read_text().splitlines()
-        self.assertEqual(len(starts), 2)
-        self.assertTrue(starts[0].startswith("rebase "))
-        self.assertTrue(starts[1].startswith("review "))
-        self.assertIn("A rebase onto the integration branch", (self.tmp / "prompt").read_text())
-        self.assertEqual(
-            (self.tmp / "ticket-start").read_bytes(), (self.tmp / "ticket-end").read_bytes()
-        )
-        self.assertIn("--model", starts[0])
-        self.assertIn("cheap/model", starts[0])
-        self.assertIn("review-model", starts[1])
+        assert len(starts) == 2
+        assert starts[0].startswith("rebase ")
+        assert starts[1].startswith("review ")
+        assert "A rebase onto the integration branch" in (self.tmp / "prompt").read_text()
+        assert (self.tmp / "ticket-start").read_bytes() == (self.tmp / "ticket-end").read_bytes()
+        assert "--model" in starts[0]
+        assert "cheap/model" in starts[0]
+        assert "review-model" in starts[1]
         usage = self.tmp / "data" / "chitty" / "usage" / "repo.jsonl"
         records = [json.loads(line) for line in usage.read_text().splitlines()]
         rebase_record = next(record for record in records if record["mode"] == "rebase")
-        self.assertEqual(rebase_record["status_before"], "review")
-        self.assertEqual(rebase_record["status_after"], "review")
-        self.assertGreaterEqual(rebase_record["seconds"], 0)
+        assert rebase_record["status_before"] == "review"
+        assert rebase_record["status_after"] == "review"
+        assert rebase_record["seconds"] >= 0
 
     def test_rebase_command_requires_prompt(self):
         self.configure_rebase_agent(0, True, False)
@@ -135,9 +135,9 @@ class TestReviewRebaseSession(ReviewMergeTestCase):
         self.run_cli("run", "--mode", "review")
         repo = Repo.open(self.worktree)
         task = repo.find(repo.resolve("1")).task
-        self.assertEqual(task.frontmatter.status, "doing")
-        self.assertIn("the rebase session needs {prompt}", task.section("Notes") or "")
-        self.assertFalse((self.tmp / "agent.log").read_text())
+        assert task.frontmatter.status == "doing"
+        assert "the rebase session needs {prompt}" in (task.section("Notes") or "")
+        assert not (self.tmp / "agent.log").read_text()
 
     def test_interrupt_aborts_rebase_without_starting_reviewer(self):
         self.configure_rebase_agent(0, True, False)
@@ -151,30 +151,30 @@ class TestReviewRebaseSession(ReviewMergeTestCase):
 
         with mock.patch("chitty.run._run_session", side_effect=interrupt):
             result = self.run_cli("run", "--mode", "review", exit_code=130)
-        self.assertIn("interrupted during rebase", result.stderr)
-        self.assertFalse(rebase_in_progress(self.worktree))
-        self.assertEqual(self.ticket().frontmatter.status, "review")
-        self.assertFalse((self.tmp / "agent.log").read_text())
+        assert "interrupted during rebase" in result.stderr
+        assert not rebase_in_progress(self.worktree)
+        assert self.ticket().frontmatter.status == "review"
+        assert not (self.tmp / "agent.log").read_text()
 
     def assert_failed_outcome(self, exit_code: int, finish: bool, dirty: bool):
         _, task = self.run_conflicted_review(exit_code, finish, dirty)
-        self.assertEqual(task.frontmatter.status, "doing")
+        assert task.frontmatter.status == "doing"
         note = task.section("Notes") or ""
-        self.assertIn("Review failed (integration)", note)
-        self.assertIn("`shared.txt`", note)
+        assert "Review failed (integration)" in note
+        assert "`shared.txt`" in note
         if exit_code == 0 and finish and dirty:
-            self.assertIn("`leftover.txt`", note)
+            assert "`leftover.txt`" in note
         elif exit_code == 0 and not finish:
-            self.assertIn("rebase still in progress", note)
+            assert "rebase still in progress" in note
         elif exit_code == 1:
-            self.assertIn("agent exited with status 1:", note)
+            assert "agent exited with status 1:" in note
         elif exit_code == 124:
-            self.assertIn(f"agent timed out after {TIMEOUT_CASE_SECONDS} seconds:", note)
+            assert f"agent timed out after {TIMEOUT_CASE_SECONDS} seconds:" in note
         starts = (self.tmp / "agent.log").read_text().splitlines()
-        self.assertFalse([start for start in starts if start.startswith("review ")])
+        assert not [start for start in starts if start.startswith("review ")]
         if exit_code != 124:
             # A timed-out agent may be killed before it logs its start.
-            self.assertEqual(len(starts), 1)
+            assert len(starts) == 1
         self.assert_no_rebase_in_progress()
 
 

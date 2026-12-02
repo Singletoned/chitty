@@ -28,15 +28,15 @@ class TestMainCheckFailureMessage(TestCase):
 
         message = main_check_failure_message(returncode, check_log, run_log, output)
         first, separator, tail = message.partition("\n\n")
-        self.assertIn("main fails the check", first)
-        self.assertIn(f"status {returncode}", first)
-        self.assertIn(f"`{check_log}`", first)
-        self.assertIn(f"`{run_log}`", first)
+        assert "main fails the check" in first
+        assert f"status {returncode}" in first
+        assert f"`{check_log}`" in first
+        assert f"`{run_log}`" in first
         if output.splitlines():
-            self.assertEqual(separator, "\n\n")
-            self.assertEqual(tail.split("\n"), output.splitlines()[-30:])
+            assert separator == "\n\n"
+            assert tail.split("\n") == output.splitlines()[-30:]
         else:
-            self.assertEqual(separator, "")
+            assert separator == ""
 
 
 class TestLogPath(TestCase):
@@ -57,9 +57,7 @@ class TestLogPath(TestCase):
             .split("+")[0]
             .translate(str.maketrans("", "", "-:T."))
         )
-        self.assertEqual(
-            log_path(common, task_id, aware), common / f"chitty/run/{task_id}-{stamp}Z.log"
-        )
+        assert log_path(common, task_id, aware) == common / f"chitty/run/{task_id}-{stamp}Z.log"
 
     @given(
         st.text(alphabet="ABC", min_size=1, max_size=4),
@@ -84,15 +82,13 @@ class TestLogPath(TestCase):
             name = f"{task}-" + "١" * 20 + "Z.log"
         elif kind == "stamp":
             name = f"{task}-123Z.log"
-        self.assertEqual(
-            should_prune_log(name, now - age, now, {str(task)} if locked else set()),
-            kind == "valid" and not locked and age > timedelta(days=30),
+        assert should_prune_log(name, now - age, now, {str(task)} if locked else set()) == (
+            kind == "valid" and not locked and age > timedelta(days=30)
         )
 
     def test_small_year(self):
-        self.assertEqual(
-            log_path(Path("/git"), TaskId("TASK", 1), datetime(9, 1, 2, tzinfo=UTC)),
-            Path("/git/chitty/run/TASK-1-00090102000000000000Z.log"),
+        assert log_path(Path("/git"), TaskId("TASK", 1), datetime(9, 1, 2, tzinfo=UTC)) == Path(
+            "/git/chitty/run/TASK-1-00090102000000000000Z.log"
         )
 
 
@@ -127,11 +123,11 @@ class TestRunLog(CliTestCase):
             for line in result.stderr.splitlines()
             if line.startswith("log: ")
         ]
-        self.assertEqual(len(lines), 1, result.stderr)
+        assert len(lines) == 1, result.stderr
         path = self.root / Path(lines[0])
         directory = self.root / ".git/chitty/run"
-        self.assertEqual(list(directory.glob("*.log")), [path])
-        self.assertEqual(path.parent, directory)
+        assert list(directory.glob("*.log")) == [path]
+        assert path.parent == directory
         return path.read_text()
 
     def assert_error_log(self, ticket, result, marker):
@@ -142,11 +138,11 @@ class TestRunLog(CliTestCase):
             if line.startswith("log: ")
         ]
         path = self.root / Path(lines[0])
-        self.assertTrue(path.is_absolute())
+        assert path.is_absolute()
         task = self.json("show", ticket)
-        self.assertEqual(task["status"], "error")
-        self.assertIn(f"Log: `{path}`", task["notes"])
-        self.assertIn(marker, content)
+        assert task["status"] == "error"
+        assert f"Log: `{path}`" in task["notes"]
+        assert marker in content
 
     def test_prune_old_logs_on_run(self):
         ticket = self.fixture("print('agent')\n")["id"]
@@ -179,9 +175,9 @@ class TestRunLog(CliTestCase):
             patch("chitty.run.datetime", FrozenDatetime),
         ):
             self.run_cli("run", "--ticket", ticket, exit_code=1)
-        self.assertFalse(files["old"].exists())
+        assert not files["old"].exists()
         for key in ("locked", "recent", "boundary", "other", "lock"):
-            self.assertTrue(files[key].exists(), key)
+            assert files[key].exists(), key
 
     def test_prune_warns_and_continues_on_unlink_error(self):
         self.fixture("print('agent')\n")
@@ -200,11 +196,11 @@ class TestRunLog(CliTestCase):
 
         with patch.object(Path, "unlink", fail_one):
             result = self.run_cli("run", exit_code=1)
-        self.assertIn("warning:", result.stderr)
-        self.assertIn(str(path), result.stderr)
-        self.assertIn("injected failure", result.stderr)
-        self.assertIn("TASK-1 left at todo", result.stderr)
-        self.assertTrue(path.exists())
+        assert "warning:" in result.stderr
+        assert str(path) in result.stderr
+        assert "injected failure" in result.stderr
+        assert "TASK-1 left at todo" in result.stderr
+        assert path.exists()
 
     def test_continuation(self):
         ticket = self.fixture(
@@ -218,26 +214,28 @@ class TestRunLog(CliTestCase):
             "    subprocess.run(['git', 'commit', '-qm', 'review', str(path)], check=True)\n"
         )["id"]
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → review\n")
-        self.assertEqual(
-            self.one_log(result).splitlines(),
-            ["first-out", "first-err", "second-out", "second-err"],
-        )
+        assert result.stdout == f"{ticket}: doing → review\n"
+        assert self.one_log(result).splitlines() == [
+            "first-out",
+            "first-err",
+            "second-out",
+            "second-err",
+        ]
 
     def test_timeout(self):
         ticket = self.fixture("print('timeout-marker', flush=True)\ntime.sleep(60)\n", timeout=2)[
             "id"
         ]
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
-        self.assertIn("timed out", self.json("show", ticket)["notes"])
+        assert result.stdout == f"{ticket}: doing → error\n"
+        assert "timed out" in self.json("show", ticket)["notes"]
         self.assert_error_log(ticket, result, "timeout-marker")
 
     def test_setup_failure(self):
         ticket = self.fixture("print('unexpected')\n", setup="false")["id"]
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: todo → error\n")
-        self.assertIn("setup", self.json("show", ticket)["notes"])
+        assert result.stdout == f"{ticket}: todo → error\n"
+        assert "setup" in self.json("show", ticket)["notes"]
         self.assert_error_log(ticket, result, "")
 
     def test_nonzero_exit_after_commit_error_note_names_log(self):
@@ -280,13 +278,13 @@ class TestRunLog(CliTestCase):
         before = task.read_bytes()
         with patch("chitty.run.log_path", return_value=path):
             result = self.run_cli("run", "--ticket", ticket["id"], exit_code=1)
-        self.assertIn(str(path), result.stderr)
-        self.assertFalse(any(line.startswith("log: ") for line in result.stderr.splitlines()))
-        self.assertEqual(sentinel.read_bytes(), b"keep me")
-        self.assertEqual(self.git("rev-parse", "HEAD"), head)
-        self.assertEqual(task.read_bytes(), before)
-        self.assertEqual(self.git("branch", "--list", "task-1"), "")
-        self.assertFalse((self.root / ".worktrees/task-1").exists())
+        assert str(path) in result.stderr
+        assert not any(line.startswith("log: ") for line in result.stderr.splitlines())
+        assert sentinel.read_bytes() == b"keep me"
+        assert self.git("rev-parse", "HEAD") == head
+        assert task.read_bytes() == before
+        assert self.git("branch", "--list", "task-1") == ""
+        assert not (self.root / ".worktrees/task-1").exists()
 
     def test_collision(self):
         self.check_creation_failure(collision=True)

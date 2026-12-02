@@ -53,7 +53,7 @@ class TestRepairRequiresWork(TestRunContinue):
         if case_name in {"uncommitted", "edit"}:
             result = self.run_cli("run", "--errors")
             task = self.json("show", ticket)
-            self.assertEqual(task["status"], "blocked", result.stderr)
+            assert task["status"] == "blocked", result.stderr
             message = (
                 f"repair agent left {ticket} in invalid status error; expected review or blocked"
                 if case_name == "uncommitted"
@@ -61,15 +61,15 @@ class TestRepairRequiresWork(TestRunContinue):
                 "its ticket files"
             )
             note = task["notes"].rsplit("\n### ", 1)[-1]
-            self.assertIn(message, note)
+            assert message in note
             worktree = self.root / ".worktrees" / ticket.lower()
-            self.assertIn(str(worktree), note)
+            assert str(worktree) in note
             head = subprocess.check_output(
                 ["git", "rev-parse", "HEAD^"], cwd=worktree, text=True
             ).strip()
-            self.assertIn(head, note)
-            self.assertIn("chitty/run/", note)
+            assert head in note
+            assert "chitty/run/" in note
         else:
             result = self.run_cli("run", "--errors")
             expected = "blocked" if case_name == "blocked" else "review"
-            self.assertEqual(self.json("show", ticket)["status"], expected, result.stderr)
+            assert self.json("show", ticket)["status"] == expected, result.stderr

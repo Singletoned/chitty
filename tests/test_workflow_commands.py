@@ -34,10 +34,10 @@ class TestWorkflowCommands(CliTestCase):
     def test_tickets_help_hides_run_and_next(self):
         self.write_config("tickets")
         commands = listed_commands(self.run_cli("--help").output)
-        self.assertNotIn("run", commands)
-        self.assertNotIn("next", commands)
-        self.assertIn("list", commands)
-        self.assertIn("add", commands)
+        assert "run" not in commands
+        assert "next" not in commands
+        assert "list" in commands
+        assert "add" in commands
 
     def test_tickets_commands_refuse(self):
         self.write_config("tickets")
@@ -46,22 +46,22 @@ class TestWorkflowCommands(CliTestCase):
                 for args in ([command], [command, "--json"], [command, "--help"]):
                     with self.subTest(args=args):
                         result = CliRunner().invoke(cli, args)
-                        self.assertEqual(result.exit_code, 1, result.output)
-                        self.assertIn(
-                            f'chitty {command} needs workflow = "runner" in the Chitty config',
-                            result.stderr,
+                        assert result.exit_code == 1, result.output
+                        assert (
+                            f'chitty {command} needs workflow = "runner" in the Chitty config'
+                            in result.stderr
                         )
 
     def test_runner_help_lists_runner_commands(self):
         self.write_config("runner")
         commands = listed_commands(self.run_cli("--help").output)
-        self.assertIn("run", commands)
-        self.assertIn("next", commands)
+        assert "run" in commands
+        assert "next" in commands
         for command in ("run", "next"):
             with self.subTest(command=command):
                 result = CliRunner().invoke(cli, [command])
-                self.assertNotIn('needs workflow = "runner"', result.output)
-                self.assertNotIn("No such command", result.output)
+                assert 'needs workflow = "runner"' not in result.output
+                assert "No such command" not in result.output
 
     def test_missing_config_keeps_commands_visible(self):
         (self.root / "chitty.toml").unlink()
@@ -69,29 +69,29 @@ class TestWorkflowCommands(CliTestCase):
         outside.mkdir()
         os.chdir(outside)
         commands = listed_commands(self.run_cli("--help").output)
-        self.assertIn("run", commands)
-        self.assertIn("next", commands)
+        assert "run" in commands
+        assert "next" in commands
         for command in ("run", "next"):
             with self.subTest(command=command):
                 result = CliRunner().invoke(cli, [command])
-                self.assertNotIn("No such command", result.output)
-                self.assertNotIn('needs workflow = "runner"', result.output)
+                assert "No such command" not in result.output
+                assert 'needs workflow = "runner"' not in result.output
 
     def test_broken_config_keeps_help_available_and_reports_error(self):
         (self.root / "chitty.toml").write_text("this is = not [valid toml\\n")
         commands = listed_commands(self.run_cli("--help").output)
-        self.assertIn("run", commands)
-        self.assertIn("next", commands)
+        assert "run" in commands
+        assert "next" in commands
         result = CliRunner().invoke(cli, ["next"])
-        self.assertEqual(result.exit_code, 1)
-        self.assertIn("invalid TOML", result.output)
+        assert result.exit_code == 1
+        assert "invalid TOML" in result.output
 
     def test_mcp_next_follows_workflow(self):
         self.write_config("tickets")
-        self.assertNotIn("next", tool_names(self.root))
+        assert "next" not in tool_names(self.root)
         self.write_config("runner")
-        self.assertIn("next", tool_names(self.root))
+        assert "next" in tool_names(self.root)
 
     def test_mcp_outside_repository_lists_next(self):
         (self.root / "chitty.toml").unlink()
-        self.assertIn("next", tool_names(self.root))
+        assert "next" in tool_names(self.root)

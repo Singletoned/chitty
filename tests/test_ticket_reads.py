@@ -54,17 +54,17 @@ class TestTicketReads(CliTestCase):
         self.commit()
         self.main()
         result = self.run_cli("show", "TASK-1")
-        self.assertIn("title: branch", result.stdout)
-        self.assertIn("branch: task-1", result.stdout)
+        assert "title: branch" in result.stdout
+        assert "branch: task-1" in result.stdout
 
     def test_branch_retitle(self):
         self.branch()
         self.file("1", "branch").rename(self.root / "chitty/tasks/TASK-1--branch.md")
         self.commit()
         self.main()
-        self.assertIn(
-            "TASK-1--branch.md",
-            self.run_cli("show", "TASK-1").stdout.split("path: ")[1].splitlines()[0],
+        assert (
+            "TASK-1--branch.md"
+            in self.run_cli("show", "TASK-1").stdout.split("path: ")[1].splitlines()[0]
         )
 
     def test_branch_archive(self):
@@ -75,7 +75,7 @@ class TestTicketReads(CliTestCase):
         path.rename(archive / path.name)
         self.commit()
         self.main()
-        self.assertTrue(
+        assert (
             self.run_cli("show", "TASK-1")
             .stdout.split("path: ")[1]
             .splitlines()[0]
@@ -88,7 +88,7 @@ class TestTicketReads(CliTestCase):
         self.commit()
         self.main()
         result = self.run_cli("show", "TASK-3", exit_code=1)
-        self.assertTrue(result.stderr.startswith("Error: no task TASK-3"), result.stderr)
+        assert result.stderr.startswith("Error: no task TASK-3"), result.stderr
 
     def test_provisional_branch_only(self):
         self.branch("task-k7q2mx")
@@ -97,8 +97,8 @@ class TestTicketReads(CliTestCase):
         self.commit()
         self.main()
         result = self.run_cli("show", "TASK-K7Q2MX")
-        self.assertIn("title: provisional", result.stdout)
-        self.assertIn("branch: task-k7q2mx", result.stdout)
+        assert "title: provisional" in result.stdout
+        assert "branch: task-k7q2mx" in result.stdout
 
     def test_conflict_does_not_prevent_other_reads_or_edit(self):
         self.branch()
@@ -118,7 +118,7 @@ class TestTicketReads(CliTestCase):
         self.file("1", "changed main")
         self.commit()
         result = self.run_cli("show", "TASK-1")
-        self.assertIn("title: branch", result.output)
+        assert "title: branch" in result.output
 
     def test_malformed_branch_copy(self):
         self.branch()
@@ -127,9 +127,9 @@ class TestTicketReads(CliTestCase):
         self.commit()
         self.main()
         result = self.run_cli("show", "TASK-1", exit_code=1)
-        self.assertIn(
-            "task-1:chitty/tasks/TASK-1--example.md: file must start with '---' frontmatter",
-            result.stderr,
+        assert (
+            "task-1:chitty/tasks/TASK-1--example.md: file must start with '---' frontmatter"
+            in result.stderr
         )
 
     def test_malformed_branch_context(self):
@@ -138,7 +138,7 @@ class TestTicketReads(CliTestCase):
         path.write_text("not frontmatter\n")
         self.commit()
         self.main()
-        self.assertEqual(Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name, "tasks")
+        assert Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
 
     def test_malformed_main_working_tree_context(self):
         self.branch()
@@ -146,7 +146,7 @@ class TestTicketReads(CliTestCase):
         self.commit()
         self.main()
         (self.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
-        self.assertEqual(Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name, "tasks")
+        assert Repo.open(self.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
 
     def test_malformed_main_working_tree_find(self):
         self.branch()
@@ -155,7 +155,7 @@ class TestTicketReads(CliTestCase):
         self.main()
         (self.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
         task = Repo.open(self.root).find(TaskId.parse("TASK-1")).task
-        self.assertEqual(task.frontmatter.title, "branch")
+        assert task.frontmatter.title == "branch"
 
     def test_unrelated_linked_worktree_shows_uncommitted_title(self):
         linked = self.root / "linked"
@@ -168,5 +168,5 @@ class TestTicketReads(CliTestCase):
             result = self.run_cli("show", "TASK-2")
         finally:
             os.chdir(previous)
-        self.assertIn("title: uncommitted", result.stdout)
-        self.assertNotIn("title: second", result.stdout)
+        assert "title: uncommitted" in result.stdout
+        assert "title: second" not in result.stdout

@@ -89,8 +89,8 @@ class ReleaseVersionTest(unittest.TestCase):
             for pair in tickets
             if "needs-minor" in pair[1].frontmatter.labels and pair[1].frontmatter.status == "done"
         ]
-        self.assertEqual(_release_version.release_blockers(tickets), blockers)
-        self.assertEqual(_release_version.minor_tickets(tickets), minors)
+        assert _release_version.release_blockers(tickets) == blockers
+        assert _release_version.minor_tickets(tickets) == minors
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -150,19 +150,19 @@ class ReleaseVersionTest(unittest.TestCase):
         self.ticket("chitty/tasks/TASK-1--example.md")
         self.commit("ticket")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.1.10")
-        self.assertEqual(result.stderr, "")
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.1.10"
+        assert result.stderr == ""
 
     def test_minor_bump_for_active_or_archived_labelled_ticket(self):
         self.ticket("chitty/tasks/TASK-1--active.md", "needs-minor")
         self.ticket("chitty/tasks/archive/TASK-2--archived.md", "needs-minor")
         self.commit("labelled tickets")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.2.0")
-        self.assertIn("TASK-1", result.stderr)
-        self.assertIn("TASK-2", result.stderr)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.2.0"
+        assert "TASK-1" in result.stderr
+        assert "TASK-2" in result.stderr
 
     def test_label_before_tag_is_ignored(self):
         self.ticket("chitty/tasks/TASK-1--example.md", "needs-minor")
@@ -171,9 +171,9 @@ class ReleaseVersionTest(unittest.TestCase):
         self.write("README.md", "changed\n")
         self.commit("unrelated change")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.1.11")
-        self.assertEqual(result.stderr, "")
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.1.11"
+        assert result.stderr == ""
 
     def test_open_task_blocker_fails_even_when_unchanged_since_tag(self):
         self.ticket("chitty/tasks/TASK-1--example.md", "blocks-release", "todo")
@@ -182,9 +182,9 @@ class ReleaseVersionTest(unittest.TestCase):
         self.write("README.md", "changed\n")
         self.commit("unrelated change")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("TASK-1: Example", result.stderr)
+        assert result.returncode != 0
+        assert result.stdout == ""
+        assert "TASK-1: Example" in result.stderr
 
     def test_human_blocker_fails_even_when_unchanged_since_tag(self):
         self.ticket("chitty/human/HUMAN-12--example.md", "blocks-release", "doing")
@@ -193,9 +193,9 @@ class ReleaseVersionTest(unittest.TestCase):
         self.write("README.md", "changed\n")
         self.commit("unrelated change")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("HUMAN-12: Example", result.stderr)
+        assert result.returncode != 0
+        assert result.stdout == ""
+        assert "HUMAN-12: Example" in result.stderr
 
     def test_done_blocker_at_tag_does_not_block_release(self):
         self.ticket("chitty/tasks/TASK-1--example.md", "blocks-release")
@@ -204,38 +204,38 @@ class ReleaseVersionTest(unittest.TestCase):
         self.write("README.md", "changed\n")
         self.commit("unrelated change")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.1.11")
-        self.assertEqual(result.stderr, "")
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.1.11"
+        assert result.stderr == ""
 
     def test_malformed_ticket_filename_fails(self):
         self.ticket("chitty/tasks/not-a-ticket.md")
         self.commit("malformed ticket filename")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("invalid task ID", result.stderr)
+        assert result.returncode != 0
+        assert result.stdout == ""
+        assert "invalid task ID" in result.stderr
 
     def test_todo_needs_minor_does_not_bump_minor(self):
         self.ticket("chitty/tasks/TASK-1--example.md", "needs-minor", "todo")
         self.commit("ticket")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.1.10")
-        self.assertEqual(result.stderr, "")
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.1.10"
+        assert result.stderr == ""
 
     def test_current_version_ahead_of_tag_is_bump_base(self):
         self.write_version("0.1.20")
         self.commit("version ahead")
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "0.1.21")
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "0.1.21"
 
     def test_missing_tag_fails(self):
         self.git("tag", "--delete", "v0.1.9")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no v* tags", result.stderr)
+        assert result.returncode != 0
+        assert "no v* tags" in result.stderr
 
 
 if __name__ == "__main__":

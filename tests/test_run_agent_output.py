@@ -4,6 +4,8 @@ import sys
 import tempfile
 import time
 
+import pytest
+
 from chitty.run import _run_agent
 from tests.support import RepoTestCase
 
@@ -39,10 +41,10 @@ class TestAgentOutput(RepoTestCase):
             log.write(b"earlier\n")
             log.seek(0)
             returned = [self.call_agent(function, script, log) for script in scripts]
-            self.assertEqual([result.returncode for result in returned], [0, 0, 0])
-            self.assertEqual([result.stdout for result in returned], list(outputs))
+            assert [result.returncode for result in returned] == [0, 0, 0]
+            assert [result.stdout for result in returned] == list(outputs)
             log.seek(0)
-            self.assertEqual(log.read(), b"earlier\n" + b"".join(outputs))
+            assert log.read() == b"earlier\n" + b"".join(outputs)
 
     def test_output_is_appended_and_results_are_per_call(self):
         self.check_append_behavior(_run_agent)
@@ -71,7 +73,7 @@ class TestAgentOutput(RepoTestCase):
         for wrong in (returns_whole_log, does_not_seek_to_end):
             with (
                 self.subTest(implementation=wrong.__name__),
-                self.assertRaises(AssertionError),
+                pytest.raises(AssertionError),
             ):
                 self.check_append_behavior(wrong)
 
@@ -89,9 +91,9 @@ class TestAgentOutput(RepoTestCase):
             try:
                 started = time.monotonic()
                 result = self.call_agent(function, script, log)
-                self.assertLess(time.monotonic() - started, 3)
-                self.assertNotIn(b"LATE", result.stdout)
-                self.assertNotIn(b"earlier", result.stdout)
+                assert time.monotonic() - started < 3
+                assert b"LATE" not in result.stdout
+                assert b"earlier" not in result.stdout
                 pid = int(pid_file.read_text())
                 deadline = time.monotonic() + 10
                 while time.monotonic() < deadline:
@@ -105,9 +107,9 @@ class TestAgentOutput(RepoTestCase):
                         break
                     time.sleep(0.05)
                 else:
-                    self.fail("descendant did not exit")
+                    pytest.fail("descendant did not exit")
                 log.seek(0)
-                self.assertIn(b"LATE", log.read())
+                assert b"LATE" in log.read()
             finally:
                 if pid is None and pid_file.exists():
                     pid = int(pid_file.read_text())
@@ -134,7 +136,7 @@ class TestAgentOutput(RepoTestCase):
                 time.sleep(0.05)
             return result
 
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             self.check_descendant_behavior(waits_for_descendant)
 
     def check_timeout_behavior(self, function):
@@ -145,10 +147,10 @@ class TestAgentOutput(RepoTestCase):
                 log,
                 timeout=2,
             )
-            self.assertEqual(result.stderr, b"timed out")
-            self.assertIn(b"TIMEOUT_MARKER", result.stdout)
+            assert result.stderr == b"timed out"
+            assert b"TIMEOUT_MARKER" in result.stdout
             log.seek(0)
-            self.assertIn(b"TIMEOUT_MARKER", log.read())
+            assert b"TIMEOUT_MARKER" in log.read()
 
     def test_timeout_retains_output(self):
         self.check_timeout_behavior(_run_agent)
@@ -158,5 +160,5 @@ class TestAgentOutput(RepoTestCase):
             result.stdout = b""
             return result
 
-        with self.assertRaises(AssertionError):
+        with pytest.raises(AssertionError):
             self.check_timeout_behavior(drops_timeout_output)

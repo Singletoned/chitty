@@ -29,7 +29,7 @@ class SharedIdFixture(CliTestCase):
         ):
             path = tasks / name
             text = path.read_text()
-            self.assertIn(old, text)
+            assert old in text
             path.write_text(text.replace(old, new))
         self.tasks = tasks
 
@@ -43,28 +43,25 @@ class TestRenumber(SharedIdFixture):
         return {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
 
     def test_renumbers_only_that_file_and_lists_references(self):
-        self.assertIn("used by more than one file", self.run_cli("check", exit_code=1).stdout)
+        assert "used by more than one file" in self.run_cli("check", exit_code=1).stdout
         before = self.snapshot()
 
         result = self.run_cli("renumber", "chitty/tasks/TASK-24--second.md")
 
         renumbered = self.tasks / "TASK-25--second.md"
-        self.assertFalse((self.tasks / "TASK-24--second.md").exists())
-        self.assertIn("moved_from: TASK-24\n", renumbered.read_text())
-        self.assertIn(f"renumbered TASK-25 {renumbered}", result.stdout)
+        assert not (self.tasks / "TASK-24--second.md").exists()
+        assert "moved_from: TASK-24\n" in renumbered.read_text()
+        assert f"renumbered TASK-25 {renumbered}" in result.stdout
         for name in ("TASK-24--first.md", "TASK-3--dependent.md", "TASK-4--child.md"):
             path = self.tasks / name
-            self.assertEqual(path.read_bytes(), before[path], name)
+            assert path.read_bytes() == before[path], name
         references = [line for line in result.stdout.splitlines() if line.startswith("check")]
-        self.assertEqual(
-            references,
-            [
-                f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
-                f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
-            ],
-        )
+        assert references == [
+            f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
+            f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
+        ]
         self.run_cli("check")
-        self.assertEqual(self.json("show", "25")["moved_from"], "TASK-24")
+        assert self.json("show", "25")["moved_from"] == "TASK-24"
 
     def test_refuses_without_changing_anything(self):
         before = self.snapshot()
@@ -74,17 +71,17 @@ class TestRenumber(SharedIdFixture):
         )
         for path, message in cases:
             with self.subTest(path):
-                self.assertIn(message, self.run_cli("renumber", path, exit_code=1).stderr)
-                self.assertEqual(self.snapshot(), before)
+                assert message in self.run_cli("renumber", path, exit_code=1).stderr
+                assert self.snapshot() == before
 
     def test_id_errors_leave_files_unchanged(self):
         before = self.snapshot()
         result = self.run_cli("renumber", "TASK-24", exit_code=1)
-        self.assertIn("TASK-24 is used by more than one file", result.stderr)
-        self.assertEqual(self.snapshot(), before)
+        assert "TASK-24 is used by more than one file" in result.stderr
+        assert self.snapshot() == before
         result = self.run_cli("renumber", "TASK-999", exit_code=1)
-        self.assertEqual(result.stderr.strip(), "Error: no task TASK-999")
-        self.assertEqual(self.snapshot(), before)
+        assert result.stderr.strip() == "Error: no task TASK-999"
+        assert self.snapshot() == before
 
     def test_accepts_an_archived_path_relative_to_the_working_directory(self):
         archive = self.tasks / "archive"
@@ -94,8 +91,8 @@ class TestRenumber(SharedIdFixture):
 
         self.run_cli("renumber", "TASK-24--second.md")
 
-        self.assertIn("moved_from: TASK-24\n", (archive / "TASK-25--second.md").read_text())
-        self.assertTrue((self.tasks / "TASK-24--first.md").exists())
+        assert "moved_from: TASK-24\n" in (archive / "TASK-25--second.md").read_text()
+        assert (self.tasks / "TASK-24--first.md").exists()
         self.run_cli("check")
 
     def test_mcp_tool_matches_the_cli_json(self):
@@ -109,29 +106,24 @@ class TestRenumber(SharedIdFixture):
         assert content is not None
         shown = self.json("show", "25")
         shown.pop("running")
-        self.assertIsNone(shown.pop("dependency_marker"))
-        self.assertEqual(shown.pop("changed_on"), [])
-        self.assertEqual(content["task"], shown)
-        self.assertEqual(
-            [reference["id"] for reference in content["references"]], ["TASK-3", "TASK-4"]
-        )
+        assert shown.pop("dependency_marker") is None
+        assert shown.pop("changed_on") == []
+        assert content["task"] == shown
+        assert [reference["id"] for reference in content["references"]] == ["TASK-3", "TASK-4"]
 
     def test_json_lists_references(self):
         data = self.json("renumber", str(self.tasks / "TASK-24--first.md"))
-        self.assertEqual(data["task"]["id"], "TASK-25")
-        self.assertEqual(
-            data["references"],
-            [
-                {"id": "TASK-3", "path": str(self.tasks / "TASK-3--dependent.md")},
-                {"id": "TASK-4", "path": str(self.tasks / "TASK-4--child.md")},
-            ],
-        )
+        assert data["task"]["id"] == "TASK-25"
+        assert data["references"] == [
+            {"id": "TASK-3", "path": str(self.tasks / "TASK-3--dependent.md")},
+            {"id": "TASK-4", "path": str(self.tasks / "TASK-4--child.md")},
+        ]
 
     def test_help(self):
         help_text = self.run_cli("renumber", "--help").stdout
-        self.assertIn("TICKET (ID or path)", help_text)
-        self.assertIn("A unique ID is renumbered", help_text)
-        self.assertIn("its references are rewritten", help_text)
+        assert "TICKET (ID or path)" in help_text
+        assert "A unique ID is renumbered" in help_text
+        assert "its references are rewritten" in help_text
 
 
 class TestRenumberProvisionalId(CliTestCase):
@@ -149,11 +141,11 @@ class TestRenumberProvisionalId(CliTestCase):
                         create_server(self.root).call_tool("renumber", {"path": task_id})
                     )
                     assert isinstance(result, CallToolResult)
-                    self.assertFalse(result.is_error)
+                    assert not result.is_error
                 else:
                     self.run_cli("renumber", str(path) if target == "path" else task_id)
                 new = self.root / "chitty/tasks/TASK-2--p0.md"
-                self.assertFalse(path.exists())
+                assert not path.exists()
                 outcomes.append(
                     (
                         re.sub(
@@ -169,8 +161,8 @@ class TestRenumberProvisionalId(CliTestCase):
                 subprocess.run(
                     ["git", "reset", "--hard", baseline], check=True, capture_output=True
                 )
-        self.assertEqual(outcomes[0], outcomes[1])
-        self.assertEqual(outcomes[0], outcomes[2])
+        assert outcomes[0] == outcomes[1]
+        assert outcomes[0] == outcomes[2]
 
 
 class TestRenumberAll(SharedIdFixture):
@@ -190,21 +182,15 @@ class TestRenumberAll(SharedIdFixture):
         )
         result = self.run_cli("renumber")
         lines = result.stdout.splitlines()
-        self.assertEqual(
-            lines[:2],
-            [
-                f"renumbered TASK-24 -> TASK-26 {self.tasks / 'TASK-26--first.md'}",
-                f"renumbered TASK-25 -> TASK-27 {self.tasks / 'TASK-27--provisional.md'}",
-            ],
-        )
-        self.assertEqual(
-            lines[2:],
-            [
-                f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
-                f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
-            ],
-        )
-        self.assertTrue((self.tasks / "TASK-24--second.md").exists())
+        assert lines[:2] == [
+            f"renumbered TASK-24 -> TASK-26 {self.tasks / 'TASK-26--first.md'}",
+            f"renumbered TASK-25 -> TASK-27 {self.tasks / 'TASK-27--provisional.md'}",
+        ]
+        assert lines[2:] == [
+            f"check reference to TASK-24 in TASK-3 {self.tasks / 'TASK-3--dependent.md'}",
+            f"check reference to TASK-24 in TASK-4 {self.tasks / 'TASK-4--child.md'}",
+        ]
+        assert (self.tasks / "TASK-24--second.md").exists()
         self.run_cli("check")
 
     def test_stale_branch_does_not_touch_shared_files(self):
@@ -234,8 +220,8 @@ class TestRenumberAll(SharedIdFixture):
         self.git("switch", "feature")
         before = {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
         result = self.run_cli("renumber")
-        self.assertEqual(result.stderr.strip(), "rebase onto main first; nothing changed")
-        self.assertEqual(before, {path: path.read_bytes() for path in self.tasks.rglob("*.md")})
+        assert result.stderr.strip() == "rebase onto main first; nothing changed"
+        assert before == {path: path.read_bytes() for path in self.tasks.rglob("*.md")}
 
     def git(self, *args):
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
@@ -255,8 +241,8 @@ class TestRenumberAll(SharedIdFixture):
         )
         self.git("switch", "-c", "feature")
         result = self.run_cli("renumber")
-        self.assertIn("renumbered TASK-24 -> TASK-", result.stdout)
-        self.assertIn(" -> TASK-25 ", result.stdout)
+        assert "renumbered TASK-24 -> TASK-" in result.stdout
+        assert " -> TASK-25 " in result.stdout
         self.run_cli("check")
 
 
@@ -269,8 +255,8 @@ class TestRenumberUnique(CliTestCase):
         path.rename(archive / path.name)
         (self.root / "1").write_text("not a ticket")
         self.run_cli("renumber", "1")
-        self.assertTrue((archive / "TASK-2--archived.md").exists())
-        self.assertEqual((self.root / "1").read_text(), "not a ticket")
+        assert (archive / "TASK-2--archived.md").exists()
+        assert (self.root / "1").read_text() == "not a ticket"
 
     def test_rewrites_references_for_numbered_and_provisional_tickets(self):
         for provisional in (False, True):
@@ -287,14 +273,14 @@ class TestRenumberUnique(CliTestCase):
                     )
                 result = self.json("renumber", str(path))
                 new = result["task"]["id"]
-                self.assertEqual(new, f"TASK-{int(old.split('-')[1]) + 2}")
-                self.assertEqual(result["task"]["moved_from"], old)
-                self.assertFalse(result["task"].get("provisional"))
-                self.assertEqual(result["references"], [])
+                assert new == f"TASK-{int(old.split('-')[1]) + 2}"
+                assert result["task"]["moved_from"] == old
+                assert not result["task"].get("provisional")
+                assert result["references"] == []
                 uses = self.json("show", f"TASK-{int(old.split('-')[1]) + 1}")
-                self.assertEqual(uses["depends_on"], [new])
-                self.assertIn(new, uses["description"])
-                self.assertNotIn(old, uses["description"])
+                assert uses["depends_on"] == [new]
+                assert new in uses["description"]
+                assert old not in uses["description"]
                 self.run_cli("check")
 
     def test_refuses_unique_ticket_in_random_id_context(self):
@@ -306,8 +292,8 @@ class TestRenumberUnique(CliTestCase):
         path = Path(target["path"])
         before = path.read_bytes()
         result = self.run_cli("renumber", str(path), exit_code=1)
-        self.assertIn("random-ID context", result.stderr)
-        self.assertEqual(path.read_bytes(), before)
+        assert "random-ID context" in result.stderr
+        assert path.read_bytes() == before
 
 
 class TestMoveReportsTheMovedTask(CliTestCase):
@@ -315,4 +301,4 @@ class TestMoveReportsTheMovedTask(CliTestCase):
         self.run_cli("add", "Moved one", "-c", "human", "-d", "Description.")
         self.run_cli("add", "Zzz other", "-c", "human", "-d", "Description.")
         moved = self.json("move", "HUMAN-1", "tasks")
-        self.assertEqual((moved["id"], moved["title"]), ("TASK-1", "Moved one"))
+        assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")

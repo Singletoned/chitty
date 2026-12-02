@@ -104,25 +104,25 @@ class TestRunContinue(CliTestCase):
 
         result = self.run_cli("run", "--ticket", ticket)
         shown = self.json("show", ticket)
-        self.assertEqual(shown["status"], "review")
-        self.assertNotIn("Runner", str(shown["notes"]))
-        self.assertEqual(self.invocations_seen(), [])
-        self.assertIn(
-            f"{ticket} changed to `review` while the runner prepared it; not starting an agent",
-            result.stderr,
+        assert shown["status"] == "review"
+        assert "Runner" not in str(shown["notes"])
+        assert self.invocations_seen() == []
+        assert (
+            f"{ticket} changed to `review` while the runner prepared it; not starting an agent"
+            in result.stderr
         )
-        self.assertEqual(result.stdout, f"{ticket}: doing → review\n")
+        assert result.stdout == f"{ticket}: doing → review\n"
 
     def test_continued_session_finishes_ticket_left_in_doing(self):
         ticket = self.ticket()
         self.write_fake(FINISH_WHEN_CONTINUED)
         self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(self.json("show", ticket)["status"], "review")
+        assert self.json("show", ticket)["status"] == "review"
         seen = self.invocations_seen()
-        self.assertEqual(len(seen), 2, seen)
-        self.assertNotIn("-c", seen[0])
-        self.assertEqual(seen[1][-1], "-c")
-        self.assertIn("Continue working only on Chitty ticket " + ticket, seen[1][2])
+        assert len(seen) == 2, seen
+        assert "-c" not in seen[0]
+        assert seen[1][-1] == "-c"
+        assert "Continue working only on Chitty ticket " + ticket in seen[1][2]
 
     def test_stall_without_commits_stops_and_leaves_todo(self):
         ticket = self.ticket()
@@ -135,14 +135,12 @@ class TestRunContinue(CliTestCase):
         fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
         result = self.run_cli("run", "--ticket", ticket, exit_code=1)
-        self.assertEqual(len(self.invocations_seen()), 6)
-        self.assertIn(
-            f"agent failed before committing anything; {ticket} left at todo", result.stderr
-        )
-        self.assertIn("with no new work committed", result.stderr)
+        assert len(self.invocations_seen()) == 6
+        assert f"agent failed before committing anything; {ticket} left at todo" in result.stderr
+        assert "with no new work committed" in result.stderr
         shown = self.json("show", ticket)
-        self.assertEqual(shown["status"], "todo")
-        self.assertNotIn("Runner error", str(shown["notes"]))
+        assert shown["status"] == "todo"
+        assert "Runner error" not in str(shown["notes"])
         branch_ticket = subprocess.run(
             ["git", "show", f"{ticket.lower()}:chitty/tasks/{ticket}--continue-ticket.md"],
             cwd=self.root,
@@ -150,33 +148,33 @@ class TestRunContinue(CliTestCase):
             capture_output=True,
             text=True,
         ).stdout
-        self.assertIn("status: todo", branch_ticket)
-        self.assertNotIn("Runner error", branch_ticket)
+        assert "status: todo" in branch_ticket
+        assert "Runner error" not in branch_ticket
 
     def test_unchanged_ticket_is_continued_five_times_then_fails(self):
         ticket = self.ticket()
         self.write_fake(NO_CHANGE)
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
-        self.assertEqual(len(self.invocations_seen()), 6)
-        self.assertIn(
+        assert result.stdout == f"{ticket}: doing → error\n"
+        assert len(self.invocations_seen()) == 6
+        assert (
             f"{ticket} is still `doing` after 5 continuations with no new work "
-            "committed; only committed changes are visible to `chitty run`",
-            str(self.json("show", ticket)["notes"]),
+            "committed; only committed changes are visible to `chitty run`"
+            in str(self.json("show", ticket)["notes"])
         )
 
     def test_stalled_note_contains_only_last_session_output(self):
         ticket = self.ticket()
         self.write_fake('print("STALL_MARKER" if continued else "OLD_MARKER")')
         self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(self.json("show", ticket)["status"], "error")
+        assert self.json("show", ticket)["status"] == "error"
         notes = str(self.json("show", ticket)["notes"])
         note = notes[notes.rindex("Runner error (agent): ") :]
-        self.assertIn("continuations with no new work committed", note.splitlines()[0])
+        assert "continuations with no new work committed" in note.splitlines()[0]
         output = note.split("Error output:", 1)[1]
-        self.assertIn("last session: exit 0", output)
-        self.assertIn("STALL_MARKER", output)
-        self.assertNotIn("OLD_MARKER", output)
+        assert "last session: exit 0" in output
+        assert "STALL_MARKER" in output
+        assert "OLD_MARKER" not in output
 
     def test_productive_sessions_continue(self):
         ticket = self.ticket()
@@ -190,19 +188,19 @@ else:
     text = text.replace("status: doing", "status: review")
 """)
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → review\n")
-        self.assertEqual(len(self.invocations_seen()), 8)
+        assert result.stdout == f"{ticket}: doing → review\n"
+        assert len(self.invocations_seen()) == 8
 
     def test_notes_are_not_progress(self):
         ticket = self.ticket()
         self.write_fake('subprocess.run(["chitty", "note", ticket, "idle"], check=True)')
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
-        self.assertEqual(len(self.invocations_seen()), 6)
-        self.assertIn(
+        assert result.stdout == f"{ticket}: doing → error\n"
+        assert len(self.invocations_seen()) == 6
+        assert (
             f"{ticket} is still `doing` after 5 continuations with no new work "
-            "committed; only committed changes are visible to `chitty run`",
-            str(self.json("show", ticket)["notes"]),
+            "committed; only committed changes are visible to `chitty run`"
+            in str(self.json("show", ticket)["notes"])
         )
 
     def test_amended_commit_is_not_progress(self):
@@ -215,8 +213,8 @@ else:
     subprocess.run(["git", "commit", "--amend", "--no-edit", "--allow-empty"], check=True)
 """)
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
-        self.assertEqual(len(self.invocations_seen()), 7)
+        assert result.stdout == f"{ticket}: doing → error\n"
+        assert len(self.invocations_seen()) == 7
 
     def test_command_without_prompt_is_not_continued(self):
         config = self.root / "chitty.toml"
@@ -231,18 +229,17 @@ else:
         ticket = self.ticket()
         self.write_fake(NO_CHANGE)
         result = self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(result.stdout, f"{ticket}: doing → error\n")
-        self.assertEqual(len(self.invocations_seen()), 1)
+        assert result.stdout == f"{ticket}: doing → error\n"
+        assert len(self.invocations_seen()) == 1
         notes = str(self.json("show", ticket)["notes"])
-        self.assertIn("last session: exit 0 after", notes[notes.rindex("Runner error (agent): ") :])
-        self.assertIn(
-            "after 0 continuations with no new work committed",
-            str(self.json("show", ticket)["notes"]),
+        assert "last session: exit 0 after" in notes[notes.rindex("Runner error (agent): ") :]
+        assert "after 0 continuations with no new work committed" in str(
+            self.json("show", ticket)["notes"]
         )
 
     def test_ticket_blocked_when_continued_ends_run_blocked(self):
         ticket = self.ticket()
         self.write_fake(BLOCK_WHEN_CONTINUED)
         self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(self.json("show", ticket)["status"], "blocked")
-        self.assertEqual(len(self.invocations_seen()), 2)
+        assert self.json("show", ticket)["status"] == "blocked"
+        assert len(self.invocations_seen()) == 2

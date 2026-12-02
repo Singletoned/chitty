@@ -90,10 +90,10 @@ class TestHiddenTests(unittest.TestCase):
         self.git(self.trial, "commit", "-m", "remove reference fixture")
         self.landed()
         result = self.invoke()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Ran 1 test", result.stdout)
-        self.assertIn("OK", result.stdout)
-        self.assertIn("Ran 1 test", Path(str(self.trial) + ".hidden.out").read_text())
+        assert result.returncode == 0, result.stderr
+        assert "Ran 1 test" in result.stdout
+        assert "OK" in result.stdout
+        assert "Ran 1 test" in Path(str(self.trial) + ".hidden.out").read_text()
 
     def test_no_landed_tests_is_an_error(self):
         for deletion in (False, True):
@@ -108,7 +108,7 @@ class TestHiddenTests(unittest.TestCase):
                 self.landed()
                 self.git_log.unlink(missing_ok=True)
                 result = self.invoke()
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("no", result.stderr.lower())
-                self.assertNotIn("Ran ", result.stdout + result.stderr)
-                self.assertNotIn("worktree add", self.git_log.read_text())
+                assert result.returncode != 0
+                assert "no" in result.stderr.lower()
+                assert "Ran " not in result.stdout + result.stderr
+                assert "worktree add" not in self.git_log.read_text()

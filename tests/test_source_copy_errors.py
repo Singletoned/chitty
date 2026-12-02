@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
@@ -66,20 +68,20 @@ class SourceCopyErrorChecks(CliTestCase):
         self.git("checkout", "main")
 
     def check_unaffected(self, repo):
-        self.assertIn(TaskId.parse("TASK-2"), repo.ticket_ids())
+        assert TaskId.parse("TASK-2") in repo.ticket_ids()
         try:
             copy = repo.source_copy(TaskId.parse("TASK-2"))
         except ChittyError as error:
-            self.fail(f"unrelated ticket failed: {error}")
-        self.assertIsNotNone(copy)
-        self.assertEqual(copy.task.frontmatter.title, "original")
+            pytest.fail(f"unrelated ticket failed: {error}")
+        assert copy is not None
+        assert copy.task.frontmatter.title == "original"
 
     def check_error(self, repo, number, *parts):
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             repo.source_copy(TaskId.parse(f"TASK-{number}"))
         for part in parts:
-            self.assertIn(str(part), str(raised.exception))
-        return str(raised.exception)
+            assert str(part) in str(raised.value)
+        return str(raised.value)
 
     def check_branch_error(self, repo, *parts):
         self.check_error(repo, 1, *parts)
@@ -87,13 +89,13 @@ class SourceCopyErrorChecks(CliTestCase):
 
     def check_malformed_branch(self, repo):
         message = self.check_error(repo, 1, "frontmatter is not closed")
-        self.assertTrue(message.startswith("task-1:chitty/tasks/TASK-1--"))
+        assert message.startswith("task-1:chitty/tasks/TASK-1--")
         self.check_unaffected(repo)
 
     def check_malformed_working(self, repo):
         path = repo.root / "chitty/tasks/TASK-3--example.md"
         message = self.check_error(repo, 3, "frontmatter is not closed")
-        self.assertTrue(message.startswith(f"{path}: "))
+        assert message.startswith(f"{path}: ")
 
 
 class TestSourceCopyErrors(SourceCopyErrorChecks):
@@ -106,7 +108,7 @@ class TestSourceCopyErrors(SourceCopyErrorChecks):
 
         message = "configured main branch `main` has no tip"
         self.check_error(Repo.open(self.root), 1, message)
-        self.assertIn(message, self.run_cli("show", "TASK-1", exit_code=1).stderr)
+        assert message in self.run_cli("show", "TASK-1", exit_code=1).stderr
 
     def test_diverged(self):
         self.setup_diverged()
@@ -159,7 +161,10 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
                 instance._choose_source(other)
             return original(instance, task_id)
 
-        with patch.object(Repo, "source_copy", mutant), self.assertRaises(AssertionError):
+        with (
+            patch.object(Repo, "source_copy", mutant),
+            pytest.raises((AssertionError, pytest.fail.Exception)),
+        ):
             self.check_unaffected(repo)
 
     def test_swallowed_errors(self):
@@ -173,11 +178,17 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
             except ChittyError:
                 return None
 
-        with patch.object(Repo, "source_copy", mutant), self.assertRaises(AssertionError):
+        with (
+            patch.object(Repo, "source_copy", mutant),
+            pytest.raises((AssertionError, pytest.fail.Exception)),
+        ):
             self.check_malformed_branch(repo)
         path = self.file(3)
         path.write_text(path.read_text().replace("\n---\n", "\n", 1))
-        with patch.object(Repo, "source_copy", mutant), self.assertRaises(AssertionError):
+        with (
+            patch.object(Repo, "source_copy", mutant),
+            pytest.raises((AssertionError, pytest.fail.Exception)),
+        ):
             self.check_malformed_working(Repo.open(self.root))
 
     def test_ignore_changed_both(self):
@@ -203,5 +214,8 @@ class TestSourceCopyErrorMutants(SourceCopyErrorChecks):
                 planning=planning,
             )
 
-        with patch("chitty.store.ticket_source", mutant), self.assertRaises(AssertionError):
+        with (
+            patch("chitty.store.ticket_source", mutant),
+            pytest.raises((AssertionError, pytest.fail.Exception)),
+        ):
             self.check_branch_error(repo, "changed on both", "task-1", "main")

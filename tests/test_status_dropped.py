@@ -18,14 +18,14 @@ class TestDroppedStatus(CliTestCase):
                     p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
                 }
                 result = self.run_cli("add", *args, "-s", "dropped", exit_code=1)
-                self.assertIn(
-                    "create the ticket, then drop it with chitty edit -s dropped --summary",
-                    result.stderr,
+                assert (
+                    "create the ticket, then drop it with chitty edit -s dropped --summary"
+                    in result.stderr
                 )
                 after = {
                     p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
                 }
-                self.assertEqual(before, after)
+                assert before == after
 
     def test_backlog_ticket_cannot_be_dropped(self):
         config = self.root / "chitty.toml"
@@ -37,8 +37,8 @@ class TestDroppedStatus(CliTestCase):
         result = self.run_cli(
             "edit", "BACKLOG-48213907", "-s", "dropped", "--summary", "x", exit_code=1
         )
-        self.assertIn("chitty move BACKLOG-48213907 tasks", result.stderr)
-        self.assertEqual(path.read_bytes(), before)
+        assert "chitty move BACKLOG-48213907 tasks" in result.stderr
+        assert path.read_bytes() == before
 
     def add_ticket(self, title: str):
         self.run_cli("add", title, "-d", "x")
@@ -64,16 +64,16 @@ class TestDroppedStatus(CliTestCase):
                     "edit", "TASK-1", "-s", "dropped", "--summary", "Superseded by TASK-2."
                 )
                 task = parse(path.read_text())
-                self.assertEqual(task.frontmatter.status, "dropped")
-                self.assertEqual((task.section("Summary") or "").strip(), "Superseded by TASK-2.")
+                assert task.frontmatter.status == "dropped"
+                assert (task.section("Summary") or "").strip() == "Superseded by TASK-2."
 
     def test_done_cannot_be_dropped(self):
         path = self.add_ticket("Alpha")
         path.write_text(path.read_text().replace("status: todo\n", "status: done\n"))
         before = path.read_bytes()
         result = self.run_cli("edit", "TASK-1", "-s", "dropped", "--summary", "reason", exit_code=1)
-        self.assertIn("TASK-1 is done; it cannot be dropped", result.output)
-        self.assertEqual(path.read_bytes(), before)
+        assert "TASK-1 is done; it cannot be dropped" in result.output
+        assert path.read_bytes() == before
 
     def test_dropping_requires_summary(self):
         path = self.add_ticket("Alpha")
@@ -94,29 +94,29 @@ class TestDroppedStatus(CliTestCase):
                 path.write_text(text)
                 before = path.read_bytes()
                 result = self.run_cli("edit", "TASK-1", *args, exit_code=1)
-                self.assertIn("dropping TASK-1 needs a --summary saying why", result.output)
-                self.assertEqual(path.read_bytes(), before)
+                assert "dropping TASK-1 needs a --summary saying why" in result.output
+                assert path.read_bytes() == before
 
     def test_existing_summary_allows_drop(self):
         path = self.add_ticket("Alpha")
         self.run_cli("edit", "TASK-1", "--summary", "reason")
         self.run_cli("edit", "TASK-1", "-s", "dropped")
-        self.assertEqual(parse(path.read_text()).frontmatter.status, "dropped")
+        assert parse(path.read_text()).frontmatter.status == "dropped"
 
     def test_edit_from_dropped_to_todo(self):
         path = self.add_ticket("Alpha")
         path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
         self.run_cli("edit", "TASK-1", "-s", "todo")
-        self.assertIn("status: todo\n", path.read_text())
+        assert "status: todo\n" in path.read_text()
 
     def test_list_dropped(self):
         path = self.add_ticket("Alpha")
         path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
-        self.assertNotIn("TASK-1", self.run_cli("list").stdout)
+        assert "TASK-1" not in self.run_cli("list").stdout
         listed = self.run_cli("list", "-s", "dropped").stdout
-        self.assertIn("TASK-1", listed)
-        self.assertIn("🚫", listed)
-        self.assertIn("drop", listed)
+        assert "TASK-1" in listed
+        assert "🚫" in listed
+        assert "drop" in listed
 
     def test_archive_dropped_refused_in_both_modes(self):
         path = self.add_ticket("Alpha")
@@ -126,11 +126,11 @@ class TestDroppedStatus(CliTestCase):
             with self.subTest(mode=mode):
                 (self.root / "chitty.toml").write_text(f'archive = "{mode}"\n' + CONFIG)
                 result = self.run_cli("archive", "TASK-1", exit_code=1)
-                self.assertIn(
-                    "TASK-1 is dropped; dropped tickets are kept visible and cannot be archived",
-                    result.stderr,
+                assert (
+                    "TASK-1 is dropped; dropped tickets are kept visible and cannot be archived"
+                    in result.stderr
                 )
-                self.assertEqual(path.read_bytes(), original)
+                assert path.read_bytes() == original
 
     def test_restore_previously_archived_dropped_ticket(self):
         path = self.add_ticket("Alpha")
@@ -138,7 +138,7 @@ class TestDroppedStatus(CliTestCase):
         archived = self.root / "chitty" / "tasks" / "archive" / path.name
         archived.write_text(archived.read_text().replace("status: todo\n", "status: dropped\n"))
         Repo.open(self.root).restore(TaskId("TASK", 1))
-        self.assertIn("status: dropped\n", path.read_text())
+        assert "status: dropped\n" in path.read_text()
 
     def test_status_round_trip(self):
         path = self.add_ticket("Alpha")
@@ -146,7 +146,7 @@ class TestDroppedStatus(CliTestCase):
         for status in ("dropped", *STATUSES):
             with self.subTest(status=status):
                 text = original.replace("status: todo\n", f"status: {status}\n")
-                self.assertEqual(parse(text).render(), text)
+                assert parse(text).render() == text
 
     def test_dropped_dependency_remains_unmet(self):
         first = self.add_ticket("Alpha")
@@ -154,4 +154,4 @@ class TestDroppedStatus(CliTestCase):
         second = self.add_ticket("Beta")
         second.write_text(second.read_text().replace("created:", "depends_on: [TASK-1]\ncreated:"))
         self.add_ticket("Gamma")
-        self.assertEqual(self.run_cli("next", "--mode", "work").stdout, "work TASK-3\n")
+        assert self.run_cli("next", "--mode", "work").stdout == "work TASK-3\n"

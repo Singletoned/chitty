@@ -43,8 +43,8 @@ class TestSummarise(unittest.TestCase):
     def test_summary_properties(self, runs, data):
         summary = module.summarise(runs)
         shuffled = data.draw(st.permutations(runs)) if runs else []
-        self.assertEqual(summary, module.summarise(list(shuffled)))
-        self.assertEqual(set(summary.slowest), {run.tier for run in runs})
+        assert summary == module.summarise(list(shuffled))
+        assert set(summary.slowest) == {run.tier for run in runs}
         expected_pairs = set()
         for run in runs:
             for test in run.results:
@@ -55,7 +55,7 @@ class TestSummarise(unittest.TestCase):
                 }
                 if {"passed", "failed"} <= outcomes:
                     expected_pairs.add((test, run.commit))
-        self.assertEqual(summary.pass_and_fail, sorted(expected_pairs))
+        assert summary.pass_and_fail == sorted(expected_pairs)
         for tier, slow in summary.slowest.items():
             tier_runs = [run for run in runs if run.tier == tier]
             # The same deterministic tie-break applies only when timestamps and commits tie.
@@ -86,15 +86,15 @@ class TestSummarise(unittest.TestCase):
             expected = sorted(medians, key=lambda test: (-medians[test], test))[
                 : module.SLOWEST_TESTS
             ]
-            self.assertEqual([item.test for item in slow], expected)
+            assert [item.test for item in slow] == expected
             for item in slow:
-                self.assertEqual(item.median, medians[item.test])
+                assert item.median == medians[item.test]
                 recent = [
                     r.results[item.test].seconds
                     for r in newest
                     if item.test in r.results and r.results[item.test].outcome != "skipped"
                 ]
-                self.assertEqual(item.recent_median, statistics.median(recent) if recent else None)
+                assert item.recent_median == (statistics.median(recent) if recent else None)
 
 
 class TestScript(unittest.TestCase):
@@ -137,13 +137,13 @@ class TestScript(unittest.TestCase):
         )
         self.report("02", '<testcase classname="suite" name="flip" time="2"><failure/></testcase>')
         result = self.run_script()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("suite.slow", result.stdout.split("Pass and fail:")[0])
-        self.assertIn(f"suite.flip {self.commit}", result.stdout.split("Pass and fail:")[1])
+        assert result.returncode == 0, result.stderr
+        assert "suite.slow" in result.stdout.split("Pass and fail:")[0]
+        assert f"suite.flip {self.commit}" in result.stdout.split("Pass and fail:")[1]
         (self.reports / "notes.xml").write_text("<testsuite/>")
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("notes.xml", result.stderr)
+        assert result.returncode != 0
+        assert "notes.xml" in result.stderr
 
     def test_invalid_reports(self):
         for body in [
@@ -157,12 +157,12 @@ class TestScript(unittest.TestCase):
             with self.subTest(body=body):
                 path = self.report("01", body)
                 result = self.run_script()
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn(path.name, result.stderr)
+                assert result.returncode != 0
+                assert path.name in result.stderr
                 path.unlink()
 
     def test_missing_directory(self):
         self.reports.rmdir()
         result = self.run_script()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(str(self.reports), result.stderr)
+        assert result.returncode != 0
+        assert str(self.reports) in result.stderr

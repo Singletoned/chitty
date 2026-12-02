@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from chitty import git
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
@@ -58,10 +60,10 @@ class RebaseWorkWorktreeTests(unittest.TestCase):
 
     def assert_rebased(self):
         self.git("merge-base", "--is-ancestor", "main", "task-1")
-        self.assertEqual(len(self.git("rev-list", "main..task-1").splitlines()), 1)
+        assert len(self.git("rev-list", "main..task-1").splitlines()) == 1
 
     def assert_no_ref(self):
-        self.assertEqual(self.git("for-each-ref", "refs/chitty/stash/TASK-1"), "")
+        assert self.git("for-each-ref", "refs/chitty/stash/TASK-1") == ""
 
     def test_clean(self):
         self.fixture()
@@ -76,54 +78,54 @@ class RebaseWorkWorktreeTests(unittest.TestCase):
         self.rebase()
         self.assert_rebased()
         for name in ("b.txt", "s.txt", "u.txt"):
-            self.assertEqual((self.worktree / name).read_text(), name)
+            assert (self.worktree / name).read_text() == name
         self.assert_no_ref()
 
     def test_conflict(self):
         self.fixture(conflict=True)
         tip = self.git("rev-parse", "task-1")
         (self.worktree / "u.txt").write_text("untracked")
-        self.assertFalse(self.rebase())
-        self.assertFalse(git.rebase_in_progress(self.worktree))
-        self.assertEqual(self.git("rev-parse", "task-1"), tip)
-        self.assertEqual((self.worktree / "u.txt").read_text(), "untracked")
+        assert not self.rebase()
+        assert not git.rebase_in_progress(self.worktree)
+        assert self.git("rev-parse", "task-1") == tip
+        assert (self.worktree / "u.txt").read_text() == "untracked"
         self.assert_no_ref()
 
     def test_stop_on_conflict(self):
         self.fixture(conflict=True)
         (self.worktree / "u.txt").write_text("untracked")
-        self.assertTrue(
-            _rebase_work_worktree(self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True)
+        assert _rebase_work_worktree(
+            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
         )
-        self.assertTrue(git.rebase_in_progress(self.worktree))
-        self.assertTrue(self.git("for-each-ref", "refs/chitty/stash/TASK-1"))
-        self.assertFalse((self.worktree / "u.txt").exists())
+        assert git.rebase_in_progress(self.worktree)
+        assert self.git("for-each-ref", "refs/chitty/stash/TASK-1")
+        assert not (self.worktree / "u.txt").exists()
 
     def test_stop_ticket_conflict(self):
         self.fixture(conflict=True, ticket_conflict=True)
         (self.worktree / "u.txt").write_text("untracked")
-        self.assertTrue(
-            _rebase_work_worktree(self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True)
+        assert _rebase_work_worktree(
+            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
         )
-        self.assertTrue(git.rebase_in_progress(self.worktree))
-        self.assertTrue(self.git("for-each-ref", "refs/chitty/stash/TASK-1"))
+        assert git.rebase_in_progress(self.worktree)
+        assert self.git("for-each-ref", "refs/chitty/stash/TASK-1")
 
     def test_stop_clean(self):
         self.fixture()
         (self.worktree / "u.txt").write_text("untracked")
-        self.assertFalse(
-            _rebase_work_worktree(self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True)
+        assert not _rebase_work_worktree(
+            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
         )
-        self.assertFalse(git.rebase_in_progress(self.worktree))
-        self.assertEqual((self.worktree / "u.txt").read_text(), "untracked")
+        assert not git.rebase_in_progress(self.worktree)
+        assert (self.worktree / "u.txt").read_text() == "untracked"
 
     def test_failure(self):
         self.fixture()
         (self.worktree / "u.txt").write_text("untracked")
         with (
             patch("chitty.run.git.rebase_onto", side_effect=ChittyError("boom")),
-            self.assertRaisesRegex(ChittyError, "boom"),
+            pytest.raises(ChittyError, match="boom"),
         ):
             self.rebase()
-        self.assertEqual((self.worktree / "u.txt").read_text(), "untracked")
+        assert (self.worktree / "u.txt").read_text() == "untracked"
         self.assert_no_ref()

@@ -36,18 +36,18 @@ class TestUnconfiguredDirectories(CliTestCase):
         git("switch", "--quiet", "main")
 
         result = self.run_cli("show", "OTHER-1", exit_code=1)
-        self.assertIn("no context", result.output)
+        assert "no context" in result.output
 
     def test_show_and_list_find_tickets_in_a_directory_without_a_context(self):
         self.write_ticket("other/OTHER-1--x.md", "x")
         self.write_ticket("other/archive/OTHER-2--y.md", "y", status="done")
-        self.assertIn("OTHER-1", self.run_cli("show", "OTHER-1").stdout)
-        self.assertIn("OTHER-2", self.run_cli("show", "OTHER-2").stdout)
-        self.assertIn("OTHER-1", self.run_cli("list").stdout)
+        assert "OTHER-1" in self.run_cli("show", "OTHER-1").stdout
+        assert "OTHER-2" in self.run_cli("show", "OTHER-2").stdout
+        assert "OTHER-1" in self.run_cli("list").stdout
 
     def test_configured_directory_accepts_ticket_with_another_prefix(self):
         self.write_ticket("tasks/OTHER-1--one.md", "One")
-        self.assertIn("OTHER-1", self.run_cli("show", "OTHER-1").stdout)
+        assert "OTHER-1" in self.run_cli("show", "OTHER-1").stdout
         self.run_cli("check")
 
     def test_dependency_check_and_next(self):
@@ -55,16 +55,16 @@ class TestUnconfiguredDirectories(CliTestCase):
         self.write_ticket("tasks/TASK-1--two.md", "Two", extra="depends_on:\n  - OTHER-1\n")
         self.run_cli("check")
         result = self.run_cli("next", exit_code=3)
-        self.assertNotIn("TASK-1", result.stdout)
-        self.assertNotIn("dependency", result.stderr.lower())
+        assert "TASK-1" not in result.stdout
+        assert "dependency" not in result.stderr.lower()
 
     def test_edit_and_done_follow_top_level_review(self):
         self.write_ticket("other/OTHER-1--x.md", "x")
         path = self.root / "chitty/other/OTHER-1--x.md"
         self.run_cli("edit", "OTHER-1", "-s", "doing")
-        self.assertIn("status: doing", path.read_text())
+        assert "status: doing" in path.read_text()
         result = self.run_cli("edit", "OTHER-1", "-s", "done", exit_code=1)
-        self.assertIn("setting status done requires -s review first", result.output)
+        assert "setting status done requires -s review first" in result.output
         self.run_cli("edit", "OTHER-1", "-s", "review")
         self.run_cli(
             "edit",
@@ -75,17 +75,17 @@ class TestUnconfiguredDirectories(CliTestCase):
             "Reviewed: ready.",
             "--override-review-independence",
         )
-        self.assertIn("status: done", path.read_text())
+        assert "status: done" in path.read_text()
 
     def test_archive_by_id_and_all_done(self):
         self.write_ticket("other/OTHER-1--x.md", "x", status="done")
         self.run_cli("archive", "OTHER-1")
-        self.assertFalse((self.root / "chitty/other/OTHER-1--x.md").exists())
-        self.assertTrue((self.root / "chitty/other/archive/OTHER-1--x.md").exists())
+        assert not (self.root / "chitty/other/OTHER-1--x.md").exists()
+        assert (self.root / "chitty/other/archive/OTHER-1--x.md").exists()
         self.write_ticket("other/OTHER-2--y.md", "y", status="done")
         self.run_cli("archive")
-        self.assertFalse((self.root / "chitty/other/OTHER-2--y.md").exists())
-        self.assertTrue((self.root / "chitty/other/archive/OTHER-2--y.md").exists())
+        assert not (self.root / "chitty/other/OTHER-2--y.md").exists()
+        assert (self.root / "chitty/other/archive/OTHER-2--y.md").exists()
 
     def test_delete_by_id_and_all_done(self):
         config = self.root / "chitty.toml"
@@ -94,14 +94,14 @@ class TestUnconfiguredDirectories(CliTestCase):
         )
         self.write_ticket("other/OTHER-1--x.md", "x", status="done")
         self.run_cli("archive", "OTHER-1")
-        self.assertFalse((self.root / "chitty/other/OTHER-1--x.md").exists())
+        assert not (self.root / "chitty/other/OTHER-1--x.md").exists()
         self.write_ticket("other/OTHER-2--y.md", "y", status="done")
         self.run_cli("archive")
-        self.assertFalse((self.root / "chitty/other/OTHER-2--y.md").exists())
+        assert not (self.root / "chitty/other/OTHER-2--y.md").exists()
 
     def test_check_reports_duplicate_ids_across_directories(self):
         self.write_ticket("other/OTHER-1--x.md", "One")
         self.write_ticket("more/OTHER-1--x.md", "One")
         result = self.run_cli("check", exit_code=1)
-        self.assertIn("chitty/other/OTHER-1--x.md", result.stdout + result.stderr)
-        self.assertIn("chitty/more/OTHER-1--x.md", result.stdout + result.stderr)
+        assert "chitty/other/OTHER-1--x.md" in result.stdout + result.stderr
+        assert "chitty/more/OTHER-1--x.md" in result.stdout + result.stderr
