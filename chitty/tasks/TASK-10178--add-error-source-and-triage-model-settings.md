@@ -26,6 +26,10 @@ No property test: both checks reuse validators that are already tested, so examp
 - [ ] `tests/test_run_triage.py::TestRunTriage::test_blank_triage_settings_are_rejected`: a blank `error_source` or `triage_model` (`"  "`) in `chitty.toml` makes `Repo.open` raise `ChittyError` naming the setting.
 - [ ] `tests/test_run_triage.py::TestRunTriage::test_preflight_refuses_source_without_prompt_command`: in a Git repository on `main` with `autocommit = true`, `setup = "true"`, `check` set (as `tests/test_next.py` does around line 1157), `error_source` set and `agent_command = "pi --chitty-{mode} {id}"`, `chitty run` exits non-zero with a message naming `error_source` and `{prompt}`, and `.worktrees` is not created.
 
+## Plan
+
+Add the two repository settings using existing validators and configuration layout, reject incompatible agent commands during preflight, and document their intended future use. Add focused example tests, verify they fail before implementation, then run formatting and checks.
+
 ## History
 
 - 2026-12-01T20:20:16Z plan-loop → planning
@@ -37,3 +41,4 @@ No property test: both checks reuse validators that are already tested, so examp
 - 2026-12-01T21:51:46Z human: changed owner
 - 2026-12-01T21:51:46Z human to-approve → todo
 - 2026-12-02T01:55:02Z zesty-amber-crane todo → doing
+- 2026-12-02T01:57:19Z zesty-amber-crane: wrote the plan
