@@ -466,6 +466,23 @@ class TestReviewMerge(ReviewMergeTestCase):
         self.assertTrue(self.worktree.exists())
         self.assertTrue(self.git("branch", "--list", "task-1").strip())
 
+    def test_cleanup_failure_after_landing_keeps_ticket_done(self):
+        self.branch_for_review()
+        check_script = self.tmp / "landing_check.py"
+        check_script.write_text(
+            "from pathlib import Path\n"
+            "ticket = next(Path('chitty/tasks').glob('TASK-1--*.md'))\n"
+            "if 'status: done' in ticket.read_text():\n"
+            "    Path('stray.txt').write_text('stray')\n"
+        )
+        result = self.run_cli("run", "--mode", "review")
+        self.assertEqual(result.stdout.splitlines()[-1], "TASK-1: review → done")
+        self.assertIn("kept worktree", result.stderr)
+        for branch in ("main", "task-1"):
+            ticket = self.git("show", f"{branch}:chitty/tasks/TASK-1--review-me.md")
+            self.assertIn("status: done", ticket)
+            self.assertNotIn("Runner error", ticket)
+
     def test_landing_failure_records_error_on_branch_without_advancing_main(self):
         self.branch_for_review()
         fake = self.tmp / "bin" / "fake"

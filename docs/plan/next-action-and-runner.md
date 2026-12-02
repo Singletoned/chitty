@@ -180,7 +180,9 @@ On a pass, under the landing lock:
   Chitty rebases and retries without rerunning the check, assuming checks do not
   depend on ticket files. Repositories whose check validates tickets (for
   example `chitty check`) or scans `chitty/` for conflict markers (this
-  repository's `make check`) do not satisfy that assumption.
+  repository's `make check`) do not satisfy that assumption. Once main advances,
+  cleanup errors leave the ticket landed and report the remaining worktree and/or
+  branch on stderr; a later run retries merged-branch cleanup.
 - A ticket-scoped setup, check, agent, or landing failure moves the ticket to
   `error`, records the phase, output, worktree, and agent log path in Notes, and preserves its
   branch and worktree. The exception is the work-mode non-zero `check` exit on
