@@ -1,8 +1,9 @@
 ---
 title: Retitling a ticket on its branch makes two files claim its ID
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
+owner: plan-loop
 created: 2026-11-21
 ---
 
@@ -23,3 +24,5 @@ Triage 2026-11-26: not covered by TASK-602 or TASK-10040.
 - 2026-11-26T18:02:43Z brisk-bronze-adder: changed notes
 - 2026-11-30T20:30:41Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:17Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T00:02:39Z plan-loop: changed owner
+- 2026-12-02T00:02:39Z plan-loop to-plan → planning
