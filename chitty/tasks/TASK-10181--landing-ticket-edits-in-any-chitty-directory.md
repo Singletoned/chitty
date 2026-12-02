@@ -20,6 +20,10 @@ moved_from: TASK-B8E8GC
 - [ ] Property test `tests/test_property_landing_paths.py::TestOnlyTicketPaths::test_property`, rewritten for the one-argument `_only_ticket_paths(paths)` (Hypothesis): for any list of paths, in any order, the result is true exactly when every path splits into `chitty`, a valid context name other than `archive`, and at least one more part (so `chitty/human/x.md` and `chitty/human/archive/x.md` pass; `chitty/archive/x.md`, `chitty/tasks.d/x.md` and `chitty/human/` do not). To see it fail today, call the old `_only_ticket_paths([...], ["tasks"])` on a `chitty/human/` path: it is rejected.
 - [ ] New test `tests/test_land.py::TestLandUnconfiguredDirectory`: on a `plan/` branch whose only change is an edit to `chitty/other/OTHER-1--x.md` (no `other` context configured), `chitty land` fast-forwards `main` instead of failing with `not a ticket file`. It fails today.
 
+## Plan
+
+Share path validation between landing checks using valid, non-reserved context names; update the property test and add an unconfigured-directory landing integration test, verify both fail before the fix, then format and run checks.
+
 ## History
 
 - 2026-12-01T22:09:05Z plan-loop → planning
@@ -31,3 +35,4 @@ moved_from: TASK-B8E8GC
 - 2026-12-01T22:23:25Z human: changed owner
 - 2026-12-01T22:23:25Z human to-approve → todo
 - 2026-12-02T02:50:51Z able-fawn-adder todo → doing
+- 2026-12-02T02:53:07Z able-fawn-adder: wrote the plan
