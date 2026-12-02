@@ -27,6 +27,10 @@ created: 2026-11-11
 - [ ] New test `tests/test_top_level_prefix.py::TestTopLevelPrefixAdd`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"` and no `default_context` or `[contexts]` tables, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md`. It fails today.
 - [ ] Regression tests: `tests/test_old_prefixes.py`, with `setUp` rewritten to write top-level `prefix` and `old_prefixes` and no `[contexts.*]` table, and to assert the config it wrote loads with those prefixes, passes.
 
+## Plan
+
+Add generated loader coverage and CLI regression tests first, confirm they fail, then normalize top-level prefixes into the effective default context before validation. Update the config plan, format, and run the full checks.
+
 ## History
 
 - 2026-11-11T11:35:16Z vivid-yellowhammer → backlog
@@ -48,3 +52,4 @@ created: 2026-11-11
 - 2026-12-01T22:26:32Z human: changed owner
 - 2026-12-01T22:26:32Z human to-approve → todo
 - 2026-12-02T00:35:45Z plucky-maroon-dormouse todo → doing
+- 2026-12-02T00:38:00Z plucky-maroon-dormouse: wrote the plan
