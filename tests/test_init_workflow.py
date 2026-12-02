@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import tomllib
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -21,7 +22,8 @@ from chitty.ids import TaskId
 from chitty.model import new_task, parse
 from chitty.store import add_runner_workflow, init_repo
 from tests import examples
-from tests.support import CONFIG, RepoTestCase
+from tests.conftest import RepoDirs
+from tests.support import CONFIG
 from tests.test_cli import CliTestCase
 from tests.ticket_strategies import ticket_texts
 
@@ -172,410 +174,427 @@ class TestFirstTimeWorktreeInit(CliTestCase):
         assert "cannot run in linked worktree" in self.run_cli("init", exit_code=1).output
 
 
-class TestCommentedChittyHeader(RepoTestCase):
-    def test_autocommit_with_commented_header(self):
-        (self.root / "chitty.toml").unlink()
-        text = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
-        (self.root / "pyproject.toml").write_text("[tool.chitty] # settings\n" + text)
-        for args in (
-            ("init", "-b", "main"),
-            ("config", "user.name", "Test"),
-            ("config", "user.email", "test@example.com"),
-            ("add", "pyproject.toml"),
-            ("commit", "-m", "setup"),
-        ):
-            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
-        init_repo(self.root, True, "upgrade")
-        assert config_module.load_repo_config(self.root).autocommit
+def test_autocommit_with_commented_header(repo: RepoDirs):
+    (repo.root / "chitty.toml").unlink()
+    text = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
+    (repo.root / "pyproject.toml").write_text("[tool.chitty] # settings\n" + text)
+    for args in (
+        ("init", "-b", "main"),
+        ("config", "user.name", "Test"),
+        ("config", "user.email", "test@example.com"),
+        ("add", "pyproject.toml"),
+        ("commit", "-m", "setup"),
+    ):
+        subprocess.run(["git", *args], cwd=repo.root, check=True, capture_output=True)
+    init_repo(repo.root, True, "upgrade")
+    assert config_module.load_repo_config(repo.root).autocommit
 
 
-class TestUpgradeSettings(RepoTestCase):
-    @example(upgrade_case(False, "tickets", "", ("absent",) * 6, False, False))
-    @example(upgrade_case(False, "runner", "# review = true", ("absent",) * 6, False, False))
-    @example(upgrade_case(False, "runner", "", ("absent",) * 6, False, False))
-    @settings(max_examples=examples(50))
-    @given(upgrade_cases())
-    def test_upgrade_adds_only_the_workflow_settings(self, case):
-        text, pyproject, workflow, review, states, project, archive = case
+@example(upgrade_case(False, "tickets", "", ("absent",) * 6, False, False))
+@example(upgrade_case(False, "runner", "# review = true", ("absent",) * 6, False, False))
+@example(upgrade_case(False, "runner", "", ("absent",) * 6, False, False))
+@settings(max_examples=examples(50))
+@given(upgrade_cases())
+def test_upgrade_adds_only_the_workflow_settings(case):
+    text, pyproject, workflow, review, states, project, archive = case
 
-        def section(value):
-            data = tomllib.loads(value)
-            return data["tool"]["chitty"] if pyproject else data
+    def section(value):
+        data = tomllib.loads(value)
+        return data["tool"]["chitty"] if pyproject else data
 
-        additions = []
-        if not project:
-            additions.append('project = "p"')
-        if not archive:
-            additions.append('archive = "move"')
-        if workflow == "runner":
-            if not review:
-                additions.append("# review = true")
-            additions.extend(
-                line
-                for line, state in zip(RUNNER_LINES.values(), states, strict=True)
-                if state == "absent"
-            )
-        position = text.index("[tool.other]") if pyproject else text.index("[contexts.tasks]")
-        expected = (
-            text[:position] + "\n".join(additions) + "\n\n" + text[position:] if additions else text
+    additions = []
+    if not project:
+        additions.append('project = "p"')
+    if not archive:
+        additions.append('archive = "move"')
+    if workflow == "runner":
+        if not review:
+            additions.append("# review = true")
+        additions.extend(
+            line
+            for line, state in zip(RUNNER_LINES.values(), states, strict=True)
+            if state == "absent"
         )
-        result = store_module._add_missing_settings(
-            text, section(text), pyproject, "p", workflow=workflow
+    position = text.index("[tool.other]") if pyproject else text.index("[contexts.tasks]")
+    expected = (
+        text[:position] + "\n".join(additions) + "\n\n" + text[position:] if additions else text
+    )
+    result = store_module._add_missing_settings(
+        text, section(text), pyproject, "p", workflow=workflow
+    )
+    assert result == expected
+    assert (
+        store_module._add_missing_settings(
+            result, section(result), pyproject, "p", workflow=workflow
         )
-        assert result == expected
-        assert (
-            store_module._add_missing_settings(
-                result, section(result), pyproject, "p", workflow=workflow
-            )
-            == result
+        == result
+    )
+
+
+def test_missing_pyproject_header_fails_clearly():
+    with pytest.raises(ChittyError, match=r"init needs a \[tool.chitty\] table header"):
+        add_runner_workflow("[tool.other]\n", None, True)
+
+
+@example(('chitty_version = "0.4.2"\n', "0.4.2", False, 0, None))
+@example(('chitty_version = "0.5.0"\n', "0.5.0", False, 0, None))
+@example(('chitty_version = "0.5.0.0"\n', "0.5.0.0", False, 0, None))
+@example(('chitty_version = "0.5.1"\n', "0.5.1", False, 0, None))
+@example(('chitty_version = "0.6"\n', "0.6", False, 0, None))
+@example(('chitty_version = "0.10.0"\n', "0.10.0", False, 0, None))
+@given(config_cases())
+def test_section_is_migrated_idempotently(case):
+    text, version, pyproject, version_index, workflow = case
+    should_add = workflow is None and resolve_workflow(None, version) == "runner"
+    result = add_runner_workflow(text, version, pyproject)
+    if should_add:
+        lines = text.splitlines()
+        lines.insert(version_index + 1, 'workflow = "runner"')
+        assert result.splitlines() == lines
+        data = tomllib.loads(result)
+        section = data["tool"]["chitty"] if pyproject else data
+        assert section["workflow"] == "runner"
+    else:
+        assert result == text
+    assert add_runner_workflow(result, version, pyproject) == result
+
+
+def test_missing_version_cases():
+    with pytest.raises(ChittyError, match="chitty_version"):
+        add_runner_workflow("format = 1\n", None, False)
+    with pytest.raises(ChittyError, match="chitty_version"):
+        add_runner_workflow("format = 1\n", "0.4.2", False)
+    assert add_runner_workflow("format = 1\n", "0.6.0", False) == "format = 1\n"
+
+
+def test_version_at_eof_gets_separating_newline():
+    text = 'chitty_version = "0.4.2"'
+    result = add_runner_workflow(text, "0.4.2", False)
+    assert result == text + '\nworkflow = "runner"\n'
+    assert tomllib.loads(result)["workflow"] == "runner"
+
+
+def test_delimiter_suffix_in_title():
+    text = (
+        new_task(
+            "TASK-1--hello.md",
+            date(2026, 1, 1),
+            "Description",
+            (),
+            {"title": "hello---"},
         )
+        .render()
+        .replace("created:", "parent: TASK-2\ncreated:")
+    )
+    result = store_module.parent_to_label(text)
+    assert "parent:" not in result
+    assert parse(result).frontmatter.labels == ["epic:TASK-2"]
+    assert result.partition("\n---\n")[2] == text.partition("\n---\n")[2]
 
 
-class TestAddRunnerWorkflow(RepoTestCase):
-    def test_missing_pyproject_header_fails_clearly(self):
-        with pytest.raises(ChittyError, match=r"init needs a \[tool.chitty\] table header"):
-            add_runner_workflow("[tool.other]\n", None, True)
-
-    @example(('chitty_version = "0.4.2"\n', "0.4.2", False, 0, None))
-    @example(('chitty_version = "0.5.0"\n', "0.5.0", False, 0, None))
-    @example(('chitty_version = "0.5.0.0"\n', "0.5.0.0", False, 0, None))
-    @example(('chitty_version = "0.5.1"\n', "0.5.1", False, 0, None))
-    @example(('chitty_version = "0.6"\n', "0.6", False, 0, None))
-    @example(('chitty_version = "0.10.0"\n', "0.10.0", False, 0, None))
-    @given(config_cases())
-    def test_section_is_migrated_idempotently(self, case):
-        text, version, pyproject, version_index, workflow = case
-        should_add = workflow is None and resolve_workflow(None, version) == "runner"
-        result = add_runner_workflow(text, version, pyproject)
-        if should_add:
-            lines = text.splitlines()
-            lines.insert(version_index + 1, 'workflow = "runner"')
-            assert result.splitlines() == lines
-            data = tomllib.loads(result)
-            section = data["tool"]["chitty"] if pyproject else data
-            assert section["workflow"] == "runner"
-        else:
-            assert result == text
-        assert add_runner_workflow(result, version, pyproject) == result
-
-    def test_missing_version_cases(self):
-        with pytest.raises(ChittyError, match="chitty_version"):
-            add_runner_workflow("format = 1\n", None, False)
-        with pytest.raises(ChittyError, match="chitty_version"):
-            add_runner_workflow("format = 1\n", "0.4.2", False)
-        assert add_runner_workflow("format = 1\n", "0.6.0", False) == "format = 1\n"
-
-    def test_version_at_eof_gets_separating_newline(self):
-        text = 'chitty_version = "0.4.2"'
-        result = add_runner_workflow(text, "0.4.2", False)
-        assert result == text + '\nworkflow = "runner"\n'
-        assert tomllib.loads(result)["workflow"] == "runner"
-
-
-class TestParentMigration(RepoTestCase):
-    def test_delimiter_suffix_in_title(self):
-        text = (
-            new_task(
-                "TASK-1--hello.md",
-                date(2026, 1, 1),
-                "Description",
-                (),
-                {"title": "hello---"},
-            )
-            .render()
-            .replace("created:", "parent: TASK-2\ncreated:")
-        )
-        result = store_module.parent_to_label(text)
-        assert "parent:" not in result
-        assert parse(result).frontmatter.labels == ["epic:TASK-2"]
-        assert result.partition("\n---\n")[2] == text.partition("\n---\n")[2]
-
-    @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans(), st.booleans())
-    def test_parent_to_label_property(self, text, already_labelled, has_parent):
+@given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans(), st.booleans())
+def test_parent_to_label_property(text, already_labelled, has_parent):
+    task = parse(text)
+    parent = "TASK-2" if has_parent else None
+    if parent and already_labelled:
+        label = f"epic:{parent}"
+        labels = task.frontmatter.labels
+        text = task.with_field("labels", [*labels, label]).render()
         task = parse(text)
-        parent = "TASK-2" if has_parent else None
-        if parent and already_labelled:
-            label = f"epic:{parent}"
-            labels = task.frontmatter.labels
-            text = task.with_field("labels", [*labels, label]).render()
-            task = parse(text)
-        if parent:
-            text = text.replace("created:", f"parent: {parent}\ncreated:", 1)
-        result = store_module.parent_to_label(text)
-        if parent is None:
-            assert result == text
-        else:
-            migrated = parse(result)
-            expected = list(task.frontmatter.labels)
-            if f"epic:{parent}" not in expected:
-                expected.append(f"epic:{parent}")
-            assert migrated.frontmatter.labels == expected
-            assert "parent:" not in result.split("---\n", 2)[1]
-            assert result.split("---\n", 2)[2] == text.split("---\n", 2)[2]
-        assert store_module.parent_to_label(result) == result
+    if parent:
+        text = text.replace("created:", f"parent: {parent}\ncreated:", 1)
+    result = store_module.parent_to_label(text)
+    if parent is None:
+        assert result == text
+    else:
+        migrated = parse(result)
+        expected = list(task.frontmatter.labels)
+        if f"epic:{parent}" not in expected:
+            expected.append(f"epic:{parent}")
+        assert migrated.frontmatter.labels == expected
+        assert "parent:" not in result.split("---\n", 2)[1]
+        assert result.split("---\n", 2)[2] == text.split("---\n", 2)[2]
+    assert store_module.parent_to_label(result) == result
 
 
-class TestSharedPlanningUpgrade(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        self.git("init", "-b", "main")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.com")
-        self.planning = self.ticket("tasks", "TASK-1--planning.md", "planning", "planner")
-        self.todo = self.ticket("human", "HUMAN-1--todo.md", "todo", None)
-        self.archived = self.ticket("tasks/archive", "TASK-2--archived.md", "planning", "planner")
+def run_git(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, text=True
+    ).stdout
 
-    def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout
 
-    def ticket(self, context, name, status, owner):
-        path = self.root / "chitty" / context / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        task = new_task(
-            name, date(2026, 1, 1), "Description", (), {"status": status, "owner": owner}
-        )
-        path.write_text(task.render())
-        return path
+@dataclass
+class PlanningRepo:
+    root: Path
+    planning: Path
+    todo: Path
+    archived: Path
 
-    def commit_version(self, version):
+    def git(self, *args: str) -> str:
+        return run_git(self.root, *args)
+
+    def commit_version(self, version: str) -> None:
         config = self.root / "chitty.toml"
         config.write_text(CONFIG.replace(config_module.CHITTY_VERSION, version))
         self.git("add", ".")
         self.git("commit", "-m", "initial setup")
 
-    def test_old_setup_migrates_active_planning_and_commits_it(self):
-        self.commit_version("0.7.1")
-        untouched = self.todo.read_bytes(), self.archived.read_bytes()
-        written = init_repo(self.root, False, "chitty: upgrade repository setup")
-        task = parse(self.planning.read_text())
-        assert task.frontmatter.status == "to-plan"
-        assert task.frontmatter.owner is None
-        assert re.search(r"chitty planning → to-plan", task.section("History") or "")
-        assert (self.todo.read_bytes(), self.archived.read_bytes()) == untouched
-        assert self.planning in written
-        assert str(self.planning.relative_to(self.root)) in self.git("log", "-1", "--name-only")
 
-    def test_second_upgrade_changes_nothing(self):
-        self.commit_version("0.7.1")
-        init_repo(self.root, False, "chitty: upgrade repository setup")
-        before = self.planning.read_bytes(), self.git("rev-parse", "HEAD")
-        assert init_repo(self.root, False, "chitty: upgrade repository setup") == []
-        assert (self.planning.read_bytes(), self.git("rev-parse", "HEAD")) == before
-
-    def test_legacy_parent_is_rejected_then_migrated(self):
-        self.planning.write_text(
-            self.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
-        )
-        with pytest.raises(
-            ChittyError, match=r"parent was replaced by epic:<ID> labels; run `chitty init`"
-        ):
-            parse(self.planning.read_text())
-        self.commit_version(config_module.CHITTY_VERSION)
-        init_repo(self.root, False, "chitty: upgrade repository setup")
-        assert parse(self.planning.read_text()).frontmatter.labels == ["epic:TASK-1"]
-
-    def test_current_version_migrates_parents_in_active_and_archive(self):
-        for path in (self.planning, self.archived):
-            path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
-        self.commit_version(config_module.CHITTY_VERSION)
-        untouched = self.todo.read_bytes()
-        written = init_repo(self.root, False, "chitty: upgrade repository setup")
-        for path in (self.planning, self.archived):
-            task = parse(path.read_text())
-            assert "parent:" not in path.read_text()
-            assert task.frontmatter.labels == ["epic:TASK-1"]
-            assert path in written
-        assert self.todo.read_bytes() == untouched
-
-    def test_failed_upgrade_restores_before_both_migrations(self):
-        self.planning.write_text(
-            self.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
-        )
-        self.commit_version("0.7.1")
-        before = self.planning.read_bytes()
-        with (
-            mock.patch.object(store_module.git, "commit", side_effect=RuntimeError("failed")),
-            pytest.raises(RuntimeError, match="failed"),
-        ):
-            init_repo(self.root, False, "chitty: upgrade repository setup")
-        assert self.planning.read_bytes() == before
-
-    def test_current_version_does_not_migrate(self):
-        self.commit_version(config_module.CHITTY_VERSION)
-        before = self.planning.read_bytes()
-        init_repo(self.root, False, "chitty: upgrade repository setup")
-        assert self.planning.read_bytes() == before
+def planning_ticket(root: Path, context: str, name: str, status: str, owner: str | None) -> Path:
+    path = root / "chitty" / context / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    task = new_task(name, date(2026, 1, 1), "Description", (), {"status": status, "owner": owner})
+    path.write_text(task.render())
+    return path
 
 
-class TestUpgradeWorkflow(RepoTestCase):
-    def setUp(self):
-        super().setUp()
-        text = CONFIG.replace('workflow = "runner"\n', "")
-        text = text.replace("autocommit = false", "autocommit = true")
-        text = text.replace(
-            'chitty_version = "' + config_module.CHITTY_VERSION + '"', 'chitty_version = "0.4.2"'
-        )
-        (self.root / "chitty.toml").write_text(text)
-        self.git("init", "-b", "main")
-        self.git("config", "user.name", "Test")
-        self.git("config", "user.email", "test@example.com")
-        self.git("add", "chitty.toml")
-        self.git("commit", "-m", "init")
-        self.old_cwd = Path.cwd()
-        os.chdir(self.root)
-        self.addCleanup(os.chdir, self.old_cwd)
-        self.actor = mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"})
-        self.actor.start()
-        self.addCleanup(self.actor.stop)
+@pytest.fixture
+def shared(repo: RepoDirs) -> PlanningRepo:
+    root = repo.root
+    run_git(root, "init", "-b", "main")
+    run_git(root, "config", "user.name", "Test")
+    run_git(root, "config", "user.email", "test@example.com")
+    return PlanningRepo(
+        root,
+        planning_ticket(root, "tasks", "TASK-1--planning.md", "planning", "planner"),
+        planning_ticket(root, "human", "HUMAN-1--todo.md", "todo", None),
+        planning_ticket(root, "tasks/archive", "TASK-2--archived.md", "planning", "planner"),
+    )
 
-    def git(self, *args):
+
+def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo):
+    shared.commit_version("0.7.1")
+    untouched = shared.todo.read_bytes(), shared.archived.read_bytes()
+    written = init_repo(shared.root, False, "chitty: upgrade repository setup")
+    task = parse(shared.planning.read_text())
+    assert task.frontmatter.status == "to-plan"
+    assert task.frontmatter.owner is None
+    assert re.search(r"chitty planning → to-plan", task.section("History") or "")
+    assert (shared.todo.read_bytes(), shared.archived.read_bytes()) == untouched
+    assert shared.planning in written
+    assert str(shared.planning.relative_to(shared.root)) in shared.git("log", "-1", "--name-only")
+
+
+def test_second_upgrade_changes_nothing(shared: PlanningRepo):
+    shared.commit_version("0.7.1")
+    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    before = shared.planning.read_bytes(), shared.git("rev-parse", "HEAD")
+    assert init_repo(shared.root, False, "chitty: upgrade repository setup") == []
+    assert (shared.planning.read_bytes(), shared.git("rev-parse", "HEAD")) == before
+
+
+def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
+    shared.planning.write_text(
+        shared.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
+    )
+    with pytest.raises(
+        ChittyError, match=r"parent was replaced by epic:<ID> labels; run `chitty init`"
+    ):
+        parse(shared.planning.read_text())
+    shared.commit_version(config_module.CHITTY_VERSION)
+    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    assert parse(shared.planning.read_text()).frontmatter.labels == ["epic:TASK-1"]
+
+
+def test_current_version_migrates_parents_in_active_and_archive(shared: PlanningRepo):
+    for path in (shared.planning, shared.archived):
+        path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
+    shared.commit_version(config_module.CHITTY_VERSION)
+    untouched = shared.todo.read_bytes()
+    written = init_repo(shared.root, False, "chitty: upgrade repository setup")
+    for path in (shared.planning, shared.archived):
+        task = parse(path.read_text())
+        assert "parent:" not in path.read_text()
+        assert task.frontmatter.labels == ["epic:TASK-1"]
+        assert path in written
+    assert shared.todo.read_bytes() == untouched
+
+
+def test_failed_upgrade_restores_before_both_migrations(shared: PlanningRepo):
+    shared.planning.write_text(
+        shared.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
+    )
+    shared.commit_version("0.7.1")
+    before = shared.planning.read_bytes()
+    with (
+        mock.patch.object(store_module.git, "commit", side_effect=RuntimeError("failed")),
+        pytest.raises(RuntimeError, match="failed"),
+    ):
+        init_repo(shared.root, False, "chitty: upgrade repository setup")
+    assert shared.planning.read_bytes() == before
+
+
+def test_current_version_does_not_migrate(shared: PlanningRepo):
+    shared.commit_version(config_module.CHITTY_VERSION)
+    before = shared.planning.read_bytes()
+    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    assert shared.planning.read_bytes() == before
+
+
+@dataclass
+class UpgradeRepo:
+    root: Path
+
+    def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
 
-    def invoke(self, *args):
+    def output(self, *args: str) -> str:
+        return run_git(self.root, *args).strip()
+
+    def invoke(self, *args: str):
         with (
             mock.patch.object(store_module, "CHITTY_VERSION", "0.5.1"),
             mock.patch.object(config_module, "CHITTY_VERSION", "0.5.1"),
         ):
             return CliRunner().invoke(cli, list(args), catch_exceptions=False)
 
-    def test_init_migration_is_stable(self):
-        self.invoke("init")
-        config = self.root / "chitty.toml"
-        agents = self.root / "AGENTS.md"
-        text = config.read_text()
-        assert 'workflow = "runner"' in text
-        for line in (
-            "# review = true",
-            "# setup",
-            "# work_model",
-            "# review_model",
-            "# rebase_model",
-        ):
-            assert line in text
-        assert text.rstrip().endswith("[agent_commands]")
-        assert "review" not in tomllib.loads(text)
-        before = config.read_bytes(), agents.read_bytes()
-        self.invoke("init")
-        assert (config.read_bytes(), agents.read_bytes()) == before
-        assert "chitty guide work" in agents.read_text()
-
-    def assert_tickets_upgrade(self, explicit):
-        config = self.root / "chitty.toml"
-        text = config.read_text()
-        if explicit:
-            text = text.replace(
-                'chitty_version = "0.4.2"', 'chitty_version = "0.4.2"\nworkflow = "tickets"'
-            )
-        else:
-            text = text.replace('chitty_version = "0.4.2"', 'chitty_version = "0.5.1"')
-        config.write_text(text)
-        self.git("add", "chitty.toml")
-        self.git("commit", "-m", "set workflow")
-        self.invoke("init")
-        result = config.read_text()
-        original_top = text.split("[", 1)[0].replace(
-            'chitty_version = "0.4.2"', 'chitty_version = "0.5.1"'
-        )
-        expected_top = (
-            original_top.replace(
-                'default_context = "tasks"\n',
-                'prefix = "TASK"\ndefault_context = "tasks"\n',
-            )
-            .replace(
-                'default_context = "tasks"\n',
-                f'default_context = "tasks"\nproject = "{self.root.name}"\n',
-            )
-            .replace('check = "true"', '\ncheck = "true"')
-            + 'archive = "move"\n\n'
-        )
-        assert result.split("[", 1)[0] == expected_top
-        assert "[agent_commands]" not in result
-        self.invoke("init")
-        assert config.read_text() == result
-
-    def test_tickets_upgrade_from_version(self):
-        self.assert_tickets_upgrade(False)
-
-    def test_tickets_upgrade_explicit(self):
-        self.assert_tickets_upgrade(True)
-
-    def setup_init(self):
+    def setup_init(self) -> None:
         self.invoke("init")
         self.git("add", ".")
         self.git("commit", "--allow-empty", "-m", "initial setup")
 
-    def output(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout.strip()
 
-    def test_init_autocommits_restored_guide(self):
-        self.setup_init()
-        agents = self.root / "AGENTS.md"
-        original = agents.read_text()
-        agents.write_text(original.replace("## Chitty", "## Changed"))
-        self.git("add", "AGENTS.md")
-        self.git("commit", "-m", "edit guide")
-        result = self.invoke("init")
-        assert result.exit_code == 0, result.output
-        assert agents.read_text() == original
-        assert self.output("status", "--porcelain") == ""
-        assert self.output("log", "-1", "--format=%s") == "chitty: upgrade repository setup"
+@pytest.fixture
+def upgrade(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> UpgradeRepo:
+    text = CONFIG.replace('workflow = "runner"\n', "")
+    text = text.replace("autocommit = false", "autocommit = true")
+    text = text.replace(
+        'chitty_version = "' + config_module.CHITTY_VERSION + '"', 'chitty_version = "0.4.2"'
+    )
+    (repo.root / "chitty.toml").write_text(text)
+    result = UpgradeRepo(repo.root)
+    result.git("init", "-b", "main")
+    result.git("config", "user.name", "Test")
+    result.git("config", "user.email", "test@example.com")
+    result.git("add", "chitty.toml")
+    result.git("commit", "-m", "init")
+    monkeypatch.chdir(repo.root)
+    monkeypatch.setenv("CHITTY_ACTOR", "tester")
+    return result
 
-    def test_init_refuses_dirty_setup_without_writing(self):
-        self.setup_init()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text() + "\n# personal edit\n")
-        agents = self.root / "AGENTS.md"
-        agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
-        before = config.read_bytes(), agents.read_bytes(), self.output("rev-parse", "HEAD")
-        result = self.invoke("init")
-        assert result.exit_code != 0
-        assert "repository setup files have uncommitted changes" in result.output
-        assert (
-            config.read_bytes(),
-            agents.read_bytes(),
-            self.output("rev-parse", "HEAD"),
-        ) == before
 
-    def test_init_no_change_makes_no_commit(self):
-        self.setup_init()
-        before = self.output("rev-parse", "HEAD")
-        assert self.invoke("init").exit_code == 0
-        assert self.output("rev-parse", "HEAD") == before
+def test_init_migration_is_stable(upgrade: UpgradeRepo):
+    upgrade.invoke("init")
+    config = upgrade.root / "chitty.toml"
+    agents = upgrade.root / "AGENTS.md"
+    text = config.read_text()
+    assert 'workflow = "runner"' in text
+    for line in (
+        "# review = true",
+        "# setup",
+        "# work_model",
+        "# review_model",
+        "# rebase_model",
+    ):
+        assert line in text
+    assert text.rstrip().endswith("[agent_commands]")
+    assert "review" not in tomllib.loads(text)
+    before = config.read_bytes(), agents.read_bytes()
+    upgrade.invoke("init")
+    assert (config.read_bytes(), agents.read_bytes()) == before
+    assert "chitty guide work" in agents.read_text()
 
-    def test_init_without_autocommit_leaves_changes(self):
-        self.setup_init()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
-        self.git("add", "chitty.toml")
-        self.git("commit", "-m", "disable autocommit")
-        agents = self.root / "AGENTS.md"
-        agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
-        self.git("add", "AGENTS.md")
-        self.git("commit", "-m", "edit guide")
-        before = self.output("rev-parse", "HEAD")
-        assert self.invoke("init").exit_code == 0
-        assert self.output("rev-parse", "HEAD") == before
-        assert "AGENTS.md" in self.output("status", "--porcelain")
 
-    def test_autocommit_upgrade_precedes_add(self):
-        self.invoke("add", "First", "--description", "x")
-        commit = subprocess.run(
-            ["git", "show", "HEAD~1:chitty.toml"],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-        subject = subprocess.run(
-            ["git", "show", "-s", "--format=%s", "HEAD~1"],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        assert subject == "chitty: upgrade repository setup"
-        assert 'workflow = "runner"' in commit
+def assert_tickets_upgrade(upgrade: UpgradeRepo, explicit: bool) -> None:
+    config = upgrade.root / "chitty.toml"
+    text = config.read_text()
+    if explicit:
+        text = text.replace(
+            'chitty_version = "0.4.2"', 'chitty_version = "0.4.2"\nworkflow = "tickets"'
+        )
+    else:
+        text = text.replace('chitty_version = "0.4.2"', 'chitty_version = "0.5.1"')
+    config.write_text(text)
+    upgrade.git("add", "chitty.toml")
+    upgrade.git("commit", "-m", "set workflow")
+    upgrade.invoke("init")
+    result = config.read_text()
+    original_top = text.split("[", 1)[0].replace(
+        'chitty_version = "0.4.2"', 'chitty_version = "0.5.1"'
+    )
+    expected_top = (
+        original_top.replace(
+            'default_context = "tasks"\n',
+            'prefix = "TASK"\ndefault_context = "tasks"\n',
+        )
+        .replace(
+            'default_context = "tasks"\n',
+            f'default_context = "tasks"\nproject = "{upgrade.root.name}"\n',
+        )
+        .replace('check = "true"', '\ncheck = "true"')
+        + 'archive = "move"\n\n'
+    )
+    assert result.split("[", 1)[0] == expected_top
+    assert "[agent_commands]" not in result
+    upgrade.invoke("init")
+    assert config.read_text() == result
+
+
+def test_tickets_upgrade_from_version(upgrade: UpgradeRepo):
+    assert_tickets_upgrade(upgrade, False)
+
+
+def test_tickets_upgrade_explicit(upgrade: UpgradeRepo):
+    assert_tickets_upgrade(upgrade, True)
+
+
+def test_init_autocommits_restored_guide(upgrade: UpgradeRepo):
+    upgrade.setup_init()
+    agents = upgrade.root / "AGENTS.md"
+    original = agents.read_text()
+    agents.write_text(original.replace("## Chitty", "## Changed"))
+    upgrade.git("add", "AGENTS.md")
+    upgrade.git("commit", "-m", "edit guide")
+    result = upgrade.invoke("init")
+    assert result.exit_code == 0, result.output
+    assert agents.read_text() == original
+    assert upgrade.output("status", "--porcelain") == ""
+    assert upgrade.output("log", "-1", "--format=%s") == "chitty: upgrade repository setup"
+
+
+def test_init_refuses_dirty_setup_without_writing(upgrade: UpgradeRepo):
+    upgrade.setup_init()
+    config = upgrade.root / "chitty.toml"
+    config.write_text(config.read_text() + "\n# personal edit\n")
+    agents = upgrade.root / "AGENTS.md"
+    agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
+    before = config.read_bytes(), agents.read_bytes(), upgrade.output("rev-parse", "HEAD")
+    result = upgrade.invoke("init")
+    assert result.exit_code != 0
+    assert "repository setup files have uncommitted changes" in result.output
+    assert (
+        config.read_bytes(),
+        agents.read_bytes(),
+        upgrade.output("rev-parse", "HEAD"),
+    ) == before
+
+
+def test_init_no_change_makes_no_commit(upgrade: UpgradeRepo):
+    upgrade.setup_init()
+    before = upgrade.output("rev-parse", "HEAD")
+    assert upgrade.invoke("init").exit_code == 0
+    assert upgrade.output("rev-parse", "HEAD") == before
+
+
+def test_init_without_autocommit_leaves_changes(upgrade: UpgradeRepo):
+    upgrade.setup_init()
+    config = upgrade.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
+    upgrade.git("add", "chitty.toml")
+    upgrade.git("commit", "-m", "disable autocommit")
+    agents = upgrade.root / "AGENTS.md"
+    agents.write_text(agents.read_text().replace("## Chitty", "## Changed"))
+    upgrade.git("add", "AGENTS.md")
+    upgrade.git("commit", "-m", "edit guide")
+    before = upgrade.output("rev-parse", "HEAD")
+    assert upgrade.invoke("init").exit_code == 0
+    assert upgrade.output("rev-parse", "HEAD") == before
+    assert "AGENTS.md" in upgrade.output("status", "--porcelain")
+
+
+def test_autocommit_upgrade_precedes_add(upgrade: UpgradeRepo):
+    upgrade.invoke("add", "First", "--description", "x")
+    commit = upgrade.output("show", "HEAD~1:chitty.toml")
+    subject = upgrade.output("show", "-s", "--format=%s", "HEAD~1")
+    assert subject == "chitty: upgrade repository setup"
+    assert 'workflow = "runner"' in commit
