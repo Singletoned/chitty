@@ -1,6 +1,6 @@
 ---
 title: Run reused test setups once, as pytest fixtures
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -31,8 +31,8 @@ Out of scope: other test files (later tickets in `epic:pytest-style`) and slow t
 
 ## Acceptance Criteria
 
-- [ ] `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes: a Hypothesis property test that, for lists of `(node ID, key)` pairs with unique node IDs and keys drawn from a small pool, `duplicate_test_runs` returns exactly one group per key seen more than once, each group holding all that key's node IDs in input order, groups ordered by first appearance of their key, and nothing else (so it returns an empty list when every key is distinct).
-- [ ] Before editing, record `uv run pytest --collect-only -q tests | tail -1`. Afterwards the same command exits 0, collects 110 fewer tests plus 1 (the new guard test), and none of the 11 files defines a class. `printf 'from tests.test_run_continue import *\n' > tests/test_copy_probe.py; uv run pytest --collect-only -q tests; rm tests/test_copy_probe.py` fails with an error naming both node IDs of each copied test.
+- [x] `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes: a Hypothesis property test that, for lists of `(node ID, key)` pairs with unique node IDs and keys drawn from a small pool, `duplicate_test_runs` returns exactly one group per key seen more than once, each group holding all that key's node IDs in input order, groups ordered by first appearance of their key, and nothing else (so it returns an empty list when every key is distinct).
+- [x] Before editing, record `uv run pytest --collect-only -q tests | tail -1`. Afterwards the same command exits 0, collects 110 fewer tests plus 1 (the new guard test), and none of the 11 files defines a class. `printf 'from tests.test_run_continue import *\n' > tests/test_copy_probe.py; uv run pytest --collect-only -q tests; rm tests/test_copy_probe.py` fails with an error naming both node IDs of each copied test.
 
 ## Plan
 
@@ -60,6 +60,12 @@ This is too large for one safe work/review session: 11 modules span 1,412 lines 
 ### 2026-12-02T17:18:32Z upbeat-coral-stoat
 
 Baseline after rebasing onto main: uv run pytest --collect-only -q tests | tail -1 gives 1595 tests collected. A function/name collection hook finds 116 extra runs, all inside the 11 named files (none elsewhere). Decided: count target -> 1595 - 116 + 1 guard test + 3 = 1483, because the 4 fresh-repository subtests of test_repair_requires_work become one parametrized test with 4 cases (the pytest idiom for a fresh fixture per case); every existing test still runs exactly once.
+
+### 2026-12-02T18:07:23Z quick-navy-yellowhammer
+
+Reviewed: Converted setups preserve the original tests, and the collection guard catches copies.
+1: pass - `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes; in a temporary worktree, sorting each result group made that command fail for `[('00', 0), ('0', 0)]`.
+2: pass - Baseline 1595; `uv run pytest --collect-only -q tests` collects 1483, consistent with the documented decision removing 116 duplicates and adding one guard plus three parametrized cases. No classes remain in the 11 files. The specified copy probe exits 4 and lists both IDs for all ten copied tests. `make check` passes with 1483 tests.
 
 ## Summary
 
@@ -122,3 +128,5 @@ Other changes:
 - 2026-12-02T17:18:32Z upbeat-coral-stoat: changed notes
 - 2026-12-02T17:27:13Z upbeat-coral-stoat: changed summary
 - 2026-12-02T17:27:13Z upbeat-coral-stoat doing → review
+- 2026-12-02T18:07:23Z quick-navy-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-02T18:07:23Z quick-navy-yellowhammer review → done
