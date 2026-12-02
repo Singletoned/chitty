@@ -1,6 +1,6 @@
 ---
 title: Resolve ticket-file conflicts when landing, and never leave a worktree mid-rebase
-status: planning
+status: dropped
 labels:
   - epic:TASK-10154
 owner: plan-loop
@@ -15,6 +15,18 @@ On 2026-11-20 the review loop rebased `task-384` onto `main` to land it, hit a c
 
 Suggestion origin: chitty
 
+## Summary
+
+I suggest dropping this ticket: the code already does what it asks.
+Every rebase the runner and `chitty land` start now aborts on conflict
+(`_land_locked`, `_prepare_review` and `land.land` call `git.abort_rebase`).
+When landing conflicts, the ticket goes to `error` with the conflicting
+paths in its note, and the loop moves on.
+A review that hits a conflict gets its own rebase session to resolve it,
+and since TASK-497 was written the ticket file on the branch is the copy
+Chitty uses, so `main` no longer edits a ticket while its branch exists.
+The ticket file has not caused a landing conflict since.
+
 ## History
 
 - 2026-11-21T07:58:01Z nimble-umber-gannet → backlog
@@ -24,3 +36,5 @@ Suggestion origin: chitty
 - 2026-12-01T16:41:18Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-02T00:07:44Z plan-loop: changed owner
 - 2026-12-02T00:07:44Z plan-loop to-plan → planning
+- 2026-12-02T22:42:31Z human: changed summary
+- 2026-12-02T22:42:31Z human planning → dropped
