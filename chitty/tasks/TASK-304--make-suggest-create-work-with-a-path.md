@@ -40,6 +40,10 @@ Validate path targets before loading configuration; register unconfigured direct
 
 Before the fix, all four new tests fail: unconfigured paths are rejected and the missing-config error lacks the create hint.
 
+## Summary
+
+Suggest --create now registers unconfigured directories using the init-derived name and validates path errors. Added property and integration coverage; all four new tests failed before the fix and make check passes.
+
 ## History
 
 - 2026-11-12T21:43:28Z kind-yellow-vole → backlog
@@ -63,3 +67,4 @@ Before the fix, all four new tests fail: unconfigured paths are rejected and the
 - 2026-12-02T01:18:25Z witty-pearl-marten todo → doing
 - 2026-12-02T01:20:36Z witty-pearl-marten: wrote the plan
 - 2026-12-02T01:21:11Z witty-pearl-marten: changed notes
+- 2026-12-02T01:23:58Z witty-pearl-marten: changed summary
