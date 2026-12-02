@@ -2106,6 +2106,21 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
         raise ChittyError("setting status blocked requires --note with the reason" + SAME_COMMAND)
     if previous_status in {"doing", "review"} and edit.status == "planning":
         raise ChittyError(f"return {task_id} to `to-plan`; `planning` means a planner has taken it")
+    if (
+        previous_status in {"cold-read", "to-approve", "todo"}
+        and edit.status == "planning"
+        and reviewer != "human"
+    ):
+        for when, planner, _, status in reversed(task.attributed_transitions()):
+            if status == "planning":
+                if planner != reviewer:
+                    timestamp = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    raise ChittyError(
+                        f"{task_id} was claimed for planning by {planner} at {timestamp}; "
+                        f"to re-plan, run chitty edit {task_id} -s to-plan --note <reason>, "
+                        "then claim it"
+                    )
+                break
     returning_to_planning = previous_status in {"doing", "review"} and edit.status == "to-plan"
     if returning_to_planning and not any(
         note and note.strip() for note in (edit.note, *edit.notes)
