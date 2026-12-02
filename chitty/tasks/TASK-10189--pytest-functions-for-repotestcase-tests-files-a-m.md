@@ -1,10 +1,9 @@
 ---
 title: Pytest functions for `RepoTestCase` tests, files `a`–`m`
-status: to-approve
+status: todo
 labels:
   - epic:pytest-style
 priority: first
-owner: plan-loop
 depends_on:
   - TASK-10187
 created: 2026-12-02
@@ -32,3 +31,5 @@ Part of the move to pytest style (`epic:pytest-style`); follow the pattern that 
 - 2026-12-02T12:01:42Z plan-loop cold-read → planning
 - 2026-12-02T12:01:45Z plan-loop planning → to-approve
 - 2026-12-02T12:02:47Z plan-loop: renumbered from TASK-EAW2GZ
+- 2026-12-02T13:52:42Z human: changed owner
+- 2026-12-02T13:52:42Z human to-approve → todo
