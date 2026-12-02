@@ -1,6 +1,6 @@
 ---
 title: Add `error_source` and `triage_model` settings
-status: review
+status: done
 labels:
   - epic:TASK-10153
 created: 2026-12-01
@@ -36,6 +36,12 @@ Add the two repository settings using existing validators and configuration layo
 
 Before implementation, the focused tests failed: both blank values were accepted and run proceeded past preflight with the source ignored. After implementation all focused tests pass.
 
+### 2026-12-02T02:08:21Z zesty-indigo-quail
+
+Reviewed:
+1: pass - `make check` passed; applying the test to the merge base and running `PYTHONPATH="$d/src:$d" .venv/bin/python -m pytest tests/test_run_triage.py -q` failed for both settings with `ChittyError not raised`.
+2: pass - `make check` passed; the same merge-base test run failed with exit code 3 and `no next ticket` instead of the required preflight error. The selected-agent test also failed without the change.
+
 ## Summary
 
 Added repository error source and triage model settings, validation, preflight prompt check, and documentation. Focused tests failed before the change and pass afterward; make check passed.
@@ -55,3 +61,5 @@ Added repository error source and triage model settings, validation, preflight p
 - 2026-12-02T01:58:21Z zesty-amber-crane: changed notes
 - 2026-12-02T02:00:32Z zesty-amber-crane: changed summary; ticked acceptance criteria
 - 2026-12-02T02:02:40Z zesty-amber-crane doing → review
+- 2026-12-02T02:08:21Z zesty-indigo-quail: changed notes
+- 2026-12-02T02:08:21Z zesty-indigo-quail review → done
