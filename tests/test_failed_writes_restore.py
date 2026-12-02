@@ -1,4 +1,6 @@
 import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
 
 import pytest
 
@@ -6,24 +8,12 @@ from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestFailedWritesRestore(CliTestCase):
-    def setUp(self):
-        super().setUp()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=self.root, check=True)
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure")
-        self.run_cli("init")
-        self.git("add", "--all")
-        self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
-        assert CHITTY_VERSION in config.read_text()
-        self.hook = self.root / ".git" / "hooks" / "pre-commit"
+@dataclass
+class WritesRepo(CliRepo):
+    hook: Path = field(init=False)
 
     def git(self, *args: str) -> str:
         result = subprocess.run(
@@ -49,97 +39,123 @@ class TestFailedWritesRestore(CliTestCase):
             path: path.read_bytes() for path in sorted((self.root / "chitty").rglob("*.md"))
         } == files
 
-    def test_add_restores_files_and_index_after_autocommit_failure(self):
-        self.fail_commits()
-        before = self.snapshot()
-
-        result = self.run_cli("add", "First", "-d", "description", exit_code=1)
-
-        assert "autocommit failed" in result.output
-        self.assert_restored(before)
-        self.hook.unlink()
-        self.run_cli("add", "First", "-d", "description")
-
-    def test_edit_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.fail_commits()
-        before = self.snapshot()
-
-        result = self.run_cli("edit", "1", "--note", "Changed", exit_code=1)
-
-        assert "autocommit failed" in result.output
-        self.assert_restored(before)
-        self.hook.unlink()
-        self.run_cli("edit", "1", "--note", "Changed")
-
     def assert_command_restores(self, *args: str):
         self.fail_commits()
         before = self.snapshot()
-        result = self.run_cli(*args, exit_code=1)
+        result = self.run(*args, exit_code=1)
         assert "autocommit failed" in result.output
         self.assert_restored(before)
         self.hook.unlink()
-        self.run_cli(*args)
+        self.run(*args)
 
-    def test_archive_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.assert_command_restores("archive", "1")
 
-    def test_archive_done_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.run_cli("edit", "1", "-s", "review")
-        self.run_cli(
-            "edit",
-            "1",
-            "-s",
-            "done",
-            "--note",
-            "Reviewed: ready.",
-            "--override-review-independence",
-        )
-        self.assert_command_restores("archive")
+@pytest.fixture
+def writes(cli: CliRepo) -> WritesRepo:
+    writes = WritesRepo(cli.tmp, cli.root, cli.config_home)
+    config = writes.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=writes.root, check=True)
+    writes.git("config", "user.email", "test@example.com")
+    writes.git("config", "user.name", "Test")
+    writes.git("add", "chitty.toml")
+    writes.git("commit", "--quiet", "-m", "configure")
+    writes.run("init")
+    writes.git("add", "--all")
+    writes.git("commit", "--allow-empty", "--quiet", "-m", "setup")
+    assert CHITTY_VERSION in config.read_text()
+    writes.hook = writes.root / ".git" / "hooks" / "pre-commit"
+    return writes
 
-    def test_move_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.assert_command_restores("move", "1", "human")
 
-    def test_renumber_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.run_cli("add", "Duplicate", "-d", "description")
-        original = self.root / "chitty/tasks/TASK-2--duplicate.md"
-        duplicate = self.root / "chitty/tasks/TASK-1--duplicate.md"
-        self.git("mv", str(original), str(duplicate))
-        self.git("commit", "--quiet", "-m", "duplicate task file")
-        self.assert_command_restores("renumber", str(duplicate))
+def test_add_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.fail_commits()
+    before = writes.snapshot()
 
-    def test_delete_archive_restores_files_and_index_after_autocommit_failure(self):
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace('archive = "move"', 'archive = "delete"'))
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "enable delete archive")
-        self.run_cli("add", "First", "-d", "description")
-        self.run_cli("edit", "1", "-s", "review")
-        self.run_cli(
-            "edit",
-            "1",
-            "-s",
-            "done",
-            "--note",
-            "Reviewed: ready.",
-            "--override-review-independence",
-        )
-        self.assert_command_restores("archive", "1")
+    result = writes.run("add", "First", "-d", "description", exit_code=1)
 
-    def test_restore_restores_files_and_index_after_autocommit_failure(self):
-        self.run_cli("add", "First", "-d", "description")
-        self.run_cli("archive", "1")
-        self.fail_commits()
-        before = self.snapshot()
-        repo = Repo.open(self.root)
+    assert "autocommit failed" in result.output
+    writes.assert_restored(before)
+    writes.hook.unlink()
+    writes.run("add", "First", "-d", "description")
 
-        with pytest.raises(ChittyError, match="autocommit failed"):
-            repo.restore(TaskId("TASK", 1))
 
-        self.assert_restored(before)
-        self.hook.unlink()
-        Repo.open(self.root).restore(TaskId("TASK", 1))
+def test_edit_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.fail_commits()
+    before = writes.snapshot()
+
+    result = writes.run("edit", "1", "--note", "Changed", exit_code=1)
+
+    assert "autocommit failed" in result.output
+    writes.assert_restored(before)
+    writes.hook.unlink()
+    writes.run("edit", "1", "--note", "Changed")
+
+
+def test_archive_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.assert_command_restores("archive", "1")
+
+
+def test_archive_done_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.run("edit", "1", "-s", "review")
+    writes.run(
+        "edit",
+        "1",
+        "-s",
+        "done",
+        "--note",
+        "Reviewed: ready.",
+        "--override-review-independence",
+    )
+    writes.assert_command_restores("archive")
+
+
+def test_move_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.assert_command_restores("move", "1", "human")
+
+
+def test_renumber_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.run("add", "Duplicate", "-d", "description")
+    original = writes.root / "chitty/tasks/TASK-2--duplicate.md"
+    duplicate = writes.root / "chitty/tasks/TASK-1--duplicate.md"
+    writes.git("mv", str(original), str(duplicate))
+    writes.git("commit", "--quiet", "-m", "duplicate task file")
+    writes.assert_command_restores("renumber", str(duplicate))
+
+
+def test_delete_archive_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    config = writes.root / "chitty.toml"
+    config.write_text(config.read_text().replace('archive = "move"', 'archive = "delete"'))
+    writes.git("add", "chitty.toml")
+    writes.git("commit", "--quiet", "-m", "enable delete archive")
+    writes.run("add", "First", "-d", "description")
+    writes.run("edit", "1", "-s", "review")
+    writes.run(
+        "edit",
+        "1",
+        "-s",
+        "done",
+        "--note",
+        "Reviewed: ready.",
+        "--override-review-independence",
+    )
+    writes.assert_command_restores("archive", "1")
+
+
+def test_restore_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    writes.run("add", "First", "-d", "description")
+    writes.run("archive", "1")
+    writes.fail_commits()
+    before = writes.snapshot()
+    repo = Repo.open(writes.root)
+
+    with pytest.raises(ChittyError, match="autocommit failed"):
+        repo.restore(TaskId("TASK", 1))
+
+    writes.assert_restored(before)
+    writes.hook.unlink()
+    Repo.open(writes.root).restore(TaskId("TASK", 1))

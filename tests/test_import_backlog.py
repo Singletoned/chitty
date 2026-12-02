@@ -1,4 +1,3 @@
-import os
 import textwrap
 from datetime import date
 from pathlib import Path
@@ -9,29 +8,30 @@ from hypothesis import strategies as st
 
 from chitty.import_backlog import convert
 from chitty.model import TaskError, new_task, parse
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 from tests.test_init_workflow import unconfigured_worktree
 
 SAMPLE = (Path(__file__).parent / "fixtures/backlog/task-7.3.md").read_text()
 
 
-class TestWorktreeImport(CliTestCase):
-    def test_import_after_first_time_init(self):
-        worktree, git = unconfigured_worktree(self)
-        os.chdir(worktree)
-        self.run_cli("init")
-        git("add", "--all", cwd=worktree)
-        git("commit", "-m", "initialize", cwd=worktree)
-        legacy = worktree / "backlog/tasks"
-        legacy.mkdir(parents=True)
-        (legacy / "task-1.md").write_text(
-            "---\nid: TASK-1\ntitle: Legacy\nstatus: To Do\n"
-            "created_date: '2026-10-20'\n---\n\n## Description\n\nLegacy description.\n"
-        )
-        git("add", "--all", cwd=worktree)
-        git("commit", "-m", "legacy", cwd=worktree)
-        self.run_cli("import", "backlog-md")
-        assert self.json("show", "TASK-1")["title"] == "Legacy"
+def test_import_after_first_time_init(
+    cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    worktree, git = unconfigured_worktree(cli, request)
+    monkeypatch.chdir(worktree)
+    cli.run("init")
+    git("add", "--all", cwd=worktree)
+    git("commit", "-m", "initialize", cwd=worktree)
+    legacy = worktree / "backlog/tasks"
+    legacy.mkdir(parents=True)
+    (legacy / "task-1.md").write_text(
+        "---\nid: TASK-1\ntitle: Legacy\nstatus: To Do\n"
+        "created_date: '2026-10-20'\n---\n\n## Description\n\nLegacy description.\n"
+    )
+    git("add", "--all", cwd=worktree)
+    git("commit", "-m", "legacy", cwd=worktree)
+    cli.run("import", "backlog-md")
+    assert cli.json("show", "TASK-1")["title"] == "Legacy"
 
 
 @given(

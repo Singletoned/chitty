@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import subprocess
 import tomllib
@@ -15,16 +14,15 @@ from hypothesis import strategies as st
 
 from chitty import config as config_module
 from chitty import store as store_module
-from chitty.cli import cli
+from chitty.cli import cli as command
 from chitty.config import resolve_workflow
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.model import new_task, parse
 from chitty.store import add_runner_workflow, init_repo
 from tests import examples
-from tests.conftest import RepoDirs
+from tests.conftest import CliRepo, RepoDirs
 from tests.support import CONFIG
-from tests.test_cli import CliTestCase
 from tests.ticket_strategies import ticket_texts
 
 VERSIONS = st.one_of(
@@ -128,50 +126,54 @@ def upgrade_cases(draw):
     )
 
 
-def unconfigured_worktree(case):
-    (case.root / "chitty.toml").unlink()
+def unconfigured_worktree(cli: CliRepo, request: pytest.FixtureRequest):
+    (cli.root / "chitty.toml").unlink()
 
     def git(*args, cwd=None):
         return subprocess.run(
-            ["git", *args], cwd=cwd or case.root, check=True, capture_output=True, text=True
+            ["git", *args], cwd=cwd or cli.root, check=True, capture_output=True, text=True
         ).stdout.strip()
 
     git("init", "-b", "main")
     git("config", "user.name", "Test")
     git("config", "user.email", "test@example.com")
     git("commit", "--allow-empty", "-m", "base")
-    worktree = case.tmp / "setup"
+    worktree = cli.tmp / "setup"
     git("worktree", "add", "-b", "plan/setup", str(worktree))
-    case.addCleanup(git, "worktree", "remove", "--force", str(worktree))
+    request.addfinalizer(lambda: git("worktree", "remove", "--force", str(worktree)))
     return worktree, git
 
 
-class TestFirstTimeWorktreeInit(CliTestCase):
-    def test_init_records_nondefault_main_checkout_branch(self):
-        worktree, git = unconfigured_worktree(self)
-        git("branch", "-m", "integration")
-        os.chdir(worktree)
-        self.run_cli("init")
-        config = tomllib.loads((worktree / "chitty.toml").read_text())
-        assert config["main_branch"] == "integration"
+def test_init_records_nondefault_main_checkout_branch(
+    cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    worktree, git = unconfigured_worktree(cli, request)
+    git("branch", "-m", "integration")
+    monkeypatch.chdir(worktree)
+    cli.run("init")
+    config = tomllib.loads((worktree / "chitty.toml").read_text())
+    assert config["main_branch"] == "integration"
 
-    def test_init_and_configured_main_refusal(self):
-        worktree, git = unconfigured_worktree(self)
-        os.chdir(worktree)
-        self.run_cli("init")
-        assert (worktree / "chitty.toml").is_file()
-        assert (worktree / "AGENTS.md").is_file()
-        assert (worktree / "CLAUDE.md").is_symlink()
-        assert 'main_branch = "plan/setup"' not in (worktree / "chitty.toml").read_text()
-        assert git("status", "--porcelain") == ""
-        (self.root / "chitty.toml").write_text(CONFIG)
-        git("add", "chitty.toml")
-        git("commit", "-m", "configure main")
-        other = self.tmp / "other"
-        git("worktree", "add", "-b", "plan/other", str(other))
-        self.addCleanup(git, "worktree", "remove", "--force", str(other))
-        os.chdir(other)
-        assert "cannot run in linked worktree" in self.run_cli("init", exit_code=1).output
+
+def test_init_and_configured_main_refusal(
+    cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+):
+    worktree, git = unconfigured_worktree(cli, request)
+    monkeypatch.chdir(worktree)
+    cli.run("init")
+    assert (worktree / "chitty.toml").is_file()
+    assert (worktree / "AGENTS.md").is_file()
+    assert (worktree / "CLAUDE.md").is_symlink()
+    assert 'main_branch = "plan/setup"' not in (worktree / "chitty.toml").read_text()
+    assert git("status", "--porcelain") == ""
+    (cli.root / "chitty.toml").write_text(CONFIG)
+    git("add", "chitty.toml")
+    git("commit", "-m", "configure main")
+    other = cli.tmp / "other"
+    git("worktree", "add", "-b", "plan/other", str(other))
+    request.addfinalizer(lambda: git("worktree", "remove", "--force", str(other)))
+    monkeypatch.chdir(other)
+    assert "cannot run in linked worktree" in cli.run("init", exit_code=1).output
 
 
 def test_autocommit_with_commented_header(repo: RepoDirs):
@@ -446,7 +448,7 @@ class UpgradeRepo:
             mock.patch.object(store_module, "CHITTY_VERSION", "0.5.1"),
             mock.patch.object(config_module, "CHITTY_VERSION", "0.5.1"),
         ):
-            return CliRunner().invoke(cli, list(args), catch_exceptions=False)
+            return CliRunner().invoke(command, list(args), catch_exceptions=False)
 
     def setup_init(self) -> None:
         self.invoke("init")
