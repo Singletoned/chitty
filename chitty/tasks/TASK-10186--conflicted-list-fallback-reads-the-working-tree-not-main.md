@@ -1,6 +1,6 @@
 ---
 title: Conflicted `list` fallback reads the working tree, not `main`
-status: todo
+status: doing
 labels:
   - bug
   - epic:TASK-376
@@ -31,3 +31,4 @@ Out of scope: `chitty show`, which still fails on a conflicted ticket (`TASK-473
 - 2026-12-01T23:54:37Z plan-loop: renumbered from TASK-XFV4HZ
 - 2026-12-02T11:03:42Z human: changed owner
 - 2026-12-02T11:03:42Z human to-approve → todo
+- 2026-12-02T11:03:45Z intrepid-yellow-wren todo → doing
