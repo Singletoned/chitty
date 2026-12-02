@@ -1,6 +1,6 @@
 ---
 title: "`chitty init`: write top-level `prefix`, no contexts"
-status: doing
+status: review
 labels:
   - epic:TASK-262
   - needs-minor
@@ -53,3 +53,4 @@ New repositories use a top-level TASK prefix and create only the tasks directory
 - 2026-12-02T03:49:34Z quick-khaki-newt: wrote the plan
 - 2026-12-02T03:50:16Z quick-khaki-newt: changed notes
 - 2026-12-02T03:57:41Z quick-khaki-newt: changed summary
+- 2026-12-02T03:59:42Z quick-khaki-newt doing → review
