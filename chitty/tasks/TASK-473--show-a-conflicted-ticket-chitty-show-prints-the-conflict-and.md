@@ -1,6 +1,6 @@
 ---
 title: "Show a conflicted ticket: `chitty show` prints the conflict and each side's change"
-status: doing
+status: review
 labels:
   - epic:TASK-376
 depends_on:
@@ -65,3 +65,4 @@ Show now displays the list fallback and per-ref ticket diffs for source conflict
 - 2026-12-02T14:20:44Z honest-zinc-stoat: wrote the plan
 - 2026-12-02T14:23:13Z honest-zinc-stoat: changed notes
 - 2026-12-02T14:25:47Z honest-zinc-stoat: changed summary; ticked acceptance criteria
+- 2026-12-02T14:28:31Z honest-zinc-stoat doing → review
