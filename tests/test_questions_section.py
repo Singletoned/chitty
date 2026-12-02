@@ -1,7 +1,6 @@
 import json
 import os
 import string
-import unittest
 
 import pytest
 from click.testing import CliRunner
@@ -102,106 +101,113 @@ class TestShowQuestions(RepoTestCase):
         assert "## Questions" not in self.show().splitlines()
 
 
-class TestQuestionsSection(unittest.TestCase):
-    def test_as_dict(self):
-        text = (
-            BASE + "## Questions\n\n- [x] Which database?\n\n"
-            "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
-        )
-        assert model.parse(text).as_dict()["questions"] == [
-            {
-                "index": 1,
-                "checked": True,
-                "text": "Which database?",
-                "answer": "Postgres, because we already run it.",
-            },
-            {"index": 2, "checked": False, "text": "Who owns the migration?", "answer": None},
-        ]
-        assert model.parse(BASE).as_dict()["questions"] == []
+def test_as_dict():
+    text = (
+        BASE + "## Questions\n\n- [x] Which database?\n\n"
+        "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
+    )
+    assert model.parse(text).as_dict()["questions"] == [
+        {
+            "index": 1,
+            "checked": True,
+            "text": "Which database?",
+            "answer": "Postgres, because we already run it.",
+        },
+        {"index": 2, "checked": False, "text": "Who owns the migration?", "answer": None},
+    ]
+    assert model.parse(BASE).as_dict()["questions"] == []
 
-    @settings(max_examples=examples(50))
-    @given(question_bodies())
-    def test_generated_questions(self, generated):
-        body, expected = generated
-        text = BASE + "## Questions\n\n" + body
-        task = model.parse(text)
-        assert task.render() == text
-        assert task.as_dict()["questions"] == expected
 
-    def test_items_and_round_trip(self):
-        text = BASE + "## Questions\n\n- [x] Which database?\n\n- [ ] Who owns the migration?\n"
-        task = model.parse(text)
-        assert task.questions == (
-            model.Question(True, "Which database?", None),
-            model.Question(False, "Who owns the migration?", None),
-        )
-        assert task.render() == text
+@settings(max_examples=examples(50))
+@given(question_bodies())
+def test_generated_questions(generated):
+    body, expected = generated
+    text = BASE + "## Questions\n\n" + body
+    task = model.parse(text)
+    assert task.render() == text
+    assert task.as_dict()["questions"] == expected
 
-    def test_uppercase_checked(self):
-        assert model.parse(BASE + "## Questions\n- [X] Q\n").questions == (
-            model.Question(True, "Q", None),
-        )
 
-    def test_continuation(self):
-        assert model.parse(BASE + "## Questions\n- [ ] Q\n  more\n").questions == (
-            model.Question(False, "Q more", None),
-        )
+def test_items_and_round_trip():
+    text = BASE + "## Questions\n\n- [x] Which database?\n\n- [ ] Who owns the migration?\n"
+    task = model.parse(text)
+    assert task.questions == (
+        model.Question(True, "Which database?", None),
+        model.Question(False, "Who owns the migration?", None),
+    )
+    assert task.render() == text
 
-    def test_empty_item(self):
-        with pytest.raises(model.TaskError) as error:
-            model.parse(BASE + "## Questions\n- [ ]\n")
-        assert str(error.value) == "question 1 has no text"
 
-    def test_nested_list(self):
-        with pytest.raises(model.TaskError) as error:
-            model.parse(BASE + "## Questions\n- [ ] Q\n  - nested\n")
-        assert str(error.value) == "question 1: nested lists are not allowed"
+def test_uppercase_checked():
+    assert model.parse(BASE + "## Questions\n- [X] Q\n").questions == (
+        model.Question(True, "Q", None),
+    )
 
-    def test_answer_and_round_trip(self):
-        text = (
-            BASE + "## Questions\n\n- [x] Which database?\n\n"
-            "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
-        )
-        task = model.parse(text)
-        assert task.questions == (
-            model.Question(True, "Which database?", "Postgres, because we already run it."),
-            model.Question(False, "Who owns the migration?", None),
-        )
-        assert task.render() == text
 
-    def test_answer_lines(self):
-        for blank in ("", "   "):
-            with self.subTest(blank=blank):
-                text = BASE + f"## Questions\n- [ ] Q\n{blank}\n  Part one\n\tpart two\n"
-                assert model.parse(text).questions == (
-                    model.Question(False, "Q", "Part one part two"),
-                )
+def test_continuation():
+    assert model.parse(BASE + "## Questions\n- [ ] Q\n  more\n").questions == (
+        model.Question(False, "Q more", None),
+    )
 
-    def test_second_answer_paragraph_is_rejected(self):
-        with pytest.raises(model.TaskError) as error:
-            model.parse(BASE + "## Questions\n- [ ] Q\n\n  First\n\n  Second\n")
-        assert str(error.value) == "question 1: an answer must be one paragraph"
 
-    def test_renumber_question_and_answer(self):
-        text = (
-            "---\ntitle: T\nstatus: todo\ncreated: 2026-11-23\n---\n\n"
-            "## Description\n\nD.\n\n## Acceptance Criteria\n\n- [ ] A\n\n"
-            "## Questions\n\n- [ ] Does TASK-7 block TASK-70?\n\n  Yes, see TASK-7.\n"
-        )
-        task = rewrite_task(model.parse(text), {TaskId("TASK", 7): TaskId("TASK", 12)})
-        assert task.questions == (
-            model.Question(False, "Does TASK-12 block TASK-70?", "Yes, see TASK-12."),
-        )
+def test_empty_item():
+    with pytest.raises(model.TaskError) as error:
+        model.parse(BASE + "## Questions\n- [ ]\n")
+    assert str(error.value) == "question 1 has no text"
 
-    def test_unindented_line_after_blank_is_rejected(self):
-        with pytest.raises(model.TaskError) as error:
-            model.parse(BASE + "## Questions\n- [ ] Q\n\nanswer\n")
-        assert (
-            str(error.value) == "'## Questions' may only contain '- [ ] ...' items; found 'answer'"
-        )
 
-    def test_unknown_section(self):
-        with pytest.raises(model.TaskError) as error:
-            model.parse(BASE + "## Questionz\n")
-        assert "unknown section 'Questionz'" in str(error.value)
-        assert "Questions" in str(error.value)
+def test_nested_list():
+    with pytest.raises(model.TaskError) as error:
+        model.parse(BASE + "## Questions\n- [ ] Q\n  - nested\n")
+    assert str(error.value) == "question 1: nested lists are not allowed"
+
+
+def test_answer_and_round_trip():
+    text = (
+        BASE + "## Questions\n\n- [x] Which database?\n\n"
+        "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
+    )
+    task = model.parse(text)
+    assert task.questions == (
+        model.Question(True, "Which database?", "Postgres, because we already run it."),
+        model.Question(False, "Who owns the migration?", None),
+    )
+    assert task.render() == text
+
+
+def test_answer_lines(subtests):
+    for blank in ("", "   "):
+        with subtests.test(blank=blank):
+            text = BASE + f"## Questions\n- [ ] Q\n{blank}\n  Part one\n\tpart two\n"
+            assert model.parse(text).questions == (model.Question(False, "Q", "Part one part two"),)
+
+
+def test_second_answer_paragraph_is_rejected():
+    with pytest.raises(model.TaskError) as error:
+        model.parse(BASE + "## Questions\n- [ ] Q\n\n  First\n\n  Second\n")
+    assert str(error.value) == "question 1: an answer must be one paragraph"
+
+
+def test_renumber_question_and_answer():
+    text = (
+        "---\ntitle: T\nstatus: todo\ncreated: 2026-11-23\n---\n\n"
+        "## Description\n\nD.\n\n## Acceptance Criteria\n\n- [ ] A\n\n"
+        "## Questions\n\n- [ ] Does TASK-7 block TASK-70?\n\n  Yes, see TASK-7.\n"
+    )
+    task = rewrite_task(model.parse(text), {TaskId("TASK", 7): TaskId("TASK", 12)})
+    assert task.questions == (
+        model.Question(False, "Does TASK-12 block TASK-70?", "Yes, see TASK-12."),
+    )
+
+
+def test_unindented_line_after_blank_is_rejected():
+    with pytest.raises(model.TaskError) as error:
+        model.parse(BASE + "## Questions\n- [ ] Q\n\nanswer\n")
+    assert str(error.value) == "'## Questions' may only contain '- [ ] ...' items; found 'answer'"
+
+
+def test_unknown_section():
+    with pytest.raises(model.TaskError) as error:
+        model.parse(BASE + "## Questionz\n")
+    assert "unknown section 'Questionz'" in str(error.value)
+    assert "Questions" in str(error.value)

@@ -3,10 +3,9 @@ import os
 import string
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -74,28 +73,9 @@ def ticket_pairs(draw):
     return path, parsed_ticket(status, sorted(labels), title)
 
 
-class ReleaseVersionTest(unittest.TestCase):
-    @given(st.lists(ticket_pairs(), max_size=20))
-    def test_ticket_selectors_match_labels_status_and_archive_parts(self, tickets):
-        blockers = [
-            pair
-            for pair in tickets
-            if "blocks-release" in pair[1].frontmatter.labels
-            and pair[1].frontmatter.status not in {"done", "dropped"}
-            and "archive" not in pair[0].parts
-        ]
-        minors = [
-            pair
-            for pair in tickets
-            if "needs-minor" in pair[1].frontmatter.labels and pair[1].frontmatter.status == "done"
-        ]
-        assert _release_version.release_blockers(tickets) == blockers
-        assert _release_version.minor_tickets(tickets) == minors
-
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
+class ReleaseRepo:
+    def __init__(self, tmp_path: Path):
+        self.root = tmp_path
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
@@ -146,97 +126,126 @@ class ReleaseVersionTest(unittest.TestCase):
             env=environment,
         )
 
-    def test_patch_bump_without_label(self):
-        self.ticket("chitty/tasks/TASK-1--example.md")
-        self.commit("ticket")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.1.10"
-        assert result.stderr == ""
 
-    def test_minor_bump_for_active_or_archived_labelled_ticket(self):
-        self.ticket("chitty/tasks/TASK-1--active.md", "needs-minor")
-        self.ticket("chitty/tasks/archive/TASK-2--archived.md", "needs-minor")
-        self.commit("labelled tickets")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.2.0"
-        assert "TASK-1" in result.stderr
-        assert "TASK-2" in result.stderr
-
-    def test_label_before_tag_is_ignored(self):
-        self.ticket("chitty/tasks/TASK-1--example.md", "needs-minor")
-        self.commit("old ticket")
-        self.git("tag", "v0.1.10")
-        self.write("README.md", "changed\n")
-        self.commit("unrelated change")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.1.11"
-        assert result.stderr == ""
-
-    def test_open_task_blocker_fails_even_when_unchanged_since_tag(self):
-        self.ticket("chitty/tasks/TASK-1--example.md", "blocks-release", "todo")
-        self.commit("blocker")
-        self.git("tag", "v0.1.10")
-        self.write("README.md", "changed\n")
-        self.commit("unrelated change")
-        result = self.run_script()
-        assert result.returncode != 0
-        assert result.stdout == ""
-        assert "TASK-1: Example" in result.stderr
-
-    def test_human_blocker_fails_even_when_unchanged_since_tag(self):
-        self.ticket("chitty/human/HUMAN-12--example.md", "blocks-release", "doing")
-        self.commit("blocker")
-        self.git("tag", "v0.1.10")
-        self.write("README.md", "changed\n")
-        self.commit("unrelated change")
-        result = self.run_script()
-        assert result.returncode != 0
-        assert result.stdout == ""
-        assert "HUMAN-12: Example" in result.stderr
-
-    def test_done_blocker_at_tag_does_not_block_release(self):
-        self.ticket("chitty/tasks/TASK-1--example.md", "blocks-release")
-        self.commit("done blocker")
-        self.git("tag", "v0.1.10")
-        self.write("README.md", "changed\n")
-        self.commit("unrelated change")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.1.11"
-        assert result.stderr == ""
-
-    def test_malformed_ticket_filename_fails(self):
-        self.ticket("chitty/tasks/not-a-ticket.md")
-        self.commit("malformed ticket filename")
-        result = self.run_script()
-        assert result.returncode != 0
-        assert result.stdout == ""
-        assert "invalid task ID" in result.stderr
-
-    def test_todo_needs_minor_does_not_bump_minor(self):
-        self.ticket("chitty/tasks/TASK-1--example.md", "needs-minor", "todo")
-        self.commit("ticket")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.1.10"
-        assert result.stderr == ""
-
-    def test_current_version_ahead_of_tag_is_bump_base(self):
-        self.write_version("0.1.20")
-        self.commit("version ahead")
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.strip() == "0.1.21"
-
-    def test_missing_tag_fails(self):
-        self.git("tag", "--delete", "v0.1.9")
-        result = self.run_script()
-        assert result.returncode != 0
-        assert "no v* tags" in result.stderr
+@pytest.fixture
+def release_repo(tmp_path: Path) -> ReleaseRepo:
+    return ReleaseRepo(tmp_path)
 
 
-if __name__ == "__main__":
-    unittest.main()
+@given(st.lists(ticket_pairs(), max_size=20))
+def test_ticket_selectors_match_labels_status_and_archive_parts(tickets):
+    blockers = [
+        pair
+        for pair in tickets
+        if "blocks-release" in pair[1].frontmatter.labels
+        and pair[1].frontmatter.status not in {"done", "dropped"}
+        and "archive" not in pair[0].parts
+    ]
+    minors = [
+        pair
+        for pair in tickets
+        if "needs-minor" in pair[1].frontmatter.labels and pair[1].frontmatter.status == "done"
+    ]
+    assert _release_version.release_blockers(tickets) == blockers
+    assert _release_version.minor_tickets(tickets) == minors
+
+
+def test_patch_bump_without_label(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--example.md")
+    release_repo.commit("ticket")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.1.10"
+    assert result.stderr == ""
+
+
+def test_minor_bump_for_active_or_archived_labelled_ticket(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--active.md", "needs-minor")
+    release_repo.ticket("chitty/tasks/archive/TASK-2--archived.md", "needs-minor")
+    release_repo.commit("labelled tickets")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.2.0"
+    assert "TASK-1" in result.stderr
+    assert "TASK-2" in result.stderr
+
+
+def test_label_before_tag_is_ignored(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--example.md", "needs-minor")
+    release_repo.commit("old ticket")
+    release_repo.git("tag", "v0.1.10")
+    release_repo.write("README.md", "changed\n")
+    release_repo.commit("unrelated change")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.1.11"
+    assert result.stderr == ""
+
+
+def test_open_task_blocker_fails_even_when_unchanged_since_tag(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--example.md", "blocks-release", "todo")
+    release_repo.commit("blocker")
+    release_repo.git("tag", "v0.1.10")
+    release_repo.write("README.md", "changed\n")
+    release_repo.commit("unrelated change")
+    result = release_repo.run_script()
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "TASK-1: Example" in result.stderr
+
+
+def test_human_blocker_fails_even_when_unchanged_since_tag(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/human/HUMAN-12--example.md", "blocks-release", "doing")
+    release_repo.commit("blocker")
+    release_repo.git("tag", "v0.1.10")
+    release_repo.write("README.md", "changed\n")
+    release_repo.commit("unrelated change")
+    result = release_repo.run_script()
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "HUMAN-12: Example" in result.stderr
+
+
+def test_done_blocker_at_tag_does_not_block_release(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--example.md", "blocks-release")
+    release_repo.commit("done blocker")
+    release_repo.git("tag", "v0.1.10")
+    release_repo.write("README.md", "changed\n")
+    release_repo.commit("unrelated change")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.1.11"
+    assert result.stderr == ""
+
+
+def test_malformed_ticket_filename_fails(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/not-a-ticket.md")
+    release_repo.commit("malformed ticket filename")
+    result = release_repo.run_script()
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "invalid task ID" in result.stderr
+
+
+def test_todo_needs_minor_does_not_bump_minor(release_repo: ReleaseRepo):
+    release_repo.ticket("chitty/tasks/TASK-1--example.md", "needs-minor", "todo")
+    release_repo.commit("ticket")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.1.10"
+    assert result.stderr == ""
+
+
+def test_current_version_ahead_of_tag_is_bump_base(release_repo: ReleaseRepo):
+    release_repo.write_version("0.1.20")
+    release_repo.commit("version ahead")
+    result = release_repo.run_script()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.1.21"
+
+
+def test_missing_tag_fails(release_repo: ReleaseRepo):
+    release_repo.git("tag", "--delete", "v0.1.9")
+    result = release_repo.run_script()
+    assert result.returncode != 0
+    assert "no v* tags" in result.stderr

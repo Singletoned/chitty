@@ -2,9 +2,9 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).parents[1] / "scripts" / "retro.py"
 
@@ -48,12 +48,10 @@ Reviewed: fixed.
 """
 
 
-class RetroTest(unittest.TestCase):
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name) / "repo"
-        self.data = Path(directory.name) / "data"
+class RetroRepo:
+    def __init__(self, tmp_path: Path):
+        self.root = tmp_path / "repo"
+        self.data = tmp_path / "data"
         tasks = self.root / "chitty" / "tasks"
         tasks.mkdir(parents=True)
         (self.root / "chitty.toml").write_text('project = "demo"\n')
@@ -89,26 +87,29 @@ class RetroTest(unittest.TestCase):
         )
         return result.stdout
 
-    def test_reports_reviews_cold_reads_sessions_and_commits_by_week(self):
-        output = self.run_retro()
-        assert "## demo" in output
-        assert "| 2026-W45 | 1/1 | 100% of 1 | 0% of 1 | 2 | 1.5 | 1 | 2 | 50% |" in output
-        assert "| 2026-W46 | 1/0 | - of 0 | - of 0 | 0 | 0.0 | 0 | 0 | - |" in output
-        assert "Failed reviews by cause: tests 1" in output
-        assert "- 1 TASK-2" in output
 
-    def test_ticket_without_created_date_fails_loudly(self):
-        (self.root / "chitty" / "tasks" / "TASK-3--broken.md").write_text("---\ntitle: x\n---\n")
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.root)],
-            env={**os.environ, "XDG_DATA_HOME": str(self.data)},
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        assert result.returncode != 0
-        assert "TASK-3: no `created:` date" in result.stderr
+@pytest.fixture
+def retro_repo(tmp_path: Path) -> RetroRepo:
+    return RetroRepo(tmp_path)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_reports_reviews_cold_reads_sessions_and_commits_by_week(retro_repo: RetroRepo):
+    output = retro_repo.run_retro()
+    assert "## demo" in output
+    assert "| 2026-W45 | 1/1 | 100% of 1 | 0% of 1 | 2 | 1.5 | 1 | 2 | 50% |" in output
+    assert "| 2026-W46 | 1/0 | - of 0 | - of 0 | 0 | 0.0 | 0 | 0 | - |" in output
+    assert "Failed reviews by cause: tests 1" in output
+    assert "- 1 TASK-2" in output
+
+
+def test_ticket_without_created_date_fails_loudly(retro_repo: RetroRepo):
+    (retro_repo.root / "chitty" / "tasks" / "TASK-3--broken.md").write_text("---\ntitle: x\n---\n")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), str(retro_repo.root)],
+        env={**os.environ, "XDG_DATA_HOME": str(retro_repo.data)},
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "TASK-3: no `created:` date" in result.stderr

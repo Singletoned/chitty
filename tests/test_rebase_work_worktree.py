@@ -1,6 +1,4 @@
 import subprocess
-import tempfile
-import unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,11 +10,11 @@ from chitty.ids import TaskId
 from chitty.run import _rebase_work_worktree
 
 
-class RebaseWorkWorktreeTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+class RebaseRepo:
+    """A repository with one commit and a `task-1` worktree helper."""
+
+    def __init__(self, root: Path):
+        self.root = root
         self.worktree = self.root / "worktree"
         self.repo = self.root / "repo"
         self.repo.mkdir()
@@ -65,67 +63,79 @@ class RebaseWorkWorktreeTests(unittest.TestCase):
     def assert_no_ref(self):
         assert self.git("for-each-ref", "refs/chitty/stash/TASK-1") == ""
 
-    def test_clean(self):
-        self.fixture()
-        self.rebase()
-        self.assert_rebased()
 
-    def test_saved_work(self):
-        self.fixture()
-        for name in ("b.txt", "s.txt", "u.txt"):
-            (self.worktree / name).write_text(name)
-        subprocess.run(["git", "add", "s.txt"], cwd=self.worktree, check=True)
-        self.rebase()
-        self.assert_rebased()
-        for name in ("b.txt", "s.txt", "u.txt"):
-            assert (self.worktree / name).read_text() == name
-        self.assert_no_ref()
+@pytest.fixture
+def rebase_repo(tmp_path: Path) -> RebaseRepo:
+    return RebaseRepo(tmp_path)
 
-    def test_conflict(self):
-        self.fixture(conflict=True)
-        tip = self.git("rev-parse", "task-1")
-        (self.worktree / "u.txt").write_text("untracked")
-        assert not self.rebase()
-        assert not git.rebase_in_progress(self.worktree)
-        assert self.git("rev-parse", "task-1") == tip
-        assert (self.worktree / "u.txt").read_text() == "untracked"
-        self.assert_no_ref()
 
-    def test_stop_on_conflict(self):
-        self.fixture(conflict=True)
-        (self.worktree / "u.txt").write_text("untracked")
-        assert _rebase_work_worktree(
-            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
-        )
-        assert git.rebase_in_progress(self.worktree)
-        assert self.git("for-each-ref", "refs/chitty/stash/TASK-1")
-        assert not (self.worktree / "u.txt").exists()
+def test_clean(rebase_repo: RebaseRepo):
+    rebase_repo.fixture()
+    rebase_repo.rebase()
+    rebase_repo.assert_rebased()
 
-    def test_stop_ticket_conflict(self):
-        self.fixture(conflict=True, ticket_conflict=True)
-        (self.worktree / "u.txt").write_text("untracked")
-        assert _rebase_work_worktree(
-            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
-        )
-        assert git.rebase_in_progress(self.worktree)
-        assert self.git("for-each-ref", "refs/chitty/stash/TASK-1")
 
-    def test_stop_clean(self):
-        self.fixture()
-        (self.worktree / "u.txt").write_text("untracked")
-        assert not _rebase_work_worktree(
-            self.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
-        )
-        assert not git.rebase_in_progress(self.worktree)
-        assert (self.worktree / "u.txt").read_text() == "untracked"
+def test_saved_work(rebase_repo: RebaseRepo):
+    rebase_repo.fixture()
+    for name in ("b.txt", "s.txt", "u.txt"):
+        (rebase_repo.worktree / name).write_text(name)
+    subprocess.run(["git", "add", "s.txt"], cwd=rebase_repo.worktree, check=True)
+    rebase_repo.rebase()
+    rebase_repo.assert_rebased()
+    for name in ("b.txt", "s.txt", "u.txt"):
+        assert (rebase_repo.worktree / name).read_text() == name
+    rebase_repo.assert_no_ref()
 
-    def test_failure(self):
-        self.fixture()
-        (self.worktree / "u.txt").write_text("untracked")
-        with (
-            patch("chitty.run.git.rebase_onto", side_effect=ChittyError("boom")),
-            pytest.raises(ChittyError, match="boom"),
-        ):
-            self.rebase()
-        assert (self.worktree / "u.txt").read_text() == "untracked"
-        self.assert_no_ref()
+
+def test_conflict(rebase_repo: RebaseRepo):
+    rebase_repo.fixture(conflict=True)
+    tip = rebase_repo.git("rev-parse", "task-1")
+    (rebase_repo.worktree / "u.txt").write_text("untracked")
+    assert not rebase_repo.rebase()
+    assert not git.rebase_in_progress(rebase_repo.worktree)
+    assert rebase_repo.git("rev-parse", "task-1") == tip
+    assert (rebase_repo.worktree / "u.txt").read_text() == "untracked"
+    rebase_repo.assert_no_ref()
+
+
+def test_stop_on_conflict(rebase_repo: RebaseRepo):
+    rebase_repo.fixture(conflict=True)
+    (rebase_repo.worktree / "u.txt").write_text("untracked")
+    assert _rebase_work_worktree(
+        rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
+    )
+    assert git.rebase_in_progress(rebase_repo.worktree)
+    assert rebase_repo.git("for-each-ref", "refs/chitty/stash/TASK-1")
+    assert not (rebase_repo.worktree / "u.txt").exists()
+
+
+def test_stop_ticket_conflict(rebase_repo: RebaseRepo):
+    rebase_repo.fixture(conflict=True, ticket_conflict=True)
+    (rebase_repo.worktree / "u.txt").write_text("untracked")
+    assert _rebase_work_worktree(
+        rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
+    )
+    assert git.rebase_in_progress(rebase_repo.worktree)
+    assert rebase_repo.git("for-each-ref", "refs/chitty/stash/TASK-1")
+
+
+def test_stop_clean(rebase_repo: RebaseRepo):
+    rebase_repo.fixture()
+    (rebase_repo.worktree / "u.txt").write_text("untracked")
+    assert not _rebase_work_worktree(
+        rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
+    )
+    assert not git.rebase_in_progress(rebase_repo.worktree)
+    assert (rebase_repo.worktree / "u.txt").read_text() == "untracked"
+
+
+def test_failure(rebase_repo: RebaseRepo):
+    rebase_repo.fixture()
+    (rebase_repo.worktree / "u.txt").write_text("untracked")
+    with (
+        patch("chitty.run.git.rebase_onto", side_effect=ChittyError("boom")),
+        pytest.raises(ChittyError, match="boom"),
+    ):
+        rebase_repo.rebase()
+    assert (rebase_repo.worktree / "u.txt").read_text() == "untracked"
+    rebase_repo.assert_no_ref()
