@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
+import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
@@ -103,8 +104,8 @@ class TestInboxProperties(RepoTestCase):
                 )
 
             before = snapshot()
-            self.assertEqual(registered_projects(), sorted(expected))
-            self.assertEqual(snapshot(), before)
+            assert registered_projects() == sorted(expected)
+            assert snapshot() == before
 
     @settings(max_examples=examples(EXAMPLES), deadline=None)
     @given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12))
@@ -113,12 +114,12 @@ class TestInboxProperties(RepoTestCase):
         unknown = "unknown-" + name
         path = suggest(name, "Waiting", None, True, self.root)
         try:
-            self.assertEqual(inbox.resolve_project(name), name)
-            self.assertEqual([item["title"] for item in inbox.list_waiting(name)], ["Waiting"])
+            assert inbox.resolve_project(name) == name
+            assert [item["title"] for item in inbox.list_waiting(name)] == ["Waiting"]
             for operation in (inbox.resolve_project, inbox.list_waiting):
-                with self.assertRaisesRegex(ChittyError, "known projects:.*target"):
+                with pytest.raises(ChittyError, match="known projects:.*target"):
                     operation(unknown)
-                self.assertFalse(inbox_path(unknown).exists())
+                assert not inbox_path(unknown).exists()
         finally:
             path.unlink()
             (inbox_path(name) / "repo").unlink(missing_ok=True)
@@ -142,8 +143,8 @@ class TestInboxProperties(RepoTestCase):
             path = suggest(str(directory), "Title", None, True, self.root)
             expected = inbox_path(_default_project(directory.resolve().name))
             try:
-                self.assertEqual(path.parent, expected)
-                self.assertEqual((expected / "repo").read_text().strip(), str(directory.resolve()))
+                assert path.parent == expected
+                assert (expected / "repo").read_text().strip() == str(directory.resolve())
             finally:
                 path.unlink()
                 (expected / "repo").unlink()
@@ -152,11 +153,11 @@ class TestInboxProperties(RepoTestCase):
     @given(st.uuids(), st.booleans(), st.booleans())
     def test_parse_suggestion_id(self, value, prefix, suffix):
         raw = ("suggestion-" if prefix else "") + value.hex + (".md" if suffix else "")
-        self.assertEqual(inbox.parse_suggestion_id(raw), value.hex)
+        assert inbox.parse_suggestion_id(raw) == value.hex
 
     @given(st.sampled_from(["", "../" + "a" * 32, "g" * 32, "A" * 32, "a" * 31]))
     def test_invalid_suggestion_id(self, raw):
-        with self.assertRaises(ChittyError):
+        with pytest.raises(ChittyError):
             inbox.parse_suggestion_id(raw)
 
     @settings(max_examples=examples(10), deadline=None)
@@ -168,13 +169,13 @@ class TestInboxProperties(RepoTestCase):
         for path, remove in zip(paths, withdrawn, strict=True):
             if remove:
                 inbox.withdraw("target", path.name)
-                with self.assertRaises(ChittyError):
+                with pytest.raises(ChittyError):
                     inbox.withdraw("target", path.name)
         ids = pull(self.repo, ())
         titles = {
             self.repo.find(self.repo.resolve(task_id)).task.frontmatter.title for task_id in ids
         }
-        self.assertEqual(titles, {f"Item {i}" for i, remove in enumerate(withdrawn) if not remove})
+        assert titles == {f"Item {i}" for i, remove in enumerate(withdrawn) if not remove}
 
     @settings(max_examples=examples(10), deadline=None)
     @given(count=st.integers(min_value=1, max_value=5), data=st.data())
@@ -187,21 +188,19 @@ class TestInboxProperties(RepoTestCase):
         if missing in ids:
             missing = "e" * 32
         try:
-            with self.assertRaisesRegex(ChittyError, missing):
+            with pytest.raises(ChittyError, match=missing):
                 pull(self.repo, [*selected, missing])
-            self.assertEqual(set((self.root / "chitty").rglob("*.md")), before)
-            self.assertEqual({item["id"] for item in inbox.list_waiting(self.repo)}, set(ids))
+            assert set((self.root / "chitty").rglob("*.md")) == before
+            assert {item["id"] for item in inbox.list_waiting(self.repo)} == set(ids)
             result = pull(self.repo, selected)
-            self.assertEqual(len(result), len(set(selected)))
+            assert len(result) == len(set(selected))
             titles = {
                 self.repo.find(self.repo.resolve(task_id)).task.frontmatter.title
                 for task_id in result
             }
-            self.assertEqual(
-                titles, {f"Selected {i}" for i, ident in enumerate(ids) if ident in selected}
-            )
-            self.assertEqual(
-                {item["id"] for item in inbox.list_waiting(self.repo)}, set(ids) - set(selected)
+            assert titles == {f"Selected {i}" for i, ident in enumerate(ids) if ident in selected}
+            assert {item["id"] for item in inbox.list_waiting(self.repo)} == set(ids) - set(
+                selected
             )
         finally:
             for path in paths:
@@ -221,19 +220,19 @@ class TestInboxProperties(RepoTestCase):
                 "target", title, description, True, self.root, task="TASK-1", observation=True
             )
         except ChittyError:
-            self.assertEqual(inbox.list_observations(self.repo), before)
-            self.assertEqual(inbox.list_waiting(self.repo), waiting)
+            assert inbox.list_observations(self.repo) == before
+            assert inbox.list_waiting(self.repo) == waiting
             return
         try:
             observations = inbox.list_observations(self.repo)
-            self.assertEqual(len(observations), len(before) + 1)
+            assert len(observations) == len(before) + 1
             item = next(item for item in observations if item not in before)
-            self.assertEqual(item["title"], title)
-            self.assertEqual(item["task"], "TASK-1")
-            self.assertEqual(item["description"], _expected_description(description))
-            self.assertEqual(inbox.list_waiting(self.repo), waiting)
-            self.assertEqual(pull(self.repo, ()), [])
-            self.assertEqual(inbox.list_observations(self.repo), observations)
+            assert item["title"] == title
+            assert item["task"] == "TASK-1"
+            assert item["description"] == _expected_description(description)
+            assert inbox.list_waiting(self.repo) == waiting
+            assert pull(self.repo, ()) == []
+            assert inbox.list_observations(self.repo) == observations
         finally:
             path.unlink()
 
@@ -252,18 +251,18 @@ class TestInboxProperties(RepoTestCase):
         try:
             suggest("target", title, description, True, self.root)
         except ChittyError:
-            self.assertEqual(set(self._suggestion_files()), before)
+            assert set(self._suggestion_files()) == before
             return
 
-        self.assertEqual(len(self._suggestion_files()), len(before) + 1)
+        assert len(self._suggestion_files()) == len(before) + 1
         try:
             task_ids = pull(self.repo, ())
         except BaseException:
             for path in set(self._suggestion_files()) - before:
                 path.unlink(missing_ok=True)
             raise
-        self.assertEqual(len(task_ids), 1)
-        self.assertEqual(len(self._suggestion_files()), 0)
+        assert len(task_ids) == 1
+        assert len(self._suggestion_files()) == 0
         task = self.repo.find(self.repo.resolve(task_ids[0])).task
-        self.assertEqual(task.frontmatter.title, title)
-        self.assertEqual(task.section("Description"), _expected_description(description))
+        assert task.frontmatter.title == title
+        assert task.section("Description") == _expected_description(description)

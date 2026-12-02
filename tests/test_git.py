@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -24,22 +25,22 @@ class TestRepositoryAnswer(RepoTestCase):
     @settings(max_examples=examples(30), deadline=None)
     @given(st.text())
     def test_success_requires_exact_true_output(self, stderr):
-        self.assertTrue(git.repository_answer(self.command, self.root, 0, " \ttrue\n", stderr))
+        assert git.repository_answer(self.command, self.root, 0, " \ttrue\n", stderr)
         for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", ""):
-            self.assertFalse(git.repository_answer(self.command, self.root, 0, stdout, stderr))
+            assert not git.repository_answer(self.command, self.root, 0, stdout, stderr)
 
     @settings(max_examples=examples(30), deadline=None)
     @given(st.text().filter(lambda text: text.strip() != "true"), st.text())
     def test_success_other_output_is_false(self, stdout, stderr):
-        self.assertFalse(git.repository_answer(self.command, self.root, 0, stdout, stderr))
+        assert not git.repository_answer(self.command, self.root, 0, stdout, stderr)
 
     def assert_error_context(self, directory, stderr, code, stdout):
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             git.repository_answer(self.command, directory, code, stdout, stderr)
-        message = str(raised.exception)
-        self.assertIn("`git rev-parse --is-inside-work-tree`", message)
-        self.assertIn(str(directory), message)
-        self.assertIn(stderr.strip(), message)
+        message = str(raised.value)
+        assert "`git rev-parse --is-inside-work-tree`" in message
+        assert str(directory) in message
+        assert stderr.strip() in message
 
     @settings(max_examples=examples(50), deadline=None)
     @given(
@@ -53,7 +54,7 @@ class TestRepositoryAnswer(RepoTestCase):
         stderr = before + self.not_repository + after
         directory = self.root / directory_name
         if code == 128:
-            self.assertFalse(git.repository_answer(self.command, directory, code, stdout, stderr))
+            assert not git.repository_answer(self.command, directory, code, stdout, stderr)
         else:
             self.assert_error_context(directory, stderr, code, stdout)
 
@@ -66,7 +67,7 @@ class TestRepositoryAnswer(RepoTestCase):
         answer = git.repository_answer(
             self.command, self.root / directory_name, 128, stdout, stderr
         )
-        self.assertFalse(answer)
+        assert not answer
 
     @settings(max_examples=examples(30), deadline=None)
     @given(
@@ -97,7 +98,7 @@ class TestRepositoryAnswer(RepoTestCase):
             result = git.repository_answer(self.command, self.root, code, stdout, stderr)
         except ChittyError:
             return
-        self.assertIs(type(result), bool)
+        assert type(result) is bool
 
 
 class TestIsRepository(RepoTestCase):
@@ -112,7 +113,7 @@ class TestIsRepository(RepoTestCase):
     ):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary).resolve()
-            self.assertFalse(any(os.path.lexists(parent / ".git") for parent in base.parents))
+            assert not any(os.path.lexists(parent / ".git") for parent in base.parents)
             directories = [base]
             for _ in range(depth):
                 child = directories[-1] / "nested"
@@ -131,14 +132,14 @@ class TestIsRepository(RepoTestCase):
             empty_path.mkdir()
             with mock.patch.dict(os.environ, {"PATH": str(empty_path)}):
                 if marker is None:
-                    self.assertFalse(git.is_repository(directories[-1]))
+                    assert not git.is_repository(directories[-1])
                 else:
-                    with self.assertRaises(ChittyError) as raised:
+                    with pytest.raises(ChittyError) as raised:
                         git.is_repository(directories[-1])
-                    message = str(raised.exception)
-                    self.assertIn("`git`", message)
-                    self.assertIn("PATH", message)
-                    self.assertIn(str(directories[min(int(marker), depth)] / ".git"), message)
+                    message = str(raised.value)
+                    assert "`git`" in message
+                    assert "PATH" in message
+                    assert str(directories[min(int(marker), depth)] / ".git") in message
 
     def test_invalid_directories_raise_with_or_without_git(self):
         path = self.tmp / "missing"
@@ -149,18 +150,18 @@ class TestIsRepository(RepoTestCase):
         for git_path in (os.environ["PATH"], str(empty_path)):
             with mock.patch.dict(os.environ, {"PATH": git_path}):
                 for invalid in (path, regular_file):
-                    with self.assertRaisesRegex(ChittyError, str(invalid.resolve())):
+                    with pytest.raises(ChittyError, match=str(invalid.resolve())):
                         git.is_repository(invalid)
 
     def test_repository_detection_without_missing_git(self):
         self.git_init()
         nested = self.root / "nested"
         nested.mkdir()
-        self.assertTrue(git.is_repository(self.root))
-        self.assertTrue(git.is_repository(nested))
-        self.assertFalse(git.is_repository(self.root / ".git"))
+        assert git.is_repository(self.root)
+        assert git.is_repository(nested)
+        assert not git.is_repository(self.root / ".git")
         with tempfile.TemporaryDirectory() as temporary:
-            self.assertFalse(git.is_repository(Path(temporary)))
+            assert not git.is_repository(Path(temporary))
 
     def test_invalid_repository_format_raises(self):
         self.git_init()
@@ -170,7 +171,7 @@ class TestIsRepository(RepoTestCase):
                 "repositoryformatversion = 0", "repositoryformatversion = 99"
             )
         )
-        with self.assertRaisesRegex(ChittyError, "found 99"):
+        with pytest.raises(ChittyError, match="found 99"):
             git.is_repository(self.root)
 
     def test_not_repository_detection_uses_c_locale(self):
@@ -192,7 +193,7 @@ class TestIsRepository(RepoTestCase):
             mock.patch.dict(os.environ, {"PATH": str(fake_bin), "LANG": "de_DE.UTF-8"}),
         ):
             os.environ.pop("LC_ALL", None)
-            self.assertFalse(git.is_repository(Path(temporary)))
+            assert not git.is_repository(Path(temporary))
 
     def git_init(self):
         subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True)
@@ -200,7 +201,7 @@ class TestIsRepository(RepoTestCase):
 
 class TestWorktreeForBranch(RepoTestCase):
     def test_non_repository_surfaces_git_failure(self):
-        with self.assertRaisesRegex(ChittyError, "git worktree list"):
+        with pytest.raises(ChittyError, match="git worktree list"):
             git.worktree_for_branch(self.root, "task-1")
 
 
@@ -232,9 +233,9 @@ class TestRebaseOnto(RepoTestCase):
         self._commit("main change")
         self._git("checkout", "task-1")
 
-        self.assertEqual(git.rebase_onto(self.root, "main"), [])
-        self.assertFalse(git.rebase_in_progress(self.root))
-        self.assertTrue(git.is_ancestor(self.root, "main", "task-1"))
+        assert git.rebase_onto(self.root, "main") == []
+        assert not git.rebase_in_progress(self.root)
+        assert git.is_ancestor(self.root, "main", "task-1")
 
     def test_conflicting_rebase_preserves_paths_containing_spaces(self):
         (self.root / "shared.txt").rename(self.root / "shared file.txt")
@@ -247,12 +248,11 @@ class TestRebaseOnto(RepoTestCase):
         self._commit("main change")
         self._git("checkout", "task-1")
 
-        self.assertEqual(git.rebase_onto(self.root, "main"), ["shared file.txt"])
-        self.assertTrue(git.rebase_in_progress(self.root))
-        self.assertEqual(
-            self._git("diff", "--name-only", "--diff-filter=U").splitlines(),
-            ["shared file.txt"],
-        )
+        assert git.rebase_onto(self.root, "main") == ["shared file.txt"]
+        assert git.rebase_in_progress(self.root)
+        assert self._git("diff", "--name-only", "--diff-filter=U").splitlines() == [
+            "shared file.txt"
+        ]
 
 
 class TestBranchTipFiles(RepoTestCase):
@@ -284,10 +284,10 @@ class TestBranchTipFiles(RepoTestCase):
         self.git("update-ref", "refs/remotes/origin/task-5", remote)
         self.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/task-5")
         tips = git.branch_tips(self.root)
-        self.assertEqual(tips["refs/heads/origin/task-5"], local)
-        self.assertEqual(tips["refs/remotes/origin/task-5"], remote)
-        self.assertNotEqual(tips["refs/heads/origin/task-5"], tips["refs/remotes/origin/task-5"])
-        self.assertNotIn("refs/remotes/origin/HEAD", tips)
+        assert tips["refs/heads/origin/task-5"] == local
+        assert tips["refs/remotes/origin/task-5"] == remote
+        assert tips["refs/heads/origin/task-5"] != tips["refs/remotes/origin/task-5"]
+        assert "refs/remotes/origin/HEAD" not in tips
 
     def test_ref_resolution_and_ancestry(self):
         (self.root / "one").write_text("one")
@@ -295,17 +295,17 @@ class TestBranchTipFiles(RepoTestCase):
         self.git("checkout", "-b", "worker")
         (self.root / "two").write_text("two")
         second = self.commit("two")
-        self.assertTrue(git.is_ancestor(self.root, first, second))
-        self.assertTrue(git.is_ancestor(self.root, first, first))
-        self.assertFalse(git.is_ancestor(self.root, second, first))
-        self.assertEqual(git.ref_commit(self.root, "worker"), second)
-        self.assertIsNone(git.ref_commit(self.root, "missing"))
+        assert git.is_ancestor(self.root, first, second)
+        assert git.is_ancestor(self.root, first, first)
+        assert not git.is_ancestor(self.root, second, first)
+        assert git.ref_commit(self.root, "worker") == second
+        assert git.ref_commit(self.root, "missing") is None
         self.git("checkout", "--orphan", "unborn")
-        self.assertIsNone(git.ref_commit(self.root, "unborn"))
+        assert git.ref_commit(self.root, "unborn") is None
         self.git("checkout", "worker")
         self.git("tag", "-a", "annotated", "-m", "tag")
-        self.assertEqual(git.ref_commit(self.root, "annotated"), second)
-        with self.assertRaises(ChittyError):
+        assert git.ref_commit(self.root, "annotated") == second
+        with pytest.raises(ChittyError):
             git.is_ancestor(self.root, "unknown", second)
 
     @settings(max_examples=examples(8), deadline=None)
@@ -336,16 +336,14 @@ class TestBranchTipFiles(RepoTestCase):
         self.commit("tickets")
         entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
         contents = git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
-        self.assertEqual(
-            {path: contents[object_id, path][1] for path, object_id in entries}, expected
-        )
+        assert {path: contents[object_id, path][1] for path, object_id in entries} == expected
 
     def test_files_at_rejects_non_utf8(self):
         path = Path("chitty/tasks/TASK-1.md")
         (self.root / path).parent.mkdir(parents=True, exist_ok=True)
         (self.root / path).write_bytes(b"\xff")
         self.commit("invalid utf8")
-        with self.assertRaisesRegex(ChittyError, str(path)):
+        with pytest.raises(ChittyError, match=str(path)):
             entries = git.tree_entries(self.root, "main", [Path("chitty/tasks")])
             git.read_blobs(self.root, [(object_id, path) for path, object_id in entries])
 
@@ -356,14 +354,14 @@ class TestBranchTipFiles(RepoTestCase):
         self.git("checkout", "-b", "ref")
         (self.root / path).write_text("changed")
         self.commit("change")
-        self.assertTrue(git.changed_since_split_point(self.root, "ref", "main", [path]))
-        self.assertFalse(git.changed_since_split_point(self.root, "main", "ref", [path]))
-        self.assertFalse(git.changed_since_split_point(self.root, "invalid", "invalid", []))
+        assert git.changed_since_split_point(self.root, "ref", "main", [path])
+        assert not git.changed_since_split_point(self.root, "main", "ref", [path])
+        assert not git.changed_since_split_point(self.root, "invalid", "invalid", [])
         self.git("checkout", "--orphan", "other")
         self.git("rm", "-rf", ".")
         (self.root / "other").write_text("other")
         self.commit("unrelated")
-        with self.assertRaisesRegex(ChittyError, "unrelated histories"):
+        with pytest.raises(ChittyError, match="unrelated histories"):
             git.changed_since_split_point(self.root, "other", "main", [path])
 
     def test_changed_since_split_literal_path_and_unrelated_history(self):
@@ -374,13 +372,13 @@ class TestBranchTipFiles(RepoTestCase):
         (self.root / path).write_text("against")
         self.commit("against change")
         self.git("checkout", "-b", "ref", "main")
-        self.assertFalse(git.changed_since_split(self.root, "ref", "against", [path]))
+        assert not git.changed_since_split(self.root, "ref", "against", [path])
         (self.root / path).write_text("ref")
         self.commit("ref change")
-        self.assertTrue(git.changed_since_split(self.root, "ref", "against", [path]))
+        assert git.changed_since_split(self.root, "ref", "against", [path])
         self.git("checkout", "--orphan", "other")
         self.git("rm", "-rf", ".")
         (self.root / "other").write_text("other")
         self.commit("unrelated")
-        with self.assertRaisesRegex(ChittyError, "unrelated histories"):
+        with pytest.raises(ChittyError, match="unrelated histories"):
             git.changed_since_split(self.root, "other", "main", [path])

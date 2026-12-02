@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -27,14 +28,14 @@ class TestRunLoop(CliTestCase):
             patch("chitty.run.shutil.get_terminal_size", return_value=os.terminal_size((80, 24))),
             redirect_stderr(output),
         ):
-            self.assertEqual(run_loop(()), 2)
-        self.assertEqual(run.call_count, 2)
+            assert run_loop(()) == 2
+        assert run.call_count == 2
         lines = output.getvalue().splitlines()
-        self.assertEqual(len(lines), 4, lines)
-        self.assertRegex(lines[0], r"^━━━━ chitty run · \d{2}:\d{2}:\d{2} ━+$")
-        self.assertRegex(lines[1], r"^━━━━ finished · next run at \d{2}:\d{2}:\d{2} ━+$")
-        self.assertRegex(lines[2], r"^━━━━ chitty run · \d{2}:\d{2}:\d{2} ━+$")
-        self.assertRegex(lines[3], r"^━━━━ stopped · exit 2 ━+$")
+        assert len(lines) == 4, lines
+        assert re.search(r"^━━━━ chitty run · \d{2}:\d{2}:\d{2} ━+$", lines[0])
+        assert re.search(r"^━━━━ finished · next run at \d{2}:\d{2}:\d{2} ━+$", lines[1])
+        assert re.search(r"^━━━━ chitty run · \d{2}:\d{2}:\d{2} ━+$", lines[2])
+        assert re.search(r"^━━━━ stopped · exit 2 ━+$", lines[3])
 
     def test_loop_marks_idle_queue_and_schedules_from_attempt_end(self):
         output = io.StringIO()
@@ -59,9 +60,9 @@ class TestRunLoop(CliTestCase):
                 attempt_end,
             ]
             clock.side_effect = datetime
-            self.assertEqual(run_loop(()), 2)
+            assert run_loop(()) == 2
         next_run = attempt_end + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)
-        self.assertIn(f"no ticket · next run at {next_run:%H:%M:%S}", output.getvalue())
+        assert f"no ticket · next run at {next_run:%H:%M:%S}" in output.getvalue()
         sleep.assert_called_once_with(RUN_LOOP_PAUSE_SECONDS)
 
     def git(self, *args: str) -> None:
@@ -81,8 +82,8 @@ class TestRunLoop(CliTestCase):
 
     def test_help_explains_loop(self):
         help_text = self.run_cli("run", "--help").output
-        self.assertIn("--loop", help_text)
-        self.assertIn("60 seconds", help_text)
+        assert "--loop" in help_text
+        assert "60 seconds" in help_text
 
     def test_loop_runs_agent_then_waits_for_idle_work(self):
         self.setup_run()
@@ -113,29 +114,21 @@ class TestRunLoop(CliTestCase):
                 "gpt-6-luna",
                 exit_code=130,
             )
-        self.assertEqual(result.exit_code, 130)
+        assert result.exit_code == 130
         task = Repo.open(self.root).find(Repo.open(self.root).resolve("TASK-1"))
-        self.assertEqual(task.task.frontmatter.status, "review")
-        self.assertEqual(sleep.call_count, 2)
-        self.assertIn(
-            "'--model', 'gpt-6-luna'", (self.root / ".worktrees/task-1/agent-args").read_text()
-        )
+        assert task.task.frontmatter.status == "review"
+        assert sleep.call_count == 2
+        assert "'--model', 'gpt-6-luna'" in (self.root / ".worktrees/task-1/agent-args").read_text()
 
     def test_loop_rejects_ticket_and_stops_on_errors(self):
-        self.assertIn(
-            "--loop cannot be used with --ticket",
-            self.run_cli(
-                "run",
-                "--loop",
-                "--ticket",
-                "TASK-1",
-                exit_code=2,
-            ).output,
+        assert (
+            "--loop cannot be used with --ticket"
+            in self.run_cli("run", "--loop", "--ticket", "TASK-1", exit_code=2).output
         )
         self.setup_run()
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
         with patch("chitty.run.time.sleep") as sleep:
             result = self.run_cli("run", "--loop", exit_code=1)
-        self.assertEqual(result.exit_code, 1)
+        assert result.exit_code == 1
         sleep.assert_not_called()

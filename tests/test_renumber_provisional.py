@@ -1,11 +1,13 @@
 import json
 import os
+import re
 import subprocess
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
+import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
@@ -76,10 +78,10 @@ class TestRenumberOutsideGit(RepoTestCase):
 
     def test_without_autocommit(self):
         changes = Repo.open(self.root).renumber_provisional().changes
-        self.assertEqual([str(change.task.id) for change in changes], ["TASK-1"])
-        self.assertTrue((self.old.parent / "TASK-1--alpha.md").is_file())
-        self.assertFalse(self.old.exists())
-        self.assertFalse((self.root / ".git").exists())
+        assert [str(change.task.id) for change in changes] == ["TASK-1"]
+        assert (self.old.parent / "TASK-1--alpha.md").is_file()
+        assert not self.old.exists()
+        assert not (self.root / ".git").exists()
 
     def test_autocommit_requires_git_without_changes(self):
         config = self.root / "chitty.toml"
@@ -87,15 +89,14 @@ class TestRenumberOutsideGit(RepoTestCase):
         before = {
             p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()
         }
-        with self.assertRaises(ChittyError) as caught:
+        with pytest.raises(ChittyError) as caught:
             Repo.open(self.root).renumber_provisional()
-        self.assertIn("requires", str(caught.exception))
-        self.assertIn("to be in a Git work tree", str(caught.exception))
-        self.assertEqual(
-            before,
-            {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()},
-        )
-        self.assertFalse((self.root / ".git").exists())
+        assert "requires" in str(caught.value)
+        assert "to be in a Git work tree" in str(caught.value)
+        assert before == {
+            p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()
+        }
+        assert not (self.root / ".git").exists()
 
 
 class TestPrepareRenumbering(RepoTestCase):
@@ -131,37 +132,35 @@ class TestPrepareRenumbering(RepoTestCase):
         before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
         repo = Repo.open(self.root)
         mapping, writable, _, _ = repo._plan_provisional_renumbering(None)
-        self.assertEqual(
-            {str(k): str(v) for k, v in mapping.items()},
-            {"TASK-AAAAAA": "TASK-5", "TASK-BAAAAA": "TASK-6"},
-        )
+        assert {str(k): str(v) for k, v in mapping.items()} == {
+            "TASK-AAAAAA": "TASK-5",
+            "TASK-BAAAAA": "TASK-6",
+        }
         with mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}):
             result = repo._prepare_renumbering(mapping, writable)
-        self.assertEqual(len(result), 3)
+        assert len(result) == 3
         entries = {str(old.id): (old, task, path) for old, task, path in result}
-        self.assertEqual(set(entries), {"TASK-AAAAAA", "TASK-BAAAAA", "TASK-3"})
+        assert set(entries) == {"TASK-AAAAAA", "TASK-BAAAAA", "TASK-3"}
         for old_id, expected in [
             ("TASK-AAAAAA", "tasks/archive/TASK-5--alpha.md"),
             ("TASK-BAAAAA", "tasks/TASK-6--beta.md"),
             ("TASK-3", "tasks/TASK-3--after-task-5.md"),
         ]:
             old, task, path = entries[old_id]
-            self.assertEqual(path, self.root / "chitty" / expected)
+            assert path == self.root / "chitty" / expected
             if old_id != "TASK-3":
-                self.assertIsNone(task.frontmatter.provisional)
-                self.assertEqual(task.frontmatter.moved_from, old_id)
+                assert task.frontmatter.provisional is None
+                assert task.frontmatter.moved_from == old_id
                 history = task.section("History") or ""
-                self.assertTrue(
-                    history.rstrip().splitlines()[-1].endswith(f"renumbered from {old_id}")
-                )
-        self.assertEqual(entries["TASK-BAAAAA"][1].frontmatter.depends_on, ["TASK-5"])
+                assert history.rstrip().splitlines()[-1].endswith(f"renumbered from {old_id}")
+        assert entries["TASK-BAAAAA"][1].frontmatter.depends_on == ["TASK-5"]
         old, task, _ = entries["TASK-3"]
-        self.assertEqual(task.frontmatter.depends_on, ["TASK-6"])
-        self.assertIn("TASK-5 TASK-6 TASK-4", task.section("Description") or "")
-        self.assertEqual(task.section("History"), old.task.section("History"))
-        self.assertEqual(
-            before, {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-        )
+        assert task.frontmatter.depends_on == ["TASK-6"]
+        assert "TASK-5 TASK-6 TASK-4" in (task.section("Description") or "")
+        assert task.section("History") == old.task.section("History")
+        assert before == {
+            p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()
+        }
 
     def test_failed_commit_restores_transaction(self):
         self.fixture()
@@ -184,10 +183,10 @@ class TestPrepareRenumbering(RepoTestCase):
         before = snapshot()
         with (
             mock.patch.dict(os.environ, {"CHITTY_ACTOR": "tester"}),
-            self.assertRaisesRegex(ChittyError, "autocommit failed"),
+            pytest.raises(ChittyError, match="autocommit failed"),
         ):
             Repo.open(self.root).renumber_provisional()
-        self.assertEqual(snapshot(), before)
+        assert snapshot() == before
 
     def test_transaction(self):
         self.fixture()
@@ -206,23 +205,23 @@ class TestPrepareRenumbering(RepoTestCase):
             prepared = repo._prepare_renumbering(mapping, writable)
             count = int(self.git("rev-list", "--count", "HEAD"))
             changes = repo.renumber_provisional().changes
-        self.assertEqual({str(c.task.id) for c in changes}, {"TASK-5", "TASK-6"})
-        self.assertEqual(int(self.git("rev-list", "--count", "HEAD")), count + 1)
+        assert {str(c.task.id) for c in changes} == {"TASK-5", "TASK-6"}
+        assert int(self.git("rev-list", "--count", "HEAD")) == count + 1
         message = self.git("show", "-s", "--format=%B", "HEAD")
         for task_id in ("TASK-3", "TASK-5", "TASK-6"):
-            self.assertIn(f"Task: {task_id}", message)
+            assert f"Task: {task_id}" in message
         names = self.git("show", "--name-status", "--format=", "--no-renames", "HEAD")
         for old, task, path in prepared:
-            self.assertFalse(old.path.exists())
-            self.assertEqual(path.read_text(), task.render())
-            self.assertIn(f"D\t{old.path.relative_to(self.root)}", names)
-            self.assertIn(f"A\t{path.relative_to(self.root)}", names)
-        self.assertEqual(human.read_bytes(), human_before)
+            assert not old.path.exists()
+            assert path.read_text() == task.render()
+            assert f"D\t{old.path.relative_to(self.root)}" in names
+            assert f"A\t{path.relative_to(self.root)}" in names
+        assert human.read_bytes() == human_before
         head = self.git("rev-parse", "HEAD")
         before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*") if p.is_file()}
-        self.assertEqual(repo.renumber_provisional().changes, ())
-        self.assertEqual(self.git("rev-parse", "HEAD"), head)
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        assert repo.renumber_provisional().changes == ()
+        assert self.git("rev-parse", "HEAD") == head
+        assert before == {p: p.read_bytes() for p in before}
 
 
 class TestCliProvisionalRenumbering(CliTestCase):
@@ -254,8 +253,8 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.git("add", ".")
         self.git("commit", "-m", "Mention next number")
         result = self.run_cli("renumber")
-        self.assertIn("TASK-3", result.stdout)
-        self.assertIn("passed over TASK-2: mentioned in TASK-1", result.stderr)
+        assert "TASK-3" in result.stdout
+        assert "passed over TASK-2: mentioned in TASK-1" in result.stderr
 
     def test_path_reports_new_owner_without_duplicates(self):
         build_provisional_repo(self.root, 1)
@@ -264,7 +263,7 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.git("add", ".")
         self.git("commit", "-m", "Mention next number")
         result = self.run_cli("renumber", str(path))
-        self.assertIn("passed over TASK-2: mentioned in TASK-3", result.stderr)
+        assert "passed over TASK-2: mentioned in TASK-3" in result.stderr
 
     @settings(max_examples=examples(15), deadline=None)
     @example(statuses=["todo", "done"])
@@ -274,7 +273,7 @@ class TestCliProvisionalRenumbering(CliTestCase):
         previous = Path.cwd()
         try:
             os.chdir(root)
-            self.assertEqual(RENUMBERABLE_STATUSES, STATUSES[:6])
+            assert RENUMBERABLE_STATUSES == STATUSES[:6]
             build_provisional_repo(root, len(statuses))
             paths = sorted((root / "chitty/tasks").glob("TASK-*--p*.md"))
             ids = [path.name.split("--")[0] for path in paths]
@@ -295,15 +294,15 @@ class TestCliProvisionalRenumbering(CliTestCase):
                 for task_id, status in zip(ids, statuses, strict=True)
                 if status in RENUMBERABLE_STATUSES
             }
-            self.assertEqual(set(mapping), expected)
-            self.assertNotIn("not renumbered", result.stderr)
+            assert set(mapping) == expected
+            assert "not renumbered" not in result.stderr
             for path, status in zip(paths, statuses, strict=True):
                 if status not in RENUMBERABLE_STATUSES:
                     text = before[path]
                     for old, new in mapping.items():
                         text = text.replace(old, new)
-                    self.assertEqual(path.read_text(), text)
-                    self.assertIn("provisional: true", text)
+                    assert path.read_text() == text
+                    assert "provisional: true" in text
         finally:
             os.chdir(previous)
 
@@ -316,10 +315,10 @@ class TestCliProvisionalRenumbering(CliTestCase):
         before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
         head = self.git("rev-parse", "HEAD")
         result = self.run_cli("renumber", str(path), exit_code=1)
-        self.assertIn(f"cannot renumber {path.name.split('--')[0]}: status done", result.stderr)
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
-        self.assertEqual(self.git("rev-parse", "HEAD"), head)
-        self.assertEqual(self.git("status", "--porcelain"), "")
+        assert f"cannot renumber {path.name.split('--')[0]}: status done" in result.stderr
+        assert before == {p: p.read_bytes() for p in before}
+        assert self.git("rev-parse", "HEAD") == head
+        assert self.git("status", "--porcelain") == ""
 
     def test_unconfigured_link_skips_provisional(self):
         self.git("init", "-b", "main")
@@ -345,17 +344,15 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.git("add", ".")
         self.git("commit", "-m", "fixture")
         repo = Repo.open(self.root)
-        with self.assertRaisesRegex(
-            ChittyError, "cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
+        with pytest.raises(
+            ChittyError, match="cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
         ):
             repo._plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))
         result = self.run_cli("renumber")
-        self.assertEqual(len(result.stdout.splitlines()), 1)
-        self.assertIn("renumbered TASK-AAAAAA -> TASK-1 ", result.stdout)
-        self.assertIn(
-            "not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on", result.stderr
-        )
-        self.assertIn("provisional: true", blocked.read_text())
+        assert len(result.stdout.splitlines()) == 1
+        assert "renumbered TASK-AAAAAA -> TASK-1 " in result.stdout
+        assert "not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on" in result.stderr
+        assert "provisional: true" in blocked.read_text()
 
     @settings(max_examples=examples(5), deadline=None)
     @given(provisional=st.integers(min_value=0, max_value=3))
@@ -367,16 +364,16 @@ class TestCliProvisionalRenumbering(CliTestCase):
             build_provisional_repo(root, provisional)
             first = self.run_cli("renumber")
             lines = first.stdout.splitlines()
-            self.assertEqual(len(lines), provisional)
-            self.assertTrue(all(line.startswith("renumbered ") for line in lines))
+            assert len(lines) == provisional
+            assert all(line.startswith("renumbered ") for line in lines)
             head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True)
             before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
             second = self.run_cli("renumber")
-            self.assertEqual(second.stderr.strip(), "nothing to renumber")
-            self.assertEqual(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True), head)
-            self.assertEqual(
-                before, {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
-            )
+            assert second.stderr.strip() == "nothing to renumber"
+            assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True) == head
+            assert before == {
+                p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()
+            }
         finally:
             os.chdir(previous)
 
@@ -389,12 +386,12 @@ class TestCliProvisionalRenumbering(CliTestCase):
         try:
             os.chdir(root)
             branch_ids, before = build_split_repo(root, main_count, branch_count, linked)
-            self.assertEqual(len(branch_ids), branch_count)
+            assert len(branch_ids) == branch_count
             result = self.run_cli("renumber")
             lines = result.stdout.splitlines()
-            self.assertEqual(len(lines), branch_count)
-            self.assertEqual({line.split()[1] for line in lines}, branch_ids)
-            self.assertEqual(before, {p: p.read_bytes() for p in before})
+            assert len(lines) == branch_count
+            assert {line.split()[1] for line in lines} == branch_ids
+            assert before == {p: p.read_bytes() for p in before}
         finally:
             os.chdir(previous)
 
@@ -405,7 +402,7 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.git("add", str(numbered))
         self.git("commit", "-m", "Mention unused numbers")
         result = self.run_cli("renumber", "--json")
-        self.assertEqual([item["id"] for item in json.loads(result.stdout)], ["TASK-3"])
+        assert [item["id"] for item in json.loads(result.stdout)] == ["TASK-3"]
 
     def test_branch_containing_main_renumbers_and_commits(self):
         self.fixture()
@@ -413,38 +410,38 @@ class TestCliProvisionalRenumbering(CliTestCase):
         self.run_cli("add", "Fresh", "-d", "Fixture.")
         before = self.git("rev-parse", "HEAD")
         result = self.run_cli("renumber")
-        self.assertEqual(len(result.stdout.splitlines()), 1)
-        self.assertNotEqual(before, self.git("rev-parse", "HEAD"))
-        self.assertIn("chitty: renumber", self.git("log", "-1", "--format=%s"))
-        self.assertEqual(self.git("branch", "--show-current").strip(), "fresh")
+        assert len(result.stdout.splitlines()) == 1
+        assert before != self.git("rev-parse", "HEAD")
+        assert "chitty: renumber" in self.git("log", "-1", "--format=%s")
+        assert self.git("branch", "--show-current").strip() == "fresh"
 
     def test_main(self):
         self.fixture()
         old = sorted(p.name.split("--")[0] for p in (self.root / "chitty/tasks").glob("TASK-*.md"))
         result = self.run_cli("renumber")
         lines = result.stdout.splitlines()
-        self.assertEqual(len(lines), 2)
+        assert len(lines) == 2
         for i, old_id in enumerate(old, 1):
-            self.assertRegex(
-                lines[i - 1], rf"^renumbered {old_id} -> TASK-{i} /.*TASK-{i}--.*\.md$"
+            assert re.search(
+                rf"^renumbered {old_id} -> TASK-{i} /.*TASK-{i}--.*\.md$", lines[i - 1]
             )
-        self.assertEqual(self.run_cli("renumber").stderr.strip(), "nothing to renumber")
+        assert self.run_cli("renumber").stderr.strip() == "nothing to renumber"
 
     def test_json(self):
         self.fixture()
         old = sorted(p.name.split("--")[0] for p in (self.root / "chitty/tasks").glob("TASK-*.md"))
         result = self.run_cli("renumber", "--json")
         items = json.loads(result.stdout)
-        self.assertEqual(len(items), 2)
-        self.assertEqual([item["id"] for item in items], ["TASK-1", "TASK-2"])
-        self.assertEqual([item["moved_from"] for item in items], old)
+        assert len(items) == 2
+        assert [item["id"] for item in items] == ["TASK-1", "TASK-2"]
+        assert [item["moved_from"] for item in items] == old
         result = self.run_cli("renumber", "--json")
-        self.assertEqual(json.loads(result.stdout), [])
-        self.assertEqual(result.stderr.strip(), "nothing to renumber")
+        assert json.loads(result.stdout) == []
+        assert result.stderr.strip() == "nothing to renumber"
         self.git("switch", "feature")
         result = self.run_cli("renumber", "--json")
-        self.assertEqual(json.loads(result.stdout), [])
-        self.assertEqual(result.stderr.strip(), "rebase onto main first; nothing changed")
+        assert json.loads(result.stdout) == []
+        assert result.stderr.strip() == "rebase onto main first; nothing changed"
 
     def test_outside_git(self):
         for ident, title in [("AAAAAA", "Alpha"), ("BAAAAA", "Beta")]:
@@ -455,8 +452,8 @@ class TestCliProvisionalRenumbering(CliTestCase):
                 "provisional: true\n---\n\n## Description\n\nFixture.\n"
             )
         result = self.run_cli("renumber")
-        self.assertEqual(len(result.stdout.splitlines()), 2)
-        self.assertTrue(all(line.startswith("renumbered ") for line in result.stdout.splitlines()))
+        assert len(result.stdout.splitlines()) == 2
+        assert all(line.startswith("renumbered ") for line in result.stdout.splitlines())
 
     def test_outside_git_after_prefix_change(self):
         for _ in range(3):
@@ -469,9 +466,9 @@ class TestCliProvisionalRenumbering(CliTestCase):
             "provisional: true\n---\n\n## Description\n\nFixture.\n"
         )
         result = self.run_cli("renumber")
-        self.assertIn("TK-AAAAAA -> TK-1 ", result.stdout)
-        self.assertTrue((provisional.parent / "TK-1--alpha.md").is_file())
-        self.assertFalse((self.root / ".git").exists())
+        assert "TK-AAAAAA -> TK-1 " in result.stdout
+        assert (provisional.parent / "TK-1--alpha.md").is_file()
+        assert not (self.root / ".git").exists()
 
     def test_off_main(self):
         self.fixture()
@@ -483,13 +480,11 @@ class TestCliProvisionalRenumbering(CliTestCase):
             before = {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
             status = self.git("status", "--porcelain")
             result = self.run_cli("renumber")
-            self.assertEqual(result.stderr.strip(), "rebase onto main first; nothing changed")
-            self.assertEqual(
-                before, {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
-            )
-            self.assertEqual(status, self.git("status", "--porcelain"))
+            assert result.stderr.strip() == "rebase onto main first; nothing changed"
+            assert before == {p: p.read_bytes() for p in (self.root / "chitty").rglob("*.md")}
+            assert status == self.git("status", "--porcelain")
 
     def test_invalid_config(self):
         self.fixture()
         (self.root / "chitty.toml").write_text("bad = [\n")
-        self.assertIn("invalid TOML", self.run_cli("renumber", exit_code=1).stderr)
+        assert "invalid TOML" in self.run_cli("renumber", exit_code=1).stderr
