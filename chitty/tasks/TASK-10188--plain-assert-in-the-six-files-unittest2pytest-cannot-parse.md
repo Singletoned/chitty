@@ -29,6 +29,10 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1`; every 
 
 Record the collection baseline (1593 tests), convert the six files using automated Ruff fixes where possible and manual edits for the remainder, enable PT009 and PT027, then format, verify collection and run make check.
 
+## Summary
+
+Converted the six remaining test files to plain assertions and pytest raises, and enabled Ruff PT009 and PT027. Collection remained at 1593 tests; make check passed (1593 tests and 873 subtests).
+
 ## History
 
 - 2026-12-02T11:53:39Z plan-loop → planning
@@ -42,3 +46,4 @@ Record the collection baseline (1593 tests), convert the six files using automat
 - 2026-12-02T14:23:41Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T16:13:39Z brisk-hazel-adder todo → doing
 - 2026-12-02T16:16:18Z brisk-hazel-adder: wrote the plan
+- 2026-12-02T16:19:20Z brisk-hazel-adder: changed summary
