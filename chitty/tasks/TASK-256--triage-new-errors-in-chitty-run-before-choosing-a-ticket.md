@@ -1,6 +1,6 @@
 ---
 title: Triage new errors in `chitty run` before choosing a ticket
-status: doing
+status: review
 labels:
   - plan-next
   - epic:TASK-10153
@@ -75,3 +75,4 @@ Added nonblocking error triage before landing and ticket selection, with shared 
 - 2026-12-02T12:04:54Z upbeat-coral-vole todo → doing
 - 2026-12-02T12:07:19Z upbeat-coral-vole: wrote the plan
 - 2026-12-02T12:12:08Z upbeat-coral-vole: changed notes, summary
+- 2026-12-02T12:14:18Z upbeat-coral-vole doing → review
