@@ -9,7 +9,7 @@
 - The block is a short pointer: Markdown and shell quoting rules, landing,
   review-note format, and which `chitty guide <role>` to run. The full rules
   are the role files, printed by
-  `chitty guide work|review|repair|plan|cold-read|rebase`.
+  `chitty guide work|review|repair|plan|cold-read|rebase|triage`.
   `chitty guide setup` is the checklist for configuring `chitty run`.
   Under `workflow = "tickets"`, `plan` and `cold-read` guides work, but
   runner-only roles refuse and the block leaves out the role list.
