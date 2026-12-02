@@ -21,6 +21,9 @@ install:
 
 check:
 \tsh "$(CHECK_SCRIPT)"
+
+test:
+\ttrue
 """
 
 WATCH = """\

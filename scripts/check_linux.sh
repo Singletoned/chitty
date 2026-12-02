@@ -19,5 +19,5 @@ git archive --format=tar HEAD | docker run --rm -i -e CI=true \
         git -c user.name=check -c user.email=check@example.invalid \
             commit -qm snapshot
         make install
-        make check
+        make check test
     '

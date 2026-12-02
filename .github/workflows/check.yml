@@ -35,4 +35,4 @@ jobs:
         run: make install
 
       - name: Check project
-        run: make check
+        run: make check test

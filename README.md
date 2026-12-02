@@ -343,7 +343,8 @@ non-task files or folders when accepted.
 
 ```sh
 make install    # uv sync --all-extras; npm ci (pinned prettier)
-make check      # ruff, pyright, pytest (functions with fixtures)
+make check      # ruff, pyright
+make test       # pytest (functions with fixtures)
 make mutate     # overnight mutation report for main in tmp/mutate/
 make format
 ```
