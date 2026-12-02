@@ -1,6 +1,6 @@
 ---
 title: Cold-reader fails in plan worktrees without a .venv
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ Plan-loop worktrees (e.g. .worktrees/plan-loop-task-627) have no .venv, so a col
 
 Suggestion origin: chitty
 
+## Summary
+
+Junk: duplicate of TASK-10239 (cold-reader agent assumes `.venv` in plan worktrees).
+
 ## History
 
 - 2026-12-02T15:48:30Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:30Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:07Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:50:07Z kind-ebony-gannet backlog → dropped

@@ -1,6 +1,6 @@
 ---
 title: Run cold readers in a throwaway checkout so a probe cannot dirty real work
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ On 2026-11-28 a Haiku cold reader checking whether `chitty init` commits without
 
 Suggestion origin: chitty
 
+## Summary
+
+Junk: duplicate of TASK-561 (Stop cold readers writing to the checkout they read).
+
 ## History
 
 - 2026-12-02T15:48:29Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:30Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:05Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:50:05Z kind-ebony-gannet backlog → dropped

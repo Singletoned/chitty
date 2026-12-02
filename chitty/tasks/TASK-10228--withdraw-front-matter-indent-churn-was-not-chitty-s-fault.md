@@ -1,6 +1,6 @@
 ---
 title: "Withdraw: front matter indent churn was not chitty's fault"
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ Withdraws the suggestion 'Task front matter list indent disagrees with taidy, ca
 
 Suggestion origin: circuitry
 
+## Summary
+
+Junk: a withdrawal notice for TASK-10220, not work.
+
 ## History
 
 - 2026-12-02T15:48:23Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:24Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:49:40Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:49:40Z kind-ebony-gannet backlog → dropped

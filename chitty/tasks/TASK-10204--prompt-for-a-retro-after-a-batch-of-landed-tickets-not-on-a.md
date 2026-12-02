@@ -1,6 +1,8 @@
 ---
 title: Prompt for a retro after a batch of landed tickets, not on a timer
 status: backlog
+labels:
+  - epic:TASK-10151
 created: 2026-12-02
 ---
 
@@ -25,3 +27,4 @@ Suggestion origin: circuitry
 
 - 2026-12-02T15:48:11Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:12Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:51:19Z kind-ebony-gannet: changed labels

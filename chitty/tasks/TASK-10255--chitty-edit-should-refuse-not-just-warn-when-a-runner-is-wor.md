@@ -1,6 +1,8 @@
 ---
 title: "`chitty edit` should refuse, not just warn, when a runner is working the ticket"
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -20,3 +22,4 @@ Suggestion origin: circuitry
 
 - 2026-12-02T15:48:37Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:37Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:51:08Z kind-ebony-gannet: changed labels

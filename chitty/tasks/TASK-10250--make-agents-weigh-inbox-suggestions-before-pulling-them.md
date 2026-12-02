@@ -1,6 +1,8 @@
 ---
 title: Make agents weigh inbox suggestions before pulling them
 status: backlog
+labels:
+  - epic:TASK-635
 created: 2026-12-02
 ---
 
@@ -26,3 +28,4 @@ Suggestion origin: echonomicon
 
 - 2026-12-02T15:48:34Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:34Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:51:22Z kind-ebony-gannet: changed labels

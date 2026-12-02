@@ -1,6 +1,6 @@
 ---
 title: Clear the human owner when a blocked ticket returns to review
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ When a reviewer blocks a ticket, Chitty sets owner: human. Moving it back with '
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Junk: already fixed. Moving `blocked` to review, todo or doing clears an owner of `human` (`UNBLOCK_CLEAR_OWNER_STATUSES` in `src/chitty/store.py`).
+
 ## History
 
 - 2026-12-02T15:48:22Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:23Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:01Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:50:01Z kind-ebony-gannet backlog → dropped

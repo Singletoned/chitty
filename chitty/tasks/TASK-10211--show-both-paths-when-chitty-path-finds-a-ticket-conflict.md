@@ -1,6 +1,8 @@
 ---
 title: Show both paths when chitty path finds a ticket conflict
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: echonomicon
 
 - 2026-12-02T15:48:15Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:15Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:20Z kind-ebony-gannet: changed labels

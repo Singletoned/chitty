@@ -1,6 +1,8 @@
 ---
 title: Cold-read count includes status moves without a read
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:16Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:17Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:27Z kind-ebony-gannet: changed labels

@@ -1,6 +1,8 @@
 ---
 title: Let `chitty guide setup` run before `workflow = "runner"` is set
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -20,3 +22,4 @@ Suggestion origin: tiro
 
 - 2026-12-02T15:48:37Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:37Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:51:12Z kind-ebony-gannet: changed labels

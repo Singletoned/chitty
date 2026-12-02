@@ -1,6 +1,8 @@
 ---
 title: "`chitty land` fails first time when `main` moved"
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:38Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:39Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:51:15Z kind-ebony-gannet: changed labels
