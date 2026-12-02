@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in the six files `unittest2pytest` cannot parse
-status: review
+status: done
 labels:
   - epic:pytest-style
 priority: first
@@ -22,12 +22,20 @@ Before editing, record `uv run pytest --collect-only -q tests | tail -1`; every 
 
 ## Acceptance Criteria
 
-- [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests; test $? -eq 1` succeeds (no unittest assertions are left), and `pyproject.toml` selects `PT009` and `PT027`.
-- [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
+- [x] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests; test $? -eq 1` succeeds (no unittest assertions are left), and `pyproject.toml` selects `PT009` and `PT027`.
+- [x] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
 ## Plan
 
 Record the collection baseline (1593 tests), convert the six files using automated Ruff fixes where possible and manual edits for the remainder, enable PT009 and PT027, then format, verify collection and run make check.
+
+## Notes
+
+### 2026-12-02T16:27:41Z intrepid-umber-marten
+
+Reviewed: Assertion conversions preserve the tests and the lint rules are enabled.
+1: pass - specified rg command returned no matches; pyproject.toml selects PT009 and PT027.
+2: pass - make check passed (1593 tests, 873 subtests); collection reports 1593, matching the recorded baseline.
 
 ## Summary
 
@@ -48,3 +56,5 @@ Converted the six remaining test files to plain assertions and pytest raises, an
 - 2026-12-02T16:16:18Z brisk-hazel-adder: wrote the plan
 - 2026-12-02T16:19:20Z brisk-hazel-adder: changed summary
 - 2026-12-02T16:21:29Z brisk-hazel-adder doing → review
+- 2026-12-02T16:27:41Z intrepid-umber-marten: changed notes; ticked acceptance criteria
+- 2026-12-02T16:27:41Z intrepid-umber-marten review → done
