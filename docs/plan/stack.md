@@ -6,10 +6,10 @@
   `mcp`.
 - Frontmatter is split on `---` by our own code. YAML loads every scalar as a
   string.
-- Dev: `ruff`, `pyright` (strict for `src/`, standard for tests), `unittest.TestCase` classes run by `pytest`
+- Dev: `ruff`, `pyright` (strict for `src/`, standard for tests), pytest functions using fixtures
   (real files in temp dirs, CLI through `click.testing.CliRunner`, no
   filesystem mocking), pinned `prettier` and `mdformat` for the round-trip
-  tests.
+  tests. Tests using the inbox take the `repo` or `cli` fixture.
 - `Makefile` with mate conventions: `make check` (ruff, pyright, tests),
   `make format`.
 - Developing Chitty: the global `chitty` comes from PyPI; each checkout has its

@@ -1,7 +1,7 @@
 import faulthandler
 import os
 
-from hypothesis import settings
+from hypothesis import HealthCheck, settings
 
 CHECK_EXAMPLE_DIVISOR = 5
 THOROUGH_EXAMPLE_FACTOR = 5
@@ -30,6 +30,8 @@ settings.register_profile(
     deadline=None,
     derandomize=True,
     max_examples=example_count("check", 100),
+    # Examples in one test share the fixture's repository, as with setUp.
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
 )
 settings.register_profile(
     "thorough",
@@ -37,6 +39,8 @@ settings.register_profile(
     deadline=None,
     derandomize=False,
     max_examples=example_count("thorough", 100),
+    # Examples in one test share the fixture's repository, as with setUp.
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
 )
 settings.load_profile(os.environ.get("TEST_TIER", "check"))
 
