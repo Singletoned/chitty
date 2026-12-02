@@ -1,6 +1,6 @@
 ---
 title: Make suggest --create work with a path
-status: todo
+status: doing
 labels:
   - epic:TASK-635
   - quick-win
@@ -50,3 +50,4 @@ Out of scope: `resolve_project` and `--withdraw` with a path, the MCP `suggest` 
 - 2026-12-01T22:57:55Z plan-loop planning → to-approve
 - 2026-12-01T22:59:27Z human: changed owner
 - 2026-12-01T22:59:27Z human to-approve → todo
+- 2026-12-02T01:18:25Z witty-pearl-marten todo → doing
