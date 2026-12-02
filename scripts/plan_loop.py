@@ -389,11 +389,14 @@ def serve():
                 if result.returncode:
                     self.reply(409, html.escape(result.stderr or result.stdout))
                     return
-                if json.loads(result.stdout)["status"] != "to-approve":
+                shown = json.loads(result.stdout)
+                if shown["status"] != "to-approve":
                     self.reply(409, "Ticket is not to-approve")
                     return
+                # Release the planner's claim, but keep `untestable` so no runner takes it.
+                owner = "untestable" if shown["owner"] == "untestable" else ""
                 result = self.chitty_command(
-                    "edit", task_id, "-s", "todo", "--owner", "", "--human"
+                    "edit", task_id, "-s", "todo", "--owner", owner, "--human"
                 )
             elif action == "drop":
                 result = self.chitty_command(
