@@ -62,7 +62,7 @@ Review failed (tests): The format property restricts names and statuses to short
 
 ## Summary
 
-Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor reporting, documentation and focused tests. Review is blocked: make check fails in the existing stamped-section property on trailing whitespace. Fix that independent defect on main, then rerun make check and move this ticket to review.
+Broadened the report property to unrestricted names and statuses; the property passes and fails against a raising stub. make check passes.
 
 ## History
 
@@ -89,3 +89,4 @@ Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor 
 - 2026-12-02T11:47:20Z zesty-zinc-adder: changed acceptance criteria, notes
 - 2026-12-02T11:47:20Z zesty-zinc-adder review → doing
 - 2026-12-02T11:50:46Z brisk-navy-zander: wrote the plan
+- 2026-12-02T11:53:26Z brisk-navy-zander: changed summary
