@@ -34,6 +34,10 @@ No property test of its own: the set and order come from `TASK-565`'s pure funct
 - [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_order_and_json`: of two chain ends, one at priority `low` holding up a `high` ticket comes before one at `medium` holding up two unset tickets; `chitty list --blockers --json` gives the same order with `holds_up` lists
 - [ ] New test `tests/test_list_blockers.py::TestListBlockers::test_blockers_option_respects_filters`: `chitty list --blockers -s planning` lists only `planning` chain ends, and their held-up sets still include `todo` dependents
 
+## Plan
+
+Build blocker rows in the store from facts for all active tickets, filter the selected tasks against chain ends, and sort by effective rank, held-up count and ID. Add a dedicated CLI rendering path and example tests for chains, ordering, filters and empty output.
+
 ## History
 
 - 2026-11-01 → backlog
@@ -64,3 +68,4 @@ No property test of its own: the set and order come from `TASK-565`'s pure funct
 - 2026-12-01T22:02:50Z human: changed owner
 - 2026-12-01T22:02:50Z human to-approve → todo
 - 2026-12-02T03:13:52Z zesty-violet-gannet todo → doing
+- 2026-12-02T03:16:17Z zesty-violet-gannet: wrote the plan
