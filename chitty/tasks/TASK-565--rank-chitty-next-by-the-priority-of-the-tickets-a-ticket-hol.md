@@ -41,6 +41,12 @@ Property tests with Hypothesis, in a new `tests/test_property_held_up.py`, over 
 
 Build reverse unfinished dependency reachability for all active facts, rank candidates by inherited priority and downstream count, and add property, CLI and Git trace regression tests. Verify the new CLI regression fails before the fix, then format and run checks.
 
+## Notes
+
+### 2026-12-02T01:37:17Z plucky-amber-raven
+
+Before the fix, the new CLI regression failed as expected: next selected TASK-2 rather than the low-priority blocker TASK-1.
+
 ## History
 
 - 2026-11-22T09:47:35Z friendly-jade-stoat → backlog
@@ -68,3 +74,4 @@ Build reverse unfinished dependency reachability for all active facts, rank cand
 - 2026-12-01T22:02:25Z human to-approve → todo
 - 2026-12-02T01:34:38Z plucky-amber-raven todo → doing
 - 2026-12-02T01:36:53Z plucky-amber-raven: wrote the plan
+- 2026-12-02T01:37:17Z plucky-amber-raven: changed notes
