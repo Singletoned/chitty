@@ -1,6 +1,6 @@
 ---
 title: Hand-started work has no command to create the ticket worktree
-status: backlog
+status: to-plan
 created: 2026-12-02
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: tiro
 
 - 2026-12-02T15:48:27Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:28Z kind-ebony-gannet: changed notes
+- 2026-12-02T17:14:06Z kind-ebony-gannet backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: Claiming a ticket another planner already finished gives no warning
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-02
@@ -21,3 +21,4 @@ Suggestion origin: chitty
 - 2026-12-02T15:48:24Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:25Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:31Z kind-ebony-gannet: changed labels
+- 2026-12-02T17:14:04Z kind-ebony-gannet backlog → to-plan
