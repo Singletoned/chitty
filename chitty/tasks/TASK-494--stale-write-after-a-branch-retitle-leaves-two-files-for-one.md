@@ -1,6 +1,6 @@
 ---
 title: Stale write after a branch retitle leaves two files for one ID
-status: review
+status: done
 labels:
   - epic:TASK-376
 created: 2026-11-21
@@ -24,9 +24,9 @@ No property test: the case needs a Git repository with a second branch, and the 
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_stale_write_after_branch_retitle_keeps_one_file` follows the three steps in the description with `TASK-6`: after `os.chdir(self.worktree)` (as `test_cli_write_warns_after_main_change` does), retitle it with `chitty edit` (branch `task-6`, committed by autocommit), then make the step-3 edit through `Repo.open(self.root)`. The edit succeeds, `self.root/chitty/tasks` then holds exactly one `TASK-6--*.md`, named after the new title, `git status --porcelain` in `self.root` is empty, and `chitty check` in `self.root` reports no `used by more than one file`. It fails before the fix with `TASK-6 is used by more than one file`.
-- [ ] New test `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_stale_title_edit_after_branch_retitle_keeps_one_file`: same setup, but the step-3 edit is `Edit(title="Third name", skip_current_version=True)`. It succeeds, `self.root/chitty/tasks` holds only `TASK-6--third-name.md`, and `git status --porcelain` in `self.root` is empty. It fails before the fix with `FileNotFoundError`.
-- [ ] Regression tests: `tests/test_own_worktree_writes.py`, `tests/test_leave_doing_clean.py` and `tests/test_review_trailers.py` pass.
+- [x] New test `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_stale_write_after_branch_retitle_keeps_one_file` follows the three steps in the description with `TASK-6`: after `os.chdir(self.worktree)` (as `test_cli_write_warns_after_main_change` does), retitle it with `chitty edit` (branch `task-6`, committed by autocommit), then make the step-3 edit through `Repo.open(self.root)`. The edit succeeds, `self.root/chitty/tasks` then holds exactly one `TASK-6--*.md`, named after the new title, `git status --porcelain` in `self.root` is empty, and `chitty check` in `self.root` reports no `used by more than one file`. It fails before the fix with `TASK-6 is used by more than one file`.
+- [x] New test `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_stale_title_edit_after_branch_retitle_keeps_one_file`: same setup, but the step-3 edit is `Edit(title="Third name", skip_current_version=True)`. It succeeds, `self.root/chitty/tasks` holds only `TASK-6--third-name.md`, and `git status --porcelain` in `self.root` is empty. It fails before the fix with `FileNotFoundError`.
+- [x] Regression tests: `tests/test_own_worktree_writes.py`, `tests/test_leave_doing_clean.py` and `tests/test_review_trailers.py` pass.
 
 ## Plan
 
@@ -45,6 +45,13 @@ Decided: a stale no-op after a retitle -> write the selected branch content as w
 ### 2026-12-02T15:07:17Z lively-ebony-eel
 
 Full check initially exposed a cached working-tree index during archive deletion; reconciliation now runs only for stale-allowed writes. The full check passes.
+
+### 2026-12-02T15:14:04Z upbeat-lilac-heron
+
+Reviewed: The stale-write fixes and their tests meet the criteria.
+1: pass - The new test passes in the regression run; at the merge base with the branch test applied, pytest fails with `TASK-6 is used by more than one file`.
+2: pass - The new test passes in the regression run; at the merge base with the branch test applied, pytest fails with `FileNotFoundError`.
+3: pass - `.venv/bin/pytest -q tests/test_own_worktree_writes.py tests/test_leave_doing_clean.py tests/test_review_trailers.py`: 20 passed, 12 subtests passed.
 
 ## Summary
 
@@ -74,3 +81,5 @@ Reconcile the checkout filename before stale-allowed saves, preserving selected 
 - 2026-12-02T15:02:34Z lively-ebony-eel: changed notes
 - 2026-12-02T15:07:17Z lively-ebony-eel: changed notes, summary
 - 2026-12-02T15:09:31Z lively-ebony-eel doing → review
+- 2026-12-02T15:14:04Z upbeat-lilac-heron: changed notes; ticked acceptance criteria
+- 2026-12-02T15:14:04Z upbeat-lilac-heron review → done
