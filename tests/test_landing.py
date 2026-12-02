@@ -57,6 +57,30 @@ class LandingTestCase(CliTestCase):
 
 
 class TestLanding(LandingTestCase):
+    def test_landing_squashes_bookkeeping_commits(self):
+        base = self.git("rev-parse", "main").strip()
+        task = next((self.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+        task.write_text(task.read_text().replace("Description.", "Updated description."))
+        self.git("add", str(task), cwd=self.worktree)
+        self.git("commit", "--quiet", "-m", "chitty: edit TASK-1", cwd=self.worktree)
+        work = self.worktree / "src/work.py"
+        work.parent.mkdir()
+        work.write_text("work = True\n")
+        self.git("add", str(work), cwd=self.worktree)
+        self.git("commit", "--quiet", "-m", "work", cwd=self.worktree)
+        task.write_text(task.read_text().replace("status: todo", "status: done"))
+        self.git("add", str(task), cwd=self.worktree)
+        self.git("commit", "--quiet", "-m", "chitty: edit TASK-1", cwd=self.worktree)
+        tree = self.git("rev-parse", "HEAD^{tree}", cwd=self.worktree).strip()
+
+        self.land()
+
+        assert self.git("log", "--reverse", "--format=%s", f"{base}..main").splitlines() == [
+            "work",
+            "chitty: land TASK-1",
+        ]
+        assert self.git("rev-parse", "main^{tree}").strip() == tree
+
     def test_landing_adds_trailers_and_preserves_commit_data(self):
         self.run_cli("init")
         self.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")

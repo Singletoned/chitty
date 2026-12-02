@@ -1523,6 +1523,10 @@ def _land_locked(
         raise ChittyError(
             f"cannot land {action.id}; the branch changes Chitty's managed block in AGENTS.md"
         )
+    ticket_directories = [
+        PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
+        for context in main_repo.contexts()
+    ]
     quick_attempts = 0
     for attempt in range(LANDING_ATTEMPTS):
         try:
@@ -1538,6 +1542,7 @@ def _land_locked(
                 f"cannot land {action.id}; rebasing onto `{main_branch}` conflicts in {listed}"
             )
         git.add_task_trailers(worktree, main_branch, branch, action.id)
+        git.squash_bookkeeping(worktree, main_branch, branch, action.id, ticket_directories)
         if changed := _changed_config(worktree, main_branch):
             raise ChittyError(
                 f"cannot land {action.id}; the merged branch changes `{changed}`; "
