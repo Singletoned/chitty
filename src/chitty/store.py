@@ -1416,6 +1416,11 @@ class Repo:
         if task.frontmatter.depends_on != stored.task.frontmatter.depends_on:
             self.check_dependencies(task.frontmatter.depends_on)
         path = stored.path
+        working = self._working_ticket_files(stored.id) if allow_stale else []
+        original = self.root / working[0][0] if working else path
+        if original != path:
+            git.move(self.root, original, path)
+            self._invalidate()
         if task.frontmatter.title != stored.task.frontmatter.title:
             target = path.with_name(ids.filename(stored.id, ids.slugify(task.frontmatter.title)))
             if target != path:
@@ -1425,10 +1430,10 @@ class Repo:
                 self._invalidate()
                 path = target
         updated = StoredTask(stored.id, stored.context, path, stored.archived, task)
-        if task.render() == stored.task.render():
+        if task.render() == stored.task.render() and original == path:
             return Change(updated, (), ())
         self._write(path, task.render())
-        paths = (stored.path, path) if path != stored.path else (path,)
+        paths = (original, path) if original != path else (path,)
         return Change(updated, paths, (updated,))
 
     def new_id(self, context: Context) -> tuple[TaskId, bool]:
