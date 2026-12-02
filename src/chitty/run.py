@@ -46,7 +46,7 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, NoNextTicket
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, IdError, TaskId
-from chitty.land import land
+from chitty.land import is_ticket_path, land
 from chitty.store import (
     AGENTS_FILE,
     Edit,
@@ -118,10 +118,9 @@ def _branch_has_work(worktree: Path, main_branch: str) -> bool:
     return _has_work(git.changed_paths(worktree, main_branch, "HEAD"))
 
 
-def _only_ticket_paths(paths: Sequence[str], contexts: Sequence[str]) -> bool:
-    """Whether paths are all beneath a configured context's ticket directory."""
-    directories = tuple(f"chitty/{name}/" for name in contexts)
-    return all(path.startswith(directories) for path in paths)
+def _only_ticket_paths(paths: Sequence[str]) -> bool:
+    """Whether paths are all beneath valid context directories."""
+    return all(is_ticket_path(PurePosixPath(path)) for path in paths)
 
 
 def agent_exit(
@@ -1490,7 +1489,7 @@ def _land_locked(
                 while quick_attempts < QUICK_LANDING_ATTEMPTS:
                     base = git.merge_base(main_root, branch, main_branch)
                     paths = [str(path) for path in git.changed_paths(main_root, base, main_branch)]
-                    if not _only_ticket_paths(paths, list(main_repo.config.contexts)):
+                    if not _only_ticket_paths(paths):
                         break
                     quick_attempts += 1
                     try:
@@ -1518,7 +1517,7 @@ def _land_locked(
                 else:
                     base = git.merge_base(main_root, branch, main_branch)
                     paths = [str(path) for path in git.changed_paths(main_root, base, main_branch)]
-                    if not _only_ticket_paths(paths, list(main_repo.config.contexts)):
+                    if not _only_ticket_paths(paths):
                         if attempt + 1 < LANDING_ATTEMPTS:
                             continue
                         raise ChittyError(
