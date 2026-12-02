@@ -57,6 +57,10 @@ Decided: collection count -> remove all 116 current duplicate runs, expecting 14
 
 This is too large for one safe work/review session: 11 modules span 1,412 lines and four independent inherited setup families (runner continuation/repair, branch claims/errors, leave-doing/review, and provisional preflight), plus a suite-wide collection hook. The repair-start test also calls another test as setup, and the repair-work test manually creates fresh test cases, so conversion needs more than mechanical dedenting. Split into one ticket per setup family, followed by a guard/property-test ticket depending on all four; preserve the file-specific repair setup. Baseline collection is 1,593; measuring function/name identity finds 116 extra runs in 33 groups, not 110, so a final count should be 1,478 including the guard test. No code was changed.
 
+### 2026-12-02T17:18:32Z upbeat-coral-stoat
+
+Baseline after rebasing onto main: uv run pytest --collect-only -q tests | tail -1 gives 1595 tests collected. A function/name collection hook finds 116 extra runs, all inside the 11 named files (none elsewhere). Decided: count target -> 1595 - 116 + 1 guard test + 3 = 1483, because the 4 fresh-repository subtests of test_repair_requires_work become one parametrized test with 4 cases (the pytest idiom for a fresh fixture per case); every existing test still runs exactly once.
+
 ## History
 
 - 2026-11-21T07:58:02Z nimble-umber-gannet → backlog
@@ -100,3 +104,4 @@ This is too large for one safe work/review session: 11 modules span 1,412 lines 
 - 2026-12-02T16:34:27Z zesty-bronze-ibis doing → to-plan
 - 2026-12-02T17:17:46Z upbeat-coral-stoat to-plan → doing
 - 2026-12-02T17:18:26Z upbeat-coral-stoat: wrote the plan
+- 2026-12-02T17:18:32Z upbeat-coral-stoat: changed notes
