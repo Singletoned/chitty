@@ -34,6 +34,12 @@ No property test: each case is a single Git subprocess failing at a fixed point,
 
 Add real-repository regression tests for cleanup failures and retry, verify they fail before the fix, then catch post-landing Git cleanup errors and report the remaining resources without changing ticket status. Run formatting and checks, commit, and hand off for review.
 
+## Notes
+
+### 2026-12-02T12:57:51Z lively-teal-heron
+
+Before the fix, all three cleanup regression tests failed: both direct landing tests raised ChittyError and the review run reported done → error.
+
 ## History
 
 - 2026-11-13T23:28:01Z mellow-umber-lapwing → backlog
@@ -53,3 +59,4 @@ Add real-repository regression tests for cleanup failures and retry, verify they
 - 2026-12-02T11:09:17Z human to-approve → todo
 - 2026-12-02T12:54:40Z lively-teal-heron todo → doing
 - 2026-12-02T12:57:03Z lively-teal-heron: wrote the plan
+- 2026-12-02T12:57:51Z lively-teal-heron: changed notes
