@@ -39,6 +39,10 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 - [ ] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: in the temporary repository the script exits 0 and prints the path of the only file in `tmp/mutate/`. The report lists `## src/foo/mod.py`, a `### line 2: survived:` heading and a diff that removes `return a + b`. `install.log` has one line, under `.worktrees/mutate-`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
 - [ ] Subprocess test in `tests/test_mutate.py::MutateScriptTest`: when `tests/test_mod.py` fails unmutated (`self.fail()`), the script exits non-zero, writes nothing under `tmp/mutate/`, and `git worktree list` shows only the repository. It fails without `scripts/mutate.py`.
 
+## Plan
+
+Pin and configure mutmut; build a detached-main worktree runner with strict result and diff parsing, deterministic Markdown formatting and guaranteed cleanup. Add property and real subprocess tests, document the Make target, and run formatting and checks.
+
 ## History
 
 - 2026-11-11T16:18:27Z vivid-yellowhammer → backlog
@@ -56,3 +60,4 @@ Out of scope: running on a schedule, turning survivors into tickets, mutating on
 - 2026-12-01T22:58:26Z human: changed owner
 - 2026-12-01T22:58:26Z human to-approve → todo
 - 2026-12-02T01:10:17Z nimble-ebony-gannet todo → doing
+- 2026-12-02T01:12:34Z nimble-ebony-gannet: wrote the plan
