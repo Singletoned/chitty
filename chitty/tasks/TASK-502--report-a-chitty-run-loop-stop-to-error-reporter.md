@@ -32,6 +32,12 @@ No property test: one fixed code path; `loop_step` is already property-tested in
 
 Add the requested stop-report regression test and verify it fails, then pass the repository into the loop, report non-idle stops, update callers and documentation, and run formatting and checks.
 
+## Notes
+
+### 2026-12-02T16:53:37Z upbeat-umber-zander
+
+The new stop-report test fails against the original implementation: run_loop takes one argument rather than the required repository and arguments.
+
 ## History
 
 - 2026-11-21T07:58:07Z nimble-umber-gannet → backlog
@@ -54,3 +60,4 @@ Add the requested stop-report regression test and verify it fails, then pass the
 - 2026-12-02T13:56:08Z human to-approve → todo
 - 2026-12-02T16:50:43Z upbeat-umber-zander todo → doing
 - 2026-12-02T16:53:10Z upbeat-umber-zander: wrote the plan
+- 2026-12-02T16:53:37Z upbeat-umber-zander: changed notes
