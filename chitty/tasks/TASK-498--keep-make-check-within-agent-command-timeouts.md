@@ -1,8 +1,9 @@
 ---
 title: Keep `make check` within agent command timeouts
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 created: 2026-11-21
 ---
 
@@ -23,3 +24,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:30:03Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:27Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:20Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T00:08:48Z plan-loop: changed owner
+- 2026-12-02T00:08:48Z plan-loop to-plan → planning
