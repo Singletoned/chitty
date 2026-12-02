@@ -1,9 +1,10 @@
+import io
 import os
 import shutil
 import subprocess
 import sys
+from contextlib import redirect_stderr
 from pathlib import Path
-from unittest.mock import patch
 
 from chitty.errors import ChittyError
 from chitty.git import add_task_trailers
@@ -333,17 +334,28 @@ class TestLanding(LandingTestCase):
         self.assertIn("landed TASK-1", retried.stdout)
         self.assertFalse(self.worktree.exists())
 
+    def test_cleanup_failure_after_main_advances_still_lands(self):
+        self.finish_ticket()
+        action = NextAction("review", self.main_repo.resolve(self.ticket))
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            landed = _land(self.main_repo, self.worktree, action, "true", "touch stray.txt")
+        self.assertTrue(landed)
+        self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", self.branch))
+        self.assertTrue(self.worktree.exists())
+        self.assertTrue(self.git("branch", "--list", self.branch).strip())
+        self.assertIn("kept worktree", stderr.getvalue())
+        self.assertIn("after landing TASK-1:", stderr.getvalue())
+
     def test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed(self):
         self.finish_ticket()
         action = NextAction("review", self.main_repo.resolve(self.ticket))
-        with (
-            patch("chitty.run.git.remove_worktree", side_effect=ChittyError("remove failed")),
-            self.assertRaisesRegex(ChittyError, "remove failed"),
-        ):
-            _land(self.main_repo, self.worktree, action, "true", "true")
-        self.assertTrue(self.worktree.exists())
-        self.land()
+        self.assertTrue(_land(self.main_repo, self.worktree, action, "true", "touch stray.txt"))
+        (self.worktree / "stray.txt").unlink()
+        result = self.run_cli("run", exit_code=3)
+        self.assertIn("removed merged branch task-1", result.stderr)
         self.assertFalse(self.worktree.exists())
+        self.assertFalse(self.git("branch", "--list", self.branch).strip())
 
     def test_failed_landing_check_keeps_main_unchanged(self):
         self.finish_ticket()

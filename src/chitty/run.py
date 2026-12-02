@@ -1595,8 +1595,12 @@ def _land_locked(
                 ) from None
             raise
         break
-    git.remove_worktree(main_root, worktree)
-    git.delete_branch(main_root, branch)
+    try:
+        git.remove_worktree(main_root, worktree)
+        git.delete_branch(main_root, branch)
+    except ChittyError as error:
+        kept = f"worktree {worktree} and branch {branch}" if worktree.exists() else f"branch {branch}"
+        print(f"kept {kept} after landing {action.id}: {' '.join(str(error).splitlines())}", file=sys.stderr)
     return True
 
 
