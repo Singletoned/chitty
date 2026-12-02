@@ -1,9 +1,8 @@
 ---
 title: Let `chitty guide setup` run before `workflow = "runner"` is set
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -42,3 +41,5 @@ No property test: the input is a small fixed set of roles and workflows, already
 - 2026-12-02T22:46:28Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T22:46:28Z plan-loop cold-read → planning
 - 2026-12-02T22:46:36Z plan-loop planning → to-approve
+- 2026-12-02T22:47:14Z human: changed owner
+- 2026-12-02T22:47:14Z human to-approve → todo
