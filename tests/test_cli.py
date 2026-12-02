@@ -277,7 +277,6 @@ class TestInit(CliTestCase):
         self.assertIn(f'chitty_version = "{CHITTY_VERSION}"', config)
         self.assertNotIn("main_branch", config)
         self.assertIn("review = true", config)
-        self.assertIn('[contexts.human]\nprefix = "HUMAN"\nreview = false', config)
         self.assertTrue((target / "chitty" / "tasks").is_dir())
         agents = (target / "AGENTS.md").read_text()
         self.assertTrue(
@@ -388,7 +387,7 @@ class TestInit(CliTestCase):
         )
         self.assertIn('chitty_version = "0.0.0"', config.read_text())
 
-    def test_init_adds_missing_human_review_setting(self):
+    def test_init_adds_missing_runner_settings(self):
         config = self.root / "chitty.toml"
         config.write_text(
             config.read_text()
@@ -398,7 +397,7 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
         settings = tomllib.loads(config.read_text())
-        self.assertFalse(settings["contexts"]["human"]["review"])
+        self.assertNotIn("review", settings["contexts"]["human"])
         self.assertIn('# setup = "make install"', config.read_text())
         self.assertIn('# check = "make check"', config.read_text())
         self.assertIn('# agent_command = "pi -p {prompt}"', config.read_text())

@@ -25,7 +25,8 @@ class TestStandardLayout(RepoTestCase):
         if crlf:
             text = text.replace("\n", "\r\n")
             start = text.index("\n", text.index("[tool.chitty]")) + 1 if pyproject else 0
-        boundary = text.index("[tool.chitty.contexts." if pyproject else "[contexts.", start)
+        table = re.search(r"(?m)^\[", text[start:])
+        boundary = start + table.start() if table else len(text)
         before, after = text[:start], text[boundary:]
         result = standard_layout(text, pyproject)
         self.assertTrue(result.startswith(before))
@@ -37,7 +38,7 @@ class TestStandardLayout(RepoTestCase):
 
         self.assertEqual(comments(result), comments(text))
         order = {key: i for i, key in enumerate(k for group in CONFIG_LAYOUT for k in group)}
-        section = result[start : len(result) - len(after)]
+        section = result[start : len(result) - len(after) if after else len(result)]
         keys = []
         for line in section.splitlines():
             match = re.match(r"^\s*(?:#\s*)?([\w-]+)\s*=", line)

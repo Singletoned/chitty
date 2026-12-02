@@ -39,7 +39,7 @@ CONFIG_LAYOUT = (
 )
 INITIAL_CONFIG = """\
 format = 1
-default_context = "tasks"
+prefix = "TASK"
 project = {project}
 chitty_version = "{version}"
 autocommit = false
@@ -55,17 +55,6 @@ review = true
 # rebase_model = "provider/model" # default for rebase sessions when the command has no model
 
 archive = "move" # or "delete"; retain completed files or delete them
-
-[contexts.tasks]
-prefix = "TASK"
-
-[contexts.human]
-prefix = "HUMAN"
-review = false
-
-[contexts.backlog]
-prefix = "BACKLOG"
-random_ids = true
 
 [agent_commands]
 """

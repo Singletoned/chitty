@@ -34,8 +34,23 @@ def valid_configs(draw):
         "protected_paths": '["src/file"]',
         "list_width": "80",
     }
-    fields = {"format": "1", "default_context": '"tasks"', "autocommit": "false"}
+    selected = draw(st.sampled_from(("tasks", "human")))
+    fields = {"format": "1", "default_context": f'"{selected}"', "autocommit": "false"}
+    if draw(st.booleans()):
+        fields["prefix"] = '"NEW"'
+        if draw(st.booleans()):
+            fields["old_prefixes"] = '["PREVIOUS"]'
     fields.update({key: value for key, value in optional.items() if draw(st.booleans())})
+    contexts = {"tasks": 'prefix = "TASK"', "human": 'prefix = "HUMAN"'}
+    if draw(st.booleans()):
+        contexts[selected] += ', old_prefixes = ["OLD"]'
+    if draw(st.booleans()):
+        contexts["backlog"] = 'prefix = "BACKLOG"'
+    inline = draw(st.booleans())
+    if inline:
+        fields["contexts"] = (
+            "{ " + ", ".join(f"{name} = {{ {value} }}" for name, value in contexts.items()) + " }"
+        )
     keys = draw(st.permutations(tuple(fields)))
     lines = [
         f"{draw(st.sampled_from(['', '  ']))}{key} = {fields[key]}"
@@ -43,11 +58,14 @@ def valid_configs(draw):
         for key in keys
     ]
     prefix = "tool.chitty." if pyproject else ""
-    sections = [f'[{prefix}contexts.tasks]\nprefix = "TASK"']
-    if draw(st.booleans()):
-        sections.append(f'[{prefix}contexts.human]\nprefix = "HUMAN"')
-    if draw(st.booleans()):
-        sections.append(f'[{prefix}contexts.backlog]\nprefix = "BACKLOG"')
+    sections = (
+        []
+        if inline
+        else [
+            f"[{prefix}contexts.{name}]\n" + value.replace(", old_prefixes", "\nold_prefixes")
+            for name, value in contexts.items()
+        ]
+    )
     if draw(st.booleans()):
         sections.append(f'[{prefix}agent_commands]\ncustom = "agent {{prompt}}"')
     if pyproject:

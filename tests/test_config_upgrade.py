@@ -9,6 +9,28 @@ from tests.support import RepoTestCase
 
 
 class TestUpgradeConfig(RepoTestCase):
+    @given(valid_configs())
+    def test_upgrade_moves_prefix_to_top_level(self, case):
+        text, pyproject = case
+        path = self.root / ("pyproject.toml" if pyproject else "chitty.toml")
+        (self.root / ("chitty.toml" if pyproject else "pyproject.toml")).unlink(missing_ok=True)
+        path.write_text(text)
+        config = load_repo_config(self.root)
+        selected = config.contexts[config.default_context]
+        updated = upgrade_config(text, pyproject, "example", config)
+        path.write_text(updated)
+        result = load_repo_config(self.root)
+        data = tomllib.loads(text)
+        new_data = tomllib.loads(updated)
+        old = data["tool"]["chitty"] if pyproject else data
+        new = new_data["tool"]["chitty"] if pyproject else new_data
+        self.assertEqual(new["prefix"], selected.prefix)
+        self.assertEqual(
+            result.contexts[result.default_context].old_prefixes, selected.old_prefixes
+        )
+        self.assertEqual(new.get("contexts"), old.get("contexts"))
+        self.assertEqual(upgrade_config(updated, pyproject, "example", result), updated)
+
     @example(
         (
             (

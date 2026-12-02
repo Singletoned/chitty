@@ -16,7 +16,8 @@
 
 ```toml
 format = 1
-default_context = "tasks"
+prefix = "TASK"
+# old_prefixes = ["OLD"] # preserve resolution after changing prefix
 autocommit = false # required; true commits each write
 # project = "name" # registered name; `chitty run` needs it, `init` derives it
 # main_branch = "main" # init writes it only for a new repo on another branch
@@ -42,17 +43,6 @@ review = true # done only through review → done; default follows workflow
 archive = "move" # or "delete"
 # list_width = 100 # terminal titles fit the smaller of this and terminal width; piped titles are whole
 # protected_paths = ["src/chitty/__init__.py"] # files only main may change
-
-[contexts.tasks]
-prefix = "TASK"
-
-[contexts.human]
-prefix = "HUMAN"
-review = false # overrides the repository default
-
-[contexts.backlog]
-prefix = "BACKLOG"
-random_ids = true # eight-digit random IDs, so branches cannot collide
 
 [agent_commands]
 # name = "command" # chosen for one run with `chitty run --agent NAME`
@@ -86,10 +76,9 @@ validates and writes repository configuration without copying machine defaults.
   of strings). Old IDs remain resolvable. All current and old prefixes must be
   unique across contexts.
 - A context's `review` overrides the repository's; unset inherits it.
-- `chitty init` gives new `human` contexts `review = false`.
-- `chitty init` adds a `backlog` context after the last context table. It
-  skips this when a `backlog` context or `BACKLOG` prefix exists, when contexts
-  have no table header to follow, or when the result would not validate.
+- `chitty init` creates only the `tasks` directory for new repositories. For
+  existing configurations it copies the default context's prefix and old prefixes
+  to the top level when `prefix` is missing, leaving existing contexts unchanged.
 - Contexts are local to a repository. Send work elsewhere with
   `chitty suggest PROJECT TITLE`; the receiver runs `chitty inbox --pull`.
   `PROJECT` is a registered name; it is a path only if it contains `/`, is `.`,
