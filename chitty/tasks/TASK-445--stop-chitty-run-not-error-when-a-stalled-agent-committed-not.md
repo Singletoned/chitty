@@ -1,6 +1,6 @@
 ---
 title: Stop `chitty run`, not `error`, when a stalled agent committed nothing
-status: doing
+status: review
 labels:
   - epic:TASK-10149
 created: 2026-11-19
@@ -67,3 +67,4 @@ Work-agent stalls without commits now stop the run and restore the selected stat
 - 2026-12-02T13:14:37Z friendly-hazel-lapwing: changed notes
 - 2026-12-02T13:17:41Z friendly-hazel-lapwing: changed notes
 - 2026-12-02T13:21:57Z friendly-hazel-lapwing: changed summary
+- 2026-12-02T13:24:03Z friendly-hazel-lapwing doing → review
