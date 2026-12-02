@@ -1,6 +1,6 @@
 ---
 title: Rank `chitty next` by the priority of the tickets a ticket holds up
-status: todo
+status: doing
 labels:
   - epic:TASK-70
 created: 2026-11-22
@@ -62,3 +62,4 @@ Property tests with Hypothesis, in a new `tests/test_property_held_up.py`, over 
 - 2026-12-01T21:56:52Z plan-loop: changed description
 - 2026-12-01T22:02:25Z human: changed owner
 - 2026-12-01T22:02:25Z human to-approve → todo
+- 2026-12-02T01:34:38Z plucky-amber-raven todo → doing
