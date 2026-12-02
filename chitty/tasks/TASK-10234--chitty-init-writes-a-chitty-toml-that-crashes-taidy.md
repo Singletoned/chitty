@@ -1,6 +1,6 @@
 ---
 title: chitty init writes a chitty.toml that crashes taidy
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-02
@@ -21,3 +21,4 @@ Suggestion origin: shelfpath
 - 2026-12-02T15:48:26Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:27Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:41Z kind-ebony-gannet: changed labels
+- 2026-12-02T16:06:35Z kind-ebony-gannet backlog → to-plan

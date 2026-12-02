@@ -3,6 +3,7 @@ title: Stale task-branch ticket copy overrides a newer replan on main
 status: backlog
 labels:
   - bug
+  - epic:TASK-376
 created: 2026-12-02
 ---
 
@@ -27,3 +28,4 @@ Suggestion origin: echonomicon
 - 2026-12-02T15:48:14Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:14Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:18Z kind-ebony-gannet: changed labels
+- 2026-12-02T16:06:57Z kind-ebony-gannet: changed labels

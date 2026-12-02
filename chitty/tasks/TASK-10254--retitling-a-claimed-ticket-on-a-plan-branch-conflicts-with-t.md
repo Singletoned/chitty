@@ -3,6 +3,7 @@ title: Retitling a claimed ticket on a plan branch conflicts with the claim on m
 status: backlog
 labels:
   - bug
+  - epic:TASK-376
 created: 2026-12-02
 ---
 
@@ -21,3 +22,4 @@ Suggestion origin: circuitry
 - 2026-12-02T15:48:36Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:36Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:05Z kind-ebony-gannet: changed labels
+- 2026-12-02T16:07:07Z kind-ebony-gannet: changed labels
