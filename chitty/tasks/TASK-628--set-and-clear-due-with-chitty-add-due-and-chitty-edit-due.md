@@ -1,8 +1,9 @@
 ---
 title: Set and clear `due` with `chitty add --due` and `chitty edit --due`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-619
+owner: plan-loop
 depends_on:
   - TASK-626
 created: 2026-11-23
@@ -16,3 +17,5 @@ created: 2026-11-23
 
 - 2026-11-23T10:39:57Z witty-russet-gannet → backlog
 - 2026-12-01T16:41:54Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T22:49:54Z plan-loop: changed owner
+- 2026-12-02T22:49:54Z plan-loop to-plan → planning
