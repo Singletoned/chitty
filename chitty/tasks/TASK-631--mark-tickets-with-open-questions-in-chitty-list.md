@@ -1,8 +1,9 @@
 ---
 title: Mark tickets with open questions in `chitty list`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-621
+owner: plan-loop
 depends_on:
   - TASK-630
 created: 2026-11-23
@@ -16,3 +17,5 @@ created: 2026-11-23
 
 - 2026-11-23T10:40:17Z witty-russet-gannet → backlog
 - 2026-12-01T16:41:59Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T23:17:09Z plan-loop: changed owner
+- 2026-12-02T23:17:09Z plan-loop to-plan → planning
