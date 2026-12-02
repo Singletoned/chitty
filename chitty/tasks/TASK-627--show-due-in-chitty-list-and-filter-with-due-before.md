@@ -1,8 +1,9 @@
 ---
 title: Show `due` in `chitty list` and filter with `--due-before`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-619
+owner: plan-loop
 depends_on:
   - TASK-628
 created: 2026-11-23
@@ -17,3 +18,5 @@ created: 2026-11-23
 - 2026-11-23T10:39:48Z witty-russet-gannet → backlog
 - 2026-11-23T10:39:59Z witty-russet-gannet: changed dependencies
 - 2026-12-01T16:41:52Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T14:49:44Z plan-loop: changed owner
+- 2026-12-02T14:49:44Z plan-loop to-plan → planning
