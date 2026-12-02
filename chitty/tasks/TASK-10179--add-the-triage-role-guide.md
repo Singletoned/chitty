@@ -1,10 +1,9 @@
 ---
 title: Add the `triage` role guide
-status: blocked
+status: review
 labels:
   - untestable
   - epic:TASK-10153
-owner: human
 created: 2026-12-01
 moved_from: TASK-TRW6BY
 ---
@@ -80,6 +79,10 @@ Errors below come from project error sources; several may share a cause.
 
 Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
 
+### 2026-12-02T11:21:18Z human
+
+Unblocked: three reviews each asked for slightly shorter wording. The review guide now asks for shorter wording only once per ticket (eb2790a9e); the current wording is acceptable, so review only for real defects.
+
 ## Summary
 
 Failed review 3 times: Review failed (work): The guide can be shorter while retaining the requested instructions. The earlier reviews also requested concision; their wording has been applied, but further shortening is possible:
@@ -106,3 +109,5 @@ Failed review 3 times: Review failed (work): The guide can be shorter while reta
 - 2026-12-02T02:44:21Z jolly-teal-puffin doing → review
 - 2026-12-02T02:49:44Z lively-coral-crane: changed owner, notes, summary
 - 2026-12-02T02:49:44Z lively-coral-crane review → blocked
+- 2026-12-02T11:21:18Z human: changed owner, notes
+- 2026-12-02T11:21:18Z human blocked → review
