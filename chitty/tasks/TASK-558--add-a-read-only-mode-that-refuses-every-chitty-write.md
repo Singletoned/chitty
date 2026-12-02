@@ -1,8 +1,9 @@
 ---
 title: Add a read-only mode that refuses every Chitty write
-status: to-plan
+status: planning
 labels:
   - epic:TASK-284
+owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -29,3 +30,5 @@ Suggestion origin: chitty
 - 2026-11-22T09:47:33Z friendly-jade-stoat: changed notes
 - 2026-11-30T20:31:04Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:41:27Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-02T11:45:16Z plan-loop: changed owner
+- 2026-12-02T11:45:16Z plan-loop to-plan → planning
