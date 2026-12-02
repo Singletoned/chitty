@@ -30,6 +30,10 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - [ ] `rg -n '^\s*([^\s"\x27].*)?self\.(assert[A-Z]|fail\()' tests -g 'test_[a-i]*.py' -g '!test_git.py'; test $? -eq 1` succeeds: no unittest assertions are left in the range.
 - [ ] `make check` passes, and `uv run pytest --collect-only -q tests | tail -1` reports the same number of tests as you recorded before editing.
 
+## Plan
+
+Record the collection baseline, run the requested converter and formatter, repair remaining assertions and conversion errors within scope, then run checks and confirm the collection count before committing.
+
 ## History
 
 - 2026-12-02T11:50:18Z plan-loop → planning
@@ -58,3 +62,4 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 - 2026-12-02T15:09:22Z human: changed owner
 - 2026-12-02T15:09:22Z human to-approve → todo
 - 2026-12-02T15:17:19Z quick-fawn-jay todo → doing
+- 2026-12-02T15:19:39Z quick-fawn-jay: wrote the plan
