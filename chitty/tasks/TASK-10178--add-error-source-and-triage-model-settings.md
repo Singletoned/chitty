@@ -1,6 +1,6 @@
 ---
 title: Add `error_source` and `triage_model` settings
-status: todo
+status: doing
 labels:
   - epic:TASK-10153
 created: 2026-12-01
@@ -36,3 +36,4 @@ No property test: both checks reuse validators that are already tested, so examp
 - 2026-12-01T20:22:17Z plan-loop: renumbered from TASK-N3PGAR
 - 2026-12-01T21:51:46Z human: changed owner
 - 2026-12-01T21:51:46Z human to-approve → todo
+- 2026-12-02T01:55:02Z zesty-amber-crane todo → doing
