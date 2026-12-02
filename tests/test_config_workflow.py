@@ -10,7 +10,8 @@ from chitty import config as config_module
 from chitty.config import CHITTY_VERSION, load_repo_config
 from chitty.errors import ChittyError
 from chitty.store import Repo
-from tests.support import CONFIG, RepoTestCase
+from tests.conftest import RepoDirs
+from tests.support import CONFIG
 
 WORKFLOWS = ("tickets", "runner")
 SETTINGS_VALUES = (None, True, False)
@@ -59,91 +60,92 @@ def test_explicit_workflow_is_returned_as_is(workflow, version):
     assert config_module.resolve_workflow(workflow, version) == workflow
 
 
-class TestFixtureConfig(RepoTestCase):
-    def test_runner_workflow_and_review_survive_release_version(self):
-        text = CONFIG.replace(VERSION_LINE, 'chitty_version = "0.5.0"\n')
-        (self.root / "chitty.toml").write_text(text)
+def test_runner_workflow_and_review_survive_release_version(repo: RepoDirs):
+    text = CONFIG.replace(VERSION_LINE, 'chitty_version = "0.5.0"\n')
+    (repo.root / "chitty.toml").write_text(text)
 
-        config = load_repo_config(self.root)
+    config = load_repo_config(repo.root)
 
-        assert config.workflow == "runner"
-        assert config.review is True
+    assert config.workflow == "runner"
+    assert config.review is True
 
 
-class TestWorkflowConfig(RepoTestCase):
-    def config_text(self, version_line: str = VERSION_LINE, extra: str = "") -> str:
-        text = CONFIG.replace('workflow = "runner"\n', "")
-        text = text.replace(VERSION_LINE, version_line)
-        return text.replace("autocommit = false", f"{extra}autocommit = false")
+def config_text(version_line: str = VERSION_LINE, extra: str = "") -> str:
+    text = CONFIG.replace('workflow = "runner"\n', "")
+    text = text.replace(VERSION_LINE, version_line)
+    return text.replace("autocommit = false", f"{extra}autocommit = false")
 
-    def test_missing_workflow_resolves_from_setup_version(self):
-        cases = (
-            ("", "runner", True),
-            ('chitty_version = "0.4.2"\n', "runner", True),
-            ('chitty_version = "0.5.0"\n', "runner", True),
-            ('chitty_version = "0.5.1"\n', "tickets", False),
-            ('chitty_version = "1.0rc1"\n', "runner", True),
-        )
-        for version_line, expected, review in cases:
-            with self.subTest(version_line=version_line):
-                (self.root / "chitty.toml").write_text(self.config_text(version_line))
-                config = load_repo_config(self.root)
-                assert config.workflow == expected
-                assert config.review is review
 
-    def test_explicit_workflow_wins_over_setup_version(self):
-        cases = (
-            ('chitty_version = "0.4.2"\n', 'workflow = "tickets"\n', "tickets"),
-            ('chitty_version = "0.5.0"\n', 'workflow = "runner"\n', "runner"),
-        )
-        for version_line, extra, expected in cases:
-            with self.subTest(extra=extra):
-                (self.root / "chitty.toml").write_text(self.config_text(version_line, extra))
-                assert load_repo_config(self.root).workflow == expected
+def test_missing_workflow_resolves_from_setup_version(repo: RepoDirs, subtests):
+    cases = (
+        ("", "runner", True),
+        ('chitty_version = "0.4.2"\n', "runner", True),
+        ('chitty_version = "0.5.0"\n', "runner", True),
+        ('chitty_version = "0.5.1"\n', "tickets", False),
+        ('chitty_version = "1.0rc1"\n', "runner", True),
+    )
+    for version_line, expected, review in cases:
+        with subtests.test(version_line=version_line):
+            (repo.root / "chitty.toml").write_text(config_text(version_line))
+            config = load_repo_config(repo.root)
+            assert config.workflow == expected
+            assert config.review is review
 
-    def test_invalid_workflow_names_the_setting_and_allowed_values(self):
-        for value in ('"bogus"', "1", "[]", "{}"):
-            with self.subTest(value=value):
-                (self.root / "chitty.toml").write_text(
-                    self.config_text(extra=f"workflow = {value}\n")
-                )
-                with pytest.raises(ChittyError) as caught:
-                    load_repo_config(self.root)
-                message = str(caught.value)
-                assert "workflow" in message
-                assert "tickets" in message
-                assert "runner" in message
 
-    def test_non_string_setup_version_gives_only_its_own_error(self):
-        (self.root / "chitty.toml").write_text(self.config_text("chitty_version = 1\n"))
-        with pytest.raises(ChittyError) as caught:
-            load_repo_config(self.root)
-        message = str(caught.value)
-        assert "chitty_version" in message
-        assert "workflow" not in message
+def test_explicit_workflow_wins_over_setup_version(repo: RepoDirs, subtests):
+    cases = (
+        ('chitty_version = "0.4.2"\n', 'workflow = "tickets"\n', "tickets"),
+        ('chitty_version = "0.5.0"\n', 'workflow = "runner"\n', "runner"),
+    )
+    for version_line, extra, expected in cases:
+        with subtests.test(extra=extra):
+            (repo.root / "chitty.toml").write_text(config_text(version_line, extra))
+            assert load_repo_config(repo.root).workflow == expected
 
-    def test_review_default_and_overrides_under_each_workflow(self):
-        for workflow, repo_review, context_review in itertools.product(
-            WORKFLOWS, SETTINGS_VALUES, SETTINGS_VALUES
+
+def test_invalid_workflow_names_the_setting_and_allowed_values(repo: RepoDirs, subtests):
+    for value in ('"bogus"', "1", "[]", "{}"):
+        with subtests.test(value=value):
+            (repo.root / "chitty.toml").write_text(config_text(extra=f"workflow = {value}\n"))
+            with pytest.raises(ChittyError) as caught:
+                load_repo_config(repo.root)
+            message = str(caught.value)
+            assert "workflow" in message
+            assert "tickets" in message
+            assert "runner" in message
+
+
+def test_non_string_setup_version_gives_only_its_own_error(repo: RepoDirs):
+    (repo.root / "chitty.toml").write_text(config_text("chitty_version = 1\n"))
+    with pytest.raises(ChittyError) as caught:
+        load_repo_config(repo.root)
+    message = str(caught.value)
+    assert "chitty_version" in message
+    assert "workflow" not in message
+
+
+def test_review_default_and_overrides_under_each_workflow(repo: RepoDirs, subtests):
+    for workflow, repo_review, context_review in itertools.product(
+        WORKFLOWS, SETTINGS_VALUES, SETTINGS_VALUES
+    ):
+        with subtests.test(
+            workflow=workflow, repo_review=repo_review, context_review=context_review
         ):
-            with self.subTest(
-                workflow=workflow, repo_review=repo_review, context_review=context_review
-            ):
-                extra = f'workflow = "{workflow}"\n'
-                if repo_review is not None:
-                    extra += f"review = {str(repo_review).lower()}\n"
-                text = self.config_text(extra=extra)
-                if context_review is not None:
-                    text = text.replace(
-                        'prefix = "TASK"',
-                        f'prefix = "TASK"\nreview = {str(context_review).lower()}',
-                    )
-                (self.root / "chitty.toml").write_text(text)
+            extra = f'workflow = "{workflow}"\n'
+            if repo_review is not None:
+                extra += f"review = {str(repo_review).lower()}\n"
+            text = config_text(extra=extra)
+            if context_review is not None:
+                text = text.replace(
+                    'prefix = "TASK"',
+                    f'prefix = "TASK"\nreview = {str(context_review).lower()}',
+                )
+            (repo.root / "chitty.toml").write_text(text)
 
-                repo = Repo.open(self.root)
-                default = workflow == "runner"
-                expected_review = default if repo_review is None else repo_review
-                expected_required = expected_review if context_review is None else context_review
+            store = Repo.open(repo.root)
+            default = workflow == "runner"
+            expected_review = default if repo_review is None else repo_review
+            expected_required = expected_review if context_review is None else context_review
 
-                assert repo.config.review is expected_review
-                assert repo.review_required(repo.default_context) is expected_required
+            assert store.config.review is expected_review
+            assert store.review_required(store.default_context) is expected_required

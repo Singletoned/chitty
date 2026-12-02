@@ -1,4 +1,3 @@
-import os
 import string
 from datetime import date
 
@@ -10,7 +9,7 @@ from hypothesis import strategies as st
 from chitty.cli import cli
 from chitty.model import TaskError, parse, render_scalar
 from tests import examples
-from tests.support import RepoTestCase
+from tests.conftest import RepoDirs
 
 TEXT = (
     "---\ntitle: Test\nstatus: todo\ncreated: 2026-11-23\n"
@@ -76,17 +75,12 @@ def test_strings(value):
         assert str(error).startswith("due: "), str(error)
 
 
-class TestDueCheck(RepoTestCase):
-    def test_check(self):
-        directory = self.root / "chitty" / "tasks"
-        directory.mkdir(parents=True)
-        path = directory / "TASK-1--t.md"
-        path.write_text(TEXT.replace("moved_from:", "due: 01-12-2026\nmoved_from:"))
-        old = os.getcwd()
-        try:
-            os.chdir(self.root)
-            result = CliRunner().invoke(cli, ["check"])
-        finally:
-            os.chdir(old)
-        assert result.exit_code != 0
-        assert f"{path}: due: '01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)" in result.output
+def test_check(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    directory = repo.root / "chitty" / "tasks"
+    directory.mkdir(parents=True)
+    path = directory / "TASK-1--t.md"
+    path.write_text(TEXT.replace("moved_from:", "due: 01-12-2026\nmoved_from:"))
+    monkeypatch.chdir(repo.root)
+    result = CliRunner().invoke(cli, ["check"])
+    assert result.exit_code != 0
+    assert f"{path}: due: '01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)" in result.output
