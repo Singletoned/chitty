@@ -26,6 +26,12 @@ Out of scope: why the agent could not set the status (TASK-492), the repair prom
 
 Update repair failure tests first and confirm they fail; block invalid repair outcomes on the ticket branch with diagnostic context, report the error, then run formatting and checks.
 
+## Notes
+
+### 2026-12-02T13:36:25Z eager-ochre-newt
+
+Before the fix, both repair failure subtests and test_run_cases failed with exit 1 as expected; code and blocked regression subtests passed.
+
 ## History
 
 - 2026-11-19T20:55:29Z sunny-white-dormouse → backlog
@@ -53,3 +59,4 @@ Update repair failure tests first and confirm they fail; block invalid repair ou
 - 2026-12-02T11:20:16Z human to-approve → todo
 - 2026-12-02T13:33:24Z eager-ochre-newt todo → doing
 - 2026-12-02T13:35:48Z eager-ochre-newt: wrote the plan
+- 2026-12-02T13:36:25Z eager-ochre-newt: changed notes
