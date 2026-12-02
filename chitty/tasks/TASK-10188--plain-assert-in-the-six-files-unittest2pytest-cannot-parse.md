@@ -1,6 +1,6 @@
 ---
 title: Plain `assert` in the six files `unittest2pytest` cannot parse
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -47,3 +47,4 @@ Converted the six remaining test files to plain assertions and pytest raises, an
 - 2026-12-02T16:13:39Z brisk-hazel-adder todo → doing
 - 2026-12-02T16:16:18Z brisk-hazel-adder: wrote the plan
 - 2026-12-02T16:19:20Z brisk-hazel-adder: changed summary
+- 2026-12-02T16:21:29Z brisk-hazel-adder doing → review
