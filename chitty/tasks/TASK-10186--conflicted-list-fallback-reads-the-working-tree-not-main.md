@@ -31,6 +31,10 @@ Add a focused listing regression on a ticket branch based on the original commit
 
 Regression test failed before the fix: listing returned original rather than main on task-2.
 
+## Summary
+
+Conflicted listings now use main via its full ref, falling back to the working tree only when main has no copy. Added a regression test that failed before the fix; make check passed.
+
 ## History
 
 - 2026-12-01T23:52:19Z plan-loop → planning
@@ -44,3 +48,4 @@ Regression test failed before the fix: listing returned original rather than mai
 - 2026-12-02T11:03:45Z intrepid-yellow-wren todo → doing
 - 2026-12-02T11:06:30Z intrepid-yellow-wren: wrote the plan
 - 2026-12-02T11:06:50Z intrepid-yellow-wren: changed notes
+- 2026-12-02T11:10:52Z intrepid-yellow-wren: changed summary
