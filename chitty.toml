@@ -8,9 +8,8 @@ autocommit = true
 review = true
 
 setup = "make install"
-check = "make check"
-# Landing gates `main`, so it also runs the tests.
-landing_check = "make check test"
+# The runner runs this before every work and review agent and on landing.
+check = "make check test"
 # Run the agent with this worktree's `.venv` first on `PATH`, so a bare `chitty`
 # is the branch's code, not whichever global install comes first. The `env -u`
 # stops an exported `UV_PROJECT_ENVIRONMENT` sending `uv run` to the shared one.
