@@ -57,7 +57,7 @@ file holds the decisions behind them.
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
 - Piped output groups tickets under `## <status> (<count>)`, with full titles and
-  optional priority, marker words and sorted labels separated by ` | `. It is
+  optional priority, marker words, `blocking` and sorted labels separated by ` | `. It is
   intended for reading, not parsing; use `--json` for structured data.
 - Terminal rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
   - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `🛂 apprv`, `📋 todo`, `🔨 doing`,
@@ -65,12 +65,13 @@ file holds the decisions behind them.
   - Priority column only when a listed ticket has one: the configured priority
     glyph, or blank for unset, unconfigured, or glyphless priorities.
   - Skip column, only when needed: `👤` human or owned,
-    `🔗` waiting, `🏃` running, `💔` broken (message on stderr), or `🚧` for an
-    active ticket with waiting dependents and no unfinished or broken dependency
-    of its own. Every unfinished ticket that is not running, human or owned shows
-    `🔗` or `💔` for its dependencies, whatever its status; running, human,
-    owner and dependency markers come before `🚧`. `🚧` considers dependents across
-    all active tickets, even when the list is filtered.
+    `🔗` waiting, `🏃` running, or `💔` broken (message on stderr).
+    Every unfinished ticket that is not running, human or owned shows `🔗` or
+    `💔` for its dependencies, whatever its status.
+  - A separate blocker column, only when needed, shows `🚧` for an active ticket
+    with waiting dependents and no unfinished or broken dependency of its own,
+    even when it has another marker. It considers dependents across all active
+    tickets, even when the list is filtered.
   - Labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs.
   - Titles are cut with `…` to fit the smaller of `list_width` and the terminal width when stdout is a terminal, counting emoji as two
     columns; labels stay whole. No branch.

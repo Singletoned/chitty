@@ -64,6 +64,7 @@ from chitty.store import (
     Edit,
     Repo,
     StoredTask,
+    blocker_reason,
     blocking_ids_for,
     blocker_rows,
     dependency_reason,
@@ -620,23 +621,29 @@ def list_(
     width = max((len(str(t.id)) for t in tasks), default=0)
     show_priority = any(t.task.frontmatter.priority is not None for t in tasks)
     blocking = blocking_ids_for(repo)
-    reasons = [list_marker(repo, stored, blocking) for stored in tasks]
+    reasons = [list_marker(repo, stored) for stored in tasks]
+    blocker_markers = [blocker_reason(repo, stored, blocking) for stored in tasks]
     terminal = _terminal_columns()
     if terminal is None:
         if tasks:
-            click.echo(plain_list(tasks, reasons))
+            click.echo(plain_list(tasks, reasons, blocker_markers))
         for reason in reasons:
             if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
                 click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
         return
     show_markers = any(reasons)
-    for stored, reason, task_changes in zip(tasks, reasons, changes, strict=True):
+    show_blockers = any(blocker_markers)
+    for stored, reason, blocker, task_changes in zip(
+        tasks, reasons, blocker_markers, changes, strict=True
+    ):
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
             line += f"  {_two_columns(repo.config.priority_glyphs.get(fm.priority or '', ''))}"
         if show_markers:
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
+        if show_blockers:
+            line += f"  {_two_columns(blocker or '')}"
         label_text = "  " + label_summary(fm.labels) if fm.labels else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
@@ -651,19 +658,24 @@ def list_(
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
 
 
-def plain_list(tickets: list[StoredTask], markers: list[str | None]) -> str:
+def plain_list(
+    tickets: list[StoredTask], markers: list[str | None], blockers: list[str | None]
+) -> str:
     lines: list[str] = []
     for status in dict.fromkeys(ticket.task.frontmatter.status for ticket in tickets):
-        group = [(ticket, marker) for ticket, marker in zip(tickets, markers, strict=True)
+        group = [(ticket, marker, blocker)
+                 for ticket, marker, blocker in zip(tickets, markers, blockers, strict=True)
                  if ticket.task.frontmatter.status == status]
         lines.append(f"## {status} ({len(group)})")
-        for ticket, marker in group:
+        for ticket, marker, blocker in group:
             fm = ticket.task.frontmatter
             fields: list[str] = []
             if fm.priority is not None:
                 fields.append(f"priority: {fm.priority}")
             if marker:
-                fields.append(marker.split(" ", 1)[1] if " " in marker else "blocking")
+                fields.append(marker.split(" ", 1)[1])
+            if blocker:
+                fields.append("blocking")
             if fm.labels:
                 fields.append(f"labels: {', '.join(sorted(fm.labels))}")
             lines.append(f"{ticket.id} {fm.title}" + "".join(f" | {field}" for field in fields))
