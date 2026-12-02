@@ -1,9 +1,8 @@
 ---
 title: Stop a `dropped` `blocks-release` ticket blocking a release
-status: to-approve
+status: todo
 labels:
   - epic:TASK-70
-owner: plan-loop
 depends_on:
   - TASK-599
 created: 2026-12-02
@@ -31,3 +30,5 @@ Out of scope: `scripts/release.sh` and how other code treats `dropped`.
 - 2026-12-02T14:48:44Z plan-loop cold-read → planning
 - 2026-12-02T14:49:05Z plan-loop planning → to-approve
 - 2026-12-02T14:49:10Z plan-loop: renumbered from TASK-HZ47PG
+- 2026-12-02T19:59:47Z human: changed owner
+- 2026-12-02T19:59:47Z human to-approve → todo
