@@ -1,5 +1,3 @@
-import unittest
-
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -12,21 +10,20 @@ COMMANDS = st.one_of(
 )
 
 
-class TestAgentCommandWarnings(unittest.TestCase):
-    @given(
-        st.one_of(st.none(), COMMANDS),
-        st.dictionaries(st.from_regex(r"[a-z]{1,8}", fullmatch=True), COMMANDS, max_size=4),
+@given(
+    st.one_of(st.none(), COMMANDS),
+    st.dictionaries(st.from_regex(r"[a-z]{1,8}", fullmatch=True), COMMANDS, max_size=4),
+)
+def test_warns_for_each_nonblank_command_without_prompt(command, commands):
+    expected = []
+    if command is not None and command.strip() and "{prompt}" not in command:
+        expected.append("agent_command")
+    expected.extend(
+        f"agent_commands.{name}"
+        for name, value in sorted(commands.items())
+        if value.strip() and "{prompt}" not in value
     )
-    def test_warns_for_each_nonblank_command_without_prompt(self, command, commands):
-        expected = []
-        if command is not None and command.strip() and "{prompt}" not in command:
-            expected.append("agent_command")
-        expected.extend(
-            f"agent_commands.{name}"
-            for name, value in sorted(commands.items())
-            if value.strip() and "{prompt}" not in value
-        )
-        warnings = agent_command_warnings(command, commands)
-        assert len(warnings) == len(expected)
-        for warning, setting in zip(warnings, expected, strict=True):
-            assert warning.startswith(f"{setting} has no {{prompt}}"), warning
+    warnings = agent_command_warnings(command, commands)
+    assert len(warnings) == len(expected)
+    for warning, setting in zip(warnings, expected, strict=True):
+        assert warning.startswith(f"{setting} has no {{prompt}}"), warning

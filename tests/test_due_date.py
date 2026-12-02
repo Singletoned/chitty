@@ -1,6 +1,5 @@
 import os
 import string
-import unittest
 from datetime import date
 
 import pytest
@@ -21,56 +20,60 @@ DUE = "due: 2026-12-01\n"
 WITH_DUE = TEXT.replace("moved_from:", DUE + "moved_from:")
 
 
-class TestDueDate(unittest.TestCase):
-    def test_parse_render_json(self):
-        task = parse(WITH_DUE)
-        assert task.frontmatter.due == date(2026, 12, 1)
-        assert task.render() == WITH_DUE
-        assert task.as_dict()["due"] == "2026-12-01"
+def test_parse_render_json():
+    task = parse(WITH_DUE)
+    assert task.frontmatter.due == date(2026, 12, 1)
+    assert task.render() == WITH_DUE
+    assert task.as_dict()["due"] == "2026-12-01"
 
-    def test_missing(self):
-        task = parse(TEXT)
-        assert task.frontmatter.due is None
-        assert task.as_dict()["due"] is None
 
-    def test_with_field(self):
-        task = parse(TEXT)
-        for value in (date(2026, 12, 1), "2026-12-01"):
-            updated = task.with_field("due", value)
-            assert updated.render() == WITH_DUE
-            assert updated.with_field("due", None).render() == TEXT
+def test_missing():
+    task = parse(TEXT)
+    assert task.frontmatter.due is None
+    assert task.as_dict()["due"] is None
 
-    def test_malformed(self):
-        for value, message in (
-            ("01-12-2026", "'01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)"),
+
+def test_with_field():
+    task = parse(TEXT)
+    for value in (date(2026, 12, 1), "2026-12-01"):
+        updated = task.with_field("due", value)
+        assert updated.render() == WITH_DUE
+        assert updated.with_field("due", None).render() == TEXT
+
+
+def test_malformed(subtests):
+    for value, message in (
+        ("01-12-2026", "'01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)"),
+        (
+            "2026-13-01",
             (
-                "2026-13-01",
-                (
-                    "Input should be a valid date or datetime, "
-                    "month value is outside expected range of 1-12"
-                ),
+                "Input should be a valid date or datetime, "
+                "month value is outside expected range of 1-12"
             ),
-        ):
-            with self.subTest(value=value), pytest.raises(TaskError) as error:
-                parse(TEXT.replace("moved_from:", f"due: {value}\nmoved_from:"))
-            assert str(error.value) == f"due: {message}"
+        ),
+    ):
+        with subtests.test(value=value), pytest.raises(TaskError) as error:
+            parse(TEXT.replace("moved_from:", f"due: {value}\nmoved_from:"))
+        assert str(error.value) == f"due: {message}"
 
-    @settings(max_examples=examples(50))
-    @given(st.dates())
-    def test_dates(self, value):
-        text = parse(TEXT).with_field("due", value).render()
-        task = parse(text)
-        assert task.frontmatter.due == value
-        assert task.render() == text
 
-    @settings(max_examples=examples(50))
-    @given(st.text(alphabet=string.printable[:95]))
-    def test_strings(self, value):
-        text = TEXT.replace("moved_from:", f"due: {render_scalar(value)}\nmoved_from:")
-        try:
-            parse(text)
-        except TaskError as error:
-            assert str(error).startswith("due: "), str(error)
+@settings(max_examples=examples(50))
+@given(st.dates())
+def test_dates(value):
+    text = parse(TEXT).with_field("due", value).render()
+    task = parse(text)
+    assert task.frontmatter.due == value
+    assert task.render() == text
+
+
+@settings(max_examples=examples(50))
+@given(st.text(alphabet=string.printable[:95]))
+def test_strings(value):
+    text = TEXT.replace("moved_from:", f"due: {render_scalar(value)}\nmoved_from:")
+    try:
+        parse(text)
+    except TaskError as error:
+        assert str(error).startswith("due: "), str(error)
 
 
 class TestDueCheck(RepoTestCase):

@@ -7,7 +7,6 @@ skip, when one is missing.
 import subprocess
 import sys
 import tempfile
-import unittest
 from datetime import date
 from pathlib import Path
 
@@ -63,39 +62,33 @@ def sample() -> Task:
     return task.with_note("A note.").with_note("Another note.")
 
 
-class TestFormattersAreNoOps(unittest.TestCase):
-    def test_tool_output_is_unchanged(self):
-        text = sample().render()
-        for name in ("prettier", "mdformat"):
-            with self.subTest(formatter=name):
-                assert run_formatter(name, text) == text
+def test_tool_output_is_unchanged(subtests):
+    text = sample().render()
+    for name in ("prettier", "mdformat"):
+        with subtests.test(formatter=name):
+            assert run_formatter(name, text) == text
 
 
-class TestFormattersPreserveMeaning(unittest.TestCase):
-    def test_wrapped_criterion_is_one_criterion(self):
-        task = sample()
-        wrapped = run_formatter("prettier-wrap", task.render())
-        assert wrapped != task.render()
-        reparsed = parse(wrapped)
-        assert reparsed.as_dict() == task.as_dict()
-
-    def test_ticking_a_wrapped_criterion_keeps_the_wrapping(self):
-        wrapped = run_formatter("prettier-wrap", sample().render())
-        ticked = parse(wrapped).with_criteria(
-            add=(), remove=(), set_criteria=(), check=[2], uncheck=()
-        )
-        assert ticked.render() == wrapped.replace("- [ ] a criterion", "- [x] a criterion")
-        assert run_formatter("prettier-wrap", ticked.render()) == ticked.render()
-
-    def test_awkward_scalars_keep_their_meaning(self):
-        task = sample()
-        for value in ("no", "2026-10-23", "1e3", '"quoted" title', "#tag", "a: b"):
-            edited = task.with_field("title", value).with_field("labels", [value, "x"])
-            for name in FORMATTERS:
-                with self.subTest(value=value, formatter=name):
-                    reparsed = parse(run_formatter(name, edited.render()))
-                    assert reparsed.as_dict() == edited.as_dict()
+def test_wrapped_criterion_is_one_criterion():
+    task = sample()
+    wrapped = run_formatter("prettier-wrap", task.render())
+    assert wrapped != task.render()
+    reparsed = parse(wrapped)
+    assert reparsed.as_dict() == task.as_dict()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_ticking_a_wrapped_criterion_keeps_the_wrapping():
+    wrapped = run_formatter("prettier-wrap", sample().render())
+    ticked = parse(wrapped).with_criteria(add=(), remove=(), set_criteria=(), check=[2], uncheck=())
+    assert ticked.render() == wrapped.replace("- [ ] a criterion", "- [x] a criterion")
+    assert run_formatter("prettier-wrap", ticked.render()) == ticked.render()
+
+
+def test_awkward_scalars_keep_their_meaning(subtests):
+    task = sample()
+    for value in ("no", "2026-10-23", "1e3", '"quoted" title', "#tag", "a: b"):
+        edited = task.with_field("title", value).with_field("labels", [value, "x"])
+        for name in FORMATTERS:
+            with subtests.test(value=value, formatter=name):
+                reparsed = parse(run_formatter(name, edited.render()))
+                assert reparsed.as_dict() == edited.as_dict()

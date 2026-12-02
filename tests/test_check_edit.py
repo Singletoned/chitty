@@ -1,4 +1,3 @@
-import unittest
 from datetime import UTC, date, datetime
 
 from hypothesis import example, given
@@ -36,322 +35,323 @@ def tasks(draw, statuses=STATUSES):
     return make_task(status, criteria, owner, notes)
 
 
-class TestDirectDoneRefusal(unittest.TestCase):
-    @given(
-        st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"review", "done"})),
-        st.booleans(),
-        st.booleans(),
-        st.booleans(),
-        st.booleans(),
+@given(
+    st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"review", "done"})),
+    st.booleans(),
+    st.booleans(),
+    st.booleans(),
+    st.booleans(),
+)
+def test_direct_done_refusal_matrix(previous_status, human, has_note, has_summary, untestable):
+    from chitty.store import direct_done_refusal
+
+    refusal = direct_done_refusal(
+        previous_status,
+        human=human,
+        has_note=has_note,
+        has_summary=has_summary,
+        untestable=untestable,
     )
-    def test_direct_done_refusal_matrix(
-        self, previous_status, human, has_note, has_summary, untestable
+    if human and (
+        (previous_status == "error" and has_note)
+        or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
+        or (untestable and previous_status in {"todo", "doing"} and has_summary)
     ):
-        from chitty.store import direct_done_refusal
-
-        refusal = direct_done_refusal(
-            previous_status,
-            human=human,
-            has_note=has_note,
-            has_summary=has_summary,
-            untestable=untestable,
-        )
-        if human and (
-            (previous_status == "error" and has_note)
-            or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
-            or (untestable and previous_status in {"todo", "doing"} and has_summary)
-        ):
-            assert refusal is None
-        elif human and previous_status == "error":
-            assert refusal is not None
-            assert "--note" in refusal
-            assert previous_status in refusal
-        elif human and (
-            previous_status in {"backlog", "to-plan", "planning"}
-            or (untestable and previous_status in {"todo", "doing"})
-        ):
-            assert refusal is not None
-            assert "--summary" in refusal
-            assert previous_status in refusal
-        elif not human and untestable and previous_status in {"todo", "doing"}:
-            assert refusal is not None
-            assert "--human" in refusal
-            assert "--summary" in refusal
-            assert refusal != "setting status done requires -s review first"
-        else:
-            assert refusal == "setting status done requires -s review first"
-
-
-class TestCheckEdit(unittest.TestCase):
-    @given(
-        st.sampled_from(tuple(MODEL_STATUSES)),
-        st.sampled_from(("last", "other", "human")),
-        st.lists(
-            st.tuples(
-                st.sampled_from(("planner-a", "planner-b", "human")),
-                st.sampled_from(("planning", "todo")),
-                st.integers(min_value=1, max_value=28),
-            ),
-            max_size=6,
-        ),
-    )
-    def test_replanning_refused_for_other_planner(self, status, actor_kind, history):
-        task = make_task(status, [], None, [])
-        claims = []
-        for planner, destination, day in history:
-            when = datetime(2026, 1, day, tzinfo=UTC)
-            task = task.with_history(when, planner, "to-plan", destination)
-            if destination == "planning":
-                claims.append((when, planner))
-        last = claims[-1] if claims else None
-        actor = {
-            "last": last[1] if last else "planner-a",
-            "other": "different-planner",
-            "human": "human",
-        }[actor_kind]
-        refused = bool(
-            status in {"cold-read", "to-approve", "todo"}
-            and last
-            and last[1] != actor
-            and actor != "human"
-        )
-        try:
-            check_edit(task, Edit(status="planning"), actor, "TASK-1")
-        except ChittyError as error:
-            assert refused or status in {"doing", "review"}
-            if refused:
-                assert last is not None
-                assert last[1] in str(error)
-                assert last[0].strftime("%Y-%m-%dT%H:%M:%SZ") in str(error)
-                assert "chitty edit TASK-1 -s to-plan --note" in str(error)
-        else:
-            assert not refused and status not in {"doing", "review"}
-
-    @example("blocked", "cold-read", "human", None)
-    @given(
-        st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"doing", "review"})),
-        st.one_of(st.none(), st.sampled_from(tuple(MODEL_STATUSES))),
-        st.sampled_from((None, "human", "untestable", "agent")),
-        st.sampled_from((None, "", "human", "agent")),
-    )
-    def test_unblocking_clears_human_owner(
-        self, previous_status, new_status, current_owner, edit_owner
+        assert refusal is None
+    elif human and previous_status == "error":
+        assert refusal is not None
+        assert "--note" in refusal
+        assert previous_status in refusal
+    elif human and (
+        previous_status in {"backlog", "to-plan", "planning"}
+        or (untestable and previous_status in {"todo", "doing"})
     ):
-        task = make_task(previous_status, [], current_owner, [])
-        result = check_edit(
-            task, Edit(status=new_status, owner=edit_owner, note="Reason"), "reviewer"
-        )
-        clears = (
-            previous_status == "blocked"
-            and current_owner == "human"
-            and edit_owner is None
-            and new_status
-            in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
-        )
-        assert result.owner == ("" if clears else edit_owner)
+        assert refusal is not None
+        assert "--summary" in refusal
+        assert previous_status in refusal
+    elif not human and untestable and previous_status in {"todo", "doing"}:
+        assert refusal is not None
+        assert "--human" in refusal
+        assert "--summary" in refusal
+        assert refusal != "setting status done requires -s review first"
+    else:
+        assert refusal == "setting status done requires -s review first"
 
-    @given(
-        TEXT.filter(lambda value: value != "human"),
-        TEXT,
-        st.sampled_from(("planning", "backlog", "todo")),
-        st.booleans(),
-    )
-    def test_planning_claim(self, claimant, other, status, releasing):
-        from chitty.model import claim_refusal
 
-        if other in (claimant, "human"):
-            other = claimant + "other"
-        task = make_task(status, [], None, [])
-        unclaimed = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), claimant, "todo", "doing")
-        claimed = unclaimed.with_history(
-            datetime(2026, 1, 1, tzinfo=UTC), claimant, "backlog", "planning"
-        )
-        for actor in (claimant, other, "human"):
-            assert claim_refusal("TASK-1", unclaimed, actor, releasing) is None
-            result = claim_refusal("TASK-1", claimed, actor, releasing)
-            if status == "planning" and actor == other and not releasing:
-                assert result is not None
-                assert result is not None
-                assert f"being planned by {claimant}" in result
-            else:
-                assert result is None
-
-    @given(tasks(statuses=st.just("todo")))
-    def test_claim_edit_is_accepted_for_every_todo_task(self, task):
-        assert check_edit(task, claim_edit(), "fresh-reviewer").status == "doing"
-
-    @given(tasks(statuses=st.just("review")))
-    def test_fail_review_edit_is_accepted_for_every_review_task(self, task):
-        edit = fail_review_edit("Review failed: generated failure.")
-        assert check_edit(task, edit, "fresh-reviewer").status in {"doing", "blocked"}
-
-    @given(st.lists(TEXT, max_size=6), st.booleans(), st.booleans())
-    def test_done_review_requires_reviewed_note_and_all_pass_verdicts(
-        self, criteria, reviewed, passing
-    ):
-        task = make_task("review", criteria, None, [])
-        verdicts = [
-            f"{index}: {'pass' if passing else 'fail'} - checked"
-            for index in range(1, len(criteria) + 1)
-        ]
-        note = "Reviewed: generated review.\n" + "\n".join(verdicts) if reviewed else "Not a review"
-        edit = Edit(status="done", note=note)
-        accepted = reviewed and (passing or not criteria)
-        try:
-            check_edit(task, edit, "fresh-reviewer")
-        except ChittyError:
-            assert not accepted
-        else:
-            assert accepted
-
-    @given(
-        st.lists(st.sampled_from(("pass", "fail")), min_size=1, max_size=5),
-        st.lists(
-            st.one_of(
-                TEXT.map(lambda reason: f"defect: fail - {reason}"),
-                st.sampled_from(("defect: fail - ", "Defect: fail - x", "defect: pass - x")),
-            ),
-            max_size=3,
+@given(
+    st.sampled_from(tuple(MODEL_STATUSES)),
+    st.sampled_from(("last", "other", "human")),
+    st.lists(
+        st.tuples(
+            st.sampled_from(("planner-a", "planner-b", "human")),
+            st.sampled_from(("planning", "todo")),
+            st.integers(min_value=1, max_value=28),
         ),
-        st.sampled_from(("doing", "to-plan", "done")),
+        max_size=6,
+    ),
+)
+def test_replanning_refused_for_other_planner(status, actor_kind, history):
+    task = make_task(status, [], None, [])
+    claims = []
+    for planner, destination, day in history:
+        when = datetime(2026, 1, day, tzinfo=UTC)
+        task = task.with_history(when, planner, "to-plan", destination)
+        if destination == "planning":
+            claims.append((when, planner))
+    last = claims[-1] if claims else None
+    actor = {
+        "last": last[1] if last else "planner-a",
+        "other": "different-planner",
+        "human": "human",
+    }[actor_kind]
+    refused = bool(
+        status in {"cold-read", "to-approve", "todo"}
+        and last
+        and last[1] != actor
+        and actor != "human"
     )
-    def test_defect_line_counts_as_a_review_failure(self, verdicts, extras, status):
-        task = make_task("review", ["criterion"] * len(verdicts), None, [])
-        lines = [f"{i}: {verdict} - x" for i, verdict in enumerate(verdicts, 1)]
-        note = "Reviewed: generated review.\n" + "\n".join(lines + extras)
-        has_failure = "fail" in verdicts or any(
-            line.startswith("defect: fail - ") and line.removeprefix("defect: fail - ").strip()
-            for line in extras
-        )
-        accepted = (status != "done") == bool(has_failure)
-        try:
-            check_edit(task, Edit(status=status, note=note), "fresh-reviewer")
-        except ChittyError:
-            assert not accepted
+    try:
+        check_edit(task, Edit(status="planning"), actor, "TASK-1")
+    except ChittyError as error:
+        assert refused or status in {"doing", "review"}
+        if refused:
+            assert last is not None
+            assert last[1] in str(error)
+            assert last[0].strftime("%Y-%m-%dT%H:%M:%SZ") in str(error)
+            assert "chitty edit TASK-1 -s to-plan --note" in str(error)
+    else:
+        assert not refused and status not in {"doing", "review"}
+
+
+@example("blocked", "cold-read", "human", None)
+@given(
+    st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"doing", "review"})),
+    st.one_of(st.none(), st.sampled_from(tuple(MODEL_STATUSES))),
+    st.sampled_from((None, "human", "untestable", "agent")),
+    st.sampled_from((None, "", "human", "agent")),
+)
+def test_unblocking_clears_human_owner(previous_status, new_status, current_owner, edit_owner):
+    task = make_task(previous_status, [], current_owner, [])
+    result = check_edit(task, Edit(status=new_status, owner=edit_owner, note="Reason"), "reviewer")
+    clears = (
+        previous_status == "blocked"
+        and current_owner == "human"
+        and edit_owner is None
+        and new_status
+        in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
+    )
+    assert result.owner == ("" if clears else edit_owner)
+
+
+@given(
+    TEXT.filter(lambda value: value != "human"),
+    TEXT,
+    st.sampled_from(("planning", "backlog", "todo")),
+    st.booleans(),
+)
+def test_planning_claim(claimant, other, status, releasing):
+    from chitty.model import claim_refusal
+
+    if other in (claimant, "human"):
+        other = claimant + "other"
+    task = make_task(status, [], None, [])
+    unclaimed = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), claimant, "todo", "doing")
+    claimed = unclaimed.with_history(
+        datetime(2026, 1, 1, tzinfo=UTC), claimant, "backlog", "planning"
+    )
+    for actor in (claimant, other, "human"):
+        assert claim_refusal("TASK-1", unclaimed, actor, releasing) is None
+        result = claim_refusal("TASK-1", claimed, actor, releasing)
+        if status == "planning" and actor == other and not releasing:
+            assert result is not None
+            assert result is not None
+            assert f"being planned by {claimant}" in result
         else:
-            assert accepted
+            assert result is None
 
-    @given(
-        st.lists(
-            st.sampled_from(
-                (
-                    ("review", "doing"),
-                    ("done", "doing"),
-                    ("doing", "review"),
-                    ("review", "done"),
-                    ("doing", "blocked"),
-                    ("blocked", "doing"),
-                )
-            ),
-            max_size=8,
+
+@given(tasks(statuses=st.just("todo")))
+def test_claim_edit_is_accepted_for_every_todo_task(task):
+    assert check_edit(task, claim_edit(), "fresh-reviewer").status == "doing"
+
+
+@given(tasks(statuses=st.just("review")))
+def test_fail_review_edit_is_accepted_for_every_review_task(task):
+    edit = fail_review_edit("Review failed: generated failure.")
+    assert check_edit(task, edit, "fresh-reviewer").status in {"doing", "blocked"}
+
+
+@given(st.lists(TEXT, max_size=6), st.booleans(), st.booleans())
+def test_done_review_requires_reviewed_note_and_all_pass_verdicts(criteria, reviewed, passing):
+    task = make_task("review", criteria, None, [])
+    verdicts = [
+        f"{index}: {'pass' if passing else 'fail'} - checked"
+        for index in range(1, len(criteria) + 1)
+    ]
+    note = "Reviewed: generated review.\n" + "\n".join(verdicts) if reviewed else "Not a review"
+    edit = Edit(status="done", note=note)
+    accepted = reviewed and (passing or not criteria)
+    try:
+        check_edit(task, edit, "fresh-reviewer")
+    except ChittyError:
+        assert not accepted
+    else:
+        assert accepted
+
+
+@given(
+    st.lists(st.sampled_from(("pass", "fail")), min_size=1, max_size=5),
+    st.lists(
+        st.one_of(
+            TEXT.map(lambda reason: f"defect: fail - {reason}"),
+            st.sampled_from(("defect: fail - ", "Defect: fail - x", "defect: pass - x")),
         ),
-        st.sampled_from(("review", "done")),
+        max_size=3,
+    ),
+    st.sampled_from(("doing", "to-plan", "done")),
+)
+def test_defect_line_counts_as_a_review_failure(verdicts, extras, status):
+    task = make_task("review", ["criterion"] * len(verdicts), None, [])
+    lines = [f"{i}: {verdict} - x" for i, verdict in enumerate(verdicts, 1)]
+    note = "Reviewed: generated review.\n" + "\n".join(lines + extras)
+    has_failure = "fail" in verdicts or any(
+        line.startswith("defect: fail - ") and line.removeprefix("defect: fail - ").strip()
+        for line in extras
     )
-    def test_landing_and_review_failures_escalate(self, transitions, status):
-        task = make_task(status, [], None, [])
-        when = datetime(2026, 1, 1, tzinfo=UTC)
-        failures = 1
-        for old, new in transitions:
-            task = task.with_history(when, "other-reviewer", old, new)
-            if new == "blocked":
-                failures = 1
-            elif (old, new) in (("review", "doing"), ("done", "doing")):
-                failures += 1
-        result = check_edit(
-            task, fail_review_edit("Review failed: generated failure."), "fresh-reviewer"
-        )
-        assert result.status == ("blocked" if failures >= REVIEW_FAILURE_LIMIT else "doing")
-        if failures >= REVIEW_FAILURE_LIMIT:
-            assert result.owner == "human"
+    accepted = (status != "done") == bool(has_failure)
+    try:
+        check_edit(task, Edit(status=status, note=note), "fresh-reviewer")
+    except ChittyError:
+        assert not accepted
+    else:
+        assert accepted
 
-    @given(
-        st.lists(
-            st.sampled_from(
-                (
-                    ("doing", "planning"),
-                    ("review", "planning"),
-                    ("doing", "to-plan"),
-                    ("review", "to-plan"),
-                    ("doing", "blocked"),
-                    ("blocked", "doing"),
-                )
-            ),
-            max_size=9,
+
+@given(
+    st.lists(
+        st.sampled_from(
+            (
+                ("review", "doing"),
+                ("done", "doing"),
+                ("doing", "review"),
+                ("review", "done"),
+                ("doing", "blocked"),
+                ("blocked", "doing"),
+            )
         ),
-        st.sampled_from(("doing", "review")),
-        st.one_of(st.none(), st.just(""), TEXT),
+        max_size=8,
+    ),
+    st.sampled_from(("review", "done")),
+)
+def test_landing_and_review_failures_escalate(transitions, status):
+    task = make_task(status, [], None, [])
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    failures = 1
+    for old, new in transitions:
+        task = task.with_history(when, "other-reviewer", old, new)
+        if new == "blocked":
+            failures = 1
+        elif (old, new) in (("review", "doing"), ("done", "doing")):
+            failures += 1
+    result = check_edit(
+        task, fail_review_edit("Review failed: generated failure."), "fresh-reviewer"
     )
-    def test_planning_returns_escalate_since_last_block(self, transitions, status, summary):
-        task = make_task(status, [], None, [])
-        count = 1
-        for old, new in transitions:
-            task = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), "other", old, new)
-            if new == "blocked":
-                count = 1
-            elif old in {"doing", "review"} and new in {"planning", "to-plan"}:
-                count += 1
-        result = check_edit(
-            task, Edit(status="to-plan", note="\n reason\nmore", summary=summary), "fresh"
-        )
-        if count < 3:
-            assert (result.status, result.owner, result.summary) == ("to-plan", "", summary)
-        else:
-            assert (result.status, result.owner) == ("blocked", "human")
-            assert "Escalated" in result.notes[-1]
-            if summary:
-                assert result.summary == summary
-            else:
-                assert result.summary is not None
-                assert str(count) in result.summary
-                assert "reason" in result.summary
+    assert result.status == ("blocked" if failures >= REVIEW_FAILURE_LIMIT else "doing")
+    if failures >= REVIEW_FAILURE_LIMIT:
+        assert result.owner == "human"
 
-    @given(
-        st.integers(min_value=0, max_value=5),
-        st.one_of(st.none(), st.just(""), TEXT),
-        st.booleans(),
+
+@given(
+    st.lists(
+        st.sampled_from(
+            (
+                ("doing", "planning"),
+                ("review", "planning"),
+                ("doing", "to-plan"),
+                ("review", "to-plan"),
+                ("doing", "blocked"),
+                ("blocked", "doing"),
+            )
+        ),
+        max_size=9,
+    ),
+    st.sampled_from(("doing", "review")),
+    st.one_of(st.none(), st.just(""), TEXT),
+)
+def test_planning_returns_escalate_since_last_block(transitions, status, summary):
+    task = make_task(status, [], None, [])
+    count = 1
+    for old, new in transitions:
+        task = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), "other", old, new)
+        if new == "blocked":
+            count = 1
+        elif old in {"doing", "review"} and new in {"planning", "to-plan"}:
+            count += 1
+    result = check_edit(
+        task, Edit(status="to-plan", note="\n reason\nmore", summary=summary), "fresh"
     )
-    def test_review_escalation_summary(self, failures, summary, has_note):
-        task = make_task("done", [], None, [])
-        for _ in range(failures):
-            task = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), "other", "review", "doing")
-        result = check_edit(
-            task,
-            Edit(status="doing", notes=("\n  cause\nother",) if has_note else (), summary=summary),
-            "fresh",
-        )
-        if failures + 1 < REVIEW_FAILURE_LIMIT or summary:
+    if count < 3:
+        assert (result.status, result.owner, result.summary) == ("to-plan", "", summary)
+    else:
+        assert (result.status, result.owner) == ("blocked", "human")
+        assert "Escalated" in result.notes[-1]
+        if summary:
             assert result.summary == summary
         else:
             assert result.summary is not None
-            assert str(failures + 1) in result.summary
-            if has_note:
-                assert "cause" in result.summary
+            assert str(count) in result.summary
+            assert "reason" in result.summary
 
-    def test_landing_failure_is_not_a_review_transition(self):
-        task = make_task("done", [], None, []).with_history(
-            datetime(2026, 1, 1, tzinfo=UTC), "fresh-reviewer", "doing", "review"
-        )
-        edit = Edit(
-            status="doing",
-            note="Review failed (integration): x",
-            skip_verdicts=True,
-            skip_current_version=True,
-        )
-        assert check_edit(task, edit, "fresh-reviewer").status == "doing"
 
-    @given(st.integers(min_value=0, max_value=5))
-    def test_failed_reviews_escalate_at_the_limit(self, failures):
-        task = make_task("review", [], None, [])
-        when = datetime(2026, 1, 1, tzinfo=UTC)
-        for _ in range(failures):
-            task = task.with_history(when, "other-reviewer", "review", "doing")
-        result = check_edit(
-            task,
-            fail_review_edit("Review failed: generated failure."),
-            "fresh-reviewer",
-        )
-        if failures + 1 < REVIEW_FAILURE_LIMIT:
-            assert result.status == "doing"
-        else:
-            assert result.status == "blocked"
-            assert result.owner == "human"
+@given(
+    st.integers(min_value=0, max_value=5),
+    st.one_of(st.none(), st.just(""), TEXT),
+    st.booleans(),
+)
+def test_review_escalation_summary(failures, summary, has_note):
+    task = make_task("done", [], None, [])
+    for _ in range(failures):
+        task = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), "other", "review", "doing")
+    result = check_edit(
+        task,
+        Edit(status="doing", notes=("\n  cause\nother",) if has_note else (), summary=summary),
+        "fresh",
+    )
+    if failures + 1 < REVIEW_FAILURE_LIMIT or summary:
+        assert result.summary == summary
+    else:
+        assert result.summary is not None
+        assert str(failures + 1) in result.summary
+        if has_note:
+            assert "cause" in result.summary
+
+
+def test_landing_failure_is_not_a_review_transition():
+    task = make_task("done", [], None, []).with_history(
+        datetime(2026, 1, 1, tzinfo=UTC), "fresh-reviewer", "doing", "review"
+    )
+    edit = Edit(
+        status="doing",
+        note="Review failed (integration): x",
+        skip_verdicts=True,
+        skip_current_version=True,
+    )
+    assert check_edit(task, edit, "fresh-reviewer").status == "doing"
+
+
+@given(st.integers(min_value=0, max_value=5))
+def test_failed_reviews_escalate_at_the_limit(failures):
+    task = make_task("review", [], None, [])
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    for _ in range(failures):
+        task = task.with_history(when, "other-reviewer", "review", "doing")
+    result = check_edit(
+        task,
+        fail_review_edit("Review failed: generated failure."),
+        "fresh-reviewer",
+    )
+    if failures + 1 < REVIEW_FAILURE_LIMIT:
+        assert result.status == "doing"
+    else:
+        assert result.status == "blocked"
+        assert result.owner == "human"
