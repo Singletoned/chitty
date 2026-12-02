@@ -1,5 +1,4 @@
 import string
-import unittest
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -27,37 +26,38 @@ def criterion_cases(draw):
     return task, index, text
 
 
-class TestCriteriaLineBreaks(unittest.TestCase):
-    @settings(max_examples=examples(100))
-    @given(criterion_cases())
-    def test_replacement_round_trip(self, case):
-        task, index, text = case
-        result = parse(task.with_criteria([], [], [(index, text)], [], []).render())
-        assert len(result.criteria) == len(task.criteria)
-        for number, (before, after) in enumerate(zip(task.criteria, result.criteria), start=1):
-            if number == index:
-                assert (after.text, after.checked) == (text.strip(), False)
-            else:
-                assert (after.text, after.checked) == (before.text, before.checked)
+@settings(max_examples=examples(100))
+@given(criterion_cases())
+def test_replacement_round_trip(case):
+    task, index, text = case
+    result = parse(task.with_criteria([], [], [(index, text)], [], []).render())
+    assert len(result.criteria) == len(task.criteria)
+    for number, (before, after) in enumerate(zip(task.criteria, result.criteria), start=1):
+        if number == index:
+            assert (after.text, after.checked) == (text.strip(), False)
+        else:
+            assert (after.text, after.checked) == (before.text, before.checked)
 
-    def test_replacement_strips_trailing_separators(self):
-        source = (
-            "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
-            "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] old\n"
-        )
-        for text in ("a\u2028", "a\n", "a\r"):
-            with self.subTest(text=text):
-                task = parse(source).with_criteria([], [], [(1, text)], [], [])
-                assert parse(task.render()).criteria[0].text == "a"
 
-    def test_parse_and_render_unicode_separator(self):
-        source = (
-            "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
-            "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] a\u2028b\n"
-        )
-        task = parse(source)
-        assert [item.text for item in task.criteria] == ["a\u2028b"]
-        assert task.render() == source
+def test_replacement_strips_trailing_separators(subtests):
+    source = (
+        "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
+        "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] old\n"
+    )
+    for text in ("a\u2028", "a\n", "a\r"):
+        with subtests.test(text=text):
+            task = parse(source).with_criteria([], [], [(1, text)], [], [])
+            assert parse(task.render()).criteria[0].text == "a"
+
+
+def test_parse_and_render_unicode_separator():
+    source = (
+        "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
+        "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] a\u2028b\n"
+    )
+    task = parse(source)
+    assert [item.text for item in task.criteria] == ["a\u2028b"]
+    assert task.render() == source
 
 
 class TestCliCriteriaLineBreaks(CliTestCase):

@@ -1,7 +1,6 @@
 """Workflow setting: how a missing `workflow` resolves, and what it sets."""
 
 import itertools
-import unittest
 
 import pytest
 from hypothesis import example, given
@@ -37,27 +36,27 @@ def expected_workflow(version: str | None) -> str:
     return "runner" if parts <= (0, 5) else "tickets"
 
 
-class TestResolveWorkflow(unittest.TestCase):
-    @given(VERSIONS)
-    @example("0.4.9")
-    @example("0.5")
-    @example("0.5.0")
-    @example("0.5.00")
-    @example("0.5.0.0")
-    @example("0.5.0.1")
-    @example("0.5.1")
-    @example("0.10")
-    @example("0")
-    @example("0.0")
-    @example(None)
-    def test_missing_workflow_follows_setup_version(self, version):
-        assert config_module.resolve_workflow(None, version) == expected_workflow(version)
+@given(VERSIONS)
+@example("0.4.9")
+@example("0.5")
+@example("0.5.0")
+@example("0.5.00")
+@example("0.5.0.0")
+@example("0.5.0.1")
+@example("0.5.1")
+@example("0.10")
+@example("0")
+@example("0.0")
+@example(None)
+def test_missing_workflow_follows_setup_version(version):
+    assert config_module.resolve_workflow(None, version) == expected_workflow(version)
 
-    @given(st.sampled_from(WORKFLOWS), VERSIONS)
-    @example("tickets", "0.4.9")
-    @example("runner", "0.5.0")
-    def test_explicit_workflow_is_returned_as_is(self, workflow, version):
-        assert config_module.resolve_workflow(workflow, version) == workflow
+
+@given(st.sampled_from(WORKFLOWS), VERSIONS)
+@example("tickets", "0.4.9")
+@example("runner", "0.5.0")
+def test_explicit_workflow_is_returned_as_is(workflow, version):
+    assert config_module.resolve_workflow(workflow, version) == workflow
 
 
 class TestFixtureConfig(RepoTestCase):

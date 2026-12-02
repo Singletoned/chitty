@@ -1,4 +1,3 @@
-import unittest
 from datetime import UTC, datetime
 
 from hypothesis import given, settings
@@ -47,14 +46,13 @@ class TestDifficultyCli(CliTestCase):
         assert "difficulty: Input should be 'low', 'medium' or 'high'" in result.output
 
 
-class TestDifficultyProperty(unittest.TestCase):
-    @settings(max_examples=examples(50))
-    @given(ticket_texts([TaskId("TASK", 1)]), st.sampled_from(("low", "medium", "high", "")))
-    def test_apply_preserves_other_fields_and_sections(self, text, difficulty):
-        original = parse(text)
-        changed = Edit(difficulty=difficulty).apply(original, datetime.now(UTC), "tester")
-        before = original.as_dict()
-        after = changed.as_dict()
-        assert after.pop("difficulty") == (difficulty or None)
-        before.pop("difficulty")
-        assert after == before
+@settings(max_examples=examples(50))
+@given(ticket_texts([TaskId("TASK", 1)]), st.sampled_from(("low", "medium", "high", "")))
+def test_apply_preserves_other_fields_and_sections(text, difficulty):
+    original = parse(text)
+    changed = Edit(difficulty=difficulty).apply(original, datetime.now(UTC), "tester")
+    before = original.as_dict()
+    after = changed.as_dict()
+    assert after.pop("difficulty") == (difficulty or None)
+    before.pop("difficulty")
+    assert after == before
