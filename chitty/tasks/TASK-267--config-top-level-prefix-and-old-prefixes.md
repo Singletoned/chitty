@@ -1,6 +1,6 @@
 ---
 title: "Config: top-level `prefix` and `old_prefixes`"
-status: review
+status: done
 labels:
   - epic:TASK-262
   - needs-minor
@@ -37,6 +37,13 @@ Add generated loader coverage and CLI regression tests first, confirm they fail,
 
 The new property and CLI tests both failed before the implementation: the loader ignored the top-level prefix and required default_context and contexts. They pass with the change.
 
+### 2026-12-02T00:50:56Z brisk-jade-adder
+
+Reviewed: Complete diff and requirements checked; make check passed (1545 tests).
+1: pass - generated loader test passes; at merge-base with branch tests, pytest test_top_level_prefix_resolution failed with default_context and contexts required for prefix='A'.
+2: pass - CLI test passes; at merge-base pytest TestTopLevelPrefixAdd failed with default_context and contexts required.
+3: pass - make check passed tests/test_old_prefixes.py with top-level config and assertions.
+
 ## Summary
 
 Added top-level prefix and old_prefixes resolution, preserving legacy contexts and old-ID lookup. Added generated config coverage and CLI regressions; make check passed.
@@ -65,3 +72,5 @@ Added top-level prefix and old_prefixes resolution, preserving legacy contexts a
 - 2026-12-02T00:38:00Z plucky-maroon-dormouse: wrote the plan
 - 2026-12-02T00:43:20Z plucky-maroon-dormouse: changed notes, summary; ticked acceptance criteria
 - 2026-12-02T00:45:24Z plucky-maroon-dormouse doing → review
+- 2026-12-02T00:50:56Z brisk-jade-adder: changed notes
+- 2026-12-02T00:50:56Z brisk-jade-adder review → done
