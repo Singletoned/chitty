@@ -1,10 +1,9 @@
 ---
 title: Refused `chitty land` restores the branch it rewrote
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-10154
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -36,3 +35,5 @@ No property test: the refusal reasons are a small fixed set, each listed and tes
 - 2026-12-02T20:11:44Z plan-loop: changed description
 - 2026-12-02T20:11:44Z plan-loop cold-read → planning
 - 2026-12-02T20:11:47Z plan-loop planning → to-approve
+- 2026-12-02T22:46:54Z human: changed owner
+- 2026-12-02T22:46:54Z human to-approve → todo
