@@ -25,6 +25,10 @@ No property test: this is runner behaviour around external agent processes with 
 - [ ] New test `tests/test_run_continue.py::TestRunContinue::test_stall_without_commits_stops_and_leaves_todo`: a `todo` ticket whose fake agent (a new script, since `FAKE_AGENT` always commits; the command keeps `{prompt}`) only logs its argv and exits 0. `chitty run --ticket <ID>` exits 1 after 6 agent invocations; stderr contains "agent failed before committing anything; <ID> left at todo" and "with no new work committed"; the ticket is `todo` on its branch and in `chitty show`, with no `Runner error` note.
 - [ ] Regression tests: in `tests/test_run_continue.py::TestRunContinue`, `test_unchanged_ticket_is_continued_five_times_then_fails`, `test_notes_are_not_progress` and `test_command_without_prompt_is_not_continued` (agents that commit still go to `error`); `tests/test_run_errors_on_branch.py::TestRunErrorsOnBranch::test_agent_start_failure_on_todo_stops_and_leaves_todo`.
 
+## Plan
+
+Add a failing runner test for a no-commit work stall, then route that stall through existing agent-start failure handling. Update runner documentation and verify the requested regressions and full checks.
+
 ## History
 
 - 2026-11-19T20:55:18Z sunny-white-dormouse → backlog
@@ -45,3 +49,4 @@ No property test: this is runner behaviour around external agent processes with 
 - 2026-12-02T11:11:15Z human: changed owner
 - 2026-12-02T11:11:15Z human to-approve → todo
 - 2026-12-02T13:11:47Z friendly-hazel-lapwing todo → doing
+- 2026-12-02T13:14:06Z friendly-hazel-lapwing: wrote the plan
