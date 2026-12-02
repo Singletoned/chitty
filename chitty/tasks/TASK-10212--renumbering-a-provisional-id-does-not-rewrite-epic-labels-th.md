@@ -1,8 +1,9 @@
 ---
 title: Renumbering a provisional ID does not rewrite epic labels that name it
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-02T15:48:16Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:22Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:06:22Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T19:58:11Z plan-loop: changed owner
+- 2026-12-02T19:58:11Z plan-loop to-plan → planning
