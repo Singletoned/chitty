@@ -805,8 +805,13 @@ def show(task_id: str, as_json: bool, history: bool) -> None:
     running = locks.holder(repo.root, str(stored.id))
     dependencies = dependency_reason(repo, stored)
     changes = [change for change in repo.branch_changes(stored.id) if change.branch != stored.branch]
+    conflict = repo.source_conflict(stored.id) if stored.conflict else None
+    details = {} if conflict is None else {
+        "conflict_hint": conflict[0].hint,
+        "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
+    }
     if as_json:
-        _print_json({**stored.as_dict(), "running": running, "dependency_marker": dependencies,
+        _print_json({**stored.as_dict(), **details, "running": running, "dependency_marker": dependencies,
                      "changed_on": [{"branch": c.branch, "status": c.status} for c in changes]})
     else:
         output = _format(stored, full_history=history or _terminal_columns() is not None)
@@ -818,6 +823,10 @@ def show(task_id: str, as_json: bool, history: bool) -> None:
             output += "\ndependencies: " + dependencies
         for change in changes:
             output += f"\nchanged on {change.branch}: {change.status or 'deleted'}"
+        if conflict is not None:
+            output += f"\nconflict: {conflict[0]}"
+            for ref, diff in conflict[1]:
+                output += f"\nchanges on {ref}:\n{diff.rstrip()}"
         click.echo(output)
 
 

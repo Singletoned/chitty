@@ -87,9 +87,13 @@ class ShowAuthoritativeChildren(CliTestCase):
 
         for flags in ((), ("--json",)):
             with self.subTest(flags=flags):
-                failed = self.run_cli("show", "TASK-1", *flags, exit_code=1)
-                self.assertIn(error, failed.stderr)
-                self.assertNotIn("incomplete", failed.stderr)
+                if conflict:
+                    shown = self.run_cli("show", "TASK-1", *flags)
+                    self.assertIn("changed on both", shown.stdout)
+                else:
+                    failed = self.run_cli("show", "TASK-1", *flags, exit_code=1)
+                    self.assertIn(error, failed.stderr)
+                    self.assertNotIn("incomplete", failed.stderr)
 
     def test_changed_on_both_candidate(self):
         self.check_show(conflict=True)
