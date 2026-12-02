@@ -10,67 +10,63 @@ from chitty import config as config_module
 from chitty.commands import terminate_process_tree
 from chitty.config import load_repo_config
 from chitty.run import _run_agent
-from tests.conftest import RepoDirs
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo, RepoDirs
 
 
-class TestAgentTimeout(CliTestCase):
-    def test_run_timeout_records_usage_and_exits_one(self):
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text()
-            .replace(
-                "autocommit = false",
-                'autocommit = true\nsetup = "true"\nagent_timeout = 2\nproject = "timeout-test"',
-            )
-            .replace(
-                'agent_command = "pi --chitty-{mode} {id}"',
-                'agent_command = "fake-agent {mode} {id}"',
-            )
+def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        .replace(
+            "autocommit = false",
+            'autocommit = true\nsetup = "true"\nagent_timeout = 2\nproject = "timeout-test"',
         )
-        subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=self.root, check=True)
-        subprocess.run(
-            ["git", "config", "user.email", "test@example.com"], cwd=self.root, check=True
+        .replace(
+            'agent_command = "pi --chitty-{mode} {id}"',
+            'agent_command = "fake-agent {mode} {id}"',
         )
-        subprocess.run(["git", "config", "user.name", "Test"], cwd=self.root, check=True)
-        self.run_cli("add", "Timeout test", "-d", "Exercise timeout")
-        subprocess.run(["git", "add", "--all"], cwd=self.root, check=True)
-        subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=self.root, check=True)
+    )
+    subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=cli.root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=cli.root, check=True)
+    cli.run("add", "Timeout test", "-d", "Exercise timeout")
+    subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
+    subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
 
-        bindir = self.tmp / "bin"
-        bindir.mkdir()
-        pid_file = self.tmp / "agent-pids"
-        fake = bindir / "fake-agent"
-        fake.write_text(
-            "#!" + sys.executable + "\n"
-            "import os, subprocess, sys, time\n"
-            "print('TIMEOUT_MARKER', flush=True)\n"
-            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-            f"open({str(pid_file)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
-            "time.sleep(60)\n"
-        )
-        fake.chmod(0o755)
-        env = os.environ.copy()
-        env["PATH"] = f"{bindir}:{env['PATH']}"
-        with patch.dict(os.environ, env):
-            result = self.run_cli("run", "--mode", "work")
-        assert result.stdout == "TASK-1: doing → error\n"
-        error = self.run_cli("show", "TASK-1").stdout
-        assert "agent timed out after 2 seconds" in error
-        assert "TIMEOUT_MARKER" in error
-        usage = self.tmp / "data/chitty/usage/timeout-test.jsonl"
-        assert usage.exists()
-        entries = [json.loads(line) for line in usage.read_text().splitlines()]
-        assert len(entries) == 1
-        agent, child = map(int, pid_file.read_text().split())
-        for pid in (agent, child):
-            state = subprocess.run(
-                ["ps", "-o", "stat=", "-p", str(pid)],
-                check=False,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            assert not state or state.startswith("Z")
+    bindir = cli.tmp / "bin"
+    bindir.mkdir()
+    pid_file = cli.tmp / "agent-pids"
+    fake = bindir / "fake-agent"
+    fake.write_text(
+        "#!" + sys.executable + "\n"
+        "import os, subprocess, sys, time\n"
+        "print('TIMEOUT_MARKER', flush=True)\n"
+        "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        f"open({str(pid_file)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
+        "time.sleep(60)\n"
+    )
+    fake.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = f"{bindir}:{env['PATH']}"
+    with patch.dict(os.environ, env):
+        result = cli.run("run", "--mode", "work")
+    assert result.stdout == "TASK-1: doing → error\n"
+    error = cli.run("show", "TASK-1").stdout
+    assert "agent timed out after 2 seconds" in error
+    assert "TIMEOUT_MARKER" in error
+    usage = cli.tmp / "data/chitty/usage/timeout-test.jsonl"
+    assert usage.exists()
+    entries = [json.loads(line) for line in usage.read_text().splitlines()]
+    assert len(entries) == 1
+    agent, child = map(int, pid_file.read_text().split())
+    for pid in (agent, child):
+        state = subprocess.run(
+            ["ps", "-o", "stat=", "-p", str(pid)],
+            check=False,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        assert not state or state.startswith("Z")
 
 
 def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: RepoDirs):

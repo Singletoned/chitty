@@ -9,10 +9,10 @@ import pytest
 from chitty.errors import ChittyError
 from chitty.locks import triage_lock
 from chitty.store import Repo, guide
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestRunTriage(CliTestCase):
+class RunTriageRepo(CliRepo):
     def script(self, name, body):
         path = self.tmp / name
         path.write_text(f"#!{sys.executable}\n" + body)
@@ -75,101 +75,116 @@ else:
     def calls_read(self):
         return [json.loads(line) for line in self.calls.read_text().splitlines()]
 
-    def test_source_output_starts_one_triage_session_before_selection(self):
-        self.setup_runner(output="  an error  ")
-        self.run_cli("run", "--mode", "work")
-        calls = self.calls_read()
-        assert [call[1][0] for call in calls] == ["triage", "work"]
-        assert calls[0][0] == str(self.root)
-        prompt = calls[0][1][1]
-        repo = Repo.open(self.root)
-        assert prompt.startswith(
-            guide("triage", None, directory=self.root, workflow=repo.config.workflow)
-        )
-        assert prompt.endswith("an error")
-        assert calls[0][1][2:] == ["--model", "test/model"]
-        assert "bug" in self.json("show", "TASK-1")["labels"]
 
-    def test_failing_source_or_triage_session_stops_the_run(self):
-        for source_exit, agent_exit, setting, status in (
-            (3, 0, "error_source", 3),
-            (0, 4, "agent_command", 4),
-        ):
-            with self.subTest(setting=setting):
-                # Each subtest needs a fresh repository.
-                if (self.root / ".git").exists():
-                    import shutil
+@pytest.fixture
+def triage(cli: CliRepo) -> RunTriageRepo:
+    case = RunTriageRepo(cli.tmp, cli.root, cli.config_home)
+    return case
 
-                    shutil.rmtree(self.root / ".git")
-                self.setup_runner(source_exit=source_exit, agent_exit=agent_exit)
-                result = self.run_cli("run", exit_code=1)
-                assert f"{setting} exited with status {status}" in result.stderr
-                assert json.loads(self.report.read_text())["phase"] == "triage"
-                assert not (self.root / ".worktrees/task-1").exists()
 
-    def test_blank_source_output_starts_no_triage_session(self):
-        self.setup_runner(output="  ")
-        self.run_cli("add", "Work", "-d", "A task")
-        self.run_cli("run")
-        assert [call[1][0] for call in self.calls_read()] == ["work"]
+def test_source_output_starts_one_triage_session_before_selection(triage: RunTriageRepo):
+    triage.setup_runner(output="  an error  ")
+    triage.run("run", "--mode", "work")
+    calls = triage.calls_read()
+    assert [call[1][0] for call in calls] == ["triage", "work"]
+    assert calls[0][0] == str(triage.root)
+    prompt = calls[0][1][1]
+    repo = Repo.open(triage.root)
+    assert prompt.startswith(
+        guide("triage", None, directory=triage.root, workflow=repo.config.workflow)
+    )
+    assert prompt.endswith("an error")
+    assert calls[0][1][2:] == ["--model", "test/model"]
+    assert "bug" in triage.json("show", "TASK-1")["labels"]
 
-    def test_triage_skipped_when_lock_held_or_ticket_named(self):
-        self.setup_runner()
-        self.run_cli("add", "Work", "-d", "A task")
-        with triage_lock(self.root) as acquired:
-            assert acquired
-            self.run_cli("run")
-        assert not self.source_calls.exists()
-        self.run_cli("edit", "TASK-1", "-s", "todo")
-        self.run_cli("run", "--ticket", "TASK-1")
-        assert not self.source_calls.exists()
-        assert [call[1][0] for call in self.calls_read()] == ["work", "work"]
 
-    def test_blank_triage_settings_are_rejected(self):
-        config = self.root / "chitty.toml"
-        original = config.read_text()
-        for setting in ("error_source", "triage_model"):
-            with self.subTest(setting=setting):
-                config.write_text(
-                    original.replace("autocommit = false", f'autocommit = false\n{setting} = "  "')
-                )
-                with pytest.raises(ChittyError, match=setting):
-                    Repo.open(self.root)
+def test_failing_source_or_triage_session_stops_the_run(
+    triage: RunTriageRepo, subtests: pytest.Subtests
+):
+    for source_exit, agent_exit, setting, status in (
+        (3, 0, "error_source", 3),
+        (0, 4, "agent_command", 4),
+    ):
+        with subtests.test(setting=setting):
+            # Each subtest needs a fresh repository.
+            if (triage.root / ".git").exists():
+                import shutil
 
-    def test_preflight_refuses_source_without_prompt_command(self):
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                "autocommit = false", 'autocommit = true\nsetup = "true"\nerror_source = "errors"'
+                shutil.rmtree(triage.root / ".git")
+            triage.setup_runner(source_exit=source_exit, agent_exit=agent_exit)
+            result = triage.run("run", exit_code=1)
+            assert f"{setting} exited with status {status}" in result.stderr
+            assert json.loads(triage.report.read_text())["phase"] == "triage"
+            assert not (triage.root / ".worktrees/task-1").exists()
+
+
+def test_blank_source_output_starts_no_triage_session(triage: RunTriageRepo):
+    triage.setup_runner(output="  ")
+    triage.run("add", "Work", "-d", "A task")
+    triage.run("run")
+    assert [call[1][0] for call in triage.calls_read()] == ["work"]
+
+
+def test_triage_skipped_when_lock_held_or_ticket_named(triage: RunTriageRepo):
+    triage.setup_runner()
+    triage.run("add", "Work", "-d", "A task")
+    with triage_lock(triage.root) as acquired:
+        assert acquired
+        triage.run("run")
+    assert not triage.source_calls.exists()
+    triage.run("edit", "TASK-1", "-s", "todo")
+    triage.run("run", "--ticket", "TASK-1")
+    assert not triage.source_calls.exists()
+    assert [call[1][0] for call in triage.calls_read()] == ["work", "work"]
+
+
+def test_blank_triage_settings_are_rejected(triage: RunTriageRepo, subtests: pytest.Subtests):
+    config = triage.root / "chitty.toml"
+    original = config.read_text()
+    for setting in ("error_source", "triage_model"):
+        with subtests.test(setting=setting):
+            config.write_text(
+                original.replace("autocommit = false", f'autocommit = false\n{setting} = "  "')
             )
-        )
-        for args in (
-            ("init", "--quiet"),
-            ("branch", "-M", "main"),
-            ("config", "user.email", "test@example.com"),
-            ("config", "user.name", "Test"),
-            ("add", "--all"),
-            ("commit", "--quiet", "-m", "setup"),
-        ):
-            subprocess.run(["git", *args], cwd=self.root, check=True)
-        result = self.run_cli("run", exit_code=1)
-        assert "error_source" in result.stderr
-        assert "{prompt}" in result.stderr
-        assert not (self.root / ".worktrees").exists()
+            with pytest.raises(ChittyError, match=setting):
+                Repo.open(triage.root)
 
-    def test_preflight_uses_selected_agent(self):
-        from chitty.run import _preflight
 
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                "autocommit = false",
-                'autocommit = true\nsetup = "true"\nerror_source = "errors"',
-            )
-            + '\n[agent_commands]\ngood = "pi -p {prompt}"\nbad = "pi {id}"\n'
+def test_preflight_refuses_source_without_prompt_command(triage: RunTriageRepo):
+    config = triage.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = false", 'autocommit = true\nsetup = "true"\nerror_source = "errors"'
         )
-        subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True)
-        repo = Repo.open(self.root)
-        _preflight(repo, "good")
-        with pytest.raises(ChittyError, match=r"error_source.*\{prompt\}"):
-            _preflight(repo, "bad")
+    )
+    for args in (
+        ("init", "--quiet"),
+        ("branch", "-M", "main"),
+        ("config", "user.email", "test@example.com"),
+        ("config", "user.name", "Test"),
+        ("add", "--all"),
+        ("commit", "--quiet", "-m", "setup"),
+    ):
+        subprocess.run(["git", *args], cwd=triage.root, check=True)
+    result = triage.run("run", exit_code=1)
+    assert "error_source" in result.stderr
+    assert "{prompt}" in result.stderr
+    assert not (triage.root / ".worktrees").exists()
+
+
+def test_preflight_uses_selected_agent(triage: RunTriageRepo):
+    from chitty.run import _preflight
+
+    config = triage.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = false",
+            'autocommit = true\nsetup = "true"\nerror_source = "errors"',
+        )
+        + '\n[agent_commands]\ngood = "pi -p {prompt}"\nbad = "pi {id}"\n'
+    )
+    subprocess.run(["git", "init", "--quiet"], cwd=triage.root, check=True)
+    repo = Repo.open(triage.root)
+    _preflight(repo, "good")
+    with pytest.raises(ChittyError, match=r"error_source.*\{prompt\}"):
+        _preflight(repo, "bad")

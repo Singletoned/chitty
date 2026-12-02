@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -12,7 +13,7 @@ from chitty import locks
 from chitty.ids import TaskId
 from chitty.run import log_path
 from tests import support
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
 @given(
@@ -21,15 +22,15 @@ from tests.test_cli import CliTestCase
     st.text(alphabet="abc012", min_size=1).map(lambda name: Path("/") / name),
     st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
 )
-def test_tail_and_paths(returncode, check_log, run_log, output):
+def test_tail_and_paths(returncode, check_log, logs, output):
     from chitty.run import main_check_failure_message
 
-    message = main_check_failure_message(returncode, check_log, run_log, output)
+    message = main_check_failure_message(returncode, check_log, logs, output)
     first, separator, tail = message.partition("\n\n")
     assert "main fails the check" in first
     assert f"status {returncode}" in first
     assert f"`{check_log}`" in first
-    assert f"`{run_log}`" in first
+    assert f"`{logs}`" in first
     if output.splitlines():
         assert separator == "\n\n"
         assert tail.split("\n") == output.splitlines()[-30:]
@@ -91,7 +92,7 @@ def test_small_year():
     )
 
 
-class TestRunLog(CliTestCase):
+class RunLogRepo(CliRepo):
     def git(self, *args: str) -> str:
         return support.git(self.root, *args)
 
@@ -117,7 +118,7 @@ class TestRunLog(CliTestCase):
             )
         )
         self.init_git()
-        self.run_cli("init")
+        self.run("init")
         self.commit()
         return self.json("add", "Subject", "-d", "Fixture.", "-s", "todo")
 
@@ -148,120 +149,6 @@ class TestRunLog(CliTestCase):
         assert f"Log: `{path}`" in task["notes"]
         assert marker in content
 
-    def test_prune_old_logs_on_run(self):
-        ticket = self.fixture("print('agent')\n")["id"]
-        directory = self.root / ".git/chitty/run"
-        directory.mkdir(parents=True, exist_ok=True)
-        now = datetime(2026, 1, 31, tzinfo=UTC)
-        old = now - timedelta(days=31)
-        recent = now - timedelta(days=29)
-        boundary = now - timedelta(days=30)
-
-        class FrozenDatetime(datetime):
-            @classmethod
-            def now(cls, tz=None):
-                return now.astimezone(tz)
-
-        files = {
-            "old": log_path(self.root / ".git", TaskId("TASK", 3), old),
-            "locked": log_path(self.root / ".git", TaskId("TASK", 2), old),
-            "recent": log_path(self.root / ".git", TaskId("TASK", 4), recent),
-            "boundary": log_path(self.root / ".git", TaskId("TASK", 5), boundary),
-            "other": directory / "other.log",
-            "lock": directory / "other.lock",
-        }
-        for key, path in files.items():
-            path.touch()
-            stamp = {"recent": recent, "boundary": boundary}.get(key, old)
-            os.utime(path, (stamp.timestamp(), stamp.timestamp()))
-        with (
-            locks.run_lock(self.root, "TASK-2", actor="test", mode="work"),
-            patch("chitty.run.datetime", FrozenDatetime),
-        ):
-            self.run_cli("run", "--ticket", ticket, exit_code=1)
-        assert not files["old"].exists()
-        for key in ("locked", "recent", "boundary", "other", "lock"):
-            assert files[key].exists(), key
-
-    def test_prune_warns_and_continues_on_unlink_error(self):
-        self.fixture("print('agent')\n")
-        directory = self.root / ".git/chitty/run"
-        directory.mkdir(parents=True, exist_ok=True)
-        path = log_path(self.root / ".git", TaskId("TASK", 3), datetime.now(UTC))
-        path.touch()
-        old = (datetime.now(UTC) - timedelta(days=31)).timestamp()
-        os.utime(path, (old, old))
-        original = Path.unlink
-
-        def fail_one(target, *args, **kwargs):
-            if target == path:
-                raise OSError("injected failure")
-            return original(target, *args, **kwargs)
-
-        with patch.object(Path, "unlink", fail_one):
-            result = self.run_cli("run", exit_code=1)
-        assert "warning:" in result.stderr
-        assert str(path) in result.stderr
-        assert "injected failure" in result.stderr
-        assert "TASK-1 left at todo" in result.stderr
-        assert path.exists()
-
-    def test_continuation(self):
-        ticket = self.fixture(
-            "continued = '-c' in sys.argv\n"
-            "label = 'second' if continued else 'first'\n"
-            "print(label + '-out', flush=True)\n"
-            "print(label + '-err', file=sys.stderr, flush=True)\n"
-            "if continued:\n"
-            "    path = next(Path('chitty/tasks').glob('TASK-1--*.md'))\n"
-            "    path.write_text(path.read_text().replace('status: doing', 'status: review'))\n"
-            "    subprocess.run(['git', 'commit', '-qm', 'review', str(path)], check=True)\n"
-        )["id"]
-        result = self.run_cli("run", "--ticket", ticket)
-        assert result.stdout == f"{ticket}: doing → review\n"
-        assert self.one_log(result).splitlines() == [
-            "first-out",
-            "first-err",
-            "second-out",
-            "second-err",
-        ]
-
-    def test_timeout(self):
-        ticket = self.fixture("print('timeout-marker', flush=True)\ntime.sleep(60)\n", timeout=2)[
-            "id"
-        ]
-        result = self.run_cli("run", "--ticket", ticket)
-        assert result.stdout == f"{ticket}: doing → error\n"
-        assert "timed out" in self.json("show", ticket)["notes"]
-        self.assert_error_log(ticket, result, "timeout-marker")
-
-    def test_setup_failure(self):
-        ticket = self.fixture("print('unexpected')\n", setup="false")["id"]
-        result = self.run_cli("run", "--ticket", ticket)
-        assert result.stdout == f"{ticket}: todo → error\n"
-        assert "setup" in self.json("show", ticket)["notes"]
-        self.assert_error_log(ticket, result, "")
-
-    def test_nonzero_exit_after_commit_error_note_names_log(self):
-        ticket = self.fixture(
-            "Path('work.txt').write_text('work')\n"
-            "subprocess.run(['git', 'add', 'work.txt'], check=True)\n"
-            "subprocess.run(['git', 'commit', '-qm', 'work'], check=True)\n"
-            "print('nonzero-marker', flush=True)\n"
-            "sys.exit(1)\n"
-        )["id"]
-        result = self.run_cli("run", "--ticket", ticket)
-        self.assert_error_log(ticket, result, "nonzero-marker")
-
-    def test_stalled_agent_error_note_names_log(self):
-        ticket = self.fixture(
-            "import subprocess\n"
-            "subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'agent'], check=True)\n"
-            "print('stalled-marker', flush=True)\n"
-        )["id"]
-        result = self.run_cli("run", "--ticket", ticket)
-        self.assert_error_log(ticket, result, "stalled-marker")
-
     def check_creation_failure(self, *, collision: bool):
         ticket = self.fixture("print('unexpected')\n")
         folder = self.root / ".git/chitty/run"
@@ -281,7 +168,7 @@ class TestRunLog(CliTestCase):
         task = Path(ticket["path"])
         before = task.read_bytes()
         with patch("chitty.run.log_path", return_value=path):
-            result = self.run_cli("run", "--ticket", ticket["id"], exit_code=1)
+            result = self.run("run", "--ticket", ticket["id"], exit_code=1)
         assert str(path) in result.stderr
         assert not any(line.startswith("log: ") for line in result.stderr.splitlines())
         assert sentinel.read_bytes() == b"keep me"
@@ -290,8 +177,135 @@ class TestRunLog(CliTestCase):
         assert self.git("branch", "--list", "task-1") == ""
         assert not (self.root / ".worktrees/task-1").exists()
 
-    def test_collision(self):
-        self.check_creation_failure(collision=True)
 
-    def test_blocked_parent(self):
-        self.check_creation_failure(collision=False)
+@pytest.fixture
+def logs(cli: CliRepo) -> RunLogRepo:
+    case = RunLogRepo(cli.tmp, cli.root, cli.config_home)
+    return case
+
+
+def test_prune_old_logs_on_run(logs: RunLogRepo):
+    ticket = logs.fixture("print('agent')\n")["id"]
+    directory = logs.root / ".git/chitty/run"
+    directory.mkdir(parents=True, exist_ok=True)
+    now = datetime(2026, 1, 31, tzinfo=UTC)
+    old = now - timedelta(days=31)
+    recent = now - timedelta(days=29)
+    boundary = now - timedelta(days=30)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz)
+
+    files = {
+        "old": log_path(logs.root / ".git", TaskId("TASK", 3), old),
+        "locked": log_path(logs.root / ".git", TaskId("TASK", 2), old),
+        "recent": log_path(logs.root / ".git", TaskId("TASK", 4), recent),
+        "boundary": log_path(logs.root / ".git", TaskId("TASK", 5), boundary),
+        "other": directory / "other.log",
+        "lock": directory / "other.lock",
+    }
+    for key, path in files.items():
+        path.touch()
+        stamp = {"recent": recent, "boundary": boundary}.get(key, old)
+        os.utime(path, (stamp.timestamp(), stamp.timestamp()))
+    with (
+        locks.run_lock(logs.root, "TASK-2", actor="test", mode="work"),
+        patch("chitty.run.datetime", FrozenDatetime),
+    ):
+        logs.run("run", "--ticket", ticket, exit_code=1)
+    assert not files["old"].exists()
+    for key in ("locked", "recent", "boundary", "other", "lock"):
+        assert files[key].exists(), key
+
+
+def test_prune_warns_and_continues_on_unlink_error(logs: RunLogRepo):
+    logs.fixture("print('agent')\n")
+    directory = logs.root / ".git/chitty/run"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = log_path(logs.root / ".git", TaskId("TASK", 3), datetime.now(UTC))
+    path.touch()
+    old = (datetime.now(UTC) - timedelta(days=31)).timestamp()
+    os.utime(path, (old, old))
+    original = Path.unlink
+
+    def fail_one(target, *args, **kwargs):
+        if target == path:
+            raise OSError("injected failure")
+        return original(target, *args, **kwargs)
+
+    with patch.object(Path, "unlink", fail_one):
+        result = logs.run("run", exit_code=1)
+    assert "warning:" in result.stderr
+    assert str(path) in result.stderr
+    assert "injected failure" in result.stderr
+    assert "TASK-1 left at todo" in result.stderr
+    assert path.exists()
+
+
+def test_continuation(logs: RunLogRepo):
+    ticket = logs.fixture(
+        "continued = '-c' in sys.argv\n"
+        "label = 'second' if continued else 'first'\n"
+        "print(label + '-out', flush=True)\n"
+        "print(label + '-err', file=sys.stderr, flush=True)\n"
+        "if continued:\n"
+        "    path = next(Path('chitty/tasks').glob('TASK-1--*.md'))\n"
+        "    path.write_text(path.read_text().replace('status: doing', 'status: review'))\n"
+        "    subprocess.run(['git', 'commit', '-qm', 'review', str(path)], check=True)\n"
+    )["id"]
+    result = logs.run("run", "--ticket", ticket)
+    assert result.stdout == f"{ticket}: doing → review\n"
+    assert logs.one_log(result).splitlines() == [
+        "first-out",
+        "first-err",
+        "second-out",
+        "second-err",
+    ]
+
+
+def test_timeout(logs: RunLogRepo):
+    ticket = logs.fixture("print('timeout-marker', flush=True)\ntime.sleep(60)\n", timeout=2)["id"]
+    result = logs.run("run", "--ticket", ticket)
+    assert result.stdout == f"{ticket}: doing → error\n"
+    assert "timed out" in logs.json("show", ticket)["notes"]
+    logs.assert_error_log(ticket, result, "timeout-marker")
+
+
+def test_setup_failure(logs: RunLogRepo):
+    ticket = logs.fixture("print('unexpected')\n", setup="false")["id"]
+    result = logs.run("run", "--ticket", ticket)
+    assert result.stdout == f"{ticket}: todo → error\n"
+    assert "setup" in logs.json("show", ticket)["notes"]
+    logs.assert_error_log(ticket, result, "")
+
+
+def test_nonzero_exit_after_commit_error_note_names_log(logs: RunLogRepo):
+    ticket = logs.fixture(
+        "Path('work.txt').write_text('work')\n"
+        "subprocess.run(['git', 'add', 'work.txt'], check=True)\n"
+        "subprocess.run(['git', 'commit', '-qm', 'work'], check=True)\n"
+        "print('nonzero-marker', flush=True)\n"
+        "sys.exit(1)\n"
+    )["id"]
+    result = logs.run("run", "--ticket", ticket)
+    logs.assert_error_log(ticket, result, "nonzero-marker")
+
+
+def test_stalled_agent_error_note_names_log(logs: RunLogRepo):
+    ticket = logs.fixture(
+        "import subprocess\n"
+        "subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'agent'], check=True)\n"
+        "print('stalled-marker', flush=True)\n"
+    )["id"]
+    result = logs.run("run", "--ticket", ticket)
+    logs.assert_error_log(ticket, result, "stalled-marker")
+
+
+def test_collision(logs: RunLogRepo):
+    logs.check_creation_failure(collision=True)
+
+
+def test_blocked_parent(logs: RunLogRepo):
+    logs.check_creation_failure(collision=False)

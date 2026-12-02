@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 import pytest
 
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestRunErrorReporter(CliTestCase):
+class RunErrorReporterRepo(CliRepo):
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
 
@@ -50,7 +50,7 @@ class TestRunErrorReporter(CliTestCase):
         return f"{script} {{message}} {{context}}", record
 
     def add_ticket(self) -> None:
-        self.run_cli("add", "Work", "-d", "A task")
+        self.run("add", "Work", "-d", "A task")
 
     def run_failing_agent(self):
         bindir = self.tmp / "agentbin"
@@ -66,199 +66,225 @@ class TestRunErrorReporter(CliTestCase):
         env = os.environ.copy()
         env["PATH"] = f"{bindir}:{env['PATH']}"
         with patch.dict(os.environ, env):
-            return self.run_cli("run", "--mode", "work")
+            return self.run("run", "--mode", "work")
 
-    def test_crash_reports_and_reraises(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        with (
-            patch("chitty.run._preflight", side_effect=RuntimeError("boom")),
-            pytest.raises(RuntimeError, match="boom"),
-        ):
-            self.run_cli("run", "--mode", "work")
-        message, context = json.loads(record.read_text())
-        assert message == "RuntimeError: boom"
-        assert "boom" in json.loads(context)["traceback"]
 
-    def test_keyboard_interrupt_outside_phases_does_not_report(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        with patch("chitty.run._preflight", side_effect=KeyboardInterrupt):
-            self.run_cli("run", "--mode", "work", exit_code=130)
-        assert not record.exists()
+@pytest.fixture
+def reporting(cli: CliRepo) -> RunErrorReporterRepo:
+    case = RunErrorReporterRepo(cli.tmp, cli.root, cli.config_home)
+    return case
 
-    def test_failing_ticket_run_becomes_error_and_reports(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        self.add_ticket()
-        self.run_failing_agent()
-        assert record.exists()
-        assert self.json("show", "TASK-1")["status"] == "error"
 
-    def test_setup_failure_output_goes_to_the_log(self):
-        self.setup_repo(None)
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                'setup = "true"',
-                "setup = \"sh -c 'echo SETUP_MARKER; echo SETUP_ERR >&2; exit 9'\"",
-            )
+def test_crash_reports_and_reraises(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    with (
+        patch("chitty.run._preflight", side_effect=RuntimeError("boom")),
+        pytest.raises(RuntimeError, match="boom"),
+    ):
+        reporting.run("run", "--mode", "work")
+    message, context = json.loads(record.read_text())
+    assert message == "RuntimeError: boom"
+    assert "boom" in json.loads(context)["traceback"]
+
+
+def test_keyboard_interrupt_outside_phases_does_not_report(
+    reporting: RunErrorReporterRepo,
+):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    with patch("chitty.run._preflight", side_effect=KeyboardInterrupt):
+        reporting.run("run", "--mode", "work", exit_code=130)
+    assert not record.exists()
+
+
+def test_failing_ticket_run_becomes_error_and_reports(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    reporting.add_ticket()
+    reporting.run_failing_agent()
+    assert record.exists()
+    assert reporting.json("show", "TASK-1")["status"] == "error"
+
+
+def test_setup_failure_output_goes_to_the_log(reporting: RunErrorReporterRepo):
+    reporting.setup_repo(None)
+    config = reporting.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'setup = "true"',
+            "setup = \"sh -c 'echo SETUP_MARKER; echo SETUP_ERR >&2; exit 9'\"",
         )
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure failing setup")
-        self.add_ticket()
-        self.run_cli("edit", "TASK-1", "-s", "doing")
-        self.git("branch", "task-1")
-        self.run_cli("run", "--mode", "work")
+    )
+    reporting.git("add", "chitty.toml")
+    reporting.git("commit", "--quiet", "-m", "configure failing setup")
+    reporting.add_ticket()
+    reporting.run("edit", "TASK-1", "-s", "doing")
+    reporting.git("branch", "task-1")
+    reporting.run("run", "--mode", "work")
 
-        main_ticket = subprocess.run(
-            ["git", "show", "main:chitty/tasks/TASK-1--work.md"],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-        assert "status: doing" in main_ticket
-        note = self.json("show", "TASK-1")["notes"]
-        assert "setup exited with status 9; output in `.chitty/check.log`" in note
-        assert "SETUP_MARKER" not in note
-        log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
-        assert log.startswith("# chitty setup: ")
-        assert "SETUP_MARKER" in log
-        assert "SETUP_ERR" in log
-        assert log.endswith("# exit 9\n")
+    main_ticket = subprocess.run(
+        ["git", "show", "main:chitty/tasks/TASK-1--work.md"],
+        cwd=reporting.root,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "status: doing" in main_ticket
+    note = reporting.json("show", "TASK-1")["notes"]
+    assert "setup exited with status 9; output in `.chitty/check.log`" in note
+    assert "SETUP_MARKER" not in note
+    log = (reporting.root / ".worktrees/task-1/.chitty/check.log").read_text()
+    assert log.startswith("# chitty setup: ")
+    assert "SETUP_MARKER" in log
+    assert "SETUP_ERR" in log
+    assert log.endswith("# exit 9\n")
 
-    def test_recoverable_ticket_failure_calls_reporter(self):
-        reporter, record = self.write_reporter(exit_code=7)
-        self.setup_repo(reporter)
-        self.add_ticket()
-        result = self.run_failing_agent()
-        assert "warning: error_reporter exited with status 7" in result.stderr
-        message, raw_context = json.loads(record.read_text())
-        context = json.loads(raw_context)
-        assert message.startswith("TASK-1 moved to error (agent):")
-        assert context["ticket"] == "TASK-1"
-        assert context["phase"] == "agent"
-        log = Path(context["log"])
-        assert log.is_file()
-        assert log.is_relative_to(self.root / ".git/chitty/run")
-        assert isinstance(context["log_tail"], str)
-        assert self.json("show", "TASK-1")["status"] == "error"
 
-    def test_setup_failure_reports_check_log_tail(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                'setup = "true"', "setup = \"sh -c 'echo SETUP_MARKER; exit 9'\""
-            )
+def test_recoverable_ticket_failure_calls_reporter(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter(exit_code=7)
+    reporting.setup_repo(reporter)
+    reporting.add_ticket()
+    result = reporting.run_failing_agent()
+    assert "warning: error_reporter exited with status 7" in result.stderr
+    message, raw_context = json.loads(record.read_text())
+    context = json.loads(raw_context)
+    assert message.startswith("TASK-1 moved to error (agent):")
+    assert context["ticket"] == "TASK-1"
+    assert context["phase"] == "agent"
+    log = Path(context["log"])
+    assert log.is_file()
+    assert log.is_relative_to(reporting.root / ".git/chitty/run")
+    assert isinstance(context["log_tail"], str)
+    assert reporting.json("show", "TASK-1")["status"] == "error"
+
+
+def test_setup_failure_reports_check_log_tail(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    config = reporting.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'setup = "true"', "setup = \"sh -c 'echo SETUP_MARKER; exit 9'\""
         )
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure failing setup")
-        self.add_ticket()
-        self.run_cli("edit", "TASK-1", "-s", "doing")
-        self.git("branch", "task-1")
-        self.run_cli("run", "--mode", "work")
-        message, raw_context = json.loads(record.read_text())
-        assert message.startswith("TASK-1 moved to error (setup):")
-        assert "SETUP_MARKER" in json.loads(raw_context)["log_tail"]
+    )
+    reporting.git("add", "chitty.toml")
+    reporting.git("commit", "--quiet", "-m", "configure failing setup")
+    reporting.add_ticket()
+    reporting.run("edit", "TASK-1", "-s", "doing")
+    reporting.git("branch", "task-1")
+    reporting.run("run", "--mode", "work")
+    message, raw_context = json.loads(record.read_text())
+    assert message.startswith("TASK-1 moved to error (setup):")
+    assert "SETUP_MARKER" in json.loads(raw_context)["log_tail"]
 
-    def test_agent_start_failure_calls_reporter(self):
-        reporter, record = self.write_reporter()
-        script = self.tmp / "bin" / "report"
-        count = self.tmp / "calls"
-        script.write_text(
-            script.read_text().replace(
-                "import json, sys\n", f"import json, sys\nopen({str(count)!r}, 'a').write('x')\n"
-            )
+
+def test_agent_start_failure_calls_reporter(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    script = reporting.tmp / "bin" / "report"
+    count = reporting.tmp / "calls"
+    script.write_text(
+        script.read_text().replace(
+            "import json, sys\n", f"import json, sys\nopen({str(count)!r}, 'a').write('x')\n"
         )
-        self.setup_repo(reporter)
-        self.add_ticket()
-        self.run_cli("run", "--mode", "work", exit_code=1)
-        message, _ = json.loads(record.read_text())
-        assert "agent failed before committing anything" in message
-        assert count.read_text() == "x"
+    )
+    reporting.setup_repo(reporter)
+    reporting.add_ticket()
+    reporting.run("run", "--mode", "work", exit_code=1)
+    message, _ = json.loads(record.read_text())
+    assert "agent failed before committing anything" in message
+    assert count.read_text() == "x"
 
-    def test_interrupted_agent_calls_reporter(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        agent = self.tmp / "interrupt-agent"
-        agent.write_text(
-            "#!" + sys.executable + " -S\nimport os, signal\n"
-            "print('INTERRUPT_MARKER', flush=True)\nos.kill(os.getpid(), signal.SIGINT)\n"
+
+def test_interrupted_agent_calls_reporter(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    agent = reporting.tmp / "interrupt-agent"
+    agent.write_text(
+        "#!" + sys.executable + " -S\nimport os, signal\n"
+        "print('INTERRUPT_MARKER', flush=True)\nos.kill(os.getpid(), signal.SIGINT)\n"
+    )
+    agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
+    config = reporting.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'agent_command = "false {mode} {id}"',
+            f'agent_command = "{agent} {{mode}} {{id}}"',
         )
-        agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
-        config = self.root / "chitty.toml"
-        config.write_text(
-            config.read_text().replace(
-                'agent_command = "false {mode} {id}"',
-                f'agent_command = "{agent} {{mode}} {{id}}"',
-            )
-        )
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure interrupting agent")
-        self.add_ticket()
+    )
+    reporting.git("add", "chitty.toml")
+    reporting.git("commit", "--quiet", "-m", "configure interrupting agent")
+    reporting.add_ticket()
 
-        result = self.run_cli("run", "--mode", "work", exit_code=130)
+    result = reporting.run("run", "--mode", "work", exit_code=130)
 
-        assert "interrupted during agent" in result.stderr
-        message, context = json.loads(record.read_text())
-        assert message == "interrupted during agent"
-        assert json.loads(context)["phase"] == "agent"
-        assert "INTERRUPT_MARKER" in json.loads(context)["log_tail"]
+    assert "interrupted during agent" in result.stderr
+    message, context = json.loads(record.read_text())
+    assert message == "interrupted during agent"
+    assert json.loads(context)["phase"] == "agent"
+    assert "INTERRUPT_MARKER" in json.loads(context)["log_tail"]
 
-    def test_argument_error_reports_message_and_ticket_context(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        self.add_ticket()
-        result = self.run_cli("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
-        assert "--mode cannot be used with --ticket" in result.stderr
-        message, context = json.loads(record.read_text())
-        assert message == "--mode cannot be used with --ticket"
-        assert "actor" in json.loads(context)
 
-    def test_reporter_failure_preserves_argument_error(self):
-        reporter, _ = self.write_reporter(exit_code=7)
-        missing = str(self.tmp / "missing-reporter")
-        self.setup_repo(missing)
-        config = self.root / "chitty.toml"
-        original_config = config.read_text()
-        for command, warning in (
-            (missing, "warning: error_reporter did not run:"),
-            (reporter, "warning: error_reporter exited with status 7"),
-        ):
-            with self.subTest(command=command):
-                config.write_text(original_config.replace(repr(missing), repr(command)))
-                result = self.run_cli("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
-                assert warning in result.stderr
-                assert "--mode cannot be used with --ticket" in result.stderr
+def test_argument_error_reports_message_and_ticket_context(
+    reporting: RunErrorReporterRepo,
+):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    reporting.add_ticket()
+    result = reporting.run("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
+    assert "--mode cannot be used with --ticket" in result.stderr
+    message, context = json.loads(record.read_text())
+    assert message == "--mode cannot be used with --ticket"
+    assert "actor" in json.loads(context)
 
-    def test_main_checkout_discovery_error_reports(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        self.add_ticket()
-        (self.root / ".git").rename(self.root / "git-metadata")
-        result = self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        assert "git rev-parse --git-common-dir" in result.stderr
-        message, context = json.loads(record.read_text())
-        assert "git rev-parse --git-common-dir" in message
-        assert json.loads(context)["actor"]
 
-    def test_empty_queue_does_not_report_without_agent_identity(self):
-        reporter, record = self.write_reporter()
-        self.setup_repo(reporter)
-        with patch.dict(
-            os.environ,
-            {
-                "CHITTY_ACTOR": "",
-                "CLAUDE_CODE_SESSION_ID": "",
-                "CHITTY_PI_SESSION_ID": "",
-                "PI_SESSION_ID": "",
-                "CODEX_THREAD_ID": "",
-                "CODEX_SESSION_ID": "",
-                "ANTIGRAVITY_CONVERSATION_ID": "",
-            },
-        ):
-            self.run_cli("run", "--mode", "work", exit_code=3)
-        assert not record.exists()
+def test_reporter_failure_preserves_argument_error(
+    reporting: RunErrorReporterRepo, subtests: pytest.Subtests
+):
+    reporter, _ = reporting.write_reporter(exit_code=7)
+    missing = str(reporting.tmp / "missing-reporter")
+    reporting.setup_repo(missing)
+    config = reporting.root / "chitty.toml"
+    original_config = config.read_text()
+    for command, warning in (
+        (missing, "warning: error_reporter did not run:"),
+        (reporter, "warning: error_reporter exited with status 7"),
+    ):
+        with subtests.test(command=command):
+            config.write_text(original_config.replace(repr(missing), repr(command)))
+            result = reporting.run("run", "--ticket", "TASK-1", "--mode", "work", exit_code=1)
+            assert warning in result.stderr
+            assert "--mode cannot be used with --ticket" in result.stderr
+
+
+def test_main_checkout_discovery_error_reports(reporting: RunErrorReporterRepo):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    reporting.add_ticket()
+    (reporting.root / ".git").rename(reporting.root / "git-metadata")
+    result = reporting.run("run", "--ticket", "TASK-1", exit_code=1)
+    assert "git rev-parse --git-common-dir" in result.stderr
+    message, context = json.loads(record.read_text())
+    assert "git rev-parse --git-common-dir" in message
+    assert json.loads(context)["actor"]
+
+
+def test_empty_queue_does_not_report_without_agent_identity(
+    reporting: RunErrorReporterRepo,
+):
+    reporter, record = reporting.write_reporter()
+    reporting.setup_repo(reporter)
+    with patch.dict(
+        os.environ,
+        {
+            "CHITTY_ACTOR": "",
+            "CLAUDE_CODE_SESSION_ID": "",
+            "CHITTY_PI_SESSION_ID": "",
+            "PI_SESSION_ID": "",
+            "CODEX_THREAD_ID": "",
+            "CODEX_SESSION_ID": "",
+            "ANTIGRAVITY_CONVERSATION_ID": "",
+        },
+    ):
+        reporting.run("run", "--mode", "work", exit_code=3)
+    assert not record.exists()
