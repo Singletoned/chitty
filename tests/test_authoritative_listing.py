@@ -86,6 +86,17 @@ class TestAuthoritativeListing(SourceCopyErrorChecks):
         shown = self.run_cli("show", "TASK-1")
         self.assertIn("same edit", shown.output)
 
+    def test_conflict_falls_back_to_main(self):
+        self.setup_changed_both()
+        base = self.git("rev-parse", "main^")
+        self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))
+        self.git("branch", "-D", "task-1")
+        self.git("checkout", "-b", "task-2", base)
+
+        ticket = next(t for t in self.json("list") if t["id"] == "TASK-1")
+        self.assertEqual(ticket["title"], "main")
+        self.assertIn("changed on both", ticket["conflict"])
+
     def test_conflict_and_isolated_allocation(self):
         self.setup_changed_both()
         self.git("update-ref", "refs/remotes/origin/task-1", self.git("rev-parse", "task-1"))

@@ -496,13 +496,7 @@ class Repo:
             try:
                 ref, copies = self._source_files(task_id)
             except SourceConflict as error:
-                ref = self._main_branch()
-                copies = self._ref_ticket_files(ref, task_id)
-                if not copies:
-                    ref = WORKING_TREE
-                    copies = self._working_ticket_files(task_id)
-                if not copies:
-                    raise
+                ref, copies = self._conflict_fallback(task_id, error)
                 conflict = error.summary
             if not any(path.parent == directory for path, _ in copies):
                 continue
@@ -521,6 +515,18 @@ class Repo:
                 )
         self._task_locations[key] = result
         return list(result)
+
+    def _conflict_fallback(
+        self, task_id: TaskId, error: SourceConflict
+    ) -> tuple[str, list[tuple[Path, str]]]:
+        ref = f"refs/heads/{self._main_branch()}"
+        copies = self._ref_ticket_files(ref, task_id)
+        if not copies:
+            ref = WORKING_TREE
+            copies = self._working_ticket_files(task_id)
+        if not copies:
+            raise error
+        return ref, copies
 
     def _current_branch(self) -> str | None:
         if not self._current_branch_cached:
