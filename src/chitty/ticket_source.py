@@ -14,9 +14,11 @@ class SourceConflict(ChittyError):
     `summary` is the short form listings show; the message adds how to resolve it.
     """
 
-    def __init__(self, summary: str, hint: str) -> None:
+    def __init__(self, summary: str, hint: str, refs: tuple[str, ...] = ()) -> None:
         super().__init__(f"{summary}; {hint}")
         self.summary = summary
+        self.hint = hint
+        self.refs = refs
 
 
 def ticket_source(
@@ -66,6 +68,7 @@ def ticket_source(
         raise SourceConflict(
             f"ticket `{task_id}` has diverged refs: {names}",
             "merge them into one branch, keeping both changes to the ticket file",
+            tuple(sorted(candidates)),
         )
 
     matching = [ref for ref, tip in candidates.items() if tip == chosen_tip]
@@ -78,6 +81,7 @@ def ticket_source(
         raise SourceConflict(
             f"ticket `{task_id}` changed on both `{chosen}` and `{main_branch}`",
             f"rebase `{chosen}` onto `{main_branch}`, keeping both changes to the ticket file",
+            (chosen, main_branch),
         )
     if current_branch == branch_name and local_tips.get(branch_name) == chosen_tip:
         return WORKING_TREE

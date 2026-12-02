@@ -1125,7 +1125,52 @@ class Repo:
             draft := self._working_task(task_id)
         ) is not None:
             return draft
-        return self.find(task_id)
+        try:
+            return self.find(task_id)
+        except SourceConflict as error:
+            ref, copies = self._conflict_fallback(task_id, error)
+            stored = self._stored_task(task_id, self._parse_source_copy(task_id, ref, copies))
+            if stored is None:
+                raise error
+            return replace(stored, conflict=error.summary)
+
+    def source_conflict(self, task_id: TaskId) -> tuple[SourceConflict, list[tuple[str, str]]] | None:
+        try:
+            self.find(task_id)
+        except SourceConflict as error:
+            base = subprocess.run(
+                ["git", "merge-base", "--octopus", *error.refs], cwd=self.root,
+                capture_output=True, text=True, check=False,
+            )
+            if base.returncode == 1:
+                raise ChittyError(f"{error}; no common history") from error
+            base.check_returncode()
+            changes: list[tuple[str, str]] = []
+            _, copies = self._conflict_fallback(task_id, error)
+            context = copies[0][0].parts[1]
+            for ref in error.refs:
+                paths: list[str] = []
+                for path in git.paths_between(self.root, base.stdout.strip(), ref):
+                    parts = path.parts
+                    if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
+                        continue
+                    if parts[:2] != (BACKLOG_DIR, context):
+                        continue
+                    try:
+                        changed_id, _ = ids.parse_filename(path.name)
+                    except ids.IdError:
+                        continue
+                    if changed_id == task_id:
+                        paths.append(f":(literal){path}")
+                diff = ""
+                if paths:
+                    diff = subprocess.run(
+                        ["git", "diff", "--no-color", "--no-ext-diff", base.stdout.strip(), ref,
+                         "--", *paths], cwd=self.root, capture_output=True, text=True, check=True,
+                    ).stdout
+                changes.append((ref, diff))
+            return error, changes
+        return None
 
     def _planning_conflict_warnings(self, task_id: TaskId, branch: str) -> list[str]:
         tips = git.branch_tips(self.root)

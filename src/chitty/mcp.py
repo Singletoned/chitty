@@ -201,8 +201,14 @@ def next_(owner: str | None = None) -> dict[str, str]:
 def show(id: str) -> dict[str, Any]:
     repo = _repo()
     stored = repo.find_for_show(repo.resolve(id))
+    conflict = repo.source_conflict(stored.id) if stored.conflict else None
+    details = {} if conflict is None else {
+        "conflict_hint": conflict[0].hint,
+        "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
+    }
     return {
         **stored.as_dict(),
+        **details,
         "running": locks.holder(repo.root, str(stored.id)),
         "dependency_marker": dependency_reason(repo, stored),
         "changed_on": [
