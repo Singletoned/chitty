@@ -1,6 +1,6 @@
 ---
 title: "Repair agent fails: block the ticket, keep `run --loop` going"
-status: review
+status: done
 labels:
   - epic:TASK-10149
 created: 2026-11-19
@@ -18,9 +18,9 @@ Out of scope: why the agent could not set the status (TASK-492), the repair prom
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_repair_requires_work.py::TestRepairRequiresWork::test_repair_requires_committed_work_outside_ticket_directories`: the `uncommitted` and `edit` subtests expect `chitty run --errors` to exit 0, `self.json("show", ticket)` to give `status` `blocked`, and its last `notes` entry to contain the old error message (`repair agent left <ID> in invalid status error; expected review or blocked` and `repair agent returned <ID> to review with no change beyond its ticket files`). Regression tests: the `code` and `blocked` subtests keep passing.
-- [ ] `tests/test_next.py::TestNext::test_run_cases` passes after updating its `invalid = self.run_cli("run", "--errors", exit_code=1)` step to expect exit 0 and stdout `TASK-1: error → blocked`; the test then runs `chitty edit TASK-1 -s error` inside `.worktrees/task-1` (committing on `task-1`) so the later `PI_EXIT` steps run as before.
-- [ ] `make check` passes.
+- [x] `tests/test_repair_requires_work.py::TestRepairRequiresWork::test_repair_requires_committed_work_outside_ticket_directories`: the `uncommitted` and `edit` subtests expect `chitty run --errors` to exit 0, `self.json("show", ticket)` to give `status` `blocked`, and its last `notes` entry to contain the old error message (`repair agent left <ID> in invalid status error; expected review or blocked` and `repair agent returned <ID> to review with no change beyond its ticket files`). Regression tests: the `code` and `blocked` subtests keep passing.
+- [x] `tests/test_next.py::TestNext::test_run_cases` passes after updating its `invalid = self.run_cli("run", "--errors", exit_code=1)` step to expect exit 0 and stdout `TASK-1: error → blocked`; the test then runs `chitty edit TASK-1 -s error` inside `.worktrees/task-1` (committing on `task-1`) so the later `PI_EXIT` steps run as before.
+- [x] `make check` passes.
 
 ## Plan
 
@@ -39,6 +39,13 @@ Decided: JSON notes is a Markdown string, not a list -> inspect its last heading
 ### 2026-12-02T13:41:06Z eager-ochre-newt
 
 The full check found a further repair regression expectation in test_run_work_rebases: the unresolved rebase repair now blocks instead of exiting 1. Updated that test while retaining its rebase-prompt assertion.
+
+### 2026-12-02T13:51:40Z rosy-pearl-badger
+
+Reviewed: Repair failures block on the ticket branch and preserve diagnostic context.
+1: pass - make check passes the repair subtests; applying the updated tests at the merge base and running pytest on test_repair_requires_committed_work_outside_ticket_directories failed for both edit and uncommitted with exit 1 instead of 0; code and blocked passed.
+2: pass - make check passes test_run_cases; the updated test at the merge base failed with exit 1 instead of 0 at the invalid repair step.
+3: pass - make check: 1580 passed, 873 subtests passed.
 
 ## Summary
 
@@ -76,3 +83,5 @@ Repair failures now block the ticket on its branch, record the agent HEAD, workt
 - 2026-12-02T13:41:06Z eager-ochre-newt: changed notes
 - 2026-12-02T13:43:21Z eager-ochre-newt: changed summary
 - 2026-12-02T13:45:28Z eager-ochre-newt doing → review
+- 2026-12-02T13:51:40Z rosy-pearl-badger: changed notes; ticked acceptance criteria
+- 2026-12-02T13:51:40Z rosy-pearl-badger review → done
