@@ -1,8 +1,9 @@
 ---
 title: Let `chitty guide setup` run before `workflow = "runner"` is set
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -29,3 +30,5 @@ Decided (the person, 2026-12-02): `chitty guide setup` only prints information, 
 - 2026-12-02T15:51:12Z kind-ebony-gannet: changed labels
 - 2026-12-02T18:10:22Z kind-ebony-gannet: changed notes
 - 2026-12-02T18:10:22Z kind-ebony-gannet backlog → to-plan
+- 2026-12-02T22:44:46Z plan-loop: changed owner
+- 2026-12-02T22:44:46Z plan-loop to-plan → planning
