@@ -1,6 +1,6 @@
 ---
 title: Stop `chitty run`, not `error`, when a stalled agent committed nothing
-status: review
+status: done
 labels:
   - epic:TASK-10149
 created: 2026-11-19
@@ -22,8 +22,8 @@ No property test: this is runner behaviour around external agent processes with 
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_run_continue.py::TestRunContinue::test_stall_without_commits_stops_and_leaves_todo`: a `todo` ticket whose fake agent (a new script, since `FAKE_AGENT` always commits; the command keeps `{prompt}`) only logs its argv and exits 0. `chitty run --ticket <ID>` exits 1 after 6 agent invocations; stderr contains "agent failed before committing anything; <ID> left at todo" and "with no new work committed"; the ticket is `todo` on its branch and in `chitty show`, with no `Runner error` note.
-- [ ] Regression tests: in `tests/test_run_continue.py::TestRunContinue`, `test_unchanged_ticket_is_continued_five_times_then_fails`, `test_notes_are_not_progress` and `test_command_without_prompt_is_not_continued` (agents that commit still go to `error`); `tests/test_run_errors_on_branch.py::TestRunErrorsOnBranch::test_agent_start_failure_on_todo_stops_and_leaves_todo`.
+- [x] New test `tests/test_run_continue.py::TestRunContinue::test_stall_without_commits_stops_and_leaves_todo`: a `todo` ticket whose fake agent (a new script, since `FAKE_AGENT` always commits; the command keeps `{prompt}`) only logs its argv and exits 0. `chitty run --ticket <ID>` exits 1 after 6 agent invocations; stderr contains "agent failed before committing anything; <ID> left at todo" and "with no new work committed"; the ticket is `todo` on its branch and in `chitty show`, with no `Runner error` note.
+- [x] Regression tests: in `tests/test_run_continue.py::TestRunContinue`, `test_unchanged_ticket_is_continued_five_times_then_fails`, `test_notes_are_not_progress` and `test_command_without_prompt_is_not_continued` (agents that commit still go to `error`); `tests/test_run_errors_on_branch.py::TestRunErrorsOnBranch::test_agent_start_failure_on_todo_stops_and_leaves_todo`.
 
 ## Plan
 
@@ -38,6 +38,12 @@ Before the fix, the new no-commit stall test failed: the run exited 0 and moved 
 ### 2026-12-02T13:17:41Z friendly-hazel-lapwing
 
 Full check exposed existing runner tests whose no-op fake agents depended on the old error outcome; updating those fixtures and expectations to preserve their intended coverage.
+
+### 2026-12-02T13:30:11Z able-dusky-ibis
+
+Reviewed: implementation and complete diff checked; make check passed (1580 tests).
+1: pass - test_stall_without_commits_stops_and_leaves_todo passes; applying its test to the merge base and running pytest failed with exit 0 instead of 1 and doing → error.
+2: pass - all four requested regression tests passed with pytest.
 
 ## Summary
 
@@ -68,3 +74,5 @@ Work-agent stalls without commits now stop the run and restore the selected stat
 - 2026-12-02T13:17:41Z friendly-hazel-lapwing: changed notes
 - 2026-12-02T13:21:57Z friendly-hazel-lapwing: changed summary
 - 2026-12-02T13:24:03Z friendly-hazel-lapwing doing → review
+- 2026-12-02T13:30:11Z able-dusky-ibis: changed notes; ticked acceptance criteria
+- 2026-12-02T13:30:11Z able-dusky-ibis review → done
