@@ -1,6 +1,6 @@
 ---
 title: "Show a conflicted ticket: `chitty show` prints the conflict and each side's change"
-status: todo
+status: doing
 labels:
   - epic:TASK-376
 depends_on:
@@ -47,3 +47,4 @@ Migration: in `tests/test_show_authoritative_children.py` `ShowAuthoritativeChil
 - 2026-12-01T23:54:34Z plan-loop cold-read → to-approve
 - 2026-12-02T11:18:54Z human: changed owner
 - 2026-12-02T11:18:54Z human to-approve → todo
+- 2026-12-02T14:16:42Z honest-zinc-stoat todo → doing
