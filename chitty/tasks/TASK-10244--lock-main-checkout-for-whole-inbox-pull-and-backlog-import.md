@@ -1,9 +1,8 @@
 ---
 title: Lock main checkout for whole `inbox --pull` and backlog import
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -51,3 +50,5 @@ Out of scope: other batched writes inside `store.py` (they already run inside on
 - 2026-12-02T20:14:41Z plan-loop: changed description
 - 2026-12-02T20:14:41Z plan-loop cold-read → planning
 - 2026-12-02T20:14:54Z plan-loop planning → to-approve
+- 2026-12-02T20:41:52Z human: changed owner
+- 2026-12-02T20:41:52Z human to-approve → todo
