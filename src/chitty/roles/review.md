@@ -45,7 +45,8 @@ weak tests, and accept sensible choices.
     `review`.
   - Then one line per criterion: `<number>: pass - <evidence>` or
     `<number>: fail - <reason>`, stating what must change and the command and
-    output if you ran code.
+    output if you ran code. For a demonstrated defect no criterion covers, add
+    `defect: fail - <reason>`.
   - `--uncheck` every failed criterion; set `-s doing` for implementation
     defects against clear requirements.
 - For each non-regression test a criterion needs, verify yourself that it fails

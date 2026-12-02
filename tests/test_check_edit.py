@@ -161,6 +161,33 @@ class TestCheckEdit(unittest.TestCase):
             self.assertTrue(accepted)
 
     @given(
+        st.lists(st.sampled_from(("pass", "fail")), min_size=1, max_size=5),
+        st.lists(
+            st.one_of(
+                TEXT.map(lambda reason: f"defect: fail - {reason}"),
+                st.sampled_from(("defect: fail - ", "Defect: fail - x", "defect: pass - x")),
+            ),
+            max_size=3,
+        ),
+        st.sampled_from(("doing", "to-plan", "done")),
+    )
+    def test_defect_line_counts_as_a_review_failure(self, verdicts, extras, status):
+        task = make_task("review", ["criterion"] * len(verdicts), None, [])
+        lines = [f"{i}: {verdict} - x" for i, verdict in enumerate(verdicts, 1)]
+        note = "Reviewed: generated review.\n" + "\n".join(lines + extras)
+        has_failure = "fail" in verdicts or any(
+            line.startswith("defect: fail - ") and line.removeprefix("defect: fail - ").strip()
+            for line in extras
+        )
+        accepted = (status != "done") == bool(has_failure)
+        try:
+            check_edit(task, Edit(status=status, note=note), "fresh-reviewer")
+        except ChittyError:
+            self.assertFalse(accepted)
+        else:
+            self.assertTrue(accepted)
+
+    @given(
         st.lists(
             st.sampled_from(
                 (
