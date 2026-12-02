@@ -6,8 +6,10 @@
   - status, from `job_order` (default `review`, `doing`, `todo`); statuses left
     out are never picked;
   - bug-labelled tickets first;
-  - priority, from `priorities` (default `high`, `medium`, unset, `low`);
-    unlisted names come last;
+  - effective priority: the highest priority among the ticket and all active,
+    unfinished tickets waiting on it, directly or transitively, using `priorities`
+    (default `high`, `medium`, unset, `low`); unlisted names come last;
+  - number of distinct tickets held up, larger first;
   - ID.
 - Skips:
   - human-context tickets and tickets owned by `human`;

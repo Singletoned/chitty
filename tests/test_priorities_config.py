@@ -164,7 +164,12 @@ class PriorityOrderingProperties(unittest.TestCase):
         self.assertEqual(
             result, sorted(tasks, key=lambda task: rank(task.task.frontmatter.priority))
         )
-        selected = choose(tuple(facts), priorities=priorities)
+        selected = choose(
+            tuple(facts),
+            priorities=priorities,
+            held={f.id: frozenset() for f in facts},
+            priority_of={f.id: f.priority for f in facts},
+        )
         self.assertIsNotNone(selected)
         assert selected is not None
         self.assertEqual(rank(selected.priority), min(map(rank, values)))
