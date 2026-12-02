@@ -38,6 +38,10 @@ Reproduce both stale writes in the existing worktree tests, then reconcile the c
 
 Both new tests fail before the fix: the status edit reports duplicate TASK-6 files and the title edit raises FileNotFoundError.
 
+### 2026-12-02T15:02:34Z lively-ebony-eel
+
+Decided: a stale no-op after a retitle -> write the selected branch content as well as recording the rename, because the old checkout content otherwise retains the old title. Added a focused test.
+
 ## History
 
 - 2026-11-21T07:57:57Z nimble-umber-gannet → backlog
@@ -59,3 +63,4 @@ Both new tests fail before the fix: the status edit reports duplicate TASK-6 fil
 - 2026-12-02T14:58:33Z lively-ebony-eel todo → doing
 - 2026-12-02T15:01:02Z lively-ebony-eel: wrote the plan
 - 2026-12-02T15:01:48Z lively-ebony-eel: changed notes
+- 2026-12-02T15:02:34Z lively-ebony-eel: changed notes
