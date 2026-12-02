@@ -1,4 +1,3 @@
-import unittest
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -80,114 +79,109 @@ def snapshot(task: Task, skip: str) -> dict[str, object]:
     return sections
 
 
-class TestSectionProperty(unittest.TestCase):
-    @given(
-        st.lists(
-            st.tuples(
-                st.integers(min_value=0, max_value=2),
-                st.one_of(st.sampled_from(("alice", "bob")), NOTE_ACTOR),
-                st.lists(st.one_of(NOTE_TEXT, EMBEDDED_REFERENCE), min_size=1, max_size=3),
-            ),
-            max_size=20,
-        )
-    )
-    @example(writes=[(0, "alice", ["0 "])])
-    def test_stamped_writes(self, writes):
-        task = base_task()
-        base = datetime(2026, 1, 1, tzinfo=UTC)
-        seconds = 0
-        refs = []
-        entries = {}
-        for advance, actor, texts in writes:
-            seconds += advance
-            when = base + timedelta(seconds=seconds, microseconds=500)
-            ref = f"{when.strftime('%Y-%m-%dT%H:%M:%SZ')} {actor}"
-            before = task.render()
-            invalid = any("### 2026-11-01T14:32:05Z " in text for text in texts)
-            if invalid or (ref in refs and ref != refs[-1]):
-                with pytest.raises(TaskError):
-                    task.with_stamped_note(texts, when, actor)
-                assert task.render() == before
-                continue
-            task = task.with_stamped_note(texts, when, actor)
-            if not refs or ref != refs[-1]:
-                refs.append(ref)
-                entries[ref] = []
-            # Writes strip trailing spaces from each line.
-            entries[ref].extend(
-                "\n".join(line.rstrip() for line in text.split("\n")) for text in texts
-            )
-            task = parse(task.render())
-            assert task.note_references() == refs
-            assert len(refs) == len(set(refs))
-            notes = task.section(NOTES) or ""
-            for reference, accepted in entries.items():
-                body = notes.split(f"### {reference}\n\n", 1)[1].split("\n\n### ", 1)[0]
-                assert body == "\n\n".join(accepted)
-
-    @given(
-        st.data(),
-        st.lists(
-            st.tuples(NOTE_ACTOR, st.one_of(NOTE_TEXT, st.just("### Plan\nbody"))), max_size=8
+@given(
+    st.lists(
+        st.tuples(
+            st.integers(min_value=0, max_value=2),
+            st.one_of(st.sampled_from(("alice", "bob")), NOTE_ACTOR),
+            st.lists(st.one_of(NOTE_TEXT, EMBEDDED_REFERENCE), min_size=1, max_size=3),
         ),
+        max_size=20,
     )
-    def test_without_note(self, data, writes):
-        task = base_task()
-        base = datetime(2026, 1, 1, tzinfo=UTC)
-        for i, (actor, text) in enumerate(writes):
-            task = task.with_stamped_note([text], base + timedelta(seconds=i), actor)
-        refs = task.note_references()
-        original = task.section(NOTES) or ""
-        entries = {
-            ref: original.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
-            for ref in refs
-        }
-        remove = data.draw(st.permutations(refs)) if refs else []
-        count = data.draw(st.integers(min_value=0, max_value=len(refs)))
-        for ref in remove[:count]:
-            task = task.without_note(ref)
-        kept = [ref for ref in refs if ref not in remove[:count]]
-        assert task.note_references() == kept
-        notes = task.section(NOTES) or ""
-        for ref in kept:
-            assert (
-                notes.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
-                == entries[ref]
-            )
+)
+@example(writes=[(0, "alice", ["0 "])])
+def test_stamped_writes(writes):
+    task = base_task()
+    base = datetime(2026, 1, 1, tzinfo=UTC)
+    seconds = 0
+    refs = []
+    entries = {}
+    for advance, actor, texts in writes:
+        seconds += advance
+        when = base + timedelta(seconds=seconds, microseconds=500)
+        ref = f"{when.strftime('%Y-%m-%dT%H:%M:%SZ')} {actor}"
         before = task.render()
-        with pytest.raises(TaskError):
-            task.without_note("unknown")
-        assert task.render() == before
-
-    def test_without_note_removes_duplicates_and_empty_section(self):
-        ref = "2026-01-01T00:00:00Z actor"
-        task = base_task().with_section(NOTES, f"### {ref}\n\none\n\n### {ref}\n\ntwo")
-        assert task.without_note(ref).section(NOTES) is None
-
-    @given(section=st.sampled_from((DESCRIPTION, PLAN, NOTES, SUMMARY)), text=BODY)
-    def test_with_section_keeps_text_in_its_section(self, section: SectionName, text: str):
-        task = base_task()
-        try:
-            edited = task.with_section(section, text)
-        except TaskError:
-            return
-        reparsed = parse(edited.render())
-        expected = "".join(_text_lines(text)).strip("\n")
-        assert reparsed.section(section) == (expected or None)
-        assert snapshot(reparsed, section) == snapshot(task, section)
-
-    @given(text=BODY)
-    def test_with_note_appends_to_notes_only(self, text: str):
-        task = base_task()
-        try:
-            edited = task.with_note(text)
-        except TaskError:
-            return
-        reparsed = parse(edited.render())
-        expected = "".join(_text_lines(text)).strip("\n")
-        assert (reparsed.section(NOTES) or "").endswith(expected)
-        assert snapshot(reparsed, NOTES) == snapshot(task, NOTES)
+        invalid = any("### 2026-11-01T14:32:05Z " in text for text in texts)
+        if invalid or (ref in refs and ref != refs[-1]):
+            with pytest.raises(TaskError):
+                task.with_stamped_note(texts, when, actor)
+            assert task.render() == before
+            continue
+        task = task.with_stamped_note(texts, when, actor)
+        if not refs or ref != refs[-1]:
+            refs.append(ref)
+            entries[ref] = []
+        # Writes strip trailing spaces from each line.
+        entries[ref].extend("\n".join(line.rstrip() for line in text.split("\n")) for text in texts)
+        task = parse(task.render())
+        assert task.note_references() == refs
+        assert len(refs) == len(set(refs))
+        notes = task.section(NOTES) or ""
+        for reference, accepted in entries.items():
+            body = notes.split(f"### {reference}\n\n", 1)[1].split("\n\n### ", 1)[0]
+            assert body == "\n\n".join(accepted)
 
 
-if __name__ == "__main__":
-    unittest.main()
+@given(
+    st.data(),
+    st.lists(st.tuples(NOTE_ACTOR, st.one_of(NOTE_TEXT, st.just("### Plan\nbody"))), max_size=8),
+)
+def test_without_note(data, writes):
+    task = base_task()
+    base = datetime(2026, 1, 1, tzinfo=UTC)
+    for i, (actor, text) in enumerate(writes):
+        task = task.with_stamped_note([text], base + timedelta(seconds=i), actor)
+    refs = task.note_references()
+    original = task.section(NOTES) or ""
+    entries = {
+        ref: original.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
+        for ref in refs
+    }
+    remove = data.draw(st.permutations(refs)) if refs else []
+    count = data.draw(st.integers(min_value=0, max_value=len(refs)))
+    for ref in remove[:count]:
+        task = task.without_note(ref)
+    kept = [ref for ref in refs if ref not in remove[:count]]
+    assert task.note_references() == kept
+    notes = task.section(NOTES) or ""
+    for ref in kept:
+        assert (
+            notes.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
+            == entries[ref]
+        )
+    before = task.render()
+    with pytest.raises(TaskError):
+        task.without_note("unknown")
+    assert task.render() == before
+
+
+def test_without_note_removes_duplicates_and_empty_section():
+    ref = "2026-01-01T00:00:00Z actor"
+    task = base_task().with_section(NOTES, f"### {ref}\n\none\n\n### {ref}\n\ntwo")
+    assert task.without_note(ref).section(NOTES) is None
+
+
+@given(section=st.sampled_from((DESCRIPTION, PLAN, NOTES, SUMMARY)), text=BODY)
+def test_with_section_keeps_text_in_its_section(section: SectionName, text: str):
+    task = base_task()
+    try:
+        edited = task.with_section(section, text)
+    except TaskError:
+        return
+    reparsed = parse(edited.render())
+    expected = "".join(_text_lines(text)).strip("\n")
+    assert reparsed.section(section) == (expected or None)
+    assert snapshot(reparsed, section) == snapshot(task, section)
+
+
+@given(text=BODY)
+def test_with_note_appends_to_notes_only(text: str):
+    task = base_task()
+    try:
+        edited = task.with_note(text)
+    except TaskError:
+        return
+    reparsed = parse(edited.render())
+    expected = "".join(_text_lines(text)).strip("\n")
+    assert (reparsed.section(NOTES) or "").endswith(expected)
+    assert snapshot(reparsed, NOTES) == snapshot(task, NOTES)

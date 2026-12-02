@@ -1,5 +1,4 @@
 import string
-import unittest
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
@@ -160,262 +159,259 @@ def call(
     )
 
 
-class TestTicketSource(unittest.TestCase):
-    @given(
-        st.data(),
-        graphs(),
-        task_ids(),
-        st.sampled_from(MAIN_BRANCHES),
-        st.booleans(),
-        st.booleans(),
+@given(
+    st.data(),
+    graphs(),
+    task_ids(),
+    st.sampled_from(MAIN_BRANCHES),
+    st.booleans(),
+    st.booleans(),
+)
+def test_planning_always_uses_working_tree(data, graph, task_id, main_branch, provisional, changed):
+    local, remote = data.draw(
+        ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
     )
-    def test_planning_always_uses_working_tree(
-        self, data, graph, task_id, main_branch, provisional, changed
-    ):
-        local, remote = data.draw(
-            ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
-        )
-        main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
-        current = data.draw(current_branches(task_id, main_branch))
-        assert (
-            ticket_source(
-                task_id,
-                provisional,
-                current,
-                main_branch,
-                main_tip,
-                local,
-                remote,
-                graph.contains,
-                lambda ref: changed,
-                planning=True,
-            )
-            == WORKING_TREE
-        )
-
-    @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
-    def test_rule_1_provisional_follows_the_other_rules_unless_none_apply(
-        self, data, graph, task_id, main_branch, changed
-    ):
-        maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans())))
-        main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
-        current = data.draw(current_branches(task_id, main_branch))
-
-        def outcome(provisional):
-            try:
-                return (
-                    "value",
-                    call(
-                        task_id,
-                        provisional,
-                        current,
-                        main_branch,
-                        main_tip,
-                        maps,
-                        graph.contains,
-                        changed,
-                    ),
-                )
-            except ChittyError as error:
-                return ("error", str(error))
-
-        ordinary = outcome(False)
-        provisional = outcome(True)
-        if ordinary == ("value", main_branch) or (
-            ordinary[0] == "error" and "has no tip" in ordinary[1]
-        ):
-            assert provisional == ("value", WORKING_TREE)
-        else:
-            assert provisional == ordinary
-
-    @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
-    def test_rules_2_and_3_candidates_main_contains_are_dropped(
-        self, data, graph, task_id, main_branch, changed
-    ):
-        main_tip = data.draw(st.sampled_from(graph.commits))
-        behind = tuple(sorted(graph.ancestors[main_tip]))
-        maps = data.draw(ref_maps(task_id, behind, graph.commits, True))
-        current = data.draw(current_branches(task_id, main_branch))
-        result = call(task_id, False, current, main_branch, main_tip, maps, graph.contains, changed)
-        assert result == (WORKING_TREE if current == main_branch else main_branch)
-
-    @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
-    def test_rule_3_no_candidates_reads_main(self, data, graph, task_id, main_branch, changed):
-        maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, False))
-        main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
-        current = data.draw(current_branches(task_id, main_branch))
-
-        def result():
-            return call(
-                task_id, False, current, main_branch, main_tip, maps, graph.contains, changed
-            )
-
-        if current == main_branch:
-            assert result() == WORKING_TREE
-        elif main_tip is None:
-            with pytest.raises(ChittyError, match=f"`{main_branch}`"):
-                result()
-        else:
-            assert result() == main_branch
-
-    @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
-    def test_rules_4_and_6_choose_among_generated_candidates(
-        self, data, graph, task_id, main_branch
-    ):
-        branch = str(task_id).lower()
-        if graph.arms:
-            arm = data.draw(st.sampled_from(graph.arms))
-            candidate_line = graph.chain + arm
-            other_arm = next(line for line in graph.arms if line != arm)
-            main_choices = graph.chain + other_arm + graph.unrelated
-        else:
-            candidate_line = graph.chain
-            main_choices = graph.chain + graph.unrelated
-        main_tip = data.draw(st.none() | st.sampled_from(main_choices))
-        eligible = tuple(
-            commit
-            for commit in candidate_line
-            if main_tip is None or not graph.contains(main_tip, commit)
-        )
-        if not eligible:
-            main_tip = None
-            eligible = candidate_line
-        # One to four ticket refs are distributed on the candidate line.
-        count = data.draw(st.integers(min_value=1, max_value=4))
-        has_local = count == 4 or data.draw(st.booleans())
-        refs = [branch] if has_local else []
-        remote_names = data.draw(
-            st.lists(
-                st.sampled_from(("zeta", "alpha", "beta")),
-                min_size=count - int(has_local),
-                max_size=count - int(has_local),
-                unique=True,
-            )
-        )
-        refs.extend(f"{name}/{branch}" for name in remote_names)
-        tips = {ref: data.draw(st.sampled_from(eligible)) for ref in refs}
-        local_tips = {ref: tip for ref, tip in tips.items() if "/" not in ref}
-        remote_tips = {ref: tip for ref, tip in tips.items() if "/" in ref}
-        highest = next(commit for commit in reversed(candidate_line) if commit in tips.values())
-        # Tie examples are drawn, while untied layouts remain possible.
-        if len(refs) >= 2 and data.draw(st.booleans()):
-            tied = data.draw(st.sampled_from(tuple(tips)))
-            tips[tied] = highest
-            other = next(ref for ref in tips if ref != tied)
-            tips[other] = highest
-        local_tips = {ref: tip for ref, tip in tips.items() if "/" not in ref}
-        remote_tips = {ref: tip for ref, tip in tips.items() if "/" in ref}
-        # Add dropped candidates at/below main and decoys without affecting selection.
-        if main_tip is not None:
-            remote_tips["drop/" + branch] = main_tip
-        local_decoys, remote_decoys = decoy_names(task_id)
-        local_tips[local_decoys[0]] = graph.commits[0]
-        remote_tips[remote_decoys[0]] = graph.commits[0]
-        matching = [ref for ref, tip in tips.items() if tip == highest]
-        chosen = (
-            branch
-            if branch in matching
-            else min(matching, key=lambda ref: (ref.split("/", 1)[0], ref))
-        )
-        current = data.draw(st.sampled_from((branch, main_branch, local_decoys[0], None)))
-        # Force remote-ahead of a checked-out local in generated examples.
-        if graph.arms:
-            ahead_line = graph.chain + graph.arms[0]
-        else:
-            ahead_line = graph.chain
-        if len(ahead_line) >= 2 and data.draw(st.booleans()):
-            local_tips[branch] = ahead_line[-2]
-            remote_tips = {"origin/" + branch: ahead_line[-1]}
-            main_tip = None
-            current = branch
-            chosen = "origin/" + branch
-            highest = ahead_line[-1]
-        result = WORKING_TREE if current == branch and local_tips.get(branch) == highest else chosen
-        args = (
+    main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
+    current = data.draw(current_branches(task_id, main_branch))
+    assert (
+        ticket_source(
             task_id,
-            False,
+            provisional,
             current,
             main_branch,
             main_tip,
+            local,
+            remote,
+            graph.contains,
+            lambda ref: changed,
+            planning=True,
+        )
+        == WORKING_TREE
+    )
+
+
+@given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
+def test_rule_1_provisional_follows_the_other_rules_unless_none_apply(
+    data, graph, task_id, main_branch, changed
+):
+    maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans())))
+    main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
+    current = data.draw(current_branches(task_id, main_branch))
+
+    def outcome(provisional):
+        try:
+            return (
+                "value",
+                call(
+                    task_id,
+                    provisional,
+                    current,
+                    main_branch,
+                    main_tip,
+                    maps,
+                    graph.contains,
+                    changed,
+                ),
+            )
+        except ChittyError as error:
+            return ("error", str(error))
+
+    ordinary = outcome(False)
+    provisional = outcome(True)
+    if ordinary == ("value", main_branch) or (
+        ordinary[0] == "error" and "has no tip" in ordinary[1]
+    ):
+        assert provisional == ("value", WORKING_TREE)
+    else:
+        assert provisional == ordinary
+
+
+@given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
+def test_rules_2_and_3_candidates_main_contains_are_dropped(
+    data, graph, task_id, main_branch, changed
+):
+    main_tip = data.draw(st.sampled_from(graph.commits))
+    behind = tuple(sorted(graph.ancestors[main_tip]))
+    maps = data.draw(ref_maps(task_id, behind, graph.commits, True))
+    current = data.draw(current_branches(task_id, main_branch))
+    result = call(task_id, False, current, main_branch, main_tip, maps, graph.contains, changed)
+    assert result == (WORKING_TREE if current == main_branch else main_branch)
+
+
+@given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
+def test_rule_3_no_candidates_reads_main(data, graph, task_id, main_branch, changed):
+    maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, False))
+    main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
+    current = data.draw(current_branches(task_id, main_branch))
+
+    def result():
+        return call(task_id, False, current, main_branch, main_tip, maps, graph.contains, changed)
+
+    if current == main_branch:
+        assert result() == WORKING_TREE
+    elif main_tip is None:
+        with pytest.raises(ChittyError, match=f"`{main_branch}`"):
+            result()
+    else:
+        assert result() == main_branch
+
+
+@given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
+def test_rules_4_and_6_choose_among_generated_candidates(data, graph, task_id, main_branch):
+    branch = str(task_id).lower()
+    if graph.arms:
+        arm = data.draw(st.sampled_from(graph.arms))
+        candidate_line = graph.chain + arm
+        other_arm = next(line for line in graph.arms if line != arm)
+        main_choices = graph.chain + other_arm + graph.unrelated
+    else:
+        candidate_line = graph.chain
+        main_choices = graph.chain + graph.unrelated
+    main_tip = data.draw(st.none() | st.sampled_from(main_choices))
+    eligible = tuple(
+        commit
+        for commit in candidate_line
+        if main_tip is None or not graph.contains(main_tip, commit)
+    )
+    if not eligible:
+        main_tip = None
+        eligible = candidate_line
+    # One to four ticket refs are distributed on the candidate line.
+    count = data.draw(st.integers(min_value=1, max_value=4))
+    has_local = count == 4 or data.draw(st.booleans())
+    refs = [branch] if has_local else []
+    remote_names = data.draw(
+        st.lists(
+            st.sampled_from(("zeta", "alpha", "beta")),
+            min_size=count - int(has_local),
+            max_size=count - int(has_local),
+            unique=True,
+        )
+    )
+    refs.extend(f"{name}/{branch}" for name in remote_names)
+    tips = {ref: data.draw(st.sampled_from(eligible)) for ref in refs}
+    local_tips = {ref: tip for ref, tip in tips.items() if "/" not in ref}
+    remote_tips = {ref: tip for ref, tip in tips.items() if "/" in ref}
+    highest = next(commit for commit in reversed(candidate_line) if commit in tips.values())
+    # Tie examples are drawn, while untied layouts remain possible.
+    if len(refs) >= 2 and data.draw(st.booleans()):
+        tied = data.draw(st.sampled_from(tuple(tips)))
+        tips[tied] = highest
+        other = next(ref for ref in tips if ref != tied)
+        tips[other] = highest
+    local_tips = {ref: tip for ref, tip in tips.items() if "/" not in ref}
+    remote_tips = {ref: tip for ref, tip in tips.items() if "/" in ref}
+    # Add dropped candidates at/below main and decoys without affecting selection.
+    if main_tip is not None:
+        remote_tips["drop/" + branch] = main_tip
+    local_decoys, remote_decoys = decoy_names(task_id)
+    local_tips[local_decoys[0]] = graph.commits[0]
+    remote_tips[remote_decoys[0]] = graph.commits[0]
+    matching = [ref for ref, tip in tips.items() if tip == highest]
+    chosen = (
+        branch if branch in matching else min(matching, key=lambda ref: (ref.split("/", 1)[0], ref))
+    )
+    current = data.draw(st.sampled_from((branch, main_branch, local_decoys[0], None)))
+    # Force remote-ahead of a checked-out local in generated examples.
+    if graph.arms:
+        ahead_line = graph.chain + graph.arms[0]
+    else:
+        ahead_line = graph.chain
+    if len(ahead_line) >= 2 and data.draw(st.booleans()):
+        local_tips[branch] = ahead_line[-2]
+        remote_tips = {"origin/" + branch: ahead_line[-1]}
+        main_tip = None
+        current = branch
+        chosen = "origin/" + branch
+        highest = ahead_line[-1]
+    result = WORKING_TREE if current == branch and local_tips.get(branch) == highest else chosen
+    args = (
+        task_id,
+        False,
+        current,
+        main_branch,
+        main_tip,
+        (local_tips, remote_tips),
+        graph.contains,
+    )
+    assert call(*args, False) == result
+    changed_ref = chosen
+    if chosen == branch:
+        assert call(*args, lambda ref: ref == changed_ref) == result
+    else:
+        with pytest.raises(SourceConflict) as raised:
+            call(*args, lambda ref: ref == changed_ref)
+        for name in (str(task_id), changed_ref, main_branch):
+            assert f"`{name}`" in str(raised.value)
+    candidate_refs = set(args[5][0]) | set(args[5][1])
+    other = next(ref for ref in candidate_refs if ref != chosen)
+    unchanged_result = call(*args, lambda ref: ref == other)
+    assert unchanged_result == result
+
+
+@given(st.data(), graphs().filter(lambda graph: bool(graph.arms)), task_ids())
+def test_rule_5_divergence_names_generated_remaining_candidates(data, graph, task_id):
+    branch = str(task_id).lower()
+    main_tip = data.draw(st.none() | st.sampled_from(graph.chain))
+    arm_tips = tuple(data.draw(st.sampled_from(arm)) for arm in graph.arms)
+    local_tips = {branch: arm_tips[0]}
+    remote_tips = {f"origin/{branch}": arm_tips[1]}
+    dropped_name = f"backup/{branch}"
+    if main_tip is not None and data.draw(st.booleans()):
+        remote_tips[dropped_name] = main_tip
+
+    with pytest.raises(ChittyError) as raised:
+        call(
+            task_id,
+            False,
+            None,
+            "main",
+            main_tip,
             (local_tips, remote_tips),
             graph.contains,
+            False,
         )
-        assert call(*args, False) == result
-        changed_ref = chosen
-        if chosen == branch:
-            assert call(*args, lambda ref: ref == changed_ref) == result
-        else:
-            with pytest.raises(SourceConflict) as raised:
-                call(*args, lambda ref: ref == changed_ref)
-            for name in (str(task_id), changed_ref, main_branch):
-                assert f"`{name}`" in str(raised.value)
-        candidate_refs = set(args[5][0]) | set(args[5][1])
-        other = next(ref for ref in candidate_refs if ref != chosen)
-        unchanged_result = call(*args, lambda ref: ref == other)
-        assert unchanged_result == result
+    message = str(raised.value)
+    assert f"`{branch}`" in message
+    assert f"`origin/{branch}`" in message
+    if dropped_name in remote_tips:
+        assert f"`{dropped_name}`" not in message
 
-    @given(st.data(), graphs().filter(lambda graph: bool(graph.arms)), task_ids())
-    def test_rule_5_divergence_names_generated_remaining_candidates(self, data, graph, task_id):
-        branch = str(task_id).lower()
-        main_tip = data.draw(st.none() | st.sampled_from(graph.chain))
-        arm_tips = tuple(data.draw(st.sampled_from(arm)) for arm in graph.arms)
-        local_tips = {branch: arm_tips[0]}
-        remote_tips = {f"origin/{branch}": arm_tips[1]}
-        dropped_name = f"backup/{branch}"
-        if main_tip is not None and data.draw(st.booleans()):
-            remote_tips[dropped_name] = main_tip
 
-        with pytest.raises(ChittyError) as raised:
-            call(
-                task_id,
-                False,
-                None,
-                "main",
-                main_tip,
-                (local_tips, remote_tips),
-                graph.contains,
-                False,
+@given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
+def test_decoys_and_unrelated_refs_do_not_change_generated_result(
+    data, graph, task_id, main_branch
+):
+    candidate_maps = data.draw(
+        ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
+    )
+    extra_maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, False))
+    local_tips = dict(candidate_maps[0])
+    remote_tips = dict(candidate_maps[1])
+    expanded_local = local_tips | extra_maps[0]
+    expanded_remote = remote_tips | extra_maps[1]
+    current = data.draw(current_branches(task_id, main_branch))
+    main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
+    refs = tuple(expanded_local) + tuple(expanded_remote)
+    changed = frozenset(data.draw(st.sets(st.sampled_from(refs)))) if refs else frozenset()
+    provisional = data.draw(st.booleans())
+
+    def outcome(maps):
+        try:
+            return (
+                "value",
+                call(
+                    task_id,
+                    provisional,
+                    current,
+                    main_branch,
+                    main_tip,
+                    maps,
+                    graph.contains,
+                    lambda ref: ref in changed,
+                ),
             )
-        message = str(raised.value)
-        assert f"`{branch}`" in message
-        assert f"`origin/{branch}`" in message
-        if dropped_name in remote_tips:
-            assert f"`{dropped_name}`" not in message
+        except ChittyError as error:
+            return ("error", str(error))
 
-    @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
-    def test_decoys_and_unrelated_refs_do_not_change_generated_result(
-        self, data, graph, task_id, main_branch
-    ):
-        candidate_maps = data.draw(
-            ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
-        )
-        extra_maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, False))
-        local_tips = dict(candidate_maps[0])
-        remote_tips = dict(candidate_maps[1])
-        expanded_local = local_tips | extra_maps[0]
-        expanded_remote = remote_tips | extra_maps[1]
-        current = data.draw(current_branches(task_id, main_branch))
-        main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
-        refs = tuple(expanded_local) + tuple(expanded_remote)
-        changed = frozenset(data.draw(st.sets(st.sampled_from(refs)))) if refs else frozenset()
-        provisional = data.draw(st.booleans())
-
-        def outcome(maps):
-            try:
-                return (
-                    "value",
-                    call(
-                        task_id,
-                        provisional,
-                        current,
-                        main_branch,
-                        main_tip,
-                        maps,
-                        graph.contains,
-                        lambda ref: ref in changed,
-                    ),
-                )
-            except ChittyError as error:
-                return ("error", str(error))
-
-        assert outcome((expanded_local, expanded_remote)) == outcome((local_tips, remote_tips))
+    assert outcome((expanded_local, expanded_remote)) == outcome((local_tips, remote_tips))
