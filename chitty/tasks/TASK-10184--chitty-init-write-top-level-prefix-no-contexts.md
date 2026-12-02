@@ -1,6 +1,6 @@
 ---
 title: "`chitty init`: write top-level `prefix`, no contexts"
-status: review
+status: done
 labels:
   - epic:TASK-262
   - needs-minor
@@ -35,6 +35,13 @@ Extend generated configurations and add failing upgrade and empty-repository ini
 
 Before the fix, the upgrade property failed on the missing prefix and unwanted context changes; the empty-repository init test failed on the missing top-level prefix.
 
+### 2026-12-02T04:05:28Z sunny-bronze-badger
+
+Reviewed: Prefix upgrade and fresh repository setup meet the criteria.
+1: pass - The property test passes in `make check`; applying its test changes to the merge base and running it with that checkout on `PYTHONPATH` fails with `KeyError: 'prefix'` and unwanted context changes.
+2: pass - The fresh-init test passes in `make check`; the same test on the merge base fails with `KeyError: 'prefix'`.
+3: pass - `make check` passes, including `test_upgrade_keeps_old_config` (1562 passed, 859 subtests passed).
+
 ## Summary
 
 New repositories use a top-level TASK prefix and create only the tasks directory. Existing configurations gain the effective default prefix and old prefixes without changing contexts. Property and CLI tests cover upgrades and fresh init; make check passes.
@@ -54,3 +61,5 @@ New repositories use a top-level TASK prefix and create only the tasks directory
 - 2026-12-02T03:50:16Z quick-khaki-newt: changed notes
 - 2026-12-02T03:57:41Z quick-khaki-newt: changed summary
 - 2026-12-02T03:59:42Z quick-khaki-newt doing → review
+- 2026-12-02T04:05:28Z sunny-bronze-badger: changed notes
+- 2026-12-02T04:05:28Z sunny-bronze-badger review → done
