@@ -300,7 +300,13 @@ def _triage(repo: Repo, agent: str | None) -> None:
 def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     command = repo.config.cold_read_command
     if command is None:
-        raise ChittyError("cold_read_command is not configured")
+        raise ChittyError(
+            'cold_read_command is not configured. Add to chitty.toml:\n'
+            '  cold_read_command = "pi -p {prompt}"\n'
+            'Or put the ticket in cold-read in this checkout and give the output of\n'
+            f'  chitty guide cold-read {task_id}\n'
+            'to a fresh cheap-model agent.'
+        )
     try:
         words = shlex.split(command)
     except ValueError as exc:
