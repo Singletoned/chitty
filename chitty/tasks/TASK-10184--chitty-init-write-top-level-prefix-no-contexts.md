@@ -35,6 +35,10 @@ Extend generated configurations and add failing upgrade and empty-repository ini
 
 Before the fix, the upgrade property failed on the missing prefix and unwanted context changes; the empty-repository init test failed on the missing top-level prefix.
 
+## Summary
+
+New repositories use a top-level TASK prefix and create only the tasks directory. Existing configurations gain the effective default prefix and old prefixes without changing contexts. Property and CLI tests cover upgrades and fresh init; make check passes.
+
 ## History
 
 - 2026-12-01T22:07:30Z plan-loop → planning
@@ -48,3 +52,4 @@ Before the fix, the upgrade property failed on the missing prefix and unwanted c
 - 2026-12-02T03:47:07Z quick-khaki-newt todo → doing
 - 2026-12-02T03:49:34Z quick-khaki-newt: wrote the plan
 - 2026-12-02T03:50:16Z quick-khaki-newt: changed notes
+- 2026-12-02T03:57:41Z quick-khaki-newt: changed summary
