@@ -34,6 +34,10 @@ No property test: this is a mechanical rewrite of tests, and the existing suite 
 
 Record the collection baseline, run the requested converter and formatter, repair remaining assertions and conversion errors within scope, then run checks and confirm the collection count before committing.
 
+## Summary
+
+Converted assertions in the requested test files, retaining test classes and excluding test_git.py. make check passed (1593 tests); collection remained 1593 before and after.
+
 ## History
 
 - 2026-12-02T11:50:18Z plan-loop → planning
@@ -63,3 +67,4 @@ Record the collection baseline, run the requested converter and formatter, repai
 - 2026-12-02T15:09:22Z human to-approve → todo
 - 2026-12-02T15:17:19Z quick-fawn-jay todo → doing
 - 2026-12-02T15:19:39Z quick-fawn-jay: wrote the plan
+- 2026-12-02T15:22:38Z quick-fawn-jay: changed summary
