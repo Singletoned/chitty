@@ -225,6 +225,23 @@ def _unfinished_landed_warnings(
     ]
 
 
+def _blocked_warnings(
+    tasks: Mapping[Path, Task], by_id: Mapping[TaskId, list[Path]]
+) -> list[Problem]:
+    finished = {
+        task_id
+        for task_id, paths in by_id.items()
+        if len(paths) == 1 and paths[0] in tasks
+        and (paths[0].parent.name == ARCHIVE_DIR or tasks[paths[0]].frontmatter.status == "done")
+    }
+    return [
+        Problem(path, "blocked, but every depends_on ticket is done; move it on or drop the dependencies", "warning")
+        for path, task in tasks.items()
+        if task.frontmatter.status == "blocked" and task.frontmatter.depends_on
+        and all(TaskId.parse(reference) in finished for reference in task.frontmatter.depends_on)
+    ]
+
+
 def _guide_warnings(repo: Repo) -> list[Problem]:
     agents = repo.root / "AGENTS.md"
     if not agents.exists():
@@ -341,6 +358,7 @@ def check(
                         )
                 except ChittyError as error:
                     problems.append(Problem(path, str(error)))
+    problems.extend(_blocked_warnings(tasks, by_id))
     # A working branch may be dirty during development, but not while its
     # ticket is in review. Do not report other worktrees' changes from main.
     if (
