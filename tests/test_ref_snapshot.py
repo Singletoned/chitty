@@ -96,4 +96,4 @@ class TestRefSnapshot(RepoTestCase):
                 return tips
 
             with patch.object(git, "branch_tips", mutate):
-                self.assertEqual(self.results(), expected)
+                assert self.results() == expected

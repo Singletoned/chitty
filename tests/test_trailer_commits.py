@@ -2,6 +2,7 @@ import subprocess
 import unittest
 from pathlib import PurePosixPath
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -84,10 +85,8 @@ class GitTrailerTests(RepoTestCase):
         ]
 
     def test_log(self):
-        self.assertEqual(
-            self.git("log", "main", *TRAILER_LOG_OPTIONS), render(self.expected, []).encode()
-        )
-        self.assertEqual(trailer_commits(self.root, "main"), self.expected)
+        assert self.git("log", "main", *TRAILER_LOG_OPTIONS) == render(self.expected, []).encode()
+        assert trailer_commits(self.root, "main") == self.expected
 
     def test_config(self):
         for key, value in [
@@ -96,20 +95,20 @@ class GitTrailerTests(RepoTestCase):
             ("log.showRoot", "false"),
         ]:
             self.git("config", key, value)
-        self.assertEqual(trailer_commits(self.root, "main"), self.expected)
+        assert trailer_commits(self.root, "main") == self.expected
 
     def test_invalid_utf8(self):
         blob = self.git("hash-object", "-w", "--stdin", input=b"data").strip()
         tree = self.git("mktree", input=b"100644 blob " + blob + b"\tbad\xff\n").strip().decode()
         commit = self.git("commit-tree", tree, "-p", "main", "-m", "bad").strip().decode()
-        with self.assertRaises(ChittyError):
+        with pytest.raises(ChittyError):
             trailer_commits(self.root, commit)
 
     def test_unknown_ref(self):
-        with self.assertRaises(ChittyError) as caught:
+        with pytest.raises(ChittyError) as caught:
             trailer_commits(self.root, "nope")
-        self.assertIn("git log", str(caught.exception))
-        self.assertIn(str(self.root), str(caught.exception))
+        assert "git log" in str(caught.value)
+        assert str(self.root) in str(caught.value)
 
 
 class TrailerTests(unittest.TestCase):
@@ -118,7 +117,7 @@ class TrailerTests(unittest.TestCase):
         st.lists(st.sampled_from(["x", "TASK-", "TASK-1-2", "1"]), max_size=2),
     )
     def test_round_trip(self, commits, junk):
-        self.assertEqual(parse_trailer_log(render(commits, junk)), commits)
+        assert parse_trailer_log(render(commits, junk)) == commits
 
     @given(sha, subject)
     def test_malformed(self, digest, title):
@@ -134,10 +133,10 @@ class TrailerTests(unittest.TestCase):
             text[:-1],
         ]
         for case in cases:
-            with self.assertRaises(ChittyError):
+            with pytest.raises(ChittyError):
                 parse_trailer_log(case)
 
     @given(st.lists(commit, min_size=1, max_size=5))
     def test_without_z(self, commits):
-        with self.assertRaises(ChittyError):
+        with pytest.raises(ChittyError):
             parse_trailer_log(render(commits, []).replace("\0", "\n"))

@@ -12,4 +12,4 @@ class TestTopLevelPrefixAdd(CliTestCase):
             'prefix = "WORK"\nautocommit = false\n'
         )
         self.run_cli("add", "x", "-d", "y")
-        self.assertTrue((self.root / "chitty/tasks/WORK-1--x.md").is_file())
+        assert (self.root / "chitty/tasks/WORK-1--x.md").is_file()

@@ -2,6 +2,8 @@ import subprocess
 from contextlib import ExitStack
 from unittest.mock import patch
 
+import pytest
+
 from chitty import store
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
@@ -21,7 +23,7 @@ class TestSourceCopyCheckouts(CliTestCase):
     def check_copy(self, root, number, ref, title):
         copy = Repo.open(root).source_copy(TaskId.parse(f"TASK-{number}"))
         assert copy is not None
-        self.assertEqual((copy.ref, copy.task.frontmatter.title), (ref, title))
+        assert (copy.ref, copy.task.frontmatter.title) == (ref, title)
 
     def checkout_fixture(self):
         self.init_git()
@@ -56,8 +58,8 @@ class TestSourceCopyCheckouts(CliTestCase):
             calls = self.wrapped_git(stack)
             copy = repo.source_copy(TaskId.parse("TASK-5"))
         assert copy is not None
-        self.assertEqual((copy.ref, copy.task.frontmatter.title), (None, "dirty"))
-        self.assertEqual([name for name, _, _ in calls], ["is_repository"])
+        assert (copy.ref, copy.task.frontmatter.title) == (None, "dirty")
+        assert [name for name, _, _ in calls] == ["is_repository"]
 
     def test_linked_worktree_and_feature(self):
         worktree = self.checkout_fixture()
@@ -78,7 +80,7 @@ class TestSourceCopyCheckouts(CliTestCase):
             return WORKING_TREE
 
         with patch("chitty.store.ticket_source", mutant):
-            with self.assertRaises(AssertionError):
+            with pytest.raises(AssertionError):
                 self.check_task7_worktree(worktree)
             self.check_task7_feature()
 
@@ -89,13 +91,13 @@ class TestSourceCopyCheckouts(CliTestCase):
         def mutant(task_id, provisional, current_branch, *args, planning):
             return real(task_id, provisional, None, *args, planning=planning)
 
-        with patch("chitty.store.ticket_source", mutant), self.assertRaises(AssertionError):
+        with patch("chitty.store.ticket_source", mutant), pytest.raises(AssertionError):
             self.check_task5(worktree)
 
     def test_mutant_treats_non_git_as_repository(self):
         self.file(5, "dirty")
         with (
             patch("chitty.store.git.is_repository", return_value=True),
-            self.assertRaisesRegex(ChittyError, "refs/heads/main"),
+            pytest.raises(ChittyError, match="refs/heads/main"),
         ):
             self.check_outside_git()

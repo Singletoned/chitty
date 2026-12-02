@@ -1,6 +1,8 @@
 import json
 from unittest.mock import patch
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
@@ -51,12 +53,12 @@ class ShowAuthoritativeChildren(CliTestCase):
         selected.write_text("not frontmatter\n")
         self.ticket("unconfigured", "MISC-1").write_text("not frontmatter\n")
         repo = Repo.open(self.root)
-        self.assertEqual(repo.find(TaskId.parse("TASK-2")).branch, "task-2")
+        assert repo.find(TaskId.parse("TASK-2")).branch == "task-2"
         match = "changed on both" if conflict else "task-1:chitty/tasks/TASK-1--example.md:"
-        with self.assertRaises(ChittyError) as failure:
+        with pytest.raises(ChittyError) as failure:
             repo.find(TaskId.parse("TASK-1"))
-        self.assertIn(match, str(failure.exception))
-        return str(failure.exception)
+        assert match in str(failure.value)
+        return str(failure.value)
 
     def check_show(self, conflict: bool):
         error = self.fixture(conflict)
@@ -64,36 +66,36 @@ class ShowAuthoritativeChildren(CliTestCase):
         original_resolve = Repo._source_files
 
         def parse(repo, task_id, ref, copies):
-            self.assertNotEqual(str(task_id), "MISC-1")
+            assert str(task_id) != "MISC-1"
             return original_parse(repo, task_id, ref, copies)
 
         def resolve(repo, task_id):
-            self.assertEqual(str(task_id), "TASK-2")
+            assert str(task_id) == "TASK-2"
             return original_resolve(repo, task_id)
 
         with patch.object(Repo, "_parse_source_copy", parse):
             plain = self.run_cli("show", "TASK-2")
-        self.assertIn("title: branch parent", plain.stdout.splitlines())
-        self.assertNotIn("children:", plain.stdout)
-        self.assertNotIn("MISC-1", plain.stderr)
-        self.assertNotIn("TASK-2", plain.stderr)
+        assert "title: branch parent" in plain.stdout.splitlines()
+        assert "children:" not in plain.stdout
+        assert "MISC-1" not in plain.stderr
+        assert "TASK-2" not in plain.stderr
 
         with patch.object(Repo, "_source_files", resolve):
             output = self.run_cli("show", "TASK-2", "--json")
         data = json.loads(output.stdout)
-        self.assertEqual(data["title"], "branch parent")
-        self.assertNotIn("children", data)
-        self.assertEqual(output.stderr, "")
+        assert data["title"] == "branch parent"
+        assert "children" not in data
+        assert output.stderr == ""
 
         for flags in ((), ("--json",)):
             with self.subTest(flags=flags):
                 if conflict:
                     shown = self.run_cli("show", "TASK-1", *flags)
-                    self.assertIn("changed on both", shown.stdout)
+                    assert "changed on both" in shown.stdout
                 else:
                     failed = self.run_cli("show", "TASK-1", *flags, exit_code=1)
-                    self.assertIn(error, failed.stderr)
-                    self.assertNotIn("incomplete", failed.stderr)
+                    assert error in failed.stderr
+                    assert "incomplete" not in failed.stderr
 
     def test_changed_on_both_candidate(self):
         self.check_show(conflict=True)

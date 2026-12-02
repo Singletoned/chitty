@@ -47,7 +47,7 @@ class TestSquashPlan(unittest.TestCase):
     @given(rows)
     def test_property(self, drawn):
         commits = make_commits(drawn)
-        self.assertEqual(squash_plan(commits, DIRS), oracle(commits))
+        assert squash_plan(commits, DIRS) == oracle(commits)
 
     def test_empty_commit(self):
         p = PurePosixPath("chitty/tasks/a.md")
@@ -56,7 +56,7 @@ class TestSquashPlan(unittest.TestCase):
             BranchCommit("2", "chitty: b", (p,)),
             BranchCommit("3", "chitty: c", ()),
         ]
-        self.assertIsNone(squash_plan(commits, DIRS))
+        assert squash_plan(commits, DIRS) is None
 
     def test_mutants(self):
         for option in ("prefix_path", "skip_impl", "ignore_empty"):
@@ -69,4 +69,4 @@ class TestSquashPlan(unittest.TestCase):
                     settings=settings(max_examples=10000, deadline=None),
                 )
                 commits = make_commits(example)
-                self.assertNotEqual(squash_plan(commits, DIRS), oracle(commits, **{option: True}))
+                assert squash_plan(commits, DIRS) != oracle(commits, **{option: True})

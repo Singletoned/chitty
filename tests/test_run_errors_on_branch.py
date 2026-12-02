@@ -24,12 +24,12 @@ class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
 
         self.run_cli("run", "--ticket", "TASK-1")
 
-        self.assertEqual(self.git("rev-parse", "main").strip(), before)
+        assert self.git("rev-parse", "main").strip() == before
         tip = self.assert_branch_error("setup", "setup exited with status 1")
-        self.assertEqual(tip.count("setup exited with status 1"), 1)
-        self.assertNotIn("Error output:", tip)
+        assert tip.count("setup exited with status 1") == 1
+        assert "Error output:" not in tip
         self.assert_main_error_visible()
-        self.assertIn("status: doing", self.main_ticket())
+        assert "status: doing" in self.main_ticket()
 
     def test_missing_setup_command_is_recorded_on_branch(self):
         self.make_doing_branch()
@@ -61,7 +61,7 @@ class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
 
         result = self.run_cli("run", "--ticket", "TASK-1")
 
-        self.assertEqual(self.git("rev-parse", "main").strip(), before)
+        assert self.git("rev-parse", "main").strip() == before
         tip = self.assert_branch_error("agent", "agent exited with status 7")
         for text in (
             "Runner error (agent): agent exited with status 7:",
@@ -69,11 +69,11 @@ class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
             "AGENT_LINE_2",
         ):
             with self.subTest(text=text):
-                self.assertEqual(tip.count(text), 1)
-        self.assertLess(tip.index("Error output:"), tip.index("AGENT_LINE_1"))
+                assert tip.count(text) == 1
+        assert tip.index("Error output:") < tip.index("AGENT_LINE_1")
         self.assert_main_error_visible()
-        self.assertIn("status: doing", self.main_ticket())
-        self.assertIn("doing → error", result.stdout)
+        assert "status: doing" in self.main_ticket()
+        assert "doing → error" in result.stdout
 
     def failing_fake(self):
         fake = self.root / "bin" / "fake"
@@ -86,50 +86,47 @@ class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
         before = self.git("rev-parse", "main").strip()
         self.failing_fake()
         result = self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        self.assertIn(
+        assert (
             "agent failed before committing anything; TASK-1 left at todo: "
-            "agent exited with status 7:",
-            result.stderr,
+            "agent exited with status 7:" in result.stderr
         )
-        self.assertIn('Error: Model "x" not found', result.stderr)
+        assert 'Error: Model "x" not found' in result.stderr
         tip = self.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
-        self.assertIn("status: todo", tip)
-        self.assertNotIn("Runner error", tip)
-        self.assertEqual(self.git("rev-parse", "main").strip(), before)
-        self.assertEqual(self.json("show", "TASK-1")["status"], "todo")
-        self.assertTrue((self.root / ".worktrees/task-1/scratch.txt").exists())
-        self.assertEqual(self.git("rev-list", "--count", "main..task-1").strip(), "2")
+        assert "status: todo" in tip
+        assert "Runner error" not in tip
+        assert self.git("rev-parse", "main").strip() == before
+        assert self.json("show", "TASK-1")["status"] == "todo"
+        assert (self.root / ".worktrees/task-1/scratch.txt").exists()
+        assert self.git("rev-list", "--count", "main..task-1").strip() == "2"
 
     def test_agent_start_failure_on_doing_leaves_doing(self):
         self.make_doing_branch()
         before = self.git("rev-parse", "task-1").strip()
         self.failing_fake()
         self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        self.assertEqual(self.git("rev-parse", "task-1").strip(), before)
+        assert self.git("rev-parse", "task-1").strip() == before
         tip = self.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
-        self.assertIn("status: doing", tip)
-        self.assertNotIn("Runner error", tip)
+        assert "status: doing" in tip
+        assert "Runner error" not in tip
 
     def test_repair_start_failure_stops_and_leaves_error(self):
         self.test_agent_failure_keeps_error_and_message_on_branch()
         self.failing_fake()
         before = self.git("rev-parse", "task-1").strip()
         result = self.run_cli("run", "--errors", exit_code=1)
-        self.assertIn(
-            "agent failed before committing anything; TASK-1 left at error:", result.stderr
-        )
-        self.assertEqual(self.git("rev-parse", "task-1").strip(), before)
+        assert "agent failed before committing anything; TASK-1 left at error:" in result.stderr
+        assert self.git("rev-parse", "task-1").strip() == before
 
     def assert_branch_error(self, phase: str, message: str) -> str:
         """The newest commit on `task-1` is the one that records the error."""
         path = "chitty/tasks/TASK-1--claim-me.md"
         tip = self.git("show", f"task-1:{path}")
-        self.assertIn("status: error", tip)
-        self.assertIn(f"Runner error ({phase})", tip)
-        self.assertIn(message, tip)
+        assert "status: error" in tip
+        assert f"Runner error ({phase})" in tip
+        assert message in tip
         parent = self.git("show", f"task-1~1:{path}")
-        self.assertNotIn("status: error", parent)
-        self.assertNotIn(f"Runner error ({phase})", parent)
+        assert "status: error" not in parent
+        assert f"Runner error ({phase})" not in parent
         return tip
 
     def main_ticket(self) -> str:
@@ -138,5 +135,5 @@ class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
     def assert_main_error_visible(self) -> None:
         from chitty.store import Repo, next_action
 
-        self.assertEqual(self.json("show", "TASK-1")["status"], "error")
-        self.assertEqual(str(next_action(Repo.open(self.root), modes=("errors",)).id), "TASK-1")
+        assert self.json("show", "TASK-1")["status"] == "error"
+        assert str(next_action(Repo.open(self.root), modes=("errors",)).id) == "TASK-1"

@@ -4,6 +4,8 @@ import subprocess
 import sys
 import tomllib
 
+import pytest
+
 from chitty.config import INITIAL_CONFIG
 from chitty.errors import ChittyError
 from chitty.run import _model_arguments
@@ -81,30 +83,22 @@ class TestRunModelDefaults(CliTestCase):
         return (self.root / f".worktrees/task-{ticket.split('-')[1]}/invocation").read_text()
 
     def test_unqualified_work_and_review_select_independent_models(self):
-        self.assertEqual(
-            self.run_ticket(unqualified=True), "default work TASK-1 --model work-model"
-        )
-        self.assertEqual(
-            self.run_ticket(status="review", agent="chosen", unqualified=True),
-            "chosen review TASK-2 --model review-model",
+        assert self.run_ticket(unqualified=True) == "default work TASK-1 --model work-model"
+        assert (
+            self.run_ticket(status="review", agent="chosen", unqualified=True)
+            == "chosen review TASK-2 --model review-model"
         )
 
     def test_forwarded_and_command_models_suppress_defaults(self):
-        self.assertEqual(
-            self.run_ticket(agent="chosen", arguments=("--model", "manual")),
-            "chosen work TASK-1 --model manual",
+        assert (
+            self.run_ticket(agent="chosen", arguments=("--model", "manual"))
+            == "chosen work TASK-1 --model manual"
         )
-        self.assertEqual(
-            self.run_ticket(arguments=("--model=other",)),
-            "default work TASK-2 --model=other",
-        )
-        self.assertEqual(
-            self.run_ticket(agent="pinned"),
-            "pinned work TASK-3 --model pinned-model",
-        )
-        self.assertEqual(
-            self.run_ticket(agent="pinned", arguments=("--model", "manual")),
-            "pinned work TASK-4 --model pinned-model --model manual",
+        assert self.run_ticket(arguments=("--model=other",)) == "default work TASK-2 --model=other"
+        assert self.run_ticket(agent="pinned") == "pinned work TASK-3 --model pinned-model"
+        assert (
+            self.run_ticket(agent="pinned", arguments=("--model", "manual"))
+            == "pinned work TASK-4 --model pinned-model --model manual"
         )
 
     def test_unset_defaults_leave_agent_arguments_unchanged(self):
@@ -119,18 +113,12 @@ class TestRunModelDefaults(CliTestCase):
         )
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "no model defaults")
-        self.assertEqual(self.run_ticket(), "default work TASK-1")
+        assert self.run_ticket() == "default work TASK-1"
 
     def test_initial_template_places_models_before_tables(self):
-        self.assertLess(
-            INITIAL_CONFIG.index("# work_model ="), INITIAL_CONFIG.index("[agent_commands]")
-        )
-        self.assertLess(
-            INITIAL_CONFIG.index("# review_model ="), INITIAL_CONFIG.index("[agent_commands]")
-        )
-        self.assertLess(
-            INITIAL_CONFIG.index("# review_model ="), INITIAL_CONFIG.index("# rebase_model =")
-        )
+        assert INITIAL_CONFIG.index("# work_model =") < INITIAL_CONFIG.index("[agent_commands]")
+        assert INITIAL_CONFIG.index("# review_model =") < INITIAL_CONFIG.index("[agent_commands]")
+        assert INITIAL_CONFIG.index("# review_model =") < INITIAL_CONFIG.index("# rebase_model =")
 
     def test_pyproject_models_and_init_comments_use_chitty_table(self):
         (self.root / "chitty.toml").unlink()
@@ -145,27 +133,27 @@ class TestRunModelDefaults(CliTestCase):
         self.git("commit", "--quiet", "-m", "configure pyproject")
         self.run_cli("init")
         text = config.read_text()
-        self.assertEqual(
+        assert (
             text.splitlines()[
                 text.splitlines().index(
                     '# review_model = "provider/model" # default for review sessions'
                 )
                 + 1
-            ],
-            '# rebase_model = "provider/model" # default for rebase sessions',
+            ]
+            == '# rebase_model = "provider/model" # default for rebase sessions'
         )
         self.run_cli("init")
-        self.assertEqual(config.read_text().count("# rebase_model ="), 1)
-        self.assertLess(text.index("[tool.chitty]"), text.index("# work_model ="))
-        self.assertLess(text.index("# review_model ="), text.index("[tool.other]"))
+        assert config.read_text().count("# rebase_model =") == 1
+        assert text.index("[tool.chitty]") < text.index("# work_model =")
+        assert text.index("# review_model =") < text.index("[tool.other]")
         config.write_text(
             text.replace("# work_model =", "work_model =").replace(
                 "# review_model =", "review_model ="
             )
         )
         parsed = tomllib.loads(config.read_text())
-        self.assertEqual(parsed["tool"]["chitty"]["work_model"], "provider/model")
-        self.assertEqual(Repo.open(self.root).config.review_model, "provider/model")
+        assert parsed["tool"]["chitty"]["work_model"] == "provider/model"
+        assert Repo.open(self.root).config.review_model == "provider/model"
 
     def test_init_does_not_find_review_model_in_another_pyproject_table(self):
         (self.root / "chitty.toml").unlink()
@@ -183,10 +171,9 @@ class TestRunModelDefaults(CliTestCase):
         self.run_cli("init")
 
         parsed = tomllib.loads(config.read_text())
-        self.assertEqual(parsed["tool"]["other"]["review_model"], "other/model")
-        self.assertIn(
-            '# rebase_model = "provider/model" # default for rebase sessions',
-            config.read_text(),
+        assert parsed["tool"]["other"]["review_model"] == "other/model"
+        assert (
+            '# rebase_model = "provider/model" # default for rebase sessions' in config.read_text()
         )
 
     def test_init_adds_rebase_model_once_when_upgrading(self):
@@ -200,7 +187,7 @@ class TestRunModelDefaults(CliTestCase):
 
         # Both fresh and upgraded configs put the models in the same order.
         text = config.read_text()
-        self.assertEqual(text.count("# rebase_model ="), 1)
+        assert text.count("# rebase_model =") == 1
         tomllib.loads(text)
 
     def test_model_arguments_select_each_mode_and_reject_unknown_modes(self):
@@ -211,16 +198,16 @@ class TestRunModelDefaults(CliTestCase):
             ("rebase", ("--model", "rebase-model")),
         ):
             with self.subTest(mode=mode):
-                self.assertEqual(_model_arguments(repo, mode, (), ()), expected)
-                self.assertEqual(_model_arguments(repo, mode, (), ("--model", "manual")), ())
+                assert _model_arguments(repo, mode, (), ()) == expected
+                assert _model_arguments(repo, mode, (), ("--model", "manual")) == ()
 
-        with self.assertRaisesRegex(ChittyError, "other"):
+        with pytest.raises(ChittyError, match="other"):
             _model_arguments(repo, "other", (), ())
 
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace('rebase_model = "rebase-model"\n', ""))
         repo = Repo.open(self.root)
-        self.assertEqual(_model_arguments(repo, "rebase", (), ()), ())
+        assert _model_arguments(repo, "rebase", (), ()) == ()
 
     def test_blank_models_are_rejected(self):
         config = self.root / "chitty.toml"
@@ -230,6 +217,6 @@ class TestRunModelDefaults(CliTestCase):
                 config.write_text(
                     original.replace(f'{name} = "{name.split("_")[0]}-model"', f'{name} = "  "')
                 )
-                with self.assertRaisesRegex(ChittyError, name):
+                with pytest.raises(ChittyError, match=name):
                     Repo.open(self.root)
         config.write_text(original)

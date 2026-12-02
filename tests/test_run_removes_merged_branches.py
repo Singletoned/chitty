@@ -31,9 +31,9 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         self.git("worktree", "add", "--quiet", str(self.worktree), self.branch)
         result = self.run_cleanup()
         for branch in (self.branch, second.lower(), "task-999"):
-            self.assertFalse(self.exists(branch))
-            self.assertIn(f"removed merged branch {branch}", result.stderr)
-        self.assertFalse(self.worktree.exists())
+            assert not self.exists(branch)
+            assert f"removed merged branch {branch}" in result.stderr
+        assert not self.worktree.exists()
 
     def test_removes_merged_old_prefix_branch(self):
         self.git("worktree", "remove", str(self.worktree))
@@ -48,8 +48,8 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         self.git("commit", "--quiet", "-m", "finish and change prefix")
         self.git("branch", "task-1")
         result = self.run_cleanup()
-        self.assertFalse(self.exists("task-1"))
-        self.assertIn("removed merged branch task-1", result.stderr)
+        assert not self.exists("task-1")
+        assert "removed merged branch task-1" in result.stderr
 
     def test_removes_archived_tickets_in_non_done_statuses(self):
         branches = []
@@ -71,8 +71,8 @@ class TestRunRemovesMergedBranches(LandingTestCase):
             branches.append(branch)
         result = self.run_cleanup()
         for branch in branches:
-            self.assertFalse(self.exists(branch))
-            self.assertIn(f"removed merged branch {branch}", result.stderr)
+            assert not self.exists(branch)
+            assert f"removed merged branch {branch}" in result.stderr
 
     def test_keeps_non_done_statuses(self):
         tickets = {}
@@ -82,17 +82,15 @@ class TestRunRemovesMergedBranches(LandingTestCase):
             self.git("branch", ticket.lower())
         result = self.run_cli("run", "--mode", "review", "--owner", "nobody", exit_code=3)
         for ticket, status in tickets.items():
-            self.assertTrue(self.exists(ticket.lower()))
-            self.assertIn(
-                f"kept merged branch {ticket.lower()}: {ticket} is {status}", result.stderr
-            )
+            assert self.exists(ticket.lower())
+            assert f"kept merged branch {ticket.lower()}: {ticket} is {status}" in result.stderr
 
     def test_keeps_locked_branch(self):
         self.git("branch", "task-999")
         with locks.run_lock(self.root, "TASK-999", actor="test", mode="work"):
             result = self.run_cleanup()
-        self.assertTrue(self.exists("task-999"))
-        self.assertIn("kept merged branch task-999: run lock is held", result.stderr)
+        assert self.exists("task-999")
+        assert "kept merged branch task-999: run lock is held" in result.stderr
 
     def test_keeps_archived_ticket_with_untracked_worktree(self):
         ticket = self.json("add", "Archived planning", "-d", "Description.", "-s", "planning")["id"]
@@ -103,11 +101,8 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         self.git("worktree", "add", "--quiet", str(worktree), branch)
         (worktree / "untracked.txt").write_text("untracked")
         result = self.run_cleanup()
-        self.assertTrue(self.exists(branch))
-        self.assertIn(
-            f"kept merged branch {branch}: worktree has uncommitted changes",
-            result.stderr,
-        )
+        assert self.exists(branch)
+        assert f"kept merged branch {branch}: worktree has uncommitted changes" in result.stderr
 
     def test_keeps_untracked_worktree(self):
         self.git("branch", "task-999")
@@ -115,19 +110,19 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         self.git("worktree", "add", "--quiet", str(worktree), "task-999")
         (worktree / "x.txt").write_text("untracked")
         result = self.run_cleanup()
-        self.assertTrue(self.exists("task-999"))
-        self.assertIn("kept merged branch task-999:", result.stderr)
+        assert self.exists("task-999")
+        assert "kept merged branch task-999:" in result.stderr
 
     def test_prunes_deleted_worktree(self):
         shutil.rmtree(self.worktree)
         self.run_cleanup()
-        self.assertTrue(self.exists(self.branch))
+        assert self.exists(self.branch)
 
     def test_keeps_invalid_ticket_branch(self):
         self.git("branch", "task-feature-extra")
         result = self.run_cleanup()
-        self.assertTrue(self.exists("task-feature-extra"))
-        self.assertNotIn("removed merged branch task-feature-extra", result.stderr)
+        assert self.exists("task-feature-extra")
+        assert "removed merged branch task-feature-extra" not in result.stderr
 
     def test_keeps_ahead_non_ticket_and_remote(self):
         self.git("branch", "feature")
@@ -136,9 +131,9 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         self.git("add", "ahead", cwd=self.worktree)
         self.git("commit", "--quiet", "-m", "ahead", cwd=self.worktree)
         self.run_cleanup()
-        self.assertTrue(self.exists(self.branch))
-        self.assertTrue(self.exists("feature"))
-        self.assertTrue(self.git("show-ref", "--verify", "refs/remotes/origin/task-999"))
+        assert self.exists(self.branch)
+        assert self.exists("feature")
+        assert self.git("show-ref", "--verify", "refs/remotes/origin/task-999")
 
     def conflict(self, command):
         (self.root / "a.txt").write_text("base\n")
@@ -154,9 +149,9 @@ class TestRunRemovesMergedBranches(LandingTestCase):
         result = subprocess.run(
             ["git", command, "main"], cwd=self.worktree, capture_output=True, check=False
         )
-        self.assertNotEqual(result.returncode, 0)
+        assert result.returncode != 0
         self.run_cleanup()
-        self.assertTrue(self.exists(self.branch))
+        assert self.exists(self.branch)
 
     def test_rebase_in_progress(self):
         self.conflict("rebase")

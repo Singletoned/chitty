@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path, PurePosixPath
 from unittest.mock import patch
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -93,27 +94,25 @@ class SquashGitTest(unittest.TestCase):
                     )
             old = self.git(root, "rev-parse", "HEAD")
             tree = self.git(root, "rev-parse", "HEAD^{tree}")
-            self.assertEqual(self.squash(root), count if count >= 2 else 0)
-            self.assertEqual(self.git(root, "rev-parse", "HEAD^{tree}"), tree)
+            assert self.squash(root) == (count if count >= 2 else 0)
+            assert self.git(root, "rev-parse", "HEAD^{tree}") == tree
             if count < 2:
-                self.assertEqual(self.git(root, "rev-parse", "HEAD"), old)
+                assert self.git(root, "rev-parse", "HEAD") == old
                 return
             shas = self.git(root, "rev-list", "--reverse", "main..HEAD").splitlines()
-            self.assertEqual(len(shas), len(expected) + 1)
+            assert len(shas) == len(expected) + 1
             for sha, (metadata, src_tree) in zip(shas, expected):
-                self.assertEqual(
-                    self.git(root, "show", "-s", "--format=%s%n%an%n%aI", sha), metadata
-                )
-                self.assertEqual(self.git(root, "rev-parse", f"{sha}:src"), src_tree)
-            self.assertEqual(
-                self.git(root, "show", "-s", "--format=%B", "HEAD"),
-                f"chitty: land TASK-1\n\nSquashed {count} Chitty bookkeeping commits."
-                "\n\nTask: TASK-1",
+                assert self.git(root, "show", "-s", "--format=%s%n%an%n%aI", sha) == metadata
+                assert self.git(root, "rev-parse", f"{sha}:src") == src_tree
+            assert (
+                self.git(root, "show", "-s", "--format=%B", "HEAD")
+                == f"chitty: land TASK-1\n\nSquashed {count} Chitty bookkeeping commits."
+                "\n\nTask: TASK-1"
             )
             paths = self.git(
                 root, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"
             ).splitlines()
-            self.assertTrue(all(p.startswith("chitty/tasks/") for p in paths))
+            assert all(p.startswith("chitty/tasks/") for p in paths)
 
     def test_not_rebased(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -121,9 +120,9 @@ class SquashGitTest(unittest.TestCase):
             old = self.git(root, "rev-parse", "HEAD")
             self.put(main, "src/b.py", "change")
             self.commit(main, "main change", 1)
-            with self.assertRaisesRegex(ChittyError, "rebase.*main"):
+            with pytest.raises(ChittyError, match="rebase.*main"):
                 self.squash(root)
-            self.assertEqual(self.git(root, "rev-parse", "HEAD"), old)
+            assert self.git(root, "rev-parse", "HEAD") == old
 
     def test_mixed_commit(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -135,8 +134,8 @@ class SquashGitTest(unittest.TestCase):
             self.put(root, "src/a.py", "mixed")
             self.commit(root, "implementation", 2)
             old = self.git(root, "rev-parse", "HEAD")
-            self.assertEqual(self.squash(root), 0)
-            self.assertEqual(self.git(root, "rev-parse", "HEAD"), old)
+            assert self.squash(root) == 0
+            assert self.git(root, "rev-parse", "HEAD") == old
 
     def test_restore_failure_rolls_back(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -155,8 +154,8 @@ class SquashGitTest(unittest.TestCase):
 
             with (
                 patch("chitty.git._git", side_effect=fail_restore),
-                self.assertRaisesRegex(ChittyError, "restore"),
+                pytest.raises(ChittyError, match="restore"),
             ):
                 self.squash(root)
-            self.assertEqual(self.git(root, "rev-parse", "HEAD"), old)
-            self.assertEqual(self.git(root, "status", "--porcelain"), "")
+            assert self.git(root, "rev-parse", "HEAD") == old
+            assert self.git(root, "status", "--porcelain") == ""

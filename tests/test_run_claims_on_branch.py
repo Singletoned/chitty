@@ -69,14 +69,14 @@ class TestRunClaimsOnBranch(CliTestCase):
     def test_new_branch_claims_before_agent(self):
         main = self.git("rev-parse", "main").strip()
         self.run_cli("run", exit_code=1)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
+        assert self.git("rev-parse", "main").strip() == main
         rel = self.ticket(self.root).relative_to(self.root)
-        self.assertIn("status: todo", self.git("show", f"main:{rel}"))
+        assert "status: todo" in self.git("show", f"main:{rel}")
         commits = self.git("rev-list", "--reverse", "main..task-1").splitlines()
-        self.assertIn("status: doing", self.git("show", f"{commits[0]}:{rel}"))
-        self.assertEqual((self.logs / "head").read_text().strip(), commits[0])
-        self.assertIn("status: doing", (self.logs / "agent").read_text())
-        self.assertIn('"status": "doing"', (self.logs / "show").read_text())
+        assert "status: doing" in self.git("show", f"{commits[0]}:{rel}")
+        assert (self.logs / "head").read_text().strip() == commits[0]
+        assert "status: doing" in (self.logs / "agent").read_text()
+        assert '"status": "doing"' in (self.logs / "show").read_text()
 
     def test_existing_branch_keeps_note_and_claims_before_agent(self):
         worktree = self.worktree()
@@ -90,11 +90,11 @@ class TestRunClaimsOnBranch(CliTestCase):
         previous = self.git("rev-parse", "task-1").strip()
         main = self.git("rev-parse", "main").strip()
         self.run_cli("run", exit_code=1)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
+        assert self.git("rev-parse", "main").strip() == main
         claim = (self.logs / "head").read_text().strip()
-        self.assertEqual(self.git("rev-parse", f"{claim}^").strip(), previous)
-        self.assertIn("status: doing", (self.logs / "agent").read_text())
-        self.assertIn("Branch note.", (self.logs / "agent").read_text())
+        assert self.git("rev-parse", f"{claim}^").strip() == previous
+        assert "status: doing" in (self.logs / "agent").read_text()
+        assert "Branch note." in (self.logs / "agent").read_text()
 
     def assert_failure_leaves_main_unchanged(self, phase: str):
         config = self.root / "chitty.toml"
@@ -103,10 +103,10 @@ class TestRunClaimsOnBranch(CliTestCase):
         self.git("commit", "--quiet", "-m", f"fail {phase}")
         main = self.git("rev-parse", "main").strip()
         self.run_cli("run", exit_code=1 if phase == "check" else 0)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
+        assert self.git("rev-parse", "main").strip() == main
         status = "todo" if phase == "check" else "error"
-        self.assertIn(f"status: {status}", self.ticket(self.root / ".worktrees/task-1").read_text())
-        self.assertFalse((self.logs / "agent").exists())
+        assert f"status: {status}" in self.ticket(self.root / ".worktrees/task-1").read_text()
+        assert not (self.logs / "agent").exists()
 
     def test_setup_failure_leaves_main_unchanged(self):
         self.assert_failure_leaves_main_unchanged("setup")
@@ -129,14 +129,14 @@ class TestRunClaimsOnBranch(CliTestCase):
         rebase = subprocess.run(
             ["git", "rebase", "main"], cwd=worktree, capture_output=True, check=False
         )
-        self.assertNotEqual(rebase.returncode, 0)
+        assert rebase.returncode != 0
         main = self.git("rev-parse", "main").strip()
         branch = self.git("rev-parse", "task-1").strip()
         self.run_cli("run", exit_code=1)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
-        self.assertEqual(self.git("rev-parse", "task-1").strip(), branch)
-        self.assertIn("status: todo", self.ticket(self.root).read_text())
-        self.assertIn("status: todo", self.ticket(worktree).read_text())
+        assert self.git("rev-parse", "main").strip() == main
+        assert self.git("rev-parse", "task-1").strip() == branch
+        assert "status: todo" in self.ticket(self.root).read_text()
+        assert "status: todo" in self.ticket(worktree).read_text()
 
     def test_dirty_worktree_ticket_is_rejected(self):
         worktree = self.worktree()
@@ -145,8 +145,8 @@ class TestRunClaimsOnBranch(CliTestCase):
         main = self.git("rev-parse", "main").strip()
         branch = self.git("rev-parse", "task-1").strip()
         result = self.run_cli("run", exit_code=1)
-        self.assertIn(str(ticket), result.stderr)
-        self.assertEqual(self.git("rev-parse", "main").strip(), main)
-        self.assertEqual(self.git("rev-parse", "task-1").strip(), branch)
-        self.assertIn("Uncommitted.", ticket.read_text())
-        self.assertFalse((self.logs / "agent").exists())
+        assert str(ticket) in result.stderr
+        assert self.git("rev-parse", "main").strip() == main
+        assert self.git("rev-parse", "task-1").strip() == branch
+        assert "Uncommitted." in ticket.read_text()
+        assert not (self.logs / "agent").exists()

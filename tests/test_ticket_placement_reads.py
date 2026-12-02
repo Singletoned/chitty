@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from hypothesis import find, given, settings
 from hypothesis import strategies as st
 
@@ -184,7 +185,7 @@ class TestTicketPlacementReads(RepoTestCase):
     @settings(max_examples=examples(30), deadline=None)
     @given(case=generated_cases())
     def test_generated_placements(self, case):
-        self.assertEqual(generated_mismatches(self.tmp, case), [])
+        assert generated_mismatches(self.tmp, case) == []
 
     def test_generated_mutant_swapped_contains(self):
         real = store.ticket_source
@@ -203,7 +204,7 @@ class TestTicketPlacementReads(RepoTestCase):
             )
 
     def test_own_worktree_placements(self):
-        self.assertEqual(own_worktree_mismatches(self.tmp), [])
+        assert own_worktree_mismatches(self.tmp) == []
 
     def test_own_worktree_mutant_main_branch(self):
         real = store.ticket_source
@@ -214,10 +215,10 @@ class TestTicketPlacementReads(RepoTestCase):
             return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
-            self.assertTrue(own_worktree_mismatches(self.tmp))
+            assert own_worktree_mismatches(self.tmp)
 
     def test_main_checkout_placements(self):
-        self.assertEqual(placement_mismatches(self.tmp), [])
+        assert placement_mismatches(self.tmp) == []
 
     def test_mutant_swapped_contains(self):
         real = store.ticket_source
@@ -229,7 +230,7 @@ class TestTicketPlacementReads(RepoTestCase):
             return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
-            self.assertTrue(placement_mismatches(self.tmp))
+            assert placement_mismatches(self.tmp)
 
     def test_mutant_no_main_tip(self):
         real = store.ticket_source
@@ -240,7 +241,7 @@ class TestTicketPlacementReads(RepoTestCase):
             return real(*args, planning=planning)
 
         with patch("chitty.store.ticket_source", mutant):
-            self.assertTrue(placement_mismatches(self.tmp))
+            assert placement_mismatches(self.tmp)
 
     def test_linked_worktree_placements(self):
         for kind in (3, 4, 5):
@@ -275,29 +276,26 @@ class TestTicketPlacementReads(RepoTestCase):
                         repo = Repo.open(linked)
                         task_id = TaskId("TASK", 5)
                         if expected.errors:
-                            with self.assertRaises(ChittyError) as caught:
+                            with pytest.raises(ChittyError) as caught:
                                 repo.find(task_id)
                             for text in expected.errors:
-                                self.assertIn(text, str(caught.exception))
+                                assert text in str(caught.value)
                             listed = [
                                 t
                                 for t in repo.tasks(repo.context("tasks"), "all")
                                 if t.id == task_id
                             ]
-                            self.assertEqual(len(listed), 1)
+                            assert len(listed) == 1
                             for text in expected.errors:
-                                self.assertIn(text, listed[0].conflict or "")
+                                assert text in (listed[0].conflict or "")
                         elif expected.title is None:
-                            with self.assertRaisesRegex(ChittyError, "no task"):
+                            with pytest.raises(ChittyError, match="no task"):
                                 repo.find(task_id)
-                            self.assertEqual(
-                                [
-                                    t
-                                    for t in repo.tasks(repo.context("tasks"), "all")
-                                    if t.id == task_id
-                                ],
-                                [],
-                            )
+                            assert [
+                                t
+                                for t in repo.tasks(repo.context("tasks"), "all")
+                                if t.id == task_id
+                            ] == []
                         else:
                             found = repo.find(task_id)
                             listed = [
@@ -305,11 +303,10 @@ class TestTicketPlacementReads(RepoTestCase):
                                 for t in repo.tasks(repo.context("tasks"), "all")
                                 if t.id == task_id
                             ]
-                            self.assertEqual(
-                                (found.task.frontmatter.title, found.archived),
-                                (expected.title, expected.archived),
+                            assert (found.task.frontmatter.title, found.archived) == (
+                                expected.title,
+                                expected.archived,
                             )
-                            self.assertEqual(
-                                [(t.task.frontmatter.title, t.archived) for t in listed],
-                                [(expected.title, expected.archived)],
-                            )
+                            assert [(t.task.frontmatter.title, t.archived) for t in listed] == [
+                                (expected.title, expected.archived)
+                            ]

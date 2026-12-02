@@ -27,7 +27,7 @@ class ShowConflict(SourceCopyErrorChecks):
             "changes on task-1:",
             "+title: local",
         ):
-            self.assertIn(text, output)
+            assert text in output
 
     @settings(max_examples=examples(25), deadline=None)
     @given(
@@ -71,12 +71,12 @@ class ShowConflict(SourceCopyErrorChecks):
                         self.commit()
                 for item in self.json("list"):
                     shown = self.json("show", item["id"])
-                    self.assertEqual(shown.get("conflict"), item.get("conflict"))
+                    assert shown.get("conflict") == item.get("conflict")
                     if "conflict" in item:
                         refs = re.findall(r"`([^`]+)`", item["conflict"])[1:]
-                        self.assertEqual([c["ref"] for c in shown["conflict_changes"]], refs)
+                        assert [c["ref"] for c in shown["conflict_changes"]] == refs
                     else:
-                        self.assertNotIn("conflict_changes", shown)
+                        assert "conflict_changes" not in shown
             finally:
                 os.chdir(original_cwd)
                 self.root = original_root
@@ -89,12 +89,12 @@ class ShowConflict(SourceCopyErrorChecks):
         self.file(1, "local")
         self.commit()
         self.git("checkout", "main")
-        self.assertIn("no common history", self.run_cli("show", "TASK-1", exit_code=1).stderr)
+        assert "no common history" in self.run_cli("show", "TASK-1", exit_code=1).stderr
 
     def test_writes_still_refused(self):
         self.setup_diverged()
-        self.assertIn(
-            "has diverged refs", self.run_cli("edit", "TASK-1", "--note", "x", exit_code=1).stderr
+        assert (
+            "has diverged refs" in self.run_cli("edit", "TASK-1", "--note", "x", exit_code=1).stderr
         )
 
     def test_changed_both_json_and_mcp(self):
@@ -105,7 +105,7 @@ class ShowConflict(SourceCopyErrorChecks):
         with patch.object(mcp, "_repo", return_value=Repo.open(self.root)):
             other = mcp.show("TASK-1")
         for key in ("conflict", "conflict_hint", "conflict_changes"):
-            self.assertEqual(data[key], other[key])
-        self.assertEqual([c["ref"] for c in data["conflict_changes"]], ["origin/task-1", "main"])
-        self.assertIn("+title: branch", data["conflict_changes"][0]["diff"])
-        self.assertIn("+title: main", data["conflict_changes"][1]["diff"])
+            assert data[key] == other[key]
+        assert [c["ref"] for c in data["conflict_changes"]] == ["origin/task-1", "main"]
+        assert "+title: branch" in data["conflict_changes"][0]["diff"]
+        assert "+title: main" in data["conflict_changes"][1]["diff"]

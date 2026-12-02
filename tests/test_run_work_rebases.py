@@ -27,7 +27,7 @@ class TestWorkRebases(ReviewMergeTestCase):
     def test_doing_rebases_before_setup(self):
         self.prepare_branch("doing")
         self.run_cli("run", "--mode", "work")
-        self.assertIn("main moved", (self.logs / "setup").read_text())
+        assert "main moved" in (self.logs / "setup").read_text()
         subprocess.run(
             ["git", "merge-base", "--is-ancestor", "main", "task-1"],
             cwd=self.root,
@@ -43,32 +43,32 @@ class TestWorkRebases(ReviewMergeTestCase):
             self.run_cli("run", "--mode", "work")
         ticket_path = self.git("ls-tree", "-r", "--name-only", "task-1", "chitty/tasks").strip()
         ticket = self.git("show", f"task-1:{ticket_path}")
-        self.assertIn("status: error", ticket)
-        self.assertIn("Runner error (rebase)", ticket)
-        self.assertIn("boom", ticket)
-        self.assertFalse((self.logs / "agent").exists())
-        self.assertEqual(untracked.read_text(), "saved contents\n")
+        assert "status: error" in ticket
+        assert "Runner error (rebase)" in ticket
+        assert "boom" in ticket
+        assert not (self.logs / "agent").exists()
+        assert untracked.read_text() == "saved contents\n"
         result = subprocess.run(
             ["git", "show-ref", "--verify", "--quiet", "refs/chitty/stash/TASK-1"],
             cwd=self.root,
             check=False,
         )
-        self.assertEqual(result.returncode, 1)
+        assert result.returncode == 1
 
     def test_todo_rebases_before_setup(self):
         self.prepare_branch("todo")
         self.run_cli("run", "--mode", "work")
-        self.assertIn("main moved", (self.logs / "setup").read_text())
+        assert "main moved" in (self.logs / "setup").read_text()
         log = subprocess.check_output(
             ["git", "log", "-p", "task-1", "--", "chitty/tasks"], cwd=self.root, text=True
         )
-        self.assertIn("+status: doing", log)
+        assert "+status: doing" in log
 
     def test_error_rebases_before_setup(self):
         self.prepare_branch("error")
         self.run_cli("run", "--errors")
-        self.assertIn("main moved", (self.logs / "setup").read_text())
-        self.assertTrue((self.logs / "agent").exists())
+        assert "main moved" in (self.logs / "setup").read_text()
+        assert (self.logs / "agent").exists()
 
 
 class TestSavedWork(ReviewMergeTestCase):
@@ -101,19 +101,18 @@ class TestSavedWork(ReviewMergeTestCase):
 
     def test_unrestorable_work_is_noted(self):
         ticket, ref_status = self.run_with_saved_work("shared.txt")
-        self.assertIn(
+        assert (
             "Uncommitted changes from before the rebase did not apply cleanly; "
-            "they are in refs/chitty/stash/TASK-1.",
-            ticket,
+            "they are in refs/chitty/stash/TASK-1." in ticket
         )
-        self.assertEqual(ref_status, 0)
-        self.assertEqual((self.logs / "setup").read_text(), "")
-        self.assertTrue((self.logs / "agent").exists())
+        assert ref_status == 0
+        assert (self.logs / "setup").read_text() == ""
+        assert (self.logs / "agent").exists()
 
     def test_restorable_work_is_not_noted(self):
         ticket, ref_status = self.run_with_saved_work("other.txt")
-        self.assertNotIn("Uncommitted changes from before the rebase", ticket)
-        self.assertNotEqual(ref_status, 0)
+        assert "Uncommitted changes from before the rebase" not in ticket
+        assert ref_status != 0
 
 
 class TestConflictAgent(ReviewMergeTestCase):
@@ -160,8 +159,8 @@ class TestConflictAgent(ReviewMergeTestCase):
     def assert_stopped(self):
         prompt = (self.logs / "prompt").read_text()
         rebase = files("chitty").joinpath("roles/rebase.md").read_text().rstrip()
-        self.assertTrue(prompt.startswith("0\nWork only on Chitty ticket TASK-1.\n\n" + rebase))
-        self.assertFalse((self.logs / "setup").exists())
+        assert prompt.startswith("0\nWork only on Chitty ticket TASK-1.\n\n" + rebase)
+        assert not (self.logs / "setup").exists()
 
     def test_conflict_doing_starts_agent_with_rebase(self):
         self.conflict("doing")
@@ -180,10 +179,10 @@ class TestConflictAgent(ReviewMergeTestCase):
         self.git("add", str(path))
         self.git("commit", "--quiet", "-m", "main ticket")
         result = self.run_cli("run", "--mode", "work", exit_code=1)
-        self.assertTrue((self.logs / "prompt").exists(), result.output)
+        assert (self.logs / "prompt").exists(), result.output
         self.assert_stopped()
         ticket = self.git("show", f"task-1:{path.relative_to(self.root)}")
-        self.assertNotIn("Runner error (rebase)", ticket)
+        assert "Runner error (rebase)" not in ticket
 
     def test_ticket_conflict_doing_starts_agent_with_rebase(self):
         self.ticket_conflict("doing")
@@ -193,10 +192,10 @@ class TestConflictAgent(ReviewMergeTestCase):
 
     def test_conflict_error_starts_agent_with_rebase(self):
         result = self.conflict("error")
-        self.assertEqual(result.stdout, "TASK-1: error → blocked\n")
+        assert result.stdout == "TASK-1: error → blocked\n"
         self.assert_stopped()
 
     def test_dirty_conflict_aborts_rebase(self):
         self.conflict("doing", dirty=True)
-        self.assertTrue((self.logs / "prompt").read_text().startswith("1\n"))
-        self.assertTrue((self.logs / "setup").exists())
+        assert (self.logs / "prompt").read_text().startswith("1\n")
+        assert (self.logs / "setup").exists()

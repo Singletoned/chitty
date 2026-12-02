@@ -54,14 +54,14 @@ class TestAgentTimeout(CliTestCase):
         env["PATH"] = f"{bindir}:{env['PATH']}"
         with patch.dict(os.environ, env):
             result = self.run_cli("run", "--mode", "work")
-        self.assertEqual(result.stdout, "TASK-1: doing → error\n")
+        assert result.stdout == "TASK-1: doing → error\n"
         error = self.run_cli("show", "TASK-1").stdout
-        self.assertIn("agent timed out after 2 seconds", error)
-        self.assertIn("TIMEOUT_MARKER", error)
+        assert "agent timed out after 2 seconds" in error
+        assert "TIMEOUT_MARKER" in error
         usage = self.tmp / "data/chitty/usage/timeout-test.jsonl"
-        self.assertTrue(usage.exists())
+        assert usage.exists()
         entries = [json.loads(line) for line in usage.read_text().splitlines()]
-        self.assertEqual(len(entries), 1)
+        assert len(entries) == 1
         agent, child = map(int, pid_file.read_text().split())
         for pid in (agent, child):
             state = subprocess.run(
@@ -70,7 +70,7 @@ class TestAgentTimeout(CliTestCase):
                 capture_output=True,
                 text=True,
             ).stdout.strip()
-            self.assertTrue(not state or state.startswith("Z"))
+            assert not state or state.startswith("Z")
 
 
 class TestDirectAgentTimeout(RepoTestCase):
@@ -92,10 +92,10 @@ class TestDirectAgentTimeout(RepoTestCase):
                 timeout=1,
                 log=log,
             )
-        self.assertEqual(result.stderr, b"timed out")
+        assert result.stderr == b"timed out"
 
         agent, child, group = map(int, record.read_text().split())
-        self.assertEqual(group, started_group)
+        assert group == started_group
         for pid in (agent, child):
             result = subprocess.run(
                 ["ps", "-o", "stat=", "-p", str(pid)],
@@ -103,7 +103,7 @@ class TestDirectAgentTimeout(RepoTestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertTrue(not result.stdout.strip() or result.stdout.strip().startswith("Z"))
+            assert not result.stdout.strip() or result.stdout.strip().startswith("Z")
 
     def test_descendant_gets_grace_period_after_agent_exits(self):
         marker = self.root / "child-cleanup"
@@ -136,9 +136,9 @@ class TestDirectAgentTimeout(RepoTestCase):
                     if process.poll() is not None:
                         break
                     time.sleep(0.02)
-                self.assertTrue(ready.exists(), f"Child not ready; stderr: {stderr.read_text()}")
+                assert ready.exists(), f"Child not ready; stderr: {stderr.read_text()}"
                 terminate_process_tree(process)
-                self.assertTrue(marker.exists(), "descendant cleanup was cut short by SIGKILL")
+                assert marker.exists(), "descendant cleanup was cut short by SIGKILL"
             finally:
                 if process.poll() is None:
                     terminate_process_tree(process)
@@ -154,7 +154,7 @@ class TestDirectAgentTimeout(RepoTestCase):
                 timeout=timeout,
                 log=log,
             )
-        self.assertEqual(result.stderr, b"timed out")
+        assert result.stderr == b"timed out"
 
     def test_zero_timeout_waits_for_normal_completion(self):
         started = time.monotonic()
@@ -166,5 +166,5 @@ class TestDirectAgentTimeout(RepoTestCase):
                 timeout=0,
                 log=log,
             )
-        self.assertEqual(result.returncode, 0)
-        self.assertGreaterEqual(time.monotonic() - started, 3)
+        assert result.returncode == 0
+        assert time.monotonic() - started >= 3

@@ -106,15 +106,15 @@ class ShowBranchChanges(CliTestCase):
             git("switch", "main")
             repo = Repo(root, Repo.open(self.root).config)
             actual = repo.branch_changes(TaskId.parse("TASK-1"))
-            self.assertEqual([(c.branch, c.status) for c in actual], expected)
+            assert [(c.branch, c.status) for c in actual] == expected
 
     def test_text(self):
         self.fixture()
         lines = self.run_cli("show", "TASK-1").stdout.splitlines()
-        self.assertEqual(
-            [x for x in lines if x.startswith("changed on ")],
-            ["changed on plan/x: todo", "changed on plan/y: deleted"],
-        )
+        assert [x for x in lines if x.startswith("changed on ")] == [
+            "changed on plan/x: todo",
+            "changed on plan/y: deleted",
+        ]
 
     def test_json_and_mcp(self):
         self.fixture()
@@ -122,8 +122,8 @@ class ShowBranchChanges(CliTestCase):
         result = json.loads(self.run_cli("show", "TASK-1", "--json").stdout)
         with patch.object(mcp, "_repo", return_value=Repo.open(self.root)):
             actual = mcp.show("TASK-1")
-        self.assertEqual(result["changed_on"], expected)
-        self.assertEqual(actual["changed_on"], expected)
+        assert result["changed_on"] == expected
+        assert actual["changed_on"] == expected
 
     def test_changed_path_with_newline_and_rename(self):
         self.fixture()
@@ -135,21 +135,20 @@ class ShowBranchChanges(CliTestCase):
         self.commit()
         self.git("switch", "main")
         changes = Repo.open(self.root).branch_changes(TaskId.parse("TASK-1"))
-        self.assertEqual(
-            [(c.branch, c.status) for c in changes], [("plan/x", "todo"), ("plan/y", None)]
-        )
+        assert [(c.branch, c.status) for c in changes] == [("plan/x", "todo"), ("plan/y", None)]
 
     def test_remote_twin_and_cache_invalidation(self):
         self.fixture()
         repo = Repo.open(self.root)
         task_id = TaskId.parse("TASK-1")
-        self.assertEqual([c.branch for c in repo.branch_changes(task_id)], ["plan/x", "plan/y"])
+        assert [c.branch for c in repo.branch_changes(task_id)] == ["plan/x", "plan/y"]
         self.git("update-ref", "refs/remotes/origin/plan/x", self.git("rev-parse", "plan/x"))
         repo._invalidate()
-        self.assertEqual(
-            [c.branch for c in repo.branch_changes(task_id)],
-            ["origin/plan/x", "plan/x", "plan/y"],
-        )
+        assert [c.branch for c in repo.branch_changes(task_id)] == [
+            "origin/plan/x",
+            "plan/x",
+            "plan/y",
+        ]
 
     def test_off_main(self):
         self.fixture()
@@ -157,7 +156,7 @@ class ShowBranchChanges(CliTestCase):
         self.git("worktree", "add", str(worktree), "plan/x")
         os.chdir(worktree)
         try:
-            self.assertNotIn("changed on ", self.run_cli("show", "TASK-1").stdout)
-            self.assertEqual(Repo.open(worktree).branch_changes(TaskId.parse("TASK-1")), [])
+            assert "changed on " not in self.run_cli("show", "TASK-1").stdout
+            assert Repo.open(worktree).branch_changes(TaskId.parse("TASK-1")) == []
         finally:
             os.chdir(self.root)

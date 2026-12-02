@@ -12,14 +12,14 @@ class TestToApprove(CliTestCase):
                 call("edit", id=task_id, status="to-approve")
             else:
                 self.run_cli("edit", task_id, "-s", "to-approve")
-            self.assertIn("🛂 apprv", self.run_cli("list").stdout)
-            self.assertIn(task_id, [task["id"] for task in call("list")])
-            self.assertIn("no next ticket", self.run_cli("next", exit_code=3).stderr)
+            assert "🛂 apprv" in self.run_cli("list").stdout
+            assert task_id in [task["id"] for task in call("list")]
+            assert "no next ticket" in self.run_cli("next", exit_code=3).stderr
             if via_mcp:
                 call("edit", id=task_id, status="todo")
             else:
                 self.run_cli("edit", task_id, "-s", "todo")
-            self.assertEqual(self.json("show", task_id)["status"], "todo")
+            assert self.json("show", task_id)["status"] == "todo"
             self.run_cli("edit", task_id, "-s", "planning")
 
     def test_move_to_approve_is_checked_like_todo(self):
@@ -34,5 +34,5 @@ class TestToApprove(CliTestCase):
         self.run_cli("edit", "TASK-1", "-s", "planning")
         todo = self.run_cli("edit", "TASK-1", "-s", "todo").stdout
         for warning in ("specification has", "notes have", "cold reads;"):
-            self.assertIn(warning, approve)
-            self.assertIn(warning, todo)
+            assert warning in approve
+            assert warning in todo

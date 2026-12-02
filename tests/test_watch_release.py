@@ -50,20 +50,18 @@ class TestWatchRelease(unittest.TestCase):
 
     def test_success_upgrades_global_chitty(self) -> None:
         completed, calls = self.run_script(0)
-        self.assertEqual(completed.returncode, 0, completed.stderr)
-        self.assertIn("gh run list --workflow release.yml --branch v1.2.3", calls)
-        self.assertIn("gh run watch 7 --exit-status", calls)
-        self.assertIn("uv tool install chitty==1.2.3", calls)
-        self.assertNotIn("sump", calls)
+        assert completed.returncode == 0, completed.stderr
+        assert "gh run list --workflow release.yml --branch v1.2.3" in calls
+        assert "gh run watch 7 --exit-status" in calls
+        assert "uv tool install chitty==1.2.3" in calls
+        assert "sump" not in calls
 
     def test_failure_names_the_run_and_exits_non_zero(self) -> None:
         completed, calls = self.run_script(1)
-        self.assertNotEqual(completed.returncode, 0)
-        self.assertIn(
-            "publish workflow failed for v1.2.3: https://example.invalid/7", completed.stderr
-        )
-        self.assertNotIn("sump", calls)
-        self.assertNotIn("uv tool install", calls)
+        assert completed.returncode != 0
+        assert "publish workflow failed for v1.2.3: https://example.invalid/7" in completed.stderr
+        assert "sump" not in calls
+        assert "uv tool install" not in calls
 
 
 if __name__ == "__main__":

@@ -105,7 +105,7 @@ def mutant(commits, statuses, directories, mode):
 class UnfinishedLandedTests(unittest.TestCase):
     @given(cases())
     def test_property(self, case):
-        self.assertIsNone(landed_mismatch(unfinished_landed, *case))
+        assert landed_mismatch(unfinished_landed, *case) is None
 
     def test_mutants(self):
         for mode in ("subject", "paths", "prefix"):
@@ -117,4 +117,4 @@ class UnfinishedLandedTests(unittest.TestCase):
                     partial(mismatch_case, function),
                     settings=settings(max_examples=200, deadline=None, database=None),
                 )
-                self.assertIsNotNone(landed_mismatch(function, *example))
+                assert landed_mismatch(function, *example) is not None

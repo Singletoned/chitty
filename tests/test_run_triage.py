@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.locks import triage_lock
 from chitty.store import Repo, guide
@@ -77,18 +79,16 @@ else:
         self.setup_runner(output="  an error  ")
         self.run_cli("run", "--mode", "work")
         calls = self.calls_read()
-        self.assertEqual([call[1][0] for call in calls], ["triage", "work"])
-        self.assertEqual(calls[0][0], str(self.root))
+        assert [call[1][0] for call in calls] == ["triage", "work"]
+        assert calls[0][0] == str(self.root)
         prompt = calls[0][1][1]
         repo = Repo.open(self.root)
-        self.assertTrue(
-            prompt.startswith(
-                guide("triage", None, directory=self.root, workflow=repo.config.workflow)
-            )
+        assert prompt.startswith(
+            guide("triage", None, directory=self.root, workflow=repo.config.workflow)
         )
-        self.assertTrue(prompt.endswith("an error"))
-        self.assertEqual(calls[0][1][2:], ["--model", "test/model"])
-        self.assertIn("bug", self.json("show", "TASK-1")["labels"])
+        assert prompt.endswith("an error")
+        assert calls[0][1][2:] == ["--model", "test/model"]
+        assert "bug" in self.json("show", "TASK-1")["labels"]
 
     def test_failing_source_or_triage_session_stops_the_run(self):
         for source_exit, agent_exit, setting, status in (
@@ -103,27 +103,27 @@ else:
                     shutil.rmtree(self.root / ".git")
                 self.setup_runner(source_exit=source_exit, agent_exit=agent_exit)
                 result = self.run_cli("run", exit_code=1)
-                self.assertIn(f"{setting} exited with status {status}", result.stderr)
-                self.assertEqual(json.loads(self.report.read_text())["phase"], "triage")
-                self.assertFalse((self.root / ".worktrees/task-1").exists())
+                assert f"{setting} exited with status {status}" in result.stderr
+                assert json.loads(self.report.read_text())["phase"] == "triage"
+                assert not (self.root / ".worktrees/task-1").exists()
 
     def test_blank_source_output_starts_no_triage_session(self):
         self.setup_runner(output="  ")
         self.run_cli("add", "Work", "-d", "A task")
         self.run_cli("run")
-        self.assertEqual([call[1][0] for call in self.calls_read()], ["work"])
+        assert [call[1][0] for call in self.calls_read()] == ["work"]
 
     def test_triage_skipped_when_lock_held_or_ticket_named(self):
         self.setup_runner()
         self.run_cli("add", "Work", "-d", "A task")
         with triage_lock(self.root) as acquired:
-            self.assertTrue(acquired)
+            assert acquired
             self.run_cli("run")
-        self.assertFalse(self.source_calls.exists())
+        assert not self.source_calls.exists()
         self.run_cli("edit", "TASK-1", "-s", "todo")
         self.run_cli("run", "--ticket", "TASK-1")
-        self.assertFalse(self.source_calls.exists())
-        self.assertEqual([call[1][0] for call in self.calls_read()], ["work", "work"])
+        assert not self.source_calls.exists()
+        assert [call[1][0] for call in self.calls_read()] == ["work", "work"]
 
     def test_blank_triage_settings_are_rejected(self):
         config = self.root / "chitty.toml"
@@ -133,7 +133,7 @@ else:
                 config.write_text(
                     original.replace("autocommit = false", f'autocommit = false\n{setting} = "  "')
                 )
-                with self.assertRaisesRegex(ChittyError, setting):
+                with pytest.raises(ChittyError, match=setting):
                     Repo.open(self.root)
 
     def test_preflight_refuses_source_without_prompt_command(self):
@@ -153,9 +153,9 @@ else:
         ):
             subprocess.run(["git", *args], cwd=self.root, check=True)
         result = self.run_cli("run", exit_code=1)
-        self.assertIn("error_source", result.stderr)
-        self.assertIn("{prompt}", result.stderr)
-        self.assertFalse((self.root / ".worktrees").exists())
+        assert "error_source" in result.stderr
+        assert "{prompt}" in result.stderr
+        assert not (self.root / ".worktrees").exists()
 
     def test_preflight_uses_selected_agent(self):
         from chitty.run import _preflight
@@ -171,5 +171,5 @@ else:
         subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True)
         repo = Repo.open(self.root)
         _preflight(repo, "good")
-        with self.assertRaisesRegex(ChittyError, r"error_source.*\{prompt\}"):
+        with pytest.raises(ChittyError, match=r"error_source.*\{prompt\}"):
             _preflight(repo, "bad")

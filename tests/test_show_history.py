@@ -41,9 +41,8 @@ class TestShowHistory(CliTestCase):
             f"{len(entries)} entries; last: {entries[-1][2:]}. "
             "`chitty show TASK-1 --history` prints all."
         )
-        self.assertEqual(
-            _format(stored, full_history=False),
-            full.replace("## History\n\n" + "\n".join(entries), "## History\n\n" + summary),
+        assert _format(stored, full_history=False) == full.replace(
+            "## History\n\n" + "\n".join(entries), "## History\n\n" + summary
         )
 
     def test_without_history_has_no_summary(self):
@@ -57,8 +56,8 @@ class TestShowHistory(CliTestCase):
             context="default",
             archived=False,
         )
-        self.assertNotIn("## History", _format(stored, full_history=False))
-        self.assertEqual(_format(stored, full_history=False), _format(stored, full_history=True))
+        assert "## History" not in _format(stored, full_history=False)
+        assert _format(stored, full_history=False) == _format(stored, full_history=True)
 
     def test_piped_show_summarises_history_unless_asked(self):
         self.run_cli("add", "Example", "-d", "Description")
@@ -68,12 +67,12 @@ class TestShowHistory(CliTestCase):
             full = self.run_cli("show", "TASK-1", "--history").stdout
             data = json.loads(self.run_cli("show", "TASK-1", "--json").stdout)
         entries = data["history"].splitlines()
-        self.assertIn(f"{len(entries)} entries; last: {entries[-1][2:]}. ", summary)
-        self.assertIn("`chitty show TASK-1 --history` prints all.", summary)
-        self.assertIn("A note", summary)
+        assert f"{len(entries)} entries; last: {entries[-1][2:]}. " in summary
+        assert "`chitty show TASK-1 --history` prints all." in summary
+        assert "A note" in summary
         for entry in entries:
-            self.assertIn(entry, full)
-        self.assertEqual(self.run_cli("show", "TASK-1").stdout, full)
+            assert entry in full
+        assert self.run_cli("show", "TASK-1").stdout == full
 
 
 if __name__ == "__main__":

@@ -24,14 +24,14 @@ class TestRunRepairMode(TestRunContinue):
         self.run_cli("edit", ticket, "-s", "error")
         self.write_fake("text = text.replace('status: error', 'status: review')")
         self.run_cli("run", "--errors")
-        self.assertEqual(self.invocations_seen()[0], ["repair", ticket])
+        assert self.invocations_seen()[0] == ["repair", ticket]
 
     def test_todo_ticket_gets_work_mode(self):
         self.use_mode_command()
         ticket = self.json("add", "Work ticket", "-d", "Description.", "-s", "todo")["id"]
         self.write_fake("text = text.replace('status: todo', 'status: review')")
         self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(self.invocations_seen()[0], ["work", ticket])
+        assert self.invocations_seen()[0] == ["work", ticket]
 
     def test_review_ticket_gets_review_mode(self):
         self.use_mode_command()
@@ -39,7 +39,7 @@ class TestRunRepairMode(TestRunContinue):
         self.git("branch", ticket.lower())
         self.write_fake("text = text.replace('status: review', 'status: doing')")
         self.run_cli("run", "--ticket", ticket)
-        self.assertEqual(self.invocations_seen()[0], ["review", ticket])
+        assert self.invocations_seen()[0] == ["review", ticket]
 
     def test_agent_path_isolates_runner_executable(self):
         original_path = os.environ["PATH"]
@@ -70,11 +70,11 @@ class TestRunRepairMode(TestRunContinue):
                 )
                 self.run_cli("run", "--ticket", ticket)
                 paths = json.loads(output.read_text())
-                self.assertTrue(paths["islink"])
-                self.assertEqual(paths["realpath"], str((runner_bin / "chitty").resolve()))
+                assert paths["islink"]
+                assert paths["realpath"] == str((runner_bin / "chitty").resolve())
                 for name in ("pytest", "python"):
-                    self.assertEqual(Path(paths[name]).parent, self.bindir)
-                self.assertFalse(Path(paths["chitty"]).exists())
+                    assert Path(paths[name]).parent == self.bindir
+                assert not Path(paths["chitty"]).exists()
 
     def test_prompt_command_uses_repair_guide(self):
         ticket = self.json("add", "Repair prompt", "-d", "Description.", "-s", "todo")["id"]
@@ -109,8 +109,7 @@ class TestRunRepairMode(TestRunContinue):
         )
         fake.chmod(fake.stat().st_mode | __import__("stat").S_IXUSR)
         self.run_cli("run", "--errors")
-        self.assertEqual(
-            self.invocations_seen(),
-            [[guide("repair", ticket, directory=Path.cwd(), workflow="runner")]],
-        )
-        self.assertEqual(self.json("show", ticket)["status"], "review")
+        assert self.invocations_seen() == [
+            [guide("repair", ticket, directory=Path.cwd(), workflow="runner")]
+        ]
+        assert self.json("show", ticket)["status"] == "review"

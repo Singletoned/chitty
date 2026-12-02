@@ -1,8 +1,11 @@
 import inspect
 import subprocess
+from collections import Counter
 from contextlib import ExitStack
 from functools import wraps
 from unittest.mock import patch
+
+import pytest
 
 from chitty import git
 from chitty.errors import ChittyError
@@ -75,7 +78,7 @@ class TestTicketIds(CliTestCase):
         self.commit()
         self.git("checkout", "main")
         self.file(2)
-        self.assertEqual(self.ids(), self.expected(1, 2, 4, 5, 6, 7))
+        assert self.ids() == self.expected(1, 2, 4, 5, 6, 7)
 
     def test_invalid_main_file(self):
         self.init_git()
@@ -84,16 +87,16 @@ class TestTicketIds(CliTestCase):
         path.write_text("notes")
         self.commit()
         path.unlink()
-        with self.assertRaisesRegex(ChittyError, r"main:chitty/tasks/notes\.md: "):
+        with pytest.raises(ChittyError, match=r"main:chitty/tasks/notes\.md: "):
             self.ids()
 
     def test_invalid_working_file(self):
         path = self.root / "chitty/tasks/notes.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("notes")
-        with self.assertRaises(ChittyError) as raised:
+        with pytest.raises(ChittyError) as raised:
             self.ids()
-        self.assertTrue(str(raised.exception).startswith(f"{path}: "))
+        assert str(raised.value).startswith(f"{path}: ")
 
     def test_invalid_other_branch_file_ignored(self):
         self.init_git()
@@ -102,7 +105,7 @@ class TestTicketIds(CliTestCase):
         (self.root / "chitty/tasks/notes.md").write_text("notes")
         self.commit()
         self.git("checkout", "main")
-        self.assertEqual(self.ids(), self.expected(5))
+        assert self.ids() == self.expected(5)
 
     def test_missing_main(self):
         config = self.root / "chitty.toml"
@@ -115,7 +118,7 @@ class TestTicketIds(CliTestCase):
         self.commit()
         self.git("checkout", "main")
         self.file(2)
-        self.assertEqual(self.ids(), self.expected(2, 5))
+        assert self.ids() == self.expected(2, 5)
 
     def wrapped_git(self, stack):
         calls = []
@@ -145,8 +148,8 @@ class TestTicketIds(CliTestCase):
         repo = Repo.open(self.root)
         with ExitStack() as stack:
             calls = self.wrapped_git(stack)
-            self.assertEqual(repo.ticket_ids(), self.expected(1))
-        self.assertEqual([name for name, _, _ in calls], ["is_repository"])
+            assert repo.ticket_ids() == self.expected(1)
+        assert [name for name, _, _ in calls] == ["is_repository"]
 
     def test_ref_reads_once_and_cached(self):
         self.init_git()
@@ -158,11 +161,10 @@ class TestTicketIds(CliTestCase):
         repo = Repo.open(self.root)
         with ExitStack() as stack:
             calls = self.wrapped_git(stack)
-            self.assertEqual(repo.ticket_ids(), self.expected(1, 2))
-            self.assertEqual(repo.ticket_ids(), self.expected(1, 2))
-            self.assertCountEqual(
-                [args[1] for name, args, _ in calls if name == "tree_entries"],
-                [self.git("rev-parse", ref) for ref in ("main", "task-1", "task-2")],
+            assert repo.ticket_ids() == self.expected(1, 2)
+            assert repo.ticket_ids() == self.expected(1, 2)
+            assert Counter(args[1] for name, args, _ in calls if name == "tree_entries") == Counter(
+                self.git("rev-parse", ref) for ref in ("main", "task-1", "task-2")
             )
-            self.assertEqual(sum(name == "read_blobs" for name, _, _ in calls), 1)
-            self.assertFalse(any(name == "file_at" for name, _, _ in calls))
+            assert sum(name == "read_blobs" for name, _, _ in calls) == 1
+            assert not any(name == "file_at" for name, _, _ in calls)

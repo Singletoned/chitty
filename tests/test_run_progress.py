@@ -13,7 +13,7 @@ class TestRunProgress(ReviewMergeTestCase):
         agent = result.stderr.splitlines().index(
             "Check passed; review agent is working on TASK-1..."
         )
-        self.assertLess(check, agent)
+        assert check < agent
 
     def test_failing_check_does_not_announce_the_agent(self):
         self.branch_for_review()
@@ -24,16 +24,13 @@ class TestRunProgress(ReviewMergeTestCase):
 
         result = self.run_cli("run", "--mode", "review")
 
-        self.assertIn("TASK-1: review → error", result.stdout)
-        self.assertIn("running check in", result.stderr)
-        self.assertNotIn("agent is working", result.stderr)
+        assert "TASK-1: review → error" in result.stdout
+        assert "running check in" in result.stderr
+        assert "agent is working" not in result.stderr
 
     def test_review_log_path_is_relative(self):
         self.branch_for_review()
         result = self.run_cli("run", "--mode", "review")
-        self.assertTrue(
-            any(
-                line.startswith("log: .git/chitty/run/TASK-1-")
-                for line in result.stderr.splitlines()
-            )
+        assert any(
+            line.startswith("log: .git/chitty/run/TASK-1-") for line in result.stderr.splitlines()
         )

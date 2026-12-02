@@ -60,25 +60,21 @@ class TestRunLandsTicketOnlyBranch(CliTestCase):
 
     def test_ticket_only_return_lands(self):
         self.run_cli("run")
-        self.assertIn("status: to-plan", self.main_ticket())
-        self.assertIn("Needs a decision.", self.main_ticket())
+        assert "status: to-plan" in self.main_ticket()
+        assert "Needs a decision." in self.main_ticket()
 
     def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(self):
         with patch.dict(os.environ, {"DIRTY_WORKTREE": "1"}):
             result = self.run_cli("run")
-        self.assertIn("not landed TASK-1: uncommitted changes", result.stderr)
-        self.assertIn("status: todo", self.main_ticket())
-        self.assertIn(
-            "status: to-plan",
-            self.git(
-                "show",
-                "task-1:chitty/tasks/"
-                + next((self.root / "chitty/tasks").glob("TASK-1--*.md")).name,
-            ),
+        assert "not landed TASK-1: uncommitted changes" in result.stderr
+        assert "status: todo" in self.main_ticket()
+        assert "status: to-plan" in self.git(
+            "show",
+            "task-1:chitty/tasks/" + next((self.root / "chitty/tasks").glob("TASK-1--*.md")).name,
         )
 
     def test_code_change_does_not_land(self):
         with patch.dict(os.environ, {"COMMIT_CODE": "1"}):
             self.run_cli("run")
-        self.assertIn("status: todo", self.main_ticket())
-        self.assertNotIn("Needs a decision.", self.main_ticket())
+        assert "status: todo" in self.main_ticket()
+        assert "Needs a decision." not in self.main_ticket()

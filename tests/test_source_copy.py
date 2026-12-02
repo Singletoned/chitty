@@ -3,6 +3,8 @@ import subprocess
 from contextlib import ExitStack
 from pathlib import Path
 
+import pytest
+
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
@@ -39,10 +41,8 @@ class TestSourceCopy(CliTestCase):
         return (repo or Repo.open(self.root)).source_copy(TaskId.parse(f"TASK-{number}"))
 
     def assert_copy(self, copy, ref, path, title):
-        self.assertIsNotNone(copy)
-        self.assertEqual(
-            (copy.ref, copy.path, copy.task.frontmatter.title), (ref, Path(path), title)
-        )
+        assert copy is not None
+        assert (copy.ref, copy.path, copy.task.frontmatter.title) == (ref, Path(path), title)
 
     def base(self):
         self.init_git()
@@ -71,10 +71,10 @@ class TestSourceCopy(CliTestCase):
             with self.subTest(committed=committed):
                 copy = repo.source_copy(task_id)
                 assert copy is not None
-                self.assertIsNone(copy.ref)
-                self.assertEqual(copy.path, path.relative_to(worktree))
-                self.assertEqual(copy.task.frontmatter.title, "provisional fixture")
-                self.assertIs(copy.task.frontmatter.provisional, True)
+                assert copy.ref is None
+                assert copy.path == path.relative_to(worktree)
+                assert copy.task.frontmatter.title == "provisional fixture"
+                assert copy.task.frontmatter.provisional is True
             if not committed:
                 subprocess.run(["git", "add", "--all"], cwd=worktree, check=True)
                 subprocess.run(["git", "commit", "-qm", "fixture"], cwd=worktree, check=True)
@@ -94,7 +94,7 @@ class TestSourceCopy(CliTestCase):
         (self.root / "chitty/tasks/TASK-2--example.md").unlink()
         (self.root / "chitty/tasks/TASK-4--example.md").unlink()
         self.file("K7Q2MC", "working")
-        self.assertIsNone(self.source("K7Q2MA"))
+        assert self.source("K7Q2MA") is None
         self.assert_copy(self.source(2), "main", "chitty/tasks/TASK-2--example.md", "original")
         self.assert_copy(
             self.source("K7Q2MC"), None, "chitty/tasks/TASK-K7Q2MC--example.md", "working"
@@ -106,7 +106,7 @@ class TestSourceCopy(CliTestCase):
         self.git("checkout", "-b", "feature")
         path = self.root / "chitty/tasks/TASK-1--example.md"
         path.write_text(path.read_text().replace("\n---\n", "\n", 1))
-        with self.assertRaisesRegex(ChittyError, "frontmatter is not closed"):
+        with pytest.raises(ChittyError, match="frontmatter is not closed"):
             self.source(1)
 
     def test_malformed_working_tree_does_not_stop_a_branch_copy(self):
@@ -208,7 +208,7 @@ class TestSourceCopy(CliTestCase):
         self.file(1).unlink()
         self.commit()
         self.git("checkout", "main")
-        self.assertIsNone(self.source(1))
+        assert self.source(1) is None
 
     def test_merged_then_main_changed(self):
         self.base()
@@ -240,7 +240,7 @@ class TestSourceCopy(CliTestCase):
                     f"chitty/tasks/TASK-{number}--example.md",
                     f"branch{number}",
                 )
-        self.assertFalse(any(name in {"files_at", "file_at"} for name, _, _ in calls))
+        assert not any(name in {"files_at", "file_at"} for name, _, _ in calls)
 
     def test_invalidation(self):
         self.base()
@@ -248,7 +248,7 @@ class TestSourceCopy(CliTestCase):
         self.git("checkout", "main")
         repo = Repo.open(self.root)
         first = self.source(1, repo)
-        self.assertEqual(first, self.source(1, repo))
+        assert first == self.source(1, repo)
         self.git("checkout", "task-1")
         self.file(1, "new")
         self.commit()
@@ -259,4 +259,4 @@ class TestSourceCopy(CliTestCase):
     def test_uncommitted_deletion(self):
         self.base()
         self.file(1).unlink()
-        self.assertIsNone(self.source(1))
+        assert self.source(1) is None
