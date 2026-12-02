@@ -1,105 +1,79 @@
 import os
-import subprocess
 
 from chitty.model import STATUSES
 from chitty.store import Edit, Repo
-from tests.test_cli import CliTestCase
+from tests.conftest import DoingRepo
 
 
-class TestLeaveDoingClean(CliTestCase):
-    def setUp(self):
-        super().setUp()
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-        self.git("init", "-b", "main")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        self.git("add", "--all")
-        self.git("commit", "-m", "setup")
-        self.run_cli("add", "One", "-d", "x", "-s", "todo")
-        self.run_cli("edit", "TASK-1", "-s", "doing")
-        self.worktree = self.root / ".worktrees" / "task-1"
+def test_refuses_dirty_transition(doing: DoingRepo):
+    for status in STATUSES:
+        if status in ("doing", "review", "blocked", "done"):
+            continue
+        doing.make_worktree()
+        doing.dirty()
+        head = doing.git("rev-parse", "HEAD", cwd=doing.worktree)
+        result = doing.run("edit", "TASK-1", "-s", status, "--note", "reason", exit_code=1)
+        assert "`left.py`" in result.output
+        assert "uncommitted changes" in result.output
+        assert doing.git("rev-parse", "HEAD", cwd=doing.worktree) == head
+        shown = doing.run("show", "TASK-1").output
+        assert "status: doing" in shown, status
+        assert "reason" not in shown
+        os.chdir(doing.root)
+        doing.git("worktree", "remove", "--force", str(doing.worktree))
+        doing.git("branch", "-D", "task-1")
 
-    def git(self, *args, cwd=None):
-        return subprocess.run(
-            ["git", *args], cwd=cwd or self.root, check=True, capture_output=True, text=True
-        ).stdout.strip()
 
-    def make_worktree(self):
-        self.git("worktree", "add", "-b", "task-1", str(self.worktree), "main")
-        os.chdir(self.worktree)
+def test_blocks_when_dirty_preserving_unrelated_changes(doing: DoingRepo):
+    doing.make_worktree()
+    doing.dirty()
+    config = doing.worktree / "chitty.toml"
+    config.write_text(config.read_text() + "\n# external change\n")
+    (doing.worktree / "staged.txt").write_text("staged change\n")
+    doing.git("add", "staged.txt", cwd=doing.worktree)
+    doing.run("edit", "TASK-1", "-s", "blocked", "--note", "External obstacle")
+    shown = doing.run("show", "TASK-1").output
+    assert "status: blocked" in shown
+    assert "External obstacle" in shown
+    committed = doing.git("show", "--name-only", "--format=", "HEAD", cwd=doing.worktree)
+    assert committed.splitlines() == ["chitty/tasks/TASK-1--one.md"]
+    status = doing.git("status", "--short", "--branch", cwd=doing.worktree).splitlines()
+    assert set(status[1:]) == {" M chitty.toml", "A  staged.txt", "?? left.py"}
 
-    def dirty(self):
-        (self.worktree / "left.py").write_text("work in progress\n")
 
-    def test_refuses_dirty_transition(self):
-        for status in STATUSES:
-            if status in ("doing", "review", "blocked", "done"):
-                continue
-            with self.subTest(status=status):
-                self.make_worktree()
-                try:
-                    self.dirty()
-                    head = self.git("rev-parse", "HEAD", cwd=self.worktree)
-                    result = self.run_cli(
-                        "edit", "TASK-1", "-s", status, "--note", "reason", exit_code=1
-                    )
-                    assert "`left.py`" in result.output
-                    assert "uncommitted changes" in result.output
-                    assert self.git("rev-parse", "HEAD", cwd=self.worktree) == head
-                    shown = self.run_cli("show", "TASK-1").output
-                    assert "status: doing" in shown
-                    assert "reason" not in shown
-                finally:
-                    os.chdir(self.root)
-                    self.git("worktree", "remove", "--force", str(self.worktree))
-                    self.git("branch", "-D", "task-1")
+def test_clean_transition(doing: DoingRepo):
+    doing.make_worktree()
+    doing.run("edit", "TASK-1", "-s", "todo")
+    assert "status: todo" in doing.run("show", "TASK-1").output
 
-    def test_blocks_when_dirty_preserving_unrelated_changes(self):
-        self.make_worktree()
-        self.dirty()
-        config = self.worktree / "chitty.toml"
-        config.write_text(config.read_text() + "\n# external change\n")
-        (self.worktree / "staged.txt").write_text("staged change\n")
-        self.git("add", "staged.txt", cwd=self.worktree)
-        self.run_cli("edit", "TASK-1", "-s", "blocked", "--note", "External obstacle")
-        shown = self.run_cli("show", "TASK-1").output
-        assert "status: blocked" in shown
-        assert "External obstacle" in shown
-        committed = self.git("show", "--name-only", "--format=", "HEAD", cwd=self.worktree)
-        assert committed.splitlines() == ["chitty/tasks/TASK-1--one.md"]
-        status = self.git("status", "--short", "--branch", cwd=self.worktree).splitlines()
-        assert set(status[1:]) == {" M chitty.toml", "A  staged.txt", "?? left.py"}
 
-    def test_clean_transition(self):
-        self.make_worktree()
-        self.run_cli("edit", "TASK-1", "-s", "todo")
-        assert "status: todo" in self.run_cli("show", "TASK-1").output
+def test_note_only_when_dirty(doing: DoingRepo):
+    doing.make_worktree()
+    doing.dirty()
+    doing.run("edit", "TASK-1", "--note", "reason")
+    assert "reason" in doing.run("show", "TASK-1").output
 
-    def test_note_only_when_dirty(self):
-        self.make_worktree()
-        self.dirty()
-        self.run_cli("edit", "TASK-1", "--note", "reason")
-        assert "reason" in self.run_cli("show", "TASK-1").output
 
-    def test_transition_from_todo_when_dirty(self):
-        self.make_worktree()
-        self.run_cli("edit", "TASK-1", "-s", "todo")
-        self.dirty()
-        self.run_cli("edit", "TASK-1", "-s", "planning")
-        assert "status: planning" in self.run_cli("show", "TASK-1").output
+def test_transition_from_todo_when_dirty(doing: DoingRepo):
+    doing.make_worktree()
+    doing.run("edit", "TASK-1", "-s", "todo")
+    doing.dirty()
+    doing.run("edit", "TASK-1", "-s", "planning")
+    assert "status: planning" in doing.run("show", "TASK-1").output
 
-    def test_main_checkout_when_dirty(self):
-        (self.root / "scratch.txt").write_text("scratch\n")
-        self.run_cli("edit", "TASK-1", "-s", "to-plan", "--note", "reason")
-        assert "status: to-plan" in self.run_cli("show", "TASK-1").output
 
-    def test_runner_edit_when_dirty(self):
-        self.make_worktree()
-        self.dirty()
-        repo = Repo.open(self.worktree)
-        repo.edit(
-            repo.resolve("TASK-1"),
-            Edit(status="error", note="runner", skip_verdicts=True, skip_current_version=True),
-        )
-        assert "status: error" in self.run_cli("show", "TASK-1").output
+def test_main_checkout_when_dirty(doing: DoingRepo):
+    (doing.root / "scratch.txt").write_text("scratch\n")
+    doing.run("edit", "TASK-1", "-s", "to-plan", "--note", "reason")
+    assert "status: to-plan" in doing.run("show", "TASK-1").output
+
+
+def test_runner_edit_when_dirty(doing: DoingRepo):
+    doing.make_worktree()
+    doing.dirty()
+    repo = Repo.open(doing.worktree)
+    repo.edit(
+        repo.resolve("TASK-1"),
+        Edit(status="error", note="runner", skip_verdicts=True, skip_current_version=True),
+    )
+    assert "status: error" in doing.run("show", "TASK-1").output

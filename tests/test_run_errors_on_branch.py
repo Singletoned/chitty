@@ -3,137 +3,154 @@
 import re
 import stat
 
-from tests.test_run_claims_on_branch import TestRunClaimsOnBranch
+from click.testing import Result
+
+from tests.conftest import ClaimsRepo
 
 
-class TestRunErrorsOnBranch(TestRunClaimsOnBranch):
-    def make_doing_branch(self) -> None:
-        self.run_cli("edit", "TASK-1", "-s", "doing")
-        self.git("branch", "task-1", "main")
+def make_doing_branch(claims: ClaimsRepo) -> None:
+    claims.run("edit", "TASK-1", "-s", "doing")
+    claims.git("branch", "task-1", "main")
 
-    def set_setup_failure_on_main(self) -> str:
-        config = self.root / "chitty.toml"
-        config.write_text(config.read_text().replace('setup = "true"', 'setup = "false"'))
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "fail setup")
-        return self.git("rev-parse", "main").strip()
 
-    def test_work_setup_failure_is_only_recorded_on_branch(self):
-        self.make_doing_branch()
-        before = self.set_setup_failure_on_main()
+def set_setup_failure_on_main(claims: ClaimsRepo) -> str:
+    config = claims.root / "chitty.toml"
+    config.write_text(config.read_text().replace('setup = "true"', 'setup = "false"'))
+    claims.git("add", "chitty.toml")
+    claims.git("commit", "--quiet", "-m", "fail setup")
+    return claims.git("rev-parse", "main").strip()
 
-        self.run_cli("run", "--ticket", "TASK-1")
 
-        assert self.git("rev-parse", "main").strip() == before
-        tip = self.assert_branch_error("setup", "setup exited with status 1")
-        assert tip.count("setup exited with status 1") == 1
-        assert "Error output:" not in tip
-        self.assert_main_error_visible()
-        assert "status: doing" in self.main_ticket()
+def test_work_setup_failure_is_only_recorded_on_branch(claims: ClaimsRepo):
+    make_doing_branch(claims)
+    before = set_setup_failure_on_main(claims)
 
-    def test_missing_setup_command_is_recorded_on_branch(self):
-        self.make_doing_branch()
-        config = self.root / "chitty.toml"
-        config.write_text(
-            re.sub(
-                r"^setup = .*$",
-                'setup = "no-such-chitty-setup-command"',
-                config.read_text(),
-                flags=re.MULTILINE,
-            )
+    claims.run("run", "--ticket", "TASK-1")
+
+    assert claims.git("rev-parse", "main").strip() == before
+    tip = assert_branch_error(claims, "setup", "setup exited with status 1")
+    assert tip.count("setup exited with status 1") == 1
+    assert "Error output:" not in tip
+    assert_main_error_visible(claims)
+    assert "status: doing" in main_ticket(claims)
+
+
+def test_missing_setup_command_is_recorded_on_branch(claims: ClaimsRepo):
+    make_doing_branch(claims)
+    config = claims.root / "chitty.toml"
+    config.write_text(
+        re.sub(
+            r"^setup = .*$",
+            'setup = "no-such-chitty-setup-command"',
+            config.read_text(),
+            flags=re.MULTILINE,
         )
-        self.git("add", "chitty.toml")
-        self.git("commit", "--quiet", "-m", "configure missing setup")
+    )
+    claims.git("add", "chitty.toml")
+    claims.git("commit", "--quiet", "-m", "configure missing setup")
 
-        self.run_cli("run", "--ticket", "TASK-1")
+    claims.run("run", "--ticket", "TASK-1")
 
-        self.assert_branch_error("setup", "setup command not found: no-such-chitty-setup-command")
+    assert_branch_error(claims, "setup", "setup command not found: no-such-chitty-setup-command")
 
-    def test_agent_failure_keeps_error_and_message_on_branch(self):
-        self.make_doing_branch()
-        fake = self.root / "bin" / "fake"
-        fake.write_text(
-            "#!/bin/sh\necho AGENT_LINE_1\necho AGENT_LINE_2\n"
-            "echo work > work.txt\ngit add work.txt\ngit commit --quiet -m work\nexit 7\n"
-        )
-        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
-        before = self.git("rev-parse", "main").strip()
 
-        result = self.run_cli("run", "--ticket", "TASK-1")
+def fail_agent_on_branch(claims: ClaimsRepo) -> Result:
+    """Run `TASK-1` with an agent that commits work, then exits 7."""
+    fake = claims.root / "bin" / "fake"
+    fake.write_text(
+        "#!/bin/sh\necho AGENT_LINE_1\necho AGENT_LINE_2\n"
+        "echo work > work.txt\ngit add work.txt\ngit commit --quiet -m work\nexit 7\n"
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+    return claims.run("run", "--ticket", "TASK-1")
 
-        assert self.git("rev-parse", "main").strip() == before
-        tip = self.assert_branch_error("agent", "agent exited with status 7")
-        for text in (
-            "Runner error (agent): agent exited with status 7:",
-            "AGENT_LINE_1",
-            "AGENT_LINE_2",
-        ):
-            with self.subTest(text=text):
-                assert tip.count(text) == 1
-        assert tip.index("Error output:") < tip.index("AGENT_LINE_1")
-        self.assert_main_error_visible()
-        assert "status: doing" in self.main_ticket()
-        assert "doing → error" in result.stdout
 
-    def failing_fake(self):
-        fake = self.root / "bin" / "fake"
-        fake.write_text(
-            "#!/bin/sh\necho scratch > scratch.txt\necho 'Error: Model \"x\" not found'\nexit 7\n"
-        )
-        fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
+def test_agent_failure_keeps_error_and_message_on_branch(claims: ClaimsRepo):
+    make_doing_branch(claims)
+    before = claims.git("rev-parse", "main")
 
-    def test_agent_start_failure_on_todo_stops_and_leaves_todo(self):
-        before = self.git("rev-parse", "main").strip()
-        self.failing_fake()
-        result = self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        assert (
-            "agent failed before committing anything; TASK-1 left at todo: "
-            "agent exited with status 7:" in result.stderr
-        )
-        assert 'Error: Model "x" not found' in result.stderr
-        tip = self.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
-        assert "status: todo" in tip
-        assert "Runner error" not in tip
-        assert self.git("rev-parse", "main").strip() == before
-        assert self.json("show", "TASK-1")["status"] == "todo"
-        assert (self.root / ".worktrees/task-1/scratch.txt").exists()
-        assert self.git("rev-list", "--count", "main..task-1").strip() == "2"
+    result = fail_agent_on_branch(claims)
 
-    def test_agent_start_failure_on_doing_leaves_doing(self):
-        self.make_doing_branch()
-        before = self.git("rev-parse", "task-1").strip()
-        self.failing_fake()
-        self.run_cli("run", "--ticket", "TASK-1", exit_code=1)
-        assert self.git("rev-parse", "task-1").strip() == before
-        tip = self.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
-        assert "status: doing" in tip
-        assert "Runner error" not in tip
+    assert claims.git("rev-parse", "main") == before
+    tip = assert_branch_error(claims, "agent", "agent exited with status 7")
+    for text in (
+        "Runner error (agent): agent exited with status 7:",
+        "AGENT_LINE_1",
+        "AGENT_LINE_2",
+    ):
+        assert tip.count(text) == 1, text
+    assert tip.index("Error output:") < tip.index("AGENT_LINE_1")
+    assert_main_error_visible(claims)
+    assert "status: doing" in main_ticket(claims)
+    assert "doing → error" in result.stdout
 
-    def test_repair_start_failure_stops_and_leaves_error(self):
-        self.test_agent_failure_keeps_error_and_message_on_branch()
-        self.failing_fake()
-        before = self.git("rev-parse", "task-1").strip()
-        result = self.run_cli("run", "--errors", exit_code=1)
-        assert "agent failed before committing anything; TASK-1 left at error:" in result.stderr
-        assert self.git("rev-parse", "task-1").strip() == before
 
-    def assert_branch_error(self, phase: str, message: str) -> str:
-        """The newest commit on `task-1` is the one that records the error."""
-        path = "chitty/tasks/TASK-1--claim-me.md"
-        tip = self.git("show", f"task-1:{path}")
-        assert "status: error" in tip
-        assert f"Runner error ({phase})" in tip
-        assert message in tip
-        parent = self.git("show", f"task-1~1:{path}")
-        assert "status: error" not in parent
-        assert f"Runner error ({phase})" not in parent
-        return tip
+def failing_fake(claims: ClaimsRepo):
+    fake = claims.root / "bin" / "fake"
+    fake.write_text(
+        "#!/bin/sh\necho scratch > scratch.txt\necho 'Error: Model \"x\" not found'\nexit 7\n"
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
-    def main_ticket(self) -> str:
-        return self.git("show", "main:chitty/tasks/TASK-1--claim-me.md")
 
-    def assert_main_error_visible(self) -> None:
-        from chitty.store import Repo, next_action
+def test_agent_start_failure_on_todo_stops_and_leaves_todo(claims: ClaimsRepo):
+    before = claims.git("rev-parse", "main").strip()
+    failing_fake(claims)
+    result = claims.run("run", "--ticket", "TASK-1", exit_code=1)
+    assert (
+        "agent failed before committing anything; TASK-1 left at todo: "
+        "agent exited with status 7:" in result.stderr
+    )
+    assert 'Error: Model "x" not found' in result.stderr
+    tip = claims.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
+    assert "status: todo" in tip
+    assert "Runner error" not in tip
+    assert claims.git("rev-parse", "main").strip() == before
+    assert claims.json("show", "TASK-1")["status"] == "todo"
+    assert (claims.root / ".worktrees/task-1/scratch.txt").exists()
+    assert claims.git("rev-list", "--count", "main..task-1").strip() == "2"
 
-        assert self.json("show", "TASK-1")["status"] == "error"
-        assert str(next_action(Repo.open(self.root), modes=("errors",)).id) == "TASK-1"
+
+def test_agent_start_failure_on_doing_leaves_doing(claims: ClaimsRepo):
+    make_doing_branch(claims)
+    before = claims.git("rev-parse", "task-1").strip()
+    failing_fake(claims)
+    claims.run("run", "--ticket", "TASK-1", exit_code=1)
+    assert claims.git("rev-parse", "task-1").strip() == before
+    tip = claims.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
+    assert "status: doing" in tip
+    assert "Runner error" not in tip
+
+
+def test_repair_start_failure_stops_and_leaves_error(claims: ClaimsRepo):
+    make_doing_branch(claims)
+    fail_agent_on_branch(claims)
+    failing_fake(claims)
+    before = claims.git("rev-parse", "task-1").strip()
+    result = claims.run("run", "--errors", exit_code=1)
+    assert "agent failed before committing anything; TASK-1 left at error:" in result.stderr
+    assert claims.git("rev-parse", "task-1").strip() == before
+
+
+def assert_branch_error(claims: ClaimsRepo, phase: str, message: str) -> str:
+    """The newest commit on `task-1` is the one that records the error."""
+    path = "chitty/tasks/TASK-1--claim-me.md"
+    tip = claims.git("show", f"task-1:{path}")
+    assert "status: error" in tip
+    assert f"Runner error ({phase})" in tip
+    assert message in tip
+    parent = claims.git("show", f"task-1~1:{path}")
+    assert "status: error" not in parent
+    assert f"Runner error ({phase})" not in parent
+    return tip
+
+
+def main_ticket(claims: ClaimsRepo) -> str:
+    return claims.git("show", "main:chitty/tasks/TASK-1--claim-me.md")
+
+
+def assert_main_error_visible(claims: ClaimsRepo) -> None:
+    from chitty.store import Repo, next_action
+
+    assert claims.json("show", "TASK-1")["status"] == "error"
+    assert str(next_action(Repo.open(claims.root), modes=("errors",)).id) == "TASK-1"

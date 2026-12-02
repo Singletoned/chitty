@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 import textwrap
 import unittest
@@ -47,6 +48,40 @@ def isolated_environ(environ: Mapping[str, str], tmp: Path) -> dict[str, str]:
     result["GIT_CONFIG_KEY_0"] = "init.defaultBranch"
     result["GIT_CONFIG_VALUE_0"] = "main"
     return result
+
+
+def git(root: Path, *args: str) -> str:
+    """Run git in `root` and return its stripped stdout."""
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def commit_all(root: Path) -> None:
+    git(root, "add", "--all")
+    git(root, "commit", "--quiet", "--allow-empty", "-m", "fixture")
+
+
+def init_git(root: Path) -> None:
+    git(root, "init", "--quiet")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "user.name", "Test")
+    git(root, "branch", "-M", "main")
+    commit_all(root)
+
+
+def ticket_file(
+    root: Path, location: str, task_id: str, text: str = "Fixture.", *, provisional: bool = False
+) -> Path:
+    """Write a minimal ticket to `chitty/<location>/` and return its path."""
+    path = root / "chitty" / location / f"{task_id}--example.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flag = "provisional: true\n" if provisional else ""
+    path.write_text(
+        f"---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n{flag}---\n"
+        f"\n## Description\n\n{text}\n"
+    )
+    return path
 
 
 class RepoTestCase(unittest.TestCase):

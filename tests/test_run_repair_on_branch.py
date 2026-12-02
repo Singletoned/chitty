@@ -1,126 +1,125 @@
 import subprocess
 import sys
 
-from tests.test_run_continue import TestRunContinue
+import pytest
+
+from chitty.store import Repo
+from tests.conftest import RunnerRepo
 
 
-class TestRunRepairOnBranch(TestRunContinue):
-    def setUp(self):
-        super().setUp()
-        self.prepare_main_setup()
+@pytest.fixture(autouse=True)
+def main_setup(runner: RunnerRepo) -> None:
+    Repo.open(runner.root).refresh_setup()
 
-    def repair_ticket(self, status="review"):
-        ticket = self.json("add", "Repair branch", "-d", "Description.", "-s", "error")["id"]
-        self.write_repair_agent(ticket, status)
-        return ticket
 
-    def write_repair_agent(self, ticket, status):
-        fake = self.bindir / "fake-agent"
-        fake.write_text(
-            f"#!{sys.executable}\n"
-            "from pathlib import Path\n"
-            "import subprocess\n"
-            "Path('repair.py').write_text('fixed = True\\n')\n"
-            "subprocess.run(['git', 'add', 'repair.py'], check=True)\n"
-            "subprocess.run(['git', 'commit', '--quiet', '-m', 'repair', "
-            f"'-m', 'Task: {ticket}'], check=True)\n"
-            f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', {status!r}"
-            + (" , '--note', 'Agent needs a person']" if status == "blocked" else "]")
-            + ", check=True)\n"
-        )
-        fake.chmod(fake.stat().st_mode | __import__("stat").S_IXUSR)
+def repair_ticket(runner: RunnerRepo, status="review"):
+    ticket = runner.json("add", "Repair branch", "-d", "Description.", "-s", "error")["id"]
+    write_repair_agent(runner, ticket, status)
+    return ticket
 
-    def test_unbranched_error_repair_creates_branch_and_leaves_main_unchanged(self):
-        ticket = self.json("add", "Unbranched repair", "-d", "Description.", "-s", "error")["id"]
-        self.write_repair_agent(ticket, "review")
-        main_head = self.main_head()
 
-        self.run_cli("run", "--errors")
+def write_repair_agent(runner: RunnerRepo, ticket, status):
+    fake = runner.bindir / "fake-agent"
+    fake.write_text(
+        f"#!{sys.executable}\n"
+        "from pathlib import Path\n"
+        "import subprocess\n"
+        "Path('repair.py').write_text('fixed = True\\n')\n"
+        "subprocess.run(['git', 'add', 'repair.py'], check=True)\n"
+        "subprocess.run(['git', 'commit', '--quiet', '-m', 'repair', "
+        f"'-m', 'Task: {ticket}'], check=True)\n"
+        f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', {status!r}"
+        + (" , '--note', 'Agent needs a person']" if status == "blocked" else "]")
+        + ", check=True)\n"
+    )
+    fake.chmod(fake.stat().st_mode | __import__("stat").S_IXUSR)
 
-        assert self.main_head() == main_head
-        assert self.json("show", ticket)["status"] == "review"
-        branch = ticket.lower()
-        assert (
-            subprocess.run(
-                ["git", "branch", "--show-current"],
-                cwd=self.root,
-                check=True,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            == "main"
-        )
-        assert (
-            subprocess.run(
-                ["git", "rev-parse", branch],
-                cwd=self.root,
-                check=True,
-                capture_output=True,
-                text=True,
-            ).returncode
-            == 0
-        )
 
-    def prepare_main_setup(self):
-        from chitty.store import Repo
+def test_unbranched_error_repair_creates_branch_and_leaves_main_unchanged(
+    runner: RunnerRepo,
+):
+    ticket = runner.json("add", "Unbranched repair", "-d", "Description.", "-s", "error")["id"]
+    write_repair_agent(runner, ticket, "review")
+    before = main_head(runner)
 
-        Repo.open(self.root).refresh_setup()
+    runner.run("run", "--errors")
 
-    def main_head(self):
-        return subprocess.run(
-            ["git", "rev-parse", "main"],
-            cwd=self.root,
+    assert main_head(runner) == before
+    assert runner.json("show", ticket)["status"] == "review"
+    branch = ticket.lower()
+    assert (
+        subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=runner.root,
             check=True,
             capture_output=True,
             text=True,
         ).stdout.strip()
-
-    def test_review_repair_stays_on_branch_without_runner_commit(self):
-        ticket = self.repair_ticket()
-        self.git("branch", ticket.lower())
-        main_head = self.main_head()
-        branch_head = subprocess.run(
-            ["git", "rev-parse", ticket.lower()],
-            cwd=self.root,
+        == "main"
+    )
+    assert (
+        subprocess.run(
+            ["git", "rev-parse", branch],
+            cwd=runner.root,
             check=True,
             capture_output=True,
             text=True,
-        ).stdout.strip()
+        ).returncode
+        == 0
+    )
 
-        result = self.run_cli("run", "--errors")
 
-        assert f"kept merged branch {ticket.lower()}: {ticket} is error" in result.stderr
-        assert "removed merged branch" not in result.stderr
-        assert result.stdout == f"{ticket}: error → review\n", result.stderr
-        assert self.main_head() == main_head, result.stdout + result.stderr
-        assert self.json("show", ticket)["status"] == "review"
-        commits = subprocess.run(
-            ["git", "log", "--format=%s", branch_head + ".." + ticket.lower()],
-            cwd=self.root,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.splitlines()
-        assert commits == [f"chitty: edit {ticket} Repair branch", "repair"]
+def main_head(runner: RunnerRepo) -> str:
+    return runner.git("rev-parse", "main")
 
-    def test_blocked_repair_appends_runner_note_on_branch(self):
-        ticket = self.repair_ticket("blocked")
-        owner = "repair-agent"
-        self.run_cli("edit", ticket, "--owner", owner)
-        self.git("branch", ticket.lower())
-        main_head = self.main_head()
 
-        run_result = self.run_cli("run", "--errors")
+def test_review_repair_stays_on_branch_without_runner_commit(runner: RunnerRepo):
+    ticket = repair_ticket(runner)
+    runner.git("branch", ticket.lower())
+    before = main_head(runner)
+    branch_head = subprocess.run(
+        ["git", "rev-parse", ticket.lower()],
+        cwd=runner.root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
 
-        assert self.main_head() == main_head, run_result.stdout + run_result.stderr
-        result = self.json("show", ticket)
-        assert result["status"] == "blocked"
-        assert result["owner"] == owner
-        path = next(
-            (self.root / ".worktrees" / ticket.lower() / "chitty/tasks").glob(f"{ticket}--*.md")
-        )
-        text = path.read_text()
-        assert "Agent needs a person" in text
-        assert text.index("Agent needs a person") < text.index(
-            "Repair agent determined that human action is required."
-        )
+    result = runner.run("run", "--errors")
+
+    assert f"kept merged branch {ticket.lower()}: {ticket} is error" in result.stderr
+    assert "removed merged branch" not in result.stderr
+    assert result.stdout == f"{ticket}: error → review\n", result.stderr
+    assert main_head(runner) == before, result.stdout + result.stderr
+    assert runner.json("show", ticket)["status"] == "review"
+    commits = subprocess.run(
+        ["git", "log", "--format=%s", branch_head + ".." + ticket.lower()],
+        cwd=runner.root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    assert commits == [f"chitty: edit {ticket} Repair branch", "repair"]
+
+
+def test_blocked_repair_appends_runner_note_on_branch(runner: RunnerRepo):
+    ticket = repair_ticket(runner, "blocked")
+    owner = "repair-agent"
+    runner.run("edit", ticket, "--owner", owner)
+    runner.git("branch", ticket.lower())
+    before = main_head(runner)
+
+    run_result = runner.run("run", "--errors")
+
+    assert main_head(runner) == before, run_result.stdout + run_result.stderr
+    result = runner.json("show", ticket)
+    assert result["status"] == "blocked"
+    assert result["owner"] == owner
+    path = next(
+        (runner.root / ".worktrees" / ticket.lower() / "chitty/tasks").glob(f"{ticket}--*.md")
+    )
+    text = path.read_text()
+    assert "Agent needs a person" in text
+    assert text.index("Agent needs a person") < text.index(
+        "Repair agent determined that human action is required."
+    )
