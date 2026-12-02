@@ -23,6 +23,10 @@ created: 2026-11-11
 - [ ] New test `tests/test_unconfigured_directories.py::TestUnconfiguredDirectories::test_archive_by_id_and_all_done`: a `done` ticket `chitty/other/OTHER-1--x.md` is moved to `chitty/other/archive/OTHER-1--x.md` by `chitty archive OTHER-1`; a second `done` ticket `chitty/other/OTHER-2--y.md` is moved to `chitty/other/archive/` by `chitty archive` with no ID. It fails today.
 - [ ] Regression tests: `tests/test_unconfigured_directories.py`, `tests/test_archive_referenced_tickets.py`.
 
+## Plan
+
+Add failing CLI tests for editing and archiving discovered directories, including both archive modes. Resolve discovered contexts for writes and fall back to top-level review and non-random IDs. Run regression tests, format and full checks.
+
 ## History
 
 - 2026-11-11T13:42:18Z vivid-yellowhammer → backlog
@@ -36,3 +40,4 @@ created: 2026-11-11
 - 2026-12-01T22:44:41Z human: changed owner
 - 2026-12-01T22:44:41Z human to-approve → todo
 - 2026-12-02T00:54:06Z rosy-navy-stoat todo → doing
+- 2026-12-02T00:56:31Z rosy-navy-stoat: wrote the plan
