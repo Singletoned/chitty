@@ -1,7 +1,6 @@
 ---
 title: Run each ticket with an agent matched to its difficulty
-status: planning
-owner: plan-loop
+status: backlog
 created: 2026-11-12
 ---
 
@@ -16,6 +15,16 @@ created: 2026-11-12
 
 Suggestion origin: chitty
 
+### 2026-12-02T22:49:47Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+TASK-308 is a parent that only groups work. Its children, labelled `epic:TASK-308`, hold all of it, so there is nothing left here for a worker to do.
+
+The field is done (TASK-311, plus TASK-10041 for MCP). The config map used by `chitty run` (TASK-312) and the planning-guide advice (TASK-313) are in `to-plan` and already state your decisions: an unset difficulty is `low`, and review runs one level up, capped at `high`.
+
+I recommend dropping this ticket. If it went to `todo`, the runner would pick up a ticket with no criteria.
+
 ## History
 
 - 2026-11-12T21:43:32Z kind-yellow-vole → backlog
@@ -25,3 +34,5 @@ Suggestion origin: chitty
 - 2026-12-01T16:40:48Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:01:27Z plan-loop: changed owner
 - 2026-12-01T23:01:27Z plan-loop to-plan → planning
+- 2026-12-02T22:49:47Z human: changed owner, notes
+- 2026-12-02T22:49:47Z human planning → backlog
