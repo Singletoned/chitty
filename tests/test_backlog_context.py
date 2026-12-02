@@ -21,9 +21,9 @@ class TestRandomIds(CliTestCase):
 
     def test_add_gives_a_random_number(self):
         result, _ = self.add_backlog(48213907)
-        self.assertIn("BACKLOG-48213907", result.stdout)
-        self.assertTrue((self.root / "chitty/backlog/BACKLOG-48213907--idea.md").exists())
-        self.assertEqual(self.json("add", "Sequential", "-d", "x")["id"], "TASK-1")
+        assert "BACKLOG-48213907" in result.stdout
+        assert (self.root / "chitty/backlog/BACKLOG-48213907--idea.md").exists()
+        assert self.json("add", "Sequential", "-d", "x")["id"] == "TASK-1"
         self.run_cli("check")
 
     def test_plain_add_in_a_linked_worktree_uses_default_context(self):
@@ -47,14 +47,14 @@ class TestRandomIds(CliTestCase):
         self.run_cli("add", "Idea", "-d", "Description.")
         self.run_cli("add", "Human idea", "-c", "human", "-d", "x")
 
-        self.assertTrue(list((worktree / "chitty/tasks").glob("TASK-*--idea.md")))
-        self.assertTrue(list((worktree / "chitty/human").glob("HUMAN-*--human-idea.md")))
+        assert list((worktree / "chitty/tasks").glob("TASK-*--idea.md"))
+        assert list((worktree / "chitty/human").glob("HUMAN-*--human-idea.md"))
 
     def test_retries_a_number_already_used(self):
         self.add_backlog(48213907)
         result, patched = self.add_backlog(48213907, 12345678)
-        self.assertIn("BACKLOG-12345678", result.stdout)
-        self.assertEqual(patched.call_count, 2)
+        assert "BACKLOG-12345678" in result.stdout
+        assert patched.call_count == 2
 
     def test_retries_a_number_used_only_on_another_branch(self):
         git = ["git", "-C", str(self.root)]
@@ -68,37 +68,37 @@ class TestRandomIds(CliTestCase):
         subprocess.run([*git, "add", "--all"], check=True)
         subprocess.run([*git, "commit", "--quiet", "-m", "branch idea"], check=True)
         subprocess.run([*git, "switch", "--quiet", "main"], check=True)
-        self.assertFalse((self.root / "chitty/backlog/BACKLOG-55555555--idea.md").exists())
+        assert not (self.root / "chitty/backlog/BACKLOG-55555555--idea.md").exists()
 
         result, patched = self.add_backlog(55555555)
-        self.assertIn("BACKLOG-55555555", result.stdout)
-        self.assertEqual(patched.call_count, 1)
+        assert "BACKLOG-55555555" in result.stdout
+        assert patched.call_count == 1
 
     def test_raises_when_no_number_is_free(self):
         self.add_backlog(48213907)
         with mock.patch("chitty.store._random_number", return_value=48213907):
             result = self.run_cli("add", "Idea", "-c", "backlog", "-s", "backlog", exit_code=1)
-        self.assertIn("no unused random number in context 'backlog'", result.stderr)
+        assert "no unused random number in context 'backlog'" in result.stderr
 
     def test_todo_add_is_backlog_and_edit_cannot_promote_it(self):
         result, _ = self.add_backlog(48213907)
         task_id = result.stdout.split()[1]
         with mock.patch("chitty.store._random_number", return_value=12345678):
             added = self.run_cli("add", "Needs assessment", "-c", "backlog", "-s", "todo")
-        self.assertIn("BACKLOG-12345678", added.stdout)
+        assert "BACKLOG-12345678" in added.stdout
         task = self.json("show", "BACKLOG-12345678")
-        self.assertEqual(task["status"], "backlog")
-        self.assertEqual(task["description"], "This ticket needs refining.")
+        assert task["status"] == "backlog"
+        assert task["description"] == "This ticket needs refining."
         refused = self.run_cli("edit", task_id, "-s", "todo", exit_code=1)
-        self.assertIn(f"chitty move {task_id} tasks", refused.stderr)
+        assert f"chitty move {task_id} tasks" in refused.stderr
 
     def test_move_into_backlog_sets_status(self):
         self.run_cli("add", "Needs assessment", "-d", "Description.")
         with mock.patch("chitty.store._random_number", return_value=12345678):
             self.run_cli("move", "TASK-1", "backlog")
         task = self.json("show", "BACKLOG-12345678")
-        self.assertEqual(task["status"], "backlog")
-        self.assertIn("→ backlog", task["history"])
+        assert task["status"] == "backlog"
+        assert "→ backlog" in task["history"]
 
     def test_move_to_tasks_promotes_backlog_and_rewrites_references(self):
         git = ["git", "-C", str(self.root)]
@@ -112,9 +112,10 @@ class TestRandomIds(CliTestCase):
         subprocess.run([*git, "commit", "--quiet", "-m", "tickets"], check=True)
 
         moved = self.json("move", "BACKLOG-48213907", "tasks")
-        self.assertEqual(
-            (moved["id"], moved["title"], moved["status"]),
-            ("TASK-2", "Needs assessment", "backlog"),
+        assert (moved["id"], moved["title"], moved["status"]) == (
+            "TASK-2",
+            "Needs assessment",
+            "backlog",
         )
         dependent = self.json("show", "TASK-1")
-        self.assertEqual(dependent["depends_on"], ["TASK-2"])
+        assert dependent["depends_on"] == ["TASK-2"]

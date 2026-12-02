@@ -25,7 +25,7 @@ print(seen)
 
 class TestHypothesisProfile(unittest.TestCase):
     def test_deadline_is_disabled(self):
-        self.assertIsNone(hypothesis.settings().deadline)
+        assert hypothesis.settings().deadline is None
 
     def run_probe(self, tier, code, ci=False):
         env = os.environ.copy()
@@ -55,25 +55,25 @@ class TestHypothesisProfile(unittest.TestCase):
     def check_tier(self, tier, ci):
         runs = [self.run_probe(tier, PROBE, ci) for _ in range(2)]
         for run in runs:
-            self.assertEqual(run.returncode, 0, run.stderr)
+            assert run.returncode == 0, run.stderr
         if tier == "thorough":
-            self.assertNotEqual(runs[0].stdout, runs[1].stdout)
+            assert runs[0].stdout != runs[1].stdout
         else:
-            self.assertEqual(runs[0].stdout, runs[1].stdout)
+            assert runs[0].stdout == runs[1].stdout
         database = self.run_probe(
             tier,
             "import tests; from hypothesis import settings; "
             "print(settings.default.database is None)",
             ci,
         )
-        self.assertEqual(database.returncode, 0, database.stderr)
-        self.assertEqual(database.stdout.strip(), str(tier != "thorough"))
+        assert database.returncode == 0, database.stderr
+        assert database.stdout.strip() == str(tier != "thorough")
 
     def test_unknown_tier_fails(self):
         result = self.run_probe("nope", "import tests")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("InvalidArgument", result.stderr)
-        self.assertIn("nope", result.stderr)
+        assert result.returncode != 0
+        assert "InvalidArgument" in result.stderr
+        assert "nope" in result.stderr
 
 
 if __name__ == "__main__":

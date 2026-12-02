@@ -12,5 +12,5 @@ class TestContinuationStep(unittest.TestCase):
         trailing = len(progress) - next(
             (index + 1 for index in range(len(progress) - 1, -1, -1) if progress[index]), 0
         )
-        self.assertEqual(continuation_step(progress, cap), "stop" if trailing > cap else "continue")
-        self.assertEqual(continuation_step([*progress, True], cap), "continue")
+        assert continuation_step(progress, cap) == ("stop" if trailing > cap else "continue")
+        assert continuation_step([*progress, True], cap) == "continue"

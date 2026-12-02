@@ -29,14 +29,14 @@ class TestStandardLayout(RepoTestCase):
         boundary = start + table.start() if table else len(text)
         before, after = text[:start], text[boundary:]
         result = standard_layout(text, pyproject)
-        self.assertTrue(result.startswith(before))
-        self.assertTrue(result.endswith(after))
-        self.assertEqual(tomllib.loads(result), tomllib.loads(text))
+        assert result.startswith(before)
+        assert result.endswith(after)
+        assert tomllib.loads(result) == tomllib.loads(text)
 
         def comments(s):
             return Counter(line for line in s.splitlines() if line.lstrip().startswith("#"))
 
-        self.assertEqual(comments(result), comments(text))
+        assert comments(result) == comments(text)
         order = {key: i for i, key in enumerate(k for group in CONFIG_LAYOUT for k in group)}
         section = result[start : len(result) - len(after) if after else len(result)]
         keys = []
@@ -44,8 +44,8 @@ class TestStandardLayout(RepoTestCase):
             match = re.match(r"^\s*(?:#\s*)?([\w-]+)\s*=", line)
             if match and match.group(1) in order:
                 keys.append(order[match.group(1)])
-        self.assertEqual(keys, sorted(keys))
-        self.assertEqual(standard_layout(result, pyproject), result)
+        assert keys == sorted(keys)
+        assert standard_layout(result, pyproject) == result
         for name in ("chitty.toml", "pyproject.toml"):
             (self.root / name).unlink(missing_ok=True)
         (self.root / ("pyproject.toml" if pyproject else "chitty.toml")).write_text(result)
@@ -60,18 +60,18 @@ class TestStandardLayout(RepoTestCase):
             '# format = 1\n\n# archive = "move"\n\n'
             '# ordinary\n"format" = 1\nz.part = 2\n# trailing\n\n[table]\nx = 1\n'
         )
-        self.assertEqual(standard_layout(text, False), expected)
-        self.assertEqual(standard_layout(expected, False), expected)
+        assert standard_layout(text, False) == expected
+        assert standard_layout(expected, False) == expected
 
     def test_init_restores_shuffled_fresh_config(self):
         path = self.root / "chitty.toml"
         path.unlink()
         init_repo(self.root, False, None)
         fresh = path.read_text()
-        self.assertEqual(standard_layout(fresh, False), fresh)
+        assert standard_layout(fresh, False) == fresh
         section, tables = fresh.split("[", 1)
         path.write_text(
             "\n".join(reversed([line for line in section.splitlines() if line])) + "\n\n[" + tables
         )
         init_repo(self.root, False, None)
-        self.assertEqual(path.read_text(), fresh)
+        assert path.read_text() == fresh

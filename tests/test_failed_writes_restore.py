@@ -1,5 +1,7 @@
 import subprocess
 
+import pytest
+
 from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
@@ -20,7 +22,7 @@ class TestFailedWritesRestore(CliTestCase):
         self.run_cli("init")
         self.git("add", "--all")
         self.git("commit", "--allow-empty", "--quiet", "-m", "setup")
-        self.assertIn(CHITTY_VERSION, config.read_text())
+        assert CHITTY_VERSION in config.read_text()
         self.hook = self.root / ".git" / "hooks" / "pre-commit"
 
     def git(self, *args: str) -> str:
@@ -42,11 +44,10 @@ class TestFailedWritesRestore(CliTestCase):
 
     def assert_restored(self, before):
         status, files = before
-        self.assertEqual(self.git("status", "--porcelain"), status)
-        self.assertEqual(
-            {path: path.read_bytes() for path in sorted((self.root / "chitty").rglob("*.md"))},
-            files,
-        )
+        assert self.git("status", "--porcelain") == status
+        assert {
+            path: path.read_bytes() for path in sorted((self.root / "chitty").rglob("*.md"))
+        } == files
 
     def test_add_restores_files_and_index_after_autocommit_failure(self):
         self.fail_commits()
@@ -54,7 +55,7 @@ class TestFailedWritesRestore(CliTestCase):
 
         result = self.run_cli("add", "First", "-d", "description", exit_code=1)
 
-        self.assertIn("autocommit failed", result.output)
+        assert "autocommit failed" in result.output
         self.assert_restored(before)
         self.hook.unlink()
         self.run_cli("add", "First", "-d", "description")
@@ -66,7 +67,7 @@ class TestFailedWritesRestore(CliTestCase):
 
         result = self.run_cli("edit", "1", "--note", "Changed", exit_code=1)
 
-        self.assertIn("autocommit failed", result.output)
+        assert "autocommit failed" in result.output
         self.assert_restored(before)
         self.hook.unlink()
         self.run_cli("edit", "1", "--note", "Changed")
@@ -75,7 +76,7 @@ class TestFailedWritesRestore(CliTestCase):
         self.fail_commits()
         before = self.snapshot()
         result = self.run_cli(*args, exit_code=1)
-        self.assertIn("autocommit failed", result.output)
+        assert "autocommit failed" in result.output
         self.assert_restored(before)
         self.hook.unlink()
         self.run_cli(*args)
@@ -136,7 +137,7 @@ class TestFailedWritesRestore(CliTestCase):
         before = self.snapshot()
         repo = Repo.open(self.root)
 
-        with self.assertRaisesRegex(ChittyError, "autocommit failed"):
+        with pytest.raises(ChittyError, match="autocommit failed"):
             repo.restore(TaskId("TASK", 1))
 
         self.assert_restored(before)

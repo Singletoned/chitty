@@ -61,25 +61,25 @@ class TestDirectDoneRefusal(unittest.TestCase):
             or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
             or (untestable and previous_status in {"todo", "doing"} and has_summary)
         ):
-            self.assertIsNone(refusal)
+            assert refusal is None
         elif human and previous_status == "error":
             assert refusal is not None
-            self.assertIn("--note", refusal)
-            self.assertIn(previous_status, refusal)
+            assert "--note" in refusal
+            assert previous_status in refusal
         elif human and (
             previous_status in {"backlog", "to-plan", "planning"}
             or (untestable and previous_status in {"todo", "doing"})
         ):
             assert refusal is not None
-            self.assertIn("--summary", refusal)
-            self.assertIn(previous_status, refusal)
+            assert "--summary" in refusal
+            assert previous_status in refusal
         elif not human and untestable and previous_status in {"todo", "doing"}:
             assert refusal is not None
-            self.assertIn("--human", refusal)
-            self.assertIn("--summary", refusal)
-            self.assertNotEqual(refusal, "setting status done requires -s review first")
+            assert "--human" in refusal
+            assert "--summary" in refusal
+            assert refusal != "setting status done requires -s review first"
         else:
-            self.assertEqual(refusal, "setting status done requires -s review first")
+            assert refusal == "setting status done requires -s review first"
 
 
 class TestCheckEdit(unittest.TestCase):
@@ -104,7 +104,7 @@ class TestCheckEdit(unittest.TestCase):
             and new_status
             in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
         )
-        self.assertEqual(result.owner, "" if clears else edit_owner)
+        assert result.owner == ("" if clears else edit_owner)
 
     @given(
         TEXT.filter(lambda value: value != "human"),
@@ -123,23 +123,23 @@ class TestCheckEdit(unittest.TestCase):
             datetime(2026, 1, 1, tzinfo=UTC), claimant, "backlog", "planning"
         )
         for actor in (claimant, other, "human"):
-            self.assertIsNone(claim_refusal("TASK-1", unclaimed, actor, releasing))
+            assert claim_refusal("TASK-1", unclaimed, actor, releasing) is None
             result = claim_refusal("TASK-1", claimed, actor, releasing)
             if status == "planning" and actor == other and not releasing:
-                self.assertIsNotNone(result)
                 assert result is not None
-                self.assertIn(f"being planned by {claimant}", result)
+                assert result is not None
+                assert f"being planned by {claimant}" in result
             else:
-                self.assertIsNone(result)
+                assert result is None
 
     @given(tasks(statuses=st.just("todo")))
     def test_claim_edit_is_accepted_for_every_todo_task(self, task):
-        self.assertEqual(check_edit(task, claim_edit(), "fresh-reviewer").status, "doing")
+        assert check_edit(task, claim_edit(), "fresh-reviewer").status == "doing"
 
     @given(tasks(statuses=st.just("review")))
     def test_fail_review_edit_is_accepted_for_every_review_task(self, task):
         edit = fail_review_edit("Review failed: generated failure.")
-        self.assertIn(check_edit(task, edit, "fresh-reviewer").status, {"doing", "blocked"})
+        assert check_edit(task, edit, "fresh-reviewer").status in {"doing", "blocked"}
 
     @given(st.lists(TEXT, max_size=6), st.booleans(), st.booleans())
     def test_done_review_requires_reviewed_note_and_all_pass_verdicts(
@@ -156,9 +156,9 @@ class TestCheckEdit(unittest.TestCase):
         try:
             check_edit(task, edit, "fresh-reviewer")
         except ChittyError:
-            self.assertFalse(accepted)
+            assert not accepted
         else:
-            self.assertTrue(accepted)
+            assert accepted
 
     @given(
         st.lists(st.sampled_from(("pass", "fail")), min_size=1, max_size=5),
@@ -183,9 +183,9 @@ class TestCheckEdit(unittest.TestCase):
         try:
             check_edit(task, Edit(status=status, note=note), "fresh-reviewer")
         except ChittyError:
-            self.assertFalse(accepted)
+            assert not accepted
         else:
-            self.assertTrue(accepted)
+            assert accepted
 
     @given(
         st.lists(
@@ -216,9 +216,9 @@ class TestCheckEdit(unittest.TestCase):
         result = check_edit(
             task, fail_review_edit("Review failed: generated failure."), "fresh-reviewer"
         )
-        self.assertEqual(result.status, "blocked" if failures >= REVIEW_FAILURE_LIMIT else "doing")
+        assert result.status == ("blocked" if failures >= REVIEW_FAILURE_LIMIT else "doing")
         if failures >= REVIEW_FAILURE_LIMIT:
-            self.assertEqual(result.owner, "human")
+            assert result.owner == "human"
 
     @given(
         st.lists(
@@ -250,18 +250,16 @@ class TestCheckEdit(unittest.TestCase):
             task, Edit(status="to-plan", note="\n reason\nmore", summary=summary), "fresh"
         )
         if count < 3:
-            self.assertEqual(
-                (result.status, result.owner, result.summary), ("to-plan", "", summary)
-            )
+            assert (result.status, result.owner, result.summary) == ("to-plan", "", summary)
         else:
-            self.assertEqual((result.status, result.owner), ("blocked", "human"))
-            self.assertIn("Escalated", result.notes[-1])
+            assert (result.status, result.owner) == ("blocked", "human")
+            assert "Escalated" in result.notes[-1]
             if summary:
-                self.assertEqual(result.summary, summary)
+                assert result.summary == summary
             else:
                 assert result.summary is not None
-                self.assertIn(str(count), result.summary)
-                self.assertIn("reason", result.summary)
+                assert str(count) in result.summary
+                assert "reason" in result.summary
 
     @given(
         st.integers(min_value=0, max_value=5),
@@ -278,12 +276,12 @@ class TestCheckEdit(unittest.TestCase):
             "fresh",
         )
         if failures + 1 < REVIEW_FAILURE_LIMIT or summary:
-            self.assertEqual(result.summary, summary)
+            assert result.summary == summary
         else:
             assert result.summary is not None
-            self.assertIn(str(failures + 1), result.summary)
+            assert str(failures + 1) in result.summary
             if has_note:
-                self.assertIn("cause", result.summary)
+                assert "cause" in result.summary
 
     def test_landing_failure_is_not_a_review_transition(self):
         task = make_task("done", [], None, []).with_history(
@@ -295,7 +293,7 @@ class TestCheckEdit(unittest.TestCase):
             skip_verdicts=True,
             skip_current_version=True,
         )
-        self.assertEqual(check_edit(task, edit, "fresh-reviewer").status, "doing")
+        assert check_edit(task, edit, "fresh-reviewer").status == "doing"
 
     @given(st.integers(min_value=0, max_value=5))
     def test_failed_reviews_escalate_at_the_limit(self, failures):
@@ -309,7 +307,7 @@ class TestCheckEdit(unittest.TestCase):
             "fresh-reviewer",
         )
         if failures + 1 < REVIEW_FAILURE_LIMIT:
-            self.assertEqual(result.status, "doing")
+            assert result.status == "doing"
         else:
-            self.assertEqual(result.status, "blocked")
-            self.assertEqual(result.owner, "human")
+            assert result.status == "blocked"
+            assert result.owner == "human"

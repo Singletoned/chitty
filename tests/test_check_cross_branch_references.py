@@ -64,9 +64,9 @@ class TestCrossBranchReferences(CliTestCase):
                 "show", "2", exit_code=1 if location in {"nowhere", "other branch"} else 0
             )
             check = self.run_cli("check", exit_code=1 if missing else 0)
-            self.assertEqual("no such task" in check.stdout, show.exit_code != 0)
+            assert ("no such task" in check.stdout) == (show.exit_code != 0)
             if missing:
-                self.assertIn(f"{field} TASK-2: no such task", check.stdout)
+                assert f"{field} TASK-2: no such task" in check.stdout
 
     def test_reference_existence_matches_show(self):
         for field in ("depends_on",):
@@ -92,8 +92,8 @@ class TestCrossBranchReferences(CliTestCase):
 
         result = self.run_cli("check", exit_code=1)
 
-        self.assertIn("depends_on TASK-3: no such task", result.stdout)
-        self.assertNotIn("file must start with '---' frontmatter", result.stderr)
+        assert "depends_on TASK-3: no such task" in result.stdout
+        assert "file must start with '---' frontmatter" not in result.stderr
 
     def test_edit_on_another_branch_writes_local_copy(self):
         self.git("checkout", "-B", "b", "main")
@@ -103,4 +103,4 @@ class TestCrossBranchReferences(CliTestCase):
 
         self.run_cli("edit", "1", "--depends-on", "2")
 
-        self.assertIn("TASK-2", (self.root / "chitty/tasks/TASK-1--one.md").read_text())
+        assert "TASK-2" in (self.root / "chitty/tasks/TASK-1--one.md").read_text()

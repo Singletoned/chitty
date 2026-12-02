@@ -7,5 +7,5 @@ class TestReviewGuideEvidence(unittest.TestCase):
         readme = Path(__file__).parents[1] / "README.md"
         text = readme.read_text()
         example = next(line for line in text.splitlines() if "chitty edit 1 -s done --note" in line)
-        self.assertIn("$'Reviewed: ready to merge.\\n1: pass", example)
-        self.assertNotIn('"Reviewed: ready to merge.\\n1: pass', example)
+        assert "$'Reviewed: ready to merge.\\n1: pass" in example
+        assert '"Reviewed: ready to merge.\\n1: pass' not in example

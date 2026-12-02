@@ -1,11 +1,13 @@
 import json
 import os
+import re
 import subprocess
 import tomllib
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from click.testing import CliRunner, Result
 
 from chitty.cli import _complete_context, _complete_task_id, cli
@@ -89,7 +91,7 @@ class CliTestCase(RepoTestCase):
 
     def run_cli(self, *args: str, exit_code: int = 0) -> Result:
         result = CliRunner().invoke(cli, list(args), catch_exceptions=False)
-        self.assertEqual(result.exit_code, exit_code, result.output)
+        assert result.exit_code == exit_code, result.output
         return result
 
     def json(self, *args: str):
@@ -114,15 +116,15 @@ class TestSetupVersion(CliTestCase):
                 replacement = "" if recorded is None else f'chitty_version = "{recorded}"\n'
                 config.write_text(original.replace(line, replacement))
                 result = self.run_cli("list")
-                self.assertIn(warning, result.stderr)
+                assert warning in result.stderr
         config.write_text(original)
-        self.assertNotIn("warning:", self.run_cli("list").stderr)
+        assert "warning:" not in self.run_cli("list").stderr
 
 
 class TestInit(CliTestCase):
     def test_warns_for_agent_command_without_prompt(self):
         result = self.run_cli("init")
-        self.assertIn("warning: agent_command has no {prompt}", result.stderr)
+        assert "warning: agent_command has no {prompt}" in result.stderr
         config = self.root / "chitty.toml"
         config.write_text(
             config.read_text().replace(
@@ -131,7 +133,7 @@ class TestInit(CliTestCase):
             )
         )
         result = self.run_cli("init")
-        self.assertNotIn("has no {prompt}", result.stderr)
+        assert "has no {prompt}" not in result.stderr
 
     def test_init_without_autocommit_does_not_commit(self):
         import subprocess
@@ -151,7 +153,7 @@ class TestInit(CliTestCase):
             ["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True
         ).stdout.strip()
         result = self.run_cli("init")
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         after = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True
         ).stdout.strip()
@@ -162,8 +164,8 @@ class TestInit(CliTestCase):
             capture_output=True,
             text=True,
         ).stdout
-        self.assertEqual(after, before)
-        self.assertNotEqual(status, "")
+        assert after == before
+        assert status != ""
 
     def test_stale_setup_allows_reads_but_blocks_writes_without_autocommit(self):
         config = self.root / "chitty.toml"
@@ -176,7 +178,7 @@ class TestInit(CliTestCase):
         self.run_cli("list")
         result = self.run_cli("add", "Blocked", "-d", "x", exit_code=1)
 
-        self.assertIn("run `chitty init`", result.stderr)
+        assert "run `chitty init`" in result.stderr
 
     def test_newer_unknown_config_key_keeps_json_reads_valid(self):
         config = self.root / "chitty.toml"
@@ -189,8 +191,8 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("list", "--json")
 
-        self.assertEqual(json.loads(result.stdout), [])
-        self.assertIn("new_setting", result.stderr)
+        assert json.loads(result.stdout) == []
+        assert "new_setting" in result.stderr
 
     def test_init_refuses_newer_config_without_changing_it(self):
         config = self.root / "chitty.toml"
@@ -202,8 +204,8 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("init", exit_code=1)
 
-        self.assertIn("needs Chitty 99.0.0 or later", result.stderr)
-        self.assertEqual(config.read_text(), original)
+        assert "needs Chitty 99.0.0 or later" in result.stderr
+        assert config.read_text() == original
 
     def test_newer_setup_blocks_writes(self):
         config = self.root / "chitty.toml"
@@ -215,7 +217,7 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("add", "Blocked", "-d", "x", exit_code=1)
 
-        self.assertIn("needs Chitty 99.0.0 or later", result.stderr)
+        assert "needs Chitty 99.0.0 or later" in result.stderr
 
     def test_init_writes_main_branch_for_new_non_main_repository(self):
         target = self.tmp / "fresh"
@@ -224,14 +226,14 @@ class TestInit(CliTestCase):
         with patch("chitty.store.git.current_branch", return_value="master"):
             self.run_cli("init")
         config = (target / "chitty.toml").read_text()
-        self.assertIn('main_branch = "master"', config)
-        self.assertEqual(config.count("main_branch"), 1)
+        assert 'main_branch = "master"' in config
+        assert config.count("main_branch") == 1
 
     def test_init_does_not_add_main_branch_to_existing_config(self):
         config = self.root / "chitty.toml"
         with patch("chitty.store.git.current_branch", return_value="master"):
             self.run_cli("init")
-        self.assertNotIn("main_branch", config.read_text())
+        assert "main_branch" not in config.read_text()
 
     def test_init_does_not_write_main_branch_on_main_or_detached_head(self):
         for name, branch in (("main", "main"), ("detached", None)):
@@ -241,7 +243,7 @@ class TestInit(CliTestCase):
                 os.chdir(target)
                 with patch("chitty.store.git.current_branch", return_value=branch):
                     self.run_cli("init")
-                self.assertNotIn("main_branch", (target / "chitty.toml").read_text())
+                assert "main_branch" not in (target / "chitty.toml").read_text()
 
     def test_init_does_not_write_main_branch_outside_git(self):
         target = self.tmp / "outside-git"
@@ -250,7 +252,7 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertNotIn("main_branch", (target / "chitty.toml").read_text())
+        assert "main_branch" not in (target / "chitty.toml").read_text()
 
     def test_init(self):
         target = self.tmp / "fresh"
@@ -259,66 +261,62 @@ class TestInit(CliTestCase):
         os.chdir(target)
         self.run_cli("init")
         config = (target / "chitty.toml").read_text()
-        self.assertIn('prefix = "TASK"', config)
-        self.assertIn('# autoformat = "taidy format" # run on every written task file', config)
-        self.assertIn(
-            '# setup = "make install" # run in every ticket worktree before the agent starts',
-            config,
+        assert 'prefix = "TASK"' in config
+        assert '# autoformat = "taidy format" # run on every written task file' in config
+        assert (
+            '# setup = "make install" # run in every ticket worktree before the agent starts'
+            in config
         )
-        self.assertIn(
-            '# check = "make check" # validate the ticket worktree before the agent starts',
-            config,
+        assert (
+            '# check = "make check" # validate the ticket worktree before the agent starts'
+            in config
         )
-        self.assertIn('# agent_command = "pi -p {prompt}"', config)
-        self.assertIn(
-            'archive = "move" # or "delete"; retain completed files or delete them', config
-        )
-        self.assertNotIn("  #", config)
-        self.assertIn(f'chitty_version = "{CHITTY_VERSION}"', config)
-        self.assertNotIn("main_branch", config)
-        self.assertIn("review = true", config)
-        self.assertTrue((target / "chitty" / "tasks").is_dir())
+        assert '# agent_command = "pi -p {prompt}"' in config
+        assert 'archive = "move" # or "delete"; retain completed files or delete them' in config
+        assert "  #" not in config
+        assert f'chitty_version = "{CHITTY_VERSION}"' in config
+        assert "main_branch" not in config
+        assert "review = true" in config
+        assert (target / "chitty" / "tasks").is_dir()
         agents = (target / "AGENTS.md").read_text()
-        self.assertTrue(
-            agents.startswith(
-                "# Agents\n\nBe nice.\n\n<!-- chitty:begin - managed by `chitty init`; "
-                "edits here are replaced -->\n\n## Chitty\n"
-            )
+        assert agents.startswith(
+            "# Agents\n\nBe nice.\n\n<!-- chitty:begin - managed by `chitty init`; "
+            "edits here are replaced -->\n\n## Chitty\n"
         )
         if resolve_workflow(None, CHITTY_VERSION) == "runner":
-            self.assertIn("chitty guide work", agents)
-            self.assertIn("chitty guide review", agents)
-            self.assertIn("chitty guide plan", agents)
+            assert "chitty guide work" in agents
+            assert "chitty guide review" in agents
+            assert "chitty guide plan" in agents
         else:
-            self.assertNotIn("chitty guide work", agents)
-            self.assertNotIn("chitty guide review", agents)
-            self.assertNotIn("chitty guide plan", agents)
-        self.assertIn("Run `chitty --help` for the command reference.", agents)
+            assert "chitty guide work" not in agents
+            assert "chitty guide review" not in agents
+            assert "chitty guide plan" not in agents
+        assert "Run `chitty --help` for the command reference." in agents
         result = self.run_cli("init")
-        self.assertEqual(result.stdout, "already up to date\n")
+        assert result.stdout == "already up to date\n"
         (target / "chitty.toml").unlink()
         self.run_cli("init")
         refreshed_agents = (target / "AGENTS.md").read_text()
-        self.assertEqual(refreshed_agents, agents)
-        self.assertEqual(self.json("add", "First", "-d", "x")["id"], "TASK-1")
+        assert refreshed_agents == agents
+        assert self.json("add", "First", "-d", "x")["id"] == "TASK-1"
 
     def test_init_marks_and_migrates_the_managed_guide(self):
         agents = self.root / "AGENTS.md"
         self.run_cli("init")
         marked = agents.read_text()
-        self.assertIn(
-            "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->\n\n",
-            marked,
+        assert (
+            "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->\n\n"
+            in marked
         )
-        self.assertIn("\n\n<!-- chitty:end -->\n", marked)
-        self.assertNotIn("chitty:begin", managed_guide("runner"))
+        assert "\n\n<!-- chitty:end -->\n" in marked
+        assert "chitty:begin" not in managed_guide("runner")
 
         agents.write_text("# Before\n\n" + LEGACY_MANAGED_GUIDE + "\n## After\n\nKeep this.\n")
         result = self.run_cli("init")
         migrated = agents.read_text()
-        self.assertIn("migrated Chitty guide markers", result.stderr)
-        self.assertIn("\n<!-- chitty:end -->\n\n## After\n", migrated)
-        self.assertIn("Keep this.\n", migrated)
+        assert "migrated Chitty guide markers" in result.stderr
+        assert "\n<!-- chitty:end -->\n\n## After\n" in migrated
+        assert "Keep this.\n" in migrated
 
     def test_init_replaces_only_a_marked_guide(self):
         agents = self.root / "AGENTS.md"
@@ -329,13 +327,13 @@ class TestInit(CliTestCase):
         with patch("chitty.store.managed_guide", return_value=marked_guide):
             self.run_cli("init")
             updated = agents.read_text()
-            self.assertTrue(updated.startswith("Before\n\n"))
-            self.assertTrue(updated.endswith("After\n\nUnheaded text\n"))
-            self.assertEqual(updated.count("chitty:begin"), 1)
-            self.assertEqual(updated.count("chitty:end"), 1)
-            self.assertIn("A backslash: \\ path", updated)
-            self.assertEqual(self.run_cli("init").stdout, "already up to date\n")
-            self.assertEqual(agents.read_text(), updated)
+            assert updated.startswith("Before\n\n")
+            assert updated.endswith("After\n\nUnheaded text\n")
+            assert updated.count("chitty:begin") == 1
+            assert updated.count("chitty:end") == 1
+            assert "A backslash: \\ path" in updated
+            assert self.run_cli("init").stdout == "already up to date\n"
+            assert agents.read_text() == updated
 
         prettier = Path(__file__).resolve().parent.parent / "node_modules" / ".bin" / "prettier"
         if not prettier.exists():
@@ -345,7 +343,7 @@ class TestInit(CliTestCase):
             check=True,
             capture_output=True,
         )
-        self.assertEqual(agents.read_text(), updated)
+        assert agents.read_text() == updated
 
     def test_init_rejects_damaged_guide_markers(self):
         agents = self.root / "AGENTS.md"
@@ -365,8 +363,8 @@ class TestInit(CliTestCase):
         ):
             agents.write_text(content)
             result = self.run_cli("init", exit_code=1)
-            self.assertIn("AGENTS.md", result.stderr)
-            self.assertEqual(agents.read_text(), content)
+            assert "AGENTS.md" in result.stderr
+            assert agents.read_text() == content
 
     def test_stale_writes_warn_and_skip_damaged_guide_upgrade(self):
         agents = self.root / "AGENTS.md"
@@ -381,11 +379,9 @@ class TestInit(CliTestCase):
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         result = self.run_cli("add", "Allowed", "-d", "x")
-        self.assertIn("skipping repository setup upgrade", result.stderr)
-        self.assertIn(
-            "Allowed", (self.root / "chitty" / "tasks" / "TASK-1--allowed.md").read_text()
-        )
-        self.assertIn('chitty_version = "0.0.0"', config.read_text())
+        assert "skipping repository setup upgrade" in result.stderr
+        assert "Allowed" in (self.root / "chitty" / "tasks" / "TASK-1--allowed.md").read_text()
+        assert 'chitty_version = "0.0.0"' in config.read_text()
 
     def test_init_adds_missing_runner_settings(self):
         config = self.root / "chitty.toml"
@@ -397,13 +393,13 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
         settings = tomllib.loads(config.read_text())
-        self.assertNotIn("review", settings["contexts"]["human"])
-        self.assertIn('# setup = "make install"', config.read_text())
-        self.assertIn('# check = "make check"', config.read_text())
-        self.assertIn('# agent_command = "pi -p {prompt}"', config.read_text())
-        self.assertIsNone(settings.get("setup"))
-        self.assertIsNone(settings.get("agent_command"))
-        self.assertEqual(self.run_cli("init").stdout, "already up to date\n")
+        assert "review" not in settings["contexts"]["human"]
+        assert '# setup = "make install"' in config.read_text()
+        assert '# check = "make check"' in config.read_text()
+        assert '# agent_command = "pi -p {prompt}"' in config.read_text()
+        assert settings.get("setup") is None
+        assert settings.get("agent_command") is None
+        assert self.run_cli("init").stdout == "already up to date\n"
 
     def test_init_refuses_a_linked_worktree_without_changes(self):
         config = self.root / "chitty.toml"
@@ -436,9 +432,9 @@ class TestInit(CliTestCase):
         finally:
             os.chdir(previous)
 
-        self.assertIn(str(self.root), result.stderr)
-        self.assertEqual(config.read_bytes(), original_config)
-        self.assertEqual(agents.read_bytes(), original_agents)
+        assert str(self.root) in result.stderr
+        assert config.read_bytes() == original_config
+        assert agents.read_bytes() == original_agents
 
     def test_init_adds_worktrees_to_gitignore(self):
         target = self.tmp / "worktrees"
@@ -448,9 +444,9 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertEqual((target / ".gitignore").read_text(), ".env\n.worktrees/\n")
+        assert (target / ".gitignore").read_text() == ".env\n.worktrees/\n"
         self.run_cli("init")
-        self.assertEqual((target / ".gitignore").read_text(), ".env\n.worktrees/\n")
+        assert (target / ".gitignore").read_text() == ".env\n.worktrees/\n"
 
     def test_init_autocommit_commits_only_setup_files_and_is_idempotent(self):
         target = self.tmp / "autocommit"
@@ -462,7 +458,7 @@ class TestInit(CliTestCase):
         self.run_cli("init", "--autocommit")
 
         config = tomllib.loads((target / "chitty.toml").read_text())
-        self.assertTrue(config["autocommit"])
+        assert config["autocommit"]
         committed = subprocess.run(
             ["git", "show", "--name-only", "--format=", "HEAD"],
             cwd=target,
@@ -470,20 +466,20 @@ class TestInit(CliTestCase):
             check=True,
             text=True,
         ).stdout.splitlines()
-        self.assertEqual(committed, [".gitignore", "AGENTS.md", "CLAUDE.md", "chitty.toml"])
-        self.assertEqual(
+        assert committed == [".gitignore", "AGENTS.md", "CLAUDE.md", "chitty.toml"]
+        assert (
             subprocess.run(
                 ["git", "log", "-1", "--format=%B"],
                 cwd=target,
                 capture_output=True,
                 check=True,
                 text=True,
-            ).stdout.strip(),
-            "chitty: initialize and enable autocommit",
+            ).stdout.strip()
+            == "chitty: initialize and enable autocommit"
         )
-        self.assertTrue((target / "CLAUDE.md").is_symlink())
-        self.assertEqual((target / "CLAUDE.md").readlink(), Path("AGENTS.md"))
-        self.assertEqual(self.git_status(target), "")
+        assert (target / "CLAUDE.md").is_symlink()
+        assert (target / "CLAUDE.md").readlink() == Path("AGENTS.md")
+        assert self.git_status(target) == ""
 
         commits = subprocess.run(
             ["git", "rev-list", "--count", "HEAD"],
@@ -492,16 +488,16 @@ class TestInit(CliTestCase):
             check=True,
             text=True,
         ).stdout
-        self.assertEqual(self.run_cli("init", "--autocommit").stdout, "already up to date\n")
-        self.assertEqual(
+        assert self.run_cli("init", "--autocommit").stdout == "already up to date\n"
+        assert (
             subprocess.run(
                 ["git", "rev-list", "--count", "HEAD"],
                 cwd=target,
                 capture_output=True,
                 check=True,
                 text=True,
-            ).stdout,
-            commits,
+            ).stdout
+            == commits
         )
 
     def test_init_autocommit_stages_ignored_claude_without_other_ignored_files(self):
@@ -527,18 +523,18 @@ class TestInit(CliTestCase):
             check=True,
             text=True,
         ).stdout.splitlines()
-        self.assertIn("CLAUDE.md", committed)
-        self.assertNotIn("ignored.txt", committed)
-        self.assertTrue((target / "ignored.txt").exists())
-        self.assertNotIn(
-            "ignored.txt",
-            subprocess.run(
+        assert "CLAUDE.md" in committed
+        assert "ignored.txt" not in committed
+        assert (target / "ignored.txt").exists()
+        assert (
+            "ignored.txt"
+            not in subprocess.run(
                 ["git", "status", "--short"],
                 cwd=target,
                 capture_output=True,
                 check=True,
                 text=True,
-            ).stdout,
+            ).stdout
         )
 
     def test_init_autocommit_refuses_a_dirty_working_tree(self):
@@ -553,9 +549,9 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("init", "--autocommit", exit_code=1)
 
-        self.assertIn("working tree is dirty", result.stderr)
-        self.assertEqual(config.read_text(), original)
-        self.assertFalse((self.root / "AGENTS.md").exists())
+        assert "working tree is dirty" in result.stderr
+        assert config.read_text() == original
+        assert not (self.root / "AGENTS.md").exists()
 
     def test_init_autocommit_enables_a_commented_setting(self):
         self.git("init", "--quiet")
@@ -570,7 +566,7 @@ class TestInit(CliTestCase):
 
         self.run_cli("init", "--autocommit")
 
-        self.assertIn("autocommit = true # off", config.read_text())
+        assert "autocommit = true # off" in config.read_text()
 
     def test_init_autocommit_failure_is_loud(self):
         self.git("init", "--quiet")
@@ -586,11 +582,11 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("init", "--autocommit", exit_code=1)
 
-        self.assertIn("autocommit failed", result.stderr)
-        self.assertIn("nope", result.stderr)
-        self.assertEqual(config.read_text(), original)
-        self.assertFalse((self.root / "AGENTS.md").exists())
-        self.assertFalse((self.root / "CLAUDE.md").exists())
+        assert "autocommit failed" in result.stderr
+        assert "nope" in result.stderr
+        assert config.read_text() == original
+        assert not (self.root / "AGENTS.md").exists()
+        assert not (self.root / "CLAUDE.md").exists()
 
     def git(self, *args: str) -> str:
         return subprocess.run(
@@ -624,11 +620,11 @@ class TestInit(CliTestCase):
         self.run_cli("init")
 
         agents = agents_path.read_text()
-        self.assertTrue(agents.startswith("<!-- chitty:begin"))
-        self.assertTrue(agents.endswith("<!-- chitty:end -->\n"))
-        self.assertIn("chitty guide work", agents)
-        self.assertIn(f'chitty_version = "{CHITTY_VERSION}"', config.read_text())
-        self.assertIn("Put paths, commands, IDs, and code in backticks", agents)
+        assert agents.startswith("<!-- chitty:begin")
+        assert agents.endswith("<!-- chitty:end -->\n")
+        assert "chitty guide work" in agents
+        assert f'chitty_version = "{CHITTY_VERSION}"' in config.read_text()
+        assert "Put paths, commands, IDs, and code in backticks" in agents
 
     def test_init_leaves_unrelated_pyproject_untouched(self):
         target = self.tmp / "python-project"
@@ -640,8 +636,8 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertEqual(pyproject.read_text(), original)
-        self.assertTrue((target / "chitty.toml").exists())
+        assert pyproject.read_text() == original
+        assert (target / "chitty.toml").exists()
 
     def test_init_adds_missing_pyproject_settings_from_parsed_config(self):
         (self.root / "chitty.toml").unlink()
@@ -654,10 +650,10 @@ class TestInit(CliTestCase):
         self.run_cli("init")
 
         settings = tomllib.loads(config.read_text())["tool"]["chitty"]
-        self.assertEqual(settings["project"], self.root.name)
-        self.assertEqual(settings["archive"], "move")
-        self.assertNotIn("review", settings)
-        self.assertNotIn("  #", config.read_text())
+        assert settings["project"] == self.root.name
+        assert settings["archive"] == "move"
+        assert "review" not in settings
+        assert "  #" not in config.read_text()
 
     def test_init_inserts_pyproject_settings_before_later_tables(self):
         (self.root / "chitty.toml").unlink()
@@ -669,10 +665,8 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertEqual(
-            tomllib.loads(config.read_text())["tool"]["chitty"]["project"], self.root.name
-        )
-        self.assertTrue((self.root / "chitty/tasks").is_dir())
+        assert tomllib.loads(config.read_text())["tool"]["chitty"]["project"] == self.root.name
+        assert (self.root / "chitty/tasks").is_dir()
 
     def test_init_derives_a_valid_project_name(self):
         target = self.tmp / "My Project._"
@@ -681,9 +675,7 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertEqual(
-            tomllib.loads((target / "chitty.toml").read_text())["project"], "my-project"
-        )
+        assert tomllib.loads((target / "chitty.toml").read_text())["project"] == "my-project"
 
     def test_init_rejects_an_empty_derived_project_name(self):
         target = self.tmp / "..."
@@ -692,18 +684,18 @@ class TestInit(CliTestCase):
 
         result = self.run_cli("init", exit_code=1)
 
-        self.assertIn('project = "name"', result.stderr)
-        self.assertFalse((target / "chitty.toml").exists())
+        assert 'project = "name"' in result.stderr
+        assert not (target / "chitty.toml").exists()
 
     def test_init_escapes_added_project_settings(self):
         config = _add_missing_settings("", {}, False, 'name"with\\escape', workflow="runner")
 
-        self.assertEqual(tomllib.loads(config)["project"], 'name"with\\escape')
+        assert tomllib.loads(config)["project"] == 'name"with\\escape'
 
     def test_init_rejects_removed_prefix_option(self):
         result = self.run_cli("init", "--prefix", "HUMAN", exit_code=2)
 
-        self.assertIn("No such option '--prefix'", result.stderr)
+        assert "No such option '--prefix'" in result.stderr
 
     def test_init_preserves_custom_context_prefixes(self):
         config = self.root / "chitty.toml"
@@ -715,9 +707,9 @@ class TestInit(CliTestCase):
 
         self.run_cli("init")
 
-        self.assertIn('prefix = "CIRCUIT"', config.read_text())
-        self.assertEqual(self.json("add", "Default", "-d", "x")["id"], "CIRCUIT-1")
-        self.assertEqual(self.json("add", "Human", "-c", "human", "-d", "x")["id"], "HUMAN-1")
+        assert 'prefix = "CIRCUIT"' in config.read_text()
+        assert self.json("add", "Default", "-d", "x")["id"] == "CIRCUIT-1"
+        assert self.json("add", "Human", "-c", "human", "-d", "x")["id"] == "HUMAN-1"
 
 
 class TestImport(CliTestCase):
@@ -748,7 +740,7 @@ class TestImport(CliTestCase):
 
         self.commit()
         self.run_cli("import", "backlog-md")
-        self.assertEqual(self.json("show", "TASK-1")["labels"], ["epic:TASK-7"])
+        assert self.json("show", "TASK-1")["labels"] == ["epic:TASK-7"]
 
     def test_import_keeps_source_creation_and_records_the_importing_actor(self):
         legacy = self.root / "backlog/tasks"
@@ -761,9 +753,9 @@ class TestImport(CliTestCase):
 
         self.run_cli("import", "backlog-md", "--keep-source")
 
-        self.assertRegex(
-            self.json("show", "1")["history"],
+        assert re.search(
             r"^- 2026-10-20 → todo\n- [0-9-]{10}T[0-9:]{8}Z test-agent: imported task$",
+            self.json("show", "1")["history"],
         )
 
     def test_import_archives_completed_tasks_when_archive_policy_is_move(self):
@@ -778,9 +770,9 @@ class TestImport(CliTestCase):
         self.run_cli("import", "backlog-md", "--keep-source")
 
         archived = self.root / "chitty/tasks/archive/TASK-1--completed.md"
-        self.assertTrue(archived.exists())
-        self.assertIn("done → archived", archived.read_text())
-        self.assertEqual(list((self.root / "chitty/tasks").glob("*.md")), [])
+        assert archived.exists()
+        assert "done → archived" in archived.read_text()
+        assert list((self.root / "chitty/tasks").glob("*.md")) == []
 
     def test_import_omits_archived_tasks_when_archive_policy_is_delete(self):
         (self.root / "chitty.toml").write_text(
@@ -798,7 +790,7 @@ class TestImport(CliTestCase):
 
         self.run_cli("import", "backlog-md", "--keep-source")
 
-        self.assertEqual(list((self.root / "chitty/tasks").glob("*.md")), [])
+        assert list((self.root / "chitty/tasks").glob("*.md")) == []
 
     def test_import_strips_references_to_deleted_archived_tasks(self):
         (self.root / "chitty.toml").write_text(
@@ -823,7 +815,7 @@ class TestImport(CliTestCase):
 
         self.run_cli("import", "backlog-md", "--keep-source")
 
-        self.assertEqual(self.json("show", "2")["depends_on"], [])
+        assert self.json("show", "2")["depends_on"] == []
 
     def test_import_custom_dependencies_abort_or_are_removed_with_deleted_tasks(self):
         tasks = self.root / "backlog/tasks"
@@ -835,12 +827,12 @@ class TestImport(CliTestCase):
             "---\n## Description\nLegacy.\n"
         )
         self.commit()
-        with self.assertRaises(ValueError) as error:
+        with pytest.raises(ValueError) as error:
             self.run_cli("import", "backlog-md")
-        self.assertIn("reference to unknown ID TASK-missing.1", str(error.exception))
-        self.assertIn("reference to unknown ID TASK-999", str(error.exception))
-        self.assertTrue(source.exists())
-        self.assertEqual(list((self.root / "chitty/tasks").glob("*.md")), [])
+        assert "reference to unknown ID TASK-missing.1" in str(error.value)
+        assert "reference to unknown ID TASK-999" in str(error.value)
+        assert source.exists()
+        assert list((self.root / "chitty/tasks").glob("*.md")) == []
 
         source.write_text(source.read_text().replace("TASK-missing.1, TASK-999", "TASK-high.1"))
         completed = self.root / "backlog/completed"
@@ -855,7 +847,7 @@ class TestImport(CliTestCase):
         )
         self.commit()
         self.run_cli("import", "backlog-md", "--keep-source")
-        self.assertEqual(self.json("show", "2")["depends_on"], [])
+        assert self.json("show", "2")["depends_on"] == []
 
     def test_import_removes_a_marker_delimited_backlog_block_after_init(self):
         legacy = self.root / "backlog/tasks"
@@ -876,9 +868,9 @@ class TestImport(CliTestCase):
         self.run_cli("import", "backlog-md", "--keep-source")
 
         updated = agents.read_text()
-        self.assertNotIn("BACKLOG.MD", updated)
-        self.assertNotIn("Backlog.md Workflow", updated)
-        self.assertEqual(updated.count("## Chitty"), 1)
+        assert "BACKLOG.MD" not in updated
+        assert "Backlog.md Workflow" not in updated
+        assert updated.count("## Chitty") == 1
 
     def write_legacy_task(self) -> Path:
         legacy = self.root / "backlog/tasks"
@@ -895,10 +887,10 @@ class TestImport(CliTestCase):
 
         result = self.run_cli("import", "backlog-md", exit_code=1)
 
-        self.assertIn("working tree is dirty", result.stderr)
-        self.assertIn("backlog/", result.stderr)
-        self.assertTrue(source.exists())
-        self.assertFalse((self.root / "chitty").exists())
+        assert "working tree is dirty" in result.stderr
+        assert "backlog/" in result.stderr
+        assert source.exists()
+        assert not (self.root / "chitty").exists()
 
     def test_import_refuses_modified_files_outside_the_backlog(self):
         source = self.write_legacy_task()
@@ -907,10 +899,10 @@ class TestImport(CliTestCase):
 
         result = self.run_cli("import", "backlog-md", exit_code=1)
 
-        self.assertIn("working tree is dirty", result.stderr)
-        self.assertIn("chitty.toml", result.stderr)
-        self.assertTrue(source.exists())
-        self.assertFalse((self.root / "chitty").exists())
+        assert "working tree is dirty" in result.stderr
+        assert "chitty.toml" in result.stderr
+        assert source.exists()
+        assert not (self.root / "chitty").exists()
 
     def test_import_refuses_outside_a_git_repository(self):
         self.write_legacy_task()
@@ -918,9 +910,9 @@ class TestImport(CliTestCase):
 
         result = self.run_cli("import", "backlog-md", exit_code=1)
 
-        self.assertIn("cannot confirm a clean Git working tree", result.stderr)
-        self.assertIn("not a git repository", result.stderr)
-        self.assertFalse((self.root / "chitty").exists())
+        assert "cannot confirm a clean Git working tree" in result.stderr
+        assert "not a git repository" in result.stderr
+        assert not (self.root / "chitty").exists()
 
     def test_import_removes_tracked_tasks_but_not_other_files(self):
         source = self.write_legacy_task()
@@ -930,8 +922,8 @@ class TestImport(CliTestCase):
 
         self.run_cli("import", "backlog-md")
 
-        self.assertFalse(source.exists())
-        self.assertTrue(note.exists())
+        assert not source.exists()
+        assert note.exists()
 
     def test_import_removes_config_and_summarizes_declared_statuses(self):
         legacy = self.root / "backlog"
@@ -949,12 +941,12 @@ class TestImport(CliTestCase):
 
         result = self.run_cli("import", "backlog-md")
 
-        self.assertIn("1 tasks: Backburner -> backlog", result.stdout)
-        self.assertNotIn("unknown status", result.stdout)
-        self.assertFalse(config.exists())
-        self.assertTrue(docs.exists())
+        assert "1 tasks: Backburner -> backlog" in result.stdout
+        assert "unknown status" not in result.stdout
+        assert not config.exists()
+        assert docs.exists()
         task = self.json("show", "1")
-        self.assertEqual(task["status"], "backlog")
+        assert task["status"] == "backlog"
 
     def test_import_backlog_md_converts_tasks_and_replaces_agent_block(self):
         legacy = self.root / "backlog/tasks"
@@ -969,12 +961,12 @@ class TestImport(CliTestCase):
 
         result = self.run_cli("import", "backlog-md", "--keep-source")
 
-        self.assertIn("left non-task directory", result.stdout)
-        self.assertEqual(self.json("show", "1")["title"], "Legacy")
-        self.assertIn("## Chitty", (self.root / "AGENTS.md").read_text())
-        self.assertTrue((self.root / "backlog").exists())
+        assert "left non-task directory" in result.stdout
+        assert self.json("show", "1")["title"] == "Legacy"
+        assert "## Chitty" in (self.root / "AGENTS.md").read_text()
+        assert (self.root / "backlog").exists()
         refusal = self.run_cli("import", "backlog-md", exit_code=1)
-        self.assertIn("already contains tasks", refusal.stderr)
+        assert "already contains tasks" in refusal.stderr
 
 
 class TestInbox(CliTestCase):
@@ -982,8 +974,8 @@ class TestInbox(CliTestCase):
         self.run_cli("init")
         sent = self.run_cli("suggest", self.root.name, "Waiting").stdout.strip()
         ident, path = sent.split("  ")
-        self.assertEqual(self.json("inbox")[0]["id"], ident)
-        self.assertIn(ident, self.run_cli("inbox").stdout)
+        assert self.json("inbox")[0]["id"] == ident
+        assert ident in self.run_cli("inbox").stdout
         for args in [
             ("title",),
             ("-d", ""),
@@ -996,7 +988,7 @@ class TestInbox(CliTestCase):
             with patch("chitty.cli._stdin_text", side_effect=AssertionError("read stdin")):
                 self.run_cli("suggest", self.root.name, "--withdraw", ident, *args, exit_code=2)
         result = self.run_cli("suggest", self.root.name, "--withdraw", ident)
-        self.assertEqual(result.stdout.strip(), f"withdrew {ident} {path}")
+        assert result.stdout.strip() == f"withdrew {ident} {path}"
         self.run_cli("suggest", self.root.name, "--withdraw", ident, exit_code=1)
 
     def test_unimportable_suggestions_are_rejected_without_poisoning_pull(self):
@@ -1010,12 +1002,12 @@ class TestInbox(CliTestCase):
         for title, description in invalid:
             with self.subTest(title=title, description=description):
                 self.run_cli("suggest", self.root.name, title, "-d", description, exit_code=1)
-                self.assertEqual(list(inbox.glob("suggestion-*.md")), [])
+                assert list(inbox.glob("suggestion-*.md")) == []
 
         self.run_cli("suggest", self.root.name, "Importable", "-d", "description")
         pulled = self.run_cli("inbox", "--pull")
-        self.assertIn("pulled TASK-1", pulled.stdout)
-        self.assertEqual(list(inbox.glob("suggestion-*.md")), [])
+        assert "pulled TASK-1" in pulled.stdout
+        assert list(inbox.glob("suggestion-*.md")) == []
 
     def test_inbox_lists_and_pulls_suggestions(self):
         self.run_cli("init")
@@ -1023,16 +1015,16 @@ class TestInbox(CliTestCase):
 
         listed = self.run_cli("inbox")
 
-        self.assertIn(f"{self.root.name}  {date.today().isoformat()}  Waiting", listed.stdout)
-        self.assertIn("chitty inbox --pull", listed.stderr)
-        self.assertEqual(self.json("inbox")[0]["title"], "Waiting")
+        assert f"{self.root.name}  {date.today().isoformat()}  Waiting" in listed.stdout
+        assert "chitty inbox --pull" in listed.stderr
+        assert self.json("inbox")[0]["title"] == "Waiting"
         os.environ["CHITTY_ACTOR"] = "test-agent"
         pulled = self.run_cli("inbox", "--pull")
-        self.assertIn("actor test-agent", pulled.stdout)
-        self.assertIn("pulled TASK-1", pulled.stdout)
+        assert "actor test-agent" in pulled.stdout
+        assert "pulled TASK-1" in pulled.stdout
         empty = self.run_cli("inbox")
-        self.assertEqual(empty.stdout, "")
-        self.assertIn("no suggestions waiting", empty.stderr)
+        assert empty.stdout == ""
+        assert "no suggestions waiting" in empty.stderr
 
     def test_inbox_pull_with_ids(self):
         self.run_cli("init")
@@ -1040,14 +1032,13 @@ class TestInbox(CliTestCase):
         self.run_cli("suggest", self.root.name, "Second")
         items = {item["title"]: item["id"] for item in self.json("inbox")}
         result = self.run_cli("inbox", "--pull", "--id", items["First"])
-        self.assertEqual(
-            [line for line in result.stdout.splitlines() if line.startswith("pulled ")],
-            ["pulled TASK-1"],
-        )
-        self.assertEqual([item["title"] for item in self.json("inbox")], ["Second"])
+        assert [line for line in result.stdout.splitlines() if line.startswith("pulled ")] == [
+            "pulled TASK-1"
+        ]
+        assert [item["title"] for item in self.json("inbox")] == ["Second"]
         self.run_cli("inbox", "--id", items["Second"], exit_code=2)
         self.run_cli("inbox", "--pull")
-        self.assertEqual(self.json("inbox"), [])
+        assert self.json("inbox") == []
 
     def test_inbox_without_a_project_name_is_actionable(self):
         self.run_cli("init")
@@ -1056,7 +1047,7 @@ class TestInbox(CliTestCase):
 
         result = self.run_cli("inbox", exit_code=1)
 
-        self.assertIn("this repository has no project name", result.stderr)
+        assert "this repository has no project name" in result.stderr
 
     def test_pull_only_explains_the_migration(self):
         self.run_cli("init")
@@ -1064,9 +1055,9 @@ class TestInbox(CliTestCase):
 
         result = self.run_cli("pull", exit_code=2)
 
-        self.assertIn("chitty inbox --pull", result.stderr)
-        self.assertIn("chitty init", result.stderr)
-        self.assertEqual(self.json("inbox")[0]["title"], "Waiting")
+        assert "chitty inbox --pull" in result.stderr
+        assert "chitty init" in result.stderr
+        assert self.json("inbox")[0]["title"] == "Waiting"
 
 
 class TestAddShowList(CliTestCase):
@@ -1091,24 +1082,22 @@ class TestAddShowList(CliTestCase):
             "HUMAN-1",
         )
         path = self.root / "chitty/tasks/TASK-1--add-search.md"
-        self.assertEqual(result.stdout, f"added TASK-1 {path}\n")
-        self.assertIn('owner: "no"\n', path.read_text())
+        assert result.stdout == f"added TASK-1 {path}\n"
+        assert 'owner: "no"\n' in path.read_text()
         shown = self.run_cli("show", "1").stdout
-        self.assertIn("TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli\n", shown)
-        self.assertIn("depends_on: HUMAN-1\n", shown)
-        self.assertIn(f"created: {date.today().isoformat()}\n", shown)
-        self.assertIn(
-            "## Acceptance Criteria\n\n1. [ ] Matches title\n2. [ ] Case-insensitive", shown
-        )
+        assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli\n" in shown
+        assert "depends_on: HUMAN-1\n" in shown
+        assert f"created: {date.today().isoformat()}\n" in shown
+        assert "## Acceptance Criteria\n\n1. [ ] Matches title\n2. [ ] Case-insensitive" in shown
         data = self.json("show", "TASK-1")
-        self.assertEqual(data["owner"], "no")
-        self.assertEqual(data["acceptance_criteria"][1]["index"], 2)
-        self.assertRegex(
-            data["history"],
+        assert data["owner"] == "no"
+        assert data["acceptance_criteria"][1]["index"] == 2
+        assert re.search(
             rf"^- {date.today().isoformat()}T\d{{2}}:\d{{2}}:\d{{2}}Z test-agent → todo$",
+            data["history"],
         )
-        self.assertIn("## History\n\n", shown)
-        self.assertEqual(self.run_cli("path", "1").stdout, f"{path}\n")
+        assert "## History\n\n" in shown
+        assert self.run_cli("path", "1").stdout == f"{path}\n"
 
     def test_add_note_file_reads_backticks_from_stdin(self):
         result = CliRunner().invoke(
@@ -1117,25 +1106,25 @@ class TestAddShowList(CliTestCase):
             input="Keep `chitty list --all` unchanged.\n",
             catch_exceptions=False,
         )
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            json.loads(result.stdout)["notes"].split("\n\n", 1)[1],
-            "Keep `chitty list --all` unchanged.",
+        assert result.exit_code == 0, result.output
+        assert (
+            json.loads(result.stdout)["notes"].split("\n\n", 1)[1]
+            == "Keep `chitty list --all` unchanged."
         )
 
     def test_add_backlog_uses_a_default_description(self):
         self.run_cli("add", "Explore sync", "-s", "backlog")
 
         task = self.json("show", "1")
-        self.assertEqual(task["status"], "backlog")
-        self.assertEqual(task["description"], "This ticket needs refining.")
+        assert task["status"] == "backlog"
+        assert task["description"] == "This ticket needs refining."
         self.run_cli("add", "Needs detail", "-s", "todo", exit_code=2)
 
     def test_add_errors(self):
         result = self.run_cli("add", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
-        self.assertIn("no task HUMAN-4", result.stderr)
+        assert "no task HUMAN-4" in result.stderr
         result = self.run_cli("add", "X", "-d", "x", "-c", "nope", exit_code=1)
-        self.assertIn("no context 'nope'", result.stderr)
+        assert "no context 'nope'" in result.stderr
         self.run_cli("add", "X", exit_code=2)
 
     def test_dynamic_completion_lists_contexts_and_active_ids_first(self):
@@ -1143,20 +1132,16 @@ class TestAddShowList(CliTestCase):
         self.run_cli("add", "Human", "-c", "human", "-d", "x")
         self.run_cli("archive", "HUMAN-1")
 
-        self.assertEqual(
-            [item.value for item in _complete_context(None, None, "")], ["tasks", "human"]
-        )
-        self.assertEqual(
-            [item.value for item in _complete_task_id(None, None, "")], ["TASK-1", "HUMAN-1"]
-        )
+        assert [item.value for item in _complete_context(None, None, "")] == ["tasks", "human"]
+        assert [item.value for item in _complete_task_id(None, None, "")] == ["TASK-1", "HUMAN-1"]
 
     def test_dynamic_completion_outside_a_repo_is_silent(self):
         previous = os.getcwd()
         os.chdir(self.tmp)
         self.addCleanup(os.chdir, previous)
 
-        self.assertEqual(_complete_context(None, None, ""), [])
-        self.assertEqual(_complete_task_id(None, None, ""), [])
+        assert _complete_context(None, None, "") == []
+        assert _complete_task_id(None, None, "") == []
 
     def test_list_defaults_to_active_tasks_in_all_contexts(self):
         self.run_cli("add", "Backlog", "-s", "backlog")
@@ -1175,13 +1160,13 @@ class TestAddShowList(CliTestCase):
         self.run_cli("add", "Human doing", "-c", "human", "-d", "x")
         self.run_cli("edit", "HUMAN-2", "-s", "doing")
 
-        self.assertEqual([task["id"] for task in self.json("list")], ["HUMAN-1", "HUMAN-2"])
-        self.assertEqual([task["id"] for task in self.json("list", "-s", "backlog")], ["TASK-1"])
-        self.assertEqual([task["id"] for task in self.json("list", "-s", "done")], ["TASK-2"])
-        self.assertEqual(
-            [task["id"] for task in self.json("list", "-c", "human", "-c", "tasks")],
-            ["HUMAN-1", "HUMAN-2"],
-        )
+        assert [task["id"] for task in self.json("list")] == ["HUMAN-1", "HUMAN-2"]
+        assert [task["id"] for task in self.json("list", "-s", "backlog")] == ["TASK-1"]
+        assert [task["id"] for task in self.json("list", "-s", "done")] == ["TASK-2"]
+        assert [task["id"] for task in self.json("list", "-c", "human", "-c", "tasks")] == [
+            "HUMAN-1",
+            "HUMAN-2",
+        ]
 
     def test_list_orders_and_displays_priority(self):
         self.run_cli("add", "Unset", "-d", "x")
@@ -1193,23 +1178,16 @@ class TestAddShowList(CliTestCase):
 
         listed = self.run_cli("list")
 
-        self.assertEqual(
-            listed.stdout.splitlines(),
-            [
-                "TASK-3  📋 todo   ⏫  High",
-                "TASK-4  📋 todo   ➖  Medium",
-                "TASK-1  📋 todo       Unset",
-                "TASK-2  📋 todo   ⏬  Low",
-                "TASK-5  🔨 doing  ⏫  Doing high",
-            ],
-        )
+        assert listed.stdout.splitlines() == [
+            "TASK-3  📋 todo   ⏫  High",
+            "TASK-4  📋 todo   ➖  Medium",
+            "TASK-1  📋 todo       Unset",
+            "TASK-2  📋 todo   ⏬  Low",
+            "TASK-5  🔨 doing  ⏫  Doing high",
+        ]
         tasks = self.json("list")
-        self.assertEqual(
-            [task["id"] for task in tasks], ["TASK-3", "TASK-4", "TASK-1", "TASK-2", "TASK-5"]
-        )
-        self.assertEqual(
-            [task["priority"] for task in tasks], ["high", "medium", None, "low", "high"]
-        )
+        assert [task["id"] for task in tasks] == ["TASK-3", "TASK-4", "TASK-1", "TASK-2", "TASK-5"]
+        assert [task["priority"] for task in tasks] == ["high", "medium", None, "low", "high"]
 
     def test_list_puts_bug_tickets_first_within_each_status(self):
         self.run_cli("add", "High", "-d", "x", "-p", "high")
@@ -1220,10 +1198,14 @@ class TestAddShowList(CliTestCase):
         self.run_cli("add", "Near miss", "-d", "x", "-p", "high", "-l", "Bug", "-l", "bugs")
         self.run_cli("edit", "4", "-s", "doing")
         self.run_cli("edit", "5", "-s", "doing")
-        self.assertEqual(
-            [task["id"] for task in self.json("list")],
-            ["TASK-3", "TASK-2", "TASK-1", "TASK-6", "TASK-5", "TASK-4"],
-        )
+        assert [task["id"] for task in self.json("list")] == [
+            "TASK-3",
+            "TASK-2",
+            "TASK-1",
+            "TASK-6",
+            "TASK-5",
+            "TASK-4",
+        ]
 
     def test_list_shows_every_status_glyph(self):
         self.run_cli("add", "Backlog", "-s", "backlog")
@@ -1258,7 +1240,7 @@ class TestAddShowList(CliTestCase):
             ("👀", "revw "),
             ("✅", "done "),
         ):
-            self.assertIn(f"{glyph} {status}", listed)
+            assert f"{glyph} {status}" in listed
 
     def test_list_shortens_titles_to_the_configured_width(self):
         self.run_cli("add", "A title long enough to need cutting", "-d", "x", "-l", "cli")
@@ -1268,9 +1250,7 @@ class TestAddShowList(CliTestCase):
 
         lines = self.run_cli("list").stdout.splitlines()
 
-        self.assertEqual(
-            lines, ["TASK-1  📋 todo   A title long e…  [cli]", "TASK-2  📋 todo   Short"]
-        )
+        assert lines == ["TASK-1  📋 todo   A title long e…  [cli]", "TASK-2  📋 todo   Short"]
 
     def test_list_width_defaults_to_one_hundred_columns(self):
         title = "word " * 30
@@ -1278,8 +1258,8 @@ class TestAddShowList(CliTestCase):
 
         line = self.run_cli("list").stdout.splitlines()[0]
 
-        self.assertEqual(len(line) + 1, 100)  # the status glyph takes two columns
-        self.assertTrue(line.endswith("…"))
+        assert len(line) + 1 == 100  # the status glyph takes two columns
+        assert line.endswith("…")
 
     def test_list_shows_status_glyphs_and_skip_reasons(self):
         self.run_cli("add", "Backlog", "-s", "backlog")
@@ -1323,31 +1303,28 @@ class TestAddShowList(CliTestCase):
 
         listed = self.run_cli("list", "--all")
         lines = listed.stdout.splitlines()
-        self.assertEqual(
-            lines,
-            [
-                "TASK-1   💤 bklog      🚧  Backlog",
-                "TASK-8   📝 plnng  🔗      Planning",
-                "TASK-12  📝 plnng  💔      Planning broken",
-                "TASK-9   🔎 cold   🔗      Cold read",
-                "TASK-3   📋 todo   🔗      Waiting",
-                "TASK-4   📋 todo   💔      Broken",
-                "TASK-5   📋 todo   👤      Human",
-                "TASK-6   🔨 doing  🔗      Doing",
-                "TASK-10  🔨 doing  🔗      Doing waiting",
-                "TASK-11  🔨 doing  👤      Owned doing",
-                "TASK-7   👀 revw           Review",
-                "TASK-2   ✅ done           Done",
-            ],
-        )
-        self.assertIn("warning: TASK-4 depends on TASK-99", listed.stderr)
-        self.assertIn("warning: TASK-12 depends on TASK-99", listed.stderr)
+        assert lines == [
+            "TASK-1   💤 bklog      🚧  Backlog",
+            "TASK-8   📝 plnng  🔗      Planning",
+            "TASK-12  📝 plnng  💔      Planning broken",
+            "TASK-9   🔎 cold   🔗      Cold read",
+            "TASK-3   📋 todo   🔗      Waiting",
+            "TASK-4   📋 todo   💔      Broken",
+            "TASK-5   📋 todo   👤      Human",
+            "TASK-6   🔨 doing  🔗      Doing",
+            "TASK-10  🔨 doing  🔗      Doing waiting",
+            "TASK-11  🔨 doing  👤      Owned doing",
+            "TASK-7   👀 revw           Review",
+            "TASK-2   ✅ done           Done",
+        ]
+        assert "warning: TASK-4 depends on TASK-99" in listed.stderr
+        assert "warning: TASK-12 depends on TASK-99" in listed.stderr
         entries = {entry["id"]: entry for entry in self.json("list", "--all")}
-        self.assertEqual(entries["TASK-3"]["skipped"], "🔗 waits on TASK-1")
-        self.assertTrue(entries["TASK-4"]["skipped"].startswith("💔 TASK-4 depends on TASK-99"))
-        self.assertEqual(entries["TASK-11"]["skipped"], "👤 agent")
+        assert entries["TASK-3"]["skipped"] == "🔗 waits on TASK-1"
+        assert entries["TASK-4"]["skipped"].startswith("💔 TASK-4 depends on TASK-99")
+        assert entries["TASK-11"]["skipped"] == "👤 agent"
         for task_id in ("TASK-8", "TASK-9", "TASK-10", "TASK-12"):
-            self.assertIsNone(entries[task_id]["skipped"])
+            assert entries[task_id]["skipped"] is None
 
     def test_list_marks_nonhuman_owned_work_as_skipped(self):
         self.run_cli("add", "Agent todo", "-d", "x", "--owner", "agent")
@@ -1357,9 +1334,9 @@ class TestAddShowList(CliTestCase):
         self.run_cli("add", "Ready", "-d", "x")
 
         lines = self.run_cli("list").stdout.splitlines()
-        self.assertEqual(sum("👤  Agent" in line for line in lines), 3)
-        self.assertNotIn("agent", self.run_cli("list").stdout)
-        self.assertEqual(self.run_cli("next").stdout, "work TASK-4\n")
+        assert sum("👤  Agent" in line for line in lines) == 3
+        assert "agent" not in self.run_cli("list").stdout
+        assert self.run_cli("next").stdout == "work TASK-4\n"
 
     def test_list_preserves_context_and_numeric_order_for_priority_ties(self):
         for number in range(1, 11):
@@ -1367,10 +1344,8 @@ class TestAddShowList(CliTestCase):
         self.run_cli("add", "Human task", "-c", "human", "-d", "x")
 
         expected = [*(f"TASK-{number}" for number in range(1, 11)), "HUMAN-1"]
-        self.assertEqual(
-            [line.split()[0] for line in self.run_cli("list").stdout.splitlines()], expected
-        )
-        self.assertEqual([task["id"] for task in self.json("list")], expected)
+        assert [line.split()[0] for line in self.run_cli("list").stdout.splitlines()] == expected
+        assert [task["id"] for task in self.json("list")] == expected
 
     def test_list(self):
         self.run_cli("add", "Add search to the task list", "-d", "x", "-l", "search", "-l", "cli")
@@ -1380,9 +1355,9 @@ class TestAddShowList(CliTestCase):
         self.run_cli("edit", "1", "-s", "doing")
         self.run_cli("archive", "10")
         lines = self.run_cli("list").stdout.splitlines()
-        self.assertEqual(lines[0], "TASK-2  📋 todo   Fix login")
-        self.assertEqual(lines[1], "TASK-3  📋 todo   Task 3")
-        self.assertEqual(len(lines), 9)
+        assert lines[0] == "TASK-2  📋 todo   Fix login"
+        assert lines[1] == "TASK-3  📋 todo   Task 3"
+        assert len(lines) == 9
         self.run_cli("edit", "2", "-s", "review")
         self.run_cli(
             "edit",
@@ -1393,27 +1368,25 @@ class TestAddShowList(CliTestCase):
             "Reviewed: ready.",
             "--override-review-independence",
         )
-        self.assertEqual(len(self.json("list", "--all")), 9)
+        assert len(self.json("list", "--all")) == 9
         self.run_cli("list", "--archived", exit_code=2)
-        self.assertEqual([t["id"] for t in self.json("list", "-s", "doing")], ["TASK-1"])
-        self.assertEqual(
-            [t["id"] for t in self.json("list", "--search", "SAFARI", "-s", "done")], ["TASK-2"]
-        )
-        self.assertEqual(
-            [t["id"] for t in self.json("list", "-l", "cli", "-l", "search")], ["TASK-1"]
-        )
+        assert [t["id"] for t in self.json("list", "-s", "doing")] == ["TASK-1"]
+        assert [t["id"] for t in self.json("list", "--search", "SAFARI", "-s", "done")] == [
+            "TASK-2"
+        ]
+        assert [t["id"] for t in self.json("list", "-l", "cli", "-l", "search")] == ["TASK-1"]
         empty = self.run_cli("list", "-c", "human")
-        self.assertEqual(empty.stdout, "")
-        self.assertIn(
+        assert empty.stdout == ""
+        assert (
             "no tasks: contexts=human; "
-            "statuses=to-plan,planning,cold-read,to-approve,todo,doing,blocked,error,review",
-            empty.stderr,
+            "statuses=to-plan,planning,cold-read,to-approve,todo,doing,blocked,error,review"
+            in empty.stderr
         )
-        self.assertEqual(self.json("list", "-c", "human"), [])
+        assert self.json("list", "-c", "human") == []
         help_text = self.run_cli("list", "--help").stdout
-        self.assertNotIn("--archived", help_text)
-        self.assertIn("Every status (never archived tasks).", help_text)
-        self.assertIn("cold-read", help_text)
+        assert "--archived" not in help_text
+        assert "Every status (never archived tasks)." in help_text
+        assert "cold-read" in help_text
 
     def test_parent_options_removed_and_show_hides_children(self):
         self.run_cli("add", "Parent", "-d", "x")
@@ -1423,33 +1396,33 @@ class TestAddShowList(CliTestCase):
         for args in (("add", "Other", "-d", "x"), ("edit", "1"), ("list",)):
             with self.subTest(command=args[0]):
                 result = self.run_cli(*args, "--parent", "1", exit_code=2)
-                self.assertIn("No such option '--parent'", result.stderr)
-        self.assertNotIn("children:", self.run_cli("show", "1").stdout)
+                assert "No such option '--parent'" in result.stderr
+        assert "children:" not in self.run_cli("show", "1").stdout
 
 
 class TestBlockedStatus(CliTestCase):
     def test_blocked_requires_note_and_is_listed_by_default(self):
         self.run_cli("add", "Wait", "-d", "x")
         failed = self.run_cli("edit", "1", "-s", "blocked", exit_code=1)
-        self.assertIn("requires --note", failed.stderr)
+        assert "requires --note" in failed.stderr
         self.run_cli("edit", "1", "-s", "blocked", "--note", "Need a decision.")
-        self.assertEqual(self.json("list")[0]["status"], "blocked")
+        assert self.json("list")[0]["status"] == "blocked"
 
 
 class TestReviewStatus(CliTestCase):
     def test_review_is_listed_and_required_before_done_by_default(self):
         refused = self.run_cli("add", "Done immediately", "-d", "x", "-s", "done", exit_code=1)
-        self.assertIn("requires -s review first", refused.stderr)
+        assert "requires -s review first" in refused.stderr
         self.run_cli("add", "Review me", "-d", "x", "--ac", "Unfinished")
         refused = self.run_cli("edit", "1", "-s", "done", exit_code=1)
-        self.assertIn("requires -s review first", refused.stderr)
+        assert "requires -s review first" in refused.stderr
         self.run_cli("edit", "1", "-s", "review")
-        self.assertEqual([task["id"] for task in self.json("list")], ["TASK-1"])
-        self.assertEqual(self.json("list")[0]["status"], "review")
-        self.assertFalse(self.json("show", "1")["acceptance_criteria"][0]["checked"])
+        assert [task["id"] for task in self.json("list")] == ["TASK-1"]
+        assert self.json("list")[0]["status"] == "review"
+        assert not self.json("show", "1")["acceptance_criteria"][0]["checked"]
         os.environ["CHITTY_ACTOR"] = "reviewer"
         refused = self.run_cli("edit", "1", "-s", "doing", exit_code=1)
-        self.assertIn("review → doing requires --note", refused.stderr)
+        assert "review → doing requires --note" in refused.stderr
         self.run_cli(
             "edit",
             "1",
@@ -1469,7 +1442,7 @@ class TestReviewStatus(CliTestCase):
             "--note",
             "Reviewed: ready.\n1: pass - complete",
         )
-        self.assertEqual(self.json("show", "1")["status"], "done")
+        assert self.json("show", "1")["status"] == "done"
 
     def fail_review(self, reason, reviewer="reviewer"):
         self.run_cli("edit", "1", "-s", "review")
@@ -1485,25 +1458,25 @@ class TestReviewStatus(CliTestCase):
             self.fail_review(reason)
         for status in ("cold-read", "planning", "todo"):
             self.run_cli("edit", "1", "-s", status)
-        self.assertIsNone(self.json("show", "1")["owner"])
+        assert self.json("show", "1")["owner"] is None
 
         self.run_cli("edit", "1", "-s", "blocked", "--owner", "human", "--note", "Blocked")
         self.run_cli("edit", "1", "-s", "todo", "--owner", "human")
-        self.assertEqual(self.json("show", "1")["owner"], "human")
+        assert self.json("show", "1")["owner"] == "human"
 
     def test_third_failed_review_escalates_to_a_human(self):
         self.run_cli("add", "Bounce", "-d", "x", "--ac", "Reviewable")
         self.fail_review("First.")
         self.fail_review("Second.")
-        self.assertEqual(self.json("show", "1")["status"], "doing")
+        assert self.json("show", "1")["status"] == "doing"
         escalated = self.fail_review("Third.")
-        self.assertIn("escalated to human review TASK-1", escalated.stdout)
+        assert "escalated to human review TASK-1" in escalated.stdout
         task = self.json("show", "1")
-        self.assertEqual((task["status"], task["owner"]), ("blocked", "human"))
+        assert (task["status"], task["owner"]) == ("blocked", "human")
         notes = task["notes"]
-        self.assertIn("Third.", notes)
-        self.assertIn("failed review 3 times", notes)
-        self.assertTrue(task["history"].endswith("review → blocked"))
+        assert "Third." in notes
+        assert "failed review 3 times" in notes
+        assert task["history"].endswith("review → blocked")
 
     def test_third_planning_return_reports_escalation(self):
         self.run_cli("add", "Bounce", "-d", "x")
@@ -1512,9 +1485,9 @@ class TestReviewStatus(CliTestCase):
             self.run_cli("edit", "1", "-s", "to-plan", "--note", "Needs a decision")
             self.run_cli("edit", "1", "-s", "doing")
         result = self.run_cli("edit", "1", "-s", "to-plan", "--note", "Needs a decision")
-        self.assertIn("escalated to human review TASK-1", result.stdout)
+        assert "escalated to human review TASK-1" in result.stdout
         task = self.json("show", "1")
-        self.assertEqual((task["status"], task["owner"]), ("blocked", "human"))
+        assert (task["status"], task["owner"]) == ("blocked", "human")
 
     def test_escalation_count_restarts_after_a_human_unblocks(self):
         self.run_cli("add", "Bounce", "-d", "x")
@@ -1522,7 +1495,7 @@ class TestReviewStatus(CliTestCase):
             self.fail_review(reason)
         self.run_cli("edit", "1", "-s", "doing", "--note", "Human: try again.")
         self.fail_review("Fourth.", reviewer="another-reviewer")
-        self.assertEqual(self.json("show", "1")["status"], "doing")
+        assert self.json("show", "1")["status"] == "doing"
 
     def test_review_verdict_requires_complete_matching_lines(self):
         self.run_cli("add", "Review me", "-d", "x", "--ac", "First", "--ac", "Second")
@@ -1538,11 +1511,11 @@ class TestReviewStatus(CliTestCase):
         )
         for note in invalid:
             refused = self.run_cli("edit", "1", "-s", "done", "--note", note, exit_code=1)
-            self.assertTrue(
+            assert (
                 "review verdict lines" in refused.stderr
                 or "every verdict to be pass" in refused.stderr
             )
-            self.assertEqual(self.json("show", "1"), before)
+            assert self.json("show", "1") == before
         self.run_cli(
             "edit",
             "1",
@@ -1559,13 +1532,13 @@ class TestReviewStatus(CliTestCase):
         refused = self.run_cli(
             "edit", "1", "-s", "doing", "--note", "Review\n1: pass - good", exit_code=1
         )
-        self.assertIn("at least one fail verdict", refused.stderr)
-        self.assertIn("defect: fail - <reason>", refused.stderr)
-        self.assertEqual(self.json("show", "1")["status"], "review")
+        assert "at least one fail verdict" in refused.stderr
+        assert "defect: fail - <reason>" in refused.stderr
+        assert self.json("show", "1")["status"] == "review"
         self.run_cli(
             "edit", "1", "-s", "doing", "--note", "Review\n1: pass - good\ndefect: fail - bad"
         )
-        self.assertEqual(self.json("show", "1")["status"], "doing")
+        assert self.json("show", "1")["status"] == "doing"
 
     def test_self_review_requires_an_explicit_override_flag(self):
         self.run_cli("add", "Review me", "-d", "x", "--ac", "Reviewable")
@@ -1581,7 +1554,7 @@ class TestReviewStatus(CliTestCase):
             exit_code=1,
         )
 
-        self.assertIn("test-agent cannot review this task", refused.stderr)
+        assert "test-agent cannot review this task" in refused.stderr
         self.run_cli(
             "edit",
             "1",
@@ -1591,7 +1564,7 @@ class TestReviewStatus(CliTestCase):
             "Reviewed: emergency approval.\n1: pass - ready",
             "--override-review-independence",
         )
-        self.assertIn("overrode review independence", self.json("show", "1")["history"])
+        assert "overrode review independence" in self.json("show", "1")["history"]
 
     def test_show_reports_the_callers_review_work(self):
         self.run_cli("add", "Review me", "-d", "x")
@@ -1599,7 +1572,7 @@ class TestReviewStatus(CliTestCase):
 
         shown = self.run_cli("show", "1").stdout
 
-        self.assertIn("worked on: wrote the plan", shown)
+        assert "worked on: wrote the plan" in shown
 
     def test_review_can_be_disabled(self):
         config = self.root / "chitty.toml"
@@ -1618,7 +1591,7 @@ class TestReviewStatus(CliTestCase):
         self.run_cli("add", "Human done directly", "-c", "human", "-d", "x", "-s", "done")
         refused = self.run_cli("add", "Task needs review", "-d", "x", "-s", "done", exit_code=1)
 
-        self.assertIn("requires -s review first", refused.stderr)
+        assert "requires -s review first" in refused.stderr
 
     def test_context_review_override_can_require_review(self):
         config = self.root / "chitty.toml"
@@ -1633,7 +1606,7 @@ class TestReviewStatus(CliTestCase):
             "add", "Human needs review", "-c", "human", "-d", "x", "-s", "done", exit_code=1
         )
 
-        self.assertIn("requires -s review first", refused.stderr)
+        assert "requires -s review first" in refused.stderr
 
 
 class TestEdit(CliTestCase):
@@ -1653,8 +1626,8 @@ class TestEdit(CliTestCase):
         ):
             with self.subTest(args=args):
                 result = self.run_cli("note", *args, exit_code=2)
-                self.assertIn(message, result.output)
-                self.assertEqual(self.path.read_bytes(), before)
+                assert message in result.output
+                assert self.path.read_bytes() == before
 
     def test_planning_claim_refuses_other_actor_writes_until_released(self):
         with patch.dict(os.environ, {"CHITTY_ACTOR": "one"}):
@@ -1668,37 +1641,37 @@ class TestEdit(CliTestCase):
                 ("archive", "TASK-1"),
             ):
                 result = self.run_cli(*args, exit_code=1)
-                self.assertIn("being planned by one", result.output)
-                self.assertEqual(self.path.read_text(), before)
+                assert "being planned by one" in result.output
+                assert self.path.read_text() == before
             self.run_cli("edit", "TASK-1", "-s", "to-plan", "--note", "stale")
 
     def test_description_headings_cannot_create_sections(self):
         before = self.path.read_text()
         result = self.run_cli("edit", "1", "-d", "Text.\n\n## Plan\nInjected.", exit_code=1)
-        self.assertIn("use ###", result.stderr)
-        self.assertEqual(self.path.read_text(), before)
+        assert "use ###" in result.stderr
+        assert self.path.read_text() == before
 
         self.run_cli("edit", "1", "-d", "Text.\n\n### Plan\nKept here.")
-        self.assertIn("### Plan", self.json("show", "1")["description"])
+        assert "### Plan" in self.json("show", "1")["description"]
 
     def test_replace_in_description_requires_exactly_one_nonempty_match(self):
         before = self.path.read_text()
         self.run_cli("edit", "1", "--replace-in-description", "Describe", "Explain here")
-        self.assertEqual(self.json("show", "1")["description"], "Explain here.")
+        assert self.json("show", "1")["description"] == "Explain here."
         for old, count in (("absent", "0"), ("e", "2")):
             snapshot = self.path.read_text()
             result = self.run_cli("edit", "1", "--replace-in-description", old, "x", exit_code=1)
-            self.assertIn(count, result.output)
-            self.assertEqual(self.path.read_text(), snapshot)
+            assert count in result.output
+            assert self.path.read_text() == snapshot
         snapshot = self.path.read_text()
         self.run_cli("edit", "1", "--replace-in-description", "", "x", exit_code=1)
-        self.assertEqual(self.path.read_text(), snapshot)
-        self.assertNotEqual(before, self.path.read_text())
+        assert self.path.read_text() == snapshot
+        assert before != self.path.read_text()
 
     def test_replace_in_description_matches_wrapped(self):
         self.run_cli("edit", "1", "-d", "First alpha\n  beta.")
         self.run_cli("edit", "1", "--replace-in-description", "alpha beta", "replacement")
-        self.assertEqual(self.json("show", "1")["description"], "First replacement.")
+        assert self.json("show", "1")["description"] == "First replacement."
 
     def test_replace_in_description_refuses_wrapped_ambiguity(self):
         self.run_cli("edit", "1", "-d", "First alpha\n  beta and alpha\n  beta.")
@@ -1714,8 +1687,8 @@ class TestEdit(CliTestCase):
             "replacement",
             exit_code=1,
         )
-        self.assertIn("found 2", result.output)
-        self.assertEqual(self.path.read_text(), snapshot)
+        assert "found 2" in result.output
+        assert self.path.read_text() == snapshot
 
     def test_replace_in_description_applies_pairs_in_order(self):
         self.run_cli("edit", "1", "-d", "Describe this; retain that.")
@@ -1729,12 +1702,9 @@ class TestEdit(CliTestCase):
             "retain",
             "preserve",
         )
-        self.assertEqual(
-            self.json("show", "1")["description"],
-            "Explain this; preserve that.",
-        )
+        assert self.json("show", "1")["description"] == "Explain this; preserve that."
         history = self.path.read_text().split("## History", 1)[1]
-        self.assertEqual(history.count("changed description"), 2)
+        assert history.count("changed description") == 2
 
     def test_replace_in_description_checks_each_result_before_writing(self):
         self.run_cli("edit", "1", "-d", "Keep a b.")
@@ -1750,8 +1720,8 @@ class TestEdit(CliTestCase):
             "c",
             exit_code=1,
         )
-        self.assertIn("'b'", result.output)
-        self.assertEqual(self.path.read_text(), snapshot)
+        assert "'b'" in result.output
+        assert self.path.read_text() == snapshot
 
     def test_edit_everything(self):
         result = self.run_cli(
@@ -1785,46 +1755,46 @@ class TestEdit(CliTestCase):
             "Noted.",
         )
         data = self.json("show", "1")
-        self.assertEqual(data["title"], "Renamed")
-        self.assertEqual(data["labels"], ["b"])
-        self.assertEqual(data["priority"], "low")
-        self.assertEqual(data["depends_on"], ["HUMAN-1"])
-        self.assertEqual(
-            [(c["checked"], c["text"]) for c in data["acceptance_criteria"]],
-            [(True, "One"), (False, "Three")],
-        )
-        self.assertEqual(data["plan"], "Do it.")
-        self.assertRegex(
-            data["notes"], r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent\n\nNoted\.$"
+        assert data["title"] == "Renamed"
+        assert data["labels"] == ["b"]
+        assert data["priority"] == "low"
+        assert data["depends_on"] == ["HUMAN-1"]
+        assert [(c["checked"], c["text"]) for c in data["acceptance_criteria"]] == [
+            (True, "One"),
+            (False, "Three"),
+        ]
+        assert data["plan"] == "Do it."
+        assert re.search(
+            r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent\n\nNoted\.$", data["notes"]
         )
         timestamp = rf"{date.today().isoformat()}T\d{{2}}:\d{{2}}:\d{{2}}Z"
-        self.assertRegex(
-            data["history"],
+        assert re.search(
             rf"^- {timestamp} test-agent → todo"
             rf"\n- {timestamp} test-agent: changed title, labels, priority, owner, dependencies, "
             rf"description, acceptance criteria, notes; wrote the plan; ticked acceptance criteria"
             rf"\n- {timestamp} test-agent todo → doing$",
+            data["history"],
         )
-        self.assertIn("actor test-agent", result.stdout)
+        assert "actor test-agent" in result.stdout
         self.path = self.root / "chitty/tasks/TASK-1--renamed.md"
-        self.assertTrue(self.path.exists())
+        assert self.path.exists()
         self.run_cli(
             "edit", "1", "-p", "", "--owner", "", "--plan", "", "--rm-depends-on", "HUMAN-1"
         )
         text = self.path.read_text()
         frontmatter_and_body, _ = text.split("## History", maxsplit=1)
         for gone in ("priority", "owner", "## Plan", "depends_on"):
-            self.assertNotIn(gone, frontmatter_and_body)
+            assert gone not in frontmatter_and_body
 
     def test_edit_appends_repeated_notes_in_order(self):
         self.run_cli("edit", "1", "--note", "First.", "--note", "Second.")
         data = self.json("show", "1")
         heading, body = data["notes"].split("\n\n", 1)
-        self.assertRegex(heading, r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent$")
-        self.assertEqual(body, "First.\n\nSecond.")
-        self.assertIn(f"- {heading[4:]}: changed notes", data["history"])
+        assert re.search(r"^### \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ test-agent$", heading)
+        assert body == "First.\n\nSecond."
+        assert f"- {heading[4:]}: changed notes" in data["history"]
         self.run_cli("edit", "1", "--set-notes", "Verbatim")
-        self.assertEqual(self.json("show", "1")["notes"], "Verbatim")
+        assert self.json("show", "1")["notes"] == "Verbatim"
 
     def test_edit_rm_note_replaces_one_note(self):
         with patch.dict(os.environ, {"CHITTY_ACTOR": "first"}):
@@ -1835,61 +1805,60 @@ class TestEdit(CliTestCase):
         with patch.dict(os.environ, {"CHITTY_ACTOR": "third"}):
             self.run_cli("edit", "1", "--rm-note", first, "--note", "new")
         shown = self.run_cli("show", "1").stdout
-        self.assertNotIn("### " + first, shown)
-        self.assertIn("second\n\nSecond", shown)
-        self.assertIn("third\n\nnew", shown)
-        self.assertIn("removed note " + first, shown)
+        assert "### " + first not in shown
+        assert "second\n\nSecond" in shown
+        assert "third\n\nnew" in shown
+        assert "removed note " + first in shown
         self.run_cli("edit", "1", "--rm-note", first, "--set-notes", "x", exit_code=1)
         self.run_cli("edit", "1", "-s", "review")
         before = self.run_cli("show", "1").stdout
         self.run_cli("edit", "1", "--rm-note", first, exit_code=1)
-        self.assertEqual(self.run_cli("show", "1").stdout, before)
+        assert self.run_cli("show", "1").stdout == before
 
     def test_edit_replaces_notes_and_records_history(self):
         self.run_cli("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
         self.run_cli("edit", "1", "--set-notes", "Only this")
         shown = self.run_cli("show", "1").stdout
-        self.assertIn("## Notes\n\nOnly this", shown)
-        self.assertIn("replaced notes", shown)
+        assert "## Notes\n\nOnly this" in shown
+        assert "replaced notes" in shown
         self.run_cli("edit", "1", "--set-notes", "")
-        self.assertNotIn("## Notes", self.run_cli("show", "1").stdout)
+        assert "## Notes" not in self.run_cli("show", "1").stdout
 
     def test_set_notes_rejects_append_and_review_without_writing(self):
         self.run_cli("add", "Notes", "-d", "x", "--note", "First")
         before = self.run_cli("show", "1").stdout
         self.run_cli("edit", "1", "--set-notes", "Replacement", "--note", "Append", exit_code=1)
-        self.assertEqual(self.run_cli("show", "1").stdout, before)
+        assert self.run_cli("show", "1").stdout == before
         self.run_cli("edit", "1", "-s", "review")
         before = self.run_cli("show", "1").stdout
         self.run_cli("edit", "1", "--set-notes", "Replacement", exit_code=1)
-        self.assertEqual(self.run_cli("show", "1").stdout, before)
+        assert self.run_cli("show", "1").stdout == before
 
     def test_edit_sets_criterion_in_place_and_unticks_it(self):
         self.run_cli("edit", "1", "--ac", "Three")
         self.run_cli("edit", "1", "--check", "2")
         self.run_cli("edit", "1", "--set-ac", "2", "Reworded")
 
-        self.assertEqual(
-            [(c["checked"], c["text"]) for c in self.json("show", "1")["acceptance_criteria"]],
-            [(False, "One"), (False, "Reworded"), (False, "Three")],
-        )
+        assert [
+            (c["checked"], c["text"]) for c in self.json("show", "1")["acceptance_criteria"]
+        ] == [(False, "One"), (False, "Reworded"), (False, "Three")]
 
     def test_edit_set_criterion_rejects_invalid_and_conflicting_numbers(self):
         original = self.path.read_text()
         result = self.run_cli("edit", "1", "--set-ac", "3", "Nope", exit_code=1)
-        self.assertIn("--set-ac 3: there are 2 acceptance criteria", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "--set-ac 3: there are 2 acceptance criteria" in result.stderr
+        assert self.path.read_text() == original
 
         result = self.run_cli("edit", "1", "--set-ac", "2", "Nope", "--rm-ac", "2", exit_code=1)
-        self.assertIn("criterion 2 is given to both --set-ac and --rm-ac", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "criterion 2 is given to both --set-ac and --rm-ac" in result.stderr
+        assert self.path.read_text() == original
 
     def test_edit_set_criterion_is_rejected_in_review(self):
         self.run_cli("edit", "1", "-s", "review")
         original = self.path.read_text()
         result = self.run_cli("edit", "1", "--set-ac", "1", "Nope", exit_code=1)
-        self.assertIn("--set-ac is not allowed while a task is in review", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "--set-ac is not allowed while a task is in review" in result.stderr
+        assert self.path.read_text() == original
 
         result = self.run_cli(
             "edit",
@@ -1903,8 +1872,8 @@ class TestEdit(CliTestCase):
             "Reviewed: ready.\n1: pass - checked\n2: pass - checked",
             exit_code=1,
         )
-        self.assertIn("--set-ac is not allowed while a task is in review", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "--set-ac is not allowed while a task is in review" in result.stderr
+        assert self.path.read_text() == original
 
     def test_edit_rejects_adding_criterion_in_review(self):
         self.run_cli("edit", "1", "-s", "review")
@@ -1912,8 +1881,8 @@ class TestEdit(CliTestCase):
 
         result = self.run_cli("edit", "1", "--ac", "Unexpected", exit_code=1)
 
-        self.assertIn("--ac is not allowed while a task is in review", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "--ac is not allowed while a task is in review" in result.stderr
+        assert self.path.read_text() == original
 
     def test_edit_rejects_removing_criterion_in_review(self):
         self.run_cli("edit", "1", "-s", "review")
@@ -1921,8 +1890,8 @@ class TestEdit(CliTestCase):
 
         result = self.run_cli("edit", "1", "--rm-ac", "1", exit_code=1)
 
-        self.assertIn("--rm-ac is not allowed while a task is in review", result.stderr)
-        self.assertEqual(self.path.read_text(), original)
+        assert "--rm-ac is not allowed while a task is in review" in result.stderr
+        assert self.path.read_text() == original
 
     def test_edit_rejects_removing_criterion_when_completing_review(self):
         self.run_cli("edit", "1", "-s", "review")
@@ -1943,14 +1912,14 @@ class TestEdit(CliTestCase):
             catch_exceptions=False,
         )
 
-        self.assertEqual(result.exit_code, 1, result.output)
-        self.assertIn("--rm-ac is not allowed while a task is in review", result.output)
-        self.assertEqual(self.path.read_text(), original)
+        assert result.exit_code == 1, result.output
+        assert "--rm-ac is not allowed while a task is in review" in result.output
+        assert self.path.read_text() == original
 
     def test_edit_can_add_criterion_when_entering_review(self):
         self.run_cli("edit", "1", "-s", "doing")
         self.run_cli("edit", "1", "-s", "review", "--ac", "New criterion")
-        self.assertEqual(len(self.json("show", "1")["acceptance_criteria"]), 3)
+        assert len(self.json("show", "1")["acceptance_criteria"]) == 3
 
     def test_edit_note_file_reads_backticks_from_stdin(self):
         result = CliRunner().invoke(
@@ -1959,10 +1928,10 @@ class TestEdit(CliTestCase):
             input="Keep `chitty list --all` unchanged.\n",
             catch_exceptions=False,
         )
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            self.json("show", "1")["notes"].split("\n\n", 1)[1],
-            "Keep `chitty list --all` unchanged.",
+        assert result.exit_code == 0, result.output
+        assert (
+            self.json("show", "1")["notes"].split("\n\n", 1)[1]
+            == "Keep `chitty list --all` unchanged."
         )
 
     def test_edit_note_file_follows_inline_notes(self):
@@ -1971,28 +1940,26 @@ class TestEdit(CliTestCase):
 
         self.run_cli("edit", "1", "--note", "Inline.", "--note-file", str(note_file))
 
-        self.assertEqual(
-            self.json("show", "1")["notes"].split("\n\n", 1)[1], "Inline.\n\nFrom a file."
-        )
+        assert self.json("show", "1")["notes"].split("\n\n", 1)[1] == "Inline.\n\nFrom a file."
 
     def test_note_appends_a_note(self):
         self.run_cli("note", "1", "Started work.")
 
-        self.assertEqual(self.json("show", "1")["notes"].split("\n\n", 1)[1], "Started work.")
+        assert self.json("show", "1")["notes"].split("\n\n", 1)[1] == "Started work."
 
     def test_unchanged_edit_does_not_write(self):
         before = self.path.read_text()
-        self.assertEqual(self.run_cli("edit", "1", "-s", "todo").stdout, "unchanged TASK-1\n")
-        self.assertEqual(self.path.read_text(), before)
+        assert self.run_cli("edit", "1", "-s", "todo").stdout == "unchanged TASK-1\n"
+        assert self.path.read_text() == before
 
     def test_files(self):
         plan = self.tmp / "plan.md"
         plan.write_text("Step one.\n\nStep two.\n")
         self.run_cli("edit", "1", "--plan-file", str(plan))
-        self.assertEqual(self.json("show", "1")["plan"], "Step one.\n\nStep two.")
+        assert self.json("show", "1")["plan"] == "Step one.\n\nStep two."
         result = CliRunner().invoke(cli, ["edit", "1", "--description-file", "-"], input="Piped.\n")
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(self.json("show", "1")["description"], "Piped.")
+        assert result.exit_code == 0, result.output
+        assert self.json("show", "1")["description"] == "Piped."
 
     def test_errors(self):
         cases = {
@@ -2014,8 +1981,8 @@ class TestEdit(CliTestCase):
         for args, message in cases.items():
             with self.subTest(args=args):
                 result = CliRunner().invoke(cli, list(args), catch_exceptions=False)
-                self.assertNotEqual(result.exit_code, 0)
-                self.assertIn(message, result.stderr)
+                assert result.exit_code != 0
+                assert message in result.stderr
 
 
 class TestCrossBranchWrites(CliTestCase):
@@ -2070,9 +2037,9 @@ class TestCrossBranchWrites(CliTestCase):
         ):
             with self.subTest(args=args):
                 result = self.run_cli(*args, exit_code=1)
-                self.assertIn("task-1", result.stderr)
-                self.assertIn(str(worktree), result.stderr)
-                self.assertEqual(self.path.read_text(), before)
+                assert "task-1" in result.stderr
+                assert str(worktree) in result.stderr
+                assert self.path.read_text() == before
                 self.git("reset", "--hard", "HEAD")
                 self.git("clean", "-fd")
 
@@ -2083,8 +2050,8 @@ class TestCrossBranchWrites(CliTestCase):
 
         result = self.run_cli("note", "1", "Blocked.", exit_code=1)
 
-        self.assertIn("task-1", result.stderr)
-        self.assertIn("git switch task-1", result.stderr)
+        assert "task-1" in result.stderr
+        assert "git switch task-1" in result.stderr
 
     def test_refuses_a_remote_tracking_branch(self):
         remote = self.tmp / "remote.git"
@@ -2098,8 +2065,8 @@ class TestCrossBranchWrites(CliTestCase):
 
         result = self.run_cli("note", "1", "Blocked.", exit_code=1)
 
-        self.assertIn("origin/task-1", result.stderr)
-        self.assertIn("git switch --track origin/task-1", result.stderr)
+        assert "origin/task-1" in result.stderr
+        assert "git switch --track origin/task-1" in result.stderr
 
     def test_allows_writes_in_the_branch_with_the_latest_version(self):
         worktree = self.tmp / "task-1"
@@ -2125,32 +2092,32 @@ class TestCrossBranchWrites(CliTestCase):
             os.chdir(previous)
 
         worktree_task = worktree / "chitty/tasks/TASK-1--task.md"
-        self.assertIn("status: doing", worktree_task.read_text())
-        self.assertIn("status: todo", self.path.read_text())
+        assert "status: doing" in worktree_task.read_text()
+        assert "status: todo" in self.path.read_text()
 
     def test_allows_writes_when_an_earlier_sorting_branch_holds_the_same_version(self):
         self.git("branch", "aaa")
 
         self.run_cli("note", "1", "Still on main.")
 
-        self.assertIn("Still on main.", self.path.read_text())
+        assert "Still on main." in self.path.read_text()
 
 
 class TestCheck(CliTestCase):
     def test_check(self):
         self.run_cli("add", "One", "-d", "x")
-        self.assertEqual(self.run_cli("check").stdout, "")
+        assert self.run_cli("check").stdout == ""
         path = self.root / "chitty/tasks/TASK-1--one.md"
         path.write_text(path.read_text().replace("status: todo", "status: unknown"))
         result = self.run_cli("check", exit_code=1)
-        self.assertIn(f"{path}: status:", result.stdout)
-        self.assertIn("1 problem(s)", result.stderr)
+        assert f"{path}: status:" in result.stdout
+        assert "1 problem(s)" in result.stderr
         result = self.run_cli("check", "--json", str(path), exit_code=1)
-        self.assertEqual(json.loads(result.stdout)[0]["path"], str(path))
+        assert json.loads(result.stdout)[0]["path"] == str(path)
         path.write_text(path.read_text().replace("status: unknown", "status: todo"))
         path.write_text(path.read_text().replace("## History", "## History\n\nnot a history line"))
         result = self.run_cli("check", exit_code=1)
-        self.assertIn("History' may only contain", result.stdout)
+        assert "History' may only contain" in result.stdout
 
     def test_criteria_warning_does_not_fail_check(self):
         self.run_cli(
@@ -2172,18 +2139,18 @@ class TestCheck(CliTestCase):
             "F",
         )
         result = self.run_cli("check")
-        self.assertIn("warning:", result.stdout)
-        self.assertIn("chitty/tasks/TASK-1--many.md", result.stdout)
+        assert "warning:" in result.stdout
+        assert "chitty/tasks/TASK-1--many.md" in result.stdout
 
     def test_literal_asterisks_in_supplied_text(self):
         text = "files/*.jpg and `x*y`"
         expected = r"files/\*.jpg and `x*y`"
         self.run_cli("add", "Glob", "-d", text)
         path = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
-        self.assertIn(expected, path.read_text())
+        assert expected in path.read_text()
         for count, option in enumerate(("--note", "--ac", "--summary"), start=2):
             self.run_cli("edit", "1", option, text)
-            self.assertEqual(path.read_text().count(expected), count)
+            assert path.read_text().count(expected) == count
 
     def test_warning_does_not_fail_check(self):
         self.run_cli("add", "Glob", "-d", "placeholder")
@@ -2192,9 +2159,9 @@ class TestCheck(CliTestCase):
 
         result = self.run_cli("check")
 
-        self.assertIn("warning:", result.stdout)
+        assert "warning:" in result.stdout
         warning = json.loads(self.run_cli("check", "--json").stdout)[0]
-        self.assertEqual(warning["severity"], "warning")
+        assert warning["severity"] == "warning"
 
 
 class TestMoveArchive(CliTestCase):
@@ -2204,12 +2171,10 @@ class TestMoveArchive(CliTestCase):
         result = self.run_cli("move", "1", "human")
         moved = self.root / "chitty/human/HUMAN-1--needs-a-person.md"
         blocked = self.root / "chitty/tasks/TASK-2--blocked.md"
-        self.assertEqual(result.stdout, f"moved HUMAN-1 {moved}\nrewrote reference in {blocked}\n")
-        self.assertEqual(self.json("show", "TASK-2")["depends_on"], ["HUMAN-1"])
-        self.assertEqual(self.json("show", "HUMAN-1")["moved_from"], "TASK-1")
-        self.assertIn(
-            "already in context", self.run_cli("move", "HUMAN-1", "human", exit_code=1).stderr
-        )
+        assert result.stdout == f"moved HUMAN-1 {moved}\nrewrote reference in {blocked}\n"
+        assert self.json("show", "TASK-2")["depends_on"] == ["HUMAN-1"]
+        assert self.json("show", "HUMAN-1")["moved_from"] == "TASK-1"
+        assert "already in context" in self.run_cli("move", "HUMAN-1", "human", exit_code=1).stderr
 
     def test_delete_mode_removes_dependency_references(self):
         self.run_cli("add", "Done", "-d", "x")
@@ -2232,11 +2197,11 @@ class TestMoveArchive(CliTestCase):
 
         result = self.run_cli("archive", "1")
 
-        self.assertIn("deleted TASK-1", result.stdout)
-        self.assertIn("removed dependency reference", result.stdout)
+        assert "deleted TASK-1" in result.stdout
+        assert "removed dependency reference" in result.stdout
         dependent = self.json("show", "2")
-        self.assertEqual(dependent["depends_on"], [])
-        self.assertEqual(dependent["history"], dependent_history)
+        assert dependent["depends_on"] == []
+        assert dependent["history"] == dependent_history
 
     def test_delete_mode_appends_no_history_to_the_deleted_task(self):
         self.run_cli("add", "Done", "-d", "x")
@@ -2256,7 +2221,7 @@ class TestMoveArchive(CliTestCase):
         )
         history = self.json("show", "1")["history"]
 
-        self.assertEqual(self.json("archive", "1")["history"], history)
+        assert self.json("archive", "1")["history"] == history
 
     def test_archive_all_done_tasks(self):
         self.run_cli("add", "Task done", "-d", "x")
@@ -2288,23 +2253,23 @@ class TestMoveArchive(CliTestCase):
 
         result = self.run_cli("archive")
 
-        self.assertEqual(
-            result.stdout.splitlines(),
-            ["archived TASK-1 actor test-agent", "archived HUMAN-1 actor test-agent"],
-        )
-        self.assertEqual([task["id"] for task in self.json("archive")], [])
-        self.assertTrue(self.json("show", "1")["archived"])
-        self.assertTrue(self.json("show", "HUMAN-1")["archived"])
-        self.assertEqual(dropped.read_bytes(), original)
+        assert result.stdout.splitlines() == [
+            "archived TASK-1 actor test-agent",
+            "archived HUMAN-1 actor test-agent",
+        ]
+        assert [task["id"] for task in self.json("archive")] == []
+        assert self.json("show", "1")["archived"]
+        assert self.json("show", "HUMAN-1")["archived"]
+        assert dropped.read_bytes() == original
 
     def test_archive_restore(self):
         self.run_cli("add", "One", "-d", "x")
-        self.assertTrue(self.json("archive", "1")["archived"])
-        self.assertEqual(self.json("show", "1")["archived"], True)
-        self.assertIn("(archived)", self.run_cli("show", "1").stdout)
-        self.assertNotIn("restore", self.run_cli("--help").stdout)
+        assert self.json("archive", "1")["archived"]
+        assert self.json("show", "1")["archived"]
+        assert "(archived)" in self.run_cli("show", "1").stdout
+        assert "restore" not in self.run_cli("--help").stdout
         self.run_cli("add", "Two", "-d", "x")
-        self.assertEqual(self.json("show", "2")["id"], "TASK-2")
+        assert self.json("show", "2")["id"] == "TASK-2"
 
 
 class TestIgnoredUserContexts(CliTestCase):
@@ -2313,8 +2278,8 @@ class TestIgnoredUserContexts(CliTestCase):
         path.parent.mkdir(parents=True)
         path.write_text("[contexts.notes]\nrepo = '/tmp/notes'\n")
         result = self.run_cli("add", "Idea", "-d", "x", "-c", "notes", exit_code=1)
-        self.assertIn("contexts.toml is ignored", result.stderr)
-        self.assertIn("no context 'notes'", result.stderr)
+        assert "contexts.toml is ignored" in result.stderr
+        assert "no context 'notes'" in result.stderr
 
 
 class TestIdentity(CliTestCase):
@@ -2324,55 +2289,54 @@ class TestIdentity(CliTestCase):
         os.environ["CHITTY_ACTOR"] = "human"
         os.environ["PI_SESSION_ID"] = "session-123"
         expected = actor({"PI_SESSION_ID": "session-123"})
-        self.assertEqual(self.run_cli("whoami").stdout.strip(), expected)
+        assert self.run_cli("whoami").stdout.strip() == expected
 
     def test_whoami_and_pi_guide_diagnostic(self):
         os.environ["PI_SESSION_ID"] = "session-123"
         name = self.run_cli("whoami").stdout.strip()
-        self.assertEqual(self.json("whoami"), {"actor": name})
+        assert self.json("whoami") == {"actor": name}
         os.environ.pop("PI_SESSION_ID")
         os.environ["PI_CODING_AGENT"] = "true"
         os.environ.pop("CHITTY_ACTOR", None)
-        self.assertIn("Set `CHITTY_ACTOR` when starting Pi", self.run_cli("guide").stdout)
+        assert "Set `CHITTY_ACTOR` when starting Pi" in self.run_cli("guide").stdout
 
 
 class TestGuide(CliTestCase):
     def test_prints_the_agent_guide_outside_any_repo(self):
         os.chdir(self.tmp)
-        self.assertEqual(self.run_cli("guide").stdout, managed_guide("runner"))
+        assert self.run_cli("guide").stdout == managed_guide("runner")
 
     def test_prints_role_guides_without_a_repository(self):
         os.chdir(self.tmp)
         for role in ("work", "review", "plan"):
             with self.subTest(role=role):
-                self.assertEqual(
-                    self.run_cli("guide", role).stdout,
-                    guide(role, directory=Path.cwd(), workflow="runner"),
+                assert self.run_cli("guide", role).stdout == guide(
+                    role, directory=Path.cwd(), workflow="runner"
                 )
         for role in ("work", "review"):
             with self.subTest(role=role, ticket=True):
-                self.assertEqual(
-                    self.run_cli("guide", role, "TASK-42").stdout,
-                    "Work only on Chitty ticket TASK-42.\n\n"
-                    + guide(role, directory=Path.cwd(), workflow="runner"),
+                assert self.run_cli(
+                    "guide", role, "TASK-42"
+                ).stdout == "Work only on Chitty ticket TASK-42.\n\n" + guide(
+                    role, directory=Path.cwd(), workflow="runner"
                 )
 
     def test_rejects_unknown_roles_and_ticket_planning(self):
         unknown = self.run_cli("guide", "writer", exit_code=1)
-        self.assertIn(
-            "unknown role 'writer'; choose from work, review, repair, plan, cold-read, setup",
-            unknown.stderr,
+        assert (
+            "unknown role 'writer'; choose from work, review, repair, plan, cold-read, setup"
+            in unknown.stderr
         )
         plan_ticket = self.run_cli("guide", "plan", "TASK-42", exit_code=1)
-        self.assertIn("does not take a ticket ID", plan_ticket.stderr)
+        assert "does not take a ticket ID" in plan_ticket.stderr
 
     def test_role_guides_omit_the_pi_session_diagnostic(self):
         os.environ["PI_CODING_AGENT"] = "true"
         os.environ.pop("CHITTY_ACTOR", None)
-        self.assertIn("Set `CHITTY_ACTOR` when starting Pi", self.run_cli("guide").stdout)
+        assert "Set `CHITTY_ACTOR` when starting Pi" in self.run_cli("guide").stdout
         for role in ("work", "review", "plan"):
             with self.subTest(role=role):
-                self.assertNotIn("set `CHITTY_ACTOR`", self.run_cli("guide", role).stdout)
+                assert "set `CHITTY_ACTOR`" not in self.run_cli("guide", role).stdout
 
     def test_help_points_agents_at_it(self):
-        self.assertIn("chitty guide", self.run_cli("--help").stdout)
+        assert "chitty guide" in self.run_cli("--help").stdout

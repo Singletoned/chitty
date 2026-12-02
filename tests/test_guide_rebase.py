@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
@@ -32,13 +33,13 @@ class TestGuideRebase(unittest.TestCase):
         self.git(root, "checkout", "--quiet", "topic")
         args = ["rebase"] + (["--apply"] if backend == "rebase-apply" else []) + ["main"]
         result = subprocess.run(["git", *args], check=False, cwd=root, capture_output=True)
-        self.assertNotEqual(result.returncode, 0)
+        assert result.returncode != 0
         return root
 
     def test_help_names_the_rebase_guide(self):
         help_result = CliRunner().invoke(cli, ["guide", "--help"], catch_exceptions=False)
-        self.assertIn("chitty guide rebase TASK-12", help_result.output)
-        self.assertIn("rebase accept an optional ticket ID", help_result.output)
+        assert "chitty guide rebase TASK-12" in help_result.output
+        assert "rebase accept an optional ticket ID" in help_result.output
 
     def test_stopped_rebase_injects_text_for_both_guides_and_backends(self):
         insertion = (Path(__file__).parents[1] / "src/chitty/roles/rebase.md").read_text().rstrip()
@@ -49,13 +50,11 @@ class TestGuideRebase(unittest.TestCase):
                     directory.mkdir(exist_ok=True)
                     for role in ("work", "repair"):
                         output = guide(role, "TASK-1", directory=directory, workflow="runner")
-                        self.assertIn(
-                            f"Work only on Chitty ticket TASK-1.\n\n{insertion}\n\n", output
-                        )
+                        assert f"Work only on Chitty ticket TASK-1.\n\n{insertion}\n\n" in output
                         expected = guide(
                             role, "TASK-1", directory=Path(tempfile.mkdtemp()), workflow="runner"
                         )
-                        self.assertEqual(output.replace(insertion + "\n\n", "", 1), expected)
+                        assert output.replace(insertion + "\n\n", "", 1) == expected
                         previous = Path.cwd()
                         try:
                             os.chdir(directory)
@@ -66,19 +65,17 @@ class TestGuideRebase(unittest.TestCase):
                             )
                         finally:
                             os.chdir(previous)
-                        self.assertEqual(cli_output, output)
+                        assert cli_output == output
                 unrelated = Path(tempfile.mkdtemp())
                 for role in ("review", "plan", "cold-read"):
                     ticket_id = "TASK-1" if role == "review" else None
-                    self.assertEqual(
-                        guide(role, ticket_id, directory=root, workflow="runner"),
-                        guide(role, ticket_id, directory=unrelated, workflow="runner"),
+                    assert guide(role, ticket_id, directory=root, workflow="runner") == guide(
+                        role, ticket_id, directory=unrelated, workflow="runner"
                     )
                 self.git(root, "rebase", "--abort")
                 for role in ("work", "repair"):
-                    self.assertEqual(
-                        guide(role, "TASK-1", directory=root, workflow="runner"),
-                        guide(role, "TASK-1", directory=unrelated, workflow="runner"),
+                    assert guide(role, "TASK-1", directory=root, workflow="runner") == guide(
+                        role, "TASK-1", directory=unrelated, workflow="runner"
                     )
 
     def test_outside_repository_and_missing_directory(self):
@@ -89,13 +86,12 @@ class TestGuideRebase(unittest.TestCase):
             check=False,
             capture_output=True,
         )
-        self.assertNotEqual(result.returncode, 0)
+        assert result.returncode != 0
         for role in ("work", "repair"):
-            with self.assertRaises(ChittyError):
+            with pytest.raises(ChittyError):
                 guide(role, "TASK-1", directory=outside / "missing", workflow="runner")
-            self.assertEqual(
-                guide(role, "TASK-1", directory=outside, workflow="runner"),
-                guide(role, "TASK-1", directory=Path(tempfile.mkdtemp()), workflow="runner"),
+            assert guide(role, "TASK-1", directory=outside, workflow="runner") == guide(
+                role, "TASK-1", directory=Path(tempfile.mkdtemp()), workflow="runner"
             )
 
     def test_linked_worktree_detects_its_stopped_rebase(self):
@@ -110,13 +106,12 @@ class TestGuideRebase(unittest.TestCase):
         result = subprocess.run(
             ["git", "rebase", "topic"], check=False, cwd=linked, capture_output=True
         )
-        self.assertNotEqual(result.returncode, 0)
+        assert result.returncode != 0
         insertion = (Path(__file__).parents[1] / "src/chitty/roles/rebase.md").read_text().rstrip()
         outside = Path(tempfile.mkdtemp())
         for role in ("work", "repair"):
             output = guide(role, "TASK-1", directory=linked, workflow="runner")
-            self.assertIn(f"Work only on Chitty ticket TASK-1.\n\n{insertion}\n\n", output)
-            self.assertEqual(
-                output.replace(insertion + "\n\n", "", 1),
-                guide(role, "TASK-1", directory=outside, workflow="runner"),
+            assert f"Work only on Chitty ticket TASK-1.\n\n{insertion}\n\n" in output
+            assert output.replace(insertion + "\n\n", "", 1) == guide(
+                role, "TASK-1", directory=outside, workflow="runner"
             )

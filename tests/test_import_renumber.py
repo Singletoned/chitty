@@ -1,6 +1,7 @@
 import unittest
 from datetime import date
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -28,16 +29,16 @@ class TestRenumber(unittest.TestCase):
             for id_ in ids
         ]
         result = renumber(tasks, "WORK")
-        self.assertEqual(len({item.new_id for item in result}), 3)
-        self.assertEqual(result[0].new_id, f"WORK-{n}")
-        self.assertGreater(int(result[2].new_id.split("-")[1]), n)
-        self.assertEqual(result[2].task.frontmatter.labels, [])
-        self.assertEqual(result[0].task.frontmatter.depends_on, [result[2].new_id])
-        self.assertIn(
-            f"See {result[2].new_id}. TASK-based", result[0].task.section("Description") or ""
+        assert len({item.new_id for item in result}) == 3
+        assert result[0].new_id == f"WORK-{n}"
+        assert int(result[2].new_id.split("-")[1]) > n
+        assert result[2].task.frontmatter.labels == []
+        assert result[0].task.frontmatter.depends_on == [result[2].new_id]
+        assert f"See {result[2].new_id}. TASK-based" in (
+            result[0].task.section("Description") or ""
         )
         for item in result:
-            self.assertIn(f"Backlog.md ID: {item.old_id}", item.task.section("Notes") or "")
+            assert f"Backlog.md ID: {item.old_id}" in (item.task.section("Notes") or "")
             parse(item.task.render())
 
     def test_custom_id_boundaries_and_errors(self):
@@ -55,13 +56,11 @@ class TestRenumber(unittest.TestCase):
             ],
             "WORK",
         )
-        self.assertEqual(
-            result[0].task.section("Description"), f"{result[1].new_id}. {result[3].new_id}."
-        )
-        self.assertEqual(result[0].task.frontmatter.depends_on, [])
-        self.assertEqual(len(result[0].reports), 2)
+        assert result[0].task.section("Description") == f"{result[1].new_id}. {result[3].new_id}."
+        assert result[0].task.frontmatter.depends_on == []
+        assert len(result[0].reports) == 2
         for invalid in ("TASK-", "TASK-a..b", "TASK-a_1"):
-            with self.assertRaises(ValueError):
+            with pytest.raises(ValueError):
                 renumber([item(invalid)], "WORK")
 
     def test_subtask_keeps_labels_and_gains_epic(self):
@@ -71,7 +70,7 @@ class TestRenumber(unittest.TestCase):
             (),
         )
         result = renumber([child], "WORK")
-        self.assertEqual(result[0].task.frontmatter.labels, ["existing", "epic:WORK-7"])
+        assert result[0].task.frontmatter.labels == ["existing", "epic:WORK-7"]
 
     def test_subtasks_become_flat_ids_and_rewrite_known_references(self):
         parent = ConvertedTask(
@@ -86,11 +85,11 @@ class TestRenumber(unittest.TestCase):
         )
         result = renumber([parent, child], "WORK")
 
-        self.assertEqual([task.new_id for task in result], ["WORK-7", "WORK-8"])
-        self.assertEqual(result[1].task.frontmatter.labels, ["epic:WORK-7"])
-        self.assertEqual(result[1].task.frontmatter.depends_on, ["WORK-7"])
-        self.assertIn("WORK-8", result[0].task.section("Description") or "")
-        self.assertIn("Backlog.md ID: TASK-7.3", result[1].task.section("Notes") or "")
-        self.assertEqual(result[1].reports[-1], "TASK-7.3: reference to unknown ID TASK-99")
+        assert [task.new_id for task in result] == ["WORK-7", "WORK-8"]
+        assert result[1].task.frontmatter.labels == ["epic:WORK-7"]
+        assert result[1].task.frontmatter.depends_on == ["WORK-7"]
+        assert "WORK-8" in (result[0].task.section("Description") or "")
+        assert "Backlog.md ID: TASK-7.3" in (result[1].task.section("Notes") or "")
+        assert result[1].reports[-1] == "TASK-7.3: reference to unknown ID TASK-99"
         for task in result:
             parse(task.task.render())

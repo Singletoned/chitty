@@ -30,38 +30,34 @@ class TestColdReadGuide(RepoTestCase):
 
     def test_names_the_ticket_first(self):
         result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(
-            result.stdout,
-            "Work only on Chitty ticket TASK-1.\n\n"
-            + guide("cold-read", directory=self.root, workflow="runner"),
+        assert result.exit_code == 0, result.output
+        assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
+            "cold-read", directory=self.root, workflow="runner"
         )
 
     def test_outside_repository_refuses_ticket(self):
         os.chdir(self.tmp)
         result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 1)
-        self.assertEqual(result.stdout, "")
-        self.assertTrue(result.stderr)
+        assert result.exit_code == 1
+        assert result.stdout == ""
+        assert result.stderr
 
     def test_missing_ticket_is_refused(self):
         result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-2"], catch_exceptions=False)
-        self.assertEqual(result.exit_code, 1)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("TASK-2", result.stderr)
+        assert result.exit_code == 1
+        assert result.stdout == ""
+        assert "TASK-2" in result.stderr
 
     @given(status=st.sampled_from(STATUSES))
     def test_ticket_status(self, status):
         self.path.write_text(parse(self.path.read_text()).with_field("status", status).render())
         result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
         if status == "cold-read":
-            self.assertEqual(result.exit_code, 0, result.output)
-            self.assertEqual(
-                result.stdout,
-                "Work only on Chitty ticket TASK-1.\n\n"
-                + guide("cold-read", directory=self.root, workflow="runner"),
+            assert result.exit_code == 0, result.output
+            assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
+                "cold-read", directory=self.root, workflow="runner"
             )
         else:
-            self.assertEqual(result.exit_code, 1, result.output)
-            self.assertEqual(result.stdout, "")
-            self.assertIn(f"TASK-1 is {status} in this checkout, not cold-read", result.stderr)
+            assert result.exit_code == 1, result.output
+            assert result.stdout == ""
+            assert f"TASK-1 is {status} in this checkout, not cold-read" in result.stderr

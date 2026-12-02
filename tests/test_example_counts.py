@@ -5,6 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -17,15 +18,15 @@ class TestExampleCounts(unittest.TestCase):
     @given(st.integers(1, 100000))
     @settings(max_examples=examples(100))
     def test_counts(self, base):
-        self.assertEqual(example_count("check", base), max(1, base // CHECK_EXAMPLE_DIVISOR))
-        self.assertEqual(example_count("thorough", base), base * THOROUGH_EXAMPLE_FACTOR)
+        assert example_count("check", base) == max(1, base // CHECK_EXAMPLE_DIVISOR)
+        assert example_count("thorough", base) == base * THOROUGH_EXAMPLE_FACTOR
 
     @given(st.text().filter(lambda t: t not in {"check", "thorough"}))
     @settings(max_examples=examples(100))
     def test_unknown_profile(self, profile):
-        with self.assertRaises(ValueError) as error:
+        with pytest.raises(ValueError) as error:
             example_count(profile, 1)
-        self.assertIn(repr(profile), str(error.exception))
+        assert repr(profile) in str(error.value)
 
     def test_decorators_use_examples(self):
         violations = []
@@ -53,7 +54,7 @@ class TestExampleCounts(unittest.TestCase):
                             and keyword.value.func.id in example_names
                         ):
                             violations.append(f"{path.relative_to(ROOT)}:{decorator.lineno}")
-        self.assertEqual(violations, [])
+        assert violations == []
 
     def test_profiles_in_subprocess(self):
         for tier, expected in (("check", "20 5"), ("thorough", "500 125")):
@@ -73,4 +74,4 @@ class TestExampleCounts(unittest.TestCase):
                     text=True,
                     check=True,
                 )
-                self.assertEqual(result.stdout.strip(), expected)
+                assert result.stdout.strip() == expected

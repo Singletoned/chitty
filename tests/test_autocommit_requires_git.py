@@ -35,18 +35,18 @@ class TestAutocommitRequiresGit(RepoTestCase):
         self.root.mkdir()
         (self.root / "chitty.toml").write_text(CONFIG)
         result = self.invoke(self.root, self.git_dir, "add", "Seed", "-d", "x")
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
 
     def assert_refused(self, *args):
         before = self.files(self.root)
         result = self.invoke(self.root, self.git_dir, *args)
-        self.assertNotEqual(result.exit_code, 0, result.output)
-        self.assertNotIn("Traceback", result.output)
-        self.assertIn("autocommit", result.output)
-        self.assertIn("git init", result.output)
-        self.assertEqual(self.files(self.root), before)
+        assert result.exit_code != 0, result.output
+        assert "Traceback" not in result.output
+        assert "autocommit" in result.output
+        assert "git init" in result.output
+        assert self.files(self.root) == before
 
     def test_move_refused(self):
         self.assert_refused("move", "TASK-1", "human")
@@ -56,11 +56,11 @@ class TestAutocommitRequiresGit(RepoTestCase):
 
     def test_show_succeeds(self):
         result = self.invoke(self.root, self.git_dir, "show", "TASK-1")
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
 
     def test_list_succeeds(self):
         result = self.invoke(self.root, self.git_dir, "list")
-        self.assertEqual(result.exit_code, 0, result.output)
+        assert result.exit_code == 0, result.output
 
     def test_stale_setup_refused(self):
         config = self.root / "chitty.toml"
@@ -91,7 +91,7 @@ class TestAutocommitRequiresGit(RepoTestCase):
                             root.mkdir()
                             (root / "chitty.toml").write_text(CONFIG)
                             baseline = self.invoke(root, path, "add", "Seed", "-d", "x")
-                            self.assertEqual(baseline.exit_code, 0, baseline.output)
+                            assert baseline.exit_code == 0, baseline.output
                             if initialized:
                                 subprocess.run([git_path, "init", "--quiet", str(root)], check=True)
                                 subprocess.run(
@@ -110,7 +110,7 @@ class TestAutocommitRequiresGit(RepoTestCase):
                                     check=True,
                                 )
                             else:
-                                self.assertFalse(git.is_repository(root))
+                                assert not git.is_repository(root)
                             config = root / "chitty.toml"
                             config.write_text(
                                 config.read_text().replace(
@@ -125,7 +125,7 @@ class TestAutocommitRequiresGit(RepoTestCase):
                                 autocommit and initialized and has_git
                             )
                             if should_succeed:
-                                self.assertEqual(result.exit_code, 0, result.output)
+                                assert result.exit_code == 0, result.output
                                 if autocommit:
                                     subject = subprocess.run(
                                         [git_path, "-C", str(root), "log", "-1", "--format=%s"],
@@ -133,7 +133,7 @@ class TestAutocommitRequiresGit(RepoTestCase):
                                         capture_output=True,
                                         text=True,
                                     ).stdout
-                                    self.assertTrue(subject.startswith("chitty:"), subject)
+                                    assert subject.startswith("chitty:"), subject
                                     changed = subprocess.run(
                                         [
                                             git_path,
@@ -150,16 +150,16 @@ class TestAutocommitRequiresGit(RepoTestCase):
                                     ).stdout.splitlines()
                                     ticket_id = "TASK-2" if command == "add" else "TASK-1"
                                     ticket = next(root.glob(f"chitty/tasks/{ticket_id}--*.md"))
-                                    self.assertIn(str(ticket.relative_to(root)), changed)
+                                    assert str(ticket.relative_to(root)) in changed
                             else:
-                                self.assertNotEqual(result.exit_code, 0, result.output)
-                                self.assertNotIn("Traceback", result.output)
+                                assert result.exit_code != 0, result.output
+                                assert "Traceback" not in result.output
                                 if autocommit:
-                                    self.assertIn("autocommit", result.output)
+                                    assert "autocommit" in result.output
                                 if autocommit and not has_git:
-                                    self.assertIn("PATH", result.output)
+                                    assert "PATH" in result.output
                                 elif autocommit:
-                                    self.assertIn("git init", result.output)
+                                    assert "git init" in result.output
                                 else:
-                                    self.assertIn("`git` is unavailable on PATH", result.output)
-                                self.assertEqual(self.files(root), before)
+                                    assert "`git` is unavailable on PATH" in result.output
+                                assert self.files(root) == before

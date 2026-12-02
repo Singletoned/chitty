@@ -51,7 +51,7 @@ class TestTicketSizeWarnings(RepoTestCase):
                     "replaced notes; changed title, labels",
                 }:
                     expected = 0
-        self.assertEqual(check_module.cold_reads_since_retitle("\n".join(lines)), expected)
+        assert check_module.cold_reads_since_retitle("\n".join(lines)) == expected
 
     def test_retitle_resets_warning(self):
         os.environ["CHITTY_ACTOR"] = "test-agent"
@@ -71,7 +71,7 @@ class TestTicketSizeWarnings(RepoTestCase):
                 for p in check(repo, repo.contexts(), [])
                 if p.path == path and "cold reads;" in p.message
             ]
-            self.assertEqual(bool(warnings), not retitled)
+            assert bool(warnings) == (not retitled)
 
     @settings(max_examples=examples(100), deadline=None)
     @given(
@@ -121,24 +121,22 @@ class TestTicketSizeWarnings(RepoTestCase):
         spec = [p for p in warnings if "specification has" in p.message]
         notes = [p for p in warnings if "notes have" in p.message]
         reads = [p for p in warnings if "cold reads;" in p.message]
-        self.assertEqual(
-            bool(spec),
+        assert bool(spec) == (
             status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
-            and description_words + criterion_words > 500,
+            and description_words + criterion_words > 500
         )
-        self.assertEqual(bool(notes), status in {"to-approve", "todo"} and notes_words > 200)
-        self.assertEqual(
-            bool(reads),
+        assert bool(notes) == (status in {"to-approve", "todo"} and notes_words > 200)
+        assert bool(reads) == (
             status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
-            and history.count("cold-read") > 2,
+            and history.count("cold-read") > 2
         )
         for group in (spec, notes, reads):
-            self.assertLessEqual(len(group), 1)
-            self.assertTrue(all(p.severity == "warning" for p in group))
-            self.assertEqual(errors(group), [])
+            assert len(group) <= 1
+            assert all(p.severity == "warning" for p in group)
+            assert errors(group) == []
         if spec:
-            self.assertIn("simplify or split", spec[0].message)
+            assert "simplify or split" in spec[0].message
         if notes:
-            self.assertIn("--set-notes ''", notes[0].message)
+            assert "--set-notes ''" in notes[0].message
         if reads:
-            self.assertIn("simplify or split", reads[0].message)
+            assert "simplify or split" in reads[0].message

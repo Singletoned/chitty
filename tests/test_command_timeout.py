@@ -3,6 +3,8 @@ import shlex
 import subprocess
 import sys
 
+import pytest
+
 from chitty.commands import CommandTimedOut, run_logged
 from tests import test_next
 from tests.test_cli import CliTestCase
@@ -25,25 +27,18 @@ class TestCommandTimeout(CliTestCase):
             "raise SystemExit(7)\n"
         )
         command = shlex.join([sys.executable, str(script), str(pids)])
-        with self.assertRaises(CommandTimedOut) as raised:
+        with pytest.raises(CommandTimedOut) as raised:
             run_logged("setup", command, self.root, 1)
-        self.assertEqual(
-            str(raised.exception),
-            "setup timed out after 1 seconds; output in `.chitty/check.log`",
-        )
+        assert str(raised.value) == "setup timed out after 1 seconds; output in `.chitty/check.log`"
         log = (self.root / ".chitty/check.log").read_bytes()
-        self.assertEqual(
-            log, f"# chitty setup: {command}\nmarker\n# timed out after 1 seconds\n".encode()
-        )
+        assert log == f"# chitty setup: {command}\nmarker\n# timed out after 1 seconds\n".encode()
         for pid in pids.read_text().split():
             result = subprocess.run(
                 ["ps", "-p", pid, "-o", "stat="], capture_output=True, text=True, check=False
             )
-            self.assertTrue(not result.stdout.strip() or result.stdout.strip().startswith("Z"))
-        self.assertEqual(run_logged("setup", command, self.root, 0), 7)
-        self.assertTrue(
-            (self.root / ".chitty/check.log").read_bytes().endswith(b"marker\n# exit 7\n")
-        )
+            assert not result.stdout.strip() or result.stdout.strip().startswith("Z")
+        assert run_logged("setup", command, self.root, 0) == 7
+        assert (self.root / ".chitty/check.log").read_bytes().endswith(b"marker\n# exit 7\n")
 
 
 class TestCommandTimeoutRouting(CliTestCase):
@@ -79,12 +74,12 @@ class TestCommandTimeoutRouting(CliTestCase):
         marker = self.tmp / "agent-started"
         self.install_fake_pi(f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n")
         result = self.run_cli("run", "--mode", "work")
-        self.assertEqual(result.stdout, "TASK-1: todo → error\n", result.stderr)
-        self.assertFalse(marker.exists())
+        assert result.stdout == "TASK-1: todo → error\n", result.stderr
+        assert not marker.exists()
         ticket = self.git("show", "task-1:chitty/tasks/TASK-1--todo.md")
-        self.assertIn(f"Runner error ({phase}): {phase} timed out after 1 seconds", ticket)
+        assert f"Runner error ({phase}): {phase} timed out after 1 seconds" in ticket
         log = (self.root / ".worktrees/task-1/.chitty/check.log").read_text()
-        self.assertTrue(log.endswith("# timed out after 1 seconds\n"))
+        assert log.endswith("# timed out after 1 seconds\n")
 
     def test_doing_check_timeout_continues(self):
         self.slow_project("check")
@@ -100,7 +95,7 @@ class TestCommandTimeoutRouting(CliTestCase):
             "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
         )
         result = self.run_cli("run", "--mode", "work")
-        self.assertEqual(result.stdout, "TASK-1: doing → review\n", result.stderr)
-        self.assertTrue(marker.exists())
+        assert result.stdout == "TASK-1: doing → review\n", result.stderr
+        assert marker.exists()
         ticket = self.git("show", "task-1:chitty/tasks/TASK-1--doing.md")
-        self.assertIn("Check failed before this session: check timed out", ticket)
+        assert "Check failed before this session: check timed out" in ticket

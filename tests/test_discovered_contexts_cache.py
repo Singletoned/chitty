@@ -25,8 +25,8 @@ class TestDiscoveredContextsCache(CliTestCase):
         repo = Repo.open(self.root)
         first = repo.discovered_contexts()
         with patch.object(repo, "_ref_files", wraps=repo._ref_files) as wrapped:
-            self.assertEqual(first, repo.discovered_contexts())
-            self.assertEqual(wrapped.call_count, 0)
+            assert first == repo.discovered_contexts()
+            assert wrapped.call_count == 0
 
     def test_invalidate_per_instance(self):
         a = Repo.open(self.root)
@@ -37,11 +37,11 @@ class TestDiscoveredContextsCache(CliTestCase):
         extra.mkdir()
         shutil.copy(next((self.root / "chitty/tasks").glob("*.md")), extra / "EXTRA-1--x.md")
         a._invalidate()
-        self.assertIn("extra", [c.name for c in a.discovered_contexts()])
-        self.assertNotIn("extra", [c.name for c in b.discovered_contexts()])
+        assert "extra" in [c.name for c in a.discovered_contexts()]
+        assert "extra" not in [c.name for c in b.discovered_contexts()]
 
     def test_returned_list_is_independent(self):
         repo = Repo.open(self.root)
         expected = repo.discovered_contexts()
         repo.discovered_contexts().clear()
-        self.assertEqual(expected, repo.discovered_contexts())
+        assert expected == repo.discovered_contexts()

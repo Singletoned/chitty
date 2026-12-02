@@ -21,7 +21,7 @@ class TestGuidesStayGeneral(unittest.TestCase):
         for name, text in texts.items():
             with self.subTest(guide=name):
                 # A generic foreign-project citation is an example, not a local ticket.
-                self.assertIsNone(TICKET_ID.search(text.replace("`other TASK-4`", "")))
+                assert TICKET_ID.search(text.replace("`other TASK-4`", "")) is None
 
 
 if __name__ == "__main__":
