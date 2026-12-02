@@ -1,6 +1,6 @@
 ---
 title: Start the worker when a `doing` ticket's own branch fails the pre-agent check
-status: planning
+status: dropped
 labels:
   - epic:TASK-10149
 owner: plan-loop
@@ -15,6 +15,10 @@ On 2026-11-19 the branch `task-428` held a deadlock in its own new code (`main_c
 
 Suggestion origin: chitty
 
+## Summary
+
+The behaviour this ticket asks for is already on `main`. When the pre-agent check fails on a `doing` (or `error`) ticket, `_handle_check_failure` in `src/chitty/run.py` adds the note "Check failed before this session: …" and starts the worker instead of recording `error`. Commit "Resume work after pre-session check failure" (`668c3fd76`, 2026-11-14) added this. The 2026-11-19 incident was a check that hung rather than failed, and the runner check timeout (`TASK-450`, done) now turns a hang into a failure, which takes the same path. I suggest dropping the ticket.
+
 ## History
 
 - 2026-11-21T07:57:49Z nimble-umber-gannet → backlog
@@ -24,3 +28,5 @@ Suggestion origin: chitty
 - 2026-12-01T16:41:10Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:55:24Z plan-loop: changed owner
 - 2026-12-01T23:55:24Z plan-loop to-plan → planning
+- 2026-12-02T22:50:13Z human: changed summary
+- 2026-12-02T22:50:13Z human planning → dropped
