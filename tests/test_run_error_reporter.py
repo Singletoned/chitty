@@ -183,7 +183,8 @@ class TestRunErrorReporter(CliTestCase):
         self.setup_repo(reporter)
         agent = self.tmp / "interrupt-agent"
         agent.write_text(
-            "#!" + sys.executable + " -S\nimport os, signal\nos.kill(os.getpid(), signal.SIGINT)\n"
+            "#!" + sys.executable + " -S\nimport os, signal\n"
+            "print('INTERRUPT_MARKER', flush=True)\nos.kill(os.getpid(), signal.SIGINT)\n"
         )
         agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
         config = self.root / "chitty.toml"
@@ -203,6 +204,7 @@ class TestRunErrorReporter(CliTestCase):
         message, context = json.loads(record.read_text())
         self.assertEqual(message, "interrupted during agent")
         self.assertEqual(json.loads(context)["phase"], "agent")
+        self.assertIn("INTERRUPT_MARKER", json.loads(context)["log_tail"])
 
     def test_argument_error_reports_message_and_ticket_context(self):
         reporter, record = self.write_reporter()
