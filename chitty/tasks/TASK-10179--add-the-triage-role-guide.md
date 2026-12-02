@@ -1,6 +1,6 @@
 ---
 title: Add the `triage` role guide
-status: doing
+status: review
 labels:
   - untestable
   - epic:TASK-10153
@@ -40,3 +40,4 @@ Added a concise runner-only triage guide and registered the role. Existing workf
 - 2026-12-02T02:11:26Z nimble-quartz-crane todo → doing
 - 2026-12-02T02:13:48Z nimble-quartz-crane: wrote the plan
 - 2026-12-02T02:16:12Z nimble-quartz-crane: changed summary
+- 2026-12-02T02:18:14Z nimble-quartz-crane doing → review
