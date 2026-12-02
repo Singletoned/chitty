@@ -25,6 +25,10 @@ moved_from: TASK-NJJAA4
 - [ ] New test `tests/test_init_top_level_prefix.py::TestInitWritesPrefix` (a `RepoTestCase`, because `chitty init` registers the project in the inbox): `chitty init` in an empty Git repository writes `chitty.toml` with `prefix = "TASK"` and without `default_context` or `contexts`, and creates `chitty/tasks/` but not `chitty/human/` or `chitty/backlog/`. It fails today.
 - [ ] Regression tests: `tests/test_config_upgrade.py::TestUpgradeConfig::test_upgrade_keeps_old_config` and `make check`.
 
+## Plan
+
+Extend generated configurations and add failing upgrade and empty-repository init tests; copy the effective default context prefix into existing configurations, simplify new setup, update affected tests and config documentation, then format and run checks.
+
 ## History
 
 - 2026-12-01T22:07:30Z plan-loop → planning
@@ -36,3 +40,4 @@ moved_from: TASK-NJJAA4
 - 2026-12-01T22:25:50Z human: changed owner
 - 2026-12-01T22:25:50Z human to-approve → todo
 - 2026-12-02T03:47:07Z quick-khaki-newt todo → doing
+- 2026-12-02T03:49:34Z quick-khaki-newt: wrote the plan
