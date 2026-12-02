@@ -1,6 +1,6 @@
 ---
 title: Pytest `repo` and `cli` fixtures, and pytest style rule
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -58,3 +58,4 @@ Added shared isolated environment setup, pytest repo and CLI fixtures, Hypothesi
 - 2026-12-02T13:55:02Z rosy-white-lapwing todo → doing
 - 2026-12-02T13:57:29Z rosy-white-lapwing: wrote the plan
 - 2026-12-02T14:01:02Z rosy-white-lapwing: changed summary; ticked acceptance criteria
+- 2026-12-02T14:03:14Z rosy-white-lapwing doing → review
