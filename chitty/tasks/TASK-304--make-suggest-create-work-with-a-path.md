@@ -1,6 +1,6 @@
 ---
 title: Make suggest --create work with a path
-status: doing
+status: review
 labels:
   - epic:TASK-635
   - quick-win
@@ -68,3 +68,4 @@ Suggest --create now registers unconfigured directories using the init-derived n
 - 2026-12-02T01:20:36Z witty-pearl-marten: wrote the plan
 - 2026-12-02T01:21:11Z witty-pearl-marten: changed notes
 - 2026-12-02T01:23:58Z witty-pearl-marten: changed summary
+- 2026-12-02T01:26:00Z witty-pearl-marten doing → review
