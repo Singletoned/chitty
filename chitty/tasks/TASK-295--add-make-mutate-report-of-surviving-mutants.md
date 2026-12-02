@@ -1,6 +1,6 @@
 ---
 title: Add `make mutate` report of surviving mutants
-status: review
+status: doing
 labels:
   - epic:TASK-290
 created: 2026-11-11
@@ -53,6 +53,13 @@ Validation: the format property fails against a NotImplementedError stub; the su
 
 Unblocked: the stamped-note property failure was a wrong test expectation on main, fixed in c6b7279c1; branch rebased onto main.
 
+### 2026-12-02T11:47:20Z zesty-zinc-adder
+
+Review failed (tests): The format property restricts names and statuses to short strings over two small alphabets, rather than exercising arbitrary names and statuses as criterion 1 requires. Broaden those strategies and check the property still passes.
+1: fail - `tests/test_mutate.py::FormatReportTest` uses `st.text(alphabet="abc012", max_size=10)` and `st.text(alphabet="xyz012", max_size=10)`, not any names and statuses. In a temporary merge-base worktree, the test with `format_report` replaced by a raising stub failed with `NotImplementedError`.
+2: pass - `make check` passed, including the survivor subprocess test; in a temporary merge-base worktree, removing `scripts/mutate.py` made pytest fail collection with `FileNotFoundError`.
+3: pass - `make check` passed, including the unmutated-failure subprocess test; in the same temporary worktree, removing `scripts/mutate.py` made pytest fail collection with `FileNotFoundError`.
+
 ## Summary
 
 Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor reporting, documentation and focused tests. Review is blocked: make check fails in the existing stamped-section property on trailing whitespace. Fix that independent defect on main, then rerun make check and move this ticket to review.
@@ -79,3 +86,5 @@ Implemented make mutate with pinned mutmut, detached worktree cleanup, survivor 
 - 2026-12-02T01:17:13Z nimble-ebony-gannet doing → blocked
 - 2026-12-02T11:24:33Z human: changed notes
 - 2026-12-02T11:24:33Z human blocked → review
+- 2026-12-02T11:47:20Z zesty-zinc-adder: changed acceptance criteria, notes
+- 2026-12-02T11:47:20Z zesty-zinc-adder review → doing
