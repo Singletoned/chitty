@@ -1,24 +1,23 @@
-from tests.test_cli import CliTestCase
+from tests.conftest import CliRepo
 
 
-class TestNextHeldUp(CliTestCase):
-    def test_low_blocker_of_high_ticket_comes_first(self):
-        self.json("add", "Low", "-d", "Description.", "--priority", "low")
-        self.json("add", "Medium", "-d", "Description.", "--priority", "medium")
-        self.json(
-            "add",
-            "High",
-            "-d",
-            "Description.",
-            "-s",
-            "planning",
-            "--priority",
-            "high",
-            "--depends-on",
-            "TASK-1",
-        )
-        result = self.run_cli("next")
-        assert result.stdout == "work TASK-1\n"
-        self.json("edit", "TASK-3", "--rm-depends-on", "TASK-1")
-        result = self.run_cli("next")
-        assert result.stdout == "work TASK-2\n"
+def test_low_blocker_of_high_ticket_comes_first(cli: CliRepo):
+    cli.json("add", "Low", "-d", "Description.", "--priority", "low")
+    cli.json("add", "Medium", "-d", "Description.", "--priority", "medium")
+    cli.json(
+        "add",
+        "High",
+        "-d",
+        "Description.",
+        "-s",
+        "planning",
+        "--priority",
+        "high",
+        "--depends-on",
+        "TASK-1",
+    )
+    result = cli.run("next")
+    assert result.stdout == "work TASK-1\n"
+    cli.json("edit", "TASK-3", "--rm-depends-on", "TASK-1")
+    result = cli.run("next")
+    assert result.stdout == "work TASK-2\n"
