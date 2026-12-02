@@ -1,6 +1,8 @@
 ---
 title: chitty init migration misses ticket branches, so list stays broken
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -29,3 +31,4 @@ Suggestion origin: shelfpath
 
 - 2026-12-02T15:48:25Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:25Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:34Z kind-ebony-gannet: changed labels

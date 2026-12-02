@@ -1,6 +1,6 @@
 ---
 title: Runner runs the full check when the worker made no commits, and keeps no worker log
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -19,7 +19,13 @@ Problems:
 
 Suggestion origin: circuitry
 
+## Summary
+
+Junk: already fixed. Commit `812bf68d7` stops runs when work agents stall without commits, and `run.py` keeps a persistent agent log per attempt.
+
 ## History
 
 - 2026-12-02T15:48:17Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:18Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:49:35Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:49:35Z kind-ebony-gannet backlog → dropped

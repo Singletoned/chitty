@@ -1,6 +1,8 @@
 ---
 title: chitty note ID - stores a literal dash instead of reading stdin
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:34Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:34Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:58Z kind-ebony-gannet: changed labels

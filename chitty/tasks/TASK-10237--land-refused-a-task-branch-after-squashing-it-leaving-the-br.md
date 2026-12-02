@@ -1,6 +1,8 @@
 ---
 title: land refused a task branch after squashing it, leaving the branch reset and changes staged
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: echonomicon
 
 - 2026-12-02T15:48:28Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:28Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:45Z kind-ebony-gannet: changed labels

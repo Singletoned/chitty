@@ -1,6 +1,8 @@
 ---
 title: "`chitty edit` adds `--ac` before `--ac-file` regardless of order"
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:20Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:21Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:29Z kind-ebony-gannet: changed labels

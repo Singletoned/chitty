@@ -1,6 +1,8 @@
 ---
 title: Hold the main checkout lock for a whole `chitty inbox --pull`
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -22,3 +24,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:31Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:32Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:51Z kind-ebony-gannet: changed labels

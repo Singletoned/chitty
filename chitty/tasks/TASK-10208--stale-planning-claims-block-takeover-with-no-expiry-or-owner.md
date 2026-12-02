@@ -1,6 +1,8 @@
 ---
 title: Stale planning claims block takeover with no expiry or owner check
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -14,7 +16,13 @@ In shelfpath, TASK-1 and TASK-7 were claimed for planning by actors (golden-zinc
 
 Suggestion origin: shelfpath
 
+### 2026-12-02T15:51:26Z kind-ebony-gannet
+
+Related: TASK-10050 (stale planner claims after workers hand tickets back). This report shows planner claims from ended sessions also block takeover.
+
 ## History
 
 - 2026-12-02T15:48:13Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:14Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:16Z kind-ebony-gannet: changed labels
+- 2026-12-02T15:51:26Z kind-ebony-gannet: changed notes

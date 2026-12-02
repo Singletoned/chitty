@@ -1,6 +1,8 @@
 ---
 title: "`chitty cold-read` error should name the manual fallback when no reader is configured"
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: circuitry
 
 - 2026-12-02T15:48:12Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:12Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:14Z kind-ebony-gannet: changed labels

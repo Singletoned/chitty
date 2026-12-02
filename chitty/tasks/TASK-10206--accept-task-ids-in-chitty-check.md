@@ -1,6 +1,6 @@
 ---
 title: Accept task IDs in chitty check
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ Ran 'chitty check TASK-209' expecting it to work like 'chitty show TASK-209' and
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Junk: duplicate of TASK-10219 (`chitty check` should accept a ticket ID).
+
 ## History
 
 - 2026-12-02T15:48:12Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:13Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:49:13Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:49:13Z kind-ebony-gannet backlog → dropped

@@ -1,6 +1,6 @@
 ---
 title: Let `chitty add`/`chitty edit` set a task's `parent`
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -14,7 +14,13 @@ The Chitty guide block in AGENTS.md says 'Use a task's optional parent field to 
 
 Suggestion origin: spend-model
 
+## Summary
+
+Junk: `parent` was removed in favour of `epic:<ID>` labels (TASK-10084). spend-model has an old `AGENTS.md` block; `chitty init` there refreshes it.
+
 ## History
 
 - 2026-12-02T15:48:23Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:23Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:03Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:50:03Z kind-ebony-gannet backlog → dropped

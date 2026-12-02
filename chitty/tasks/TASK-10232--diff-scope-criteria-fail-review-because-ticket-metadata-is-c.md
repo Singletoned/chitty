@@ -1,6 +1,8 @@
 ---
 title: Diff-scope criteria fail review because ticket metadata is committed on the branch
 status: backlog
+labels:
+  - bug
 created: 2026-12-02
 ---
 
@@ -18,3 +20,4 @@ Suggestion origin: circuitry
 
 - 2026-12-02T15:48:25Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:26Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:38Z kind-ebony-gannet: changed labels

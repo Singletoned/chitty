@@ -1,6 +1,6 @@
 ---
 title: "Plan guide: ground gates on tool output in a real sample"
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -16,7 +16,13 @@ Suggested plan-guide line: "When a criterion gates on an external tool's output 
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Junk: `chitty guide plan` already says to ground input contracts in sample data; more guide text would not have changed this.
+
 ## History
 
 - 2026-12-02T15:48:33Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:34Z kind-ebony-gannet: changed notes
+- 2026-12-02T15:50:11Z kind-ebony-gannet: changed summary
+- 2026-12-02T15:50:11Z kind-ebony-gannet backlog → dropped
