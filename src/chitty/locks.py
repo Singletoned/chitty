@@ -21,6 +21,7 @@ from chitty.errors import ChittyError
 
 LOCK_SUFFIX = ".lock"
 LANDING_LOCK = "landing.lock"
+TRIAGE_LOCK = "triage.lock"
 MAIN_CHECKOUT_LOCK = "main-checkout.lock"
 
 
@@ -129,6 +130,25 @@ def landing_lock(root: Path) -> Generator[None]:
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
         yield
+    finally:
+        os.close(descriptor)
+
+
+@contextmanager
+def triage_lock(root: Path) -> Generator[bool]:
+    """Try to serialize error triage across runners without waiting."""
+    directory = _directory(root)
+    if directory is None:
+        raise ChittyError(f"{root} is not in a Git repository")
+    directory.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(directory / TRIAGE_LOCK, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
     finally:
         os.close(descriptor)
 

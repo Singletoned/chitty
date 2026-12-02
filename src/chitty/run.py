@@ -224,6 +224,9 @@ def run(
 
         _prune_run_logs(main_repo.root)
         if ticket is None:
+            if main_repo.config.error_source is not None:
+                context["phase"] = "triage"
+                _triage(main_repo, agent)
             landed = _land_pending(main_repo)
             if landed is not None:
                 return landed
@@ -248,6 +251,50 @@ def run(
         context["traceback"] = traceback.format_exc()
         report_error(main_repo, f"{type(error).__name__}: {error}", context)
         raise
+
+
+def _triage(repo: Repo, agent: str | None) -> None:
+    source = repo.config.error_source
+    assert source is not None
+    with locks.triage_lock(repo.root) as acquired:
+        if not acquired:
+            return
+        try:
+            words = shlex.split(source)
+            result = subprocess.run(
+                words, cwd=repo.root, env=command_environment(), capture_output=True,
+                text=True, timeout=repo.config.command_timeout or None, check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            stderr = (error.stderr or b"").decode(errors="replace")
+            raise ChittyError(f"error_source timed out: {stderr}") from error
+        except (OSError, ValueError) as error:
+            raise ChittyError(f"error_source could not run: {error}") from error
+        if result.returncode:
+            raise ChittyError(f"error_source exited with status {result.returncode}: {result.stderr}")
+        output = result.stdout.strip()
+        if not output:
+            return
+        setting, command = _agent_setting(repo, agent)
+        try:
+            words = shlex.split(command)
+        except ValueError as error:
+            raise ChittyError(f"invalid {setting}: {error}") from error
+        prompt = guide("triage", None, directory=repo.root, workflow=repo.config.workflow)
+        rendered = render_command(words, "triage", "", f"{prompt}\n\n{output}")
+        argv = _resolve_argv(repo, setting, rendered)
+        session = (*argv, *_model_arguments(repo, "triage", argv, ()))
+        try:
+            result = subprocess.run(
+                session, cwd=repo.root, env=command_environment(),
+                timeout=repo.config.agent_timeout or None, check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise ChittyError(f"{setting} timed out after {repo.config.agent_timeout} seconds") from error
+        except OSError as error:
+            raise ChittyError(f"{setting} could not run: {error}") from error
+        if result.returncode:
+            raise ChittyError(f"{setting} exited with status {result.returncode}")
 
 
 def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
@@ -1073,6 +1120,7 @@ def _model_arguments(
         "work": repo.config.work_model,
         "review": repo.config.review_model,
         "rebase": repo.config.rebase_model,
+        "triage": repo.config.triage_model,
     }
     if mode not in model_settings:
         raise ChittyError(f"unknown session mode {mode!r}")
@@ -1156,6 +1204,10 @@ def _agent_command(
     is_repair = repo.find(action.id).task.frontmatter.status == "error"
     command_mode = mode if mode == "rebase" else "repair" if is_repair else mode
     rendered = render_command(words, command_mode, str(action.id), prompt)
+    return _resolve_argv(repo, setting, rendered)
+
+
+def _resolve_argv(repo: Repo, setting: str, rendered: tuple[str, ...]) -> tuple[str, ...]:
     first = rendered[0]
     if "/" in first and not Path(first).is_absolute():
         raise ChittyError(f"{setting} must use an absolute path when its first word contains '/'")

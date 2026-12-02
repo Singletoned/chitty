@@ -262,11 +262,13 @@ to `error`. `{message}` is the error text and `{context}` is JSON containing
 setup or check log for those phases, otherwise from the run log. Empty queues are not reported.
 A failing reporter prints a warning and does not hide the original error.
 
-Optional `error_source` and `triage_model` are reserved for future error triage;
-they are not used yet. The source will be split like a shell and run without one,
-printing new errors on stdout; empty or whitespace-only output means none.
-`triage_model` will select the triage session model. Both must be non-blank, and
-when a source is set the selected agent command must include `{prompt}`.
+Optional `error_source` runs in the main checkout before landing or selecting a
+ticket, unless `--ticket` is named or another runner holds the triage lock. It is
+split like a shell and run without one; nonblank stdout starts one triage agent
+session with the errors and triage guide. `triage_model` selects its model.
+Source or triage failures stop the run and are reported with phase `triage`.
+Both settings must be non-blank, and when a source is set the selected agent
+command must include `{prompt}`.
 
 Machine-wide runner defaults can go in `$XDG_CONFIG_HOME/chitty/config.toml`
 (default `~/.config/chitty/config.toml`): `agent_command`, `work_model`,
