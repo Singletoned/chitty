@@ -1,6 +1,6 @@
 ---
 title: Conflicted `list` fallback reads the working tree, not `main`
-status: doing
+status: review
 labels:
   - bug
   - epic:TASK-376
@@ -49,3 +49,4 @@ Conflicted listings now use main via its full ref, falling back to the working t
 - 2026-12-02T11:06:30Z intrepid-yellow-wren: wrote the plan
 - 2026-12-02T11:06:50Z intrepid-yellow-wren: changed notes
 - 2026-12-02T11:10:52Z intrepid-yellow-wren: changed summary
+- 2026-12-02T11:14:35Z intrepid-yellow-wren doing → review
