@@ -1,6 +1,6 @@
 ---
 title: Let `chitty inbox --pull` import one suggestion
-status: doing
+status: review
 labels:
   - epic:TASK-635
 created: 2026-11-21
@@ -54,3 +54,4 @@ Added selective inbox pulls by repeatable CLI IDs and MCP ids, with atomic claim
 - 2026-12-02T14:40:26Z lively-dusky-vole todo → doing
 - 2026-12-02T14:43:02Z lively-dusky-vole: wrote the plan
 - 2026-12-02T14:46:53Z lively-dusky-vole: changed summary
+- 2026-12-02T14:49:07Z lively-dusky-vole doing → review
