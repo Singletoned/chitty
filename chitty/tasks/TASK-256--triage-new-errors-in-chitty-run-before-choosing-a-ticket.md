@@ -37,6 +37,16 @@ No property test: the step runs external commands and has no pure core. Add the 
 
 Add a nonblocking shared triage lock and run the configured source and triage agent before landing and selection; reuse agent resolution and model selection, document the behavior, and cover success, failures and skips with real command scripts.
 
+## Notes
+
+### 2026-12-02T12:12:08Z upbeat-coral-vole
+
+The success and both failure subtests fail against the original runner because it never invokes triage; all pass with the change. make check passed.
+
+## Summary
+
+Added nonblocking error triage before landing and ticket selection, with shared agent resolution, model selection, documentation and integration tests.
+
 ## History
 
 - 2026-11-11T10:02:52Z jolly-heron → backlog
@@ -64,3 +74,4 @@ Add a nonblocking shared triage lock and run the configured source and triage ag
 - 2026-12-01T21:55:56Z human to-approve → todo
 - 2026-12-02T12:04:54Z upbeat-coral-vole todo → doing
 - 2026-12-02T12:07:19Z upbeat-coral-vole: wrote the plan
+- 2026-12-02T12:12:08Z upbeat-coral-vole: changed notes, summary
