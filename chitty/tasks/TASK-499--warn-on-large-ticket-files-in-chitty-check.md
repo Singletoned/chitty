@@ -1,6 +1,6 @@
 ---
 title: Warn on large ticket files in `chitty check`
-status: doing
+status: review
 labels:
   - epic:TASK-10150
 created: 2026-11-21
@@ -56,3 +56,4 @@ Added the 20000-byte planning-ticket warning, reporting the largest UTF-8 sectio
 - 2026-12-02T16:35:38Z zesty-yellow-vole todo → doing
 - 2026-12-02T16:38:14Z zesty-yellow-vole: wrote the plan
 - 2026-12-02T16:41:20Z zesty-yellow-vole: changed notes, summary
+- 2026-12-02T16:43:34Z zesty-yellow-vole doing → review
