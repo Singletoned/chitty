@@ -1,6 +1,6 @@
 ---
 title: Wait for a Chitty write to commit before refusing to land on a dirty `main`
-status: planning
+status: dropped
 labels:
   - epic:TASK-10154
 owner: plan-loop
@@ -15,6 +15,17 @@ Landing (`_land_locked` in `src/chitty/run.py`) calls `git.require_clean` on the
 
 Superseded 2026-11-19 by `TASK-428`, which serialises writes and landings in the main checkout with a lock instead of waiting for dirt to clear.
 
+## Summary
+
+This ticket asked landing to wait for an in-progress Chitty write to commit
+before refusing a dirty `main`. `TASK-428` (done) already fixed this a different
+way: one `main_checkout_lock` around every write and around landing's
+`require_clean` and fast-forward. The code on `main` confirms this
+(`Repo._all_or_nothing` in `src/chitty/store.py` and `_land_locked` in
+`src/chitty/run.py`), and so do the tests (`tests/test_main_checkout_lock.py`
+and `test_landing_waits_for_main_checkout_write`). Nothing is left to build
+here, so drop it.
+
 ## History
 
 - 2026-11-19T12:12:29Z quick-ginger-lapwing → backlog
@@ -24,3 +35,5 @@ Superseded 2026-11-19 by `TASK-428`, which serialises writes and landings in the
 - 2026-12-01T16:41:01Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:17:02Z plan-loop: changed owner
 - 2026-12-01T23:17:02Z plan-loop to-plan → planning
+- 2026-12-02T12:45:13Z human: changed summary
+- 2026-12-02T12:45:13Z human planning → dropped
