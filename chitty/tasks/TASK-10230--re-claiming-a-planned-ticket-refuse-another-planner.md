@@ -1,9 +1,8 @@
 ---
 title: "Re-claiming a planned ticket: refuse another planner"
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -41,3 +40,5 @@ Out of scope: claims from `backlog`, `to-plan`, `blocked`, `error`, `done` or `d
 - 2026-12-02T20:08:26Z plan-loop: replaced notes
 - 2026-12-02T20:08:26Z plan-loop cold-read → planning
 - 2026-12-02T20:08:29Z plan-loop planning → to-approve
+- 2026-12-02T20:43:19Z human: changed owner
+- 2026-12-02T20:43:19Z human to-approve → todo
