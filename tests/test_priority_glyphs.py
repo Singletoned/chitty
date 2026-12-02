@@ -1,7 +1,6 @@
 import json
 import os
 import string
-import unittest
 from unittest.mock import patch
 
 import pytest
@@ -15,56 +14,57 @@ from chitty.config import ContextConfig, RepoConfig, split_priority
 from tests.support import CONFIG, RepoTestCase
 
 
-class SplitPriorityTests(unittest.TestCase):
-    def test_examples(self) -> None:
-        for entry, expected in [
-            ("⏫high", ("⏫", "high")),
-            ("high", ("", "high")),
-            ("🔥 urgent", ("🔥", "urgent")),
-            ("👍🏽ok", ("👍🏽", "ok")),
-            ("🏳️‍🌈pride", ("🏳️‍🌈", "pride")),
-            ("🔥⬆️x", ("🔥⬆️", "x")),
-            ("-1", ("", "-1")),
-            ("^urgent", ("", "^urgent")),
-        ]:
-            with self.subTest(entry=entry):
-                assert split_priority(entry) == expected
+def test_examples(subtests) -> None:
+    for entry, expected in [
+        ("⏫high", ("⏫", "high")),
+        ("high", ("", "high")),
+        ("🔥 urgent", ("🔥", "urgent")),
+        ("👍🏽ok", ("👍🏽", "ok")),
+        ("🏳️‍🌈pride", ("🏳️‍🌈", "pride")),
+        ("🔥⬆️x", ("🔥⬆️", "x")),
+        ("-1", ("", "-1")),
+        ("^urgent", ("", "^urgent")),
+    ]:
+        with subtests.test(entry=entry):
+            assert split_priority(entry) == expected
 
-    @given(
-        st.lists(st.sampled_from(["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]), max_size=3),
-        st.text(alphabet=string.ascii_lowercase + "^`-", min_size=1),
-        st.booleans(),
-    )
-    def test_round_trip(self, glyphs: list[str], name: str, space: bool) -> None:
-        glyph = "".join(glyphs)
-        separator = " " if glyph and space else ""
-        assert split_priority(glyph + separator + name) == (glyph, name)
 
-    def test_validation_and_properties(self) -> None:
-        def config(priorities: list[str]) -> RepoConfig:
-            return RepoConfig(
-                format=1,
-                default_context="tasks",
-                autocommit=False,
-                workflow="tickets",
-                review=False,
-                contexts={"tasks": ContextConfig(prefix="TASK")},
-                priorities=priorities,
-            )
+@given(
+    st.lists(st.sampled_from(["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]), max_size=3),
+    st.text(alphabet=string.ascii_lowercase + "^`-", min_size=1),
+    st.booleans(),
+)
+def test_round_trip(glyphs: list[str], name: str, space: bool) -> None:
+    glyph = "".join(glyphs)
+    separator = " " if glyph and space else ""
+    assert split_priority(glyph + separator + name) == (glyph, name)
 
-        for values, message in [
-            (["⬆️", ""], "priority '⬆️' has a glyph but no name"),
-            ([" 🔥x", ""], "without surrounding spaces"),
-            (["🔥  x", ""], "without surrounding spaces"),
-            (["🔥x", "x", ""], "priorities lists 'x' twice"),
-        ]:
-            with self.subTest(values=values):
-                with pytest.raises(ValidationError) as raised:
-                    config(values)
-                assert message in str(raised.value)
-        result = config(["🔥now", "", "later"])
-        assert result.priority_names == ["now", "", "later"]
-        assert result.priority_glyphs == {"now": "🔥", "": "", "later": ""}
+
+def test_validation_and_properties(subtests) -> None:
+    def config(priorities: list[str]) -> RepoConfig:
+        return RepoConfig(
+            format=1,
+            default_context="tasks",
+            autocommit=False,
+            workflow="tickets",
+            review=False,
+            contexts={"tasks": ContextConfig(prefix="TASK")},
+            priorities=priorities,
+        )
+
+    for values, message in [
+        (["⬆️", ""], "priority '⬆️' has a glyph but no name"),
+        ([" 🔥x", ""], "without surrounding spaces"),
+        (["🔥  x", ""], "without surrounding spaces"),
+        (["🔥x", "x", ""], "priorities lists 'x' twice"),
+    ]:
+        with subtests.test(values=values):
+            with pytest.raises(ValidationError) as raised:
+                config(values)
+            assert message in str(raised.value)
+    result = config(["🔥now", "", "later"])
+    assert result.priority_names == ["now", "", "later"]
+    assert result.priority_glyphs == {"now": "🔥", "": "", "later": ""}
 
 
 class GlyphPriorityCliTests(RepoTestCase):

@@ -1,10 +1,9 @@
 import importlib.util
 import subprocess
 import sys
-import tempfile
-import unittest
 from pathlib import Path
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -16,119 +15,125 @@ sys.modules[_spec.name] = module
 _spec.loader.exec_module(module)
 
 
-class FormatReportTest(unittest.TestCase):
-    @given(
-        st.lists(
-            st.builds(
-                module.Survivor,
-                file=st.sampled_from(["a.py", "b.py", "c.py"]),
-                line=st.integers(),
-                name=st.text(),
-                status=st.text(),
-                diff=st.text(),
-            ),
-            max_size=10,
-        )
+@given(
+    st.lists(
+        st.builds(
+            module.Survivor,
+            file=st.sampled_from(["a.py", "b.py", "c.py"]),
+            line=st.integers(),
+            name=st.text(),
+            status=st.text(),
+            diff=st.text(),
+        ),
+        max_size=10,
     )
-    def test_format(self, survivors):
-        report = module.format_report(survivors)
-        if not survivors:
-            assert report == "No surviving mutants."
-            return
-        remainder = report
-        for file in sorted({s.file for s in survivors}):
-            prefix = f"## {file}\n\n"
-            assert remainder.startswith(prefix)
-            remainder = remainder[len(prefix) :]
-            for survivor in sorted(
-                (s for s in survivors if s.file == file), key=lambda s: (s.line, s.name)
-            ):
-                heading = f"### line {survivor.line}: {survivor.status}: {survivor.name}\n\n"
-                assert remainder.startswith(heading)
-                remainder = remainder[len(heading) :]
-                fence, remainder = remainder.split("\n", 1)
-                assert len(fence) >= 3
-                assert set(fence) == {"`"}
-                assert fence not in survivor.diff
-                block = survivor.diff + "\n" + fence + "\n"
-                assert remainder.startswith(block)
-                remainder = remainder[len(block) :]
-                if remainder:
-                    assert remainder.startswith("\n")
-                    remainder = remainder[1:]
-        assert remainder == ""
+)
+def test_format(survivors):
+    report = module.format_report(survivors)
+    if not survivors:
+        assert report == "No surviving mutants."
+        return
+    remainder = report
+    for file in sorted({s.file for s in survivors}):
+        prefix = f"## {file}\n\n"
+        assert remainder.startswith(prefix)
+        remainder = remainder[len(prefix) :]
+        for survivor in sorted(
+            (s for s in survivors if s.file == file), key=lambda s: (s.line, s.name)
+        ):
+            heading = f"### line {survivor.line}: {survivor.status}: {survivor.name}\n\n"
+            assert remainder.startswith(heading)
+            remainder = remainder[len(heading) :]
+            fence, remainder = remainder.split("\n", 1)
+            assert len(fence) >= 3
+            assert set(fence) == {"`"}
+            assert fence not in survivor.diff
+            block = survivor.diff + "\n" + fence + "\n"
+            assert remainder.startswith(block)
+            remainder = remainder[len(block) :]
+            if remainder:
+                assert remainder.startswith("\n")
+                remainder = remainder[1:]
+    assert remainder == ""
 
 
-class MutateScriptTest(unittest.TestCase):
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name).resolve()
-        self.git("init", "--quiet", "-b", "main")
-        self.git("config", "user.email", "test@example.com")
-        self.git("config", "user.name", "Test")
-        self.write("Makefile", "install:\n\t@echo $(CURDIR) >> ../../install.log\n")
-        self.write(
-            "pyproject.toml",
-            '[tool.mutmut]\nsource_paths = ["src/foo/"]\n'
-            'pytest_add_cli_args_test_selection = ["tests/"]\n',
-        )
-        self.write("src/foo/__init__.py", "")
-        self.write("src/foo/mod.py", "def add(a, b):\n    return a + b\n")
-        self.write(
-            "tests/test_mod.py",
-            "import unittest\nfrom foo.mod import add\n\n"
-            "class TestAdd(unittest.TestCase):\n"
-            "    def test_add(self):\n        add(1, 2)\n",
-        )
-        self.git("add", ".")
-        self.git("commit", "--quiet", "-m", "initial")
+def write(root: Path, name: str, text: str) -> None:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
 
-    def write(self, name, text):
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
 
-    def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
-        ).stdout
+def git(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True, text=True
+    ).stdout
 
-    def run_script(self):
-        return subprocess.run(
-            [sys.executable, str(SCRIPT)],
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
 
-    def test_survivors(self):
-        result = self.run_script()
-        assert result.returncode == 0, result.stderr
-        reports = list((self.root / "tmp/mutate").glob("*.md"))
-        assert len(reports) == 1
-        assert result.stdout.strip() == str(reports[0])
-        report = reports[0].read_text()
-        assert "## src/foo/mod.py" in report
-        assert "### line 2: survived:" in report
-        assert "-    return a + b" in report
-        installs = (self.root / "install.log").read_text().splitlines()
-        assert len(installs) == 1
-        assert installs[0].startswith(str(self.root / ".worktrees/mutate-"))
-        assert self.git("worktree", "list", "--porcelain").count("worktree ") == 1
+def run_script(root: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT)],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
-    def test_unmutated_failure(self):
-        self.write(
-            "tests/test_mod.py",
-            "import unittest\nclass TestAdd(unittest.TestCase):\n"
-            "    def test_add(self):\n        self.fail()\n",
-        )
-        self.git("add", "tests/test_mod.py")
-        self.git("commit", "--quiet", "-m", "fail")
-        result = self.run_script()
-        assert result.returncode != 0
-        assert "CalledProcessError" in result.stderr
-        assert "mutmut', 'run'" in result.stderr
-        assert not list((self.root / "tmp/mutate").glob("*"))
-        assert self.git("worktree", "list", "--porcelain").count("worktree ") == 1
+
+@pytest.fixture
+def root(tmp_path: Path) -> Path:
+    root = tmp_path.resolve()
+    git(root, "init", "--quiet", "-b", "main")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "user.name", "Test")
+    write(root, "Makefile", "install:\n\t@echo $(CURDIR) >> ../../install.log\n")
+    write(
+        root,
+        "pyproject.toml",
+        '[tool.mutmut]\nsource_paths = ["src/foo/"]\n'
+        'pytest_add_cli_args_test_selection = ["tests/"]\n',
+    )
+    write(root, "src/foo/__init__.py", "")
+    write(root, "src/foo/mod.py", "def add(a, b):\n    return a + b\n")
+    write(
+        root,
+        "tests/test_mod.py",
+        "import unittest\nfrom foo.mod import add\n\n"
+        "class TestAdd(unittest.TestCase):\n"
+        "    def test_add(self):\n        add(1, 2)\n",
+    )
+    git(root, "add", ".")
+    git(root, "commit", "--quiet", "-m", "initial")
+    return root
+
+
+def test_survivors(root: Path):
+    result = run_script(root)
+    assert result.returncode == 0, result.stderr
+    reports = list((root / "tmp/mutate").glob("*.md"))
+    assert len(reports) == 1
+    assert result.stdout.strip() == str(reports[0])
+    report = reports[0].read_text()
+    assert "## src/foo/mod.py" in report
+    assert "### line 2: survived:" in report
+    assert "-    return a + b" in report
+    installs = (root / "install.log").read_text().splitlines()
+    assert len(installs) == 1
+    assert installs[0].startswith(str(root / ".worktrees/mutate-"))
+    assert git(root, "worktree", "list", "--porcelain").count("worktree ") == 1
+
+
+def test_unmutated_failure(root: Path):
+    write(
+        root,
+        "tests/test_mod.py",
+        "import unittest\nclass TestAdd(unittest.TestCase):\n"
+        "    def test_add(self):\n        self.fail()\n",
+    )
+    git(root, "add", "tests/test_mod.py")
+    git(root, "commit", "--quiet", "-m", "fail")
+    result = run_script(root)
+    assert result.returncode != 0
+    assert "CalledProcessError" in result.stderr
+    assert "mutmut', 'run'" in result.stderr
+    assert not list((root / "tmp/mutate").glob("*"))
+    assert git(root, "worktree", "list", "--porcelain").count("worktree ") == 1
