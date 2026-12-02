@@ -1,6 +1,6 @@
 ---
 title: Let `chitty inbox --pull` import one suggestion
-status: review
+status: done
 labels:
   - epic:TASK-635
 created: 2026-11-21
@@ -22,13 +22,22 @@ Out of scope: short prefixes of the ID (agents copy the full ID from the listing
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_inbox.py::TestInboxProperties::test_pull_selected_ids_imports_only_those`, a Hypothesis property test, passes: for 1–5 waiting suggestions and any non-empty list of their IDs (repeats allowed), `pull(repo, ids)` returns one ticket per distinct chosen ID with the chosen titles, and `list_waiting` still lists exactly the unchosen ones. Adding one ID that is not waiting raises `ChittyError`, creates no ticket and leaves every suggestion waiting.
-- [ ] `tests/test_cli.py::TestInbox::test_inbox_pull_with_ids` passes: with two waiting suggestions, the `pulled` lines of `chitty inbox --pull --id <first ID>` equal exactly `["pulled TASK-1"]` and `chitty inbox` still lists the second; `chitty inbox --id <second ID>` without `--pull` exits 2; `chitty inbox --pull` then imports the second.
-- [ ] `tests/test_mcp.py::TestMcp::test_inbox_pull_with_ids` passes: `inbox(pull=True, ids=[<ID>])` imports only that suggestion, and `inbox(ids=[<ID>])` without `pull=True` raises `ToolError`.
+- [x] `tests/test_property_inbox.py::TestInboxProperties::test_pull_selected_ids_imports_only_those`, a Hypothesis property test, passes: for 1–5 waiting suggestions and any non-empty list of their IDs (repeats allowed), `pull(repo, ids)` returns one ticket per distinct chosen ID with the chosen titles, and `list_waiting` still lists exactly the unchosen ones. Adding one ID that is not waiting raises `ChittyError`, creates no ticket and leaves every suggestion waiting.
+- [x] `tests/test_cli.py::TestInbox::test_inbox_pull_with_ids` passes: with two waiting suggestions, the `pulled` lines of `chitty inbox --pull --id <first ID>` equal exactly `["pulled TASK-1"]` and `chitty inbox` still lists the second; `chitty inbox --id <second ID>` without `--pull` exits 2; `chitty inbox --pull` then imports the second.
+- [x] `tests/test_mcp.py::TestMcp::test_inbox_pull_with_ids` passes: `inbox(pull=True, ids=[<ID>])` imports only that suggestion, and `inbox(ids=[<ID>])` without `pull=True` raises `ToolError`.
 
 ## Plan
 
 Validate and deduplicate requested IDs before importing, claim selected suggestions atomically with rollback on missing IDs, and expose selection through CLI and MCP. Add property and frontend tests, update callers and help, then run formatting and checks.
+
+## Notes
+
+### 2026-12-02T14:55:17Z open-violet-kestrel
+
+Reviewed: Selective pulls meet the criteria; make check passed (1590 tests).
+1: pass - Property test passes in make check; applying tests to merge-base and running with PYTHONPATH pointing at its src fails with TypeError: pull takes 1 positional argument but 2 were given.
+2: pass - CLI test passes in make check; the same merge-base test fails with No such option --id.
+3: pass - MCP test passes in make check; the same merge-base test fails because ToolError was not raised.
 
 ## Summary
 
@@ -55,3 +64,5 @@ Added selective inbox pulls by repeatable CLI IDs and MCP ids, with atomic claim
 - 2026-12-02T14:43:02Z lively-dusky-vole: wrote the plan
 - 2026-12-02T14:46:53Z lively-dusky-vole: changed summary
 - 2026-12-02T14:49:07Z lively-dusky-vole doing → review
+- 2026-12-02T14:55:17Z open-violet-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-02T14:55:17Z open-violet-kestrel review → done
