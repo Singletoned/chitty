@@ -1,6 +1,6 @@
 ---
 title: Landing cleanup failure must not mark a landed ticket error
-status: review
+status: done
 labels:
   - epic:TASK-10154
 difficulty: low
@@ -26,9 +26,9 @@ No property test: each case is a single Git subprocess failing at a fixed point,
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_landing.py::TestLanding::test_cleanup_failure_after_main_advances_still_lands` (fails today with `ChittyError`): use a real repository, with no mocks. The landing check writes an untracked file `stray.txt` at the worktree root (not under `.chitty/`, which is excluded). `_land` returns `True`. `main` equals the ticket branch tip, and the worktree and branch still exist. Stderr contains `kept worktree` and `after landing TASK-1:`.
-- [ ] New test `tests/test_review_merge.py::TestReviewMerge::test_cleanup_failure_after_landing_keeps_ticket_done` (fails today because the ticket goes to `error`), in the style of `test_landing_failure_records_error_on_branch_without_advancing_main`. The reviewer sets the ticket to `done`, and the landing check writes `stray.txt` at the worktree root. `chitty run --mode review` exits 0 and its last stdout line is `TASK-1: review → done`. The ticket file on both `main` and `task-1` says `status: done` and has no `Runner error` note.
-- [ ] Rewrite `tests/test_landing.py::TestLanding::test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed`: drop the `remove_worktree` patch and use a real `stray.txt` written by the landing check. The first `_land` call returns `True`. After `stray.txt` is deleted, `chitty run` removes the worktree and branch and prints `removed merged branch task-1` to stderr. Regression tests: `tests/test_run_removes_merged_branches.py::TestRunRemovesMergedBranches`, `tests/test_landing.py::TestLanding::test_failed_landing_check_keeps_main_unchanged`.
+- [x] New test `tests/test_landing.py::TestLanding::test_cleanup_failure_after_main_advances_still_lands` (fails today with `ChittyError`): use a real repository, with no mocks. The landing check writes an untracked file `stray.txt` at the worktree root (not under `.chitty/`, which is excluded). `_land` returns `True`. `main` equals the ticket branch tip, and the worktree and branch still exist. Stderr contains `kept worktree` and `after landing TASK-1:`.
+- [x] New test `tests/test_review_merge.py::TestReviewMerge::test_cleanup_failure_after_landing_keeps_ticket_done` (fails today because the ticket goes to `error`), in the style of `test_landing_failure_records_error_on_branch_without_advancing_main`. The reviewer sets the ticket to `done`, and the landing check writes `stray.txt` at the worktree root. `chitty run --mode review` exits 0 and its last stdout line is `TASK-1: review → done`. The ticket file on both `main` and `task-1` says `status: done` and has no `Runner error` note.
+- [x] Rewrite `tests/test_landing.py::TestLanding::test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed`: drop the `remove_worktree` patch and use a real `stray.txt` written by the landing check. The first `_land` call returns `True`. After `stray.txt` is deleted, `chitty run` removes the worktree and branch and prints `removed merged branch task-1` to stderr. Regression tests: `tests/test_run_removes_merged_branches.py::TestRunRemovesMergedBranches`, `tests/test_landing.py::TestLanding::test_failed_landing_check_keeps_main_unchanged`.
 
 ## Plan
 
@@ -39,6 +39,13 @@ Add real-repository regression tests for cleanup failures and retry, verify they
 ### 2026-12-02T12:57:51Z lively-teal-heron
 
 Before the fix, all three cleanup regression tests failed: both direct landing tests raised ChittyError and the review run reported done → error.
+
+### 2026-12-02T13:08:33Z witty-navy-heron
+
+Reviewed: cleanup failures leave landed tickets done and retry on a later run.
+1: pass - make check passed; the new landing test failed on the merge base with ChittyError from git worktree remove.
+2: pass - make check passed; the new review test failed on the merge base with TASK-1: done → error instead of review → done.
+3: pass - make check passed, including both specified regression tests; the rewritten retry test failed on the merge base with ChittyError from git worktree remove.
 
 ## Summary
 
@@ -66,3 +73,5 @@ Post-landing cleanup errors now report the retained resources without changing t
 - 2026-12-02T12:57:51Z lively-teal-heron: changed notes
 - 2026-12-02T13:00:40Z lively-teal-heron: changed summary
 - 2026-12-02T13:02:46Z lively-teal-heron doing → review
+- 2026-12-02T13:08:33Z witty-navy-heron: changed notes; ticked acceptance criteria
+- 2026-12-02T13:08:33Z witty-navy-heron review → done
