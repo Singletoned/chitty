@@ -1,4 +1,3 @@
-import unittest
 from functools import partial
 from pathlib import PurePosixPath
 
@@ -102,19 +101,19 @@ def mutant(commits, statuses, directories, mode):
     return result
 
 
-class UnfinishedLandedTests(unittest.TestCase):
-    @given(cases())
-    def test_property(self, case):
-        assert landed_mismatch(unfinished_landed, *case) is None
+@given(cases())
+def test_property(case):
+    assert landed_mismatch(unfinished_landed, *case) is None
 
-    def test_mutants(self):
-        for mode in ("subject", "paths", "prefix"):
-            with self.subTest(mode=mode):
-                function = partial(mutant, mode=mode)
 
-                example = find(
-                    cases(),
-                    partial(mismatch_case, function),
-                    settings=settings(max_examples=200, deadline=None, database=None),
-                )
-                assert landed_mismatch(function, *example) is not None
+def test_mutants(subtests):
+    for mode in ("subject", "paths", "prefix"):
+        with subtests.test(mode=mode):
+            function = partial(mutant, mode=mode)
+
+            example = find(
+                cases(),
+                partial(mismatch_case, function),
+                settings=settings(max_examples=200, deadline=None, database=None),
+            )
+            assert landed_mismatch(function, *example) is not None
