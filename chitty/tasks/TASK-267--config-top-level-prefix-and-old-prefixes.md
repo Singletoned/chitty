@@ -23,13 +23,23 @@ created: 2026-11-11
 
 ## Acceptance Criteria
 
-- [ ] New property test `tests/test_config.py::TestRepoConfig::test_top_level_prefix_resolution`, beside `test_context_prefixes_are_valid_and_unique` (Hypothesis, through `load_repo_config`): generate configs that vary top-level `prefix` and `old_prefixes` (present or not, valid or not), whether `default_context` is present and what it names, and `[contexts.*]` tables with or without `prefix` and `old_prefixes`. Each config either loads, with the default context's prefix and old prefixes as the rules above give, or fails exactly as the rules above say. It fails today.
-- [ ] New test `tests/test_top_level_prefix.py::TestTopLevelPrefixAdd`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"` and no `default_context` or `[contexts]` tables, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md`. It fails today.
-- [ ] Regression tests: `tests/test_old_prefixes.py`, with `setUp` rewritten to write top-level `prefix` and `old_prefixes` and no `[contexts.*]` table, and to assert the config it wrote loads with those prefixes, passes.
+- [x] New property test `tests/test_config.py::TestRepoConfig::test_top_level_prefix_resolution`, beside `test_context_prefixes_are_valid_and_unique` (Hypothesis, through `load_repo_config`): generate configs that vary top-level `prefix` and `old_prefixes` (present or not, valid or not), whether `default_context` is present and what it names, and `[contexts.*]` tables with or without `prefix` and `old_prefixes`. Each config either loads, with the default context's prefix and old prefixes as the rules above give, or fails exactly as the rules above say. It fails today.
+- [x] New test `tests/test_top_level_prefix.py::TestTopLevelPrefixAdd`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"` and no `default_context` or `[contexts]` tables, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md`. It fails today.
+- [x] Regression tests: `tests/test_old_prefixes.py`, with `setUp` rewritten to write top-level `prefix` and `old_prefixes` and no `[contexts.*]` table, and to assert the config it wrote loads with those prefixes, passes.
 
 ## Plan
 
 Add generated loader coverage and CLI regression tests first, confirm they fail, then normalize top-level prefixes into the effective default context before validation. Update the config plan, format, and run the full checks.
+
+## Notes
+
+### 2026-12-02T00:43:20Z plucky-maroon-dormouse
+
+The new property and CLI tests both failed before the implementation: the loader ignored the top-level prefix and required default_context and contexts. They pass with the change.
+
+## Summary
+
+Added top-level prefix and old_prefixes resolution, preserving legacy contexts and old-ID lookup. Added generated config coverage and CLI regressions; make check passed.
 
 ## History
 
@@ -53,3 +63,4 @@ Add generated loader coverage and CLI regression tests first, confirm they fail,
 - 2026-12-01T22:26:32Z human to-approve → todo
 - 2026-12-02T00:35:45Z plucky-maroon-dormouse todo → doing
 - 2026-12-02T00:38:00Z plucky-maroon-dormouse: wrote the plan
+- 2026-12-02T00:43:20Z plucky-maroon-dormouse: changed notes, summary; ticked acceptance criteria
