@@ -1,6 +1,6 @@
 ---
 title: Run reused test setups once, as pytest fixtures
-status: doing
+status: review
 labels:
   - epic:pytest-style
 priority: first
@@ -61,6 +61,21 @@ This is too large for one safe work/review session: 11 modules span 1,412 lines 
 
 Baseline after rebasing onto main: uv run pytest --collect-only -q tests | tail -1 gives 1595 tests collected. A function/name collection hook finds 116 extra runs, all inside the 11 named files (none elsewhere). Decided: count target -> 1595 - 116 + 1 guard test + 3 = 1483, because the 4 fresh-repository subtests of test_repair_requires_work become one parametrized test with 4 cases (the pytest idiom for a fresh fixture per case); every existing test still runs exactly once.
 
+## Summary
+
+Converted the 11 files to pytest functions. Shared fixtures `runner`, `claims` and `doing` live in `tests/conftest.py`. `git`, `init_git`, `commit_all`, `ticket_file` and `duplicate_test_runs` are in `tests/support.py`. The `pytest_collection_modifyitems` guard raises `pytest.UsageError` listing each copied test's node IDs.
+
+Evidence:
+1. `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes. Without the change it fails on import because `duplicate_test_runs` did not exist. Mutation: sorting each group instead of keeping input order makes it fail.
+2. Collection went from 1595 to 1483 (exit 0). That removes 116 duplicate runs, adds 1 guard test and adds 3 more because the 4 fresh-repository subtests in `test_repair_requires_work.py` are now `parametrize` cases (see notes). The ticket's "110" was measured before newer tests landed. No class is left in the 11 files, including `TestHasFixSince`, which became a function. The copy probe exits 4 and names both node IDs for all 10 copied tests.
+
+Other changes:
+- `test_repair_start_failure_stops_and_leaves_error` now calls the shared helper `fail_agent_on_branch` instead of another test.
+- In `test_links`, the old subTest loop always skipped `stale=True`, so it is now a plain `check_refusal(repo, False)`.
+- Environment and cwd changes now go through `monkeypatch`.
+
+`make check` passes: 1483 passed.
+
 ## History
 
 - 2026-11-21T07:58:02Z nimble-umber-gannet → backlog
@@ -105,3 +120,5 @@ Baseline after rebasing onto main: uv run pytest --collect-only -q tests | tail 
 - 2026-12-02T17:17:46Z upbeat-coral-stoat to-plan → doing
 - 2026-12-02T17:18:26Z upbeat-coral-stoat: wrote the plan
 - 2026-12-02T17:18:32Z upbeat-coral-stoat: changed notes
+- 2026-12-02T17:27:13Z upbeat-coral-stoat: changed summary
+- 2026-12-02T17:27:13Z upbeat-coral-stoat doing → review
