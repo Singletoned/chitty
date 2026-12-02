@@ -1,0 +1,20 @@
+---
+title: Show both paths when chitty path finds a ticket conflict
+status: backlog
+created: 2026-12-02
+---
+
+## Description
+
+While reconciling existing ticket branches with a newly landed plan, chitty path TASK-H8WQDD failed with the correct ambiguity warning but printed neither file path. Merge repair needs the paths even when the authoritative ticket version is ambiguous. Include branch-qualified paths in that error, or provide an explicit ref selector.
+
+## Notes
+
+### 2026-12-02T15:48:15Z kind-ebony-gannet
+
+Suggestion origin: echonomicon
+
+## History
+
+- 2026-12-02T15:48:15Z kind-ebony-gannet → backlog
+- 2026-12-02T15:48:15Z kind-ebony-gannet: changed notes

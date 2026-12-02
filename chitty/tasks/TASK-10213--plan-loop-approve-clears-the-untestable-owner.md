@@ -1,0 +1,20 @@
+---
+title: Plan-loop approve clears the `untestable` owner
+status: backlog
+created: 2026-12-02
+---
+
+## Description
+
+scripts/plan_loop.py serve, approve action (around line 395), runs `chitty edit <ID> -s todo --owner "" --human`. The planning guide says an untestable ticket gets owner `untestable` so the runner skips it and the person does it. Approving such a ticket from the plan-loop page wipes that owner, so `chitty run` would pick up a wording-only ticket as normal work. Seen while planning TASK-600, whose split-off guide ticket is untestable. Suggested fix: clear the owner only when it is `plan-loop`.
+
+## Notes
+
+### 2026-12-02T15:48:16Z kind-ebony-gannet
+
+Suggestion origin: chitty
+
+## History
+
+- 2026-12-02T15:48:16Z kind-ebony-gannet → backlog
+- 2026-12-02T15:48:16Z kind-ebony-gannet: changed notes
