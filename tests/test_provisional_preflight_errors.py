@@ -52,11 +52,17 @@ def stale_feature(repo: RepoDirs):
 
 
 def test_feature(repo: RepoDirs):
+    """Renumbering on a feature branch behind `main` is refused, telling the person to rebase,
+    so numbers are only assigned with `main`'s full view.
+    """
     stale_feature(repo)
     check_error(repo, ProvisionalOffMain, "feature", "rebase onto main first")
 
 
 def test_unique_numbered_ticket_on_feature_branch(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """`chitty renumber` on a stale feature branch fails with the rebase hint and changes
+    nothing, even for an ordinary numbered ticket.
+    """
     path = ticket_file(repo.root, "tasks", "TASK-1")
     commit_all(repo.root)
     stale_feature(repo)
@@ -69,12 +75,18 @@ def test_unique_numbered_ticket_on_feature_branch(repo: RepoDirs, monkeypatch: p
 
 
 def test_detached(repo: RepoDirs):
+    """Renumbering on a detached HEAD is refused with the rebase hint, so IDs are never assigned
+    from an unknown base.
+    """
     stale_feature(repo)
     git(repo.root, "checkout", "--detach")
     check_error(repo, ProvisionalOffMain, "detached HEAD", "rebase onto main first")
 
 
 def test_malformed(repo: RepoDirs):
+    """A malformed ticket file stops renumbering with an error that starts with its path, so the
+    person knows which file to fix.
+    """
     path = repo.root / "chitty/tasks/TASK-BAAAAA--bad.md"
     path.write_text("not a ticket")
     commit_all(repo.root)
@@ -82,6 +94,9 @@ def test_malformed(repo: RepoDirs):
 
 
 def test_duplicate(repo: RepoDirs):
+    """Two files with the same provisional ID stop renumbering, naming both paths, so a clash is
+    resolved before IDs are assigned.
+    """
     first = repo.root / "chitty/tasks/TASK-AAAAAA--example.md"
     second = ticket_file(repo.root, "tasks/archive", "TASK-AAAAAA", provisional=True)
     commit_all(repo.root)

@@ -25,6 +25,9 @@ message = (
 
 @given(message)
 def test_trailer_is_added_once_and_is_detected(source):
+    """Adding the `Task:` trailer is idempotent and makes the commit pass the trailer check, so
+    landing can rewrite commits safely and never stacks trailers.
+    """
     result = with_task_trailer(source, TASK_ID)
     missing = commits_missing_trailer([Commit("", source)], TASK_ID)
     assert commits_missing_trailer([Commit("", result)], TASK_ID) == []
@@ -40,6 +43,9 @@ def test_trailer_is_added_once_and_is_detected(source):
 
 
 def test_fixed_examples(subtests):
+    """The trailer joins an existing trailer block, otherwise starts its own paragraph, and an empty
+    message is refused, so rewritten messages stay valid Git trailers.
+    """
     examples = (
         (
             "Fix\n\nSigned-off-by: A <a@example.com>",

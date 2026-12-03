@@ -28,6 +28,9 @@ def render(settings, commands):
 def test_precedence(
     repo: RepoDirs, repo_settings, machine, repo_commands, machine_commands, has_file
 ):
+    """Repository settings and agent commands override the machine config key by key, so a
+    repository can pin what it needs while each machine fills in the rest.
+    """
     repo_path = repo.root / "chitty.toml"
     machine_path = repo.config_home / "chitty" / "config.toml"
     repo_path.unlink(missing_ok=True)
@@ -47,6 +50,9 @@ def test_precedence(
 
 
 def test_invalid_machine_file_fails_cli(repo: RepoDirs, subtests):
+    """A bad machine config makes the CLI fail and name the file, so a broken personal setting is
+    fixed rather than silently ignored.
+    """
     path = repo.config_home / "chitty" / "config.toml"
     path.parent.mkdir(parents=True)
     for text in (

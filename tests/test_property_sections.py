@@ -91,6 +91,9 @@ def snapshot(task: Task, skip: str) -> dict[str, object]:
 )
 @example(writes=[(0, "alice", ["0 "])])
 def test_stamped_writes(writes):
+    """Stamped notes join a repeated last reference, refuse an earlier one or embedded headings,
+    and keep each entry's text, so every note reference names exactly one entry.
+    """
     task = base_task()
     base = datetime(2026, 1, 1, tzinfo=UTC)
     seconds = 0
@@ -127,6 +130,9 @@ def test_stamped_writes(writes):
     st.lists(st.tuples(NOTE_ACTOR, st.one_of(NOTE_TEXT, st.just("### Plan\nbody"))), max_size=8),
 )
 def test_without_note(data, writes):
+    """Removing a note by reference drops only that entry and refuses unknown ones, so deleting
+    a note never damages its neighbours.
+    """
     task = base_task()
     base = datetime(2026, 1, 1, tzinfo=UTC)
     for i, (actor, text) in enumerate(writes):
@@ -156,6 +162,9 @@ def test_without_note(data, writes):
 
 
 def test_without_note_removes_duplicates_and_empty_section():
+    """Removing a reference drops every entry with it and an emptied `## Notes`, so no orphan
+    heading is left behind.
+    """
     ref = "2026-01-01T00:00:00Z actor"
     task = base_task().with_section(NOTES, f"### {ref}\n\none\n\n### {ref}\n\ntwo")
     assert task.without_note(ref).section(NOTES) is None
@@ -163,6 +172,9 @@ def test_without_note_removes_duplicates_and_empty_section():
 
 @given(section=st.sampled_from((DESCRIPTION, PLAN, NOTES, SUMMARY)), text=BODY)
 def test_with_section_keeps_text_in_its_section(section: SectionName, text: str):
+    """Setting a section, even with heading-like or fenced text, changes only that section after a
+    reparse, so user text can never leak into or overwrite another section.
+    """
     task = base_task()
     try:
         edited = task.with_section(section, text)
@@ -176,6 +188,9 @@ def test_with_section_keeps_text_in_its_section(section: SectionName, text: str)
 
 @given(text=BODY)
 def test_with_note_appends_to_notes_only(text: str):
+    """Appending a note, even with heading-like or fenced text, changes only `## Notes`, so
+    notes can never rewrite the description, criteria or plan.
+    """
     task = base_task()
     try:
         edited = task.with_note(text)

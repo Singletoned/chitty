@@ -168,6 +168,9 @@ def call(
     st.booleans(),
 )
 def test_planning_always_uses_working_tree(data, graph, task_id, main_branch, provisional, changed):
+    """Planning always reads the ticket from the working tree, so a planner edits the copy in
+    front of it whatever branches exist.
+    """
     local, remote = data.draw(
         ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
     )
@@ -194,6 +197,9 @@ def test_planning_always_uses_working_tree(data, graph, task_id, main_branch, pr
 def test_rule_1_provisional_follows_the_other_rules_unless_none_apply(
     data, graph, task_id, main_branch, changed
 ):
+    """A provisional ticket with no ticket branch reads from the working tree instead of `main`,
+    which never has it, and otherwise follows the same rules as any ticket.
+    """
     maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans())))
     main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
     current = data.draw(current_branches(task_id, main_branch))
@@ -230,6 +236,9 @@ def test_rule_1_provisional_follows_the_other_rules_unless_none_apply(
 def test_rules_2_and_3_candidates_main_contains_are_dropped(
     data, graph, task_id, main_branch, changed
 ):
+    """Ticket branches already merged into `main` are ignored, so a stale branch never hides the
+    newer copy on `main`.
+    """
     main_tip = data.draw(st.sampled_from(graph.commits))
     behind = tuple(sorted(graph.ancestors[main_tip]))
     maps = data.draw(ref_maps(task_id, behind, graph.commits, True))
@@ -240,6 +249,9 @@ def test_rules_2_and_3_candidates_main_contains_are_dropped(
 
 @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES), st.booleans())
 def test_rule_3_no_candidates_reads_main(data, graph, task_id, main_branch, changed):
+    """With no live ticket branch the ticket is read from `main`, or the working tree on `main`,
+    and a missing `main` tip fails loudly instead of guessing.
+    """
     maps = data.draw(ref_maps(task_id, graph.commits, graph.commits, False))
     main_tip = data.draw(st.none() | st.sampled_from(graph.commits))
     current = data.draw(current_branches(task_id, main_branch))
@@ -258,6 +270,9 @@ def test_rule_3_no_candidates_reads_main(data, graph, task_id, main_branch, chan
 
 @given(st.data(), graphs(), task_ids(), st.sampled_from(MAIN_BRANCHES))
 def test_rules_4_and_6_choose_among_generated_candidates(data, graph, task_id, main_branch):
+    """The newest ticket branch wins, the local branch on ties, and a ticket changed on both that
+    branch and `main` is a conflict, so readers always see the latest copy or a clear error.
+    """
     branch = str(task_id).lower()
     if graph.arms:
         arm = data.draw(st.sampled_from(graph.arms))
@@ -351,6 +366,9 @@ def test_rules_4_and_6_choose_among_generated_candidates(data, graph, task_id, m
 
 @given(st.data(), graphs().filter(lambda graph: bool(graph.arms)), task_ids())
 def test_rule_5_divergence_names_generated_remaining_candidates(data, graph, task_id):
+    """Diverged ticket branches raise an error naming each live one, so the person knows which
+    refs to merge.
+    """
     branch = str(task_id).lower()
     main_tip = data.draw(st.none() | st.sampled_from(graph.chain))
     arm_tips = tuple(data.draw(st.sampled_from(arm)) for arm in graph.arms)
@@ -382,6 +400,9 @@ def test_rule_5_divergence_names_generated_remaining_candidates(data, graph, tas
 def test_decoys_and_unrelated_refs_do_not_change_generated_result(
     data, graph, task_id, main_branch
 ):
+    """Branches whose names only resemble the ticket's never change the chosen source, so an
+    unrelated branch cannot hijack a ticket.
+    """
     candidate_maps = data.draw(
         ref_maps(task_id, graph.commits, graph.commits, data.draw(st.booleans()))
     )

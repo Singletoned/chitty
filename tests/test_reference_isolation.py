@@ -36,6 +36,9 @@ def reference_isolation_setup(cli: CliRepo):
 
 @pytest.mark.usefixtures("reference_isolation_setup")
 def test_existing_references_do_not_read_conflict(cli: CliRepo):
+    """Editing a ticket, or one that depends on a conflicted ticket, still commits, so one
+    conflicted ticket never blocks work on its neighbours.
+    """
     cli.run("show", "TASK-2")
     for command in (("edit", "TASK-2", "--note", "x"), ("note", "TASK-2", "y")):
         before = git(cli, "rev-parse", "HEAD")
@@ -54,6 +57,7 @@ def test_existing_references_do_not_read_conflict(cli: CliRepo):
 
 @pytest.mark.usefixtures("reference_isolation_setup")
 def test_add_conflicted_dependency(cli: CliRepo):
+    """Adding a dependency on a conflicted ticket still succeeds, since only its ID must exist."""
     before = git(cli, "rev-parse", "HEAD")
     cli.run("edit", "TASK-2", "--depends-on", "TASK-1")
     assert before != git(cli, "rev-parse", "HEAD")
@@ -61,12 +65,18 @@ def test_add_conflicted_dependency(cli: CliRepo):
 
 @pytest.mark.usefixtures("reference_isolation_setup")
 def test_missing_reference(cli: CliRepo):
+    """A dependency on a ticket that does not exist is refused, naming the ID, so typos in links
+    are caught.
+    """
     result = cli.run("edit", "TASK-2", "--depends-on", "TASK-99", exit_code=1)
     assert "no task TASK-99" in result.output
 
 
 @pytest.mark.usefixtures("reference_isolation_setup")
 def test_unreadable_mention(cli: CliRepo):
+    """A status change on a ticket that mentions a conflicted ticket succeeds and reports the
+    mention as unreadable, so the conflict is visible without blocking the edit.
+    """
     git(cli, "update-ref", "refs/remotes/origin/task-1", git(cli, "rev-parse", "task-1"))
     git(cli, "branch", "-D", "task-1")
     result = cli.run("edit", "TASK-4", "-s", "todo")
@@ -80,6 +90,9 @@ def test_unreadable_mention(cli: CliRepo):
 
 @pytest.mark.usefixtures("reference_isolation_setup")
 def test_unconfigured_context_reference(cli: CliRepo):
+    """A dependency on a ticket in an unconfigured context directory is accepted, so links to
+    stray folders do not fail.
+    """
     directory = cli.root / "chitty/other"
     directory.mkdir()
     source = cli.root / "chitty/tasks/TASK-2--two.md"

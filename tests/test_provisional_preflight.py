@@ -45,10 +45,16 @@ def check_plan(repo: RepoDirs, files: set[Path], first: int):
 
 
 def test_base(repo: RepoDirs):
+    """Provisional tickets, archived ones included, get numbers after the highest used, in sorted
+    order, and planning writes nothing, so the plan can be shown before any change.
+    """
     check_plan(repo, base(repo), 4)
 
 
 def test_archive_number(repo: RepoDirs):
+    """An archived ticket's number is never handed out again, so renumbering cannot collide with
+    history.
+    """
     files = base(repo)
     files.add(ticket_file(repo.root, "tasks/archive", "TASK-4"))
     commit_all(repo.root)
@@ -56,6 +62,9 @@ def test_archive_number(repo: RepoDirs):
 
 
 def test_unconfigured_number(repo: RepoDirs):
+    """A number used in an unconfigured context directory is avoided, so tickets in stray folders
+    still reserve their IDs.
+    """
     files = base(repo)
     ticket_file(repo.root, "other", "TASK-4")
     commit_all(repo.root)
@@ -63,6 +72,9 @@ def test_unconfigured_number(repo: RepoDirs):
 
 
 def test_unconfigured_archive_mention(repo: RepoDirs):
+    """A number mentioned in an unconfigured archive is avoided, so old references never point
+    at a new ticket.
+    """
     files = base(repo)
     ticket_file(repo.root, "other/archive", "TASK-CAAAAA", "Mentions TASK-4.", provisional=True)
     commit_all(repo.root)
@@ -82,18 +94,27 @@ def own_branch(repo: RepoDirs, task_id: str, *, on_disk: bool):
 
 
 def test_branch_selected_number(repo: RepoDirs):
+    """A number owned by a ticket branch is avoided, so renumbering on `main` cannot take a number
+    a branch is using.
+    """
     files = base(repo)
     own_branch(repo, "TASK-4", on_disk=True)
     check_plan(repo, files, 5)
 
 
 def test_branch_only_number(repo: RepoDirs):
+    """A number used only on a ticket branch is avoided, so a ticket not yet on `main` keeps its
+    number.
+    """
     files = base(repo)
     own_branch(repo, "TASK-4", on_disk=False)
     check_plan(repo, files, 5)
 
 
 def test_stale_disk_mention(repo: RepoDirs):
+    """A mention in `main`'s stale copy of a branch-owned ticket is still avoided, and that file is
+    not rewritten, so the branch copy stays authoritative.
+    """
     files = base(repo)
     own_branch(repo, "TASK-3", on_disk=True)
     files.remove(ticket_file(repo.root, "tasks", "TASK-3", "Mentions TASK-4."))
@@ -101,6 +122,9 @@ def test_stale_disk_mention(repo: RepoDirs):
 
 
 def test_deleted_number(repo: RepoDirs):
+    """With `archive = "delete"`, a number from a deleted ticket is never reused, so Git history
+    keeps one meaning per ID.
+    """
     files = base(repo)
     config = repo.root / "chitty.toml"
     config.write_text('archive = "delete"\n' + config.read_text())
@@ -112,6 +136,9 @@ def test_deleted_number(repo: RepoDirs):
 
 
 def test_conflict(repo: RepoDirs):
+    """A ticket changed on both `main` and its branch fails renumbering planning with nothing
+    written, so a conflict is resolved before IDs move.
+    """
     base(repo)
     own_branch(repo, "TASK-3", on_disk=True)
     ticket_file(repo.root, "tasks", "TASK-3", "Main version.")
@@ -131,6 +158,9 @@ def test_conflict(repo: RepoDirs):
 
 
 def test_standalone(repo: RepoDirs):
+    """Outside Git, planning works with nothing or one provisional ticket and writes nothing, so
+    renumbering does not depend on Git.
+    """
     assert Repo.open(repo.root)._plan_provisional_renumbering(None) == ({}, (), (), ())
     path = ticket_file(repo.root, "tasks", "TASK-AAAAAA", provisional=True)
     before = path.read_bytes()

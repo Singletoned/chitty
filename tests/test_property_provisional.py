@@ -26,6 +26,9 @@ def base_task():
 
 @given(prefix=PREFIX, seed=st.randoms())
 def test_suffix_round_trips(prefix, seed):
+    """A drawn provisional suffix has six valid characters, starts with a letter and parses back
+    as the same ID, so it can never be mistaken for a sequential number.
+    """
     suffix = provisional_suffix(lambda n: seed.randrange(n))
     assert len(suffix) == PROVISIONAL_LENGTH
     assert suffix[0] in PROVISIONAL_LETTERS
@@ -34,12 +37,18 @@ def test_suffix_round_trips(prefix, seed):
 
 
 def test_suffix_uses_boundary_draws():
+    """The lowest and highest draws give `AAAAAA` and `Z99999`, so the alphabet has no
+    off-by-one at either end.
+    """
     assert provisional_suffix(lambda _n: 0) == "AAAAAA"
     assert provisional_suffix(lambda n: n - 1) == "Z99999"
 
 
 @given(task=st.builds(base_task), provisional=st.booleans())
 def test_field_round_trips(task, provisional):
+    """The `provisional` flag survives render and parse, clears cleanly, accepts only `True` and
+    shows in `chitty show`, so a ticket's provisional state is never lost or faked.
+    """
     if provisional:
         task = task.with_field("provisional", True)
     reparsed = parse(task.render())
@@ -69,6 +78,9 @@ def test_field_round_trips(task, provisional):
     )
 )
 def test_only_true_is_accepted(text):
+    """Any `provisional` value other than `true` fails with a field-specific error, so a typo
+    never silently marks a ticket sequential.
+    """
     task = base_task()
     malformed = task.render().replace(
         "created: 2026-01-01\n",
@@ -81,6 +93,9 @@ def test_only_true_is_accepted(text):
 
 
 def test_yaml_boolean_lookalikes_are_rejected(subtests):
+    """YAML-style booleans such as `yes` or `True` are rejected for `provisional`, so only the
+    one canonical spelling is ever written.
+    """
     for text in ("yes", "on", "True", "false", "1"):
         with subtests.test(text=text):
             malformed = (
@@ -98,6 +113,7 @@ def test_yaml_boolean_lookalikes_are_rejected(subtests):
 
 
 def test_true_parses():
+    """`provisional: true` parses to `True`, the one value the field accepts."""
     assert (
         parse(base_task().with_field("provisional", True).render()).frontmatter.provisional is True
     )

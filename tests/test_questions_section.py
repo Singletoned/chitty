@@ -68,6 +68,9 @@ def show(*args):
 
 
 def test_show_questions(ticket: Path):
+    """`chitty show` numbers questions with their answers between Acceptance Criteria and Plan, and
+    `--json` gives the same items, so people and agents see open questions in one place.
+    """
     ticket.write_text(
         BASE + "## Acceptance Criteria\n\n- [ ] Done\n\n"
         "## Questions\n\n- [x] Which database?\n\n"
@@ -98,11 +101,15 @@ def test_show_questions(ticket: Path):
 
 
 def test_show_without_questions(ticket: Path):
+    """`chitty show` omits `## Questions` when a ticket has none, so output stays short."""
     ticket.write_text(BASE)
     assert "## Questions" not in show().splitlines()
 
 
 def test_as_dict():
+    """Questions appear in the ticket's dict form with index, state, text and answer, and as an
+    empty list when absent, so JSON consumers can rely on the key.
+    """
     text = (
         BASE + "## Questions\n\n- [x] Which database?\n\n"
         "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
@@ -122,6 +129,9 @@ def test_as_dict():
 @settings(max_examples=examples(50))
 @given(question_bodies())
 def test_generated_questions(generated):
+    """Any well-formed questions section, with ticks, continuations and answers, parses to the
+    expected items and renders back byte for byte, so editing a ticket never rewrites it.
+    """
     body, expected = generated
     text = BASE + "## Questions\n\n" + body
     task = model.parse(text)
@@ -130,6 +140,7 @@ def test_generated_questions(generated):
 
 
 def test_items_and_round_trip():
+    """Unanswered questions parse to items and render back unchanged, so the section round-trips."""
     text = BASE + "## Questions\n\n- [x] Which database?\n\n- [ ] Who owns the migration?\n"
     task = model.parse(text)
     assert task.questions == (
@@ -140,30 +151,37 @@ def test_items_and_round_trip():
 
 
 def test_uppercase_checked():
+    """`[X]` counts as answered like `[x]`, so either Markdown spelling works."""
     assert model.parse(BASE + "## Questions\n- [X] Q\n").questions == (
         model.Question(True, "Q", None),
     )
 
 
 def test_continuation():
+    """An indented line straight after a question joins its text, so long questions can wrap."""
     assert model.parse(BASE + "## Questions\n- [ ] Q\n  more\n").questions == (
         model.Question(False, "Q more", None),
     )
 
 
 def test_empty_item():
+    """A question with no text is refused with its number, so blank items never reach agents."""
     with pytest.raises(model.TaskError) as error:
         model.parse(BASE + "## Questions\n- [ ]\n")
     assert str(error.value) == "question 1 has no text"
 
 
 def test_nested_list():
+    """A nested list under a question is refused, so each question stays one plain item."""
     with pytest.raises(model.TaskError) as error:
         model.parse(BASE + "## Questions\n- [ ] Q\n  - nested\n")
     assert str(error.value) == "question 1: nested lists are not allowed"
 
 
 def test_answer_and_round_trip():
+    """An indented paragraph after a blank line is the question's answer, and the section renders
+    back unchanged, so answers live next to their question.
+    """
     text = (
         BASE + "## Questions\n\n- [x] Which database?\n\n"
         "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
@@ -177,6 +195,9 @@ def test_answer_and_round_trip():
 
 
 def test_answer_lines(subtests):
+    """A multi-line answer, after an empty or whitespace-only line, joins into one string, so
+    wrapped answers read as one.
+    """
     for blank in ("", "   "):
         with subtests.test(blank=blank):
             text = BASE + f"## Questions\n- [ ] Q\n{blank}\n  Part one\n\tpart two\n"
@@ -184,12 +205,18 @@ def test_answer_lines(subtests):
 
 
 def test_second_answer_paragraph_is_rejected():
+    """A second answer paragraph is refused, so each answer stays one paragraph that tools can
+    show inline.
+    """
     with pytest.raises(model.TaskError) as error:
         model.parse(BASE + "## Questions\n- [ ] Q\n\n  First\n\n  Second\n")
     assert str(error.value) == "question 1: an answer must be one paragraph"
 
 
 def test_renumber_question_and_answer():
+    """Renumbering rewrites IDs in question text and answers but not lookalikes such as
+    `TASK-70`, so questions keep pointing at the right tickets.
+    """
     text = (
         "---\ntitle: T\nstatus: todo\ncreated: 2026-11-23\n---\n\n"
         "## Description\n\nD.\n\n## Acceptance Criteria\n\n- [ ] A\n\n"
@@ -202,12 +229,18 @@ def test_renumber_question_and_answer():
 
 
 def test_unindented_line_after_blank_is_rejected():
+    """Unindented text after a blank line is refused, so stray prose never hides inside the
+    questions section.
+    """
     with pytest.raises(model.TaskError) as error:
         model.parse(BASE + "## Questions\n- [ ] Q\n\nanswer\n")
     assert str(error.value) == "'## Questions' may only contain '- [ ] ...' items; found 'answer'"
 
 
 def test_unknown_section():
+    """A misspelt section heading is refused and the error lists `Questions`, so typos are caught
+    with a hint at the right name.
+    """
     with pytest.raises(model.TaskError) as error:
         model.parse(BASE + "## Questionz\n")
     assert "unknown section 'Questionz'" in str(error.value)

@@ -114,10 +114,17 @@ def examples(fn):
 @examples
 @given(cases())
 def test_blocking_link(case):
+    """A ticket that `depends_on` a provisional ID, in any letter case, blocks its renumbering, so
+    a ticket we cannot rewrite never ends up pointing at a stale ID.
+    """
     check_blocking_link(blocking_link, case)
 
 
 def test_mutant_case_sensitive():
+    """A case-sensitive `blocking_link` fails the property above, so the property really guards
+    case-insensitive matching.
+    """
+
     @settings(deadline=None)
     @examples
     @given(cases())
@@ -136,6 +143,9 @@ def test_mutant_case_sensitive():
     seed=st.randoms(),
 )
 def test_plan_allocates_sorted_ids_after_highest_used(prefix, used_numbers, seed):
+    """Provisional IDs get consecutive numbers after the highest used one, in sorted order, so
+    renumbering is deterministic and never reuses a number.
+    """
     ids = provisional_ids(prefix, seed, 1 + seed.randrange(5))
     mapping = plan_renumbering({prefix: used_numbers}, ids, avoid={})
     start = max(used_numbers) + 1
@@ -151,6 +161,9 @@ def test_plan_allocates_sorted_ids_after_highest_used(prefix, used_numbers, seed
     seed=st.randoms(),
 )
 def test_plan_skips_mentions_without_raising_start(used_numbers, avoid_numbers, seed):
+    """Numbers already mentioned in ticket text are skipped but do not move the start, so old
+    mentions stay unambiguous without leaving large gaps.
+    """
     ids = provisional_ids("TASK", seed, 1 + seed.randrange(5))
     mapping = plan_renumbering({"TASK": used_numbers}, ids, avoid={"TASK": avoid_numbers})
     values = [mapping[task_id].number for task_id in ids]
@@ -169,6 +182,9 @@ def test_plan_skips_mentions_without_raising_start(used_numbers, avoid_numbers, 
     seed=st.randoms(),
 )
 def test_passed_over_partitions_allocation_range(used, avoid, seed):
+    """The skipped numbers plus the allocated ones fill the range exactly, so the passed-over
+    report names every gap renumbering left.
+    """
     provisional = [
         task_id
         for prefix in ("A", "B", "C")
@@ -190,6 +206,9 @@ def test_passed_over_partitions_allocation_range(used, avoid, seed):
 
 
 def test_distant_mention_does_not_raise_start():
+    """A mention of `TASK-9999` does not push new numbers up to 10000, so one stray reference
+    cannot inflate every later ID.
+    """
     task_id = TaskId("TASK", "ABCDEF")
     mapping = plan_renumbering({"TASK": {1}}, [task_id], avoid={"TASK": {9999}})
     assert mapping[task_id] == TaskId("TASK", 2)
@@ -197,6 +216,9 @@ def test_distant_mention_does_not_raise_start():
 
 @given(seed=st.randoms())
 def test_mixed_prefix_shuffled_ids_allocate_independently(seed):
+    """Each prefix allocates from its own highest number whatever the input order, so contexts
+    never share or steal each other's numbers.
+    """
     prefixes = ["A", "BC", "XYZ"]
     ids_by_prefix = {
         prefix: provisional_ids(prefix, seed, 1 + seed.randrange(4)) for prefix in prefixes
@@ -220,6 +242,7 @@ def test_mixed_prefix_shuffled_ids_allocate_independently(seed):
 
 @given(prefix=PREFIX, seed=st.randoms())
 def test_missing_prefix_starts_at_one(prefix, seed):
+    """A prefix with no used numbers starts at 1, so a new context begins at `PREFIX-1`."""
     ids = provisional_ids(prefix, seed, 1 + seed.randrange(4))
     assert list(plan_renumbering({}, ids, avoid={}).values()) == [
         TaskId(prefix, number) for number in range(1, len(ids) + 1)
@@ -229,6 +252,9 @@ def test_missing_prefix_starts_at_one(prefix, seed):
 @given(prefix=PREFIX, seed=st.randoms())
 @settings(deadline=None)
 def test_duplicate_ids_are_errors(prefix, seed):
+    """The same provisional ID twice is refused with the ID named, so a clash is fixed rather
+    than mapped to two numbers.
+    """
     task_id = provisional_ids(prefix, seed, 1)[0]
     with pytest.raises(ChittyError, match=str(task_id)):
         plan_renumbering({}, [task_id, task_id], avoid={})
@@ -239,6 +265,9 @@ def test_duplicate_ids_are_errors(prefix, seed):
     filler=st.text(alphabet=" .,/()[]_\n", min_size=1, max_size=40),
 )
 def test_replace_mentions_only_at_specified_boundaries(seed, filler):
+    """IDs are rewritten only as whole, correctly cased words, including in code, links and
+    filenames, so renumbering never corrupts lookalike text, and a second pass changes nothing.
+    """
     prefixes = ["TASK", "NOTE", "BUG"]
     olds = [provisional_ids(prefix, seed, 1)[0] for prefix in prefixes]
     mapping = {old: TaskId(old.prefix, 123 + index) for index, old in enumerate(olds)}
@@ -279,6 +308,9 @@ def test_replace_mentions_only_at_specified_boundaries(seed, filler):
 
 @given(text=st.text(alphabet=" .,/()[]_\n", max_size=100))
 def test_text_without_id_is_unchanged(text):
+    """Text with no provisional ID passes through untouched, so renumbering never rewrites
+    unrelated tickets.
+    """
     assert replace_ids(text, {TaskId("TASK", "K7Q2MX"): TaskId("TASK", 1)}) == text
 
 
@@ -417,6 +449,9 @@ def rendered_rewrite(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
 
 
 def test_sequential_mutation_fails_fields():
+    """Replacing IDs one at a time fails the fields property on a chained mapping, so the
+    property really guards against double renumbering.
+    """
     task = parse(
         "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n---\n\n## Description\n\nTASK-1\n"
     )
@@ -426,6 +461,9 @@ def test_sequential_mutation_fails_fields():
 
 
 def test_rendered_mutation_fails_preserved():
+    """Rewriting the whole rendered file fails the preserved property, so the property really
+    guards History and frontmatter against renumbering.
+    """
     task = parse(
         "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n"
         "labels: [example]\n---\n\n## Description\n\nTASK-1\n\n"
@@ -436,6 +474,9 @@ def test_rendered_mutation_fails_preserved():
 
 
 def test_rendered_mutation_fails_preserved_multiline_labels():
+    """Rewriting the whole rendered file fails the preserved property for block-style labels, so
+    the property catches changes to multi-line frontmatter too.
+    """
     task = parse(
         "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n"
         "labels:\n  - TASK-1\n---\n\n## Description\n\nExample\n"
@@ -447,34 +488,48 @@ def test_rendered_mutation_fails_preserved_multiline_labels():
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_fields(case):
+    """Renumbering rewrites IDs in the title, dependencies, `epic:` labels, sections and criteria
+    in one pass, so every reference follows the ticket to its new number.
+    """
     property_fields(rewrite_task, *case)
 
 
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_boundaries(case):
+    """Inside a ticket, IDs are rewritten only at word boundaries, so lookalikes such as
+    `XTASK-1` and other prefixes stay as they are.
+    """
     property_boundaries(rewrite_task, *case)
 
 
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_preserved(case):
+    """Renumbering leaves History and unrelated frontmatter byte for byte, so the record of what
+    happened is never rewritten.
+    """
     property_preserved(rewrite_task, *case)
 
 
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_checks(case):
+    """Renumbering keeps each criterion's checked state, so progress on a ticket is never lost."""
     property_checks(rewrite_task, *case)
 
 
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_empty(case):
+    """An empty mapping leaves the ticket byte for byte, so renumbering nothing is a true no-op."""
     property_empty(rewrite_task, *case)
 
 
 @given(rewrite_cases())
 @settings(deadline=None)
 def test_formatting(case):
+    """Sections and criteria with no mapped ID keep their exact bytes, so renumbering produces
+    minimal diffs.
+    """
     property_formatting(rewrite_task, *case)
