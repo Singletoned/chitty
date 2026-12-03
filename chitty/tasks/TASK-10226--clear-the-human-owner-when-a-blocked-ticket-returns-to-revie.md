@@ -1,9 +1,8 @@
 ---
 title: Clear the human owner when a blocked ticket returns to review
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -49,3 +48,5 @@ Out of scope:
 - 2026-12-03T20:02:59Z plan-loop planning → cold-read
 - 2026-12-03T20:04:18Z plan-loop: changed acceptance criteria
 - 2026-12-03T20:04:45Z plan-loop cold-read → to-approve
+- 2026-12-03T22:45:21Z human: changed owner
+- 2026-12-03T22:45:21Z human to-approve → todo
