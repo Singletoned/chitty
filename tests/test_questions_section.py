@@ -270,6 +270,41 @@ def test_with_questions_refusals():
         assert str(error.value) == message
 
 
+def test_edit_question_and_answer_files(cli):
+    cli.run("add", "T", "-d", "x")
+    question = cli.tmp / "question.txt"
+    answer = cli.tmp / "answer.txt"
+    question.write_text("Is `make check` enough?")
+    answer.write_text("It's enough.")
+    cli.run("edit", "TASK-1", "--question-file", str(question))
+    cli.run("edit", "TASK-1", "--answer-file", "1", str(answer))
+    assert cli.json("show", "TASK-1")["questions"] == [
+        {"index": 1, "checked": True, "text": "Is `make check` enough?", "answer": "It's enough."}
+    ]
+    result = cli.run("edit", "TASK-1", "--question-file", "-", "--note-file", "-", exit_code=2)
+    assert "only one file option can read stdin" in result.output
+    result = cli.run("edit", "TASK-1", "--answer-file", "1", "-", "--note-file", "-", exit_code=2)
+    assert "only one file option can read stdin" in result.output
+
+
+def test_question_file_options_follow_text_options(cli):
+    cli.run("add", "T", "-d", "x")
+    question = cli.tmp / "question.txt"
+    answer = cli.tmp / "answer.txt"
+    question.write_text("File question?")
+    answer.write_text("File answer.")
+    cli.run("edit", "TASK-1", "--question-file", str(question), "--question", "Text question?")
+    assert [q["text"] for q in cli.json("show", "TASK-1")["questions"]] == [
+        "Text question?",
+        "File question?",
+    ]
+    cli.run("edit", "TASK-1", "--answer-file", "2", str(answer), "--answer", "1", "Text answer.")
+    assert [q["answer"] for q in cli.json("show", "TASK-1")["questions"]] == [
+        "Text answer.",
+        "File answer.",
+    ]
+
+
 def test_edit_question_and_answer(cli):
     cli.run("add", "T", "-d", "x")
     cli.run("edit", "TASK-1", "--question", "Who owns it?")

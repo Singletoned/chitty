@@ -82,6 +82,13 @@ def test_status_literal_matches_model(cli: CliRepo):
     assert get_args(Status) == STATUSES
 
 
+def test_edit_adds_and_answers_question(cli: CliRepo):
+    call("add", title="Task", description="x")
+    call("edit", id="1", question=["Who?"])
+    edited = call("edit", id="1", answer=[(1, "Me.")])
+    assert edited["questions"] == [{"index": 1, "checked": True, "text": "Who?", "answer": "Me."}]
+
+
 def test_edit_dropped_with_summary(cli: CliRepo):
     """MCP `edit` drops a ticket with a summary and writes both to the file, matching the CLI."""
     call("add", title="Task", description="x")
