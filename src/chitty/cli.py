@@ -1105,13 +1105,15 @@ def _warn_active(task_id: TaskId, active: bool) -> None:
 )
 @json_option
 def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool) -> None:
-    """Append TEXT as a paragraph to a task's Notes section."""
+    """Append TEXT as a paragraph to a task's Notes section. TEXT '-' reads stdin."""
     if text is not None and text_file is not None:
         raise click.UsageError("give TEXT or --file, not both")
     if text is None and text_file is None:
         raise click.UsageError("give TEXT or --file")
     if text_file is not None:
         text = text_file.read()
+    elif text == "-":
+        text = sys.stdin.read()
     assert text is not None
     repo = _repo()
     resolved_id = repo.resolve(task_id)

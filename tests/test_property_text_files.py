@@ -80,7 +80,7 @@ def text_repo(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> TextRepo:
 @given(text=TEXT)
 def test_note_text_file_and_stdin(text_repo: TextRepo, text):
     notes = []
-    for mode in ("inline", "file", "stdin"):
+    for mode in ("inline", "file", "stdin", "bare-stdin"):
         with tempfile.TemporaryDirectory(dir=text_repo.tmp) as directory:
             root = Path(directory)
             (root / "chitty.toml").write_text(CONFIG)
@@ -89,22 +89,22 @@ def test_note_text_file_and_stdin(text_repo: TextRepo, text):
             with mock.patch("pathlib.Path.cwd", return_value=root):
                 task_id = text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
                 args = (
-                    [text] if mode == "inline" else ["--file", str(file) if mode == "file" else "-"]
+                    [text]
+                    if mode == "inline"
+                    else ["-"]
+                    if mode == "bare-stdin"
+                    else ["--file", str(file) if mode == "file" else "-"]
                 )
-                text_repo.run_cli("note", task_id, *args, input=text if mode == "stdin" else None)
+                text_repo.run_cli(
+                    "note", task_id, *args, input=text if mode in ("stdin", "bare-stdin") else None
+                )
                 notes.append(
                     text_repo.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1]
                 )
     assert notes[0] == notes[1]
     assert notes[0] == notes[2]
+    assert notes[0] == notes[3]
     assert notes[0].split() == escape_literal_asterisks(text).split()
-
-
-def test_note_dash_is_literal(text_repo: TextRepo):
-    with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
-        task_id = text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
-        text_repo.run_cli("note", task_id, "-")
-        assert text_repo.run_cli("show", task_id, "--json")["notes"].split("\n\n", 1)[1] == "-"
 
 
 def test_suggest_stdin(text_repo: TextRepo):

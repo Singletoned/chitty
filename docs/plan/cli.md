@@ -29,7 +29,8 @@ file holds the decisions behind them.
 - `--plan-file` and `--summary-file` are available on `edit`; `--summary`
   writes the optional final handoff section, after Notes.
 - File options read UTF-8 and accept `-` for stdin; their text-option twins
-  also accept a bare `-` for stdin. Only one option may use stdin.
+  and `note`'s positional TEXT also accept a bare `-` for stdin. Only one option
+  may use stdin.
 - Group related tickets with an `epic:<name>` label.
 
 ## `show`
