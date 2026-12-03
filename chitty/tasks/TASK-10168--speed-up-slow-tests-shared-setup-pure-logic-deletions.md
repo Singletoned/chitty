@@ -1,8 +1,9 @@
 ---
 title: "Speed up slow tests: shared setup, pure logic, deletions"
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 depends_on:
   - TASK-10167
 created: 2026-12-01
@@ -27,3 +28,5 @@ Start by measuring where the slowest tests spend their time, so each split-off t
 - 2026-12-01T15:09:35Z plan-loop → to-plan
 - 2026-12-01T15:09:43Z plan-loop: changed dependencies, description
 - 2026-12-01T15:09:49Z plan-loop: renumbered from TASK-YYMS94
+- 2026-12-03T11:44:51Z plan-loop: changed owner
+- 2026-12-03T11:44:51Z plan-loop to-plan → planning
