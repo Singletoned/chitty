@@ -1,6 +1,6 @@
 ---
 title: Remove `list -c` and other context filters
-status: todo
+status: done
 labels:
   - epic:TASK-262
   - needs-minor
@@ -27,9 +27,30 @@ moved_from: TASK-NNAGXX
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_no_context_option.py::test_commands_have_no_context_option`: `chitty list -c tasks`, `chitty check -c tasks`, `chitty fix -c tasks` and `chitty import backlog-md --context tasks` each exit 2 with `No such option` in the output. It fails today.
-- [ ] New test `tests/test_no_context_option.py::test_tools_have_no_context_parameter`: the schemas of the MCP `list`, `check` and `fix` tools, read as `tests/test_mcp.py` does (`create_server(...).list_tools()`), have no `context` property. It fails today.
-- [ ] Regression tests: `make test` passes.
+- [x] New test `tests/test_no_context_option.py::test_commands_have_no_context_option`: `chitty list -c tasks`, `chitty check -c tasks`, `chitty fix -c tasks` and `chitty import backlog-md --context tasks` each exit 2 with `No such option` in the output. It fails today.
+- [x] New test `tests/test_no_context_option.py::test_tools_have_no_context_parameter`: the schemas of the MCP `list`, `check` and `fix` tools, read as `tests/test_mcp.py` does (`create_server(...).list_tools()`), have no `context` property. It fails today.
+- [x] Regression tests: `make test` passes.
+
+## Plan
+
+Add failing CLI and MCP option-removal tests, remove the specified options while retaining existing default context selection, update affected tests and documentation, then format and run checks and tests.
+
+## Notes
+
+### 2026-12-03T15:22:58Z eager-violet-adder
+
+Before implementation, pytest tests/test_no_context_option.py failed all four CLI cases and the MCP schema case as expected.
+
+### 2026-12-03T15:32:52Z able-jade-otter
+
+Reviewed: CLI and MCP context filtering removed while preserving default selection.
+1: pass - make test passes; in a merge-base worktree, PYTHONPATH=<base>/src:<base> .venv/bin/python -m pytest tests/test_no_context_option.py -q failed all four CLI cases (old commands returned 0, 0, 0 and 1 instead of 2).
+2: pass - make test passes; the same merge-base test failed because the MCP schema contained context.
+3: pass - make test: 1524 passed, 772 subtests passed; make check also passed.
+
+## Summary
+
+Removed the specified CLI context options and MCP parameters while preserving default context selection. Added option and schema tests; confirmed they failed before the change. Updated affected tests and documentation. make check and make test pass.
 
 ## History
 
@@ -44,3 +65,10 @@ moved_from: TASK-NNAGXX
 - 2026-12-03T13:04:15Z plan-loop: renumbered from TASK-NNAGXX
 - 2026-12-03T15:19:50Z human: changed owner
 - 2026-12-03T15:19:50Z human to-approve → todo
+- 2026-12-03T15:20:34Z eager-violet-adder todo → doing
+- 2026-12-03T15:22:32Z eager-violet-adder: wrote the plan
+- 2026-12-03T15:22:58Z eager-violet-adder: changed notes
+- 2026-12-03T15:25:52Z eager-violet-adder: changed summary
+- 2026-12-03T15:27:35Z eager-violet-adder doing → review
+- 2026-12-03T15:32:52Z able-jade-otter: changed notes; ticked acceptance criteria
+- 2026-12-03T15:32:52Z able-jade-otter review → done
