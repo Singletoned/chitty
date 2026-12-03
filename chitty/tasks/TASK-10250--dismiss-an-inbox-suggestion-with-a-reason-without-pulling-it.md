@@ -1,6 +1,6 @@
 ---
 title: Dismiss an inbox suggestion with a reason, without pulling it
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-635
 created: 2026-12-02
@@ -24,3 +24,4 @@ Suggestion origin: echonomicon
 - 2026-12-02T15:48:34Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:51:22Z kind-ebony-gannet: changed labels
 - 2026-12-02T18:10:48Z kind-ebony-gannet: changed title, description
+- 2026-12-03T19:44:11Z kind-ebony-gannet backlog → to-plan

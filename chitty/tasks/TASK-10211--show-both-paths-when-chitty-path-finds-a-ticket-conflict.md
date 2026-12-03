@@ -1,6 +1,6 @@
 ---
 title: Show both paths when chitty path finds a ticket conflict
-status: backlog
+status: to-plan
 labels:
   - bug
   - epic:TASK-376
@@ -23,3 +23,4 @@ Suggestion origin: echonomicon
 - 2026-12-02T15:48:15Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:20Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:07:00Z kind-ebony-gannet: changed labels
+- 2026-12-03T19:43:34Z kind-ebony-gannet backlog → to-plan

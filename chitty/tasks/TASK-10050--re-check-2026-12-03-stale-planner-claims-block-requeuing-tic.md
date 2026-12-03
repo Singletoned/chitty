@@ -1,6 +1,6 @@
 ---
 title: "Re-check 2026-12-03: stale planner claims block requeuing tickets that workers handed back"
-status: backlog
+status: dropped
 labels:
   - bug
 created: 2026-11-26
@@ -19,6 +19,10 @@ Mostly addressed since: TASK-10030 tells workers to return tickets to `to-plan`,
 
 Decided (the person, 2026-11-26): wait and see; probably a glitch from the move to `to-plan`. Re-check on 2026-12-03: if no `doing -> planning` claim has blocked anyone since 2026-11-26, archive this; otherwise plan option A (only a move into `planning` from `to-plan`, `backlog` or `cold-read` counts as a claim). Chitty has no due dates yet (TASK-619).
 
+## Summary
+
+Re-checked 2026-12-03: the ticket files in this repository show no `doing -> planning` move after 2026-11-26T01:15Z. Archived as the person decided. Claims from ended planner sessions are TASK-10208.
+
 ## History
 
 - 2026-11-26T18:06:12Z calm-ochre-quail → backlog
@@ -27,3 +31,5 @@ Decided (the person, 2026-11-26): wait and see; probably a glitch from the move 
 - 2026-11-26T18:17:06Z calm-ochre-quail: changed notes
 - 2026-11-26T18:17:35Z calm-ochre-quail: changed title
 - 2026-11-26T20:30:10Z intrepid-russet-falcon: renumbered from TASK-S6KEA6
+- 2026-12-03T19:44:31Z kind-ebony-gannet: changed summary
+- 2026-12-03T19:44:31Z kind-ebony-gannet backlog → dropped

@@ -1,6 +1,6 @@
 ---
 title: Hint `chitty edit --status` for an unknown `status` command
-status: backlog
+status: to-plan
 created: 2026-12-02
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:38Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:38Z kind-ebony-gannet: changed notes
+- 2026-12-03T19:43:14Z kind-ebony-gannet backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: "`chitty check` should accept a ticket ID"
-status: backlog
+status: to-plan
 created: 2026-12-02
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-12-02T15:48:19Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:19Z kind-ebony-gannet: changed notes
+- 2026-12-03T19:42:56Z kind-ebony-gannet backlog → to-plan
