@@ -78,7 +78,7 @@ def test_stall_without_commits_stops_and_leaves_todo(runner: RunnerRepo):
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
     result = runner.run("run", "--ticket", ticket, exit_code=1)
-    assert len(runner.invocations_seen()) == 6
+    assert len(runner.invocations_seen()) == 2
     assert f"agent failed before committing anything; {ticket} left at todo" in result.stderr
     assert "with no new work committed" in result.stderr
     shown = runner.json("show", ticket)
@@ -95,17 +95,17 @@ def test_stall_without_commits_stops_and_leaves_todo(runner: RunnerRepo):
     assert "Runner error" not in branch_ticket
 
 
-def test_unchanged_ticket_is_continued_five_times_then_fails(runner: RunnerRepo):
-    """A ticket still `doing` after five continuations with no new commits goes to `error`, so a
+def test_unchanged_ticket_is_continued_once_then_fails(runner: RunnerRepo):
+    """A ticket still `doing` after one continuation with no new commits goes to `error`, so a
     stuck agent cannot loop forever.
     """
     ticket = runner.ticket()
     runner.write_fake(NO_CHANGE)
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
-    assert len(runner.invocations_seen()) == 6
+    assert len(runner.invocations_seen()) == 2
     assert (
-        f"{ticket} is still `doing` after 5 continuations with no new work "
+        f"{ticket} is still `doing` after 1 continuation with no new work "
         "committed; only committed changes are visible to `chitty run`"
         in str(runner.json("show", ticket)["notes"])
     )
@@ -119,7 +119,7 @@ def test_stalled_note_contains_only_last_session_output(runner: RunnerRepo):
     assert runner.json("show", ticket)["status"] == "error"
     notes = str(runner.json("show", ticket)["notes"])
     note = notes[notes.rindex("Runner error (agent): ") :]
-    assert "continuations with no new work committed" in note.splitlines()[0]
+    assert "continuation with no new work committed" in note.splitlines()[0]
     output = note.split("Error output:", 1)[1]
     assert "last session: exit 0" in output
     assert "STALL_MARKER" in output
@@ -151,9 +151,9 @@ def test_notes_are_not_progress(runner: RunnerRepo):
     runner.write_fake('subprocess.run(["chitty", "note", ticket, "idle"], check=True)')
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
-    assert len(runner.invocations_seen()) == 6
+    assert len(runner.invocations_seen()) == 2
     assert (
-        f"{ticket} is still `doing` after 5 continuations with no new work "
+        f"{ticket} is still `doing` after 1 continuation with no new work "
         "committed; only committed changes are visible to `chitty run`"
         in str(runner.json("show", ticket)["notes"])
     )
@@ -173,7 +173,7 @@ else:
 """)
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
-    assert len(runner.invocations_seen()) == 7
+    assert len(runner.invocations_seen()) == 3
 
 
 def test_command_without_prompt_is_not_continued(runner: RunnerRepo):
