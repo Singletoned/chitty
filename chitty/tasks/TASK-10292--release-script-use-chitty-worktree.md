@@ -1,8 +1,9 @@
 ---
 title: "Release script: use `chitty worktree`"
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 depends_on:
   - TASK-10290
 created: 2026-12-03
@@ -19,3 +20,5 @@ The person decided (2026-12-03): everything that creates a worktree should use `
 
 - 2026-12-03T15:33:08Z plan-loop → to-plan
 - 2026-12-03T15:33:23Z plan-loop: renumbered from TASK-R77BFM
+- 2026-12-03T23:27:30Z plan-loop: changed owner
+- 2026-12-03T23:27:30Z plan-loop to-plan → planning
