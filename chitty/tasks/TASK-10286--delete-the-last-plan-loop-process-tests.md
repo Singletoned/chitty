@@ -1,6 +1,6 @@
 ---
 title: Delete the last plan loop process tests
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 depends_on:
@@ -21,8 +21,28 @@ Out of scope: any change in what the script does; moving the loop into Chitty (`
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_plan_loop.py`: `test_session_arguments` (the result is the agent command list, then `--session-id`, `--name` with `plan <ID>`, and `-p` with their values) fails when `session_arguments` returns `[]`, and `test_session_lock` passes (regression test).
-- [ ] `git grep -nE 'subprocess|urlopen|def loop|def resumable' tests/test_plan_loop.py` prints nothing, `make check` passes, and `.venv/bin/pytest -q -n 0 tests/test_plan_loop.py` passes in under 10 s.
+- [x] In `tests/test_plan_loop.py`: `test_session_arguments` (the result is the agent command list, then `--session-id`, `--name` with `plan <ID>`, and `-p` with their values) fails when `session_arguments` returns `[]`, and `test_session_lock` passes (regression test).
+- [x] `git grep -nE 'subprocess|urlopen|def loop|def resumable' tests/test_plan_loop.py` prints nothing, `make check` passes, and `.venv/bin/pytest -q -n 0 tests/test_plan_loop.py` passes in under 10 s.
+
+## Plan
+
+Extract the unchanged session command into a pure helper, replace process-based tests and their fixtures with direct command and lock tests, verify the command test against an empty implementation, then format, check and time the focused suite.
+
+## Notes
+
+### 2026-12-03T21:21:43Z sunny-coral-puffin
+
+The session arguments test failed as expected when the new helper returned an empty list, then passed with the extracted command.
+
+### 2026-12-03T21:26:24Z brisk-fawn-heron
+
+Reviewed: The extraction preserves the command and removes the process tests.
+1: pass - Focused suite passes the lock regression; in a temporary worktree replacing session_arguments with return [] made pytest -q -n 0 tests/test_plan_loop.py::test_session_arguments fail with AssertionError: assert [] == [...], exit 1.
+2: pass - git grep -nE 'subprocess|urlopen|def loop|def resumable' tests/test_plan_loop.py printed nothing; make check passed; .venv/bin/pytest -q -n 0 tests/test_plan_loop.py passed 18 tests in 0.15s.
+
+## Summary
+
+Extracted session command construction and replaced the remaining process tests with direct argument and lock tests. Focused suite: 18 passed in 0.18 s; make check passed.
 
 ## History
 
@@ -35,3 +55,9 @@ Out of scope: any change in what the script does; moving the loop into Chitty (`
 - 2026-12-03T15:31:32Z plan-loop: renumbered from TASK-W4BGXN
 - 2026-12-03T19:33:38Z human: changed owner
 - 2026-12-03T19:33:38Z human to-approve → todo
+- 2026-12-03T21:12:44Z sunny-coral-puffin todo → doing
+- 2026-12-03T21:21:05Z sunny-coral-puffin: wrote the plan
+- 2026-12-03T21:21:43Z sunny-coral-puffin: changed notes, summary
+- 2026-12-03T21:23:20Z sunny-coral-puffin doing → review
+- 2026-12-03T21:26:24Z brisk-fawn-heron: changed notes; ticked acceptance criteria
+- 2026-12-03T21:26:24Z brisk-fawn-heron review → done
