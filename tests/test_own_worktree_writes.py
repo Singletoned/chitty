@@ -64,6 +64,23 @@ def change_main(own: OwnWorktree):
     git(own.root, "commit", "-m", "main change")
 
 
+class TestOwnWorktreeWrites:
+    def test_repo_edit_keeps_branch_copy_after_main_change(self, own: OwnWorktree):
+        change_main(own)
+        task_id = ids.TaskId("TASK", 6)
+        change = Repo.open(own.worktree).edit(
+            task_id,
+            Edit(
+                status="error", note="Runner error", skip_verdicts=True, skip_current_version=True
+            ),
+        )
+        content = git(own.worktree, "show", f"HEAD:{own.relative}")
+        assert "status: error" in content
+        assert "Description." in content
+        assert "Main change." not in content
+        assert branch_change_warning(task_id, "refs/heads/main", "todo") in change.warnings
+
+
 def test_cli_write_warns_after_main_change(own: OwnWorktree, monkeypatch: pytest.MonkeyPatch):
     """On a ticket's own branch, edits commit to that branch; once `main` also changes the ticket,
     they still do but warn to merge.
