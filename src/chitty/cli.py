@@ -550,6 +550,18 @@ def add(
     _report(change, as_json, "added")
 
 
+def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | None) -> date | None:
+    if value is None:
+        return None
+    try:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() != value:
+            raise ValueError
+        return parsed
+    except ValueError:
+        raise click.BadParameter(f"{value!r}: expected YYYY-MM-DD", ctx=ctx, param=param) from None
+
+
 @cli.command("list")
 @click.option(
     "-c", "--context", "contexts", multiple=True, help="Context name (repeatable; defaults to all)."
@@ -568,6 +580,7 @@ def add(
 @click.option("-l", "--label", "labels", multiple=True, help="Only tasks with every label.")
 @click.option("--owner")
 @click.option("--search", help="Case-insensitive match on title and body.")
+@click.option("--due-before", callback=_due_before_option, help="Due strictly before YYYY-MM-DD.")
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
 @click.option("--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first.")
 @click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
@@ -578,6 +591,7 @@ def list_(
     labels: tuple[str, ...],
     owner: str | None,
     search: str | None,
+    due_before: date | None,
     all_: bool,
     needs_human: bool,
     blockers: bool,
@@ -598,7 +612,7 @@ def list_(
         task
         for context in selected
         for task in repo.tasks(context, "active")
-        if matches(task, selected_statuses, labels, owner, search)
+        if matches(task, selected_statuses, labels, owner, search, due_before)
         and (
             not needs_human
             or ticket_needs_human(task.task.frontmatter.status, task.context, task.task.frontmatter.owner)
@@ -646,9 +660,10 @@ def list_(
     reasons = [list_marker(repo, stored) for stored in tasks]
     blocker_markers = [blocker_reason(repo, stored, blocking) for stored in tasks]
     terminal = _terminal_columns()
+    today = date.today()
     if terminal is None:
         if tasks:
-            click.echo(plain_list(tasks, reasons, blocker_markers))
+            click.echo(plain_list(tasks, reasons, blocker_markers, today))
         for reason in reasons:
             if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
                 click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
@@ -667,21 +682,27 @@ def list_(
         if show_blockers:
             line += f"  {_two_columns(blocker or '')}"
         label_text = "  " + label_summary(fm.labels) if fm.labels else ""
+        due_text = f"  {_due_text(fm.due, today)}" if fm.due else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
             _list_width(repo.config.list_width, terminal)
             - _columns(line)
             - 2
             - _columns(label_text)
+            - _columns(due_text)
             - _columns(branch_text)
         )
-        click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}{branch_text}")
+        click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}")
         if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
 
 
+def _due_text(due: date, today: date) -> str:
+    return f"{'overdue' if due < today else 'due'} {due.isoformat()}"
+
+
 def plain_list(
-    tickets: list[StoredTask], markers: list[str | None], blockers: list[str | None]
+    tickets: list[StoredTask], markers: list[str | None], blockers: list[str | None], today: date
 ) -> str:
     lines: list[str] = []
     for status in dict.fromkeys(ticket.task.frontmatter.status for ticket in tickets):
@@ -700,6 +721,9 @@ def plain_list(
                 fields.append("blocking")
             if fm.labels:
                 fields.append(f"labels: {', '.join(sorted(fm.labels))}")
+            if fm.due:
+                kind, value = _due_text(fm.due, today).split(" ")
+                fields.append(f"{kind}: {value}")
             lines.append(f"{ticket.id} {fm.title}" + "".join(f" | {field}" for field in fields))
     return "\n".join(lines)
 
