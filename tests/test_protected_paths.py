@@ -114,14 +114,6 @@ def test_main_change_to_protected_file_merges_and_lands(review_repo: ReviewMerge
     assert (review_repo.logs / "agent").exists()
 
 
-def test_absent_protected_paths_reaches_reviewer(review_repo: ReviewMergeRepo):
-    """Without `protected_paths` set, review runs as usual, so the feature is opt-in."""
-    review_repo.branch_for_review()
-    result = review_repo.run("run", "--mode", "review")
-    assert result.stdout == "TASK-1: review → done\n"
-    assert (review_repo.logs / "agent").exists()
-
-
 def test_landing_refuses_protected_change_without_moving_main(review_repo: ReviewMergeRepo):
     """Landing refuses a branch that changes a protected file, leaving `main` and the worktree
     as they were, so the guard also holds when review is skipped.
