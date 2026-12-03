@@ -1,8 +1,9 @@
 ---
 title: Plot each test's utility against its run time
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 depends_on:
   - TASK-10169
 created: 2026-12-01
@@ -27,3 +28,5 @@ Person, 2026-12-01: measure utility as both (1) failures a test caught on change
 - 2026-12-01T15:09:45Z plan-loop: changed description
 - 2026-12-01T15:09:49Z plan-loop: renumbered from TASK-ES3JF5
 - 2026-12-01T15:16:51Z plan-loop: changed dependencies, notes
+- 2026-12-03T10:57:19Z plan-loop: changed owner
+- 2026-12-03T10:57:19Z plan-loop to-plan → planning
