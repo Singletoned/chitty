@@ -451,6 +451,29 @@ def test_loop_repeats_until_non_zero(loop):
     assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
 
 
+def test_skips_ticket_whose_newest_copy_is_on_another_branch(loop):
+    loop.add_ticket("On its branch")
+    loop.add_ticket("On main")
+    on_branch, on_main = (
+        t["id"] for t in json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
+    )
+    own = on_branch.lower()
+    worktree = loop.root / ".worktrees" / own
+    loop.git("worktree", "add", "-q", "-b", own, str(worktree))
+    subprocess.run(
+        [str(CHITTY), "edit", on_branch, "-d", "Newer description"],
+        cwd=worktree,
+        check=True,
+        capture_output=True,
+    )
+    result = loop.run_loop()
+    assert result.returncode == 0, result.stderr
+    assert "Traceback" not in result.stderr
+    assert f"{on_branch} is on branch {own}" in result.stderr
+    planning = json.loads(loop.chitty("list", "-s", "planning", "--json"))
+    assert [t["id"] for t in planning] == [on_main]
+
+
 def test_claims_ticket_and_starts_session(loop):
     loop.add_ticket("First")
     loop.add_ticket("Second")
