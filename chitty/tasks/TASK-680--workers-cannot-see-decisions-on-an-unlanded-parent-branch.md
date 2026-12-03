@@ -1,8 +1,9 @@
 ---
 title: Workers cannot see decisions on an unlanded parent branch
-status: to-plan
+status: planning
 labels:
   - epic:TASK-376
+owner: plan-loop
 created: 2026-11-24
 ---
 
@@ -20,3 +21,5 @@ Suggestion origin: shelfpath
 - 2026-11-24T22:21:44Z zesty-coral-newt: changed notes
 - 2026-11-30T20:30:48Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:12Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T08:13:27Z plan-loop: changed owner
+- 2026-12-03T08:13:27Z plan-loop to-plan → planning
