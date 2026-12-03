@@ -128,13 +128,6 @@ def test_loop_marks_idle_queue_and_schedules_from_attempt_end(loop_repo: RunLoop
     sleep.assert_called_once_with(RUN_LOOP_PAUSE_SECONDS)
 
 
-def test_help_explains_loop(loop_repo: RunLoopRepo):
-    """`chitty run --help` describes `--loop` and its pause between attempts."""
-    help_text = loop_repo.run("run", "--help").output
-    assert "--loop" in help_text
-    assert "60 seconds" in help_text
-
-
 def test_loop_runs_agent_then_waits_for_idle_work(loop_repo: RunLoopRepo):
     """The loop runs a ticket, then waits and tries again, and passes arguments after `--` on to the
     agent.

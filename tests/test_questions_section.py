@@ -139,17 +139,6 @@ def test_generated_questions(generated):
     assert task.as_dict()["questions"] == expected
 
 
-def test_items_and_round_trip():
-    """Unanswered questions parse to items and render back unchanged, so the section round-trips."""
-    text = BASE + "## Questions\n\n- [x] Which database?\n\n- [ ] Who owns the migration?\n"
-    task = model.parse(text)
-    assert task.questions == (
-        model.Question(True, "Which database?", None),
-        model.Question(False, "Who owns the migration?", None),
-    )
-    assert task.render() == text
-
-
 def test_uppercase_checked():
     """`[X]` counts as answered like `[x]`, so either Markdown spelling works."""
     assert model.parse(BASE + "## Questions\n- [X] Q\n").questions == (

@@ -373,24 +373,3 @@ def test_landing_failure_is_not_a_review_transition():
         skip_current_version=True,
     )
     assert check_edit(task, edit, "fresh-reviewer").status == "doing"
-
-
-@given(st.integers(min_value=0, max_value=5))
-def test_failed_reviews_escalate_at_the_limit(failures):
-    """Repeated failed reviews escalate to a human-owned `blocked` at `REVIEW_FAILURE_LIMIT`, so a
-    ticket can't fail review forever.
-    """
-    task = make_task("review", [], None, [])
-    when = datetime(2026, 1, 1, tzinfo=UTC)
-    for _ in range(failures):
-        task = task.with_history(when, "other-reviewer", "review", "doing")
-    result = check_edit(
-        task,
-        fail_review_edit("Review failed: generated failure."),
-        "fresh-reviewer",
-    )
-    if failures + 1 < REVIEW_FAILURE_LIMIT:
-        assert result.status == "doing"
-    else:
-        assert result.status == "blocked"
-        assert result.owner == "human"

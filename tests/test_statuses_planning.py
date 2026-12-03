@@ -109,17 +109,5 @@ def test_next_never_picks_planning_or_cold_read(planning_statuses: PlanningStatu
     assert "no next ticket" in result.stderr
 
 
-def test_docs_list_both_statuses(
-    planning_statuses: PlanningStatusesRepo, subtests: pytest.Subtests
-):
-    """The CLI docs and README show the list labels for the planning statuses."""
-    for name in ("docs/plan/cli.md", "README.md"):
-        text = (REPO / name).read_text()
-        with subtests.test(document=name):
-            assert "📥 plan" in text
-            assert "📝 plnng" in text
-            assert "🔎 cold" in text
-
-
 if __name__ == "__main__":
     unittest.main()

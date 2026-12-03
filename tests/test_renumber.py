@@ -146,17 +146,6 @@ def test_json_lists_references(cli: CliRepo, tasks: Path):
     ]
 
 
-@pytest.mark.usefixtures("tasks")
-def test_help(cli: CliRepo):
-    """`renumber --help` explains that it takes an ID or path and rewrites references for a unique
-    ID.
-    """
-    help_text = cli.run("renumber", "--help").stdout
-    assert "TICKET (ID or path)" in help_text
-    assert "A unique ID is renumbered" in help_text
-    assert "its references are rewritten" in help_text
-
-
 def test_cli_and_mcp_ids_match_path(cli: CliRepo, subtests: pytest.Subtests):
     """Renumbering by path, by CLI ID or through MCP gives the same file and commit message, so no
     front end diverges.

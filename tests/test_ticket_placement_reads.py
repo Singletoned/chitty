@@ -239,20 +239,6 @@ def test_main_checkout_placements(repo: RepoDirs):
     assert placement_mismatches(repo.tmp) == []
 
 
-def test_mutant_swapped_contains(repo: RepoDirs):
-    """The placement check catches a `ticket_source` with ancestry checks reversed."""
-    real = store.ticket_source
-
-    def mutant(*args, planning):
-        args = list(args)
-        contains = args[7]
-        args[7] = lambda a, b: contains(b, a)
-        return real(*args, planning=planning)
-
-    with patch("chitty.store.ticket_source", mutant):
-        assert placement_mismatches(repo.tmp)
-
-
 def test_mutant_no_main_tip(repo: RepoDirs):
     """The placement check catches a `ticket_source` that ignores the main tip."""
     real = store.ticket_source

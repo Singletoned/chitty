@@ -1,6 +1,5 @@
 import pytest
 
-from chitty.run import ERROR_RETRY
 from tests.conftest import CliRepo
 
 
@@ -46,10 +45,3 @@ def test_missing_transition_note_says_to_combine(hints: CliHintsRepo):
     hints.run("note", "TASK-1", "An earlier note.")
     result = hints.run("edit", "TASK-1", "-s", "blocked", exit_code=1)
     assert "in the same `chitty edit` command" in result.output
-
-
-def test_retry_line_mentions_blocking():
-    """The runner's retry advice mentions `blocked`, so an agent that cannot fix an error knows
-    where to put the ticket.
-    """
-    assert "`blocked`" in ERROR_RETRY

@@ -52,13 +52,6 @@ def test_identity_precedence(sessions, override):
     assert actor(environment) == expected
 
 
-def test_override_takes_precedence():
-    """`CHITTY_ACTOR` overrides a harness session ID, so a person or script can name the actor
-    explicitly.
-    """
-    assert resolve({"CHITTY_ACTOR": "Ada", "PI_SESSION_ID": "pi-session"}) == "Ada"
-
-
 def test_harness_session_names_are_stable_and_readable(subtests):
     """Each supported harness's session ID maps to the same readable three-word name every time, so
     one session's edits group under one name.

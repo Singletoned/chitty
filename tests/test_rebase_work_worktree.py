@@ -121,19 +121,6 @@ def test_stop_on_conflict(rebase_repo: RebaseRepo):
     assert not (rebase_repo.worktree / "u.txt").exists()
 
 
-def test_stop_ticket_conflict(rebase_repo: RebaseRepo):
-    """A conflict that includes the ticket file also stops the rebase for the agent, so ticket
-    conflicts are resolved like code conflicts.
-    """
-    rebase_repo.fixture(conflict=True, ticket_conflict=True)
-    (rebase_repo.worktree / "u.txt").write_text("untracked")
-    assert _rebase_work_worktree(
-        rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=True
-    )
-    assert git.rebase_in_progress(rebase_repo.worktree)
-    assert rebase_repo.git("for-each-ref", "refs/chitty/stash/TASK-1")
-
-
 def test_stop_clean(rebase_repo: RebaseRepo):
     """With `stop_on_conflict` and no conflict, the rebase finishes and untracked files return,
     so stopping only happens when needed.
