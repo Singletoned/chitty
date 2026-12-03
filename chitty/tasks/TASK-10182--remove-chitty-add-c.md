@@ -1,6 +1,6 @@
 ---
 title: Remove `chitty add -c`
-status: todo
+status: done
 labels:
   - epic:TASK-262
   - needs-minor
@@ -27,8 +27,28 @@ moved_from: TASK-CRTYHV
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_no_context_option.py::test_add_has_no_context_option`: `chitty add x -d y -c tasks` exits 2 with `No such option` in the output, and the MCP `add` tool's schema, read as `tests/test_mcp.py` does, has no `context` property. Both halves fail today.
-- [ ] Regression tests: `make test` passes.
+- [x] New test `tests/test_no_context_option.py::test_add_has_no_context_option`: `chitty add x -d y -c tasks` exits 2 with `No such option` in the output, and the MCP `add` tool's schema, read as `tests/test_mcp.py` does, has no `context` property. Both halves fail today.
+- [x] Regression tests: `make test` passes.
+
+## Plan
+
+Remove context selection from CLI and MCP add, resolve only the default target, update affected tests and guidance, and verify the new rejection and MCP schema before running the full checks.
+
+## Notes
+
+### 2026-12-03T16:02:17Z brisk-navy-eel
+
+Before the fix, both new tests failed: CLI add accepted -c and the MCP add schema exposed context.
+
+### 2026-12-03T16:12:41Z kind-silver-wren
+
+Reviewed: complete diff and acceptance criteria.
+1: pass - Both new tests pass in make test. Applied tests/test_no_context_option.py changes to a temporary merge-base worktree and ran both tests with pytest; both failed before the fix: CLI exited 0 instead of 2 and MCP schema contained context.
+2: pass - make test: 1526 passed, 772 subtests passed.
+
+## Summary
+
+Removed CLI and MCP add context selection; add now uses the default context. Updated guidance and affected tests. Both new tests failed before the change; make check and make test pass (1526 tests, 772 subtests).
 
 ## History
 
@@ -60,3 +80,10 @@ moved_from: TASK-CRTYHV
 - 2026-12-03T13:04:13Z plan-loop planning → to-approve
 - 2026-12-03T14:27:57Z human: changed owner
 - 2026-12-03T14:27:57Z human to-approve → todo
+- 2026-12-03T15:59:54Z brisk-navy-eel todo → doing
+- 2026-12-03T16:01:51Z brisk-navy-eel: wrote the plan
+- 2026-12-03T16:02:17Z brisk-navy-eel: changed notes
+- 2026-12-03T16:06:01Z brisk-navy-eel: changed summary
+- 2026-12-03T16:07:43Z brisk-navy-eel doing → review
+- 2026-12-03T16:12:41Z kind-silver-wren: changed notes; ticked acceptance criteria
+- 2026-12-03T16:12:41Z kind-silver-wren review → done
