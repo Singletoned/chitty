@@ -49,13 +49,20 @@ class CliRepo(RepoDirs):
         return json.loads(self.run(*args, "--json").stdout)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def shadow_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    global _shadow_root
+    _shadow_root = tmp_path_factory.mktemp("path-shadows")
+    return _shadow_root
+
+
 def make_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> RepoDirs:
     """Build the `repo` fixture's repository and isolated environment under `tmp_path`."""
     tmp = tmp_path.resolve()
     root = tmp / "repo"
     root.mkdir()
     (root / "chitty.toml").write_text(CONFIG)
-    environ = isolated_environ(os.environ, tmp)
+    environ = isolated_environ(os.environ, tmp, _shadow_root)
     for key in os.environ.keys() - environ.keys():
         monkeypatch.delenv(key)
     for key, value in environ.items():

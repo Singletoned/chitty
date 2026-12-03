@@ -1,11 +1,13 @@
 import os
+import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from hypothesis import given
 from hypothesis import strategies as st
 
-from tests.conftest import CliRepo
-from tests.support import isolated_environ
+from tests.conftest import CliRepo, make_repo
+from tests.support import AGENT_NAMES, isolated_environ, path_without_executables
 
 EXCLUDED = {
     "CHITTY_ROOT",
@@ -19,6 +21,7 @@ EXCLUDED = {
     "ANTIGRAVITY_CONVERSATION_ID",
 }
 OVERRIDES = {
+    "PATH",
     "HOME",
     "XDG_CONFIG_HOME",
     "XDG_DATA_HOME",
@@ -38,7 +41,7 @@ def test_isolated_environ(environ: dict[str, str], tmp_path: Path):
     temp paths, so tests never touch the real user setup.
     """
     original = environ.copy()
-    result = isolated_environ(environ, tmp_path)
+    result = isolated_environ(environ, tmp_path, tmp_path / "shadows")
     assert environ == original
     assert not EXCLUDED.intersection(result)
     assert result["HOME"] == str(tmp_path / "home")
@@ -50,6 +53,61 @@ def test_isolated_environ(environ: dict[str, str], tmp_path: Path):
     assert {k: v for k, v in result.items() if k not in OVERRIDES} == {
         k: v for k, v in environ.items() if k not in EXCLUDED | OVERRIDES
     }
+
+
+@given(
+    entries=st.lists(
+        st.one_of(
+            st.none(),
+            st.just("missing"),
+            st.sets(st.sampled_from(["pi", "claude", "codex", "tool", "other"])),
+        ),
+        min_size=1,
+        max_size=8,
+    )
+)
+def test_path_without_executables(entries):
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        paths = []
+        names = set()
+        for index, entry in enumerate(entries):
+            if entry is None:
+                paths.append("")
+            elif entry == "missing":
+                paths.append(str(root / f"missing-{index}"))
+            else:
+                directory = root / str(index)
+                directory.mkdir()
+                for name in entry:
+                    executable = directory / name
+                    executable.touch(mode=0o755)
+                    names.add(name)
+                paths.append(str(directory))
+        original = os.pathsep.join(paths)
+        filtered = path_without_executables(original, AGENT_NAMES, root / "shadows")
+        for name in names | set(AGENT_NAMES):
+            before = shutil.which(name, path=original)
+            after = shutil.which(name, path=filtered)
+            if name in AGENT_NAMES:
+                assert after is None
+            else:
+                assert (Path(after).resolve() if after else None) == (
+                    Path(before).resolve() if before else None
+                )
+
+
+def test_repo_fixture_hides_host_agents(tmp_path, monkeypatch):
+    directory = tmp_path / "bin"
+    directory.mkdir()
+    for name in ("pi", "tool"):
+        (directory / name).touch(mode=0o755)
+    monkeypatch.setenv("PATH", str(directory))
+    make_repo(tmp_path, monkeypatch)
+    assert shutil.which("pi") is None
+    tool = shutil.which("tool")
+    assert tool is not None
+    assert Path(tool).resolve() == directory / "tool"
 
 
 def test_cli_fixture(cli: CliRepo):
