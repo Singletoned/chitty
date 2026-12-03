@@ -73,7 +73,7 @@ LANDING_ATTEMPTS = 3
 QUICK_LANDING_ATTEMPTS = 10
 RUN_LOOP_PAUSE_SECONDS = 60
 # An agent that leaves its ticket unchanged is continued this many times at most.
-MAX_CONTINUATIONS = 5
+MAX_CONTINUATIONS = 1
 AGENT_OUTPUT_TAIL_LINES = 40
 CONTINUE_ARGUMENT = "-c"  # Each agent CLI's flag for resuming its latest session.
 
@@ -983,7 +983,8 @@ def _agent_sessions(
                     break
                 idle += 1
             first_line = (
-                f"{action.id} is still `{new_status}` after {idle} continuations with no new work committed; "
+                f"{action.id} is still `{new_status}` after {idle} "
+                f"{'continuation' if idle == 1 else 'continuations'} with no new work committed; "
                 "only committed changes are visible to `chitty run`"
             )
             output = completed.stdout.decode(errors="replace") if completed.stdout else ""

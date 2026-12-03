@@ -88,7 +88,7 @@
   branch HEAD and run log, and continues the loop.
 - Exit 0 with the status unchanged, and the command has `{prompt}`: run again
   with the continuation prompt and `-c` appended, up to `MAX_CONTINUATIONS`
-  (5) times, then fail with `still <status> after N continuations with no new
+  (1) time, then fail with `still <status> after N continuations with no new
   work committed`. The failure is recorded as `error` unless a work agent
   committed nothing, in which case the selected status is restored and the run
   stops. `{mode} {id}` commands are not continued.
