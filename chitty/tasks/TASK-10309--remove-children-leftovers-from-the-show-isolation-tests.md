@@ -1,7 +1,6 @@
 ---
 title: Remove children leftovers from the `show` isolation tests
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 moved_from: TASK-FEAMFC
 ---
@@ -34,3 +33,5 @@ Out of scope: `src/chitty/`.
 - 2026-12-03T21:23:32Z plan-loop cold-read → planning
 - 2026-12-03T21:23:37Z plan-loop planning → to-approve
 - 2026-12-03T21:23:40Z plan-loop: renumbered from TASK-FEAMFC
+- 2026-12-03T22:50:49Z human: changed owner
+- 2026-12-03T22:50:49Z human to-approve → todo
