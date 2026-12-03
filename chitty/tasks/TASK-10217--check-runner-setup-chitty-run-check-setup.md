@@ -1,9 +1,8 @@
 ---
 title: "Check runner setup: `chitty run --check-setup`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -58,3 +57,5 @@ Out of scope: validating the agent command beyond `_preflight` and `_agent_setti
 - 2026-12-03T20:14:26Z plan-loop: changed description
 - 2026-12-03T20:14:30Z plan-loop: changed acceptance criteria
 - 2026-12-03T20:14:34Z plan-loop planning → to-approve
+- 2026-12-03T22:55:54Z human: changed owner
+- 2026-12-03T22:55:54Z human to-approve → todo
