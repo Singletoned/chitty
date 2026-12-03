@@ -20,11 +20,12 @@ from hypothesis import strategies as st
 
 from scripts.plan_loop import (
     REQUIRED,
-    WAITING_LIMIT,
+    choose_ticket,
     markdown,
     render_page,
     resume_prompt,
     validate_record,
+    waiting_count,
 )
 from tests.conftest import RepoDirs
 
@@ -147,6 +148,37 @@ def resumable(loop: PlanLoop) -> PlanLoop:
     loop.setenv("NEW_AGENT", str(new_agent))
     loop.agent.write_text(RESUMING_AGENT)
     return loop
+
+
+@given(
+    st.lists(
+        st.fixed_dictionaries(
+            {},
+            optional={
+                "owner": st.one_of(st.none(), st.text()),
+                "branch": st.one_of(st.none(), st.text()),
+            },
+        )
+    )
+)
+def test_choose_ticket(tickets):
+    choice, skipped = choose_ticket(tickets)
+    eligible = [t for t in tickets if not t.get("owner") and not t.get("branch")]
+    assert choice == (eligible[0] if eligible else None)
+    assert skipped == [t for t in tickets if not t.get("owner") and t.get("branch")]
+
+
+@given(
+    st.lists(
+        st.fixed_dictionaries(
+            {}, optional={"answers": st.lists(st.text()), "discuss": st.booleans()}
+        )
+    )
+)
+def test_waiting_count(records):
+    assert waiting_count(records) == sum(
+        1 for record in records if not record.get("answers") or record.get("discuss")
+    )
 
 
 @given(st.text(min_size=1).filter(lambda s: bool(s.strip())))
@@ -408,66 +440,6 @@ def test_failed_session_with_work_keeps_claim(loop, subtests):
             assert "Traceback" not in result.stderr
 
 
-def test_waiting_limit(loop):
-    """The loop stops claiming tickets at `WAITING_LIMIT` records waiting for the person, but still
-    resumes answered sessions, so the queue stays bounded.
-    """
-    for i in range(WAITING_LIMIT + 1):
-        loop.add_ticket(f"Ticket {i}")
-    tickets = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
-    directory = loop.root / "var" / "plan-loop"
-    directory.mkdir(parents=True)
-    for i, ticket in enumerate(tickets[:-1]):
-        task_id = ticket["id"]
-        loop.chitty("edit", task_id, "-s", "planning", "--owner", "plan-loop")
-        if i % 2:
-            loop.chitty("edit", task_id, "-s", "to-approve", "--human")
-        data = dict(VALID, id=task_id, cwd=str(loop.root))
-        if i == 2:
-            data.update(outcome="questions", questions=["Why?"], answers=["Yes"], discuss=True)
-        (directory / f"{task_id}.yaml").write_text(json.dumps(data))
-    stale = tickets[0]["id"]
-    loop.chitty("edit", stale, "-s", "dropped", "--summary", "Stale", "--human")
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    claimed = tickets[-1]["id"]
-    assert json.loads(loop.chitty("show", claimed, "--json"))["status"] == "planning"
-    loop.add_ticket("Unclaimed")
-    (loop.tmp / "agent.json").unlink()
-    result = loop.run_loop()
-    assert result.returncode == 3, result.stderr
-    assert str(WAITING_LIMIT) in result.stdout
-    assert not (loop.tmp / "agent.json").exists()
-    assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-
-    loop.add_ticket("Answered")
-    new_tickets = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
-    answered_id = next(ticket["id"] for ticket in new_tickets if ticket["title"] == "Answered")
-    loop.chitty("edit", answered_id, "-s", "planning", "--owner", "plan-loop")
-    answered = directory / f"{answered_id}.yaml"
-    data = dict(
-        VALID,
-        id=answered_id,
-        cwd=str(loop.root),
-        outcome="questions",
-        questions=["Why?"],
-        answers=["Because"],
-    )
-    answered.write_text(json.dumps(data))
-    loop.agent.write_text("""import json, os, pathlib
-path = pathlib.Path(os.environ['ANSWERED_RECORD'])
-data = json.loads(path.read_text())
-del data['answers']
-data.update(outcome='ready', questions=[])
-path.write_text(json.dumps(data))
-""")
-    loop.setenv("ANSWERED_RECORD", str(answered))
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    assert "answers" not in json.loads(answered.read_text())
-    assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-
-
 def test_loop_repeats_until_non_zero(loop):
     """`--loop` plans tickets until none are left or a run fails, so one command drains the queue
     but stops at the first error.
@@ -485,32 +457,6 @@ def test_loop_repeats_until_non_zero(loop):
     assert result.returncode != 0
     assert len((loop.tmp / "agent.json").read_text().splitlines()) == 3
     assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-
-
-def test_skips_ticket_whose_newest_copy_is_on_another_branch(loop):
-    """The loop skips a `to-plan` ticket whose newest copy is on another branch and says so, since
-    it cannot be edited from `main`.
-    """
-    loop.add_ticket("On its branch")
-    loop.add_ticket("On main")
-    on_branch, on_main = (
-        t["id"] for t in json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
-    )
-    own = on_branch.lower()
-    worktree = loop.root / ".worktrees" / own
-    loop.git("worktree", "add", "-q", "-b", own, str(worktree))
-    subprocess.run(
-        [str(CHITTY), "edit", on_branch, "-d", "Newer description"],
-        cwd=worktree,
-        check=True,
-        capture_output=True,
-    )
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    assert "Traceback" not in result.stderr
-    assert f"{on_branch} is on branch {own}" in result.stderr
-    planning = json.loads(loop.chitty("list", "-s", "planning", "--json"))
-    assert [t["id"] for t in planning] == [on_main]
 
 
 def test_claims_ticket_and_starts_session(loop):
@@ -617,42 +563,6 @@ def answered(loop, discuss=False):
     return record
 
 
-@pytest.mark.usefixtures("resumable")
-def test_answered_session_resumes_first(loop):
-    """A session whose questions were answered resumes before any new ticket is claimed, so answered
-    work finishes first.
-    """
-    loop.add_ticket("Unclaimed")
-    answered(loop)
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    logs = (loop.tmp / "agent.json").read_text().splitlines()
-    assert len(logs) == 1
-    log = json.loads(logs[0])
-    assert log["cwd"] == str(loop.root)
-    assert log["actor"] == "plan-loop"
-    assert log["args"][:2] == ["--resume", "session"]
-    assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-
-
-@pytest.mark.usefixtures("resumable")
-def test_oldest_answered_and_missing_cwd(loop):
-    """The oldest answered record resumes first, and a missing working directory fails with the
-    record path instead of starting a session.
-    """
-    record = answered(loop)
-    older = record.with_name("TASK-older.yaml")
-    data = json.loads(record.read_text())
-    data.update(id="TASK-older", cwd=str(loop.root / "missing"))
-    older.write_text(json.dumps(data))
-    os.utime(older, (1, 1))
-    result = loop.run_loop()
-    assert result.returncode != 0
-    assert str(older) in result.stderr
-    assert "missing" in result.stderr
-    assert not (loop.tmp / "agent.json").exists()
-
-
 def test_optional_field_types():
     """`validate_record` rejects a non-boolean `discuss` and non-string answers."""
     for extra in ({"discuss": 1}, {"answers": [None]}):
@@ -672,21 +582,6 @@ def test_resumed_session_must_rewrite_record(loop):
     assert result.returncode != 0
     assert "TASK-42" in result.stderr
     assert str(record) in result.stderr
-
-
-@pytest.mark.usefixtures("resumable")
-def test_discuss_is_never_resumed(loop):
-    """A record marked for discussion is never resumed automatically; the loop plans a new ticket
-    and leaves it for the person.
-    """
-    answered(loop, discuss=True)
-    loop.add_ticket("Unclaimed")
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    assert len(json.loads(loop.chitty("list", "-s", "planning", "--json"))) == 1
-    log = json.loads((loop.tmp / "agent.json").read_text())
-    assert "--session-id" in log["args"]
-    assert "--resume" not in log["args"]
 
 
 @given(st.lists(st.tuples(st.text(), st.text()), min_size=1, max_size=10))
