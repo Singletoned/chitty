@@ -86,6 +86,9 @@ def write_ticket_dirs(root: Path) -> None:
 
 
 def test_dependency_filename_parsing_scales_linearly(repo: RepoDirs):
+    """`chitty list` parses dependency filenames in roughly linear time, so boards with many
+    dependencies stay fast.
+    """
     counts = [_dependency_parse_count(repo, n) for n in (10, 40)]
     assert counts[1] <= 8 * counts[0], counts
 
@@ -124,16 +127,25 @@ def _dependency_parse_count(repo: RepoDirs, n: int) -> int:
 
 
 def test_list_git_trace_is_constant_in_task_count(repo: RepoDirs):
+    """`chitty list` runs the same number of git commands however many tickets exist, so listing
+    stays fast as the board grows.
+    """
     counts = [_list_git_calls(repo, task_count) for task_count in (2, 10)]
     assert counts[0] == counts[1]
 
 
 def test_next_git_trace_is_constant_in_task_count(repo: RepoDirs):
+    """`chitty next` runs the same number of git commands however many tickets exist, so runners
+    stay fast as the board grows.
+    """
     counts = [_list_git_calls(repo, task_count, command="next") for task_count in (2, 10)]
     assert counts[0] == counts[1]
 
 
 def test_lookup_git_trace_is_constant_in_task_count(repo: RepoDirs):
+    """Looking up every ticket runs a fixed number of git commands, so lookups share one index
+    instead of asking git per ticket.
+    """
     counts = [_lookup_git_calls(repo, count) for count in (2, 10)]
     assert counts[0] == counts[1]
 
@@ -250,6 +262,9 @@ def _task(title: str, status: str, dependencies: list[str]) -> str:
 
 
 def test_git_calls_per_other_branch(repo: RepoDirs):
+    """Each extra non-ticket branch costs `chitty list` exactly two git commands, so plan branches
+    add only a small fixed cost.
+    """
     counts = []
     for branch_count in (1, 3):
         root, _ = _fixture(repo, branch_count + 1)
@@ -277,6 +292,9 @@ def test_git_calls_per_other_branch(repo: RepoDirs):
 
 
 def test_git_calls_per_unmerged_ticket_branch(repo: RepoDirs):
+    """Each unmerged ticket branch costs `chitty list` a fixed number of git commands, so the cost
+    grows linearly and regressions show.
+    """
     counts = []
     for branch_count in (1, 3):
         root, _ = _fixture(repo, branch_count + 1)
@@ -306,6 +324,9 @@ def test_git_calls_per_unmerged_ticket_branch(repo: RepoDirs):
 
 
 def test_cat_file_runs_are_constant_in_branch_count(repo: RepoDirs):
+    """`chitty list` reads branch copies in one `git cat-file --batch`, so more branches do not mean
+    more `cat-file` processes.
+    """
     counts = []
     for branch_count in (1, 3):
         root, _ = _fixture(repo, branch_count + 1)
@@ -335,6 +356,9 @@ def test_cat_file_runs_are_constant_in_branch_count(repo: RepoDirs):
 
 
 def test_other_ticket_branch_blob_need_not_be_utf8(repo: RepoDirs):
+    """Lookups ignore a non-UTF-8 copy of another ticket on a ticket branch, so a branch only
+    supplies its own ticket and a bad blob cannot break the board.
+    """
     root, worktree = _fixture(repo, 2)
     (worktree / "chitty/tasks/TASK-1--ticket.md").write_bytes(b"\xff")
     git(worktree, "add", ".")
@@ -348,12 +372,18 @@ def test_other_ticket_branch_blob_need_not_be_utf8(repo: RepoDirs):
 
 
 def test_list_scans_are_constant_in_ticket_count(repo: RepoDirs):
+    """`chitty list` scans the ticket directories a fixed number of times whatever the ticket count,
+    so the index is built once and reused.
+    """
     counts = [_scans(repo, n, LIST_SCRIPT)[0] for n in (2, 20)]
     assert counts[0] == counts[1]
     assert MIN_SCANS <= counts[0] <= MAX_SCANS, counts
 
 
 def test_lookup_scans_are_constant_in_ticket_count(repo: RepoDirs):
+    """Looking up every ticket scans the directories a fixed number of times and still finds the
+    branch copy, so lookups share the index.
+    """
     results = [_scans(repo, n, LOOKUP_SCRIPT) for n in (2, 20)]
     assert results[0][0] == results[1][0]
     assert MIN_SCANS <= results[0][0] <= MAX_SCANS, results
@@ -361,6 +391,9 @@ def test_lookup_scans_are_constant_in_ticket_count(repo: RepoDirs):
 
 
 def test_ref_files_with_unparseable_names_are_skipped(repo: RepoDirs):
+    """Lookups skip a file on a ticket branch whose name is not a ticket ID, so stray files on
+    branches cannot break the board.
+    """
     root, worktree = _fixture(repo, 2)
     (worktree / "chitty/tasks/not-a-ticket.md").write_text("Not a ticket.\n")
     git(worktree, "add", ".")
@@ -420,6 +453,9 @@ def _root(repo: RepoDirs) -> Path:
 
 
 def test_invalid_active_entry_raises_for_any_lookup(repo: RepoDirs):
+    """A badly named file in a ticket directory fails every lookup with an error naming the file, so
+    the mistake is fixed, not hidden.
+    """
     root = _root(repo)
     (root / "chitty/tasks/not-a-ticket.md").write_text("x\n")
     with pytest.raises(ChittyError) as raised:
@@ -432,6 +468,9 @@ def test_invalid_active_entry_raises_for_any_lookup(repo: RepoDirs):
 
 
 def test_invalid_archived_entry_raises_for_any_lookup(repo: RepoDirs):
+    """A badly named file in an archive directory fails every lookup with an error naming the file,
+    so archives are checked too.
+    """
     root = _root(repo)
     (root / "chitty/backlog/archive").mkdir()
     (root / "chitty/backlog/archive/not-a-ticket.md").write_text("x\n")
@@ -444,6 +483,9 @@ def test_invalid_archived_entry_raises_for_any_lookup(repo: RepoDirs):
 
 
 def test_duplicate_lists_active_then_archived(repo: RepoDirs):
+    """An ID used by two files fails with both paths, active first, so the user can see which copy
+    to remove.
+    """
     root = _root(repo)
     (root / "chitty/tasks/TASK-3--a.md").write_text(ticket_text("A"))
     (root / "chitty/tasks/archive/TASK-3--b.md").write_text(ticket_text("B"))
@@ -457,6 +499,9 @@ def test_duplicate_lists_active_then_archived(repo: RepoDirs):
 
 
 def test_writes_clear_the_index(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """Archiving and adding refresh the lookup index, so later lookups on the same `Repo` see the
+    change.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     root = repo.tmp / "invalidate"
     root.mkdir()
@@ -484,6 +529,9 @@ def test_writes_clear_the_index(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
     )
 )
 def test_lookup_matches_the_files_on_disk(repo: RepoDirs, drawn):
+    """Lookup finds a ticket in any context or archive directory and reports duplicates in a fixed
+    order, so the index always matches the disk.
+    """
     root = Path(tempfile.mkdtemp(dir=repo.tmp))
     write_ticket_dirs(root)
     paths: dict[TaskId, set[Path]] = {}
@@ -519,6 +567,10 @@ def test_lookup_matches_the_files_on_disk(repo: RepoDirs, drawn):
 
 
 def test_source_metadata_is_refreshed_after_git_changes(repo: RepoDirs):
+    """After git changes, lookup follows a ticket from `main` to an unmerged branch and back after a
+    merge, so `branch` shows where the newest copy is.
+    """
+
     def git(*args):
         return _git(repo.root, *args)
 
@@ -555,6 +607,9 @@ def test_source_metadata_is_refreshed_after_git_changes(repo: RepoDirs):
 def test_tasks_and_find_see_an_edit_on_the_same_repo(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """`find` and `tasks` see an edit made through the same `Repo`, so cached reads never return a
+    stale status.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     context = store.context("tasks")

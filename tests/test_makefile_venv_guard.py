@@ -11,6 +11,9 @@ UV_TARGETS = ["install", "check", "test", "thorough", "format", "mutate", "build
 
 @pytest.mark.parametrize("target", UV_TARGETS)
 def test_target_refuses_symlinked_venv(tmp_path: Path, target: str):
+    """Every `uv` target refuses a symlinked `.venv` before touching it, so one checkout cannot
+    rewrite a venv shared with another.
+    """
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     shutil.copy(ROOT / "Makefile", checkout / "Makefile")
