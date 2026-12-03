@@ -47,6 +47,9 @@ def run_git(root: Path, *args: str) -> None:
 
 
 def test_renumbers_only_that_file_and_lists_references(cli: CliRepo, tasks: Path):
+    """Renumbering one file of a shared ID changes only that file and lists the references to the
+    old ID, since Chitty cannot tell which ticket they meant.
+    """
     assert "used by more than one file" in cli.run("check", exit_code=1).stdout
     before = snapshot(cli.root)
 
@@ -69,6 +72,7 @@ def test_renumbers_only_that_file_and_lists_references(cli: CliRepo, tasks: Path
 
 
 def test_refuses_without_changing_anything(cli: CliRepo, tasks: Path, subtests: pytest.Subtests):
+    """`renumber` refuses a path that is not a ticket file in a context, and changes nothing."""
     before = snapshot(cli.root)
     cases = (
         ("chitty.toml", "not a task file in a context"),
@@ -82,6 +86,9 @@ def test_refuses_without_changing_anything(cli: CliRepo, tasks: Path, subtests: 
 
 @pytest.mark.usefixtures("tasks")
 def test_id_errors_leave_files_unchanged(cli: CliRepo):
+    """A shared or unknown ID is refused with a clear error and no changes, so the caller must pick
+    the file by path.
+    """
     before = snapshot(cli.root)
     result = cli.run("renumber", "TASK-24", exit_code=1)
     assert "TASK-24 is used by more than one file" in result.stderr
@@ -94,6 +101,9 @@ def test_id_errors_leave_files_unchanged(cli: CliRepo):
 def test_accepts_an_archived_path_relative_to_the_working_directory(
     cli: CliRepo, tasks: Path, monkeypatch: pytest.MonkeyPatch
 ):
+    """`renumber` accepts an archived ticket's path relative to the working directory, as a shell
+    user would type it.
+    """
     archive = tasks / "archive"
     archive.mkdir()
     (tasks / "TASK-24--second.md").rename(archive / "TASK-24--second.md")
@@ -107,6 +117,9 @@ def test_accepts_an_archived_path_relative_to_the_working_directory(
 
 
 def test_mcp_tool_matches_the_cli_json(cli: CliRepo, tasks: Path):
+    """The MCP `renumber` tool returns the same ticket and references as the CLI, so the two front
+    ends cannot drift.
+    """
     result = asyncio.run(
         create_server(Path.cwd()).call_tool("renumber", {"path": str(tasks / "TASK-24--second.md")})
     )
@@ -122,6 +135,9 @@ def test_mcp_tool_matches_the_cli_json(cli: CliRepo, tasks: Path):
 
 
 def test_json_lists_references(cli: CliRepo, tasks: Path):
+    """`renumber --json` lists each reference to the old ID with its ticket path, so a script can
+    fix them.
+    """
     data = cli.json("renumber", str(tasks / "TASK-24--first.md"))
     assert data["task"]["id"] == "TASK-25"
     assert data["references"] == [
@@ -132,6 +148,9 @@ def test_json_lists_references(cli: CliRepo, tasks: Path):
 
 @pytest.mark.usefixtures("tasks")
 def test_help(cli: CliRepo):
+    """`renumber --help` explains that it takes an ID or path and rewrites references for a unique
+    ID.
+    """
     help_text = cli.run("renumber", "--help").stdout
     assert "TICKET (ID or path)" in help_text
     assert "A unique ID is renumbered" in help_text
@@ -139,6 +158,9 @@ def test_help(cli: CliRepo):
 
 
 def test_cli_and_mcp_ids_match_path(cli: CliRepo, subtests: pytest.Subtests):
+    """Renumbering by path, by CLI ID or through MCP gives the same file and commit message, so no
+    front end diverges.
+    """
     build_provisional_repo(cli.root, 1)
     subprocess.run(["git", "switch", "-c", "renumber-test"], check=True, capture_output=True)
     path = next((cli.root / "chitty/tasks").glob("TASK-*--p0.md"))
@@ -173,6 +195,9 @@ def test_cli_and_mcp_ids_match_path(cli: CliRepo, subtests: pytest.Subtests):
 
 
 def test_shared_and_provisional(cli: CliRepo):
+    """Bare `renumber` gives the newer file of a shared ID and each provisional ticket fresh
+    numbers, keeping the older file on the old ID.
+    """
     tasks = make_shared_id(cli)
     for name, timestamp in (
         ("first", "2020-01-02T00:00:00Z"),
@@ -201,6 +226,9 @@ def test_shared_and_provisional(cli: CliRepo):
 
 
 def test_stale_branch_does_not_touch_shared_files(cli: CliRepo):
+    """Bare `renumber` on a branch behind `main` refuses and changes nothing, so it cannot pick
+    numbers `main` already used.
+    """
     tasks = make_shared_id(cli)
     run_git(cli.root, "init", "-b", "main")
     run_git(
@@ -234,6 +262,9 @@ def test_stale_branch_does_not_touch_shared_files(cli: CliRepo):
 
 
 def test_branch_containing_main_renumbers_shared_files(cli: CliRepo):
+    """Bare `renumber` on a branch that contains `main` fixes shared IDs, since its numbers cannot
+    clash with `main`.
+    """
     make_shared_id(cli)
     run_git(cli.root, "init", "-b", "main")
     run_git(
@@ -255,6 +286,9 @@ def test_branch_containing_main_renumbers_shared_files(cli: CliRepo):
 
 
 def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(cli: CliRepo):
+    """A bare number names a ticket, even an archived one, and never a same-named file in the
+    working directory.
+    """
     task = cli.json("add", "Archived", "-d", "Description.")
     path = Path(task["path"])
     archive = path.parent / "archive"
@@ -269,6 +303,9 @@ def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(cli: CliRe
 def test_rewrites_references_for_numbered_and_provisional_tickets(
     cli: CliRepo, subtests: pytest.Subtests
 ):
+    """Renumbering a unique ticket rewrites links and mentions elsewhere and records `moved_from`,
+    so nothing points at the old ID.
+    """
     for provisional in (False, True):
         with subtests.test(provisional=provisional):
             target = cli.json("add", f"Target {provisional}", "-d", "Description.")
@@ -293,6 +330,9 @@ def test_rewrites_references_for_numbered_and_provisional_tickets(
 
 
 def test_rewrites_epic_labels_naming_the_renumbered_ticket(cli: CliRepo, subtests: pytest.Subtests):
+    """Renumbering an epic rewrites `epic:` labels that name it and leaves other epic labels alone,
+    so children stay grouped.
+    """
     for provisional in (False, True):
         with subtests.test(provisional=provisional):
             target = cli.json("add", f"Epic {provisional}", "-d", "Description.")
@@ -318,6 +358,9 @@ def test_rewrites_epic_labels_naming_the_renumbered_ticket(cli: CliRepo, subtest
 
 
 def test_refuses_unique_ticket_in_random_id_context(cli: CliRepo):
+    """`renumber` refuses a unique ticket in a random-ID context, where its ID cannot clash and
+    needs no change.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", "[contexts.tasks]\nrandom_ids = true")
@@ -331,6 +374,7 @@ def test_refuses_unique_ticket_in_random_id_context(cli: CliRepo):
 
 
 def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
+    """`move` reports the ticket it moved, not the last ticket whose references it rewrote."""
     cli.run("add", "Moved one", "-c", "human", "-d", "Description.")
     cli.run("add", "Zzz other", "-c", "human", "-d", "Description.")
     moved = cli.json("move", "HUMAN-1", "tasks")

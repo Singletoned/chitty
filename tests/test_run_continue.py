@@ -20,6 +20,9 @@ NO_CHANGE = ""
 
 
 def test_status_changed_during_setup_does_not_start_agent(runner: RunnerRepo):
+    """If the ticket's status changes while setup runs, the runner reports it and starts no agent,
+    so finished work is not redone.
+    """
     ticket = runner.ticket()
     runner.write_fake(NO_CHANGE)
     setup = runner.bindir / "finish-ticket"
@@ -47,6 +50,9 @@ def test_status_changed_during_setup_does_not_start_agent(runner: RunnerRepo):
 
 
 def test_continued_session_finishes_ticket_left_in_doing(runner: RunnerRepo):
+    """A session that ends with the ticket still `doing` is continued with `-c` and a continue
+    prompt, so agents that stop early can finish.
+    """
     ticket = runner.ticket()
     runner.write_fake(FINISH_WHEN_CONTINUED)
     runner.run("run", "--ticket", ticket)
@@ -59,6 +65,9 @@ def test_continued_session_finishes_ticket_left_in_doing(runner: RunnerRepo):
 
 
 def test_stall_without_commits_stops_and_leaves_todo(runner: RunnerRepo):
+    """An agent that never commits anything leaves the ticket `todo` with no error note, so a broken
+    agent setup does not mark tickets failed.
+    """
     ticket = runner.ticket()
     fake = runner.bindir / "fake-agent"
     fake.write_text(
@@ -87,6 +96,9 @@ def test_stall_without_commits_stops_and_leaves_todo(runner: RunnerRepo):
 
 
 def test_unchanged_ticket_is_continued_five_times_then_fails(runner: RunnerRepo):
+    """A ticket still `doing` after five continuations with no new commits goes to `error`, so a
+    stuck agent cannot loop forever.
+    """
     ticket = runner.ticket()
     runner.write_fake(NO_CHANGE)
     result = runner.run("run", "--ticket", ticket)
@@ -100,6 +112,7 @@ def test_unchanged_ticket_is_continued_five_times_then_fails(runner: RunnerRepo)
 
 
 def test_stalled_note_contains_only_last_session_output(runner: RunnerRepo):
+    """The stall note quotes only the last session's output, so it shows the current problem."""
     ticket = runner.ticket()
     runner.write_fake('print("STALL_MARKER" if continued else "OLD_MARKER")')
     runner.run("run", "--ticket", ticket)
@@ -114,6 +127,7 @@ def test_stalled_note_contains_only_last_session_output(runner: RunnerRepo):
 
 
 def test_productive_sessions_continue(runner: RunnerRepo):
+    """Sessions that commit new work are continued past five, since only stalls are limited."""
     ticket = runner.ticket()
     runner.write_fake(f"""
 count = len(Path({str(runner.invocations)!r}).read_text().splitlines())
@@ -130,6 +144,9 @@ else:
 
 
 def test_notes_are_not_progress(runner: RunnerRepo):
+    """Adding a note does not count as progress, so an agent cannot dodge the stall limit by writing
+    notes.
+    """
     ticket = runner.ticket()
     runner.write_fake('subprocess.run(["chitty", "note", ticket, "idle"], check=True)')
     result = runner.run("run", "--ticket", ticket)
@@ -143,6 +160,9 @@ def test_notes_are_not_progress(runner: RunnerRepo):
 
 
 def test_amended_commit_is_not_progress(runner: RunnerRepo):
+    """Amending a commit does not count as new work, so rewriting history cannot dodge the stall
+    limit.
+    """
     ticket = runner.ticket()
     runner.write_fake("""
 if not continued:
@@ -157,6 +177,9 @@ else:
 
 
 def test_command_without_prompt_is_not_continued(runner: RunnerRepo):
+    """An `agent_command` without `{prompt}` cannot be continued, so a session that leaves `doing`
+    goes straight to `error`.
+    """
     runner.set_agent_command("fake-agent {mode} {id}")
     ticket = runner.ticket()
     runner.write_fake(NO_CHANGE)
@@ -171,6 +194,7 @@ def test_command_without_prompt_is_not_continued(runner: RunnerRepo):
 
 
 def test_ticket_blocked_when_continued_ends_run_blocked(runner: RunnerRepo):
+    """A continued session that blocks the ticket ends the run with the ticket `blocked`."""
     ticket = runner.ticket()
     runner.write_fake(BLOCK_WHEN_CONTINUED)
     runner.run("run", "--ticket", ticket)

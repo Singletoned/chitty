@@ -13,6 +13,9 @@ from tests.conftest import ReviewMergeRepo
 
 
 def test_agents_file_present_only_on_branch_is_detected(review_repo: ReviewMergeRepo):
+    """An `AGENTS.md` that exists only on the branch counts as a managed-block change, so a branch
+    cannot re-add the guide behind `main`'s back.
+    """
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "main")
     (review_repo.root / "AGENTS.md").unlink()
@@ -25,6 +28,9 @@ def test_agents_file_present_only_on_branch_is_detected(review_repo: ReviewMerge
 
 
 def test_main_only_managed_block_change_does_not_change_branch(review_repo: ReviewMergeRepo):
+    """A managed-block change made only on `main` is not blamed on the branch, so `chitty init`
+    upgrades never fail reviews.
+    """
     review_repo.branch_for_review()
     agents = review_repo.root / "AGENTS.md"
     agents.write_text(
@@ -43,6 +49,9 @@ def test_main_only_managed_block_change_does_not_change_branch(review_repo: Revi
 def test_branch_managed_block_change_is_detected_after_main_changes_too(
     review_repo: ReviewMergeRepo,
 ):
+    """A branch's own managed-block change is still caught after `main` changes the block too, by
+    comparing with the merge base.
+    """
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "task-1")
     agents = review_repo.root / "AGENTS.md"
@@ -74,6 +83,9 @@ def test_branch_managed_block_change_is_detected_after_main_changes_too(
 
 
 def test_managed_block_change_fails_without_starting_review(review_repo: ReviewMergeRepo):
+    """A branch that changes Chitty's managed block in `AGENTS.md` fails review before any agent or
+    setup runs, since only `chitty init` may change it.
+    """
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "task-1")
     agents = review_repo.root / "AGENTS.md"
@@ -100,6 +112,9 @@ def test_managed_block_change_fails_without_starting_review(review_repo: ReviewM
 
 
 def test_change_outside_managed_block_passes_review(review_repo: ReviewMergeRepo):
+    """Edits to `AGENTS.md` outside the managed block pass review, so projects keep control of their
+    own guidance.
+    """
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "task-1")
     agents = review_repo.root / "AGENTS.md"
@@ -116,6 +131,9 @@ def test_change_outside_managed_block_passes_review(review_repo: ReviewMergeRepo
 
 
 def test_missing_review_branch_errors_and_is_selected_for_repair(review_repo: ReviewMergeRepo):
+    """A review ticket with no branch goes to `error` with a note, is skipped by work and review
+    runs and is picked by `run --errors` for repair.
+    """
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
     review_repo.git("worktree", "remove", "--force", str(review_repo.worktree))
@@ -148,6 +166,9 @@ def test_missing_review_branch_errors_and_is_selected_for_repair(review_repo: Re
 
 
 def test_review_lands_directly_without_an_extra_review(review_repo: ReviewMergeRepo):
+    """A passed review fast-forwards `main` with no merge commit, marks the ticket done and removes
+    the branch and worktree.
+    """
     review_repo.branch_for_review()
     base = review_repo.git("rev-parse", "main").strip()
 
@@ -165,6 +186,9 @@ def test_review_lands_directly_without_an_extra_review(review_repo: ReviewMergeR
 
 
 def test_landing_waits_for_main_checkout_write(review_repo: ReviewMergeRepo):
+    """Landing waits for another process holding the main-checkout lock, so it never trips over a
+    write in progress.
+    """
     review_repo.branch_for_review(shared="branch\n")
     (review_repo.logs / "advance_main").write_text(str(review_repo.root))
     (review_repo.logs / "hold_main").write_text(str(review_repo.root))
@@ -179,6 +203,9 @@ def test_landing_waits_for_main_checkout_write(review_repo: ReviewMergeRepo):
 
 
 def test_main_advances_during_review_and_landing_checks_merged_branch(review_repo: ReviewMergeRepo):
+    """When `main` moves during review, landing rebases and checks the combined result before fast-
+    forwarding, so untested combinations never land.
+    """
     review_repo.branch_for_review()
     (review_repo.logs / "advance_main").write_text(str(review_repo.root))
     before = review_repo.git("rev-parse", "main").strip()
@@ -198,6 +225,9 @@ def test_main_advances_during_review_and_landing_checks_merged_branch(review_rep
 
 
 def test_review_setup_failure_records_error_on_branch(review_repo: ReviewMergeRepo):
+    """A setup failure before review records the error on the ticket branch and leaves `main`
+    untouched.
+    """
     review_repo.branch_for_review()
     config = review_repo.root / "chitty.toml"
     # Keep the failing setup command in a main commit so review preflight uses it.
@@ -225,6 +255,9 @@ def test_review_setup_failure_records_error_on_branch(review_repo: ReviewMergeRe
 
 
 def test_landing_failure_escalates_after_two_failures(review_repo: ReviewMergeRepo):
+    """A landing failure counts as a failed review, so the third failure blocks the ticket for a
+    human.
+    """
     review_repo.branch_for_review(failures=2)
     (review_repo.logs / "advance_main").write_text(str(review_repo.root))
     (review_repo.logs / "fail_landing_check").write_text("fail")
@@ -240,6 +273,9 @@ def test_landing_failure_escalates_after_two_failures(review_repo: ReviewMergeRe
 def test_failing_check_after_main_advances_preserves_main_and_worktree(
     review_repo: ReviewMergeRepo,
 ):
+    """A landing check that fails on the rebased branch sends the ticket back to `doing` with the
+    log and keeps `main`, branch and worktree for the fix.
+    """
     review_repo.branch_for_review()
     (review_repo.logs / "advance_main").write_text(str(review_repo.root))
     (review_repo.logs / "fail_landing_check").write_text("fail")
@@ -268,6 +304,9 @@ def test_failing_check_after_main_advances_preserves_main_and_worktree(
 
 
 def test_missing_landing_command_records_error(review_repo: ReviewMergeRepo):
+    """A missing landing check command puts the ticket in `error` with a retry hint, since this is a
+    setup problem, not a work defect.
+    """
     config = review_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace(
@@ -287,6 +326,9 @@ def test_missing_landing_command_records_error(review_repo: ReviewMergeRepo):
 
 
 def test_landing_check_timeout_records_error_without_advancing_main(review_repo: ReviewMergeRepo):
+    """A landing check that times out records an error, logs it and leaves `main`, the branch and
+    the worktree as they were.
+    """
     slow = review_repo.tmp / "slow-landing"
     slow.write_text(
         f"#!{sys.executable}\nimport time\nprint('landing', flush=True)\ntime.sleep(5)\n"
@@ -318,6 +360,9 @@ def test_landing_check_timeout_records_error_without_advancing_main(review_repo:
 
 
 def test_cleanup_failure_after_landing_keeps_ticket_done(review_repo: ReviewMergeRepo):
+    """If worktree cleanup fails after landing, the ticket stays `done` and the worktree is kept,
+    since the work already landed.
+    """
     review_repo.branch_for_review()
     check_script = review_repo.tmp / "landing_check.py"
     check_script.write_text(
@@ -338,6 +383,9 @@ def test_cleanup_failure_after_landing_keeps_ticket_done(review_repo: ReviewMerg
 def test_landing_failure_records_error_on_branch_without_advancing_main(
     review_repo: ReviewMergeRepo,
 ):
+    """A failed landing check records the integration failure on the branch in a commit touching
+    only the ticket, and does not advance `main`.
+    """
     review_repo.branch_for_review()
     fake = review_repo.tmp / "bin" / "fake"
     fake.parent.mkdir(exist_ok=True)
@@ -389,6 +437,9 @@ def test_landing_failure_records_error_on_branch_without_advancing_main(
 
 
 def test_agent_and_setup_see_the_branch_merged_with_main(review_repo: ReviewMergeRepo):
+    """Setup and the review agent run on the branch rebased onto current `main`, so reviewers judge
+    what will land.
+    """
     review_repo.branch_for_review()
     review_repo.move_main()
     main_head = review_repo.git("rev-parse", "main").strip()
@@ -410,6 +461,9 @@ def test_agent_and_setup_see_the_branch_merged_with_main(review_repo: ReviewMerg
 def test_conflict_moves_the_ticket_to_doing_without_starting_the_agent(
     review_repo: ReviewMergeRepo,
 ):
+    """A rebase conflict with `main` sends the ticket back to `doing` naming the file, and leaves a
+    clean worktree without starting the agent.
+    """
     review_repo.branch_for_review(shared="from the branch\n")
     review_repo.move_main(shared="from main\n")
     branch_head = review_repo.git("rev-parse", "task-1").strip()
@@ -428,6 +482,9 @@ def test_conflict_moves_the_ticket_to_doing_without_starting_the_agent(
 
 
 def test_a_recorded_resolution_is_not_replayed_into_the_review(review_repo: ReviewMergeRepo):
+    """A conflict Git's `rerere` would resolve silently is still treated as a conflict, so no
+    unreviewed resolution lands.
+    """
     # With `rerere.autoupdate`, Git stages a replayed resolution, leaving no
     # unmerged path, yet the merge still stops.
     review_repo.git("config", "rerere.enabled", "true")
@@ -461,6 +518,9 @@ def test_a_recorded_resolution_is_not_replayed_into_the_review(review_repo: Revi
 
 
 def test_uncommitted_files_block_for_human_without_starting_the_agent(review_repo: ReviewMergeRepo):
+    """Uncommitted files in the review worktree block the ticket for a human, naming them, since
+    only a human knows whether to keep them.
+    """
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
     (review_repo.worktree / "work.txt").write_text("changed\n")
@@ -480,6 +540,9 @@ def test_uncommitted_files_block_for_human_without_starting_the_agent(review_rep
 
 
 def test_conflict_fails_a_ticket_with_criteria_without_verdict_lines(review_repo: ReviewMergeRepo):
+    """An automatic integration failure needs no per-criterion verdict lines, since no criterion was
+    judged.
+    """
     review_repo.run("edit", "1", "--ac", "It works")
     review_repo.branch_for_review(shared="from the branch\n")
     review_repo.move_main(shared="from main\n")
@@ -493,6 +556,7 @@ def test_conflict_fails_a_ticket_with_criteria_without_verdict_lines(review_repo
 def test_uncommitted_files_fail_a_ticket_with_criteria_without_verdict_lines(
     review_repo: ReviewMergeRepo,
 ):
+    """Blocking for uncommitted files needs no per-criterion verdict lines either."""
     review_repo.run("edit", "1", "--ac", "It works")
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
@@ -506,6 +570,9 @@ def test_uncommitted_files_fail_a_ticket_with_criteria_without_verdict_lines(
 
 
 def test_check_that_dirties_review_worktree_blocks_before_agent(review_repo: ReviewMergeRepo):
+    """A check that leaves files in the review worktree blocks the ticket for a human before the
+    agent starts.
+    """
     review_repo.branch_for_review()
     check_script = review_repo.tmp / "landing_check.py"
     check_script.write_text(
@@ -521,6 +588,9 @@ def test_check_that_dirties_review_worktree_blocks_before_agent(review_repo: Rev
 
 
 def test_dirty_branch_cannot_enter_review_until_committed(review_repo: ReviewMergeRepo):
+    """Work with untracked or staged changes cannot enter review until committed, though `chitty
+    check` still runs on it.
+    """
     review_repo.git("switch", "--quiet", "-c", "task-1")
     review_repo.run("edit", "1", "-s", "doing")
     (review_repo.root / "untracked.txt").write_text("unfinished\n")
@@ -546,6 +616,7 @@ def test_dirty_branch_cannot_enter_review_until_committed(review_repo: ReviewMer
 def test_dirty_review_worktree_cannot_be_marked_done_but_can_be_blocked(
     review_repo: ReviewMergeRepo,
 ):
+    """A dirty review worktree cannot be passed, but the reviewer can still block it for a human."""
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
     (review_repo.worktree / "untracked.txt").write_text("unfinished\n")
@@ -579,6 +650,7 @@ def test_dirty_review_worktree_cannot_be_marked_done_but_can_be_blocked(
 
 
 def test_check_flags_a_review_worktree_that_became_dirty(review_repo: ReviewMergeRepo):
+    """`chitty check` flags a review worktree that has uncommitted changes, naming the files."""
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
     (review_repo.worktree / "untracked.txt").write_text("unfinished\n")
@@ -592,6 +664,7 @@ def test_check_flags_a_review_worktree_that_became_dirty(review_repo: ReviewMerg
 
 
 def test_a_manual_review_failure_still_requires_verdict_lines(review_repo: ReviewMergeRepo):
+    """A reviewer's own failure note must still have per-criterion verdict lines."""
     review_repo.run("edit", "1", "--ac", "It works")
     review_repo.branch_for_review()
 
@@ -610,6 +683,9 @@ def test_a_manual_review_failure_still_requires_verdict_lines(review_repo: Revie
 
 
 def test_an_unfinished_merge_fails_loudly_without_a_status_change(review_repo: ReviewMergeRepo):
+    """An unfinished merge in the review worktree stops the runner loudly without changing the
+    ticket, so no one's merge is lost.
+    """
     review_repo.branch_for_review(shared="from the branch\n")
     review_repo.move_main(shared="from main\n")
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
@@ -626,6 +702,9 @@ def test_an_unfinished_merge_fails_loudly_without_a_status_change(review_repo: R
 
 
 def test_automatic_and_reviewer_failures_count_together(review_repo: ReviewMergeRepo):
+    """Automatic integration failures and reviewer failures share one count, so a ticket cannot loop
+    forever on conflicts.
+    """
     review_repo.branch_for_review(shared="from the branch\n", failures=2)
     review_repo.move_main(shared="from main\n")
 
@@ -638,6 +717,9 @@ def test_automatic_and_reviewer_failures_count_together(review_repo: ReviewMerge
 
 
 def test_interrupting_the_rebase_aborts_it_and_exits_130(review_repo: ReviewMergeRepo):
+    """Interrupting the pre-review rebase aborts it and exits 130, leaving the ticket in review and
+    no rebase in progress.
+    """
     review_repo.branch_for_review(shared="from the branch\n")
     review_repo.move_main(shared="from main\n")
 

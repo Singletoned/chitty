@@ -94,6 +94,9 @@ def retro_repo(tmp_path: Path) -> RetroRepo:
 
 
 def test_reports_reviews_cold_reads_sessions_and_commits_by_week(retro_repo: RetroRepo):
+    """`retro.py` reports per ISO week the review pass rates, cold reads, runner hours and
+    autocommit share, plus failure causes and repeat failures.
+    """
     output = retro_repo.run_retro()
     assert "## demo" in output
     assert "| 2026-W45 | 1/1 | 100% of 1 | 0% of 1 | 2 | 1.5 | 1 | 2 | 50% |" in output
@@ -103,6 +106,9 @@ def test_reports_reviews_cold_reads_sessions_and_commits_by_week(retro_repo: Ret
 
 
 def test_ticket_without_created_date_fails_loudly(retro_repo: RetroRepo):
+    """`retro.py` fails naming a ticket with no `created:` date, rather than dropping it from the
+    weekly figures.
+    """
     (retro_repo.root / "chitty" / "tasks" / "TASK-3--broken.md").write_text("---\ntitle: x\n---\n")
     result = subprocess.run(
         [sys.executable, str(SCRIPT), str(retro_repo.root)],

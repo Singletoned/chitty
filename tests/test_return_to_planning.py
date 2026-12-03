@@ -35,12 +35,18 @@ def return_note(count):
 
 @given(SOURCE, st.text(), st.text())
 def test_direct_return_to_planning_is_refused(source, note, reviewer):
+    """Work in `doing` or `review` cannot jump straight to `planning`; it must go through `to-plan`
+    so a planner picks it up.
+    """
     task = task_for_return(source, [], None)
     with pytest.raises(ChittyError, match="to-plan"):
         check_edit(task, Edit(status="planning", note=note), reviewer)
 
 
 def test_mixed_old_and_new_returns_escalate():
+    """A second return to planning, counting old `planning` returns, blocks the ticket for a human
+    instead of looping.
+    """
     task = task_for_return("doing", [], None)
     when = datetime(2026, 1, 1, tzinfo=UTC)
     task = task.with_history(when, "other", "doing", "planning")
@@ -57,6 +63,9 @@ def test_mixed_old_and_new_returns_escalate():
     st.booleans(),
 )
 def test_blank_reason_is_refused_before_mutation(source, criteria, owner, reason, repeated):
+    """Returning to `to-plan` needs a non-blank note and leaves the ticket unchanged when refused,
+    so planners always learn why.
+    """
     task = task_for_return(source, criteria, owner)
     original = task.render()
     edit = (
@@ -73,6 +82,9 @@ def test_blank_reason_is_refused_before_mutation(source, criteria, owner, reason
 def test_return_releases_owner_and_preserves_unrelated_content(
     source, criteria, owner, reason, repeated
 ):
+    """Returning to `to-plan` clears the owner and keeps the description, criteria and notes, so
+    planning starts from the full record.
+    """
     task = task_for_return(source, criteria, owner)
     original = task.render()
     note = reason.strip() + "\n" + return_note(len(criteria))
@@ -91,6 +103,9 @@ def test_return_releases_owner_and_preserves_unrelated_content(
 
 @given(st.integers(min_value=1, max_value=5), st.sampled_from(("missing", "pass", "duplicate")))
 def test_review_return_requires_complete_failing_verdict(count, invalid):
+    """A reviewer returning to `to-plan` must fail every criterion exactly once, so the verdict is
+    complete and unambiguous.
+    """
     task = task_for_return("review", ["Criterion"] * count, None)
     note = return_note(count)
     if invalid == "missing":
@@ -104,6 +119,9 @@ def test_review_return_requires_complete_failing_verdict(count, invalid):
 
 
 def test_reviewer_must_be_independent_but_worker_can_return_own_work():
+    """A worker may return its own `doing` ticket to planning but may not review it, so reviews stay
+    independent.
+    """
     task = task_for_return("doing", [], "worker").with_history(
         datetime(2026, 1, 1, tzinfo=UTC), "worker", "todo", "doing"
     )
@@ -119,6 +137,9 @@ def test_reviewer_must_be_independent_but_worker_can_return_own_work():
 def test_cli_and_mcp_returns_preserve_work_and_expose_planning(
     cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
 ):
+    """Through CLI or MCP, a return to `to-plan` needs a note, keeps the worker's files and shows up
+    for planners, not in `chitty next`.
+    """
     for source in ("doing", "review"):
         for interface in ("cli", "mcp"):
             with subtests.test(source=source, interface=interface):
@@ -154,6 +175,9 @@ def test_cli_and_mcp_returns_preserve_work_and_expose_planning(
 
 
 def test_invalid_review_verdict_does_not_write(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """A review verdict without per-criterion lines is refused by both CLI and MCP with no change to
+    the ticket.
+    """
     cli.run("add", "Return me", "-d", "Original", "--ac", "Contract")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")

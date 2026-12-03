@@ -134,6 +134,9 @@ def release_repo(tmp_path: Path) -> ReleaseRepo:
 
 @given(st.lists(ticket_pairs(), max_size=20))
 def test_ticket_selectors_match_labels_status_and_archive_parts(tickets):
+    """`release_blockers` picks open, unarchived `blocks-release` tickets and `minor_tickets` picks
+    done `needs-minor` ones, and near-miss labels count as neither.
+    """
     blockers = [
         pair
         for pair in tickets
@@ -151,6 +154,7 @@ def test_ticket_selectors_match_labels_status_and_archive_parts(tickets):
 
 
 def test_patch_bump_without_label(release_repo: ReleaseRepo):
+    """With no `needs-minor` ticket changed since the last tag, the release is a patch bump."""
     release_repo.ticket("chitty/tasks/TASK-1--example.md")
     release_repo.commit("ticket")
     result = release_repo.run_script()
@@ -160,6 +164,9 @@ def test_patch_bump_without_label(release_repo: ReleaseRepo):
 
 
 def test_minor_bump_for_active_or_archived_labelled_ticket(release_repo: ReleaseRepo):
+    """A done `needs-minor` ticket changed since the tag forces a minor bump even once archived, and
+    is named so the release says why.
+    """
     release_repo.ticket("chitty/tasks/TASK-1--active.md", "needs-minor")
     release_repo.ticket("chitty/tasks/archive/TASK-2--archived.md", "needs-minor")
     release_repo.commit("labelled tickets")
@@ -171,6 +178,9 @@ def test_minor_bump_for_active_or_archived_labelled_ticket(release_repo: Release
 
 
 def test_label_before_tag_is_ignored(release_repo: ReleaseRepo):
+    """A `needs-minor` ticket already released under an earlier tag does not bump the minor version
+    again.
+    """
     release_repo.ticket("chitty/tasks/TASK-1--example.md", "needs-minor")
     release_repo.commit("old ticket")
     release_repo.git("tag", "v0.1.10")
@@ -183,6 +193,9 @@ def test_label_before_tag_is_ignored(release_repo: ReleaseRepo):
 
 
 def test_open_task_blocker_fails_even_when_unchanged_since_tag(release_repo: ReleaseRepo):
+    """An open `blocks-release` task stops the release even if untouched since the last tag, and is
+    named so someone can finish it.
+    """
     release_repo.ticket("chitty/tasks/TASK-1--example.md", "blocks-release", "todo")
     release_repo.commit("blocker")
     release_repo.git("tag", "v0.1.10")
@@ -195,6 +208,9 @@ def test_open_task_blocker_fails_even_when_unchanged_since_tag(release_repo: Rel
 
 
 def test_human_blocker_fails_even_when_unchanged_since_tag(release_repo: ReleaseRepo):
+    """An open `blocks-release` human ticket also stops the release, so human-only work can hold a
+    release.
+    """
     release_repo.ticket("chitty/human/HUMAN-12--example.md", "blocks-release", "doing")
     release_repo.commit("blocker")
     release_repo.git("tag", "v0.1.10")
@@ -207,6 +223,9 @@ def test_human_blocker_fails_even_when_unchanged_since_tag(release_repo: Release
 
 
 def test_done_blocker_at_tag_does_not_block_release(release_repo: ReleaseRepo):
+    """A finished `blocks-release` ticket no longer blocks, so a done blocker never holds releases
+    forever.
+    """
     release_repo.ticket("chitty/tasks/TASK-1--example.md", "blocks-release")
     release_repo.commit("done blocker")
     release_repo.git("tag", "v0.1.10")
@@ -219,6 +238,9 @@ def test_done_blocker_at_tag_does_not_block_release(release_repo: ReleaseRepo):
 
 
 def test_malformed_ticket_filename_fails(release_repo: ReleaseRepo):
+    """A ticket file with no valid ID fails the release loudly instead of being silently skipped as
+    a possible blocker.
+    """
     release_repo.ticket("chitty/tasks/not-a-ticket.md")
     release_repo.commit("malformed ticket filename")
     result = release_repo.run_script()
@@ -228,6 +250,9 @@ def test_malformed_ticket_filename_fails(release_repo: ReleaseRepo):
 
 
 def test_todo_needs_minor_does_not_bump_minor(release_repo: ReleaseRepo):
+    """A `needs-minor` ticket that is not yet done does not bump the minor version, since its change
+    has not shipped.
+    """
     release_repo.ticket("chitty/tasks/TASK-1--example.md", "needs-minor", "todo")
     release_repo.commit("ticket")
     result = release_repo.run_script()
@@ -237,6 +262,9 @@ def test_todo_needs_minor_does_not_bump_minor(release_repo: ReleaseRepo):
 
 
 def test_current_version_ahead_of_tag_is_bump_base(release_repo: ReleaseRepo):
+    """The bump starts from `__version__` when it is ahead of the newest tag, so a release never
+    goes backwards.
+    """
     release_repo.write_version("0.1.20")
     release_repo.commit("version ahead")
     result = release_repo.run_script()
@@ -245,6 +273,7 @@ def test_current_version_ahead_of_tag_is_bump_base(release_repo: ReleaseRepo):
 
 
 def test_missing_tag_fails(release_repo: ReleaseRepo):
+    """With no `v*` tag, the script fails instead of guessing which changes are new."""
     release_repo.git("tag", "--delete", "v0.1.9")
     result = release_repo.run_script()
     assert result.returncode != 0

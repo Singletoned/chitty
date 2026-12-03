@@ -83,6 +83,9 @@ def outside(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_without_autocommit(repo: RepoDirs, outside: Path):
+    """Without autocommit, renumbering provisional tickets works on plain files with no Git
+    repository.
+    """
     changes = Repo.open(repo.root).renumber_provisional().changes
     assert [str(change.task.id) for change in changes] == ["TASK-1"]
     assert (outside.parent / "TASK-1--alpha.md").is_file()
@@ -91,6 +94,9 @@ def test_without_autocommit(repo: RepoDirs, outside: Path):
 
 
 def test_autocommit_requires_git_without_changes(repo: RepoDirs, outside: Path):
+    """With autocommit on but no Git repository, renumbering fails before writing anything, so no
+    half-done rename is left.
+    """
     root = repo.root
     config = root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
@@ -128,6 +134,9 @@ def prepare_fixture(root: Path) -> None:
 
 
 def test_prepare(repo: RepoDirs):
+    """Planning a renumber maps provisional IDs to the next free numbers and rewrites links,
+    mentions, names and history in memory only, leaving files untouched until it commits.
+    """
     root = repo.root
     prepare_fixture(root)
     before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
@@ -163,6 +172,9 @@ def test_prepare(repo: RepoDirs):
 
 
 def test_failed_commit_restores_transaction(repo: RepoDirs):
+    """When the autocommit fails, renumbering restores files, index and `HEAD`, so a rejected commit
+    leaves no partial rename.
+    """
     root = repo.root
     prepare_fixture(root)
     config = root / "chitty.toml"
@@ -191,6 +203,9 @@ def test_failed_commit_restores_transaction(repo: RepoDirs):
 
 
 def test_transaction(repo: RepoDirs):
+    """Renumbering writes every rename and rewrite in one commit naming each ticket, leaves
+    unrelated tickets alone, and does nothing when run again.
+    """
     root = repo.root
     prepare_fixture(root)
     config = root / "chitty.toml"
@@ -249,6 +264,9 @@ def feature_fixture(cli: CliRepo) -> None:
 
 
 def test_reports_passed_over_mention(cli: CliRepo):
+    """Renumbering skips a free number already mentioned in a ticket and says why, so old mentions
+    never point at a new ticket.
+    """
     build_provisional_repo(cli.root, 1)
     numbered = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     numbered.write_text(numbered.read_text().replace("Fixture.", "See TASK-2."))
@@ -260,6 +278,7 @@ def test_reports_passed_over_mention(cli: CliRepo):
 
 
 def test_path_reports_new_owner_without_duplicates(cli: CliRepo):
+    """A passed-over number is reported once, naming the mentioning ticket by its new ID."""
     build_provisional_repo(cli.root, 1)
     path = next((cli.root / "chitty/tasks").glob("TASK-*--p*.md"))
     path.write_text(path.read_text().replace("Fixture.", "TASK-2 TASK-2."))
@@ -273,6 +292,9 @@ def test_path_reports_new_owner_without_duplicates(cli: CliRepo):
 @example(statuses=["todo", "done"])
 @given(statuses=st.lists(st.sampled_from(STATUSES), min_size=1, max_size=4))
 def test_only_unstarted_provisional_tickets_are_renumbered(cli: CliRepo, statuses):
+    """Only provisional tickets not yet started are renumbered, since started work already uses the
+    ID in branches and commits; others keep it but get links rewritten.
+    """
     root = Path(tempfile.mkdtemp(dir=cli.tmp))
     previous = Path.cwd()
     try:
@@ -312,6 +334,7 @@ def test_only_unstarted_provisional_tickets_are_renumbered(cli: CliRepo, statuse
 
 
 def test_explicit_done_provisional_is_refused_without_changes(cli: CliRepo):
+    """Renumbering a done provisional ticket by path is refused with no file or commit changes."""
     build_provisional_repo(cli.root, 1)
     path = next((cli.root / "chitty/tasks").glob("TASK-*--p*.md"))
     path.write_text(path.read_text().replace("status: todo", "status: done"))
@@ -327,6 +350,9 @@ def test_explicit_done_provisional_is_refused_without_changes(cli: CliRepo):
 
 
 def test_unconfigured_link_skips_provisional(cli: CliRepo):
+    """A provisional ticket linked from a context Chitty does not manage is left alone, since that
+    link could not be rewritten.
+    """
     cli_git(cli, "init", "-b", "main")
     cli_git(cli, "config", "user.name", "Tester")
     cli_git(cli, "config", "user.email", "tester@example.com")
@@ -364,6 +390,9 @@ def test_unconfigured_link_skips_provisional(cli: CliRepo):
 @settings(max_examples=examples(5), deadline=None)
 @given(provisional=st.integers(min_value=0, max_value=3))
 def test_renumber_is_idempotent(cli: CliRepo, provisional):
+    """A second `renumber` finds nothing to do and makes no commit, so it is safe to run at any
+    time.
+    """
     root = Path(tempfile.mkdtemp(dir=cli.tmp))
     previous = Path.cwd()
     try:
@@ -387,6 +416,9 @@ def test_renumber_is_idempotent(cli: CliRepo, provisional):
 @example(main_count=1, branch_count=1, linked=True)
 @given(main_count=st.integers(0, 3), branch_count=st.integers(1, 3), linked=st.booleans())
 def test_branch_renumbers_only_added_tickets(cli: CliRepo, main_count, branch_count, linked):
+    """On a branch, `renumber` renumbers only tickets the branch added and never edits files from
+    `main`, so merges stay clean.
+    """
     root = Path(tempfile.mkdtemp(dir=cli.tmp))
     previous = Path.cwd()
     try:
@@ -403,6 +435,7 @@ def test_branch_renumbers_only_added_tickets(cli: CliRepo, main_count, branch_co
 
 
 def test_mentions_are_skipped_but_do_not_raise_start(cli: CliRepo):
+    """A mention of a far-off number is skipped but does not make numbering jump past it."""
     build_provisional_repo(cli.root, 1)
     numbered = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     numbered.write_text(numbered.read_text().replace("Fixture.", "TASK-9999 and TASK-2."))
@@ -413,6 +446,7 @@ def test_mentions_are_skipped_but_do_not_raise_start(cli: CliRepo):
 
 
 def test_branch_containing_main_renumbers_and_commits(cli: CliRepo):
+    """On an up-to-date branch, `renumber` commits there and stays on that branch."""
     feature_fixture(cli)
     cli_git(cli, "switch", "-c", "fresh")
     cli.run("add", "Fresh", "-d", "Fixture.")
@@ -425,6 +459,9 @@ def test_branch_containing_main_renumbers_and_commits(cli: CliRepo):
 
 
 def test_main(cli: CliRepo):
+    """On `main`, `renumber` gives provisional tickets the next numbers in order and reports each
+    old and new ID.
+    """
     feature_fixture(cli)
     old = sorted(p.name.split("--")[0] for p in (cli.root / "chitty/tasks").glob("TASK-*.md"))
     result = cli.run("renumber")
@@ -436,6 +473,9 @@ def test_main(cli: CliRepo):
 
 
 def test_json(cli: CliRepo):
+    """`renumber --json` lists the renumbered tickets with `moved_from`, and an empty list when
+    there is nothing to do or the branch is stale.
+    """
     feature_fixture(cli)
     old = sorted(p.name.split("--")[0] for p in (cli.root / "chitty/tasks").glob("TASK-*.md"))
     result = cli.run("renumber", "--json")
@@ -453,6 +493,7 @@ def test_json(cli: CliRepo):
 
 
 def test_outside_git(cli: CliRepo):
+    """Outside Git, `renumber` still renumbers every provisional ticket."""
     for ident, title in [("AAAAAA", "Alpha"), ("BAAAAA", "Beta")]:
         path = cli.root / f"chitty/tasks/TASK-{ident}--{title.lower()}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -466,6 +507,9 @@ def test_outside_git(cli: CliRepo):
 
 
 def test_outside_git_after_prefix_change(cli: CliRepo):
+    """After an ID prefix change, provisional tickets are numbered under the new prefix from 1,
+    ignoring old-prefix numbers.
+    """
     for _ in range(3):
         cli.run("add", "Old", "-d", "Text.")
     config = cli.root / "chitty.toml"
@@ -482,6 +526,9 @@ def test_outside_git_after_prefix_change(cli: CliRepo):
 
 
 def test_off_main(cli: CliRepo):
+    """On a branch behind `main` or a detached `HEAD`, `renumber` refuses and changes no files or
+    Git state.
+    """
     feature_fixture(cli)
     (cli.root / "advance").write_text("advance")
     cli_git(cli, "add", "advance")
@@ -497,6 +544,7 @@ def test_off_main(cli: CliRepo):
 
 
 def test_invalid_config(cli: CliRepo):
+    """`renumber` fails loudly on an invalid `chitty.toml` rather than guessing settings."""
     feature_fixture(cli)
     (cli.root / "chitty.toml").write_text("bad = [\n")
     assert "invalid TOML" in cli.run("renumber", exit_code=1).stderr

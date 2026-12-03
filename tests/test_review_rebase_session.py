@@ -96,6 +96,9 @@ def run_conflicted_review(review_repo: ReviewMergeRepo, exit_code: int, finish: 
 
 
 def test_successful_rebase_session_precedes_reviewer_and_logs_mode(review_repo: ReviewMergeRepo):
+    """On a conflict, a rebase agent on the cheap `rebase_model` resolves it before the reviewer
+    starts, sharing one run log and its own usage record.
+    """
     result, _ = run_conflicted_review(review_repo, 0, True, False)
     logs = [
         line.removeprefix("log: ")
@@ -132,6 +135,9 @@ def test_successful_rebase_session_precedes_reviewer_and_logs_mode(review_repo: 
 
 
 def test_rebase_command_requires_prompt(review_repo: ReviewMergeRepo):
+    """An `agent_command` without `{prompt}` cannot start a rebase session, so the ticket goes back
+    to `doing` with a note instead of a blind agent.
+    """
     configure_rebase_agent(review_repo, 0, True, False)
     config = review_repo.root / "chitty.toml"
     config.write_text(config.read_text().replace(" {prompt}", ""))
@@ -148,6 +154,9 @@ def test_rebase_command_requires_prompt(review_repo: ReviewMergeRepo):
 
 
 def test_interrupt_aborts_rebase_without_starting_reviewer(review_repo: ReviewMergeRepo):
+    """Interrupting the rebase session aborts the rebase and leaves the ticket in review without
+    starting the reviewer.
+    """
     configure_rebase_agent(review_repo, 0, True, False)
     review_repo.git("add", "chitty.toml")
     review_repo.git("commit", "--quiet", "-m", "configure test agent")
@@ -189,6 +198,9 @@ def assert_failed_outcome(review_repo: ReviewMergeRepo, exit_code: int, finish: 
 
 def _failure_test(exit_code: int, finish: bool, dirty: bool):
     def test(review_repo: ReviewMergeRepo):
+        """A rebase session that fails, times out, leaves the rebase unfinished or leaves files
+        behind sends the ticket to `doing` with the reason and never starts the reviewer.
+        """
         assert_failed_outcome(review_repo, exit_code, finish, dirty)
 
     return test

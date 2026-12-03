@@ -9,6 +9,10 @@ from tests.conftest import RunnerRepo
 def test_repair_requires_committed_work_outside_ticket_directories(
     runner: RunnerRepo, case_name: str
 ):
+    """A repair agent's ticket reaches review only with committed work outside ticket files;
+    otherwise it is blocked with a note naming the worktree and commit, so empty repairs never
+    get reviewed.
+    """
     ticket = runner.json("add", "Broken", "-d", "Description.", "-s", "error")["id"]
     runner.git("branch", ticket.lower())
     script = (

@@ -76,6 +76,9 @@ def reporting(cli: CliRepo) -> RunErrorReporterRepo:
 
 
 def test_crash_reports_and_reraises(reporting: RunErrorReporterRepo):
+    """An unexpected crash calls `error_reporter` with the traceback and still re-raises, so the
+    crash is both recorded and visible.
+    """
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     with (
@@ -91,6 +94,9 @@ def test_crash_reports_and_reraises(reporting: RunErrorReporterRepo):
 def test_keyboard_interrupt_outside_phases_does_not_report(
     reporting: RunErrorReporterRepo,
 ):
+    """A Ctrl-C between phases exits 130 without calling `error_reporter`, since a person stopping
+    the run is not an error.
+    """
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     with patch("chitty.run._preflight", side_effect=KeyboardInterrupt):
@@ -99,6 +105,7 @@ def test_keyboard_interrupt_outside_phases_does_not_report(
 
 
 def test_failing_ticket_run_becomes_error_and_reports(reporting: RunErrorReporterRepo):
+    """A failing agent session moves the ticket to `error` and calls `error_reporter`."""
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     reporting.add_ticket()
@@ -108,6 +115,9 @@ def test_failing_ticket_run_becomes_error_and_reports(reporting: RunErrorReporte
 
 
 def test_setup_failure_output_goes_to_the_log(reporting: RunErrorReporterRepo):
+    """Setup output goes to `.chitty/check.log` and the note points there, so long output never
+    floods the ticket.
+    """
     reporting.setup_repo(None)
     config = reporting.root / "chitty.toml"
     config.write_text(
@@ -142,6 +152,9 @@ def test_setup_failure_output_goes_to_the_log(reporting: RunErrorReporterRepo):
 
 
 def test_recoverable_ticket_failure_calls_reporter(reporting: RunErrorReporterRepo):
+    """A ticket moved to `error` is reported with its ID, phase, log path and log tail, and a
+    failing reporter only warns.
+    """
     reporter, record = reporting.write_reporter(exit_code=7)
     reporting.setup_repo(reporter)
     reporting.add_ticket()
@@ -160,6 +173,9 @@ def test_recoverable_ticket_failure_calls_reporter(reporting: RunErrorReporterRe
 
 
 def test_setup_failure_reports_check_log_tail(reporting: RunErrorReporterRepo):
+    """A setup failure's report carries the tail of the setup log, so the cause is visible without
+    opening the worktree.
+    """
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     config = reporting.root / "chitty.toml"
@@ -180,6 +196,7 @@ def test_setup_failure_reports_check_log_tail(reporting: RunErrorReporterRepo):
 
 
 def test_agent_start_failure_calls_reporter(reporting: RunErrorReporterRepo):
+    """An agent that fails before committing anything is reported exactly once."""
     reporter, record = reporting.write_reporter()
     script = reporting.tmp / "bin" / "report"
     count = reporting.tmp / "calls"
@@ -197,6 +214,7 @@ def test_agent_start_failure_calls_reporter(reporting: RunErrorReporterRepo):
 
 
 def test_interrupted_agent_calls_reporter(reporting: RunErrorReporterRepo):
+    """An agent killed by SIGINT is reported with its phase and output tail; the run exits 130."""
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     agent = reporting.tmp / "interrupt-agent"
@@ -228,6 +246,9 @@ def test_interrupted_agent_calls_reporter(reporting: RunErrorReporterRepo):
 def test_argument_error_reports_message_and_ticket_context(
     reporting: RunErrorReporterRepo,
 ):
+    """A bad `chitty run` argument is reported with the actor, so misconfigured runners show up in
+    the error log.
+    """
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     reporting.add_ticket()
@@ -241,6 +262,7 @@ def test_argument_error_reports_message_and_ticket_context(
 def test_reporter_failure_preserves_argument_error(
     reporting: RunErrorReporterRepo, subtests: pytest.Subtests
 ):
+    """A missing or failing `error_reporter` only warns, and the original error is still shown."""
     reporter, _ = reporting.write_reporter(exit_code=7)
     missing = str(reporting.tmp / "missing-reporter")
     reporting.setup_repo(missing)
@@ -258,6 +280,9 @@ def test_reporter_failure_preserves_argument_error(
 
 
 def test_main_checkout_discovery_error_reports(reporting: RunErrorReporterRepo):
+    """Failing to find the main checkout is reported, since a runner in a broken repository must not
+    fail silently.
+    """
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     reporting.add_ticket()
@@ -272,6 +297,7 @@ def test_main_checkout_discovery_error_reports(reporting: RunErrorReporterRepo):
 def test_empty_queue_does_not_report_without_agent_identity(
     reporting: RunErrorReporterRepo,
 ):
+    """An empty queue is not an error, so nothing is reported, even with no agent identity set."""
     reporter, record = reporting.write_reporter()
     reporting.setup_repo(reporter)
     with patch.dict(
