@@ -1,9 +1,8 @@
 ---
 title: Allow `--set-ac` with `--check` on one criterion; warn on checkbox text
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -53,3 +52,5 @@ Suggestion origin: circuitry
 - 2026-12-02T20:57:35Z plan-loop cold-read → planning
 - 2026-12-02T20:57:38Z plan-loop planning → to-approve
 - 2026-12-02T20:57:46Z plan-loop: changed description
+- 2026-12-03T11:39:27Z human: changed owner
+- 2026-12-03T11:39:27Z human to-approve → todo
