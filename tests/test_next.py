@@ -1600,29 +1600,31 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     assert changed_paths == [relative_ticket_path]
 
 
-def test_run_check_failure_names_uncommitted_worktree_changes(next_repo: NextRepo):
-    """A check-failure note names uncommitted files in the ticket worktree, so a person can see
-    leftover work that may be the cause.
-    """
+def test_run_check_failure_on_todo_ticket_with_uncommitted_work_starts_agent(next_repo: NextRepo):
+    """A failing check on uncommitted work starts the agent with the affected paths."""
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Todo", "todo")
     next_repo.git("worktree", "add", "-b", "task-1", ".worktrees/task-1", "main")
     (next_repo.root / ".worktrees/task-1/left.py").write_text("unfinished = True\n")
-    marker = next_repo.tmp / "agent-started"
+    seen = next_repo.root / "seen"
     next_repo.install_fake_pi(
-        f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n"
+        "from pathlib import Path\n"
+        "import subprocess\n"
+        f"seen = Path({str(seen)!r})\n"
+        "path = next(Path('chitty/tasks').glob('*.md'))\n"
+        "seen.write_text(path.read_text())\n"
+        "path.write_text(path.read_text().replace('status: doing', 'status: review'))\n"
+        "subprocess.run(['git', 'add', str(path), 'left.py'], check=True)\n"
+        "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
     )
 
-    next_repo.run("run")
+    result = next_repo.run("run")
 
-    repo = Repo.open(next_repo.root)
-    task = repo.find(repo.resolve("TASK-1")).task
-    assert task.frontmatter.status == "error"
-    notes = task.section("Notes") or ""
-    assert "uncommitted changes" in notes
-    assert "`left.py`" in notes
-    assert "no work yet" not in notes
-    assert not marker.exists()
+    assert result.stdout == "TASK-1: doing → review\n", result.stderr
+    assert "Check failed before this session" in seen.read_text()
+    assert "`left.py`" in seen.read_text()
+    repo = Repo.open(next_repo.root / ".worktrees/task-1")
+    assert repo.find(repo.resolve("TASK-1")).task.frontmatter.status == "review"
 
 
 def test_run_check_failure_records_markdown_like_output(next_repo: NextRepo):

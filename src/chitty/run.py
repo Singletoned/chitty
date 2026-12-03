@@ -1831,12 +1831,12 @@ def _run_check(
         returncode = run_logged("check", command, branch_repo.root, timeout)
     except CommandTimedOut as error:
         return _handle_check_failure(
-            branch_repo, action, str(error), run_log_path, context, exited=True, selected_status=selected_status
+            branch_repo, action, str(error), run_log_path, context, uncommitted, exited=True, selected_status=selected_status
         )
     except FileNotFoundError:
         output = f"check command not found: {command}"
         return _handle_check_failure(
-            branch_repo, action, output, run_log_path, context, exited=False, selected_status=selected_status
+            branch_repo, action, output, run_log_path, context, uncommitted, exited=False, selected_status=selected_status
         )
     except KeyboardInterrupt:
         raise RunInterrupted("check") from None
@@ -1873,7 +1873,7 @@ def _run_check(
             )
         )
     return _handle_check_failure(
-        branch_repo, action, detail, run_log_path, context, exited=True, selected_status=selected_status
+        branch_repo, action, detail, run_log_path, context, uncommitted, exited=True, selected_status=selected_status
     )
 
 
@@ -1883,6 +1883,7 @@ def _handle_check_failure(
     detail: str,
     run_log_path: Path,
     context: dict[str, Any],
+    uncommitted: Sequence[str],
     *,
     exited: bool,
     selected_status: str,
@@ -1895,7 +1896,10 @@ def _handle_check_failure(
             selected_status in {"doing", "error"}
             or (
                 selected_status == "todo"
-                and _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
+                and (
+                    _has_work([PurePosixPath(path) for path in uncommitted])
+                    or _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
+                )
             )
         )
     ):

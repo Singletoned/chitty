@@ -156,9 +156,9 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
   on a `doing` or `error` ticket appends a `Check failed before this session`
   note pointing to the full output in `.chitty/check.log`, leaves the status
   unchanged, and starts the agent; an `error` ticket's agent is the repair agent.
-  A `todo` ticket whose branch changes files outside `chitty/` is treated the
-  same way. If a `todo` ticket has no work outside `chitty/` and no uncommitted
-  changes, a non-zero check restores it to `todo` with a note pointing to the
+  A `todo` ticket whose branch, or whose uncommitted changes, touch files outside
+  `chitty/` is treated the same way. If a `todo` ticket has no work outside
+  `chitty/` and no uncommitted changes, a non-zero check restores it to `todo` with a note pointing to the
   worktree check log and persistent run log, reports that `main` fails with the
   last 30 lines, and stops the run. A missing
   check command moves the ticket to `error` with a note naming it; no agent starts.
