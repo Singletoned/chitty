@@ -46,6 +46,9 @@ def hours_ago(hours: float) -> datetime:
 
 
 def test_skips_date_only_and_event_lines():
+    """`timed_transitions` skips date-only and event history lines, since they carry no time
+    or status change.
+    """
     task = chitty.model.parse(
         ticket_text(
             "T",
@@ -64,6 +67,7 @@ def test_skips_date_only_and_event_lines():
 
 
 def test_full_path_appears_only_under_done():
+    """The summary lists a ticket once, under its latest status, not under every step it passed."""
     task = stored(
         1,
         [
@@ -78,6 +82,7 @@ def test_full_path_appears_only_under_done():
 
 
 def test_window_boundary():
+    """Only transitions inside the `--hours` window count."""
     task = stored(1, [line(hours_ago(25), "todo", "doing")])
     assert summary_sections([task], NOW, 24) == []
     assert summary_sections([task], NOW, 48) == [
@@ -86,6 +91,7 @@ def test_window_boundary():
 
 
 def test_new_only_when_created_in_window():
+    """A ticket is marked new only if it was created inside the window."""
     created = stored(1, [line(hours_ago(2), None, "todo")])
     older = stored(2, [line(hours_ago(30), None, "todo"), line(hours_ago(1), "todo", "doing")])
     sections = dict(summary_sections([created, older], NOW, 24))
@@ -94,6 +100,7 @@ def test_new_only_when_created_in_window():
 
 
 def test_section_ordering_newest_first_then_id():
+    """Tickets in a section are newest first, then by ID number, so the order is stable."""
     tasks = [
         stored(10, [line(hours_ago(1), "todo", "doing")]),
         stored(9, [line(hours_ago(1), "todo", "doing")]),
@@ -106,10 +113,12 @@ def test_section_ordering_newest_first_then_id():
 
 
 def test_date_only_line_contributes_nothing():
+    """A date-only history line adds nothing, since it has no time to place in the window."""
     assert summary_sections([stored(1, ["- 2026-11-22 → todo"])], NOW, 24) == []
 
 
 def test_unknown_status_sorts_after_statuses():
+    """Unknown statuses sort after the known ones rather than breaking the summary."""
     tasks = [
         stored(1, [line(hours_ago(1), "todo", "zzz")]),
         stored(2, [line(hours_ago(1), "doing", "done")]),
@@ -123,6 +132,7 @@ def test_unknown_status_sorts_after_statuses():
 
 
 def test_future_transition_left_out():
+    """A transition stamped in the future is left out, so clock skew cannot fake recent work."""
     task = stored(
         1,
         [
@@ -134,6 +144,7 @@ def test_future_transition_left_out():
 
 
 def test_event_line_ignored():
+    """Event lines such as `changed notes` do not count as status changes."""
     task = stored(
         1,
         [
@@ -146,6 +157,7 @@ def test_event_line_ignored():
 
 
 def test_nothing_in_window():
+    """No transitions in the window give no sections."""
     assert summary_sections([stored(1, [line(hours_ago(30), None, "todo")])], NOW, 24) == []
 
 
@@ -180,6 +192,9 @@ def scenario(draw):
 @settings(max_examples=examples(50))
 @given(scenario())
 def test_latest_eligible_transition_per_ticket(drawn):
+    """For any histories, each ticket appears once under its latest transition in the window,
+    newest first, regardless of input order.
+    """
     hours, tickets, seed = drawn
     start = NOW - timedelta(hours=hours)
     tasks = [stored(n, [line(w, o, s) for w, o, s in ts]) for n, ts in tickets]
@@ -216,6 +231,9 @@ def invoke(root: Path, *args: str):
 
 
 def test_output(repo: RepoDirs):
+    """`chitty summary` prints each section with counts, times and actors, and `--hours`
+    widens the window.
+    """
     now = datetime.now(UTC).replace(microsecond=0)
     one_created, one_done = now - timedelta(hours=2), now - timedelta(hours=1)
     two_created, three_created = now - timedelta(hours=10), now - timedelta(hours=30)
@@ -247,11 +265,13 @@ def test_output(repo: RepoDirs):
 
 
 def test_nothing_changed(repo: RepoDirs):
+    """`chitty summary` says plainly when nothing changed in the window."""
     result = invoke(repo.root, "--hours", "1")
     assert result.exit_code == 0, result.output
     assert result.output == "nothing changed in the last 1 hours\n"
 
 
 def test_invalid_hours(repo: RepoDirs):
+    """`chitty summary` rejects zero or non-numeric `--hours` as a usage error."""
     assert invoke(repo.root, "--hours", "0").exit_code == 2
     assert invoke(repo.root, "--hours", "x").exit_code == 2

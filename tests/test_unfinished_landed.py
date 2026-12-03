@@ -103,10 +103,16 @@ def mutant(commits, statuses, directories, mode):
 
 @given(cases())
 def test_property(case):
+    """`unfinished_landed` matches a reference model: it finds unfinished tickets whose code
+    landed on `main`, ignoring bookkeeping-only commits.
+    """
     assert landed_mismatch(unfinished_landed, *case) is None
 
 
 def test_mutants(subtests):
+    """The generated examples can tell `unfinished_landed` from each plausible bug, so the
+    property test has the power to catch them.
+    """
     for mode in ("subject", "paths", "prefix"):
         with subtests.test(mode=mode):
             function = partial(mutant, mode=mode)

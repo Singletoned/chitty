@@ -72,6 +72,9 @@ def squash(root):
     )
 )
 def test_histories(draws):
+    """Squashing keeps the branch tree and each implementation commit's subject, author, date
+    and `src` tree, and folds two or more bookkeeping commits into one landing commit.
+    """
     with tempfile.TemporaryDirectory() as tmp:
         _, root = setup_repo(tmp)
         ticket = "chitty/tasks/TASK-1--t.md"
@@ -117,6 +120,9 @@ def test_histories(draws):
 
 
 def test_not_rebased(tmp_path):
+    """Squashing refuses a branch not rebased onto `main` and leaves it untouched,
+    so it never rewrites history it cannot replay cleanly.
+    """
     main, root = setup_repo(tmp_path)
     old = git(root, "rev-parse", "HEAD")
     put(main, "src/b.py", "change")
@@ -127,6 +133,9 @@ def test_not_rebased(tmp_path):
 
 
 def test_mixed_commit(tmp_path):
+    """A commit mixing ticket and code edits stops the squash, so ticket edits stay with
+    their code.
+    """
     _, root = setup_repo(tmp_path)
     for i in range(2):
         put(root, "chitty/tasks/TASK-1--t.md", str(i))
@@ -140,6 +149,9 @@ def test_mixed_commit(tmp_path):
 
 
 def test_restore_failure_rolls_back(tmp_path):
+    """A failure mid-squash restores the original `HEAD` and a clean worktree,
+    so a branch is never left half rewritten.
+    """
     _, root = setup_repo(tmp_path)
     for i in range(2):
         put(root, "chitty/tasks/TASK-1--t.md", str(i))

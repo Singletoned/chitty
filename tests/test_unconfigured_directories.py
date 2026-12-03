@@ -24,6 +24,9 @@ def unconfigured_directories(cli: CliRepo) -> UnconfiguredDirectoriesRepo:
 def test_ignores_directory_that_exists_only_on_an_unrelated_branch(
     unconfigured_directories: UnconfiguredDirectoriesRepo,
 ):
+    """A ticket directory that exists only on an unrelated branch is not read, so stray
+    branches cannot add tickets.
+    """
     import subprocess
 
     def git(*args):
@@ -53,6 +56,9 @@ def test_ignores_directory_that_exists_only_on_an_unrelated_branch(
 def test_show_and_list_find_tickets_in_a_directory_without_a_context(
     unconfigured_directories: UnconfiguredDirectoriesRepo,
 ):
+    """Tickets in a `chitty/` directory with no configured context still show and list,
+    so nothing there is hidden.
+    """
     unconfigured_directories.write_ticket("other/OTHER-1--x.md", "x")
     unconfigured_directories.write_ticket("other/archive/OTHER-2--y.md", "y", status="done")
     assert "OTHER-1" in unconfigured_directories.run("show", "OTHER-1").stdout
@@ -63,12 +69,16 @@ def test_show_and_list_find_tickets_in_a_directory_without_a_context(
 def test_configured_directory_accepts_ticket_with_another_prefix(
     unconfigured_directories: UnconfiguredDirectoriesRepo,
 ):
+    """A context directory may hold a ticket with another prefix, and `chitty check` accepts it."""
     unconfigured_directories.write_ticket("tasks/OTHER-1--one.md", "One")
     assert "OTHER-1" in unconfigured_directories.run("show", "OTHER-1").stdout
     unconfigured_directories.run("check")
 
 
 def test_dependency_check_and_next(unconfigured_directories: UnconfiguredDirectoriesRepo):
+    """A dependency on a ticket in an unconfigured directory is valid and still blocks
+    `chitty next` until it is done.
+    """
     unconfigured_directories.write_ticket("other/OTHER-1--one.md", "One")
     unconfigured_directories.write_ticket(
         "tasks/TASK-1--two.md", "Two", extra="depends_on:\n  - OTHER-1\n"
@@ -82,6 +92,7 @@ def test_dependency_check_and_next(unconfigured_directories: UnconfiguredDirecto
 def test_edit_and_done_follow_top_level_review(
     unconfigured_directories: UnconfiguredDirectoriesRepo,
 ):
+    """Tickets in an unconfigured directory follow the same review rule before `done`."""
     unconfigured_directories.write_ticket("other/OTHER-1--x.md", "x")
     path = unconfigured_directories.root / "chitty/other/OTHER-1--x.md"
     unconfigured_directories.run("edit", "OTHER-1", "-s", "doing")
@@ -102,6 +113,7 @@ def test_edit_and_done_follow_top_level_review(
 
 
 def test_archive_by_id_and_all_done(unconfigured_directories: UnconfiguredDirectoriesRepo):
+    """Archiving moves tickets in an unconfigured directory to its `archive/`, by ID or in bulk."""
     unconfigured_directories.write_ticket("other/OTHER-1--x.md", "x", status="done")
     unconfigured_directories.run("archive", "OTHER-1")
     assert not (unconfigured_directories.root / "chitty/other/OTHER-1--x.md").exists()
@@ -113,6 +125,7 @@ def test_archive_by_id_and_all_done(unconfigured_directories: UnconfiguredDirect
 
 
 def test_delete_by_id_and_all_done(unconfigured_directories: UnconfiguredDirectoriesRepo):
+    """Delete-mode archiving removes tickets in an unconfigured directory, by ID or in bulk."""
     config = unconfigured_directories.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", 'archive = "delete"\n\n[contexts.tasks]')
@@ -128,6 +141,7 @@ def test_delete_by_id_and_all_done(unconfigured_directories: UnconfiguredDirecto
 def test_check_reports_duplicate_ids_across_directories(
     unconfigured_directories: UnconfiguredDirectoriesRepo,
 ):
+    """`chitty check` reports one ID used in two directories, naming both files."""
     unconfigured_directories.write_ticket("other/OTHER-1--x.md", "One")
     unconfigured_directories.write_ticket("more/OTHER-1--x.md", "One")
     result = unconfigured_directories.run("check", exit_code=1)

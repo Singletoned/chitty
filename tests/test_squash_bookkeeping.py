@@ -44,11 +44,15 @@ def oracle(commits, prefix_path=False, skip_impl=False, ignore_empty=False):
 
 @given(rows)
 def test_property(drawn):
+    """`squash_plan` matches a reference model, so it squashes only bookkeeping-only commits
+    and never moves ticket edits mixed into implementation commits.
+    """
     commits = make_commits(drawn)
     assert squash_plan(commits, DIRS) == oracle(commits)
 
 
 def test_empty_commit():
+    """An empty commit blocks squashing, since it cannot be classed as bookkeeping or work."""
     p = PurePosixPath("chitty/tasks/a.md")
     commits = [
         BranchCommit("1", "chitty: a", (p,)),
@@ -59,6 +63,9 @@ def test_empty_commit():
 
 
 def test_mutants(subtests):
+    """The generated examples can tell `squash_plan` from each plausible bug, so the property
+    test has the power to catch them.
+    """
     for option in ("prefix_path", "skip_impl", "ignore_empty"):
         with subtests.test(option=option):
             example = find(

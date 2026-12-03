@@ -67,6 +67,9 @@ def commit(root: Path, message: str, timestamp: str, cwd: Path | None = None) ->
 
 
 def test_managed_block_reads_marked_and_legacy_files(store: Store):
+    """`managed_block` finds the marked guide block and the older `## Chitty` section,
+    so upgrades replace guides written by either version.
+    """
     marked = f"Before\n{GUIDE_BEGIN}\ncontent\n{GUIDE_END}\nAfter\n"
     assert managed_block(marked) == f"{GUIDE_BEGIN}\ncontent\n{GUIDE_END}\n"
     legacy = "Before\n## Chitty\nlegacy\n## Other\nAfter\n"
@@ -75,11 +78,15 @@ def test_managed_block_reads_marked_and_legacy_files(store: Store):
 
 
 def test_missing_directory_is_empty(store: Store):
+    """A context whose directory does not exist lists no tickets and is not created by reading."""
     assert store.repo.tasks(store.human, "all") == []
     assert not store.human.directory.exists()
 
 
 def test_add_numbers_sequentially_and_names_files(store: Store):
+    """New tickets get the next number, a slug file name (bare ID when the title has no
+    ASCII) and a first history line.
+    """
     first = store.add("Add search!")
     second = store.add("日本語")
     assert first.id == TaskId("TASK", 1)
@@ -93,6 +100,9 @@ def test_add_numbers_sequentially_and_names_files(store: Store):
 
 
 def test_delete_mode_requires_git_history_for_new_ids(store: Store):
+    """Delete-mode archiving refuses new IDs without Git history, since deleted tickets
+    would otherwise let numbers be reused.
+    """
     config = store.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", 'archive = "delete"\n\n[contexts.tasks]')
@@ -104,12 +114,14 @@ def test_delete_mode_requires_git_history_for_new_ids(store: Store):
 
 
 def test_numbers_count_archived_tasks(store: Store):
+    """Archived tickets still count when numbering, so an ID is never reused."""
     store.add("One")
     store.repo.archive(TaskId("TASK", 1))
     assert store.add("Two").id.number == 2
 
 
 def test_sequential_numbers_refuse_non_main_git_checkouts(store: Store):
+    """Sequential numbers are allocated only on `main`, so two branches cannot take the same ID."""
     run_git(store.root, "init", "--quiet", "-b", "main")
     run_git(store.root, "config", "user.email", "test@example.com")
     run_git(store.root, "config", "user.name", "Test")
@@ -121,12 +133,14 @@ def test_sequential_numbers_refuse_non_main_git_checkouts(store: Store):
 
 
 def test_sequential_numbers_work_outside_git(store: Store):
+    """Sequential numbering works in a directory that is not a Git repository."""
     assert store.repo.next_number(store.tasks) == 1
 
 
 def test_numbers_ignore_committed_tasks_on_another_branch(
     store: Store, request: pytest.FixtureRequest
 ):
+    """Numbering on `main` ignores tickets committed only on other branches."""
     run_git(store.root, "init", "--quiet")
     run_git(store.root, "config", "user.email", "test@example.com")
     run_git(store.root, "config", "user.name", "Test")
@@ -156,6 +170,7 @@ def test_numbers_ignore_committed_tasks_on_another_branch(
 
 
 def test_add_checks_dependencies(store: Store):
+    """`add` refuses a dependency on a ticket that does not exist, so links never dangle."""
     with pytest.raises(ChittyError, match="no task HUMAN-1"):
         store.add("Blocked", depends_on=["HUMAN-1"])
     store.add("Password", context=store.human)
@@ -165,6 +180,9 @@ def test_add_checks_dependencies(store: Store):
 def test_reads_newer_task_state_from_another_branch_at_the_same_second(
     store: Store, request: pytest.FixtureRequest
 ):
+    """Reads take a ticket's newer copy from its branch even when commits share a timestamp,
+    so a claimed ticket shows as `doing` from `main` and the worktree.
+    """
     run_git(store.root, "init", "--quiet")
     run_git(store.root, "config", "user.email", "test@example.com")
     run_git(store.root, "config", "user.name", "Test")
@@ -191,6 +209,7 @@ def test_reads_newer_task_state_from_another_branch_at_the_same_second(
 
 
 def test_find_and_resolve(store: Store):
+    """`find` resolves a bare number and fails clearly for an unknown ticket or prefix."""
     store.add("One")
     assert store.repo.find(store.repo.resolve("1")).task.frontmatter.title == "One"
     with pytest.raises(ChittyError, match="no task TASK-9"):
@@ -200,12 +219,16 @@ def test_find_and_resolve(store: Store):
 
 
 def test_description_replacement_records_history(store: Store):
+    """Replacing text in a description adds a history line, so the change is traceable."""
     stored = store.add("One")
     changed = store.repo.edit(stored.id, Edit(replace_in_description=[("Describe", "Explain")]))
     assert "test-agent: changed description" in (changed.task.task.section("History") or "")
 
 
 def test_save_skips_unchanged(store: Store):
+    """An edit that changes nothing leaves the file untouched, and an empty edit is refused,
+    so no-op commands make no noise.
+    """
     stored = store.add("One")
     mtime = stored.path.stat().st_mtime_ns
     change = store.repo.edit(stored.id, Edit(status="todo"))
@@ -223,6 +246,9 @@ def test_save_skips_unchanged(store: Store):
 
 
 def test_review_must_be_independent_and_can_be_explicitly_overridden(store: Store):
+    """An actor who planned or moved a ticket to review cannot pass it unless they override,
+    and the override is recorded.
+    """
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(plan="Implement it."))
     store.repo.edit(stored.id, Edit(status="review"))
@@ -256,6 +282,7 @@ def test_review_must_be_independent_and_can_be_explicitly_overridden(store: Stor
 def test_combined_edit_history_still_marks_review_involvement(
     store: Store, monkeypatch: pytest.MonkeyPatch
 ):
+    """A combined edit still records ticking criteria, so it blocks that actor from reviewing."""
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(add_criteria=["Works"]))
     store.repo.edit(stored.id, Edit(plan="Implement it.", check=[1], note="Done."))
@@ -276,6 +303,7 @@ def test_combined_edit_history_still_marks_review_involvement(
 def test_tick_made_during_review_does_not_block_the_reviewers_verdict(
     store: Store, monkeypatch: pytest.MonkeyPatch
 ):
+    """A reviewer who ticks criteria during review can still give the verdict."""
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(add_criteria=["Works"]))
     monkeypatch.setenv("CHITTY_ACTOR", "author")
@@ -290,6 +318,7 @@ def test_tick_made_during_review_does_not_block_the_reviewers_verdict(
 def test_tick_made_during_doing_still_blocks_the_reviewer(
     store: Store, monkeypatch: pytest.MonkeyPatch
 ):
+    """Ticking criteria while the ticket is `doing` counts as work, so it blocks that reviewer."""
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(add_criteria=["Works"]))
     store.repo.edit(stored.id, Edit(status="doing"))
@@ -309,6 +338,9 @@ def test_tick_made_during_doing_still_blocks_the_reviewer(
 def test_plan_written_during_review_still_blocks_the_reviewer(
     store: Store, monkeypatch: pytest.MonkeyPatch
 ):
+    """Writing the plan during review blocks the reviewer, since they would then pass their
+    own plan.
+    """
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(add_criteria=["Works"]))
     monkeypatch.setenv("CHITTY_ACTOR", "author")
@@ -324,6 +356,9 @@ def test_plan_written_during_review_still_blocks_the_reviewer(
 
 
 def test_review_criteria_are_immutable_through_repo_edit(store: Store):
+    """Acceptance criteria cannot be added or removed in review, so the reviewer judges the
+    agreed criteria.
+    """
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(status="review"))
     original = stored.path.read_text()
@@ -337,6 +372,7 @@ def test_review_criteria_are_immutable_through_repo_edit(store: Store):
 
 
 def test_edit_that_changes_nothing_records_no_history(store: Store):
+    """Setting a field to its current value writes nothing and adds no history."""
     stored = store.add("One", priority="high")
     before = stored.path.read_text()
 
@@ -347,6 +383,7 @@ def test_edit_that_changes_nothing_records_no_history(store: Store):
 
 
 def test_review_completion_requires_a_review_note(store: Store, monkeypatch: pytest.MonkeyPatch):
+    """Passing review needs a note starting `Reviewed:`, so every verdict has its evidence."""
     stored = store.add("One")
     store.repo.edit(stored.id, Edit(status="review"))
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
@@ -361,6 +398,7 @@ def test_review_completion_requires_a_review_note(store: Store, monkeypatch: pyt
 
 
 def test_status_change_adds_history_to_an_existing_task(store: Store):
+    """A status change adds a history line even when the ticket's history is empty."""
     stored = store.add("One")
     stored.path.write_text(stored.task.with_section("History", "").render())
 
@@ -373,6 +411,9 @@ def test_status_change_adds_history_to_an_existing_task(store: Store):
 
 
 def test_archive_and_restore(store: Store):
+    """Archiving moves a ticket to `archive/` with history, refuses a second archive, and
+    restore puts it back.
+    """
     stored = store.add("One")
     archived = store.repo.archive(stored.id).task
     assert archived.path == store.root / "chitty/tasks/archive/TASK-1--one.md"
@@ -391,6 +432,9 @@ def test_archive_and_restore(store: Store):
 
 
 def test_move_rewrites_references(store: Store):
+    """Moving a ticket to another context renumbers it and rewrites dependents' references
+    without touching their history.
+    """
     store.add("First")
     store.add("Second")
     blocker = store.add("Needs a person")
@@ -410,6 +454,7 @@ def test_move_rewrites_references(store: Store):
 
 
 def test_unexpected_files_are_errors(store: Store):
+    """An unknown file in a ticket directory is an error naming it, not silently ignored."""
     store.add("One")
     (store.tasks.directory / "notes.txt").write_text("hi")
     with pytest.raises(ChittyError, match="notes.txt"):
@@ -417,6 +462,7 @@ def test_unexpected_files_are_errors(store: Store):
 
 
 def test_another_prefix_is_allowed_in_a_context_directory(store: Store):
+    """A ticket with another context's prefix is read from a context directory, not refused."""
     store.tasks.directory.mkdir(parents=True)
     path = store.tasks.directory / "HUMAN-1--person-needed.md"
     path.write_text(
@@ -428,6 +474,7 @@ def test_another_prefix_is_allowed_in_a_context_directory(store: Store):
 
 
 def test_malformed_file_error_names_path(store: Store):
+    """A malformed ticket's error names its file, so it is easy to fix."""
     stored = store.add("One")
     stored.path.write_text("nope\n")
     with pytest.raises(ChittyError, match="TASK-1--one.md: file must start"):

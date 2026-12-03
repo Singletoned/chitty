@@ -40,6 +40,9 @@ def runs_strategy(draw):
 
 @given(runs_strategy(), st.data())
 def test_summary_properties(runs, data):
+    """The timing summary matches a reference model for any runs in any order: slowest tests
+    by median per tier and tests that both passed and failed on one commit.
+    """
     summary = module.summarise(runs)
     shuffled = data.draw(st.permutations(runs)) if runs else []
     assert summary == module.summarise(list(shuffled))
@@ -133,6 +136,9 @@ def script(tmp_path):
 
 
 def test_reports_and_bad_filename(script):
+    """`scripts/test_timings.py` reports slow and flaky tests and fails on a report with an
+    unexpected name, so stray files are not misread.
+    """
     script.report(
         "01",
         '<testcase classname="suite" name="flip" time="1"/>'
@@ -150,6 +156,9 @@ def test_reports_and_bad_filename(script):
 
 
 def test_invalid_reports(script, subtests):
+    """The timing script fails naming the file for a malformed report, rather than skewing
+    the summary.
+    """
     for body in [
         '<testcase classname="a" name="b"/>',
         '<testcase classname="a" name="b" time="-1"/>',
@@ -167,6 +176,7 @@ def test_invalid_reports(script, subtests):
 
 
 def test_missing_directory(script):
+    """The timing script fails naming the reports directory when it is missing."""
     script.reports.rmdir()
     result = script.run()
     assert result.returncode != 0

@@ -57,6 +57,9 @@ def main(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_branch_edit(cli: CliRepo):
+    """`chitty show` on `main` shows the newer copy from the ticket's branch and names it,
+    so work in progress is visible.
+    """
     branch(cli)
     file(cli, "1", "branch")
     commit(cli)
@@ -68,6 +71,7 @@ def test_branch_edit(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_branch_retitle(cli: CliRepo):
+    """A ticket renamed on its branch shows the branch's file path from `main`."""
     branch(cli)
     file(cli, "1", "branch").rename(cli.root / "chitty/tasks/TASK-1--branch.md")
     commit(cli)
@@ -79,6 +83,7 @@ def test_branch_retitle(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_branch_archive(cli: CliRepo):
+    """A ticket archived on its branch shows its archive path from `main`."""
     branch(cli)
     path = cli.root / "chitty/tasks/TASK-1--example.md"
     archive = path.parent / "archive"
@@ -96,6 +101,9 @@ def test_branch_archive(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_unrelated_branch_only(cli: CliRepo):
+    """A ticket that exists only on a non-ticket branch is not found, so stray copies are
+    ignored.
+    """
     branch(cli, "feature")
     file(cli, "3", "feature")
     commit(cli)
@@ -106,6 +114,7 @@ def test_unrelated_branch_only(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_provisional_branch_only(cli: CliRepo):
+    """A provisional ticket that exists only on its own branch can be shown from `main`."""
     branch(cli, "task-k7q2mx")
     path = file(cli, "K7Q2MX", "provisional")
     path.write_text(path.read_text().replace("status: todo", "provisional: true\nstatus: todo"))
@@ -118,6 +127,9 @@ def test_provisional_branch_only(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_conflict_does_not_prevent_other_reads_or_edit(cli: CliRepo):
+    """A ticket changed on both its branch and `main` does not stop reading or editing
+    other tickets.
+    """
     branch(cli)
     file(cli, "1", "branch")
     commit(cli)
@@ -130,6 +142,7 @@ def test_conflict_does_not_prevent_other_reads_or_edit(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_conflicted_ticket_fails(cli: CliRepo):
+    """A ticket changed on both its local branch and `main` shows the branch copy."""
     branch(cli)
     file(cli, "1", "branch")
     commit(cli)
@@ -142,6 +155,7 @@ def test_conflicted_ticket_fails(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_malformed_branch_copy(cli: CliRepo):
+    """A malformed branch copy fails with a `<branch>:<path>` prefix, so the person can find it."""
     branch(cli)
     path = cli.root / "chitty/tasks/TASK-1--example.md"
     path.write_text("not frontmatter\n")
@@ -156,6 +170,7 @@ def test_malformed_branch_copy(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_malformed_branch_context(cli: CliRepo):
+    """The context of a ticket is known even when its branch copy is malformed."""
     branch(cli)
     path = cli.root / "chitty/tasks/TASK-1--example.md"
     path.write_text("not frontmatter\n")
@@ -166,6 +181,7 @@ def test_malformed_branch_context(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_malformed_main_working_tree_context(cli: CliRepo):
+    """The context of a ticket is known even when its working copy on `main` is malformed."""
     branch(cli)
     file(cli, "1", "branch")
     commit(cli)
@@ -176,6 +192,9 @@ def test_malformed_main_working_tree_context(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_malformed_main_working_tree_find(cli: CliRepo):
+    """`find` reads the branch copy when the `main` working copy is malformed, since the
+    branch copy is the one in use.
+    """
     branch(cli)
     file(cli, "1", "branch")
     commit(cli)
@@ -187,6 +206,9 @@ def test_malformed_main_working_tree_find(cli: CliRepo):
 
 @pytest.mark.usefixtures("ticket_reads_setup")
 def test_unrelated_linked_worktree_shows_uncommitted_title(cli: CliRepo):
+    """In an unrelated linked worktree, `show` uses that worktree's uncommitted edit,
+    so people see what they just changed.
+    """
     linked = cli.root / "linked"
     git(cli, "worktree", "add", "-b", "feature", str(linked))
     path = linked / "chitty/tasks/TASK-2--example.md"

@@ -184,10 +184,16 @@ def own_worktree_mismatches(parent: Path) -> list[str]:
 @settings(max_examples=examples(30), deadline=None)
 @given(case=generated_cases())
 def test_generated_placements(repo: RepoDirs, case):
+    """For random mixes of ticket placements, `find` and `tasks` agree with the expected copy
+    or error, so tickets interact safely.
+    """
     assert generated_mismatches(repo.tmp, case) == []
 
 
 def test_generated_mutant_swapped_contains(repo: RepoDirs):
+    """The generated placements catch a `ticket_source` with ancestry checks reversed,
+    so the property test has the power to find that bug.
+    """
     real = store.ticket_source
 
     def mutant(*args, planning):
@@ -205,10 +211,16 @@ def test_generated_mutant_swapped_contains(repo: RepoDirs):
 
 
 def test_own_worktree_placements(repo: RepoDirs):
+    """Inside a ticket's own worktree, reads pick its branch or uncommitted copy and report
+    conflicts for each placement.
+    """
     assert own_worktree_mismatches(repo.tmp) == []
 
 
 def test_own_worktree_mutant_main_branch(repo: RepoDirs):
+    """The own-worktree check catches a `ticket_source` that treats the current branch
+    as `main`.
+    """
     real = store.ticket_source
 
     def mutant(*args, planning):
@@ -221,10 +233,14 @@ def test_own_worktree_mutant_main_branch(repo: RepoDirs):
 
 
 def test_main_checkout_placements(repo: RepoDirs):
+    """From the main checkout, `find` and `tasks` pick the right copy, or report the right
+    error, for every placement.
+    """
     assert placement_mismatches(repo.tmp) == []
 
 
 def test_mutant_swapped_contains(repo: RepoDirs):
+    """The placement check catches a `ticket_source` with ancestry checks reversed."""
     real = store.ticket_source
 
     def mutant(*args, planning):
@@ -238,6 +254,7 @@ def test_mutant_swapped_contains(repo: RepoDirs):
 
 
 def test_mutant_no_main_tip(repo: RepoDirs):
+    """The placement check catches a `ticket_source` that ignores the main tip."""
     real = store.ticket_source
 
     def mutant(*args, planning):
@@ -250,6 +267,9 @@ def test_mutant_no_main_tip(repo: RepoDirs):
 
 
 def test_linked_worktree_placements(repo: RepoDirs, subtests: pytest.Subtests):
+    """From each kind of linked worktree, `find` and `tasks` agree on the right copy,
+    missing ticket or conflict for every placement.
+    """
     for kind in (3, 4, 5):
         for placement in PLACEMENTS:
             for edit in ("none", "linked", "main"):

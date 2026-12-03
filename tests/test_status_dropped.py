@@ -23,6 +23,9 @@ def dropped_status(cli: CliRepo) -> DroppedStatusRepo:
 
 
 def test_add_dropped_is_refused(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
+    """`chitty add -s dropped` is refused with advice and writes nothing,
+    so every dropped ticket records why through `edit --summary`.
+    """
     config = dropped_status.root / "chitty.toml"
     config.write_text(config.read_text() + BACKLOG)
     for args in (("T", "-d", "x"), ("Idea", "-c", "backlog")):
@@ -46,6 +49,9 @@ def test_add_dropped_is_refused(dropped_status: DroppedStatusRepo, subtests: pyt
 
 
 def test_backlog_ticket_cannot_be_dropped(dropped_status: DroppedStatusRepo):
+    """Dropping a backlog item is refused with a hint to move it to tasks first,
+    since only tickets carry the dropped status.
+    """
     config = dropped_status.root / "chitty.toml"
     config.write_text(config.read_text() + BACKLOG)
     with mock.patch("chitty.store._random_number", return_value=48213907):
@@ -60,6 +66,7 @@ def test_backlog_ticket_cannot_be_dropped(dropped_status: DroppedStatusRepo):
 
 
 def test_edit_to_dropped(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
+    """Any unfinished status can move to `dropped` with a summary saying why."""
     path = dropped_status.add_ticket("Alpha")
     original = path.read_text()
     for status in (
@@ -84,6 +91,7 @@ def test_edit_to_dropped(dropped_status: DroppedStatusRepo, subtests: pytest.Sub
 
 
 def test_done_cannot_be_dropped(dropped_status: DroppedStatusRepo):
+    """A `done` ticket cannot be dropped, so finished work is never relabelled as abandoned."""
     path = dropped_status.add_ticket("Alpha")
     path.write_text(path.read_text().replace("status: todo\n", "status: done\n"))
     before = path.read_bytes()
@@ -95,6 +103,9 @@ def test_done_cannot_be_dropped(dropped_status: DroppedStatusRepo):
 
 
 def test_dropping_requires_summary(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
+    """A dropped ticket must keep a non-blank summary, whether being dropped or edited later,
+    so the reason is never lost.
+    """
     path = dropped_status.add_ticket("Alpha")
     original = path.read_text()
     cases = (
@@ -118,6 +129,7 @@ def test_dropping_requires_summary(dropped_status: DroppedStatusRepo, subtests: 
 
 
 def test_existing_summary_allows_drop(dropped_status: DroppedStatusRepo):
+    """A summary written earlier is enough to drop a ticket without repeating it."""
     path = dropped_status.add_ticket("Alpha")
     dropped_status.run("edit", "TASK-1", "--summary", "reason")
     dropped_status.run("edit", "TASK-1", "-s", "dropped")
@@ -125,6 +137,7 @@ def test_existing_summary_allows_drop(dropped_status: DroppedStatusRepo):
 
 
 def test_edit_from_dropped_to_todo(dropped_status: DroppedStatusRepo):
+    """A dropped ticket can be revived to `todo`."""
     path = dropped_status.add_ticket("Alpha")
     path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
     dropped_status.run("edit", "TASK-1", "-s", "todo")
@@ -132,6 +145,7 @@ def test_edit_from_dropped_to_todo(dropped_status: DroppedStatusRepo):
 
 
 def test_list_dropped(dropped_status: DroppedStatusRepo):
+    """`chitty list` hides dropped tickets by default but shows them, marked, when asked."""
     path = dropped_status.add_ticket("Alpha")
     path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
     assert "TASK-1" not in dropped_status.run("list").stdout
@@ -144,6 +158,9 @@ def test_list_dropped(dropped_status: DroppedStatusRepo):
 def test_archive_dropped_refused_in_both_modes(
     dropped_status: DroppedStatusRepo, subtests: pytest.Subtests
 ):
+    """Archiving a dropped ticket is refused in delete and move modes,
+    so dropped tickets stay visible.
+    """
     path = dropped_status.add_ticket("Alpha")
     path.write_text(path.read_text().replace("status: todo\n", "status: dropped\n"))
     original = path.read_bytes()
@@ -159,6 +176,7 @@ def test_archive_dropped_refused_in_both_modes(
 
 
 def test_restore_previously_archived_dropped_ticket(dropped_status: DroppedStatusRepo):
+    """A dropped ticket archived before the rule can still be restored."""
     path = dropped_status.add_ticket("Alpha")
     dropped_status.run("archive", "TASK-1")
     archived = dropped_status.root / "chitty" / "tasks" / "archive" / path.name
@@ -168,6 +186,7 @@ def test_restore_previously_archived_dropped_ticket(dropped_status: DroppedStatu
 
 
 def test_status_round_trip(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
+    """Every status, `dropped` included, parses and renders back to the same text."""
     path = dropped_status.add_ticket("Alpha")
     original = path.read_text()
     for status in ("dropped", *STATUSES):
@@ -177,6 +196,7 @@ def test_status_round_trip(dropped_status: DroppedStatusRepo, subtests: pytest.S
 
 
 def test_show_names_dropped_dependency(dropped_status: DroppedStatusRepo):
+    """`chitty show` names a dropped dependency, so the person sees why a ticket waits."""
     first = dropped_status.add_ticket("Alpha")
     first.write_text(first.read_text().replace("status: todo\n", "status: dropped\n"))
     second = dropped_status.add_ticket("Beta")
@@ -185,6 +205,7 @@ def test_show_names_dropped_dependency(dropped_status: DroppedStatusRepo):
 
 
 def test_dropped_dependency_remains_unmet(dropped_status: DroppedStatusRepo):
+    """A dropped dependency stays unmet, so `chitty next` never starts work that needed it."""
     first = dropped_status.add_ticket("Alpha")
     first.write_text(first.read_text().replace("status: todo\n", "status: dropped\n"))
     second = dropped_status.add_ticket("Beta")

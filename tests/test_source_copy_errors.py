@@ -46,6 +46,9 @@ def check_malformed_working(repo):
 
 
 def test_missing_main_branch_tip(cli: CliRepo, source: SourceCopy):
+    """A missing configured main branch is a clear error in `source_copy` and `chitty show`,
+    so a renamed `main` is not mistaken for a missing ticket.
+    """
     source.init_git()
     source.git("branch", "-m", "master")
     source.file(1)
@@ -58,11 +61,17 @@ def test_missing_main_branch_tip(cli: CliRepo, source: SourceCopy):
 
 
 def test_diverged(source: SourceCopy):
+    """Diverged local and remote ticket branches fail naming both refs, without breaking
+    reads of other tickets.
+    """
     source.setup_diverged()
     check_branch_error(Repo.open(source.root), "has diverged refs", "origin/task-1", "task-1")
 
 
 def test_changed_both(source: SourceCopy):
+    """A ticket changed on both its remote branch and `main` fails rather than silently
+    picking one copy, and other tickets still read.
+    """
     source.setup_changed_both()
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
     source.git("branch", "-D", "task-1")
@@ -70,16 +79,21 @@ def test_changed_both(source: SourceCopy):
 
 
 def test_orphan(source: SourceCopy):
+    """A ticket branch with unrelated history fails clearly and leaves other tickets readable."""
     source.setup_orphan()
     check_branch_error(Repo.open(source.root), "unrelated histories")
 
 
 def test_malformed_branch(source: SourceCopy):
+    """A malformed ticket on a branch fails with a `<ref>:<path>` prefix that locates it,
+    and other tickets still read.
+    """
     source.setup_malformed_branch()
     check_malformed_branch(Repo.open(source.root))
 
 
 def test_duplicate_working(source: SourceCopy):
+    """Two working files with one ID fail naming both paths, so the person knows what to merge."""
     source.setup_base()
     other = source.root / "chitty/tasks/TASK-2--duplicate.md"
     other.write_text(source.file(2).read_text())
@@ -94,6 +108,7 @@ def test_duplicate_working(source: SourceCopy):
 
 
 def test_malformed_working(source: SourceCopy):
+    """A malformed working-tree ticket fails with its path as prefix, so it is easy to find."""
     source.setup_base()
     path = source.file(3)
     path.write_text(path.read_text().replace("\n---\n", "\n", 1))
@@ -101,6 +116,9 @@ def test_malformed_working(source: SourceCopy):
 
 
 def test_eager_selection(source: SourceCopy):
+    """The isolation check catches a `source_copy` that resolves every ticket's source,
+    which would let one bad branch break all reads.
+    """
     source.setup_diverged()
     repo = Repo.open(source.root)
     original = Repo.source_copy
@@ -118,6 +136,9 @@ def test_eager_selection(source: SourceCopy):
 
 
 def test_swallowed_errors(source: SourceCopy):
+    """The error checks catch a `source_copy` that turns parse errors into `None`,
+    which would hide broken tickets.
+    """
     source.setup_malformed_branch()
     repo = Repo.open(source.root)
     original = Repo.source_copy
@@ -143,6 +164,7 @@ def test_swallowed_errors(source: SourceCopy):
 
 
 def test_ignore_changed_both(source: SourceCopy):
+    """The changed-on-both check catches a `ticket_source` that ignores changes on `main`."""
     source.setup_changed_both()
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
     source.git("branch", "-D", "task-1")

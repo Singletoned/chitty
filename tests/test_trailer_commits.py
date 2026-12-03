@@ -94,6 +94,9 @@ def trailers(repo: RepoDirs) -> Trailers:
 
 
 def test_log(trailers: Trailers):
+    """`trailer_commits` reads each commit's subject, `Task:` trailers and paths, odd
+    characters included, so landed work maps to its tickets.
+    """
     assert (
         run_git(trailers.root, "log", "main", *TRAILER_LOG_OPTIONS)
         == render(trailers.expected, []).encode()
@@ -102,6 +105,7 @@ def test_log(trailers: Trailers):
 
 
 def test_config(trailers: Trailers):
+    """User Git settings that change `git log` output do not change what `trailer_commits` reads."""
     for key, value in [
         ("log.showSignature", "true"),
         ("i18n.logOutputEncoding", "ISO-8859-1"),
@@ -112,6 +116,7 @@ def test_config(trailers: Trailers):
 
 
 def test_invalid_utf8(trailers: Trailers):
+    """A path that is not UTF-8 fails loudly instead of being misread."""
     blob = run_git(trailers.root, "hash-object", "-w", "--stdin", input=b"data").strip()
     tree = (
         run_git(trailers.root, "mktree", input=b"100644 blob " + blob + b"\tbad\xff\n")
@@ -124,6 +129,7 @@ def test_invalid_utf8(trailers: Trailers):
 
 
 def test_unknown_ref(trailers: Trailers):
+    """An unknown ref fails naming `git log` and the repository, so the cause is clear."""
     with pytest.raises(ChittyError) as caught:
         trailer_commits(trailers.root, "nope")
     assert "git log" in str(caught.value)
@@ -135,11 +141,13 @@ def test_unknown_ref(trailers: Trailers):
     st.lists(st.sampled_from(["x", "TASK-", "TASK-1-2", "1"]), max_size=2),
 )
 def test_round_trip(commits, junk):
+    """`parse_trailer_log` reads back any rendered log, ignoring trailer values that are not IDs."""
     assert parse_trailer_log(render(commits, junk)) == commits
 
 
 @given(sha, subject)
 def test_malformed(digest, title):
+    """Malformed log output fails loudly rather than yielding wrong commits."""
     c = TrailerCommit(digest, title, (), (PurePosixPath("ab"),))
     text = render([c], [])
     cases = [
@@ -158,5 +166,6 @@ def test_malformed(digest, title):
 
 @given(st.lists(commit, min_size=1, max_size=5))
 def test_without_z(commits):
+    """Log output without NUL separators is refused, since paths could then be split wrongly."""
     with pytest.raises(ChittyError):
         parse_trailer_log(render(commits, []).replace("\0", "\n"))
