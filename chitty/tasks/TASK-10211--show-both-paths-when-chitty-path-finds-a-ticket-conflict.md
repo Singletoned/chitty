@@ -1,9 +1,10 @@
 ---
 title: Show both paths when chitty path finds a ticket conflict
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:TASK-376
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -24,3 +25,5 @@ Suggestion origin: echonomicon
 - 2026-12-02T15:50:20Z kind-ebony-gannet: changed labels
 - 2026-12-02T16:07:00Z kind-ebony-gannet: changed labels
 - 2026-12-03T19:43:34Z kind-ebony-gannet backlog → to-plan
+- 2026-12-03T19:54:35Z plan-loop: changed owner
+- 2026-12-03T19:54:35Z plan-loop to-plan → planning
