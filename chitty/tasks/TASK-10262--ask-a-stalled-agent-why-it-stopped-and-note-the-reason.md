@@ -1,6 +1,6 @@
 ---
 title: Ask a stalled agent why it stopped and note the reason
-status: todo
+status: done
 labels:
   - epic:TASK-10153
 depends_on:
@@ -29,9 +29,30 @@ Property tool: Hypothesis.
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test `tests/test_stop_reason.py::test_stop_reason_is_last_marked_line` draws a list of lines without `\n` or `\r` (some starting, after optional spaces, with `Stopped because:`), joins them with `\n`, and asserts `stop_reason` returns the stripped text after the marker on the last such line, or `None` when there is no such line or that text is empty.
-- [ ] `tests/test_run_continue.py::test_stalled_agent_is_asked_why_it_stopped`: a fake agent built with `runner.write_fake` (whose template commits each session) that never changes the ticket, and prints `Stopped because: no fixture. Next step: add one` when it has a prompt (`len(sys.argv) > 3`) containing `Stopped because:` (`sys.argv[3]`), ends `doing → error` after 3 invocations; the last invocation ends with `-c` and its prompt contains `Stopped because:`; the ticket's `Runner error (agent):` note contains `Stopped because: no fixture. Next step: add one`.
-- [ ] `tests/test_run_continue.py::test_stall_reason_not_given`: a `runner.write_fake` agent that never changes the ticket and prints nothing ends in `error` with a note containing `Stopped because: (not given)`. Regression test: `tests/test_run_continue.py::test_command_without_prompt_is_not_continued` still sees 1 invocation.
+- [x] A Hypothesis property test `tests/test_stop_reason.py::test_stop_reason_is_last_marked_line` draws a list of lines without `\n` or `\r` (some starting, after optional spaces, with `Stopped because:`), joins them with `\n`, and asserts `stop_reason` returns the stripped text after the marker on the last such line, or `None` when there is no such line or that text is empty.
+- [x] `tests/test_run_continue.py::test_stalled_agent_is_asked_why_it_stopped`: a fake agent built with `runner.write_fake` (whose template commits each session) that never changes the ticket, and prints `Stopped because: no fixture. Next step: add one` when it has a prompt (`len(sys.argv) > 3`) containing `Stopped because:` (`sys.argv[3]`), ends `doing → error` after 3 invocations; the last invocation ends with `-c` and its prompt contains `Stopped because:`; the ticket's `Runner error (agent):` note contains `Stopped because: no fixture. Next step: add one`.
+- [x] `tests/test_run_continue.py::test_stall_reason_not_given`: a `runner.write_fake` agent that never changes the ticket and prints nothing ends in `error` with a note containing `Stopped because: (not given)`. Regression test: `tests/test_run_continue.py::test_command_without_prompt_is_not_continued` still sees 1 invocation.
+
+## Plan
+
+Add focused property and runner tests, verify they fail, then add a final continued reason session and parser, document the rule, and run formatting and checks.
+
+## Notes
+
+### 2026-12-03T10:23:42Z jolly-khaki-puffin
+
+Before the fix, the new runner tests failed on two invocations and missing reason; the property test failed to import stop_reason.
+
+### 2026-12-03T10:35:43Z youthful-jade-quail
+
+Reviewed: focused tests pass; inspected the complete diff.
+1: pass - pytest tests/test_stop_reason.py passes; on merge base the same test fails to import stop_reason.
+2: pass - pytest tests/test_run_continue.py::test_stalled_agent_is_asked_why_it_stopped passes; on merge base it fails with 2 invocations rather than 3.
+3: pass - pytest tests/test_run_continue.py passes, including both named tests; on merge base test_stall_reason_not_given fails because the note lacks the fallback reason.
+
+## Summary
+
+Added a final continued session asking stalled agents for a reason and next step, with parsing, error reporting, tests, and runner documentation. make check and make test pass.
 
 ## History
 
@@ -47,3 +68,10 @@ Property tool: Hypothesis.
 - 2026-12-03T07:52:14Z plan-loop: renumbered from TASK-C6T5YQ
 - 2026-12-03T09:50:47Z human: changed owner
 - 2026-12-03T09:50:47Z human to-approve → todo
+- 2026-12-03T10:19:41Z jolly-khaki-puffin todo → doing
+- 2026-12-03T10:22:08Z jolly-khaki-puffin: wrote the plan
+- 2026-12-03T10:23:42Z jolly-khaki-puffin: changed notes
+- 2026-12-03T10:29:13Z jolly-khaki-puffin: changed summary
+- 2026-12-03T10:31:19Z jolly-khaki-puffin doing → review
+- 2026-12-03T10:35:43Z youthful-jade-quail: changed notes; ticked acceptance criteria
+- 2026-12-03T10:35:43Z youthful-jade-quail review → done
