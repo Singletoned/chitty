@@ -1,7 +1,6 @@
 ---
 title: "`chitty check` accepts ticket IDs as well as paths"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-02
 ---
 
@@ -46,3 +45,5 @@ Out of scope: `chitty fix`, shell completion, and checking copies on other branc
 - 2026-12-03T20:17:36Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T20:17:36Z plan-loop cold-read → planning
 - 2026-12-03T20:17:43Z plan-loop planning → to-approve
+- 2026-12-03T22:46:02Z human: changed owner
+- 2026-12-03T22:46:02Z human to-approve → todo
