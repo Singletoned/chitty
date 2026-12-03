@@ -3,8 +3,8 @@
 Usage: python3 scripts/report_release_failure.py LOG
 
 `scripts/release.sh` runs this when any step fails, so every failure, local or
-in the publish workflow, is captured once and `chitty fetch-errors` (TASK-256)
-can pick it up.
+in the publish workflow, is captured once and can be read with
+`sump list chitty` (which shows recorded errors without claiming them).
 """
 
 import json

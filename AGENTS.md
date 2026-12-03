@@ -62,7 +62,9 @@ rules, and parts are old: update it when a decision changes.
   as the global `chitty`. All output is also written to
   `tmp/release/<UTC time>.log`; on any failure, local or in the workflow, it
   prints that path, records the failure with `sump capture chitty` and exits
-  non-zero.
+  non-zero. `chitty run` failures go to the same queue (`error_reporter` in
+  `chitty.toml`), so when asked why a release or runner failed, read
+  `sump list chitty` before rerunning anything.
 - Branches never change `__version__` in `src/chitty/__init__.py`; `make release`
   chooses the published bump. Never edit `chitty.toml` or the managed block below,
   or run `chitty init`, on a ticket branch. The main checkout's `chitty` upgrades
