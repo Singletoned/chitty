@@ -1,9 +1,8 @@
 ---
 title: Set and clear `due` with `chitty add --due` and `chitty edit --due`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-619
-owner: plan-loop
 depends_on:
   - TASK-626
 created: 2026-11-23
@@ -45,3 +44,5 @@ Out of scope: showing or filtering `due` in `chitty list` (`TASK-627`), `chitty 
 - 2026-12-02T22:52:02Z plan-loop: changed description, acceptance criteria
 - 2026-12-02T22:52:02Z plan-loop cold-read → planning
 - 2026-12-02T22:52:12Z plan-loop planning → to-approve
+- 2026-12-03T10:41:08Z human: changed owner
+- 2026-12-03T10:41:08Z human to-approve → todo
