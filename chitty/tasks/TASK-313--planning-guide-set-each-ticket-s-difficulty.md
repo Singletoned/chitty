@@ -1,10 +1,9 @@
 ---
 title: "Planning guide: set each ticket's `difficulty`"
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-308
   - untestable
-owner: untestable
 depends_on:
   - TASK-311
   - TASK-312
@@ -26,6 +25,17 @@ Rules for the wording:
 
 Out of scope: other guides, `docs/plan/`, `chitty run` behaviour (`TASK-312`).
 
+## Notes
+
+### 2026-12-03T19:33:51Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+Adds one bullet to the planning guide (`src/chitty/roles/plan.md`) telling planners when to set a ticket's `difficulty`.
+Unset means `low`, the usual level; `medium` is for a clear spec that still leaves judgement calls; `high` is for work that is mostly judgement, such as rewriting docs or design text, or changes across many modules.
+The wording names no models, because models change and the guide reaches every repository.
+The ticket gives the draft text, so the worker only has to place it.
+
 ## History
 
 - 2026-11-12T21:44:07Z kind-yellow-vole → backlog
@@ -35,3 +45,5 @@ Out of scope: other guides, `docs/plan/`, `chitty run` behaviour (`TASK-312`).
 - 2026-12-01T23:09:15Z plan-loop to-plan → planning
 - 2026-12-01T23:09:48Z plan-loop: changed title, labels, owner, dependencies, description
 - 2026-12-01T23:09:48Z plan-loop planning → to-approve
+- 2026-12-03T19:33:51Z human: changed owner, notes
+- 2026-12-03T19:33:51Z human to-approve → backlog
