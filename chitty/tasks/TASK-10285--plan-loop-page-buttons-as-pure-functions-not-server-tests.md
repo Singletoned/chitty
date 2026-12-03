@@ -1,9 +1,8 @@
 ---
 title: Plan loop page buttons as pure functions, not server tests
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10284
 created: 2026-12-03
@@ -38,3 +37,5 @@ Out of scope: any change in what the script does.
 - 2026-12-03T15:31:13Z plan-loop planning → cold-read
 - 2026-12-03T15:31:17Z plan-loop cold-read → to-approve
 - 2026-12-03T15:31:32Z plan-loop: renumbered from TASK-JDG5J8
+- 2026-12-03T19:33:22Z human: changed owner
+- 2026-12-03T19:33:22Z human to-approve → todo
