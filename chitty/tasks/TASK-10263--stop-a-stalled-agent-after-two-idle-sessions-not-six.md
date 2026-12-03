@@ -1,6 +1,6 @@
 ---
 title: Stop a stalled agent after two idle sessions, not six
-status: todo
+status: done
 labels:
   - epic:TASK-10153
 created: 2026-12-03
@@ -26,6 +26,27 @@ Out of scope: asking the stalled agent why it stopped (TASK-10262), and a cap on
 - [ ] In `tests/test_run_continue.py`, `test_notes_are_not_progress` and `test_stall_without_commits_stops_and_leaves_todo` expect 2 invocations and `test_amended_commit_is_not_progress` expects 3 (1 productive + 2 idle); `test_notes_are_not_progress` quotes `after 1 continuation` instead of `after 5 continuations`.
 - [ ] Regression tests: `tests/test_run_continue.py::test_productive_sessions_continue` (8 productive sessions still continue), `tests/test_run_continue.py::test_command_without_prompt_is_not_continued` and `tests/test_continuation_step.py` pass.
 
+## Plan
+
+Update stall invocation and message tests first and verify they fail; reduce the continuation limit, pluralize the message, update the runner plan, and run checks and regression tests.
+
+## Notes
+
+### 2026-12-03T10:07:33Z nimble-dusky-ibis
+
+Before the fix, the four updated stall tests failed: idle cases ran 6 sessions instead of 2, and the amended-commit case ran 7 instead of 3.
+
+### 2026-12-03T10:16:37Z nimble-yellow-vole
+
+Reviewed: The continuation limit, message and plan match the requested change; `make check` passes.
+1: pass - `.venv/bin/pytest -q tests/test_run_continue.py tests/test_continuation_step.py` passes; with the changed tests applied at the merge base, `test_unchanged_ticket_is_continued_once_then_fails` fails with 6 invocations instead of 2.
+2: pass - The same pytest run passes; at the merge base, `test_notes_are_not_progress` and `test_stall_without_commits_stops_and_leaves_todo` each fail with 6 instead of 2 invocations, and `test_amended_commit_is_not_progress` fails with 7 instead of 3.
+3: pass - `.venv/bin/pytest -q tests/test_run_continue.py tests/test_continuation_step.py` reports 11 passed, including all specified regression tests.
+
+## Summary
+
+Reduced the idle continuation limit to one, corrected singular and plural stop messages, and updated runner documentation and tests. The four changed stall tests failed before the fix; the continuation test files and make check pass.
+
 ## History
 
 - 2026-12-03T07:48:50Z plan-loop → planning
@@ -38,3 +59,10 @@ Out of scope: asking the stalled agent why it stopped (TASK-10262), and a cap on
 - 2026-12-03T07:52:14Z plan-loop: renumbered from TASK-MFBHPG
 - 2026-12-03T09:50:16Z human: changed owner
 - 2026-12-03T09:50:16Z human to-approve → todo
+- 2026-12-03T10:04:44Z nimble-dusky-ibis todo → doing
+- 2026-12-03T10:06:58Z nimble-dusky-ibis: wrote the plan
+- 2026-12-03T10:07:33Z nimble-dusky-ibis: changed notes
+- 2026-12-03T10:08:23Z nimble-dusky-ibis: changed summary
+- 2026-12-03T10:12:26Z nimble-dusky-ibis doing → review
+- 2026-12-03T10:16:37Z nimble-yellow-vole: changed notes
+- 2026-12-03T10:16:37Z nimble-yellow-vole review → done
