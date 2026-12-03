@@ -1306,6 +1306,7 @@ Examples:
   chitty guide                    General agent instructions
   chitty guide plan               Write or refine tickets
   chitty guide cold-read TASK-12  Cold-read a proposed ticket
+  chitty guide setup              Configure chitty run in a repository
 """
 
 

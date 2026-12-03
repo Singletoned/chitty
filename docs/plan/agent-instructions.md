@@ -11,7 +11,7 @@
   are the role files, printed by
   `chitty guide work|review|repair|plan|cold-read|rebase|triage`.
   `chitty guide setup` is the checklist for configuring `chitty run`.
-  Under `workflow = "tickets"`, `plan` and `cold-read` guides work, but
+  Under `workflow = "tickets"`, `plan`, `cold-read` and `setup` guides work, but
   runner-only roles refuse and the block leaves out the role list.
 - `chitty guide` prints the block without markers; `chitty --help` points
   agents at it; MCP serves it as `chitty://guide`.
