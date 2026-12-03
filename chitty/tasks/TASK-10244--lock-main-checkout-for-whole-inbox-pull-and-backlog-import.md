@@ -1,6 +1,6 @@
 ---
 title: Lock main checkout for whole `inbox --pull` and backlog import
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -33,9 +33,34 @@ Out of scope: other batched writes inside `store.py` (they already run inside on
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_main_checkout_lock.py::TestMainCheckoutLock::test_inbox_pull_holds_lock_until_commit`: with two waiting suggestions, `inbox.pull` in the main checkout has the lock held, as seen from another process, at every `Repo.add` and `Repo.edit` call after the first `Repo.add` and at the `git.commit` call; the lock is free after `pull` returns.
-- [ ] `tests/test_main_checkout_lock.py::TestMainCheckoutLock::test_backlog_import_holds_lock_until_commit`: importing a `backlog/` directory with two tasks in the main checkout has the lock held, as seen from another process, at the `git.remove_sources` call and at the `git.commit` call; the lock is free after the import returns.
-- [ ] Regression tests: `tests/test_main_checkout_lock.py`, `tests/test_inbox.py` and `tests/test_import_backlog.py` pass.
+- [x] `tests/test_main_checkout_lock.py::TestMainCheckoutLock::test_inbox_pull_holds_lock_until_commit`: with two waiting suggestions, `inbox.pull` in the main checkout has the lock held, as seen from another process, at every `Repo.add` and `Repo.edit` call after the first `Repo.add` and at the `git.commit` call; the lock is free after `pull` returns.
+- [x] `tests/test_main_checkout_lock.py::TestMainCheckoutLock::test_backlog_import_holds_lock_until_commit`: importing a `backlog/` directory with two tasks in the main checkout has the lock held, as seen from another process, at the `git.remove_sources` call and at the `git.commit` call; the lock is free after the import returns.
+- [x] Regression tests: `tests/test_main_checkout_lock.py`, `tests/test_inbox.py` and `tests/test_import_backlog.py` pass.
+
+## Plan
+
+Add process-level lock timing regression tests first and confirm both fail. Extract the existing repository write lock into a reusable context manager, then hold it over each complete pull and import transaction including rollback. Run focused tests and project checks, format and commit, then hand off for review.
+
+## Notes
+
+### 2026-12-03T00:32:33Z witty-teal-quail
+
+Decided: test class names in the ticket -> use the existing pytest functions and fixture, because this test module has been converted from unittest classes.
+
+### 2026-12-03T00:33:22Z witty-teal-quail
+
+Both new lock timing tests failed against the unfixed code: pull and import observed a free lock. Decided: clear the fixture destination before import, because import renumbers from TASK-1 and the existing seed otherwise causes a duplicate-ID validation failure.
+
+### 2026-12-03T00:39:51Z tidy-maroon-zander
+
+Reviewed: Lock spans both transactions and rollback; linked worktrees retain existing behavior.
+1: pass - Focused lock test passes; with branch test applied to merge-base and PYTHONPATH set to its src, pytest fails with add and commit observed free.
+2: pass - Focused lock test passes; the same merge-base pytest run fails with remove and commit observed free.
+3: pass - pytest on tests/test_main_checkout_lock.py, tests/test_inbox.py and tests/test_import_backlog.py: 35 passed, 6 subtests passed; make check passes.
+
+## Summary
+
+Held the main-checkout write lock across inbox pulls and backlog imports, including rollback. Added cross-process lock timing tests; both failed before the fix and pass afterward. Focused regression suites and make check pass.
 
 ## History
 
@@ -52,3 +77,11 @@ Out of scope: other batched writes inside `store.py` (they already run inside on
 - 2026-12-02T20:14:54Z plan-loop planning → to-approve
 - 2026-12-02T20:41:52Z human: changed owner
 - 2026-12-02T20:41:52Z human to-approve → todo
+- 2026-12-03T00:30:11Z witty-teal-quail todo → doing
+- 2026-12-03T00:32:19Z witty-teal-quail: wrote the plan
+- 2026-12-03T00:32:33Z witty-teal-quail: changed notes
+- 2026-12-03T00:33:22Z witty-teal-quail: changed notes
+- 2026-12-03T00:34:04Z witty-teal-quail: changed summary
+- 2026-12-03T00:35:56Z witty-teal-quail doing → review
+- 2026-12-03T00:39:51Z tidy-maroon-zander: changed notes; ticked acceptance criteria
+- 2026-12-03T00:39:51Z tidy-maroon-zander review → done
