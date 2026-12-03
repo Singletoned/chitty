@@ -1,6 +1,6 @@
 ---
 title: Add `chitty edit --question TEXT` and `--answer N TEXT`
-status: todo
+status: done
 labels:
   - epic:TASK-621
 depends_on:
@@ -38,8 +38,28 @@ Out of scope: `--question-file`, `--answer-file` and MCP (TASK-10261); removing,
 
 ## Acceptance Criteria
 
-- [ ] The four tests named in the Description pass in `tests/test_questions_section.py`, and each fails before the change; record the failures in a note
-- [ ] `make check` passes
+- [x] The four tests named in the Description pass in `tests/test_questions_section.py`, and each fails before the change; record the failures in a note
+- [x] `make check` passes
+
+## Plan
+
+Add the four specified tests and verify each fails first; implement validated question updates in the model, wire store history and CLI options, then format, run checks and tests, and hand off for review.
+
+## Notes
+
+### 2026-12-03T11:00:23Z upbeat-ebony-vole
+
+Before implementation, the four specified tests failed: the three model tests reported missing Task.with_questions, and the CLI test reported unknown --question (pytest: 4 failed).
+
+### 2026-12-03T11:08:53Z sunny-zinc-jay
+
+Reviewed:
+1: pass - The four named tests pass with pytest; in a temporary merge-base worktree with the branch test file, the same pytest selection failed all four: three AttributeError failures for missing Task.with_questions and one unknown --question option.
+2: pass - make check passed (ruff format, ruff check and pyright).
+
+## Summary
+
+Implemented repeatable question and answer editing with ordered validation, original-list numbering, history and CLI integration. The four requested tests failed before implementation and now pass; make check and make test pass.
 
 ## History
 
@@ -53,3 +73,10 @@ Out of scope: `--question-file`, `--answer-file` and MCP (TASK-10261); removing,
 - 2026-12-02T22:56:24Z plan-loop cold-read → to-approve
 - 2026-12-03T10:42:43Z human: changed owner
 - 2026-12-03T10:42:43Z human to-approve → todo
+- 2026-12-03T10:57:36Z upbeat-ebony-vole todo → doing
+- 2026-12-03T10:59:46Z upbeat-ebony-vole: wrote the plan
+- 2026-12-03T11:00:23Z upbeat-ebony-vole: changed notes
+- 2026-12-03T11:03:21Z upbeat-ebony-vole: changed summary
+- 2026-12-03T11:05:19Z upbeat-ebony-vole doing → review
+- 2026-12-03T11:08:53Z sunny-zinc-jay: changed notes; ticked acceptance criteria
+- 2026-12-03T11:08:53Z sunny-zinc-jay review → done
