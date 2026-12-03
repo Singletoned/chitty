@@ -80,6 +80,33 @@ def read_record(record, task_id):
         raise ValueError(f"Invalid record for {task_id} at {record}: {exc}") from exc
 
 
+def check_new_record(data, task_id, session, worktree, record):
+    if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
+        raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd mismatch")
+    if "answers" in data:
+        raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
+
+
+def check_resumed_record(before, after, record):
+    task_id = before["id"]
+    if "answers" in after:
+        raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
+    if (after["id"], after["session"], after["cwd"]) != (
+        task_id,
+        before["session"],
+        before["cwd"],
+    ):
+        raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
+
+
+def failure_message(task_id, returncode, clean, worktree, agent, session):
+    message = f"{task_id}: agent exited with code {returncode}"
+    if not clean:
+        message += f"; continue: cd {shlex.quote(str(worktree))} && "
+        message += shlex.join([*agent, "--resume", session])
+    return message
+
+
 @contextmanager
 def hold_session_lock(directory, task_id):
     directory.mkdir(parents=True, exist_ok=True)
@@ -161,16 +188,7 @@ def resume_answered(main, agent, env):
                 check=True,
             )
             updated = read_record(record, task_id)
-            if "answers" in updated:
-                raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
-            if (updated["id"], updated["session"], updated["cwd"]) != (
-                task_id,
-                data["session"],
-                data["cwd"],
-            ):
-                raise ValueError(
-                    f"Invalid record for {task_id} at {record}: id, session or cwd changed"
-                )
+            check_resumed_record(data, updated, record)
             return True
     return False
 
@@ -261,23 +279,15 @@ def run():
                 )
                 and not command("git", "-C", str(worktree), "rev-list", "main..HEAD", capture=True)
             )
-            message = f"{task_id}: agent exited with code {result.returncode}"
+            message = failure_message(task_id, result.returncode, clean, worktree, agent, session)
             if clean:
                 command("git", "worktree", "remove", str(worktree))
                 command("git", "branch", "-d", branch)
                 command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
-            else:
-                message += f"; continue: cd {shlex.quote(str(worktree))} && "
-                message += shlex.join([*agent, "--resume", session])
             print(message, file=sys.stderr)
             return 1
         data = read_record(record, task_id)
-        if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
-            raise ValueError(
-                f"Invalid record for {task_id} at {record}: id, session or cwd mismatch"
-            )
-        if "answers" in data:
-            raise ValueError(f"Invalid record for {task_id} at {record}: unexpected answers")
+        check_new_record(data, task_id, session, worktree, record)
         for other in record.parent.glob("*.yaml"):
             if other != record and other.stat().st_mtime >= started:
                 read_record(other, other.stem)
