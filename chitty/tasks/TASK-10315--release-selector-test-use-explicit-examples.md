@@ -1,0 +1,31 @@
+---
+title: "Release selector test: use explicit examples"
+status: to-approve
+owner: plan-loop
+created: 2026-12-03
+moved_from: TASK-FT672F
+---
+
+## Description
+
+`tests/test_release_version.py::test_ticket_selectors_match_labels_status_and_archive_parts` computes its expected values with a copy of the rules in `scripts/release_version.py`. It also misses broken rules: under the `check` profile it passes when `release_blockers` treats `dropped` as open, and when `minor_tickets` accepts the label `needs-minor-old`.
+
+Replace it with a small table of explicit tickets (path, status, labels) and the result expected from each selector, under the same test name. Reuse `parsed_ticket`; delete the `ticket_pairs` strategy and imports no longer used. Each rejected ticket differs from a selected one only in the way named, so the test fails if that rule breaks. Cover:
+
+- `release_blockers`: an open ticket is selected; `done`, `dropped`, archived, unlabelled and `blocks-release-later` tickets are not; an unarchived open ticket whose file name contains `archive` is selected.
+- `minor_tickets`: a `done` ticket is selected, archived or not; open, `dropped`, unlabelled and `needs-minor-old` tickets are not.
+
+Out of scope: `scripts/release_version.py`, and the other tests in the file. Fixed examples, not a property: the rules are a small set of cases, and a property would copy the rules again.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_release_version.py::test_ticket_selectors_match_labels_status_and_archive_parts` passes on unchanged source and fails with each of these temporary changes, made one at a time in `scripts/release_version.py`: `release_blockers` treats `dropped` as open; `release_blockers` ignores the archive check; `release_blockers` excludes any path containing the text `archive`; `release_blockers` accepts labels starting `blocks-release`; `minor_tickets` ignores status; `minor_tickets` accepts labels starting `needs-minor`
+
+## History
+
+- 2026-12-03T23:15:53Z plan-loop → planning
+- 2026-12-03T23:17:00Z plan-loop planning → cold-read
+- 2026-12-03T23:18:06Z plan-loop: changed description
+- 2026-12-03T23:18:06Z plan-loop cold-read → planning
+- 2026-12-03T23:18:19Z plan-loop planning → to-approve
+- 2026-12-03T23:18:25Z plan-loop: renumbered from TASK-FT672F
