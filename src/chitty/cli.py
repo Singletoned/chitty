@@ -48,7 +48,14 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
-from chitty.run import RUN_LOOP_PAUSE_SECONDS, RunInterrupted, cold_read, land_branch, run_loop
+from chitty.run import (
+    RUN_LOOP_PAUSE_SECONDS,
+    RunInterrupted,
+    cold_read,
+    create_worktree,
+    land_branch,
+    run_loop,
+)
 from chitty.run import run as run_next
 from chitty.selection import (
     BRANCH_CHANGE_GLYPH,
@@ -824,6 +831,19 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
         _print_json(action.as_dict())
     else:
         click.echo(f"{action.mode} {action.id}")
+
+
+@cli.command("worktree")
+@click.argument("kind", type=click.Choice(["task"]))
+@click.argument("name", metavar="ID", shell_complete=_complete_task_id)
+def worktree(kind: Literal["task"], name: str) -> None:
+    """Create or reuse a ticket worktree and run its setup."""
+    try:
+        path = create_worktree(_repo(warn_setup_version=False), kind, name)
+    except RunInterrupted as interrupted:
+        click.echo(f"interrupted during {interrupted.phase}", err=True)
+        raise click.exceptions.Exit(130) from None
+    click.echo(path)
 
 
 @cli.command("run", context_settings={"ignore_unknown_options": True, "allow_extra_args": True})

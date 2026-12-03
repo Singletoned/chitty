@@ -33,6 +33,14 @@ file holds the decisions behind them.
   may use stdin.
 - Group related tickets with an `epic:<name>` label.
 
+## `worktree`
+
+- `worktree task ID` creates or reuses the runner's ticket branch and worktree
+  from any checkout, runs the main checkout's configured setup under the ticket
+  run lock, and prints only the absolute worktree path. Setup failures retain
+  the worktree and report its path on stderr. Finished or archived tickets and
+  review tickets without a branch are refused.
+
 ## `show`
 
 - Piped text summarises History; `--history` or terminal output shows it in full.

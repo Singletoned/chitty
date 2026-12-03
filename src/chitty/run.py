@@ -1515,6 +1515,28 @@ def _fail_review(work_repo: Repo, action: NextAction, note: str) -> RunResult:
     return RunResult(action, "review", change.task.task.frontmatter.status)
 
 
+def create_worktree(repo: Repo, kind: Literal["task"], name: str) -> Path:
+    """Create or reuse a ticket worktree and prepare it under its run lock."""
+    main_repo = Repo.open(git.main_checkout(repo.root))
+    git.prune_worktrees(main_repo.root)
+    task_id = main_repo.resolve(name)
+    stored = main_repo.find(task_id)
+    if stored.archived:
+        raise ChittyError(f"cannot create worktree for archived ticket {task_id}")
+    status = stored.task.frontmatter.status
+    if status in ("done", "dropped"):
+        raise ChittyError(f"cannot create worktree for {task_id}: ticket is {status}")
+    action = NextAction("review" if status == "review" else "work", task_id)
+    with locks.run_lock(main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode):
+        worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
+        if main_repo.config.setup:
+            try:
+                _setup(main_repo.config.setup, worktree, main_repo.config.command_timeout)
+            except ChittyError as error:
+                raise ChittyError(f"{error}; worktree: {worktree}") from error
+        return worktree.resolve()
+
+
 def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
     branch = str(action.id).lower()
     destination = main_root / ".worktrees" / branch
