@@ -1,6 +1,6 @@
 ---
 title: chitty init migration misses ticket branches, so list stays broken
-status: dropped
+status: to-plan
 labels:
   - bug
 created: 2026-12-02
@@ -27,9 +27,9 @@ What would have prevented it:
 
 Suggestion origin: shelfpath
 
-## Summary
+### 2026-12-03T19:42:34Z kind-ebony-gannet
 
-Dropped by the person: the `parent` to `epic:` migration was one-off and has mostly run its course.
+Reopened (the person, 2026-12-03): the drop was wrong. `chitty list --all` fails in the Chitty repository because `task-384-before-rebuild` still has `parent` in `TASK-384`, and the error advises `chitty init`.
 
 ## History
 
@@ -38,3 +38,5 @@ Dropped by the person: the `parent` to `epic:` migration was one-off and has mos
 - 2026-12-02T15:50:34Z kind-ebony-gannet: changed labels
 - 2026-12-02T17:14:08Z kind-ebony-gannet: changed summary
 - 2026-12-02T17:14:08Z kind-ebony-gannet backlog → dropped
+- 2026-12-03T19:42:34Z kind-ebony-gannet: changed labels, notes, summary
+- 2026-12-03T19:42:34Z kind-ebony-gannet dropped → to-plan
