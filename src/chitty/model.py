@@ -78,9 +78,12 @@ LABEL_GLYPHS = {
 }
 
 
-def label_summary(labels: list[str]) -> str:
+def label_summary(labels: list[str], *, open_questions: bool) -> str:
     """Summarise known labels as glyphs and retain other labels as text."""
-    glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
+    glyphs = "".join(
+        glyph for label, glyph in LABEL_GLYPHS.items()
+        if label in labels or (label == "question" and open_questions)
+    )
     if any(label.startswith("epic:") for label in labels):
         glyphs += EPIC_GLYPH
     remaining = sorted(label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:"))
@@ -339,6 +342,10 @@ class Task:
     questions: tuple[Question, ...]
 
     # -- reading ---------------------------------------------------------
+
+    @property
+    def open_questions(self) -> tuple[Question, ...]:
+        return tuple(q for q in self.questions if not q.checked and q.answer is None)
 
     def render(self) -> str:
         parts = [DELIMITER]

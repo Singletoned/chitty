@@ -54,20 +54,27 @@ def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
             ),
         ),
         unique=True,
-    )
+    ),
+    st.booleans(),
 )
-def test_label_summary(labels):
+def test_label_summary(labels, open_questions):
     """`label_summary` shows known labels as glyphs, any epics as one 🧩 and other
     labels sorted in brackets.
     """
-    glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
+    glyphs = "".join(
+        glyph
+        for label, glyph in LABEL_GLYPHS.items()
+        if label in labels or (label == "question" and open_questions)
+    )
     if any(label.startswith("epic:") for label in labels):
         glyphs += EPIC_GLYPH
     other = sorted(
         label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
     )
     expected = " ".join(filter(None, (glyphs, f"[{','.join(other)}]" if other else "")))
-    assert label_summary(labels) == expected
+    result = label_summary(labels, open_questions=open_questions)
+    assert result == expected
+    assert result.count("❓") == int("question" in labels or open_questions)
 
 
 def test_list_shows_label_glyphs(cli: CliRepo):

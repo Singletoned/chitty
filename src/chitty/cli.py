@@ -684,7 +684,11 @@ def list_(
             line += f"  {_two_columns(reason.split()[0] if reason else '')}"
         if show_blockers:
             line += f"  {_two_columns(blocker or '')}"
-        label_text = "  " + label_summary(fm.labels) if fm.labels else ""
+        open_questions = bool(stored.task.open_questions)
+        label_text = (
+            "  " + label_summary(fm.labels, open_questions=open_questions)
+            if fm.labels or open_questions else ""
+        )
         due_text = f"  {_due_text(fm.due, today)}" if fm.due else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
@@ -722,6 +726,9 @@ def plain_list(
                 fields.append(marker.split(" ", 1)[1])
             if blocker:
                 fields.append("blocking")
+            count = len(ticket.task.open_questions)
+            if count:
+                fields.append(f"{count} open question{'s' if count != 1 else ''}")
             if fm.labels:
                 fields.append(f"labels: {', '.join(sorted(fm.labels))}")
             if fm.due:
