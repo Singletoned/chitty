@@ -98,3 +98,32 @@ def test_setup_failure_keeps_worktree(runner: RunnerRepo) -> None:
     assert str(path) in result.stderr
     assert "status 1" in result.stderr
     assert path.exists()
+
+
+@pytest.mark.parametrize("kind", ["plan", "hotfix"])
+def test_named_creates_and_sets_up(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    configure(runner, "touch prepared")
+    other = runner.tmp / "other"
+    runner.git("worktree", "add", "-b", "other", str(other), "main")
+    monkeypatch.chdir(other)
+    path = runner.root / f".worktrees/{kind}-x"
+    result = runner.run("worktree", kind, "x")
+    assert result.stdout == f"{path}\n"
+    assert git(path, "branch", "--show-current") == f"{kind}/x"
+    assert git(path, "rev-parse", "HEAD") == runner.git("rev-parse", "main")
+    assert (path / "prepared").exists()
+
+
+@pytest.mark.parametrize("kind", ["plan", "hotfix"])
+@pytest.mark.parametrize("name", ["existing", "a/b", "a..b"])
+def test_named_refuses(runner: RunnerRepo, kind: str, name: str) -> None:
+    runner.git("branch", f"{kind}/existing")
+    branches = runner.git("branch", "--list")
+    worktrees = runner.git("worktree", "list", "--porcelain")
+    result = runner.run("worktree", kind, name, exit_code=1)
+    assert name in result.stderr
+    assert not result.stdout
+    assert runner.git("branch", "--list") == branches
+    assert runner.git("worktree", "list", "--porcelain") == worktrees

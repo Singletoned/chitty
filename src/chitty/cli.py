@@ -816,10 +816,10 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
 
 
 @cli.command("worktree")
-@click.argument("kind", type=click.Choice(["task"]))
-@click.argument("name", metavar="ID", shell_complete=_complete_task_id)
-def worktree(kind: Literal["task"], name: str) -> None:
-    """Create or reuse a ticket worktree and run its setup."""
+@click.argument("kind", type=click.Choice(["task", "plan", "hotfix"]))
+@click.argument("name", metavar="NAME", shell_complete=_complete_task_id)
+def worktree(kind: Literal["task", "plan", "hotfix"], name: str) -> None:
+    """Create a worktree and run its setup; ticket worktrees may be reused."""
     try:
         path = create_worktree(_repo(warn_setup_version=False), kind, name)
     except RunInterrupted as interrupted:

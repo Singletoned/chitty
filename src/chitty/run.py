@@ -1515,10 +1515,33 @@ def _fail_review(work_repo: Repo, action: NextAction, note: str) -> RunResult:
     return RunResult(action, "review", change.task.task.frontmatter.status)
 
 
-def create_worktree(repo: Repo, kind: Literal["task"], name: str) -> Path:
-    """Create or reuse a ticket worktree and prepare it under its run lock."""
+def named_worktree(kind: Literal["plan", "hotfix"], name: str) -> tuple[str, str]:
+    """Map a valid name to its branch and worktree directory."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+        raise ChittyError(f"invalid worktree name: {name!r}")
+    return f"{kind}/{name}", f"{kind}-{name}"
+
+
+def _prepare_worktree(repo: Repo, worktree: Path) -> Path:
+    if repo.config.setup:
+        try:
+            _setup(repo.config.setup, worktree, repo.config.command_timeout)
+        except ChittyError as error:
+            raise ChittyError(f"{error}; worktree: {worktree}") from error
+    return worktree.resolve()
+
+
+def create_worktree(repo: Repo, kind: Literal["task", "plan", "hotfix"], name: str) -> Path:
+    """Create a worktree and run setup, reusing ticket worktrees under their lock."""
     main_repo = Repo.open(git.main_checkout(repo.root))
     git.prune_worktrees(main_repo.root)
+    if kind != "task":
+        branch, directory = named_worktree(kind, name)
+        if git.has_local_branch(main_repo.root, branch):
+            raise ChittyError(f"branch {branch} already exists")
+        worktree = main_repo.root / ".worktrees" / directory
+        run_git(main_repo.root, "worktree", "add", "-b", branch, str(worktree), main_repo.config.main_branch)
+        return _prepare_worktree(main_repo, worktree)
     task_id = main_repo.resolve(name)
     stored = main_repo.find(task_id)
     if stored.archived:
@@ -1529,12 +1552,7 @@ def create_worktree(repo: Repo, kind: Literal["task"], name: str) -> Path:
     action = NextAction("review" if status == "review" else "work", task_id)
     with locks.run_lock(main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode):
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
-        if main_repo.config.setup:
-            try:
-                _setup(main_repo.config.setup, worktree, main_repo.config.command_timeout)
-            except ChittyError as error:
-                raise ChittyError(f"{error}; worktree: {worktree}") from error
-        return worktree.resolve()
+        return _prepare_worktree(main_repo, worktree)
 
 
 def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:

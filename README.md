@@ -243,8 +243,13 @@ Set `autoformat = "mdformat"` in repository config to run a formatter on each
 written task file before any autocommit. Set `setup` to the command that prepares
 each ticket worktree before the agent starts; it is parsed without a shell.
 For manual work, `chitty worktree task 12` creates or reuses the ticket worktree
-and runs the same setup, printing its absolute path for `cd` or scripts. Setup
-failures leave the worktree in place and report its path on stderr. Set
+and runs the same setup, printing its absolute path for `cd` or scripts.
+`chitty worktree plan NAME` and `chitty worktree hotfix NAME` create new
+`plan/NAME` or `hotfix/NAME` branches from the configured main branch and run
+setup; existing branches are refused. Names must start with an ASCII letter or
+digit and contain only ASCII letters, digits, `.`, `_` or `-`, and must also be
+valid Git branch names. Setup failures leave the worktree in place and report
+its path on stderr. Set
 `agent_command` to the default agent invocation, for example
 `"pi -p {prompt}"`.
 The optional `agent_timeout` is a non-negative integer number of seconds and
