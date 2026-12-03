@@ -227,6 +227,27 @@ def test_merge_conflict_keeps_main_unchanged_and_worktree_present(landing: Landi
     assert landing.worktree.exists()
 
 
+def test_pending_landing_skips_dirty_main_then_lands(landing: LandingRepo, capsys):
+    landing.finish_ticket()
+    dirty = landing.root / "untracked"
+    dirty.write_text("local change")
+    head = landing.git("rev-parse", "main")
+
+    assert _land_pending(landing.main_repo) is None
+    assert (
+        "not landed TASK-1 yet: the main checkout is dirty; a later run retries it"
+        in capsys.readouterr().err
+    )
+    assert landing.git("rev-parse", "main") == head
+    assert landing.worktree.exists()
+    assert landing.git("branch", "--list", landing.branch).strip()
+
+    dirty.unlink()
+    assert _land_pending(landing.main_repo) is not None
+    assert landing.git("rev-parse", "main") != head
+    assert not landing.worktree.exists()
+
+
 def test_dirty_main_checkout_refuses_without_changing_history(landing: LandingRepo):
     """Landing refuses a dirty main checkout, so uncommitted work is never swept into
     a landing commit.

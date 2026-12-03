@@ -17,6 +17,10 @@ TRAILER_LOG_OPTIONS = (
 )
 
 
+class DirtyWorkingTree(ChittyError):
+    """A Git working tree contains uncommitted changes."""
+
+
 @dataclass(frozen=True)
 class TrailerCommit:
     sha: str
@@ -353,7 +357,7 @@ def require_clean(root: Path) -> None:
     except ChittyError as error:
         raise ChittyError(f"cannot confirm a clean Git working tree: {error}") from error
     if status:
-        raise ChittyError(
+        raise DirtyWorkingTree(
             f"working tree is dirty in {root}; commit or stash these first:\n{status.rstrip()}"
         )
 
