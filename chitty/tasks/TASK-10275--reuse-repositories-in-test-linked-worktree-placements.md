@@ -1,9 +1,8 @@
 ---
 title: Reuse repositories in `test_linked_worktree_placements`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-Y4HRZR
 ---
@@ -30,3 +29,5 @@ Out of scope: sharing a repository between kinds, the other tests in the file an
 - 2026-12-03T12:43:18Z plan-loop planning → cold-read
 - 2026-12-03T12:43:21Z plan-loop cold-read → to-approve
 - 2026-12-03T12:43:26Z plan-loop: renumbered from TASK-Y4HRZR
+- 2026-12-03T19:32:23Z human: changed owner
+- 2026-12-03T19:32:23Z human to-approve → todo
