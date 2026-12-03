@@ -1,6 +1,6 @@
 ---
 title: Remove `list -c` and other context filters
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - needs-minor
@@ -42,3 +42,5 @@ moved_from: TASK-NNAGXX
 - 2026-12-03T13:04:07Z plan-loop: changed owner
 - 2026-12-03T13:04:07Z plan-loop planning → to-approve
 - 2026-12-03T13:04:15Z plan-loop: renumbered from TASK-NNAGXX
+- 2026-12-03T15:19:50Z human: changed owner
+- 2026-12-03T15:19:50Z human to-approve → todo
