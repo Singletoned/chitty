@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import os
 import subprocess
@@ -419,3 +420,18 @@ def test_guide_resource(cli: CliRepo):
     contents = asyncio.run(server.read_resource("chitty://guide"))
     assert [c.content for c in contents] == [repository_guide(Path.cwd())]  # type: ignore[union-attr]
     assert server.instructions == repository_guide(Path.cwd())
+
+
+def test_mcp_module_uses_no_underscore_names_from_the_library():
+    """`mcp.py` uses only public names, so an MCP library upgrade cannot
+    quietly break the server through private internals.
+    """
+    tree = ast.parse(
+        (Path(__file__).resolve().parent.parent / "src" / "chitty" / "mcp.py").read_text()
+    )
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("mcp"):
+            for alias in node.names:
+                assert not alias.name.startswith("_"), alias.name
+        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+            assert not node.attr.startswith("_"), node.attr

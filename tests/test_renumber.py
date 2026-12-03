@@ -360,11 +360,3 @@ def test_refuses_unique_ticket_in_random_id_context(cli: CliRepo):
     result = cli.run("renumber", str(path), exit_code=1)
     assert "random-ID context" in result.stderr
     assert path.read_bytes() == before
-
-
-def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
-    """`move` reports the ticket it moved, not the last ticket whose references it rewrote."""
-    cli.run("add", "Moved one", "-c", "human", "-d", "Description.")
-    cli.run("add", "Zzz other", "-c", "human", "-d", "Description.")
-    moved = cli.json("move", "HUMAN-1", "tasks")
-    assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")

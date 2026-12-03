@@ -2753,3 +2753,11 @@ def test_role_guides_omit_the_pi_session_diagnostic(
     for role in ("work", "review", "plan"):
         with subtests.test(role=role):
             assert "set `CHITTY_ACTOR`" not in cli.run("guide", role).stdout
+
+
+def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
+    """`move` reports the ticket it moved, not the last ticket whose references it rewrote."""
+    cli.run("add", "Moved one", "-c", "human", "-d", "Description.")
+    cli.run("add", "Zzz other", "-c", "human", "-d", "Description.")
+    moved = cli.json("move", "HUMAN-1", "tasks")
+    assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")

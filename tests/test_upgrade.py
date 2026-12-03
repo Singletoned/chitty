@@ -89,7 +89,7 @@ def test_main_alerts_after_release_and_preserves_exit(data: Data):
     assert _PyPIHandler.requests == 2
 
 
-def test_recent_failure_is_not_retried(data: Data):
+def test_failed_request_keeps_pending_release(data: Data):
     """A failed PyPI request keeps the pending release, so the alert is still checked later."""
     data.pending.write_text("0.1.31\n")
     with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):

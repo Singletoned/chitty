@@ -49,7 +49,7 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
-from chitty.run import RunInterrupted, cold_read, run_loop
+from chitty.run import RUN_LOOP_PAUSE_SECONDS, RunInterrupted, cold_read, run_loop
 from chitty.run import run as run_next
 from chitty.selection import (
     BRANCH_CHANGE_GLYPH,
@@ -787,7 +787,10 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
 @click.option(
     "--loop",
     is_flag=True,
-    help="Keep running; wait 60 seconds between attempts, including when idle. Stop on errors.",
+    help=(
+        f"Keep running; wait {RUN_LOOP_PAUSE_SECONDS} seconds between attempts, including when idle. "
+        "Stop on errors."
+    ),
 )
 @mode_option
 @click.pass_context
