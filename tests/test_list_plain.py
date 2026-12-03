@@ -25,6 +25,9 @@ from tests.conftest import CliRepo
     )
 )
 def test_plain_list_keeps_every_ticket_and_field(cli: CliRepo, cases):
+    """Piped `chitty list` shows every ticket under its status heading, with priority and labels as
+    words and no glyphs, so scripts can parse it.
+    """
     shutil.rmtree(cli.root / "chitty", ignore_errors=True)
     for status, priority, labels, title in cases:
         args = [
@@ -76,6 +79,9 @@ def test_plain_list_keeps_every_ticket_and_field(cli: CliRepo, cases):
 
 
 def test_plain_list_shows_markers_as_words(cli: CliRepo):
+    """Piped `chitty list` writes dependency markers as words such as `blocking` and `waits on`, so
+    their meaning survives without emoji.
+    """
     cli.run("add", "Blocker", "-d", "x")
     cli.run("add", "Dependent", "-d", "x", "--depends-on", "TASK-1")
     with patch("chitty.cli._terminal_columns", return_value=None):

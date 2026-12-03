@@ -63,6 +63,7 @@ SAMPLE = doc(
 
 
 def test_uses_libyaml_when_available():
+    """The ticket loader builds on libyaml when installed, so parsing many tickets stays fast."""
     loader = yaml.CSafeLoader if yaml.__with_libyaml__ else yaml.SafeLoader
     assert issubclass(model._StringLoader, loader)
 
@@ -72,6 +73,9 @@ def test_uses_libyaml_when_available():
 @example("a\x7f", "a\x85", ["a\u2028", "a\u2029", "a\ufffe", "a\uffff"])
 @example('"\r', '"\x00', ['"\x0b', '"\x7f', '"\x85'])
 def test_rendered_frontmatter_matches_safe_loader(title, owner, labels):
+    """Rendered frontmatter reads back unchanged, and Chitty's loader agrees with a plain-string
+    YAML loader, so odd characters survive a round trip.
+    """
     task = new_task(title, date(2026, 1, 1), "Description", [], {"owner": owner, "labels": labels})
     rendered = task.render()
     parsed = parse(rendered).frontmatter
@@ -83,6 +87,9 @@ def test_rendered_frontmatter_matches_safe_loader(title, owner, labels):
 
 
 def test_parses_sample():
+    """A full ticket parses into its fields, criteria and sections and renders back byte for byte,
+    so reading a ticket never rewrites it.
+    """
     task = parse(SAMPLE)
     fm = task.frontmatter
     assert fm.title == "Add search to the task list"
@@ -112,6 +119,9 @@ def test_parses_sample():
 )
 @example(" ", "text")
 def test_criterion_continuation_indentation(indentation, text):
+    """A wrapped criterion line must be indented to continue the criterion, and is an error
+    otherwise, so criteria never swallow other text.
+    """
     document = SAMPLE.replace("      wraps onto a second line", f"{indentation}{text}")
     if indentation:
         task = model.parse(document)
@@ -131,6 +141,9 @@ def test_criterion_continuation_indentation(indentation, text):
     st.integers(min_value=0, max_value=5),
 )
 def test_description_with_no_leading_blank(paragraph, empty_lines):
+    """A Description parses to the same text with or without blank lines after its heading, so hand-
+    written tickets read as meant.
+    """
     frontmatter = SAMPLE.split("## Description", 1)[0]
     for padding in {0, empty_lines}:
         text = f"{frontmatter}## Description\n{'\n' * padding}{paragraph}\n"
@@ -138,6 +151,9 @@ def test_description_with_no_leading_blank(paragraph, empty_lines):
 
 
 def test_history_validates_first_unpadded_entry():
+    """History dates are checked even when the list starts right under the heading, so a bad first
+    date is not missed.
+    """
     history = "\n## History\n- 2026-02-28 todo → doing\n- 2026-03-01 doing → review\n"
     model.parse(SAMPLE + history)
     with pytest.raises(TaskError, match="history date"):
@@ -145,6 +161,9 @@ def test_history_validates_first_unpadded_entry():
 
 
 def test_scalars_are_strings():
+    """YAML words such as `no` and `on` stay strings, so an owner called `no` is not read as false
+    and `on` is not a status.
+    """
     task = parse(SAMPLE.replace("owner: 'ed'", "owner: no"))
     assert task.frontmatter.owner == "no"
     with pytest.raises(TaskError, match="status"):
@@ -152,6 +171,9 @@ def test_scalars_are_strings():
 
 
 def test_rejects_setext_headings_outside_fences(subtests):
+    """Setext headings outside code fences fail with a line number, so `===` or `---` under text
+    cannot create hidden headings.
+    """
     for underline in ("===", "---"):
         with (
             subtests.test(underline=underline),
@@ -161,14 +183,19 @@ def test_rejects_setext_headings_outside_fences(subtests):
 
 
 def test_allows_thematic_break_after_blank_line():
+    """A `---` after a blank line is a thematic break, not a heading, so it is allowed."""
     parse(SAMPLE.replace("Free markdown.", "Free markdown.\n\n---"))
 
 
 def test_allows_setext_syntax_inside_fences():
+    """Setext-like lines inside code fences are allowed, since they are code, not headings."""
     parse(SAMPLE.replace("## not a heading", "A title\n---"))
 
 
 def test_rejections(subtests):
+    """Each malformed ticket shape fails with a message naming the problem, so bad files are fixed
+    instead of misread.
+    """
     cases = {
         "unknown frontmatter key 'colour'": SAMPLE.replace(
             "status: todo", "status: todo\ncolour: red"
@@ -205,33 +232,43 @@ def test_rejections(subtests):
 
 
 def test_changing_one_key_leaves_everything_else():
+    """Changing one field rewrites only that line, so edits keep comments and layout elsewhere."""
     task = parse(SAMPLE).with_field("status", "doing")
     assert task.render() == SAMPLE.replace("status: todo", "status: doing")
 
 
 def test_changing_flow_list_rewrites_it_block_style():
+    """Changing a flow-style list rewrites it in block style and keeps the comment above it."""
     task = parse(SAMPLE).with_field("labels", ["search"])
     assert "# a comment the tool must keep\nlabels:\n  - search\npriority" in task.render()
 
 
 def test_new_key_goes_in_table_order():
+    """A new frontmatter key goes in the standard field order, so tickets look the same however they
+    were edited.
+    """
     text = SAMPLE.replace("priority: medium\n", "")
     task = parse(text).with_field("priority", "high")
     assert task.render() == SAMPLE.replace("priority: medium", "priority: high")
 
 
 def test_removing_a_key():
+    """Setting a list field to empty removes the key, so tickets carry no empty fields."""
     task = parse(SAMPLE).with_field("depends_on", [])
     assert "depends_on" not in task.render()
     assert "HUMAN-1" not in task.render()
 
 
 def test_invalid_value_is_rejected():
+    """`with_field` rejects an invalid value, so bad data never reaches the file."""
     with pytest.raises(TaskError, match="status"):
         parse(SAMPLE).with_field("status", "unknown")
 
 
 def test_quoting(subtests):
+    """`render_scalar` quotes values YAML would read as something other than plain text, and leaves
+    ordinary text bare.
+    """
     for value in (
         "no",
         "yes",
@@ -261,6 +298,7 @@ def test_quoting(subtests):
 
 
 def test_quoted_values_round_trip(subtests):
+    """Titles that need quoting read back unchanged, so any title survives an edit."""
     task = parse(SAMPLE)
     for value in ("no", "2026-10-23", "1e3", '"quoted" title', 'it\'s "both"', "a\\b"):
         with subtests.test(value=value):
@@ -268,38 +306,49 @@ def test_quoted_values_round_trip(subtests):
 
 
 def test_replace_description():
+    """Replacing the Description keeps one blank line before the next section."""
     task = parse(SAMPLE).with_section("Description", "New text.\n\nTwo paragraphs.\n")
     assert task.section("Description") == "New text.\n\nTwo paragraphs."
     assert "Two paragraphs.\n\n## Acceptance Criteria\n" in task.render()
 
 
 def test_plan_is_inserted_in_order():
+    """A new Plan section goes in its standard place, between the criteria and the Notes."""
     task = parse(SAMPLE).with_section("Plan", "Do it.")
     assert "Loose item\n\n## Plan\n\nDo it.\n\n## Notes\n" in task.render()
 
 
 def test_section_appended_at_end():
+    """A missing Notes section is added at the end when the first note is written."""
     text = SAMPLE.split("## Notes")[0].rstrip("\n") + "\n"
     task = parse(text).with_note("Hello")
     assert task.render().endswith("Loose item\n\n## Notes\n\nHello\n")
 
 
 def test_remove_section():
+    """Setting a section to empty text removes it and its heading."""
     task = parse(SAMPLE).with_section("Notes", "")
     assert task.render().endswith("- [X] Loose item\n")
 
 
 def test_heading_in_text_is_rejected():
+    """Section text with a `##` heading is refused with a hint to use `###`, so it cannot start a
+    new section.
+    """
     with pytest.raises(TaskError, match=r"use ###"):
         parse(SAMPLE).with_section("Plan", "## Steps\n\nfoo")
 
 
 def test_append_note():
+    """A new note goes after the existing notes, separated by a blank line."""
     task = parse(SAMPLE).with_note("Second note.")
     assert task.render().endswith("First note.\n\nSecond note.\n")
 
 
 def test_stamped_note_rejects_reference_headings(subtests):
+    """A stamped note refuses lines that look like note stamps, even indented, so a note cannot
+    forge another entry.
+    """
     task = parse(SAMPLE)
     before = task.render()
     for prefix in ("", "   "):
@@ -313,6 +362,9 @@ def test_stamped_note_rejects_reference_headings(subtests):
 
 
 def test_history_is_appended_after_existing_sections():
+    """History entries go in a final History section with time and actor, so every transition is
+    attributed.
+    """
     when = datetime(2026, 10, 28, 14, 3, 5, tzinfo=UTC)
     task = parse(SAMPLE).with_history(when, "test-agent", "todo", "doing")
     expected = "- 2026-10-28T14:03:05Z test-agent todo → doing"
@@ -321,6 +373,9 @@ def test_history_is_appended_after_existing_sections():
 
 
 def test_history_accepts_legacy_and_actor_attributed_entries():
+    """History accepts old date-only entries and timestamped actor entries, so older tickets still
+    parse.
+    """
     task = parse(
         SAMPLE
         + "\n## History\n\n"
@@ -338,6 +393,9 @@ def edit(text, add=(), remove=(), set_criteria=(), check=(), uncheck=()):
 
 
 def test_check_changes_only_the_bracket():
+    """Ticking or unticking a criterion changes only its bracket, so the rest of the text is
+    untouched.
+    """
     task = edit(SAMPLE, check=[1], uncheck=[2])
     expected = SAMPLE.replace("- [ ] `chitty", "- [x] `chitty").replace(
         "- [x] Matching", "- [ ] Matching"
@@ -347,17 +405,22 @@ def test_check_changes_only_the_bracket():
 
 
 def test_remove_wrapped_item():
+    """Removing a wrapped criterion removes all of its lines."""
     task = edit(SAMPLE, remove=[1])
     assert "## Acceptance Criteria\n\n- [x] Matching" in task.render()
     assert len(task.criteria) == 2
 
 
 def test_remove_last_item_drops_gap():
+    """Removing the last criterion leaves no stray blank line before the next section."""
     task = edit(SAMPLE, remove=[3])
     assert "- [x] Matching is case-insensitive\n\n## Notes" in task.render()
 
 
 def test_indices_refer_to_original_list():
+    """Criterion numbers in one edit refer to the original list, so combined removes and ticks hit
+    the intended items.
+    """
     task = edit(SAMPLE, remove=[1], check=[2], uncheck=[3], add=["New"])
     assert [(c.checked, c.text) for c in task.criteria] == [
         (True, "Matching is case-insensitive"),
@@ -367,18 +430,23 @@ def test_indices_refer_to_original_list():
 
 
 def test_add_creates_section():
+    """Adding criteria to a ticket without any creates the section in its standard place."""
     text = SAMPLE.replace(SAMPLE[SAMPLE.index("## Acceptance") : SAMPLE.index("## Notes")], "")
     task = edit(text, add=["One", "Two"])
     assert "```\n\n## Acceptance Criteria\n\n- [ ] One\n- [ ] Two\n\n## Notes" in task.render()
 
 
 def test_removing_all_removes_section():
+    """Removing every criterion removes the section heading too."""
     task = edit(SAMPLE, remove=[1, 2, 3])
     assert "Acceptance" not in task.render()
     assert "```\n\n## Notes" in task.render()
 
 
 def test_new_criterion_rejects_all_line_breaks(subtests):
+    """A new criterion with a line feed or carriage return is refused, so one criterion cannot
+    become several.
+    """
     for separator in "\n\r":
         with (
             subtests.test(separator=repr(separator)),
@@ -388,6 +456,9 @@ def test_new_criterion_rejects_all_line_breaks(subtests):
 
 
 def test_errors():
+    """Criterion edits refuse out-of-range numbers, conflicting actions on one item and multi-line
+    text, saying what is wrong.
+    """
     with pytest.raises(TaskError, match="there are 3"):
         edit(SAMPLE, check=[4])
     with pytest.raises(TaskError, match="both"):
@@ -397,6 +468,9 @@ def test_errors():
 
 
 def test_new_task():
+    """`new_task` writes fields in standard order, quotes risky titles and starts the History, so
+    new tickets are valid and tidy.
+    """
     task = new_task(
         title="no",
         created=date(2026, 10, 23),

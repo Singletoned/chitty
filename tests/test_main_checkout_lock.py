@@ -64,6 +64,9 @@ def hold_lock(cli: CliRepo, request: pytest.FixtureRequest):
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
 def test_main_checkout_write_waits_for_lock(cli: CliRepo, request: pytest.FixtureRequest):
+    """A write in the main checkout waits for the main-checkout lock, so concurrent commands never
+    interleave commits on `main`.
+    """
     release = hold_lock(cli, request)
     previous = git(cli, "log", "-1", "--format=%s")
     process = subprocess.Popen(
@@ -90,6 +93,9 @@ def test_main_checkout_write_waits_for_lock(cli: CliRepo, request: pytest.Fixtur
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
 def test_ticket_worktree_write_does_not_wait(cli: CliRepo, request: pytest.FixtureRequest):
+    """Writes in a ticket worktree skip the main-checkout lock, so workers are not stalled by
+    activity in the main checkout.
+    """
     worktree = cli.root / ".worktrees/task-1"
     worktree.parent.mkdir()
     git(cli, "worktree", "add", "-b", "task-1", str(worktree))
@@ -143,6 +149,9 @@ def lock_state(cli: CliRepo) -> str:
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
 def test_inbox_pull_holds_lock_until_commit(cli: CliRepo):
+    """`inbox.pull` holds the lock from the first add until the commit, so no other write can slip
+    in between.
+    """
     repo = Repo.open(cli.root)
     for title in ("First suggestion", "Second suggestion"):
         inbox.suggest(str(cli.root), title, "Description", False, cli.root)
@@ -179,6 +188,9 @@ def test_inbox_pull_holds_lock_until_commit(cli: CliRepo):
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
 def test_backlog_import_holds_lock_until_commit(cli: CliRepo):
+    """Backlog import holds the lock from removing the sources until the commit, so the import lands
+    as one commit.
+    """
     git(cli, "rm", *[str(path) for path in (cli.root / "chitty/tasks").glob("*.md")])
     git(cli, "commit", "--quiet", "-m", "clear destination")
     source = cli.root / "backlog"
@@ -231,6 +243,9 @@ print('after outer:', state())
 
 
 def test_nested_entry_in_one_process_does_not_deadlock(cli: CliRepo):
+    """Re-entering the lock in one process does not deadlock and releases only at the outer exit, so
+    locked helpers can call each other.
+    """
     subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
     lock = cli.root / ".git/chitty/run/main-checkout.lock"
     result = subprocess.run(
@@ -244,6 +259,9 @@ def test_nested_entry_in_one_process_does_not_deadlock(cli: CliRepo):
 
 
 def test_different_threads_are_serialized(cli: CliRepo):
+    """Two threads in one process still take turns, so re-entry is per thread, not a hole for other
+    threads.
+    """
     from chitty.locks import main_checkout_lock
 
     subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)

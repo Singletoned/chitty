@@ -18,6 +18,9 @@ from tests.support import call
 def test_inbox_lists_named_project_and_refuses_pull_with_project(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """MCP `inbox` reads another project's inbox by name but refuses `pull` with it, since pulled
+    tickets must land in this repository.
+    """
     call("suggest", project="external", title="Waiting", create=True)
     monkeypatch.chdir(cli.tmp)
     assert call("inbox", project="external")[0]["title"] == "Waiting"
@@ -26,6 +29,9 @@ def test_inbox_lists_named_project_and_refuses_pull_with_project(
 
 
 def test_inbox_pull_with_ids(cli: CliRepo):
+    """MCP `inbox` refuses `ids` without `pull` and pulls only the named suggestions, so agents can
+    take one suggestion at a time.
+    """
     cli.run("init")
     first = call("suggest", project=cli.root.name, title="First").split("  ")[0]
     second = call("suggest", project=cli.root.name, title="Second").split("  ")[0]
@@ -36,6 +42,9 @@ def test_inbox_pull_with_ids(cli: CliRepo):
 
 
 def test_suggest_withdraw(cli: CliRepo):
+    """MCP `suggest` with `withdraw` refuses any other field and removes only that suggestion, so a
+    withdrawal cannot also send one.
+    """
     cli.run("init")
     sent = call("suggest", project=cli.root.name, title="Waiting")
     ident, path = sent.split("  ")
@@ -55,6 +64,9 @@ def test_suggest_withdraw(cli: CliRepo):
 
 
 def test_parent_removed_from_tool_schemas(cli: CliRepo, subtests: pytest.Subtests):
+    """The `add`, `edit` and `list` tools take no `parent` field, so agents are not offered a field
+    Chitty no longer supports.
+    """
     tools = asyncio.run(create_server(Path.cwd()).list_tools())
     for tool in tools:
         if tool.name in {"add", "edit", "list"}:
@@ -63,10 +75,14 @@ def test_parent_removed_from_tool_schemas(cli: CliRepo, subtests: pytest.Subtest
 
 
 def test_status_literal_matches_model(cli: CliRepo):
+    """The MCP `Status` type lists exactly the model's statuses, so the tool schema cannot drift
+    from what tickets accept.
+    """
     assert get_args(Status) == STATUSES
 
 
 def test_edit_dropped_with_summary(cli: CliRepo):
+    """MCP `edit` drops a ticket with a summary and writes both to the file, matching the CLI."""
     call("add", title="Task", description="x")
     edited = call("edit", id="1", status="dropped", summary="Superseded")
     assert edited["status"] == "dropped"
@@ -75,6 +91,9 @@ def test_edit_dropped_with_summary(cli: CliRepo):
 
 
 def test_edit_dropped_requires_summary_without_writing(cli: CliRepo):
+    """MCP `edit` refuses to drop a ticket without a summary and leaves the file untouched, so every
+    drop records why.
+    """
     call("add", title="Task", description="x")
     path = cli.root / "chitty/tasks/TASK-1--task.md"
     before = path.read_bytes()
@@ -84,6 +103,7 @@ def test_edit_dropped_requires_summary_without_writing(cli: CliRepo):
 
 
 def test_list_dropped(cli: CliRepo):
+    """MCP `list` shows dropped tickets only when asked for them, with the same JSON as the CLI."""
     call("add", title="Task", description="x")
     call("edit", id="1", status="dropped", summary="Superseded")
     dropped = call("list", status=["dropped"])
@@ -96,6 +116,9 @@ def test_list_dropped(cli: CliRepo):
 
 
 def test_add_dropped_is_rejected_without_creating_file(cli: CliRepo):
+    """MCP `add` refuses status `dropped` without creating a file, since a ticket is dropped later,
+    with a reason.
+    """
     before = set((cli.root / "chitty").rglob("*.md"))
     with pytest.raises(
         ToolError, match="create the ticket, then drop it with chitty edit -s dropped --summary"
@@ -107,6 +130,9 @@ def test_add_dropped_is_rejected_without_creating_file(cli: CliRepo):
 def test_plain_add_in_a_linked_worktree_uses_default_context(
     cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ):
+    """MCP `add` in a linked worktree uses the default context and a provisional ID, so tickets
+    added on branches do not collide.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text() + '\n[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
@@ -135,6 +161,9 @@ def test_plain_add_in_a_linked_worktree_uses_default_context(
 
 
 def test_tools_mirror_the_cli(cli: CliRepo):
+    """The MCP server offers exactly this set of tools, so adding or removing one is a deliberate
+    change matched in the CLI.
+    """
     tools = asyncio.run(create_server(Path.cwd()).list_tools())
     assert sorted(t.name for t in tools) == sorted(
         [
@@ -158,11 +187,15 @@ def test_tools_mirror_the_cli(cli: CliRepo):
 
 
 def test_whoami_matches_the_cli(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """MCP `whoami` reports the same actor as the CLI, so both front ends credit history alike."""
     monkeypatch.setenv("PI_SESSION_ID", "session-123")
     assert call("whoami") == cli.run("whoami").stdout.strip()
 
 
 def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
+    """MCP `inbox` in a repository with no project name fails with a message that says so, so the
+    agent knows what to fix.
+    """
     cli.run("init")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace(f'project = "{cli.root.name}"\n', ""))
@@ -172,6 +205,7 @@ def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
 
 
 def test_check_and_fix_include_problem_severity(cli: CliRepo):
+    """MCP `check` and `fix` return the CLI's JSON, including each problem's severity."""
     call("add", title="Warning", description="static/photos/*.jpg")
 
     assert call("check") == cli.json("check")
@@ -179,12 +213,14 @@ def test_check_and_fix_include_problem_severity(cli: CliRepo):
 
 
 def test_add_difficulty(cli: CliRepo):
+    """MCP `add` writes `difficulty` to the ticket."""
     call("add", title="Difficulty", description="x", difficulty="medium")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     assert "difficulty: medium" in path.read_text()
 
 
 def test_edit_unsets_difficulty(cli: CliRepo):
+    """MCP `edit` with an empty `difficulty` removes the field from the ticket."""
     call("add", title="Difficulty", description="x")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     path.write_text(path.read_text().replace("status: todo", "status: todo\ndifficulty: medium"))
@@ -193,6 +229,9 @@ def test_edit_unsets_difficulty(cli: CliRepo):
 
 
 def test_edit_rejects_invalid_difficulty_without_writing(cli: CliRepo):
+    """MCP `edit` refuses an unknown `difficulty` without writing, so bad values never reach the
+    file.
+    """
     call("add", title="Difficulty", description="x")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     before = path.read_bytes()
@@ -202,6 +241,9 @@ def test_edit_rejects_invalid_difficulty_without_writing(cli: CliRepo):
 
 
 def test_edit_replaces_text_in_description(cli: CliRepo):
+    """`replace_in_description` applies each replacement in turn and logs one history entry, so
+    agents can make small edits safely.
+    """
     call("add", title="Description", description="Keep this phrase; retain that phrase.")
     edited = call(
         "edit",
@@ -213,6 +255,9 @@ def test_edit_replaces_text_in_description(cli: CliRepo):
 
 
 def test_edit_replaces_notes(cli: CliRepo):
+    """`set_notes` replaces all notes and records it in history, so tidying notes keeps an audit
+    trail.
+    """
     call("add", title="Notes", description="x", note=["First", "Second"])
     edited = call("edit", id="1", set_notes="Only this")
     assert edited["notes"] == "Only this"
@@ -220,6 +265,9 @@ def test_edit_replaces_notes(cli: CliRepo):
 
 
 def test_edit_replaces_criterion_in_place_and_unticks_it(cli: CliRepo):
+    """`set_ac` rewrites one criterion in place and unticks it, so a changed criterion must be
+    checked again.
+    """
     call("add", title="Criteria", description="x", ac=["One", "Two", "Three"])
     call("edit", id="1", check=[2])
 
@@ -233,6 +281,9 @@ def test_edit_replaces_criterion_in_place_and_unticks_it(cli: CliRepo):
 
 
 def test_same_json_as_cli(cli: CliRepo):
+    """MCP tools return the same JSON as the CLI for add, edit, show, note, list, path, check, move
+    and archive, so the front ends cannot diverge.
+    """
     added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
     shown = cli.json("show", "1")
     shown.pop("running")
@@ -260,6 +311,7 @@ def test_same_json_as_cli(cli: CliRepo):
 
 
 def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """MCP `archive` with no ID archives every done ticket in every context."""
     call("add", title="Done", description="x")
     call("add", title="Human done", description="x", context="human")
     call("edit", id="1", status="review")
@@ -276,6 +328,9 @@ def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytes
 
 
 def test_adds_backlog_without_a_description(cli: CliRepo):
+    """MCP `add` refuses `done` without a review, but a backlog ticket may skip its description and
+    gets a placeholder.
+    """
     with pytest.raises(ToolError, match="requires -s review first"):
         call("add", title="Done immediately", description="x", status="done")
     task = call("add", title="Explore sync", status="backlog")
@@ -285,6 +340,9 @@ def test_adds_backlog_without_a_description(cli: CliRepo):
 
 
 def test_review_verdict_is_required_and_complete(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """Moving `review` to `done` needs a verdict line for every criterion, and a refused edit writes
+    nothing, so reviews are complete.
+    """
     call("add", title="Review", description="x", ac=["One"])
     call("edit", id="1", status="review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
@@ -297,6 +355,9 @@ def test_review_verdict_is_required_and_complete(cli: CliRepo, monkeypatch: pyte
 
 
 def test_errors_reach_the_client(cli: CliRepo):
+    """Store errors reach MCP clients as `ToolError` with their message, so agents see why a call
+    failed.
+    """
     with pytest.raises(ToolError, match="no task TASK-9"):
         call("show", id="9")
     with pytest.raises(ToolError, match="nothing to change"):
@@ -308,6 +369,10 @@ def test_errors_reach_the_client(cli: CliRepo):
 
 
 def test_cross_branch_write_error_matches_the_cli(cli: CliRepo):
+    """MCP refuses to write a ticket whose newer copy is on another branch and names the branch,
+    like the CLI.
+    """
+
     def git(*args: str) -> None:
         subprocess.run(["git", *args], cwd=cli.root, check=True, capture_output=True)
 
@@ -347,6 +412,9 @@ def test_cross_branch_write_error_matches_the_cli(cli: CliRepo):
 
 
 def test_guide_resource(cli: CliRepo):
+    """The MCP guide resource and server instructions are the repository guide, so MCP agents get
+    the same guidance as the CLI.
+    """
     server = create_server(Path.cwd())
     contents = asyncio.run(server.read_resource("chitty://guide"))
     assert [c.content for c in contents] == [repository_guide(Path.cwd())]  # type: ignore[union-attr]

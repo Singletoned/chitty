@@ -29,6 +29,9 @@ _spec.loader.exec_module(module)
     )
 )
 def test_format(survivors):
+    """The mutation report groups survivors by file and line and fences each diff with more
+    backticks than it contains, so every diff renders intact.
+    """
     report = module.format_report(survivors)
     if not survivors:
         assert report == "No surviving mutants."
@@ -105,6 +108,9 @@ def root(tmp_path: Path) -> Path:
 
 
 def test_survivors(root: Path):
+    """`scripts/mutate.py` runs mutmut in a throwaway worktree, writes one report and removes the
+    worktree, so `make mutate` leaves the checkout clean.
+    """
     result = run_script(root)
     assert result.returncode == 0, result.stderr
     reports = list((root / "tmp/mutate").glob("*.md"))
@@ -121,6 +127,9 @@ def test_survivors(root: Path):
 
 
 def test_unmutated_failure(root: Path):
+    """When the tests fail before mutation, the script fails loudly, writes no report and still
+    removes its worktree.
+    """
     write(
         root,
         "tests/test_mod.py",

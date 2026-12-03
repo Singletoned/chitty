@@ -140,6 +140,9 @@ def next_repo(cli: CliRepo) -> Iterator[NextRepo]:
 
 
 def test_selection_order_and_exclusions(next_repo: NextRepo, subtests: pytest.Subtests):
+    """`next_action` ranks review before work, doing before todo, bugs first, then priority (unset
+    between medium and low), then ID.
+    """
     cases = (
         (
             "review before all work",
@@ -201,6 +204,9 @@ def test_selection_order_and_exclusions(next_repo: NextRepo, subtests: pytest.Su
 
 
 def test_configured_job_order_and_omitted_status(next_repo: NextRepo):
+    """`job_order` reorders statuses and statuses it leaves out are never chosen, so a project
+    controls what runners take.
+    """
     next_repo.add("Review", status="review")
     todo = next_repo.add("Todo")
     config = next_repo.root / "chitty.toml"
@@ -219,6 +225,9 @@ def test_configured_job_order_and_omitted_status(next_repo: NextRepo):
 
 
 def test_numeric_id_ordering_and_unmet_doing_dependency(next_repo: NextRepo):
+    """IDs sort by number, not text, and a `doing` ticket is continued even with unmet dependencies,
+    so started work is not abandoned.
+    """
     for number in range(1, 13):
         next_repo.add(f"Task {number}", status="blocked" if number < 9 else "todo")
     first = next_action(Repo.open(next_repo.root))
@@ -230,6 +239,7 @@ def test_numeric_id_ordering_and_unmet_doing_dependency(next_repo: NextRepo):
 
 
 def test_tie_breaks_across_contexts_by_task_id(next_repo: NextRepo):
+    """Equal tickets in different contexts are ordered by full task ID, so the choice is stable."""
     config = next_repo.root / "chitty.toml"
     config.write_text(config.read_text() + '\n[contexts.alpha]\nprefix = "ALPHA"\n')
     next_repo.add("Task")
@@ -238,6 +248,9 @@ def test_tie_breaks_across_contexts_by_task_id(next_repo: NextRepo):
 
 
 def test_selection_excludes_each_ineligible_ticket(next_repo: NextRepo, subtests: pytest.Subtests):
+    """`next_action` skips backlog, blocked, done, human and waiting tickets, and counts done or
+    archived dependencies as met.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", "review = false\n\n[contexts.tasks]")
@@ -274,6 +287,9 @@ def test_selection_excludes_each_ineligible_ticket(next_repo: NextRepo, subtests
 
 
 def test_unselected_owner_dependency_influences_ranking(next_repo: NextRepo):
+    """A dependency ranks by the tickets it unblocks, even ones owned by another agent, so shared
+    blockers are done first.
+    """
     dependency = next_repo.add("Dependency", priority="low")
     next_repo.add("Agent-owned", owner="agent", priority="high", depends_on=[dependency])
     next_repo.add("Ready", priority="medium")
@@ -281,6 +297,9 @@ def test_unselected_owner_dependency_influences_ranking(next_repo: NextRepo):
 
 
 def test_todo_dependency_must_be_done_on_main(next_repo: NextRepo):
+    """A dependency counts as done only once `done` is on `main`, and stays done after later edits,
+    so work never builds on unlanded work.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
@@ -318,6 +337,9 @@ def test_todo_dependency_must_be_done_on_main(next_repo: NextRepo):
 
 
 def test_dependency_check_parses_only_the_dependency(next_repo: NextRepo):
+    """Checking a dependency parses only that ticket's file on `main`, so dependency checks stay
+    cheap on large boards.
+    """
     done = next_repo.commit_done_tickets_on_main(10)
     repo = Repo.open(next_repo.root)
     dependency_id = TaskId.parse(done[3])
@@ -328,6 +350,9 @@ def test_dependency_check_parses_only_the_dependency(next_repo: NextRepo):
 
 
 def test_malformed_other_ticket_on_main_does_not_break_a_dependency(next_repo: NextRepo):
+    """A malformed ticket on `main` does not stop another dependency counting as done, so one bad
+    file cannot stall the queue.
+    """
     done = next_repo.commit_done_tickets_on_main(2)
     other = next((next_repo.root / "chitty/tasks").glob(f"{done[1]}--*.md"))
     good = other.read_text()
@@ -341,6 +366,9 @@ def test_malformed_other_ticket_on_main_does_not_break_a_dependency(next_repo: N
 
 
 def test_unmerged_archive_does_not_complete_dependency(next_repo: NextRepo):
+    """Archiving a dependency on an unmerged branch does not complete it, so archiving cannot
+    sidestep the landed-on-`main` rule.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
@@ -368,6 +396,9 @@ def test_unmerged_archive_does_not_complete_dependency(next_repo: NextRepo):
 
 
 def test_no_main_keeps_dependency_behavior_and_human_context_works(next_repo: NextRepo):
+    """Without a `main` branch a `done` dependency still counts as met, so repositories without
+    `main` can use dependencies.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
@@ -386,6 +417,9 @@ def test_no_main_keeps_dependency_behavior_and_human_context_works(next_repo: Ne
 
 
 def test_dependencies_human_and_ids(next_repo: NextRepo):
+    """`next_action` picks a ticket whose dependency is done over dangling-dependency and human
+    tickets.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", "review = false\n\n[contexts.tasks]")
@@ -401,6 +435,9 @@ def test_dependencies_human_and_ids(next_repo: NextRepo):
 
 
 def test_cli_and_mcp_return_the_same_action(next_repo: NextRepo):
+    """`chitty next` and the MCP `next` tool return the same action, so the front ends cannot
+    diverge.
+    """
     next_repo.add("Todo")
     cli = next_repo.json("next")
     result = asyncio.run(create_server(Path.cwd()).call_tool("next", {}))
@@ -413,6 +450,9 @@ def test_cli_and_mcp_return_the_same_action(next_repo: NextRepo):
 def test_explicit_ticket_action_validates_status_and_dependencies(
     next_repo: NextRepo, subtests: pytest.Subtests
 ):
+    """`ticket_action` refuses blocked, human, waiting, archived and unknown tickets with a reason,
+    so `--ticket` cannot start work `next` would skip.
+    """
     cases = (
         ("blocked", {"status": "blocked"}, "status is blocked"),
         ("human owner", {"owner": "human"}, "owner is human"),
@@ -442,13 +482,16 @@ def test_explicit_ticket_action_validates_status_and_dependencies(
 
 
 def test_run_help_describes_explicit_ticket(next_repo: NextRepo):
+    """`chitty run --help` documents `--ticket`, so users can find how to run one named ticket."""
     result = next_repo.run("run", "--help")
     assert "--ticket ID" in result.stdout
     assert "or the one named by --ticket" in result.stdout
 
 
 def test_untestable_label_without_owner_is_not_selected(next_repo: NextRepo):
-    """Approving on the plan-loop page once cleared the owner and a runner took the ticket."""
+    """An unowned `untestable` ticket counts as owned by `untestable`, so runners skip it unless
+    asked. Approving once cleared the owner and a runner took the ticket.
+    """
     ticket = next_repo.add("Labelled untestable", labels=["untestable"])
     result = next_repo.run("next", "--mode", "work", exit_code=3)
     assert result.stderr == "no next ticket for --mode work\n1 untestable\n"
@@ -457,6 +500,9 @@ def test_untestable_label_without_owner_is_not_selected(next_repo: NextRepo):
 
 
 def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
+    """An empty `next` explains on stderr what is waiting and on what, so a person can see why
+    runners are idle.
+    """
     first = next_repo.add("First blocker", status="blocked")
     second = next_repo.add("Second blocker", status="planning")
     next_repo.add("Waiting one", depends_on=[first, second])
@@ -475,6 +521,9 @@ def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
 
 
 def test_next_output_and_empty_queue(next_repo: NextRepo):
+    """`next` prints `mode ID` or JSON, and an empty queue exits 3 without an `Error:` prefix, so
+    loops can tell idle from failure.
+    """
     for number in range(1, 12):
         next_repo.add(f"Blocked {number}", status="blocked")
     next_repo.add("Todo")
@@ -494,6 +543,9 @@ def test_next_output_and_empty_queue(next_repo: NextRepo):
 
 
 def test_next_mode_selects_only_its_own_tickets(next_repo: NextRepo):
+    """`--mode` limits `next` to work or review, and a broken reference in the other mode does not
+    block it.
+    """
     next_repo.add("Todo")
     review = next_repo.add("Review", status="review")
     doing = next_repo.add("Doing", status="doing")
@@ -518,6 +570,7 @@ def test_next_mode_selects_only_its_own_tickets(next_repo: NextRepo):
 
 
 def test_next_repeated_modes_include_both_modes(next_repo: NextRepo):
+    """Repeated `--mode` options combine, and the empty-queue message names every mode asked for."""
     todo = next_repo.add("Todo")
     review = next_repo.add("Review", status="review")
     assert (
@@ -531,6 +584,9 @@ def test_next_repeated_modes_include_both_modes(next_repo: NextRepo):
 
 
 def test_owner_filter_reserves_work_and_review(next_repo: NextRepo):
+    """Owned tickets go only to `--owner` with that name, in the CLI and MCP, so reserved work is
+    not taken by others.
+    """
     unowned = next_repo.add("Unowned")
     opus_todo = next_repo.add("Opus todo", owner="opus")
     opus_review = next_repo.add("Opus review", status="review", owner="opus")
@@ -549,6 +605,9 @@ def test_owner_filter_reserves_work_and_review(next_repo: NextRepo):
 
 
 def test_run_owner_refusals_happen_before_preflight(next_repo: NextRepo, subtests: pytest.Subtests):
+    """`chitty run` refuses a human or empty `--owner`, or `--owner` with `--ticket`, before
+    preflight, so the real mistake is reported.
+    """
     for args, message in (
         (("--owner", "human"), "human or empty"),
         (("--owner", ""), "human or empty"),
@@ -560,6 +619,9 @@ def test_run_owner_refusals_happen_before_preflight(next_repo: NextRepo, subtest
 
 
 def test_run_explicit_ticket_accepts_agent_owner_but_not_human(next_repo: NextRepo):
+    """`run --ticket` works a ticket owned by an agent but refuses a human-owned one, so people's
+    tickets stay with people.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -604,6 +666,9 @@ def test_run_explicit_ticket_accepts_agent_owner_but_not_human(next_repo: NextRe
 
 
 def test_run_mode_selects_only_its_own_tickets_and_is_not_forwarded(next_repo: NextRepo):
+    """`run --mode` takes only that mode's tickets and is not passed to the agent, while arguments
+    after `--` are.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -662,6 +727,7 @@ def test_run_mode_selects_only_its_own_tickets_and_is_not_forwarded(next_repo: N
 
 
 def test_run_repeated_modes_selects_available_work(next_repo: NextRepo):
+    """`run` with both modes falls back to work when no review is waiting."""
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -696,6 +762,7 @@ def test_run_repeated_modes_selects_available_work(next_repo: NextRepo):
 
 
 def test_run_loop_forwards_every_mode(next_repo: NextRepo):
+    """`run --loop` passes every `--mode` to each child run, so the loop keeps its filters."""
     repo = Repo.open(next_repo.root)
     with (
         patch("chitty.run.Path.is_file", return_value=True),
@@ -706,6 +773,9 @@ def test_run_loop_forwards_every_mode(next_repo: NextRepo):
 
 
 def test_run_overlaps_one_worker_and_one_reviewer(next_repo: NextRepo):
+    """A worker can start a review run while it works, and each records its own actor, so one worker
+    and one reviewer can overlap.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -794,6 +864,9 @@ def test_run_overlaps_one_worker_and_one_reviewer(next_repo: NextRepo):
 
 
 def test_run_refuses_mode_with_ticket_before_anything_else(next_repo: NextRepo):
+    """`--mode` with `--ticket` fails before any other step, so the user sees the real conflict and
+    no worktree is made.
+    """
     # Outside Git, so any later step would fail with a different error.
     next_repo.add("Todo")
     result = next_repo.run("run", "--mode", "work", "--ticket", "1", exit_code=1)
@@ -802,6 +875,9 @@ def test_run_refuses_mode_with_ticket_before_anything_else(next_repo: NextRepo):
 
 
 def test_run_uses_committed_change_from_ticket_worktree(next_repo: NextRepo):
+    """`chitty run` reuses an existing worktree on the ticket branch and reads the committed status
+    there, so work is not duplicated.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -848,6 +924,9 @@ def test_run_uses_committed_change_from_ticket_worktree(next_repo: NextRepo):
 
 
 def test_run_reports_success_when_agent_merges_and_removes_worktree(next_repo: NextRepo):
+    """`chitty run` reports the new status when the agent landed its branch and removed the worktree
+    itself, so cleanup is not a failure.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -894,6 +973,9 @@ def test_run_reports_success_when_agent_merges_and_removes_worktree(next_repo: N
 
 
 def test_run_reports_status_when_agent_removes_worktree_but_keeps_branch(next_repo: NextRepo):
+    """`chitty run` reads the status from the branch when the agent removed only the worktree, for
+    work and review alike.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -952,6 +1034,9 @@ def test_run_reports_status_when_agent_removes_worktree_but_keeps_branch(next_re
 
 
 def test_run_rejects_lost_ticket_when_worktree_and_branch_are_removed(next_repo: NextRepo):
+    """`chitty run` fails, naming the ticket, when the agent removed both worktree and branch, so
+    lost work is never reported as done.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1006,6 +1091,9 @@ def test_run_rejects_lost_ticket_when_worktree_and_branch_are_removed(next_repo:
 
 
 def test_run_uses_runner_chitty_and_drops_usage_file(next_repo: NextRepo):
+    """Agents get the runner's own `chitty` first on `PATH` and no inherited `CHITTY_USAGE_FILE`, so
+    they use the same Chitty and log nothing to the parent.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -1071,6 +1159,9 @@ def test_run_uses_runner_chitty_and_drops_usage_file(next_repo: NextRepo):
 
 
 def test_run_inherits_stdin(next_repo: NextRepo):
+    """The agent inherits the runner's stdin, so an agent command that reads input interactively
+    still works.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1104,6 +1195,9 @@ def test_run_inherits_stdin(next_repo: NextRepo):
 
 
 def test_run_refreshes_setup_before_starting_pi(next_repo: NextRepo):
+    """`chitty run` upgrades stale setup files and commits them before starting the agent, so agents
+    always see current setup.
+    """
     next_repo.add("Todo")
     config = next_repo.root / "chitty.toml"
     config.write_text(
@@ -1152,6 +1246,9 @@ def test_run_refreshes_setup_before_starting_pi(next_repo: NextRepo):
 
 
 def test_run_stops_before_pi_when_refresh_fails_or_setup_is_dirty(next_repo: NextRepo):
+    """`chitty run` stops before the agent when setup needs a newer Chitty or a setup file has local
+    edits, so edits are never overwritten.
+    """
     next_repo.add("Todo")
     config = next_repo.root / "chitty.toml"
     config.write_text(
@@ -1200,6 +1297,9 @@ def test_run_stops_before_pi_when_refresh_fails_or_setup_is_dirty(next_repo: Nex
 
 
 def test_run_refresh_is_silent_when_current_or_in_a_worktree(next_repo: NextRepo):
+    """Setup refresh does nothing and says nothing when setup is current or the run starts in a
+    linked worktree.
+    """
     next_repo.add("Todo")
     config = next_repo.root / "chitty.toml"
     config.write_text(
@@ -1241,6 +1341,9 @@ def test_run_refresh_is_silent_when_current_or_in_a_worktree(next_repo: NextRepo
 
 
 def test_run_reports_all_missing_preflight_settings_together(next_repo: NextRepo):
+    """`chitty run` lists every missing setting in one message before making a worktree, so a new
+    user fixes the config in one pass.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -1268,6 +1371,9 @@ def test_run_reports_all_missing_preflight_settings_together(next_repo: NextRepo
 
 
 def test_run_refuses_preflight_without_mutating(next_repo: NextRepo, subtests: pytest.Subtests):
+    """Each bad run setting, or being off `main`, stops `chitty run` before any worktree or claim,
+    so bad config never strands a ticket.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1367,6 +1473,9 @@ def test_run_refuses_preflight_without_mutating(next_repo: NextRepo, subtests: p
 
 
 def test_run_preflight_message_names_pyproject_config(next_repo: NextRepo):
+    """Preflight errors name `pyproject.toml` when the config lives there, so users edit the right
+    file.
+    """
     config = next_repo.root / "chitty.toml"
     pyproject = next_repo.root / "pyproject.toml"
     config_text = config.read_text().replace(
@@ -1397,6 +1506,9 @@ def test_run_preflight_message_names_pyproject_config(next_repo: NextRepo):
 
 
 def test_run_setup_failure_does_not_start_pi_or_claim_ticket(next_repo: NextRepo):
+    """A failing `setup` marks the ticket `error` in its worktree and never starts the agent, so
+    agents do not work in a broken environment.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "false"')
@@ -1432,6 +1544,9 @@ def test_run_setup_failure_does_not_start_pi_or_claim_ticket(next_repo: NextRepo
 
 
 def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
+    """When `main` fails the check, `run` leaves a `todo` ticket unclaimed, records why on its
+    branch and saves the log, so agents never start on a broken base.
+    """
     config = next_repo.root / "chitty.toml"
     checker = next_repo.root / "check.py"
     checker.write_text(
@@ -1511,6 +1626,9 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
 
 
 def test_run_check_failure_names_uncommitted_worktree_changes(next_repo: NextRepo):
+    """A check-failure note names uncommitted files in the ticket worktree, so a person can see
+    leftover work that may be the cause.
+    """
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Todo", "todo")
     next_repo.git("worktree", "add", "-b", "task-1", ".worktrees/task-1", "main")
@@ -1533,6 +1651,9 @@ def test_run_check_failure_names_uncommitted_worktree_changes(next_repo: NextRep
 
 
 def test_run_check_failure_records_markdown_like_output(next_repo: NextRepo):
+    """Check output goes only to the log file, never into the ticket, so output that looks like
+    Markdown cannot corrupt it.
+    """
     config = next_repo.root / "chitty.toml"
     checker = next_repo.root / "check.py"
     checker.write_text(
@@ -1574,6 +1695,9 @@ def test_run_check_failure_records_markdown_like_output(next_repo: NextRepo):
 
 
 def test_run_check_failure_on_todo_ticket_with_work_starts_agent(next_repo: NextRepo):
+    """A failing check on a `todo` ticket whose branch has work starts the agent with a note, since
+    the failure may be its own unfinished work.
+    """
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Todo", "todo")
     next_repo.git("switch", "-c", "task-1")
@@ -1598,6 +1722,9 @@ def test_run_check_failure_on_todo_ticket_with_work_starts_agent(next_repo: Next
 
 
 def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run(next_repo: NextRepo):
+    """Commits that only touch the ticket file do not count as work, so a failing check still stops
+    the run instead of starting an agent.
+    """
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Todo", "todo")
     next_repo.run("init")
@@ -1634,6 +1761,9 @@ def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run(nex
 
 
 def test_passing_check_writes_the_log_and_ignores_it_once(next_repo: NextRepo):
+    """A passing check still writes its log and ignores `.chitty/` exactly once, so logs never show
+    as changes and `info/exclude` does not grow.
+    """
     next_repo.check_project("true")
     next_repo.commit_ticket("Doing", "doing")
     next_repo.git("branch", "task-1")
@@ -1663,6 +1793,9 @@ def test_passing_check_writes_the_log_and_ignores_it_once(next_repo: NextRepo):
 
 
 def test_run_logged_keeps_output_ending_in_a_multibyte_character(next_repo: NextRepo):
+    """`run_logged` keeps a final multibyte character in the log, so non-ASCII check output is
+    logged whole.
+    """
     from chitty.commands import run_logged
 
     worktree = next_repo.root / "plain"
@@ -1674,6 +1807,9 @@ def test_run_logged_keeps_output_ending_in_a_multibyte_character(next_repo: Next
 
 
 def test_run_check_failure_on_doing_ticket_starts_agent(next_repo: NextRepo):
+    """A failing check on a `doing` ticket starts the agent with a short note pointing at the log,
+    not the full output.
+    """
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Doing", "doing")
     next_repo.git("branch", "task-1")
@@ -1703,6 +1839,9 @@ def test_run_check_failure_on_doing_ticket_starts_agent(next_repo: NextRepo):
 
 
 def test_run_check_failure_on_error_ticket_starts_repair_agent(next_repo: NextRepo):
+    """With `--errors`, a failing check on an `error` ticket starts a repair agent with the same
+    short note pointing at the log.
+    """
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Broken", "error")
     seen = next_repo.root / "seen"
@@ -1734,6 +1873,9 @@ def test_run_check_failure_on_error_ticket_starts_repair_agent(next_repo: NextRe
 
 
 def test_run_check_command_not_found_on_doing_ticket_errors_without_agent(next_repo: NextRepo):
+    """A check command that is not found marks the ticket `error` without starting the agent, since
+    no agent can fix that.
+    """
     next_repo.check_project("no-such-chitty-check-command")
     next_repo.commit_ticket("Doing", "doing")
     next_repo.git("branch", "task-1")
@@ -1749,6 +1891,9 @@ def test_run_check_command_not_found_on_doing_ticket_errors_without_agent(next_r
 
 
 def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(next_repo: NextRepo):
+    """`chitty run` adds a worktree for an existing ticket branch, and marks a `review` ticket with
+    no branch `error`, as there is nothing to review.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1803,6 +1948,9 @@ def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(nex
 
 
 def test_run_reviews_branch_with_changed_config(next_repo: NextRepo):
+    """Review fails a branch that edits `chitty.toml` before starting the reviewer, since only
+    `chitty init` on the main checkout may.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1849,6 +1997,9 @@ def test_run_reviews_branch_with_changed_config(next_repo: NextRepo):
 
 
 def test_run_reviews_branch_with_deleted_config(next_repo: NextRepo):
+    """Review fails a branch that deletes `chitty.toml` before starting the reviewer, since only
+    `chitty init` may change setup.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1894,6 +2045,9 @@ def test_run_reviews_branch_with_deleted_config(next_repo: NextRepo):
 
 
 def test_run_review_compares_only_tool_chitty_in_pyproject(next_repo: NextRepo):
+    """Review flags only `[tool.chitty]` changes in `pyproject.toml`, so branches may still change
+    other tools' settings.
+    """
     config = next_repo.root / "chitty.toml"
     pyproject = next_repo.root / "pyproject.toml"
     pyproject.write_text(
@@ -1961,6 +2115,9 @@ def test_run_review_compares_only_tool_chitty_in_pyproject(next_repo: NextRepo):
 
 
 def test_run_agent_rejects_unknown_and_invalid_without_claiming(next_repo: NextRepo):
+    """`--agent` with an unknown or invalid named command fails before any worktree or claim, so a
+    typo never strands a ticket.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -2000,6 +2157,9 @@ def test_run_agent_rejects_unknown_and_invalid_without_claiming(next_repo: NextR
 
 
 def test_run_agent_selects_command_and_forwards_arguments(next_repo: NextRepo):
+    """`--agent` picks the named command and forwards arguments after `--` but not `--agent`;
+    without it the default command runs.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -2057,6 +2217,9 @@ def test_run_agent_selects_command_and_forwards_arguments(next_repo: NextRepo):
 
 
 def test_run_cases(next_repo: NextRepo):
+    """`chitty run` handles each agent outcome (no change, repair, failed exit, interrupt, real
+    change, empty queue, missing agent) without moving `main`.
+    """
     # The fake agent reads descriptor 0; keep this test independent of the
     # caller's potentially open stdin while restoring it after the test.
     saved_stdin = os.dup(0)
@@ -2173,6 +2336,9 @@ def test_run_cases(next_repo: NextRepo):
 
 
 def test_run_records_usage_outside_repository_and_appends_runs(next_repo: NextRepo):
+    """Each run appends one usage record with a fixed set of fields outside the repository, so usage
+    is tracked without dirtying it.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2226,6 +2392,9 @@ def test_run_records_usage_outside_repository_and_appends_runs(next_repo: NextRe
 
 
 def test_run_without_usage_file_is_silent_and_logs_no_models(next_repo: NextRepo):
+    """Agents get no `CHITTY_USAGE_FILE` and records have no `models` field, so runs never warn
+    about missing model data.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2274,6 +2443,7 @@ def test_run_without_usage_file_is_silent_and_logs_no_models(next_repo: NextRepo
 
 
 def test_usage_log_write_failure_warns_without_raising(next_repo: NextRepo):
+    """A failed usage-log write warns instead of raising, so logging problems never stop a run."""
     stderr = io.StringIO()
     with (
         patch("chitty.run._append_usage", side_effect=OSError("disk full")),
@@ -2284,6 +2454,9 @@ def test_usage_log_write_failure_warns_without_raising(next_repo: NextRepo):
 
 
 def test_run_write_failure_warns_and_keeps_agent_exit_code(next_repo: NextRepo):
+    """A usage-log failure during a run warns but still reports the agent's result, so the ticket
+    outcome is not lost.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2320,6 +2493,9 @@ def test_run_write_failure_warns_and_keeps_agent_exit_code(next_repo: NextRepo):
 
 
 def test_run_logs_under_project_added_by_setup_refresh(next_repo: NextRepo):
+    """Usage is logged under the project name that setup refresh adds, so the first run in an older
+    repository logs in the right place.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2358,6 +2534,9 @@ def test_run_logs_under_project_added_by_setup_refresh(next_repo: NextRepo):
 
 
 def test_run_forwards_arguments_and_uses_a_fresh_actor_per_invocation(next_repo: NextRepo):
+    """Each run gives its agent and the agent's children one fresh `CHITTY_ACTOR` and no session ID,
+    so history tells runs apart.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -2462,6 +2641,9 @@ def test_run_forwards_arguments_and_uses_a_fresh_actor_per_invocation(next_repo:
 
 
 def test_run_leaves_pending_inbox_suggestions_unpulled(next_repo: NextRepo):
+    """`chitty run` leaves pending inbox suggestions alone, so only a person decides when they
+    become tickets.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -2492,6 +2674,9 @@ def test_run_leaves_pending_inbox_suggestions_unpulled(next_repo: NextRepo):
 
 
 def test_run_runs_setup_before_claim_and_leaves_review_unchanged(next_repo: NextRepo):
+    """`chitty run` runs `setup` once before claiming, as arguments not a shell line, and passes the
+    role guide as the prompt for work and review.
+    """
     setup = next_repo.root / "setup.py"
     setup.write_text(
         "from pathlib import Path\n"
@@ -2594,6 +2779,9 @@ def test_run_runs_setup_before_claim_and_leaves_review_unchanged(next_repo: Next
 
 
 def test_run_from_linked_worktree_refuses_older_main_setup(next_repo: NextRepo):
+    """`chitty run` from a linked worktree refuses when `main` has older setup, so setup is only
+    upgraded from the main checkout.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2640,6 +2828,9 @@ def test_run_from_linked_worktree_refuses_older_main_setup(next_repo: NextRepo):
 
 
 def test_run_from_another_worktree_uses_the_branch_not_main(next_repo: NextRepo):
+    """`chitty run` started in another worktree works the ticket on its own branch, so the newer
+    branch copy is used.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2691,6 +2882,9 @@ def test_run_from_another_worktree_uses_the_branch_not_main(next_repo: NextRepo)
 
 
 def test_run_leaves_an_uncommitted_ticket_in_main_alone(next_repo: NextRepo):
+    """`chitty run` does not overwrite an uncommitted ticket edit in the main checkout, so a
+    person's edit in progress is safe.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -2720,6 +2914,9 @@ def test_run_leaves_an_uncommitted_ticket_in_main_alone(next_repo: NextRepo):
 
 
 def test_error_tickets_need_explicit_repair_and_repair_updates_main_state(next_repo: NextRepo):
+    """`error` tickets are skipped by `next` and `--ticket` and need `--errors`, and a repair moves
+    the ticket on, so broken tickets do not loop.
+    """
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
