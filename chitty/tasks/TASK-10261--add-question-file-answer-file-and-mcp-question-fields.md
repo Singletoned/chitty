@@ -1,6 +1,6 @@
 ---
 title: Add `--question-file`, `--answer-file` and MCP question fields
-status: todo
+status: done
 labels:
   - epic:TASK-621
 depends_on:
@@ -29,8 +29,32 @@ Out of scope: anything in `with_questions` or `Edit` (TASK-630).
 
 ## Acceptance Criteria
 
-- [ ] The CLI file and MCP tests named in the Description pass, and each fails before the change; record the failures in a note
-- [ ] `make check` passes
+- [x] The CLI file and MCP tests named in the Description pass, and each fails before the change; record the failures in a note
+- [x] `make check` passes
+
+## Plan
+
+Add focused CLI and MCP tests and verify they fail first. Extend file option handling and stdin validation, expose question and answer fields through MCP, then format, run checks and tests, and hand off for review.
+
+## Notes
+
+### 2026-12-03T14:11:46Z sunny-dusky-kestrel
+
+Decided: MCP test location -> module-level test_edit_adds_and_answers_question, because tests/test_mcp.py has no TestMcp class and uses module-level tests.
+
+### 2026-12-03T14:12:09Z sunny-dusky-kestrel
+
+Before implementation, both focused tests failed: the CLI rejected --question-file as unknown; MCP ignored question and returned nothing to change.
+
+### 2026-12-03T14:20:40Z nimble-umber-gannet
+
+Reviewed: implementation and complete diff checked.
+1: pass - Focused CLI and MCP tests and ordering test pass (3 passed). Applied the test diff to a temporary merge-base worktree and ran the same pytest tests: both CLI tests failed with unknown --question-file; MCP failed with "nothing to change". Worktree removed.
+2: pass - make check: ruff and pyright passed.
+
+## Summary
+
+Added repeatable question and answer file options, stdin conflict checks, and MCP question and answer fields. Focused tests failed before implementation and pass now; make check and make test pass.
 
 ## History
 
@@ -41,3 +65,11 @@ Out of scope: anything in `with_questions` or `Edit` (TASK-630).
 - 2026-12-02T22:56:44Z plan-loop: renumbered from TASK-CJSBFN
 - 2026-12-03T09:49:47Z human: changed owner
 - 2026-12-03T09:49:47Z human to-approve → todo
+- 2026-12-03T14:09:09Z sunny-dusky-kestrel todo → doing
+- 2026-12-03T14:11:29Z sunny-dusky-kestrel: wrote the plan
+- 2026-12-03T14:11:46Z sunny-dusky-kestrel: changed notes
+- 2026-12-03T14:12:09Z sunny-dusky-kestrel: changed notes
+- 2026-12-03T14:14:59Z sunny-dusky-kestrel: changed summary; ticked acceptance criteria
+- 2026-12-03T14:16:55Z sunny-dusky-kestrel doing → review
+- 2026-12-03T14:20:40Z nimble-umber-gannet: changed notes
+- 2026-12-03T14:20:40Z nimble-umber-gannet review → done
