@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime
+from itertools import product
 
 from hypothesis import example, given
 from hypothesis import strategies as st
@@ -35,50 +36,45 @@ def tasks(draw, statuses=STATUSES):
     return make_task(status, criteria, owner, notes)
 
 
-@given(
-    st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"review", "done"})),
-    st.booleans(),
-    st.booleans(),
-    st.booleans(),
-    st.booleans(),
-)
-def test_direct_done_refusal_matrix(previous_status, human, has_note, has_summary, untestable):
-    """Skipping review to `done` is allowed only for the narrow human cases, and each refusal names
-    the option that would allow it.
-    """
+def test_direct_done_refusal_matrix():
+    """Check all direct-done decisions, including every combination of the four flags."""
     from chitty.store import direct_done_refusal
 
-    refusal = direct_done_refusal(
-        previous_status,
-        human=human,
-        has_note=has_note,
-        has_summary=has_summary,
-        untestable=untestable,
-    )
-    if human and (
-        (previous_status == "error" and has_note)
-        or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
-        or (untestable and previous_status in {"todo", "doing"} and has_summary)
-    ):
-        assert refusal is None
-    elif human and previous_status == "error":
-        assert refusal is not None
-        assert "--note" in refusal
-        assert previous_status in refusal
-    elif human and (
-        previous_status in {"backlog", "to-plan", "planning"}
-        or (untestable and previous_status in {"todo", "doing"})
-    ):
-        assert refusal is not None
-        assert "--summary" in refusal
-        assert previous_status in refusal
-    elif not human and untestable and previous_status in {"todo", "doing"}:
-        assert refusal is not None
-        assert "--human" in refusal
-        assert "--summary" in refusal
-        assert refusal != "setting status done requires -s review first"
-    else:
-        assert refusal == "setting status done requires -s review first"
+    for previous_status in MODEL_STATUSES:
+        if previous_status in {"review", "done"}:
+            continue
+        for human, has_note, has_summary, untestable in product((False, True), repeat=4):
+            refusal = direct_done_refusal(
+                previous_status,
+                human=human,
+                has_note=has_note,
+                has_summary=has_summary,
+                untestable=untestable,
+            )
+            if human and (
+                (previous_status == "error" and has_note)
+                or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
+                or (untestable and previous_status in {"todo", "doing"} and has_summary)
+            ):
+                assert refusal is None
+            elif human and previous_status == "error":
+                assert refusal is not None
+                assert "--note" in refusal
+                assert previous_status in refusal
+            elif human and (
+                previous_status in {"backlog", "to-plan", "planning"}
+                or (untestable and previous_status in {"todo", "doing"})
+            ):
+                assert refusal is not None
+                assert "--summary" in refusal
+                assert previous_status in refusal
+            elif not human and untestable and previous_status in {"todo", "doing"}:
+                assert refusal is not None
+                assert "--human" in refusal
+                assert "--summary" in refusal
+                assert refusal != "setting status done requires -s review first"
+            else:
+                assert refusal == "setting status done requires -s review first"
 
 
 @given(
