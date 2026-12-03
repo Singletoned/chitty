@@ -1,9 +1,8 @@
 ---
 title: Test that protected, config and conflict landing failures end in `error`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10154
-owner: plan-loop
 depends_on:
   - TASK-609
 created: 2026-11-23
@@ -43,3 +42,5 @@ Out of scope: changing any landing behaviour, including whether conflicts should
 - 2026-12-03T07:46:17Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T07:46:17Z plan-loop cold-read → planning
 - 2026-12-03T07:46:22Z plan-loop planning → to-approve
+- 2026-12-03T10:51:14Z human: changed owner
+- 2026-12-03T10:51:14Z human to-approve → todo
