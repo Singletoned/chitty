@@ -84,7 +84,7 @@ Strict: unknown keys are an error.
   position in the CLI, never in the text. The tool writes `- [x]`.
 - `Questions` is a flat task list. Items may continue on immediately following
   indented lines; blank lines separate items but cannot precede continuations.
-  Answers are not yet supported.
+  An indented paragraph after a blank line is the answer.
 - Everything else is free Markdown.
 
 ## History
@@ -140,5 +140,6 @@ A patch over the original text, never parse-then-dump:
   duplicate or a note containing a reference heading is refused. `--note-file F`
   reads from a UTF-8 file. Long-text file options on `add`, `edit` and `suggest`
   accept `-` for stdin, one per command.
-- Criterion numbers in one `edit` refer to the list before it. `show` prints
-  them.
+- Criterion and question numbers in one `edit` refer to the list before it.
+  `show` prints them. `--question` appends a question and `--answer N TEXT`
+  ticks and answers an existing question; both are repeatable.

@@ -664,6 +664,46 @@ class Task:
         sections[index] = _Section(ACCEPTANCE_CRITERIA, (*before, *body, *new_lines, *after))
         return self._rebuild(sections=sections)
 
+    def with_questions(
+        self, add: Sequence[str], answers: Sequence[tuple[int, str]]
+    ) -> "Task":
+        """Append questions and answer items numbered in the original list."""
+        count = len(self.questions)
+        for index, _ in answers:
+            if not 1 <= index <= count:
+                raise TaskError(f"--answer {index}: there are {count} questions")
+        seen: set[int] = set()
+        for index, _ in answers:
+            if index in seen:
+                raise TaskError(f"question {index} is given more than once to --answer")
+            seen.add(index)
+        for index, _ in answers:
+            question = self.questions[index - 1]
+            if question.checked or question.answer is not None:
+                raise TaskError(f"question {index} is already answered")
+        def clean(text: str, kind: str) -> str:
+            text = text.strip()
+            if not text:
+                raise TaskError(f"{kind} must not be empty")
+            if "\n" in text or "\r" in text:
+                raise TaskError(f"{kind} must be a single line")
+            return text
+
+        cleaned_answers = {index: clean(text, "answer") for index, text in answers}
+        additions = [clean(text, "question") for text in add]
+        if not answers and not add:
+            return self
+        items: list[str] = []
+        for index, question in enumerate(self.questions, 1):
+            answer = cleaned_answers.get(index, question.answer)
+            marker = "x" if question.checked or index in cleaned_answers else " "
+            item = f"- [{marker}] {question.text}"
+            if answer is not None:
+                item += f"\n\n  {answer}"
+            items.append(item)
+        items.extend(f"- [ ] {text}" for text in additions)
+        return self.with_section(QUESTIONS, "\n\n".join(items))
+
     # -- helpers ---------------------------------------------------------
 
     def _section_index(self, name: SectionName) -> int | None:

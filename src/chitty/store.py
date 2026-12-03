@@ -290,6 +290,8 @@ class Edit:
     set_criteria: Sequence[tuple[int, str]] = ()
     check: Sequence[int] = ()
     uncheck: Sequence[int] = ()
+    add_questions: Sequence[str] = ()
+    answers: Sequence[tuple[int, str]] = ()
     plan: str | None = None  # "" removes
     note: str | None = None
     notes: Sequence[str] = ()
@@ -348,6 +350,10 @@ class Edit:
             set_criteria=[(i, escape_literal_asterisks(text)) for i, text in self.set_criteria],
             check=self.check,
             uncheck=self.uncheck,
+        )
+        task = task.with_questions(
+            add=[escape_literal_asterisks(text) for text in self.add_questions],
+            answers=[(i, escape_literal_asterisks(text)) for i, text in self.answers],
         )
         if self.plan is not None:
             task = task.with_section(PLAN, escape_literal_asterisks(self.plan))
@@ -3218,6 +3224,8 @@ def _history_action(edit: Edit) -> str | None:
         changes.append("description")
     if edit.add_criteria or edit.rm_criteria or edit.set_criteria or edit.uncheck:
         changes.append("acceptance criteria")
+    if edit.add_questions or edit.answers:
+        changes.append("questions")
     for reference in edit.rm_notes:
         actions.append(f"removed note {reference}")
     if edit.set_notes is not None:

@@ -974,6 +974,8 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 )
 @click.option("--check", type=int, multiple=True, help="Tick criterion N (repeatable).")
 @click.option("--uncheck", type=int, multiple=True, help="Untick criterion N (repeatable).")
+@click.option("--question", multiple=True, help="Append a question (repeatable).")
+@click.option("--answer", type=(int, str), multiple=True, metavar="N TEXT", help="Answer question N (repeatable).")
 @click.option("--plan", help="Replace the Plan section; '' removes it.")
 @click.option(
     "--plan-file",
@@ -1032,6 +1034,8 @@ def edit(
     set_ac: tuple[tuple[int, str], ...],
     check: tuple[int, ...],
     uncheck: tuple[int, ...],
+    question: tuple[str, ...],
+    answer: tuple[tuple[int, str], ...],
     plan: str | None,
     plan_file: TextIO | None,
     notes: tuple[str, ...],
@@ -1045,7 +1049,7 @@ def edit(
     human_edit: bool,
     as_json: bool,
 ) -> None:
-    """Change a task. Criterion numbers refer to the list before this edit."""
+    """Change a task. Criterion and question numbers refer to the list before this edit."""
     description, description_file = _stdin_text(description, description_file, "description")
     plan, plan_file = _stdin_text(plan, plan_file, "plan")
     set_notes, set_notes_file = _stdin_text(set_notes, set_notes_file, "set-notes")
@@ -1083,6 +1087,8 @@ def edit(
         set_criteria=set_ac,
         check=check,
         uncheck=uncheck,
+        add_questions=question,
+        answers=answer,
         plan=_text(plan, plan_file, "plan"),
         notes=(*notes, note_file.read()) if note_file is not None else notes,
         rm_notes=rm_note,
