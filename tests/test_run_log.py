@@ -277,8 +277,10 @@ def test_continuation(logs: RunLogRepo):
     result = logs.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → review\n"
     assert logs.one_log(result).splitlines() == [
+        f"chitty run session 1: agent {Path(sys.executable).resolve()}, model agent default",
         "first-out",
         "first-err",
+        f"chitty run session 2: agent {Path(sys.executable).resolve()}, model agent default",
         "second-out",
         "second-err",
     ]

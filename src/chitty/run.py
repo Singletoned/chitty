@@ -799,6 +799,8 @@ def _run_ticket_with_log(
             _agent_path(agent_environment, bin_dir)
         head = run_git(worktree, "rev-parse", "HEAD").strip()
         try:
+            session = (*agent_command, *arguments, *_model_arguments(main_repo, action.mode, agent_command, arguments))
+            context["model"] = session_model(session) or "agent default"
             new_status = _agent_sessions(
                 main_repo,
                 action,
@@ -976,6 +978,7 @@ def _agent_sessions(
             continuing,
             action.mode,
             log,
+            continuations + 1,
         )
         # Pi commonly commits from this worktree. Reopen so history is re-read.
         new_status = _status_after_agent(main_repo.root, worktree, action)
@@ -995,7 +998,8 @@ def _agent_sessions(
                 continuation=True, reason=True,
             )
             completed, seconds = _run_session(
-                main_repo, action, command, arguments, worktree, environment, True, action.mode, log
+                main_repo, action, command, arguments, worktree, environment, True, action.mode, log,
+                continuations + 2,
             )
             new_status = _status_after_agent(main_repo.root, worktree, action)
             if status_outcome(old_status, new_status) != "unchanged":
@@ -1030,11 +1034,15 @@ def _run_session(
     continuing: bool,
     mode: str,
     log: BinaryIO,
+    session_number: int,
 ) -> tuple[subprocess.CompletedProcess[bytes], int]:
     """Run one agent session; raise unless it exits 0 within `agent_timeout`."""
     session = [*command, *arguments, *_model_arguments(repo, mode, command, arguments)]
     if continuing:
         session.append(CONTINUE_ARGUMENT)
+    model = session_model(session) or "agent default"
+    log.write(f"chitty run session {session_number}: agent {session[0]}, model {model}\n".encode())
+    log.flush()
     try:
         started = time.monotonic()
         completed = _run_agent(
@@ -1165,6 +1173,20 @@ def _preflight(repo: Repo, agent: str | None) -> None:
         raise ChittyError(f"`chitty run` configuration is incomplete in {config_file}:\n{details}")
     if git.current_branch(repo.root) != repo.config.main_branch:
         raise ChittyError(f"the main checkout must be on branch {repo.config.main_branch}")
+
+
+def session_model(session: Sequence[str]) -> str | None:
+    """Return the last selected model in an agent command."""
+    model = None
+    words = iter(session)
+    for word in words:
+        if word == "--model":
+            selected = next(words, None)
+            if selected is not None:
+                model = selected
+        elif word.startswith("--model=") and word[len("--model="):]:
+            model = word[len("--model="):]
+    return model
 
 
 def _model_arguments(
@@ -1311,7 +1333,7 @@ def _prepare_review(
         try:
             command = _agent_command(work_repo, action, agent, worktree=worktree, mode="rebase")
             _run_session(
-                work_repo, action, command, (), worktree, environment, False, "rebase", log
+                work_repo, action, command, (), worktree, environment, False, "rebase", log, 1
             )
             if git.rebase_in_progress(worktree):
                 raise ChittyError("rebase still in progress")
@@ -1692,10 +1714,12 @@ def _setup(command: str, worktree: Path, timeout: int) -> None:
         raise ChittyError(f"setup exited with status {returncode}; output in `.chitty/check.log`")
 
 
-def _runner_error_note(phase: str, error: str, worktree: Path, log_path: Path) -> str:
+def _runner_error_note(phase: str, error: str, worktree: Path, log_path: Path, model: str | None) -> str:
     """Put the first error line in the heading and any remaining output in a fence."""
     lines = error.splitlines() or [""]
     note = f"Runner error ({phase}): {lines[0]}\n\nWorktree: `{worktree}`\n\nLog: `{log_path}`"
+    if model is not None:
+        note += f"\n\nModel: {model}"
     if any(line.strip() for line in lines[1:]):
         note += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
     return note + "\n\n" + ERROR_RETRY
@@ -1713,7 +1737,7 @@ def _record_ticket_error(
             f"original error: {error}"
         )
     old_status = branch_repo.find(action.id).task.frontmatter.status
-    note = _runner_error_note(phase, str(error), worktree, log_path)
+    note = _runner_error_note(phase, str(error), worktree, log_path, context.get("model") if phase == "agent" else None)
     try:
         change = branch_repo.edit(
             action.id,

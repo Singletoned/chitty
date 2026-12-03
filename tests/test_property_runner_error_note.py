@@ -13,7 +13,7 @@ def test_extra_output_has_blank_line_before_fence(log_path: Path):
     renders the output as a code block.
     """
     assert (
-        _runner_error_note("check", "first\nsecond", Path("/w"), log_path)
+        _runner_error_note("check", "first\nsecond", Path("/w"), log_path, None)
         == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
         "Error output:\n\n```text\nsecond\n```\n\n"
         "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
@@ -44,4 +44,7 @@ def test_note(phase: str, parts: list[str], log_path: Path):
     expected = head
     if any(line.strip() for line in lines[1:]):
         expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-    assert _runner_error_note(phase, error, worktree, log_path) == expected + "\n\n" + ERROR_RETRY
+    assert (
+        _runner_error_note(phase, error, worktree, log_path, None)
+        == expected + "\n\n" + ERROR_RETRY
+    )
