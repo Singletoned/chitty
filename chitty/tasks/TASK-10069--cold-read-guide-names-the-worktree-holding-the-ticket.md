@@ -1,9 +1,8 @@
 ---
 title: Cold-read guide names the worktree holding the ticket
-status: to-approve
+status: todo
 labels:
   - epic:TASK-376
-owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -41,3 +40,5 @@ Out of scope: running the guide from a plan worktree that does not hold the tick
 - 2026-12-03T09:10:34Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T09:10:34Z plan-loop cold-read → to-approve
 - 2026-12-03T09:10:40Z plan-loop: changed description
+- 2026-12-03T12:31:28Z human: changed owner
+- 2026-12-03T12:31:28Z human to-approve → todo
