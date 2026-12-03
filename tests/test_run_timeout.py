@@ -38,13 +38,9 @@ def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
     bindir.mkdir()
     pid_file = cli.tmp / "agent-pids"
     fake = bindir / "fake-agent"
+    # A shell script: Python can take longer than the timeout to start on a busy machine.
     fake.write_text(
-        "#!" + sys.executable + "\n"
-        "import os, subprocess, sys, time\n"
-        "print('TIMEOUT_MARKER', flush=True)\n"
-        "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-        f"open({str(pid_file)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
-        "time.sleep(60)\n"
+        f"#!/bin/sh\necho TIMEOUT_MARKER\nsleep 60 &\necho $$ $! > '{pid_file}'\nwait\n"
     )
     fake.chmod(0o755)
     env = os.environ.copy()
