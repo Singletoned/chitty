@@ -1,9 +1,8 @@
 ---
 title: Dismiss an inbox suggestion with a reason, without pulling it
-status: to-approve
+status: todo
 labels:
   - epic:TASK-635
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -55,3 +54,5 @@ Out of scope: dismissing observations, listing or restoring dismissed suggestion
 - 2026-12-03T20:22:06Z plan-loop planning → cold-read
 - 2026-12-03T20:22:08Z plan-loop cold-read → planning
 - 2026-12-03T20:22:11Z plan-loop planning → to-approve
+- 2026-12-03T22:47:34Z human: changed owner
+- 2026-12-03T22:47:34Z human to-approve → todo
