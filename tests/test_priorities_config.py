@@ -31,6 +31,7 @@ def custom_root(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_default_priority_order(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    """By default, `list` orders tickets high, medium, unset, then low."""
     monkeypatch.chdir(repo.root)
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     runner = CliRunner()
@@ -51,6 +52,9 @@ def test_default_priority_order(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
 
 
 def test_write_configured_priorities(custom_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`add` and `edit` accept only configured priorities and list the choices; an empty value
+    clears the priority on `edit` only.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     message = "priority 'high' is not configured; choose from now, soon, later"
     result = CliRunner().invoke(cli, ["add", "T", "-d", "x", "-p", "high"])
@@ -77,6 +81,7 @@ def test_write_configured_priorities(custom_root: Path, monkeypatch: pytest.Monk
 
 
 def test_check_unconfigured_priority(custom_root: Path) -> None:
+    """`chitty check` reports a ticket whose priority is not configured, naming its file."""
     tasks = custom_root / "chitty" / "tasks"
     tasks.mkdir(parents=True)
     path = tasks / "TASK-1--ticket.md"
@@ -90,6 +95,7 @@ def test_check_unconfigured_priority(custom_root: Path) -> None:
 
 
 def test_mcp_configured_priorities(custom_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """MCP `add` accepts configured priorities and refuses others with the CLI's message."""
     from mcp.server.mcpserver.exceptions import ToolError
 
     from tests.test_mcp import call
@@ -104,11 +110,17 @@ def test_mcp_configured_priorities(custom_root: Path, monkeypatch: pytest.Monkey
 
 
 def test_empty_priority_is_rejected() -> None:
+    """An empty `priority:` in a ticket file is a parse error, since a missing key already means no
+    priority.
+    """
     with pytest.raises(TaskError, match="priority must not be empty; remove the key instead"):
         parse('---\ntitle: Empty\nstatus: todo\npriority: ""\ncreated: 2026-01-01\n---\n')
 
 
 def test_custom_priorities_list_and_next(custom_root: Path) -> None:
+    """Custom priorities set the order in `list` and `next`, show no default glyphs, and rank
+    unknown values last.
+    """
     tasks = custom_root / "chitty" / "tasks"
     tasks.mkdir(parents=True)
     for number, priority in enumerate(("later", None, "soon", "now", "high"), 1):
@@ -145,6 +157,9 @@ def test_custom_priorities_list_and_next(custom_root: Path) -> None:
     values=st.lists(st.sampled_from(("high", "medium", "low", None)), min_size=1, max_size=8),
 )
 def test_ordering(priorities, status, values) -> None:
+    """`ordered` and `choose` rank tickets by the configured priority list, in whatever order it is
+    given.
+    """
     tasks = []
     facts = []
     for number, value in enumerate(values, 1):
@@ -179,6 +194,9 @@ def test_ordering(priorities, status, values) -> None:
     position=st.integers(min_value=0, max_value=8),
 )
 def test_rank(names, name, position) -> None:
+    """`priority_rank` gives a name's position in the list, and unknown names rank after every
+    listed one.
+    """
     priorities = list(names)
     priorities.insert(position, "")
     value = "" if name is None else name
@@ -205,26 +223,35 @@ def assert_refused(priorities: list[str], message: str) -> None:
 
 
 def test_default() -> None:
+    """The default priorities are high, medium, unset and low, with their glyphs."""
     assert config().priorities == ["⏫high", "➖medium", "", "⏬low"]
 
 
 def test_missing_empty() -> None:
+    """A priority list without `""` is refused, since tickets with no priority need a place in the
+    order.
+    """
     assert_refused(
         ["high"], 'priorities must contain "" exactly once, to place tickets with no priority'
     )
 
 
 def test_repeated_empty() -> None:
+    """A priority list with `""` twice is refused, so tickets with no priority have exactly one
+    rank.
+    """
     assert_refused(
         ["", ""], 'priorities must contain "" exactly once, to place tickets with no priority'
     )
 
 
 def test_duplicate_name() -> None:
+    """A priority list naming one priority twice is refused, so each priority has one rank."""
     assert_refused(["a", "a", ""], "priorities lists 'a' twice")
 
 
 def test_surrounding_whitespace() -> None:
+    """A priority name with surrounding spaces is refused, so names match what people type."""
     assert_refused(
         [" a", ""],
         "priority ' a' must be one word or phrase on one line, without surrounding spaces",
@@ -238,6 +265,9 @@ def test_surrounding_whitespace() -> None:
     data=st.data(),
 )
 def test_line_break(name: str, boundary: str, data: st.DataObject) -> None:
+    """A priority name containing any Unicode line break is refused, so it fits on one line of a
+    ticket.
+    """
     position = data.draw(st.integers(min_value=0, max_value=len(name)))
     name = name[:position] + boundary + name[position:]
     assert_refused(

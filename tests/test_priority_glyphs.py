@@ -15,6 +15,9 @@ from tests.support import CONFIG
 
 
 def test_examples(subtests) -> None:
+    """`split_priority` separates a leading emoji glyph, including modifiers and joined sequences,
+    from the name, and keeps plain punctuation in the name.
+    """
     for entry, expected in [
         ("⏫high", ("⏫", "high")),
         ("high", ("", "high")),
@@ -35,12 +38,17 @@ def test_examples(subtests) -> None:
     st.booleans(),
 )
 def test_round_trip(glyphs: list[str], name: str, space: bool) -> None:
+    """`split_priority` recovers any glyph and name joined with or without one space."""
     glyph = "".join(glyphs)
     separator = " " if glyph and space else ""
     assert split_priority(glyph + separator + name) == (glyph, name)
 
 
 def test_validation_and_properties(subtests) -> None:
+    """Priority config refuses glyph-only, badly spaced or duplicate names, and exposes names and
+    glyphs separately.
+    """
+
     def config(priorities: list[str]) -> RepoConfig:
         return RepoConfig(
             format=1,
@@ -68,6 +76,9 @@ def test_validation_and_properties(subtests) -> None:
 
 
 def test_list_shows_configured_glyphs(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`chitty list` shows each ticket's configured glyph, and none for unglyphed or unknown
+    priorities.
+    """
     (repo.root / "chitty.toml").write_text(
         CONFIG.replace(
             "[contexts.tasks]",
@@ -104,6 +115,9 @@ def test_list_shows_configured_glyphs(repo: RepoDirs, monkeypatch: pytest.Monkey
 
 
 def test_add_and_list(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Priorities configured with glyphs are set and listed by their bare names, and `check` accepts
+    them.
+    """
     (repo.root / "chitty.toml").write_text(
         CONFIG.replace(
             "[contexts.tasks]", 'priorities = ["🔥now", "", "later"]\n\n[contexts.tasks]', 1

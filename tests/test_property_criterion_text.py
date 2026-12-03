@@ -21,6 +21,7 @@ def criterion_cases(draw):
 
 @given(criterion_cases())
 def test_text_and_checked(case):
+    """Replacing a criterion's text stores the stripped text and keeps its checkbox state."""
     task, index, text = case
     result = parse(task.with_criterion_text(index, text).render())
     assert result.criteria[index - 1].text == text.strip()
@@ -29,6 +30,7 @@ def test_text_and_checked(case):
 
 @given(criterion_cases())
 def test_marker(case):
+    """Replacing a criterion's text keeps its list marker bytes."""
     task, index, text = case
     result = task.with_criterion_text(index, text)
     assert criterion_bytes(result, index - 1)[3] == criterion_bytes(task, index - 1)[3]
@@ -36,6 +38,9 @@ def test_marker(case):
 
 @given(criterion_cases())
 def test_other_items_and_sections(case):
+    """Replacing one criterion's text leaves every other criterion and section byte-for-byte
+    unchanged, so rewriting a reference touches nothing else.
+    """
     task, index, text = case
     result = task.with_criterion_text(index, text)
     for i in range(len(task.criteria)):
@@ -48,18 +53,23 @@ def test_other_items_and_sections(case):
 
 @given(criterion_cases())
 def test_count(case):
+    """Replacing a criterion's text never adds or removes criteria."""
     task, index, text = case
     assert len(task.with_criterion_text(index, text).criteria) == len(task.criteria)
 
 
 @given(criterion_cases())
 def test_idempotent(case):
+    """Replacing a criterion with the same text twice gives the same file as doing it once."""
     task, index, text = case
     once = task.with_criterion_text(index, text)
     assert once.with_criterion_text(index, text).render() == once.render()
 
 
 def test_invalid_arguments(subtests):
+    """Out-of-range indexes, empty text and multi-line text are refused rather than corrupting the
+    criteria list.
+    """
     task = parse(
         "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
         "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [x] Example\n"

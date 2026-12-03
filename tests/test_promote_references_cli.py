@@ -23,6 +23,9 @@ def promote_references_cli_setup(cli: CliRepo):
 
 @pytest.mark.usefixtures("promote_references_cli_setup")
 def test_promotion_omits_foreign_project_references(cli: CliRepo):
+    """Promotion to `todo` lists referenced tickets but skips IDs qualified with another project's
+    name.
+    """
     register_project("other", cli.root)
     cli.run("edit", "TASK-1", "-d", "See other `TASK-9` and TASK-2.", "--set-ac", "1", "Done.")
     output = cli.run("edit", "TASK-1", "-s", "todo").stdout.splitlines()
@@ -32,6 +35,9 @@ def test_promotion_omits_foreign_project_references(cli: CliRepo):
 
 @pytest.mark.usefixtures("promote_references_cli_setup")
 def test_promotion_lists_referenced_tasks_once_after_result(cli: CliRepo):
+    """Promotion to `todo` prints the result, then each referenced ticket once with its status or
+    `no such task`, so the planner can check its links.
+    """
     output = cli.run("edit", "TASK-1", "-s", "todo").stdout.splitlines()
     assert len(output) == 3
     assert output[0].startswith("updated TASK-1 ")
@@ -40,6 +46,9 @@ def test_promotion_lists_referenced_tasks_once_after_result(cli: CliRepo):
 
 @pytest.mark.usefixtures("promote_references_cli_setup")
 def test_references_are_silent_except_for_first_textual_promotion(cli: CliRepo):
+    """References print only on a move to `todo` in text output, not on later edits, other statuses
+    or `--json`.
+    """
     cli.run("edit", "TASK-1", "-s", "todo")
     assert cli.run("edit", "TASK-1", "-s", "todo").stdout == "unchanged TASK-1\n"
     output = cli.run("edit", "TASK-1", "--title", "Renamed").stdout
@@ -60,6 +69,7 @@ def test_references_are_silent_except_for_first_textual_promotion(cli: CliRepo):
 
 @pytest.mark.usefixtures("promote_references_cli_setup")
 def test_duplicate_reference_is_reported_without_failing_promotion(cli: CliRepo):
+    """An unreadable referenced ticket is reported, but the promotion still succeeds."""
     original = cli.root / "chitty/tasks/TASK-2--second-task.md"
     (cli.root / "chitty/tasks/TASK-2--duplicate.md").write_text(original.read_text())
     result = cli.run("edit", "TASK-1", "-s", "todo")

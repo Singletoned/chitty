@@ -15,6 +15,9 @@ def shape(text: str) -> str:
 
 @given(st.text(alphabet=ALPHABET))
 def test_shape_and_idempotence(text: str) -> None:
+    """Escaping keeps the rendered text, showing would-be emphasis as literal asterisks, and
+    escaping twice changes nothing.
+    """
     escaped = escape_literal_asterisks(text)
     assert shape(escaped) == shape(text)
     assert escape_literal_asterisks(escaped) == escaped
@@ -22,10 +25,14 @@ def test_shape_and_idempotence(text: str) -> None:
 
 @given(st.text(alphabet=ALPHABET.replace("_", "")))
 def test_no_emphasis_without_underscores(text: str) -> None:
+    """After escaping, asterisks never render as emphasis, so globs and literal stars survive."""
     assert "<em>" not in PARSER.render(escape_literal_asterisks(text))
 
 
 def test_examples(subtests) -> None:
+    """Literal asterisks are escaped, while bold, code spans, autolinks and existing escapes are
+    left alone.
+    """
     examples = {
         "files/*.jpg and c/*.png": r"files/\*.jpg and c/\*.png",
         "x `a*b` <http://x/*>": "x `a*b` <http://x/*>",
@@ -39,6 +46,7 @@ def test_examples(subtests) -> None:
 
 
 def test_prettier(subtests) -> None:
+    """Prettier leaves escaped text unchanged, so formatting a ticket never undoes the escapes."""
     for text in ("files/*.jpg and c/*.png", "a * b and c `*` d", r"a \* b and c * d"):
         with subtests.test(text=text):
             escaped = escape_literal_asterisks(text) + "\n"

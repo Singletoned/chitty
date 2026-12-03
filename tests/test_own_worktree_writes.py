@@ -65,6 +65,9 @@ def change_main(own: OwnWorktree):
 
 
 def test_cli_write_warns_after_main_change(own: OwnWorktree, monkeypatch: pytest.MonkeyPatch):
+    """On a ticket's own branch, edits commit to that branch; once `main` also changes the ticket,
+    they still do but warn to merge.
+    """
     before = git(own.worktree, "rev-parse", "HEAD")
     monkeypatch.chdir(own.worktree)
     result = own.cli.run("edit", "TASK-6", "--note", "x")
@@ -85,6 +88,9 @@ def test_cli_write_warns_after_main_change(own: OwnWorktree, monkeypatch: pytest
 def test_stale_write_after_branch_retitle_keeps_one_file(
     own: OwnWorktree, monkeypatch: pytest.MonkeyPatch
 ):
+    """A stale write on `main` after the branch renamed the ticket leaves one file under the new
+    name, so `chitty check` finds no duplicate ID.
+    """
     monkeypatch.chdir(own.worktree)
     own.cli.run("edit", "TASK-6", "--title", "New title here")
     Repo.open(own.root).edit(
@@ -102,6 +108,9 @@ def test_stale_write_after_branch_retitle_keeps_one_file(
 def test_stale_title_edit_after_branch_retitle_keeps_one_file(
     own: OwnWorktree, monkeypatch: pytest.MonkeyPatch
 ):
+    """A stale title edit on `main` after a branch rename leaves one file under the newest title, so
+    no duplicate ticket file is left behind.
+    """
     monkeypatch.chdir(own.worktree)
     own.cli.run("edit", "TASK-6", "--title", "New title here")
     Repo.open(own.root).edit(
@@ -116,6 +125,9 @@ def test_stale_title_edit_after_branch_retitle_keeps_one_file(
 def test_stale_noop_after_branch_retitle_commits_branch_content(
     own: OwnWorktree, monkeypatch: pytest.MonkeyPatch
 ):
+    """An empty stale edit on `main` after a branch rename takes the branch's file and title and
+    commits them, leaving a clean checkout.
+    """
     monkeypatch.chdir(own.worktree)
     own.cli.run("edit", "TASK-6", "--title", "New title here")
     Repo.open(own.root).edit(ids.TaskId("TASK", 6), Edit(skip_current_version=True))
@@ -126,22 +138,34 @@ def test_stale_noop_after_branch_retitle_commits_branch_content(
 
 
 def test_guard_allows_unchanged_main(own: OwnWorktree):
+    """On its own branch, a ticket whose newest copy is on an unchanged `main` may be edited, since
+    nothing newer would be overwritten.
+    """
     Repo.open(own.worktree)._require_current_version(stored(own, own.worktree, "main"))
 
 
 def test_guard_refuses_changed_main(own: OwnWorktree):
+    """On its own branch, editing a ticket that `main` changed since the split is refused, so the
+    branch never overwrites newer work.
+    """
     change_main(own)
     with pytest.raises(ChittyError, match="branch main"):
         Repo.open(own.worktree)._require_current_version(stored(own, own.worktree, "main"))
 
 
 def test_guard_refuses_other_source(own: OwnWorktree):
+    """Editing a ticket whose newest copy is on another branch is refused, naming that branch, so
+    edits go where the ticket lives.
+    """
     git(own.root, "branch", "feature", "main")
     with pytest.raises(ChittyError, match="branch feature"):
         Repo.open(own.worktree)._require_current_version(stored(own, own.worktree, "feature"))
 
 
 def test_guard_refuses_other_checkout(own: OwnWorktree):
+    """A checkout that is not the ticket's own branch refuses to edit a ticket whose newest copy is
+    on `main`, so it cannot fork the ticket.
+    """
     feature = own.tmp / "feature"
     git(own.root, "worktree", "add", "-b", "feature", str(feature), "main")
     with pytest.raises(ChittyError, match="branch main"):

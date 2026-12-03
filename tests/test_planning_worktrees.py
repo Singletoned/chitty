@@ -70,6 +70,9 @@ def planning_worktrees(cli: CliRepo):
 def test_isolated_edit_and_show(
     planning_worktrees: PlanningWorktreesRepo, subtests: pytest.Subtests
 ):
+    """In a planning worktree, edits commit to its branch and `show`, `path` and MCP see the draft,
+    while `main` and its checkout stay unchanged.
+    """
     head = planning_worktrees.git("rev-parse", "HEAD")
     before = planning_worktrees.path.read_bytes()
     with chdir(planning_worktrees.plan):
@@ -98,6 +101,9 @@ def test_isolated_edit_and_show(
 
 
 def test_list_check_and_references_use_local_draft(planning_worktrees: PlanningWorktreesRepo):
+    """In a planning worktree, `list`, `check` and promotion references read the local drafts, so
+    planners see their own changes.
+    """
     with chdir(planning_worktrees.plan):
         planning_worktrees.run("edit", "TASK-1", "-s", "planning", "--title", "Draft title")
         planning_worktrees.run("edit", "TASK-2", "-s", "planning", "-d", "See TASK-1.")
@@ -112,6 +118,9 @@ def test_list_check_and_references_use_local_draft(planning_worktrees: PlanningW
 def test_sequential_renumber_rewrites_previously_renumbered_ticket(
     planning_worktrees: PlanningWorktreesRepo,
 ):
+    """Renumbering two branch tickets in turn rewrites the first ticket's reference to the second's
+    new ID, so links survive renumbering.
+    """
     with chdir(planning_worktrees.plan):
         b = planning_worktrees.json("add", "B", "-d", "Body")
         a = planning_worktrees.json("add", "A", "-d", f"See {b['id']}.")
@@ -128,6 +137,9 @@ def test_sequential_renumber_rewrites_previously_renumbered_ticket(
 def test_cli_one_ticket_commands_on_branches(
     planning_worktrees: PlanningWorktreesRepo, subtests: pytest.Subtests
 ):
+    """`note`, `edit` and `archive` on `plan/` and `hotfix/` branches commit there and leave `main`
+    alone.
+    """
     for branch in ("plan/one", "hotfix/x"):
         with subtests.test(branch=branch):
             worktree = (
@@ -155,6 +167,9 @@ def test_cli_one_ticket_commands_on_branches(
 
 
 def test_mcp_one_ticket_commands_on_hotfix(planning_worktrees: PlanningWorktreesRepo):
+    """MCP `edit`, `note` and `archive` on a `hotfix/` branch commit there without warnings and
+    leave `main` alone.
+    """
     worktree = planning_worktrees.tmp / "hotfix"
     planning_worktrees.git("worktree", "add", "-b", "hotfix/x", str(worktree), "main")
     planning_worktrees.add_cleanup(
@@ -176,6 +191,9 @@ def test_mcp_one_ticket_commands_on_hotfix(planning_worktrees: PlanningWorktrees
 
 
 def test_branch_selection(planning_worktrees: PlanningWorktreesRepo, subtests: pytest.Subtests):
+    """Only branches other than `main` and a ticket's own `task-<n>` branch count as planning
+    branches.
+    """
     repo = Repo.open(planning_worktrees.root)
     for branch, expected in (("main", None), ("task-1", None), ("hotfix/x", "hotfix/x")):
         with (
@@ -186,6 +204,9 @@ def test_branch_selection(planning_worktrees: PlanningWorktreesRepo, subtests: p
 
 
 def test_archive_requires_local_copy_and_move(planning_worktrees: PlanningWorktreesRepo):
+    """Archiving on a planning branch is refused without a local draft or with `archive = "delete"`,
+    and the file stays put.
+    """
     with chdir(planning_worktrees.plan):
         local = planning_worktrees.plan / planning_worktrees.path.relative_to(
             planning_worktrees.root
@@ -202,6 +223,9 @@ def test_archive_requires_local_copy_and_move(planning_worktrees: PlanningWorktr
 
 
 def test_main_conflict(planning_worktrees: PlanningWorktreesRepo):
+    """Editing a branch draft of a ticket that `main` has since changed warns to merge, and still
+    commits the edit.
+    """
     planning_worktrees.path.write_text(
         planning_worktrees.path.read_text().replace("Initial body.", "Main changed.")
     )
@@ -212,6 +236,9 @@ def test_main_conflict(planning_worktrees: PlanningWorktreesRepo):
 def test_main_conflict_mcp_note_and_archive(
     planning_worktrees: PlanningWorktreesRepo, subtests: pytest.Subtests
 ):
+    """MCP `note` and `archive` return the same changed-on-`main` warning as the CLI, so both front
+    ends tell the agent to merge.
+    """
     planning_worktrees.path.write_text(
         planning_worktrees.path.read_text().replace("Initial body.", "Main changed.")
     )
@@ -229,6 +256,9 @@ def test_main_conflict_mcp_note_and_archive(
 def test_main_conflict_other_commands(
     planning_worktrees: PlanningWorktreesRepo, subtests: pytest.Subtests
 ):
+    """`note`, `archive` and status edits on a branch all warn when `main` changed the ticket, and
+    still use the local draft.
+    """
     with chdir(planning_worktrees.plan):
         planning_worktrees.run("edit", "TASK-1", "-s", "planning")
     planning_worktrees.path.write_text(
@@ -254,6 +284,7 @@ def test_main_conflict_other_commands(
 
 
 def test_sibling_rename_conflict(planning_worktrees: PlanningWorktreesRepo):
+    """Renaming the ticket on a sibling branch triggers the merge warning, naming that branch."""
     planning_worktrees.git("switch", "-c", "plan/two")
     renamed = planning_worktrees.path.with_name("TASK-1--renamed.md")
     renamed.write_text(
@@ -266,6 +297,7 @@ def test_sibling_rename_conflict(planning_worktrees: PlanningWorktreesRepo):
 
 
 def test_ticket_deletion_conflict(planning_worktrees: PlanningWorktreesRepo):
+    """Deleting the ticket on another branch triggers the merge warning with status `deleted`."""
     planning_worktrees.git("switch", "-c", "task-1")
     planning_worktrees.path.unlink()
     planning_worktrees.commit()
@@ -274,6 +306,9 @@ def test_ticket_deletion_conflict(planning_worktrees: PlanningWorktreesRepo):
 
 
 def test_remote_only_conflict_and_negative_control(planning_worktrees: PlanningWorktreesRepo):
+    """A change that exists only on a remote branch triggers the merge warning, and no warning
+    appears when no conflict is found.
+    """
     planning_worktrees.git("switch", "-c", "feature")
     planning_worktrees.path.write_text(
         planning_worktrees.path.read_text().replace("Initial body.", "Remote changed.")
@@ -293,6 +328,9 @@ def test_remote_only_conflict_and_negative_control(planning_worktrees: PlanningW
 
 
 def test_no_local_copy_refuses_edit_but_show_falls_back(planning_worktrees: PlanningWorktreesRepo):
+    """Without a local draft, editing on a planning branch is refused with no change, while `show`
+    falls back to `main`'s copy.
+    """
     (
         planning_worktrees.plan / planning_worktrees.path.relative_to(planning_worktrees.root)
     ).unlink()
@@ -305,6 +343,9 @@ def test_no_local_copy_refuses_edit_but_show_falls_back(planning_worktrees: Plan
 
 
 def test_idle_branch_and_live_runner_lock(planning_worktrees: PlanningWorktreesRepo):
+    """Planning edits warn to coordinate only while a runner holds the ticket's lock, not merely
+    because a `task-<n>` branch exists.
+    """
     planning_worktrees.git("branch", "task-1")
     planning_worktrees.git("switch", "-c", "plan/two")
     planning_worktrees.other.write_text(

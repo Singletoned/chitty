@@ -35,6 +35,9 @@ def write_ticket(cli: CliRepo, number: int):
 
 
 def test_add_ignores_other_local_and_remote_branches(cli: CliRepo):
+    """`chitty add` numbers from the tickets on `main`, ignoring numbers used on other local or
+    remote branches, so stray branch tickets do not inflate the sequence.
+    """
     for number in range(1, 4):
         cli.run("add", f"Seed {number}", "-d", "Description.")
     init_git(cli)
@@ -58,6 +61,9 @@ def test_add_ignores_other_local_and_remote_branches(cli: CliRepo):
 
 
 def test_add_counts_uncommitted_and_archived_numbers(cli: CliRepo):
+    """`chitty add` counts uncommitted and archived tickets in the checkout, so a new ticket never
+    reuses a number already on disk.
+    """
     cli.run("add", "Seed", "-d", "Description.")
     init_git(cli)
     existing = next((cli.root / "chitty/tasks").glob("TASK-1--seed.md"))
@@ -71,6 +77,9 @@ def test_add_counts_uncommitted_and_archived_numbers(cli: CliRepo):
 
 
 def test_direct_sequential_allocation_refuses_feature_and_detached_head(cli: CliRepo):
+    """Sequential numbers are allocated only on `main`, never on a feature branch or detached
+    `HEAD`, so two branches cannot hand out the same number.
+    """
     init_git(cli)
     git(cli, "switch", "--quiet", "-c", "feature")
     repo = Repo.open(cli.root)
@@ -85,6 +94,9 @@ def test_direct_sequential_allocation_refuses_feature_and_detached_head(cli: Cli
 def test_linked_worktree_refuses_sequential_allocation_but_random_works(
     cli: CliRepo, request: pytest.FixtureRequest
 ):
+    """A linked worktree on a branch cannot allocate sequential numbers but can allocate random IDs,
+    which cannot collide across branches.
+    """
     init_git(cli)
     worktree = cli.tmp / "feature-worktree"
     git(cli, "worktree", "add", "--quiet", "-b", "feature", str(worktree))
@@ -102,6 +114,9 @@ def test_linked_worktree_refuses_sequential_allocation_but_random_works(
 
 
 def test_delete_mode_counts_a_number_deleted_on_another_branch(cli: CliRepo):
+    """With `archive = "delete"`, numbering counts a ticket deleted on another branch, so a deleted
+    ticket's number is never reused.
+    """
     cli.run("add", "Seed", "-d", "Description.")
     init_git(cli)
     source = next((cli.root / "chitty/tasks").glob("TASK-1--seed.md"))

@@ -72,6 +72,9 @@ def check_blocker_rule(facts, get_blocking_ids, get_blocker_marker):
 
 @given(ticket_facts())
 def test_blocker_markers_follow_rule(facts):
+    """🚧 marks active tickets that others wait on and that wait on nothing themselves, so `list`
+    shows where to unblock work.
+    """
     check_blocker_rule(facts, blocking_ids, blocker_marker)
 
 
@@ -159,6 +162,9 @@ def run_property(get_blocking_ids, get_blocker_marker):
 
 
 def test_rule_rejects_each_wrong_implementation(subtests):
+    """The blocker property fails each plausible wrong implementation, so it is strong enough to
+    catch real regressions.
+    """
     mutants = (
         (blocking_ids, unfinished_marker_mutant),
         (inactive_dependents_mutant, blocker_marker),

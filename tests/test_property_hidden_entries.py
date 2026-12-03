@@ -26,6 +26,9 @@ GIT_NAME_CASES = [".GIT", ".Git", ".git.", ".gIt..", ".gitx", ".git~1", ".github
 
 
 def test_git_refuses_matches_git(cli: CliRepo, subtests: pytest.Subtests):
+    """The `git_refuses` helper agrees with real git about which names it refuses, so the
+    hidden-entry strategy draws only names git can add.
+    """
     for name in GIT_NAME_CASES:
         with subtests.test(name=name), tempfile.TemporaryDirectory() as temp:
             subprocess.run(["git", "init", "-q", temp], check=True)
@@ -38,6 +41,9 @@ def test_git_refuses_matches_git(cli: CliRepo, subtests: pytest.Subtests):
 
 
 def test_non_hidden_file_remains_an_error(cli: CliRepo):
+    """A non-Markdown file in a ticket directory is still an error in `list` and `check`, so only
+    hidden entries are ignored.
+    """
     cli.run("add", "One", "-d", "x")
     (cli.root / "chitty/tasks/notes.txt").write_text("x")
     assert "must end with .md" in cli.run("list", exit_code=1).output
@@ -70,6 +76,9 @@ def test_non_hidden_file_remains_an_error(cli: CliRepo):
     archive=st.booleans(),
 )
 def test_hidden_entries(cli: CliRepo, entries, contexts, archive):
+    """Hidden files and directories such as `.gitkeep` in ticket directories, committed or not,
+    change no command's output or numbering.
+    """
     with tempfile.TemporaryDirectory() as temp:
         old = Path.cwd()
         os.chdir(temp)

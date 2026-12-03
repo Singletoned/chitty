@@ -12,6 +12,9 @@ SEPARATORS = (" ", "\n", ",", ".", "`", "(", ")")
 @settings(max_examples=examples(150))
 @given(st.lists(st.tuples(st.sampled_from(PREFIXES), st.integers(1, 9999)), max_size=30), st.data())
 def test_ids_are_returned_once_in_first_appearance_order(parts, data):
+    """`ticket_references` returns each ID once, in order of first appearance, whatever separates
+    them.
+    """
     separators = data.draw(
         st.lists(
             st.sampled_from(SEPARATORS),
@@ -39,6 +42,9 @@ def test_ids_are_returned_once_in_first_appearance_order(parts, data):
     st.data(),
 )
 def test_preceding_ascii_word_or_hyphen_character_blocks_one_reference(parts, char, data):
+    """A letter, digit or hyphen just before an ID stops it counting, so words such as `XTASK-1` are
+    not references.
+    """
     selected = data.draw(st.integers(min_value=0, max_value=len(parts) - 1))
     fragments = [f"{prefix}-{number}" for prefix, number in parts]
     fragments[selected] = char + fragments[selected]
@@ -52,6 +58,9 @@ def test_preceding_ascii_word_or_hyphen_character_blocks_one_reference(parts, ch
 @settings(max_examples=examples(200))
 @given(st.text(), st.sets(st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1)))
 def test_arbitrary_text_never_raises_and_matches_requested_prefix(text, prefixes):
+    """`ticket_references` never fails on any text and returns only IDs that appear in it with a
+    requested prefix.
+    """
     result = ticket_references(text, prefixes, foreign=())
     assert all(task_id.prefix in prefixes for task_id in result)
     assert all(str(task_id) in text.upper() for task_id in result)
@@ -64,6 +73,9 @@ def test_arbitrary_text_never_raises_and_matches_requested_prefix(text, prefixes
     st.data(),
 )
 def test_foreign_qualified_references_are_excluded(parts, name, data):
+    """IDs written after another project's name are left out, so references to other repositories
+    are not taken for local tickets.
+    """
     separators = data.draw(
         st.lists(st.sampled_from(SEPARATORS), min_size=len(parts), max_size=len(parts))
     )
@@ -88,6 +100,9 @@ def test_foreign_qualified_references_are_excluded(parts, name, data):
 
 
 def test_foreign_name_boundary(subtests):
+    """A project name excludes an ID only as a whole word, in any case, followed by one space; other
+    spacing or a joined name keeps the reference.
+    """
     for text in (
         "x_other TASK-9",
         ".other TASK-9",
@@ -102,6 +117,9 @@ def test_foreign_name_boundary(subtests):
 
 
 def test_documented_examples(subtests):
+    """`ticket_references` handles the documented edge cases: punctuation, suffix letters,
+    lowercase, leading zeros and look-alikes such as `UTF-8`.
+    """
     cases = {
         "see TASK-12.": ["TASK-12"],
         "`TASK-12`": ["TASK-12"],

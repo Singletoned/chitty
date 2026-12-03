@@ -68,6 +68,9 @@ def _suggestion_files():
     )
 )
 def test_registered_projects_hides_only_dead_inboxes(store: Repo, registrations):
+    """`registered_projects` hides only inboxes whose owner path is gone and that hold nothing else,
+    and changes no files.
+    """
     with TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_DATA_HOME": tmp}):
         root = Path(tmp)
         live = root / "live"
@@ -111,6 +114,9 @@ def test_registered_projects_hides_only_dead_inboxes(store: Repo, registrations)
 @settings(max_examples=examples(EXAMPLES), deadline=None)
 @given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12))
 def test_resolve_and_list_project_names(store: Repo, name):
+    """A registered project name resolves and lists its suggestions; an unknown name is refused with
+    the known projects and never created.
+    """
     name = "p-" + name
     unknown = "unknown-" + name
     path = suggest(name, "Waiting", None, True, store.root)
@@ -136,6 +142,9 @@ def test_resolve_and_list_project_names(store: Repo, name):
     ).filter(lambda name: any(c.isascii() and c.isalnum() for c in name))
 )
 def test_create_with_path_registers_init_name(store: Repo, name):
+    """Suggesting to a repository path registers it under the name `chitty init` would give it, so
+    the repository later reads the same inbox.
+    """
     with (
         TemporaryDirectory(dir=store.root.parent) as tmp,
         mock.patch.dict(os.environ, {"XDG_DATA_HOME": str(Path(tmp) / "data")}),
@@ -155,12 +164,16 @@ def test_create_with_path_registers_init_name(store: Repo, name):
 
 @given(st.uuids(), st.booleans(), st.booleans())
 def test_parse_suggestion_id(value, prefix, suffix):
+    """Suggestion IDs parse from the bare hex, the file stem or the file name, so whichever form
+    people copy works.
+    """
     raw = ("suggestion-" if prefix else "") + value.hex + (".md" if suffix else "")
     assert inbox.parse_suggestion_id(raw) == value.hex
 
 
 @given(st.sampled_from(["", "../" + "a" * 32, "g" * 32, "A" * 32, "a" * 31]))
 def test_invalid_suggestion_id(raw):
+    """Malformed suggestion IDs, including path traversal, are refused."""
     with pytest.raises(ChittyError):
         inbox.parse_suggestion_id(raw)
 
@@ -168,6 +181,7 @@ def test_invalid_suggestion_id(raw):
 @settings(max_examples=examples(10), deadline=None)
 @given(st.lists(st.booleans(), min_size=1, max_size=5))
 def test_withdraw_subset_before_pull(store: Repo, withdrawn):
+    """Withdrawn suggestions are never pulled or withdrawn twice; the rest are imported."""
     paths = [suggest("target", f"Item {i}", None, False, store.root) for i in range(len(withdrawn))]
     for path, remove in zip(paths, withdrawn, strict=True):
         if remove:
@@ -182,6 +196,9 @@ def test_withdraw_subset_before_pull(store: Repo, withdrawn):
 @settings(max_examples=examples(10), deadline=None)
 @given(count=st.integers(min_value=1, max_value=5), data=st.data())
 def test_pull_selected_ids_imports_only_those(store: Repo, count, data):
+    """Pulling chosen IDs imports exactly those, once each, and an unknown ID refuses the whole pull
+    with nothing changed.
+    """
     paths = [suggest("target", f"Selected {i}", None, False, store.root) for i in range(count)]
     ids = [inbox.suggestion_id(path) for path in paths]
     selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
@@ -208,6 +225,7 @@ def test_pull_selected_ids_imports_only_those(store: Repo, count, data):
 @example(title="valid", description="evidence")
 @given(title=TITLES, description=DESCRIPTIONS)
 def test_observation_is_listed_and_never_pulled(store: Repo, title, description):
+    """Observations are listed with their title, task and description but never pulled."""
     before = inbox.list_observations(store)
     waiting = inbox.list_waiting(store)
     try:
@@ -243,6 +261,9 @@ def test_observation_is_listed_and_never_pulled(store: Repo, title, description)
 def test_accepted_suggestion_pulls_with_the_same_title_and_description(
     store: Repo, title, description
 ):
+    """An accepted suggestion becomes a ticket with the same title and description, and a refused
+    one leaves no file behind.
+    """
     before = set(_suggestion_files())
     try:
         suggest("target", title, description, True, store.root)

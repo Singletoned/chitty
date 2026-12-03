@@ -54,6 +54,9 @@ def fact_sets(draw):
 @settings(max_examples=examples(300))
 @given(fact_sets(), st.data())
 def test_held_up_matches_reachability(facts, data):
+    """`held_up` finds every active ticket that waits, directly or through others, on each ticket,
+    whatever the input order.
+    """
     expected = {f.id: set() for f in facts}
     by_id = {f.id: f for f in facts}
     for waiting in facts:
@@ -81,6 +84,10 @@ def test_held_up_matches_reachability(facts, data):
 @settings(max_examples=examples(300))
 @given(fact_sets())
 def test_choose_ranks_by_effective_priority(facts):
+    """`choose` ranks by status, bug label and priority, then prefers the ticket whose waiting
+    dependents have the highest priority and are most numerous.
+    """
+
     def pick(items):
         held = held_up(items)
         priorities = {f.id: f.priority for f in items}

@@ -13,6 +13,9 @@ from tests.support import SourceCopy
 @settings(max_examples=examples(25), deadline=None)
 @given(states=st.lists(st.sampled_from(["plain", "both", "diverged"]), min_size=1, max_size=4))
 def test_conflicts(cli: CliRepo, states):
+    """`list` marks with 🔀 and the error only tickets whose local and remote branches diverged, and
+    shows the branch copy of a ticket changed on both sides.
+    """
     original_cwd = Path.cwd()
     with tempfile.TemporaryDirectory() as temp:
         example = SourceCopy(Path(temp))
@@ -71,6 +74,7 @@ def test_conflicts(cli: CliRepo, states):
 
 
 def test_next_and_show_use_branch_changed_on_both(cli: CliRepo, source: SourceCopy):
+    """For a ticket changed on both `main` and its branch, `next` and `show` use the branch copy."""
     source.setup_changed_both()
     path = source.file(1, "main")
     path.write_text(path.read_text().replace("status: todo", "status: todo\npriority: high"))
