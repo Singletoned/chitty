@@ -1,8 +1,9 @@
 ---
 title: "Detached worktrees: add to `chitty worktree`"
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 depends_on:
   - TASK-10282
 created: 2026-12-03
@@ -20,3 +21,5 @@ The person decided (2026-12-03): everything that creates a worktree should use `
 - 2026-12-03T15:33:06Z plan-loop → to-plan
 - 2026-12-03T15:33:23Z plan-loop: renumbered from TASK-KM9SDF
 - 2026-12-03T16:09:53Z plan-loop: changed description
+- 2026-12-03T23:24:37Z plan-loop: changed owner
+- 2026-12-03T23:24:37Z plan-loop to-plan → planning
