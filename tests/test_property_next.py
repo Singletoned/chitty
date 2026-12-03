@@ -4,7 +4,7 @@ import random
 from collections import Counter
 from dataclasses import replace
 
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty.ids import TaskId
@@ -51,9 +51,16 @@ def model_owner(fact):
 
 @st.composite
 def facts_strategy(draw):
-    dependency = st.lists(st.sampled_from(("done", "unfinished", "broken")), max_size=2).map(
-        lambda states: tuple(DependencyFact("TASK-900", state, "failure") for state in states)
-    )
+    dependency = st.lists(
+        st.builds(
+            DependencyFact,
+            reference=st.just("TASK-900"),
+            state=st.sampled_from(("done", "unfinished", "broken")),
+            error=st.just("failure"),
+            status=st.sampled_from((None, "todo", "doing", "review", "dropped")),
+        ),
+        max_size=2,
+    ).map(tuple)
     fact = st.builds(
         TicketFacts,
         id=st.integers(min_value=1, max_value=999).map(lambda n: f"TASK-{n}"),
@@ -254,7 +261,11 @@ def test_dependency_marker_matches_independent_expectation(facts):
         expected = None
         if not fact.archived and fact.status != "done":
             broken = next((d for d in fact.dependencies if d.state == "broken"), None)
-            unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
+            unfinished = [
+                d.reference + (" (dropped)" if d.status == "dropped" else "")
+                for d in fact.dependencies
+                if d.state == "unfinished"
+            ]
             if broken:
                 expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
             elif unfinished:
@@ -263,6 +274,21 @@ def test_dependency_marker_matches_independent_expectation(facts):
 
 
 @settings(max_examples=examples(300))
+@example(
+    [
+        TicketFacts(
+            "TASK-1",
+            "work",
+            "todo",
+            None,
+            None,
+            False,
+            False,
+            (DependencyFact("TASK-900", "unfinished", status="dropped"),),
+        )
+    ],
+    False,
+)
 @given(facts_strategy(), st.booleans())
 def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
     for fact in facts:
@@ -275,7 +301,11 @@ def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
             elif include_owner and model_owner(fact) is not None:
                 expected = f"👤 {model_owner(fact)}"
             elif fact.status == "todo":
-                unfinished = [d.reference for d in fact.dependencies if d.state == "unfinished"]
+                unfinished = [
+                    d.reference + (" (dropped)" if d.status == "dropped" else "")
+                    for d in fact.dependencies
+                    if d.state == "unfinished"
+                ]
                 broken = next((d for d in fact.dependencies if d.state == "broken"), None)
                 if broken:
                     expected = f"💔 {fact.id} depends on {broken.reference}: {broken.error}"
