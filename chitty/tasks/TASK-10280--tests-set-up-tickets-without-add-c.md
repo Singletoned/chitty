@@ -1,6 +1,6 @@
 ---
 title: "Tests: set up tickets without `add -c`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
 depends_on:
@@ -41,3 +41,5 @@ moved_from: TASK-TFAF2J
 - 2026-12-03T13:04:10Z plan-loop: changed owner
 - 2026-12-03T13:04:10Z plan-loop planning → to-approve
 - 2026-12-03T13:04:15Z plan-loop: renumbered from TASK-TFAF2J
+- 2026-12-03T15:30:05Z human: changed owner
+- 2026-12-03T15:30:05Z human to-approve → todo
