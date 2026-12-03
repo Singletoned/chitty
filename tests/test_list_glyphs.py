@@ -21,6 +21,9 @@ from tests.conftest import CliRepo
 
 
 def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
+    """Every list glyph is one double-width character with no variation selector,
+    so `chitty list` columns line up in any terminal.
+    """
     for glyph in (
         *STATUS_GLYPHS.values(),
         *(split_priority(entry)[0] for entry in RepoConfig.model_fields["priorities"].default),
@@ -54,6 +57,9 @@ def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
     )
 )
 def test_label_summary(labels):
+    """`label_summary` shows known labels as glyphs, any epics as one 🧩 and other
+    labels sorted in brackets.
+    """
     glyphs = "".join(glyph for label, glyph in LABEL_GLYPHS.items() if label in labels)
     if any(label.startswith("epic:") for label in labels):
         glyphs += EPIC_GLYPH
@@ -65,6 +71,9 @@ def test_label_summary(labels):
 
 
 def test_list_shows_label_glyphs(cli: CliRepo):
+    """`chitty list` ends each line with the label summary, while JSON keeps the full
+    labels.
+    """
     labels = ["bug", "epic:TASK-1", "epic:TASK-2", "cli"]
     args = [arg for label in labels for arg in ("-l", label)]
     cli.run("add", "Labelled ticket", "-d", "x", *args)
@@ -85,6 +94,7 @@ def terminal_width(text):
 
 
 def test_priority_and_unset_titles_align(cli: CliRepo):
+    """Titles start in the same column whether or not a ticket has a priority."""
     cli.run("add", "High title", "-d", "x", "-p", "high")
     cli.run("add", "Unset title", "-d", "x")
     lines = cli.run("list").stdout.splitlines()

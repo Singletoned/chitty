@@ -7,6 +7,9 @@ from tests.conftest import LandingRepo
 
 
 def test_non_done_statuses_are_not_landed(landing: LandingRepo, subtests):
+    """The runner lands only `done` tickets and says why it skipped others, so
+    unreviewed work never reaches main.
+    """
     task = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
     for status in STATUSES:
         if status == "done":
@@ -32,6 +35,7 @@ def test_non_done_statuses_are_not_landed(landing: LandingRepo, subtests):
 
 
 def test_done_lands(landing: LandingRepo):
+    """A `done` ticket lands and its worktree is removed."""
     landing.finish_ticket()
     assert landing.land()
     assert not landing.worktree.exists()

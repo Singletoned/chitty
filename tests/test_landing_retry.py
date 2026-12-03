@@ -74,6 +74,9 @@ def commits_on_branch(landing: LandingRepo) -> set[str]:
 
 
 def test_ticket_only_move_lands_without_a_second_check(landing: LandingRepo):
+    """If main gains only ticket-file commits during the check, landing goes ahead
+    without re-running it, since ticket edits cannot break the code.
+    """
     landing.finish_ticket()
     branch_subjects = landing.git("log", "--format=%s", f"main..{landing.branch}").splitlines()
     count = land_with_script(landing, "ticket")
@@ -88,6 +91,7 @@ def test_ticket_only_move_lands_without_a_second_check(landing: LandingRepo):
 
 
 def test_mixed_move_reruns_the_check(landing: LandingRepo):
+    """If main gains code during the check, landing re-runs the check on the new base."""
     landing.finish_ticket()
     count = land_with_script(landing, "mixed")
     assert len(count.read_text().splitlines()) == 2
@@ -95,6 +99,9 @@ def test_mixed_move_reruns_the_check(landing: LandingRepo):
 
 
 def test_retries_when_main_moves_once(landing: LandingRepo):
+    """If main moves during the check, landing rebases and retries, keeping main's
+    new commit and the branch's work.
+    """
     landing.finish_ticket()
     branch_subjects = landing.git("log", "--format=%s", f"main..{landing.branch}").splitlines()
     count = land_with_script(landing, "once")
@@ -109,6 +116,9 @@ def test_retries_when_main_moves_once(landing: LandingRepo):
 
 
 def test_stops_after_three_main_moves(landing: LandingRepo):
+    """Landing gives up after main moves during three checks, leaving the branch and
+    worktree for a later try, so a busy main cannot loop it forever.
+    """
     landing.finish_ticket()
     branch_commits = commits_on_branch(landing)
     start = landing.git("rev-parse", "main").strip()
@@ -128,6 +138,9 @@ def test_stops_after_three_main_moves(landing: LandingRepo):
 
 
 def test_quick_path_stops_after_ten_ticket_moves(landing: LandingRepo):
+    """The ticket-only quick path gives up after ten tries, so constant ticket edits
+    on main cannot loop landing forever.
+    """
     landing.finish_ticket()
     count = landing.tmp / "runs"
     command = shlex.join(
@@ -166,6 +179,9 @@ def test_quick_path_stops_after_ten_ticket_moves(landing: LandingRepo):
 
 
 def test_conflict_on_retry_stops_before_second_check(landing: LandingRepo):
+    """A conflict when rebasing onto a moved main stops the landing before another
+    check, leaving main without the branch's commits.
+    """
     landing.finish_ticket()
     branch_commits = commits_on_branch(landing)
     count = run_script(landing, "conflict")
@@ -181,6 +197,9 @@ def test_conflict_on_retry_stops_before_second_check(landing: LandingRepo):
 
 
 def test_fast_forward_failure_without_main_move_is_not_retried(landing: LandingRepo):
+    """A fast-forward that fails for a reason other than main moving is reported, not
+    retried, and leaves main and the worktree as they were.
+    """
     landing.finish_ticket()
     (landing.worktree / "added.txt").write_text("branch\n")
     landing.git("add", "added.txt", cwd=landing.worktree)

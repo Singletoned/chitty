@@ -15,6 +15,9 @@ from tests.conftest import LandingRepo, new_landing
 def test_land_ticket_branch(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):
+    """`chitty land` on a ticket branch lands its ticket edit, renamed or not, as one
+    commit on main, so a ticket sent back to planning reaches main without the runner.
+    """
     for rename in (False, True):
         with subtests.test(rename=rename):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
@@ -37,6 +40,9 @@ def test_land_ticket_branch(
 def test_task_land_guards(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):
+    """`chitty land` on a ticket branch refuses other tickets, other files, an invalid
+    ticket or a dirty main, and leaves both branches untouched.
+    """
     for reason in ("pass", "other-ticket", "non-ticket", "invalid", "main-dirty"):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
@@ -73,6 +79,7 @@ def test_task_land_guards(
 
 
 def test_land_edit(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
+    """`chitty land` on a `plan/` branch lands an edit to an existing ticket in any context."""
     path = landing.root / "chitty/other/OTHER-1--x.md"
     path.parent.mkdir()
     path.write_text("original\n")
@@ -100,6 +107,9 @@ def test_land_tickets(
     moved,
     edited,
 ):
+    """Landing a `plan/` branch puts its tickets on main as one `chitty: plan` commit,
+    renumbering provisional IDs and keeping main's own changes, so planning never loses work.
+    """
     case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
     case.git("branch", "-m", "plan/example", cwd=case.worktree)
     config = case.worktree / "chitty.toml"
@@ -192,6 +202,9 @@ def test_land_tickets(
 def test_refusals(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):
+    """`chitty land` refuses a wrong branch, uncommitted changes, non-ticket files,
+    no changes or a conflict, leaving main, the branch and Git state untouched.
+    """
     for reason in ("branch", "dirty", "non-ticket", "empty", "conflict"):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)

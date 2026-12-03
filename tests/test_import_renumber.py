@@ -15,6 +15,9 @@ from chitty.model import new_task, parse
     st.sampled_from([".", "-"]),
 )
 def test_custom_ids_get_unique_flat_numbers_and_rewrite_references(n, m, word, separator):
+    """Custom Backlog.md IDs get fresh numbers above the rest, and references to them
+    are rewritten, so no two imported tickets clash and links still resolve.
+    """
     custom = f"TASK-{word}{separator}{m}"
     ids = [f"TASK-{n}", f"TASK-{n}.{m}", custom]
     tasks = [
@@ -39,6 +42,10 @@ def test_custom_ids_get_unique_flat_numbers_and_rewrite_references(n, m, word, s
 
 
 def test_custom_id_boundaries_and_errors():
+    """Renumbering rewrites only whole known IDs, reports unknown dependencies and
+    rejects malformed IDs, so a near-match is never rewritten by mistake.
+    """
+
     def item(id_, text="Description", dependencies=()):
         return ConvertedTask(
             id_, new_task("Task", date(2026, 1, 1), text, [], {}), (), dependencies
@@ -62,6 +69,9 @@ def test_custom_id_boundaries_and_errors():
 
 
 def test_subtask_keeps_labels_and_gains_epic():
+    """A subtask keeps its labels and gains an `epic:` label for its parent,
+    so the hierarchy survives the move to flat IDs.
+    """
     child = ConvertedTask(
         "TASK-7.3",
         new_task("Child", date(2026, 1, 1), "Description", [], {"labels": ["existing"]}),
@@ -72,6 +82,9 @@ def test_subtask_keeps_labels_and_gains_epic():
 
 
 def test_subtasks_become_flat_ids_and_rewrite_known_references():
+    """Subtask IDs like `TASK-7.3` become flat IDs, with references and dependencies
+    rewritten and unknown IDs reported, so links survive the import.
+    """
     parent = ConvertedTask(
         "TASK-7", new_task("Parent", date(2026, 1, 1), "See TASK-7.3.", [], {}), ()
     )

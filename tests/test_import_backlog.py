@@ -17,6 +17,9 @@ SAMPLE = (Path(__file__).parent / "fixtures/backlog/task-7.3.md").read_text()
 def test_import_after_first_time_init(
     cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ):
+    """`chitty import backlog-md` works in a repo just set up with `chitty init`,
+    so people can init first and import later.
+    """
     worktree, git = unconfigured_worktree(cli, request)
     monkeypatch.chdir(worktree)
     cli.run("init")
@@ -39,6 +42,9 @@ def test_import_after_first_time_init(
     st.sampled_from(["```", "````", "~~~", "~~~~"]),
 )
 def test_separates_setext_underlines_outside_fences(lines, fence):
+    """Import breaks `---` lines that would turn text into setext headings, but leaves
+    fenced code alone and is idempotent, so imported sections always parse.
+    """
     from chitty.import_backlog import sanitize_section_text
 
     block = f"{fence}\ninside\n---\n{fence}"
@@ -51,6 +57,9 @@ def test_separates_setext_underlines_outside_fences(lines, fence):
 
 
 def test_comments_with_separator_and_error_context(tmp_path: Path):
+    """Imported notes and comments ending in `---` still parse, and a conversion error
+    names the file and old ID, so a bad legacy file is easy to find.
+    """
     path = tmp_path / "legacy.md"
     header = "---\nid: TASK-high.1\ntitle: Legacy\nstatus: To Do\ncreated_date: '2026-01-01'\n---\n"
     path.write_text(header + "## Implementation Notes\ntext\n---\n## Comments\ncomment\n---\n")
@@ -66,6 +75,9 @@ def test_comments_with_separator_and_error_context(tmp_path: Path):
 
 
 def test_maps_legacy_file_to_valid_task_and_reports_loss(tmp_path: Path):
+    """A legacy Backlog.md file maps to a valid ticket, and anything that cannot carry
+    over is reported, so imports never lose data silently.
+    """
     path = tmp_path / "task-7.3.md"
     path.write_text(textwrap.dedent(SAMPLE))
     converted = convert(path)

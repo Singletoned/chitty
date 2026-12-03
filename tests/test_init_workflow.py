@@ -147,6 +147,9 @@ def unconfigured_worktree(cli: CliRepo, request: pytest.FixtureRequest):
 def test_init_records_nondefault_main_checkout_branch(
     cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ):
+    """`chitty init` records the main checkout's branch as `main_branch` when it is not
+    `main`, so landing targets the right branch.
+    """
     worktree, git = unconfigured_worktree(cli, request)
     git("branch", "-m", "integration")
     monkeypatch.chdir(worktree)
@@ -158,6 +161,9 @@ def test_init_records_nondefault_main_checkout_branch(
 def test_init_and_configured_main_refusal(
     cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ):
+    """`chitty init` sets up and commits from a linked worktree before any config exists,
+    but refuses once main has a config, so setup changes are made only on main.
+    """
     worktree, git = unconfigured_worktree(cli, request)
     monkeypatch.chdir(worktree)
     cli.run("init")
@@ -177,6 +183,9 @@ def test_init_and_configured_main_refusal(
 
 
 def test_autocommit_with_commented_header(repo: RepoDirs):
+    """A `[tool.chitty]` header with a trailing comment still loads `autocommit`,
+    so upgrading a `pyproject.toml` setup keeps its settings.
+    """
     (repo.root / "chitty.toml").unlink()
     text = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
     (repo.root / "pyproject.toml").write_text("[tool.chitty] # settings\n" + text)
@@ -198,6 +207,9 @@ def test_autocommit_with_commented_header(repo: RepoDirs):
 @settings(max_examples=examples(50))
 @given(upgrade_cases())
 def test_upgrade_adds_only_the_workflow_settings(case):
+    """Upgrading adds only the settings that are missing, above the next table, and a
+    second run changes nothing, so a person's own config lines are never touched.
+    """
     text, pyproject, workflow, review, states, project, archive = case
 
     def section(value):
@@ -234,6 +246,9 @@ def test_upgrade_adds_only_the_workflow_settings(case):
 
 
 def test_missing_pyproject_header_fails_clearly():
+    """A `pyproject.toml` without a `[tool.chitty]` header fails with a clear error
+    instead of writing settings into the wrong table.
+    """
     with pytest.raises(ChittyError, match=r"init needs a \[tool.chitty\] table header"):
         add_runner_workflow("[tool.other]\n", None, True)
 
@@ -246,6 +261,9 @@ def test_missing_pyproject_header_fails_clearly():
 @example(('chitty_version = "0.10.0"\n', "0.10.0", False, 0, None))
 @given(config_cases())
 def test_section_is_migrated_idempotently(case):
+    """Old configs gain `workflow = "runner"` right after `chitty_version`, and only
+    when the old version implied it, so the upgrade keeps their behaviour and is idempotent.
+    """
     text, version, pyproject, version_index, workflow = case
     should_add = workflow is None and resolve_workflow(None, version) == "runner"
     result = add_runner_workflow(text, version, pyproject)
@@ -262,6 +280,9 @@ def test_section_is_migrated_idempotently(case):
 
 
 def test_missing_version_cases():
+    """Migration needs `chitty_version` in the file before it can choose a workflow,
+    and leaves configs from versions after the change alone.
+    """
     with pytest.raises(ChittyError, match="chitty_version"):
         add_runner_workflow("format = 1\n", None, False)
     with pytest.raises(ChittyError, match="chitty_version"):
@@ -270,6 +291,9 @@ def test_missing_version_cases():
 
 
 def test_version_at_eof_gets_separating_newline():
+    """A `chitty_version` line with no final newline still gets the new `workflow`
+    line on a line of its own.
+    """
     text = 'chitty_version = "0.4.2"'
     result = add_runner_workflow(text, "0.4.2", False)
     assert result == text + '\nworkflow = "runner"\n'
@@ -277,6 +301,9 @@ def test_version_at_eof_gets_separating_newline():
 
 
 def test_delimiter_suffix_in_title():
+    """Migrating `parent:` to an `epic:` label works when the title ends in `---`,
+    and leaves the body byte-for-byte unchanged.
+    """
     text = (
         new_task(
             "TASK-1--hello.md",
@@ -296,6 +323,9 @@ def test_delimiter_suffix_in_title():
 
 @given(ticket_texts([TaskId("TASK", "1"), TaskId("TASK", "2")]), st.booleans(), st.booleans())
 def test_parent_to_label_property(text, already_labelled, has_parent):
+    """`parent_to_label` swaps `parent:` for an `epic:` label without duplicating it
+    or touching the body, and is idempotent, so any ticket upgrades safely.
+    """
     task = parse(text)
     parent = "TASK-2" if has_parent else None
     if parent and already_labelled:
@@ -365,6 +395,9 @@ def shared(repo: RepoDirs) -> PlanningRepo:
 
 
 def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo):
+    """Upgrading from an old setup moves active `planning` tickets to `to-plan` and
+    commits them, leaving other and archived tickets alone.
+    """
     shared.commit_version("0.7.1")
     untouched = shared.todo.read_bytes(), shared.archived.read_bytes()
     written = init_repo(shared.root, False, "chitty: upgrade repository setup")
@@ -378,6 +411,7 @@ def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo)
 
 
 def test_second_upgrade_changes_nothing(shared: PlanningRepo):
+    """A second upgrade writes and commits nothing, so `chitty init` is safe to re-run."""
     shared.commit_version("0.7.1")
     init_repo(shared.root, False, "chitty: upgrade repository setup")
     before = shared.planning.read_bytes(), shared.git("rev-parse", "HEAD")
@@ -386,6 +420,9 @@ def test_second_upgrade_changes_nothing(shared: PlanningRepo):
 
 
 def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
+    """A ticket with the old `parent:` field fails to parse with a hint to run
+    `chitty init`, which then migrates it.
+    """
     shared.planning.write_text(
         shared.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
     )
@@ -399,6 +436,9 @@ def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
 
 
 def test_current_version_migrates_parents_in_active_and_archive(shared: PlanningRepo):
+    """`chitty init` migrates `parent:` in active and archived tickets even at the
+    current version, so no old ticket is left unreadable.
+    """
     for path in (shared.planning, shared.archived):
         path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
     shared.commit_version(config_module.CHITTY_VERSION)
@@ -413,6 +453,9 @@ def test_current_version_migrates_parents_in_active_and_archive(shared: Planning
 
 
 def test_failed_upgrade_restores_before_both_migrations(shared: PlanningRepo):
+    """A failed upgrade commit restores ticket files, so a half-done migration is
+    never left on disk.
+    """
     shared.planning.write_text(
         shared.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
     )
@@ -427,6 +470,7 @@ def test_failed_upgrade_restores_before_both_migrations(shared: PlanningRepo):
 
 
 def test_current_version_does_not_migrate(shared: PlanningRepo):
+    """A repo already at the current version keeps its `planning` tickets as they are."""
     shared.commit_version(config_module.CHITTY_VERSION)
     before = shared.planning.read_bytes()
     init_repo(shared.root, False, "chitty: upgrade repository setup")
@@ -476,6 +520,9 @@ def upgrade(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> UpgradeRepo:
 
 
 def test_init_migration_is_stable(upgrade: UpgradeRepo):
+    """Upgrading an old config adds the runner workflow and commented settings, and a
+    second `chitty init` changes nothing.
+    """
     upgrade.invoke("init")
     config = upgrade.root / "chitty.toml"
     agents = upgrade.root / "AGENTS.md"
@@ -533,14 +580,19 @@ def assert_tickets_upgrade(upgrade: UpgradeRepo, explicit: bool) -> None:
 
 
 def test_tickets_upgrade_from_version(upgrade: UpgradeRepo):
+    """A `tickets` repo identified by its version upgrades without runner settings."""
     assert_tickets_upgrade(upgrade, False)
 
 
 def test_tickets_upgrade_explicit(upgrade: UpgradeRepo):
+    """A repo with explicit `workflow = "tickets"` upgrades without runner settings."""
     assert_tickets_upgrade(upgrade, True)
 
 
 def test_init_autocommits_restored_guide(upgrade: UpgradeRepo):
+    """With autocommit, `chitty init` restores an edited guide block and commits it,
+    so the repo is left clean.
+    """
     upgrade.setup_init()
     agents = upgrade.root / "AGENTS.md"
     original = agents.read_text()
@@ -555,6 +607,9 @@ def test_init_autocommits_restored_guide(upgrade: UpgradeRepo):
 
 
 def test_init_refuses_dirty_setup_without_writing(upgrade: UpgradeRepo):
+    """`chitty init` refuses uncommitted setup-file edits and writes nothing,
+    so the person's changes are never overwritten or swept into its commit.
+    """
     upgrade.setup_init()
     config = upgrade.root / "chitty.toml"
     config.write_text(config.read_text() + "\n# personal edit\n")
@@ -572,6 +627,7 @@ def test_init_refuses_dirty_setup_without_writing(upgrade: UpgradeRepo):
 
 
 def test_init_no_change_makes_no_commit(upgrade: UpgradeRepo):
+    """`chitty init` with nothing to change makes no empty commit."""
     upgrade.setup_init()
     before = upgrade.output("rev-parse", "HEAD")
     assert upgrade.invoke("init").exit_code == 0
@@ -579,6 +635,9 @@ def test_init_no_change_makes_no_commit(upgrade: UpgradeRepo):
 
 
 def test_init_without_autocommit_leaves_changes(upgrade: UpgradeRepo):
+    """With autocommit off, `chitty init` writes its changes but leaves committing
+    to the person.
+    """
     upgrade.setup_init()
     config = upgrade.root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
@@ -595,6 +654,9 @@ def test_init_without_autocommit_leaves_changes(upgrade: UpgradeRepo):
 
 
 def test_autocommit_upgrade_precedes_add(upgrade: UpgradeRepo):
+    """The first command in an outdated repo commits the setup upgrade before its own
+    change, so the two never share a commit.
+    """
     upgrade.invoke("add", "First", "--description", "x")
     commit = upgrade.output("show", "HEAD~1:chitty.toml")
     subject = upgrade.output("show", "-s", "--format=%s", "HEAD~1")

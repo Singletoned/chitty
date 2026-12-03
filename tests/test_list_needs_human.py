@@ -39,6 +39,9 @@ def invoke(*args):
     )
 )
 def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
+    """`chitty list --needs-human` shows exactly the tickets `needs_human` picks, in
+    status, bug, then priority order, so people see the most urgent first.
+    """
     shutil.rmtree(root / "chitty", ignore_errors=True)
     expected = set()
     for i, (context, status, owner, bug, priority) in enumerate(cases):
@@ -83,6 +86,9 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
 
 
 def test_needs_human_rule():
+    """`needs_human` picks errors, blocks, approvals, human-context and human-owned
+    tickets, and skips plan-loop, review and finished ones.
+    """
     for status in ("error", "blocked", "to-approve"):
         for context in ("tasks", "human"):
             for owner in (None, "human", "untestable", "plan-loop"):
@@ -104,6 +110,7 @@ def test_needs_human_rule():
 
 
 def test_other_filters_apply(root: Path):
+    """`--needs-human` combines with context, label, owner and search filters."""
     for context, title, owner, label in [
         ("tasks", "Needle match", "human", "bug"),
         ("human", "Needle other context", "human", "bug"),
@@ -133,6 +140,7 @@ def test_other_filters_apply(root: Path):
 
 
 def test_rejects_status_and_all(root: Path, subtests: pytest.Subtests):
+    """`--needs-human` refuses `--status` and `--all`, which would contradict it."""
     for args in [("-s", "todo"), ("--all",)]:
         with subtests.test(args=args):
             result = invoke("list", "--needs-human", *args)

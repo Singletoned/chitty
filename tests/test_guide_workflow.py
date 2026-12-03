@@ -37,6 +37,9 @@ def invoke(*args: str):
 
 
 def test_direct_guide_refuses_non_runner_workflows(tickets_repo: RepoDirs, subtests):
+    """`guide()` rejects unknown workflows and, under `tickets`, every role but plan,
+    cold-read and setup, so runner-only guidance never reaches a repo without a runner.
+    """
     from chitty.errors import ChittyError
 
     root = tickets_repo.root
@@ -58,6 +61,9 @@ def test_direct_guide_refuses_non_runner_workflows(tickets_repo: RepoDirs, subte
 
 
 def test_each_role_guide_is_refused(tickets_repo: RepoDirs, subtests):
+    """`chitty guide <role>` fails with no output for runner-only roles under `tickets`,
+    so agents are told to change the config rather than given guidance they cannot follow.
+    """
     for role in set(ROLE_NAMES) - {"plan", "cold-read", "setup"}:
         for args in ((role,), (role, "TASK-1")):
             with subtests.test(args=args):
@@ -65,6 +71,9 @@ def test_each_role_guide_is_refused(tickets_repo: RepoDirs, subtests):
 
 
 def test_planning_guides(tickets_repo: RepoDirs, subtests):
+    """Plan, cold-read and setup guides still work under `tickets`, and `cold-read TASK-1`
+    refuses a ticket not in `cold-read`, so readers only read tickets being planned.
+    """
     root = tickets_repo.root
     for role in ("plan", "cold-read", "setup"):
         with subtests.test(role=role):
@@ -105,6 +114,9 @@ def assert_refused(role, args):
 
 
 def test_general_guide_and_help(tickets_repo: RepoDirs):
+    """`chitty guide` prints the tickets guide and its help hides runner-only roles,
+    so a `tickets` repo never advertises commands it refuses.
+    """
     result = invoke("guide")
     assert result.exit_code == 0
     assert result.stdout == managed_guide("tickets")
@@ -125,6 +137,9 @@ def test_general_guide_and_help(tickets_repo: RepoDirs):
 def test_runner_guides(
     workflow_repo: RepoDirs, subtests, tmp_path_factory: pytest.TempPathFactory, monkeypatch
 ):
+    """Under `runner` every role prints its role file, inside or outside a repo,
+    so the CLI serves the guide text unchanged.
+    """
     assert_compatibility(subtests)
     monkeypatch.chdir(tmp_path_factory.mktemp("outside"))
     assert_compatibility(subtests)
@@ -158,6 +173,9 @@ def assert_runner_help(help_text):
 def test_outside_repository_and_broken_config(
     workflow_repo: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """Outside a repo `chitty guide` uses the runner guides, and a bad `workflow` value
+    fails loudly while `--help` still works, so a config typo never hides help.
+    """
     monkeypatch.chdir(workflow_repo.tmp)
     assert invoke("guide", "work").stdout == guide(
         "work", directory=workflow_repo.tmp, workflow="runner"
