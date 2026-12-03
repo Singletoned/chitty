@@ -1,8 +1,9 @@
 ---
 title: Record real-use code coverage (trial)
-status: to-plan
+status: planning
 labels:
   - epic:usage-tracking
+owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-DJPPY5
 ---
@@ -21,3 +22,5 @@ Out of scope: sending data off the machine, and per-command logging (`TASK-10171
 
 - 2026-12-01T15:33:26Z plan-loop → to-plan
 - 2026-12-01T15:33:29Z plan-loop: renumbered from TASK-DJPPY5
+- 2026-12-03T12:43:59Z plan-loop: changed owner
+- 2026-12-03T12:43:59Z plan-loop to-plan → planning
