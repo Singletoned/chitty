@@ -1037,10 +1037,16 @@ class Repo:
         check_setup_version(self.config)
 
     @contextmanager
-    def _all_or_nothing(self) -> Generator[None, None, None]:
+    def write_lock(self) -> Generator[None, None, None]:
+        """Serialize writes in the main checkout, leaving linked worktrees independent."""
         main_checkout = git.is_repository(self.root) and not git.is_linked_worktree(self.root)
         lock = locks.main_checkout_lock(self.root) if main_checkout else nullcontext()
         with lock:
+            yield
+
+    @contextmanager
+    def _all_or_nothing(self) -> Generator[None, None, None]:
+        with self.write_lock():
             before = _task_file_bytes(self.contexts())
             index = _git_index_path(self.root) if git.is_repository(self.root) else None
             index_before = index.read_bytes() if index and index.exists() else None

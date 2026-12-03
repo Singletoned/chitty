@@ -2,9 +2,14 @@ import subprocess
 import sys
 import threading
 import time
+from unittest import mock
 
 import pytest
 
+from chitty import git as chitty_git
+from chitty import inbox
+from chitty.import_backlog import import_directory
+from chitty.store import Repo
 from tests.conftest import CliRepo
 
 HOLDER = """import fcntl, os, sys, time
@@ -114,6 +119,97 @@ def test_ticket_worktree_write_does_not_wait(cli: CliRepo, request: pytest.Fixtu
         text=True,
     ).stdout
     assert subject.startswith("chitty: edit TASK-1")
+
+
+PROBE = """import fcntl, sys
+with open(sys.argv[1], 'a') as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        print('free')
+    except BlockingIOError:
+        print('held')
+"""
+
+
+def lock_state(cli: CliRepo) -> str:
+    lock = cli.root / ".git/chitty/run/main-checkout.lock"
+    return subprocess.run(
+        [sys.executable, "-c", PROBE, str(lock)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_inbox_pull_holds_lock_until_commit(cli: CliRepo):
+    repo = Repo.open(cli.root)
+    for title in ("First suggestion", "Second suggestion"):
+        inbox.suggest(str(cli.root), title, "Description", False, cli.root)
+    events = []
+    add, edit, commit = Repo.add, Repo.edit, chitty_git.commit
+
+    def add_spy(*args, **kwargs):
+        events.append(("add", lock_state(cli)))
+        return add(*args, **kwargs)
+
+    def edit_spy(*args, **kwargs):
+        events.append(("edit", lock_state(cli)))
+        return edit(*args, **kwargs)
+
+    def commit_spy(*args, **kwargs):
+        events.append(("commit", lock_state(cli)))
+        return commit(*args, **kwargs)
+
+    with (
+        mock.patch.object(Repo, "add", autospec=True, side_effect=add_spy),
+        mock.patch.object(Repo, "edit", autospec=True, side_effect=edit_spy),
+        mock.patch("chitty.git.commit", side_effect=commit_spy),
+    ):
+        assert len(inbox.pull(repo, [])) == 2
+    assert events == [
+        ("add", "held"),
+        ("edit", "held"),
+        ("add", "held"),
+        ("edit", "held"),
+        ("commit", "held"),
+    ]
+    assert lock_state(cli) == "free"
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_backlog_import_holds_lock_until_commit(cli: CliRepo):
+    git(cli, "rm", *[str(path) for path in (cli.root / "chitty/tasks").glob("*.md")])
+    git(cli, "commit", "--quiet", "-m", "clear destination")
+    source = cli.root / "backlog"
+    tasks = source / "tasks"
+    tasks.mkdir(parents=True)
+    for number in (1, 2):
+        (tasks / f"task-{number}.md").write_text(
+            f"---\nid: TASK-{number}\ntitle: Legacy {number}\nstatus: To Do\n"
+            "created_date: '2026-10-20'\n---\n\n## Description\n\nDescription.\n"
+        )
+    git(cli, "add", "backlog")
+    git(cli, "commit", "--quiet", "-m", "legacy tasks")
+    repo = Repo.open(cli.root)
+    events = []
+    remove_sources, commit = chitty_git.remove_sources, chitty_git.commit
+
+    def remove_spy(*args, **kwargs):
+        events.append(("remove", lock_state(cli)))
+        return remove_sources(*args, **kwargs)
+
+    def commit_spy(*args, **kwargs):
+        events.append(("commit", lock_state(cli)))
+        return commit(*args, **kwargs)
+
+    with (
+        mock.patch("chitty.git.remove_sources", side_effect=remove_spy),
+        mock.patch("chitty.git.commit", side_effect=commit_spy),
+    ):
+        import_directory(source, repo, repo.default_context)
+    assert events == [("remove", "held"), ("commit", "held")]
+    assert lock_state(cli) == "free"
 
 
 NESTED = """import subprocess, sys

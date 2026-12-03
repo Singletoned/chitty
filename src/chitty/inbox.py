@@ -148,40 +148,41 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     configured = repo.config
     claimed: list[tuple[Path, dict[str, object]]] = []
     finalized = False
-    try:
-        claimed = claim_selected(project, ids) if ids else claim(project)
-        repo.config = configured.model_copy(update={"autocommit": False})
-        for _, item in claimed:
-            created = repo.add(
-                repo.default_context,
-                str(item["title"]),
-                str(item["description"]) or None,
-                [],
-                {"status": "backlog"},
-                date.today(),
-            )
-            created_paths.extend(created.paths)
-            origin = item.get("origin", "unknown")
-            changes.append(repo.edit(created.task.id, Edit(note=f"Suggestion origin: {origin}")))
-            task_ids.append(str(created.task.id))
-        if changes:
-            paths = tuple(path for change in changes for path in change.paths)
-            tasks = tuple(task for change in changes for task in change.tasks)
+    with repo.write_lock():
+        try:
+            claimed = claim_selected(project, ids) if ids else claim(project)
+            repo.config = configured.model_copy(update={"autocommit": False})
+            for _, item in claimed:
+                created = repo.add(
+                    repo.default_context,
+                    str(item["title"]),
+                    str(item["description"]) or None,
+                    [],
+                    {"status": "backlog"},
+                    date.today(),
+                )
+                created_paths.extend(created.paths)
+                origin = item.get("origin", "unknown")
+                changes.append(repo.edit(created.task.id, Edit(note=f"Suggestion origin: {origin}")))
+                task_ids.append(str(created.task.id))
+            if changes:
+                paths = tuple(path for change in changes for path in change.paths)
+                tasks = tuple(task for change in changes for task in change.tasks)
+                repo.config = configured
+                repo.finalize(Change(changes[-1].task, paths, tasks), "pull")
+            finalized = True
+            for path, _ in claimed:
+                path.replace(path.with_suffix(".done"))
+            cleanup_completed(project)
+            return task_ids
+        except BaseException:
+            if not finalized:
+                for path in created_paths:
+                    path.unlink(missing_ok=True)
+                release(path for path, _ in claimed)
+            raise
+        finally:
             repo.config = configured
-            repo.finalize(Change(changes[-1].task, paths, tasks), "pull")
-        finalized = True
-        for path, _ in claimed:
-            path.replace(path.with_suffix(".done"))
-        cleanup_completed(project)
-        return task_ids
-    except BaseException:
-        if not finalized:
-            for path in created_paths:
-                path.unlink(missing_ok=True)
-            release(path for path, _ in claimed)
-        raise
-    finally:
-        repo.config = configured
 
 
 def cleanup_completed(project: str) -> None:
