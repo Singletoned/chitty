@@ -273,12 +273,17 @@ def review_repo(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> ReviewMergeRep
         "check=True)\n"
         "if 'status: error' in path.read_text():\n"
         "    sys.exit(1)\n"
+        "hook = Path(sys.argv[5]).with_name('review_hook')\n"
+        "if hook.exists():\n"
+        "    subprocess.run([sys.executable, hook.read_text().strip()], check=True)\n"
         "if Path(sys.argv[5]).exists():\n"
         "    root = Path(sys.argv[5]).read_text().strip()\n"
         "    Path(root, 'main-late.txt').write_text('main advanced during review\\n')\n"
         "    subprocess.run(['git', '-C', root, 'add', 'main-late.txt'], check=True)\n"
         "    subprocess.run(['git', '-C', root, 'commit', '--quiet', '-m', 'main advanced'], "
         "check=True)\n"
+        "    Path(sys.argv[5] + '_head').write_text(\n"
+        "        subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'], text=True))\n"
     )
     agent.chmod(agent.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("PATH", f"{agent.parent}:{os.environ['PATH']}")

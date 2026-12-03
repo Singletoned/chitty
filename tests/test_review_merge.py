@@ -303,6 +303,74 @@ def test_failing_check_after_main_advances_preserves_main_and_worktree(
     assert review_repo.git("branch", "--list", "task-1").strip()
 
 
+def _review_change(review_repo: ReviewMergeRepo, path: str, content: str) -> None:
+    script = review_repo.tmp / "review_change.py"
+    script.write_text(
+        "from pathlib import Path\nimport subprocess\n"
+        f"Path({path!r}).write_text({content!r})\n"
+        f"subprocess.run(['git', 'add', {path!r}], check=True)\n"
+        "subprocess.run(['git', 'commit', '--quiet', '-m', 'review change'], check=True)\n"
+    )
+    (review_repo.logs / "review_hook").write_text(str(script))
+
+
+def _assert_landing_error(review_repo: ReviewMergeRepo, output: str, main_head: str, cause: str):
+    assert "done → error" in output
+    assert review_repo.git("rev-parse", "main").strip() == main_head.strip()
+    ticket = review_repo.git("show", "task-1:chitty/tasks/TASK-1--review-me.md")
+    assert "status: error" in ticket
+    assert "Runner error (landing)" in ticket
+    assert cause in ticket
+    assert review_repo.worktree.exists()
+
+
+def test_protected_change_during_review_ends_in_landing_error(review_repo: ReviewMergeRepo):
+    config = review_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = true", "protected_paths = ['shared.txt']\nautocommit = true"
+        )
+    )
+    review_repo.git("add", "chitty.toml")
+    review_repo.git("commit", "--quiet", "-m", "protect shared file")
+    review_repo.run("init")
+    review_repo.branch_for_review()
+    _review_change(review_repo, "shared.txt", "review change\n")
+    main_head = review_repo.git("rev-parse", "main")
+
+    result = review_repo.run("run", "--mode", "review")
+
+    _assert_landing_error(
+        review_repo, result.stdout, main_head, "the branch changes protected files"
+    )
+
+
+def test_config_change_during_review_ends_in_landing_error(review_repo: ReviewMergeRepo):
+    review_repo.branch_for_review()
+    config = (review_repo.root / "chitty.toml").read_text()
+    _review_change(review_repo, "chitty.toml", config + "\n# review change\n")
+    main_head = review_repo.git("rev-parse", "main")
+
+    result = review_repo.run("run", "--mode", "review")
+
+    _assert_landing_error(review_repo, result.stdout, main_head, "the branch changes `chitty.toml`")
+
+
+def test_main_conflict_during_review_ends_in_landing_error(review_repo: ReviewMergeRepo):
+    review_repo.branch_for_review()
+    review_repo.git("switch", "--quiet", "task-1")
+    (review_repo.root / "main-late.txt").write_text("branch version\n")
+    review_repo.git("add", "main-late.txt")
+    review_repo.git("commit", "--quiet", "-m", "add conflicting file")
+    review_repo.git("switch", "--quiet", "main")
+    (review_repo.logs / "advance_main").write_text(str(review_repo.root))
+
+    result = review_repo.run("run", "--mode", "review")
+
+    main_head = (review_repo.logs / "advance_main_head").read_text()
+    _assert_landing_error(review_repo, result.stdout, main_head, "conflicts in `main-late.txt`")
+
+
 def test_missing_landing_command_records_error(review_repo: ReviewMergeRepo):
     """A missing landing check command puts the ticket in `error` with a retry hint, since this is a
     setup problem, not a work defect.
