@@ -1,6 +1,6 @@
 ---
 title: Keep a passed ticket `done` when a dirty main checkout stops landing
-status: todo
+status: done
 labels:
   - epic:TASK-10154
 created: 2026-11-24
@@ -34,8 +34,28 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_review_merge.py::test_dirty_main_at_landing_keeps_ticket_done`: a review agent passes the ticket and writes an untracked file in the main checkout; `chitty run --mode review` exits 0, stderr says `not landed TASK-1 yet`, `main` does not move, the ticket on branch `task-1` is `done` with no `Runner error` note, and the worktree still exists. Fails today because the ticket goes to `error`. No property test: one fixed runner path with no varying input.
-- [ ] New test `tests/test_landing.py::test_pending_landing_skips_dirty_main_then_lands`: with a finished `TASK-1` branch and an untracked file in the main checkout, `_land_pending(landing.main_repo)` returns `None` without raising and leaves `main` and the worktree unchanged; after the file is removed, a second `_land_pending` lands `TASK-1`. Fails today because the first call raises. Also change `tests/test_landing_retry.py::test_fast_forward_failure_without_main_move_is_not_retried` (its landing check dirties the main checkout, so it reaches the second clean check) to use `pytest.raises(DirtyWorkingTree)`. Regression tests: `tests/test_landing.py::test_dirty_main_checkout_refuses_without_changing_history`, `tests/test_landing.py::test_pending_landing_failure_is_completed_by_a_later_run`, `tests/test_review_merge.py::test_landing_failure_records_error_on_branch_without_advancing_main`.
+- [x] New test `tests/test_review_merge.py::test_dirty_main_at_landing_keeps_ticket_done`: a review agent passes the ticket and writes an untracked file in the main checkout; `chitty run --mode review` exits 0, stderr says `not landed TASK-1 yet`, `main` does not move, the ticket on branch `task-1` is `done` with no `Runner error` note, and the worktree still exists. Fails today because the ticket goes to `error`. No property test: one fixed runner path with no varying input.
+- [x] New test `tests/test_landing.py::test_pending_landing_skips_dirty_main_then_lands`: with a finished `TASK-1` branch and an untracked file in the main checkout, `_land_pending(landing.main_repo)` returns `None` without raising and leaves `main` and the worktree unchanged; after the file is removed, a second `_land_pending` lands `TASK-1`. Fails today because the first call raises. Also change `tests/test_landing_retry.py::test_fast_forward_failure_without_main_move_is_not_retried` (its landing check dirties the main checkout, so it reaches the second clean check) to use `pytest.raises(DirtyWorkingTree)`. Regression tests: `tests/test_landing.py::test_dirty_main_checkout_refuses_without_changing_history`, `tests/test_landing.py::test_pending_landing_failure_is_completed_by_a_later_run`, `tests/test_review_merge.py::test_landing_failure_records_error_on_branch_without_advancing_main`.
+
+## Plan
+
+Add failing runner and pending-landing tests, then distinguish dirty working trees with a typed error and defer landing at both runner entry points. Run regression tests and checks, format, and commit.
+
+## Notes
+
+### 2026-12-03T13:01:20Z youthful-bronze-crane
+
+Before the fix both new tests failed: review changed done to error, and pending landing raised ChittyError for the dirty main checkout.
+
+### 2026-12-03T13:10:31Z intrepid-amber-raven
+
+Reviewed: dirty main checkout defers landing and retries safely; make check passes.
+1: pass - test_dirty_main_at_landing_keeps_ticket_done passes; on merge-base with the new test it fails with stdout `TASK-1: done → error` instead of `review → done`.
+2: pass - test_pending_landing_skips_dirty_main_then_lands passes; on merge-base with the new test it fails with `ChittyError: working tree is dirty`. The updated retry test and all three named regression tests pass. Ran the six named tests with `.venv/bin/pytest -q` (6 passed).
+
+## Summary
+
+Dirty main checkouts now defer landing without changing passed tickets from done; pending landings retry on later runs. Both new tests failed before the fix and pass afterward; make check and make test pass.
 
 ## History
 
@@ -54,3 +74,10 @@ Out of scope:
 - 2026-12-03T08:13:02Z plan-loop planning → to-approve
 - 2026-12-03T11:41:14Z human: changed owner
 - 2026-12-03T11:41:14Z human to-approve → todo
+- 2026-12-03T12:58:22Z youthful-bronze-crane todo → doing
+- 2026-12-03T13:00:36Z youthful-bronze-crane: wrote the plan
+- 2026-12-03T13:01:20Z youthful-bronze-crane: changed notes
+- 2026-12-03T13:04:25Z youthful-bronze-crane: changed summary
+- 2026-12-03T13:06:22Z youthful-bronze-crane doing → review
+- 2026-12-03T13:10:31Z intrepid-amber-raven: changed notes; ticked acceptance criteria
+- 2026-12-03T13:10:31Z intrepid-amber-raven review → done
