@@ -1,9 +1,8 @@
 ---
 title: Log each MCP tool call to the local call log
-status: to-approve
+status: todo
 labels:
   - epic:usage-tracking
-owner: plan-loop
 depends_on:
   - TASK-10277
 created: 2026-12-03
@@ -40,3 +39,5 @@ Tests take the `cli` fixture, so they never touch the real log.
 - 2026-12-03T12:54:20Z plan-loop cold-read → planning
 - 2026-12-03T12:54:22Z plan-loop planning → to-approve
 - 2026-12-03T12:54:25Z plan-loop: renumbered from TASK-V4HAMK
+- 2026-12-03T19:32:35Z human: changed owner
+- 2026-12-03T19:32:35Z human to-approve → todo
