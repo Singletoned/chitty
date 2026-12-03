@@ -1,9 +1,8 @@
 ---
 title: Log each CLI command to a local call log
-status: to-approve
+status: todo
 labels:
   - epic:usage-tracking
-owner: plan-loop
 depends_on:
   - TASK-10277
 created: 2026-12-01
@@ -43,3 +42,5 @@ Tests take the `cli` fixture, so they never touch the real log.
 - 2026-12-03T12:53:20Z plan-loop: changed acceptance criteria
 - 2026-12-03T12:54:15Z plan-loop cold-read → planning
 - 2026-12-03T12:54:17Z plan-loop planning → to-approve
+- 2026-12-03T14:30:07Z human: changed owner
+- 2026-12-03T14:30:07Z human to-approve → todo
