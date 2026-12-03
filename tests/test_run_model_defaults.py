@@ -100,6 +100,9 @@ def models(cli: CliRepo):
 def test_unqualified_work_and_review_select_independent_models(
     models: RunModelDefaultsRepo,
 ):
+    """Work and review sessions get `work_model` and `review_model` respectively, whichever agent
+    command is chosen.
+    """
     assert models.run_ticket(unqualified=True) == "default work TASK-1 --model work-model"
     assert (
         models.run_ticket(status="review", agent="chosen", unqualified=True)
@@ -108,6 +111,9 @@ def test_unqualified_work_and_review_select_independent_models(
 
 
 def test_forwarded_and_command_models_suppress_defaults(models: RunModelDefaultsRepo):
+    """A `--model` forwarded after `--` or written in the agent command replaces the default model,
+    so the agent never gets two conflicting defaults.
+    """
     assert (
         models.run_ticket(agent="chosen", arguments=("--model", "manual"))
         == "chosen work TASK-1 --model manual"
@@ -121,6 +127,7 @@ def test_forwarded_and_command_models_suppress_defaults(models: RunModelDefaults
 
 
 def test_unset_defaults_leave_agent_arguments_unchanged(models: RunModelDefaultsRepo):
+    """With no model defaults set, the agent command runs exactly as configured."""
     config = models.root / "chitty.toml"
     config.write_text(
         "\n".join(
@@ -137,6 +144,9 @@ def test_unset_defaults_leave_agent_arguments_unchanged(models: RunModelDefaults
 
 @pytest.mark.usefixtures("models")
 def test_initial_template_places_models_before_tables():
+    """The initial config lists the model settings before `[agent_commands]`, so uncommenting them
+    does not put them in the wrong TOML table.
+    """
     assert INITIAL_CONFIG.index("# work_model =") < INITIAL_CONFIG.index("[agent_commands]")
     assert INITIAL_CONFIG.index("# review_model =") < INITIAL_CONFIG.index("[agent_commands]")
     assert INITIAL_CONFIG.index("# review_model =") < INITIAL_CONFIG.index("# rebase_model =")
@@ -145,6 +155,9 @@ def test_initial_template_places_models_before_tables():
 def test_pyproject_models_and_init_comments_use_chitty_table(
     models: RunModelDefaultsRepo,
 ):
+    """In `pyproject.toml`, `chitty init` puts the model comments inside `[tool.chitty]` once, so
+    uncommenting them configures Chitty and not another tool.
+    """
     (models.root / "chitty.toml").unlink()
     config = models.root / "pyproject.toml"
     config.write_text(
@@ -181,6 +194,9 @@ def test_pyproject_models_and_init_comments_use_chitty_table(
 def test_init_does_not_find_review_model_in_another_pyproject_table(
     models: RunModelDefaultsRepo,
 ):
+    """`chitty init` ignores a `review_model` in another tool's table, so it neither edits that
+    table nor skips adding Chitty's own comment.
+    """
     (models.root / "chitty.toml").unlink()
     config = models.root / "pyproject.toml"
     config.write_text(
@@ -201,6 +217,9 @@ def test_init_does_not_find_review_model_in_another_pyproject_table(
 
 
 def test_init_adds_rebase_model_once_when_upgrading(models: RunModelDefaultsRepo):
+    """Rerunning `chitty init` on an older config adds the `rebase_model` comment once, and the
+    result is still valid TOML.
+    """
     config = models.root / "chitty.toml"
     config.write_text(config.read_text().replace('rebase_model = "rebase-model"\n', ""))
     models.git("add", "chitty.toml")
@@ -218,6 +237,9 @@ def test_init_adds_rebase_model_once_when_upgrading(models: RunModelDefaultsRepo
 def test_model_arguments_select_each_mode_and_reject_unknown_modes(
     models: RunModelDefaultsRepo, subtests: pytest.Subtests
 ):
+    """Each mode gets its own default model, a manual `--model` wins, and an unknown mode is an
+    error rather than silently getting no model.
+    """
     repo = Repo.open(models.root)
     for mode, expected in (
         ("work", ("--model", "work-model")),
@@ -238,6 +260,9 @@ def test_model_arguments_select_each_mode_and_reject_unknown_modes(
 
 
 def test_blank_models_are_rejected(models: RunModelDefaultsRepo, subtests: pytest.Subtests):
+    """A blank model setting is refused when the config loads, so a half-edited config fails loudly
+    instead of passing an empty model.
+    """
     config = models.root / "chitty.toml"
     original = config.read_text()
     for name in ("work_model", "review_model", "rebase_model"):

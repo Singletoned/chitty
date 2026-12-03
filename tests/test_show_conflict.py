@@ -16,6 +16,9 @@ from tests.support import SourceCopy
 
 
 def test_diverged_text(cli: CliRepo, source: SourceCopy):
+    """`show` of a ticket with diverged refs prints the conflict, a hint and each ref's diff, so the
+    person can merge them.
+    """
     source.setup_diverged()
     output = cli.run("show", "TASK-1").stdout
     for text in (
@@ -37,6 +40,7 @@ def test_diverged_text(cli: CliRepo, source: SourceCopy):
     )
 )
 def test_show_matches_list(cli: CliRepo, states):
+    """`show` and `list` agree on which tickets conflict and on the refs involved."""
     original_cwd = Path.cwd()
     with tempfile.TemporaryDirectory() as temp:
         example = SourceCopy(Path(temp))
@@ -83,6 +87,7 @@ def test_show_matches_list(cli: CliRepo, states):
 
 
 def test_no_common_history(cli: CliRepo, source: SourceCopy):
+    """Refs with no common history make `show` fail with a clear error."""
     source.setup_orphan()
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
     source.git("branch", "-D", "task-1")
@@ -94,11 +99,13 @@ def test_no_common_history(cli: CliRepo, source: SourceCopy):
 
 
 def test_writes_still_refused(cli: CliRepo, source: SourceCopy):
+    """Editing a ticket with diverged refs is refused, so no copy is overwritten."""
     source.setup_diverged()
     assert "has diverged refs" in cli.run("edit", "TASK-1", "--note", "x", exit_code=1).stderr
 
 
 def test_changed_both_json_and_mcp(cli: CliRepo, source: SourceCopy):
+    """JSON `show` and MCP `show` give the same conflict fields, with a diff per ref."""
     source.setup_changed_both()
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
     source.git("branch", "-D", "task-1")

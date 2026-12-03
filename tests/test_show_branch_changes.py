@@ -66,6 +66,9 @@ def fixture(cli: CliRepo):
     )
 )
 def test_branch_changes_property(cli: CliRepo, branches):
+    """`branch_changes` lists exactly the branches that change the ticket's status or delete it, so
+    `show` flags only real differences.
+    """
     with TemporaryDirectory() as directory:
         root = Path(directory)
 
@@ -114,6 +117,7 @@ def test_branch_changes_property(cli: CliRepo, branches):
 
 
 def test_text(cli: CliRepo):
+    """`show` prints a `changed on` line for each branch that changes the ticket."""
     fixture(cli)
     lines = cli.run("show", "TASK-1").stdout.splitlines()
     assert [x for x in lines if x.startswith("changed on ")] == [
@@ -123,6 +127,7 @@ def test_text(cli: CliRepo):
 
 
 def test_json_and_mcp(cli: CliRepo):
+    """JSON `show` and MCP `show` report the same `changed_on` list."""
     fixture(cli)
     expected = [{"branch": "plan/x", "status": "todo"}, {"branch": "plan/y", "status": None}]
     result = json.loads(cli.run("show", "TASK-1", "--json").stdout)
@@ -133,6 +138,7 @@ def test_json_and_mcp(cli: CliRepo):
 
 
 def test_changed_path_with_newline_and_rename(cli: CliRepo):
+    """A branch that moves the ticket to a path with a newline is still found."""
     fixture(cli)
     git(cli, "switch", "plan/x")
     old = cli.root / "chitty/tasks/TASK-1--example.md"
@@ -146,6 +152,7 @@ def test_changed_path_with_newline_and_rename(cli: CliRepo):
 
 
 def test_remote_twin_and_cache_invalidation(cli: CliRepo):
+    """Remote branches are listed beside local ones, and a cache reset picks up new refs."""
     fixture(cli)
     repo = Repo.open(cli.root)
     task_id = TaskId.parse("TASK-1")
@@ -160,6 +167,7 @@ def test_remote_twin_and_cache_invalidation(cli: CliRepo):
 
 
 def test_off_main(cli: CliRepo):
+    """Off `main`, `show` lists no branch changes, since they are measured against `main`."""
     fixture(cli)
     worktree = cli.root.parent / "plan-x"
     git(cli, "worktree", "add", str(worktree), "plan/x")

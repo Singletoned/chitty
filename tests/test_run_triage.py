@@ -83,6 +83,9 @@ def triage(cli: CliRepo) -> RunTriageRepo:
 
 
 def test_source_output_starts_one_triage_session_before_selection(triage: RunTriageRepo):
+    """Output from `error_source` starts one triage session, with the triage guide, the errors and
+    `triage_model`, before any ticket is picked.
+    """
     triage.setup_runner(output="  an error  ")
     triage.run("run", "--mode", "work")
     calls = triage.calls_read()
@@ -101,6 +104,9 @@ def test_source_output_starts_one_triage_session_before_selection(triage: RunTri
 def test_failing_source_or_triage_session_stops_the_run(
     triage: RunTriageRepo, subtests: pytest.Subtests
 ):
+    """A failing `error_source` or triage session stops the run and reports it, so errors are not
+    silently skipped.
+    """
     for source_exit, agent_exit, setting, status in (
         (3, 0, "error_source", 3),
         (0, 4, "agent_command", 4),
@@ -119,6 +125,7 @@ def test_failing_source_or_triage_session_stops_the_run(
 
 
 def test_blank_source_output_starts_no_triage_session(triage: RunTriageRepo):
+    """Blank `error_source` output starts no triage session, so idle runs cost no agent."""
     triage.setup_runner(output="  ")
     triage.run("add", "Work", "-d", "A task")
     triage.run("run")
@@ -126,6 +133,9 @@ def test_blank_source_output_starts_no_triage_session(triage: RunTriageRepo):
 
 
 def test_triage_skipped_when_lock_held_or_ticket_named(triage: RunTriageRepo):
+    """Triage is skipped while another run holds the triage lock or when `--ticket` is given, so
+    errors are triaged once and named tickets start at once.
+    """
     triage.setup_runner()
     triage.run("add", "Work", "-d", "A task")
     with triage_lock(triage.root) as acquired:
@@ -139,6 +149,7 @@ def test_triage_skipped_when_lock_held_or_ticket_named(triage: RunTriageRepo):
 
 
 def test_blank_triage_settings_are_rejected(triage: RunTriageRepo, subtests: pytest.Subtests):
+    """Blank `error_source` or `triage_model` settings are refused when the config loads."""
     config = triage.root / "chitty.toml"
     original = config.read_text()
     for setting in ("error_source", "triage_model"):
@@ -151,6 +162,9 @@ def test_blank_triage_settings_are_rejected(triage: RunTriageRepo, subtests: pyt
 
 
 def test_preflight_refuses_source_without_prompt_command(triage: RunTriageRepo):
+    """`error_source` with an agent command lacking `{prompt}` is refused before any worktree is
+    made, since triage needs a prompt.
+    """
     config = triage.root / "chitty.toml"
     config.write_text(
         config.read_text().replace(
@@ -173,6 +187,7 @@ def test_preflight_refuses_source_without_prompt_command(triage: RunTriageRepo):
 
 
 def test_preflight_uses_selected_agent(triage: RunTriageRepo):
+    """The `{prompt}` check uses the agent command chosen with `--agent`, not only the default."""
     from chitty.run import _preflight
 
     config = triage.root / "chitty.toml"

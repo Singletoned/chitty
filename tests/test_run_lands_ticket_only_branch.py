@@ -76,6 +76,9 @@ def landing_run(cli: CliRepo):
 
 
 def test_ticket_only_return_lands(landing_run: RunLandsTicketOnlyBranchRepo):
+    """A worker that only returns its ticket to `to-plan` has that change landed on `main`, so
+    planners see the ticket and its note.
+    """
     landing_run.run("run")
     assert "status: to-plan" in landing_run.main_ticket()
     assert "Needs a decision." in landing_run.main_ticket()
@@ -84,6 +87,9 @@ def test_ticket_only_return_lands(landing_run: RunLandsTicketOnlyBranchRepo):
 def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(
     landing_run: RunLandsTicketOnlyBranchRepo,
 ):
+    """A ticket-only return with uncommitted files is not landed and says why, so uncommitted work
+    is never thrown away.
+    """
     with patch.dict(os.environ, {"DIRTY_WORKTREE": "1"}):
         result = landing_run.run("run")
     assert "not landed TASK-1: uncommitted changes" in result.stderr
@@ -96,6 +102,7 @@ def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(
 
 
 def test_code_change_does_not_land(landing_run: RunLandsTicketOnlyBranchRepo):
+    """A return that also commits code is not landed, so unreviewed code never reaches `main`."""
     with patch.dict(os.environ, {"COMMIT_CODE": "1"}):
         landing_run.run("run")
     assert "status: todo" in landing_run.main_ticket()

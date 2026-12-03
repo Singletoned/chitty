@@ -15,6 +15,9 @@ def exists(landing: LandingRepo, branch):
 
 
 def test_removes_done_and_unknown_branches(landing: LandingRepo):
+    """Cleanup removes merged branches of done tickets and of unknown ticket IDs, with their
+    worktrees, so finished branches do not pile up.
+    """
     landing.git("worktree", "remove", str(landing.worktree))
     landing.git("branch", "-D", landing.branch)
     second = landing.json("add", "Done too", "-d", "Description.")["id"]
@@ -38,6 +41,9 @@ def test_removes_done_and_unknown_branches(landing: LandingRepo):
 
 
 def test_removes_merged_old_prefix_branch(landing: LandingRepo):
+    """Cleanup recognises branches named with an old ticket prefix, so renaming the prefix does not
+    strand old branches.
+    """
     landing.git("worktree", "remove", str(landing.worktree))
     landing.git("branch", "-D", landing.branch)
     task = next((landing.root / "chitty/tasks").glob("TASK-1--*.md"))
@@ -55,6 +61,9 @@ def test_removes_merged_old_prefix_branch(landing: LandingRepo):
 
 
 def test_removes_archived_tickets_in_non_done_statuses(landing: LandingRepo):
+    """Cleanup removes merged branches of archived tickets whatever their status, since an archived
+    ticket gets no more work.
+    """
     branches = []
     for status in STATUSES:
         if status == "done":
@@ -79,6 +88,9 @@ def test_removes_archived_tickets_in_non_done_statuses(landing: LandingRepo):
 
 
 def test_keeps_non_done_statuses(landing: LandingRepo):
+    """Cleanup keeps merged branches of active tickets and says why, so a just-claimed ticket's
+    branch is not deleted under its worker.
+    """
     tickets = {}
     for status in ("todo", "doing", "review", "error", "blocked"):
         ticket = landing.json("add", f"Ticket {status}", "-d", "Description.", "-s", status)["id"]
@@ -91,6 +103,9 @@ def test_keeps_non_done_statuses(landing: LandingRepo):
 
 
 def test_keeps_locked_branch(landing: LandingRepo):
+    """Cleanup keeps the branch of a ticket whose run lock is held, so a running agent never loses
+    its branch.
+    """
     landing.git("branch", "task-999")
     with locks.run_lock(landing.root, "TASK-999", actor="test", mode="work"):
         result = run_cleanup(landing)
@@ -99,6 +114,9 @@ def test_keeps_locked_branch(landing: LandingRepo):
 
 
 def test_keeps_archived_ticket_with_untracked_worktree(landing: LandingRepo):
+    """Cleanup keeps an archived ticket's branch whose worktree has uncommitted files, so
+    uncommitted work is never deleted.
+    """
     ticket = landing.json("add", "Archived planning", "-d", "Description.", "-s", "planning")["id"]
     landing.run("archive", ticket)
     branch = ticket.lower()
@@ -112,6 +130,9 @@ def test_keeps_archived_ticket_with_untracked_worktree(landing: LandingRepo):
 
 
 def test_keeps_untracked_worktree(landing: LandingRepo):
+    """Cleanup keeps a branch whose worktree has untracked files, so uncommitted work is never
+    deleted.
+    """
     landing.git("branch", "task-999")
     worktree = landing.root / ".worktrees/task-999"
     landing.git("worktree", "add", "--quiet", str(worktree), "task-999")
@@ -122,12 +143,18 @@ def test_keeps_untracked_worktree(landing: LandingRepo):
 
 
 def test_prunes_deleted_worktree(landing: LandingRepo):
+    """Cleanup copes with a worktree folder deleted by hand and keeps the branch of an unfinished
+    ticket.
+    """
     shutil.rmtree(landing.worktree)
     run_cleanup(landing)
     assert exists(landing, landing.branch)
 
 
 def test_keeps_invalid_ticket_branch(landing: LandingRepo):
+    """Cleanup leaves branches that only look like ticket branches, so a person's feature branch is
+    never deleted.
+    """
     landing.git("branch", "task-feature-extra")
     result = run_cleanup(landing)
     assert exists(landing, "task-feature-extra")
@@ -135,6 +162,9 @@ def test_keeps_invalid_ticket_branch(landing: LandingRepo):
 
 
 def test_keeps_ahead_non_ticket_and_remote(landing: LandingRepo):
+    """Cleanup keeps branches with unmerged commits, non-ticket branches and remote refs, so it only
+    ever deletes merged local ticket branches.
+    """
     landing.git("branch", "feature")
     landing.git("update-ref", "refs/remotes/origin/task-999", "main")
     (landing.worktree / "ahead").write_text("ahead")
@@ -166,8 +196,10 @@ def conflict(landing: LandingRepo, command):
 
 
 def test_rebase_in_progress(landing: LandingRepo):
+    """Cleanup keeps a branch whose worktree is mid-rebase, so a paused rebase is not lost."""
     conflict(landing, "rebase")
 
 
 def test_merge_in_progress(landing: LandingRepo):
+    """Cleanup keeps a branch whose worktree is mid-merge, so a paused merge is not lost."""
     conflict(landing, "merge")

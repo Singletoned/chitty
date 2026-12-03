@@ -38,6 +38,9 @@ def write_repair_agent(runner: RunnerRepo, ticket, status):
 def test_unbranched_error_repair_creates_branch_and_leaves_main_unchanged(
     runner: RunnerRepo,
 ):
+    """Repairing an `error` ticket with no branch creates one and leaves `main` and the main
+    checkout's branch alone.
+    """
     ticket = runner.json("add", "Unbranched repair", "-d", "Description.", "-s", "error")["id"]
     write_repair_agent(runner, ticket, "review")
     before = main_head(runner)
@@ -74,6 +77,9 @@ def main_head(runner: RunnerRepo) -> str:
 
 
 def test_review_repair_stays_on_branch_without_runner_commit(runner: RunnerRepo):
+    """A repair that moves its ticket to `review` stays on its branch with only the agent's commits,
+    and cleanup keeps that branch.
+    """
     ticket = repair_ticket(runner)
     runner.git("branch", ticket.lower())
     before = main_head(runner)
@@ -103,6 +109,9 @@ def test_review_repair_stays_on_branch_without_runner_commit(runner: RunnerRepo)
 
 
 def test_blocked_repair_appends_runner_note_on_branch(runner: RunnerRepo):
+    """A repair agent that blocks its ticket keeps its own note and owner, and the runner's note
+    follows it on the branch.
+    """
     ticket = repair_ticket(runner, "blocked")
     owner = "repair-agent"
     runner.run("edit", ticket, "--owner", owner)

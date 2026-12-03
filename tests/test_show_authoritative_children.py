@@ -108,8 +108,14 @@ def check_show(cli: CliRepo, subtests: pytest.Subtests, conflict: bool):
 
 
 def test_changed_on_both_candidate(cli: CliRepo, subtests: pytest.Subtests):
+    """`show` reads one ticket from its branch without parsing others, and shows a changed-on-both
+    ticket as a conflict rather than failing.
+    """
     check_show(cli, subtests, conflict=True)
 
 
 def test_malformed_candidate(cli: CliRepo, subtests: pytest.Subtests):
+    """`show` of a ticket whose branch copy is malformed fails with the parse error, while other
+    tickets still show.
+    """
     check_show(cli, subtests, conflict=False)

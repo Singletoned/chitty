@@ -9,6 +9,7 @@ from tests.conftest import RunnerRepo
 
 
 def test_error_ticket_gets_repair_mode(runner: RunnerRepo):
+    """An `error` ticket starts the agent in `repair` mode, so it gets the repair guide."""
     runner.set_agent_command("fake-agent {mode} {id}")
     ticket = runner.json("add", "Repair ticket", "-d", "Description.", "-s", "todo")["id"]
     runner.run("edit", ticket, "-s", "error")
@@ -18,6 +19,7 @@ def test_error_ticket_gets_repair_mode(runner: RunnerRepo):
 
 
 def test_todo_ticket_gets_work_mode(runner: RunnerRepo):
+    """A `todo` ticket starts the agent in `work` mode."""
     runner.set_agent_command("fake-agent {mode} {id}")
     ticket = runner.json("add", "Work ticket", "-d", "Description.", "-s", "todo")["id"]
     runner.write_fake("text = text.replace('status: todo', 'status: review')")
@@ -26,6 +28,7 @@ def test_todo_ticket_gets_work_mode(runner: RunnerRepo):
 
 
 def test_review_ticket_gets_review_mode(runner: RunnerRepo):
+    """A `review` ticket starts the agent in `review` mode."""
     runner.set_agent_command("fake-agent {mode} {id}")
     ticket = runner.json("add", "Review ticket", "-d", "Description.", "-s", "review")["id"]
     runner.git("branch", ticket.lower())
@@ -35,6 +38,9 @@ def test_review_ticket_gets_review_mode(runner: RunnerRepo):
 
 
 def test_agent_path_isolates_runner_executable(runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch):
+    """The agent gets the runner's own `chitty` through a temporary link but the project's own
+    `python` and `pytest`, so it never runs tools from Chitty's install.
+    """
     original_path = os.environ["PATH"]
     runner_bin = Path(sys.executable).parent
     monkeypatch.setenv(
@@ -72,6 +78,9 @@ def test_agent_path_isolates_runner_executable(runner: RunnerRepo, monkeypatch: 
 
 
 def test_prompt_command_uses_repair_guide(runner: RunnerRepo):
+    """An agent command using `{prompt}` gets the repair guide for an `error` ticket, so prompt-
+    driven agents are told to repair.
+    """
     ticket = runner.json("add", "Repair prompt", "-d", "Description.", "-s", "todo")["id"]
     runner.run("edit", ticket, "-s", "error")
     runner.set_agent_command("fake-agent {prompt}")

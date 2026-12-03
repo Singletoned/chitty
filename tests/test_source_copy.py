@@ -55,6 +55,9 @@ def branch_edit(cli: CliRepo):
 
 
 def test_provisional_in_linked_worktree(cli: CliRepo, subtests: pytest.Subtests):
+    """A provisional ticket made in a linked worktree is read from that working tree, before and
+    after it is committed.
+    """
     support.init_git(cli.root)
     worktree = cli.root / "linked"
     support.git(cli.root, "worktree", "add", "-b", "task-5", str(worktree))
@@ -82,6 +85,9 @@ def test_provisional_in_linked_worktree(cli: CliRepo, subtests: pytest.Subtests)
 
 
 def test_provisional_is_read_from_the_id(cli: CliRepo):
+    """Whether a ticket is provisional comes from its ID, not its frontmatter, so a numbered ticket
+    is still read from `main`.
+    """
     support.init_git(cli.root)
     for number in ("K7Q2MA", "K7Q2MC", 4):
         path = file(cli, number)
@@ -100,6 +106,7 @@ def test_provisional_is_read_from_the_id(cli: CliRepo):
 
 
 def test_malformed_working_tree_on_planning_branch_is_rejected(cli: CliRepo):
+    """On a planning branch a malformed working copy is an error, since that is the copy in use."""
     base(cli)
     support.git(cli.root, "checkout", "-b", "feature")
     path = cli.root / "chitty/tasks/TASK-1--example.md"
@@ -109,6 +116,9 @@ def test_malformed_working_tree_on_planning_branch_is_rejected(cli: CliRepo):
 
 
 def test_malformed_working_tree_does_not_stop_a_branch_copy(cli: CliRepo):
+    """A malformed working copy on `main` does not matter when the ticket's branch holds the copy in
+    use.
+    """
     base(cli)
     support.git(cli.root, "checkout", "-b", "task-1")
     file(cli, 1, "branch")
@@ -119,6 +129,9 @@ def test_malformed_working_tree_does_not_stop_a_branch_copy(cli: CliRepo):
 
 
 def test_provisional_on_main_with_its_own_branch_ahead_is_read_from_it(cli: CliRepo):
+    """A provisional ticket on `main` is read from its own branch while that is ahead, and from the
+    working tree once merged.
+    """
     support.init_git(cli.root)
     path = file(cli, "K7Q2MY")
     path.write_text(path.read_text().replace("status: todo", "provisional: true\nstatus: todo"))
@@ -136,6 +149,7 @@ def test_provisional_on_main_with_its_own_branch_ahead_is_read_from_it(cli: CliR
 
 
 def test_provisional_only_on_its_branch_is_read_from_it(cli: CliRepo):
+    """A provisional ticket that exists only on its branch is read from that branch."""
     support.init_git(cli.root)
     support.git(cli.root, "checkout", "-b", "task-k7q2mx")
     path = file(cli, "K7Q2MX")
@@ -151,6 +165,7 @@ def test_provisional_only_on_its_branch_is_read_from_it(cli: CliRepo):
 
 
 def test_branch_ahead_despite_later_main_date(cli: CliRepo):
+    """The branch copy wins by ancestry, not commit date, so clock skew cannot pick a stale copy."""
     base(cli)
     branch_edit(cli)
     support.git(cli.root, "checkout", "main")
@@ -160,6 +175,7 @@ def test_branch_ahead_despite_later_main_date(cli: CliRepo):
 
 
 def test_renamed(cli: CliRepo):
+    """A ticket renamed on its branch is found under its new name."""
     base(cli)
     support.git(cli.root, "checkout", "-b", "task-1")
     file(cli, 1, "renamed").rename(cli.root / "chitty/tasks/TASK-1--renamed.md")
@@ -169,6 +185,7 @@ def test_renamed(cli: CliRepo):
 
 
 def test_remote_only(cli: CliRepo):
+    """A ticket branch that exists only on the remote is used as the source."""
     base(cli)
     branch_edit(cli)
     support.git(
@@ -183,6 +200,7 @@ def test_remote_only(cli: CliRepo):
 
 
 def test_remote_ahead_of_local(cli: CliRepo):
+    """A remote branch ahead of the local one wins, so the newest work is shown."""
     base(cli)
     branch_edit(cli)
     file(cli, 1, "remote")
@@ -199,12 +217,14 @@ def test_remote_ahead_of_local(cli: CliRepo):
 
 
 def test_uncommitted_edit(cli: CliRepo):
+    """An uncommitted edit on `main` is read from the working tree."""
     base(cli)
     file(cli, 1, "dirty")
     assert_copy(source_copy(cli, 1), None, "chitty/tasks/TASK-1--example.md", "dirty")
 
 
 def test_archived(cli: CliRepo):
+    """A ticket archived on its branch is read from the archive folder."""
     base(cli)
     support.git(cli.root, "checkout", "-b", "task-1")
     archive = cli.root / "chitty/tasks/archive/TASK-1--example.md"
@@ -218,6 +238,7 @@ def test_archived(cli: CliRepo):
 
 
 def test_branch_deletes(cli: CliRepo):
+    """A ticket deleted on its branch has no source copy."""
     base(cli)
     support.git(cli.root, "checkout", "-b", "task-1")
     file(cli, 1).unlink()
@@ -227,6 +248,7 @@ def test_branch_deletes(cli: CliRepo):
 
 
 def test_merged_then_main_changed(cli: CliRepo):
+    """Once a branch is merged, later edits on `main` win over the old branch copy."""
     base(cli)
     branch_edit(cli)
     support.git(cli.root, "checkout", "main")
@@ -237,6 +259,9 @@ def test_merged_then_main_changed(cli: CliRepo):
 
 
 def test_no_further_ref_reads(cli: CliRepo):
+    """After the ticket index is built, finding source copies reads no more files from Git, so
+    listing many tickets stays fast.
+    """
     support.init_git(cli.root)
     for number in (1, 2):
         file(cli, number)
@@ -261,6 +286,7 @@ def test_no_further_ref_reads(cli: CliRepo):
 
 
 def test_invalidation(cli: CliRepo):
+    """Source copies are cached until invalidated, then re-read."""
     base(cli)
     branch_edit(cli)
     support.git(cli.root, "checkout", "main")
@@ -276,6 +302,7 @@ def test_invalidation(cli: CliRepo):
 
 
 def test_uncommitted_deletion(cli: CliRepo):
+    """A ticket deleted but not committed on `main` has no source copy."""
     base(cli)
     file(cli, 1).unlink()
     assert source_copy(cli, 1) is None

@@ -29,6 +29,9 @@ def prepare_branch(review_repo: ReviewMergeRepo, status):
 
 @pytest.mark.usefixtures("work_rebases_setup")
 def test_doing_rebases_before_setup(review_repo: ReviewMergeRepo):
+    """A `doing` branch is rebased onto `main` before setup, so setup and the agent see current
+    `main`.
+    """
     prepare_branch(review_repo, "doing")
     review_repo.run("run", "--mode", "work")
     assert "main moved" in (review_repo.logs / "setup").read_text()
@@ -41,6 +44,9 @@ def test_doing_rebases_before_setup(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("work_rebases_setup")
 def test_rebase_failure_is_recorded(review_repo: ReviewMergeRepo):
+    """A failed rebase is recorded as an error on the branch without starting the agent, and
+    untracked files survive.
+    """
     prepare_branch(review_repo, "doing")
     review_repo.git("worktree", "add", ".worktrees/task-1", "task-1")
     untracked = review_repo.root / ".worktrees/task-1/u.txt"
@@ -64,6 +70,7 @@ def test_rebase_failure_is_recorded(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("work_rebases_setup")
 def test_todo_rebases_before_setup(review_repo: ReviewMergeRepo):
+    """A `todo` ticket's branch is rebased before setup and the claim is committed on it."""
     prepare_branch(review_repo, "todo")
     review_repo.run("run", "--mode", "work")
     assert "main moved" in (review_repo.logs / "setup").read_text()
@@ -75,6 +82,7 @@ def test_todo_rebases_before_setup(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("work_rebases_setup")
 def test_error_rebases_before_setup(review_repo: ReviewMergeRepo):
+    """An `error` ticket's branch is rebased before setup, so repair starts from current `main`."""
     prepare_branch(review_repo, "error")
     review_repo.run("run", "--errors")
     assert "main moved" in (review_repo.logs / "setup").read_text()
@@ -112,6 +120,9 @@ def run_with_saved_work(review_repo: ReviewMergeRepo, filename):
 
 @pytest.mark.usefixtures("saved_work_setup")
 def test_unrestorable_work_is_noted(review_repo: ReviewMergeRepo):
+    """Uncommitted work that does not reapply after the rebase is kept in `refs/chitty/stash/<ID>`
+    and noted on the ticket, so it is never lost.
+    """
     ticket, ref_status = run_with_saved_work(review_repo, "shared.txt")
     assert (
         "Uncommitted changes from before the rebase did not apply cleanly; "
@@ -124,6 +135,7 @@ def test_unrestorable_work_is_noted(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("saved_work_setup")
 def test_restorable_work_is_not_noted(review_repo: ReviewMergeRepo):
+    """Uncommitted work that reapplies cleanly leaves no stash ref or note."""
     ticket, ref_status = run_with_saved_work(review_repo, "other.txt")
     assert "Uncommitted changes from before the rebase" not in ticket
     assert ref_status != 0
@@ -180,6 +192,9 @@ def assert_stopped(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("conflict_agent_setup")
 def test_conflict_doing_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
+    """A rebase conflict on a `doing` branch starts the agent mid-rebase with the rebase guide,
+    before setup.
+    """
     conflict(review_repo, "doing")
     assert_stopped(review_repo)
 
@@ -205,16 +220,21 @@ def ticket_conflict(review_repo: ReviewMergeRepo, status):
 
 @pytest.mark.usefixtures("conflict_agent_setup")
 def test_ticket_conflict_doing_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
+    """A conflict in the ticket file itself on a `doing` branch also goes to the rebase agent and is
+    not recorded as a runner error.
+    """
     ticket_conflict(review_repo, "doing")
 
 
 @pytest.mark.usefixtures("conflict_agent_setup")
 def test_ticket_conflict_todo_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
+    """A conflict in the ticket file on a `todo` branch goes to the rebase agent."""
     ticket_conflict(review_repo, "todo")
 
 
 @pytest.mark.usefixtures("conflict_agent_setup")
 def test_conflict_error_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
+    """A rebase conflict on an `error` branch goes to the rebase agent too."""
     result = conflict(review_repo, "error")
     assert result.stdout == "TASK-1: error → blocked\n"
     assert_stopped(review_repo)
@@ -222,6 +242,9 @@ def test_conflict_error_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
 
 @pytest.mark.usefixtures("conflict_agent_setup")
 def test_dirty_conflict_aborts_rebase(review_repo: ReviewMergeRepo):
+    """A conflict in a worktree with uncommitted files aborts the rebase and carries on, so the
+    agent never starts mid-rebase over unsaved work.
+    """
     conflict(review_repo, "doing", dirty=True)
     assert (review_repo.logs / "prompt").read_text().startswith("1\n")
     assert (review_repo.logs / "setup").exists()
