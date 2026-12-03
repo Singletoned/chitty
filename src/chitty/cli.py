@@ -308,6 +308,8 @@ def _check_stdin_files(
     note_stdin_count: int = 0,
     ac_stdin_count: int = 0,
     ac_files: tuple[TextIO, ...] = (),
+    question_files: tuple[TextIO, ...] = (),
+    answer_files: tuple[TextIO, ...] = (),
     **files: TextIO | None,
 ) -> None:
     names = [
@@ -317,6 +319,8 @@ def _check_stdin_files(
     ]
     names.extend(["--note-file"] * note_stdin_count)
     names.extend(["--ac-file"] * (ac_stdin_count + sum(reads_stdin(f.name) for f in ac_files)))
+    names.extend("--question-file" for f in question_files if reads_stdin(f.name))
+    names.extend("--answer-file" for f in answer_files if reads_stdin(f.name))
     if len(names) > 1:
         raise click.UsageError(f"only one file option can read stdin: {', '.join(names)}")
 
@@ -1015,7 +1019,15 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 @click.option("--check", type=int, multiple=True, help="Tick criterion N (repeatable).")
 @click.option("--uncheck", type=int, multiple=True, help="Untick criterion N (repeatable).")
 @click.option("--question", multiple=True, help="Append a question (repeatable).")
+@click.option(
+    "--question-file", type=click.File(encoding="utf-8"), multiple=True,
+    help="Read one question per file ('-' for stdin; repeatable).",
+)
 @click.option("--answer", type=(int, str), multiple=True, metavar="N TEXT", help="Answer question N (repeatable).")
+@click.option(
+    "--answer-file", type=(int, click.File(encoding="utf-8")), multiple=True, metavar="N FILE",
+    help="Read answer N from a file ('-' for stdin; repeatable).",
+)
 @click.option("--plan", help="Replace the Plan section; '' removes it.")
 @click.option(
     "--plan-file",
@@ -1075,7 +1087,9 @@ def edit(
     check: tuple[int, ...],
     uncheck: tuple[int, ...],
     question: tuple[str, ...],
+    question_file: tuple[TextIO, ...],
     answer: tuple[tuple[int, str], ...],
+    answer_file: tuple[tuple[int, TextIO], ...],
     plan: str | None,
     plan_file: TextIO | None,
     notes: tuple[str, ...],
@@ -1098,6 +1112,8 @@ def edit(
         note_stdin_count=notes.count("-"),
         ac_stdin_count=ac.count("-"),
         ac_files=ac_file,
+        question_files=question_file,
+        answer_files=tuple(file for _, file in answer_file),
         description_file=description_file,
         plan_file=plan_file,
         note_file=note_file,
@@ -1127,8 +1143,8 @@ def edit(
         set_criteria=set_ac,
         check=check,
         uncheck=uncheck,
-        add_questions=question,
-        answers=answer,
+        add_questions=(*question, *(file.read() for file in question_file)),
+        answers=(*answer, *((n, file.read()) for n, file in answer_file)),
         plan=_text(plan, plan_file, "plan"),
         notes=(*notes, note_file.read()) if note_file is not None else notes,
         rm_notes=rm_note,
