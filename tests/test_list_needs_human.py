@@ -110,10 +110,9 @@ def test_needs_human_rule():
 
 
 def test_other_filters_apply(root: Path):
-    """`--needs-human` combines with context, label, owner and search filters."""
+    """`--needs-human` combines with label, owner and search filters."""
     for context, title, owner, label in [
         ("tasks", "Needle match", "human", "bug"),
-        ("human", "Needle other context", "human", "bug"),
         ("tasks", "Needle other owner", "untestable", "bug"),
         ("tasks", "Needle other label", "human", "cli"),
         ("tasks", "Different title", "human", "bug"),
@@ -125,8 +124,6 @@ def test_other_filters_apply(root: Path):
     result = invoke(
         "list",
         "--needs-human",
-        "-c",
-        "tasks",
         "-l",
         "bug",
         "--owner",

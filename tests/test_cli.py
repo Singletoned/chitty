@@ -1368,7 +1368,7 @@ def test_dynamic_completion_outside_a_repo_is_silent(
 
 
 def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
-    """`list` shows active tickets in every context by default, and `-s` and `-c` narrow it."""
+    """`list` shows active tickets in every context by default, and `-s` narrows it."""
     cli.run("add", "Backlog", "-s", "backlog")
     cli.run("add", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
@@ -1388,10 +1388,6 @@ def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
     assert [task["id"] for task in cli.json("list")] == ["HUMAN-1", "HUMAN-2"]
     assert [task["id"] for task in cli.json("list", "-s", "backlog")] == ["TASK-1"]
     assert [task["id"] for task in cli.json("list", "-s", "done")] == ["TASK-2"]
-    assert [task["id"] for task in cli.json("list", "-c", "human", "-c", "tasks")] == [
-        "HUMAN-1",
-        "HUMAN-2",
-    ]
 
 
 def test_list_orders_and_displays_priority(cli: CliRepo):
@@ -1626,14 +1622,10 @@ def test_list(cli: CliRepo):
     assert [t["id"] for t in cli.json("list", "-s", "doing")] == ["TASK-1"]
     assert [t["id"] for t in cli.json("list", "--search", "SAFARI", "-s", "done")] == ["TASK-2"]
     assert [t["id"] for t in cli.json("list", "-l", "cli", "-l", "search")] == ["TASK-1"]
-    empty = cli.run("list", "-c", "human")
+    empty = cli.run("list", "-s", "blocked")
     assert empty.stdout == ""
-    assert (
-        "no tasks: contexts=human; "
-        "statuses=to-plan,planning,cold-read,to-approve,todo,doing,blocked,error,review"
-        in empty.stderr
-    )
-    assert cli.json("list", "-c", "human") == []
+    assert "no tasks: contexts=tasks,human; statuses=blocked" in empty.stderr
+    assert cli.json("list", "-s", "blocked") == []
     help_text = cli.run("list", "--help").stdout
     assert "--archived" not in help_text
     assert "Every status (never archived tasks)." in help_text

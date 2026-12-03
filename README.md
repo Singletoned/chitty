@@ -90,7 +90,7 @@ workflow the short block in `AGENTS.md` points agents started by hand to their
 matching role guide.
 Work, review, cold-read and rebase take an optional ticket ID; setup and planning do not.
 Plain `chitty list` shows non-archived `to-plan`, `planning`, `cold-read`, `to-approve`, `todo`, `doing`,
-`blocked`, and `review` tasks across every context; repeat `-c` or `-s` to filter, including backlog and
+`blocked`, and `review` tasks across every context; repeat `-s` to filter, including backlog and
 done tickets. Each row shows the status as a glyph and at most five letters: `💤 bklog`,
 `📥 plan`, `📝 plnng`, `🔎 cold`, `🛂 apprv`, `📋 todo`, `🔨 doing`, `⛔ blckd`, `👀 revw`, or `✅ done`, then
 the priority

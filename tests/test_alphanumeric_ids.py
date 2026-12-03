@@ -58,7 +58,7 @@ def test_order_check_and_add_ignore_alphanumeric_for_allocation(
     """
     (backlog.root / "chitty" / "backlog" / "BACKLOG-12--x.md").write_text(TICKET)
     backlog.run("check")
-    listed = backlog.run("list", "-c", "backlog").stdout
+    listed = backlog.run("list").stdout
     assert listed.index("BACKLOG-12") < listed.index("BACKLOG-K3F9X2AB")
     backlog.run("add", "Next", "-c", "backlog", "-s", "backlog")
     backlog.run("check")
