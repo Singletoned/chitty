@@ -99,6 +99,14 @@ def check_resumed_record(before, after, record):
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
 
 
+def worktree_arguments(task_id):
+    return ["worktree", "plan", f"loop-{task_id.lower()}"]
+
+
+def session_left_nothing(record_exists, status_before, status_after, commits):
+    return not record_exists and status_before == status_after and commits == ""
+
+
 def failure_message(task_id, returncode, clean, worktree, agent, session):
     message = f"{task_id}: agent exited with code {returncode}"
     if not clean:
@@ -209,7 +217,12 @@ def run():
 
     def command(*args, capture=False):
         return subprocess.run(
-            args, cwd=main, env=env, check=True, text=True, capture_output=capture
+            args,
+            cwd=main,
+            env=env,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE if capture else None,
         ).stdout
 
     agent = agent_command()
@@ -252,9 +265,11 @@ def run():
         return 3
     task_id = ticket["id"]
     command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
-    worktree = main / ".worktrees" / f"plan-loop-{task_id.lower()}"
+    worktree = Path(command(chitty, *worktree_arguments(task_id), capture=True).removesuffix("\n"))
     branch = f"plan/loop-{task_id.lower()}"
-    command("git", "worktree", "add", "-q", "-b", branch, str(worktree), "main")
+    status_before = command(
+        "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
+    )
     session = str(uuid.uuid4())
     record = main / "var" / "plan-loop" / f"{task_id}.yaml"
     record.parent.mkdir(parents=True, exist_ok=True)
@@ -276,12 +291,13 @@ def run():
             check=False,
         )
         if result.returncode:
-            clean = (
-                not record.exists()
-                and not command(
+            clean = session_left_nothing(
+                record.exists(),
+                status_before,
+                command(
                     "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
-                )
-                and not command("git", "-C", str(worktree), "rev-list", "main..HEAD", capture=True)
+                ),
+                command("git", "-C", str(worktree), "rev-list", "main..HEAD", capture=True),
             )
             message = failure_message(task_id, result.returncode, clean, worktree, agent, session)
             if clean:
