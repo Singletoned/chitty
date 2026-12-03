@@ -1,6 +1,6 @@
 ---
 title: Add `plan` and `hotfix` kinds to `chitty worktree`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
 depends_on:
@@ -39,3 +39,5 @@ Out of scope: reusing an existing `plan/` or `hotfix/` branch; the plan loop and
 - 2026-12-03T13:08:37Z plan-loop: changed owner
 - 2026-12-03T13:08:37Z plan-loop planning → to-approve
 - 2026-12-03T13:08:48Z plan-loop: renumbered from TASK-VE36R2
+- 2026-12-03T19:32:45Z human: changed owner
+- 2026-12-03T19:32:45Z human to-approve → todo
