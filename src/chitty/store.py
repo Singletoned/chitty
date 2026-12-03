@@ -21,12 +21,14 @@ import yaml
 from chitty import commands, formatter, git, ids, locks
 from chitty.actor import actor
 from chitty.config import (
+    AGENT_COMMANDS_COMMENT,
     BACKLOG_DIR,
     CHITTY_VERSION,
-    CONFIG_NAME,
     CONFIG_LAYOUT,
+    CONFIG_NAME,
     INITIAL_CONFIG,
     LAST_SHARED_PLANNING_VERSION,
+    RUNNER_SETTING_LINES,
     RepoConfig,
     check_setup_version,
     config_source,
@@ -2470,21 +2472,7 @@ def _add_missing_settings(
             ("chitty_version", f'chitty_version = "{CHITTY_VERSION}"'),
             ("archive", 'archive = "move"'),
             ("review", "# review = true"),
-            (
-                "setup",
-                '# setup = "make install" # run before the agent starts in a ticket worktree',
-            ),
-            (
-                "check",
-                '# check = "make check" # validate the ticket worktree before the agent starts',
-            ),
-            (
-                "agent_command",
-                ('# agent_command = "pi -p {prompt}"'),
-            ),
-            ("work_model", '# work_model = "provider/model" # default for work sessions'),
-            ("review_model", '# review_model = "provider/model" # default for review sessions'),
-            ("rebase_model", '# rebase_model = "provider/model" # default for rebase sessions'),
+            *((key, RUNNER_SETTING_LINES[key]) for key in RUNNER_SETTING_LINES),
         )
         if (workflow == "runner" or key in {"project", "chitty_version", "archive"})
         and key not in settings
@@ -2504,7 +2492,7 @@ def _add_missing_agent_commands_table(
     if "agent_commands" in settings:
         return text
     prefix = "tool.chitty." if pyproject else ""
-    return text.rstrip() + f"\n\n[{prefix}agent_commands]\n"
+    return text.rstrip() + f"\n\n[{prefix}agent_commands] {AGENT_COMMANDS_COMMENT}\n"
 
 
 def _provisional_draw(n: int) -> int:

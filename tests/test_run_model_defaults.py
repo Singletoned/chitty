@@ -172,11 +172,13 @@ def test_pyproject_models_and_init_comments_use_chitty_table(
     assert (
         text.splitlines()[
             text.splitlines().index(
-                '# review_model = "provider/model" # default for review sessions'
+                '# review_model = "provider/model"'
+                " # review model; used only when agent_command names no model"
             )
             + 1
         ]
-        == '# rebase_model = "provider/model" # default for rebase sessions'
+        == '# rebase_model = "provider/model"'
+        " # rebase model; used only when agent_command names no model"
     )
     models.run("init")
     assert config.read_text().count("# rebase_model =") == 1
@@ -212,7 +214,10 @@ def test_init_does_not_find_review_model_in_another_pyproject_table(
 
     parsed = tomllib.loads(config.read_text())
     assert parsed["tool"]["other"]["review_model"] == "other/model"
-    assert '# rebase_model = "provider/model" # default for rebase sessions' in config.read_text()
+    assert (
+        '# rebase_model = "provider/model"'
+        " # rebase model; used only when agent_command names no model"
+    ) in config.read_text()
 
 
 def test_init_adds_rebase_model_once_when_upgrading(models: RunModelDefaultsRepo):
