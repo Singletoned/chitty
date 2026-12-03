@@ -1,0 +1,100 @@
+from pathlib import Path
+
+import pytest
+
+from chitty import locks
+from chitty.run import RunInterrupted
+from tests.conftest import RunnerRepo
+from tests.support import git
+
+
+def configure(runner: RunnerRepo, setup: str | None) -> None:
+    config = runner.root / "chitty.toml"
+    replacement = f'setup = "{setup}"' if setup else ""
+    config.write_text(config.read_text().replace('setup = "true"', replacement))
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "--quiet", "-m", "configure setup")
+
+
+@pytest.mark.parametrize("linked", [False, True])
+@pytest.mark.parametrize("setup", [True, False])
+def test_task_creates_and_sets_up(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch, linked: bool, setup: bool
+) -> None:
+    configure(runner, "touch prepared" if setup else None)
+    runner.ticket()
+    monkeypatch.delenv("CHITTY_ACTOR")
+    if linked:
+        other = runner.tmp / "other"
+        runner.git("worktree", "add", "-b", "other", str(other), "main")
+        monkeypatch.chdir(other)
+    path = runner.root / ".worktrees/task-1"
+    result = runner.run("worktree", "task", "1")
+    assert result.stdout == f"{path}\n"
+    assert git(path, "rev-parse", "HEAD") == runner.git("rev-parse", "main")
+    assert (path / "prepared").exists() == setup
+
+
+def test_task_reuses_branch_and_worktree(runner: RunnerRepo) -> None:
+    configure(runner, "touch prepared")
+    runner.ticket()
+    runner.git("switch", "-c", "task-1")
+    runner.git("commit", "--allow-empty", "-m", "work")
+    head = runner.git("rev-parse", "HEAD")
+    runner.git("switch", "main")
+    path = runner.root / ".worktrees/task-1"
+    for _ in range(2):
+        assert runner.run("worktree", "task", "1").stdout == f"{path}\n"
+        assert git(path, "rev-parse", "HEAD") == head
+        assert (path / "prepared").exists()
+        (path / "prepared").unlink()
+
+
+@pytest.mark.parametrize("case", ["done", "dropped", "archived", "unknown", "review", "locked"])
+def test_task_refuses(runner: RunnerRepo, case: str) -> None:
+    runner.ticket()
+    ticket = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
+    if case in ("done", "dropped", "review"):
+        ticket.write_text(ticket.read_text().replace("status: todo", f"status: {case}"))
+    elif case == "archived":
+        archive = runner.root / "chitty/tasks/archive"
+        archive.mkdir(exist_ok=True)
+        ticket.rename(archive / ticket.name)
+    runner.git("add", "-A")
+    runner.git("commit", "--quiet", "--allow-empty", "-m", "ticket state")
+    branches = runner.git("branch", "--list")
+    worktrees = runner.git("worktree", "list", "--porcelain")
+    name = "999" if case == "unknown" else "1"
+    if case == "locked":
+        with locks.run_lock(runner.root, "TASK-1", actor="other", mode="work"):
+            result = runner.run("worktree", "task", name, exit_code=1)
+    else:
+        result = runner.run("worktree", "task", name, exit_code=1)
+    expected = {"unknown": "no task", "review": "no branch", "locked": "being run"}.get(case, case)
+    assert expected in result.stderr
+    assert not result.stdout
+    assert runner.git("branch", "--list") == branches
+    assert runner.git("worktree", "list", "--porcelain") == worktrees
+
+
+def test_setup_interrupt_exits_130(runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch) -> None:
+    runner.ticket()
+
+    def interrupt(command: str, worktree: Path, timeout: int) -> None:
+        raise RunInterrupted("setup")
+
+    monkeypatch.setattr("chitty.run._setup", interrupt)
+    result = runner.run("worktree", "task", "1", exit_code=130)
+    assert result.stdout == ""
+    assert "interrupted during setup" in result.stderr
+
+
+def test_setup_failure_keeps_worktree(runner: RunnerRepo) -> None:
+    configure(runner, "false")
+    runner.ticket()
+    path = runner.root / ".worktrees/task-1"
+    result = runner.run("worktree", "task", "1", exit_code=1)
+    assert result.stdout == ""
+    assert str(path) in result.stderr
+    assert "status 1" in result.stderr
+    assert path.exists()
