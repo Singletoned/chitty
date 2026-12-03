@@ -178,7 +178,8 @@ def dependency_marker(fact: TicketFacts) -> str | None:
                 f"{dependency.reference}: {dependency.error}"
             )
         if dependency.state == "unfinished":
-            unfinished.append(dependency.reference)
+            suffix = " (dropped)" if dependency.status == "dropped" else ""
+            unfinished.append(f"{dependency.reference}{suffix}")
     if unfinished:
         return f"{DEPENDENCY_GLYPH} waits on {', '.join(unfinished)}"
     return None

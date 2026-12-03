@@ -77,7 +77,8 @@ file holds the decisions behind them.
   - Titles are cut with `…` to fit the smaller of `list_width` and the terminal width when stdout is a terminal, counting emoji as two
     columns; labels stay whole. No branch.
 - JSON keeps status words and adds `skipped`: `👤 human` or owned,
-  `🔗 waits on ID[, ID...]`, or `💔 <message>`.
+  `🔗 waits on ID[, ID...]` (with ` (dropped)` after each dropped dependency),
+  or `💔 <message>`.
 - An empty result reports its filters on stderr; stdout (JSON too) stays empty.
 
 ## `check` and `fix`

@@ -176,6 +176,14 @@ def test_status_round_trip(dropped_status: DroppedStatusRepo, subtests: pytest.S
             assert parse(text).render() == text
 
 
+def test_show_names_dropped_dependency(dropped_status: DroppedStatusRepo):
+    first = dropped_status.add_ticket("Alpha")
+    first.write_text(first.read_text().replace("status: todo\n", "status: dropped\n"))
+    second = dropped_status.add_ticket("Beta")
+    second.write_text(second.read_text().replace("created:", "depends_on: [TASK-1]\ncreated:"))
+    assert "dependencies: 🔗 waits on TASK-1 (dropped)" in dropped_status.run("show", "2").stdout
+
+
 def test_dropped_dependency_remains_unmet(dropped_status: DroppedStatusRepo):
     first = dropped_status.add_ticket("Alpha")
     first.write_text(first.read_text().replace("status: todo\n", "status: dropped\n"))
