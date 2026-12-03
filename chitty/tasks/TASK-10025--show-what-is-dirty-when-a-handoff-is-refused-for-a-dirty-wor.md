@@ -1,8 +1,9 @@
 ---
 title: Show what is dirty when a handoff is refused for a dirty worktree
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10149
+owner: plan-loop
 created: 2026-11-25
 ---
 
@@ -16,3 +17,5 @@ From TASK-C9HGE5 (echonomicon `TASK-213`, folded into `TASK-676` on 2026-11-25 a
 - 2026-11-30T20:29:30Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:56Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:14Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T09:03:52Z plan-loop: changed owner
+- 2026-12-03T09:03:52Z plan-loop to-plan → planning
