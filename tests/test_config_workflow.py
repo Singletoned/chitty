@@ -50,6 +50,9 @@ def expected_workflow(version: str | None) -> str:
 @example("0.0")
 @example(None)
 def test_missing_workflow_follows_setup_version(version):
+    """A missing `workflow` resolves to `runner` for setups from 0.5 or earlier (or unparsable
+    versions) and `tickets` after, so old repos keep their behaviour.
+    """
     assert config_module.resolve_workflow(None, version) == expected_workflow(version)
 
 
@@ -57,10 +60,14 @@ def test_missing_workflow_follows_setup_version(version):
 @example("tickets", "0.4.9")
 @example("runner", "0.5.0")
 def test_explicit_workflow_is_returned_as_is(workflow, version):
+    """An explicit `workflow` always wins over the setup version."""
     assert config_module.resolve_workflow(workflow, version) == workflow
 
 
 def test_runner_workflow_and_review_survive_release_version(repo: RepoDirs):
+    """A 0.5.0 config keeps the `runner` workflow and review on, so repos set up at that release are
+    not switched off.
+    """
     text = CONFIG.replace(VERSION_LINE, 'chitty_version = "0.5.0"\n')
     (repo.root / "chitty.toml").write_text(text)
 
@@ -77,6 +84,9 @@ def config_text(version_line: str = VERSION_LINE, extra: str = "") -> str:
 
 
 def test_missing_workflow_resolves_from_setup_version(repo: RepoDirs, subtests):
+    """Loading a config without `workflow` picks the workflow and review default from
+    `chitty_version`, so upgrades do not change how old repos work.
+    """
     cases = (
         ("", "runner", True),
         ('chitty_version = "0.4.2"\n', "runner", True),
@@ -93,6 +103,7 @@ def test_missing_workflow_resolves_from_setup_version(repo: RepoDirs, subtests):
 
 
 def test_explicit_workflow_wins_over_setup_version(repo: RepoDirs, subtests):
+    """An explicit `workflow` in the config overrides the default implied by `chitty_version`."""
     cases = (
         ('chitty_version = "0.4.2"\n', 'workflow = "tickets"\n', "tickets"),
         ('chitty_version = "0.5.0"\n', 'workflow = "runner"\n', "runner"),
@@ -104,6 +115,7 @@ def test_explicit_workflow_wins_over_setup_version(repo: RepoDirs, subtests):
 
 
 def test_invalid_workflow_names_the_setting_and_allowed_values(repo: RepoDirs, subtests):
+    """A bad `workflow` value fails with a message naming the setting and both allowed values."""
     for value in ('"bogus"', "1", "[]", "{}"):
         with subtests.test(value=value):
             (repo.root / "chitty.toml").write_text(config_text(extra=f"workflow = {value}\n"))
@@ -116,6 +128,9 @@ def test_invalid_workflow_names_the_setting_and_allowed_values(repo: RepoDirs, s
 
 
 def test_non_string_setup_version_gives_only_its_own_error(repo: RepoDirs):
+    """A non-string `chitty_version` reports only that error, not a misleading second one about
+    `workflow`.
+    """
     (repo.root / "chitty.toml").write_text(config_text("chitty_version = 1\n"))
     with pytest.raises(ChittyError) as caught:
         load_repo_config(repo.root)
@@ -125,6 +140,9 @@ def test_non_string_setup_version_gives_only_its_own_error(repo: RepoDirs):
 
 
 def test_review_default_and_overrides_under_each_workflow(repo: RepoDirs, subtests):
+    """Review defaults on for `runner` and off for `tickets`, and repo then context settings
+    override it, so each level can opt in or out.
+    """
     for workflow, repo_review, context_review in itertools.product(
         WORKFLOWS, SETTINGS_VALUES, SETTINGS_VALUES
     ):

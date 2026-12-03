@@ -31,6 +31,9 @@ def contexts(cli: CliRepo) -> DiscoveredContextsCacheRepo:
 
 
 def test_cached(contexts: DiscoveredContextsCacheRepo):
+    """A second `discovered_contexts` call reuses the result without reading git refs again, since
+    it runs on many commands.
+    """
     repo = Repo.open(contexts.root)
     first = repo.discovered_contexts()
     with patch.object(repo, "_ref_files", wraps=repo._ref_files) as wrapped:
@@ -39,6 +42,9 @@ def test_cached(contexts: DiscoveredContextsCacheRepo):
 
 
 def test_invalidate_per_instance(contexts: DiscoveredContextsCacheRepo):
+    """`_invalidate` clears only its own repo's cache, so one store's write does not affect another
+    store's view.
+    """
     a = Repo.open(contexts.root)
     b = Repo.open(contexts.root)
     a.discovered_contexts()
@@ -55,6 +61,7 @@ def test_invalidate_per_instance(contexts: DiscoveredContextsCacheRepo):
 
 
 def test_returned_list_is_independent(contexts: DiscoveredContextsCacheRepo):
+    """Callers get a copy of the cached list, so changing it cannot corrupt the cache."""
     repo = Repo.open(contexts.root)
     expected = repo.discovered_contexts()
     repo.discovered_contexts().clear()

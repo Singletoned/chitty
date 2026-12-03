@@ -36,6 +36,9 @@ def repository(factory: pytest.TempPathFactory, backend: str) -> Path:
 
 
 def test_help_names_the_rebase_guide():
+    """`chitty guide --help` lists the rebase guide and its optional ticket ID, so agents can find
+    it.
+    """
     help_result = CliRunner().invoke(cli, ["guide", "--help"], catch_exceptions=False)
     assert "chitty guide rebase TASK-12" in help_result.output
     assert "rebase accept an optional ticket ID" in help_result.output
@@ -44,6 +47,9 @@ def test_help_names_the_rebase_guide():
 def test_stopped_rebase_injects_text_for_both_guides_and_backends(
     tmp_path_factory: pytest.TempPathFactory, subtests: pytest.Subtests
 ):
+    """Work and repair guides gain the rebase text only during a stopped rebase of either kind, in
+    the CLI too, so agents finish the rebase before other work.
+    """
     insertion = (Path(__file__).parents[1] / "src/chitty/roles/rebase.md").read_text().rstrip()
     for backend in ("rebase-merge", "rebase-apply"):
         with subtests.test(backend=backend):
@@ -82,6 +88,9 @@ def test_stopped_rebase_injects_text_for_both_guides_and_backends(
 
 
 def test_outside_repository_and_missing_directory(tmp_path_factory: pytest.TempPathFactory):
+    """Outside a repo the work and repair guides come without rebase text, and a missing folder
+    raises.
+    """
     outside = tmp_path_factory.mktemp("dir")
     result = subprocess.run(
         ["git", "rev-parse", "--is-inside-work-tree"],
@@ -99,6 +108,9 @@ def test_outside_repository_and_missing_directory(tmp_path_factory: pytest.TempP
 
 
 def test_linked_worktree_detects_its_stopped_rebase(tmp_path_factory: pytest.TempPathFactory):
+    """A stopped rebase in a linked worktree adds the rebase text there, since runner agents work in
+    worktrees.
+    """
     root = repository(tmp_path_factory, "rebase-merge")
     git(root, "rebase", "--abort")
     linked = tmp_path_factory.mktemp("dir")

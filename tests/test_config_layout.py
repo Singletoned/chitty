@@ -13,6 +13,9 @@ from tests.conftest import RepoDirs
 
 @given(valid_configs(), st.sampled_from(["work_model", "archive", "setup"]), st.booleans())
 def test_layout_keeps_config(repo: RepoDirs, case, commented_key, crlf):
+    """`standard_layout` reorders top-level settings without changing values, comments or other
+    tables, so tidying a config never alters what it means.
+    """
     text, pyproject = case
     start = text.index("\n", text.index("[tool.chitty]")) + 1 if pyproject else 0
     text = (
@@ -52,6 +55,9 @@ def test_layout_keeps_config(repo: RepoDirs, case, commented_key, crlf):
 
 
 def test_comments_and_unknown_keys_keep_their_order():
+    """Commented-out known settings move to their slot while other comments and unknown keys keep
+    their order, so user notes stay beside what they describe.
+    """
     text = (
         '# ordinary\n"format" = 1\nz.part = 2\n'
         '# archive = "move"\n# format = 1\n# trailing\n[table]\nx = 1\n'
@@ -65,6 +71,9 @@ def test_comments_and_unknown_keys_keep_their_order():
 
 
 def test_init_restores_shuffled_fresh_config(repo: RepoDirs):
+    """`chitty init` puts a shuffled fresh config back in standard order, so every repo's config
+    reads the same way.
+    """
     path = repo.root / "chitty.toml"
     path.unlink()
     init_repo(repo.root, False, None)

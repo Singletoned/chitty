@@ -52,6 +52,9 @@ def edits(cli: CliRepo) -> HumanRepo:
 
 
 def test_repo_human_edit_uses_human_actor(edits: HumanRepo, monkeypatch: pytest.MonkeyPatch):
+    """A `human=True` edit records the actor as `human` even inside an agent session, so history
+    shows who really made it.
+    """
     monkeypatch.delenv("CHITTY_ACTOR")
     monkeypatch.setenv("PI_SESSION_ID", "session-123")
     change = Repo.open(edits.root).edit(TaskId("TASK", 2), Edit(note="direct", human=True))
@@ -62,6 +65,9 @@ def test_repo_human_edit_uses_human_actor(edits: HumanRepo, monkeypatch: pytest.
 def test_cli_human_edit_preserves_environment_with_session(
     edits: HumanRepo, subtests: pytest.Subtests
 ):
+    """`chitty edit --human` records `human` without changing the caller's environment, so later
+    commands keep their actor.
+    """
     for override in ("human", None):
         with subtests.test(override=override), patch.dict(os.environ):
             os.environ["PI_SESSION_ID"] = "session-123"
@@ -78,6 +84,9 @@ def test_cli_human_edit_preserves_environment_with_session(
 
 
 def test_error_to_done_matrix(edits: HumanRepo, subtests: pytest.Subtests):
+    """Only a human with a reason may move an `error` ticket straight to `done`; every other route
+    to `done` without review is refused.
+    """
     statuses = ("backlog", "planning", "cold-read", "todo", "doing", "blocked", "error")
     number = 4
     for status in statuses:
@@ -115,6 +124,9 @@ def test_error_to_done_matrix(edits: HumanRepo, subtests: pytest.Subtests):
 
 
 def test_human_direct_done_from_planning_statuses(edits: HumanRepo, subtests: pytest.Subtests):
+    """A human may close an unstarted ticket as `done` with a non-blank `--summary` given now, for
+    work already done elsewhere.
+    """
     number = 4
     for status in ("backlog", "to-plan", "planning"):
         for case in ("success", "no human", "no summary", "whitespace", "earlier summary"):
@@ -143,6 +155,9 @@ def test_human_direct_done_from_planning_statuses(edits: HumanRepo, subtests: py
 
 
 def test_human_direct_done_for_untestable(edits: HumanRepo, subtests: pytest.Subtests):
+    """A human may close a `todo` or `doing` ticket labelled `untestable` with a summary, since no
+    review could check it.
+    """
     number = 4
     for status in ("todo", "doing"):
         for case in ("success", "no human", "no summary", "no label"):
@@ -171,6 +186,9 @@ def test_human_direct_done_for_untestable(edits: HumanRepo, subtests: pytest.Sub
 def test_human_summary_does_not_bypass_review_for_other_statuses(
     edits: HumanRepo, subtests: pytest.Subtests
 ):
+    """`--human --summary` cannot skip review from other statuses, so started work is still
+    reviewed.
+    """
     for number, status in enumerate(("cold-read", "todo", "doing", "blocked", "dropped"), 4):
         with subtests.test(status=status):
             task = f"TASK-{number}"
@@ -189,6 +207,7 @@ def test_human_summary_does_not_bypass_review_for_other_statuses(
 
 
 def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
+    """A blank `--note` does not count as the reason for closing an `error` ticket."""
     edits.run("add", "Ticket 4", "-d", "Description.")
     edits.run("edit", "TASK-4", "-s", "error")
     result = edits.run("edit", "TASK-4", "-s", "done", "--human", "--note", "   ", exit_code=1)
@@ -196,6 +215,9 @@ def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
 
 
 def test_human_edit_writes_in_the_worktree(edits: HumanRepo):
+    """A human edit of a ticket on a branch commits in its worktree, leaving `main` and both
+    checkouts clean, so the edit is not lost on landing.
+    """
     main = edits.git("rev-parse", "main").strip()
     result = edits.run("edit", "TASK-1", "-s", "done", "--note", "Reviewed: ok", "--human")
     assert ".worktrees/task-1" in result.output
@@ -209,11 +231,17 @@ def test_human_edit_writes_in_the_worktree(edits: HumanRepo):
 
 
 def test_edit_without_human_still_refuses(edits: HumanRepo):
+    """Without `--human`, editing a ticket whose latest copy is on a branch is refused, so agents
+    never write a stale copy.
+    """
     result = edits.run("edit", "TASK-1", "-s", "done", "--note", "Reviewed: ok", exit_code=1)
     assert "latest committed version is on branch task-1" in result.output
 
 
 def test_human_edit_without_a_worktree_keeps_the_refusal(edits: HumanRepo):
+    """With no worktree for the branch, a human edit is refused with how to switch, and changes no
+    refs or environment.
+    """
     edits.git("switch", "-q", "-c", "task-3")
     edits.run("edit", "TASK-3", "--note", "x")
     edits.git("switch", "-q", "main")
@@ -233,6 +261,7 @@ def test_human_edit_without_a_worktree_keeps_the_refusal(edits: HumanRepo):
 
 
 def test_human_edit_of_a_ticket_on_main_uses_main(edits: HumanRepo):
+    """A human edit of a ticket that lives on `main` writes on `main`, not in a worktree."""
     result = edits.run("edit", "TASK-2", "--note", "x", "--human")
     assert ".worktrees" not in result.output
     content = edits.ticket_path(edits.root, "TASK-2").read_text()

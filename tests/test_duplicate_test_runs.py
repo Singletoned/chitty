@@ -13,6 +13,9 @@ pairs = st.lists(
 
 @given(pairs)
 def test_duplicate_test_runs(items):
+    """`duplicate_test_runs` groups node IDs sharing a key in input order, so the collection guard
+    catches copied tests and names each copy.
+    """
     keys = [key for _, key in items]
     repeated = [key for index, key in enumerate(keys) if keys.index(key) == index]
     repeated = [key for key in repeated if keys.count(key) > 1]

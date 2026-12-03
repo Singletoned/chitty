@@ -25,6 +25,9 @@ NOT_REPOSITORY = "not a git repository"
 @settings(max_examples=examples(30), deadline=None)
 @given(st.text())
 def test_success_requires_exact_true_output(repo: RepoDirs, stderr):
+    """A successful `git rev-parse` counts as a repository only when it prints `true`, so near
+    misses are never taken as yes.
+    """
     assert git.repository_answer(COMMAND, repo.root, 0, " \ttrue\n", stderr)
     for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", ""):
         assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
@@ -33,6 +36,7 @@ def test_success_requires_exact_true_output(repo: RepoDirs, stderr):
 @settings(max_examples=examples(30), deadline=None)
 @given(st.text().filter(lambda text: text.strip() != "true"), st.text())
 def test_success_other_output_is_false(repo: RepoDirs, stdout, stderr):
+    """Any successful output other than `true` means not a work tree."""
     assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
 
 
@@ -56,6 +60,9 @@ def assert_error_context(directory, stderr, code, stdout):
 def test_phrase_only_classifies_status_128(
     repo: RepoDirs, code, before, after, stdout, directory_name
 ):
+    """ "not a git repository" means no repository only with exit 128; other failures raise with
+    context, so real git errors are not hidden.
+    """
     stderr = before + NOT_REPOSITORY + after
     directory = repo.root / directory_name
     if code == 128:
@@ -69,6 +76,9 @@ def test_phrase_only_classifies_status_128(
 def test_status_128_phrase_always_means_not_a_repository(
     repo: RepoDirs, before, after, stdout, directory_name
 ):
+    """Exit 128 with "not a git repository" anywhere in stderr means no repository, whatever the
+    stdout.
+    """
     stderr = before + NOT_REPOSITORY + after
     answer = git.repository_answer(COMMAND, repo.root / directory_name, 128, stdout, stderr)
     assert not answer
@@ -81,6 +91,9 @@ def test_status_128_phrase_always_means_not_a_repository(
     st.text(),
 )
 def test_repository_phrase_is_case_sensitive(repo: RepoDirs, stderr, stdout, directory_name):
+    """Only git's exact lower-case phrase means no repository, so other messages raise instead of
+    being misread.
+    """
     assert_error_context(repo.root / directory_name, stderr, 128, stdout)
 
 
@@ -92,16 +105,21 @@ def test_repository_phrase_is_case_sensitive(repo: RepoDirs, stderr, stdout, dir
     st.text(),
 )
 def test_other_failures_raise_with_context(repo: RepoDirs, code, stderr, stdout, directory_name):
+    """Other git failures raise naming the command, folder and stderr, so the cause is clear."""
     assert_error_context(repo.root / directory_name, stderr, code, stdout)
 
 
 def test_status_128_without_repository_phrase_raises(repo: RepoDirs):
+    """Exit 128 without the phrase raises, since it is some other fatal git error."""
     assert_error_context(repo.root, "", 128, "true")
 
 
 @settings(max_examples=examples(100), deadline=None)
 @given(st.integers(), st.text(), st.text())
 def test_arbitrary_results_return_bool_or_raise_chitty_error(repo: RepoDirs, code, stdout, stderr):
+    """`repository_answer` returns a real `bool` or raises `ChittyError` for any input, never
+    anything else.
+    """
     try:
         result = git.repository_answer(COMMAND, repo.root, code, stdout, stderr)
     except ChittyError:
@@ -118,6 +136,9 @@ def test_arbitrary_results_return_bool_or_raise_chitty_error(repo: RepoDirs, cod
 def test_missing_git_distinguishes_repository_markers(
     repo: RepoDirs, depth: int, marker: int | None, kind: str
 ):
+    """Without `git` on `PATH`, a folder with no `.git` above it is not a repository, but one with a
+    `.git` raises naming it, so a missing tool is not mistaken for no repo.
+    """
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary).resolve()
         assert not any(os.path.lexists(parent / ".git") for parent in base.parents)
@@ -150,6 +171,9 @@ def test_missing_git_distinguishes_repository_markers(
 
 
 def test_invalid_directories_raise_with_or_without_git(repo: RepoDirs):
+    """`is_repository` refuses a missing path or a file, naming it, whether or not `git` is
+    installed.
+    """
     path = repo.tmp / "missing"
     regular_file = repo.tmp / "file"
     regular_file.touch()
@@ -163,6 +187,9 @@ def test_invalid_directories_raise_with_or_without_git(repo: RepoDirs):
 
 
 def test_repository_detection_without_missing_git(repo: RepoDirs):
+    """`is_repository` is true in a repo and its subfolders, and false inside `.git` or outside any
+    repo.
+    """
     git_init(repo.root)
     nested = repo.root / "nested"
     nested.mkdir()
@@ -174,6 +201,9 @@ def test_repository_detection_without_missing_git(repo: RepoDirs):
 
 
 def test_invalid_repository_format_raises(repo: RepoDirs):
+    """An unsupported repository format raises with git's error rather than reading as no
+    repository.
+    """
     git_init(repo.root)
     config = repo.root / ".git" / "config"
     config.write_text(
@@ -184,6 +214,7 @@ def test_invalid_repository_format_raises(repo: RepoDirs):
 
 
 def test_not_repository_detection_uses_c_locale(repo: RepoDirs):
+    """Git runs in the C locale, so a translated error still reads as no repository."""
     fake_bin = repo.tmp / "fake-bin"
     fake_bin.mkdir()
     fake_git = fake_bin / "git"
@@ -210,6 +241,9 @@ def git_init(root: Path) -> None:
 
 
 def test_non_repository_surfaces_git_failure(repo: RepoDirs):
+    """`worktree_for_branch` outside a repo raises naming the failed git command, not an empty
+    answer.
+    """
     with pytest.raises(ChittyError, match="git worktree list"):
         git.worktree_for_branch(repo.root, "task-1")
 
@@ -242,6 +276,7 @@ def rebase_root(repo: RepoDirs) -> Path:
 
 
 def test_clean_rebase_returns_empty(rebase_root: Path):
+    """A clean `rebase_onto` returns no conflicts and leaves the branch on top of `main`."""
     root = rebase_root
     (root / "branch.txt").write_text("branch\n")
     commit(root, "branch change")
@@ -256,6 +291,9 @@ def test_clean_rebase_returns_empty(rebase_root: Path):
 
 
 def test_conflicting_rebase_preserves_paths_containing_spaces(rebase_root: Path):
+    """A conflicting rebase reports exact conflicted paths, spaces included, and leaves the rebase
+    open to resolve.
+    """
     root = rebase_root
     (root / "shared.txt").rename(root / "shared file.txt")
     commit(root, "rename shared file")
@@ -281,6 +319,9 @@ def tips_root(repo: RepoDirs) -> Path:
 
 
 def test_branch_tips_keep_full_refs_distinct(tips_root: Path):
+    """`branch_tips` keys by full ref and skips `origin/HEAD`, so a local branch named `origin/x` is
+    not confused with a remote one.
+    """
     root = tips_root
     (root / "base").write_text("base")
     commit(root, "base")
@@ -299,6 +340,9 @@ def test_branch_tips_keep_full_refs_distinct(tips_root: Path):
 
 
 def test_ref_resolution_and_ancestry(tips_root: Path):
+    """`is_ancestor` and `ref_commit` handle self, missing, unborn and annotated-tag refs, and raise
+    on unknown refs.
+    """
     root = tips_root
     (root / "one").write_text("one")
     first = commit(root, "one")
@@ -332,6 +376,9 @@ def test_ref_resolution_and_ancestry(tips_root: Path):
     )
 )
 def test_files_at_preserves_odd_paths_and_content(tips_root: Path, tree):
+    """Reading tickets from a commit keeps paths with quotes, tabs, newlines and non-ASCII text, so
+    no ticket is lost or misnamed.
+    """
     root = tips_root
     shutil.rmtree(root / ".git", ignore_errors=True)
     shutil.rmtree(root / "chitty", ignore_errors=True)
@@ -352,6 +399,7 @@ def test_files_at_preserves_odd_paths_and_content(tips_root: Path, tree):
 
 
 def test_files_at_rejects_non_utf8(tips_root: Path):
+    """A ticket blob that is not UTF-8 raises naming its path, not a decode traceback."""
     root = tips_root
     path = Path("chitty/tasks/TASK-1.md")
     (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -363,6 +411,9 @@ def test_files_at_rejects_non_utf8(tips_root: Path):
 
 
 def test_changed_since_split_point(tips_root: Path):
+    """`changed_since_split_point` sees only changes on `ref` since the merge base, treats paths
+    literally and refuses unrelated histories.
+    """
     root = tips_root
     path = Path("ticket[x].md")
     (root / path).write_text("base")
@@ -382,6 +433,9 @@ def test_changed_since_split_point(tips_root: Path):
 
 
 def test_changed_since_split_literal_path_and_unrelated_history(tips_root: Path):
+    """`changed_since_split` treats paths literally, ignores changes on the other side and refuses
+    unrelated histories.
+    """
     root = tips_root
     path = Path("ticket[x].md")
     (root / path).write_text("base")

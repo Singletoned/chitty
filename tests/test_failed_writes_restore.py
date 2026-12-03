@@ -68,6 +68,7 @@ def writes(cli: CliRepo) -> WritesRepo:
 
 
 def test_add_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `add` puts files and index back, so a retry starts clean."""
     writes.fail_commits()
     before = writes.snapshot()
 
@@ -80,6 +81,9 @@ def test_add_restores_files_and_index_after_autocommit_failure(writes: WritesRep
 
 
 def test_edit_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `edit` puts files and index back, so no half-saved edit is left
+    behind.
+    """
     writes.run("add", "First", "-d", "description")
     writes.fail_commits()
     before = writes.snapshot()
@@ -93,11 +97,13 @@ def test_edit_restores_files_and_index_after_autocommit_failure(writes: WritesRe
 
 
 def test_archive_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `archive` of one ticket puts files and index back."""
     writes.run("add", "First", "-d", "description")
     writes.assert_command_restores("archive", "1")
 
 
 def test_archive_done_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `archive` of all done tickets puts files and index back."""
     writes.run("add", "First", "-d", "description")
     writes.run("edit", "1", "-s", "review")
     writes.run(
@@ -113,11 +119,17 @@ def test_archive_done_restores_files_and_index_after_autocommit_failure(writes: 
 
 
 def test_move_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `move` puts files and index back, so the ticket is not left in two
+    contexts.
+    """
     writes.run("add", "First", "-d", "description")
     writes.assert_command_restores("move", "1", "human")
 
 
 def test_renumber_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `renumber` puts files and index back, so references are not left half-
+    rewritten.
+    """
     writes.run("add", "First", "-d", "description")
     writes.run("add", "Duplicate", "-d", "description")
     original = writes.root / "chitty/tasks/TASK-2--duplicate.md"
@@ -128,6 +140,7 @@ def test_renumber_restores_files_and_index_after_autocommit_failure(writes: Writ
 
 
 def test_delete_archive_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit when archiving by deletion restores the deleted ticket."""
     config = writes.root / "chitty.toml"
     config.write_text(config.read_text().replace('archive = "move"', 'archive = "delete"'))
     writes.git("add", "chitty.toml")
@@ -147,6 +160,7 @@ def test_delete_archive_restores_files_and_index_after_autocommit_failure(writes
 
 
 def test_restore_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
+    """A failed autocommit on `restore` puts files and index back, so the ticket stays archived."""
     writes.run("add", "First", "-d", "description")
     writes.run("archive", "1")
     writes.fail_commits()

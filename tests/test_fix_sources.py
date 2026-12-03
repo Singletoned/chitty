@@ -39,6 +39,9 @@ def fix(cli: CliRepo) -> FixRepo:
 
 
 def test_planning_edit_repairs_and_commits_draft(fix: FixRepo):
+    """An edit on a `plan/` branch repairs the ticket's lower-case dependency and commits both
+    together, so drafts stay valid.
+    """
     config = fix.root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
     task = fix.ticket("5", "own")
@@ -53,6 +56,9 @@ def test_planning_edit_repairs_and_commits_draft(fix: FixRepo):
 
 
 def test_main_copy_with_branch_ahead_on_other_file(fix: FixRepo):
+    """`chitty fix` on `main` skips a ticket whose branch is ahead, still fixing others, so it never
+    edits a stale copy.
+    """
     task = fix.ticket("5", "own")
     other = fix.ticket("6", "other")
     fix.commit()
@@ -70,6 +76,9 @@ def test_main_copy_with_branch_ahead_on_other_file(fix: FixRepo):
 
 
 def test_main_branch_and_renamed_file(fix: FixRepo):
+    """`chitty fix` skips a ticket renamed on its branch, and a path filter limits warnings to the
+    files named.
+    """
     old = fix.ticket("5", "old")
     other = fix.ticket("6", "other")
     fix.commit()
@@ -89,6 +98,9 @@ def test_main_branch_and_renamed_file(fix: FixRepo):
 
 
 def test_duplicate_files_and_filter(fix: FixRepo):
+    """`chitty fix` and `chitty check` refuse to touch two files sharing one ID, and a path filter
+    reports only the files named.
+    """
     a = fix.ticket("6", "a")
     b = fix.ticket("6", "b")
     fix.commit()
@@ -105,6 +117,9 @@ def test_duplicate_files_and_filter(fix: FixRepo):
 
 
 def test_worktree_sources_and_malformed(fix: FixRepo, monkeypatch: pytest.MonkeyPatch):
+    """In a worktree, `chitty fix` repairs the branch's own and provisional tickets, skips tickets
+    whose latest copy is on `main`, and reports malformed files.
+    """
     own = fix.ticket("5", "own", False)
     fix.ticket("6", "other", False)
     fix.commit()
@@ -133,6 +148,9 @@ def test_worktree_sources_and_malformed(fix: FixRepo, monkeypatch: pytest.Monkey
 
 
 def test_diverged_refs_fail(fix: FixRepo):
+    """`chitty fix` fails naming both refs when a ticket branch and its remote have diverged, rather
+    than picking one.
+    """
     task = fix.ticket("7", "seven", False)
     fix.commit()
     fix.git("checkout", "-b", "task-7")

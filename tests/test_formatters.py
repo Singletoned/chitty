@@ -63,6 +63,9 @@ def sample() -> Task:
 
 
 def test_tool_output_is_unchanged(subtests):
+    """Prettier and mdformat leave rendered tickets unchanged, so formatting a repo never creates
+    ticket diffs.
+    """
     text = sample().render()
     for name in ("prettier", "mdformat"):
         with subtests.test(formatter=name):
@@ -70,6 +73,9 @@ def test_tool_output_is_unchanged(subtests):
 
 
 def test_wrapped_criterion_is_one_criterion():
+    """A criterion wrapped by Prettier still parses as one criterion, so wrapping never changes a
+    ticket's meaning.
+    """
     task = sample()
     wrapped = run_formatter("prettier-wrap", task.render())
     assert wrapped != task.render()
@@ -78,6 +84,7 @@ def test_wrapped_criterion_is_one_criterion():
 
 
 def test_ticking_a_wrapped_criterion_keeps_the_wrapping():
+    """Ticking a wrapped criterion keeps the wrapping, so edits do not fight the formatter."""
     wrapped = run_formatter("prettier-wrap", sample().render())
     ticked = parse(wrapped).with_criteria(add=(), remove=(), set_criteria=(), check=[2], uncheck=())
     assert ticked.render() == wrapped.replace("- [ ] a criterion", "- [x] a criterion")
@@ -85,6 +92,9 @@ def test_ticking_a_wrapped_criterion_keeps_the_wrapping():
 
 
 def test_awkward_scalars_keep_their_meaning(subtests):
+    """YAML-like titles and labels survive every formatter with their meaning, so quoting is always
+    safe.
+    """
     task = sample()
     for value in ("no", "2026-10-23", "1e3", '"quoted" title', "#tag", "a: b"):
         edited = task.with_field("title", value).with_field("labels", [value, "x"])

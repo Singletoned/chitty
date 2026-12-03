@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 @given(st.integers(1, 100000))
 @settings(max_examples=examples(100))
 def test_counts(base):
+    """`example_count` divides examples for `check` and multiplies them for `thorough`, so quick and
+    deep test runs scale together.
+    """
     assert example_count("check", base) == max(1, base // CHECK_EXAMPLE_DIVISOR)
     assert example_count("thorough", base) == base * THOROUGH_EXAMPLE_FACTOR
 
@@ -23,12 +26,16 @@ def test_counts(base):
 @given(st.text().filter(lambda t: t not in {"check", "thorough"}))
 @settings(max_examples=examples(100))
 def test_unknown_profile(profile):
+    """An unknown test profile fails naming it, so a typo in `TEST_TIER` is not silently ignored."""
     with pytest.raises(ValueError) as error:
         example_count(profile, 1)
     assert repr(profile) in str(error.value)
 
 
 def test_decorators_use_examples():
+    """Every `max_examples` goes through `examples()`, so each property test follows the chosen
+    profile.
+    """
     violations = []
     for path in (ROOT / "tests").rglob("*.py"):
         tree = ast.parse(path.read_text())
@@ -58,6 +65,9 @@ def test_decorators_use_examples():
 
 
 def test_profiles_in_subprocess(subtests):
+    """`TEST_TIER` sets both Hypothesis's default and `examples()` at import, so `make test` and
+    `make thorough` really differ.
+    """
     for tier, expected in (("check", "20 5"), ("thorough", "500 125")):
         with subtests.test(tier=tier):
             result = subprocess.run(
