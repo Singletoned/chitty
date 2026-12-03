@@ -1,10 +1,9 @@
 ---
 title: "Cold-reader agent: follow the checkout the guide names"
-status: to-approve
+status: todo
 labels:
   - untestable
   - epic:TASK-376
-owner: untestable
 depends_on:
   - TASK-10069
 created: 2026-12-03
@@ -23,3 +22,5 @@ Out of scope: the cold-read trial note in `AGENTS.md`; `src/chitty/roles/cold-re
 
 - 2026-12-03T09:09:34Z plan-loop → to-approve
 - 2026-12-03T09:10:43Z plan-loop: renumbered from TASK-JHMT2E
+- 2026-12-03T11:39:47Z human: changed owner
+- 2026-12-03T11:39:47Z human to-approve → todo
