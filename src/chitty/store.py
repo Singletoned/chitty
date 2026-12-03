@@ -2323,6 +2323,27 @@ def repository_guide(start_dir: Path) -> str:
     return managed_guide(workflow)
 
 
+def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
+    stored = repo.find_for_show(task_id)
+    status = stored.task.frontmatter.status
+    if status == "cold-read":
+        return repo.root
+    worktrees = [
+        path
+        for change in repo.branch_changes(task_id)
+        if change.status == "cold-read"
+        if (path := git.worktree_for_branch(repo.root, change.branch)) is not None
+    ]
+    if len(worktrees) == 1:
+        return worktrees[0]
+    if worktrees:
+        raise ChittyError(f"{task_id} is cold-read in multiple worktrees: " + ", ".join(map(str, worktrees)))
+    raise ChittyError(
+        f"{task_id} is {status} in this checkout, not cold-read; "
+        "run this in the checkout where it is being planned (see git worktree list)"
+    )
+
+
 def guide(role: str, ticket_id: str | None = None, *, directory: Path, workflow: str) -> str:
     """Return prefix-independent role-specific agent guidance."""
     if role not in ROLE_NAMES:
@@ -2334,15 +2355,14 @@ def guide(role: str, ticket_id: str | None = None, *, directory: Path, workflow:
     if ticket_id is not None and role in {"plan", "setup"}:
         raise ChittyError(f"the {role} role does not take a ticket ID")
 
+    checkout_info = ""
     if role == "cold-read" and ticket_id is not None:
         repo = Repo.open(find_root(directory))
-        stored = repo.find_for_show(repo.resolve(ticket_id))
-        status = stored.task.frontmatter.status
-        if status != "cold-read":
-            raise ChittyError(
-                f"{ticket_id} is {status} in this checkout, not cold-read; "
-                "run this in the checkout where it is being planned (see git worktree list)"
-            )
+        checkout = cold_read_checkout(repo, repo.resolve(ticket_id))
+        executable = Path(sys.executable).parent / "chitty"
+        if not executable.is_file():
+            raise ChittyError(f"runner chitty executable not found: {executable}")
+        checkout_info = f"Work in `{checkout}` and run Chitty there as `{executable}`.\n\n"
 
     roles = files("chitty").joinpath("roles")
     text = roles.joinpath(f"{role}.md").read_text()
@@ -2356,7 +2376,11 @@ def guide(role: str, ticket_id: str | None = None, *, directory: Path, workflow:
     ):
         rebase = roles.joinpath("rebase.md").read_text().rstrip()
         return f"Work only on Chitty ticket {ticket_id}.\n\n{rebase}\n\n{text}"
-    return f"Work only on Chitty ticket {ticket_id}.\n\n{text}" if ticket_id is not None else text
+    return (
+        f"Work only on Chitty ticket {ticket_id}.\n\n{checkout_info}{text}"
+        if ticket_id is not None
+        else text
+    )
 
 
 def _default_project(directory_name: str) -> str:

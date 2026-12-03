@@ -2,6 +2,7 @@
 
 import os
 import re
+import sys
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -98,9 +99,10 @@ def test_planning_guides(tickets_repo: RepoDirs, subtests):
             )
     result = invoke("guide", "cold-read", "TASK-1")
     assert result.exit_code == 0, result.output
-    assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
-        "cold-read", directory=root, workflow="runner"
-    )
+    assert result.stdout == (
+        f"Work only on Chitty ticket TASK-1.\n\nWork in `{root}` "
+        f"and run Chitty there as `{Path(sys.executable).parent / 'chitty'}`.\n\n"
+    ) + guide("cold-read", directory=root, workflow="runner")
     result = invoke("guide", "cold-read", "TASK-2")
     assert result.exit_code == 1
     assert "not cold-read" in result.stderr
