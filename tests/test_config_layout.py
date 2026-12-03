@@ -80,8 +80,16 @@ def test_init_restores_shuffled_fresh_config(repo: RepoDirs):
     fresh = path.read_text()
     assert standard_layout(fresh, False) == fresh
     section, tables = fresh.split("[", 1)
-    path.write_text(
-        "\n".join(reversed([line for line in section.splitlines() if line])) + "\n\n[" + tables
-    )
+    blocks: list[str] = []
+    pending: list[str] = []
+    for line in section.splitlines():
+        if not line:
+            continue
+        if line.startswith("#") and not re.match(r"^#\s*[A-Za-z0-9_-]+\s*=", line):
+            pending.append(line)
+        else:
+            blocks.append("\n".join([*pending, line]))
+            pending = []
+    path.write_text("\n".join(reversed(blocks)) + "\n\n[" + tables)
     init_repo(repo.root, False, None)
     assert path.read_text() == fresh
