@@ -1,8 +1,9 @@
 ---
 title: Runner pre-check fails forever on a worktree a planner handed back with failing WIP
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10149
+owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -23,3 +24,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:29:27Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:04Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:25Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T10:48:09Z plan-loop: changed owner
+- 2026-12-03T10:48:09Z plan-loop to-plan → planning
