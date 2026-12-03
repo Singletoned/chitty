@@ -1,6 +1,6 @@
 ---
 title: Test closing without review mostly in the pure function
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-12-03
@@ -19,9 +19,30 @@ Keep the other tests in the file. Out of scope: changes to `src/`.
 
 ## Acceptance Criteria
 
-- [ ] `mkdir -p tmp; rm -f tmp/trace; GIT_TRACE=$PWD/tmp/trace .venv/bin/pytest -q -n 0 tests/test_edit_human.py && grep -c 'trace: built-in: git' tmp/trace` passes and prints under 3000 (6416 on 2026-12-03 without the change).
-- [ ] In `src/chitty/store.py`, replacing any one of `human`, `untestable`, `has_note` and `has_summary` in the `direct_done_refusal` call by `True`, or by `False`, makes `tests/test_edit_human.py` fail (eight trial edits, not committed; list the failing test for each in a note).
-- [ ] `tests/test_check_edit.py::test_direct_done_refusal_matrix` checks 16 combinations for each status except `review` and `done`, and fails if `direct_done_refusal` lets a `cold-read` ticket through.
+- [x] `mkdir -p tmp; rm -f tmp/trace; GIT_TRACE=$PWD/tmp/trace .venv/bin/pytest -q -n 0 tests/test_edit_human.py && grep -c 'trace: built-in: git' tmp/trace` passes and prints under 3000 (6416 on 2026-12-03 without the change).
+- [x] In `src/chitty/store.py`, replacing any one of `human`, `untestable`, `has_note` and `has_summary` in the `direct_done_refusal` call by `True`, or by `False`, makes `tests/test_edit_human.py` fail (eight trial edits, not committed; list the failing test for each in a note).
+- [x] `tests/test_check_edit.py::test_direct_done_refusal_matrix` checks 16 combinations for each status except `review` and `done`, and fails if `direct_done_refusal` lets a `cold-read` ticket through.
+
+## Plan
+
+Replace the expensive CLI matrices with eight focused subtests and exhaustively loop over the pure rule. Verify Git trace count and mutation-test each call argument plus cold-read, then format, check, commit and hand off.
+
+## Notes
+
+### 2026-12-03T15:08:19Z eager-ebony-puffin
+
+Mutation trials: replacing each direct-done call argument human, untestable, has_note and has_summary with True and with False (eight trials) failed tests/test_edit_human.py::test_direct_done_cases in every case. For human=False and has_note=True, test_error_to_done_rejects_whitespace_note also failed. Forcing cold-read through the pure rule failed test_direct_done_refusal_matrix. All mutations were reverted.
+
+### 2026-12-03T15:15:45Z golden-coral-yellowhammer
+
+Reviewed: Exhaustive rule and focused CLI coverage verified.
+1: pass - GIT_TRACE=$PWD/tmp/trace .venv/bin/pytest -q -n 0 tests/test_edit_human.py passed; grep counted 1519 Git commands.
+2: pass - In a temporary worktree, each True/False mutation of human, untestable, has_note and has_summary failed test_direct_done_cases. human=False and has_note=True also failed test_error_to_done_rejects_whitespace_note.
+3: pass - The loop covers all 16 flag combinations for each eligible status; pytest tests/test_check_edit.py::test_direct_done_refusal_matrix passed, and forcing cold-read through failed that test. make check passed.
+
+## Summary
+
+Replaced expensive CLI matrices with eight focused cases and exhaustively tested the pure rule. Git trace: 1519 commands; all eight argument mutations and the cold-read mutation were caught. make check passed.
 
 ## History
 
@@ -36,3 +57,10 @@ Keep the other tests in the file. Out of scope: changes to `src/`.
 - 2026-12-03T12:43:26Z plan-loop: renumbered from TASK-V4VC82
 - 2026-12-03T14:30:49Z human: changed owner
 - 2026-12-03T14:30:49Z human to-approve → todo
+- 2026-12-03T15:03:59Z eager-ebony-puffin todo → doing
+- 2026-12-03T15:06:03Z eager-ebony-puffin: wrote the plan
+- 2026-12-03T15:08:19Z eager-ebony-puffin: changed notes
+- 2026-12-03T15:08:42Z eager-ebony-puffin: changed summary
+- 2026-12-03T15:10:22Z eager-ebony-puffin doing → review
+- 2026-12-03T15:15:45Z golden-coral-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-03T15:15:45Z golden-coral-yellowhammer review → done
