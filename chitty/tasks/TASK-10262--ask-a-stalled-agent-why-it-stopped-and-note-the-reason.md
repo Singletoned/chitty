@@ -1,9 +1,8 @@
 ---
 title: Ask a stalled agent why it stopped and note the reason
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
-owner: plan-loop
 depends_on:
   - TASK-10263
 created: 2026-12-03
@@ -46,3 +45,5 @@ Property tool: Hypothesis.
 - 2026-12-03T07:51:30Z plan-loop planning → cold-read
 - 2026-12-03T07:52:11Z plan-loop cold-read → to-approve
 - 2026-12-03T07:52:14Z plan-loop: renumbered from TASK-C6T5YQ
+- 2026-12-03T09:50:47Z human: changed owner
+- 2026-12-03T09:50:47Z human to-approve → todo
