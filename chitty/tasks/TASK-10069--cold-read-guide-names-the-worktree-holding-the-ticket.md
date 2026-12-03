@@ -1,6 +1,6 @@
 ---
 title: Cold-read guide names the worktree holding the ticket
-status: todo
+status: done
 labels:
   - epic:TASK-376
 created: 2026-11-27
@@ -20,8 +20,28 @@ Out of scope: running the guide from a plan worktree that does not hold the tick
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property test `tests/test_guide_cold_read.py::test_finds_plan_worktree`: in a Git repository with `TASK-1` committed on `main` in `planning`, draw a list of 0 to 3 statuses from `STATUSES` and, for each, make a branch with a worktree under `.worktrees/` and a commit setting `TASK-1` to that status. Count the `cold-read` entries. Run `chitty guide cold-read TASK-1` in the main checkout. Exactly one: exit 0, and stdout's second paragraph names that worktree and a Chitty path that is a file. None: exit 1 with today's message (`TASK-1 is planning in this checkout, not cold-read; ...`). Several: exit 1, empty stdout, stderr names each of their worktrees. Fails today, because `main` refuses the one-branch case.
-- [ ] Update `tests/test_guide_cold_read.py::test_names_the_ticket_first` and `tests/test_guide_cold_read.py::test_ticket_status` so that, when the ticket is `cold-read` in this checkout, the expected stdout has ``Work in `<repo.root>` and run Chitty there as `<chitty>`.`` as its second paragraph. They fail today, because that paragraph is missing.
+- [x] Hypothesis property test `tests/test_guide_cold_read.py::test_finds_plan_worktree`: in a Git repository with `TASK-1` committed on `main` in `planning`, draw a list of 0 to 3 statuses from `STATUSES` and, for each, make a branch with a worktree under `.worktrees/` and a commit setting `TASK-1` to that status. Count the `cold-read` entries. Run `chitty guide cold-read TASK-1` in the main checkout. Exactly one: exit 0, and stdout's second paragraph names that worktree and a Chitty path that is a file. None: exit 1 with today's message (`TASK-1 is planning in this checkout, not cold-read; ...`). Several: exit 1, empty stdout, stderr names each of their worktrees. Fails today, because `main` refuses the one-branch case.
+- [x] Update `tests/test_guide_cold_read.py::test_names_the_ticket_first` and `tests/test_guide_cold_read.py::test_ticket_status` so that, when the ticket is `cold-read` in this checkout, the expected stdout has ``Work in `<repo.root>` and run Chitty there as `<chitty>`.`` as its second paragraph. They fail today, because that paragraph is missing.
+
+## Plan
+
+Add checkout selection in the store, preserve existing errors outside the main-branch lookup, and insert the executable and checkout paragraph only for cold reads. First add and run the requested regression and property tests against existing behavior, then implement and verify the full checks.
+
+## Notes
+
+### 2026-12-03T12:42:42Z open-fawn-raven
+
+Before the fix, the updated guide tests failed for the missing paragraph and the property test failed for one and multiple cold-read worktrees, as expected.
+
+### 2026-12-03T12:54:42Z tidy-silver-newt
+
+Reviewed: The checkout selection and guide output meet the ticket.
+1: pass - `pytest tests/test_guide_cold_read.py tests/test_guide_workflow.py -q` passed; applying the tests to the merge base and running `PYTHONPATH=<base>/src pytest tests/test_guide_cold_read.py::test_finds_plan_worktree -q` failed on the old implementation.
+2: pass - Both updated tests passed; the same merge-base verification failed both on the missing paragraph. `make check` passed.
+
+## Summary
+
+Cold-read guides find the unique local planning worktree from main and name its checkout and Chitty executable. Ambiguous worktrees are listed; missing matches retain the existing error. Regression tests failed before the fix; make check and make test pass.
 
 ## History
 
@@ -42,3 +62,10 @@ Out of scope: running the guide from a plan worktree that does not hold the tick
 - 2026-12-03T09:10:40Z plan-loop: changed description
 - 2026-12-03T12:31:28Z human: changed owner
 - 2026-12-03T12:31:28Z human to-approve → todo
+- 2026-12-03T12:38:20Z open-fawn-raven todo → doing
+- 2026-12-03T12:41:41Z open-fawn-raven: wrote the plan
+- 2026-12-03T12:42:42Z open-fawn-raven: changed notes
+- 2026-12-03T12:47:36Z open-fawn-raven: changed summary
+- 2026-12-03T12:49:34Z open-fawn-raven doing → review
+- 2026-12-03T12:54:42Z tidy-silver-newt: changed notes; ticked acceptance criteria
+- 2026-12-03T12:54:42Z tidy-silver-newt review → done
