@@ -1,6 +1,6 @@
 ---
 title: Test that protected, config and conflict landing failures end in `error`
-status: todo
+status: done
 labels:
   - epic:TASK-10154
 depends_on:
@@ -26,7 +26,26 @@ Out of scope: changing any landing behaviour, including whether conflicts should
 
 ## Acceptance Criteria
 
-- [ ] Regression tests: `tests/test_review_merge.py::test_protected_change_during_review_ends_in_landing_error`, `tests/test_review_merge.py::test_config_change_during_review_ends_in_landing_error` and `tests/test_review_merge.py::test_main_conflict_during_review_ends_in_landing_error` pass, each with the assertions in the description.
+- [x] Regression tests: `tests/test_review_merge.py::test_protected_change_during_review_ends_in_landing_error`, `tests/test_review_merge.py::test_config_change_during_review_ends_in_landing_error` and `tests/test_review_merge.py::test_main_conflict_during_review_ends_in_landing_error` pass, each with the assertions in the description.
+
+## Plan
+
+Extend the fake reviewer with an optional worktree script, then exercise protected-file, config and late main conflict landing failures through the review runner. Assert the error note, preserved worktree and unchanged main relative to the deliberate main advance. Run focused tests and project checks.
+
+## Notes
+
+### 2026-12-03T11:30:28Z upbeat-teal-quail
+
+Decided: compare main with the reviewer-advanced commit in the conflict case, because the test deliberately moves main before landing. The protected-path setup runs init in the fixture repository first so automatic setup upgrades do not move main during the assertion.
+
+### 2026-12-03T11:36:01Z able-amber-zander
+
+Reviewed:
+1: pass - The three named regression tests passed with .venv/bin/pytest; each checks the landing error, cause, main commit and preserved worktree. make check passed.
+
+## Summary
+
+Added three review-runner regression tests for protected-file, config and rebase-conflict landing errors, with an optional fake-reviewer hook. Verified all 33 review-merge tests and make check.
 
 ## History
 
@@ -44,3 +63,9 @@ Out of scope: changing any landing behaviour, including whether conflicts should
 - 2026-12-03T07:46:22Z plan-loop planning → to-approve
 - 2026-12-03T10:51:14Z human: changed owner
 - 2026-12-03T10:51:14Z human to-approve → todo
+- 2026-12-03T11:25:47Z upbeat-teal-quail todo → doing
+- 2026-12-03T11:27:55Z upbeat-teal-quail: wrote the plan
+- 2026-12-03T11:30:28Z upbeat-teal-quail: changed notes, summary
+- 2026-12-03T11:32:28Z upbeat-teal-quail doing → review
+- 2026-12-03T11:36:01Z able-amber-zander: changed notes; ticked acceptance criteria
+- 2026-12-03T11:36:01Z able-amber-zander review → done
