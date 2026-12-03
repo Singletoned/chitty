@@ -1,11 +1,10 @@
 ---
 title: "Release-failure docs: point at `sump list chitty`, not `chitty fetch-errors`"
-status: to-approve
+status: todo
 labels:
   - quick-win
   - epic:TASK-10153
   - untestable
-owner: untestable
 created: 2026-11-27
 ---
 
@@ -32,3 +31,5 @@ Change:
 - 2026-12-03T09:04:53Z plan-loop to-plan → planning
 - 2026-12-03T09:05:24Z plan-loop: replaced notes; changed title, labels, owner, description
 - 2026-12-03T09:05:24Z plan-loop planning → to-approve
+- 2026-12-03T09:48:35Z human: changed owner
+- 2026-12-03T09:48:35Z human to-approve → todo
