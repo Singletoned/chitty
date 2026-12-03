@@ -178,12 +178,11 @@ def add(
 
 @_tool(
     "list",
-    "List tasks. `context` and `status` are repeatable; status defaults to "
+    "List tasks in every context. `status` is repeatable; it defaults to "
     "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. `label`: all of; `search`: "
     "title and body.",
 )
 def list_(
-    context: list[str] | None = None,
     status: list[Status] | None = None,
     label: list[str] | None = None,
     owner: str | None = None,
@@ -201,7 +200,7 @@ def list_(
     else:
         parsed_due = None
     repo = _repo()
-    contexts = [repo.context(name) for name in context] if context else repo.contexts()
+    contexts = repo.contexts()
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
     tasks = [task for selected in contexts for task in repo.tasks(selected, "active")]
     found = [t for t in tasks if matches(t, statuses, label or [], owner, search, parsed_due)]
@@ -329,10 +328,10 @@ def archive(id: str | None = None) -> dict[str, Any] | list[dict[str, Any]]:
     return [change.task.as_dict() for change in repo.archive_done()]
 
 
-@_tool("check", "Validate task files: every context, one `context`, or only `paths`.")
-def check(context: str | None = None, paths: list[str] | None = None) -> list[dict[str, str]]:
+@_tool("check", "Validate task files in every context, or only `paths`.")
+def check(paths: list[str] | None = None) -> list[dict[str, str]]:
     repo = _repo()
-    contexts = [repo.context(context)] if context else repo.contexts()
+    contexts = repo.contexts()
     problems = check_repo(repo, contexts, [Path(p) for p in paths or []])
     return [
         {"path": str(problem.path), "message": problem.message, "severity": problem.severity}
@@ -341,11 +340,9 @@ def check(context: str | None = None, paths: list[str] | None = None) -> list[di
 
 
 @_tool("fix", "Repair safe task-file problems; reports unresolved problems.")
-def fix(
-    context: str | None = None, paths: list[str] | None = None
-) -> dict[str, list[dict[str, str]]]:
+def fix(paths: list[str] | None = None) -> dict[str, list[dict[str, str]]]:
     repo = _repo()
-    contexts = [repo.context(context)] if context else repo.contexts()
+    contexts = repo.contexts()
     fixed, problems = fix_repo(repo, contexts, [Path(path) for path in paths or []])
     return {
         "fixed": [{"path": str(problem.path), "message": problem.message} for problem in fixed],

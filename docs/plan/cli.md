@@ -49,8 +49,8 @@ file holds the decisions behind them.
 ## `list`
 
 - Non-archived tickets only. Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
-  `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-c` and `-s`
-  narrow and repeat; `-s` can add `backlog` and `done`. `--all` is every
+  `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-s`
+  narrows and repeats; it can add `backlog` and `done`. `--all` is every
   status, still without archives.
 - `--needs-human` selects errors, blocked tickets and approvals in any context,
   plus default-status tickets in the human context or owned by `human` or

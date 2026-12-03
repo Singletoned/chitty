@@ -459,16 +459,15 @@ def import_() -> None:
 
 
 @import_.command("backlog-md")
-@click.option("--context", default=None, help="Destination context (default: repository default).")
 @click.option("--keep-source", is_flag=True, help="Leave all imported source files in place.")
-def import_backlog_md(context: str | None, keep_source: bool) -> None:
+def import_backlog_md(keep_source: bool) -> None:
     """Convert the local backlog/ directory and remove its imported sources.
 
     Refuses to run unless the Git working tree is clean, untracked files
     included, so Git history can restore anything the import removes.
     """
     repo = _repo()
-    selected = repo.context(context or repo.config.default_context)
+    selected = repo.context(repo.config.default_context)
     if repo.tasks(selected, "all"):
         raise ChittyError(f"{selected.name} already contains tasks; refusing to import")
     source = repo.root / "backlog"
@@ -581,9 +580,6 @@ def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | 
 
 @cli.command("list")
 @click.option(
-    "-c", "--context", "contexts", multiple=True, help="Context name (repeatable; defaults to all)."
-)
-@click.option(
     "-s",
     "--status",
     "statuses",
@@ -604,7 +600,6 @@ def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | 
 @click.option("--by-epic", is_flag=True, help="Group tickets by epic.")
 @json_option
 def list_(
-    contexts: tuple[str, ...],
     statuses: tuple[str, ...],
     labels: tuple[str, ...],
     owner: str | None,
@@ -616,15 +611,13 @@ def list_(
     by_epic: bool,
     as_json: bool,
 ) -> None:
-    """List tasks, one per line."""
+    """List tasks from every context, one per line."""
     if needs_human and (statuses or all_):
         raise click.UsageError("--needs-human cannot be combined with --status or --all")
     if by_epic and (as_json or blockers):
         raise click.UsageError(f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}")
     repo = _repo()
-    selected = (
-        [repo.context(context) for context in contexts] if contexts else repo.discovered_contexts()
-    )
+    selected = repo.discovered_contexts()
     if needs_human:
         selected_statuses = NEEDS_HUMAN_ORDER
     else:
@@ -1241,17 +1234,15 @@ def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool
 
 
 @cli.command("check")
-@context_option
 @click.argument("paths", nargs=-1, type=click.Path(path_type=Path))
 @json_option
-def check_(context: str | None, paths: tuple[Path, ...], as_json: bool) -> None:
+def check_(paths: tuple[Path, ...], as_json: bool) -> None:
     """Validate task files. Exits non-zero if there are any problems.
 
-    With PATHs, only those files are checked; otherwise every context, or
-    just -c CONTEXT.
+    With PATHs, only those files are checked; otherwise every context.
     """
     repo = _repo()
-    contexts = [repo.context(context)] if context else repo.discovered_contexts()
+    contexts = repo.discovered_contexts()
     problems = check_repo(repo, contexts, paths)
     if as_json:
         _print_json(
@@ -1265,13 +1256,12 @@ def check_(context: str | None, paths: tuple[Path, ...], as_json: bool) -> None:
 
 
 @cli.command("fix")
-@context_option
 @click.argument("paths", nargs=-1, type=click.Path(path_type=Path))
 @json_option
-def fix_(context: str | None, paths: tuple[Path, ...], as_json: bool) -> None:
+def fix_(paths: tuple[Path, ...], as_json: bool) -> None:
     """Repair safe task-file problems; exits non-zero for unresolved problems."""
     repo = _repo()
-    contexts = [repo.context(context)] if context else repo.discovered_contexts()
+    contexts = repo.discovered_contexts()
     fixed, problems = fix_repo(repo, contexts, paths)
     if as_json:
         _print_json(
