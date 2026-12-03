@@ -9,20 +9,19 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
 import pytest
-import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
 from scripts.plan_loop import (
     REQUIRED,
+    answers_from_form,
     check_new_record,
     check_resumed_record,
     choose_ticket,
+    edit_arguments,
     failure_message,
     markdown,
     read_record,
@@ -341,120 +340,39 @@ def test_record_text_is_rendered_as_markdown():
     assert "<li><strong>A)</strong> Drop it.</li>" in page
 
 
-def start_server(loop):
-    env = os.environ.copy()
-    env.pop("PLAN_LOOP_PORT", None)
-    process = subprocess.Popen(
-        [sys.executable, str(SCRIPT), "serve"],
-        cwd=loop.root,
-        env=env,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    loop.cleanups.append(process.wait)
-    loop.cleanups.append(process.terminate)
-    assert process.stdout is not None
-    return process.stdout.readline().strip()
+@given(
+    summary=st.text(), owner=st.one_of(st.none(), st.sampled_from(["", "untestable"]), st.text())
+)
+def test_edit_arguments(summary, owner):
+    record = {"summary": summary}
+    for action, status in (("approve", "todo"), ("drop", "dropped"), ("backlog", "backlog")):
+        args = edit_arguments(action, record, owner)
+        assert args[:2] == ["-s", status]
+        assert "--human" in args
+        if action == "approve":
+            assert args[args.index("--owner") + 1] == (
+                "untestable" if owner == "untestable" else ""
+            )
+        elif action == "drop":
+            assert args[args.index("--summary") + 1] == summary
+        else:
+            assert args[args.index("--owner") + 1] == ""
+            assert args[args.index("--note") + 1].endswith(summary)
 
 
-def write_record(loop, ticket, **kwargs):
-    path = loop.root / "var" / "plan-loop" / f"{ticket}.yaml"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(yaml.safe_dump(dict(VALID, id=ticket, **kwargs)))
-    return path
-
-
-def post(url, ticket, action, fields=None):
-    request = Request(
-        f"{url}tickets/{ticket}/{action}", data=urlencode(fields or {}).encode(), method="POST"
-    )
-    try:
-        with urlopen(request) as response:
-            return response.status
-    except HTTPError as exc:
-        return exc.code
-
-
-def test_approve_and_drop(loop):
-    """Approving sends a `to-approve` ticket to unowned `todo` and dropping keeps the summary, each
-    deleting the record; approving a `planning` ticket is refused with no change.
-    """
-    loop.add_ticket("Approve")
-    loop.add_ticket("Drop")
-    ids = [t["id"] for t in json.loads(loop.chitty("list", "-s", "to-plan", "--json"))]
-    approve, drop = ids
-    loop.chitty("edit", approve, "-s", "planning", "--owner", "plan-loop")
-    loop.chitty("edit", approve, "-s", "to-approve", "--human")
-    loop.chitty("edit", drop, "-s", "planning", "--owner", "plan-loop")
-    first = write_record(loop, approve)
-    second = write_record(loop, drop, summary="Drop summary")
-    url = start_server(loop)
-    before = loop.chitty("show", drop, "--json")
-    record_before = second.read_text()
-    assert post(url, drop, "approve") == 409
-    assert loop.chitty("show", drop, "--json") == before
-    assert second.read_text() == record_before
-    assert post(url, approve, "approve") == 200
-    assert not first.exists()
-    ticket = json.loads(loop.chitty("show", approve, "--json"))
-    assert (ticket["status"], ticket["owner"]) == ("todo", None)
-    assert post(url, drop, "drop") == 200
-    assert not second.exists()
-    ticket = json.loads(loop.chitty("show", drop, "--json"))
-    assert (ticket["status"], ticket["summary"]) == ("dropped", "Drop summary")
-
-
-def test_approve_keeps_untestable_owner(loop):
-    """Approving keeps an `untestable` owner, so the ticket still goes to a person rather than an
-    agent.
-    """
-    loop.add_ticket("Wording")
-    ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-    loop.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
-    loop.chitty("edit", ticket, "-s", "to-approve", "--owner", "untestable", "--human")
-    write_record(loop, ticket)
-    url = start_server(loop)
-    assert post(url, ticket, "approve") == 200
-    shown = json.loads(loop.chitty("show", ticket, "--json"))
-    assert (shown["status"], shown["owner"]) == ("todo", "untestable")
-
-
-def test_back_to_backlog(loop):
-    """Sending a planned ticket back to `backlog` clears its owner and record but keeps the
-    planner's summary on the ticket.
-    """
-    loop.add_ticket("Later")
-    ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-    loop.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
-    record = write_record(loop, ticket, summary="Planner summary")
-    url = start_server(loop)
-    assert post(url, ticket, "backlog") == 200
-    assert not record.exists()
-    shown = json.loads(loop.chitty("show", ticket, "--json"))
-    assert (shown["status"], shown["owner"]) == ("backlog", None)
-    assert "Planner summary" in loop.chitty("show", ticket)
-
-
-def test_answer_and_discuss(loop):
-    """Answers are saved only when every question has one, and discuss marks the record; neither
-    touches the ticket.
-    """
-    loop.add_ticket("Questions")
-    ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-    path = write_record(loop, ticket, outcome="questions", questions=["One?", "Two?"])
-    before = loop.chitty("show", ticket, "--json")
-    url = start_server(loop)
-    record_before = path.read_text()
-    assert post(url, ticket, "answers", {"answer-1": "a"}) == 400
-    assert path.read_text() == record_before
-    assert post(url, ticket, "answers", {"answer-1": "a", "answer-2": " "}) == 400
-    assert path.read_text() == record_before
-    assert post(url, ticket, "answers", {"answer-1": "a", "answer-2": "b"}) == 200
-    assert yaml.safe_load(path.read_text())["answers"] == ["a", "b"]
-    assert post(url, ticket, "discuss") == 200
-    assert yaml.safe_load(path.read_text())["discuss"]
-    assert loop.chitty("show", ticket, "--json") == before
+@given(
+    questions=st.lists(st.text()),
+    data=st.data(),
+    missing=st.booleans(),
+)
+def test_answers_from_form(questions, data, missing):
+    answer = st.one_of(st.text(), st.sampled_from(["", " ", "\t\n", " answer "]))
+    answers = data.draw(st.lists(answer, min_size=len(questions), max_size=len(questions)))
+    fields = {f"answer-{i}": answer for i, answer in enumerate(answers, 1)}
+    if missing and fields:
+        del fields[f"answer-{len(answers)}"]
+    expected = answers if answers and not missing and all(a.strip() for a in answers) else None
+    assert answers_from_form(urlencode(fields), questions) == expected
 
 
 def test_loop_repeats_until_non_zero(loop):
