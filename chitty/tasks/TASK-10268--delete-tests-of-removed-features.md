@@ -1,7 +1,6 @@
 ---
 title: Delete tests of removed features
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 ---
 
@@ -35,3 +34,5 @@ Out of scope:
 - 2026-12-03T21:23:30Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T21:23:30Z plan-loop cold-read → planning
 - 2026-12-03T21:23:35Z plan-loop planning → to-approve
+- 2026-12-03T22:48:58Z human: changed owner
+- 2026-12-03T22:48:58Z human to-approve → todo
