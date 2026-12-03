@@ -120,6 +120,22 @@ def resume(task_id):
         ).returncode
 
 
+def needs_resume(record):
+    return bool(record.get("answers")) and not record.get("discuss")
+
+
+def waiting_count(records):
+    return sum(not needs_resume(record) for record in records)
+
+
+def choose_ticket(tickets):
+    choice = next(
+        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
+    )
+    skipped = [item for item in tickets if not item.get("owner") and item.get("branch")]
+    return choice, skipped
+
+
 def resume_answered(main, agent, env):
     directory = main / "var" / "plan-loop"
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
@@ -127,7 +143,7 @@ def resume_answered(main, agent, env):
             if not acquired:
                 continue
             data = read_record(record, record.stem)
-            if not data.get("answers") or data.get("discuss"):
+            if not needs_resume(data):
                 continue
             task_id = data["id"]
             if not Path(data["cwd"]).is_dir():
@@ -189,12 +205,11 @@ def run():
     )
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
     directory = main / "var" / "plan-loop"
-    waiting = 0
-    for record in directory.glob("*.yaml"):
-        if record.stem in waiting_ids:
-            data = read_record(record, record.stem)
-            if not data.get("answers") or data.get("discuss"):
-                waiting += 1
+    waiting = waiting_count(
+        read_record(record, record.stem)
+        for record in directory.glob("*.yaml")
+        if record.stem in waiting_ids
+    )
     if waiting >= WAITING_LIMIT:
         print(f"Waiting limit of {WAITING_LIMIT} records reached.")
         return 3
@@ -203,16 +218,13 @@ def run():
     # A ticket whose newest copy is on another branch (usually its own `task-<n>`
     # branch, after a worker sent it back) cannot be edited from `main`; it must be
     # planned in that branch's worktree, so the loop leaves it to a person.
-    for item in tickets:
-        if item.get("branch") and not item.get("owner"):
-            print(
-                f"Skipping {item['id']}: {item['id']} is on branch {item['branch']}; "
-                "plan it in that branch's worktree.",
-                file=sys.stderr,
-            )
-    ticket = next(
-        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
-    )
+    ticket, skipped = choose_ticket(tickets)
+    for item in skipped:
+        print(
+            f"Skipping {item['id']}: {item['id']} is on branch {item['branch']}; "
+            "plan it in that branch's worktree.",
+            file=sys.stderr,
+        )
     if ticket is None:
         print("No unowned to-plan tickets.")
         return 3
