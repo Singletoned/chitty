@@ -153,6 +153,7 @@ def add(
     ac: list[str] | None = None,
     label: list[str] | None = None,
     priority: Priority | None = None,
+    due: str | None = None,
     difficulty: Difficulty | None = None,
     owner: str | None = None,
     depends_on: list[str] | None = None,
@@ -164,6 +165,7 @@ def add(
         "status": status,
         "labels": list(dict.fromkeys(label or [])),
         "priority": priority,
+        "due": due,
         "difficulty": difficulty,
         "owner": owner,
         "depends_on": depends_on or [],
@@ -236,7 +238,7 @@ def show(id: str) -> dict[str, Any]:
     "edit",
     "Change a task. Write `plan` and set status doing before coding; tick criteria with "
     "`check` (numbers from show) as you meet them; record surprises with `note`. "
-    "Criterion numbers refer to the list before this edit. '' unsets priority/difficulty/owner/plan.",
+    "Criterion numbers refer to the list before this edit. '' unsets priority/due/difficulty/owner/plan.",
 )
 def edit(
     id: str,
@@ -245,6 +247,7 @@ def edit(
     add_label: list[str] | None = None,
     rm_label: list[str] | None = None,
     priority: Priority | None = None,
+    due: str | None = None,
     difficulty: Difficulty | Literal[""] | None = None,
     owner: str | None = None,
     depends_on: list[str] | None = None,
@@ -270,6 +273,7 @@ def edit(
         add_labels=add_label or (),
         rm_labels=rm_label or (),
         priority=priority,
+        due=due,
         difficulty=difficulty,
         owner=owner,
         depends_on=depends_on or (),
