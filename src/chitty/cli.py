@@ -486,6 +486,7 @@ def import_backlog_md(context: str | None, keep_source: bool) -> None:
 )
 @click.option("-l", "--label", "labels", multiple=True, help="Label (repeatable).")
 @click.option("-p", "--priority")
+@click.option("--due", help="ISO date (YYYY-MM-DD).")
 @click.option("--difficulty", type=click.Choice(DIFFICULTIES))
 @click.option("--owner", help="Free text: human, a name, an agent.")
 @click.option("--depends-on", multiple=True, help="Task ID this is blocked on (repeatable).")
@@ -506,6 +507,7 @@ def add(
     ac_file: tuple[TextIO, ...],
     labels: tuple[str, ...],
     priority: str | None,
+    due: str | None,
     difficulty: str | None,
     owner: str | None,
     depends_on: tuple[str, ...],
@@ -538,6 +540,7 @@ def add(
         "status": status,
         "labels": list(dict.fromkeys(labels)),
         "priority": priority,
+        "due": due,
         "difficulty": difficulty,
         "owner": owner,
         "depends_on": list(depends_on),
@@ -938,6 +941,7 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 @click.option("--add-label", multiple=True)
 @click.option("--rm-label", multiple=True)
 @click.option("-p", "--priority", help="A configured priority; '' unsets.")
+@click.option("--due", help="ISO date (YYYY-MM-DD); '' unsets.")
 @click.option(
     "--difficulty", type=click.Choice([*DIFFICULTIES, ""]), help="low, medium, high; '' unsets."
 )
@@ -1014,6 +1018,7 @@ def edit(
     add_label: tuple[str, ...],
     rm_label: tuple[str, ...],
     priority: str | None,
+    due: str | None,
     difficulty: str | None,
     owner: str | None,
     depends_on: tuple[str, ...],
@@ -1066,6 +1071,7 @@ def edit(
         add_labels=add_label,
         rm_labels=rm_label,
         priority=priority,
+        due=due,
         difficulty=difficulty,
         owner=owner,
         depends_on=depends_on,
