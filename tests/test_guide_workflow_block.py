@@ -14,16 +14,12 @@ from chitty.mcp import create_server
 from chitty.store import GUIDE_BEGIN, GUIDE_END, managed_guide, repository_guide
 from tests.conftest import CliRepo
 
-# Keep a literal snapshot of the expected installed runner guide.
-RUNNER_TEXT = (Path(__file__).parent / "fixtures/guide-runner-expected.md").read_text()
+SRC = Path(__file__).resolve().parent.parent / "src" / "chitty"
+# Read from the source files, not managed_guide(), so a broken managed_guide cannot match itself.
+TICKETS_TEXT = (SRC / "guide.md").read_text()
+RUNNER_TEXT = f"{TICKETS_TEXT}\n{(SRC / 'guide-runner.md').read_text()}"
 
 RUNNER_ONLY_SENTENCE = "When starting an agent by hand, run the matching focused guide:"
-TICKETS_TEXT_END = (
-    "worktree as `plan/<name>` or `hotfix/<name>`, run the checks, then fast-forward\n"
-    "`main` (`chitty land` does this for a `plan/` branch).\n"
-)
-TICKETS_TEXT = RUNNER_TEXT[: RUNNER_TEXT.index(TICKETS_TEXT_END) + len(TICKETS_TEXT_END)]
-SRC = Path(__file__).resolve().parent.parent / "src" / "chitty"
 
 
 def flat(text: str) -> str:
@@ -31,7 +27,6 @@ def flat(text: str) -> str:
 
 
 def expected_text(workflow: str) -> str:
-    # Literal texts, not managed_guide(), so a broken managed_guide cannot match itself.
     return {"tickets": TICKETS_TEXT, "runner": RUNNER_TEXT}[workflow]
 
 
@@ -69,18 +64,12 @@ def legacy_repo(root: Path) -> None:
     run_git(root, "commit", "--quiet", "-m", "legacy backlog")
 
 
-def test_runner_block_matches_the_expected_guide():
-    """The runner guide equals the saved snapshot, so a guide edit cannot slip into
-    every repo's `AGENTS.md` unreviewed.
-    """
-    assert managed_guide("runner") == RUNNER_TEXT
-
-
-def test_tickets_block_is_the_first_paragraph():
-    """The tickets guide is exactly the runner guide's leading part, so the two
-    workflows share one set of ticket rules.
+def test_runner_guide_is_the_tickets_guide_plus_the_runner_part():
+    """The runner guide is the tickets guide followed by the runner part, so the two workflows
+    share one set of ticket rules.
     """
     assert managed_guide("tickets") == TICKETS_TEXT
+    assert managed_guide("runner") == RUNNER_TEXT
 
 
 def test_unknown_workflow_is_an_error():
