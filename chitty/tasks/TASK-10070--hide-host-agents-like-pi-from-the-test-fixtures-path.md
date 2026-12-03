@@ -1,6 +1,6 @@
 ---
 title: Hide host agents like `pi` from the test fixtures' PATH
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-11-27
@@ -20,9 +20,38 @@ Out of scope: tests that use neither the `repo` nor the `cli` fixture; other hos
 
 ## Acceptance Criteria
 
-- [ ] New property test `tests/test_fixtures.py::test_path_without_executables` (Hypothesis): for generated `PATH`s of temp directories holding generated executable names (some of them agent names), plus empty and nonexistent entries, `shutil.which` finds no agent name on the result, and finds every other name at the same resolved file as on the original `PATH`. Show it fails against a stub that returns `path` unchanged.
-- [ ] New test `tests/test_fixtures.py::test_repo_fixture_hides_host_agents`: it first puts a directory holding fake executables `pi` and `tool` on `PATH`, then calls `make_repo`; afterwards `shutil.which("pi")` is `None` and `shutil.which("tool")` resolves to the fake. `tests/test_fixtures.py::test_isolated_environ` is updated to allow the changed `PATH`.
-- [ ] Regression tests: `make test` passes on a machine with `pi`, `claude` and `codex` on `PATH`, and `sh scripts/check_linux.sh` passes.
+- [x] New property test `tests/test_fixtures.py::test_path_without_executables` (Hypothesis): for generated `PATH`s of temp directories holding generated executable names (some of them agent names), plus empty and nonexistent entries, `shutil.which` finds no agent name on the result, and finds every other name at the same resolved file as on the original `PATH`. Show it fails against a stub that returns `path` unchanged.
+- [x] New test `tests/test_fixtures.py::test_repo_fixture_hides_host_agents`: it first puts a directory holding fake executables `pi` and `tool` on `PATH`, then calls `make_repo`; afterwards `shutil.which("pi")` is `None` and `shutil.which("tool")` resolves to the fake. `tests/test_fixtures.py::test_isolated_environ` is updated to allow the changed `PATH`.
+- [x] Regression tests: `make test` passes on a machine with `pi`, `claude` and `codex` on `PATH`, and `sh scripts/check_linux.sh` passes.
+
+## Plan
+
+Add a session-scoped shadow directory and cache filtered PATH entries by source directory. Cover PATH resolution with a property test and the repo fixture with fake executables, demonstrate failure before implementing, then fix any tests relying on host agents and run formatting, checks, tests, and the Linux check.
+
+## Notes
+
+### 2026-12-03T13:22:31Z nimble-khaki-marten
+
+The property test failed against the unchanged-PATH stub with a generated directory containing `pi`, then passed with the implementation. `make test` passed with fake `pi`, `claude` and `codex` on the host PATH. Linux check failed in two unrelated worker trial tests because the cloned Git repository has no author identity; reported as a Chitty suggestion.
+
+### 2026-12-03T13:22:41Z nimble-khaki-marten
+
+Linux verification fails in unrelated worker trial tests because the cloned Git repository has no author identity. Fix that separate defect, then rerun the Linux check.
+
+### 2026-12-03T23:13:35Z upbeat-hazel-quail
+
+Unblocked: the Linux failure was the worker trial tests' clone lacking a Git identity, fixed on main (Give worker trial test clone a Git identity). Rebased onto main without conflicts; sh scripts/check_linux.sh and make test pass on the rebased branch, with pi, claude and codex on the host PATH.
+
+### 2026-12-03T23:25:29Z friendly-umber-jay
+
+Reviewed: implementation and complete diff checked.
+1: pass - property test passes in make test; replacing filtering with return path in a temporary merge-base worktree makes the test fail on entries=[{'pi'}].
+2: pass - fixture test passes in make test; the same unchanged-path stub makes it fail because shutil.which finds pi. isolated_environ test accepts the PATH override.
+3: pass - make check, make test (1526 passed; pi, claude and codex on PATH), and sh scripts/check_linux.sh (1526 passed) succeeded.
+
+## Summary
+
+Implemented cached session-scoped PATH shadows that hide host agents from the `repo` and `cli` fixtures, with property and fixture tests. Rebased onto `main`, which now has the Git identity fix the Linux check needed. `make check`, `make test` (real `pi`, `claude` and `codex` on the host `PATH`) and `sh scripts/check_linux.sh` all pass.
 
 ## History
 
@@ -42,3 +71,13 @@ Out of scope: tests that use neither the `repo` nor the `cli` fixture; other hos
 - 2026-12-03T10:43:38Z plan-loop planning → to-approve
 - 2026-12-03T11:41:57Z human: changed owner
 - 2026-12-03T11:41:57Z human to-approve → todo
+- 2026-12-03T13:13:37Z nimble-khaki-marten todo → doing
+- 2026-12-03T13:15:53Z nimble-khaki-marten: wrote the plan
+- 2026-12-03T13:22:31Z nimble-khaki-marten: changed notes
+- 2026-12-03T13:22:34Z nimble-khaki-marten: changed summary
+- 2026-12-03T13:22:41Z nimble-khaki-marten: changed notes
+- 2026-12-03T13:22:41Z nimble-khaki-marten doing → blocked
+- 2026-12-03T23:13:35Z upbeat-hazel-quail: changed notes, summary
+- 2026-12-03T23:13:35Z upbeat-hazel-quail blocked → review
+- 2026-12-03T23:25:29Z friendly-umber-jay: changed notes; ticked acceptance criteria
+- 2026-12-03T23:25:29Z friendly-umber-jay review → done
