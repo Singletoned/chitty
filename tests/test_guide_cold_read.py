@@ -1,5 +1,7 @@
+import sys
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 from click.testing import CliRunner
@@ -9,7 +11,8 @@ from hypothesis import strategies as st
 from chitty.cli import cli
 from chitty.model import STATUSES, parse
 from chitty.store import Repo, guide
-from tests.conftest import RepoDirs
+from tests.conftest import RepoDirs, make_repo
+from tests.support import git
 
 
 @pytest.fixture
@@ -34,9 +37,10 @@ def test_names_the_ticket_first(repo: RepoDirs, ticket: Path):
     """
     result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
     assert result.exit_code == 0, result.output
-    assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
-        "cold-read", directory=repo.root, workflow="runner"
-    )
+    assert result.stdout == (
+        f"Work only on Chitty ticket TASK-1.\n\nWork in `{repo.root}` "
+        f"and run Chitty there as `{Path(sys.executable).parent / 'chitty'}`.\n\n"
+    ) + guide("cold-read", directory=repo.root, workflow="runner")
 
 
 def test_outside_repository_refuses_ticket(
@@ -69,10 +73,58 @@ def test_ticket_status(repo: RepoDirs, ticket: Path, status):
     result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
     if status == "cold-read":
         assert result.exit_code == 0, result.output
-        assert result.stdout == "Work only on Chitty ticket TASK-1.\n\n" + guide(
-            "cold-read", directory=repo.root, workflow="runner"
-        )
+        assert result.stdout == (
+            f"Work only on Chitty ticket TASK-1.\n\nWork in `{repo.root}` "
+            f"and run Chitty there as `{Path(sys.executable).parent / 'chitty'}`.\n\n"
+        ) + guide("cold-read", directory=repo.root, workflow="runner")
     else:
         assert result.exit_code == 1, result.output
         assert result.stdout == ""
         assert f"TASK-1 is {status} in this checkout, not cold-read" in result.stderr
+
+
+@given(statuses=st.lists(st.sampled_from(STATUSES), max_size=3))
+def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses):
+    with TemporaryDirectory() as tmp, monkeypatch.context() as env:
+        repo = make_repo(Path(tmp), env)
+        env.chdir(repo.root)
+        env.setenv("CHITTY_ACTOR", "test-agent")
+        git(repo.root, "init", "--quiet", "-b", "main")
+        git(repo.root, "config", "user.email", "test@example.com")
+        git(repo.root, "config", "user.name", "Test")
+        store = Repo.open(repo.root)
+        ticket = store.add(
+            store.context("tasks"),
+            "Ticket",
+            "Description",
+            [],
+            {"status": "planning"},
+            date(2026, 1, 1),
+        ).task.path
+        git(repo.root, "add", ".")
+        git(repo.root, "commit", "--quiet", "-m", "main ticket")
+        matches = []
+        for i, status in enumerate(statuses):
+            worktree = repo.root / ".worktrees" / f"plan-{i}"
+            git(repo.root, "worktree", "add", "--quiet", "-b", f"plan-{i}", str(worktree))
+            copy = worktree / ticket.relative_to(repo.root)
+            copy.write_text(parse(copy.read_text()).with_field("status", status).render())
+            git(worktree, "add", str(copy))
+            git(worktree, "commit", "--quiet", "--allow-empty", "-m", status)
+            if status == "cold-read":
+                matches.append(worktree)
+        result = CliRunner().invoke(cli, ["guide", "cold-read", "TASK-1"], catch_exceptions=False)
+        if len(matches) == 1:
+            assert result.exit_code == 0, result.output
+            executable = Path(sys.executable).parent / "chitty"
+            assert executable.is_file()
+            assert result.stdout.split("\n\n")[1] == (
+                f"Work in `{matches[0]}` and run Chitty there as `{executable}`."
+            )
+        else:
+            assert result.exit_code == 1
+            assert result.stdout == ""
+            if not matches:
+                assert "TASK-1 is planning in this checkout, not cold-read;" in result.stderr
+            else:
+                assert all(str(path) in result.stderr for path in matches)
