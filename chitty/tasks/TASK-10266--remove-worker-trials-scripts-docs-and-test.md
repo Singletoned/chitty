@@ -1,6 +1,7 @@
 ---
 title: "Remove worker trials: scripts, docs and test"
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-W4GYGA
 ---
@@ -21,3 +22,5 @@ Out of scope: trial data under `tmp/worker-trial/` (ignored by Git; the person c
 
 - 2026-12-03T09:04:03Z zesty-jade-newt → to-plan
 - 2026-12-03T09:04:05Z zesty-jade-newt: renumbered from TASK-W4GYGA
+- 2026-12-03T20:27:05Z plan-loop: changed owner
+- 2026-12-03T20:27:05Z plan-loop to-plan → planning
