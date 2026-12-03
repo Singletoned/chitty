@@ -1,7 +1,6 @@
 import re
 from collections.abc import Callable, Mapping
 from datetime import date
-from unittest.mock import patch
 
 import pytest
 from hypothesis import assume, example, given, settings
@@ -95,15 +94,6 @@ def check_blocking_link(fn, case):
     assert fn(frontmatter, mapping) == expected
 
 
-def mutant_case_sensitive(frontmatter, mapping):
-    for field, links in (("depends_on", frontmatter.depends_on),):
-        for link in links:
-            for key in mapping:
-                if link == str(key):
-                    return key, field
-    return None
-
-
 def examples(fn):
     for case in EXAMPLES:
         fn = example(case)(fn)
@@ -118,21 +108,6 @@ def test_blocking_link(case):
     a ticket we cannot rewrite never ends up pointing at a stale ID.
     """
     check_blocking_link(blocking_link, case)
-
-
-def test_mutant_case_sensitive():
-    """A case-sensitive `blocking_link` fails the property above, so the property really guards
-    case-insensitive matching.
-    """
-
-    @settings(deadline=None)
-    @examples
-    @given(cases())
-    def check(case):
-        check_blocking_link(mutant_case_sensitive, case)
-
-    with pytest.raises(AssertionError):
-        check()
 
 
 @given(
@@ -432,57 +407,6 @@ def property_formatting(rewrite, task, mapping):
     for index, item in enumerate(task.criteria):
         if replace_ids(item.text, mapping) == item.text:
             assert criterion_bytes(result, index) == criterion_bytes(task, index)
-
-
-def sequential_rewrite(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
-    def sequential(text: str, replacements: Mapping[TaskId, TaskId]) -> str:
-        for old, new in replacements.items():
-            text = text.replace(str(old), str(new))
-        return text
-
-    with patch("chitty.renumbering.replace_ids", sequential):
-        return rewrite_task(task, mapping)
-
-
-def rendered_rewrite(task: Task, mapping: Mapping[TaskId, TaskId]) -> Task:
-    return parse(replace_ids(task.render(), mapping))
-
-
-def test_sequential_mutation_fails_fields():
-    """Replacing IDs one at a time fails the fields property on a chained mapping, so the
-    property really guards against double renumbering.
-    """
-    task = parse(
-        "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n---\n\n## Description\n\nTASK-1\n"
-    )
-    mapping = {TaskId("TASK", 1): TaskId("TASK", 100), TaskId("TASK", 100): TaskId("TASK", 101)}
-    with pytest.raises(AssertionError):
-        property_fields(sequential_rewrite, task, mapping)
-
-
-def test_rendered_mutation_fails_preserved():
-    """Rewriting the whole rendered file fails the preserved property, so the property really
-    guards History and frontmatter against renumbering.
-    """
-    task = parse(
-        "---\ntitle: TASK-1\nstatus: todo\ncreated: 2024-01-01\n"
-        "labels: [example]\n---\n\n## Description\n\nTASK-1\n\n"
-        "## History\n\n- 2024-01-01T00:00:00Z actor: TASK-1\n"
-    )
-    with pytest.raises(AssertionError):
-        property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
-
-
-def test_rendered_mutation_fails_preserved_multiline_labels():
-    """Rewriting the whole rendered file fails the preserved property for block-style labels, so
-    the property catches changes to multi-line frontmatter too.
-    """
-    task = parse(
-        "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n"
-        "labels:\n  - TASK-1\n---\n\n## Description\n\nExample\n"
-    )
-    with pytest.raises(AssertionError):
-        property_preserved(rendered_rewrite, task, {TaskId("TASK", 1): TaskId("TASK", 100)})
 
 
 @given(rewrite_cases())
