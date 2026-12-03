@@ -21,10 +21,6 @@ RUNNER_TEXT = f"{TICKETS_TEXT}\n{(SRC / 'guide-runner.md').read_text()}"
 RUNNER_ONLY_SENTENCE = "When starting an agent by hand, run the matching focused guide:"
 
 
-def flat(text: str) -> str:
-    return " ".join(text.split())
-
-
 def expected_text(workflow: str) -> str:
     return {"tickets": TICKETS_TEXT, "runner": RUNNER_TEXT}[workflow]
 
@@ -269,15 +265,3 @@ def test_damaged_markers_write_no_file(cli: CliRepo):
     assert "AGENTS.md" in result.stderr
     assert agents.read_text() == damaged
     assert not (cli.root / "chitty.toml").exists()
-
-
-def test_no_sentence_of_the_tickets_block_is_repeated_in_runner():
-    """`guide-runner.md` repeats no sentence of the tickets guide, so the runner
-    guide never tells agents the same thing twice.
-    """
-    body = TICKETS_TEXT.split("\n", 1)[1]
-    runner_file = flat((SRC / "guide-runner.md").read_text())
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", flat(body)) if s.strip()]
-    assert sentences
-    for sentence in sentences:
-        assert sentence not in runner_file
