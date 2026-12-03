@@ -20,8 +20,10 @@ from scripts.plan_loop import (
     render_page,
     resume_prompt,
     session_arguments,
+    session_left_nothing,
     validate_record,
     waiting_count,
+    worktree_arguments,
 )
 
 VALID = {
@@ -34,6 +36,18 @@ VALID = {
     "cold_read": "Passed.",
     "questions": [],
 }
+
+
+@given(st.text())
+def test_worktree_arguments(task_id):
+    assert worktree_arguments(task_id) == ["worktree", "plan", "loop-" + task_id.lower()]
+
+
+@given(st.booleans(), st.text(), st.text(), st.text())
+def test_session_left_nothing(record_exists, status_before, status_after, commits):
+    assert session_left_nothing(record_exists, status_before, status_after, commits) == (
+        not record_exists and status_before == status_after and commits == ""
+    )
 
 
 @given(st.sets(st.sampled_from(["id", "session", "cwd", "answers"])))
