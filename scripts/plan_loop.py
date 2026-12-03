@@ -198,6 +198,10 @@ def main_checkout(env):
     return Path(output.splitlines()[0].removeprefix("worktree "))
 
 
+def session_arguments(agent, session, task_id, prompt):
+    return [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt]
+
+
 def run():
     env = agent_environment()
     chitty = str(Path(sys.executable).parent / "chitty")
@@ -266,7 +270,7 @@ def run():
             raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
         started = time.time()
         result = subprocess.run(
-            [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt],
+            session_arguments(agent, session, task_id, prompt),
             cwd=worktree,
             env=env,
             check=False,
