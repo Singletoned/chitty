@@ -39,7 +39,8 @@ guide or prompt text says what it cuts to make room, or why they should grow.
   with `chitty edit <ID> -s dropped --summary "<why>"`, naming any replacement,
   never as `done`; re-plan or update dependents, which stay blocked.
 - Take `to-plan` tickets before `backlog`: claim one with `-s planning` in the
-  main checkout, plan on a `plan/` branch, and edit its text only when finished.
+  main checkout, plan in the worktree `chitty worktree plan <name>` makes, and
+  edit its text only when finished.
   Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and run
   `chitty land` in the plan worktree, which lands all its edits as one commit;
   do bulk edits there too. Leave other planners' tickets alone.
