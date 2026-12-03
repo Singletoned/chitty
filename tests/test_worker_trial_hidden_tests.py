@@ -82,6 +82,8 @@ def trial(tmp_path: Path) -> Trial:
     wrapper.chmod(0o755)
     result.trial.parent.mkdir(parents=True)
     subprocess.run(["git", "clone", "-q", str(repo), str(result.trial)], check=True)
+    git(result.trial, "config", "user.email", "test@example.com")
+    git(result.trial, "config", "user.name", "Test")
     git(result.trial, "checkout", "-b", "task-10146")
     (result.trial / ".venv/bin").mkdir(parents=True)
     (result.trial / ".venv/bin/python").symlink_to(sys.executable)
