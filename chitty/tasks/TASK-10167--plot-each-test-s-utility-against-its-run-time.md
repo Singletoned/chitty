@@ -1,26 +1,34 @@
 ---
 title: Plot each test's utility against its run time
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10152
 owner: plan-loop
 depends_on:
   - TASK-10169
+  - TASK-10271
+  - TASK-10270
 created: 2026-12-01
 moved_from: TASK-ES3JF5
 ---
 
 ## Description
 
-The person wants to see, for every test, how useful it is against its median run time, to decide which tests stay in `make check`, which leave it (`TASK-593`) and which can be deleted (`TASK-10168`). Useful means it tells us a lot or protects critical code; a slow test of an obscure corner case is a candidate for deletion.
+Show how useful each test is against its median run time, to choose which tests leave `make test` (`TASK-593`) or go (`TASK-10168`). `TASK-10270` adds the two scores, `caught_failures` and `unique_lines`, to `scripts/test_utility.py`; this ticket draws them.
 
-Data available on 2026-12-01: 356 JUnit reports in `.git/chitty/test-runs/` (`make check` and `make test`, since 2026-11-28; `TASK-591`), giving per-test times and outcomes. Only 17 runs had a failure; 213 of 1501 tests ever failed, almost always in bursts at one commit. Reports are named after `HEAD` even when the working tree has uncommitted changes, so a test that fails then passes at one commit cannot yet be told apart as flaky (same code, different result) or useful (it caught a change, which was then fixed). Recording a hash of the working tree in each report would fix that.
+In `scripts/test_utility.py`, add:
 
-Questions to settle while planning: how to measure utility (candidates: failures caught on changed code, lines only this test covers via `coverage` dynamic contexts, coverage of code the person calls critical), and the output (a plot in `tmp/`).
+- `render(points) -> str`, where each point is `Point(test, median, caught, unique)`: one HTML page with no library or network use. Two SVG scatter plots with median seconds on a log x axis (medians below a module constant `MIN_SECONDS = 0.001` are drawn at it), one for caught failures and one for unique lines. Each point has a `<title>` with the test ID and its numbers. Below them, a table of every test, slowest first, ties by test ID.
+- `main`, run as `.venv/bin/python scripts/test_utility.py` (it needs `coverage`). It reads reports from `$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/` with `read_run`, and `.coverage` from the current directory: written by `make thorough`, with per-test contexts from `TASK-10271`. Build `contexts_by_line` from `CoverageData.contexts_by_lineno` for each measured file. Make one point per test with a non-skipped result in a `check`-tier report, at its median over those results (as `scripts/test_timings.py` computes it); tests missing from either score get 0. Write `tmp/test-utility.html`, creating `tmp/`, and print the path. Fail with the absolute path if `.coverage` is missing or has no non-empty context.
 
-## Notes
+Add a "Test utility" section to `scripts/README.md`. When done, run `make thorough`, then the script, and name the page in the summary.
 
-Person, 2026-12-01: measure utility as both (1) failures a test caught on changed code, using the working-tree hash from `TASK-10169`, and (2) lines only this test covers, from `coverage` dynamic contexts. Plot both against median time.
+Out of scope: choosing or marking tests, and recording new data.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_test_utility.py::test_render_properties` (Hypothesis property; vary lists of `Point` with unique test IDs, none containing another, medians from 0 up, and scores from 0 up): every test ID appears in exactly two `<title>` elements, and the table rows list the tests in order of median, slowest first, ties by test ID.
+- [ ] `tests/test_test_utility.py::test_writes_page`: in a temporary Git repository holding two `check` reports with tree hashes and no skipped results, and a `.coverage` written with the `CoverageData` API (`set_context` with the reports' `<classname>.<name>` IDs, `add_lines`), running the script prints the page path and writes `tmp/test-utility.html`, where each test ID in the reports appears in exactly two `<title>` elements. With `.coverage` removed, and again with only the empty context in it, the script exits non-zero and the error names the absolute `.coverage` path.
 
 ## History
 
@@ -30,3 +38,16 @@ Person, 2026-12-01: measure utility as both (1) failures a test caught on change
 - 2026-12-01T15:16:51Z plan-loop: changed dependencies, notes
 - 2026-12-03T10:57:19Z plan-loop: changed owner
 - 2026-12-03T10:57:19Z plan-loop to-plan → planning
+- 2026-12-03T11:00:32Z plan-loop: replaced notes; changed dependencies, description, acceptance criteria
+- 2026-12-03T11:00:47Z plan-loop: changed description
+- 2026-12-03T11:00:54Z plan-loop: changed description
+- 2026-12-03T11:01:06Z plan-loop planning → cold-read
+- 2026-12-03T11:03:01Z plan-loop: changed description, acceptance criteria
+- 2026-12-03T11:03:01Z plan-loop cold-read → planning
+- 2026-12-03T11:03:25Z plan-loop: changed dependencies, description, acceptance criteria
+- 2026-12-03T11:03:42Z plan-loop planning → cold-read
+- 2026-12-03T11:04:43Z plan-loop: changed description, acceptance criteria
+- 2026-12-03T11:04:43Z plan-loop cold-read → planning
+- 2026-12-03T11:04:47Z plan-loop: changed acceptance criteria
+- 2026-12-03T11:04:58Z plan-loop: changed description, acceptance criteria
+- 2026-12-03T11:05:13Z plan-loop planning → to-approve
