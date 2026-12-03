@@ -1,10 +1,9 @@
 ---
 title: "Guides: use `chitty worktree` to start by hand"
-status: to-approve
+status: todo
 labels:
   - untestable
   - epic:TASK-10260
-owner: untestable
 depends_on:
   - TASK-10282
 created: 2026-12-03
@@ -30,3 +29,5 @@ Do not edit the block in `AGENTS.md`; `chitty init` refreshes it on `main`. Out 
 - 2026-12-03T13:08:45Z plan-loop: changed owner
 - 2026-12-03T13:08:45Z plan-loop planning → to-approve
 - 2026-12-03T13:08:48Z plan-loop: renumbered from TASK-ZRJSEZ
+- 2026-12-03T19:32:56Z human: changed owner
+- 2026-12-03T19:32:56Z human to-approve → todo
