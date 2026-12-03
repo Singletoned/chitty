@@ -1,6 +1,6 @@
 ---
 title: "Plan loop: make worktrees with `chitty worktree`"
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 depends_on:
@@ -29,8 +29,42 @@ Out of scope: the cold-reader agent file (`TASK-10267`); resuming sessions; what
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_plan_loop.py`: property tests `test_worktree_arguments` (vary the ticket ID: the result is `worktree`, `plan` and `loop-` plus the lower-case ID) and `test_session_left_nothing` (vary all four inputs: true exactly when there is no record, the statuses match and there are no commits). Each fails when the function it tests returns `None`.
-- [ ] `git grep -nE '"worktree", "add"' scripts/plan_loop.py` prints nothing, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+- [x] In `tests/test_plan_loop.py`: property tests `test_worktree_arguments` (vary the ticket ID: the result is `worktree`, `plan` and `loop-` plus the lower-case ID) and `test_session_left_nothing` (vary all four inputs: true exactly when there is no record, the statuses match and there are no commits). Each fails when the function it tests returns `None`.
+- [x] `git grep -nE '"worktree", "add"' scripts/plan_loop.py` prints nothing, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+
+## Plan
+
+Add pure property tests for worktree arguments and unchanged failed sessions, verify they fail before implementation, then create worktrees through Chitty, capture the initial status and compare it on failure. Run formatting and checks, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-03T20:38:37Z vivid-zinc-badger
+
+Both new property tests failed against temporary functions returning None before implementation; both pass with the implementation.
+
+### 2026-12-03T21:00:19Z kind-navy-toad
+
+Runner error (check): check exited with status 2; output in `.chitty/check.log`
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-10281`
+
+Log: `/Users/singletoned/src/singletoned/chitty/.git/chitty/run/TASK-10281-20261203204146486018Z.log`
+
+Retry: fix the cause, then `chitty run --errors` starts a repair agent, which returns it to `review` or sets it to `blocked` with the reason.
+
+### 2026-12-03T23:08:55Z upbeat-hazel-quail
+
+Runner error cleared. Cause: `tests/test_run_timeout.py::test_run_timeout_records_usage_and_exits_one` was flaky under load (Python startup could exceed its 2-second timeout). Fixed on `main` ("Make timeout test independent of Python startup time"), with a slow-start run that fails before and passes after. Rebased onto `main`; the only conflict was the import list in `tests/test_plan_loop.py`. `make check` and `make test` pass on the rebased branch (1526 passed).
+
+### 2026-12-03T23:30:13Z calm-amber-marten
+
+Reviewed: implementation and complete diff checked.
+1: pass - Both property tests fail with None-returning stubs in a temporary merge-base worktree: pytest -q tests/test_plan_loop.py -k 'test_worktree_arguments or test_session_left_nothing' reports 2 failed; both pass with the implementation.
+2: pass - git grep -nE '"worktree", "add"' scripts/plan_loop.py prints nothing; .venv/bin/pytest -q tests/test_plan_loop.py reports 20 passed.
+
+## Summary
+
+Planning worktrees now use Chitty setup and failed sessions are cleaned up only when their status matches the post-setup baseline. Added property tests; make check and the plan-loop tests pass.
 
 ## History
 
@@ -51,3 +85,14 @@ Out of scope: the cold-reader agent file (`TASK-10267`); resuming sessions; what
 - 2026-12-03T15:39:11Z plan-loop planning → to-approve
 - 2026-12-03T19:30:41Z human: changed owner
 - 2026-12-03T19:30:41Z human to-approve → todo
+- 2026-12-03T20:35:50Z vivid-zinc-badger todo → doing
+- 2026-12-03T20:37:38Z vivid-zinc-badger: wrote the plan
+- 2026-12-03T20:38:37Z vivid-zinc-badger: changed notes
+- 2026-12-03T20:39:03Z vivid-zinc-badger: changed summary
+- 2026-12-03T20:40:38Z vivid-zinc-badger doing → review
+- 2026-12-03T21:00:19Z kind-navy-toad: changed notes
+- 2026-12-03T21:00:19Z kind-navy-toad review → error
+- 2026-12-03T23:08:55Z upbeat-hazel-quail: changed notes
+- 2026-12-03T23:08:55Z upbeat-hazel-quail error → review
+- 2026-12-03T23:30:13Z calm-amber-marten: changed notes; ticked acceptance criteria
+- 2026-12-03T23:30:13Z calm-amber-marten review → done
