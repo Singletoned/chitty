@@ -200,7 +200,19 @@ def run():
         return 3
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
-    ticket = next((item for item in tickets if not item.get("owner")), None)
+    # A ticket whose newest copy is on another branch (usually its own `task-<n>`
+    # branch, after a worker sent it back) cannot be edited from `main`; it must be
+    # planned in that branch's worktree, so the loop leaves it to a person.
+    for item in tickets:
+        if item.get("branch") and not item.get("owner"):
+            print(
+                f"Skipping {item['id']}: {item['id']} is on branch {item['branch']}; "
+                "plan it in that branch's worktree.",
+                file=sys.stderr,
+            )
+    ticket = next(
+        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
+    )
     if ticket is None:
         print("No unowned to-plan tickets.")
         return 3
