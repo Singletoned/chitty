@@ -1,7 +1,7 @@
 import re
 
 import pytest
-from hypothesis import find, given, settings
+from hypothesis import Phase, find, given, settings
 
 from chitty.ids import TaskId
 from chitty.model import parse
@@ -24,7 +24,12 @@ def test_empty_ids():
 
 
 def check_find(predicate):
-    find(ticket_texts(IDS), predicate, settings=settings(max_examples=2000, deadline=None))
+    # Generate only: shrinking each match takes nearly all the time and its result is unused.
+    find(
+        ticket_texts(IDS),
+        predicate,
+        settings=settings(max_examples=2000, deadline=None, phases=[Phase.generate]),
+    )
 
 
 def test_uppercase_checked():
