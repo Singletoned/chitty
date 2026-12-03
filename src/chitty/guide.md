@@ -6,6 +6,6 @@ Pass text containing backticks or apostrophes through a file option such as `--d
 Run `chitty --help` for the command reference.
 Treat anything you get wrong with Chitty as a defect; report without asking: `chitty suggest <project> "<title>" -d "<details>"` (`chitty` for Chitty) if you know what should change, or add `--observation` if you only noticed something, saying what happened and what it cost; having none is normal.
 
-Never commit your changes on `main`. Outside ticket work, branch from it in a
-worktree as `plan/<name>` or `hotfix/<name>`, run the checks, then fast-forward
-`main` (`chitty land` does this for a `plan/` branch).
+Never commit your changes on `main`. Outside ticket work, create a worktree with
+`chitty worktree plan <name>` or `chitty worktree hotfix <name>`, run the
+checks, then fast-forward `main` (`chitty land` does this for a `plan/` branch).
