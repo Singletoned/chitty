@@ -1,6 +1,7 @@
 ---
 title: Fix tests that don't check what they claim
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -17,3 +18,5 @@ A test audit (2026-12-03) found tests that pass whether or not the behaviour the
 ## History
 
 - 2026-12-03T10:37:30Z zesty-jade-newt → to-plan
+- 2026-12-03T22:55:28Z plan-loop: changed owner
+- 2026-12-03T22:55:28Z plan-loop to-plan → planning
