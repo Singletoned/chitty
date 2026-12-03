@@ -427,7 +427,8 @@ def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
         shared.planning.read_text().replace("created:", "parent: TASK-1\ncreated:")
     )
     with pytest.raises(
-        ChittyError, match=r"parent was replaced by epic:<ID> labels; run `chitty init`"
+        ChittyError,
+        match=r"parent was replaced by epic:<ID> labels; on the main branch run `chitty init`",
     ):
         parse(shared.planning.read_text())
     shared.commit_version(config_module.CHITTY_VERSION)

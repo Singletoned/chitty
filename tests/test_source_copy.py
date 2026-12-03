@@ -4,12 +4,16 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
-from chitty.store import Repo
+from chitty.model import parse
+from chitty.store import Repo, parent_to_label
 from tests import support
 from tests.conftest import CliRepo
+from tests.ticket_strategies import ticket_texts
 
 
 def file(cli: CliRepo, number, title="original"):
@@ -52,6 +56,36 @@ def branch_edit(cli: CliRepo):
     support.git(cli.root, "checkout", "-b", "task-1")
     file(cli, 1, "branch")
     commit_at(cli, "2020-01-01T00:00:00Z")
+
+
+@given(ticket_texts([TaskId("TASK", 1), TaskId("TASK", 2)]), st.booleans())
+def test_branch_parent_reads_as_label(cli: CliRepo, text: str, existing: bool):
+    if not (cli.root / ".git").exists():
+        base(cli)
+        support.git(cli.root, "checkout", "-b", "task-1")
+    else:
+        support.git(cli.root, "checkout", "task-1")
+    task = parse(text)
+    if existing and "epic:TASK-2" not in task.frontmatter.labels:
+        task = task.with_field("labels", [*task.frontmatter.labels, "epic:TASK-2"])
+    text = task.render().replace("title:", "parent: TASK-2\ntitle:", 1)
+    path = cli.root / "chitty/tasks/TASK-1--example.md"
+    path.write_text(text)
+    support.commit_all(cli.root)
+    support.git(cli.root, "checkout", "main")
+    copy = source_copy(cli, 1)
+    assert copy is not None
+    expected = parse(parent_to_label(text))
+    assert copy.task.frontmatter == expected.frontmatter
+    assert copy.task == expected
+    stored = subprocess.run(
+        ["git", "show", "task-1:chitty/tasks/TASK-1--example.md"],
+        cwd=cli.root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    assert stored == text
 
 
 def test_provisional_in_linked_worktree(cli: CliRepo, subtests: pytest.Subtests):
