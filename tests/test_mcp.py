@@ -13,7 +13,7 @@ from chitty.mcp import Status, create_server
 from chitty.model import STATUSES
 from chitty.store import repository_guide
 from tests.conftest import CliRepo
-from tests.support import call
+from tests.support import call, ticket_file
 
 
 def test_inbox_lists_named_project_and_refuses_pull_with_project(
@@ -321,7 +321,7 @@ def test_same_json_as_cli(cli: CliRepo):
 def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     """MCP `archive` with no ID archives every done ticket in every context."""
     call("add", title="Done", description="x")
-    call("add", title="Human done", description="x", context="human")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done")
     call("edit", id="1", status="review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     call("edit", id="1", status="done", note="Reviewed: ready.")

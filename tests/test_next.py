@@ -26,6 +26,7 @@ from chitty.mcp import create_server
 from chitty.run import _record_usage, run_loop
 from chitty.store import Repo, guide, next_action, ticket_action
 from tests.conftest import CliRepo
+from tests.support import ticket_file
 
 
 @dataclass
@@ -64,7 +65,23 @@ class NextRepo(CliRepo):
             args.extend(["--depends-on", str(dependency)])
         context = fields.get("context")
         if context:
-            args.extend(["-c", str(context)])
+            prefix = tomllib.loads((self.root / "chitty.toml").read_text())["contexts"][context][
+                "prefix"
+            ]
+            task_id = f"{prefix}-1"
+            ticket_file(
+                self.root,
+                str(context),
+                task_id,
+                "Description.",
+                title=title,
+                status=status,
+                priority=str(priority) if priority else None,
+                labels=labels,
+                owner=str(owner) if owner else None,
+                depends_on=depends_on,
+            )
+            return task_id
         return self.json(*args)["id"]
 
     def commit_done_tickets_on_main(self, count: int) -> list[str]:

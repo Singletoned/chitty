@@ -12,6 +12,7 @@ from chitty.config import load_repo_config
 from chitty.model import STATUSES
 from chitty.selection import NEEDS_HUMAN_ORDER, needs_human, priority_rank
 from tests.conftest import RepoDirs
+from tests.support import ticket_file
 
 
 @pytest.fixture
@@ -45,27 +46,18 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
     shutil.rmtree(root / "chitty", ignore_errors=True)
     expected = set()
     for i, (context, status, owner, bug, priority) in enumerate(cases):
-        args = [
-            "add",
-            f"Ticket {i}",
-            "-c",
+        prefix = "TASK" if context == "tasks" else "HUMAN"
+        ticket_file(
+            root,
             context,
-            "-s",
-            "todo" if status in {"done", "dropped"} else status,
-            "-d",
+            f"{prefix}-{i + 1}",
             "Description",
-        ]
-        if owner:
-            args += ["--owner", owner]
-        if bug:
-            args += ["-l", "bug"]
-        if priority:
-            args += ["-p", priority]
-        result = invoke(*args)
-        assert result.exit_code == 0, result.output
-        if status in {"done", "dropped"}:
-            path = root / result.stdout.split()[2]
-            path.write_text(path.read_text().replace("status: todo", f"status: {status}"))
+            title=f"Ticket {i}",
+            status=status,
+            owner=owner,
+            labels=["bug"] if bug else [],
+            priority=priority,
+        )
         if needs_human(status, context, owner):
             expected.add(f"Ticket {i}")
     result = invoke("list", "--needs-human", "--json")
@@ -117,9 +109,7 @@ def test_other_filters_apply(root: Path):
         ("tasks", "Needle other label", "human", "cli"),
         ("tasks", "Different title", "human", "bug"),
     ]:
-        result = invoke(
-            "add", title, "-c", context, "-d", "Description", "--owner", owner, "-l", label
-        )
+        result = invoke("add", title, "-d", "Description", "--owner", owner, "-l", label)
         assert result.exit_code == 0, result.output
     result = invoke(
         "list",

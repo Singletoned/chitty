@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 
 from tests import examples
 from tests.conftest import CliRepo
+from tests.support import ticket_file
 
 
 def git_refuses(name: str) -> bool:
@@ -92,7 +93,7 @@ def test_hidden_entries(cli: CliRepo, entries, contexts, archive):
             for context in contexts:
                 counts[context] += 1
                 ticket = f"{'TASK' if context == 'tasks' else 'HUMAN'}-{counts[context]}"
-                cli.run("add", "One", "-d", "x", "-c", context)
+                ticket_file(Path.cwd(), context, ticket, "x", title="One")
                 tickets.append(ticket)
                 if context == "human" and archive:
                     cli.run("archive", ticket)
