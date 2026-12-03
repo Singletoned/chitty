@@ -1,9 +1,10 @@
 ---
 title: "One `tasks` context: ignore `[contexts]`"
-status: to-plan
+status: planning
 labels:
   - epic:TASK-262
   - needs-minor
+owner: plan-loop
 depends_on:
   - TASK-267
   - TASK-10182
@@ -64,3 +65,5 @@ Criterion 3 requires unchanged regression tests that contradict the requested be
 - 2026-12-03T16:20:07Z mellow-indigo-raven: changed notes
 - 2026-12-03T16:20:14Z mellow-indigo-raven: changed owner, notes
 - 2026-12-03T16:20:14Z mellow-indigo-raven doing → to-plan
+- 2026-12-03T19:34:28Z plan-loop: changed owner
+- 2026-12-03T19:34:28Z plan-loop to-plan → planning
