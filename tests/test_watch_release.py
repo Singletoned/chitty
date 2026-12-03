@@ -45,6 +45,9 @@ def run_script(bin_dir: Path, watch_status: int) -> tuple[subprocess.CompletedPr
 
 
 def test_success_upgrades_global_chitty(tmp_path: Path) -> None:
+    """`scripts/watch_release.py` waits for the release workflow and, on success, installs
+    the released version as the global `chitty`.
+    """
     completed, calls = run_script(tmp_path, 0)
     assert completed.returncode == 0, completed.stderr
     assert "gh run list --workflow release.yml --branch v1.2.3" in calls
@@ -54,6 +57,7 @@ def test_success_upgrades_global_chitty(tmp_path: Path) -> None:
 
 
 def test_failure_names_the_run_and_exits_non_zero(tmp_path: Path) -> None:
+    """A failed release workflow exits non-zero naming the run, and installs nothing."""
     completed, calls = run_script(tmp_path, 1)
     assert completed.returncode != 0
     assert "publish workflow failed for v1.2.3: https://example.invalid/7" in completed.stderr

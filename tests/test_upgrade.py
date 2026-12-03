@@ -59,6 +59,9 @@ def data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_main_alerts_after_release_and_preserves_exit(data: Data):
+    """After `make release`, commands alert once PyPI has the new version, keep their own
+    exit code, and stop once the upgrade is installed.
+    """
     data.pending.write_text("0.1.31\n")
     os.utime(data.pending, (0, 0))
     output = io.StringIO()
@@ -87,6 +90,7 @@ def test_main_alerts_after_release_and_preserves_exit(data: Data):
 
 
 def test_recent_failure_is_not_retried(data: Data):
+    """A failed PyPI request keeps the pending release, so the alert is still checked later."""
     data.pending.write_text("0.1.31\n")
     with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
         upgrade.check_for_upgrade()
@@ -95,6 +99,7 @@ def test_recent_failure_is_not_retried(data: Data):
 
 
 def test_unreadable_file_is_ignored(data: Data):
+    """An unreadable pending-release file is ignored, so upgrade advice never breaks a command."""
     data.pending.write_text("0.1.31\n")
     original_read_text = Path.read_text
 
@@ -110,6 +115,7 @@ def test_unreadable_file_is_ignored(data: Data):
 
 
 def test_checks_pypi_on_100th_command(data: Data):
+    """PyPI is checked only every 100th command, so commands stay fast and offline-friendly."""
     for _ in range(99):
         upgrade.check_for_upgrade()
     assert _PyPIHandler.requests == 0
@@ -123,6 +129,9 @@ def test_checks_pypi_on_100th_command(data: Data):
 
 
 def test_failed_pypi_check_leaves_reset_count(data: Data):
+    """A failed PyPI check still resets the count, so a network outage is not retried every
+    command.
+    """
     data.count.write_text("99")
     with mock.patch.object(upgrade.urllib.request, "urlopen", side_effect=OSError):
         upgrade.check_for_upgrade()
@@ -131,6 +140,7 @@ def test_failed_pypi_check_leaves_reset_count(data: Data):
 
 
 def test_editable_install_is_silent(data: Data):
+    """An editable install never checks for upgrades, since developers run the source."""
     data.pending.write_text("0.1.31\n")
     with mock.patch.object(upgrade, "_is_editable_install", return_value=True):
         upgrade.check_for_upgrade()

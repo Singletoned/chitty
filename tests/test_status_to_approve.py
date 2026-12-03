@@ -4,6 +4,9 @@ from tests.test_statuses_planning import call
 
 
 def test_planned_ticket_waits_for_approval(cli: CliRepo):
+    """A `to-approve` ticket is listed but never picked by `chitty next` until a person moves
+    it to `todo`, through the CLI or MCP.
+    """
     for index, via_mcp in enumerate((False, True), start=1):
         cli.run("add", f"Plan {index}", "-s", "planning", "-d", "x", "--ac", "Works")
         task_id = f"TASK-{index}"
@@ -23,6 +26,9 @@ def test_planned_ticket_waits_for_approval(cli: CliRepo):
 
 
 def test_move_to_approve_is_checked_like_todo(cli: CliRepo):
+    """Moving to `to-approve` gives the same size and cold-read warnings as `todo`,
+    so the approver sees them before approving.
+    """
     cli.run("add", "Oversized", "-s", "planning", "-d", "word " * 501)
     path = cli.root / "chitty/tasks/TASK-1--oversized.md"
     task = parse(path.read_text()).with_section("Notes", "word " * 201)

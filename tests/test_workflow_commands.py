@@ -39,6 +39,7 @@ def workflow_commands(cli: CliRepo) -> WorkflowCommandsRepo:
 
 
 def test_tickets_help_hides_run_and_next(workflow_commands: WorkflowCommandsRepo):
+    """With `workflow = "tickets"`, help hides `run` and `next`, so people see only what works."""
     workflow_commands.write_config("tickets")
     commands = listed_commands(workflow_commands.run("--help").output)
     assert "run" not in commands
@@ -50,6 +51,9 @@ def test_tickets_help_hides_run_and_next(workflow_commands: WorkflowCommandsRepo
 def test_tickets_commands_refuse(
     workflow_commands: WorkflowCommandsRepo, subtests: pytest.Subtests
 ):
+    """With `workflow = "tickets"`, `run` and `next` refuse with the setting to change,
+    even for `--help`.
+    """
     workflow_commands.write_config("tickets")
     for command in ("run", "next"):
         with subtests.test(command=command):
@@ -66,6 +70,7 @@ def test_tickets_commands_refuse(
 def test_runner_help_lists_runner_commands(
     workflow_commands: WorkflowCommandsRepo, subtests: pytest.Subtests
 ):
+    """With `workflow = "runner"`, `run` and `next` are listed and available."""
     workflow_commands.write_config("runner")
     commands = listed_commands(workflow_commands.run("--help").output)
     assert "run" in commands
@@ -82,6 +87,7 @@ def test_missing_config_keeps_commands_visible(
     subtests: pytest.Subtests,
     monkeypatch: pytest.MonkeyPatch,
 ):
+    """Outside a Chitty repository, `run` and `next` stay visible, since no workflow is set."""
     (workflow_commands.root / "chitty.toml").unlink()
     outside = workflow_commands.tmp / "outside"
     outside.mkdir()
@@ -99,6 +105,7 @@ def test_missing_config_keeps_commands_visible(
 def test_broken_config_keeps_help_available_and_reports_error(
     workflow_commands: WorkflowCommandsRepo,
 ):
+    """A broken config still allows `--help`, and commands report the TOML error."""
     (workflow_commands.root / "chitty.toml").write_text("this is = not [valid toml\\n")
     commands = listed_commands(workflow_commands.run("--help").output)
     assert "run" in commands
@@ -109,6 +116,7 @@ def test_broken_config_keeps_help_available_and_reports_error(
 
 
 def test_mcp_next_follows_workflow(workflow_commands: WorkflowCommandsRepo):
+    """The MCP `next` tool appears only with `workflow = "runner"`, matching the CLI."""
     workflow_commands.write_config("tickets")
     assert "next" not in tool_names(workflow_commands.root)
     workflow_commands.write_config("runner")
@@ -116,5 +124,6 @@ def test_mcp_next_follows_workflow(workflow_commands: WorkflowCommandsRepo):
 
 
 def test_mcp_outside_repository_lists_next(workflow_commands: WorkflowCommandsRepo):
+    """Outside a Chitty repository, the MCP server still offers `next`."""
     (workflow_commands.root / "chitty.toml").unlink()
     assert "next" in tool_names(workflow_commands.root)

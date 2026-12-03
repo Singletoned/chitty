@@ -36,6 +36,9 @@ def tree_hash(root):
 @settings(max_examples=examples(25), deadline=None)
 @given(scenario())
 def test_matches_staging_everything(case):
+    """`scripts/tree_hash.sh` gives the tree `git add -A` would write without touching the
+    index, so test reports name the exact code they ran on.
+    """
     changes, untracked, ignored, contents, _ = case
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -61,6 +64,7 @@ def test_matches_staging_everything(case):
 
 
 def test_clean_tree_is_head_tree(tmp_path):
+    """On a clean checkout `scripts/tree_hash.sh` gives the `HEAD` tree."""
     root = tmp_path
     git = make_repo(root, 1)
     assert tree_hash(root) == git("rev-parse", "HEAD^{tree}")

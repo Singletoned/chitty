@@ -3,6 +3,7 @@ from tests.conftest import CliRepo
 
 
 def test_add_with_minimal_config(cli: CliRepo):
+    """`chitty add` works with a minimal config naming only a prefix, using it in the file name."""
     import subprocess
 
     subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
