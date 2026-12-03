@@ -1,9 +1,8 @@
 ---
 title: Duplicate hints in `chitty inbox` for each suggestion
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-635
-owner: plan-loop
 created: 2026-11-23
 ---
 
@@ -34,6 +33,14 @@ Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=
 - [ ] `tests/test_cli.py::test_inbox_shows_similar_tickets`: in a repository with an active ticket and an archived `done` ticket (reach `done` through `review`, as other tests in `tests/test_cli.py` do, then `chitty archive`) that each share two significant title words with a waiting suggestion, and one unrelated ticket, `chitty inbox` prints a `similar:` line for each of the two and none for the unrelated ticket; `chitty inbox --json` lists the same two IDs in the suggestion's `similar`; `chitty inbox <name>` prints no `similar:` line and its `--json` has no `similar` key.
 - [ ] `tests/test_cli.py::test_inbox_pull_shows_similar_tickets`: pulling two suggestions with near-identical titles, both similar to an existing ticket, prints a `similar:` line naming the existing ticket under each `pulled <ID>` line, and no `similar:` line naming either new ticket.
 
+## Notes
+
+### 2026-12-03T10:42:20Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+`chitty inbox` will show up to three existing tickets with similar titles under each waiting suggestion, so a triager can spot duplicates without searching. The same hints go in `--json`, in the MCP `inbox` tool, and under each `pulled <ID>` line from `--pull`. Two titles count as similar when they share at least two significant words (lower-cased, 3 or more characters, not stop words). Candidates are all tickets, active and archived, of any status. `Repo.all_tasks()` loads them in about 0.7 s here, so the listing stays quick.
+
 ## History
 
 - 2026-11-23T10:41:19Z witty-russet-gannet → backlog
@@ -49,3 +56,5 @@ Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=
 - 2026-12-03T07:43:02Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T07:43:39Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T07:43:39Z plan-loop cold-read → to-approve
+- 2026-12-03T10:42:20Z human: changed owner, notes
+- 2026-12-03T10:42:20Z human to-approve → backlog
