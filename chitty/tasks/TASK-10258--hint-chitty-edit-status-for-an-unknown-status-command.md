@@ -1,7 +1,6 @@
 ---
 title: Hint `chitty edit --status` for an unknown `status` command
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-02
 ---
 
@@ -30,3 +29,5 @@ created: 2026-12-02
 - 2026-12-03T20:23:27Z plan-loop cold-read → planning
 - 2026-12-03T20:23:31Z plan-loop planning → to-approve
 - 2026-12-03T20:23:43Z plan-loop: changed description, acceptance criteria
+- 2026-12-03T22:49:53Z human: changed owner
+- 2026-12-03T22:49:53Z human to-approve → todo
