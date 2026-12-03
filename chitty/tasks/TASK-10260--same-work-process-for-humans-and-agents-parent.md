@@ -1,8 +1,9 @@
 ---
 title: Same work process for humans and agents (parent)
-status: to-plan
+status: planning
 labels:
   - parent
+owner: plan-loop
 created: 2026-12-02
 moved_from: TASK-VQAEEE
 ---
@@ -21,3 +22,5 @@ Out of scope: building the commands here; each gets its own ticket.
 
 - 2026-12-02T17:14:09Z kind-ebony-gannet → to-plan
 - 2026-12-02T17:14:15Z kind-ebony-gannet: renumbered from TASK-VQAEEE
+- 2026-12-03T20:23:56Z plan-loop: changed owner
+- 2026-12-03T20:23:56Z plan-loop to-plan → planning
