@@ -1260,6 +1260,8 @@ class Repo:
 
     def edit(self, task_id: TaskId, edit: Edit) -> Change:
         """Apply an edit. References in depends_on may be shorthand."""
+        if branch := self.own_ticket_branch(task_id):
+            return self.edit_planning(task_id, edit, branch)[0]
         self._prepare_write()
         if edit.is_empty():
             raise ChittyError("nothing to change")
