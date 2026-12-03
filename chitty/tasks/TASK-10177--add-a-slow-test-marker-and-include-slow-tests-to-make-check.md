@@ -1,10 +1,9 @@
 ---
 title: Add a `slow` test marker and `INCLUDE_SLOW_TESTS` to `make check`
-status: to-approve
+status: backlog
 labels:
   - epic:TASK-10152
 priority: next
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-J6VDFS
 ---
@@ -32,9 +31,19 @@ No new test: build configuration, checked by the commands in the criteria with a
 - [ ] `make check INCLUDE_SLOW_TESTS=yes` and `make -j2 check INCLUDE_SLOW_TESTS=yes` each exit non-zero with a message naming `INCLUDE_SLOW_TESTS` and print no `npm`, `ruff` or `pytest` output, while `make -n test INCLUDE_SLOW_TESTS=yes` exits 0; with the probe decorator changed to `@pytest.mark.slwo`, `uv run pytest tests/test_slow_probe.py` exits non-zero naming `slwo`
 - [ ] `git grep -n 'make check' .github scripts/release.sh scripts/check_linux.sh` shows `INCLUDE_SLOW_TESTS=1` on every line that runs it (comments excepted)
 
+## Notes
+
+### 2026-12-03T19:32:08Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+This ticket was split off `TASK-593` so the settled mechanism can go ahead before anyone decides which tests to mark. It registers a `slow` pytest marker with `--strict-markers` and makes `make check` leave marked tests out unless `INCLUDE_SLOW_TESTS=1`. Any other value is refused when the Makefile is read, before any recipe runs. CI, release, `scripts/release.sh` and `scripts/check_linux.sh` pass `INCLUDE_SLOW_TESTS=1`. It marks no tests, so nothing changes in practice until `TASK-593`.
+
 ## History
 
 - 2026-12-01T20:10:23Z plan-loop → cold-read
 - 2026-12-01T20:12:06Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T20:12:06Z plan-loop cold-read → to-approve
 - 2026-12-01T20:12:39Z plan-loop: renumbered from TASK-J6VDFS
+- 2026-12-03T19:32:08Z human: changed owner, notes
+- 2026-12-03T19:32:08Z human to-approve → backlog
