@@ -1,9 +1,8 @@
 ---
 title: Old `parent:` on a ticket branch must not break `chitty list`
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -46,3 +45,5 @@ Out of scope: rewriting files on other branches; rebase conflicts between a bran
 - 2026-12-03T20:08:35Z plan-loop cold-read → planning
 - 2026-12-03T20:08:38Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T20:08:50Z plan-loop planning → to-approve
+- 2026-12-03T22:47:21Z human: changed owner
+- 2026-12-03T22:47:21Z human to-approve → todo
