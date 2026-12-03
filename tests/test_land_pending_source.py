@@ -63,6 +63,9 @@ def pending(landing: LandingRepo) -> PendingSource:
 
 
 def test_remote_done_ahead_is_not_landed(pending: PendingSource):
+    """The runner does not land a branch whose `done` status is read from a remote
+    branch ahead of it, so it never lands work the local branch does not hold.
+    """
     pending.remote_done_ahead()
     before = pending.git("rev-parse", "main")
     result, stderr = pending.land_pending()
@@ -72,6 +75,7 @@ def test_remote_done_ahead_is_not_landed(pending: PendingSource):
 
 
 def test_local_done_ahead_lands(pending: PendingSource):
+    """The runner lands a local branch that is `done` and ahead of its remote."""
     pending.remote_at(pending.git("rev-parse", "task-5").strip())
     pending.set_status("done")
     tip = pending.git("rev-parse", "task-5")
@@ -81,6 +85,7 @@ def test_local_done_ahead_lands(pending: PendingSource):
 
 
 def test_equal_tips_land(pending: PendingSource):
+    """The runner lands a `done` branch whose remote is at the same commit."""
     pending.set_status("done")
     pending.remote_at(pending.git("rev-parse", "task-5").strip())
     tip = pending.git("rev-parse", "task-5")
@@ -90,6 +95,7 @@ def test_equal_tips_land(pending: PendingSource):
 
 
 def test_no_remote_lands(pending: PendingSource):
+    """The runner lands a `done` branch that has no remote."""
     pending.set_status("done")
     tip = pending.git("rev-parse", "task-5")
     result, _ = pending.land_pending()
@@ -98,6 +104,9 @@ def test_no_remote_lands(pending: PendingSource):
 
 
 def test_skipped_branch_does_not_stop_next(pending: PendingSource):
+    """A branch skipped for its remote does not stop the runner landing the next
+    `done` branch.
+    """
     pending.remote_done_ahead()
     pending.landing.run("add", "Sixth", "-d", "Description.")
     sixth = pending.landing.root / ".worktrees" / "task-6"

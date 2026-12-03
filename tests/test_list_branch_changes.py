@@ -39,6 +39,9 @@ def fixture(cli: CliRepo):
 
 
 def test_text_json_and_worktree(cli: CliRepo):
+    """`chitty list` marks tickets changed or deleted on another branch with 🌿 in text
+    and `changed_on` in JSON, but not inside that branch's own worktree.
+    """
     fixture(cli)
     lines = cli.run("list").stdout.splitlines()
     for number in (1, 3):
@@ -59,6 +62,9 @@ def test_text_json_and_worktree(cli: CliRepo):
 
 
 def test_narrow_width_preserves_marker(cli: CliRepo):
+    """A narrow `list_width` cuts the title, not the 🌿 marker, so branch changes stay
+    visible.
+    """
     fixture(cli)
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace("format = 1", "format = 1\nlist_width = 35"))

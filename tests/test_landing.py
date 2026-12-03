@@ -15,6 +15,9 @@ from tests.conftest import LandingRepo
 
 
 def test_landing_squashes_bookkeeping_commits(landing: LandingRepo):
+    """Landing folds `chitty:` bookkeeping commits into one `chitty: land` commit after
+    the real work, so main's history shows the work, not every status edit.
+    """
     base = landing.git("rev-parse", "main").strip()
     task = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
     task.write_text(task.read_text().replace("Description.", "Updated description."))
@@ -40,6 +43,9 @@ def test_landing_squashes_bookkeeping_commits(landing: LandingRepo):
 
 
 def test_landing_adds_trailers_and_preserves_commit_data(landing: LandingRepo):
+    """Landing adds one `Task:` trailer to each commit while keeping author, date and
+    tree, so every commit on main traces to its ticket without rewriting the work.
+    """
     landing.run("init")
     landing.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
     landing.git("commit", "--allow-empty", "--quiet", "-m", "setup")
@@ -92,6 +98,9 @@ def test_landing_adds_trailers_and_preserves_commit_data(landing: LandingRepo):
 
 
 def test_add_task_trailers_noop_and_merge_rejection(landing: LandingRepo):
+    """`add_task_trailers` leaves a branch alone when every commit has its trailer, and
+    refuses merge commits it cannot rewrite safely.
+    """
     (landing.worktree / "tracked").write_text("work\n")
     landing.git("add", "tracked", cwd=landing.worktree)
     landing.git("commit", "--quiet", "-m", "work\n\nTask: TASK-1", cwd=landing.worktree)
@@ -111,6 +120,9 @@ def test_add_task_trailers_noop_and_merge_rejection(landing: LandingRepo):
 
 
 def test_missing_ticket_branch_is_noop_even_when_main_is_dirty(landing: LandingRepo):
+    """Landing a ticket whose branch is gone does nothing, even on a dirty main,
+    so a finished cleanup never blocks the runner.
+    """
     landing.finish_ticket()
     landing.git("worktree", "remove", str(landing.worktree))
     landing.git("branch", "-D", landing.branch)
@@ -122,6 +134,9 @@ def test_missing_ticket_branch_is_noop_even_when_main_is_dirty(landing: LandingR
 
 
 def test_landing_renumbers_provisional_ticket(landing: LandingRepo):
+    """Landing renumbers a provisional ticket and its references, keeping
+    `moved_from`, so tickets made on a branch get a real ID on main.
+    """
     provisional = landing.worktree / "chitty/tasks/TASK-ABCDEF--new.md"
     provisional.write_text(
         "---\ntitle: New\nstatus: todo\ncreated: 2026-01-01\n"
@@ -139,6 +154,9 @@ def test_landing_renumbers_provisional_ticket(landing: LandingRepo):
 
 
 def test_ticket_fast_forwards_main_and_cleans_up(landing: LandingRepo):
+    """Landing fast-forwards main with a single-parent commit and removes the ticket's
+    worktree and branch.
+    """
     landing.finish_ticket()
     landing.land()
     commit = landing.git("rev-list", "--parents", "-n", "1", "main").split()
@@ -149,6 +167,9 @@ def test_ticket_fast_forwards_main_and_cleans_up(landing: LandingRepo):
 
 
 def test_landing_preserves_managed_block_refreshed_on_main(landing: LandingRepo):
+    """Landing keeps a guide block refreshed on main, so a ticket branch made earlier
+    never reverts it.
+    """
     landing.git("worktree", "remove", str(landing.worktree))
     landing.git("branch", "-D", landing.branch)
     landing.run("init")
@@ -174,6 +195,9 @@ def test_landing_preserves_managed_block_refreshed_on_main(landing: LandingRepo)
 
 
 def test_moved_main_is_merged_into_ticket_branch_before_landing(landing: LandingRepo):
+    """Landing brings in commits main gained after the branch started, so they are
+    not lost.
+    """
     landing.finish_ticket()
     (landing.root / "main-change").write_text("main advanced\n")
     landing.git("add", "main-change")
@@ -185,6 +209,9 @@ def test_moved_main_is_merged_into_ticket_branch_before_landing(landing: Landing
 
 
 def test_merge_conflict_keeps_main_unchanged_and_worktree_present(landing: LandingRepo):
+    """A conflict with main stops the landing with main unchanged and the worktree
+    kept, so the conflict can be resolved.
+    """
     landing.finish_ticket()
     shared = landing.worktree / "shared.txt"
     shared.write_text("ticket version\n")
@@ -201,6 +228,9 @@ def test_merge_conflict_keeps_main_unchanged_and_worktree_present(landing: Landi
 
 
 def test_dirty_main_checkout_refuses_without_changing_history(landing: LandingRepo):
+    """Landing refuses a dirty main checkout, so uncommitted work is never swept into
+    a landing commit.
+    """
     landing.finish_ticket()
     (landing.root / "untracked").write_text("local change")
     main_head = landing.git("rev-parse", "HEAD")
@@ -211,6 +241,9 @@ def test_dirty_main_checkout_refuses_without_changing_history(landing: LandingRe
 
 
 def test_wrong_main_branch_refuses_without_changing_history(landing: LandingRepo):
+    """Landing refuses when the main checkout is on another branch, so it never moves
+    the wrong branch.
+    """
     landing.finish_ticket()
     landing.git("switch", "-c", "not-main")
     main_head = landing.git("rev-parse", "HEAD")
@@ -221,6 +254,9 @@ def test_wrong_main_branch_refuses_without_changing_history(landing: LandingRepo
 
 
 def test_dirty_worktree_refuses_without_changing_main(landing: LandingRepo):
+    """Landing refuses a ticket worktree with uncommitted changes, so unfinished work
+    is never landed or deleted.
+    """
     landing.finish_ticket()
     (landing.worktree / "untracked").write_text("local change")
     main_head = landing.git("rev-parse", "HEAD")
@@ -231,6 +267,7 @@ def test_dirty_worktree_refuses_without_changing_main(landing: LandingRepo):
 
 
 def test_ignored_main_file_does_not_prevent_landing(landing: LandingRepo):
+    """Ignored files do not make main count as dirty, and they survive the landing."""
     landing.finish_ticket()
     (landing.root / ".gitignore").write_text(".worktrees/\nignored.txt\n")
     landing.git("add", ".gitignore")
@@ -242,6 +279,9 @@ def test_ignored_main_file_does_not_prevent_landing(landing: LandingRepo):
 
 
 def test_pending_tickets_land_in_order_one_per_run(landing: LandingRepo):
+    """The runner lands one `done` ticket per pass, in ID order, so each landing is
+    checked on its own.
+    """
     landing.finish_ticket()
     landing.run("add", "Second", "-d", "Description.")
     second = landing.root / ".worktrees" / "task-2"
@@ -264,6 +304,9 @@ def test_pending_tickets_land_in_order_one_per_run(landing: LandingRepo):
 
 
 def test_pending_landing_failure_stops_before_later_ticket(landing: LandingRepo):
+    """A failed landing stops before later tickets and is retried once fixed,
+    so tickets land in order.
+    """
     landing.finish_ticket()
     landing.run("add", "Second", "-d", "Description.")
     second = landing.root / ".worktrees" / "task-2"
@@ -286,6 +329,9 @@ def test_pending_landing_failure_stops_before_later_ticket(landing: LandingRepo)
 
 
 def test_run_lands_pending_before_agent_and_next_run_selects_work(landing: LandingRepo):
+    """`chitty run` lands a finished ticket before starting an agent, and the next
+    run picks up new work.
+    """
     landing.run("add", "Next", "-d", "Description.")
     landing.run("init")
     landing.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
@@ -315,6 +361,9 @@ def test_run_lands_pending_before_agent_and_next_run_selects_work(landing: Landi
 
 
 def test_pending_landing_failure_is_completed_by_a_later_run(landing: LandingRepo):
+    """A landing blocked by uncommitted changes is finished by a later `chitty run`
+    once the cause is fixed.
+    """
     landing.finish_ticket()
     landing.run("init")
     landing.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
@@ -333,6 +382,9 @@ def test_pending_landing_failure_is_completed_by_a_later_run(landing: LandingRep
 
 
 def test_cleanup_failure_after_main_advances_still_lands(landing: LandingRepo):
+    """If cleanup fails after main moves, the landing still counts and the worktree is
+    kept with a message, so landed work is never reported as failed.
+    """
     landing.finish_ticket()
     action = NextAction("review", landing.main_repo.resolve(landing.ticket))
     stderr = io.StringIO()
@@ -347,6 +399,9 @@ def test_cleanup_failure_after_main_advances_still_lands(landing: LandingRepo):
 
 
 def test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed(landing: LandingRepo):
+    """A later `chitty run` removes a landed ticket's worktree and branch once the
+    cause of the failed cleanup is gone.
+    """
     landing.finish_ticket()
     action = NextAction("review", landing.main_repo.resolve(landing.ticket))
     assert _land(landing.main_repo, landing.worktree, action, "true", "touch stray.txt")
@@ -358,6 +413,9 @@ def test_failed_worktree_removal_is_retried_after_removal_cause_is_fixed(landing
 
 
 def test_failed_landing_check_keeps_main_unchanged(landing: LandingRepo):
+    """A failing landing check leaves main and the worktree untouched, so broken work
+    never lands.
+    """
     landing.finish_ticket()
     main_head = landing.git("rev-parse", "HEAD")
     action = NextAction("review", landing.main_repo.resolve(landing.ticket))

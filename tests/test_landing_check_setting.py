@@ -11,27 +11,39 @@ from tests.conftest import CliRepo, LandingRepo, ReviewMergeRepo
 
 
 def test_prefers_landing_check_when_set():
+    """`landing_check` overrides `check` when landing, so a slower full check can
+    guard main while workers use a quick one.
+    """
     assert landing_command("a", "b") == "b"
 
 
 def test_landing_check_can_be_used_without_check():
+    """`landing_check` alone is enough to land."""
     assert landing_command(None, "b") == "b"
 
 
 def test_falls_back_to_check():
+    """Without `landing_check`, landing runs `check`, so existing configs keep working."""
     assert landing_command("a", None) == "a"
 
 
 def test_missing_both_names_check():
+    """With neither setting, landing fails with an error naming `check`, so work is
+    never landed unchecked.
+    """
     with pytest.raises(ChittyError, match="check"):
         landing_command(None, None)
 
 
 def test_empty_landing_check_is_not_treated_as_unset():
+    """An empty `landing_check` is used as given rather than falling back to `check`."""
     assert landing_command("a", "") == ""
 
 
 def test_blank_landing_check_is_rejected(cli: CliRepo):
+    """A whitespace-only `landing_check` is refused when the config loads, since it
+    would run no check at all.
+    """
     config = cli.root / "chitty.toml"
     config.write_text('landing_check = "  "\n' + config.read_text())
 
@@ -41,6 +53,7 @@ def test_blank_landing_check_is_rejected(cli: CliRepo):
 
 
 def test_landing_check_is_a_known_setting(cli: CliRepo):
+    """`landing_check` loads without an unknown-key warning."""
     config = cli.root / "chitty.toml"
     config.write_text('landing_check = "true"\n' + config.read_text())
 
@@ -50,6 +63,7 @@ def test_landing_check_is_a_known_setting(cli: CliRepo):
 
 
 def test_review_uses_landing_check_when_set(review_repo: ReviewMergeRepo):
+    """A passing review lands with `landing_check`, after the usual `check` runs."""
     configure_checks(review_repo, landing=True)
     review_repo.git("add", "chitty.toml")
     review_repo.git("commit", "--quiet", "-m", "configure landing checks")
@@ -62,6 +76,7 @@ def test_review_uses_landing_check_when_set(review_repo: ReviewMergeRepo):
 
 
 def test_review_falls_back_to_check_when_unset(review_repo: ReviewMergeRepo):
+    """Without `landing_check`, a passing review lands with `check`."""
     configure_checks(review_repo, landing=False)
     review_repo.git("add", "chitty.toml")
     review_repo.git("commit", "--quiet", "-m", "configure checks")
@@ -88,6 +103,7 @@ def configure_checks(review_repo: ReviewMergeRepo, landing: bool):
 
 
 def test_pending_uses_landing_check(landing: LandingRepo):
+    """The runner lands pending tickets with `landing_check`, not `check`."""
     script = landing.tmp / "record.py"
     calls = landing.tmp / "calls"
     script.write_text(

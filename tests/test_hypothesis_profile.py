@@ -24,6 +24,9 @@ print(seen)
 
 
 def test_deadline_is_disabled():
+    """The test profile turns off Hypothesis deadlines, so slow machines and parallel
+    runs do not fail property tests on timing alone.
+    """
     assert hypothesis.settings().deadline is None
 
 
@@ -48,6 +51,9 @@ def run_probe(tier, code, ci=False):
 
 
 def test_examples_and_database(subtests: pytest.Subtests):
+    """`TEST_TIER=check` (the default) repeats the same examples with no database, and
+    `thorough` draws new ones, with or without `CI`, so `make test` is repeatable.
+    """
     for ci in (False, True):
         for tier in (None, "check", "thorough"):
             with subtests.test(tier=tier, ci=ci):
@@ -72,6 +78,7 @@ def check_tier(tier, ci):
 
 
 def test_unknown_tier_fails():
+    """An unknown `TEST_TIER` fails the import loudly, so a typo never runs the wrong tier."""
     result = run_probe("nope", "import tests")
     assert result.returncode != 0
     assert "InvalidArgument" in result.stderr

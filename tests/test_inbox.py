@@ -25,6 +25,9 @@ def dirs(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> RepoDirs:
 def test_inbox_lists_named_project_and_path_outside_repo(
     dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """`chitty inbox <project>` lists a named project's or path's inbox from outside any
+    repo, and refuses unknown names or `--pull` with a project, so pulls stay local.
+    """
     suggest("external", "Waiting", None, True, dirs.root)
     suggest("external", "Observed", None, False, dirs.root, observation=True)
     config = dirs.root / "chitty.toml"
@@ -55,6 +58,9 @@ def test_inbox_lists_named_project_and_path_outside_repo(
 
 
 def test_withdraw_paths_and_claim(dirs: RepoDirs):
+    """`withdraw` refuses a project registered elsewhere or a suggestion already claimed,
+    and leaves registrations alone, so it never removes another repo's suggestion.
+    """
     from chitty.inbox import claim, withdraw
 
     config = dirs.root / "chitty.toml"
@@ -86,6 +92,9 @@ def test_withdraw_paths_and_claim(dirs: RepoDirs):
 
 
 def test_observation_cli(dirs: RepoDirs):
+    """`chitty suggest --observation` files a note that `inbox --observations` lists,
+    apart from waiting suggestions, and that cannot be pulled as a ticket.
+    """
     config = (
         (dirs.root / "chitty.toml")
         .read_text()
@@ -111,6 +120,9 @@ def test_observation_cli(dirs: RepoDirs):
 
 
 def test_suggest_still_delivers_to_hidden_dead_registration(dirs: RepoDirs):
+    """Suggestions still reach an inbox whose repo was deleted, so nothing sent there is
+    lost while the registration is hidden from the project list.
+    """
     from chitty.config import registered_projects
     from chitty.inbox import resolve_project
 
@@ -125,6 +137,9 @@ def test_suggest_still_delivers_to_hidden_dead_registration(dirs: RepoDirs):
 
 
 def test_pull_replaces_stale_registration(dirs: RepoDirs):
+    """`chitty inbox --pull` re-registers a project whose old repo is gone, with a
+    warning, so a moved repo keeps its inbox.
+    """
     config = (
         (dirs.root / "chitty.toml")
         .read_text()
@@ -148,6 +163,9 @@ def test_pull_replaces_stale_registration(dirs: RepoDirs):
 
 
 def test_pull_refuses_existing_other_repository(dirs: RepoDirs):
+    """`chitty inbox --pull` refuses a project still registered to another live repo,
+    so one repo never steals another's suggestions.
+    """
     config = (
         (dirs.root / "chitty.toml")
         .read_text()
@@ -170,6 +188,7 @@ def test_pull_refuses_existing_other_repository(dirs: RepoDirs):
 
 
 def test_suggestion_is_written_to_this_test_inbox(dirs: RepoDirs):
+    """Suggestions in tests go to the fixture's temporary inbox, never the real one."""
     real_inbox = Path.home() / ".local/share/chitty/inbox"
     path = suggest("isolated", "Improve docs", None, True, dirs.root)
 
@@ -178,6 +197,9 @@ def test_suggestion_is_written_to_this_test_inbox(dirs: RepoDirs):
 
 
 def test_suggestion_description_escapes_literal_asterisks(dirs: RepoDirs):
+    """A literal `*` in a suggestion is escaped outside code and survives the pull,
+    so the description renders as written.
+    """
     path = suggest("target", "Inbox task", "files/*.jpg and `x*y`", True, dirs.root)
     expected = r"files/\*.jpg and `x*y`"
     assert f"## Description\n\n{expected}\n" in path.read_text()
@@ -193,6 +215,7 @@ def test_suggestion_description_escapes_literal_asterisks(dirs: RepoDirs):
 
 
 def test_create_with_path_is_pulled_after_init(dirs: RepoDirs):
+    """A suggestion sent to a path before `chitty init` is pulled once the repo is set up."""
     directory = dirs.tmp / "new-project"
     directory.mkdir()
     subprocess.run(["git", "init", "-q", str(directory)], check=True)
@@ -205,6 +228,7 @@ def test_create_with_path_is_pulled_after_init(dirs: RepoDirs):
 
 
 def test_create_with_dot_uses_directory_name(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """`chitty suggest . --create` names the project after the current directory."""
     directory = dirs.tmp / "new-project"
     directory.mkdir()
     monkeypatch.chdir(directory)
@@ -213,6 +237,9 @@ def test_create_with_dot_uses_directory_name(dirs: RepoDirs, monkeypatch: pytest
 
 
 def test_path_errors_without_config_or_directory(dirs: RepoDirs, subtests: pytest.Subtests):
+    """Suggesting to a path that is missing, a file, or unconfigured without `--create`
+    fails and registers nothing, so typos do not create stray inboxes.
+    """
     directory = dirs.tmp / "new-project"
     directory.mkdir()
     file = dirs.tmp / "file"
@@ -230,6 +257,7 @@ def test_path_errors_without_config_or_directory(dirs: RepoDirs, subtests: pytes
 
 
 def test_create_writes_atomic_suggestion_with_origin(dirs: RepoDirs):
+    """`--create` writes a suggestion file with its title, origin and description."""
     path = suggest("open-source", "Improve docs", "Explain setup.", True, dirs.root)
 
     assert path.exists()
@@ -240,6 +268,9 @@ def test_create_writes_atomic_suggestion_with_origin(dirs: RepoDirs):
 
 
 def test_unknown_project_lists_known_names_and_create(dirs: RepoDirs):
+    """Suggesting to an unknown project lists the known ones and suggests `--create`,
+    so a misspelt name is easy to fix.
+    """
     suggest("known", "One", None, True, dirs.root)
 
     with pytest.raises(ChittyError, match="known projects: known; use --create"):
@@ -247,6 +278,9 @@ def test_unknown_project_lists_known_names_and_create(dirs: RepoDirs):
 
 
 def test_pull_keeps_sequential_default_context_with_backlog_configured(dirs: RepoDirs):
+    """Pulled suggestions go to the default context with sequential IDs even when a
+    random-ID backlog context exists.
+    """
     path = suggest("target", "Inbox task", None, True, dirs.root)
     config = (dirs.root / "chitty.toml").read_text().replace(
         'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
@@ -260,6 +294,9 @@ def test_pull_keeps_sequential_default_context_with_backlog_configured(dirs: Rep
 
 
 def test_pull_creates_backlog_task_and_removes_suggestion(dirs: RepoDirs):
+    """Pulling turns a suggestion into a `backlog` ticket with history and origin, and
+    removes it from the inbox, so it is imported exactly once.
+    """
     path = suggest("target", "Inbox task", None, True, dirs.root)
     config = (
         (dirs.root / "chitty.toml")
@@ -282,6 +319,9 @@ def test_pull_creates_backlog_task_and_removes_suggestion(dirs: RepoDirs):
 
 
 def test_pull_releases_invalid_suggestion_and_restores_config(dirs: RepoDirs):
+    """A suggestion with bad frontmatter fails the pull but stays in the inbox unclaimed,
+    so it can be fixed and pulled again.
+    """
     path = suggest("target", "Inbox task", None, True, dirs.root)
     path.write_text("invalid suggestion")
     config = (
@@ -302,6 +342,9 @@ def test_pull_releases_invalid_suggestion_and_restores_config(dirs: RepoDirs):
 
 
 def test_pull_releases_suggestion_when_task_creation_fails(dirs: RepoDirs):
+    """If creating the ticket fails, the suggestion goes back to the inbox unclaimed,
+    so a failed pull loses nothing.
+    """
     path = suggest("target", "Inbox task", None, True, dirs.root)
     config = (
         (dirs.root / "chitty.toml")
@@ -324,6 +367,9 @@ def test_pull_releases_suggestion_when_task_creation_fails(dirs: RepoDirs):
 
 
 def test_pull_rolls_back_created_task_when_note_creation_fails(dirs: RepoDirs):
+    """If adding the origin note fails, the new ticket is removed and the suggestion
+    kept, so a retry does not make a duplicate.
+    """
     path = suggest("target", "Inbox task", None, True, dirs.root)
     config = (
         (dirs.root / "chitty.toml")
@@ -344,6 +390,9 @@ def test_pull_rolls_back_created_task_when_note_creation_fails(dirs: RepoDirs):
 
 
 def test_pull_keeps_imported_tasks_when_inbox_cleanup_fails(dirs: RepoDirs):
+    """Tickets already created survive a failed inbox cleanup, so a cleanup error never
+    loses imported work.
+    """
     suggest("target", "One", None, True, dirs.root)
     suggest("target", "Two", None, True, dirs.root)
     config = (
@@ -374,6 +423,7 @@ def test_pull_keeps_imported_tasks_when_inbox_cleanup_fails(dirs: RepoDirs):
 
 
 def test_suggestion_title_with_yaml_punctuation_round_trips(dirs: RepoDirs):
+    """Titles with colons and quotes survive the suggestion file's YAML unchanged."""
     title = 'Guide: a title, with: colons and "quotes"'
     suggest("target", title, None, True, dirs.root)
     config = (
@@ -387,6 +437,7 @@ def test_suggestion_title_with_yaml_punctuation_round_trips(dirs: RepoDirs):
 
 
 def test_suggestion_title_with_newline_is_rejected_without_writing(dirs: RepoDirs):
+    """A multi-line title is refused before any file is written."""
     with pytest.raises(ChittyError, match="one line"):
         suggest("target", "Two\nlines", None, True, dirs.root)
     assert list(inbox_path("target").glob("suggestion-*.md")) == []
@@ -395,6 +446,9 @@ def test_suggestion_title_with_newline_is_rejected_without_writing(dirs: RepoDir
 def test_list_waiting_names_file_for_invalid_yaml_or_missing_delimiters(
     dirs: RepoDirs, subtests: pytest.Subtests
 ):
+    """A broken suggestion file fails the listing with its path in the error,
+    so it is easy to find and fix.
+    """
     config = (
         (dirs.root / "chitty.toml")
         .read_text()
@@ -424,6 +478,9 @@ def enter_directory_containing_chitty(dirs: RepoDirs, monkeypatch: pytest.Monkey
 def test_registered_project_wins_over_same_named_local_directory(
     dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """A registered project name beats a local directory of the same name, so
+    `chitty suggest chitty` inside a Chitty repo goes to the Chitty project.
+    """
     enter_directory_containing_chitty(dirs, monkeypatch)
     register_project("chitty", dirs.root)
 
@@ -435,12 +492,16 @@ def test_registered_project_wins_over_same_named_local_directory(
 def test_bare_unregistered_local_directory_is_an_unknown_project(
     dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """A bare name matching only a local directory is an unknown project, not a path,
+    so the `chitty/` folder every repo has is never mistaken for a target.
+    """
     enter_directory_containing_chitty(dirs, monkeypatch)
     with pytest.raises(ChittyError, match="unknown project 'chitty'.*use --create"):
         suggest("chitty", "Improve docs", None, False, dirs.root)
 
 
 def test_path_resolves_project_config(dirs: RepoDirs):
+    """A path target uses the `project` name from that repo's `chitty.toml`."""
     other = dirs.tmp / "other"
     other.mkdir()
     (other / "chitty.toml").write_text(

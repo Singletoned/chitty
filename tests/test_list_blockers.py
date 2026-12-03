@@ -23,6 +23,9 @@ def seed_blockers(cli: CliRepo, tickets):
 
 
 def test_blockers_option_lists_chain_ends(cli: CliRepo):
+    """`chitty list --blockers` lists only the tickets at the end of a dependency
+    chain with everything they hold up, so people see what to unblock first.
+    """
     seed_blockers(
         cli,
         [
@@ -39,6 +42,9 @@ def test_blockers_option_lists_chain_ends(cli: CliRepo):
 
 
 def test_blockers_option_order_and_json(cli: CliRepo):
+    """`--blockers` rows come in ID order in text and JSON, with priority and the
+    tickets each holds up.
+    """
     seed_blockers(
         cli,
         [
@@ -73,6 +79,7 @@ def test_blockers_option_order_and_json(cli: CliRepo):
 
 
 def test_blockers_option_respects_filters(cli: CliRepo):
+    """`--blockers` honours status and search filters."""
     seed_blockers(
         cli,
         [
@@ -124,6 +131,9 @@ def seed_list_blocker_fixture(cli: CliRepo):
 
 
 def test_blockers_are_visible_across_list_filters(cli: CliRepo):
+    """`chitty list` marks tickets that hold others up with 🚧 under any filter,
+    so blockers stand out in the normal view.
+    """
     seed_list_blocker_fixture(cli)
     lines = cli.run("list", "--all").stdout.splitlines()
     expected = [
@@ -145,6 +155,7 @@ def test_blockers_are_visible_across_list_filters(cli: CliRepo):
 
 
 def test_no_blocker_cell_without_blockers(cli: CliRepo):
+    """`chitty list` adds no blocker column when nothing is blocking."""
     seed_blockers(cli, [("First", "todo", None, []), ("Second", "todo", None, [])])
     assert cli.run("list").stdout.splitlines() == [
         "TASK-1  📋 todo   First",
@@ -153,12 +164,16 @@ def test_no_blocker_cell_without_blockers(cli: CliRepo):
 
 
 def test_blocker_cell_without_marker_cell(cli: CliRepo):
+    """The blocker column shows even when no other marker column is needed."""
     seed_blockers(cli, [("First", "todo", None, []), ("Second", "todo", None, [1])])
     lines = cli.run("list", "--search", "First").stdout.splitlines()
     assert lines == ["TASK-1  📋 todo   🚧  First"]
 
 
 def test_plain_output_shows_blocking_field(cli: CliRepo):
+    """Non-terminal `chitty list` output spells out `blocking`, so scripts and agents
+    see it without the emoji.
+    """
     from unittest.mock import patch
 
     seed_list_blocker_fixture(cli)

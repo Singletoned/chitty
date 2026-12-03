@@ -6,6 +6,9 @@ from tests.conftest import DoingRepo
 
 
 def test_refuses_dirty_transition(doing: DoingRepo):
+    """Moving a `doing` ticket to a status like `todo` from a dirty worktree is refused
+    and names the files, so a worker cannot walk away from uncommitted work.
+    """
     for status in STATUSES:
         if status in ("doing", "review", "blocked", "done"):
             continue
@@ -25,6 +28,9 @@ def test_refuses_dirty_transition(doing: DoingRepo):
 
 
 def test_blocks_when_dirty_preserving_unrelated_changes(doing: DoingRepo):
+    """`blocked` is allowed from a dirty worktree and commits only the ticket, so a
+    stuck worker can report the obstacle without its other changes being swept in.
+    """
     doing.make_worktree()
     doing.dirty()
     config = doing.worktree / "chitty.toml"
@@ -42,12 +48,14 @@ def test_blocks_when_dirty_preserving_unrelated_changes(doing: DoingRepo):
 
 
 def test_clean_transition(doing: DoingRepo):
+    """A clean worktree may move a `doing` ticket back to `todo`."""
     doing.make_worktree()
     doing.run("edit", "TASK-1", "-s", "todo")
     assert "status: todo" in doing.run("show", "TASK-1").output
 
 
 def test_note_only_when_dirty(doing: DoingRepo):
+    """Adding a note without a status change works in a dirty worktree."""
     doing.make_worktree()
     doing.dirty()
     doing.run("edit", "TASK-1", "--note", "reason")
@@ -55,6 +63,7 @@ def test_note_only_when_dirty(doing: DoingRepo):
 
 
 def test_transition_from_todo_when_dirty(doing: DoingRepo):
+    """The dirty-worktree rule applies only when leaving `doing`."""
     doing.make_worktree()
     doing.run("edit", "TASK-1", "-s", "todo")
     doing.dirty()
@@ -63,12 +72,18 @@ def test_transition_from_todo_when_dirty(doing: DoingRepo):
 
 
 def test_main_checkout_when_dirty(doing: DoingRepo):
+    """A dirty main checkout does not block status changes, since the rule guards
+    ticket worktrees only.
+    """
     (doing.root / "scratch.txt").write_text("scratch\n")
     doing.run("edit", "TASK-1", "-s", "to-plan", "--note", "reason")
     assert "status: to-plan" in doing.run("show", "TASK-1").output
 
 
 def test_runner_edit_when_dirty(doing: DoingRepo):
+    """The runner may set `error` on a dirty worktree, so a failed run is always
+    recorded.
+    """
     doing.make_worktree()
     doing.dirty()
     repo = Repo.open(doing.worktree)
