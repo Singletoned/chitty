@@ -1,9 +1,8 @@
 ---
 title: Start the agent on a `todo` ticket whose failing check may be its uncommitted work
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10149
-owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -46,3 +45,5 @@ Out of scope: uncommitted changes only under `chitty/` (still `error`, as now); 
 - 2026-12-03T10:50:33Z plan-loop cold-read → planning
 - 2026-12-03T10:50:35Z plan-loop planning → todo
 - 2026-12-03T10:50:40Z plan-loop todo → to-approve
+- 2026-12-03T11:39:02Z human: changed owner
+- 2026-12-03T11:39:02Z human to-approve → todo
