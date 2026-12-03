@@ -90,9 +90,8 @@ A ticket lands on `main` only after its review passes; a worker never lands
 its own ticket. Under `chitty run`, the runner lands it: it rebases the ticket
 branch onto `main`, runs the configured setup and checks, then fast-forwards
 `main`. Reviewers there do not merge or remove branches or worktrees. A reviewer
-started by hand whose review passed rebases the branch onto `main` in its
-worktree, runs the configured checks and, once they pass, only fast-forwards
-`main`.
+started by hand whose review passed sets the ticket to `done` and runs
+`chitty land` in its worktree.
 
 When starting an agent by hand, run the matching focused guide:
 
