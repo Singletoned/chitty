@@ -1,9 +1,8 @@
 ---
 title: Record the agent model in run logs and agent error notes
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
-owner: plan-loop
 created: 2026-11-24
 ---
 
@@ -50,3 +49,5 @@ Property tool: Hypothesis.
 - 2026-12-03T07:51:59Z plan-loop cold-read → planning
 - 2026-12-03T07:52:01Z plan-loop planning → cold-read
 - 2026-12-03T07:52:07Z plan-loop cold-read → to-approve
+- 2026-12-03T11:37:51Z human: changed owner
+- 2026-12-03T11:37:51Z human to-approve → todo
