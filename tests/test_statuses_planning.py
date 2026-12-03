@@ -62,8 +62,8 @@ def test_mcp_edit_accepts_both_statuses(planning_statuses: PlanningStatusesRepo)
 def test_list_without_status_shows_planning_and_cold_read(planning_statuses: PlanningStatusesRepo):
     """`chitty list` shows planning and cold-read tickets by default but hides backlog and done."""
     planning_statuses.add_planning_and_cold_read()
-    planning_statuses.run("add", "Idea", "-c", "tasks", "-s", "backlog")
-    planning_statuses.run("add", "Finished", "-c", "tasks", "-d", "x")
+    planning_statuses.run("add", "Idea", "-s", "backlog")
+    planning_statuses.run("add", "Finished", "-d", "x")
     planning_statuses.run("edit", "TASK-4", "-s", "review")
     planning_statuses.run(
         "edit",

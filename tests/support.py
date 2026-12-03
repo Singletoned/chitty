@@ -11,10 +11,12 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import yaml
 from mcp_types import CallToolResult
 
 import chitty.git as chitty_git
 from chitty.config import CHITTY_VERSION
+from chitty.ids import slugify
 from chitty.mcp import create_server
 
 CONFIG = textwrap.dedent(
@@ -112,15 +114,29 @@ def wrapped_git(stack: ExitStack) -> list:
 
 
 def ticket_file(
-    root: Path, location: str, task_id: str, text: str = "Fixture.", *, provisional: bool = False
+    root: Path,
+    location: str,
+    task_id: str,
+    text: str = "Fixture.",
+    *,
+    provisional: bool = False,
+    title: str = "example",
+    status: str = "todo",
+    owner: str | None = None,
+    labels: list[str] | None = None,
+    priority: str | None = None,
+    depends_on: list[str] | None = None,
 ) -> Path:
     """Write a minimal ticket to `chitty/<location>/` and return its path."""
-    path = root / "chitty" / location / f"{task_id}--example.md"
+    path = root / "chitty" / location / f"{task_id}--{slugify(title)}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    flag = "provisional: true\n" if provisional else ""
+    fields: dict[str, Any] = {"title": title, "status": status, "created": "2026-01-01"}
+    extra = {"owner": owner, "labels": labels, "priority": priority, "depends_on": depends_on}
+    fields.update({key: value for key, value in extra.items() if value is not None})
+    if provisional:
+        fields["provisional"] = True
     path.write_text(
-        f"---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n{flag}---\n"
-        f"\n## Description\n\n{text}\n"
+        f"---\n{yaml.safe_dump(fields, sort_keys=False)}---\n\n## Description\n\n{text}\n"
     )
     return path
 

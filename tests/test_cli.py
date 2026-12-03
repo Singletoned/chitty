@@ -16,7 +16,7 @@ from chitty.cli import cli as command
 from chitty.config import CHITTY_VERSION, resolve_workflow
 from chitty.store import _add_missing_settings, guide, managed_guide
 from tests.conftest import CliRepo
-from tests.support import CrossBranch
+from tests.support import CrossBranch, ticket_file
 
 LEGACY_MANAGED_GUIDE = """## Chitty
 
@@ -810,7 +810,7 @@ def test_init_preserves_custom_context_prefixes(cli: CliRepo):
 
     assert 'prefix = "CIRCUIT"' in config.read_text()
     assert cli.json("add", "Default", "-d", "x")["id"] == "CIRCUIT-1"
-    assert cli.json("add", "Human", "-c", "human", "-d", "x")["id"] == "HUMAN-1"
+    assert 'prefix = "HUMAN"' in config.read_text()
 
 
 @pytest.fixture
@@ -1271,7 +1271,7 @@ def test_add_and_show(cli: CliRepo):
     """`add` stores every field it is given and `show` displays them in text and JSON, with history
     and `path`.
     """
-    cli.run("add", "Rotate password", "-c", "human", "-d", "Prod DB.")
+    ticket_file(cli.root, "human", "HUMAN-1", "Prod DB.", title="Rotate password")
     result = cli.run(
         "add",
         "Add search",
@@ -1348,7 +1348,7 @@ def test_add_errors(cli: CliRepo):
 def test_dynamic_completion_lists_contexts_and_active_ids_first(cli: CliRepo):
     """Shell completion lists contexts in config order and active IDs before archived ones."""
     cli.run("add", "Task", "-d", "x")
-    cli.run("add", "Human", "-c", "human", "-d", "x")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human")
     cli.run("archive", "HUMAN-1")
 
     assert [item.value for item in _complete_context(None, None, "")] == ["tasks", "human"]
@@ -1381,8 +1381,8 @@ def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
         "Reviewed: ready.",
         "--override-review-independence",
     )
-    cli.run("add", "Human todo", "-c", "human", "-d", "x")
-    cli.run("add", "Human doing", "-c", "human", "-d", "x")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human todo")
+    ticket_file(cli.root, "human", "HUMAN-2", "x", title="Human doing")
     cli.run("edit", "HUMAN-2", "-s", "doing")
 
     assert [task["id"] for task in cli.json("list")] == ["HUMAN-1", "HUMAN-2"]
@@ -1586,7 +1586,7 @@ def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo
     """Ties sort by context order then ID number, not as text, so `TASK-10` follows `TASK-9`."""
     for number in range(1, 11):
         cli.run("add", f"Task {number}", "-d", "x")
-    cli.run("add", "Human task", "-c", "human", "-d", "x")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human task")
 
     expected = [*(f"TASK-{number}" for number in range(1, 11)), "HUMAN-1"]
     assert [line.split()[0] for line in cli.run("list").stdout.splitlines()] == expected
@@ -1877,7 +1877,8 @@ def test_context_review_override_can_disable_the_repository_default(cli: CliRepo
         config.read_text().replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = false')
     )
 
-    cli.run("add", "Human done directly", "-c", "human", "-d", "x", "-s", "done")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done directly")
+    cli.run("edit", "HUMAN-1", "-s", "done")
     refused = cli.run("add", "Task needs review", "-d", "x", "-s", "done", exit_code=1)
 
     assert "requires -s review first" in refused.stderr
@@ -1893,16 +1894,15 @@ def test_context_review_override_can_require_review(cli: CliRepo):
     )
 
     cli.run("add", "Task done directly", "-d", "x", "-s", "done")
-    refused = cli.run(
-        "add", "Human needs review", "-c", "human", "-d", "x", "-s", "done", exit_code=1
-    )
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human needs review")
+    refused = cli.run("edit", "HUMAN-1", "-s", "done", exit_code=1)
 
     assert "requires -s review first" in refused.stderr
 
 
 @pytest.fixture
 def edit_path(cli: CliRepo) -> Path:
-    cli.run("add", "Blocker", "-c", "human", "-d", "x")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Blocker")
     cli.run("add", "Task", "-d", "Describe.", "--ac", "One", "--ac", "Two", "-l", "a")
     return cli.root / "chitty/tasks/TASK-1--task.md"
 
@@ -2618,7 +2618,7 @@ def test_archive_all_done_tasks(cli: CliRepo):
     dropped = next((cli.root / "chitty" / "tasks").glob("TASK-2--*.md"))
     dropped.write_text(dropped.read_text().replace("status: todo\n", "status: dropped\n"))
     original = dropped.read_bytes()
-    cli.run("add", "Human done", "-c", "human", "-d", "x")
+    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done")
     cli.run("edit", "1", "-s", "review")
     cli.run(
         "edit",
@@ -2749,7 +2749,7 @@ def test_role_guides_omit_the_pi_session_diagnostic(
 
 def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
     """`move` reports the ticket it moved, not the last ticket whose references it rewrote."""
-    cli.run("add", "Moved one", "-c", "human", "-d", "Description.")
-    cli.run("add", "Zzz other", "-c", "human", "-d", "Description.")
+    ticket_file(cli.root, "human", "HUMAN-1", "Description.", title="Moved one")
+    ticket_file(cli.root, "human", "HUMAN-2", "Description.", title="Zzz other")
     moved = cli.json("move", "HUMAN-1", "tasks")
     assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")

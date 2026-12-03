@@ -40,8 +40,6 @@ def test_show_edit_and_dependency_accept_suffix(backlog: AlphanumericIdsRepo):
     backlog.run(
         "add",
         "Dependent",
-        "-c",
-        "tasks",
         "-d",
         "x",
         "--depends-on",

@@ -234,7 +234,11 @@ def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
     short.
     """
     autocommit.run("add", "Task done", "-d", "x")
-    autocommit.run("add", "Human done", "-c", "human", "-d", "x")
+    from tests.support import ticket_file
+
+    ticket_file(autocommit.root, "human", "HUMAN-1", "x", title="Human done")
+    autocommit.git("add", "chitty/human")
+    autocommit.git("commit", "-m", "fixture human ticket")
     autocommit.run("edit", "1", "-s", "review")
     autocommit.run(
         "edit",
