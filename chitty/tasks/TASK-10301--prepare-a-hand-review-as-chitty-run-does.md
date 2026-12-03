@@ -1,8 +1,9 @@
 ---
 title: Prepare a hand review as `chitty run` does
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-A2QE7V
 ---
@@ -19,3 +20,5 @@ To settle: which parts `chitty worktree task` should do for a `review` ticket. `
 
 - 2026-12-03T20:26:19Z plan-loop → to-plan
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-A2QE7V
+- 2026-12-03T23:34:46Z plan-loop: changed owner
+- 2026-12-03T23:34:46Z plan-loop to-plan → planning
