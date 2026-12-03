@@ -1,10 +1,9 @@
 ---
 title: Same work process for humans and agents (parent)
-status: to-approve
+status: todo
 labels:
   - parent
   - untestable
-owner: untestable
 created: 2026-12-02
 moved_from: TASK-VQAEEE
 ---
@@ -34,3 +33,5 @@ Out of scope: building the commands here.
 - 2026-12-03T20:23:56Z plan-loop to-plan → planning
 - 2026-12-03T20:26:42Z plan-loop: changed labels, owner, description
 - 2026-12-03T20:26:42Z plan-loop planning → to-approve
+- 2026-12-03T22:50:09Z human: changed owner
+- 2026-12-03T22:50:09Z human to-approve → todo
