@@ -72,6 +72,14 @@
   the inherited `PATH`; other commands use the inherited `PATH` unchanged.
   `pi` and `claude` come from `PATH`. The branch's `chitty.toml` is untouched.
 
+### `--check-setup`
+
+- From any checkout, validates the main checkout's runner configuration, warns
+  about uncommitted paths, and runs setup then check in a disposable detached
+  worktree at `main_branch`. It removes the worktree even on failure or
+  interruption, printing the command log on failure. No agent starts and no
+  ticket changes. Only `--agent NAME` may be combined with this option.
+
 ### Agent command
 
 - `{mode}` is `work`, `review`, or `repair` for an error ticket.
