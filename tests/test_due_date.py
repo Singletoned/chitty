@@ -1,15 +1,19 @@
+import shutil
 import string
 from datetime import date
 
 import pytest
 from click.testing import CliRunner
-from hypothesis import given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from mcp.server.mcpserver.exceptions import ToolError
 
-from chitty.cli import cli
+from chitty.cli import cli, plain_list
 from chitty.model import TaskError, parse, render_scalar
+from chitty.store import Repo
 from tests import examples
-from tests.conftest import RepoDirs
+from tests.conftest import CliRepo, RepoDirs
+from tests.support import call
 
 TEXT = (
     "---\ntitle: Test\nstatus: todo\ncreated: 2026-11-23\n"
@@ -84,3 +88,67 @@ def test_check(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
     result = CliRunner().invoke(cli, ["check"])
     assert result.exit_code != 0
     assert f"{path}: due: '01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)" in result.output
+
+
+def write_tickets(cli: CliRepo, dates: list[date | None]):
+    directory = cli.root / "chitty/tasks"
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(parents=True)
+    for number, due in enumerate(dates, 1):
+        text = TEXT.replace("title: Test", f"title: Ticket {number}")
+        if due is not None:
+            text = text.replace("moved_from:", f"due: {due}\nmoved_from:")
+        (directory / f"TASK-{number}--ticket-{number}.md").write_text(text)
+
+
+DATES = st.dates(min_value=date(2000, 1, 1), max_value=date(2099, 12, 31))
+
+
+class TestDueList:
+    @settings(
+        max_examples=examples(50),
+        suppress_health_check=[HealthCheck.function_scoped_fixture],
+        deadline=None,
+    )
+    @given(st.lists(st.one_of(st.none(), DATES), max_size=20), DATES)
+    def test_due_before_keeps_exactly_earlier_due(self, cli: CliRepo, dates, cutoff):
+        write_tickets(cli, dates)
+        expected = {
+            f"TASK-{i}" for i, due in enumerate(dates, 1) if due is not None and due < cutoff
+        }
+        assert {t["id"] for t in cli.json("list", "--all", "--due-before", str(cutoff))} == expected
+        assert {t["id"] for t in call("list", all=True, due_before=str(cutoff))} == expected
+
+    def test_plain_list_shows_due_and_overdue(self, cli: CliRepo):
+        today = date(2026, 12, 1)
+        write_tickets(cli, [date(2026, 11, 30), today, date(2026, 12, 2), None])
+        repo = Repo.open(cli.root)
+        tickets = list(repo.tasks(repo.context("tasks"), "active"))
+        output = plain_list(tickets, [None] * 4, [None] * 4, today)
+        assert "TASK-1 Ticket 1 | overdue: 2026-11-30" in output
+        assert "TASK-2 Ticket 2 | due: 2026-12-01" in output
+        assert "TASK-3 Ticket 3 | due: 2026-12-02" in output
+        assert "TASK-4 Ticket 4\n" in output + "\n"
+
+    def test_terminal_list_shows_due_and_overdue(self, cli: CliRepo):
+        write_tickets(cli, [date(2000, 1, 1), date(2099, 1, 1), None])
+        lines = cli.run("list").stdout.splitlines()
+        assert any("Ticket 1  overdue 2000-01-01" in line for line in lines)
+        assert any("Ticket 2  due 2099-01-01" in line for line in lines)
+        assert any("Ticket 3" in line and "due" not in line for line in lines)
+
+    def test_due_before_refuses_malformed_date(self, cli: CliRepo):
+        for value in ("01-12-2026", "20261201", "2026-1-1"):
+            result = cli.run("list", "--due-before", value, exit_code=2)
+            assert value in result.output
+            with pytest.raises(ToolError, match=value):
+                call("list", due_before=value)
+
+    def test_terminal_due_reserves_width(self, cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+        write_tickets(cli, [date(2099, 1, 1)])
+        path = next((cli.root / "chitty/tasks").glob("*.md"))
+        path.write_text(path.read_text().replace("title: Ticket 1", "title: " + "Long " * 30))
+        monkeypatch.setattr("chitty.cli._terminal_columns", lambda: 60)
+        line = cli.run("list").stdout.strip()
+        assert len(line) <= 60
+        assert line.endswith("  due 2099-01-01")

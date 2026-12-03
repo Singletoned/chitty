@@ -1,3 +1,4 @@
+import asyncio
 import inspect
 import os
 import subprocess
@@ -7,10 +8,14 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import wraps
 from pathlib import Path
+from typing import Any
 from unittest import mock
+
+from mcp_types import CallToolResult
 
 import chitty.git as chitty_git
 from chitty.config import CHITTY_VERSION
+from chitty.mcp import create_server
 
 CONFIG = textwrap.dedent(
     f"""
@@ -29,6 +34,14 @@ CONFIG = textwrap.dedent(
     prefix = "HUMAN"
     """
 ).lstrip()
+
+
+def call(name: str, **arguments: Any) -> Any:
+    result = asyncio.run(create_server(Path.cwd()).call_tool(name, arguments))
+    assert isinstance(result, CallToolResult)
+    content = result.structured_content
+    assert content is not None
+    return content.get("result", content)
 
 
 def isolated_environ(environ: Mapping[str, str], tmp: Path) -> dict[str, str]:

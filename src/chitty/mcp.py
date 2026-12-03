@@ -186,13 +186,23 @@ def list_(
     label: list[str] | None = None,
     owner: str | None = None,
     search: str | None = None,
+    due_before: str | None = None,
     all: bool = False,
 ) -> list[dict[str, Any]]:
+    if due_before is not None:
+        try:
+            parsed_due = date.fromisoformat(due_before)
+            if parsed_due.isoformat() != due_before:
+                raise ValueError
+        except ValueError:
+            raise ChittyError(f"invalid due_before {due_before!r}: expected YYYY-MM-DD") from None
+    else:
+        parsed_due = None
     repo = _repo()
     contexts = [repo.context(name) for name in context] if context else repo.contexts()
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
     tasks = [task for selected in contexts for task in repo.tasks(selected, "active")]
-    found = [t for t in tasks if matches(t, statuses, label or [], owner, search)]
+    found = [t for t in tasks if matches(t, statuses, label or [], owner, search, parsed_due)]
     return [{**task.as_dict(), "skipped": skip_reason(repo, task)} for task in found]
 
 

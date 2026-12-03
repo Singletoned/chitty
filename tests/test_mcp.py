@@ -2,25 +2,17 @@ import asyncio
 import os
 import subprocess
 from pathlib import Path
-from typing import Any, get_args
+from typing import get_args
 from unittest import mock
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp_types import CallToolResult
 
 from chitty.mcp import Status, create_server
 from chitty.model import STATUSES
 from chitty.store import repository_guide
 from tests.conftest import CliRepo
-
-
-def call(name: str, **arguments: Any) -> Any:
-    result = asyncio.run(create_server(Path.cwd()).call_tool(name, arguments))
-    assert isinstance(result, CallToolResult)
-    content = result.structured_content
-    assert content is not None
-    return content.get("result", content)
+from tests.support import call
 
 
 def test_inbox_lists_named_project_and_refuses_pull_with_project(
