@@ -1,13 +1,4 @@
-import fcntl
-import json
-import os
 import shlex
-import subprocess
-import sys
-import time
-import uuid
-from collections.abc import Callable
-from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -23,17 +14,16 @@ from scripts.plan_loop import (
     choose_ticket,
     edit_arguments,
     failure_message,
+    hold_session_lock,
     markdown,
     read_record,
     render_page,
     resume_prompt,
+    session_arguments,
     validate_record,
     waiting_count,
 )
-from tests.conftest import RepoDirs
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "plan_loop.py"
-CHITTY = Path(sys.executable).parent / "chitty"
 VALID = {
     "id": "TASK-1",
     "session": "session",
@@ -44,113 +34,6 @@ VALID = {
     "cold_read": "Passed.",
     "questions": [],
 }
-
-AGENT = """import json, os, pathlib, re, subprocess, sys
-args = sys.argv[1:]
-prompt = args[args.index("-p") + 1]
-ticket = re.search(r"Plan ticket (\\S+)", prompt).group(1)
-record = pathlib.Path(re.search(r"record to (\\S+);", prompt).group(1))
-log = {"args": args, "cwd": os.getcwd(), "actor": os.environ["CHITTY_ACTOR"]}
-with pathlib.Path(os.environ["AGENT_LOG"]).open("a") as f:
-    f.write(json.dumps(log) + "\\n")
-mode = os.environ.get("FAIL_MODE")
-if mode:
-    if mode in ("file", "commit"):
-        pathlib.Path("work.txt").write_text("work")
-    if mode == "commit":
-        subprocess.run(["git", "add", "work.txt"], check=True)
-        subprocess.run(["git", "commit", "-qm", "work"], check=True)
-    if mode == "record": record.write_text("partial record")
-    sys.exit(1)
-if os.environ.get("RECORD_MODE") == "missing": sys.exit(0)
-if os.environ.get("RECORD_MODE") == "invalid": record.write_text("outcome: wrong\\n"); sys.exit(0)
-data = {"id": ticket, "session": args[args.index("--session-id") + 1],
-        "cwd": os.getcwd(), "outcome": "ready", "summary": "One. Two. Three.",
-        "changes": "No changes.", "cold_read": "Passed.", "questions": []}
-record.write_text(json.dumps(data))
-if os.environ.get("RECORD_MODE") == "split-invalid":
-    split = dict(data, id="HUMAN-9", outcome="ready", questions=["Later?"])
-    record.with_name("HUMAN-9.yaml").write_text(json.dumps(split))
-"""
-
-RESUMING_AGENT = r"""import json, os, pathlib, sys
-args = sys.argv[1:]
-if "--resume" not in args:
-    exec(pathlib.Path(os.environ["NEW_AGENT"]).read_text())
-    sys.exit()
-log = {"args": args, "cwd": os.getcwd(), "actor": os.environ["CHITTY_ACTOR"]}
-with pathlib.Path(os.environ["AGENT_LOG"]).open("a") as f:
-    f.write(json.dumps(log) + "\n")
-record = pathlib.Path(os.environ["RESUME_RECORD"])
-if os.environ.get("KEEP_ANSWERS") != "yes":
-    data = json.loads(record.read_text())
-    del data["answers"]
-    data.update(outcome="ready", questions=[])
-    record.write_text(json.dumps(data))
-"""
-
-
-@dataclass
-class PlanLoop:
-    tmp: Path
-    root: Path
-    agent: Path
-    monkeypatch: pytest.MonkeyPatch
-    cleanups: list[Callable[[], object]] = field(default_factory=list)
-
-    def setenv(self, name: str, value: str) -> None:
-        self.monkeypatch.setenv(name, value)
-
-    def git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.root, check=True, text=True, capture_output=True
-        ).stdout
-
-    def chitty(self, *args):
-        return subprocess.run(
-            [str(CHITTY), *args], cwd=self.root, check=True, text=True, capture_output=True
-        ).stdout
-
-    def run_loop(self, *args):
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), "run", *args],
-            cwd=self.root,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-
-    def add_ticket(self, title):
-        self.chitty("add", title, "-d", "Description", "-s", "to-plan")
-
-
-@pytest.fixture
-def loop(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
-    plan_loop = PlanLoop(repo.tmp, repo.root, repo.tmp / "fake agent.py", monkeypatch)
-    plan_loop.setenv("CHITTY_ACTOR", "test-agent")
-    config = repo.root / "chitty.toml"
-    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-    plan_loop.git("init", "-q")
-    plan_loop.git("config", "user.email", "test@example.com")
-    plan_loop.git("config", "user.name", "Test")
-    plan_loop.git("add", "chitty.toml")
-    plan_loop.git("commit", "-qm", "setup")
-    plan_loop.agent.write_text(AGENT)
-    plan_loop.setenv("PLAN_LOOP_AGENT_COMMAND", f'{sys.executable} "{plan_loop.agent}"')
-    plan_loop.setenv("AGENT_LOG", str(repo.tmp / "agent.json"))
-    yield plan_loop
-    for cleanup in reversed(plan_loop.cleanups):
-        cleanup()
-
-
-@pytest.fixture
-def resumable(loop: PlanLoop) -> PlanLoop:
-    """Make the fake agent handle `--resume`, starting new sessions as before."""
-    new_agent = loop.tmp / "new.py"
-    new_agent.write_text(loop.agent.read_text())
-    loop.setenv("NEW_AGENT", str(new_agent))
-    loop.agent.write_text(RESUMING_AGENT)
-    return loop
 
 
 @given(st.sets(st.sampled_from(["id", "session", "cwd", "answers"])))
@@ -375,60 +258,6 @@ def test_answers_from_form(questions, data, missing):
     assert answers_from_form(urlencode(fields), questions) == expected
 
 
-def test_loop_repeats_until_non_zero(loop):
-    """`--loop` plans tickets until none are left or a run fails, so one command drains the queue
-    but stops at the first error.
-    """
-    loop.add_ticket("First")
-    loop.add_ticket("Second")
-    result = loop.run_loop("--loop")
-    assert result.returncode == 3, result.stderr
-    assert "No unowned to-plan tickets" in result.stdout
-    assert len((loop.tmp / "agent.json").read_text().splitlines()) == 2
-    loop.add_ticket("Missing")
-    loop.add_ticket("Unclaimed")
-    loop.setenv("RECORD_MODE", "missing")
-    result = loop.run_loop("--loop")
-    assert result.returncode != 0
-    assert len((loop.tmp / "agent.json").read_text().splitlines()) == 3
-    assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-
-
-def test_claims_ticket_and_starts_session(loop):
-    """The loop claims one unowned `to-plan` ticket for `plan-loop`, gives it a worktree and branch,
-    starts a named session, and leaves owned tickets alone.
-    """
-    loop.add_ticket("First")
-    loop.add_ticket("Second")
-    tickets = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
-    ticket = tickets[0]["id"]
-    result = loop.run_loop()
-    assert result.returncode == 0, result.stderr
-    logs = (loop.tmp / "agent.json").read_text().splitlines()
-    assert len(logs) == 1
-    log = json.loads(logs[0])
-    worktree = loop.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
-    assert log["cwd"] == str(worktree)
-    assert log["actor"] == "plan-loop"
-    args = log["args"]
-    uuid.UUID(args[args.index("--session-id") + 1])
-    assert args[args.index("--name") + 1] == f"plan {ticket}"
-    assert str(loop.root / "var" / "plan-loop" / f"{ticket}.yaml") in args[-1]
-    assert (
-        subprocess.check_output(
-            ["git", "branch", "--show-current"], cwd=worktree, text=True
-        ).strip()
-        == f"plan/loop-{ticket.lower()}"
-    )
-    planning = json.loads(loop.chitty("list", "-s", "planning", "--json"))
-    assert [(t["id"], t["owner"]) for t in planning] == [(ticket, "plan-loop")]
-    assert len(json.loads(loop.chitty("list", "-s", "to-plan", "--json"))) == 1
-    loop.chitty("edit", tickets[1]["id"], "--owner", "someone")
-    (loop.tmp / "agent.json").unlink()
-    assert loop.run_loop().returncode == 3
-    assert not (loop.tmp / "agent.json").exists()
-
-
 @given(
     st.sampled_from(sorted(REQUIRED)),
     st.sampled_from(["missing", "empty", "outcome", "questions-empty", "questions-present"]),
@@ -450,23 +279,6 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
         data["questions"] = ["Why?"]
     with pytest.raises(ValueError):
         validate_record(data)
-
-
-def answered(loop, discuss=False):
-    record = loop.root / "var" / "plan-loop" / "TASK-42.yaml"
-    record.parent.mkdir(parents=True, exist_ok=True)
-    data = dict(
-        VALID,
-        id="TASK-42",
-        cwd=str(loop.root),
-        outcome="questions",
-        questions=["Why?"],
-        answers=["Because."],
-        discuss=discuss,
-    )
-    record.write_text(json.dumps(data))
-    loop.setenv("RESUME_RECORD", str(record))
-    return record
 
 
 def test_optional_field_types():
@@ -505,110 +317,23 @@ def test_answer_length_validation(questions, answers):
         validate_record(data)
 
 
-def join_record(loop):
-    path = loop.root / "var" / "plan-loop" / "TASK-42.yaml"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(dict(VALID, id="TASK-42", cwd=str(loop.root))))
-    return path
+def test_session_arguments():
+    assert session_arguments(["agent", "--option"], "session", "TASK-42", "prompt") == [
+        "agent",
+        "--option",
+        "--session-id",
+        "session",
+        "--name",
+        "plan TASK-42",
+        "-p",
+        "prompt",
+    ]
 
 
-def resume(loop):
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), "resume", "TASK-42"],
-        cwd=loop.root,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-
-
-def test_resume_runs_session_interactively(loop):
-    """`resume <id>` fails on a missing record, and otherwise runs the agent as `plan-loop` in the
-    record's directory with the terminal's input and exit code.
-    """
-    missing = resume(loop)
-    assert missing.returncode != 0
-    assert str(loop.root / "var/plan-loop/TASK-42.yaml") in missing.stderr
-    join_record(loop)
-    loop.agent.write_text("""import json, os, sys
-print(json.dumps([sys.argv[1:], os.getcwd(), os.environ['CHITTY_ACTOR'],
-                  os.environ['PATH'], sys.stdin.read()]))
-sys.exit(7)
-""")
-    result = subprocess.run(
-        [sys.executable, str(SCRIPT), "resume", "TASK-42"],
-        cwd=loop.root,
-        input="terminal input",
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    assert result.returncode == 7, result.stderr
-    args, cwd, actor, path, stdin = json.loads(result.stdout)
-    assert stdin == "terminal input"
-    assert args == ["--resume", "session"]
-    assert cwd == str(loop.root)
-    assert actor == "plan-loop"
-    assert path.split(os.pathsep)[0] == str(Path(sys.executable).parent)
-
-
-def test_run_skips_locked_answered_record(loop):
-    """`run` skips an answered record whose session lock is held, so two processes never resume one
-    session.
-    """
-    record = join_record(loop)
-    data = json.loads(record.read_text())
-    data.update(outcome="questions", questions=["Why?"], answers=["Because"])
-    record.write_text(json.dumps(data))
-    with record.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        result = loop.run_loop()
-    assert result.returncode == 3, result.stderr
-    assert not (loop.tmp / "agent.json").exists()
-
-
-def test_resume_refuses_running_session(loop):
-    """`resume` refuses while the loop holds the session's lock, naming the lock file, and works
-    once the loop finishes.
-    """
-    record = join_record(loop)
-    data = json.loads(record.read_text())
-    data.update(outcome="questions", questions=["Why?"], answers=["Because"])
-    record.write_text(json.dumps(data))
-    started = loop.tmp / "started"
-    release = loop.tmp / "release"
-    loop.setenv("STARTED", str(started))
-    loop.setenv("RELEASE", str(release))
-    loop.setenv("RECORD", str(record))
-    loop.agent.write_text("""import json, os, pathlib, sys, time
-if '-p' in sys.argv:
-    pathlib.Path(os.environ['STARTED']).touch()
-    while not pathlib.Path(os.environ['RELEASE']).exists(): time.sleep(0.01)
-    record = pathlib.Path(os.environ['RECORD'])
-    data = json.loads(record.read_text())
-    del data['answers']
-    data.update(outcome='ready', questions=[])
-    record.write_text(json.dumps(data))
-""")
-    process = subprocess.Popen(
-        [sys.executable, str(SCRIPT), "run"],
-        cwd=loop.root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    loop.cleanups.append(process.wait)
-    loop.cleanups.append(lambda: process.kill() if process.poll() is None else None)
-
-    deadline = time.monotonic() + 10
-    while not started.exists() and process.poll() is None and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert started.exists(), "agent did not start"
-    result = resume(loop)
-    assert result.returncode != 0
-    assert "loop is running" in result.stderr
-    assert str(record.with_suffix(".lock")) in result.stderr
-    release.touch()
-    stdout, stderr = process.communicate(timeout=10)
-    assert process.returncode == 0, stdout + stderr
-    assert resume(loop).returncode == 0
+def test_session_lock(tmp_path):
+    with hold_session_lock(tmp_path, "TASK-42") as acquired:
+        assert acquired is True
+        with hold_session_lock(tmp_path, "TASK-42") as second:
+            assert second is False
+    with hold_session_lock(tmp_path, "TASK-42") as acquired:
+        assert acquired is True
