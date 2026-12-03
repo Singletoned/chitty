@@ -1,6 +1,6 @@
 ---
 title: Remove `chitty add -c`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - needs-minor
@@ -58,3 +58,5 @@ moved_from: TASK-CRTYHV
 - 2026-12-03T13:03:53Z plan-loop cold-read → planning
 - 2026-12-03T13:04:13Z plan-loop: changed owner
 - 2026-12-03T13:04:13Z plan-loop planning → to-approve
+- 2026-12-03T14:27:57Z human: changed owner
+- 2026-12-03T14:27:57Z human to-approve → todo
