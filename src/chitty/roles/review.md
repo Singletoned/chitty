@@ -57,5 +57,5 @@ weak tests, and accept sensible choices.
   worktree). Tests marked `Regression tests:` only need to pass.
 - Leave spec tests untouched. On a pass, set `-s done --note "Reviewed: ..."`.
   `chitty run` lands passes, so leave branches and worktrees in place.
-- File unrelated work with `chitty add` (or `-c human`, or `chitty suggest
+- File unrelated work with `chitty add` (or `--owner human`, or `chitty suggest
   PROJECT`) rather than doing it here.

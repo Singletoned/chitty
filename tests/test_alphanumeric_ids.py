@@ -58,7 +58,11 @@ def test_order_check_and_add_ignore_alphanumeric_for_allocation(
     backlog.run("check")
     listed = backlog.run("list").stdout
     assert listed.index("BACKLOG-12") < listed.index("BACKLOG-K3F9X2AB")
-    backlog.run("add", "Next", "-c", "backlog", "-s", "backlog")
+    config = backlog.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
+    )
+    backlog.run("add", "Next", "-s", "backlog")
     backlog.run("check")
 
 

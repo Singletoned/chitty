@@ -71,11 +71,11 @@ On a ticket branch, never edit `chitty.toml` or Chitty's block in `AGENTS.md`, o
   needs a person.
 - When work cannot proceed, set `-s blocked --note "reason"` and move on; do
   not pick up blocked work. If a person must act outside the repo, add a
-  `-c human` task and depend on it. Leave `human` tasks in `todo` for people;
+  `--owner human` task and depend on it. Leave `human` tasks in `todo` for people;
   never pick them up or block them.
 - Found unrelated work on a ticket's branch? Use plain `chitty add`, which files
   it as `BACKLOG` for the planning session. A person planning should do this from
-  the main checkout to get normal numbers. Use `-c human` if a person must act.
+  the main checkout to get normal numbers. Use `--owner human` if a person must act.
   Suggest work for another project without touching its checkout using
   `chitty suggest PROJECT "title" -d "why"`. Don't do it in this session.
 """
@@ -1337,11 +1337,9 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 
 
 def test_add_errors(cli: CliRepo):
-    """`add` rejects unknown dependencies and contexts and requires a description."""
+    """`add` rejects unknown dependencies and requires a description."""
     result = cli.run("add", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
     assert "no task HUMAN-4" in result.stderr
-    result = cli.run("add", "X", "-d", "x", "-c", "nope", exit_code=1)
-    assert "no context 'nope'" in result.stderr
     cli.run("add", "X", exit_code=2)
 
 
@@ -2669,9 +2667,8 @@ def test_contexts_file_warns_and_cannot_target_another_repo(cli: CliRepo):
     path = cli.config_home / "chitty" / "contexts.toml"
     path.parent.mkdir(parents=True)
     path.write_text("[contexts.notes]\nrepo = '/tmp/notes'\n")
-    result = cli.run("add", "Idea", "-d", "x", "-c", "notes", exit_code=1)
+    result = cli.run("add", "Idea", "-d", "x")
     assert "contexts.toml is ignored" in result.stderr
-    assert "no context 'notes'" in result.stderr
 
 
 def test_whoami_prefers_session_to_human(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):

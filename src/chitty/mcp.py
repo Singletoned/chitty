@@ -148,7 +148,6 @@ def suggest(
 def add(
     title: str,
     description: str | None = None,
-    context: str | None = None,
     status: Status = "todo",
     ac: list[str] | None = None,
     label: list[str] | None = None,
@@ -160,7 +159,7 @@ def add(
     note: list[str] | None = None,
 ) -> dict[str, Any]:
     root = search_root(Path.cwd())
-    target = resolve_add_target(Repo.open(root) if root else None, context)
+    target = resolve_add_target(Repo.open(root) if root else None)
     fields = {
         "status": status,
         "labels": list(dict.fromkeys(label or [])),

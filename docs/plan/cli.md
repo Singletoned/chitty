@@ -13,9 +13,9 @@ file holds the decisions behind them.
 - IDs: `TASK-13` in any case, or bare `13` for the default context. Output and
   writes use upper case. `check` reports lower-case `depends_on` entries; `fix`
   rewrites them.
-- `-c/--context` defaults to `default_context` and names a context in this
-  repository. Other repositories get work through `chitty suggest`;
-  `contexts.toml` is ignored with a warning.
+- `add` uses `default_context`; `move` names a context in this repository.
+  Other repositories get work through `chitty suggest`; `contexts.toml` is
+  ignored with a warning.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it.
 
 ## `add` and `edit`
