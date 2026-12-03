@@ -1,8 +1,9 @@
 ---
 title: Give reviewers a path for an incomplete review that is not a fail
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10148
+owner: plan-loop
 created: 2026-11-28
 ---
 
@@ -26,3 +27,5 @@ Decided with the person, 2026-11-28: make this a guide-wording (`untestable`) ti
 - 2026-11-30T20:30:13Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:06Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:28Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T10:50:59Z plan-loop: changed owner
+- 2026-12-03T10:50:59Z plan-loop to-plan → planning
