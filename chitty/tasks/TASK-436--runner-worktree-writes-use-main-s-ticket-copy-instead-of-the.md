@@ -1,10 +1,9 @@
 ---
 title: Runner worktree writes use `main`'s ticket copy instead of the branch's
-status: to-approve
+status: todo
 labels:
   - epic:TASK-376
   - bug
-owner: plan-loop
 created: 2026-11-19
 ---
 
@@ -39,3 +38,5 @@ Out of scope: removing `Edit.skip_current_version` (`main_repo.edit` in `_run_ti
 - 2026-12-01T23:36:17Z plan-loop cold-read → planning
 - 2026-12-01T23:36:20Z plan-loop: changed description, acceptance criteria
 - 2026-12-01T23:36:20Z plan-loop planning → to-approve
+- 2026-12-03T22:51:14Z human: changed owner
+- 2026-12-03T22:51:14Z human to-approve → todo
