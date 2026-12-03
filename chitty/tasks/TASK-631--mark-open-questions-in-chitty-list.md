@@ -1,9 +1,8 @@
 ---
 title: Mark open questions in `chitty list`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-621
-owner: plan-loop
 depends_on:
   - TASK-630
 created: 2026-11-23
@@ -45,3 +44,5 @@ Out of scope: a filter option such as `--questions` (`--json` holds the question
 - 2026-12-02T23:18:55Z plan-loop: changed description
 - 2026-12-02T23:18:55Z plan-loop cold-read → planning
 - 2026-12-02T23:18:58Z plan-loop planning → to-approve
+- 2026-12-03T10:41:36Z human: changed owner
+- 2026-12-03T10:41:36Z human to-approve → todo
