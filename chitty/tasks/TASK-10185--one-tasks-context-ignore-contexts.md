@@ -1,11 +1,10 @@
 ---
 title: "One `tasks` context: ignore `[contexts]`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - needs-minor
 difficulty: medium
-owner: plan-loop
 depends_on:
   - TASK-267
   - TASK-10182
@@ -66,3 +65,5 @@ moved_from: TASK-R744JF
 - 2026-12-03T19:50:03Z plan-loop cold-read → planning
 - 2026-12-03T19:50:07Z plan-loop planning → cold-read
 - 2026-12-03T19:50:11Z plan-loop cold-read → to-approve
+- 2026-12-03T22:46:35Z human: changed owner
+- 2026-12-03T22:46:35Z human to-approve → todo
