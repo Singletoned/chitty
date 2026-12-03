@@ -1,6 +1,6 @@
 ---
 title: "Check runner setup: `chitty run --check-setup`"
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 created: 2026-12-02
@@ -35,6 +35,24 @@ Out of scope: validating the agent command beyond `_preflight` and `_agent_setti
 - [ ] New test `tests/test_check_setup.py::test_check_setup_warns_about_uncommitted_files`: with `setup` running a script that exists only as an untracked file, the command names that file in a warning on stderr and exits non-zero; with an unrelated untracked file and working commands, it warns and exits 0.
 - [ ] New test `tests/test_check_setup.py::test_check_setup_options`: combining `--check-setup` with each of `--ticket 1`, `--owner x`, `--errors`, `--loop`, `--mode work` and `-- --model x` is a usage error and runs neither command. With no default `agent_command`, `--agent NAME` for a configured name (a `fake-agent` command with placeholders) succeeds and no `--agent` or an unknown name fails, naming the problem. Regression tests: `tests/test_worktree_command.py` pass.
 
+## Plan
+
+Add an isolated detached-worktree setup checker using existing runner and Git helpers, wire strict CLI option validation, and cover success, failures, warnings and options with real Git integration tests. Document the command and run formatting and checks.
+
+## Notes
+
+### 2026-12-03T23:59:52Z zesty-dusky-zander
+
+Reviewed: implementation and complete diff checked; make check and 36 focused tests pass.
+1: pass - test_check_setup_passes passes for both checkouts; on merge-base with branch tests and PYTHONPATH=src, both fail with no next ticket.
+2: pass - test_check_setup_fails passes all four cases; on merge-base all four fail with no next ticket rather than expected exit 1.
+3: pass - test_check_setup_warns_about_uncommitted_files passes; on merge-base it fails with no next ticket rather than expected exit 1.
+4: pass - test_check_setup_options, test_check_setup_named_agent and test_worktree_command.py pass; on merge-base five non-loop option cases and named-agent test fail; the loop case hung until timeout because the old runner enters its loop. Command: pytest -q tests/test_check_setup.py with branch tests and merge-base src on PYTHONPATH.
+
+## Summary
+
+Added disposable detached-worktree runner setup validation, strict option handling, failure logs and cleanup, integration tests, and documentation. Verified make check and 36 focused tests including worktree regressions.
+
 ## History
 
 - 2026-12-02T15:48:18Z kind-ebony-gannet → backlog
@@ -59,3 +77,9 @@ Out of scope: validating the agent command beyond `_preflight` and `_agent_setti
 - 2026-12-03T20:14:34Z plan-loop planning → to-approve
 - 2026-12-03T22:55:54Z human: changed owner
 - 2026-12-03T22:55:54Z human to-approve → todo
+- 2026-12-03T23:48:12Z brisk-quartz-falcon todo → doing
+- 2026-12-03T23:49:54Z brisk-quartz-falcon: wrote the plan
+- 2026-12-03T23:52:29Z brisk-quartz-falcon: changed summary
+- 2026-12-03T23:53:55Z brisk-quartz-falcon doing → review
+- 2026-12-03T23:59:52Z zesty-dusky-zander: changed notes
+- 2026-12-03T23:59:52Z zesty-dusky-zander review → done
