@@ -1,6 +1,6 @@
 ---
 title: Reuse repositories in `test_linked_worktree_placements`
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-12-03
@@ -17,7 +17,22 @@ Out of scope: sharing a repository between kinds, the other tests in the file an
 
 ## Acceptance Criteria
 
-- [ ] `mkdir -p tmp; rm -f tmp/trace; GIT_TRACE=$PWD/tmp/trace .venv/bin/pytest -q -n 0 tests/test_ticket_placement_reads.py::test_linked_worktree_placements && grep -c 'trace: built-in: git' tmp/trace` passes with 81 subtests and prints under 2000 (2598 on 2026-12-03 without the change).
+- [x] `mkdir -p tmp; rm -f tmp/trace; GIT_TRACE=$PWD/tmp/trace .venv/bin/pytest -q -n 0 tests/test_ticket_placement_reads.py::test_linked_worktree_placements && grep -c 'trace: built-in: git' tmp/trace` passes with 81 subtests and prints under 2000 (2598 on 2026-12-03 without the change).
+
+## Plan
+
+Create one repository and linked checkout per kind and placement; run none, main, then linked edits with fresh expectations and Repo instances, resetting the main edit before the linked case. Run the specified Git trace test, formatting and checks.
+
+## Notes
+
+### 2026-12-03T20:33:10Z mellow-zinc-jay
+
+Reviewed: Repository reuse preserves the existing cases and expectations.
+1: pass - The specified Git trace command passed 81 subtests and counted 1806 Git calls; on the merge-base the same test passed but counted 2523, exceeding the under-2000 requirement. make check passed.
+
+## Summary
+
+Reused each kind and placement repository across edit cases, resetting the main edit and starting each case with fresh expectations and a new Repo. The required trace test passed all 81 subtests with 1,806 Git calls; make check passed.
 
 ## History
 
@@ -31,3 +46,9 @@ Out of scope: sharing a repository between kinds, the other tests in the file an
 - 2026-12-03T12:43:26Z plan-loop: renumbered from TASK-Y4HRZR
 - 2026-12-03T19:32:23Z human: changed owner
 - 2026-12-03T19:32:23Z human to-approve → todo
+- 2026-12-03T20:25:07Z eager-teal-stoat todo → doing
+- 2026-12-03T20:27:03Z eager-teal-stoat: wrote the plan
+- 2026-12-03T20:27:45Z eager-teal-stoat: changed summary; ticked acceptance criteria
+- 2026-12-03T20:29:18Z eager-teal-stoat doing → review
+- 2026-12-03T20:33:10Z mellow-zinc-jay: changed notes
+- 2026-12-03T20:33:10Z mellow-zinc-jay review → done
