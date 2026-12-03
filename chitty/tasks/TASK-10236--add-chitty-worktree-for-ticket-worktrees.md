@@ -1,6 +1,6 @@
 ---
 title: Add `chitty worktree` for ticket worktrees
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
 created: 2026-12-02
@@ -53,3 +53,5 @@ Out of scope: changing ticket status or owner; rebasing an existing worktree; re
 - 2026-12-03T13:08:22Z plan-loop cold-read → planning
 - 2026-12-03T13:08:33Z plan-loop: changed owner
 - 2026-12-03T13:08:33Z plan-loop planning → to-approve
+- 2026-12-03T14:25:37Z human: changed owner
+- 2026-12-03T14:25:37Z human to-approve → todo
