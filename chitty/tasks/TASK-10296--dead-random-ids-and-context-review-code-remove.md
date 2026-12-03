@@ -1,10 +1,9 @@
 ---
 title: "Dead `random_ids` and context `review` code: remove"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
 difficulty: low
-owner: plan-loop
 depends_on:
   - TASK-10185
   - TASK-10183
@@ -37,3 +36,5 @@ moved_from: TASK-DKJWTQ
 - 2026-12-03T19:49:22Z plan-loop: changed dependencies, description
 - 2026-12-03T19:50:18Z plan-loop cold-read → to-approve
 - 2026-12-03T19:50:23Z plan-loop: renumbered from TASK-DKJWTQ
+- 2026-12-03T22:48:11Z human: changed owner
+- 2026-12-03T22:48:11Z human to-approve → todo
