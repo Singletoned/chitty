@@ -1,10 +1,9 @@
 ---
 title: "Guides: drop a ticket that will not be built, not close it `done`"
-status: to-approve
+status: todo
 labels:
   - untestable
   - epic:TASK-70
-owner: untestable
 depends_on:
   - TASK-599
 created: 2026-12-02
@@ -28,3 +27,5 @@ Out of scope: `src/chitty/roles/work.md` and `review.md` (workers and reviewers 
 - 2026-12-02T14:47:20Z plan-loop → planning
 - 2026-12-02T14:49:08Z plan-loop planning → to-approve
 - 2026-12-02T14:49:10Z plan-loop: renumbered from TASK-CBN8MB
+- 2026-12-03T09:48:52Z human: changed owner
+- 2026-12-03T09:48:52Z human to-approve → todo
