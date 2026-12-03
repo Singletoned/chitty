@@ -1,9 +1,8 @@
 ---
 title: Add the call log writer, `record_call`
-status: to-approve
+status: todo
 labels:
   - epic:usage-tracking
-owner: plan-loop
 depends_on:
   - TASK-310
 created: 2026-12-03
@@ -51,3 +50,5 @@ Out of scope: calling it, a report over the log, pruning old files, sending data
 - 2026-12-03T12:54:10Z plan-loop cold-read → planning
 - 2026-12-03T12:54:12Z plan-loop planning → to-approve
 - 2026-12-03T12:54:25Z plan-loop: renumbered from TASK-PXZK92
+- 2026-12-03T15:19:12Z human: changed owner
+- 2026-12-03T15:19:12Z human to-approve → todo
