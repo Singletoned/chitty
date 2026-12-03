@@ -1,7 +1,6 @@
 ---
 title: "Remove worker trials: scripts, docs and test"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 moved_from: TASK-W4GYGA
 ---
@@ -40,3 +39,5 @@ Out of scope:
 - 2026-12-03T20:27:36Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T20:27:36Z plan-loop planning → cold-read
 - 2026-12-03T20:28:17Z plan-loop cold-read → to-approve
+- 2026-12-03T22:50:20Z human: changed owner
+- 2026-12-03T22:50:20Z human to-approve → todo
