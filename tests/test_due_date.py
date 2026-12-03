@@ -24,6 +24,7 @@ WITH_DUE = TEXT.replace("moved_from:", DUE + "moved_from:")
 
 
 def test_parse_render_json():
+    """A `due` date parses to a `date`, renders back unchanged and shows in JSON as ISO text."""
     task = parse(WITH_DUE)
     assert task.frontmatter.due == date(2026, 12, 1)
     assert task.render() == WITH_DUE
@@ -31,12 +32,16 @@ def test_parse_render_json():
 
 
 def test_missing():
+    """A ticket without `due` has no due date, so the field is optional."""
     task = parse(TEXT)
     assert task.frontmatter.due is None
     assert task.as_dict()["due"] is None
 
 
 def test_with_field():
+    """`due` can be set from a date or ISO string and cleared, giving back the original text either
+    way.
+    """
     task = parse(TEXT)
     for value in (date(2026, 12, 1), "2026-12-01"):
         updated = task.with_field("due", value)
@@ -45,6 +50,7 @@ def test_with_field():
 
 
 def test_malformed(subtests):
+    """A non-ISO or impossible `due` fails with a message naming the field and the problem."""
     for value, message in (
         ("01-12-2026", "'01-12-2026' is not an ISO 8601 date (YYYY-MM-DD)"),
         (
@@ -63,6 +69,7 @@ def test_malformed(subtests):
 @settings(max_examples=examples(50))
 @given(st.dates())
 def test_dates(value):
+    """Any date round-trips through `due` unchanged, so no date is mangled on save."""
     text = parse(TEXT).with_field("due", value).render()
     task = parse(text)
     assert task.frontmatter.due == value
@@ -72,6 +79,7 @@ def test_dates(value):
 @settings(max_examples=examples(50))
 @given(st.text(alphabet=string.printable[:95]))
 def test_strings(value):
+    """Any bad `due` text fails with a `due:` error, never a crash or another field's error."""
     text = TEXT.replace("moved_from:", f"due: {render_scalar(value)}\nmoved_from:")
     try:
         parse(text)
@@ -80,6 +88,7 @@ def test_strings(value):
 
 
 def test_check(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """`chitty check` reports a malformed `due` with the file path, so hand edits are caught."""
     directory = repo.root / "chitty" / "tasks"
     directory.mkdir(parents=True)
     path = directory / "TASK-1--t.md"
@@ -112,6 +121,9 @@ class TestDueList:
     )
     @given(st.lists(st.one_of(st.none(), DATES), max_size=20), DATES)
     def test_due_before_keeps_exactly_earlier_due(self, cli: CliRepo, dates, cutoff):
+        """`--due-before` in the CLI and MCP lists exactly the tickets due before the cutoff, so
+        undated and later tickets never appear.
+        """
         write_tickets(cli, dates)
         expected = {
             f"TASK-{i}" for i, due in enumerate(dates, 1) if due is not None and due < cutoff
@@ -120,6 +132,9 @@ class TestDueList:
         assert {t["id"] for t in call("list", all=True, due_before=str(cutoff))} == expected
 
     def test_plain_list_shows_due_and_overdue(self, cli: CliRepo):
+        """The plain list marks past due dates `overdue` and shows others as `due`, so late work
+        stands out.
+        """
         today = date(2026, 12, 1)
         write_tickets(cli, [date(2026, 11, 30), today, date(2026, 12, 2), None])
         repo = Repo.open(cli.root)
@@ -131,6 +146,9 @@ class TestDueList:
         assert "TASK-4 Ticket 4\n" in output + "\n"
 
     def test_terminal_list_shows_due_and_overdue(self, cli: CliRepo):
+        """The terminal list shows `overdue` or `due` beside dated tickets and nothing for undated
+        ones.
+        """
         write_tickets(cli, [date(2000, 1, 1), date(2099, 1, 1), None])
         lines = cli.run("list").stdout.splitlines()
         assert any("Ticket 1  overdue 2000-01-01" in line for line in lines)
@@ -138,6 +156,9 @@ class TestDueList:
         assert any("Ticket 3" in line and "due" not in line for line in lines)
 
     def test_due_before_refuses_malformed_date(self, cli: CliRepo):
+        """`--due-before` refuses a non-ISO date in the CLI and MCP, naming the value, rather than
+        guessing.
+        """
         for value in ("01-12-2026", "20261201", "2026-1-1"):
             result = cli.run("list", "--due-before", value, exit_code=2)
             assert value in result.output
@@ -145,6 +166,7 @@ class TestDueList:
                 call("list", due_before=value)
 
     def test_terminal_due_reserves_width(self, cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+        """A long title is cut so the due date still fits the terminal width."""
         write_tickets(cli, [date(2099, 1, 1)])
         path = next((cli.root / "chitty/tasks").glob("*.md"))
         path.write_text(path.read_text().replace("title: Ticket 1", "title: " + "Long " * 30))

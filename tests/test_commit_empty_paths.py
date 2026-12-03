@@ -36,6 +36,9 @@ def empty_paths(cli: CliRepo) -> CommitEmptyPathsRepo:
 def test_deleting_archive_does_not_repair_unrelated_ticket(
     empty_paths: CommitEmptyPathsRepo,
 ):
+    """Archiving by deletion commits only the archived ticket, so it never rewrites or commits
+    unrelated tickets.
+    """
     empty_paths.run("add", "Archived", "-d", "x")
     empty_paths.run("add", "Dependent", "-d", "x")
     archived = empty_paths.root / "chitty/tasks/TASK-1--archived.md"
@@ -66,6 +69,9 @@ def test_deleting_archive_does_not_repair_unrelated_ticket(
 def test_fix_without_paths_still_repairs_lowercase_reference(
     empty_paths: CommitEmptyPathsRepo,
 ):
+    """`chitty fix` with no paths still checks every ticket and upper-cases a lower-case ID
+    reference.
+    """
     empty_paths.run("add", "First", "-d", "x")
     empty_paths.run("add", "Second", "-d", "x")
     path = empty_paths.root / "chitty/tasks/TASK-2--second.md"

@@ -29,6 +29,9 @@ def criterion_cases(draw):
 @settings(max_examples=examples(100))
 @given(criterion_cases())
 def test_replacement_round_trip(case):
+    """Replacing a criterion with text holding odd line breaks changes only that criterion, so such
+    characters cannot split or corrupt the list.
+    """
     task, index, text = case
     result = parse(task.with_criteria([], [], [(index, text)], [], []).render())
     assert len(result.criteria) == len(task.criteria)
@@ -40,6 +43,9 @@ def test_replacement_round_trip(case):
 
 
 def test_replacement_strips_trailing_separators(subtests):
+    """A replacement criterion loses trailing line separators, so a stray newline cannot leave an
+    empty line in the list.
+    """
     source = (
         "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
         "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] old\n"
@@ -51,6 +57,7 @@ def test_replacement_strips_trailing_separators(subtests):
 
 
 def test_parse_and_render_unicode_separator():
+    """A criterion with `U+2028` parses as one item and renders back unchanged."""
     source = (
         "---\ntitle: Example\nstatus: todo\ncreated: 2024-01-01\n---\n\n"
         "## Description\n\nExample\n\n## Acceptance Criteria\n\n- [ ] a\u2028b\n"
@@ -61,6 +68,9 @@ def test_parse_and_render_unicode_separator():
 
 
 def test_edit_unicode_separator(cli: CliRepo):
+    """`chitty edit --set-ac` keeps a `U+2028` inside a criterion, so it is stored and shown as one
+    criterion.
+    """
     cli.run("add", "T", "-d", "x", "--ac", "one")
     cli.run("edit", "TASK-1", "--set-ac", "1", "a\u2028b")
     assert cli.json("show", "TASK-1")["acceptance_criteria"][0]["text"] == "a\u2028b"

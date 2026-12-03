@@ -19,6 +19,9 @@ def guide(env: dict[str, str | None]) -> str:
 
 
 def test_pi_without_identity_is_warned(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """`chitty guide` in Pi without a session identity warns and points to `CHITTY_ACTOR`, so
+    tickets do not end up with the wrong actor.
+    """
     monkeypatch.chdir(repo.root)
     output = guide({"PI_CODING_AGENT": "true"})
     assert "no session identity" in output
@@ -28,6 +31,7 @@ def test_pi_without_identity_is_warned(repo: RepoDirs, monkeypatch: pytest.Monke
 
 @given(_NONEMPTY)
 def test_native_pi_identity_is_not_missing(identity: str):
+    """A non-blank `PI_SESSION_ID` counts as a Pi identity, so native sessions get no warning."""
     assert not pi_session_environment_missing(
         {"PI_CODING_AGENT": "true", "PI_SESSION_ID": identity}
     )
@@ -35,23 +39,28 @@ def test_native_pi_identity_is_not_missing(identity: str):
 
 @given(_IDENTITY_VARIABLES, _NONEMPTY)
 def test_nonempty_identities_are_not_missing_in_pi(variable: str, identity: str):
+    """Any non-blank identity variable satisfies Pi, so `chitty run`'s `CHITTY_ACTOR` also works."""
     assert not pi_session_environment_missing({"PI_CODING_AGENT": "true", variable: identity})
 
 
 @given(_IDENTITY_VARIABLES, _WHITESPACE)
 def test_whitespace_identities_are_missing_in_pi(variable: str, identity: str):
+    """A blank identity variable does not count in Pi, so whitespace cannot pass as one."""
     assert pi_session_environment_missing({"PI_CODING_AGENT": "true", variable: identity})
 
 
 @given(_IDENTITY_VARIABLES, _NONEMPTY)
 def test_non_pi_identities_never_warn(variable: str, identity: str):
+    """Outside Pi a set identity never warns."""
     assert not pi_session_environment_missing({variable: identity})
 
 
 @given(_IDENTITY_VARIABLES, _WHITESPACE)
 def test_non_pi_whitespace_identities_never_warn(variable: str, identity: str):
+    """Outside Pi even blank identities never warn, since only Pi needs one."""
     assert not pi_session_environment_missing({variable: identity})
 
 
 def test_non_pi_without_identity_never_warns():
+    """Outside Pi a missing identity never warns."""
     assert not pi_session_environment_missing({})

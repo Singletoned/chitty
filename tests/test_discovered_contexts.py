@@ -47,12 +47,18 @@ def contexts_repo(cli: CliRepo) -> DiscoveredContextsRepo:
 
 
 def test_main_tip_directory(contexts_repo: DiscoveredContextsRepo):
+    """A context folder committed on `main` is found even when missing from the checkout, so its
+    tickets stay reachable.
+    """
     contexts_repo.commit_file("chitty/other/TASK-3--x.md")
     shutil.rmtree(contexts_repo.root / "chitty/other")
     assert contexts_repo.names() == {"tasks", "other"}
 
 
 def test_ticket_branch_own_file(contexts_repo: DiscoveredContextsRepo):
+    """A ticket branch's own ticket in a new folder makes that context known on `main`, so the
+    ticket can be found before it lands.
+    """
     contexts_repo.git("switch", "--quiet", "-c", "task-5")
     contexts_repo.commit_file("chitty/fifth/TASK-5--x.md")
     contexts_repo.git("switch", "--quiet", "main")
@@ -60,6 +66,9 @@ def test_ticket_branch_own_file(contexts_repo: DiscoveredContextsRepo):
 
 
 def test_ticket_branch_other_file(contexts_repo: DiscoveredContextsRepo):
+    """A ticket branch adding some other ticket's file does not create a context, so stray files
+    cannot invent contexts.
+    """
     contexts_repo.git("switch", "--quiet", "-c", "task-6")
     contexts_repo.commit_file("chitty/sixth/TASK-9--y.md")
     contexts_repo.git("switch", "--quiet", "main")
@@ -67,6 +76,9 @@ def test_ticket_branch_other_file(contexts_repo: DiscoveredContextsRepo):
 
 
 def test_unrelated_branch(contexts_repo: DiscoveredContextsRepo):
+    """Folders on branches that are not ticket branches are ignored, so feature work cannot invent
+    contexts.
+    """
     contexts_repo.git("switch", "--quiet", "-c", "feature")
     contexts_repo.commit_file("chitty/feat/TASK-7--z.md")
     contexts_repo.git("switch", "--quiet", "main")
@@ -74,6 +86,9 @@ def test_unrelated_branch(contexts_repo: DiscoveredContextsRepo):
 
 
 def test_does_not_read_history_or_parse_tickets(contexts_repo: DiscoveredContextsRepo):
+    """Discovery looks only at folder names on branch tips, never history or ticket contents, so it
+    stays fast and survives malformed tickets.
+    """
     contexts_repo.commit_file("chitty/tasks/TASK-1--x.md")
     contexts_repo.git("switch", "--quiet", "-c", "task-1")
     contexts_repo.commit_file("chitty/tasks/TASK-1--x.md", "branch edit")

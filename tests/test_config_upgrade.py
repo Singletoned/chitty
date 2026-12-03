@@ -10,6 +10,9 @@ from tests.conftest import RepoDirs
 
 @given(valid_configs())
 def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
+    """`upgrade_config` adds the default context's prefix at top level, keeps the context tables,
+    and is idempotent, so upgrades never change ticket IDs.
+    """
     text, pyproject = case
     path = repo.root / ("pyproject.toml" if pyproject else "chitty.toml")
     (repo.root / ("chitty.toml" if pyproject else "pyproject.toml")).unlink(missing_ok=True)
@@ -58,6 +61,9 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
 )
 @given(valid_configs())
 def test_upgrade_keeps_old_config(repo: RepoDirs, case):
+    """`upgrade_config` keeps every existing setting and stamps the current `chitty_version`, so
+    upgrading never loses a user's config.
+    """
     text, pyproject = case
     for name in ("chitty.toml", "pyproject.toml"):
         (repo.root / name).unlink(missing_ok=True)

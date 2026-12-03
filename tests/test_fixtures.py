@@ -34,6 +34,9 @@ KEYS = st.one_of(
 
 @given(environ=st.dictionaries(KEYS, st.text(max_size=30)))
 def test_isolated_environ(environ: dict[str, str], tmp_path: Path):
+    """`isolated_environ` drops agent and Chitty variables and points home, config, data and git at
+    temp paths, so tests never touch the real user setup.
+    """
     original = environ.copy()
     result = isolated_environ(environ, tmp_path)
     assert environ == original
@@ -50,6 +53,9 @@ def test_isolated_environ(environ: dict[str, str], tmp_path: Path):
 
 
 def test_cli_fixture(cli: CliRepo):
+    """The `cli` fixture runs in the temp repo with a temp data home, so CLI tests never touch the
+    real inbox.
+    """
     assert Path.cwd() == cli.root
     assert Path(os.environ["XDG_DATA_HOME"]).is_relative_to(cli.tmp)
     ticket_id = cli.json("add", "Fixture ticket", "-d", "Description.")["id"]

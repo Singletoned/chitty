@@ -55,6 +55,9 @@ def reader(cli: CliRepo) -> ColdReadCommandRepo:
 def test_runs_reader_with_prompt_and_checkout_executable_without_writes(
     reader: ColdReadCommandRepo,
 ):
+    """`chitty cold-read` passes the reader the cold-read guide plus the doubts and this checkout's
+    `chitty`, and writes no ticket files, so the reader sees the right prompt and version.
+    """
     reader.configure(reader.command() + " {id} {prompt}")
     expected = reader.invoke("guide", "cold-read", "TASK-1")
     assert expected.returncode == 0, expected.stderr
@@ -69,6 +72,9 @@ def test_runs_reader_with_prompt_and_checkout_executable_without_writes(
 
 
 def test_unconfigured_error_names_both_routes(reader: ColdReadCommandRepo):
+    """Without `cold_read_command`, `chitty cold-read` explains how to configure it and how to cold-
+    read by hand, so the planner is never stuck.
+    """
     result = reader.invoke("cold-read", "TASK-1")
     assert result.returncode == 1, result.stderr
     assert "chitty.toml" in result.stderr
@@ -80,6 +86,9 @@ def test_unconfigured_error_names_both_routes(reader: ColdReadCommandRepo):
 
 
 def test_invalid_commands(reader: ColdReadCommandRepo, subtests: pytest.Subtests):
+    """A missing, `{prompt}`-less or unparsable `cold_read_command` fails with a plain error naming
+    the setting, not a traceback.
+    """
     original = (reader.root / "chitty.toml").read_text()
     for command in (None, reader.command(), "'unbalanced {prompt}"):
         with subtests.test(command=command):
@@ -94,6 +103,9 @@ def test_invalid_commands(reader: ColdReadCommandRepo, subtests: pytest.Subtests
 
 
 def test_status_refusal_and_exit_code(reader: ColdReadCommandRepo):
+    """`chitty cold-read` refuses a ticket not in `cold-read` and returns the reader's exit code, so
+    failures reach the caller.
+    """
     reader.configure(reader.command() + " {prompt}")
     reader.run("edit", "TASK-1", "-s", "planning")
     reader.run("edit", "TASK-1", "-s", "todo")

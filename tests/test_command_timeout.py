@@ -24,6 +24,9 @@ def timeout_repo(cli: CliRepo) -> Iterator[NextRepo]:
 
 
 def test_logged_timeout_and_disabled_timeout(timeout_repo: NextRepo):
+    """`run_logged` kills the whole process tree on timeout and logs it, and a timeout of 0 disables
+    the limit, so a hung command never stalls the runner.
+    """
     timeout_repo.git("init", "--quiet")
     script = timeout_repo.tmp / "slow.py"
     pids = timeout_repo.tmp / "pids"
@@ -63,10 +66,16 @@ def slow_project(timeout_repo: NextRepo, phase):
 
 
 def test_todo_setup_timeout(timeout_repo: NextRepo):
+    """A setup that times out before a `todo` ticket starts marks it as a runner error, so no agent
+    starts on a broken setup.
+    """
     assert_todo_timeout(timeout_repo, "setup")
 
 
 def test_todo_check_timeout(timeout_repo: NextRepo):
+    """A check that times out before a `todo` ticket starts marks it as a runner error, so no agent
+    starts on an unchecked branch.
+    """
     assert_todo_timeout(timeout_repo, "check")
 
 
@@ -87,6 +96,9 @@ def assert_todo_timeout(timeout_repo: NextRepo, phase):
 
 
 def test_doing_check_timeout_continues(timeout_repo: NextRepo):
+    """A check timeout on a `doing` ticket is noted and the agent still runs, so it can fix the slow
+    check itself.
+    """
     slow_project(timeout_repo, "check")
     timeout_repo.commit_ticket("Doing", "doing")
     timeout_repo.git("branch", "task-1")

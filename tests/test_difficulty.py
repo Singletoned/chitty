@@ -12,6 +12,9 @@ from tests.ticket_strategies import ticket_texts
 
 
 def test_add_edit_and_unset(cli: CliRepo):
+    """`difficulty` can be set on add, changed with a history line, and cleared, and shows in text
+    and JSON output.
+    """
     cli.run("add", "T", "-d", "x", "-p", "low", "--difficulty", "high")
     path = next((cli.root / "chitty" / "tasks").glob("TASK-1--*.md"))
     assert "priority: low\ndifficulty: high\n" in path.read_text()
@@ -26,6 +29,7 @@ def test_add_edit_and_unset(cli: CliRepo):
 
 
 def test_invalid_options_do_not_write(cli: CliRepo):
+    """An unknown `--difficulty` value is refused on add and edit before any file is written."""
     result = cli.run("add", "T", "-d", "x", "--difficulty", "hard", exit_code=2)
     assert "'hard' is not one of" in result.output
     assert not list((cli.root / "chitty" / "tasks").glob("TASK-*.md"))
@@ -38,6 +42,7 @@ def test_invalid_options_do_not_write(cli: CliRepo):
 
 
 def test_check_rejects_invalid_frontmatter(cli: CliRepo):
+    """`chitty check` reports a hand-written bad `difficulty`, listing the allowed values."""
     cli.run("add", "T", "-d", "x")
     path = next((cli.root / "chitty" / "tasks").glob("TASK-1--*.md"))
     path.write_text(path.read_text().replace("status: todo\n", "status: todo\ndifficulty: hard\n"))
@@ -48,6 +53,7 @@ def test_check_rejects_invalid_frontmatter(cli: CliRepo):
 @settings(max_examples=examples(50))
 @given(ticket_texts([TaskId("TASK", 1)]), st.sampled_from(("low", "medium", "high", "")))
 def test_apply_preserves_other_fields_and_sections(text, difficulty):
+    """Editing `difficulty` changes only that field, so it never disturbs the rest of a ticket."""
     original = parse(text)
     changed = Edit(difficulty=difficulty).apply(original, datetime.now(UTC), "tester")
     before = original.as_dict()

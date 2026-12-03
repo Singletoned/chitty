@@ -19,6 +19,7 @@ PYPROJECT_CONFIG = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
 
 
 def test_loads(repo: RepoDirs):
+    """`chitty.toml` loads with its contexts and documented defaults, so a minimal config works."""
     config = load_repo_config(repo.root)
     assert config.default_context == "tasks"
     assert config.contexts["human"].prefix == "HUMAN"
@@ -30,6 +31,9 @@ def test_loads(repo: RepoDirs):
 
 
 def test_job_order_validates_statuses_and_duplicates(repo: RepoDirs, subtests):
+    """`job_order` rejects an empty list, unknown statuses and repeats, so a typo cannot silently
+    stop the runner picking work.
+    """
     config_path = repo.root / "chitty.toml"
     config_path.write_text(
         CONFIG.replace("autocommit = false", 'job_order = ["todo", "review"]\nautocommit = false')
@@ -49,6 +53,9 @@ def test_job_order_validates_statuses_and_duplicates(repo: RepoDirs, subtests):
 
 
 def test_protected_paths_validation(repo: RepoDirs, subtests):
+    """`protected_paths` rejects blank, absolute, trailing-slash and non-normal entries, since they
+    could never match the exact git paths compared.
+    """
     config_path = repo.root / "chitty.toml"
     config_path.write_text(
         CONFIG.replace("autocommit = false", 'protected_paths = ["a..b"]\nautocommit = false')
@@ -79,6 +86,9 @@ def test_protected_paths_validation(repo: RepoDirs, subtests):
 @settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
 @given(st.integers(min_value=-(2**63), max_value=2**63 - 1))
 def test_command_timeout_signed_integer(repo: RepoDirs, value):
+    """`command_timeout` accepts any non-negative integer and rejects negatives, so a bad limit
+    fails at load time.
+    """
     config_path = repo.root / "chitty.toml"
     config_path.write_text(
         CONFIG.replace("autocommit = false", f"command_timeout = {value}\nautocommit = false")
@@ -91,6 +101,9 @@ def test_command_timeout_signed_integer(repo: RepoDirs, value):
 
 
 def test_command_timeout_default_and_invalid_types(repo: RepoDirs, subtests):
+    """`command_timeout` defaults to an hour and rejects booleans, floats and strings, so a mistyped
+    value is never misread.
+    """
     config_path = repo.root / "chitty.toml"
     assert load_repo_config(repo.root).command_timeout == 3600
     for value in ("true", "1.0", '"1"'):
@@ -105,6 +118,9 @@ def test_command_timeout_default_and_invalid_types(repo: RepoDirs, subtests):
 
 
 def test_agent_timeout_can_be_disabled_and_uses_patchable_default(repo: RepoDirs):
+    """`agent_timeout = 0` disables the limit, and the default is read at load time so tests can
+    shorten it.
+    """
     config_path = repo.root / "chitty.toml"
     config_path.write_text(
         CONFIG.replace("autocommit = false", "agent_timeout = 0\nautocommit = false")
@@ -116,6 +132,7 @@ def test_agent_timeout_can_be_disabled_and_uses_patchable_default(repo: RepoDirs
 
 
 def test_agent_timeout_requires_nonnegative_toml_integer(repo: RepoDirs, subtests):
+    """`agent_timeout` rejects negatives and quoted numbers, so a bad limit fails loudly."""
     config_path = repo.root / "chitty.toml"
     for value in ("-5", '"10"'):
         with subtests.test(value=value):
@@ -127,6 +144,7 @@ def test_agent_timeout_requires_nonnegative_toml_integer(repo: RepoDirs, subtest
 
 
 def test_context_review_override_loads(repo: RepoDirs):
+    """A context's own `review = false` loads, so one context can skip review."""
     config_path = repo.root / "chitty.toml"
     config_path.write_text(
         config_path.read_text().replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = false')
@@ -138,6 +156,7 @@ def test_context_review_override_loads(repo: RepoDirs):
 
 
 def test_loads_pyproject_tool_table(repo: RepoDirs):
+    """Config loads from `[tool.chitty]` in `pyproject.toml`, so Python repos need no other file."""
     (repo.root / "chitty.toml").unlink()
     (repo.root / "pyproject.toml").write_text(f"[tool.chitty]\n{PYPROJECT_CONFIG}")
 
@@ -149,6 +168,9 @@ def test_loads_pyproject_tool_table(repo: RepoDirs):
 
 
 def test_main_branch_defaults_and_loads_from_both_sources(repo: RepoDirs, subtests):
+    """`main_branch` defaults to `main` and can be set in either config file, for repos whose main
+    branch is `master`.
+    """
     for config_name, config_text in (
         ("chitty.toml", CONFIG),
         ("pyproject.toml", f"[tool.chitty]\n{PYPROJECT_CONFIG}"),
@@ -168,6 +190,9 @@ def test_main_branch_defaults_and_loads_from_both_sources(repo: RepoDirs, subtes
 
 
 def test_rejects_both_config_sources(repo: RepoDirs):
+    """Config in both `chitty.toml` and `pyproject.toml` is refused, so it is never unclear which
+    one applies.
+    """
     (repo.root / "pyproject.toml").write_text(f"[tool.chitty]\n{PYPROJECT_CONFIG}")
 
     with pytest.raises(ChittyError, match="both chitty.toml and pyproject.toml"):
@@ -175,6 +200,9 @@ def test_rejects_both_config_sources(repo: RepoDirs):
 
 
 def test_project_name_is_validated(repo: RepoDirs):
+    """A `project` name that is not lower-case is refused, since it names the project in commands
+    and paths.
+    """
     text = CONFIG.replace(
         'default_context = "tasks"', 'default_context = "tasks"\nproject = "Bad Name"'
     )
@@ -184,6 +212,9 @@ def test_project_name_is_validated(repo: RepoDirs):
 
 
 def test_unknown_keys_warn_and_load_from_both_sources(repo: RepoDirs, subtests):
+    """Unknown keys warn once, naming each key, whatever the config version, so typos are seen but
+    newer configs still load.
+    """
     for config_name, config_text in (
         ("chitty.toml", CONFIG),
         ("pyproject.toml", f"[tool.chitty]\n{PYPROJECT_CONFIG}"),
@@ -212,6 +243,9 @@ def test_unknown_keys_warn_and_load_from_both_sources(repo: RepoDirs, subtests):
 
 
 def test_agent_command_names_are_not_unknown(repo: RepoDirs):
+    """Names under `[agent_commands]` are user-chosen, so they never trigger the unknown-key
+    warning.
+    """
     config_path = repo.root / "chitty.toml"
     config_path.write_text(config_path.read_text() + '\n[agent_commands]\ncolour = "x"\n')
     stderr = io.StringIO()
@@ -222,6 +256,7 @@ def test_agent_command_names_are_not_unknown(repo: RepoDirs):
 
 
 def test_non_table_contexts_is_still_rejected(repo: RepoDirs):
+    """A `contexts` value that is not a table is refused, not silently ignored."""
     config_path = repo.root / "chitty.toml"
     text = config_path.read_text().split("[contexts.tasks]")[0]
     config_path.write_text(text + 'contexts = "not a table"\n')
@@ -239,6 +274,9 @@ def test_non_table_contexts_is_still_rejected(repo: RepoDirs):
 def test_context_prefixes_are_valid_and_unique(
     repo: RepoDirs, first, first_old, second, second_old
 ):
+    """Every prefix and old prefix must be valid and unique across contexts, so each ticket ID maps
+    to one context.
+    """
     text = CONFIG.replace('prefix = "TASK"', f'prefix = "{first}"\nold_prefixes = {first_old!r}')
     text = text.replace('prefix = "HUMAN"', f'prefix = "{second}"\nold_prefixes = {second_old!r}')
     (repo.root / "chitty.toml").write_text(text)
@@ -267,6 +305,9 @@ def test_context_prefixes_are_valid_and_unique(
     ),
 )
 def test_top_level_prefix_resolution(repo: RepoDirs, prefix, old, default, tables):
+    """A top-level `prefix` sets the default context's prefix and is validated with the context
+    tables, so the short config form behaves like the long one.
+    """
     lines = ["format = 1", "autocommit = false"]
     if prefix is not None:
         lines.append(f"prefix = {prefix!r}")
@@ -310,6 +351,9 @@ def test_top_level_prefix_resolution(repo: RepoDirs, prefix, old, default, table
 
 
 def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subtests):
+    """Bad top-level prefix settings are refused, and a top-level `prefix` overrides the default
+    context's own prefix values.
+    """
     path = repo.root / "chitty.toml"
     for text, message in (
         ("old_prefixes = []", "old_prefixes"),
@@ -331,6 +375,7 @@ def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subt
 
 
 def test_context_old_prefixes(repo: RepoDirs):
+    """`old_prefixes` reach the store's contexts, so IDs with a renamed prefix still resolve."""
     path = repo.root / "chitty.toml"
     path.write_text(CONFIG.replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]'))
     store = Repo.open(repo.root)
@@ -339,6 +384,9 @@ def test_context_old_prefixes(repo: RepoDirs):
 
 
 def test_rejections(repo: RepoDirs, subtests):
+    """Bad config values each fail with a message naming the problem, so mistakes are caught at load
+    time.
+    """
     cases = {
         "default_context 'nope'": CONFIG.replace('"tasks"', '"nope"', 1),
         "used by more than one": CONFIG.replace('"HUMAN"', '"TASK"'),
@@ -361,12 +409,14 @@ def test_rejections(repo: RepoDirs, subtests):
 
 
 def test_walks_up(repo: RepoDirs):
+    """`find_root` finds `chitty.toml` from a nested folder, so commands work from any folder."""
     nested = repo.root / "a" / "b"
     nested.mkdir(parents=True)
     assert find_root(nested) == repo.root
 
 
 def test_walks_up_to_pyproject_tool_table(repo: RepoDirs):
+    """`find_root` also stops at a `pyproject.toml` with `[tool.chitty]`."""
     (repo.root / "chitty.toml").unlink()
     (repo.root / "pyproject.toml").write_text(f"[tool.chitty]\n{PYPROJECT_CONFIG}")
     nested = repo.root / "a" / "b"
@@ -376,6 +426,9 @@ def test_walks_up_to_pyproject_tool_table(repo: RepoDirs):
 
 
 def test_ignores_pyproject_without_chitty_config(repo: RepoDirs):
+    """A `pyproject.toml` without `[tool.chitty]` is not a Chitty root, and the error points to
+    `chitty init`.
+    """
     (repo.root / "chitty.toml").unlink()
     (repo.root / "pyproject.toml").write_text("[project]\nname = 'other'\n")
 
@@ -384,6 +437,9 @@ def test_ignores_pyproject_without_chitty_config(repo: RepoDirs):
 
 
 def test_env_override(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """`CHITTY_ROOT` picks the root directly and must hold a Chitty config, so scripts can target a
+    repo from anywhere.
+    """
     monkeypatch.setenv("CHITTY_ROOT", str(repo.root))
     assert find_root(repo.tmp) == repo.root
     monkeypatch.setenv("CHITTY_ROOT", str(repo.tmp))
@@ -392,15 +448,20 @@ def test_env_override(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_missing(repo: RepoDirs):
+    """With no config anywhere up the tree, the error points to `chitty init`."""
     with pytest.raises(ChittyError, match="chitty init"):
         find_root(repo.tmp)
 
 
 def test_absent_file_is_empty(repo: RepoDirs):
+    """A missing user `contexts.toml` means no user contexts, not an error."""
     assert load_user_contexts().contexts == {}
 
 
 def test_user_contexts_loads(repo: RepoDirs):
+    """User contexts load from `contexts.toml` in the config home, so personal repos are reachable
+    from anywhere.
+    """
     path = repo.config_home / "chitty" / "contexts.toml"
     path.parent.mkdir(parents=True)
     path.write_text('[contexts.notes]\nrepo = "~/notes"\n')

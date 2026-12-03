@@ -14,6 +14,9 @@ def _flat(text: str) -> str:
 
 
 def test_no_guide_names_a_ticket(subtests: pytest.Subtests):
+    """No guide names a local ticket ID, since guides reach other repos where those IDs mean
+    nothing.
+    """
     texts = {role: guide(role, directory=Path.cwd(), workflow="runner") for role in ROLE_NAMES}
     for path in files("chitty").iterdir():
         if path.name.startswith("guide") and path.name.endswith(".md"):

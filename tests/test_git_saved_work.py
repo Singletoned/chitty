@@ -30,6 +30,9 @@ def root(tmp_path: Path) -> Path:
 
 
 def test_invalid_refs(root: Path, subtests: pytest.Subtests):
+    """`save_work` refuses refs outside `refs/chitty/stash/` and touches nothing, so it never
+    overwrites the user's stash or branches.
+    """
     (root / "a.txt").write_text("edited")
     refs = run_git(root, "for-each-ref")
     stash = run_git(root, "stash", "list")
@@ -50,12 +53,18 @@ def test_invalid_refs(root: Path, subtests: pytest.Subtests):
 
 
 def test_clean_ignored(root: Path):
+    """With only ignored files changed, `save_work` saves nothing and makes no ref, so there is
+    nothing to restore later.
+    """
     (root / "ign.log").write_text("ignored")
     assert not save_work(root, "refs/chitty/stash/TASK-1", "message")
     assert "refs/chitty/stash/" not in run_git(root, "for-each-ref")
 
 
 def test_changes(root: Path):
+    """`save_work` saves staged, unstaged and untracked changes to its own ref and cleans the tree,
+    leaving ignored files and the user's stash alone.
+    """
     for name in ("a.txt", "s.txt", "u.txt", "ign.log"):
         (root / name).write_text(name)
     run_git(root, "add", "s.txt")
@@ -69,6 +78,9 @@ def test_changes(root: Path):
 
 
 def test_hidden_untracked(root: Path):
+    """Untracked files are saved even when git config hides them from `status`, so no new file is
+    lost during a rebase.
+    """
     run_git(root, "config", "status.showUntrackedFiles", "no")
     (root / "n.txt").write_text("new")
     assert save_work(root, "refs/chitty/stash/TASK-1", "message")
@@ -76,6 +88,9 @@ def test_hidden_untracked(root: Path):
 
 
 def test_existing_ref(root: Path):
+    """`save_work` refuses to overwrite an existing saved-work ref, so earlier saved work is never
+    lost.
+    """
     ref = "refs/chitty/stash/TASK-1"
     run_git(root, "update-ref", ref, "HEAD")
     commit = run_git(root, "rev-parse", ref)
@@ -87,6 +102,9 @@ def test_existing_ref(root: Path):
 
 
 def test_restore_round_trip(root: Path):
+    """`restore_work` brings back saved edits and new files and deletes the ref, so work set aside
+    for a rebase returns.
+    """
     ref = "refs/chitty/stash/TASK-1"
     (root / "a.txt").write_bytes(b"edited")
     (root / "u.txt").write_bytes(b"new")
@@ -98,6 +116,9 @@ def test_restore_round_trip(root: Path):
 
 
 def test_restore_conflict(root: Path):
+    """A restore that conflicts leaves the tree clean and keeps the ref, so the saved work can still
+    be applied by hand.
+    """
     ref = "refs/chitty/stash/TASK-1"
     (root / "a.txt").write_text("saved\n")
     save_work(root, ref, "message")
@@ -111,6 +132,9 @@ def test_restore_conflict(root: Path):
 
 
 def test_restore_add_collision(root: Path):
+    """A restore whose new file now exists on the branch leaves the branch's file and keeps the ref,
+    so neither copy is lost.
+    """
     ref = "refs/chitty/stash/TASK-1"
     (root / "n.txt").write_text("saved")
     save_work(root, ref, "message")
@@ -125,11 +149,15 @@ def test_restore_add_collision(root: Path):
 
 
 def test_restore_missing(root: Path):
+    """`restore_work` raises naming a missing ref, rather than silently doing nothing."""
     with pytest.raises(ChittyError, match="refs/chitty/stash/TASK-1 does not exist"):
         restore_work(root, "refs/chitty/stash/TASK-1")
 
 
 def test_restore_dirty(root: Path):
+    """`restore_work` refuses a dirty tree and keeps the ref, so it never mixes saved work into new
+    changes.
+    """
     ref = "refs/chitty/stash/TASK-1"
     (root / "a.txt").write_text("saved")
     save_work(root, ref, "message")
@@ -144,6 +172,9 @@ def test_restore_dirty(root: Path):
 
 
 def test_restore_invalid_ref(root: Path):
+    """`restore_work` refuses refs outside `refs/chitty/stash/`, so it never pops the user's own
+    stash.
+    """
     with pytest.raises(ChittyError, match="saved work must use a ref under refs/chitty/stash/"):
         restore_work(root, "refs/stash")
 
@@ -180,6 +211,9 @@ def scenario(draw):
 @settings(max_examples=examples(25), deadline=None)
 @given(scenario())
 def test_save_then_restore_round_trips(case):
+    """Any mix of staged, unstaged, deleted, untracked and ignored files survives save and restore,
+    even after the branch moves on, leaving the user's stash alone.
+    """
     changes, untracked, ignored, contents, advance = case
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)

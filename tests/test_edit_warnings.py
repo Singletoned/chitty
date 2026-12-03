@@ -8,6 +8,9 @@ from tests.test_mcp import call
 
 # Fixed examples exercise the status transitions and both front ends.
 def test_warnings_on_checked_moves(cli: CliRepo):
+    """Moving a ticket with too many criteria to `cold-read` or `todo` warns in the CLI and MCP (but
+    not in JSON or on add), so oversized tickets get split.
+    """
     criteria = functools.reduce(operator.iadd, (["--ac", f"Criterion {i}"] for i in range(6)), [])
     task = cli.json("add", "Ticket", "-s", "planning", "-d", "Description", *criteria)
     task_id = task["id"]
@@ -26,6 +29,9 @@ def test_warnings_on_checked_moves(cli: CliRepo):
 
 
 def test_missing_dependency_refuses_move_without_changing_file(cli: CliRepo):
+    """A move out of `planning` with an unknown dependency is refused and the file is left alone, so
+    broken links never reach `todo`.
+    """
     task = cli.json("add", "Ticket", "-s", "planning", "-d", "Description")
     from pathlib import Path
 

@@ -23,6 +23,9 @@ def run_guide(*args: str) -> str:
 def test_property_signals_are_shared_and_guides_are_language_agnostic(
     subtests: pytest.Subtests,
 ):
+    """Property signals live in one shared file included by the plan and cold-read guides, and no
+    role guide names a language or test tool, since guides serve every repo.
+    """
     role_files = list(ROLES.glob("*.md"))
     contents = {path.name: path.read_text() for path in role_files}
     sources = [name for name, text in contents.items() if "These signal a property" in text]
