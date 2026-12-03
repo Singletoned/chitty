@@ -1552,6 +1552,34 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
     return destination
 
 
+def land_branch(repo: Repo) -> str:
+    """Land a code-changing task branch through the runner, otherwise land tickets only."""
+    root = repo.root
+    branch = git.current_branch(root)
+    if branch is None or not branch.startswith("task-"):
+        return land(repo)
+    task_id = TaskId.parse(branch)
+    paths = git.changed_paths(root, repo.config.main_branch, "HEAD")
+    if all(is_ticket_path(path) for path in paths):
+        return land(repo)
+    main_repo = Repo.open(git.main_checkout(root))
+    status = main_repo.find(task_id).task.frontmatter.status
+    if status != "done":
+        raise ChittyError(f"cannot land {task_id}: ticket is {status}")
+    setup = main_repo.config.setup
+    check = main_repo.config.check
+    if not setup:
+        raise ChittyError("cannot land: setup is not configured")
+    if not check:
+        raise ChittyError("cannot land: check is not configured")
+    if not _land(
+        main_repo, root, NextAction("review", task_id), setup,
+        landing_command(check, main_repo.config.landing_check),
+    ):
+        raise ChittyError(f"cannot land {task_id}")
+    return str(task_id)
+
+
 def _land(main_repo: Repo, worktree: Path, action: NextAction, setup: str, check: str) -> bool:
     """Serialize landing operations that mutate the shared main branch."""
     with locks.landing_lock(main_repo.root):
