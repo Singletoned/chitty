@@ -1,8 +1,9 @@
 ---
 title: Show possible duplicate tickets for each suggestion in `chitty inbox`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-635
+owner: plan-loop
 created: 2026-11-23
 ---
 
@@ -18,3 +19,5 @@ For each waiting suggestion, `chitty inbox` (and `--json`) lists existing ticket
 - 2026-12-02T23:19:19Z plan-loop to-plan → planning
 - 2026-12-02T23:19:43Z plan-loop: changed owner
 - 2026-12-02T23:19:43Z plan-loop planning → to-plan
+- 2026-12-03T07:40:29Z plan-loop: changed owner
+- 2026-12-03T07:40:29Z plan-loop to-plan → planning
