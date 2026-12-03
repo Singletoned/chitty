@@ -44,65 +44,65 @@ def land(repo: Repo) -> str:
     if tip is None:
         raise ChittyError("branch has no HEAD commit")
     main = repo.config.main_branch
-    base = git.ref_commit(root, main)
-    if base is None:
-        raise ChittyError(f"branch `{main}` does not exist")
-    paths = git.changed_paths(root, base, "HEAD")
-    if not paths:
-        raise ChittyError("branch has no ticket changes")
-    if task_id is None:
-        for path in paths:
-            _ticket_id(path)
-    landed = False
-    try:
-        conflicts = git.rebase_onto(root, base)
-        if conflicts:
-            git.abort_rebase(root)
-            raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
-        result = repo.renumber_provisional()
-        if result.skipped:
-            raise ChittyError(f"provisional tickets not renumbered: {', '.join(result.skipped)}")
-        subprocess.run(["git", "reset", "--soft", base], cwd=root, check=True, capture_output=True)
-        add_paths = ["chitty"] if task_id is None else ["."]
-        subprocess.run(["git", "add", "-A", "--", *add_paths], cwd=root, check=True, capture_output=True)
-        diff = subprocess.run(
-            ["git", "diff", "--cached", "--no-renames", "--name-only", "-z"],
-            cwd=root, check=True, capture_output=True,
-        ).stdout
-        changed = [PurePosixPath(path.decode()) for path in diff.split(b"\0") if path]
-        if not changed:
-            raise ChittyError("branch has no ticket changes after rebasing")
-        if task_id is not None:
-            other: list[str] = []
-            for path in changed:
-                try:
-                    matches = _ticket_id(path) == str(task_id)
-                except ChittyError:
-                    matches = False
-                if not matches:
-                    other.append(str(path))
-            if other:
-                raise ChittyError(f"changes outside {task_id}: {', '.join(other)}")
-            current = [root / path for path in changed if (root / path).is_file()]
-            if not current:
-                raise ChittyError(f"no current ticket file for {task_id}")
-            if blocking := errors(check(repo, repo.discovered_contexts(), current)):
-                raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
-        ticket_ids = sorted({_ticket_id(path) for path in changed})
-        subprocess.run(
-            ["git", "commit", "--quiet", "-m", f"chitty: plan {', '.join(ticket_ids)}"],
-            cwd=root, check=True, capture_output=True,
-        )
-        main_root = git.main_checkout(root)
-        with locks.main_checkout_lock(main_root):
+    main_root = git.main_checkout(root)
+    with locks.main_checkout_lock(main_root):
+        base = git.ref_commit(root, main)
+        if base is None:
+            raise ChittyError(f"branch `{main}` does not exist")
+        paths = git.changed_paths(root, base, "HEAD")
+        if not paths:
+            raise ChittyError("branch has no ticket changes")
+        if task_id is None:
+            for path in paths:
+                _ticket_id(path)
+        landed = False
+        try:
+            conflicts = git.rebase_onto(root, base)
+            if conflicts:
+                git.abort_rebase(root)
+                raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
+            result = repo.renumber_provisional()
+            if result.skipped:
+                raise ChittyError(f"provisional tickets not renumbered: {', '.join(result.skipped)}")
+            subprocess.run(["git", "reset", "--soft", base], cwd=root, check=True, capture_output=True)
+            add_paths = ["chitty"] if task_id is None else ["."]
+            subprocess.run(["git", "add", "-A", "--", *add_paths], cwd=root, check=True, capture_output=True)
+            diff = subprocess.run(
+                ["git", "diff", "--cached", "--no-renames", "--name-only", "-z"],
+                cwd=root, check=True, capture_output=True,
+            ).stdout
+            changed = [PurePosixPath(path.decode()) for path in diff.split(b"\0") if path]
+            if not changed:
+                raise ChittyError("branch has no ticket changes after rebasing")
+            if task_id is not None:
+                other: list[str] = []
+                for path in changed:
+                    try:
+                        matches = _ticket_id(path) == str(task_id)
+                    except ChittyError:
+                        matches = False
+                    if not matches:
+                        other.append(str(path))
+                if other:
+                    raise ChittyError(f"changes outside {task_id}: {', '.join(other)}")
+                current = [root / path for path in changed if (root / path).is_file()]
+                if not current:
+                    raise ChittyError(f"no current ticket file for {task_id}")
+                if blocking := errors(check(repo, repo.discovered_contexts(), current)):
+                    raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
+            ticket_ids = sorted({_ticket_id(path) for path in changed})
+            subprocess.run(
+                ["git", "commit", "--quiet", "-m", f"chitty: plan {', '.join(ticket_ids)}"],
+                cwd=root, check=True, capture_output=True,
+            )
             if git.current_branch(main_root) != main:
                 raise ChittyError(f"the main checkout must be on branch {main}")
             git.require_clean(main_root)
             git.fast_forward(main_root, branch)
             landed = True
-    except BaseException:
-        if not landed:
-            subprocess.run(["git", "reset", "--hard", tip], cwd=root, check=True, capture_output=True)
-            subprocess.run(["git", "clean", "-fd"], cwd=root, check=True, capture_output=True)
-        raise
+        except BaseException:
+            if not landed:
+                subprocess.run(["git", "reset", "--hard", tip], cwd=root, check=True, capture_output=True)
+                subprocess.run(["git", "clean", "-fd"], cwd=root, check=True, capture_output=True)
+            raise
     return git.ref_commit(root, "HEAD") or ""

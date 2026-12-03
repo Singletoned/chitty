@@ -1,4 +1,7 @@
 import re
+import threading
+from datetime import date
+from unittest.mock import patch
 
 import pytest
 from hypothesis import given, settings
@@ -10,6 +13,8 @@ from chitty.land import land
 from chitty.store import Repo
 from tests import examples
 from tests.conftest import LandingRepo, new_landing
+
+JOIN_TIMEOUT = 2
 
 
 def test_land_ticket_branch(
@@ -76,6 +81,35 @@ def test_task_land_guards(
                 assert case.git("rev-parse", "main") == before
                 assert case.git("rev-parse", "HEAD", cwd=case.worktree) == tip
                 assert not case.git("status", "--porcelain", cwd=case.worktree)
+
+
+def test_land_waits_for_main_checkout_lock(landing: LandingRepo):
+    landing.git("branch", "-m", "plan/example", cwd=landing.worktree)
+    ticket = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+    landing.git("add", "chitty/tasks", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "plan change", cwd=landing.worktree)
+    main_repo = Repo.open(landing.root)
+
+    def write_main():
+        main_repo.add(main_repo.context("tasks"), "Other write", "Body.", [], {}, date.today())
+
+    thread = threading.Thread(target=write_main)
+    real_rebase = git.rebase_onto
+
+    def concurrent_rebase(root, base):
+        thread.start()
+        thread.join(timeout=JOIN_TIMEOUT)
+        return real_rebase(root, base)
+
+    try:
+        with patch.object(git, "rebase_onto", wraps=concurrent_rebase):
+            land(Repo.open(landing.worktree))
+    finally:
+        thread.join(timeout=JOIN_TIMEOUT)
+    assert not thread.is_alive()
+    assert "Plan change." in (landing.root / ticket.relative_to(landing.worktree)).read_text()
+    assert list((landing.root / "chitty/tasks").glob("*--other-write.md"))
 
 
 def test_land_edit(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
