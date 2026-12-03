@@ -74,12 +74,24 @@ def config_cases(draw):
 
 
 RUNNER_LINES = {
-    "setup": '# setup = "make install" # run before the agent starts in a ticket worktree',
-    "check": '# check = "make check" # validate the ticket worktree before the agent starts',
-    "agent_command": '# agent_command = "pi -p {prompt}"',
-    "work_model": '# work_model = "provider/model" # default for work sessions',
-    "review_model": '# review_model = "provider/model" # default for review sessions',
-    "rebase_model": '# rebase_model = "provider/model" # default for rebase sessions',
+    "setup": '# setup = "make install" # project install command; needed for the runner',
+    "check": '# check = "make check" # project check command; needed for the runner',
+    "agent_command": (
+        '# agent_command = "pi -p {prompt}"'
+        " # start one agent session (e.g. claude -p {prompt});"
+        " can come from ~/.config/chitty/config.toml"
+    ),
+    "work_model": (
+        '# work_model = "provider/model" # work model; used only when agent_command names no model'
+    ),
+    "review_model": (
+        '# review_model = "provider/model"'
+        " # review model; used only when agent_command names no model"
+    ),
+    "rebase_model": (
+        '# rebase_model = "provider/model"'
+        " # rebase model; used only when agent_command names no model"
+    ),
 }
 
 
@@ -537,7 +549,9 @@ def test_init_migration_is_stable(upgrade: UpgradeRepo):
         "# rebase_model",
     ):
         assert line in text
-    assert text.rstrip().endswith("[agent_commands]")
+    assert text.rstrip().endswith(
+        "[agent_commands] # named alternatives chosen with chitty run --agent <name>"
+    )
     assert "review" not in tomllib.loads(text)
     before = config.read_bytes(), agents.read_bytes()
     upgrade.invoke("init")

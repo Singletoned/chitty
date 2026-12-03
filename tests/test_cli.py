@@ -289,10 +289,17 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     assert 'prefix = "TASK"' in config
     assert '# autoformat = "taidy format" # run on every written task file' in config
     assert (
-        '# setup = "make install" # run in every ticket worktree before the agent starts' in config
+        '# Runner settings need workflow = "runner"; re-run chitty init after changing it.'
+        in config
     )
-    assert '# check = "make check" # validate the ticket worktree before the agent starts' in config
-    assert '# agent_command = "pi -p {prompt}"' in config
+    assert '# setup = "make install" # project install command; needed for the runner' in config
+    assert '# check = "make check" # project check command; needed for the runner' in config
+    assert (
+        '# agent_command = "pi -p {prompt}"'
+        " # start one agent session (e.g. claude -p {prompt});"
+        " can come from ~/.config/chitty/config.toml"
+    ) in config
+    assert "[agent_commands] # named alternatives chosen with chitty run --agent <name>" in config
     assert 'archive = "move" # or "delete"; retain completed files or delete them' in config
     assert "  #" not in config
     assert f'chitty_version = "{CHITTY_VERSION}"' in config

@@ -37,27 +37,49 @@ CONFIG_LAYOUT = (
     ("work_model", "review_model", "rebase_model", "triage_model"),
     ("archive", "job_order", "priorities", "list_width", "protected_paths"),
 )
-INITIAL_CONFIG = """\
-format = 1
-prefix = "TASK"
-project = {project}
-chitty_version = "{version}"
-autocommit = false
-review = true
-
-# autoformat = "taidy format" # run on every written task file
-# setup = "make install" # run in every ticket worktree before the agent starts
-# check = "make check" # validate the ticket worktree before the agent starts
-# agent_command = "pi -p {{prompt}}"
-
-# work_model = "provider/model" # default for work sessions when the command has no model
-# review_model = "provider/model" # default for review sessions when the command has no model
-# rebase_model = "provider/model" # default for rebase sessions when the command has no model
-
-archive = "move" # or "delete"; retain completed files or delete them
-
-[agent_commands]
-"""
+RUNNER_SETTING_LINES: dict[str, str] = {
+    "setup": '# setup = "make install" # project install command; needed for the runner',
+    "check": '# check = "make check" # project check command; needed for the runner',
+    "agent_command": (
+        '# agent_command = "pi -p {prompt}"'
+        " # start one agent session (e.g. claude -p {prompt});"
+        " can come from ~/.config/chitty/config.toml"
+    ),
+    "work_model": (
+        '# work_model = "provider/model" # work model; used only when agent_command names no model'
+    ),
+    "review_model": (
+        '# review_model = "provider/model"'
+        " # review model; used only when agent_command names no model"
+    ),
+    "rebase_model": (
+        '# rebase_model = "provider/model"'
+        " # rebase model; used only when agent_command names no model"
+    ),
+}
+AGENT_COMMANDS_COMMENT = "# named alternatives chosen with chitty run --agent <name>"
+INITIAL_CONFIG = (
+    "format = 1\n"
+    'prefix = "TASK"\n'
+    "project = {project}\n"
+    'chitty_version = "{version}"\n'
+    "autocommit = false\n"
+    "review = true\n"
+    "\n"
+    '# autoformat = "taidy format" # run on every written task file\n'
+    '# Runner settings need workflow = "runner"; re-run chitty init after changing it.\n'
+    f"{RUNNER_SETTING_LINES['setup']}\n"
+    f"{RUNNER_SETTING_LINES['check']}\n"
+    f"{RUNNER_SETTING_LINES['agent_command'].replace('{prompt}', '{{prompt}}')}\n"
+    "\n"
+    f"{RUNNER_SETTING_LINES['work_model']}\n"
+    f"{RUNNER_SETTING_LINES['review_model']}\n"
+    f"{RUNNER_SETTING_LINES['rebase_model']}\n"
+    "\n"
+    'archive = "move" # or "delete"; retain completed files or delete them\n'
+    "\n"
+    f"[agent_commands] {AGENT_COMMANDS_COMMENT}\n"
+)
 
 
 def agent_command_warnings(
