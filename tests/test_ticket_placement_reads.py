@@ -14,6 +14,7 @@ from tests.ticket_placements import (
     Expected,
     checkout,
     edit_uncommitted,
+    git,
     make_repo,
     place,
 )
@@ -208,13 +209,16 @@ def test_linked_worktree_placements(repo: RepoDirs, subtests: pytest.Subtests):
     """
     for kind in (3, 4, 5):
         for placement in PLACEMENTS:
-            for edit in ("none", "linked", "main"):
+            root = make_repo(repo.tmp)
+            unedited = place(root, placement, 5)
+            linked = checkout(root, kind, 5)
+            for edit in ("none", "main", "linked"):
                 if edit == "main" and placement != "a":
                     continue
                 with subtests.test(kind=kind, placement=placement, edit=edit):
-                    root = make_repo(repo.tmp)
-                    expected = place(root, placement, 5)
-                    linked = checkout(root, kind, 5)
+                    expected = unedited
+                    if edit == "linked" and placement == "a":
+                        git(root, "checkout", "--", ".")
                     if placement == "i":
                         expected = Expected(None)
                     if edit == "linked":
