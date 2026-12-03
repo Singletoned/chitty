@@ -393,6 +393,8 @@ class Repo:
         self._current_branch_cached = False
         self._current_branch_value: str | None = None
         self._repository_value: bool | None = None
+        self._linked_worktree_value: bool | None = None
+        self._main_checkout_value: Path | None = None
         self._main_tip_cached = False
         self._main_tip_value: str | None = None
         self._branch_tips_value: dict[str, str] | None = None
@@ -540,7 +542,9 @@ class Repo:
 
     def _current_branch(self) -> str | None:
         if not self._current_branch_cached:
-            self._current_branch_value = git.current_branch(self.root)
+            self._current_branch_value = (
+                git.checked_out_branch(self.root) if self._is_repository() else None
+            )
             self._current_branch_cached = True
         return self._current_branch_value
 
@@ -548,6 +552,16 @@ class Repo:
         if self._repository_value is None:
             self._repository_value = git.is_repository(self.root)
         return self._repository_value
+
+    def _is_linked_worktree(self) -> bool:
+        if self._linked_worktree_value is None:
+            self._linked_worktree_value = git.is_linked_worktree(self.root)
+        return self._linked_worktree_value
+
+    def _main_checkout(self) -> Path:
+        if self._main_checkout_value is None:
+            self._main_checkout_value = git.main_checkout(self.root)
+        return self._main_checkout_value
 
     def _main_tip(self) -> str | None:
         if not self._main_tip_cached:
@@ -562,7 +576,7 @@ class Repo:
 
     def _main_branch(self) -> str:
         if self._main_branch_value is None:
-            main = git.main_checkout(self.root) if git.is_linked_worktree(self.root) else self.root
+            main = self._main_checkout() if self._is_linked_worktree() else self.root
             if main != self.root and config_source(main) is not None:
                 self._main_branch_value = load_repo_config(main).main_branch
             else:
@@ -579,7 +593,6 @@ class Repo:
         self._task_locations.clear()
         self._current_branch_cached = False
         self._current_branch_value = None
-        self._repository_value = None
         self._main_tip_cached = False
         self._main_tip_value = None
         self._branch_tips_value = None
@@ -985,7 +998,7 @@ class Repo:
                     "autocommit requires Git, but `git` was not found on PATH; "
                     "install Git or set `autocommit = false`"
                 )
-            if not git.is_repository(self.root):
+            if not self._is_repository():
                 raise ChittyError(
                     f"autocommit requires {self.root} to be in a Git work tree; "
                     "run `git init` or set `autocommit = false`"
@@ -996,7 +1009,7 @@ class Repo:
         # Setup belongs on main: a ticket branch's own code may be older than
         # the upgraded setup and could not read it. It picks the setup up when
         # rebased onto main.
-        if git.is_linked_worktree(self.root):
+        if self._is_linked_worktree():
             return
         if not self.config.autocommit:
             raise ChittyError("repository setup is stale; run `chitty init` before writing")
@@ -1024,7 +1037,7 @@ class Repo:
     def refresh_setup(self) -> None:
         """Refresh setup before running Pi, without changing ticket branches."""
         # `run` may be invoked from a ticket worktree; setup belongs on main.
-        if git.is_linked_worktree(self.root):
+        if self._is_linked_worktree():
             return
         self._check_setup_version()
         with locks.main_checkout_lock(self.root):
@@ -1037,7 +1050,7 @@ class Repo:
             paths = init_repo(
                 self.root,
                 False,
-                "chitty: upgrade repository setup" if git.is_repository(self.root) else None,
+                "chitty: upgrade repository setup" if self._is_repository() else None,
             )
             for path in paths:
                 print(path, file=sys.stderr)
@@ -1049,7 +1062,7 @@ class Repo:
     @contextmanager
     def write_lock(self) -> Generator[None, None, None]:
         """Serialize writes in the main checkout, leaving linked worktrees independent."""
-        main_checkout = git.is_repository(self.root) and not git.is_linked_worktree(self.root)
+        main_checkout = self._is_repository() and not self._is_linked_worktree()
         lock = locks.main_checkout_lock(self.root) if main_checkout else nullcontext()
         with lock:
             yield
@@ -1058,7 +1071,7 @@ class Repo:
     def _all_or_nothing(self) -> Generator[None, None, None]:
         with self.write_lock():
             before = _task_file_bytes(self.contexts())
-            index = _git_index_path(self.root) if git.is_repository(self.root) else None
+            index = _git_index_path(self.root) if self._is_repository() else None
             index_before = index.read_bytes() if index and index.exists() else None
             try:
                 yield
@@ -1462,7 +1475,7 @@ class Repo:
         """Choose an ID appropriate to the context and current Git checkout."""
         if self.config.contexts[context.name].random_ids:
             return TaskId(context.prefix, self.next_number(context)), False
-        if git.is_repository(self.root):
+        if self._is_repository():
             main_branch = self._main_branch()
             if self._current_branch() != main_branch:
                 if not git.has_branch_ref(self.root, main_branch):
@@ -1512,7 +1525,7 @@ class Repo:
         """Select writable disk tickets and allocate fresh sequential IDs without writing."""
         self._require_renumber_main()
         main_ref = None
-        if git.is_repository(self.root):
+        if self._is_repository():
             branch = git.current_branch(self.root)
             main = self._main_branch()
             if branch != main:
@@ -1660,7 +1673,7 @@ class Repo:
                 f"no unused random number in context {context.name!r} "
                 f"after {RANDOM_ID_ATTEMPTS} attempts"
             )
-        if git.is_repository(self.root) and self._current_branch() != self._main_branch():
+        if self._is_repository() and self._current_branch() != self._main_branch():
             raise ChittyError("sequential ticket numbers can only be allocated on main")
         return ids.next_number(used)
 
@@ -1683,7 +1696,7 @@ class Repo:
             return self._commit(change, "delete" if self.config.archive == "delete" else "archive")
 
     def _require_renumber_main(self) -> None:
-        if git.is_repository(self.root):
+        if self._is_repository():
             branch = git.current_branch(self.root)
             main = self._main_branch()
             if branch != main and not git.is_ancestor(self.root, main, "HEAD"):

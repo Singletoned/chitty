@@ -652,6 +652,11 @@ def current_branch(root: Path) -> str | None:
     """Return the checked-out branch, or ``None`` outside Git or when detached."""
     if not is_repository(root):
         return None
+    return checked_out_branch(root)
+
+
+def checked_out_branch(root: Path) -> str | None:
+    """Return the checked-out branch in a repository, or ``None`` when detached."""
     branch = _git(root, "branch", "--show-current").strip()
     return branch or None
 
