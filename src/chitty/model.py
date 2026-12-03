@@ -597,9 +597,10 @@ class Task:
     ) -> "Task":
         """Edit acceptance criteria by 1-based indices into the original list.
 
-        Reject out-of-range indices, conflicting operations on the same item,
-        and repeated replacement indices. Validate replacement text before
-        validating additions: both are trimmed and must be nonempty and contain
+        Reject out-of-range indices, conflicting operations on the same item
+        (except replacement with check or uncheck), and repeated replacement
+        indices. Validate replacement text before validating additions: both are
+        trimmed and must be nonempty and contain
         no newline or carriage return after trimming, or `TaskError` is raised.
 
         Walk the original items in order: skip removals, apply replacements,
@@ -621,6 +622,8 @@ class Task:
                 if not 1 <= index <= count:
                     raise TaskError(f"{flag} {index}: there are {count} acceptance criteria")
         for a, b in combinations(named, 2):
+            if a == "--set-ac" and b in ("--check", "--uncheck"):
+                continue
             both = sorted(set(named[a]) & set(named[b]))
             if both:
                 raise TaskError(f"criterion {both[0]} is given to both {a} and {b}")
@@ -1132,6 +1135,15 @@ def _verify_section_edit(
     ] != [(item.checked, item.text) for item in original.criteria]:
         raise _section_text_error(name)
     return candidate
+
+
+def criterion_checkbox_warnings(texts: Sequence[str]) -> list[str]:
+    """Warn when a checkbox prefix will be stored as criterion text."""
+    return [
+        "warning: checkbox is kept as text; tick a criterion with --check"
+        for text in texts
+        if text.strip().startswith(("[ ]", "[x]", "[X]"))
+    ]
 
 
 def _criterion_text(text: str) -> str:

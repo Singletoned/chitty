@@ -1,3 +1,4 @@
+import string
 import textwrap
 from datetime import UTC, date, datetime
 
@@ -7,8 +8,63 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty import model
+from chitty.ids import TaskId
 from chitty.model import TaskError, new_task, parse, render_scalar
 from tests import examples
+from tests.ticket_strategies import ticket_texts
+
+
+@st.composite
+def criterion_edit_cases(draw):
+    source = draw(
+        ticket_texts([TaskId("TASK", 1)]).filter(lambda value: bool(parse(value).criteria))
+    )
+    task = parse(source)
+    index = draw(st.integers(min_value=1, max_value=len(task.criteria)))
+    text = draw(
+        st.text(alphabet=string.printable[:95], min_size=1).filter(
+            lambda value: bool(value.strip())
+        )
+    )
+    return task, index, text
+
+
+class TestCriteriaEdits:
+    @settings(max_examples=examples(100), deadline=None)
+    @given(criterion_edit_cases())
+    def test_set_and_tick_same_criterion(self, case):
+        task, index, text = case
+        for checked in (True, False):
+            result = task.with_criteria(
+                [], [], [(index, text)], [index] if checked else [], [] if checked else [index]
+            )
+            for number, (before, after) in enumerate(
+                zip(task.criteria, result.criteria, strict=True), 1
+            ):
+                assert (after.text, after.checked) == (
+                    (text.strip(), checked) if number == index else (before.text, before.checked)
+                )
+
+
+class TestCriterionCheckboxWarnings:
+    @given(
+        st.lists(
+            st.one_of(
+                st.tuples(
+                    st.text(alphabet=" \t", max_size=3),
+                    st.sampled_from(["[ ]", "[x]", "[X]"]),
+                    st.text(alphabet=string.printable[:95], max_size=20),
+                ).map(lambda parts: "".join(parts)),
+                st.text(alphabet=string.printable[:95], max_size=20),
+            )
+        )
+    )
+    def test_warns_once_per_boxed_text(self, texts):
+        warnings = model.criterion_checkbox_warnings(texts)
+        assert len(warnings) == sum(
+            text.strip().startswith(("[ ]", "[x]", "[X]")) for text in texts
+        )
+        assert all(warning.startswith("warning: ") and "--check" in warning for warning in warnings)
 
 
 class ReferenceStringLoader(yaml.SafeLoader):

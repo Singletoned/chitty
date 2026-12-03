@@ -173,7 +173,7 @@ def add(
     change = target.repo.add(
         target.context, title, description, ac or [], fields, date.today(), note or []
     )
-    return change.task.as_dict()
+    return _change_result(change)
 
 
 @_tool(

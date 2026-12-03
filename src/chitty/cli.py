@@ -551,6 +551,9 @@ def add(
         target.context, title, description, criteria, fields, date.today(), notes
     )
     _report(change, as_json, "added")
+    if not as_json:
+        for warning in change.warnings:
+            click.echo(warning)
 
 
 def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | None) -> date | None:

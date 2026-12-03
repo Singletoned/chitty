@@ -58,6 +58,7 @@ from chitty.model import (
     _StringLoader,  # pyright: ignore[reportPrivateUsage]
     TaskError,
     claim_refusal,
+    criterion_checkbox_warnings,
     new_task,
     parse,
 )
@@ -1115,7 +1116,10 @@ class Repo:
         with self._all_or_nothing():
             self._write(path, task.render())
             stored = StoredTask(task_id, context.name, path, False, task)
-            return self._commit(Change(stored, (path,), (stored,)), "add")
+            return self._commit(
+                Change(stored, (path,), (stored,), warnings=tuple(criterion_checkbox_warnings(criteria))),
+                "add",
+            )
 
     def planning_branch(self) -> str | None:
         if shutil.which("git") is None:
@@ -1254,6 +1258,9 @@ class Repo:
             raise ChittyError(f"priority {priority!r} is not configured; choose from {names}")
 
     def _edit_stored(self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()) -> Change:
+        warnings += tuple(criterion_checkbox_warnings(
+            [*edit.add_criteria, *(text for _, text in edit.set_criteria)]
+        ))
         if edit.priority:
             self._validate_priority(edit.priority)
         task_id = stored.id
