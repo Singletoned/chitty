@@ -1,6 +1,6 @@
 ---
 title: Plan loop page buttons as pure functions, not server tests
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 depends_on:
@@ -24,8 +24,24 @@ Out of scope: any change in what the script does.
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_plan_loop.py`: `test_edit_arguments` (property; vary the summary, and the owner among `None`, `""`, `untestable` and other text: each action gives its status and `--human`; `drop` has the summary as `--summary`; the `--note` of `backlog` ends with it; `backlog` clears the owner; `approve` keeps only `untestable`) and `test_answers_from_form` (property; vary questions and answers, encoded with `urlencode`: non-blank answers come back unchanged and in order, and any missing, empty or whitespace-only answer, or no questions, gives `None`). Each fails when the function it tests returns an empty list.
-- [ ] The four tests named in the description are gone, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+- [x] In `tests/test_plan_loop.py`: `test_edit_arguments` (property; vary the summary, and the owner among `None`, `""`, `untestable` and other text: each action gives its status and `--human`; `drop` has the summary as `--summary`; the `--note` of `backlog` ends with it; `backlog` clears the owner; `approve` keeps only `untestable`) and `test_answers_from_form` (property; vary questions and answers, encoded with `urlencode`: non-blank answers come back unchanged and in order, and any missing, empty or whitespace-only answer, or no questions, gives `None`). Each fails when the function it tests returns an empty list.
+- [x] The four tests named in the description are gone, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+
+## Plan
+
+Extract the existing action argument and answer parsing logic into pure helpers, replace the four server tests with property tests, verify empty-list mutations fail, then format and run checks and focused tests.
+
+## Notes
+
+### 2026-12-03T20:22:23Z golden-white-stoat
+
+Reviewed: Helpers preserve the original button behavior and the requested pure properties cover the specified cases.
+1: pass - Both property tests pass; in a temporary merge-base worktree, running each with its helper mutated to return [] failed: test_edit_arguments reported [] != ['-s', 'todo']; test_answers_from_form reported [] != None.
+2: pass - The four named server tests and helpers are removed; .venv/bin/pytest -q tests/test_plan_loop.py reports 21 passed.
+
+## Summary
+
+Extracted pure edit-argument and form-answer helpers and replaced four server tests with property tests. Focused tests and make check pass; both properties fail when their helper returns an empty list.
 
 ## History
 
@@ -39,3 +55,9 @@ Out of scope: any change in what the script does.
 - 2026-12-03T15:31:32Z plan-loop: renumbered from TASK-JDG5J8
 - 2026-12-03T19:33:22Z human: changed owner
 - 2026-12-03T19:33:22Z human to-approve → todo
+- 2026-12-03T20:14:09Z zesty-indigo-eel todo → doing
+- 2026-12-03T20:16:07Z zesty-indigo-eel: wrote the plan
+- 2026-12-03T20:17:18Z zesty-indigo-eel: changed summary
+- 2026-12-03T20:18:56Z zesty-indigo-eel doing → review
+- 2026-12-03T20:22:23Z golden-white-stoat: changed notes; ticked acceptance criteria
+- 2026-12-03T20:22:23Z golden-white-stoat review → done
