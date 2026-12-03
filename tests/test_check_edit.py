@@ -126,6 +126,7 @@ def test_replanning_refused_for_other_planner(status, actor_kind, history):
 
 
 @example("blocked", "cold-read", "human", None)
+@example("blocked", "review", "human", None)
 @given(
     st.sampled_from(tuple(s for s in MODEL_STATUSES if s not in {"doing", "review"})),
     st.one_of(st.none(), st.sampled_from(tuple(MODEL_STATUSES))),
@@ -143,7 +144,7 @@ def test_unblocking_clears_human_owner(previous_status, new_status, current_owne
         and current_owner == "human"
         and edit_owner is None
         and new_status
-        in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
+        in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing", "review"}
     )
     assert result.owner == ("" if clears else edit_owner)
 
