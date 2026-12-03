@@ -1,8 +1,9 @@
 ---
 title: Add a command that validates runner setup without starting an agent
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -29,3 +30,5 @@ Suggestion origin: tiro
 - 2026-12-02T15:48:18Z kind-ebony-gannet: changed notes
 - 2026-12-02T17:14:25Z kind-ebony-gannet: changed labels
 - 2026-12-03T19:43:55Z kind-ebony-gannet backlog → to-plan
+- 2026-12-03T20:09:00Z plan-loop: changed owner
+- 2026-12-03T20:09:00Z plan-loop to-plan → planning
