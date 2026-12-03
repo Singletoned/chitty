@@ -1,10 +1,9 @@
 ---
 title: "`chitty land` fails first time when `main` moved"
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-10154
-owner: plan-loop
 depends_on:
   - TASK-10237
 created: 2026-12-02
@@ -37,3 +36,5 @@ No property test: the bug is a race with another writer, an external process wit
 - 2026-12-02T22:48:08Z plan-loop planning → cold-read
 - 2026-12-02T22:49:31Z plan-loop: replaced notes; changed description, acceptance criteria
 - 2026-12-02T22:49:31Z plan-loop cold-read → to-approve
+- 2026-12-03T09:49:22Z human: changed owner
+- 2026-12-03T09:49:22Z human to-approve → todo
