@@ -1,8 +1,9 @@
 ---
 title: Clear the human owner when a blocked ticket returns to review
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -28,3 +29,5 @@ Reopened (the person, 2026-12-03): the drop was wrong. `UNBLOCK_CLEAR_OWNER_STAT
 - 2026-12-02T15:50:01Z kind-ebony-gannet backlog → dropped
 - 2026-12-03T19:42:29Z kind-ebony-gannet: changed labels, notes, summary
 - 2026-12-03T19:42:29Z kind-ebony-gannet dropped → to-plan
+- 2026-12-03T20:02:17Z plan-loop: changed owner
+- 2026-12-03T20:02:17Z plan-loop to-plan → planning
