@@ -1,9 +1,8 @@
 ---
 title: Add `chitty edit --question TEXT` and `--answer N TEXT`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-621
-owner: plan-loop
 depends_on:
   - TASK-629
 created: 2026-11-23
@@ -52,3 +51,5 @@ Out of scope: `--question-file`, `--answer-file` and MCP (TASK-10261); removing,
 - 2026-12-02T22:54:56Z plan-loop planning → cold-read
 - 2026-12-02T22:56:24Z plan-loop: changed description
 - 2026-12-02T22:56:24Z plan-loop cold-read → to-approve
+- 2026-12-03T10:42:43Z human: changed owner
+- 2026-12-03T10:42:43Z human to-approve → todo
