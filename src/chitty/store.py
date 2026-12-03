@@ -93,7 +93,7 @@ BACKLOG_DESCRIPTION = "This ticket needs refining."
 REVIEW_FAILURE_LIMIT = 3
 PLANNING_RETURN_LIMIT = 3
 ROLE_NAMES = ("work", "review", "repair", "plan", "cold-read", "setup", "rebase", "triage")
-TICKETS_ROLE_NAMES = frozenset({"plan", "cold-read"})
+TICKETS_ROLE_NAMES = frozenset({"plan", "cold-read", "setup"})
 # Random IDs have eight digits with no leading zero, which `ID_RE` requires.
 RANDOM_ID_MIN = 10_000_000
 RANDOM_ID_MAX = 99_999_999

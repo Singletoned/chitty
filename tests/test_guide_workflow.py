@@ -48,7 +48,7 @@ def test_direct_guide_refuses_non_runner_workflows(tickets_repo: RepoDirs, subte
             ):
                 guide(role, directory=root, workflow=workflow)
         with subtests.test(role=role, workflow="tickets"):
-            if role in {"plan", "cold-read"}:
+            if role in {"plan", "cold-read", "setup"}:
                 assert guide(role, directory=root, workflow="tickets") == guide(
                     role, directory=root, workflow="runner"
                 )
@@ -58,7 +58,7 @@ def test_direct_guide_refuses_non_runner_workflows(tickets_repo: RepoDirs, subte
 
 
 def test_each_role_guide_is_refused(tickets_repo: RepoDirs, subtests):
-    for role in set(ROLE_NAMES) - {"plan", "cold-read"}:
+    for role in set(ROLE_NAMES) - {"plan", "cold-read", "setup"}:
         for args in ((role,), (role, "TASK-1")):
             with subtests.test(args=args):
                 assert_refused(role, args)
@@ -66,14 +66,15 @@ def test_each_role_guide_is_refused(tickets_repo: RepoDirs, subtests):
 
 def test_planning_guides(tickets_repo: RepoDirs, subtests):
     root = tickets_repo.root
-    for role in ("plan", "cold-read"):
+    for role in ("plan", "cold-read", "setup"):
         with subtests.test(role=role):
             result = invoke("guide", role)
             assert result.exit_code == 0, result.output
             assert result.stdout == guide(role, directory=root, workflow="runner")
-    result = invoke("guide", "plan", "TASK-1")
-    assert result.exit_code == 1
-    assert "does not take a ticket ID" in result.stderr
+    for role in ("plan", "setup"):
+        result = invoke("guide", role, "TASK-1")
+        assert result.exit_code == 1
+        assert "does not take a ticket ID" in result.stderr
 
     store = Repo.open(root)
     with patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}):
@@ -110,9 +111,14 @@ def test_general_guide_and_help(tickets_repo: RepoDirs):
     help_result = invoke("guide", "--help")
     assert help_result.exit_code == 0
     help_text = help_result.stdout
-    for role in set(ROLE_NAMES) - {"plan", "cold-read"}:
+    for role in set(ROLE_NAMES) - {"plan", "cold-read", "setup"}:
         assert re.search(rf"\b{re.escape(role)}\b", help_text, re.IGNORECASE) is None
-    for example in ("chitty guide", "chitty guide plan", "chitty guide cold-read TASK-12"):
+    for example in (
+        "chitty guide",
+        "chitty guide plan",
+        "chitty guide cold-read TASK-12",
+        "chitty guide setup",
+    ):
         assert example in help_text
 
 
