@@ -1,8 +1,9 @@
 ---
 title: chitty init migration misses ticket branches, so list stays broken
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -40,3 +41,5 @@ Reopened (the person, 2026-12-03): the drop was wrong. `chitty list --all` fails
 - 2026-12-02T17:14:08Z kind-ebony-gannet backlog → dropped
 - 2026-12-03T19:42:34Z kind-ebony-gannet: changed labels, notes, summary
 - 2026-12-03T19:42:34Z kind-ebony-gannet dropped → to-plan
+- 2026-12-03T20:04:55Z plan-loop: changed owner
+- 2026-12-03T20:04:55Z plan-loop to-plan → planning
