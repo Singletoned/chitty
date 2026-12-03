@@ -217,124 +217,125 @@ def import_directory(
     keep_source: bool = False,
 ) -> list[str]:
     """Convert a legacy backlog after all source files validate successfully."""
-    repo.prepare_write()
-    git.require_clean(repo.root)
-    prefix = destination.prefix
-    locations = (
-        ("tasks", False, False),
-        ("drafts", True, False),
-        ("completed", False, True),
-        ("archive", False, True),
-    )
-    config_path = source / "config.yml"
-    declared_statuses = _declared_statuses(config_path)
-    converted: list[ConvertedTask] = []
-    source_paths: list[Path] = [config_path] if config_path.exists() else []
-    archived_ids: set[str] = set()
-    reports: list[str] = []
-    for name, draft, archived in locations:
-        directory = source / name
-        if not directory.exists():
-            continue
-        for path in sorted(directory.glob("*.md")):
-            item = convert(path, draft=draft, declared_statuses=declared_statuses)
-            converted.append(item)
-            source_paths.append(path)
-            if archived:
-                archived_ids.add(item.old_id)
-            reports.extend(item.reports)
-        reports.extend(
-            f"left non-task file: {path}"
-            for path in sorted(directory.iterdir())
-            if path.suffix != ".md"
+    with repo.write_lock():
+        repo.prepare_write()
+        git.require_clean(repo.root)
+        prefix = destination.prefix
+        locations = (
+            ("tasks", False, False),
+            ("drafts", True, False),
+            ("completed", False, True),
+            ("archive", False, True),
         )
-    for status, count in sorted(
-        Counter(item.declared_status for item in converted if item.declared_status).items()
-    ):
-        reports.append(f"{count} tasks: {status} -> backlog")
-    numbered = renumber(converted, prefix)
-    reports.extend(report for item in numbered for report in item.reports if report not in reports)
-    unresolved = [report for report in reports if "reference to unknown ID" in report]
-    if unresolved:
-        raise ValueError("cannot import with unresolved references: " + "; ".join(unresolved))
-    deleted_ids = {
-        item.new_id
-        for item in numbered
-        if item.old_id in archived_ids and repo.config.archive == "delete"
-    }
-    retained = [
-        item
-        for item in numbered
-        if not (item.old_id in archived_ids and repo.config.archive == "delete")
-    ]
-    retained = [_without_deleted_references(item, deleted_ids) for item in retained]
-    _validate_relationships(retained)
-    sources_to_remove = [] if keep_source else source_paths
-    removed_sources: dict[Path, tuple[bytes, str]] = {}
-    stored: list[StoredTask] = []
-    written_paths: list[Path] = []
-    agent_path: Path | None = None
-    previous_agents: str | None = None
-    try:
-        for item in retained:
-            archived = item.old_id in archived_ids
-            task = item.task.with_history_event(datetime.now(UTC), actor(), "imported task")
-            if archived:
-                task = task.with_legacy_history(date.today(), task.frontmatter.status, "archived")
-            task_id = ids.TaskId.parse(item.new_id)
-            directory = destination.archive_directory if archived else destination.directory
-            path = directory / ids.filename(task_id, ids.slugify(task.frontmatter.title))
-            directory.mkdir(parents=True, exist_ok=True)
-            written_paths.append(path)
-            path.write_text(task.render())
-            stored.append(StoredTask(task_id, destination.name, path, archived, task))
-        agent_path = agents if stored and agents and agents.exists() else None
-        if agent_path:
-            previous_agents = agent_path.read_text()
-            marker_pattern = (
-                r"(?ms)<!-- BACKLOG\.MD GUIDELINES START -->.*?"
-                r"<!-- BACKLOG\.MD GUIDELINES END -->\n?"
+        config_path = source / "config.yml"
+        declared_statuses = _declared_statuses(config_path)
+        converted: list[ConvertedTask] = []
+        source_paths: list[Path] = [config_path] if config_path.exists() else []
+        archived_ids: set[str] = set()
+        reports: list[str] = []
+        for name, draft, archived in locations:
+            directory = source / name
+            if not directory.exists():
+                continue
+            for path in sorted(directory.glob("*.md")):
+                item = convert(path, draft=draft, declared_statuses=declared_statuses)
+                converted.append(item)
+                source_paths.append(path)
+                if archived:
+                    archived_ids.add(item.old_id)
+                reports.extend(item.reports)
+            reports.extend(
+                f"left non-task file: {path}"
+                for path in sorted(directory.iterdir())
+                if path.suffix != ".md"
             )
-            updated, count = re.subn(marker_pattern, "", previous_agents)
-            if not count:
-                pattern = r"(?ms)^## Backlog\.md Workflow\n.*?(?=^## |\Z)"
-                replacement = (
-                    ""
-                    if "## Chitty" in previous_agents
-                    else managed_guide(repo.config.workflow).rstrip() + "\n"
+        for status, count in sorted(
+            Counter(item.declared_status for item in converted if item.declared_status).items()
+        ):
+            reports.append(f"{count} tasks: {status} -> backlog")
+        numbered = renumber(converted, prefix)
+        reports.extend(report for item in numbered for report in item.reports if report not in reports)
+        unresolved = [report for report in reports if "reference to unknown ID" in report]
+        if unresolved:
+            raise ValueError("cannot import with unresolved references: " + "; ".join(unresolved))
+        deleted_ids = {
+            item.new_id
+            for item in numbered
+            if item.old_id in archived_ids and repo.config.archive == "delete"
+        }
+        retained = [
+            item
+            for item in numbered
+            if not (item.old_id in archived_ids and repo.config.archive == "delete")
+        ]
+        retained = [_without_deleted_references(item, deleted_ids) for item in retained]
+        _validate_relationships(retained)
+        sources_to_remove = [] if keep_source else source_paths
+        removed_sources: dict[Path, tuple[bytes, str]] = {}
+        stored: list[StoredTask] = []
+        written_paths: list[Path] = []
+        agent_path: Path | None = None
+        previous_agents: str | None = None
+        try:
+            for item in retained:
+                archived = item.old_id in archived_ids
+                task = item.task.with_history_event(datetime.now(UTC), actor(), "imported task")
+                if archived:
+                    task = task.with_legacy_history(date.today(), task.frontmatter.status, "archived")
+                task_id = ids.TaskId.parse(item.new_id)
+                directory = destination.archive_directory if archived else destination.directory
+                path = directory / ids.filename(task_id, ids.slugify(task.frontmatter.title))
+                directory.mkdir(parents=True, exist_ok=True)
+                written_paths.append(path)
+                path.write_text(task.render())
+                stored.append(StoredTask(task_id, destination.name, path, archived, task))
+            agent_path = agents if stored and agents and agents.exists() else None
+            if agent_path:
+                previous_agents = agent_path.read_text()
+                marker_pattern = (
+                    r"(?ms)<!-- BACKLOG\.MD GUIDELINES START -->.*?"
+                    r"<!-- BACKLOG\.MD GUIDELINES END -->\n?"
                 )
-                updated, count = re.subn(pattern, replacement, previous_agents)
-            if count:
-                agent_path.write_text(updated)
-            else:
-                previous_agents = None
-        if sources_to_remove:
-            removed_sources = git.remove_sources(repo.root, sources_to_remove)
-        if stored:
-            paths = [*written_paths, *sources_to_remove]
+                updated, count = re.subn(marker_pattern, "", previous_agents)
+                if not count:
+                    pattern = r"(?ms)^## Backlog\.md Workflow\n.*?(?=^## |\Z)"
+                    replacement = (
+                        ""
+                        if "## Chitty" in previous_agents
+                        else managed_guide(repo.config.workflow).rstrip() + "\n"
+                    )
+                    updated, count = re.subn(pattern, replacement, previous_agents)
+                if count:
+                    agent_path.write_text(updated)
+                else:
+                    previous_agents = None
+            if sources_to_remove:
+                removed_sources = git.remove_sources(repo.root, sources_to_remove)
+            if stored:
+                paths = [*written_paths, *sources_to_remove]
+                if agent_path and previous_agents is not None:
+                    paths.append(agent_path)
+                repo.finalize(Change(stored[-1], tuple(paths), tuple(stored)), "import")
+        except BaseException:
+            if removed_sources:
+                git.restore_sources(repo.root, removed_sources)
+            for path in written_paths:
+                path.unlink(missing_ok=True)
             if agent_path and previous_agents is not None:
-                paths.append(agent_path)
-            repo.finalize(Change(stored[-1], tuple(paths), tuple(stored)), "import")
-    except BaseException:
-        if removed_sources:
-            git.restore_sources(repo.root, removed_sources)
-        for path in written_paths:
-            path.unlink(missing_ok=True)
-        if agent_path and previous_agents is not None:
-            agent_path.write_text(previous_agents)
-        raise
-    for path in sources_to_remove:
-        parent = path.parent
-        while parent != source.parent:
-            try:
-                parent.rmdir()
-            except OSError:
-                break
-            parent = parent.parent
-    for name in ("decisions", "docs", "milestones"):
-        if (source / name).exists():
-            reports.append(f"left non-task directory: {source / name}")
-    return reports
+                agent_path.write_text(previous_agents)
+            raise
+        for path in sources_to_remove:
+            parent = path.parent
+            while parent != source.parent:
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+        for name in ("decisions", "docs", "milestones"):
+            if (source / name).exists():
+                reports.append(f"left non-task directory: {source / name}")
+        return reports
 
 
 def _declared_statuses(path: Path) -> frozenset[str]:
