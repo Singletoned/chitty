@@ -1,8 +1,9 @@
 ---
 title: "No-commit worker runs: skip the full check, and reset easily"
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -33,3 +34,5 @@ Reopened (the person, 2026-12-03) with only the two unproven points; the missing
 - 2026-12-02T15:49:35Z kind-ebony-gannet backlog → dropped
 - 2026-12-03T19:42:32Z kind-ebony-gannet: changed title, labels, description, notes, summary
 - 2026-12-03T19:42:32Z kind-ebony-gannet dropped → to-plan
+- 2026-12-03T19:58:45Z plan-loop: changed owner
+- 2026-12-03T19:58:45Z plan-loop to-plan → planning
