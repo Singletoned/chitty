@@ -1,6 +1,6 @@
 ---
 title: "Epic tickets hold no work: say so in the plan guide"
-status: to-approve
+status: dropped
 labels:
   - untestable
   - guide
@@ -18,6 +18,12 @@ Where: extend the existing sentence "Group related tickets with an `epic:<name>`
 
 Out of scope: warning about, or showing workers, unlanded commits on a parent's branch. Chitty has no parent link to follow: the `parent` field was replaced by `epic:` labels, and shelfpath's children carried `epic:shelf-model`, not a link to `TASK-1`.
 
+## Summary
+
+In shelfpath, umbrella `TASK-1` adopted a design in docs on its own branch, which could not land until its children were done. A child worker started from `main`, found no design, and sent its ticket back to planning, wasting a run.
+
+The ticket now asks for one rule in `src/chitty/roles/plan.md`: an epic ticket holds no work of its own. Anything the children need goes in a separate ticket that they depend on, so it lands first. It is labelled `untestable` (guide wording only).
+
 ## History
 
 - 2026-11-24T22:21:43Z zesty-coral-newt → backlog
@@ -28,3 +34,5 @@ Out of scope: warning about, or showing workers, unlanded commits on a parent's 
 - 2026-12-03T08:13:27Z plan-loop to-plan → planning
 - 2026-12-03T08:14:16Z plan-loop: replaced notes; changed title, labels, owner, description
 - 2026-12-03T08:14:16Z plan-loop planning → to-approve
+- 2026-12-03T11:40:50Z human: changed summary
+- 2026-12-03T11:40:50Z human to-approve → dropped
