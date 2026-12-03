@@ -1,8 +1,9 @@
 ---
 title: Hand-started work has no command to create the ticket worktree
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -31,3 +32,5 @@ Evidence that the lack of this command causes shortcuts:
 - 2026-12-02T17:14:06Z kind-ebony-gannet backlog → to-plan
 - 2026-12-02T17:14:23Z kind-ebony-gannet: changed labels
 - 2026-12-02T21:33:38Z upbeat-coral-stoat: changed notes
+- 2026-12-03T13:04:47Z plan-loop: changed owner
+- 2026-12-03T13:04:47Z plan-loop to-plan → planning
