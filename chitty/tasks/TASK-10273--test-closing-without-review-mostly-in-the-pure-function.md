@@ -1,9 +1,8 @@
 ---
 title: Test closing without review mostly in the pure function
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-V4VC82
 ---
@@ -35,3 +34,5 @@ Keep the other tests in the file. Out of scope: changes to `src/`.
 - 2026-12-03T12:43:08Z plan-loop planning → cold-read
 - 2026-12-03T12:43:10Z plan-loop cold-read → to-approve
 - 2026-12-03T12:43:26Z plan-loop: renumbered from TASK-V4VC82
+- 2026-12-03T14:30:49Z human: changed owner
+- 2026-12-03T14:30:49Z human to-approve → todo
