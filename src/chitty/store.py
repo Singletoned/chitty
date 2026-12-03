@@ -2114,7 +2114,7 @@ class Repo:
 VERDICT_LINE_RE = re.compile(r"^(\d+): (pass|fail) - (\S.*)$")
 DEFECT_LINE_RE = re.compile(r"^defect: fail - (\S.*)$")
 UNBLOCK_CLEAR_OWNER_STATUSES = frozenset(
-    {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing"}
+    {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing", "review"}
 )
 
 
