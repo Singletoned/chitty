@@ -1,6 +1,6 @@
 ---
 title: Add `chitty worktree` for ticket worktrees
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 created: 2026-12-02
@@ -30,10 +30,32 @@ Out of scope: changing ticket status or owner; rebasing an existing worktree; re
 
 ## Acceptance Criteria
 
-- [ ] Test `tests/test_worktree_command.py::test_task_creates_and_sets_up`: run from the main checkout and from a linked worktree, the command exits 0, stdout is only the absolute path of the main checkout's `.worktrees/task-1`, branch `task-1` is at `main`, and a file the `setup` command writes is there. With `setup` unset it also exits 0. (Fixed cases around Git processes, so no property; likewise below.)
-- [ ] Test `tests/test_worktree_command.py::test_task_reuses_branch_and_worktree`: for a ticket with a `task-1` branch holding a commit, the command succeeds both with no worktree and, run again, with one. Both print the same path, keep the branch's commit, and run `setup`.
-- [ ] Test `tests/test_worktree_command.py::test_task_refuses`, with a case each for a `done`, a `dropped`, an archived and an unknown ticket, a `review` ticket with no branch, and a ticket whose run lock is held. Each exits non-zero, names the cause, and leaves the branches and `git worktree list` unchanged.
-- [ ] Test `tests/test_worktree_command.py::test_setup_failure_keeps_worktree`: with a failing `setup`, the command exits non-zero, prints the path and the setup exit status on stderr and nothing on stdout, and the worktree remains.
+- [x] Test `tests/test_worktree_command.py::test_task_creates_and_sets_up`: run from the main checkout and from a linked worktree, the command exits 0, stdout is only the absolute path of the main checkout's `.worktrees/task-1`, branch `task-1` is at `main`, and a file the `setup` command writes is there. With `setup` unset it also exits 0. (Fixed cases around Git processes, so no property; likewise below.)
+- [x] Test `tests/test_worktree_command.py::test_task_reuses_branch_and_worktree`: for a ticket with a `task-1` branch holding a commit, the command succeeds both with no worktree and, run again, with one. Both print the same path, keep the branch's commit, and run `setup`.
+- [x] Test `tests/test_worktree_command.py::test_task_refuses`, with a case each for a `done`, a `dropped`, an archived and an unknown ticket, a `review` ticket with no branch, and a ticket whose run lock is held. Each exits non-zero, names the cause, and leaves the branches and `git worktree list` unchanged.
+- [x] Test `tests/test_worktree_command.py::test_setup_failure_keeps_worktree`: with a failing `setup`, the command exits non-zero, prints the path and the setup exit status on stderr and nothing on stdout, and the worktree remains.
+
+## Plan
+
+Open the main repository, resolve and validate the ticket, hold its run lock while reusing the runner worktree and setup helpers, and expose a path-only CLI command. Cover creation, reuse, refusals and setup failure with Git-backed tests; document the command and run project checks.
+
+## Notes
+
+### 2026-12-03T14:32:46Z upbeat-indigo-ibis
+
+Decided: worktree lock identity -> a fresh runner-style actor, because manual use must also work in a shell without an agent identity.
+
+### 2026-12-03T14:39:25Z witty-fawn-crane
+
+Reviewed: Focused suite and make check pass. Applied the new tests to a temporary merge-base worktree and ran PYTHONPATH=<base>/src .venv/bin/python -m pytest -q tests/test_worktree_command.py: all 13 failed with no such command worktree; removed the temporary worktree.
+1: pass - test_task_creates_and_sets_up passes for both checkouts with and without setup; implementation creates task-1 at main.
+2: pass - test_task_reuses_branch_and_worktree passes for branch and worktree reuse and repeated setup.
+3: pass - test_task_refuses passes all six refusal cases and checks Git state.
+4: pass - test_setup_failure_keeps_worktree verifies stderr, exit status and retained worktree.
+
+## Summary
+
+Added the task worktree command using the runner worktree, setup, and locking helpers, with Git-backed coverage and documentation. make check and make test passed; the focused suite also passed after the manual-shell identity adjustment.
 
 ## History
 
@@ -55,3 +77,10 @@ Out of scope: changing ticket status or owner; rebasing an existing worktree; re
 - 2026-12-03T13:08:33Z plan-loop planning → to-approve
 - 2026-12-03T14:25:37Z human: changed owner
 - 2026-12-03T14:25:37Z human to-approve → todo
+- 2026-12-03T14:25:51Z upbeat-indigo-ibis todo → doing
+- 2026-12-03T14:28:20Z upbeat-indigo-ibis: wrote the plan
+- 2026-12-03T14:32:46Z upbeat-indigo-ibis: changed notes
+- 2026-12-03T14:33:01Z upbeat-indigo-ibis: changed summary
+- 2026-12-03T14:34:58Z upbeat-indigo-ibis doing → review
+- 2026-12-03T14:39:25Z witty-fawn-crane: changed notes; ticked acceptance criteria
+- 2026-12-03T14:39:25Z witty-fawn-crane review → done
