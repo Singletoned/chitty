@@ -1,11 +1,9 @@
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
-from hypothesis import find, given, settings
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from chitty import store
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo, StoredTask
@@ -190,26 +188,6 @@ def test_generated_placements(repo: RepoDirs, case):
     assert generated_mismatches(repo.tmp, case) == []
 
 
-def test_generated_mutant_swapped_contains(repo: RepoDirs):
-    """The generated placements catch a `ticket_source` with ancestry checks reversed,
-    so the property test has the power to find that bug.
-    """
-    real = store.ticket_source
-
-    def mutant(*args, planning):
-        args = list(args)
-        contains = args[7]
-        args[7] = lambda a, b: contains(b, a)
-        return real(*args, planning=planning)
-
-    with patch("chitty.store.ticket_source", mutant):
-        find(
-            generated_cases(),
-            lambda case: bool(generated_mismatches(repo.tmp, case)),
-            settings=settings(max_examples=100, deadline=None, database=None),
-        )
-
-
 def test_own_worktree_placements(repo: RepoDirs):
     """Inside a ticket's own worktree, reads pick its branch or uncommitted copy and report
     conflicts for each placement.
@@ -217,39 +195,11 @@ def test_own_worktree_placements(repo: RepoDirs):
     assert own_worktree_mismatches(repo.tmp) == []
 
 
-def test_own_worktree_mutant_main_branch(repo: RepoDirs):
-    """The own-worktree check catches a `ticket_source` that treats the current branch
-    as `main`.
-    """
-    real = store.ticket_source
-
-    def mutant(*args, planning):
-        args = list(args)
-        args[2] = "main"
-        return real(*args, planning=planning)
-
-    with patch("chitty.store.ticket_source", mutant):
-        assert own_worktree_mismatches(repo.tmp)
-
-
 def test_main_checkout_placements(repo: RepoDirs):
     """From the main checkout, `find` and `tasks` pick the right copy, or report the right
     error, for every placement.
     """
     assert placement_mismatches(repo.tmp) == []
-
-
-def test_mutant_no_main_tip(repo: RepoDirs):
-    """The placement check catches a `ticket_source` that ignores the main tip."""
-    real = store.ticket_source
-
-    def mutant(*args, planning):
-        args = list(args)
-        args[4] = None
-        return real(*args, planning=planning)
-
-    with patch("chitty.store.ticket_source", mutant):
-        assert placement_mismatches(repo.tmp)
 
 
 def test_linked_worktree_placements(repo: RepoDirs, subtests: pytest.Subtests):

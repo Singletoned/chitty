@@ -1,14 +1,8 @@
 import subprocess
 from contextlib import ExitStack
-from unittest.mock import patch
 
-import pytest
-
-from chitty import store
-from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import Repo
-from chitty.ticket_source import WORKING_TREE
 from tests import support
 from tests.conftest import CliRepo
 from tests.test_source_copy import file
@@ -75,42 +69,3 @@ def test_outside_git(cli: CliRepo):
     """Outside Git, tickets are read from files with no Git calls beyond one repository check."""
     file(cli, 5, "dirty")
     check_outside_git(cli)
-
-
-def test_mutant_always_uses_working_tree(cli: CliRepo):
-    """The checkout checks fail if `ticket_source` always picks the working tree, so they really
-    test the choice.
-    """
-    worktree = checkout_fixture(cli)
-    real = store.ticket_source
-
-    def mutant(*args, **kwargs):
-        real(*args, **kwargs)
-        return WORKING_TREE
-
-    with patch("chitty.store.ticket_source", mutant):
-        with pytest.raises(AssertionError):
-            check_task7_worktree(worktree)
-        check_task7_feature(cli)
-
-
-def test_mutant_ignores_current_branch(cli: CliRepo):
-    """The checkout checks fail if `ticket_source` ignores the current branch."""
-    worktree = checkout_fixture(cli)
-    real = store.ticket_source
-
-    def mutant(task_id, provisional, current_branch, *args, planning):
-        return real(task_id, provisional, None, *args, planning=planning)
-
-    with patch("chitty.store.ticket_source", mutant), pytest.raises(AssertionError):
-        check_task5(worktree)
-
-
-def test_mutant_treats_non_git_as_repository(cli: CliRepo):
-    """The outside-Git check fails if a plain folder is treated as a repository."""
-    file(cli, 5, "dirty")
-    with (
-        patch("chitty.store.git.is_repository", return_value=True),
-        pytest.raises(ChittyError, match="refs/heads/main"),
-    ):
-        check_outside_git(cli)

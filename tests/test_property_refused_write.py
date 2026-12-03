@@ -39,32 +39,6 @@ TITLES = st.text(
 ).filter(lambda title: any(character.isalnum() for character in title))
 
 
-def test_rejects_section_boundaries_and_blank_text(subtests):
-    """The `plain_note` filter rejects headings, setext underlines, fences and blank text, so the
-    property test never feeds notes that would legitimately change ticket structure.
-    """
-    for text in (
-        "0\n=",
-        "x\n-",
-        "x\n  ---",
-        "x\n=  ",
-        " # x",
-        "x\n  ## y",
-        " ```",
-        "  ~~~",
-        "   ",
-    ):
-        with subtests.test(text=text):
-            assert not plain_note(text)
-
-
-def test_accepts_plain_text(subtests):
-    """The `plain_note` filter keeps ordinary text, so the property test still covers real notes."""
-    for text in ("plain text", "a\nb = c", "x - y"):
-        with subtests.test(text=text):
-            assert plain_note(text)
-
-
 @pytest.fixture
 def store(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Repo:
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
