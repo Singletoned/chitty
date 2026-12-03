@@ -19,6 +19,9 @@ def check_problems(store: Store, contexts=None, paths=()):
 
 
 def test_fix_reports_unresolved_problems_without_writing(store: Store):
+    """`fix` reports problems it cannot repair and leaves those files untouched, so a broken file is
+    never made worse.
+    """
     stored = store.add("Broken")
     stored.path.write_text("nope\n")
 
@@ -30,11 +33,15 @@ def test_fix_reports_unresolved_problems_without_writing(store: Store):
 
 
 def test_clean_repo(store: Store):
+    """A freshly added ticket passes `check`, so new tickets never start out invalid."""
     store.add("One")
     assert check_problems(store) == []
 
 
 def test_reports_every_problem(store: Store):
+    """`check` reports every problem in one pass with its path, so the user fixes them all at once
+    instead of one per run.
+    """
     good = store.add("Good")
     blocker = store.add("Blocker", context=store.human)
     store.add("Blocked")
@@ -54,6 +61,9 @@ def test_reports_every_problem(store: Store):
 
 
 def test_reports_duplicate_note_references_without_repairing(store: Store):
+    """Duplicate note headings are an error `fix` leaves alone, since only a person can tell which
+    note a reference means.
+    """
     stored = store.add("Duplicate notes")
     reference = "2026-11-01T14:32:05Z peach-fox"
     notes = (
@@ -74,6 +84,9 @@ def test_reports_duplicate_note_references_without_repairing(store: Store):
 
 
 def test_fix_refuses_stale_setup_before_repairing(store: Store):
+    """`fix` refuses a stale setup before renaming anything, so repairs never run under outdated
+    rules.
+    """
     stored = store.add("Correct title")
     stale_path = stored.path.with_name("TASK-1--stale.md")
     stored.path.rename(stale_path)
@@ -88,6 +101,9 @@ def test_fix_refuses_stale_setup_before_repairing(store: Store):
 
 
 def test_reports_and_repairs_stale_filename_slug(store: Store):
+    """A filename slug that no longer matches the title is reported, and `fix` renames the file to
+    match.
+    """
     stored = store.add("Correct title")
     stale_path = stored.path.with_name("TASK-1--stale.md")
     stored.path.rename(stale_path)
@@ -105,6 +121,9 @@ def test_reports_and_repairs_stale_filename_slug(store: Store):
 
 
 def test_warns_for_indented_line_inside_notes_paragraph(store: Store):
+    """An indented line inside a Notes paragraph warns to use a code fence, since formatters would
+    reflow pasted output.
+    """
     stored = store.add("Indented notes")
     text = stored.path.read_text()
     notes = "Pasted output:\n  Using cached ad detection: true\n"
@@ -119,6 +138,7 @@ def test_warns_for_indented_line_inside_notes_paragraph(store: Store):
 
 
 def test_does_not_warn_for_indented_lines_in_other_markdown_constructs(store: Store, subtests):
+    """Indented lines in fences, indented code and lists are valid Markdown and raise no warning."""
     cases = {
         "fenced": "```\noutput\n  indented output\n```",
         "indented": "    output\n    indented output",
@@ -136,6 +156,9 @@ def test_does_not_warn_for_indented_lines_in_other_markdown_constructs(store: St
 
 
 def test_warns_only_for_literal_delimiters_formatters_escape(store: Store):
+    """Only a literal `*` warns, not `_` inside words, since only the former would be escaped or
+    reformatted by formatters.
+    """
     stored = store.add("Literal delimiters")
     stored.path.write_text(
         stored.path.read_text().replace(
@@ -153,6 +176,9 @@ def test_warns_only_for_literal_delimiters_formatters_escape(store: Store):
 
 
 def test_escaped_and_unescaped_delimiters(store: Store, subtests):
+    """Escaped delimiters pass and each unescaped `*` warns once, so users can keep a literal
+    asterisk by escaping it.
+    """
     cases = [
         (r"static/photos/\*.jpg", []),
         (r"static/photos/\_x\_.jpg", []),
@@ -174,6 +200,9 @@ def test_escaped_and_unescaped_delimiters(store: Store, subtests):
 
 
 def test_does_not_warn_for_markdown_constructs(store: Store):
+    """Emphasis, links and code spans raise no delimiter warning, so intended Markdown is left
+    alone.
+    """
     stored = store.add("Markdown constructs")
     stored.path.write_text(
         stored.path.read_text().replace(
@@ -185,6 +214,9 @@ def test_does_not_warn_for_markdown_constructs(store: Store):
 
 
 def test_fix_leaves_markdown_warnings(store: Store):
+    """`fix` does not rewrite text that only has a Markdown warning, since the right fix needs
+    judgement.
+    """
     stored = store.add("Warning")
     original = stored.path.read_text().replace("Describe.", "static/photos/*.jpg")
     stored.path.write_text(original)
@@ -197,6 +229,9 @@ def test_fix_leaves_markdown_warnings(store: Store):
 
 
 def test_fix_canonicalizes_dependency_ids(store: Store):
+    """Lower-case dependency IDs are reported and `fix` upper-cases them without adding history, so
+    references stay canonical.
+    """
     blocker = store.add("Blocker")
     dependent = store.add("Dependent")
     dependent.path.write_text(
@@ -215,6 +250,7 @@ def test_fix_canonicalizes_dependency_ids(store: Store):
 
 
 def test_self_dependency(store: Store):
+    """A ticket that depends on itself is reported, since it could never become ready."""
     stored = store.add("One")
     stored.path.write_text(
         stored.path.read_text().replace("status", "depends_on: [TASK-1]\nstatus")
@@ -223,6 +259,9 @@ def test_self_dependency(store: Store):
 
 
 def test_reports_each_dependency_cycle_once(store: Store):
+    """A dependency cycle is reported once per ticket in it, naming the whole cycle, so the user
+    sees every file to fix.
+    """
     first = store.add("First")
     second = store.add("Second")
     third = store.add("Third")
@@ -239,6 +278,9 @@ def test_reports_each_dependency_cycle_once(store: Store):
 
 
 def test_scoped_to_context_and_paths(store: Store):
+    """`check` limits itself to given contexts or paths, and a path outside every context is
+    reported as such.
+    """
     bad_task = store.add("Bad")
     bad_human = store.add("Bad", context=store.human)
     for stored in (bad_task, bad_human):

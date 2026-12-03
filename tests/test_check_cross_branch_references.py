@@ -82,6 +82,9 @@ def branches(cli: CliRepo) -> CrossBranchReferencesRepo:
 def test_reference_existence_matches_show(
     branches: CrossBranchReferencesRepo, subtests: pytest.Subtests
 ):
+    """`check` reports a dependency as missing exactly when `show` cannot find it, so the two
+    commands agree on what exists.
+    """
     for field in ("depends_on",):
         for location, missing in (
             ("active", False),
@@ -95,6 +98,9 @@ def test_reference_existence_matches_show(
 def test_malformed_task_on_another_branch_is_not_read(
     branches: CrossBranchReferencesRepo,
 ):
+    """A malformed ticket on another branch neither resolves a reference nor errors, so one bad
+    branch can't break `check`.
+    """
     branches.git("checkout", "-b", "broken")
     malformed = branches.root / "chitty/tasks/TASK-3--broken.md"
     malformed.write_text("not task frontmatter\n")
@@ -115,6 +121,9 @@ def test_malformed_task_on_another_branch_is_not_read(
 def test_edit_on_another_branch_writes_local_copy(
     branches: CrossBranchReferencesRepo,
 ):
+    """On a branch behind `main`, `edit` can depend on a ticket only `main` has and writes the
+    branch's own copy.
+    """
     branches.git("checkout", "-B", "b", "main")
     branches.git("checkout", "main")
     branches.add_second()

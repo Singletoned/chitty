@@ -47,6 +47,9 @@ def landed(cli: CliRepo):
 
 
 def test_warns_on_main_for_unfinished_landed_work(landed: UnfinishedLandedCliRepo):
+    """`check` on `main` warns when a commit with work for a ticket landed while the ticket is
+    unfinished, so bypassed reviews get noticed.
+    """
     sha = landed.commit_work()
     result = landed.run("check")
     assert f"commit {sha[:10]} on main has work for TASK-1, which is todo" in result.output
@@ -54,6 +57,9 @@ def test_warns_on_main_for_unfinished_landed_work(landed: UnfinishedLandedCliRep
 
 
 def test_no_warning_for_ticket_only_commit(landed: UnfinishedLandedCliRepo):
+    """A commit that only touches the ticket file is not work, so ticket edits never trigger the
+    warning.
+    """
     landed.run("edit", "1", "--note", "Update.")
     landed.git("add", "chitty/tasks/TASK-1--task.md")
     landed.git("commit", "--quiet", "-m", "Update\n\nTask: TASK-1")
@@ -61,17 +67,24 @@ def test_no_warning_for_ticket_only_commit(landed: UnfinishedLandedCliRepo):
 
 
 def test_no_warning_for_chitty_commit(landed: UnfinishedLandedCliRepo):
+    """Commits Chitty itself made are not counted as work, so bookkeeping never triggers the
+    warning.
+    """
     landed.commit_work("chitty: update\n\nTask: TASK-1")
     assert "has work for TASK-1" not in landed.run("check").output
 
 
 def test_no_warning_for_archived_ticket(landed: UnfinishedLandedCliRepo):
+    """Archived tickets are not checked for landed work, so old history raises no warnings."""
     landed.commit_work()
     landed.run("archive", "1")
     assert "has work for TASK-1" not in landed.run("check").output
 
 
 def test_no_warning_in_linked_worktree(landed: UnfinishedLandedCliRepo):
+    """The landed-work warning is only given on `main`, so work in progress on a ticket branch is
+    not flagged.
+    """
     landed.commit_work()
     worktree = landed.tmp / "task-1"
     landed.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))

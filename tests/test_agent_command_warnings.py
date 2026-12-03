@@ -15,6 +15,9 @@ COMMANDS = st.one_of(
     st.dictionaries(st.from_regex(r"[a-z]{1,8}", fullmatch=True), COMMANDS, max_size=4),
 )
 def test_warns_for_each_nonblank_command_without_prompt(command, commands):
+    """Every non-blank agent command without `{prompt}` gets one warning naming its setting, so
+    outdated Pi-extension commands are caught.
+    """
     expected = []
     if command is not None and command.strip() and "{prompt}" not in command:
         expected.append("agent_command")

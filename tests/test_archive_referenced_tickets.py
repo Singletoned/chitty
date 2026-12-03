@@ -62,6 +62,9 @@ def archiving(cli: CliRepo):
 
 
 def test_archive_ticket_named_as_parent(archiving: ArchiveReferencedTicketsRepo):
+    """A done ticket another ticket names as its epic can still be archived in one clean commit, so
+    parents don't block archiving.
+    """
     archiving.run("add", "One", "-d", "Description.")
     archiving.run("add", "Two", "-d", "Description.")
     path = archiving.root / "chitty/tasks/TASK-2--two.md"
@@ -76,6 +79,9 @@ def test_archive_ticket_named_as_parent(archiving: ArchiveReferencedTicketsRepo)
 def test_archive_ticket_named_in_depends_on(
     archiving: ArchiveReferencedTicketsRepo,
 ):
+    """A done ticket another ticket depends on can still be archived in one clean commit, so
+    dependencies don't block archiving.
+    """
     archiving.run("add", "One", "-d", "Description.")
     archiving.run("add", "Two", "-d", "Description.", "--depends-on", "TASK-1")
     archiving.done("TASK-1")
@@ -86,6 +92,9 @@ def test_archive_ticket_named_in_depends_on(
 def test_archive_all_done_when_one_is_a_parent(
     archiving: ArchiveReferencedTicketsRepo,
 ):
+    """Bulk `archive` archives a done parent and leaves its open child, without leaving the tree
+    dirty.
+    """
     archiving.run("add", "One", "-d", "Description.")
     archiving.run("add", "Two", "-d", "Description.")
     path = archiving.root / "chitty/tasks/TASK-2--two.md"
@@ -102,6 +111,9 @@ def test_archive_all_done_when_one_is_a_parent(
 def test_older_worktree_sees_ticket_archived_on_main(
     archiving: ArchiveReferencedTicketsRepo,
 ):
+    """A worktree branched before an archive still resolves the ticket as archived, so it can depend
+    on it without a rebase.
+    """
     archiving.run("add", "One", "-d", "Description.")
     archiving.run("add", "Two", "-d", "Description.")
     archiving.done("TASK-2")

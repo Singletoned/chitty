@@ -69,6 +69,9 @@ def autocommit(cli: CliRepo):
 
 
 def test_stale_setup_is_upgraded_in_a_separate_commit_before_a_write(autocommit: AutocommitRepo):
+    """A stale setup is upgraded in its own commit before the write, so ticket commits never carry
+    setup changes.
+    """
     config = autocommit.root / "chitty.toml"
     config.write_text(config.read_text().replace(CHITTY_VERSION, "0.0.0"))
     autocommit.git("add", "chitty.toml")
@@ -82,6 +85,9 @@ def test_stale_setup_is_upgraded_in_a_separate_commit_before_a_write(autocommit:
 
 
 def test_linked_worktree_write_does_not_upgrade_setup(autocommit: AutocommitRepo):
+    """A write in a linked worktree never upgrades setup files, so ticket branches don't change
+    `chitty.toml` or `AGENTS.md`.
+    """
     worktree = autocommit.stale_linked_worktree()
     config = (worktree / "chitty.toml").read_text()
     agents = (worktree / "AGENTS.md").read_text()
@@ -105,6 +111,7 @@ def test_linked_worktree_write_does_not_upgrade_setup(autocommit: AutocommitRepo
 def test_linked_worktree_write_with_stale_setup_succeeds_without_autocommit(
     autocommit: AutocommitRepo,
 ):
+    """A stale setup does not block writes in a linked worktree with autocommit off."""
     worktree = autocommit.stale_linked_worktree()
     config = worktree / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
@@ -115,6 +122,9 @@ def test_linked_worktree_write_with_stale_setup_succeeds_without_autocommit(
 
 
 def test_each_write_is_one_commit_of_its_own_paths(autocommit: AutocommitRepo):
+    """Each write is one commit of only its own ticket paths with `Task:` trailers, and no-op edits
+    commit nothing, so user-staged files are left alone.
+    """
     (autocommit.root / "unrelated.txt").write_text("staged by the user\n")
     autocommit.git("add", "unrelated.txt")
     autocommit.run("add", "Blocker", "-d", "x")
@@ -149,6 +159,7 @@ def test_each_write_is_one_commit_of_its_own_paths(autocommit: AutocommitRepo):
 def test_renaming_a_task_commits_both_paths_without_unrelated_staged_files(
     autocommit: AutocommitRepo,
 ):
+    """A title change commits both old and new paths and leaves the user's staged files staged."""
     autocommit.run("add", "Original", "-d", "x")
     (autocommit.root / "unrelated.txt").write_text("staged by the user\n")
     autocommit.git("add", "unrelated.txt")
@@ -167,6 +178,9 @@ def test_renaming_a_task_commits_both_paths_without_unrelated_staged_files(
 
 
 def test_failed_autocommit_restores_the_index(autocommit: AutocommitRepo):
+    """A failed autocommit leaves nothing of Chitty's staged, so the user's next commit doesn't
+    sweep it in.
+    """
     hook = autocommit.root / ".git/hooks/pre-commit"
     hook.write_text("#!/bin/sh\nexit 1\n")
     hook.chmod(0o755)
@@ -177,6 +191,9 @@ def test_failed_autocommit_restores_the_index(autocommit: AutocommitRepo):
 
 
 def test_delete_mode_preserves_ids_from_git_history(autocommit: AutocommitRepo):
+    """In delete-archive mode new IDs skip numbers found in Git history, so deleted tickets' IDs are
+    never reused.
+    """
     config = autocommit.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", 'archive = "delete"\n\n[contexts.tasks]')
@@ -213,6 +230,9 @@ def test_delete_mode_preserves_ids_from_git_history(autocommit: AutocommitRepo):
 
 
 def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
+    """Archiving done tickets across contexts makes one commit listing each ticket, keeping history
+    short.
+    """
     autocommit.run("add", "Task done", "-d", "x")
     autocommit.run("add", "Human done", "-c", "human", "-d", "x")
     autocommit.run("edit", "1", "-s", "review")
@@ -248,6 +268,9 @@ def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
 
 
 def test_import_runs_autoformat_and_autocommit(autocommit: AutocommitRepo):
+    """`import backlog-md` formats, commits and removes the old files in one commit, so a migration
+    lands clean.
+    """
     formatter = autocommit.tmp / "formatter.py"
     formatter.write_text(
         "import pathlib, sys\n"
@@ -280,6 +303,9 @@ def test_import_runs_autoformat_and_autocommit(autocommit: AutocommitRepo):
 
 
 def test_autoformat_runs_before_autocommit(autocommit: AutocommitRepo):
+    """The configured formatter runs before the commit, so committed tickets are
+    already formatted.
+    """
     formatter = autocommit.tmp / "formatter.py"
     formatter.write_text(
         "import pathlib, sys\n"
@@ -300,6 +326,7 @@ def test_autoformat_runs_before_autocommit(autocommit: AutocommitRepo):
 
 
 def test_fix_runs_before_autocommit(autocommit: AutocommitRepo):
+    """Automatic fixes such as ID case run before the commit, so committed tickets are canonical."""
     autocommit.run("add", "Blocker", "-d", "x")
     autocommit.run("add", "Dependent", "-d", "x", "--depends-on", "1")
     path = autocommit.root / "chitty/tasks/TASK-2--dependent.md"
@@ -311,6 +338,7 @@ def test_fix_runs_before_autocommit(autocommit: AutocommitRepo):
 
 
 def test_failure_is_loud(autocommit: AutocommitRepo):
+    """A failed commit exits non-zero and shows Git's output, so hook failures are never hidden."""
     autocommit.git("config", "core.hooksPath", str(autocommit.tmp / "hooks"))
     hook = autocommit.tmp / "hooks" / "pre-commit"
     hook.parent.mkdir()
