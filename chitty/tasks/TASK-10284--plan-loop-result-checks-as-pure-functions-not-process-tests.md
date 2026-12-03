@@ -1,9 +1,8 @@
 ---
 title: Plan loop result checks as pure functions, not process tests
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10276
 created: 2026-12-03
@@ -40,3 +39,5 @@ Out of scope: any change in what the script does.
 - 2026-12-03T15:31:05Z plan-loop planning → cold-read
 - 2026-12-03T15:31:09Z plan-loop cold-read → to-approve
 - 2026-12-03T15:31:32Z plan-loop: renumbered from TASK-B2DZBY
+- 2026-12-03T19:33:13Z human: changed owner
+- 2026-12-03T19:33:13Z human to-approve → todo
