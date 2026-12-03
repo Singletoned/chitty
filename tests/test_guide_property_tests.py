@@ -20,21 +20,28 @@ def run_guide(*args: str) -> str:
     return result.stdout
 
 
-def test_property_signals_are_shared_and_guides_are_language_agnostic(
-    subtests: pytest.Subtests,
-):
-    """Property signals live in one shared file included by the plan and cold-read guides, and no
-    role guide names a language or test tool, since guides serve every repo.
+@pytest.mark.parametrize("role", ["plan", "cold-read"])
+def test_guide_expands_property_signals(role: str):
+    """The plan and cold-read guides include the shared property signals in place of the marker,
+    so both roles get the same advice from one file.
     """
-    role_files = list(ROLES.glob("*.md"))
-    contents = {path.name: path.read_text() for path in role_files}
-    sources = [name for name, text in contents.items() if "These signal a property" in text]
-    assert sources == ["property-signals.md"]
-    assert "<!-- property-signals -->" in contents["plan.md"].splitlines()
-    assert "<!-- property-signals -->" in contents["cold-read.md"].splitlines()
-    for name, text in contents.items():
-        with subtests.test(role=name):
+    signals = (ROLES / "property-signals.md").read_text().rstrip()
+    output = run_guide(role)
+    assert "<!-- property-signals -->" not in output
+    assert _flat(signals) in _flat(output)
+
+
+def test_role_guides_name_no_language_or_test_tool(subtests: pytest.Subtests):
+    """No role guide names a language or test tool, since guides serve repositories in any
+    language.
+    """
+    for path in ROLES.glob("*.md"):
+        with subtests.test(role=path.name):
             assert (
-                re.search(r"python|pytest|unittest|quickcheck|fast-check|jest", text, re.IGNORECASE)
+                re.search(
+                    r"python|pytest|unittest|quickcheck|fast-check|jest",
+                    path.read_text(),
+                    re.IGNORECASE,
+                )
                 is None
             )

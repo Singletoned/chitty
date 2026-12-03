@@ -11,14 +11,16 @@ def test_parse_and_str():
 
 
 def test_rejects_padding_zero_but_canonicalizes_case(subtests: pytest.Subtests):
-    """IDs are case-insensitive but reject zero padding and missing parts, so each
-    ticket has exactly one spelling.
+    """IDs are case-insensitive but reject zero padding and missing parts, so each ticket has
+    exactly one spelling; the error names both accepted forms so the user can fix it.
     """
     assert TaskId.parse("task-1") == TaskId("TASK", 1)
     assert TaskId.parse("Human-2") == TaskId("HUMAN", 2)
     for text in ("TASK-013", "TASK-0", "TASK1", "TASK-", "-1"):
         with subtests.test(text=text), pytest.raises(IdError):
             TaskId.parse(text)
+    with pytest.raises(IdError, match="expected PREFIX-N or PREFIX-SUFFIX"):
+        TaskId.parse("BACKLOG-013")
 
 
 def test_resolve_shorthand():
@@ -69,12 +71,6 @@ def test_parses_suffix_and_preserves_numeric_type():
     assert str(TaskId.parse("backlog-k3f9x2ab")) == "BACKLOG-K3F9X2AB"
     assert TaskId.parse("BACKLOG-0A") == TaskId("BACKLOG", "0A")
     assert TaskId.parse("BACKLOG-48213907") == TaskId("BACKLOG", 48213907)
-
-
-def test_rejects_padded_numeric_id_with_updated_error():
-    """The error for a padded ID names both accepted forms, so the user sees how to fix it."""
-    with pytest.raises(IdError, match="expected PREFIX-N or PREFIX-SUFFIX"):
-        TaskId.parse("BACKLOG-013")
 
 
 def test_sorts_numeric_before_alphanumeric():

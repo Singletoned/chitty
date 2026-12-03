@@ -41,18 +41,7 @@ def test_whitespace_identities_are_missing_in_pi(variable: str, identity: str):
     assert pi_session_environment_missing({"PI_CODING_AGENT": "true", variable: identity})
 
 
-@given(_IDENTITY_VARIABLES, _NONEMPTY)
-def test_non_pi_identities_never_warn(variable: str, identity: str):
-    """Outside Pi a set identity never warns."""
-    assert not pi_session_environment_missing({variable: identity})
-
-
-@given(_IDENTITY_VARIABLES, _WHITESPACE)
-def test_non_pi_whitespace_identities_never_warn(variable: str, identity: str):
-    """Outside Pi even blank identities never warn, since only Pi needs one."""
-    assert not pi_session_environment_missing({variable: identity})
-
-
-def test_non_pi_without_identity_never_warns():
-    """Outside Pi a missing identity never warns."""
-    assert not pi_session_environment_missing({})
+@given(st.dictionaries(_IDENTITY_VARIABLES, _NONEMPTY | _WHITESPACE))
+def test_non_pi_never_warns(identities: dict[str, str]):
+    """Outside Pi no identity, set, blank or missing, ever warns, since only Pi needs one."""
+    assert not pi_session_environment_missing(identities)

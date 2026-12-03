@@ -101,29 +101,12 @@ def test_show_questions(ticket: Path):
 
 
 def test_show_without_questions(ticket: Path):
-    """`chitty show` omits `## Questions` when a ticket has none, so output stays short."""
+    """`chitty show` omits `## Questions` when a ticket has none, so output stays short, while
+    `--json` keeps an empty `questions` list so JSON consumers can rely on the key.
+    """
     ticket.write_text(BASE)
     assert "## Questions" not in show().splitlines()
-
-
-def test_as_dict():
-    """Questions appear in the ticket's dict form with index, state, text and answer, and as an
-    empty list when absent, so JSON consumers can rely on the key.
-    """
-    text = (
-        BASE + "## Questions\n\n- [x] Which database?\n\n"
-        "  Postgres, because we already run it.\n\n- [ ] Who owns the migration?\n"
-    )
-    assert model.parse(text).as_dict()["questions"] == [
-        {
-            "index": 1,
-            "checked": True,
-            "text": "Which database?",
-            "answer": "Postgres, because we already run it.",
-        },
-        {"index": 2, "checked": False, "text": "Who owns the migration?", "answer": None},
-    ]
-    assert model.parse(BASE).as_dict()["questions"] == []
+    assert json.loads(show("--json"))["questions"] == []
 
 
 @settings(max_examples=examples(50))

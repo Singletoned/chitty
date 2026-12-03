@@ -23,21 +23,14 @@ NOT_REPOSITORY = "not a git repository"
 
 
 @settings(max_examples=examples(30), deadline=None)
-@given(st.text())
-def test_success_requires_exact_true_output(repo: RepoDirs, stderr):
+@given(st.text().filter(lambda text: text.strip() != "true"), st.text())
+def test_success_requires_exact_true_output(repo: RepoDirs, other, stderr):
     """A successful `git rev-parse` counts as a repository only when it prints `true`, so near
     misses are never taken as yes.
     """
     assert git.repository_answer(COMMAND, repo.root, 0, " \ttrue\n", stderr)
-    for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", ""):
+    for stdout in ("false", "True", "TRUE", "truex", "xtrue", "true false", "", other):
         assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
-
-
-@settings(max_examples=examples(30), deadline=None)
-@given(st.text().filter(lambda text: text.strip() != "true"), st.text())
-def test_success_other_output_is_false(repo: RepoDirs, stdout, stderr):
-    """Any successful output other than `true` means not a work tree."""
-    assert not git.repository_answer(COMMAND, repo.root, 0, stdout, stderr)
 
 
 def assert_error_context(directory, stderr, code, stdout):
