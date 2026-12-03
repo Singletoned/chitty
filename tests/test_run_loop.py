@@ -40,6 +40,9 @@ def loop_repo(cli: CliRepo) -> RunLoopRepo:
 
 
 def test_stop_reports_once(loop_repo: RunLoopRepo):
+    """`chitty run --loop` keeps going through success and idle exits but stops on any other exit
+    and reports it once, with enough context to diagnose.
+    """
     repo = Repo.open(loop_repo.root)
     with (
         patch("chitty.run.report_error") as report,
@@ -66,6 +69,9 @@ def test_stop_reports_once(loop_repo: RunLoopRepo):
 
 
 def test_loop_marks_attempts_and_outcomes_on_stderr(loop_repo: RunLoopRepo):
+    """The loop prints a ruled line for each attempt and its outcome on stderr, so a person can scan
+    a long run.
+    """
     repo = Repo.open(loop_repo.root)
     output = io.StringIO()
     children = [
@@ -90,6 +96,9 @@ def test_loop_marks_attempts_and_outcomes_on_stderr(loop_repo: RunLoopRepo):
 
 
 def test_loop_marks_idle_queue_and_schedules_from_attempt_end(loop_repo: RunLoopRepo):
+    """An idle attempt says there was no ticket and times the next run from the end of the attempt,
+    so the stated time is the real one.
+    """
     repo = Repo.open(loop_repo.root)
     output = io.StringIO()
     attempt_end = datetime(2026, 1, 1, 12, 0, 0)
@@ -120,12 +129,16 @@ def test_loop_marks_idle_queue_and_schedules_from_attempt_end(loop_repo: RunLoop
 
 
 def test_help_explains_loop(loop_repo: RunLoopRepo):
+    """`chitty run --help` describes `--loop` and its pause between attempts."""
     help_text = loop_repo.run("run", "--help").output
     assert "--loop" in help_text
     assert "60 seconds" in help_text
 
 
 def test_loop_runs_agent_then_waits_for_idle_work(loop_repo: RunLoopRepo):
+    """The loop runs a ticket, then waits and tries again, and passes arguments after `--` on to the
+    agent.
+    """
     loop_repo.setup_run()
     loop_repo.run("add", "Work", "-d", "A task")
     fake = loop_repo.root / "bin" / "pi"
@@ -166,6 +179,9 @@ def test_loop_runs_agent_then_waits_for_idle_work(loop_repo: RunLoopRepo):
 
 
 def test_loop_rejects_ticket_and_stops_on_errors(loop_repo: RunLoopRepo):
+    """`--loop` refuses `--ticket`, and stops at once on a config error instead of retrying a run
+    that can never succeed.
+    """
     assert (
         "--loop cannot be used with --ticket"
         in loop_repo.run("run", "--loop", "--ticket", "TASK-1", exit_code=2).output

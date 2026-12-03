@@ -62,6 +62,9 @@ def check_outside_git(cli: CliRepo):
 
 
 def test_linked_worktree_and_feature(cli: CliRepo):
+    """In a ticket's worktree its own ticket is read from the working tree and others from `main`;
+    on a planning branch every ticket is read from the working tree.
+    """
     worktree = checkout_fixture(cli)
     check_task5(worktree)
     check_task7_worktree(worktree)
@@ -69,11 +72,15 @@ def test_linked_worktree_and_feature(cli: CliRepo):
 
 
 def test_outside_git(cli: CliRepo):
+    """Outside Git, tickets are read from files with no Git calls beyond one repository check."""
     file(cli, 5, "dirty")
     check_outside_git(cli)
 
 
 def test_mutant_always_uses_working_tree(cli: CliRepo):
+    """The checkout checks fail if `ticket_source` always picks the working tree, so they really
+    test the choice.
+    """
     worktree = checkout_fixture(cli)
     real = store.ticket_source
 
@@ -88,6 +95,7 @@ def test_mutant_always_uses_working_tree(cli: CliRepo):
 
 
 def test_mutant_ignores_current_branch(cli: CliRepo):
+    """The checkout checks fail if `ticket_source` ignores the current branch."""
     worktree = checkout_fixture(cli)
     real = store.ticket_source
 
@@ -99,6 +107,7 @@ def test_mutant_ignores_current_branch(cli: CliRepo):
 
 
 def test_mutant_treats_non_git_as_repository(cli: CliRepo):
+    """The outside-Git check fails if a plain folder is treated as a repository."""
     file(cli, 5, "dirty")
     with (
         patch("chitty.store.git.is_repository", return_value=True),

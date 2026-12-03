@@ -119,6 +119,9 @@ def lock(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> RunLock:
 
 
 def test_the_lock_is_free_once_its_holder_is_killed(lock: RunLock, request: pytest.FixtureRequest):
+    """A run lock is released when its process is killed, so a crashed runner never strands a
+    ticket.
+    """
     holder = subprocess.Popen(
         [sys.executable, "-c", HOLDER, str(lock.root), "TASK-1"],
         stdin=subprocess.PIPE,
@@ -141,6 +144,9 @@ def test_the_lock_is_free_once_its_holder_is_killed(lock: RunLock, request: pyte
 
 
 def test_show_and_list_report_the_lock_record(lock: RunLock):
+    """`show` and `list` report who holds a run lock and in what mode, and still cope with a lock
+    file that holds only a process ID.
+    """
     ticket = lock.add("Visible")
 
     with run_lock(lock.root, ticket, actor="alice", mode="review"):
@@ -158,6 +164,9 @@ def test_show_and_list_report_the_lock_record(lock: RunLock):
 
 
 def test_show_says_when_the_lock_is_its_own(lock: RunLock):
+    """`show` marks a lock held under the caller's `CHITTY_ACTOR` as `you`, so an agent can tell its
+    own run from another one.
+    """
     ticket = lock.add("Mine")
 
     with run_lock(lock.root, ticket, actor="lively-adder", mode="work"):
@@ -182,6 +191,7 @@ def test_show_says_when_the_lock_is_its_own(lock: RunLock):
 
 
 def test_mcp_show_says_when_the_lock_is_its_own(lock: RunLock):
+    """MCP `show` marks the caller's own lock as `you`, matching the CLI."""
     ticket = lock.add("Mine over MCP")
 
     with run_lock(lock.root, ticket, actor="lively-adder", mode="work"):
@@ -192,6 +202,9 @@ def test_mcp_show_says_when_the_lock_is_its_own(lock: RunLock):
 
 
 def test_next_skips_a_locked_ticket_and_run_ticket_refuses_it(lock: RunLock):
+    """`chitty next` skips a locked ticket and `run --ticket` refuses it, so two runners never work
+    the same ticket.
+    """
     first = lock.add("First")
     second = lock.add("Second")
 
@@ -207,6 +220,9 @@ def test_next_skips_a_locked_ticket_and_run_ticket_refuses_it(lock: RunLock):
 
 
 def test_agent_can_read_its_running_record(lock: RunLock):
+    """The runner holds the lock while its agent runs and passes the same actor, so the agent sees
+    its own running record.
+    """
     ticket = lock.add("Captured")
     (lock.logs / "capture").touch()
 
@@ -218,6 +234,9 @@ def test_agent_can_read_its_running_record(lock: RunLock):
 
 
 def test_a_run_holds_the_lock_and_frees_it_however_it_ends(lock: RunLock):
+    """A run holds the ticket's lock while the agent works and frees it on success, failure or
+    interrupt, so no ending leaves a stale lock.
+    """
     succeeded = lock.add("Succeeds")
     assert lock.run("run").stdout.splitlines()[-1] == f"{succeeded}: doing → review"
     assert (lock.logs / f"{succeeded}.locked").read_text() == "True"
@@ -236,6 +255,9 @@ def test_a_run_holds_the_lock_and_frees_it_however_it_ends(lock: RunLock):
 
 
 def test_concurrent_reviewers_take_different_tickets(lock: RunLock):
+    """Two reviewers started together take different tickets and a third reports none left, so
+    parallel runners do not collide.
+    """
     tickets = {lock.add_review("Review one"), lock.add_review("Review two")}
     (lock.logs / "wait").touch()
     command = [sys.executable, "-c", "from chitty.cli import cli; cli()", "run"]

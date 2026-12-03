@@ -14,6 +14,9 @@ from tests.conftest import CliRepo, RepoDirs
 
 
 def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
+    """A timed-out agent is killed with its children, its output goes in the error note and its
+    usage is still recorded.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -70,6 +73,9 @@ def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
 
 
 def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: RepoDirs):
+    """A timeout kills the agent and its children but not the runner's process group, so the runner
+    survives to record the error.
+    """
     record = repo.root / "pids"
     script = (
         "import os, subprocess, sys, time\n"
@@ -102,6 +108,7 @@ def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: Re
 
 
 def test_descendant_gets_grace_period_after_agent_exits(repo: RepoDirs):
+    """Stopping an agent gives its children time to handle `SIGTERM` before any `SIGKILL`."""
     marker = repo.root / "child-cleanup"
     ready = repo.root / "child-ready"
     stderr = repo.root / "agent-stderr.log"
@@ -139,6 +146,7 @@ def test_descendant_gets_grace_period_after_agent_exits(repo: RepoDirs):
 
 
 def test_patched_default_enforces_two_second_deadline(repo: RepoDirs):
+    """The default agent timeout reaches the runner and stops an agent that overruns it."""
     with patch.object(config_module, "DEFAULT_AGENT_TIMEOUT", 2):
         timeout = load_repo_config(repo.root).agent_timeout
     with tempfile.TemporaryFile() as log:
@@ -153,6 +161,7 @@ def test_patched_default_enforces_two_second_deadline(repo: RepoDirs):
 
 
 def test_zero_timeout_waits_for_normal_completion(repo: RepoDirs):
+    """An `agent_timeout` of 0 means no limit, so a slow agent is allowed to finish."""
     started = time.monotonic()
     with tempfile.TemporaryFile() as log:
         result = _run_agent(

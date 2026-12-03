@@ -70,6 +70,9 @@ def warning(names):
 
 
 def test_nonempty_subsets(repo: RepoDirs, root: Path, monkeypatch: pytest.MonkeyPatch, subtests):
+    """Any uncommitted setup file skips the automatic setup upgrade with a warning naming it, while
+    the command's own commit still happens and the edits are kept.
+    """
     for size in range(1, len(SETUP_FILES) + 1):
         for names in itertools.combinations(SETUP_FILES, size):
             with subtests.test(names=names):
@@ -96,6 +99,9 @@ def test_nonempty_subsets(repo: RepoDirs, root: Path, monkeypatch: pytest.Monkey
 
 
 def test_untracked_pyproject(root: Path):
+    """An untracked `pyproject.toml` also skips the setup upgrade, so it is never committed by
+    accident.
+    """
     setup_repo(root, False)
     (root / "pyproject.toml").write_text('[project]\nname = "x"\n')
     before = count(root)
@@ -106,6 +112,7 @@ def test_untracked_pyproject(root: Path):
 
 
 def test_clean_setup_upgrades(root: Path):
+    """With clean setup files, a stale setup is upgraded in its own commit."""
     setup_repo(root, True)
     before = count(root)
     run_cli("add", "T", "-d", "x")
@@ -114,6 +121,7 @@ def test_clean_setup_upgrades(root: Path):
 
 
 def test_unrelated_dirty_file_does_not_block_upgrade(root: Path):
+    """An unrelated uncommitted file neither blocks the setup upgrade nor ends up in its commit."""
     setup_repo(root, True)
     notes = root / "NOTES.md"
     notes.write_text("original\n")
@@ -128,6 +136,9 @@ def test_unrelated_dirty_file_does_not_block_upgrade(root: Path):
 
 
 def test_refresh_setup_refuses_dirty_agents(root: Path):
+    """`refresh_setup` refuses a dirty `AGENTS.md` with an error naming it, so a person's edits are
+    never overwritten.
+    """
     setup_repo(root, True)
     agents = root / "AGENTS.md"
     agents.write_text(agents.read_text() + EDIT)

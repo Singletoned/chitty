@@ -25,6 +25,9 @@ ENTRY = st.one_of(
 
 @given(description=TEXT, notes=TEXT, plan=TEXT, entries=st.lists(ENTRY, min_size=1))
 def test_summary_replaces_only_history(cli: CliRepo, description, notes, plan, entries):
+    """The history summary replaces only the History section and gives the count and last entry,
+    leaving the rest of the ticket untouched.
+    """
     task = new_task("Property", date(2026, 1, 1), description, [], {})
     task = task.with_section(NOTES, notes).with_section(PLAN, plan)
     task = parse(task.with_section(HISTORY, "\n".join(entries)).render())
@@ -46,6 +49,7 @@ def test_summary_replaces_only_history(cli: CliRepo, description, notes, plan, e
 
 
 def test_without_history_has_no_summary(cli: CliRepo):
+    """A ticket with no history shows no History section and no summary."""
     task = new_task("Example", date(2026, 1, 1), "Description", [], {}).with_section(HISTORY, "")
     stored = StoredTask(
         id=TaskId.parse("TASK-1"),
@@ -59,6 +63,9 @@ def test_without_history_has_no_summary(cli: CliRepo):
 
 
 def test_piped_show_summarises_history_unless_asked(cli: CliRepo):
+    """Piped `show` summarises the history unless `--history` is given, to save agents' context,
+    while a terminal shows it all.
+    """
     cli.run("add", "Example", "-d", "Description")
     cli.run("edit", "TASK-1", "--note", "A note")
     with patch("chitty.cli._terminal_columns", return_value=None):

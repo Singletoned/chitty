@@ -23,6 +23,9 @@ from tests.conftest import CliRepo
     st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
 )
 def test_tail_and_paths(returncode, check_log, logs, output):
+    """The failing-check message names the status, check log and logs folder and ends with the last
+    30 lines of output, so the cause is visible without opening a file.
+    """
     from chitty.run import main_check_failure_message
 
     message = main_check_failure_message(returncode, check_log, logs, output)
@@ -46,6 +49,9 @@ def test_tail_and_paths(returncode, check_log, logs, output):
     st.integers(-720, 720),
 )
 def test_utc_filename(directory, prefix, suffix, instant, offset):
+    """Run log names use a UTC timestamp whatever the local zone, so names sort by time and match
+    across machines.
+    """
     common = Path("/") / directory
     task_id = TaskId(prefix, suffix)
     utc = instant.replace(tzinfo=UTC)
@@ -68,6 +74,9 @@ def test_utc_filename(directory, prefix, suffix, instant, offset):
 )
 @example("TASK", 1, datetime(2026, 1, 31), timedelta(days=31), False, "lower")
 def test_should_prune_log_properties(prefix, suffix, instant, age, locked, kind):
+    """Only well-formed ticket logs older than 30 days whose ticket is not locked are pruned, so no
+    live or unrelated file is deleted.
+    """
     from chitty.run import should_prune_log
 
     task = TaskId(prefix, suffix)
@@ -87,6 +96,7 @@ def test_should_prune_log_properties(prefix, suffix, instant, age, locked, kind)
 
 
 def test_small_year():
+    """Years below 1000 are zero-padded in log names, so every stamp has the same width."""
     assert log_path(Path("/git"), TaskId("TASK", 1), datetime(9, 1, 2, tzinfo=UTC)) == Path(
         "/git/chitty/run/TASK-1-00090102000000000000Z.log"
     )
@@ -185,6 +195,9 @@ def logs(cli: CliRepo) -> RunLogRepo:
 
 
 def test_prune_old_logs_on_run(logs: RunLogRepo):
+    """`chitty run` deletes only old ticket logs and keeps recent, locked and unrelated files, so
+    the log folder stays small without losing live logs.
+    """
     ticket = logs.fixture("print('agent')\n")["id"]
     directory = logs.root / ".git/chitty/run"
     directory.mkdir(parents=True, exist_ok=True)
@@ -221,6 +234,9 @@ def test_prune_old_logs_on_run(logs: RunLogRepo):
 
 
 def test_prune_warns_and_continues_on_unlink_error(logs: RunLogRepo):
+    """A log that cannot be deleted gives a warning and the run carries on, so housekeeping never
+    blocks work.
+    """
     logs.fixture("print('agent')\n")
     directory = logs.root / ".git/chitty/run"
     directory.mkdir(parents=True, exist_ok=True)
@@ -245,6 +261,9 @@ def test_prune_warns_and_continues_on_unlink_error(logs: RunLogRepo):
 
 
 def test_continuation(logs: RunLogRepo):
+    """A continued agent session writes to the same log as the first, so one file holds the whole
+    attempt.
+    """
     ticket = logs.fixture(
         "continued = '-c' in sys.argv\n"
         "label = 'second' if continued else 'first'\n"
@@ -266,6 +285,7 @@ def test_continuation(logs: RunLogRepo):
 
 
 def test_timeout(logs: RunLogRepo):
+    """A timed-out agent's error note names its log, which holds the agent's output."""
     ticket = logs.fixture("print('timeout-marker', flush=True)\ntime.sleep(60)\n", timeout=2)["id"]
     result = logs.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
@@ -274,6 +294,7 @@ def test_timeout(logs: RunLogRepo):
 
 
 def test_setup_failure(logs: RunLogRepo):
+    """A setup failure's error note names the run log, so the person can find its output."""
     ticket = logs.fixture("print('unexpected')\n", setup="false")["id"]
     result = logs.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: todo → error\n"
@@ -282,6 +303,7 @@ def test_setup_failure(logs: RunLogRepo):
 
 
 def test_nonzero_exit_after_commit_error_note_names_log(logs: RunLogRepo):
+    """An agent that commits then exits non-zero gets an error note naming its log."""
     ticket = logs.fixture(
         "Path('work.txt').write_text('work')\n"
         "subprocess.run(['git', 'add', 'work.txt'], check=True)\n"
@@ -294,6 +316,7 @@ def test_nonzero_exit_after_commit_error_note_names_log(logs: RunLogRepo):
 
 
 def test_stalled_agent_error_note_names_log(logs: RunLogRepo):
+    """An agent that stops without moving its ticket gets an error note naming its log."""
     ticket = logs.fixture(
         "import subprocess\n"
         "subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'agent'], check=True)\n"
@@ -304,8 +327,14 @@ def test_stalled_agent_error_note_names_log(logs: RunLogRepo):
 
 
 def test_collision(logs: RunLogRepo):
+    """A run whose log file already exists stops before changing anything and leaves that file
+    untouched, so no earlier log is overwritten.
+    """
     logs.check_creation_failure(collision=True)
 
 
 def test_blocked_parent(logs: RunLogRepo):
+    """A run whose log folder cannot be created stops before changing anything, so a failed run
+    leaves no branch, worktree or commit behind.
+    """
     logs.check_creation_failure(collision=False)

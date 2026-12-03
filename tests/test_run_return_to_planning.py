@@ -54,8 +54,14 @@ def return_from(review_repo: ReviewMergeRepo, source):
 
 
 def test_worker_return_stops_without_landing_or_losing_work(review_repo: ReviewMergeRepo):
+    """A worker that returns its ticket to `to-plan` stops the run without landing, keeps the branch
+    and work, and leaves the ticket to be planned on its branch.
+    """
     return_from(review_repo, "doing")
 
 
 def test_reviewer_return_stops_without_landing_or_losing_work(review_repo: ReviewMergeRepo):
+    """A reviewer that returns its ticket to `to-plan` stops the run without landing and keeps the
+    branch and work for planning.
+    """
     return_from(review_repo, "review")

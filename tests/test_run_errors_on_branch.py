@@ -22,6 +22,9 @@ def set_setup_failure_on_main(claims: ClaimsRepo) -> str:
 
 
 def test_work_setup_failure_is_only_recorded_on_branch(claims: ClaimsRepo):
+    """A failed setup is recorded once on the ticket branch and leaves `main` alone, yet the ticket
+    still shows as `error` so `chitty run --errors` picks it up.
+    """
     make_doing_branch(claims)
     before = set_setup_failure_on_main(claims)
 
@@ -36,6 +39,9 @@ def test_work_setup_failure_is_only_recorded_on_branch(claims: ClaimsRepo):
 
 
 def test_missing_setup_command_is_recorded_on_branch(claims: ClaimsRepo):
+    """A setup command that does not exist is recorded as `setup command not found`, so the person
+    sees a config typo rather than a bare exit status.
+    """
     make_doing_branch(claims)
     config = claims.root / "chitty.toml"
     config.write_text(
@@ -66,6 +72,9 @@ def fail_agent_on_branch(claims: ClaimsRepo) -> Result:
 
 
 def test_agent_failure_keeps_error_and_message_on_branch(claims: ClaimsRepo):
+    """An agent that commits and then fails gets one error note with its output on the branch, so
+    the repair agent can see what went wrong without touching `main`.
+    """
     make_doing_branch(claims)
     before = claims.git("rev-parse", "main")
 
@@ -94,6 +103,9 @@ def failing_fake(claims: ClaimsRepo):
 
 
 def test_agent_start_failure_on_todo_stops_and_leaves_todo(claims: ClaimsRepo):
+    """An agent that fails before committing stops the run and leaves the ticket `todo`, so a broken
+    agent setup (such as a bad model) does not mark tickets as errors.
+    """
     before = claims.git("rev-parse", "main").strip()
     failing_fake(claims)
     result = claims.run("run", "--ticket", "TASK-1", exit_code=1)
@@ -112,6 +124,9 @@ def test_agent_start_failure_on_todo_stops_and_leaves_todo(claims: ClaimsRepo):
 
 
 def test_agent_start_failure_on_doing_leaves_doing(claims: ClaimsRepo):
+    """An agent that fails before committing on a `doing` ticket adds no error commit, so the branch
+    is left as the last worker left it.
+    """
     make_doing_branch(claims)
     before = claims.git("rev-parse", "task-1").strip()
     failing_fake(claims)
@@ -123,6 +138,9 @@ def test_agent_start_failure_on_doing_leaves_doing(claims: ClaimsRepo):
 
 
 def test_repair_start_failure_stops_and_leaves_error(claims: ClaimsRepo):
+    """A repair agent that fails before committing stops the run and leaves the ticket at `error`,
+    so a broken agent cannot pile up error notes.
+    """
     make_doing_branch(claims)
     fail_agent_on_branch(claims)
     failing_fake(claims)
