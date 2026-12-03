@@ -1,53 +1,43 @@
 ---
 title: "One `tasks` context: ignore `[contexts]`"
-status: planning
+status: to-approve
 labels:
   - epic:TASK-262
   - needs-minor
+difficulty: medium
 owner: plan-loop
 depends_on:
   - TASK-267
   - TASK-10182
   - TASK-10181
   - TASK-280
+  - TASK-10295
 created: 2026-12-01
 moved_from: TASK-R744JF
 ---
 
 ## Description
 
-- Part of removing contexts (`TASK-262`), after `TASK-267` adds top-level `prefix` and `old_prefixes`.
-- The repository has one configured context, named `tasks`, in `chitty/tasks/`, whatever `default_context` says. Its prefix and old prefixes are the ones `TASK-267` resolves (top-level, else the default context's table). Every `[contexts.*]` table is otherwise ignored, including `random_ids` and per-context `review`, and no longer validated beyond what `TASK-267` reads.
-- So: new tickets go in `chitty/tasks/`, numbered as default-context tickets are today (`docs/plan/ids.md`). `chitty.toml`'s `review` applies to every ticket. `chitty add` never forces `backlog`, and `chitty edit` no longer refuses to take a `BACKLOG-` ticket out of `backlog`.
-- Tickets in other directories under `chitty/` (`human/`, `backlog/`) keep their own IDs and the read and write rules from `TASK-266` and `TASK-280`. Their context name is still their directory name, so the rules that skip `chitty/human/` tickets in `chitty next` and `chitty run` (`stored.context == "human"` in `src/chitty/store.py` and `src/chitty/selection.py`) keep working.
-- Simplest shape: `Repo.contexts()` returns only the `tasks` context and `Repo.context(name)` knows only `tasks`. Then change the remaining readers of `config.contexts` and `config.default_context` (`rg 'config\.contexts|default_context' src`): `review_required`, `add`, `new_id`, renumbering and `move` in `src/chitty/store.py`, plus `cli.py` and `inbox.py`. Leave `_add_missing_backlog_context`, `_add_missing_human_review` and `INITIAL_CONFIG` alone; `TASK-10184` removes them. `chitty move` stays until `TASK-10183`.
-- Tests: keep `CONFIG` in `tests/support.py` as it is (its `[contexts.tasks]` still supplies the prefix). Delete tests of behaviour this removes: `random_ids` (`tests/test_backlog_context.py`), per-context `review`, and validation of non-default context tables in `tests/test_config.py`. Tests that need a `HUMAN-` or `BACKLOG-` ticket write its file in `chitty/human/` or `chitty/backlog/`.
-- Update `docs/plan/config.md`, `docs/plan/layout.md` and `docs/plan/ids.md`.
-- No property test: the change is fixed behaviour (one context), covered by the cases below and the existing suite.
+- Part of removing contexts (`TASK-262`), after `TASK-267` (top-level `prefix`) and `TASK-10295` (readers see every ticket directory).
+- The repository has one configured context, `tasks`, in `chitty/tasks/`, whatever `default_context` says. Its prefix and old prefixes are those `TASK-267` resolves: the top-level `prefix` and `old_prefixes` if `prefix` is set, else the ones in the `default_context` table. Everything else in `[contexts.*]` is ignored and not validated, including `random_ids`, per-context `review` and the other tables' prefixes.
+- How: do it in `RepoConfig._resolve_prefixes` in `src/chitty/config.py`, on both of its paths (with and without a top-level `prefix`), so the loaded config always has `default_context == "tasks"` and `contexts == {"tasks": {prefix, old_prefixes}}`. Then `store.py`, `cli.py` and `inbox.py` need no change, and `chitty init` creates only `chitty/tasks/`. The dead `random_ids` and `review` code stays for `TASK-10296`. Raw files are not rewritten.
+- Errors kept: with no top-level `prefix`, a missing `default_context`, one with no table, a bad or repeated prefix in its table, and `contexts` that is not a table. With `prefix` set, a bad or repeated `prefix` or `old_prefixes` entry. With `prefix` set, `default_context` and `contexts` are overwritten whatever they hold, so nothing in them is an error. Leave the unknown-key warnings as they are; `TASK-10296` stops them inside `[contexts.*]`.
+- Results: new tickets go in `chitty/tasks/`; the top-level `review` applies to every ticket, so `HUMAN-` tickets in this repository need review too; `chitty add` never forces `backlog`; a `BACKLOG-` ticket can leave `backlog` in place.
+- Tickets in `chitty/human/` and `chitty/backlog/` keep their IDs, with the rules of `TASK-266` and `TASK-280`: they can be shown, listed, edited and archived, and `chitty next` and `chitty run` never select them. To have one worked, file a `TASK-` ticket instead.
+- Existing tests: a trial of this change failed tests only for these reasons. Any other failure is a defect in the change.
+  - Tests of removed behaviour: delete them, or the cases and steps that need it. That is `random_ids` (all of `tests/test_backlog_context.py` except the plain `add` in a linked worktree), per-context `review`, rules about other context tables, `move` into another context, adding tickets to another context, and choosing between contexts in `next` (`test_tie_breaks_across_contexts_by_task_id`).
+  - Tests that only set up a `HUMAN-` ticket through `repo.context("human")`, including the `store` fixtures of `tests/test_store.py` and `tests/test_check.py`: write the file with `ticket_file` from `tests/support.py`.
+  - `tests/test_provisional_preflight.py`: the renumber plan no longer writes `HUMAN-` files; drop the `random_ids` line.
+  - Expected text that lists the contexts or an unknown prefix: update it.
+- Keep `CONFIG` in `tests/support.py`. Never edit this repository's `chitty.toml`.
+- Update `docs/plan/config.md`, `docs/plan/layout.md`, `docs/plan/ids.md`, `docs/plan/principles.md`, `docs/plan/cli.md` (the random-ID words) and the `random_ids` paragraph in `README.md`.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_single_context.py::TestSingleContext`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"`, `review = true`, `default_context = "backlog"`, a `[contexts.backlog]` table with `random_ids = true` and a `[contexts.other]` table with `review = false`, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md` with status `todo`, and `chitty edit WORK-1 -s done` is refused with `setting status done requires -s review first`. It fails today.
-- [ ] New test `tests/test_single_context.py::TestBacklogTicketLeavesBacklog`: in the same repository, a file `chitty/backlog/BACKLOG-12345678--y.md` with status `backlog`, written by the test, can be moved with `chitty edit BACKLOG-12345678 -s todo`: it succeeds, the file stays at the same path with the same ID, and its status is `todo`. It fails today.
-- [ ] Regression tests (must pass unchanged, apart from removing `-c` uses already done by `TASK-10182`): `tests/test_old_prefixes.py`, `tests/test_provisional_ids.py`, `tests/test_next.py`.
-
-## Plan
-
-Add failing single-context and backlog transition tests, simplify configuration and repository operations to one tasks context while preserving legacy ticket directories, update affected tests and design docs, then run formatting and checks.
-
-## Notes
-
-### 2026-12-03T16:17:54Z mellow-indigo-raven
-
-Both new acceptance tests fail before the fix: configuration rejects the ignored contexts.other table for missing prefix.
-
-### 2026-12-03T16:20:07Z mellow-indigo-raven
-
-Acceptance criterion 3 contradicts the requested behavior. `tests/test_provisional_ids.py::test_move_provisional_off_main_then_promote_on_main` requires `human` to remain a configured move target, and `test_random_context_stays_numeric_off_main` requires random BACKLOG IDs; both conflict with a single `tasks` context and ignored `random_ids`. `tests/test_next.py::test_tie_breaks_across_contexts_by_task_id` creates its ALPHA ticket through the removed configured context. A trial implementation passed the two new acceptance tests but failed these three unchanged regressions (80 passed). Please decide whether criterion 3 should allow replacing/removing the obsolete tests while retaining coverage of provisional IDs and cross-directory selection. No implementation changes retained.
-
-### 2026-12-03T16:20:14Z mellow-indigo-raven
-
-Criterion 3 requires unchanged regression tests that contradict the requested behavior: `test_move_provisional_off_main_then_promote_on_main` requires a configured `human` move target, `test_random_context_stays_numeric_off_main` requires random backlog IDs, and `test_tie_breaks_across_contexts_by_task_id` creates a ticket in a configured `alpha` context. A trial implementation passed both new acceptance tests but failed these three unchanged tests (80 passed). Please decide whether to replace or remove those obsolete cases while retaining provisional-ID and cross-directory selection coverage. No implementation changes retained.
+- [ ] New test `tests/test_single_context.py::test_one_tasks_context`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"`, `workflow = "runner"`, `autocommit = false`, `review = true`, `default_context = "backlog"`, a `[contexts.backlog]` table with only `random_ids = true`, and a `[contexts.other]` table with only `review = false`, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md` with status `todo`, and `chitty edit WORK-1 -s done` is refused with `setting status done requires -s review first`. It fails today (`contexts.other.prefix: Field required`).
+- [ ] New test `tests/test_single_context.py::test_backlog_ticket_leaves_backlog`: in the same repository, a file `chitty/backlog/BACKLOG-12345678--y.md` with status `backlog`, written by the test, is moved by `chitty edit BACKLOG-12345678 -s todo`: the file stays at the same path with status `todo`. It fails today.
+- [ ] Rewritten property `tests/test_config.py::test_top_level_prefix_resolution` (Hypothesis, keeping its generated `prefix`, `old_prefixes`, `default_context` and context tables): every config that should load has `default_context == "tasks"` and exactly one context, `tasks`, with the resolved prefix and old prefixes; every other config raises `ChittyError`, with validity as the description gives it. It fails today.
+- [ ] Regression tests: `tests/test_old_prefixes.py` and `tests/test_unconfigured_directories.py` pass unchanged, and `make test` passes.
 
 ## History
 
@@ -67,3 +57,12 @@ Criterion 3 requires unchanged regression tests that contradict the requested be
 - 2026-12-03T16:20:14Z mellow-indigo-raven doing → to-plan
 - 2026-12-03T19:34:28Z plan-loop: changed owner
 - 2026-12-03T19:34:28Z plan-loop to-plan → planning
+- 2026-12-03T19:47:45Z plan-loop: replaced notes; changed difficulty, dependencies, description, acceptance criteria; wrote the plan
+- 2026-12-03T19:47:58Z plan-loop planning → cold-read
+- 2026-12-03T19:48:12Z plan-loop: changed description
+- 2026-12-03T19:49:19Z plan-loop: changed description
+- 2026-12-03T19:49:29Z plan-loop: changed description
+- 2026-12-03T19:50:03Z plan-loop: changed description
+- 2026-12-03T19:50:03Z plan-loop cold-read → planning
+- 2026-12-03T19:50:07Z plan-loop planning → cold-read
+- 2026-12-03T19:50:11Z plan-loop cold-read → to-approve
