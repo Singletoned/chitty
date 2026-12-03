@@ -6,7 +6,7 @@ import textwrap
 from collections.abc import Hashable, Iterable, Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass
-from functools import wraps
+from functools import cache, wraps
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -46,7 +46,35 @@ def call(name: str, **arguments: Any) -> Any:
     return content.get("result", content)
 
 
-def isolated_environ(environ: Mapping[str, str], tmp: Path) -> dict[str, str]:
+AGENT_NAMES = frozenset({"pi", "claude", "codex"})
+
+
+@cache
+def _shadow_directory(source: Path, names: frozenset[str], shadow_root: Path) -> Path:
+    shadow_root.mkdir(parents=True, exist_ok=True)
+    shadow = shadow_root / str(len(list(shadow_root.iterdir())))
+    shadow.mkdir()
+    for entry in source.iterdir():
+        if entry.name not in names:
+            (shadow / entry.name).symlink_to(entry.absolute(), target_is_directory=entry.is_dir())
+    return shadow
+
+
+def path_without_executables(path: str, names: frozenset[str], shadow_root: Path) -> str:
+    entries = []
+    for entry in path.split(os.pathsep):
+        source = Path(entry)
+        if (
+            entry
+            and source.is_dir()
+            and any((source / name).exists() or (source / name).is_symlink() for name in names)
+        ):
+            entry = str(_shadow_directory(source.absolute(), names, shadow_root))
+        entries.append(entry)
+    return os.pathsep.join(entries)
+
+
+def isolated_environ(environ: Mapping[str, str], tmp: Path, shadow_root: Path) -> dict[str, str]:
     excluded = {
         "CHITTY_ROOT",
         "CHITTY_ACTOR",
@@ -59,6 +87,8 @@ def isolated_environ(environ: Mapping[str, str], tmp: Path) -> dict[str, str]:
         "ANTIGRAVITY_CONVERSATION_ID",
     }
     result = {k: v for k, v in environ.items() if k not in excluded}
+    if "PATH" in result:
+        result["PATH"] = path_without_executables(result["PATH"], AGENT_NAMES, shadow_root)
     result["HOME"] = str(tmp / "home")
     result["XDG_CONFIG_HOME"] = str(tmp / "config")
     result["XDG_DATA_HOME"] = str(tmp / "data")
