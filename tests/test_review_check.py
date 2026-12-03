@@ -24,6 +24,9 @@ def prepare(review_repo: ReviewMergeRepo, command):
 
 
 def test_runner_main_skips_check(review_repo: ReviewMergeRepo):
+    """In the runner workflow, moving to review with `HEAD` already on `main` skips the check and
+    says so, since there is no branch work to check.
+    """
     marker = review_repo.tmp / "marker"
     configure_check(
         review_repo,
@@ -46,6 +49,9 @@ def test_runner_main_skips_check(review_repo: ReviewMergeRepo):
 
 
 def test_merge_only_runs_check(review_repo: ReviewMergeRepo):
+    """A branch whose only new commit is a merge still runs the check before review, so merged-in
+    breakage is caught.
+    """
     configure_check(review_repo, script(review_repo, "raise SystemExit(3)\n"))
     review_repo.git("switch", "--quiet", "-c", "side")
     (review_repo.root / "side.txt").write_text("side")
@@ -61,6 +67,9 @@ def test_merge_only_runs_check(review_repo: ReviewMergeRepo):
 
 
 def test_tickets_workflow_runs_check(review_repo: ReviewMergeRepo):
+    """The tickets workflow with review on also runs the check before review, not only the runner
+    workflow.
+    """
     config = review_repo.root / "chitty.toml"
     text = config.read_text().replace('workflow = "runner"', 'workflow = "tickets"')
     config.write_text(text.replace('prefix = "TASK"', 'prefix = "TASK"\nreview = true'))
@@ -84,6 +93,9 @@ def assert_doing(review_repo: ReviewMergeRepo):
 
 
 def test_check_progress_passes(review_repo: ReviewMergeRepo):
+    """Moving to review prints the check command, where its log goes and how long it took, so a slow
+    check is not mistaken for a hang.
+    """
     command = script(review_repo, "")
     prepare(review_repo, command)
     result = review_repo.run("edit", "1", "-s", "review")
@@ -95,6 +107,7 @@ def test_check_progress_passes(review_repo: ReviewMergeRepo):
 
 
 def test_check_progress_fails(review_repo: ReviewMergeRepo):
+    """A failing check still reports how long it took."""
     prepare(review_repo, script(review_repo, "raise SystemExit(3)\n"))
     result = review_repo.run("edit", "1", "-s", "review", exit_code=1)
     assert re.search(r"check finished in \d+s\n", result.stderr)
@@ -108,6 +121,9 @@ def assert_refused_review(review_repo: ReviewMergeRepo, result):
 
 
 def test_already_dirty(review_repo: ReviewMergeRepo):
+    """Review is refused when the worktree has uncommitted changes, and nothing is saved, so the
+    reviewed commit is the real work.
+    """
     prepare(review_repo, script(review_repo, ""))
     (review_repo.root / "untracked").write_text("dirty")
     result = review_repo.run("edit", "1", "-s", "review", "--summary", "Done.", exit_code=1)
@@ -117,6 +133,9 @@ def test_already_dirty(review_repo: ReviewMergeRepo):
 
 
 def test_passing_review_dirty(review_repo: ReviewMergeRepo):
+    """Passing a review is refused when the worktree is dirty, so unreviewed changes never land with
+    a `done` ticket.
+    """
     prepare(review_repo, script(review_repo, ""))
     review_repo.run("edit", "1", "-s", "review")
     (review_repo.root / "untracked").write_text("dirty")
@@ -129,6 +148,9 @@ def test_passing_review_dirty(review_repo: ReviewMergeRepo):
 
 
 def test_timeout(review_repo: ReviewMergeRepo):
+    """A check that exceeds `command_timeout` refuses the move to review without saving, rather than
+    hanging the agent.
+    """
     config = review_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = true", "autocommit = true\ncommand_timeout = 1")
@@ -142,6 +164,7 @@ def test_timeout(review_repo: ReviewMergeRepo):
 
 
 def test_failure_without_setup(review_repo: ReviewMergeRepo):
+    """With no `setup` configured, a failed check does not suggest running setup."""
     config = review_repo.root / "chitty.toml"
     config.write_text(re.sub(r"^setup = .*\n", "", config.read_text(), flags=re.MULTILINE))
     review_repo.git("add", "chitty.toml")
@@ -153,6 +176,9 @@ def test_failure_without_setup(review_repo: ReviewMergeRepo):
 
 
 def test_failure(review_repo: ReviewMergeRepo):
+    """A failed check refuses review, saves nothing, logs output to `.chitty/check.log` and suggests
+    `setup` in case the worktree was never set up.
+    """
     prepare(review_repo, script(review_repo, "print('boom')\nraise SystemExit(3)\n"))
     before = review_repo.git("rev-parse", "HEAD")
     setup = tomllib.loads((review_repo.root / "chitty.toml").read_text())["setup"]
@@ -166,6 +192,9 @@ def test_failure(review_repo: ReviewMergeRepo):
 
 
 def test_missing(review_repo: ReviewMergeRepo):
+    """A check command that does not exist refuses review with `check command not found`, not an
+    obscure shell error.
+    """
     prepare(review_repo, "nonexistent-chitty-check-command")
     result = review_repo.run("edit", "1", "-s", "review", "--summary", "Done.", exit_code=1)
     assert "check command not found" in result.output
@@ -174,6 +203,9 @@ def test_missing(review_repo: ReviewMergeRepo):
 
 
 def test_dirty(review_repo: ReviewMergeRepo):
+    """A check that creates files refuses review and names them, since they are usually unformatted
+    or generated files to fix on `main`.
+    """
     prepare(
         review_repo,
         script(review_repo, "from pathlib import Path\nPath('made.txt').write_text('x')\n"),
@@ -188,6 +220,7 @@ def test_dirty(review_repo: ReviewMergeRepo):
 
 
 def test_check_changes_tracked_file(review_repo: ReviewMergeRepo):
+    """A check that rewrites a tracked file also refuses review and names the file."""
     prepare(
         review_repo,
         script(
@@ -206,6 +239,9 @@ def test_check_changes_tracked_file(review_repo: ReviewMergeRepo):
 
 
 def test_skip(review_repo: ReviewMergeRepo):
+    """Runner edits with `skip_current_version` skip the check, since the runner runs its own
+    checks.
+    """
     marker = review_repo.tmp / "marker"
     prepare(
         review_repo,

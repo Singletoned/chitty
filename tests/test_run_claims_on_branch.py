@@ -4,6 +4,9 @@ from tests.conftest import ClaimsRepo
 
 
 def test_new_branch_claims_before_agent(claims: ClaimsRepo):
+    """The runner claims a ticket by committing `doing` on its new branch, not `main`, before the
+    agent starts, so the agent sees itself as owner.
+    """
     main = claims.git("rev-parse", "main").strip()
     claims.run("run", exit_code=1)
     assert claims.git("rev-parse", "main").strip() == main
@@ -17,6 +20,9 @@ def test_new_branch_claims_before_agent(claims: ClaimsRepo):
 
 
 def test_existing_branch_keeps_note_and_claims_before_agent(claims: ClaimsRepo):
+    """On an existing branch, the claim commit sits on top of the branch's work, so notes left there
+    survive.
+    """
     worktree = claims.worktree()
     subprocess.run(
         ["chitty", "edit", "TASK-1", "--note", "Branch note."],
@@ -49,14 +55,21 @@ def assert_failure_leaves_main_unchanged(claims: ClaimsRepo, phase: str):
 
 
 def test_setup_failure_leaves_main_unchanged(claims: ClaimsRepo):
+    """A setup failure puts the ticket in `error` on its branch, leaves `main` alone and never
+    starts the agent.
+    """
     assert_failure_leaves_main_unchanged(claims, "setup")
 
 
 def test_check_failure_leaves_main_unchanged(claims: ClaimsRepo):
+    """A failing pre-work check leaves the ticket `todo`, `main` alone and the agent unstarted."""
     assert_failure_leaves_main_unchanged(claims, "check")
 
 
 def test_unfinished_rebase_does_not_claim(claims: ClaimsRepo):
+    """A worktree stuck mid-rebase is not claimed, so the runner never commits over someone's
+    unfinished rebase.
+    """
     code = claims.root / "code.txt"
     code.write_text("original\n")
     claims.git("add", "code.txt")
@@ -82,6 +95,9 @@ def test_unfinished_rebase_does_not_claim(claims: ClaimsRepo):
 
 
 def test_dirty_worktree_ticket_is_rejected(claims: ClaimsRepo):
+    """Uncommitted edits to the ticket in its worktree stop the run, naming the file and keeping the
+    edits.
+    """
     worktree = claims.worktree()
     ticket = claims.ticket(worktree)
     ticket.write_text(ticket.read_text() + "\nUncommitted.\n")

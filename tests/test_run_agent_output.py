@@ -49,6 +49,9 @@ def check_append_behavior(root: Path, function):
 
 
 def test_output_is_appended_and_results_are_per_call(repo: RepoDirs, subtests: pytest.Subtests):
+    """`_run_agent` appends output to the shared run log but returns only this call's bytes, even
+    invalid UTF-8, so notes never repeat old sessions.
+    """
     check_append_behavior(repo.root, _run_agent)
 
     def returns_whole_log(*args, **kwargs):
@@ -119,6 +122,9 @@ def check_descendant_behavior(root: Path, function):
 
 
 def test_descendant_does_not_hold_call_open(repo: RepoDirs):
+    """`_run_agent` returns when the agent exits even if a child it spawned still runs, so a stray
+    process cannot hang the runner.
+    """
     check_descendant_behavior(repo.root, _run_agent)
 
     def waits_for_descendant(*args, **kwargs):
@@ -158,6 +164,9 @@ def check_timeout_behavior(root: Path, function):
 
 
 def test_timeout_retains_output(repo: RepoDirs):
+    """A timed-out agent's output is kept in the result and the log, so the error note shows what it
+    was doing.
+    """
     check_timeout_behavior(repo.root, _run_agent)
 
     def drops_timeout_output(*args, **kwargs):

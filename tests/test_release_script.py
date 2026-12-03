@@ -128,6 +128,9 @@ def release_repo(tmp_path: Path) -> ReleaseRepo:
 
 
 def test_releases_while_main_moves_and_the_checkout_is_dirty(release_repo: ReleaseRepo):
+    """A release succeeds while runners land on `main` and the checkout is dirty, because it works
+    in its own worktree and merges the tag back without touching local edits.
+    """
     # The check commits to the main checkout, as a runner landing a ticket would.
     release_repo.check_script.write_text(
         f'echo moved > "{release_repo.root}/moved.txt"\n'
@@ -159,6 +162,9 @@ def test_releases_while_main_moves_and_the_checkout_is_dirty(release_repo: Relea
 
 
 def test_failed_linux_check_pushes_nothing_and_removes_the_worktree(release_repo: ReleaseRepo):
+    """A failed Linux check stops the release before anything is pushed or tagged, so a build that
+    breaks on Linux never reaches PyPI.
+    """
     release_repo.linux_script.write_text("exit 1\n")
     main_before = release_repo.git("rev-parse", "main")
     origin_before = release_repo.origin_git("rev-parse", "main")
@@ -176,6 +182,9 @@ def test_failed_linux_check_pushes_nothing_and_removes_the_worktree(release_repo
 
 
 def test_failed_check_publishes_nothing_and_removes_the_worktree(release_repo: ReleaseRepo):
+    """Failed checks stop the release before the Linux check, tag or push, and clean up the
+    worktree, so a broken commit is never published.
+    """
     release_repo.check_script.write_text("exit 1\n")
     main_before = release_repo.git("rev-parse", "main")
     origin_before = release_repo.origin_git("rev-parse", "main")
@@ -193,6 +202,9 @@ def test_failed_check_publishes_nothing_and_removes_the_worktree(release_repo: R
 
 
 def test_failure_writes_a_log_and_captures_it_in_sump_once(release_repo: ReleaseRepo):
+    """A failed release prints the path of a full log and records it in `sump` once, so the failure
+    can be diagnosed later.
+    """
     release_repo.check_script.write_text("echo check output line\nexit 1\n")
 
     result = release_repo.release()
@@ -208,6 +220,9 @@ def test_failure_writes_a_log_and_captures_it_in_sump_once(release_repo: Release
 
 
 def test_main_behind_origin_is_refused(release_repo: ReleaseRepo):
+    """Release refuses when `main` is behind `origin/main`, so it never publishes a version that
+    omits commits already pushed.
+    """
     other = release_repo.tmp / "other"
     subprocess.run(["git", "clone", "--quiet", str(release_repo.origin), str(other)], check=True)
     release_repo.git("config", "user.email", "test@example.com", cwd=other)

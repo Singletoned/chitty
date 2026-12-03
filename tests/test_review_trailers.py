@@ -27,6 +27,9 @@ from tests.conftest import ReviewMergeRepo
     )
 )
 def test_missing_trailers(samples):
+    """`commits_missing_trailer` flags non-Chitty commits whose last paragraph lacks the exact
+    `Task:` trailer, whatever the whitespace, so landing adds each missing trailer.
+    """
     commits = []
     expected = []
     for index, (chitty, paragraphs) in enumerate(samples):
@@ -51,6 +54,9 @@ def test_missing_trailers(samples):
 
 
 def test_examples(subtests):
+    """A `Task:` line counts only as a trailer in the last paragraph and for the exact ID, so
+    `TASK-10` never passes for `TASK-1`.
+    """
     messages = (
         ("Task: TASK-1", True),
         ("Fix\n\nTask: TASK-1", False),
@@ -64,6 +70,9 @@ def test_examples(subtests):
 
 
 def test_review_entry_does_not_require_trailer(review_repo: ReviewMergeRepo):
+    """Moving to review accepts commits without a `Task:` trailer, since landing adds the trailers
+    itself.
+    """
     review_repo.git("switch", "--quiet", "-c", "task-1")
     review_repo.run("edit", "1", "-s", "doing")
     (review_repo.root / "x").write_text("x\n")
@@ -75,6 +84,7 @@ def test_review_entry_does_not_require_trailer(review_repo: ReviewMergeRepo):
 
 
 def test_skip_current_version_bypasses_gate(review_repo: ReviewMergeRepo):
+    """A runner edit with `skip_current_version` moves untrailed work to review."""
     review_repo.git("switch", "--quiet", "-c", "task-1")
     (review_repo.root / "untrailed").write_text("work\n")
     review_repo.git("add", "untrailed")
@@ -86,6 +96,7 @@ def test_skip_current_version_bypasses_gate(review_repo: ReviewMergeRepo):
 
 
 def test_review_to_done_does_not_gate(review_repo: ReviewMergeRepo):
+    """Passing a review is not blocked by commits that lack a `Task:` trailer."""
     review_repo.git("switch", "--quiet", "-c", "task-1")
     review_repo.run("edit", "1", "-s", "doing")
     repo = Repo.open(review_repo.root)
