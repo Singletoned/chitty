@@ -52,6 +52,7 @@ chitty add "Add search" -d "Search titles and bodies." \
     --note "Useful context, repeatable."
 chitty list
 chitty next                       # print the next `work ID` or `review ID` action
+chitty run --check-setup         # test setup and check in a disposable worktree
 chitty run --loop --mode work     # keep working; wait for new tickets when idle
 chitty show 1                     # bare numbers mean the default context
 chitty edit 1 -s doing --plan "Use casefold()." --check 1
@@ -178,6 +179,12 @@ the same session when the command has `{prompt}`: it runs the command again with
 a continuation prompt in place of `{prompt}` and `-c` appended, up to five times
 per run, then fails with `was unchanged`. A command with only `{mode}` and `{id}`
 is not continued.
+Before the first run, `chitty run --check-setup` tests the main checkout's
+setup and check in a disposable detached worktree, without starting an agent or
+changing a ticket. It warns about uncommitted files that worktree cannot see.
+Use `--agent NAME` to select a named agent configuration; no other run options
+or forwarded arguments are accepted.
+
 `chitty run` creates or reuses the ticket worktree, runs setup there, claims a
 `todo` ticket, and invokes
 the configured agent from that worktree. The agent uses the `chitty`
