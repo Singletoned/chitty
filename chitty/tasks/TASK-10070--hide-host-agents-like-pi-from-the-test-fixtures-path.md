@@ -1,9 +1,8 @@
 ---
 title: Hide host agents like `pi` from the test fixtures' PATH
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -41,3 +40,5 @@ Out of scope: tests that use neither the `repo` nor the `cli` fixture; other hos
 - 2026-12-03T10:43:27Z plan-loop: changed acceptance criteria
 - 2026-12-03T10:43:34Z plan-loop cold-read → planning
 - 2026-12-03T10:43:38Z plan-loop planning → to-approve
+- 2026-12-03T11:41:57Z human: changed owner
+- 2026-12-03T11:41:57Z human to-approve → todo
