@@ -1,8 +1,9 @@
 ---
 title: Test that protected-file and conflict landing failures still end in `error`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10154
+owner: plan-loop
 depends_on:
   - TASK-609
 created: 2026-11-23
@@ -18,3 +19,5 @@ Split from TASK-609 (third cold read, 2026-11-23). TASK-609 sends a landing chec
 - 2026-11-30T20:29:45Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:41:50Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:05Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T07:44:04Z plan-loop: changed owner
+- 2026-12-03T07:44:04Z plan-loop to-plan → planning
