@@ -2903,6 +2903,35 @@ def ordered(
     )
 
 
+
+def epic_groups(
+    tasks: Sequence[StoredTask], active: dict[str, StoredTask]
+) -> list[tuple[str | None, StoredTask | None, list[StoredTask]]]:
+    """Group listed tasks under the heads named by their first epic label."""
+    def epic(task: StoredTask) -> str | None:
+        return next((label[5:] for label in task.task.frontmatter.labels
+                     if label.startswith("epic:")), None)
+
+    values = [epic(task) for task in tasks]
+    heads = {value for value in values if value is not None and value in active}
+    groups: dict[str, tuple[str | None, StoredTask | None, list[StoredTask]]] = {}
+    ungrouped: list[StoredTask] = []
+    for task, value in zip(tasks, values, strict=True):
+        key = str(task.id) if str(task.id) in heads else value
+        if key is None:
+            ungrouped.append(task)
+            continue
+        if key not in groups:
+            groups[key] = (key, active.get(key), [])
+        if str(task.id) not in heads:
+            groups[key][2].append(task)
+        elif value is not None and value not in groups:
+            groups[value] = (value, active.get(value), [])
+    result = list(groups.values())
+    if ungrouped:
+        result.append((None, None, ungrouped))
+    return result
+
 def _selection_facts(
     repo: Repo, stored: StoredTask, *, locked: bool, dependencies: bool
 ) -> TicketFacts:

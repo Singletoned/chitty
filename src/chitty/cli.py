@@ -72,6 +72,7 @@ from chitty.store import (
     list_marker,
     matches,
     next_action,
+    epic_groups,
     ordered,
     renumbered_dict,
     repository_guide,
@@ -589,6 +590,7 @@ def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | 
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
 @click.option("--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first.")
 @click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
+@click.option("--by-epic", is_flag=True, help="Group tickets by epic.")
 @json_option
 def list_(
     contexts: tuple[str, ...],
@@ -600,11 +602,14 @@ def list_(
     all_: bool,
     needs_human: bool,
     blockers: bool,
+    by_epic: bool,
     as_json: bool,
 ) -> None:
     """List tasks, one per line."""
     if needs_human and (statuses or all_):
         raise click.UsageError("--needs-human cannot be combined with --status or --all")
+    if by_epic and (as_json or blockers):
+        raise click.UsageError(f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}")
     repo = _repo()
     selected = (
         [repo.context(context) for context in contexts] if contexts else repo.discovered_contexts()
@@ -613,10 +618,10 @@ def list_(
         selected_statuses = NEEDS_HUMAN_ORDER
     else:
         selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
+    active = [task for context in selected for task in repo.tasks(context, "active")]
     tasks = [
         task
-        for context in selected
-        for task in repo.tasks(context, "active")
+        for task in active
         if matches(task, selected_statuses, labels, owner, search, due_before)
         and (
             not needs_human
@@ -648,9 +653,12 @@ def list_(
                 fm = task.task.frontmatter
                 click.echo(f"{task.id} [{fm.status}] {fm.title} | holds up {len(held)}: {', '.join(held)}")
         return
+    groups = epic_groups(tasks, {str(task.id): task for task in active}) if by_epic else []
+    display_tasks = ([task for _, head, members in groups for task in ([head] if head else []) + members]
+                     if by_epic else tasks)
     changes = [
         [change for change in repo.branch_changes(task.id) if change.branch != task.branch]
-        for task in tasks
+        for task in display_tasks
     ]
     if as_json:
         _print_json([
@@ -659,25 +667,32 @@ def list_(
             for task, task_changes in zip(tasks, changes, strict=True)
         ])
         return
-    width = max((len(str(t.id)) for t in tasks), default=0)
-    show_priority = any(t.task.frontmatter.priority is not None for t in tasks)
+    width = max((len(str(t.id)) for t in display_tasks), default=0)
+    show_priority = any(t.task.frontmatter.priority is not None for t in display_tasks)
     blocking = blocking_ids_for(repo)
-    reasons = [list_marker(repo, stored) for stored in tasks]
-    blocker_markers = [blocker_reason(repo, stored, blocking) for stored in tasks]
+    reasons = [list_marker(repo, stored) for stored in display_tasks]
+    blocker_markers = [blocker_reason(repo, stored, blocking) for stored in display_tasks]
     terminal = _terminal_columns()
     today = date.today()
     if terminal is None:
         if tasks:
-            click.echo(plain_list(tasks, reasons, blocker_markers, today))
+            if by_epic:
+                details = {str(t.id): (r, b) for t, r, b in zip(display_tasks, reasons, blocker_markers, strict=True)}
+                sections: list[str] = []
+                for value, head, members in groups:
+                    name = f"{head.id} {head.task.frontmatter.title} [{head.task.frontmatter.status}]" if head else (f"epic:{value}" if value is not None else "no epic")
+                    sections.append(f"## {name} ({len(members)})")
+                    sections.extend(_plain_row(t, *details[str(t.id)], today) for t in members)
+                click.echo("\n".join(sections))
+            else:
+                click.echo(plain_list(tasks, reasons, blocker_markers, today))
         for reason in reasons:
             if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
                 click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
         return
     show_markers = any(reasons)
     show_blockers = any(blocker_markers)
-    for stored, reason, blocker, task_changes in zip(
-        tasks, reasons, blocker_markers, changes, strict=True
-    ):
+    def row(stored: StoredTask, reason: str | None, blocker: str | None, task_changes: object, indent: int) -> str:
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
@@ -695,13 +710,25 @@ def list_(
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
         room = (
             _list_width(repo.config.list_width, terminal)
+            - indent
             - _columns(line)
             - 2
             - _columns(label_text)
             - _columns(due_text)
             - _columns(branch_text)
         )
-        click.echo(f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}")
+        return f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}"
+
+    details = {str(t.id): (r, b, c) for t, r, b, c in zip(display_tasks, reasons, blocker_markers, changes, strict=True)}
+    if by_epic:
+        for value, head, members in groups:
+            click.echo(row(head, *details[str(head.id)], 0) if head else (f"epic:{value}" if value is not None else "no epic"))
+            for member in members:
+                click.echo("  " + row(member, *details[str(member.id)], 2))
+    else:
+        for task in tasks:
+            click.echo(row(task, *details[str(task.id)], 0))
+    for reason in reasons:
         if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
 
@@ -720,24 +747,28 @@ def plain_list(
                  if ticket.task.frontmatter.status == status]
         lines.append(f"## {status} ({len(group)})")
         for ticket, marker, blocker in group:
-            fm = ticket.task.frontmatter
-            fields: list[str] = []
-            if fm.priority is not None:
-                fields.append(f"priority: {fm.priority}")
-            if marker:
-                fields.append(marker.split(" ", 1)[1])
-            if blocker:
-                fields.append("blocking")
-            count = len(ticket.task.open_questions)
-            if count:
-                fields.append(f"{count} open question{'s' if count != 1 else ''}")
-            if fm.labels:
-                fields.append(f"labels: {', '.join(sorted(fm.labels))}")
-            if fm.due:
-                kind, value = _due_text(fm.due, today).split(" ")
-                fields.append(f"{kind}: {value}")
-            lines.append(f"{ticket.id} {fm.title}" + "".join(f" | {field}" for field in fields))
+            lines.append(_plain_row(ticket, marker, blocker, today))
     return "\n".join(lines)
+
+
+def _plain_row(ticket: StoredTask, marker: str | None, blocker: str | None, today: date) -> str:
+    fm = ticket.task.frontmatter
+    fields: list[str] = []
+    if fm.priority is not None:
+        fields.append(f"priority: {fm.priority}")
+    if marker:
+        fields.append(marker.split(" ", 1)[1])
+    if blocker:
+        fields.append("blocking")
+    count = len(ticket.task.open_questions)
+    if count:
+        fields.append(f"{count} open question{'s' if count != 1 else ''}")
+    if fm.labels:
+        fields.append(f"labels: {', '.join(sorted(fm.labels))}")
+    if fm.due:
+        kind, value = _due_text(fm.due, today).split(" ")
+        fields.append(f"{kind}: {value}")
+    return f"{ticket.id} {fm.title}" + "".join(f" | {field}" for field in fields)
 
 
 def _terminal_columns() -> int | None:
