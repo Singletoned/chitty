@@ -37,7 +37,7 @@ def test_land_ticket_branch(
 def test_task_land_guards(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):
-    for reason in ("pass", "other-ticket", "non-ticket", "invalid"):
+    for reason in ("pass", "other-ticket", "non-ticket", "invalid", "main-dirty"):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
             monkeypatch.chdir(case.worktree)
@@ -54,9 +54,13 @@ def test_task_land_guards(
             elif reason == "invalid":
                 ticket.write_text(ticket.read_text().replace("title: Landing", "title: Wrong"))
                 expected = "filename slug is stale"
-            if reason != "pass":
+            if reason == "main-dirty":
+                (case.root / "untracked.txt").write_text("dirty")
+                expected = "working tree is dirty"
+            elif reason != "pass":
                 case.git("add", "--all", cwd=case.worktree)
                 case.git("commit", "--quiet", "-m", "extra change", cwd=case.worktree)
+            tip = case.git("rev-parse", "HEAD", cwd=case.worktree)
             before = case.git("rev-parse", "main")
             result = case.run("land", exit_code=0 if reason == "pass" else 1)
             if reason == "pass":
@@ -64,6 +68,8 @@ def test_task_land_guards(
             else:
                 assert expected in result.output
                 assert case.git("rev-parse", "main") == before
+                assert case.git("rev-parse", "HEAD", cwd=case.worktree) == tip
+                assert not case.git("status", "--porcelain", cwd=case.worktree)
 
 
 def test_land_edit(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
