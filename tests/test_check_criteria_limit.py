@@ -28,6 +28,9 @@ from tests.conftest import RepoDirs
 def test_warning_paths_and_messages_match_property(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch, examples
 ):
+    """Only tickets still being planned warn when they have more than `MAX_CRITERIA` criteria, so
+    oversized tickets get split before work starts.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     for directory in (repo.root / "chitty").glob("*"):
         if directory.is_dir():

@@ -63,30 +63,48 @@ def assert_refused(seeded: Seeded, *args):
 
 
 def test_move_refused(seeded: Seeded):
+    """With autocommit on outside a Git repository, `move` refuses without touching files and says
+    to run `git init`.
+    """
     assert_refused(seeded, "move", "TASK-1", "human")
 
 
 def test_fix_refused(seeded: Seeded):
+    """With autocommit on outside a Git repository, `fix` refuses without touching files and says to
+    run `git init`.
+    """
     assert_refused(seeded, "fix")
 
 
 def test_show_succeeds(seeded: Seeded):
+    """`show` still works outside a Git repository with autocommit on, since reads need
+    no commit.
+    """
     result = invoke(seeded.root, seeded.git_dir, "show", "TASK-1")
     assert result.exit_code == 0, result.output
 
 
 def test_list_succeeds(seeded: Seeded):
+    """`list` still works outside a Git repository with autocommit on, since reads need
+    no commit.
+    """
     result = invoke(seeded.root, seeded.git_dir, "list")
     assert result.exit_code == 0, result.output
 
 
 def test_stale_setup_refused(seeded: Seeded):
+    """A stale setup outside a Git repository refuses the write rather than upgrading files it
+    cannot commit.
+    """
     config = seeded.root / "chitty.toml"
     config.write_text(config.read_text().replace(CHITTY_VERSION, "0.0.1"))
     assert_refused(seeded, "add", "Other", "-d", "x")
 
 
 def test_write_prerequisite_grid(seeded: Seeded, subtests: pytest.Subtests):
+    """Writes succeed only when their Git prerequisites hold, across autocommit, `git` on `PATH` and
+    repository state; refusals change no file and explain why.
+    """
     git_path = shutil.which("git")
     if git_path is None:
         raise AssertionError("git executable is required for this test")

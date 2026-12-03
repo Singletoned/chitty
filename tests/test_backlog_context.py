@@ -37,6 +37,9 @@ def random_ids(cli: CliRepo):
 
 
 def test_add_gives_a_random_number(random_ids: RandomIdsRepo):
+    """A `random_ids` context gets a random ticket number while other contexts stay sequential, so
+    parallel backlog adds rarely collide.
+    """
     result, _ = random_ids.add_backlog(48213907)
     assert "BACKLOG-48213907" in result.stdout
     assert (random_ids.root / "chitty/backlog/BACKLOG-48213907--idea.md").exists()
@@ -45,6 +48,7 @@ def test_add_gives_a_random_number(random_ids: RandomIdsRepo):
 
 
 def test_plain_add_in_a_linked_worktree_uses_default_context(random_ids: RandomIdsRepo):
+    """A plain `add` in a linked worktree goes to the default context, not a `random_ids` one."""
     git = ["git", "-C", str(random_ids.root)]
     subprocess.run([*git, "init", "--quiet", "-b", "main"], check=True)
     subprocess.run([*git, "config", "user.email", "test@example.com"], check=True)
@@ -68,6 +72,7 @@ def test_plain_add_in_a_linked_worktree_uses_default_context(random_ids: RandomI
 
 
 def test_retries_a_number_already_used(random_ids: RandomIdsRepo):
+    """A random number already in use is redrawn, so two tickets never share an ID."""
     random_ids.add_backlog(48213907)
     result, patched = random_ids.add_backlog(48213907, 12345678)
     assert "BACKLOG-12345678" in result.stdout
@@ -75,6 +80,9 @@ def test_retries_a_number_already_used(random_ids: RandomIdsRepo):
 
 
 def test_retries_a_number_used_only_on_another_branch(random_ids: RandomIdsRepo):
+    """A random number is accepted when only another branch uses it, matching how branch ticket
+    copies are resolved.
+    """
     git = ["git", "-C", str(random_ids.root)]
     subprocess.run([*git, "init", "--quiet", "-b", "main"], check=True)
     subprocess.run([*git, "config", "user.email", "test@example.com"], check=True)
@@ -94,6 +102,7 @@ def test_retries_a_number_used_only_on_another_branch(random_ids: RandomIdsRepo)
 
 
 def test_raises_when_no_number_is_free(random_ids: RandomIdsRepo):
+    """When every draw is taken, `add` fails with a clear error instead of looping forever."""
     random_ids.add_backlog(48213907)
     with mock.patch("chitty.store._random_number", return_value=48213907):
         result = random_ids.run("add", "Idea", "-c", "backlog", "-s", "backlog", exit_code=1)
@@ -101,6 +110,9 @@ def test_raises_when_no_number_is_free(random_ids: RandomIdsRepo):
 
 
 def test_todo_add_is_backlog_and_edit_cannot_promote_it(random_ids: RandomIdsRepo):
+    """Backlog tickets always start as `backlog`, and `edit` cannot promote them; the error points
+    to `chitty move`, so assessment goes through one route.
+    """
     result, _ = random_ids.add_backlog(48213907)
     task_id = result.stdout.split()[1]
     with mock.patch("chitty.store._random_number", return_value=12345678):
@@ -114,6 +126,7 @@ def test_todo_add_is_backlog_and_edit_cannot_promote_it(random_ids: RandomIdsRep
 
 
 def test_move_into_backlog_sets_status(random_ids: RandomIdsRepo):
+    """Moving a ticket into the backlog sets status `backlog` and records it in history."""
     random_ids.run("add", "Needs assessment", "-d", "Description.")
     with mock.patch("chitty.store._random_number", return_value=12345678):
         random_ids.run("move", "TASK-1", "backlog")
@@ -123,6 +136,9 @@ def test_move_into_backlog_sets_status(random_ids: RandomIdsRepo):
 
 
 def test_move_to_tasks_promotes_backlog_and_rewrites_references(random_ids: RandomIdsRepo):
+    """Moving a backlog ticket to `tasks` gives it a sequential ID and rewrites dependents, so
+    references never dangle.
+    """
     git = ["git", "-C", str(random_ids.root)]
     subprocess.run([*git, "init", "--quiet", "-b", "main"], check=True)
     subprocess.run([*git, "config", "user.email", "test@example.com"], check=True)

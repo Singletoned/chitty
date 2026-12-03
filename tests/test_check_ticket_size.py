@@ -34,6 +34,9 @@ from tests.conftest import RepoDirs
     )
 )
 def test_cold_reads_since_retitle(entries):
+    """Cold reads are counted only since the last title change, so a rewritten ticket starts with a
+    fresh allowance.
+    """
     lines = []
     expected = 0
     for kind, value in entries:
@@ -52,6 +55,9 @@ def test_cold_reads_since_retitle(entries):
 
 
 def test_retitle_resets_warning(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    """A retitle clears the too-many-cold-reads warning in `check`, so a rewritten ticket isn't
+    flagged for its old drafts.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     context = store.context("tasks")
@@ -83,6 +89,9 @@ def test_retitle_resets_warning(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
 def test_file_size_warning(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch, status, description_size, notes_size, character
 ):
+    """A ticket still being planned warns above 20000 bytes and names its largest section, so
+    oversized tickets get trimmed before work.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     for directory in (repo.root / "chitty").glob("*"):
         if directory.is_dir():
@@ -143,6 +152,9 @@ def test_limits(
     history,
     archived,
 ):
+    """Planning-stage tickets warn once each for long specs, long notes and repeated cold reads,
+    never as errors, so authors simplify or split them.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     for directory in (repo.root / "chitty").glob("*"):
         if directory.is_dir():

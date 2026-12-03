@@ -82,6 +82,9 @@ On a ticket branch, never edit `chitty.toml` or Chitty's block in `AGENTS.md`, o
 
 
 def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests: pytest.Subtests):
+    """A missing, older, newer or unreadable `chitty_version` warns with the right fix, so users
+    know whether to re-run `chitty init` or upgrade.
+    """
     config = cli.root / "chitty.toml"
     original = config.read_text()
     # Derive "newer" from the running version: a fixed one goes stale on release.
@@ -104,6 +107,9 @@ def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests
 
 
 def test_warns_for_agent_command_without_prompt(cli: CliRepo):
+    """`init` warns about an `agent_command` without `{prompt}` until it is fixed, so outdated
+    commands get noticed.
+    """
     result = cli.run("init")
     assert "warning: agent_command has no {prompt}" in result.stderr
     config = cli.root / "chitty.toml"
@@ -118,6 +124,9 @@ def test_warns_for_agent_command_without_prompt(cli: CliRepo):
 
 
 def test_init_without_autocommit_does_not_commit(cli: CliRepo):
+    """Without autocommit, `init` writes files but makes no commit, leaving the user to
+    review them.
+    """
     import subprocess
 
     subprocess.run(["git", "init"], cwd=cli.root, check=True, capture_output=True)
@@ -149,6 +158,9 @@ def test_init_without_autocommit_does_not_commit(cli: CliRepo):
 
 
 def test_stale_setup_allows_reads_but_blocks_writes_without_autocommit(cli: CliRepo):
+    """A stale setup still allows reads but refuses writes until `chitty init` runs, so old rules
+    never write tickets.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace(
@@ -163,6 +175,7 @@ def test_stale_setup_allows_reads_but_blocks_writes_without_autocommit(cli: CliR
 
 
 def test_newer_unknown_config_key_keeps_json_reads_valid(cli: CliRepo):
+    """A newer config's unknown key warns on stderr only, so `--json` output stays parseable."""
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace(
@@ -178,6 +191,9 @@ def test_newer_unknown_config_key_keeps_json_reads_valid(cli: CliRepo):
 
 
 def test_init_refuses_newer_config_without_changing_it(cli: CliRepo):
+    """`init` refuses a config from a newer Chitty and leaves it alone, so an old install never
+    downgrades it.
+    """
     config = cli.root / "chitty.toml"
     original = config.read_text().replace(
         f'chitty_version = "{CHITTY_VERSION}"',
@@ -192,6 +208,9 @@ def test_init_refuses_newer_config_without_changing_it(cli: CliRepo):
 
 
 def test_newer_setup_blocks_writes(cli: CliRepo):
+    """Writes are refused under a newer setup, so an old Chitty can't write tickets the newer rules
+    would reject.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace(
@@ -207,6 +226,9 @@ def test_newer_setup_blocks_writes(cli: CliRepo):
 def test_init_writes_main_branch_for_new_non_main_repository(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """A new repository on a branch other than `main` records it as `main_branch`, so landing
+    targets the right branch.
+    """
     target = cli.tmp / "fresh"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -218,6 +240,9 @@ def test_init_writes_main_branch_for_new_non_main_repository(
 
 
 def test_init_does_not_add_main_branch_to_existing_config(cli: CliRepo):
+    """Re-running `init` never adds `main_branch` to an existing config, so whatever branch it runs
+    on can't change the setting.
+    """
     config = cli.root / "chitty.toml"
     with patch("chitty.store.git.current_branch", return_value="master"):
         cli.run("init")
@@ -227,6 +252,9 @@ def test_init_does_not_add_main_branch_to_existing_config(cli: CliRepo):
 def test_init_does_not_write_main_branch_on_main_or_detached_head(
     cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
 ):
+    """`init` omits `main_branch` on `main` or a detached `HEAD`, since the default is right or
+    nothing can be learned.
+    """
     for name, branch in (("main", "main"), ("detached", None)):
         with subtests.test(name=name):
             target = cli.tmp / name
@@ -238,6 +266,7 @@ def test_init_does_not_write_main_branch_on_main_or_detached_head(
 
 
 def test_init_does_not_write_main_branch_outside_git(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`init` outside Git omits `main_branch`, since there is no branch to record."""
     target = cli.tmp / "outside-git"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -248,6 +277,9 @@ def test_init_does_not_write_main_branch_outside_git(cli: CliRepo, monkeypatch: 
 
 
 def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`init` writes a commented config, the tasks directory and a marked guide in `AGENTS.md`, and
+    re-running it is idempotent.
+    """
     target = cli.tmp / "fresh"
     target.mkdir()
     (target / "AGENTS.md").write_text("# Agents\n\nBe nice.\n")
@@ -291,6 +323,9 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_init_marks_and_migrates_the_managed_guide(cli: CliRepo):
+    """`init` wraps its guide in markers and migrates an unmarked legacy guide, keeping the user's
+    text after it.
+    """
     agents = cli.root / "AGENTS.md"
     cli.run("init")
     marked = agents.read_text()
@@ -307,6 +342,9 @@ def test_init_marks_and_migrates_the_managed_guide(cli: CliRepo):
 
 
 def test_init_replaces_only_a_marked_guide(cli: CliRepo):
+    """`init` replaces only the text between its markers, and the result survives prettier, so user
+    text and formatters are safe.
+    """
     agents = cli.root / "AGENTS.md"
     cli.run("init")
     original = agents.read_text()
@@ -335,6 +373,9 @@ def test_init_replaces_only_a_marked_guide(cli: CliRepo):
 
 
 def test_init_rejects_damaged_guide_markers(cli: CliRepo):
+    """`init` refuses unpaired or repeated guide markers without writing, so it never deletes user
+    text by guessing.
+    """
     agents = cli.root / "AGENTS.md"
     for content in (
         "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->\n",
@@ -357,6 +398,9 @@ def test_init_rejects_damaged_guide_markers(cli: CliRepo):
 
 
 def test_stale_writes_warn_and_skip_damaged_guide_upgrade(cli: CliRepo):
+    """With damaged guide markers a write skips the setup upgrade with a warning but still succeeds,
+    so a bad `AGENTS.md` doesn't block work.
+    """
     agents = cli.root / "AGENTS.md"
     agents.write_text("<!-- chitty:end -->\n")
     config = cli.root / "chitty.toml"
@@ -375,6 +419,9 @@ def test_stale_writes_warn_and_skip_damaged_guide_upgrade(cli: CliRepo):
 
 
 def test_init_adds_missing_runner_settings(cli: CliRepo):
+    """`init` adds missing runner settings as comments only, so it never turns on behaviour the user
+    didn't choose.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -396,6 +443,9 @@ def test_init_adds_missing_runner_settings(cli: CliRepo):
 def test_init_refuses_a_linked_worktree_without_changes(
     cli: CliRepo, request: pytest.FixtureRequest
 ):
+    """`init` in a linked worktree refuses, names the main checkout and changes nothing, so setup
+    only changes on `main`.
+    """
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
     git_output(cli, "init", "--quiet")
@@ -434,6 +484,7 @@ def test_init_refuses_a_linked_worktree_without_changes(
 
 
 def test_init_adds_worktrees_to_gitignore(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`init` adds `.worktrees/` to `.gitignore` once, so ticket worktrees are never committed."""
     target = cli.tmp / "worktrees"
     target.mkdir()
     (target / ".gitignore").write_text(".env\n")
@@ -449,6 +500,9 @@ def test_init_adds_worktrees_to_gitignore(cli: CliRepo, monkeypatch: pytest.Monk
 def test_init_autocommit_commits_only_setup_files_and_is_idempotent(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """`init --autocommit` commits just its setup files, links `CLAUDE.md` to `AGENTS.md`, and makes
+    no commit when re-run.
+    """
     target = cli.tmp / "autocommit"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -504,6 +558,9 @@ def test_init_autocommit_commits_only_setup_files_and_is_idempotent(
 def test_init_autocommit_stages_ignored_claude_without_other_ignored_files(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """`init --autocommit` commits an ignored `CLAUDE.md` but no other ignored file, so the agent
+    guide is always shared.
+    """
     target = cli.tmp / "ignored-claude"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -542,6 +599,9 @@ def test_init_autocommit_stages_ignored_claude_without_other_ignored_files(
 
 
 def test_init_autocommit_refuses_a_dirty_working_tree(cli: CliRepo):
+    """`init --autocommit` refuses a dirty tree before writing, so user changes never land in its
+    commit.
+    """
     git_output(cli, "init", "--quiet")
     git_output(cli, "config", "user.email", "test@example.com")
     git_output(cli, "config", "user.name", "Test")
@@ -559,6 +619,7 @@ def test_init_autocommit_refuses_a_dirty_working_tree(cli: CliRepo):
 
 
 def test_init_autocommit_enables_a_commented_setting(cli: CliRepo):
+    """`init --autocommit` flips `autocommit` in place and keeps its trailing comment."""
     git_output(cli, "init", "--quiet")
     git_output(cli, "config", "user.email", "test@example.com")
     git_output(cli, "config", "user.name", "Test")
@@ -573,6 +634,9 @@ def test_init_autocommit_enables_a_commented_setting(cli: CliRepo):
 
 
 def test_init_autocommit_failure_is_loud(cli: CliRepo):
+    """A failed `init --autocommit` commit reports Git's error and rolls back every
+    file it wrote.
+    """
     git_output(cli, "init", "--quiet")
     git_output(cli, "config", "user.email", "test@example.com")
     git_output(cli, "config", "user.name", "Test")
@@ -612,6 +676,9 @@ def git_status(directory: Path) -> str:
 def test_init_refreshes_guide_after_default_prefix_changes(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """After the default prefix changes, `init` rewrites the managed guide and version, so agents
+    see current instructions.
+    """
     target = cli.tmp / "fresh"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -636,6 +703,9 @@ def test_init_refreshes_guide_after_default_prefix_changes(
 
 
 def test_init_leaves_unrelated_pyproject_untouched(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`init` ignores a `pyproject.toml` without `[tool.chitty]` and writes
+    `chitty.toml` instead.
+    """
     target = cli.tmp / "python-project"
     target.mkdir()
     pyproject = target / "pyproject.toml"
@@ -650,6 +720,9 @@ def test_init_leaves_unrelated_pyproject_untouched(cli: CliRepo, monkeypatch: py
 
 
 def test_init_adds_missing_pyproject_settings_from_parsed_config(cli: CliRepo):
+    """`init` fills in missing `[tool.chitty]` settings based on what is parsed, not on commented-
+    out text.
+    """
     (cli.root / "chitty.toml").unlink()
     config = cli.root / "pyproject.toml"
     config.write_text(
@@ -667,6 +740,9 @@ def test_init_adds_missing_pyproject_settings_from_parsed_config(cli: CliRepo):
 
 
 def test_init_inserts_pyproject_settings_before_later_tables(cli: CliRepo):
+    """Settings added to `[tool.chitty]` go before later tables, so they don't land in the wrong
+    TOML table.
+    """
     (cli.root / "chitty.toml").unlink()
     config = cli.root / "pyproject.toml"
     config.write_text(
@@ -681,6 +757,9 @@ def test_init_inserts_pyproject_settings_before_later_tables(cli: CliRepo):
 
 
 def test_init_derives_a_valid_project_name(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`init` derives a valid project name from an awkward directory name, so `suggest` and `inbox`
+    work at once.
+    """
     target = cli.tmp / "My Project._"
     target.mkdir()
     monkeypatch.chdir(target)
@@ -691,6 +770,9 @@ def test_init_derives_a_valid_project_name(cli: CliRepo, monkeypatch: pytest.Mon
 
 
 def test_init_rejects_an_empty_derived_project_name(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """When no project name can be derived, `init` fails and says how to set one rather than writing
+    an invalid config.
+    """
     target = cli.tmp / "..."
     target.mkdir()
     monkeypatch.chdir(target)
@@ -702,18 +784,21 @@ def test_init_rejects_an_empty_derived_project_name(cli: CliRepo, monkeypatch: p
 
 
 def test_init_escapes_added_project_settings(cli: CliRepo):
+    """An added project name is TOML-escaped, so quotes and backslashes can't break the config."""
     config = _add_missing_settings("", {}, False, 'name"with\\escape', workflow="runner")
 
     assert tomllib.loads(config)["project"] == 'name"with\\escape'
 
 
 def test_init_rejects_removed_prefix_option(cli: CliRepo):
+    """The removed `init --prefix` option is rejected as unknown."""
     result = cli.run("init", "--prefix", "HUMAN", exit_code=2)
 
     assert "No such option '--prefix'" in result.stderr
 
 
 def test_init_preserves_custom_context_prefixes(cli: CliRepo):
+    """Upgrading setup keeps custom context prefixes, so existing IDs keep their prefix."""
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -743,6 +828,9 @@ def import_commit(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_keeps_epic_label_when_parent_missing_from_source(cli: CliRepo):
+    """A Backlog.md subtask whose parent is missing keeps the link as an `epic:` label, so the
+    grouping is not lost.
+    """
     legacy = cli.root / "backlog/tasks"
     legacy.mkdir(parents=True)
     (legacy / "task-7.1.md").write_text(
@@ -759,6 +847,7 @@ def test_import_keeps_epic_label_when_parent_missing_from_source(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_keeps_source_creation_and_records_the_importing_actor(cli: CliRepo):
+    """Imported tickets keep their original creation date and record who imported them."""
     legacy = cli.root / "backlog/tasks"
     legacy.mkdir(parents=True)
     (legacy / "task-1.md").write_text(
@@ -779,6 +868,9 @@ def test_import_keeps_source_creation_and_records_the_importing_actor(cli: CliRe
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_archives_completed_tasks_when_archive_policy_is_move(cli: CliRepo):
+    """With `archive = "move"`, completed Backlog.md tasks are imported straight into
+    the archive.
+    """
     legacy = cli.root / "backlog/completed"
     legacy.mkdir(parents=True)
     (legacy / "task-1.md").write_text(
@@ -799,6 +891,9 @@ def test_import_archives_completed_tasks_when_archive_policy_is_move(cli: CliRep
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_omits_archived_tasks_when_archive_policy_is_delete(cli: CliRepo):
+    """With `archive = "delete"`, completed Backlog.md tasks are not imported, matching how Chitty
+    archives.
+    """
     (cli.root / "chitty.toml").write_text(
         (cli.root / "chitty.toml")
         .read_text()
@@ -821,6 +916,9 @@ def test_import_omits_archived_tasks_when_archive_policy_is_delete(cli: CliRepo)
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_strips_references_to_deleted_archived_tasks(cli: CliRepo):
+    """Dependencies on completed tasks that delete mode drops are removed, so imported tickets never
+    point at missing IDs.
+    """
     (cli.root / "chitty.toml").write_text(
         (cli.root / "chitty.toml")
         .read_text()
@@ -850,6 +948,9 @@ def test_import_strips_references_to_deleted_archived_tasks(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_custom_dependencies_abort_or_are_removed_with_deleted_tasks(cli: CliRepo):
+    """Unknown dependency IDs abort the import untouched, while ones naming dropped completed tasks
+    are removed.
+    """
     tasks = cli.root / "backlog/tasks"
     tasks.mkdir(parents=True)
     source = tasks / "task.md"
@@ -888,6 +989,9 @@ def test_import_custom_dependencies_abort_or_are_removed_with_deleted_tasks(cli:
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_removes_a_marker_delimited_backlog_block_after_init(cli: CliRepo):
+    """Import removes Backlog.md's marked block from `AGENTS.md` and keeps one Chitty guide, so
+    agents get one set of instructions.
+    """
     legacy = cli.root / "backlog/tasks"
     legacy.mkdir(parents=True)
     (legacy / "task-1.md").write_text(
@@ -926,6 +1030,9 @@ def write_legacy_task(cli: CliRepo) -> Path:
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_refuses_untracked_files(cli: CliRepo):
+    """Import refuses untracked files and names them, so the deletion it commits can't lose unsaved
+    work.
+    """
     source = write_legacy_task(
         cli,
     )
@@ -940,6 +1047,7 @@ def test_import_refuses_untracked_files(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_refuses_modified_files_outside_the_backlog(cli: CliRepo):
+    """Import refuses modified files outside the backlog, so its commit holds only the migration."""
     source = write_legacy_task(
         cli,
     )
@@ -958,6 +1066,7 @@ def test_import_refuses_modified_files_outside_the_backlog(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_refuses_outside_a_git_repository(cli: CliRepo):
+    """Import refuses outside Git, since it cannot prove the deletion is recoverable."""
     write_legacy_task(
         cli,
     )
@@ -972,6 +1081,7 @@ def test_import_refuses_outside_a_git_repository(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_removes_tracked_tasks_but_not_other_files(cli: CliRepo):
+    """Import deletes the task files it converted but keeps other backlog files."""
     source = write_legacy_task(
         cli,
     )
@@ -989,6 +1099,9 @@ def test_import_removes_tracked_tasks_but_not_other_files(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_removes_config_and_summarizes_declared_statuses(cli: CliRepo):
+    """Statuses declared in Backlog.md config are mapped and summarized, and the config file is
+    removed once used.
+    """
     legacy = cli.root / "backlog"
     tasks = legacy / "tasks"
     tasks.mkdir(parents=True)
@@ -1016,6 +1129,9 @@ def test_import_removes_config_and_summarizes_declared_statuses(cli: CliRepo):
 
 @pytest.mark.usefixtures("import_repo")
 def test_import_backlog_md_converts_tasks_and_replaces_agent_block(cli: CliRepo):
+    """Import converts tasks, replaces the old agent guide, reports what it left, and refuses a
+    second run.
+    """
     legacy = cli.root / "backlog/tasks"
     legacy.mkdir(parents=True)
     (legacy / "task-1.md").write_text(
@@ -1039,6 +1155,9 @@ def test_import_backlog_md_converts_tasks_and_replaces_agent_block(cli: CliRepo)
 
 
 def test_withdraw_and_output(cli: CliRepo):
+    """`suggest --withdraw` takes no other content options or stdin, prints what it removed, and
+    fails a second time.
+    """
     cli.run("init")
     sent = cli.run("suggest", cli.root.name, "Waiting").stdout.strip()
     ident, path = sent.split("  ")
@@ -1063,6 +1182,9 @@ def test_withdraw_and_output(cli: CliRepo):
 def test_unimportable_suggestions_are_rejected_without_poisoning_pull(
     cli: CliRepo, subtests: pytest.Subtests
 ):
+    """`suggest` rejects text that could not become a valid ticket, so one bad suggestion can't
+    break `inbox --pull`.
+    """
     cli.run("init")
     invalid = (
         ("\u2028", "description"),
@@ -1082,6 +1204,9 @@ def test_unimportable_suggestions_are_rejected_without_poisoning_pull(
 
 
 def test_inbox_lists_and_pulls_suggestions(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`inbox` lists waiting suggestions and hints at `--pull`, which turns them into tickets and
+    empties the inbox.
+    """
     cli.run("init")
     cli.run("suggest", cli.root.name, "Waiting", "-d", "Inbox description")
 
@@ -1100,6 +1225,9 @@ def test_inbox_lists_and_pulls_suggestions(cli: CliRepo, monkeypatch: pytest.Mon
 
 
 def test_inbox_pull_with_ids(cli: CliRepo):
+    """`inbox --pull --id` pulls only the chosen suggestions, and `--id` without `--pull` is
+    rejected.
+    """
     cli.run("init")
     cli.run("suggest", cli.root.name, "First")
     cli.run("suggest", cli.root.name, "Second")
@@ -1115,6 +1243,7 @@ def test_inbox_pull_with_ids(cli: CliRepo):
 
 
 def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
+    """`inbox` without a project name fails with a message saying what is missing."""
     cli.run("init")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace(f'project = "{cli.root.name}"\n', ""))
@@ -1125,6 +1254,9 @@ def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
 
 
 def test_pull_only_explains_the_migration(cli: CliRepo):
+    """The old `pull` command fails and points at `chitty inbox --pull` without
+    touching the inbox.
+    """
     cli.run("init")
     cli.run("suggest", cli.root.name, "Waiting", "-d", "Inbox description")
 
@@ -1136,6 +1268,9 @@ def test_pull_only_explains_the_migration(cli: CliRepo):
 
 
 def test_add_and_show(cli: CliRepo):
+    """`add` stores every field it is given and `show` displays them in text and JSON, with history
+    and `path`.
+    """
     cli.run("add", "Rotate password", "-c", "human", "-d", "Prod DB.")
     result = cli.run(
         "add",
@@ -1175,6 +1310,7 @@ def test_add_and_show(cli: CliRepo):
 
 
 def test_add_note_file_reads_backticks_from_stdin(cli: CliRepo):
+    """`add --note-file -` keeps backticks from stdin intact, so code survives shell quoting."""
     result = CliRunner().invoke(
         command,
         ["add", "Piped note", "-d", "x", "--note-file", "-", "--json"],
@@ -1189,6 +1325,9 @@ def test_add_note_file_reads_backticks_from_stdin(cli: CliRepo):
 
 
 def test_add_backlog_uses_a_default_description(cli: CliRepo):
+    """A `backlog` ticket may skip its description and gets a placeholder; a `todo`
+    ticket may not.
+    """
     cli.run("add", "Explore sync", "-s", "backlog")
 
     task = cli.json("show", "1")
@@ -1198,6 +1337,7 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 
 
 def test_add_errors(cli: CliRepo):
+    """`add` rejects unknown dependencies and contexts and requires a description."""
     result = cli.run("add", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
     assert "no task HUMAN-4" in result.stderr
     result = cli.run("add", "X", "-d", "x", "-c", "nope", exit_code=1)
@@ -1206,6 +1346,7 @@ def test_add_errors(cli: CliRepo):
 
 
 def test_dynamic_completion_lists_contexts_and_active_ids_first(cli: CliRepo):
+    """Shell completion lists contexts in config order and active IDs before archived ones."""
     cli.run("add", "Task", "-d", "x")
     cli.run("add", "Human", "-c", "human", "-d", "x")
     cli.run("archive", "HUMAN-1")
@@ -1217,6 +1358,9 @@ def test_dynamic_completion_lists_contexts_and_active_ids_first(cli: CliRepo):
 def test_dynamic_completion_outside_a_repo_is_silent(
     cli: CliRepo, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ):
+    """Completion outside a repository returns nothing instead of erroring, so the shell stays
+    quiet.
+    """
     monkeypatch.chdir(cli.tmp)
 
     assert _complete_context(None, None, "") == []
@@ -1224,6 +1368,7 @@ def test_dynamic_completion_outside_a_repo_is_silent(
 
 
 def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
+    """`list` shows active tickets in every context by default, and `-s` and `-c` narrow it."""
     cli.run("add", "Backlog", "-s", "backlog")
     cli.run("add", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
@@ -1250,6 +1395,9 @@ def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
 
 
 def test_list_orders_and_displays_priority(cli: CliRepo):
+    """`list` sorts by priority within a status and shows priority glyphs, so urgent work comes
+    first.
+    """
     cli.run("add", "Unset", "-d", "x")
     cli.run("add", "Low", "-d", "x", "-p", "low")
     cli.run("add", "High", "-d", "x", "-p", "high")
@@ -1272,6 +1420,9 @@ def test_list_orders_and_displays_priority(cli: CliRepo):
 
 
 def test_list_puts_bug_tickets_first_within_each_status(cli: CliRepo):
+    """Tickets labelled exactly `bug` sort first within their status, so bugs come
+    before features.
+    """
     cli.run("add", "High", "-d", "x", "-p", "high")
     cli.run("add", "Bug low", "-d", "x", "-p", "low", "-l", "bug")
     cli.run("add", "Bug unset", "-d", "x", "-l", "bug")
@@ -1291,6 +1442,7 @@ def test_list_puts_bug_tickets_first_within_each_status(cli: CliRepo):
 
 
 def test_list_shows_every_status_glyph(cli: CliRepo):
+    """`list --all` shows a glyph and short name for every status."""
     cli.run("add", "Backlog", "-s", "backlog")
     cli.run("add", "Todo", "-d", "x")
     cli.run("add", "Doing", "-d", "x", "-s", "doing")
@@ -1327,6 +1479,7 @@ def test_list_shows_every_status_glyph(cli: CliRepo):
 
 
 def test_list_shortens_titles_to_the_configured_width(cli: CliRepo):
+    """`list_width` truncates titles with an ellipsis but keeps labels visible."""
     cli.run("add", "A title long enough to need cutting", "-d", "x", "-l", "cli")
     cli.run("add", "Short", "-d", "x")
     config = cli.root / "chitty.toml"
@@ -1338,6 +1491,7 @@ def test_list_shortens_titles_to_the_configured_width(cli: CliRepo):
 
 
 def test_list_width_defaults_to_one_hundred_columns(cli: CliRepo):
+    """Without `list_width`, rows fit 100 columns, counting the wide status glyph."""
     title = "word " * 30
     cli.run("add", title.strip(), "-d", "x")
 
@@ -1348,6 +1502,9 @@ def test_list_width_defaults_to_one_hundred_columns(cli: CliRepo):
 
 
 def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
+    """`list` marks why `chitty next` would skip a ticket (dependencies, broken references, owner)
+    and warns about missing IDs.
+    """
     cli.run("add", "Backlog", "-s", "backlog")
     cli.run("add", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
@@ -1414,6 +1571,9 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
 
 
 def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
+    """Tickets owned by an agent show as skipped and `next` passes over them, so owned work is left
+    alone.
+    """
     cli.run("add", "Agent todo", "-d", "x", "--owner", "agent")
     cli.run("add", "Agent doing", "-d", "x", "--owner", "agent")
     cli.run("edit", "2", "-s", "doing")
@@ -1427,6 +1587,7 @@ def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
 
 
 def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo):
+    """Ties sort by context order then ID number, not as text, so `TASK-10` follows `TASK-9`."""
     for number in range(1, 11):
         cli.run("add", f"Task {number}", "-d", "x")
     cli.run("add", "Human task", "-c", "human", "-d", "x")
@@ -1437,6 +1598,9 @@ def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo
 
 
 def test_list(cli: CliRepo):
+    """`list` filters by status, search, label and context, says why it is empty, and excludes
+    archived tickets.
+    """
     cli.run("add", "Add search to the task list", "-d", "x", "-l", "search", "-l", "cli")
     cli.run("add", "Fix login", "-d", "Broken on Safari")
     for n in range(3, 11):
@@ -1477,6 +1641,9 @@ def test_list(cli: CliRepo):
 
 
 def test_parent_options_removed_and_show_hides_children(cli: CliRepo, subtests: pytest.Subtests):
+    """`--parent` options are gone and `show` lists no children, since `parent` is now
+    just a field.
+    """
     cli.run("add", "Parent", "-d", "x")
     cli.run("add", "Child", "-d", "x")
     path = cli.root / "chitty/tasks/TASK-2--child.md"
@@ -1489,6 +1656,9 @@ def test_parent_options_removed_and_show_hides_children(cli: CliRepo, subtests: 
 
 
 def test_blocked_requires_note_and_is_listed_by_default(cli: CliRepo):
+    """Blocking needs a note and blocked tickets stay in the default list, so blockers
+    stay visible.
+    """
     cli.run("add", "Wait", "-d", "x")
     failed = cli.run("edit", "1", "-s", "blocked", exit_code=1)
     assert "requires --note" in failed.stderr
@@ -1499,6 +1669,9 @@ def test_blocked_requires_note_and_is_listed_by_default(cli: CliRepo):
 def test_review_is_listed_and_required_before_done_by_default(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """By default `done` requires `review` first, and failing a review needs a reason, so every
+    ticket is checked.
+    """
     refused = cli.run("add", "Done immediately", "-d", "x", "-s", "done", exit_code=1)
     assert "requires -s review first" in refused.stderr
     cli.run("add", "Review me", "-d", "x", "--ac", "Unfinished")
@@ -1545,6 +1718,9 @@ def fail_review(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, reason, reviewer=
 def test_unblocking_escalated_ticket_clears_human_owner(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """Unblocking an escalated ticket clears its `human` owner unless one is set again, so agents
+    can pick it up.
+    """
     cli.run("add", "Bounce", "-d", "x", "--ac", "Reviewable")
     for reason in ("First.", "Second.", "Third."):
         fail_review(cli, monkeypatch, reason)
@@ -1558,6 +1734,9 @@ def test_unblocking_escalated_ticket_clears_human_owner(
 
 
 def test_third_failed_review_escalates_to_a_human(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """The third failed review blocks the ticket for a human with an explanatory note, so it can't
+    bounce forever.
+    """
     cli.run("add", "Bounce", "-d", "x", "--ac", "Reviewable")
     fail_review(cli, monkeypatch, "First.")
     fail_review(cli, monkeypatch, "Second.")
@@ -1573,6 +1752,7 @@ def test_third_failed_review_escalates_to_a_human(cli: CliRepo, monkeypatch: pyt
 
 
 def test_third_planning_return_reports_escalation(cli: CliRepo):
+    """The third return to planning escalates to a human and says so in the output."""
     cli.run("add", "Bounce", "-d", "x")
     cli.run("edit", "1", "-s", "doing")
     for _ in range(2):
@@ -1587,6 +1767,9 @@ def test_third_planning_return_reports_escalation(cli: CliRepo):
 def test_escalation_count_restarts_after_a_human_unblocks(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """Failure counts restart after a human unblocks, so one more failure doesn't escalate again at
+    once.
+    """
     cli.run("add", "Bounce", "-d", "x")
     for reason in ("First.", "Second.", "Third."):
         fail_review(cli, monkeypatch, reason)
@@ -1598,6 +1781,9 @@ def test_escalation_count_restarts_after_a_human_unblocks(
 def test_review_verdict_requires_complete_matching_lines(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """A passing review needs exactly one pass line per criterion, and a refused verdict changes
+    nothing.
+    """
     cli.run("add", "Review me", "-d", "x", "--ac", "First", "--ac", "Second")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
@@ -1628,6 +1814,7 @@ def test_review_verdict_requires_complete_matching_lines(
 def test_review_verdict_allows_a_failed_review_and_requires_a_failure(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
+    """Failing a review needs at least one fail line, and a `defect: fail` line counts."""
     cli.run("add", "Review me", "-d", "x", "--ac", "First")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
@@ -1640,6 +1827,9 @@ def test_review_verdict_allows_a_failed_review_and_requires_a_failure(
 
 
 def test_self_review_requires_an_explicit_override_flag(cli: CliRepo):
+    """An actor can't review their own work without `--override-review-independence`, and the
+    override is recorded.
+    """
     cli.run("add", "Review me", "-d", "x", "--ac", "Reviewable")
     cli.run("edit", "1", "-s", "review")
 
@@ -1667,6 +1857,9 @@ def test_self_review_requires_an_explicit_override_flag(cli: CliRepo):
 
 
 def test_show_reports_the_callers_review_work(cli: CliRepo):
+    """`show` tells the caller what they did on the ticket, so they know whether they
+    may review it.
+    """
     cli.run("add", "Review me", "-d", "x")
     cli.run("edit", "1", "--plan", "Implement it.")
 
@@ -1676,6 +1869,7 @@ def test_show_reports_the_callers_review_work(cli: CliRepo):
 
 
 def test_review_can_be_disabled(cli: CliRepo):
+    """`review = false` allows going straight to `done`."""
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
@@ -1685,6 +1879,7 @@ def test_review_can_be_disabled(cli: CliRepo):
 
 
 def test_context_review_override_can_disable_the_repository_default(cli: CliRepo):
+    """A context's `review = false` overrides the repository default for that context only."""
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = false')
@@ -1697,6 +1892,7 @@ def test_context_review_override_can_disable_the_repository_default(cli: CliRepo
 
 
 def test_context_review_override_can_require_review(cli: CliRepo):
+    """A context's `review = true` requires review there even when the repository turns it off."""
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -1722,6 +1918,7 @@ def edit_path(cli: CliRepo) -> Path:
 def test_note_requires_exactly_one_text_source(
     cli: CliRepo, edit_path: Path, subtests: pytest.Subtests
 ):
+    """`note` needs exactly one of text or `--file` and writes nothing otherwise."""
     file = cli.root / "note.txt"
     file.write_text("File text", encoding="utf-8")
     before = edit_path.read_bytes()
@@ -1736,6 +1933,9 @@ def test_note_requires_exactly_one_text_source(
 
 
 def test_planning_claim_refuses_other_actor_writes_until_released(cli: CliRepo, edit_path: Path):
+    """While one actor plans a ticket, other actors' writes are refused until it goes back to `to-
+    plan`.
+    """
     with patch.dict(os.environ, {"CHITTY_ACTOR": "one"}):
         cli.run("edit", "TASK-1", "-s", "planning")
     before = edit_path.read_text()
@@ -1753,6 +1953,9 @@ def test_planning_claim_refuses_other_actor_writes_until_released(cli: CliRepo, 
 
 
 def test_description_headings_cannot_create_sections(cli: CliRepo, edit_path: Path):
+    """`##` headings in a description are refused, so they can't create fake sections; `###` is
+    allowed.
+    """
     before = edit_path.read_text()
     result = cli.run("edit", "1", "-d", "Text.\n\n## Plan\nInjected.", exit_code=1)
     assert "use ###" in result.stderr
@@ -1763,6 +1966,9 @@ def test_description_headings_cannot_create_sections(cli: CliRepo, edit_path: Pa
 
 
 def test_replace_in_description_requires_exactly_one_nonempty_match(cli: CliRepo, edit_path: Path):
+    """`--replace-in-description` changes only one exact, non-empty match, so an edit never hits the
+    wrong text.
+    """
     before = edit_path.read_text()
     cli.run("edit", "1", "--replace-in-description", "Describe", "Explain here")
     assert cli.json("show", "1")["description"] == "Explain here."
@@ -1778,12 +1984,18 @@ def test_replace_in_description_requires_exactly_one_nonempty_match(cli: CliRepo
 
 
 def test_replace_in_description_matches_wrapped(cli: CliRepo, edit_path: Path):
+    """`--replace-in-description` matches across line wraps, so formatted text can
+    still be edited.
+    """
     cli.run("edit", "1", "-d", "First alpha\n  beta.")
     cli.run("edit", "1", "--replace-in-description", "alpha beta", "replacement")
     assert cli.json("show", "1")["description"] == "First replacement."
 
 
 def test_replace_in_description_refuses_wrapped_ambiguity(cli: CliRepo, edit_path: Path):
+    """A wrapped match that occurs twice is refused and nothing is written, even if an earlier pair
+    matched.
+    """
     cli.run("edit", "1", "-d", "First alpha\n  beta and alpha\n  beta.")
     snapshot = edit_path.read_text()
     result = cli.run(
@@ -1802,6 +2014,7 @@ def test_replace_in_description_refuses_wrapped_ambiguity(cli: CliRepo, edit_pat
 
 
 def test_replace_in_description_applies_pairs_in_order(cli: CliRepo, edit_path: Path):
+    """Several replacement pairs apply in order, each recorded in history."""
     cli.run("edit", "1", "-d", "Describe this; retain that.")
     cli.run(
         "edit",
@@ -1819,6 +2032,9 @@ def test_replace_in_description_applies_pairs_in_order(cli: CliRepo, edit_path: 
 
 
 def test_replace_in_description_checks_each_result_before_writing(cli: CliRepo, edit_path: Path):
+    """Each pair is matched against the result of the ones before, and any failure
+    writes nothing.
+    """
     cli.run("edit", "1", "-d", "Keep a b.")
     snapshot = edit_path.read_text()
     result = cli.run(
@@ -1837,6 +2053,9 @@ def test_replace_in_description_checks_each_result_before_writing(cli: CliRepo, 
 
 
 def test_edit_everything(cli: CliRepo, edit_path: Path):
+    """One `edit` can change every field at once with one history line, and empty values remove
+    optional fields.
+    """
     result = cli.run(
         "edit",
         "1",
@@ -1897,6 +2116,9 @@ def test_edit_everything(cli: CliRepo, edit_path: Path):
 
 
 def test_edit_appends_repeated_notes_in_order(cli: CliRepo, edit_path: Path):
+    """Repeated `--note` options form one timestamped note in order, and `--set-notes` replaces all
+    notes.
+    """
     cli.run("edit", "1", "--note", "First.", "--note", "Second.")
     data = cli.json("show", "1")
     heading, body = data["notes"].split("\n\n", 1)
@@ -1908,6 +2130,9 @@ def test_edit_appends_repeated_notes_in_order(cli: CliRepo, edit_path: Path):
 
 
 def test_edit_rm_note_replaces_one_note(cli: CliRepo, edit_path: Path):
+    """`--rm-note` removes one note by its heading and records it, but not alongside `--set-notes`
+    or during review.
+    """
     with patch.dict(os.environ, {"CHITTY_ACTOR": "first"}):
         cli.run("edit", "1", "--note", "First")
     with patch.dict(os.environ, {"CHITTY_ACTOR": "second"}):
@@ -1928,6 +2153,9 @@ def test_edit_rm_note_replaces_one_note(cli: CliRepo, edit_path: Path):
 
 
 def test_edit_replaces_notes_and_records_history(cli: CliRepo, edit_path: Path):
+    """`--set-notes` replaces the notes section and records it, and an empty value removes the
+    section.
+    """
     cli.run("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
     cli.run("edit", "1", "--set-notes", "Only this")
     shown = cli.run("show", "1").stdout
@@ -1938,6 +2166,9 @@ def test_edit_replaces_notes_and_records_history(cli: CliRepo, edit_path: Path):
 
 
 def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_path: Path):
+    """`--set-notes` refuses to combine with `--note` and is refused during review,
+    writing nothing.
+    """
     cli.run("add", "Notes", "-d", "x", "--note", "First")
     before = cli.run("show", "1").stdout
     cli.run("edit", "1", "--set-notes", "Replacement", "--note", "Append", exit_code=1)
@@ -1949,6 +2180,9 @@ def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_
 
 
 def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Path):
+    """`--set-ac` rewords a criterion in place and unticks it, so a changed criterion is checked
+    again.
+    """
     cli.run("edit", "1", "--ac", "Three")
     cli.run("edit", "1", "--check", "2")
     cli.run("edit", "1", "--set-ac", "2", "Reworded")
@@ -1961,6 +2195,7 @@ def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Pa
 
 
 def test_edit_set_criterion_rejects_invalid_and_conflicting_numbers(cli: CliRepo, edit_path: Path):
+    """`--set-ac` rejects out-of-range numbers and conflicts with `--rm-ac` without writing."""
     original = edit_path.read_text()
     result = cli.run("edit", "1", "--set-ac", "3", "Nope", exit_code=1)
     assert "--set-ac 3: there are 2 acceptance criteria" in result.stderr
@@ -1972,6 +2207,9 @@ def test_edit_set_criterion_rejects_invalid_and_conflicting_numbers(cli: CliRepo
 
 
 def test_edit_set_criterion_is_rejected_in_review(cli: CliRepo, edit_path: Path):
+    """`--set-ac` is refused during review, even with `done`, so criteria can't change under a
+    reviewer.
+    """
     cli.run("edit", "1", "-s", "review")
     original = edit_path.read_text()
     result = cli.run("edit", "1", "--set-ac", "1", "Nope", exit_code=1)
@@ -1995,6 +2233,7 @@ def test_edit_set_criterion_is_rejected_in_review(cli: CliRepo, edit_path: Path)
 
 
 def test_edit_rejects_adding_criterion_in_review(cli: CliRepo, edit_path: Path):
+    """`--ac` is refused during review, so criteria can't change under a reviewer."""
     cli.run("edit", "1", "-s", "review")
     original = edit_path.read_text()
 
@@ -2005,6 +2244,7 @@ def test_edit_rejects_adding_criterion_in_review(cli: CliRepo, edit_path: Path):
 
 
 def test_edit_rejects_removing_criterion_in_review(cli: CliRepo, edit_path: Path):
+    """`--rm-ac` is refused during review, so criteria can't change under a reviewer."""
     cli.run("edit", "1", "-s", "review")
     original = edit_path.read_text()
 
@@ -2015,6 +2255,9 @@ def test_edit_rejects_removing_criterion_in_review(cli: CliRepo, edit_path: Path
 
 
 def test_edit_rejects_removing_criterion_when_completing_review(cli: CliRepo, edit_path: Path):
+    """`--rm-ac` is refused even with the move to `done`, so a reviewer can't drop a criterion to
+    pass.
+    """
     cli.run("edit", "1", "-s", "review")
     original = edit_path.read_text()
     result = CliRunner().invoke(
@@ -2039,12 +2282,14 @@ def test_edit_rejects_removing_criterion_when_completing_review(cli: CliRepo, ed
 
 
 def test_edit_can_add_criterion_when_entering_review(cli: CliRepo, edit_path: Path):
+    """A criterion can still be added in the same edit that moves the ticket into review."""
     cli.run("edit", "1", "-s", "doing")
     cli.run("edit", "1", "-s", "review", "--ac", "New criterion")
     assert len(cli.json("show", "1")["acceptance_criteria"]) == 3
 
 
 def test_edit_note_file_reads_backticks_from_stdin(cli: CliRepo, edit_path: Path):
+    """`edit --note-file -` keeps backticks from stdin intact, so code survives shell quoting."""
     result = CliRunner().invoke(
         command,
         ["edit", "1", "--note-file", "-"],
@@ -2058,6 +2303,7 @@ def test_edit_note_file_reads_backticks_from_stdin(cli: CliRepo, edit_path: Path
 
 
 def test_edit_note_file_follows_inline_notes(cli: CliRepo, edit_path: Path):
+    """`--note-file` text comes after inline `--note` text in the same note."""
     note_file = cli.tmp / "note.md"
     note_file.write_text("From a file.")
 
@@ -2067,18 +2313,23 @@ def test_edit_note_file_follows_inline_notes(cli: CliRepo, edit_path: Path):
 
 
 def test_note_appends_a_note(cli: CliRepo, edit_path: Path):
+    """`note` appends a timestamped note."""
     cli.run("note", "1", "Started work.")
 
     assert cli.json("show", "1")["notes"].split("\n\n", 1)[1] == "Started work."
 
 
 def test_unchanged_edit_does_not_write(cli: CliRepo, edit_path: Path):
+    """An edit that changes nothing reports `unchanged` and leaves the file alone, so no empty
+    history is added.
+    """
     before = edit_path.read_text()
     assert cli.run("edit", "1", "-s", "todo").stdout == "unchanged TASK-1\n"
     assert edit_path.read_text() == before
 
 
 def test_files(cli: CliRepo, edit_path: Path):
+    """`--plan-file` and `--description-file -` read text from a file or stdin."""
     plan = cli.tmp / "plan.md"
     plan.write_text("Step one.\n\nStep two.\n")
     cli.run("edit", "1", "--plan-file", str(plan))
@@ -2089,6 +2340,7 @@ def test_files(cli: CliRepo, edit_path: Path):
 
 
 def test_errors(cli: CliRepo, edit_path: Path, subtests: pytest.Subtests):
+    """Invalid edits fail with a message naming the problem."""
     cases = {
         ("edit", "1"): "nothing to change",
         ("edit", "1", "--check", "3"): "there are 2",
@@ -2127,6 +2379,9 @@ def cross(cli: CliRepo) -> CrossBranch:
 def test_refuses_all_single_ticket_writes_from_another_worktree(
     cli: CliRepo, cross: CrossBranch, subtests: pytest.Subtests, request: pytest.FixtureRequest
 ):
+    """Writes to a ticket whose newest copy is on another worktree's branch are refused and name
+    that worktree, so edits never fork.
+    """
     worktree = cli.tmp / "task-1"
     cross.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))
     request.addfinalizer(partial(cross.git, "worktree", "remove", "--force", str(worktree)))
@@ -2149,6 +2404,9 @@ def test_refuses_all_single_ticket_writes_from_another_worktree(
 
 
 def test_refuses_a_branch_without_a_worktree(cli: CliRepo, cross: CrossBranch):
+    """A write is refused when the newest copy is on a branch with no worktree, and says how to
+    switch to it.
+    """
     cross.git("checkout", "--quiet", "-b", "task-1")
     cross.claim_on_worker()
     cross.git("checkout", "--quiet", "main")
@@ -2160,6 +2418,9 @@ def test_refuses_a_branch_without_a_worktree(cli: CliRepo, cross: CrossBranch):
 
 
 def test_refuses_a_remote_tracking_branch(cli: CliRepo, cross: CrossBranch):
+    """A write is refused when the newest copy is only on a remote branch, and says how
+    to track it.
+    """
     remote = cli.tmp / "remote.git"
     cross.git("init", "--bare", "--quiet", str(remote))
     cross.git("remote", "add", "origin", str(remote))
@@ -2178,6 +2439,7 @@ def test_refuses_a_remote_tracking_branch(cli: CliRepo, cross: CrossBranch):
 def test_allows_writes_in_the_branch_with_the_latest_version(
     cli: CliRepo, cross: CrossBranch, request: pytest.FixtureRequest
 ):
+    """Writes are allowed in the worktree whose branch holds the newest copy."""
     worktree = cli.tmp / "task-1"
     cross.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))
     request.addfinalizer(partial(cross.git, "worktree", "remove", "--force", str(worktree)))
@@ -2193,6 +2455,7 @@ def test_allows_writes_in_the_branch_with_the_latest_version(
 def test_allows_writes_from_a_new_worktree_with_no_commits_of_its_own(
     cli: CliRepo, cross: CrossBranch, request: pytest.FixtureRequest
 ):
+    """A new worktree with no commits of its own can write, so a worker can claim its ticket."""
     worktree = cli.tmp / "task-1"
     cross.git("worktree", "add", "--quiet", "-b", "task-1", str(worktree))
     request.addfinalizer(partial(cross.git, "worktree", "remove", "--force", str(worktree)))
@@ -2211,6 +2474,7 @@ def test_allows_writes_from_a_new_worktree_with_no_commits_of_its_own(
 def test_allows_writes_when_an_earlier_sorting_branch_holds_the_same_version(
     cli: CliRepo, cross: CrossBranch
 ):
+    """A branch with the same copy as `main` does not block writes on `main`."""
     cross.git("branch", "aaa")
 
     cli.run("note", "1", "Still on main.")
@@ -2219,6 +2483,9 @@ def test_allows_writes_when_an_earlier_sorting_branch_holds_the_same_version(
 
 
 def test_check(cli: CliRepo):
+    """`check` reports problems with paths, a count and non-zero exit, supports `--json` and paths,
+    and validates history lines.
+    """
     cli.run("add", "One", "-d", "x")
     assert cli.run("check").stdout == ""
     path = cli.root / "chitty/tasks/TASK-1--one.md"
@@ -2235,6 +2502,7 @@ def test_check(cli: CliRepo):
 
 
 def test_criteria_warning_does_not_fail_check(cli: CliRepo):
+    """A too-many-criteria warning is reported but `check` still passes."""
     cli.run(
         "add",
         "Many",
@@ -2259,6 +2527,9 @@ def test_criteria_warning_does_not_fail_check(cli: CliRepo):
 
 
 def test_literal_asterisks_in_supplied_text(cli: CliRepo):
+    """Chitty escapes literal `*` in supplied text but not inside code spans, so formatters leave it
+    alone.
+    """
     text = "files/*.jpg and `x*y`"
     expected = r"files/\*.jpg and `x*y`"
     cli.run("add", "Glob", "-d", text)
@@ -2270,6 +2541,7 @@ def test_literal_asterisks_in_supplied_text(cli: CliRepo):
 
 
 def test_warning_does_not_fail_check(cli: CliRepo):
+    """A Markdown warning is reported, with severity in `--json`, but `check` still passes."""
     cli.run("add", "Glob", "-d", "placeholder")
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     path.write_text(path.read_text().replace("placeholder", "static/photos/*.jpg"))
@@ -2282,6 +2554,9 @@ def test_warning_does_not_fail_check(cli: CliRepo):
 
 
 def test_move(cli: CliRepo):
+    """`move` gives the ticket a new ID in the target context, records the old one, and rewrites
+    references to it.
+    """
     cli.run("add", "Needs a person", "-d", "x")
     cli.run("add", "Blocked", "-d", "x", "--depends-on", "1")
     result = cli.run("move", "1", "human")
@@ -2294,6 +2569,7 @@ def test_move(cli: CliRepo):
 
 
 def test_delete_mode_removes_dependency_references(cli: CliRepo):
+    """In delete mode, archiving removes references to the ticket without adding history to them."""
     cli.run("add", "Done", "-d", "x")
     cli.run("add", "Dependent", "-d", "x", "--depends-on", "1")
     dependent_history = cli.json("show", "2")["history"]
@@ -2322,6 +2598,7 @@ def test_delete_mode_removes_dependency_references(cli: CliRepo):
 
 
 def test_delete_mode_appends_no_history_to_the_deleted_task(cli: CliRepo):
+    """In delete mode the deleted ticket gets no extra history, since Git keeps the record."""
     cli.run("add", "Done", "-d", "x")
     config = cli.root / "chitty.toml"
     config.write_text(
@@ -2343,6 +2620,7 @@ def test_delete_mode_appends_no_history_to_the_deleted_task(cli: CliRepo):
 
 
 def test_archive_all_done_tasks(cli: CliRepo):
+    """Bare `archive` archives done tickets in every context and leaves `dropped` ones alone."""
     cli.run("add", "Task done", "-d", "x")
     cli.run("add", "Task dropped", "-d", "x")
     dropped = next((cli.root / "chitty" / "tasks").glob("TASK-2--*.md"))
@@ -2383,6 +2661,9 @@ def test_archive_all_done_tasks(cli: CliRepo):
 
 
 def test_archive_restore(cli: CliRepo):
+    """Archived tickets stay visible to `show`, there is no `restore` command, and their IDs are not
+    reused.
+    """
     cli.run("add", "One", "-d", "x")
     assert cli.json("archive", "1")["archived"]
     assert cli.json("show", "1")["archived"]
@@ -2393,6 +2674,9 @@ def test_archive_restore(cli: CliRepo):
 
 
 def test_contexts_file_warns_and_cannot_target_another_repo(cli: CliRepo):
+    """The retired `contexts.toml` is ignored with a warning, so writes can't reach another
+    repository.
+    """
     path = cli.config_home / "chitty" / "contexts.toml"
     path.parent.mkdir(parents=True)
     path.write_text("[contexts.notes]\nrepo = '/tmp/notes'\n")
@@ -2402,6 +2686,9 @@ def test_contexts_file_warns_and_cannot_target_another_repo(cli: CliRepo):
 
 
 def test_whoami_prefers_session_to_human(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`whoami` prefers a harness session to `CHITTY_ACTOR=human`, so agents run by a person still
+    get their own name.
+    """
     from chitty.actor import actor
 
     monkeypatch.setenv("CHITTY_ACTOR", "human")
@@ -2411,6 +2698,9 @@ def test_whoami_prefers_session_to_human(cli: CliRepo, monkeypatch: pytest.Monke
 
 
 def test_whoami_and_pi_guide_diagnostic(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`whoami --json` gives the actor, and in Pi without an actor `guide` says to set
+    `CHITTY_ACTOR`.
+    """
     monkeypatch.setenv("PI_SESSION_ID", "session-123")
     name = cli.run("whoami").stdout.strip()
     assert cli.json("whoami") == {"actor": name}
@@ -2421,6 +2711,7 @@ def test_whoami_and_pi_guide_diagnostic(cli: CliRepo, monkeypatch: pytest.Monkey
 
 
 def test_prints_the_agent_guide_outside_any_repo(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    """`guide` works outside a repository, so agents can read it before setup."""
     monkeypatch.chdir(cli.tmp)
     assert cli.run("guide").stdout == managed_guide("runner")
 
@@ -2428,6 +2719,7 @@ def test_prints_the_agent_guide_outside_any_repo(cli: CliRepo, monkeypatch: pyte
 def test_prints_role_guides_without_a_repository(
     cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
 ):
+    """Role guides print outside a repository, and with a ticket ID they start by naming it."""
     monkeypatch.chdir(cli.tmp)
     for role in ("work", "review", "plan"):
         with subtests.test(role=role):
@@ -2444,6 +2736,7 @@ def test_prints_role_guides_without_a_repository(
 
 
 def test_rejects_unknown_roles_and_ticket_planning(cli: CliRepo):
+    """`guide` rejects unknown roles with the valid list, and `plan` takes no ticket ID."""
     unknown = cli.run("guide", "writer", exit_code=1)
     assert (
         "unknown role 'writer'; choose from work, review, repair, plan, cold-read, setup"
@@ -2456,6 +2749,7 @@ def test_rejects_unknown_roles_and_ticket_planning(cli: CliRepo):
 def test_role_guides_omit_the_pi_session_diagnostic(
     cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
 ):
+    """Only the general guide shows the Pi actor hint, so role guides stay focused."""
     monkeypatch.setenv("PI_CODING_AGENT", "true")
     monkeypatch.delenv("CHITTY_ACTOR", raising=False)
     assert "Set `CHITTY_ACTOR` when starting Pi" in cli.run("guide").stdout
@@ -2465,4 +2759,5 @@ def test_role_guides_omit_the_pi_session_diagnostic(
 
 
 def test_help_points_agents_at_it(cli: CliRepo):
+    """`chitty --help` mentions `chitty guide`, so agents can find the guide."""
     assert "chitty guide" in cli.run("--help").stdout

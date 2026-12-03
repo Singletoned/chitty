@@ -31,6 +31,9 @@ def backlog(cli: CliRepo) -> AlphanumericIdsRepo:
 
 
 def test_show_edit_and_dependency_accept_suffix(backlog: AlphanumericIdsRepo):
+    """`show`, `note` and `--depends-on` accept an alphanumeric ID in any case, so provisional IDs
+    work like numbered ones.
+    """
     shown = backlog.json("show", "backlog-k3f9x2ab")
     assert shown["id"] == "BACKLOG-K3F9X2AB"
     backlog.run("note", "backlog-k3f9x2ab", "Looked at it.")
@@ -50,6 +53,9 @@ def test_show_edit_and_dependency_accept_suffix(backlog: AlphanumericIdsRepo):
 def test_order_check_and_add_ignore_alphanumeric_for_allocation(
     backlog: AlphanumericIdsRepo,
 ):
+    """Alphanumeric IDs sort after numbered ones and never feed the next number, so `add` still
+    allocates sequential IDs.
+    """
     (backlog.root / "chitty" / "backlog" / "BACKLOG-12--x.md").write_text(TICKET)
     backlog.run("check")
     listed = backlog.run("list", "-c", "backlog").stdout
@@ -59,5 +65,8 @@ def test_order_check_and_add_ignore_alphanumeric_for_allocation(
 
 
 def test_show_reports_updated_invalid_id_error(backlog: AlphanumericIdsRepo):
+    """A malformed ID error names both accepted forms, so users learn alphanumeric suffixes are
+    valid.
+    """
     result = backlog.run("show", "backlog-013", exit_code=1)
     assert "expected PREFIX-N or PREFIX-SUFFIX" in result.stderr

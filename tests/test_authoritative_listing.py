@@ -7,6 +7,7 @@ from tests.support import SourceCopy
 
 
 def test_standalone_does_not_read_history(source: SourceCopy):
+    """Without Git, listing reads only the files on disk, so Chitty works in a plain directory."""
     source.file(1)
     repo = Repo.open(source.root)
     tasks = repo.tasks(repo.default_context, "active")
@@ -14,6 +15,9 @@ def test_standalone_does_not_read_history(source: SourceCopy):
 
 
 def test_branch_placement(cli: CliRepo, source: SourceCopy):
+    """Each ticket shows its newest copy from any branch, including archive moves, so listing
+    reflects work not yet landed.
+    """
     source.init_git()
     first = source.file(1)
     source.file(2)
@@ -60,6 +64,7 @@ def check_placement(cli: CliRepo, source: SourceCopy):
 
 
 def test_duplicate_across_locations(cli: CliRepo, source: SourceCopy):
+    """Two files for one ID fail with both paths named, so the user can see which copy to delete."""
     first = source.file(1)
     archive = first.parent / "archive"
     archive.mkdir()
@@ -72,6 +77,7 @@ def test_duplicate_across_locations(cli: CliRepo, source: SourceCopy):
 
 
 def test_identical_edits_on_both_branches(cli: CliRepo, source: SourceCopy):
+    """The same edit on two branches is not a conflict, so only real divergence gets flagged."""
     source.setup_base()
     source.git("checkout", "-b", "task-1")
     source.file(1, "same edit")
@@ -91,6 +97,9 @@ def test_identical_edits_on_both_branches(cli: CliRepo, source: SourceCopy):
 
 
 def test_conflict_falls_back_to_main(cli: CliRepo, source: SourceCopy):
+    """A ticket changed on both `main` and a branch shows `main`'s copy with a conflict note, so
+    listing still works.
+    """
     source.setup_changed_both()
     base = source.git("rev-parse", "main^")
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
@@ -103,6 +112,9 @@ def test_conflict_falls_back_to_main(cli: CliRepo, source: SourceCopy):
 
 
 def test_conflict_and_isolated_allocation(cli: CliRepo, source: SourceCopy):
+    """A conflicted ticket blocks `archive` without touching files, index or `HEAD`, and `add` still
+    allocates an unused provisional ID.
+    """
     source.setup_changed_both()
     source.git("update-ref", "refs/remotes/origin/task-1", source.git("rev-parse", "task-1"))
     source.git("branch", "-D", "task-1")

@@ -23,6 +23,9 @@ MESSAGE = "blocked, but every depends_on ticket is done; move it on or drop the 
 def test_warns_only_when_every_dependency_is_done(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch, status, dependencies
 ):
+    """A `blocked` ticket warns only when every dependency is done or archived, so tickets aren't
+    left waiting on nothing.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     shutil.rmtree(repo.root / "chitty", ignore_errors=True)
     store = Repo.open(repo.root)
@@ -60,6 +63,9 @@ def test_warns_only_when_every_dependency_is_done(
 def test_unresolved_unparseable_and_duplicate_dependencies_do_not_warn(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """A missing, unreadable or duplicated dependency never counts as done, so a broken reference
+    can't trigger a wrong "move it on".
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     context = store.context("tasks")
@@ -97,6 +103,9 @@ def test_unresolved_unparseable_and_duplicate_dependencies_do_not_warn(
 def test_dependency_in_another_context_is_resolved_for_path_filter(
     repo: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
+    """A path-filtered `check` still resolves dependencies in other contexts and archives, so
+    filtering doesn't hide the warning.
+    """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     other = store.context("human")

@@ -43,6 +43,9 @@ def tasks(draw, statuses=STATUSES):
     st.booleans(),
 )
 def test_direct_done_refusal_matrix(previous_status, human, has_note, has_summary, untestable):
+    """Skipping review to `done` is allowed only for the narrow human cases, and each refusal names
+    the option that would allow it.
+    """
     from chitty.store import direct_done_refusal
 
     refusal = direct_done_refusal(
@@ -91,6 +94,9 @@ def test_direct_done_refusal_matrix(previous_status, human, has_note, has_summar
     ),
 )
 def test_replanning_refused_for_other_planner(status, actor_kind, history):
+    """Reopening planning on a planned ticket is refused for an agent other than the last planner,
+    naming who and how to hand back, so planners don't clash.
+    """
     task = make_task(status, [], None, [])
     claims = []
     for planner, destination, day in history:
@@ -131,6 +137,9 @@ def test_replanning_refused_for_other_planner(status, actor_kind, history):
     st.sampled_from((None, "", "human", "agent")),
 )
 def test_unblocking_clears_human_owner(previous_status, new_status, current_owner, edit_owner):
+    """Unblocking a human-owned ticket clears the owner unless the edit sets one, so it returns to
+    the agent queue.
+    """
     task = make_task(previous_status, [], current_owner, [])
     result = check_edit(task, Edit(status=new_status, owner=edit_owner, note="Reason"), "reviewer")
     clears = (
@@ -150,6 +159,9 @@ def test_unblocking_clears_human_owner(previous_status, new_status, current_owne
     st.booleans(),
 )
 def test_planning_claim(claimant, other, status, releasing):
+    """Only the claimant or a human may act on a ticket in `planning`, unless releasing it, so two
+    planners never plan it at once.
+    """
     from chitty.model import claim_refusal
 
     if other in (claimant, "human"):
@@ -172,17 +184,26 @@ def test_planning_claim(claimant, other, status, releasing):
 
 @given(tasks(statuses=st.just("todo")))
 def test_claim_edit_is_accepted_for_every_todo_task(task):
+    """The runner's claim edit passes validation for any `todo` ticket, so `chitty run` can always
+    start work.
+    """
     assert check_edit(task, claim_edit(), "fresh-reviewer").status == "doing"
 
 
 @given(tasks(statuses=st.just("review")))
 def test_fail_review_edit_is_accepted_for_every_review_task(task):
+    """The runner's review-failure edit passes validation for any `review` ticket, so a failed
+    review is always recorded.
+    """
     edit = fail_review_edit("Review failed: generated failure.")
     assert check_edit(task, edit, "fresh-reviewer").status in {"doing", "blocked"}
 
 
 @given(st.lists(TEXT, max_size=6), st.booleans(), st.booleans())
 def test_done_review_requires_reviewed_note_and_all_pass_verdicts(criteria, reviewed, passing):
+    """`review` → `done` needs a `Reviewed:` note with a pass for every criterion, so nothing lands
+    unchecked.
+    """
     task = make_task("review", criteria, None, [])
     verdicts = [
         f"{index}: {'pass' if passing else 'fail'} - checked"
@@ -211,6 +232,9 @@ def test_done_review_requires_reviewed_note_and_all_pass_verdicts(criteria, revi
     st.sampled_from(("doing", "to-plan", "done")),
 )
 def test_defect_line_counts_as_a_review_failure(verdicts, extras, status):
+    """A non-empty `defect: fail -` line fails the review like a failed criterion, so reviewers can
+    block on defects outside the criteria.
+    """
     task = make_task("review", ["criterion"] * len(verdicts), None, [])
     lines = [f"{i}: {verdict} - x" for i, verdict in enumerate(verdicts, 1)]
     note = "Reviewed: generated review.\n" + "\n".join(lines + extras)
@@ -244,6 +268,9 @@ def test_defect_line_counts_as_a_review_failure(verdicts, extras, status):
     st.sampled_from(("review", "done")),
 )
 def test_landing_and_review_failures_escalate(transitions, status):
+    """Review and landing failures since the last block escalate to a human-owned `blocked` at the
+    limit, so tickets can't cycle forever.
+    """
     task = make_task(status, [], None, [])
     when = datetime(2026, 1, 1, tzinfo=UTC)
     failures = 1
@@ -279,6 +306,9 @@ def test_landing_and_review_failures_escalate(transitions, status):
     st.one_of(st.none(), st.just(""), TEXT),
 )
 def test_planning_returns_escalate_since_last_block(transitions, status, summary):
+    """The third return to planning since the last block escalates to a human with a summary, so
+    unplannable tickets stop bouncing.
+    """
     task = make_task(status, [], None, [])
     count = 1
     for old, new in transitions:
@@ -309,6 +339,9 @@ def test_planning_returns_escalate_since_last_block(transitions, status, summary
     st.booleans(),
 )
 def test_review_escalation_summary(failures, summary, has_note):
+    """An escalation at the review-failure limit fills in a summary with the count and cause unless
+    one is given, so the human sees why.
+    """
     task = make_task("done", [], None, [])
     for _ in range(failures):
         task = task.with_history(datetime(2026, 1, 1, tzinfo=UTC), "other", "review", "doing")
@@ -327,6 +360,9 @@ def test_review_escalation_summary(failures, summary, has_note):
 
 
 def test_landing_failure_is_not_a_review_transition():
+    """A landing failure (`done` → `doing`) skips the reviewer-independence check, so the runner can
+    record it whoever reviewed.
+    """
     task = make_task("done", [], None, []).with_history(
         datetime(2026, 1, 1, tzinfo=UTC), "fresh-reviewer", "doing", "review"
     )
@@ -341,6 +377,9 @@ def test_landing_failure_is_not_a_review_transition():
 
 @given(st.integers(min_value=0, max_value=5))
 def test_failed_reviews_escalate_at_the_limit(failures):
+    """Repeated failed reviews escalate to a human-owned `blocked` at `REVIEW_FAILURE_LIMIT`, so a
+    ticket can't fail review forever.
+    """
     task = make_task("review", [], None, [])
     when = datetime(2026, 1, 1, tzinfo=UTC)
     for _ in range(failures):
