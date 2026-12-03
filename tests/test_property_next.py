@@ -127,6 +127,9 @@ def choose(facts, **kwargs):
     st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
 )
 def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, modes, owner, order):
+    """When nothing can be chosen, the summary counts every ticket in scope by skip reason and names
+    the top blockers, whatever the input order.
+    """
     facts = [
         replace(
             f,
@@ -199,6 +202,9 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
 
 
 def test_unfinished_and_broken_todo_dependencies_are_excluded():
+    """`choose` skips `todo` tickets with unfinished or broken dependencies, even when they outrank
+    a ready ticket.
+    """
     blocked = TicketFacts(
         "TASK-1",
         "work",
@@ -232,6 +238,9 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
 )
 def test_choice_obeys_filters_and_independent_order(facts, mode, owner, order):
     # Shuffle so source ordering cannot accidentally satisfy ranking.
+    """`choose` returns the top eligible ticket by status order, bug label, priority and ID,
+    honouring the mode and owner filters.
+    """
     random.Random(len(facts) * 173 + sum(map(len, (f.id for f in facts)))).shuffle(facts)
     selected = choose(
         tuple(facts),
@@ -257,6 +266,9 @@ def test_choice_obeys_filters_and_independent_order(facts, mode, owner, order):
 @settings(max_examples=examples(300))
 @given(facts_strategy())
 def test_dependency_marker_matches_independent_expectation(facts):
+    """`dependency_marker` shows an active ticket's first broken dependency, or else its unfinished
+    ones with dropped ones marked.
+    """
     for fact in facts:
         expected = None
         if not fact.archived and fact.status != "done":
@@ -291,6 +303,9 @@ def test_dependency_marker_matches_independent_expectation(facts):
 )
 @given(facts_strategy(), st.booleans())
 def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
+    """`skip_reason` says why an active ticket is skipped (running, human, owner or dependency),
+    treating an `untestable` label as an owner.
+    """
     for fact in facts:
         expected = None
         if not fact.archived and fact.status in TEST_STATUS_RANK:
@@ -317,6 +332,9 @@ def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
 @settings(max_examples=examples(200))
 @given(facts_strategy())
 def test_skip_reason_agrees_with_single_ticket_choice(facts):
+    """`skip_reason` is empty exactly when `choose` would pick the ticket on its own, so `list` and
+    `next` never disagree.
+    """
     for fact in facts:
         if fact.status in {"review", "doing", "todo"} and not fact.archived:
             assert (skip_reason(fact) is None) == (

@@ -114,6 +114,9 @@ def stale(root, agents_removed, ignore_removed, extra_present):
 def test_failure_restores_setup(
     repo: RepoDirs, case, agents_removed, ignore_removed, extra_present
 ):
+    """When `init`, an automatic upgrade or `refresh_setup` fails on registration or a commit hook,
+    every setup file, directory and commit is restored.
+    """
     root = repository(repo.tmp)
     data = tempfile.mkdtemp(dir=repo.tmp)
     old = Path.cwd()
@@ -156,6 +159,9 @@ def test_failure_restores_setup(
 
 
 def test_successful_fresh_and_stale(repo: RepoDirs):
+    """A fresh `init --autocommit` and an automatic upgrade of stale setup both commit, leaving no
+    uncommitted changes.
+    """
     for kind in ("fresh", "stale"):
         root = repository(repo.tmp)
         data = tempfile.mkdtemp(dir=repo.tmp)

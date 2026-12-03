@@ -15,6 +15,9 @@ from tests.conftest import RepoDirs
 
 
 def test_require_clean_reports_missing_git_and_preserves_missing_cwd(repo: RepoDirs):
+    """`require_clean` turns a missing `git` into a `ChittyError` naming `PATH`, but leaves a
+    missing directory as `FileNotFoundError`, so each error points at its real cause.
+    """
     empty_path = repo.tmp / "empty-path"
     empty_path.mkdir()
     with patch.dict(os.environ, {"PATH": str(empty_path)}):
@@ -28,6 +31,9 @@ def test_require_clean_reports_missing_git_and_preserves_missing_cwd(repo: RepoD
 def test_init_autocommit_reports_missing_git_without_traceback(
     repo: RepoDirs, subtests: pytest.Subtests
 ):
+    """`chitty init --autocommit` without `git` exits with a plain error naming `PATH` and changes
+    no files, in plain directories and repositories alike.
+    """
     empty_path = repo.tmp / "empty-path"
     empty_path.mkdir()
     for name in ("plain", "repository"):
@@ -63,6 +69,9 @@ def test_init_autocommit_reports_missing_git_without_traceback(
 
 
 def test_commands_match_with_and_without_git(repo: RepoDirs, subtests: pytest.Subtests):
+    """Everyday commands outside a repository give the same output and files with or without `git`
+    on `PATH`, so Chitty works without git.
+    """
     assert not git.is_repository(repo.root)
     added = CliRunner().invoke(
         cli,
@@ -129,6 +138,9 @@ def test_commands_match_with_and_without_git(repo: RepoDirs, subtests: pytest.Su
 
 
 def test_helpers_return_empty_answers_without_git_outside_repository(repo: RepoDirs):
+    """Outside a repository, the git helpers return empty answers when `git` is missing rather than
+    failing, so commands still run.
+    """
     empty_path = repo.tmp / "empty-path"
     empty_path.mkdir()
     with patch.dict(os.environ, {"PATH": str(empty_path)}):
@@ -139,6 +151,9 @@ def test_helpers_return_empty_answers_without_git_outside_repository(repo: RepoD
 
 
 def test_dirty_paths_surfaces_git_failure_inside_repository(repo: RepoDirs):
+    """Inside a repository, `dirty_paths` raises git's error for a corrupt index rather than
+    reporting a clean tree.
+    """
     subprocess.run(["git", "init", str(repo.root)], check=True, capture_output=True)
     (repo.root / ".git" / "index").write_text("garbage")
     with pytest.raises(ChittyError, match="index file smaller than expected"):

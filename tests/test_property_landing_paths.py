@@ -27,6 +27,10 @@ path = st.one_of(
 
 @given(st.lists(path, max_size=20))
 def test_property(paths):
+    """`_only_ticket_paths` is true only when every path is a ticket file under a valid context, so
+    landing rebases without rerunning checks only when `main` moved by tickets alone.
+    """
+
     def is_ticket(value):
         parts = PurePosixPath(value).parts
         return (

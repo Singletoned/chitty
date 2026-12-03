@@ -22,6 +22,9 @@ work = st.one_of(
 
 @given(st.lists(st.one_of(ticket, work), max_size=20))
 def test_has_work(entries):
+    """`_has_work` is true when any changed path lies outside `chitty/`, so the runner lands a
+    ticket-only branch as soon as its worker gives the ticket back.
+    """
     paths = [path for path, _ in entries]
     expected = any(is_work for _, is_work in entries)
     assert _has_work(paths) == expected

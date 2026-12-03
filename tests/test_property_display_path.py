@@ -13,6 +13,9 @@ segments = st.lists(segment, max_size=3)
 
 @given(st.lists(segment, min_size=1, max_size=3), segments)
 def test_paths(root_parts, parts):
+    """`display_path` shows paths under the main checkout relative to it and others in full, without
+    being fooled by shared name prefixes or `..`.
+    """
     root = Path("/").joinpath(*root_parts)
     inside = root.joinpath(*parts)
     result = display_path(inside, root)

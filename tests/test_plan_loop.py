@@ -151,6 +151,9 @@ def resumable(loop: PlanLoop) -> PlanLoop:
 
 @given(st.text(min_size=1).filter(lambda s: bool(s.strip())))
 def test_page_shows_every_record(text):
+    """The review page shows every waiting record's fields, questions and actions, newest ticket
+    first, so the person can act on each one.
+    """
     records = [
         dict(
             VALID,
@@ -197,6 +200,9 @@ def test_page_shows_every_record(text):
 
 
 def test_page_hides_tickets_not_waiting():
+    """The review page shows only records whose tickets are `planning` or `to-approve`, so settled
+    tickets drop off it.
+    """
     records = [dict(VALID, id=f"TASK-{i}") for i in (1, 2, 3, 4)]
     statuses = ("planning", "to-approve", "backlog", "todo")
     tickets = {
@@ -210,6 +216,9 @@ def test_page_hides_tickets_not_waiting():
 
 
 def test_page_shows_invalid_records():
+    """The review page shows an unreadable record as an escaped error with its resume command, so a
+    broken record is never hidden.
+    """
     page = render_page([], {}, [("HUMAN-9", "record <bad>")])
     card = page.split('<article id="HUMAN-9">', 1)[1].split("</article>", 1)[0]
     assert "record &lt;bad&gt;" in card
@@ -217,6 +226,9 @@ def test_page_shows_invalid_records():
 
 
 def test_record_text_is_rendered_as_markdown():
+    """Record text renders as Markdown with raw HTML escaped, so agent-written text reads well and
+    cannot inject scripts.
+    """
     question = "1. **Scope.** Keep `depends_on`?\n\n   - **A)** Drop it.\n   - **B)** Keep it."
     record = dict(
         VALID,
@@ -269,6 +281,9 @@ def post(url, ticket, action, fields=None):
 
 
 def test_approve_and_drop(loop):
+    """Approving sends a `to-approve` ticket to unowned `todo` and dropping keeps the summary, each
+    deleting the record; approving a `planning` ticket is refused with no change.
+    """
     loop.add_ticket("Approve")
     loop.add_ticket("Drop")
     ids = [t["id"] for t in json.loads(loop.chitty("list", "-s", "to-plan", "--json"))]
@@ -295,6 +310,9 @@ def test_approve_and_drop(loop):
 
 
 def test_approve_keeps_untestable_owner(loop):
+    """Approving keeps an `untestable` owner, so the ticket still goes to a person rather than an
+    agent.
+    """
     loop.add_ticket("Wording")
     ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
     loop.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
@@ -307,6 +325,9 @@ def test_approve_keeps_untestable_owner(loop):
 
 
 def test_back_to_backlog(loop):
+    """Sending a planned ticket back to `backlog` clears its owner and record but keeps the
+    planner's summary on the ticket.
+    """
     loop.add_ticket("Later")
     ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
     loop.chitty("edit", ticket, "-s", "planning", "--owner", "plan-loop")
@@ -320,6 +341,9 @@ def test_back_to_backlog(loop):
 
 
 def test_answer_and_discuss(loop):
+    """Answers are saved only when every question has one, and discuss marks the record; neither
+    touches the ticket.
+    """
     loop.add_ticket("Questions")
     ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
     path = write_record(loop, ticket, outcome="questions", questions=["One?", "Two?"])
@@ -338,6 +362,9 @@ def test_answer_and_discuss(loop):
 
 
 def test_failed_session_releases_clean_claim(loop):
+    """A failed session that left no work puts the ticket back in `to-plan`, removes its worktree
+    and branch, and reports one plain line.
+    """
     loop.add_ticket("Clean failure")
     loop.add_ticket("Another ticket")
     ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
@@ -356,6 +383,9 @@ def test_failed_session_releases_clean_claim(loop):
 
 
 def test_failed_session_with_work_keeps_claim(loop, subtests):
+    """A failed session that left files, commits or a record keeps its claim and worktree and prints
+    the resume command, so no work is lost.
+    """
     for mode in ("file", "commit", "record"):
         with subtests.test(mode=mode):
             loop.add_ticket(mode)
@@ -379,6 +409,9 @@ def test_failed_session_with_work_keeps_claim(loop, subtests):
 
 
 def test_waiting_limit(loop):
+    """The loop stops claiming tickets at `WAITING_LIMIT` records waiting for the person, but still
+    resumes answered sessions, so the queue stays bounded.
+    """
     for i in range(WAITING_LIMIT + 1):
         loop.add_ticket(f"Ticket {i}")
     tickets = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
@@ -436,6 +469,9 @@ path.write_text(json.dumps(data))
 
 
 def test_loop_repeats_until_non_zero(loop):
+    """`--loop` plans tickets until none are left or a run fails, so one command drains the queue
+    but stops at the first error.
+    """
     loop.add_ticket("First")
     loop.add_ticket("Second")
     result = loop.run_loop("--loop")
@@ -452,6 +488,9 @@ def test_loop_repeats_until_non_zero(loop):
 
 
 def test_skips_ticket_whose_newest_copy_is_on_another_branch(loop):
+    """The loop skips a `to-plan` ticket whose newest copy is on another branch and says so, since
+    it cannot be edited from `main`.
+    """
     loop.add_ticket("On its branch")
     loop.add_ticket("On main")
     on_branch, on_main = (
@@ -475,6 +514,9 @@ def test_skips_ticket_whose_newest_copy_is_on_another_branch(loop):
 
 
 def test_claims_ticket_and_starts_session(loop):
+    """The loop claims one unowned `to-plan` ticket for `plan-loop`, gives it a worktree and branch,
+    starts a named session, and leaves owned tickets alone.
+    """
     loop.add_ticket("First")
     loop.add_ticket("Second")
     tickets = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))
@@ -511,6 +553,9 @@ def test_claims_ticket_and_starts_session(loop):
     st.sampled_from(["missing", "empty", "outcome", "questions-empty", "questions-present"]),
 )
 def test_missing_or_invalid_record_fails_loudly(field, problem):
+    """`validate_record` rejects a missing or empty field, an unknown outcome, and questions that
+    disagree with the outcome.
+    """
     data = VALID.copy()
     if problem == "missing":
         del data[field]
@@ -527,6 +572,9 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
 
 
 def test_agent_missing_or_invalid_record(loop, subtests):
+    """A session that writes no record or an invalid one fails, naming the ticket and record path,
+    and keeps the claim for a person to fix.
+    """
     for mode in ("missing", "invalid"):
         with subtests.test(mode=mode):
             loop.add_ticket(mode)
@@ -541,6 +589,9 @@ def test_agent_missing_or_invalid_record(loop, subtests):
 
 
 def test_agent_invalid_split_off_record(loop):
+    """An invalid record written for a split-off ticket fails the run with its path, so bad records
+    never wait unseen.
+    """
     loop.add_ticket("Split")
     loop.setenv("RECORD_MODE", "split-invalid")
     result = loop.run_loop()
@@ -568,6 +619,9 @@ def answered(loop, discuss=False):
 
 @pytest.mark.usefixtures("resumable")
 def test_answered_session_resumes_first(loop):
+    """A session whose questions were answered resumes before any new ticket is claimed, so answered
+    work finishes first.
+    """
     loop.add_ticket("Unclaimed")
     answered(loop)
     result = loop.run_loop()
@@ -583,6 +637,9 @@ def test_answered_session_resumes_first(loop):
 
 @pytest.mark.usefixtures("resumable")
 def test_oldest_answered_and_missing_cwd(loop):
+    """The oldest answered record resumes first, and a missing working directory fails with the
+    record path instead of starting a session.
+    """
     record = answered(loop)
     older = record.with_name("TASK-older.yaml")
     data = json.loads(record.read_text())
@@ -597,6 +654,7 @@ def test_oldest_answered_and_missing_cwd(loop):
 
 
 def test_optional_field_types():
+    """`validate_record` rejects a non-boolean `discuss` and non-string answers."""
     for extra in ({"discuss": 1}, {"answers": [None]}):
         data = dict(VALID, outcome="questions", questions=["q"], **extra)
         with pytest.raises(ValueError):
@@ -605,6 +663,9 @@ def test_optional_field_types():
 
 @pytest.mark.usefixtures("resumable")
 def test_resumed_session_must_rewrite_record(loop):
+    """A resumed session that leaves the answers in its record fails, so the same answers are never
+    fed in twice.
+    """
     record = answered(loop)
     loop.setenv("KEEP_ANSWERS", "yes")
     result = loop.run_loop()
@@ -615,6 +676,9 @@ def test_resumed_session_must_rewrite_record(loop):
 
 @pytest.mark.usefixtures("resumable")
 def test_discuss_is_never_resumed(loop):
+    """A record marked for discussion is never resumed automatically; the loop plans a new ticket
+    and leaves it for the person.
+    """
     answered(loop, discuss=True)
     loop.add_ticket("Unclaimed")
     result = loop.run_loop()
@@ -627,6 +691,9 @@ def test_discuss_is_never_resumed(loop):
 
 @given(st.lists(st.tuples(st.text(), st.text()), min_size=1, max_size=10))
 def test_prompt_order(pairs):
+    """The resume prompt lists each question with its answer, in order, so the agent pairs them
+    correctly.
+    """
     questions, answers = zip(*pairs)
     text = resume_prompt(questions, answers)
     position = 0
@@ -637,6 +704,7 @@ def test_prompt_order(pairs):
 
 @given(st.integers(min_value=0, max_value=10), st.integers(min_value=0, max_value=10))
 def test_answer_length_validation(questions, answers):
+    """`validate_record` rejects a record whose answers do not match its questions in number."""
     if questions == answers:
         return
     data = dict(
@@ -667,6 +735,9 @@ def resume(loop):
 
 
 def test_resume_runs_session_interactively(loop):
+    """`resume <id>` fails on a missing record, and otherwise runs the agent as `plan-loop` in the
+    record's directory with the terminal's input and exit code.
+    """
     missing = resume(loop)
     assert missing.returncode != 0
     assert str(loop.root / "var/plan-loop/TASK-42.yaml") in missing.stderr
@@ -694,6 +765,9 @@ sys.exit(7)
 
 
 def test_run_skips_locked_answered_record(loop):
+    """`run` skips an answered record whose session lock is held, so two processes never resume one
+    session.
+    """
     record = join_record(loop)
     data = json.loads(record.read_text())
     data.update(outcome="questions", questions=["Why?"], answers=["Because"])
@@ -706,6 +780,9 @@ def test_run_skips_locked_answered_record(loop):
 
 
 def test_resume_refuses_running_session(loop):
+    """`resume` refuses while the loop holds the session's lock, naming the lock file, and works
+    once the loop finishes.
+    """
     record = join_record(loop)
     data = json.loads(record.read_text())
     data.update(outcome="questions", questions=["Why?"], answers=["Because"])
