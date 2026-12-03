@@ -58,7 +58,7 @@ file holds the decisions behind them.
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
 - Piped output groups tickets under `## <status> (<count>)`, with full titles and
-  optional priority, marker words, `blocking` and sorted labels separated by ` | `. It is
+  optional priority, marker words, `blocking`, open-question count and sorted labels separated by ` | `. It is
   intended for reading, not parsing; use `--json` for structured data.
 - Terminal rows: `TASK-12  🔨 doing  ⏫  Add search to the task list  [cli,search]`.
   - Status glyphs: `💤 bklog`, `📥 plan`, `📝 plnng`, `🔎 cold`, `🛂 apprv`, `📋 todo`, `🔨 doing`,
@@ -73,7 +73,7 @@ file holds the decisions behind them.
     with waiting dependents and no unfinished or broken dependency of its own,
     even when it has another marker. It considers dependents across all active
     tickets, even when the list is filtered.
-  - Labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs.
+  - Labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs. Open questions also show `❓`, once even with the `question` label.
   - Titles are cut with `…` to fit the smaller of `list_width` and the terminal width when stdout is a terminal, counting emoji as two
     columns; labels stay whole. No branch.
 - JSON keeps status words and adds `skipped`: `👤 human` or owned,
