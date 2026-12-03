@@ -1,6 +1,6 @@
 ---
 title: Plan loop choices as pure functions, not process tests
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-12-03
@@ -23,8 +23,28 @@ Out of scope: any change in what the script does.
 
 ## Acceptance Criteria
 
-- [ ] Property tests in `tests/test_plan_loop.py`: `test_choose_ticket` (vary lists, including empty, of tickets whose `owner` and `branch` are missing, `None`, `""` or text: the choice is the first with neither, and the skipped ones are exactly the unowned ones on a branch, in order) and `test_waiting_count` (vary records with and without `answers` and `discuss`: every record counts except those with answers and no `discuss`). Each fails when the function it tests returns `None`.
-- [ ] The five tests named in the description are gone, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+- [x] Property tests in `tests/test_plan_loop.py`: `test_choose_ticket` (vary lists, including empty, of tickets whose `owner` and `branch` are missing, `None`, `""` or text: the choice is the first with neither, and the skipped ones are exactly the unowned ones on a branch, in order) and `test_waiting_count` (vary records with and without `answers` and `discuss`: every record counts except those with answers and no `discuss`). Each fails when the function it tests returns `None`.
+- [x] The five tests named in the description are gone, and `.venv/bin/pytest -q tests/test_plan_loop.py` passes.
+
+## Plan
+
+Extract the three selection predicates, integrate them without changing file filtering or messages, replace the five specified process tests with property tests, and verify the focused suite and checks.
+
+## Notes
+
+### 2026-12-03T19:35:17Z open-jade-wren
+
+Both new property tests failed as expected when their respective function was replaced with a function returning None; the focused suite passes with the implementation.
+
+### 2026-12-03T19:42:45Z witty-jade-toad
+
+Reviewed: The selection helpers preserve the existing run behavior.
+1: pass - Both property tests cover the requested inputs. In a temporary worktree, replacing each helper with `return None` made `pytest -q tests/test_plan_loop.py::test_choose_ticket` fail with TypeError and `pytest -q tests/test_plan_loop.py::test_waiting_count` fail with `None == 0`.
+2: pass - The five named tests are removed; `.venv/bin/pytest -q tests/test_plan_loop.py` reports 24 passed and 5 subtests passed. `make check` passes.
+
+## Summary
+
+Extracted and integrated pure resume, waiting-count and ticket-choice functions; replaced the five specified process tests with property tests. make check and the focused plan-loop suite pass.
 
 ## History
 
@@ -48,3 +68,9 @@ Out of scope: any change in what the script does.
 - 2026-12-03T15:31:01Z plan-loop cold-read → to-approve
 - 2026-12-03T19:31:32Z human: changed owner
 - 2026-12-03T19:31:32Z human to-approve → todo
+- 2026-12-03T19:31:46Z open-jade-wren todo → doing
+- 2026-12-03T19:33:56Z open-jade-wren: wrote the plan
+- 2026-12-03T19:35:17Z open-jade-wren: changed notes, summary; ticked acceptance criteria
+- 2026-12-03T19:38:22Z open-jade-wren doing → review
+- 2026-12-03T19:42:45Z witty-jade-toad: changed notes
+- 2026-12-03T19:42:45Z witty-jade-toad review → done
