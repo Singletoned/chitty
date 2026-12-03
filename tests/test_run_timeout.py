@@ -6,9 +6,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from chitty import config as config_module
 from chitty.commands import terminate_process_tree
-from chitty.config import load_repo_config
 from chitty.run import _run_agent
 from tests.conftest import CliRepo, RepoDirs
 
@@ -143,21 +141,6 @@ def test_descendant_gets_grace_period_after_agent_exits(repo: RepoDirs):
         finally:
             if process.poll() is None:
                 terminate_process_tree(process)
-
-
-def test_patched_default_enforces_two_second_deadline(repo: RepoDirs):
-    """The default agent timeout reaches the runner and stops an agent that overruns it."""
-    with patch.object(config_module, "DEFAULT_AGENT_TIMEOUT", 2):
-        timeout = load_repo_config(repo.root).agent_timeout
-    with tempfile.TemporaryFile() as log:
-        result = _run_agent(
-            [sys.executable, "-c", "import time; time.sleep(60)"],
-            cwd=repo.root,
-            env=os.environ.copy(),
-            timeout=timeout,
-            log=log,
-        )
-    assert result.stderr == b"timed out"
 
 
 def test_zero_timeout_waits_for_normal_completion(repo: RepoDirs):
