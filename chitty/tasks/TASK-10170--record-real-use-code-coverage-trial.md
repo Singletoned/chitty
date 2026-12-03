@@ -1,9 +1,8 @@
 ---
 title: Record real-use code coverage (trial)
-status: planning
+status: backlog
 labels:
   - epic:usage-tracking
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-DJPPY5
 ---
@@ -18,9 +17,21 @@ While planning: measure the slowdown on a few common commands with and without t
 
 Out of scope: sending data off the machine, and per-command logging (`TASK-10171`).
 
+## Notes
+
+### 2026-12-03T19:31:54Z human
+
+Sent back to backlog from planning. Planner's summary:
+
+The ticket asks for a trial that records which lines of Chitty run in real use, using `coverage`. I tried it on an installed `chitty` 0.10.0, and it works without any change to Chitty.
+There is a serious problem. Line data is tied to one version of the source, and `src/chitty` had 173 commits on `main` from 26 November to 3 December, so data from a long trial would not add up.
+Recording which functions run avoids that, costs about a tenth as much time, and needs no extra package. That changes what you decided on 2026-12-01 (lines), so I stopped to ask.
+
 ## History
 
 - 2026-12-01T15:33:26Z plan-loop → to-plan
 - 2026-12-01T15:33:29Z plan-loop: renumbered from TASK-DJPPY5
 - 2026-12-03T12:43:59Z plan-loop: changed owner
 - 2026-12-03T12:43:59Z plan-loop to-plan → planning
+- 2026-12-03T19:31:54Z human: changed owner, notes
+- 2026-12-03T19:31:54Z human planning → backlog
