@@ -1,6 +1,7 @@
 ---
 title: Delete tests of removed features and remove leftover code
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -19,3 +20,5 @@ Worker trials are handled separately by "Remove worker trials: scripts, docs and
 ## History
 
 - 2026-12-03T10:27:54Z zesty-jade-newt → to-plan
+- 2026-12-03T20:28:33Z plan-loop: changed owner
+- 2026-12-03T20:28:33Z plan-loop to-plan → planning
