@@ -96,7 +96,9 @@ def test_landed_test_path_with_space(trial: Trial):
     trial.write(
         "tests/test_with space.py",
         "import unittest\nfrom pathlib import Path\nimport example\n"
-        "class TestTrial(unittest.TestCase):\n"
+        # The generated sample runs under unittest, not pytest.
+        "class TestTrial(unittest.Test"
+        "Case):\n"
         "    def test_trial(self):\n"
         '        self.assertEqual(example.VALUE, "trial")\n'
         '        fixture = Path("tests/fixture\\n[x].txt")\n'
