@@ -1,9 +1,10 @@
 ---
 title: Remove the `-c` context option from commands
-status: to-plan
+status: planning
 labels:
   - epic:TASK-262
   - needs-minor
+owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-CRTYHV
 ---
@@ -56,3 +57,5 @@ Planning blocker: removing these options breaks 63 tests across at least 13 test
 - 2026-12-02T03:10:06Z friendly-violet-stoat: changed notes
 - 2026-12-02T03:12:43Z friendly-violet-stoat: changed owner, notes
 - 2026-12-02T03:12:43Z friendly-violet-stoat doing → to-plan
+- 2026-12-03T12:54:47Z plan-loop: changed owner
+- 2026-12-03T12:54:47Z plan-loop to-plan → planning
