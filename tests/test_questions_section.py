@@ -217,3 +217,65 @@ def test_unknown_section():
         model.parse(BASE + "## Questionz\n")
     assert "unknown section 'Questionz'" in str(error.value)
     assert "Questions" in str(error.value)
+
+
+@settings(max_examples=examples(50))
+@given(question_bodies(), st.data())
+def test_with_questions_property(generated, data):
+    body, _ = generated
+    task = model.parse(BASE + "## Questions\n\n" + body)
+    additions = data.draw(st.lists(words, max_size=3))
+    available = [i for i, q in enumerate(task.questions, 1) if not q.checked and q.answer is None]
+    selected = data.draw(st.lists(st.sampled_from(available), unique=True)) if available else []
+    answers = [(i, data.draw(words)) for i in selected]
+    by_index = dict(answers)
+    expected = tuple(
+        model.Question(True, q.text, by_index[i]) if i in by_index else q
+        for i, q in enumerate(task.questions, 1)
+    ) + tuple(model.Question(False, text, None) for text in additions)
+    updated = task.with_questions(additions, answers)
+    assert updated.questions == expected
+    assert updated.section(model.DESCRIPTION) == task.section(model.DESCRIPTION)
+    if not additions and not answers:
+        assert updated is task
+
+
+def test_with_questions_creates_section():
+    task = model.parse(BASE + "## Acceptance Criteria\n\n- [ ] A\n\n## Plan\n\nP.\n")
+    assert (
+        "## Acceptance Criteria\n\n- [ ] A\n\n## Questions\n\n- [ ] Who?\n\n## Plan\n"
+        in task.with_questions(["Who?"], []).render()
+    )
+
+
+def test_with_questions_refusals():
+    task = model.parse(
+        BASE + "## Questions\n\n- [ ] Open\n\n- [x] Ticked\n\n- [ ] Answered\n\n  Yes\n"
+    )
+    cases = [
+        ([], [(4, "a")], "--answer 4: there are 3 questions"),
+        ([], [(1, "a"), (1, "b")], "question 1 is given more than once to --answer"),
+        ([], [(2, "a")], "question 2 is already answered"),
+        ([], [(3, "a")], "question 3 is already answered"),
+        (["  "], [], "question must not be empty"),
+        (["a\nb"], [], "question must be a single line"),
+        ([], [(1, "  ")], "answer must not be empty"),
+        ([], [(1, "a\rb")], "answer must be a single line"),
+        ([""], [(1, ""), (4, "")], "--answer 4: there are 3 questions"),
+        ([], [(2, ""), (2, "")], "question 2 is given more than once to --answer"),
+    ]
+    for add, answers, message in cases:
+        with pytest.raises(model.TaskError) as error:
+            task.with_questions(add, answers)
+        assert str(error.value) == message
+
+
+def test_edit_question_and_answer(cli):
+    cli.run("add", "T", "-d", "x")
+    cli.run("edit", "TASK-1", "--question", "Who owns it?")
+    cli.run("edit", "TASK-1", "--answer", "1", "The platform team.")
+    assert json.loads(cli.run("show", "TASK-1", "--json").output)["questions"] == [
+        {"index": 1, "checked": True, "text": "Who owns it?", "answer": "The platform team."}
+    ]
+    result = cli.run("edit", "TASK-1", "--answer", "1", "Again.", exit_code=1)
+    assert "question 1 is already answered" in result.output
