@@ -1,9 +1,8 @@
 ---
 title: Add `--question-file`, `--answer-file` and MCP question fields
-status: to-approve
+status: todo
 labels:
   - epic:TASK-621
-owner: plan-loop
 depends_on:
   - TASK-630
 created: 2026-12-02
@@ -40,3 +39,5 @@ Out of scope: anything in `with_questions` or `Edit` (TASK-630).
 - 2026-12-02T22:56:03Z plan-loop: changed description
 - 2026-12-02T22:56:33Z plan-loop cold-read → to-approve
 - 2026-12-02T22:56:44Z plan-loop: renumbered from TASK-CJSBFN
+- 2026-12-03T09:49:47Z human: changed owner
+- 2026-12-03T09:49:47Z human to-approve → todo
