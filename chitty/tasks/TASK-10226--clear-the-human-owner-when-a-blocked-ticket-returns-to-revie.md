@@ -1,6 +1,6 @@
 ---
 title: Clear the human owner when a blocked ticket returns to review
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -32,7 +32,26 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_check_edit.py::test_unblocking_clears_human_owner` checks that moving a `human`-owned ticket from `blocked` to `review` clears the owner when the edit passes no `--owner`. It fails without the change to `src/chitty/store.py`.
+- [x] `tests/test_check_edit.py::test_unblocking_clears_human_owner` checks that moving a `human`-owned ticket from `blocked` to `review` clears the owner when the edit passes no `--owner`. It fails without the change to `src/chitty/store.py`.
+
+## Plan
+
+Extend the literal expected statuses and explicit example, verify the test fails, then include review in the owner-clearing statuses and run checks and tests.
+
+## Notes
+
+### 2026-12-03T22:49:17Z zesty-fawn-puffin
+
+The explicit blocked-to-review example failed before the fix with owner None instead of an empty owner; it passes after the fix.
+
+### 2026-12-03T22:54:02Z eager-maroon-heron
+
+Reviewed: The targeted change meets the criterion.
+1: pass - `.venv/bin/python -m pytest -q tests/test_check_edit.py::test_unblocking_clears_human_owner` passes; with the changed test on the merge-base it fails on the explicit blocked-to-review example with `AssertionError: assert None == ''`. `make check` passes.
+
+## Summary
+
+Clear the human owner when a blocked ticket moves to review without an explicit owner. The explicit regression example failed before the fix and passes afterward; make check and make test pass.
 
 ## History
 
@@ -50,3 +69,9 @@ Out of scope:
 - 2026-12-03T20:04:45Z plan-loop cold-read → to-approve
 - 2026-12-03T22:45:21Z human: changed owner
 - 2026-12-03T22:45:21Z human to-approve → todo
+- 2026-12-03T22:45:36Z zesty-fawn-puffin todo → doing
+- 2026-12-03T22:47:28Z zesty-fawn-puffin: wrote the plan
+- 2026-12-03T22:49:17Z zesty-fawn-puffin: changed notes, summary; ticked acceptance criteria
+- 2026-12-03T22:50:50Z zesty-fawn-puffin doing → review
+- 2026-12-03T22:54:02Z eager-maroon-heron: changed notes
+- 2026-12-03T22:54:02Z eager-maroon-heron review → done
