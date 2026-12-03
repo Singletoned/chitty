@@ -1,6 +1,6 @@
 ---
 title: Name the ticket's own worktree when a planning edit conflicts with its branch
-status: todo
+status: dropped
 labels:
   - epic:TASK-376
 created: 2026-11-24
@@ -53,6 +53,14 @@ Advice for conflicts with `main` or other branches; any change to when a conflic
 
 Suggestion origin: chitty
 
+### 2026-12-03T09:06:07Z vivid-dusky-newt
+
+Dropped 2026-12-03, as the parking note of 2026-11-26 asked once `dropped` existed (TASK-599, done). Unmerged work and review notes were on branch `task-685`, last commit `9e96900f0`, deleted with its worktree. Planning edits to this ticket had been committed only on that branch, which crashed the plan loop.
+
+## Summary
+
+Moot: TASK-602 replaced the refusal this ticket explains with a warning that already names the ticket's own branch.
+
 ## History
 
 - 2026-11-24T22:21:47Z zesty-coral-newt → backlog
@@ -64,3 +72,5 @@ Suggestion origin: chitty
 - 2026-11-24T23:12:24Z zesty-coral-newt: changed description
 - 2026-11-24T23:12:24Z zesty-coral-newt cold-read → todo
 - 2026-11-30T20:30:45Z sunny-bronze-yellowhammer: changed labels
+- 2026-12-03T09:06:07Z vivid-dusky-newt: changed owner, notes, summary
+- 2026-12-03T09:06:07Z vivid-dusky-newt todo → dropped
