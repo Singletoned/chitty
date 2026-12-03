@@ -1,8 +1,9 @@
 ---
 title: Log each CLI command and MCP tool call
-status: to-plan
+status: planning
 labels:
   - epic:usage-tracking
+owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-YJXGT6
 ---
@@ -19,3 +20,5 @@ Out of scope: a report over the log (a later ticket, once data exists), and send
 
 - 2026-12-01T15:33:23Z plan-loop → to-plan
 - 2026-12-01T15:33:29Z plan-loop: renumbered from TASK-YJXGT6
+- 2026-12-03T12:48:36Z plan-loop: changed owner
+- 2026-12-03T12:48:36Z plan-loop to-plan → planning
