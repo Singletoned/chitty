@@ -88,8 +88,10 @@
   branch HEAD and run log, and continues the loop.
 - Exit 0 with the status unchanged, and the command has `{prompt}`: run again
   with the continuation prompt and `-c` appended, up to `MAX_CONTINUATIONS`
-  (1) time, then fail with `still <status> after N continuations with no new
-  work committed`. The failure is recorded as `error` unless a work agent
+  (1) time. Before failing, ask in one final continued session why it stopped
+  and what concrete step comes next; include its answer and output in the error,
+  or honor a status change. Then fail with `still <status> after N continuations
+  with no new work committed`. The failure is recorded as `error` unless a work agent
   committed nothing, in which case the selected status is restored and the run
   stops. `{mode} {id}` commands are not continued.
 - `agent_timeout` (default 7200 seconds, `0` no limit) applies per session. On

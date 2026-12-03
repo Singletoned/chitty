@@ -78,7 +78,7 @@ def test_stall_without_commits_stops_and_leaves_todo(runner: RunnerRepo):
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
 
     result = runner.run("run", "--ticket", ticket, exit_code=1)
-    assert len(runner.invocations_seen()) == 2
+    assert len(runner.invocations_seen()) == 3
     assert f"agent failed before committing anything; {ticket} left at todo" in result.stderr
     assert "with no new work committed" in result.stderr
     shown = runner.json("show", ticket)
@@ -103,7 +103,7 @@ def test_unchanged_ticket_is_continued_once_then_fails(runner: RunnerRepo):
     runner.write_fake(NO_CHANGE)
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
-    assert len(runner.invocations_seen()) == 2
+    assert len(runner.invocations_seen()) == 3
     assert (
         f"{ticket} is still `doing` after 1 continuation with no new work "
         "committed; only committed changes are visible to `chitty run`"
@@ -151,7 +151,7 @@ def test_notes_are_not_progress(runner: RunnerRepo):
     runner.write_fake('subprocess.run(["chitty", "note", ticket, "idle"], check=True)')
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
-    assert len(runner.invocations_seen()) == 2
+    assert len(runner.invocations_seen()) == 3
     assert (
         f"{ticket} is still `doing` after 1 continuation with no new work "
         "committed; only committed changes are visible to `chitty run`"
@@ -173,7 +173,43 @@ else:
 """)
     result = runner.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
+    assert len(runner.invocations_seen()) == 4
+
+
+def test_stalled_agent_is_asked_why_it_stopped(runner: RunnerRepo):
+    ticket = runner.ticket()
+    runner.write_fake(
+        'if len(sys.argv) > 3 and "Stopped because:" in sys.argv[3]:\n'
+        '    print("Stopped because: no fixture. Next step: add one")'
+    )
+    result = runner.run("run", "--ticket", ticket)
+    assert result.stdout == f"{ticket}: doing → error\n"
+    seen = runner.invocations_seen()
+    assert len(seen) == 3
+    assert seen[-1][-1] == "-c"
+    assert "Stopped because:" in seen[-1][2]
+    assert "Stopped because: no fixture. Next step: add one" in str(
+        runner.json("show", ticket)["notes"]
+    )
+
+
+def test_reason_session_can_change_status(runner: RunnerRepo):
+    ticket = runner.ticket()
+    runner.write_fake(
+        'if len(sys.argv) > 3 and "Stopped because:" in sys.argv[3]:\n'
+        '    text = text.replace("status: doing", "status: blocked")'
+    )
+    result = runner.run("run", "--ticket", ticket)
+    assert result.stdout == f"{ticket}: doing → blocked\n"
     assert len(runner.invocations_seen()) == 3
+
+
+def test_stall_reason_not_given(runner: RunnerRepo):
+    ticket = runner.ticket()
+    runner.write_fake(NO_CHANGE)
+    runner.run("run", "--ticket", ticket)
+    assert runner.json("show", ticket)["status"] == "error"
+    assert "Stopped because: (not given)" in str(runner.json("show", ticket)["notes"])
 
 
 def test_command_without_prompt_is_not_continued(runner: RunnerRepo):

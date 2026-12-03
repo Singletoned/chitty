@@ -929,10 +929,21 @@ def continuation_step(progress: Sequence[bool], cap: int) -> Literal["continue",
     return "stop" if len(progress) > cap and not any(progress[-(cap + 1):]) else "continue"
 
 
+def stop_reason(output: str) -> str | None:
+    """Return the text on the last line marked as a stop reason."""
+    marker = "Stopped because:"
+    for line in reversed(output.split("\n")):
+        line = line.strip()
+        if line.startswith(marker):
+            return line[len(marker):].strip() or None
+    return None
+
+
 def stalled_agent_message(first_line: str, seconds: int, returncode: int, output: str) -> str:
     """Describe the last session of a stalled agent."""
     tail = output.splitlines()[-AGENT_OUTPUT_TAIL_LINES:] if output else ["(no output)"]
-    return "\n".join([first_line, f"last session: exit {returncode} after {seconds}s", *tail])
+    return "\n".join([first_line, f"Stopped because: {stop_reason(output) or '(not given)'}",
+                      f"last session: exit {returncode} after {seconds}s", *tail])
 
 
 def _agent_sessions(
@@ -976,7 +987,20 @@ def _agent_sessions(
         progress.append(bool(before and after and before != after and has_work_beyond_tickets(
             git.paths_between(worktree, before, after), ticket_directories
         )))
-        if continuation_step(progress, MAX_CONTINUATIONS) == "stop" or not _accepts_prompt(main_repo, agent):
+        stopped = continuation_step(progress, MAX_CONTINUATIONS) == "stop"
+        accepts_prompt = _accepts_prompt(main_repo, agent)
+        if stopped and accepts_prompt:
+            command = _agent_command(
+                main_repo, action, agent, worktree=worktree, mode=action.mode,
+                continuation=True, reason=True,
+            )
+            completed, seconds = _run_session(
+                main_repo, action, command, arguments, worktree, environment, True, action.mode, log
+            )
+            new_status = _status_after_agent(main_repo.root, worktree, action)
+            if status_outcome(old_status, new_status) != "unchanged":
+                return new_status
+        if stopped or not accepts_prompt:
             idle = 0
             for made_progress in reversed(progress[:-1]):
                 if made_progress:
@@ -1036,6 +1060,12 @@ def _run_session(
         output = completed.stdout.decode(errors="replace") if completed.stdout else "(no output)"
         raise AgentSessionFailed(f"agent exited with status {completed.returncode}:\n{output}")
     return completed, seconds
+
+
+def stop_reason_prompt() -> str:
+    """Ask a stalled agent for its reason and next concrete step."""
+    return ("Stop working. End your reply with a single line: "
+            "Stopped because: <reason>. Next step: <the first concrete step it would take next>")
 
 
 def continuation_prompt(mode: Literal["work", "review"], ticket_id: str) -> str:
@@ -1189,6 +1219,7 @@ def _agent_command(
     worktree: Path,
     mode: str,
     continuation: bool = False,
+    reason: bool = False,
 ) -> tuple[str, ...]:
     """Parse and validate the selected command after setup refreshes it."""
     setting, command = _agent_setting(repo, agent)
@@ -1203,7 +1234,9 @@ def _agent_command(
     prompt = ""
     if "{prompt}" in command:
         ticket = str(action.id)
-        if continuation:
+        if reason:
+            prompt = stop_reason_prompt()
+        elif continuation:
             prompt = continuation_prompt(action.mode, ticket)
         elif mode == "rebase":
             prompt = guide(
