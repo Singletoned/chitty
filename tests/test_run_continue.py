@@ -2,6 +2,8 @@ import stat
 import subprocess
 import sys
 
+import pytest
+
 from tests.conftest import RunnerRepo
 
 # Acceptance criterion 1: the first session leaves the ticket in `doing`; a
@@ -17,6 +19,41 @@ if continued:
 """
 # Acceptance criterion 2: the agent never changes the ticket.
 NO_CHANGE = ""
+
+
+def set_work_model(runner: RunnerRepo):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace('setup = "true"', 'setup = "true"\nwork_model = "test/model-a"')
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "--quiet", "-m", "set work model")
+
+
+def test_run_log_names_agent_and_model(runner: RunnerRepo):
+    set_work_model(runner)
+    ticket = runner.ticket()
+    runner.write_fake(FINISH_WHEN_CONTINUED)
+    runner.run("run", "--ticket", ticket)
+    logs = list((runner.root / ".git/chitty/run").glob("*.log"))
+    assert len(logs) == 1
+    log = logs[0].read_text()
+    agent = (runner.bindir / "fake-agent").resolve()
+    for number in (1, 2):
+        assert f"chitty run session {number}: agent {agent}, model test/model-a" in log
+
+
+@pytest.mark.parametrize("configured", [True, False])
+def test_stall_note_names_model(runner: RunnerRepo, configured: bool):
+    if configured:
+        set_work_model(runner)
+    ticket = runner.ticket()
+    runner.write_fake(NO_CHANGE)
+    runner.run("run", "--ticket", ticket)
+    shown = runner.json("show", ticket)
+    assert shown["status"] == "error"
+    note = str(shown["notes"]).split("Runner error (agent):")[-1]
+    assert f"Model: {'test/model-a' if configured else 'agent default'}" in note
 
 
 def test_status_changed_during_setup_does_not_start_agent(runner: RunnerRepo):
