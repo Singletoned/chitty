@@ -1,9 +1,8 @@
 ---
 title: Ask Git about a checkout once per `Repo`, so tests run faster
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-01
 moved_from: TASK-YYMS94
 ---
@@ -46,3 +45,5 @@ Out of scope: the direct `git.current_branch` calls in the renumbering methods; 
 - 2026-12-03T12:43:00Z plan-loop cold-read → planning
 - 2026-12-03T12:43:02Z plan-loop planning → cold-read
 - 2026-12-03T12:43:05Z plan-loop cold-read → to-approve
+- 2026-12-03T14:26:22Z human: changed owner
+- 2026-12-03T14:26:22Z human to-approve → todo
