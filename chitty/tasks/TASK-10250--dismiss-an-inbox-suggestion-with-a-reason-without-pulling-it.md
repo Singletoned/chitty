@@ -1,8 +1,9 @@
 ---
 title: Dismiss an inbox suggestion with a reason, without pulling it
-status: to-plan
+status: planning
 labels:
   - epic:TASK-635
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -25,3 +26,5 @@ Suggestion origin: echonomicon
 - 2026-12-02T15:51:22Z kind-ebony-gannet: changed labels
 - 2026-12-02T18:10:48Z kind-ebony-gannet: changed title, description
 - 2026-12-03T19:44:11Z kind-ebony-gannet backlog → to-plan
+- 2026-12-03T20:18:01Z plan-loop: changed owner
+- 2026-12-03T20:18:01Z plan-loop to-plan → planning
