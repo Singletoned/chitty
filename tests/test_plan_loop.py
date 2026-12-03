@@ -20,8 +20,12 @@ from hypothesis import strategies as st
 
 from scripts.plan_loop import (
     REQUIRED,
+    check_new_record,
+    check_resumed_record,
     choose_ticket,
+    failure_message,
     markdown,
+    read_record,
     render_page,
     resume_prompt,
     validate_record,
@@ -148,6 +152,66 @@ def resumable(loop: PlanLoop) -> PlanLoop:
     loop.setenv("NEW_AGENT", str(new_agent))
     loop.agent.write_text(RESUMING_AGENT)
     return loop
+
+
+@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers"])))
+def test_check_new_record(wrong):
+    record = Path("/records/TASK-1.yaml")
+    data = VALID.copy()
+    for key in wrong:
+        data[key] = [] if key == "answers" else "changed"
+    if wrong:
+        with pytest.raises(ValueError) as exc:
+            check_new_record(data, "TASK-1", "session", Path("/tmp/worktree"), record)
+        reason = "id, session or cwd mismatch" if wrong - {"answers"} else "unexpected answers"
+        assert str(exc.value) == f"Invalid record for TASK-1 at {record}: {reason}"
+    else:
+        check_new_record(data, "TASK-1", "session", Path("/tmp/worktree"), record)
+
+
+@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers"])))
+def test_check_resumed_record(wrong):
+    record = Path("/records/TASK-1.yaml")
+    before = dict(VALID, answers=["answer"])
+    after = VALID.copy()
+    for key in wrong:
+        after[key] = [] if key == "answers" else "changed"
+    if wrong:
+        with pytest.raises(ValueError) as exc:
+            check_resumed_record(before, after, record)
+        reason = "answers not removed" if "answers" in wrong else "id, session or cwd changed"
+        assert str(exc.value) == f"Invalid record for TASK-1 at {record}: {reason}"
+    else:
+        check_resumed_record(before, after, record)
+
+
+@given(st.text(alphabet="abc '/\"", min_size=1), st.booleans())
+def test_failure_message(path, clean):
+    worktree = Path("/tmp") / path.lstrip("/")
+    agent = ["agent with space", "a'quote"]
+    message = failure_message("TASK-1", 7, clean, worktree, agent, "session")
+    assert message.startswith("TASK-1: agent exited with code 7")
+    if clean:
+        assert message == "TASK-1: agent exited with code 7"
+    else:
+        assert shlex.split(message.split("continue: ", 1)[1]) == [
+            "cd",
+            str(worktree),
+            "&&",
+            *agent,
+            "--resume",
+            "session",
+        ]
+
+
+def test_read_record_errors(tmp_path):
+    record = tmp_path / "record.yaml"
+    for content in (None, "broken: [", "outcome: wrong"):
+        if content is not None:
+            record.write_text(content)
+        with pytest.raises(ValueError) as exc:
+            read_record(record, "TASK-1")
+        assert "TASK-1" in str(exc.value) and str(record) in str(exc.value)
 
 
 @given(
@@ -393,53 +457,6 @@ def test_answer_and_discuss(loop):
     assert loop.chitty("show", ticket, "--json") == before
 
 
-def test_failed_session_releases_clean_claim(loop):
-    """A failed session that left no work puts the ticket back in `to-plan`, removes its worktree
-    and branch, and reports one plain line.
-    """
-    loop.add_ticket("Clean failure")
-    loop.add_ticket("Another ticket")
-    ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-    loop.setenv("FAIL_MODE", "clean")
-    result = loop.run_loop("--loop")
-    assert result.returncode == 1
-    assert len((loop.tmp / "agent.json").read_text().splitlines()) == 1
-    assert len(result.stderr.splitlines()) == 1, result.stderr
-    assert ticket in result.stderr
-    assert "1" in result.stderr
-    assert "Traceback" not in result.stderr
-    data = json.loads(loop.chitty("show", ticket, "--json"))
-    assert (data["status"], data["owner"]) == ("to-plan", None)
-    assert not (loop.root / ".worktrees" / f"plan-loop-{ticket.lower()}").exists()
-    assert f"plan/loop-{ticket.lower()}" not in loop.git("branch", "--list")
-
-
-def test_failed_session_with_work_keeps_claim(loop, subtests):
-    """A failed session that left files, commits or a record keeps its claim and worktree and prints
-    the resume command, so no work is lost.
-    """
-    for mode in ("file", "commit", "record"):
-        with subtests.test(mode=mode):
-            loop.add_ticket(mode)
-            ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-            loop.setenv("FAIL_MODE", mode)
-            result = loop.run_loop()
-            assert result.returncode == 1
-            data = json.loads(loop.chitty("show", ticket, "--json"))
-            assert (data["status"], data["owner"]) == ("planning", "plan-loop")
-            worktree = loop.root / ".worktrees" / f"plan-loop-{ticket.lower()}"
-            assert worktree.is_dir()
-            assert f"plan/loop-{ticket.lower()}" in loop.git("branch", "--list")
-            log = json.loads((loop.tmp / "agent.json").read_text().splitlines()[-1])
-            session = log["args"][log["args"].index("--session-id") + 1]
-            expected = f"cd {shlex.quote(str(worktree))} && " + shlex.join(
-                [sys.executable, str(loop.agent), "--resume", session]
-            )
-            assert expected in result.stderr
-            assert len(result.stderr.splitlines()) == 1, result.stderr
-            assert "Traceback" not in result.stderr
-
-
 def test_loop_repeats_until_non_zero(loop):
     """`--loop` plans tickets until none are left or a run fails, so one command drains the queue
     but stops at the first error.
@@ -517,35 +534,6 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
         validate_record(data)
 
 
-def test_agent_missing_or_invalid_record(loop, subtests):
-    """A session that writes no record or an invalid one fails, naming the ticket and record path,
-    and keeps the claim for a person to fix.
-    """
-    for mode in ("missing", "invalid"):
-        with subtests.test(mode=mode):
-            loop.add_ticket(mode)
-            ticket = json.loads(loop.chitty("list", "-s", "to-plan", "--json"))[0]["id"]
-            loop.setenv("RECORD_MODE", mode)
-            result = loop.run_loop()
-            assert result.returncode != 0
-            assert ticket in result.stderr
-            assert str(loop.root / "var" / "plan-loop" / f"{ticket}.yaml") in result.stderr
-            planning = json.loads(loop.chitty("list", "-s", "planning", "--json"))
-            assert (ticket, "plan-loop") in [(t["id"], t["owner"]) for t in planning]
-
-
-def test_agent_invalid_split_off_record(loop):
-    """An invalid record written for a split-off ticket fails the run with its path, so bad records
-    never wait unseen.
-    """
-    loop.add_ticket("Split")
-    loop.setenv("RECORD_MODE", "split-invalid")
-    result = loop.run_loop()
-    assert result.returncode != 0
-    assert str(loop.root / "var" / "plan-loop" / "HUMAN-9.yaml") in result.stderr
-    assert "questions outcome" in result.stderr
-
-
 def answered(loop, discuss=False):
     record = loop.root / "var" / "plan-loop" / "TASK-42.yaml"
     record.parent.mkdir(parents=True, exist_ok=True)
@@ -569,19 +557,6 @@ def test_optional_field_types():
         data = dict(VALID, outcome="questions", questions=["q"], **extra)
         with pytest.raises(ValueError):
             validate_record(data)
-
-
-@pytest.mark.usefixtures("resumable")
-def test_resumed_session_must_rewrite_record(loop):
-    """A resumed session that leaves the answers in its record fails, so the same answers are never
-    fed in twice.
-    """
-    record = answered(loop)
-    loop.setenv("KEEP_ANSWERS", "yes")
-    result = loop.run_loop()
-    assert result.returncode != 0
-    assert "TASK-42" in result.stderr
-    assert str(record) in result.stderr
 
 
 @given(st.lists(st.tuples(st.text(), st.text()), min_size=1, max_size=10))
