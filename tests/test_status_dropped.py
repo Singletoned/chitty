@@ -28,8 +28,13 @@ def test_add_dropped_is_refused(dropped_status: DroppedStatusRepo, subtests: pyt
     """
     config = dropped_status.root / "chitty.toml"
     config.write_text(config.read_text() + BACKLOG)
-    for args in (("T", "-d", "x"), ("Idea", "-c", "backlog")):
-        with subtests.test(args=args):
+    for context, args in (("tasks", ("T", "-d", "x")), ("backlog", ("Idea",))):
+        with subtests.test(context=context):
+            config.write_text(
+                config.read_text().replace(
+                    'default_context = "tasks"', f'default_context = "{context}"'
+                )
+            )
             before = {
                 p: p.read_bytes()
                 for p in (dropped_status.root / "chitty").rglob("*")
@@ -54,8 +59,11 @@ def test_backlog_ticket_cannot_be_dropped(dropped_status: DroppedStatusRepo):
     """
     config = dropped_status.root / "chitty.toml"
     config.write_text(config.read_text() + BACKLOG)
+    config.write_text(
+        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
+    )
     with mock.patch("chitty.store._random_number", return_value=48213907):
-        dropped_status.run("add", "Idea", "-c", "backlog")
+        dropped_status.run("add", "Idea")
     path = dropped_status.root / "chitty/backlog/BACKLOG-48213907--idea.md"
     before = path.read_bytes()
     result = dropped_status.run(

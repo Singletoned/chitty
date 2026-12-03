@@ -46,7 +46,7 @@ chitty suggest other "Improve docs" -d "Explain setup."  # machine-local inbox
 chitty inbox                      # list this repo's waiting inbox suggestions
 chitty inbox --pull               # collect all as backlog tasks; add --id ID to select
 chitty whoami                     # print your stable actor name
-# `add -c` names only a context in this repository; use `suggest` across projects.
+# `add` uses the default context; use `suggest` across projects.
 chitty add "Add search" -d "Search titles and bodies." \
     --ac "Matches title" --ac "Case-insensitive" -l cli \
     --note "Useful context, repeatable."
@@ -61,7 +61,7 @@ chitty edit 1 -s done --note "Reviewed: ok." --human  # a person, from the main 
 chitty edit 1 --note "Safari needs a polyfill."
 chitty edit 1 -s blocked --note "Awaiting a product decision."
 chitty add "Refine sync idea" -s backlog  # stores a default refinement note
-chitty add "Rotate prod password" -c human -d "Needs a person."
+chitty add "Rotate prod password" --owner human -d "Needs a person."
 chitty move 1 human               # new ID there; references are rewritten
 chitty renumber chitty/tasks/TASK-24--old-title.md  # one of two files sharing an ID
 chitty archive HUMAN-1

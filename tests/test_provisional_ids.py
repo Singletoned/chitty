@@ -190,7 +190,11 @@ def test_random_context_stays_numeric_off_main(cli: CliRepo):
     clashes.
     """
     git(cli, "switch", "-c", "feature")
-    ticket = cli.json("add", "Backlog ticket", "-c", "backlog")
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
+    )
+    ticket = cli.json("add", "Backlog ticket")
     assert ticket["id"].startswith("BACKLOG-")
     assert ticket["id"].split("-")[1].isdigit()
     assert ticket["provisional"] is None

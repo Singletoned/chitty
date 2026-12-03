@@ -242,14 +242,6 @@ def _complete_task_id(
     ]
 
 
-context_option = click.option(
-    "-c",
-    "--context",
-    help="Context name (default: default_context from chitty.toml).",
-    shell_complete=_complete_context,
-)
-
-
 def _repo(*, warn_setup_version: bool = True) -> Repo:
     repo = Repo.open(find_root(Path.cwd()))
     if warn_setup_version:
@@ -479,7 +471,6 @@ def import_backlog_md(keep_source: bool) -> None:
 
 @cli.command(cls=CriteriaOrderCommand)
 @click.argument("title")
-@context_option
 @click.option("-d", "--description", help="The Description section (required except for backlog).")
 @click.option(
     "--description-file",
@@ -509,7 +500,6 @@ def import_backlog_md(keep_source: bool) -> None:
 @json_option
 def add(
     title: str,
-    context: str | None,
     description: str | None,
     description_file: TextIO | None,
     status: str,
@@ -525,10 +515,9 @@ def add(
     note_file: TextIO | None,
     as_json: bool,
 ) -> None:
-    """Create a task with status todo.
+    """Create a task in the default context with status todo.
 
-    -c names a context in this repository. Use `chitty suggest` to send work
-    to another repository.
+    Use `chitty suggest` to send work to another repository.
     """
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(
@@ -542,7 +531,7 @@ def add(
     notes = tuple(sys.stdin.read() if note == "-" else note for note in notes)
     description = _text(description, description_file, "description")
     root = search_root(Path.cwd())
-    target = resolve_add_target(Repo.open(root) if root else None, context)
+    target = resolve_add_target(Repo.open(root) if root else None)
     random_ids = target.repo.config.contexts[target.context.name].random_ids
     if description is None and status != "backlog" and not random_ids:
         raise click.UsageError("--description is required unless --status backlog")

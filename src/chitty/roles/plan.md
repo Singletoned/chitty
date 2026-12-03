@@ -71,7 +71,7 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Where logic can be a pure function, name it as an internal surface so tests
   can call it directly.
 - A worker cannot verify a criterion needing a real `chitty run` or agent
-  session; make that a separate `-c human` ticket that depends on this one.
+  session; make that a separate `--owner human` ticket that depends on this one.
 - Check tickets mentioned by `chitty edit -s todo`. A ticket may go to `todo`
   with `depends_on` alone when its dependency pins the contract (names,
   signatures, formats); return it to `to-plan` only while that contract is

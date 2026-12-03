@@ -2309,12 +2309,10 @@ def _unique_tasks(tasks: Sequence[StoredTask]) -> tuple[StoredTask, ...]:
     return tuple(result)
 
 
-def resolve_add_target(local: Repo | None, name: str | None) -> Target:
-    """Resolve an add target only within the current repository."""
+def resolve_add_target(local: Repo | None) -> Target:
+    """Resolve the default add target within the current repository."""
     if local is None:
         raise ChittyError("no chitty.toml here or in any parent (run `chitty init`)")
-    if name:
-        return Target(local, local.context(name))
     return Target(local, local.default_context)
 
 
