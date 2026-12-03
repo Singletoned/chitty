@@ -1,9 +1,8 @@
 ---
 title: Stop a stalled agent after two idle sessions, not six
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-MFBHPG
 ---
@@ -37,3 +36,5 @@ Out of scope: asking the stalled agent why it stopped (TASK-10262), and a cap on
 - 2026-12-03T07:49:44Z plan-loop planning → cold-read
 - 2026-12-03T07:52:09Z plan-loop cold-read → to-approve
 - 2026-12-03T07:52:14Z plan-loop: renumbered from TASK-MFBHPG
+- 2026-12-03T09:50:16Z human: changed owner
+- 2026-12-03T09:50:16Z human to-approve → todo
