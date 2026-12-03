@@ -1,9 +1,8 @@
 ---
 title: "`chitty land` lands a passed ticket branch with code"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -61,3 +60,5 @@ Out of scope: landing from the main checkout by ID; recovering `error` tickets (
 - 2026-12-03T10:47:29Z plan-loop cold-read → planning
 - 2026-12-03T10:47:32Z plan-loop planning → to-approve
 - 2026-12-03T10:47:40Z plan-loop: changed description
+- 2026-12-03T11:42:30Z human: changed owner
+- 2026-12-03T11:42:30Z human to-approve → todo
