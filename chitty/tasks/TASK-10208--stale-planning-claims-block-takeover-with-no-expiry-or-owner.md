@@ -1,8 +1,9 @@
 ---
 title: Stale planning claims block takeover with no expiry or owner check
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -27,3 +28,5 @@ Related: TASK-10050 (stale planner claims after workers hand tickets back). This
 - 2026-12-02T15:50:16Z kind-ebony-gannet: changed labels
 - 2026-12-02T15:51:26Z kind-ebony-gannet: changed notes
 - 2026-12-03T19:42:40Z kind-ebony-gannet backlog → to-plan
+- 2026-12-03T19:50:56Z plan-loop: changed owner
+- 2026-12-03T19:50:56Z plan-loop to-plan → planning
