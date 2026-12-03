@@ -1,6 +1,6 @@
 ---
 title: Record the agent model in run logs and agent error notes
-status: todo
+status: done
 labels:
   - epic:TASK-10153
 created: 2026-11-24
@@ -25,6 +25,31 @@ Property tool: Hypothesis.
 - [ ] A Hypothesis property test `tests/test_session_model.py::test_session_model_is_last_model_option` draws a list of words that never start with `--model`, then inserts any number of `--model X` pairs and `--model=X` words at drawn positions, with each `X` non-empty and not starting with `--`. It asserts `session_model` returns the `X` of the last one by position, and `None` when none was inserted.
 - [ ] `tests/test_run_continue.py::test_run_log_names_agent_and_model`: with `work_model = "test/model-a"` added to the `runner` fixture's `chitty.toml` and a fake agent that finishes on its continued session (`FINISH_WHEN_CONTINUED`), the single run log under `.git/chitty/run/` contains `chitty run session 1: agent <fake-agent path>, model test/model-a` and the same line for session 2, where the path is `runner.bindir / "fake-agent"` resolved with `.resolve()`.
 - [ ] `tests/test_run_continue.py::test_stall_note_names_model`: with `work_model = "test/model-a"` and a fake agent that never changes the ticket (`NO_CHANGE`), the ticket ends in `error` and its `Runner error (agent):` note contains a line `Model: test/model-a`; with no `work_model` set it contains `Model: agent default`.
+
+## Plan
+
+Add a single-pass session model parser and property tests, log each numbered session before agent execution, and propagate the first agent session model into agent-phase error notes. Exercise continuation and stall behavior with fake agents, then run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-03T11:41:48Z witty-pearl-lapwing
+
+Decided: rebase and final stop-reason sessions also get session log lines -> number rebase as 1 and the stop-reason session as the next session, because each starts a distinct agent session.
+
+### 2026-12-03T11:44:14Z witty-pearl-lapwing
+
+Before the fix, the continuation log test and both stall-note variants failed because model information was absent; all three pass after the change.
+
+### 2026-12-03T11:57:24Z vivid-hazel-adder
+
+Reviewed:
+1: pass - `make test` passes the Hypothesis property; on the merge base `pytest -q tests/test_session_model.py` fails to import the absent `session_model`.
+2: pass - `make test` passes the continuation log test; on the merge base `pytest -q tests/test_run_continue.py::test_run_log_names_agent_and_model` fails because the log is empty.
+3: pass - `make test` passes both stall-note variants; on the merge base `pytest -q tests/test_run_continue.py::test_stall_note_names_model` fails both variants because the model line is absent. `make check` also passes.
+
+## Summary
+
+Run logs now name each session executable and model; agent error notes and error reporter context include the selected model. Added property and runner tests. make check and make test pass.
 
 ## History
 
@@ -51,3 +76,11 @@ Property tool: Hypothesis.
 - 2026-12-03T07:52:07Z plan-loop cold-read → to-approve
 - 2026-12-03T11:37:51Z human: changed owner
 - 2026-12-03T11:37:51Z human to-approve → todo
+- 2026-12-03T11:39:13Z witty-pearl-lapwing todo → doing
+- 2026-12-03T11:41:36Z witty-pearl-lapwing: wrote the plan
+- 2026-12-03T11:41:48Z witty-pearl-lapwing: changed notes
+- 2026-12-03T11:44:14Z witty-pearl-lapwing: changed notes
+- 2026-12-03T11:48:53Z witty-pearl-lapwing: changed summary
+- 2026-12-03T11:51:08Z witty-pearl-lapwing doing → review
+- 2026-12-03T11:57:24Z vivid-hazel-adder: changed notes
+- 2026-12-03T11:57:24Z vivid-hazel-adder review → done
