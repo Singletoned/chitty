@@ -1,6 +1,6 @@
 ---
 title: Runner worktree writes use `main`'s ticket copy instead of the branch's
-status: todo
+status: done
 labels:
   - epic:TASK-376
   - bug
@@ -21,8 +21,32 @@ Out of scope: removing `Edit.skip_current_version` (`main_repo.edit` in `_run_ti
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_repo_edit_keeps_branch_copy_after_main_change` passes, and fails before the change because `task-6` gets `Main change.` (record it in a note)
-- [ ] Regression tests: `tests/test_own_worktree_writes.py`, `tests/test_edit_human.py`, `tests/test_run_errors_on_branch.py` and `tests/test_ticket_placement_reads.py` pass; `make check` passes
+- [x] `tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_repo_edit_keeps_branch_copy_after_main_change` passes, and fails before the change because `task-6` gets `Main change.` (record it in a note)
+- [x] Regression tests: `tests/test_own_worktree_writes.py`, `tests/test_edit_human.py`, `tests/test_run_errors_on_branch.py` and `tests/test_ticket_placement_reads.py` pass; `make check` passes
+
+## Plan
+
+Add the specified regression test using the existing worktree fixture, confirm it fails before the fix, then route own-ticket Repo.edit calls through edit_planning. Run the specified regression tests and checks.
+
+## Notes
+
+### 2026-12-03T23:01:58Z intrepid-white-falcon
+
+Decided: the named test class no longer exists -> add the requested class with the new test, using the existing function-based fixture, because this preserves the exact acceptance-test path without restructuring other tests.
+
+### 2026-12-03T23:02:30Z intrepid-white-falcon
+
+Before the fix, the new regression test failed: task-6 contained Main change. instead of Description. after Repo.edit.
+
+### 2026-12-03T23:18:37Z honest-umber-stoat
+
+Reviewed: implementation and complete diff checked.
+1: pass - The named test passes on the branch; with its test diff applied to the merge-base, `PYTHONPATH=src pytest -q tests/test_own_worktree_writes.py::TestOwnWorktreeWrites::test_repo_edit_keeps_branch_copy_after_main_change` failed because the committed description contained `Main change.` instead of `Description.`. The worker recorded the failure in a note.
+2: pass - `.venv/bin/pytest -q` on the four specified files: 27 passed, 91 subtests passed; `make check` passed.
+
+## Summary
+
+Repo.edit now edits the local ticket copy on its own branch and returns conflict warnings. The regression reproduced the overwritten description before the fix; all four requested regression files and make check pass.
 
 ## History
 
@@ -40,3 +64,10 @@ Out of scope: removing `Edit.skip_current_version` (`main_repo.edit` in `_run_ti
 - 2026-12-01T23:36:20Z plan-loop planning → to-approve
 - 2026-12-03T22:51:14Z human: changed owner
 - 2026-12-03T22:51:14Z human to-approve → todo
+- 2026-12-03T22:57:38Z intrepid-white-falcon todo → doing
+- 2026-12-03T23:01:58Z intrepid-white-falcon: changed notes; wrote the plan
+- 2026-12-03T23:02:30Z intrepid-white-falcon: changed notes
+- 2026-12-03T23:08:20Z intrepid-white-falcon: changed summary; ticked acceptance criteria
+- 2026-12-03T23:12:08Z intrepid-white-falcon doing → review
+- 2026-12-03T23:18:37Z honest-umber-stoat: changed notes
+- 2026-12-03T23:18:37Z honest-umber-stoat review → done
