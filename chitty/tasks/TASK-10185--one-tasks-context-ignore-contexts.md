@@ -1,6 +1,6 @@
 ---
 title: "One `tasks` context: ignore `[contexts]`"
-status: todo
+status: to-plan
 labels:
   - epic:TASK-262
   - needs-minor
@@ -30,6 +30,24 @@ moved_from: TASK-R744JF
 - [ ] New test `tests/test_single_context.py::TestBacklogTicketLeavesBacklog`: in the same repository, a file `chitty/backlog/BACKLOG-12345678--y.md` with status `backlog`, written by the test, can be moved with `chitty edit BACKLOG-12345678 -s todo`: it succeeds, the file stays at the same path with the same ID, and its status is `todo`. It fails today.
 - [ ] Regression tests (must pass unchanged, apart from removing `-c` uses already done by `TASK-10182`): `tests/test_old_prefixes.py`, `tests/test_provisional_ids.py`, `tests/test_next.py`.
 
+## Plan
+
+Add failing single-context and backlog transition tests, simplify configuration and repository operations to one tasks context while preserving legacy ticket directories, update affected tests and design docs, then run formatting and checks.
+
+## Notes
+
+### 2026-12-03T16:17:54Z mellow-indigo-raven
+
+Both new acceptance tests fail before the fix: configuration rejects the ignored contexts.other table for missing prefix.
+
+### 2026-12-03T16:20:07Z mellow-indigo-raven
+
+Acceptance criterion 3 contradicts the requested behavior. `tests/test_provisional_ids.py::test_move_provisional_off_main_then_promote_on_main` requires `human` to remain a configured move target, and `test_random_context_stays_numeric_off_main` requires random BACKLOG IDs; both conflict with a single `tasks` context and ignored `random_ids`. `tests/test_next.py::test_tie_breaks_across_contexts_by_task_id` creates its ALPHA ticket through the removed configured context. A trial implementation passed the two new acceptance tests but failed these three unchanged regressions (80 passed). Please decide whether criterion 3 should allow replacing/removing the obsolete tests while retaining coverage of provisional IDs and cross-directory selection. No implementation changes retained.
+
+### 2026-12-03T16:20:14Z mellow-indigo-raven
+
+Criterion 3 requires unchanged regression tests that contradict the requested behavior: `test_move_provisional_off_main_then_promote_on_main` requires a configured `human` move target, `test_random_context_stays_numeric_off_main` requires random backlog IDs, and `test_tie_breaks_across_contexts_by_task_id` creates a ticket in a configured `alpha` context. A trial implementation passed both new acceptance tests but failed these three unchanged tests (80 passed). Please decide whether to replace or remove those obsolete cases while retaining provisional-ID and cross-directory selection coverage. No implementation changes retained.
+
 ## History
 
 - 2026-12-01T22:11:31Z plan-loop → planning
@@ -40,3 +58,9 @@ moved_from: TASK-R744JF
 - 2026-12-01T22:13:41Z plan-loop: renumbered from TASK-R744JF
 - 2026-12-01T22:27:22Z human: changed owner
 - 2026-12-01T22:27:22Z human to-approve → todo
+- 2026-12-03T16:15:31Z mellow-indigo-raven todo → doing
+- 2026-12-03T16:17:25Z mellow-indigo-raven: wrote the plan
+- 2026-12-03T16:17:54Z mellow-indigo-raven: changed notes
+- 2026-12-03T16:20:07Z mellow-indigo-raven: changed notes
+- 2026-12-03T16:20:14Z mellow-indigo-raven: changed owner, notes
+- 2026-12-03T16:20:14Z mellow-indigo-raven doing → to-plan
