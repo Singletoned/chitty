@@ -83,127 +83,53 @@ def test_cli_human_edit_preserves_environment_with_session(
             assert path.read_text().count("human: changed notes") == previous_count + 1
 
 
-def test_error_to_done_matrix(edits: HumanRepo, subtests: pytest.Subtests):
-    """Only a human with a reason may move an `error` ticket straight to `done`; every other route
-    to `done` without review is refused.
-    """
-    statuses = ("backlog", "planning", "cold-read", "todo", "doing", "blocked", "error")
-    number = 4
-    for status in statuses:
-        for human in (False, True):
-            for note in (None, "reason"):
-                with subtests.test(status=status, human=human, note=note):
-                    task = f"TASK-{number}"
-                    number += 1
-                    edits.run("add", f"Ticket {task}", "-d", "Description.")
-                    edits.run("edit", task, "-s", "todo")
-                    args = ["edit", task, "-s", status]
-                    if status in ("blocked", "planning"):
-                        args += ["--note", "reason"]
-                    edits.run(*args)
-                    args = ["edit", task, "-s", "done"]
-                    if human:
-                        args.append("--human")
-                    if note:
-                        args += ["--note", note]
-                    success = status == "error" and human and bool(note)
-                    result = edits.run(*args, exit_code=0 if success else 1)
-                    if success:
-                        content = edits.ticket_path(edits.root, task).read_text()
-                        assert "status: done" in content
-                        assert "reason" in content
-                        assert "human error → done" in content
-                    elif status in ("backlog", "planning") and human:
-                        assert f"moving {status} → done requires --summary" in result.output
-                    elif status == "error" and human:
-                        assert (
-                            "moving error → done requires --note with the reason" in result.output
-                        )
-                    else:
-                        assert "setting status done requires -s review first" in result.output
-
-
-def test_human_direct_done_from_planning_statuses(edits: HumanRepo, subtests: pytest.Subtests):
-    """A human may close an unstarted ticket as `done` with a non-blank `--summary` given now, for
-    work already done elsewhere.
-    """
-    number = 4
-    for status in ("backlog", "to-plan", "planning"):
-        for case in ("success", "no human", "no summary", "whitespace", "earlier summary"):
-            with subtests.test(status=status, case=case):
-                task = f"TASK-{number}"
-                number += 1
-                edits.run("add", f"Ticket {task}", "-d", "Description.")
-                edits.run("edit", task, "-s", status)
-                if case == "earlier summary":
-                    edits.run("edit", task, "--summary", "Earlier.")
-                args = ["edit", task, "-s", "done"]
-                if case != "no human":
-                    args.append("--human")
-                if case in ("success", "no human"):
-                    args += ["--summary", "Fixed in abc1234."]
-                elif case == "whitespace":
-                    args += ["--summary", "   "]
-                edits.run(*args, exit_code=0 if case == "success" else 1)
-                content = edits.ticket_path(edits.root, task).read_text()
-                if case == "success":
-                    assert "status: done" in content
-                    assert "Fixed in abc1234." in content
-                    assert f"human {status} → done" in content
-                else:
-                    assert f"status: {status}" in content
-
-
-def test_human_direct_done_for_untestable(edits: HumanRepo, subtests: pytest.Subtests):
-    """A human may close a `todo` or `doing` ticket labelled `untestable` with a summary, since no
-    review could check it.
-    """
-    number = 4
-    for status in ("todo", "doing"):
-        for case in ("success", "no human", "no summary", "no label"):
-            with subtests.test(status=status, case=case):
-                task = f"TASK-{number}"
-                number += 1
-                edits.run("add", f"Ticket {task}", "-d", "Description.")
-                if case != "no label":
-                    edits.run("edit", task, "--add-label", "untestable")
-                edits.run("edit", task, "-s", status)
-                args = ["edit", task, "-s", "done"]
-                if case != "no human":
-                    args.append("--human")
-                if case != "no summary":
-                    args += ["--summary", "Landed in abc1234."]
-                edits.run(*args, exit_code=0 if case == "success" else 1)
-                content = edits.ticket_path(edits.root, task).read_text()
-                if case == "success":
-                    assert "status: done" in content
-                    assert "Landed in abc1234." in content
-                    assert f"human {status} → done" in content
-                else:
-                    assert f"status: {status}" in content
-
-
-def test_human_summary_does_not_bypass_review_for_other_statuses(
-    edits: HumanRepo, subtests: pytest.Subtests
-):
-    """`--human --summary` cannot skip review from other statuses, so started work is still
-    reviewed.
-    """
-    for number, status in enumerate(("cold-read", "todo", "doing", "blocked", "dropped"), 4):
-        with subtests.test(status=status):
+def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
+    """The CLI passes the current edit and ticket properties to the direct-done rule."""
+    cases = (
+        ("error", False, None, ["--human", "--note", "reason"], None),
+        ("error", False, None, ["--human"], "moving error → done requires --note"),
+        (
+            "error",
+            False,
+            None,
+            ["--note", "reason"],
+            "setting status done requires -s review first",
+        ),
+        ("planning", False, None, ["--human", "--summary", "Fixed."], None),
+        (
+            "planning",
+            False,
+            None,
+            ["--human", "--summary", "   "],
+            "moving planning → done requires --summary",
+        ),
+        ("planning", False, "Earlier.", ["--human"], "moving planning → done requires --summary"),
+        ("todo", True, None, ["--human", "--summary", "Fixed."], None),
+        (
+            "todo",
+            False,
+            None,
+            ["--human", "--summary", "Fixed."],
+            "setting status done requires -s review first",
+        ),
+    )
+    for number, (status, untestable, earlier, args, refusal) in enumerate(cases, 4):
+        with subtests.test(status=status, untestable=untestable, earlier=earlier, args=args):
             task = f"TASK-{number}"
-            edits.run("add", f"Ticket {task}", "-d", "Description.")
-            args = ["edit", task, "-s", status]
-            if status == "blocked":
-                args += ["--note", "reason"]
-            if status == "dropped":
-                args += ["--summary", "Not needed."]
-            edits.run(*args)
-            result = edits.run(
-                "edit", task, "-s", "done", "--human", "--summary", "Fixed.", exit_code=1
-            )
-            assert "setting status done requires -s review first" in result.output
-            assert f"status: {status}" in edits.ticket_path(edits.root, task).read_text()
+            edits.run("add", f"Ticket {number}", "-d", "Description.")
+            if untestable:
+                edits.run("edit", task, "--add-label", "untestable")
+            edits.run("edit", task, "-s", status)
+            if earlier:
+                edits.run("edit", task, "--summary", earlier)
+            result = edits.run("edit", task, "-s", "done", *args, exit_code=1 if refusal else 0)
+            content = edits.ticket_path(edits.root, task).read_text()
+            if refusal:
+                assert refusal in result.output
+                assert f"status: {status}" in content
+            else:
+                assert "status: done" in content
+                assert f"human {status} → done" in content
 
 
 def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
