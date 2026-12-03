@@ -70,12 +70,18 @@ def rebase_repo(tmp_path: Path) -> RebaseRepo:
 
 
 def test_clean(rebase_repo: RebaseRepo):
+    """A worker's branch rebases onto `main` before work starts, so agents build on the latest
+    code.
+    """
     rebase_repo.fixture()
     rebase_repo.rebase()
     rebase_repo.assert_rebased()
 
 
 def test_saved_work(rebase_repo: RebaseRepo):
+    """Uncommitted, staged and untracked work survives the rebase and the temporary stash ref is
+    removed, so a restarted agent never loses its work.
+    """
     rebase_repo.fixture()
     for name in ("b.txt", "s.txt", "u.txt"):
         (rebase_repo.worktree / name).write_text(name)
@@ -88,6 +94,9 @@ def test_saved_work(rebase_repo: RebaseRepo):
 
 
 def test_conflict(rebase_repo: RebaseRepo):
+    """On a conflict without stopping, the rebase is aborted, the branch tip and untracked files
+    are restored and no stash ref is left, so the worktree is as it was.
+    """
     rebase_repo.fixture(conflict=True)
     tip = rebase_repo.git("rev-parse", "task-1")
     (rebase_repo.worktree / "u.txt").write_text("untracked")
@@ -99,6 +108,9 @@ def test_conflict(rebase_repo: RebaseRepo):
 
 
 def test_stop_on_conflict(rebase_repo: RebaseRepo):
+    """With `stop_on_conflict`, a conflict leaves the rebase in progress with work saved in the
+    stash ref, so the agent can resolve it.
+    """
     rebase_repo.fixture(conflict=True)
     (rebase_repo.worktree / "u.txt").write_text("untracked")
     assert _rebase_work_worktree(
@@ -110,6 +122,9 @@ def test_stop_on_conflict(rebase_repo: RebaseRepo):
 
 
 def test_stop_ticket_conflict(rebase_repo: RebaseRepo):
+    """A conflict that includes the ticket file also stops the rebase for the agent, so ticket
+    conflicts are resolved like code conflicts.
+    """
     rebase_repo.fixture(conflict=True, ticket_conflict=True)
     (rebase_repo.worktree / "u.txt").write_text("untracked")
     assert _rebase_work_worktree(
@@ -120,6 +135,9 @@ def test_stop_ticket_conflict(rebase_repo: RebaseRepo):
 
 
 def test_stop_clean(rebase_repo: RebaseRepo):
+    """With `stop_on_conflict` and no conflict, the rebase finishes and untracked files return,
+    so stopping only happens when needed.
+    """
     rebase_repo.fixture()
     (rebase_repo.worktree / "u.txt").write_text("untracked")
     assert not _rebase_work_worktree(
@@ -130,6 +148,9 @@ def test_stop_clean(rebase_repo: RebaseRepo):
 
 
 def test_failure(rebase_repo: RebaseRepo):
+    """If the rebase itself errors, saved work is restored and the stash ref removed before the
+    error propagates, so a failure never strands uncommitted work.
+    """
     rebase_repo.fixture()
     (rebase_repo.worktree / "u.txt").write_text("untracked")
     with (

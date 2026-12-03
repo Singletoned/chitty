@@ -40,6 +40,9 @@ TITLES = st.text(
 
 
 def test_rejects_section_boundaries_and_blank_text(subtests):
+    """The `plain_note` filter rejects headings, setext underlines, fences and blank text, so the
+    property test never feeds notes that would legitimately change ticket structure.
+    """
     for text in (
         "0\n=",
         "x\n-",
@@ -56,6 +59,7 @@ def test_rejects_section_boundaries_and_blank_text(subtests):
 
 
 def test_accepts_plain_text(subtests):
+    """The `plain_note` filter keeps ordinary text, so the property test still covers real notes."""
     for text in ("plain text", "a\nb = c", "x - y"):
         with subtests.test(text=text):
             assert plain_note(text)
@@ -114,6 +118,9 @@ def _snapshot(root: Path):
     title=st.one_of(st.none(), TITLES),
 )
 def test_refused_edit_restores_repository(store: Repo, invalid, note, title):
+    """An edit refused for a dependency cycle leaves ticket files and `git status` untouched,
+    so a failed write never leaves half-written tickets or stray commits.
+    """
     before = _snapshot(store.root)
     assert before[1] == ""
     kwargs = {"note": note, "title": title}

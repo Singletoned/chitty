@@ -57,6 +57,9 @@ def results(root: Path):
     )
 )
 def test_ref_snapshot(repo: RepoDirs, cases):
+    """Ticket branches deleted or moved after Chitty reads branch tips do not change the sources
+    or copies it reports, so one command sees a single consistent snapshot of refs.
+    """
     with tempfile.TemporaryDirectory(dir=repo.tmp) as directory:
         root = Path(directory)
         (root / "chitty.toml").write_text(CONFIG)

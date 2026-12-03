@@ -31,6 +31,9 @@ def git(cli: CliRepo, *args: str, cwd: Path | None = None):
 
 @pytest.mark.usefixtures("git_repo")
 def test_add_on_main_is_sequential_and_feature_is_provisional(cli: CliRepo):
+    """`chitty add` gives sequential IDs on `main` and provisional ones on a feature branch, so
+    branches never claim numbers that `main` may hand out too.
+    """
     main = cli.json("add", "Main ticket", "-d", "Description.")
     assert main["id"] == "TASK-1"
     assert main["provisional"] is None
@@ -43,6 +46,9 @@ def test_add_on_main_is_sequential_and_feature_is_provisional(cli: CliRepo):
 
 @pytest.mark.usefixtures("git_repo")
 def test_main_checkout_switched_to_feature_and_detached_head_are_provisional(cli: CliRepo):
+    """The main checkout on a feature branch or a detached HEAD also gets provisional IDs, so the
+    rule follows the branch, not the directory.
+    """
     git(cli, "switch", "-c", "feature")
     switched = cli.json("add", "Switched", "-d", "Description.")
     assert re.search(r"^TASK-[A-Z0-9]*[A-Z][A-Z0-9]*$", switched["id"])
@@ -57,6 +63,9 @@ def test_main_checkout_switched_to_feature_and_detached_head_are_provisional(cli
 def test_linked_worktree_uses_default_context_with_provisional_id(
     cli: CliRepo, request: pytest.FixtureRequest
 ):
+    """`chitty add` in a linked worktree gives a provisional ID without dirtying it, so worktree
+    agents can file tickets safely.
+    """
     worktree = cli.tmp / "feature-worktree"
     git(cli, "worktree", "add", "--quiet", "-b", "feature", str(worktree))
     request.addfinalizer(
@@ -87,6 +96,9 @@ def test_linked_worktree_uses_default_context_with_provisional_id(
 
 @pytest.mark.usefixtures("git_repo")
 def test_outside_git_keeps_sequential_ids(cli: CliRepo):
+    """Outside Git, IDs stay sequential, so repositories without branches never see provisional
+    IDs.
+    """
     outside = cli.tmp / "outside"
     outside.mkdir()
     (outside / "chitty.toml").write_text((cli.root / "chitty.toml").read_text())
@@ -105,6 +117,9 @@ def test_outside_git_keeps_sequential_ids(cli: CliRepo):
 def test_move_provisional_off_main_then_promote_on_main(
     cli: CliRepo, request: pytest.FixtureRequest
 ):
+    """Moving a provisional ticket off `main` keeps its suffix, and moving it on `main` gives a
+    sequential ID, so promotion clears the provisional marker.
+    """
     cli.json("add", "Source", "-d", "Description.")
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "source")
@@ -138,6 +153,9 @@ def test_move_provisional_off_main_then_promote_on_main(
 
 @pytest.mark.usefixtures("git_repo")
 def test_renumber_provisional_duplicate_on_main_clears_marker(cli: CliRepo):
+    """`chitty renumber` on `main` gives a duplicate a sequential ID and drops `provisional`, so
+    renumbered tickets are ordinary tickets.
+    """
     git(cli, "switch", "-c", "feature")
     with mock.patch("chitty.store._provisional_draw", return_value=0):
         provisional = cli.json("add", "Provisional", "-d", "Description.")
@@ -156,6 +174,9 @@ def test_renumber_provisional_duplicate_on_main_clears_marker(cli: CliRepo):
 
 @pytest.mark.usefixtures("git_repo")
 def test_origin_main_ref_allows_provisional_ids_without_local_main(cli: CliRepo):
+    """A clone with only `origin/main` still gets provisional IDs, so single-branch checkouts
+    work.
+    """
     git(cli, "switch", "-c", "feature")
     git(cli, "update-ref", "refs/remotes/origin/main", "HEAD")
     git(cli, "branch", "-D", "main")
@@ -165,6 +186,9 @@ def test_origin_main_ref_allows_provisional_ids_without_local_main(cli: CliRepo)
 
 @pytest.mark.usefixtures("git_repo")
 def test_random_context_stays_numeric_off_main(cli: CliRepo):
+    """A `random_ids` context keeps numeric IDs off `main`, since random numbers already avoid
+    clashes.
+    """
     git(cli, "switch", "-c", "feature")
     ticket = cli.json("add", "Backlog ticket", "-c", "backlog")
     assert ticket["id"].startswith("BACKLOG-")
@@ -174,6 +198,9 @@ def test_random_context_stays_numeric_off_main(cli: CliRepo):
 
 @pytest.mark.usefixtures("git_repo")
 def test_collision_retries_and_exhaustion(cli: CliRepo):
+    """A provisional ID already in use is redrawn and repeated clashes fail loudly, so a new
+    ticket never overwrites another.
+    """
     git(cli, "switch", "-c", "feature")
     with mock.patch("chitty.store._provisional_draw", return_value=0):
         first = cli.json("add", "Existing", "-d", "Description.")
@@ -189,6 +216,9 @@ def test_collision_retries_and_exhaustion(cli: CliRepo):
 @pytest.mark.usefixtures("git_repo")
 def test_missing_main_ref_fails_on_master(cli: CliRepo):
     # Deliberately create a master-only repository with no main ref.
+    """Without a `main` ref, `chitty add` fails naming `main_branch` and creates nothing, so a
+    misconfigured repository is fixed rather than guessed at.
+    """
     git(cli, "branch", "-m", "master")
     git(cli, "update-ref", "refs/heads/other/main", "HEAD")
     result = cli.run("add", "No ticket", "-d", "Description.", exit_code=1)

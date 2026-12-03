@@ -79,6 +79,9 @@ def text_repo(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> TextRepo:
 @settings(max_examples=examples(25), deadline=None)
 @given(text=TEXT)
 def test_note_text_file_and_stdin(text_repo: TextRepo, text):
+    """`chitty note` stores the same text whether it comes inline, from a file, from `--file -` or
+    bare `-`, so agents can pick whichever input avoids shell quoting.
+    """
     notes = []
     for mode in ("inline", "file", "stdin", "bare-stdin"):
         with tempfile.TemporaryDirectory(dir=text_repo.tmp) as directory:
@@ -108,6 +111,9 @@ def test_note_text_file_and_stdin(text_repo: TextRepo, text):
 
 
 def test_suggest_stdin(text_repo: TextRepo):
+    """`chitty suggest` stores the same description from `-d` and from stdin, so the inbox
+    keeps non-ASCII text intact either way.
+    """
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         text_repo.run_cli("init")
         text_repo.run_cli("suggest", text_repo.root.name, "T", "-d", "a é")
@@ -122,6 +128,9 @@ def test_suggest_stdin(text_repo: TextRepo):
 @settings(max_examples=examples(25), deadline=None)
 @given(text=TEXT)
 def test_suggest_bare_stdin(text_repo: TextRepo, text):
+    """`--description -` and `--description-file -` give the same suggestion, so bare `-`
+    really reads stdin.
+    """
     with tempfile.TemporaryDirectory(dir=text_repo.tmp) as directory:
         root = Path(directory)
         (root / "chitty.toml").write_text(CONFIG)
@@ -134,6 +143,9 @@ def test_suggest_bare_stdin(text_repo: TextRepo, text):
 
 
 def test_bare_stdin_conflicts(text_repo: TextRepo, subtests):
+    """Two options reading stdin are refused, naming both file options, so one stream is never
+    split silently between fields.
+    """
     cases = (
         ("--plan", "-", "--note", "-"),
         ("--plan", "-", "--note-file", "-"),
@@ -153,6 +165,9 @@ def test_bare_stdin_conflicts(text_repo: TextRepo, subtests):
 
 
 def test_bare_stdin_and_file_twin_are_mutually_exclusive(text_repo: TextRepo, subtests):
+    """Giving `--description` and `--description-file` together is refused, so it is never
+    unclear which text wins.
+    """
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         for command in (("add", "T"), ("edit", "TASK-1"), ("suggest", ".", "T")):
             with subtests.test(command=command):
@@ -166,6 +181,9 @@ def test_bare_stdin_and_file_twin_are_mutually_exclusive(text_repo: TextRepo, su
 @settings(max_examples=examples(15), deadline=None)
 @given(text=st.text(alphabet=st.characters(exclude_categories=("Cs",)), max_size=100))
 def test_arbitrary_stdin_matches_file_twin(text_repo: TextRepo, text):
+    """Each text option given `-` behaves exactly like its `-file` twin for any text, so the
+    short form is a true alias, failures included.
+    """
     cases = (
         ("add", "--description"),
         ("add", "--note"),
@@ -216,6 +234,9 @@ def test_arbitrary_stdin_matches_file_twin(text_repo: TextRepo, text):
 
 
 def test_two_stdin_options(text_repo: TextRepo, subtests):
+    """`--description-file -` with `--note-file -` is refused, naming both, so stdin is read by
+    at most one option.
+    """
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         for args in (("add", "T"), ("edit", "TASK-1")):
             with subtests.test(args=args):
@@ -234,6 +255,9 @@ def test_two_stdin_options(text_repo: TextRepo, subtests):
     ).filter(lambda v: any(x is not None for x in v))
 )
 def test_edit_stdin_aliases(text_repo: TextRepo, values):
+    """`-`, `/dev/stdin` and `/dev/fd/0` all count as stdin, and more than one is refused before
+    the ticket changes, so an alias cannot sneak past the one-stdin rule.
+    """
     options = ("--description-file", "--plan-file", "--note-file", "--summary-file")
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         task_id = (
@@ -268,6 +292,9 @@ def test_edit_stdin_aliases(text_repo: TextRepo, values):
 
 
 def test_add_stdin_alias(text_repo: TextRepo):
+    """`chitty add` refuses `/dev/stdin` plus `-` without creating a ticket, so a refused add
+    leaves nothing behind.
+    """
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         tasks = text_repo.root / "chitty/tasks"
         before = set(tasks.glob("*"))
@@ -292,12 +319,18 @@ def test_add_stdin_alias(text_repo: TextRepo):
 @settings(max_examples=examples(25), deadline=None)
 @given(text=AC_TEXT)
 def test_add_ac(text_repo: TextRepo, text):
+    """`chitty add --ac` stores the same criterion inline, from a file or from stdin, so every
+    input form gives the same ticket.
+    """
     text_repo.compare_option("add", "--ac", text)
 
 
 @settings(max_examples=examples(25), deadline=None)
 @given(text=AC_TEXT)
 def test_edit_ac(text_repo: TextRepo, text):
+    """`chitty edit --ac` stores the same criterion inline, from a file or from stdin, so every
+    input form gives the same ticket.
+    """
     text_repo.compare_option("edit", "--ac", text)
 
 
@@ -308,6 +341,9 @@ def test_edit_ac(text_repo: TextRepo, text):
     )
 )
 def test_ac_and_ac_file_keep_command_line_order(text_repo: TextRepo, kinds):
+    """Mixed `--ac` and `--ac-file` criteria keep command-line order on add and edit, so the
+    numbering matches what the author wrote.
+    """
     with tempfile.TemporaryDirectory(dir=text_repo.tmp) as directory:
         root = Path(directory)
         (root / "chitty.toml").write_text(CONFIG)
@@ -332,6 +368,9 @@ def test_ac_and_ac_file_keep_command_line_order(text_repo: TextRepo, kinds):
 
 
 def test_ac_file_repeatable_and_stdin_conflicts(text_repo: TextRepo, subtests):
+    """`--ac-file` repeats and interleaves with `--ac` in order, and any second stdin reader is
+    refused without touching tickets, so criteria input is predictable.
+    """
     first = text_repo.root / "first.txt"
     second = text_repo.root / "second.txt"
     first.write_text("file one\n")
@@ -388,6 +427,9 @@ def test_ac_file_repeatable_and_stdin_conflicts(text_repo: TextRepo, subtests):
 
 
 def test_add_stdin_description_and_required_check(text_repo: TextRepo):
+    """A description from stdin satisfies the required-description check, and a note alone does
+    not, so stdin input follows the same rules as inline text.
+    """
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         result = CliRunner().invoke(cli, ["add", "T", "--note-file", "-"], input="note")
         assert result.exit_code == 2, result.output
@@ -404,6 +446,7 @@ def test_add_stdin_description_and_required_check(text_repo: TextRepo):
     )
 )
 def test_reads_stdin(name):
+    """Only exact stdin device names count as stdin, so lookalike paths are read as real files."""
     for value in ("<stdin>", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0"):
         assert reads_stdin(value)
     for value in (name, "/dev/stdin/", "/dev/fd/00", "/dev/fd/0/", "-", "<stdin>x", ""):
@@ -414,6 +457,9 @@ def option_test(command, option):
     @settings(max_examples=examples(25), deadline=None)
     @given(text=TEXT)
     def test(text_repo: TextRepo, text):
+        """The option stores the same text inline, from its `-file` twin, from a file or from stdin,
+        so every input form gives the same ticket.
+        """
         text_repo.compare_option(command, option, text)
 
     return test

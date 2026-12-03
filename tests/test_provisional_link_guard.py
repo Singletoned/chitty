@@ -73,14 +73,23 @@ def check_ref_link(repo: RepoDirs, case, field):
 
 
 def test_branch_only_link(repo: RepoDirs):
+    """A `depends_on` link that exists only on a ticket's own branch blocks renumbering its target,
+    so renumbering never strands a link it cannot rewrite on `main`.
+    """
     check_ref_link(repo, "branch-only", "depends_on")
 
 
 def test_branch_adds_link(repo: RepoDirs):
+    """A `depends_on` link added on a ticket branch to a ticket on `main` blocks renumbering, so
+    the branch is not left pointing at a stale provisional ID.
+    """
     check_ref_link(repo, "branch-adds", "depends_on")
 
 
 def test_branch_only_prose(repo: RepoDirs):
+    """A prose mention on a ticket branch does not block renumbering, since only structured links
+    must stay exact.
+    """
     ref_fixture(repo, "branch-only-prose")
     before = state(repo)
     mapping, _, _, _ = Repo.open(repo.root)._plan_provisional_renumbering(None)
@@ -97,14 +106,23 @@ def state(repo: RepoDirs):
 
 
 def test_links(repo: RepoDirs):
+    """A structured link from an unconfigured context blocks only its target, so the other
+    provisional tickets still get numbers and nothing is written while planning.
+    """
     check_refusal(repo, False)
 
 
 def test_stale_link(repo: RepoDirs):
+    """A link on `main` that the ticket's own branch has since removed still blocks renumbering,
+    since `main`'s copy would keep the stale link.
+    """
     check_refusal(repo, True)
 
 
 def test_one_untouched_ticket_blocks_multiple_candidates(repo: RepoDirs):
+    """One untouched ticket linking to two provisional tickets blocks both and reports each, so
+    `renumber_provisional` changes nothing rather than breaking either link.
+    """
     init_git(repo.root)
     ticket_file(repo.root, "tasks", "TASK-AAAAAA", provisional=True)
     ticket_file(repo.root, "tasks", "TASK-BAAAAA", provisional=True)
@@ -158,12 +176,19 @@ def check_success(repo: RepoDirs, stale, link):
 
 
 def test_unconfigured_prose(repo: RepoDirs):
+    """A prose mention in an unconfigured context does not block renumbering, and that file is not
+    rewritten, so only configured tickets change.
+    """
     check_success(repo, False, "prose")
 
 
 def test_stale_prose(repo: RepoDirs):
+    """A prose mention in a branch-owned ticket does not block renumbering, and the ticket is
+    not rewritten on `main`, so its branch copy stays authoritative.
+    """
     check_success(repo, True, "prose")
 
 
 def test_control(repo: RepoDirs):
+    """A link to an unknown ID blocks nothing, so only links to renumbered tickets matter."""
     check_success(repo, False, "control")

@@ -11,6 +11,9 @@ LINES = st.one_of(
 
 @given(lines=st.lists(LINES), trailing=st.booleans(), missing=st.booleans())
 def test_exclude_line_is_unique_and_idempotent(lines, trailing, missing):
+    """Updating Git's exclude file keeps one run-log line and every other line in order, and a
+    second update changes nothing, so repeated runs never bloat or clobber the file.
+    """
     text = None if missing else "\n".join(lines) + ("\n" if trailing else "")
     result = with_exclude_line(text)
     result_lines = result.split("\n")[:-1]

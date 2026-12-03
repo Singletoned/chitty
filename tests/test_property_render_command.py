@@ -30,6 +30,9 @@ from chitty.run import render_command
     ).map("".join),
 )
 def test_replaces_placeholders_in_order(words, mode, ticket_id, prompt):
+    """`{mode}`, `{id}` and `{prompt}` expand in a fixed order, so placeholder text inside the
+    prompt stays literal and the agent command is predictable.
+    """
     expected = tuple(
         word.replace("{mode}", mode).replace("{id}", ticket_id).replace("{prompt}", prompt)
         for word in words
@@ -38,6 +41,7 @@ def test_replaces_placeholders_in_order(words, mode, ticket_id, prompt):
 
 
 def test_expands_only_leading_tilde():
+    """Only a leading `~` expands to the home directory, so a `~` inside an argument is kept."""
     assert render_command(("~/x", "a~b"), "work", "TASK-1", "") == (
         os.path.expanduser("~/x"),
         "a~b",

@@ -11,6 +11,9 @@ from chitty.run import stalled_agent_message
     output=st.text(),
 )
 def test_stalled_agent_message(first_line, seconds, returncode, output):
+    """A stalled-agent error gives the exit code, duration and the last 40 output lines, so the
+    person can see why the agent stopped without opening the log.
+    """
     lines = stalled_agent_message(first_line, seconds, returncode, output).split("\n")
     assert lines[0] == first_line
     assert lines[1] == f"last session: exit {returncode} after {seconds}s"

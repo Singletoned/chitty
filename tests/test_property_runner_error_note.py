@@ -9,6 +9,9 @@ from chitty.run import ERROR_RETRY, _runner_error_note
 
 @given(log_path=st.text(alphabet="abc012 /", min_size=1).map(Path))
 def test_extra_output_has_blank_line_before_fence(log_path: Path):
+    """A multi-line runner error puts a blank line before its code fence, so the ticket note
+    renders the output as a code block.
+    """
     assert (
         _runner_error_note("check", "first\nsecond", Path("/w"), log_path)
         == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
@@ -31,6 +34,9 @@ def test_extra_output_has_blank_line_before_fence(log_path: Path):
     ),
 )
 def test_note(phase: str, parts: list[str], log_path: Path):
+    """A runner error note puts the first line in the heading and the rest in a fence, whatever
+    line endings or Markdown the error holds, so the note stays readable and well formed.
+    """
     error = "".join(parts)
     worktree = Path("/work/tree")
     lines = error.splitlines() or [""]

@@ -46,6 +46,9 @@ def assert_review_blocked(review_repo: ReviewMergeRepo, path: str) -> None:
 
 
 def test_protected_file_is_added(review_repo: ReviewMergeRepo):
+    """A ticket branch that adds a protected file goes back to `doing` before any review agent
+    starts, so only `main` may create files listed in `protected_paths`.
+    """
     protect(review_repo, "new.txt")
     review_repo.branch_for_review()
     change_branch_file(review_repo, "add", "new.txt")
@@ -53,6 +56,9 @@ def test_protected_file_is_added(review_repo: ReviewMergeRepo):
 
 
 def test_protected_file_is_changed(review_repo: ReviewMergeRepo):
+    """A ticket branch that edits a protected file goes back to `doing` before any review agent
+    starts, so files such as the version stay under `main`'s control.
+    """
     protect(review_repo, "shared.txt")
     review_repo.branch_for_review()
     change_branch_file(review_repo, "change", "shared.txt")
@@ -60,6 +66,9 @@ def test_protected_file_is_changed(review_repo: ReviewMergeRepo):
 
 
 def test_protected_file_is_deleted(review_repo: ReviewMergeRepo):
+    """A ticket branch that deletes a protected file goes back to `doing` before review, so a
+    branch cannot remove a file only `main` may change.
+    """
     protect(review_repo, "shared.txt")
     review_repo.branch_for_review()
     change_branch_file(review_repo, "delete", "shared.txt")
@@ -67,6 +76,9 @@ def test_protected_file_is_deleted(review_repo: ReviewMergeRepo):
 
 
 def test_protected_file_is_renamed(review_repo: ReviewMergeRepo):
+    """A ticket branch that renames a protected file goes back to `doing` before review, so a
+    rename cannot slip past the protection.
+    """
     protect(review_repo, "shared.txt")
     review_repo.branch_for_review()
     change_branch_file(review_repo, "rename", "shared.txt")
@@ -74,6 +86,9 @@ def test_protected_file_is_renamed(review_repo: ReviewMergeRepo):
 
 
 def test_similarly_named_unprotected_files_reach_reviewer(review_repo: ReviewMergeRepo):
+    """Files that only resemble protected paths, or match them as a glob, still reach review,
+    so protection matches exact paths only.
+    """
     protect(review_repo, "__init__.py", "a*b.py")
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "task-1")
@@ -88,6 +103,9 @@ def test_similarly_named_unprotected_files_reach_reviewer(review_repo: ReviewMer
 
 
 def test_main_change_to_protected_file_merges_and_lands(review_repo: ReviewMergeRepo):
+    """A protected file changed on `main` alone does not block review or landing, so only the
+    branch's own changes count.
+    """
     protect(review_repo, "shared.txt")
     review_repo.branch_for_review()
     review_repo.move_main("main protected update\n")
@@ -97,6 +115,7 @@ def test_main_change_to_protected_file_merges_and_lands(review_repo: ReviewMerge
 
 
 def test_absent_protected_paths_reaches_reviewer(review_repo: ReviewMergeRepo):
+    """Without `protected_paths` set, review runs as usual, so the feature is opt-in."""
     review_repo.branch_for_review()
     result = review_repo.run("run", "--mode", "review")
     assert result.stdout == "TASK-1: review → done\n"
@@ -104,6 +123,9 @@ def test_absent_protected_paths_reaches_reviewer(review_repo: ReviewMergeRepo):
 
 
 def test_landing_refuses_protected_change_without_moving_main(review_repo: ReviewMergeRepo):
+    """Landing refuses a branch that changes a protected file, leaving `main` and the worktree
+    as they were, so the guard also holds when review is skipped.
+    """
     protect(review_repo, "shared.txt")
     review_repo.branch_for_review()
     review_repo.git("switch", "--quiet", "task-1")
