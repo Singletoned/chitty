@@ -40,6 +40,11 @@ file holds the decisions behind them.
   run lock, and prints only the absolute worktree path. Setup failures retain
   the worktree and report its path on stderr. Finished or archived tickets and
   review tickets without a branch are refused.
+- `worktree plan NAME` and `worktree hotfix NAME` create a new branch from the
+  configured main branch and run the same setup. Existing branches are refused;
+  worktree directories are `.worktrees/plan-NAME` and `.worktrees/hotfix-NAME`.
+  Names start with an ASCII letter or digit and otherwise contain only ASCII
+  letters, digits, `.`, `_` or `-`; Git also validates the resulting branch.
 
 ## `show`
 
