@@ -1,6 +1,6 @@
 ---
 title: "Plan loop: make worktrees with `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
 depends_on:
@@ -49,3 +49,5 @@ Out of scope: the cold-reader agent file (`TASK-10267`); resuming sessions; what
 - 2026-12-03T15:39:07Z plan-loop cold-read → planning
 - 2026-12-03T15:39:11Z plan-loop: changed owner
 - 2026-12-03T15:39:11Z plan-loop planning → to-approve
+- 2026-12-03T19:30:41Z human: changed owner
+- 2026-12-03T19:30:41Z human to-approve → todo
