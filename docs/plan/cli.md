@@ -54,6 +54,12 @@ file holds the decisions behind them.
   select chain ends, but dependents come from all active tickets. Text always
   shows full status, title, count and sorted IDs; JSON returns `id`, `status`,
   `title`, `priority` and `holds_up`.
+- `--by-epic` groups filtered tickets by their first `epic:` label, showing
+  active parent tickets from selected contexts even when filtered out. Heads
+  are not members, so groups are one level deep; unknown parents use the label
+  as a heading, and unlabelled tickets come last. Groups and members follow list
+  order. Piped headings show the parent and member count; terminal members are
+  indented. It cannot be combined with `--json` or `--blockers`.
 - Order: selected statuses, then tickets labelled `bug`, then `high`, `medium`
   or unset, `low`. `--json` uses the same order.
   - 2026-11-25: tickets labelled `bug` sort first within each status.
