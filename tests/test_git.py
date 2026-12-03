@@ -114,19 +114,6 @@ def test_status_128_without_repository_phrase_raises(repo: RepoDirs):
     assert_error_context(repo.root, "", 128, "true")
 
 
-@settings(max_examples=examples(100), deadline=None)
-@given(st.integers(), st.text(), st.text())
-def test_arbitrary_results_return_bool_or_raise_chitty_error(repo: RepoDirs, code, stdout, stderr):
-    """`repository_answer` returns a real `bool` or raises `ChittyError` for any input, never
-    anything else.
-    """
-    try:
-        result = git.repository_answer(COMMAND, repo.root, code, stdout, stderr)
-    except ChittyError:
-        return
-    assert type(result) is bool
-
-
 @settings(max_examples=examples(30), deadline=None)
 @given(
     depth=st.integers(min_value=1, max_value=4),

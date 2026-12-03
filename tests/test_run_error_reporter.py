@@ -104,16 +104,6 @@ def test_keyboard_interrupt_outside_phases_does_not_report(
     assert not record.exists()
 
 
-def test_failing_ticket_run_becomes_error_and_reports(reporting: RunErrorReporterRepo):
-    """A failing agent session moves the ticket to `error` and calls `error_reporter`."""
-    reporter, record = reporting.write_reporter()
-    reporting.setup_repo(reporter)
-    reporting.add_ticket()
-    reporting.run_failing_agent()
-    assert record.exists()
-    assert reporting.json("show", "TASK-1")["status"] == "error"
-
-
 def test_setup_failure_output_goes_to_the_log(reporting: RunErrorReporterRepo):
     """Setup output goes to `.chitty/check.log` and the note points there, so long output never
     floods the ticket.

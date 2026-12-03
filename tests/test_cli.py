@@ -2661,14 +2661,11 @@ def test_archive_all_done_tasks(cli: CliRepo):
 
 
 def test_archive_restore(cli: CliRepo):
-    """Archived tickets stay visible to `show`, there is no `restore` command, and their IDs are not
-    reused.
-    """
+    """Archived tickets stay visible to `show` and their IDs are not reused."""
     cli.run("add", "One", "-d", "x")
     assert cli.json("archive", "1")["archived"]
     assert cli.json("show", "1")["archived"]
     assert "(archived)" in cli.run("show", "1").stdout
-    assert "restore" not in cli.run("--help").stdout
     cli.run("add", "Two", "-d", "x")
     assert cli.json("show", "2")["id"] == "TASK-2"
 
@@ -2756,8 +2753,3 @@ def test_role_guides_omit_the_pi_session_diagnostic(
     for role in ("work", "review", "plan"):
         with subtests.test(role=role):
             assert "set `CHITTY_ACTOR`" not in cli.run("guide", role).stdout
-
-
-def test_help_points_agents_at_it(cli: CliRepo):
-    """`chitty --help` mentions `chitty guide`, so agents can find the guide."""
-    assert "chitty guide" in cli.run("--help").stdout

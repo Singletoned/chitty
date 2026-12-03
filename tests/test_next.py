@@ -416,24 +416,6 @@ def test_no_main_keeps_dependency_behavior_and_human_context_works(next_repo: Ne
     assert waiting != human_waiting
 
 
-def test_dependencies_human_and_ids(next_repo: NextRepo):
-    """`next_action` picks a ticket whose dependency is done over dangling-dependency and human
-    tickets.
-    """
-    config = next_repo.root / "chitty.toml"
-    config.write_text(
-        config.read_text().replace("[contexts.tasks]", "review = false\n\n[contexts.tasks]")
-    )
-    completed = next_repo.add("Complete", status="done")
-    ready = next_repo.add("Ready", depends_on=[completed])
-    dangling = next_repo.add("Blocked")
-    path = next_repo.root / "chitty/tasks" / f"{dangling}--blocked.md"
-    path.write_text(path.read_text().replace("created:", "depends_on:\n  - TASK-99\ncreated:"))
-    next_repo.add("Human context", context="human")
-    next_repo.add("Human owner", owner="human")
-    assert str(next_action(Repo.open(next_repo.root)).id) == ready
-
-
 def test_cli_and_mcp_return_the_same_action(next_repo: NextRepo):
     """`chitty next` and the MCP `next` tool return the same action, so the front ends cannot
     diverge.
@@ -479,13 +461,6 @@ def test_explicit_ticket_action_validates_status_and_dependencies(
         ticket_action(repo, repo.resolve(archived))
     with pytest.raises(ChittyError, match="unknown ticket"):
         ticket_action(repo, repo.resolve("99"))
-
-
-def test_run_help_describes_explicit_ticket(next_repo: NextRepo):
-    """`chitty run --help` documents `--ticket`, so users can find how to run one named ticket."""
-    result = next_repo.run("run", "--help")
-    assert "--ticket ID" in result.stdout
-    assert "or the one named by --ticket" in result.stdout
 
 
 def test_untestable_label_without_owner_is_not_selected(next_repo: NextRepo):

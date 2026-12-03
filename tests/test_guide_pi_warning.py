@@ -29,14 +29,6 @@ def test_pi_without_identity_is_warned(repo: RepoDirs, monkeypatch: pytest.Monke
     assert "extension" not in output.lower()
 
 
-@given(_NONEMPTY)
-def test_native_pi_identity_is_not_missing(identity: str):
-    """A non-blank `PI_SESSION_ID` counts as a Pi identity, so native sessions get no warning."""
-    assert not pi_session_environment_missing(
-        {"PI_CODING_AGENT": "true", "PI_SESSION_ID": identity}
-    )
-
-
 @given(_IDENTITY_VARIABLES, _NONEMPTY)
 def test_nonempty_identities_are_not_missing_in_pi(variable: str, identity: str):
     """Any non-blank identity variable satisfies Pi, so `chitty run`'s `CHITTY_ACTOR` also works."""

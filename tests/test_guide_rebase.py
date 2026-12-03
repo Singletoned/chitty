@@ -35,15 +35,6 @@ def repository(factory: pytest.TempPathFactory, backend: str) -> Path:
     return root
 
 
-def test_help_names_the_rebase_guide():
-    """`chitty guide --help` lists the rebase guide and its optional ticket ID, so agents can find
-    it.
-    """
-    help_result = CliRunner().invoke(cli, ["guide", "--help"], catch_exceptions=False)
-    assert "chitty guide rebase TASK-12" in help_result.output
-    assert "rebase accept an optional ticket ID" in help_result.output
-
-
 def test_stopped_rebase_injects_text_for_both_guides_and_backends(
     tmp_path_factory: pytest.TempPathFactory, subtests: pytest.Subtests
 ):

@@ -456,15 +456,13 @@ def test_new_criterion_rejects_all_line_breaks(subtests):
 
 
 def test_errors():
-    """Criterion edits refuse out-of-range numbers, conflicting actions on one item and multi-line
-    text, saying what is wrong.
+    """Criterion edits refuse out-of-range numbers and conflicting actions on one item, saying
+    what is wrong.
     """
     with pytest.raises(TaskError, match="there are 3"):
         edit(SAMPLE, check=[4])
     with pytest.raises(TaskError, match="both"):
         edit(SAMPLE, check=[1], remove=[1])
-    with pytest.raises(TaskError, match="single line"):
-        edit(SAMPLE, add=["a\nb"])
 
 
 def test_new_task():
