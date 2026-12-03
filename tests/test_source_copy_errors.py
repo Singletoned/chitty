@@ -45,6 +45,33 @@ def check_malformed_working(repo):
     assert message.startswith(f"{path}: ")
 
 
+@pytest.mark.parametrize(
+    "parent,extra",
+    [
+        ("TASK-2", "mystery: value\n"),
+        ("", ""),
+        ("[TASK-2]", ""),
+        ("|\n  TASK-2\n  TASK-3", ""),
+    ],
+)
+def test_unusable_parent(source: SourceCopy, parent: str, extra: str):
+    source.setup_base()
+    source.git("checkout", "-b", "task-1")
+    path = source.root / "chitty/tasks/TASK-1--example.md"
+    path.write_text(path.read_text().replace("title:", f"parent: {parent}\n{extra}title:", 1))
+    source.commit()
+    source.git("checkout", "main")
+    message = check_error(
+        Repo.open(source.root),
+        1,
+        "on the main branch run `chitty init`",
+        "on another branch rebase onto the main branch",
+    )
+    assert message.startswith("task-1:chitty/tasks/")
+    if extra:
+        assert "mystery" in message
+
+
 def test_missing_main_branch_tip(cli: CliRepo, source: SourceCopy):
     """A missing configured main branch is a clear error in `source_copy` and `chitty show`,
     so a renamed `main` is not mistaken for a missing ticket.

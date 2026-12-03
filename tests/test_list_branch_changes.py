@@ -38,6 +38,38 @@ def fixture(cli: CliRepo):
     git(cli, "switch", "main")
 
 
+def test_legacy_parent_branches(cli: CliRepo):
+    init_git(cli)
+    for number in (1, 2):
+        path = cli.root / f"chitty/tasks/TASK-{number}--example.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "---\ntitle: Example\nstatus: todo\ncreated: 2026-01-01\n---\n"
+            "\n## Description\n\nFixture.\n"
+        )
+    commit(cli)
+    for branch, number in (("task-1", 1), ("plan/x", 2)):
+        git(cli, "switch", "-c", branch, "main")
+        path = cli.root / f"chitty/tasks/TASK-{number}--example.md"
+        path.write_text(path.read_text().replace("title:", "parent: TASK-3\ntitle:", 1))
+        commit(cli)
+    git(cli, "switch", "main")
+    output = cli.run("list", "--all").stdout
+    assert "TASK-1" in output and "TASK-2" in output
+    for number in (1, 2):
+        assert f"TASK-{number}" in cli.run("show", f"TASK-{number}").stdout
+    worktree = cli.root.parent / "legacy-parent-worktree"
+    git(cli, "worktree", "add", str(worktree), "task-1")
+    os.chdir(worktree)
+    try:
+        cli.run("edit", "TASK-1", "--note", "Edited")
+        text = (worktree / "chitty/tasks/TASK-1--example.md").read_text()
+        assert "epic:TASK-3" in text
+        assert "parent:" not in text
+    finally:
+        os.chdir(cli.root)
+
+
 def test_text_json_and_worktree(cli: CliRepo):
     """`chitty list` marks tickets changed or deleted on another branch with 🌿 in text
     and `changed_on` in JSON, but not inside that branch's own worktree.

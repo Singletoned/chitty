@@ -53,6 +53,7 @@ from chitty.model import (
     SUMMARY,
     FieldValue,
     Frontmatter,
+    LegacyParentError,
     Task,
     _render_field,  # pyright: ignore[reportPrivateUsage]
     _StringLoader,  # pyright: ignore[reportPrivateUsage]
@@ -721,7 +722,10 @@ class Repo:
         path, content = copies[0]
         short = ref.removeprefix("refs/heads/").removeprefix("refs/remotes/") if ref else None
         try:
-            task = parse(content)
+            try:
+                task = parse(content)
+            except LegacyParentError:
+                task = parse(parent_to_label(content))
         except TaskError as error:
             location = f"{short}:{path}" if short is not None else str(self.root / path)
             raise ChittyError(f"{location}: {error}") from None

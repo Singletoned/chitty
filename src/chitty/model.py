@@ -184,6 +184,10 @@ class TaskError(ChittyError):
     """A task file, or an edit to one, is invalid."""
 
 
+class LegacyParentError(TaskError):
+    """The only frontmatter error is a valid legacy parent ID."""
+
+
 def _note_reference(line: str) -> str | None:
     heading = HEADING_RE.fullmatch(line)
     if heading and heading[2] == "###" and heading[3] and NOTE_REFERENCE_RE.fullmatch(heading[3]):
@@ -779,7 +783,8 @@ def claim_refusal(task_id: str, task: Task, actor: str, releasing: bool) -> str 
 def parse(text: str) -> Task:
     """Parse task text, preserving its layout and section order.
 
-    Raise `TaskError` for the following (message prefixes in backticks):
+    Raise `TaskError` for the following (message prefixes in backticks).
+    A valid legacy parent as the only frontmatter error raises `LegacyParentError`.
 
     - Carriage returns (`CR line endings`) or nonempty text without a final LF
       (`file must end with a newline`).
@@ -905,6 +910,16 @@ def _load_frontmatter(fm_lines: list[str], fields: list[_FieldSpan]) -> Frontmat
     try:
         return Frontmatter.model_validate(data_keys)
     except ValidationError as error:
+        details = error.errors()
+        parent = data_keys.get("parent")
+        if (
+            len(details) == 1
+            and details[0]["loc"] == ("parent",)
+            and details[0]["type"] == "extra_forbidden"
+            and isinstance(parent, str)
+            and ID_RE.fullmatch(parent)
+        ):
+            raise LegacyParentError(_describe(error)) from None
         raise TaskError(_describe(error)) from None
 
 
@@ -914,7 +929,10 @@ def _describe(error: ValidationError) -> str:
         where = ".".join(str(part) for part in detail["loc"])
         if detail["type"] == "extra_forbidden":
             if where == "parent":
-                reasons.append("parent was replaced by epic:<ID> labels; run `chitty init` in the main checkout to migrate")
+                reasons.append(
+                    "parent was replaced by epic:<ID> labels; on the main branch run `chitty init`, "
+                    "on another branch rebase onto the main branch"
+                )
             else:
                 reasons.append(f"unknown frontmatter key {where!r}")
         elif detail["type"] == "missing":
