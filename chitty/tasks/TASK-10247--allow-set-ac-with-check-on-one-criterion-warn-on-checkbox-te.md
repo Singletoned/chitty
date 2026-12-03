@@ -1,6 +1,6 @@
 ---
 title: Allow `--set-ac` with `--check` on one criterion; warn on checkbox text
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -26,11 +26,31 @@ Out of scope: `Task.with_criterion_text`, which `renumbering.py` uses to rewrite
 - [ ] `tests/test_edit_warnings.py::TestEditWarnings::test_checkbox_criterion_text_warns_on_cli`: `chitty edit 1 --set-ac 2 Reworded --check 2` exits 0, and `show 1 --json` has `acceptance_criteria` item 2 with `checked` true and `text` `"Reworded"`. `chitty edit 1 --set-ac 2 "[x] Reworded"` and `chitty add Other -d x --ac "[x] Done"` each exit 0, store the text unchanged and print a warning mentioning `--check`. Regression test, which only has to keep passing: `tests/test_cli.py::TestEdit::test_edit_set_criterion_rejects_invalid_and_conflicting_numbers`.
 - [ ] `tests/test_edit_warnings.py::TestEditWarnings::test_checkbox_criterion_text_warns_on_mcp`: with `call` from `tests/test_mcp.py`, `call("add", ..., ac=["[x] Done"])` and `call("edit", id=..., set_ac=[(1, "[x] Done")])` each return a `warnings` list with an item mentioning `--check`.
 
+## Plan
+
+Add property and CLI/MCP regression tests first and confirm failures, then allow replacement with ticking and propagate checkbox-text warnings through store and both front ends. Run formatting, checks and tests, commit, and hand off for review.
+
 ## Notes
 
 ### 2026-12-02T15:48:33Z kind-ebony-gannet
 
 Suggestion origin: circuitry
+
+### 2026-12-03T12:04:01Z witty-silver-kestrel
+
+Before the fix, all four new focused tests failed: replacement plus check raised TaskError, the warning function was missing, CLI rejected the combination, and MCP add omitted warnings.
+
+### 2026-12-03T12:35:09Z plucky-ochre-adder
+
+Reviewed: focused tests and make check pass; tested branch tests against the merge base with PYTHONPATH pointing at its source, then removed the temporary worktree.
+1: pass - test_set_and_tick_same_criterion passes; on the merge base it fails with TaskError for --set-ac and --check.
+2: pass - test_warns_once_per_boxed_text passes; on the merge base it fails with AttributeError for the missing function.
+3: pass - test_checkbox_criterion_text_warns_on_cli passes; on the merge base it fails because --set-ac and --check conflict. The existing regression test passes at tests/test_cli.py::test_edit_set_criterion_rejects_invalid_and_conflicting_numbers (it is a module-level function, not in TestEdit).
+4: pass - test_checkbox_criterion_text_warns_on_mcp passes; on the merge base it fails with KeyError: warnings.
+
+## Summary
+
+Allowed replacing and checking or unchecking the same criterion; checkbox-like criterion text now produces warnings through CLI and MCP add and edit. Property and integration tests cover both behaviors. make check and make test passed; focused tests failed before the fix.
 
 ## History
 
@@ -54,3 +74,10 @@ Suggestion origin: circuitry
 - 2026-12-02T20:57:46Z plan-loop: changed description
 - 2026-12-03T11:39:27Z human: changed owner
 - 2026-12-03T11:39:27Z human to-approve → todo
+- 2026-12-03T12:00:30Z witty-silver-kestrel todo → doing
+- 2026-12-03T12:02:59Z witty-silver-kestrel: wrote the plan
+- 2026-12-03T12:04:01Z witty-silver-kestrel: changed notes
+- 2026-12-03T12:07:03Z witty-silver-kestrel: changed summary
+- 2026-12-03T12:30:09Z witty-silver-kestrel doing → review
+- 2026-12-03T12:35:09Z plucky-ochre-adder: changed notes
+- 2026-12-03T12:35:09Z plucky-ochre-adder review → done
