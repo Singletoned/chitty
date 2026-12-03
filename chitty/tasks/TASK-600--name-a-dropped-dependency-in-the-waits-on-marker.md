@@ -1,6 +1,6 @@
 ---
 title: Name a `dropped` dependency in the waits-on marker
-status: todo
+status: done
 labels:
   - epic:TASK-70
 depends_on:
@@ -20,8 +20,32 @@ Out of scope: which tickets `chitty next` selects (unchanged), the blocker glyph
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_next.py::TestPropertyNext::test_dependency_marker_matches_independent_expectation` and `::test_untestable_owner_is_owned_skip_reason` (Hypothesis properties): change `facts_strategy`, which today always leaves `DependencyFact.status` as `None`, to draw each dependency's `status` from `None`, `todo`, `doing`, `review` and `dropped`; the expected text adds ` (dropped)` after each dropped unfinished reference. Both fail before the change whenever a dropped dependency is drawn.
-- [ ] A new `tests/test_status_dropped.py::TestDroppedStatus::test_show_names_dropped_dependency`: with `TASK-1` dropped and `TASK-2` depending on it (set up as in `test_dropped_dependency_remains_unmet`), `chitty show 2` prints the line `dependencies: 🔗 waits on TASK-1 (dropped)`. Regression tests: `tests/test_status_dropped.py::TestDroppedStatus::test_dropped_dependency_remains_unmet` and `tests/test_show_dependency_marker.py`.
+- [x] `tests/test_property_next.py::TestPropertyNext::test_dependency_marker_matches_independent_expectation` and `::test_untestable_owner_is_owned_skip_reason` (Hypothesis properties): change `facts_strategy`, which today always leaves `DependencyFact.status` as `None`, to draw each dependency's `status` from `None`, `todo`, `doing`, `review` and `dropped`; the expected text adds ` (dropped)` after each dropped unfinished reference. Both fail before the change whenever a dropped dependency is drawn.
+- [x] A new `tests/test_status_dropped.py::TestDroppedStatus::test_show_names_dropped_dependency`: with `TASK-1` dropped and `TASK-2` depending on it (set up as in `test_dropped_dependency_remains_unmet`), `chitty show 2` prints the line `dependencies: 🔗 waits on TASK-1 (dropped)`. Regression tests: `tests/test_status_dropped.py::TestDroppedStatus::test_dropped_dependency_remains_unmet` and `tests/test_show_dependency_marker.py`.
+
+## Plan
+
+Extend property strategies and independent expectations, add a show integration test and demonstrate failures before fixing the shared marker; update CLI design documentation, then run formatting and checks.
+
+## Notes
+
+### 2026-12-03T01:11:46Z witty-coral-puffin
+
+Decided: criterion test class names -> use the existing module-level tests, because these files contain no such test classes.
+
+### 2026-12-03T01:12:33Z witty-coral-puffin
+
+Before the fix, both marker properties and the new show test failed on dropped unfinished dependencies; the skip-reason property used an explicit example because its generated sample did not reach that combination.
+
+### 2026-12-03T01:21:01Z vivid-quartz-wren
+
+Reviewed: dropped dependencies are identified in the shared waiting marker.
+1: pass - Both property tests pass in the ticket worktree; applying their changes to the merge base and running them with PYTHONPATH=src produced two assertion failures showing the missing (dropped) suffix.
+2: pass - The new show test and specified regression tests pass in the ticket worktree. Applying the test changes to the merge base and running the new show test failed because the dependencies line omitted (dropped). The focused suite passed 24 tests and 32 subtests; make check passed.
+
+## Summary
+
+Waiting markers now identify dropped dependencies without changing selection. Extended property coverage and show integration coverage; make check and make test pass.
 
 ## History
 
@@ -38,3 +62,10 @@ Out of scope: which tickets `chitty next` selects (unchanged), the blocker glyph
 - 2026-12-02T14:49:03Z plan-loop planning → to-approve
 - 2026-12-02T22:44:20Z human: changed owner
 - 2026-12-02T22:44:20Z human to-approve → todo
+- 2026-12-03T01:09:26Z witty-coral-puffin todo → doing
+- 2026-12-03T01:11:46Z witty-coral-puffin: changed notes; wrote the plan
+- 2026-12-03T01:12:33Z witty-coral-puffin: changed notes
+- 2026-12-03T01:14:54Z witty-coral-puffin: changed summary; ticked acceptance criteria
+- 2026-12-03T01:16:46Z witty-coral-puffin doing → review
+- 2026-12-03T01:21:01Z vivid-quartz-wren: changed notes
+- 2026-12-03T01:21:01Z vivid-quartz-wren review → done
