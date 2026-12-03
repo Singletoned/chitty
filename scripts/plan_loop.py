@@ -362,6 +362,30 @@ def render_page(records, tickets, invalid):
     )
 
 
+def edit_arguments(action, record, owner):
+    if action == "approve":
+        return ["-s", "todo", "--owner", "untestable" if owner == "untestable" else "", "--human"]
+    if action == "drop":
+        return ["-s", "dropped", "--summary", record["summary"], "--human"]
+    if action == "backlog":
+        return [
+            "-s",
+            "backlog",
+            "--owner",
+            "",
+            "--note",
+            "Sent back to backlog from planning. Planner's summary:\n\n" + record["summary"],
+            "--human",
+        ]
+    raise ValueError(f"Unknown edit action: {action}")
+
+
+def answers_from_form(body, questions):
+    fields = parse_qs(body, keep_blank_values=True)
+    answers = [fields.get(f"answer-{i}", [""])[0] for i in range(1, len(questions) + 1)]
+    return answers if answers and all(answer.strip() for answer in answers) else None
+
+
 def serve():
     env = os.environ.copy()
     main = main_checkout(env)
@@ -427,37 +451,18 @@ def serve():
                 if shown["status"] != "to-approve":
                     self.reply(409, "Ticket is not to-approve")
                     return
-                # Release the planner's claim, but keep `untestable` so no runner takes it.
-                owner = "untestable" if shown["owner"] == "untestable" else ""
                 result = self.chitty_command(
-                    "edit", task_id, "-s", "todo", "--owner", owner, "--human"
+                    "edit", task_id, *edit_arguments(action, record, shown["owner"])
                 )
-            elif action == "drop":
-                result = self.chitty_command(
-                    "edit", task_id, "-s", "dropped", "--summary", record["summary"], "--human"
-                )
-            elif action == "backlog":
-                result = self.chitty_command(
-                    "edit",
-                    task_id,
-                    "-s",
-                    "backlog",
-                    "--owner",
-                    "",
-                    "--note",
-                    "Sent back to backlog from planning. Planner's summary:\n\n"
-                    + record["summary"],
-                    "--human",
-                )
+            elif action in {"drop", "backlog"}:
+                result = self.chitty_command("edit", task_id, *edit_arguments(action, record, None))
             else:
                 if action == "answers":
                     length = int(self.headers.get("Content-Length", "0"))
-                    fields = parse_qs(self.rfile.read(length).decode(), keep_blank_values=True)
-                    answers = [
-                        fields.get(f"answer-{i}", [""])[0]
-                        for i in range(1, len(record["questions"]) + 1)
-                    ]
-                    if not answers or any(not answer.strip() for answer in answers):
+                    answers = answers_from_form(
+                        self.rfile.read(length).decode(), record["questions"]
+                    )
+                    if answers is None:
                         self.reply(400, "Every question needs an answer")
                         return
                     record["answers"] = answers
