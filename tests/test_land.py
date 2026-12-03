@@ -61,7 +61,7 @@ def test_task_land_guards(
                 expected = "TASK-2--other.md"
             elif reason == "non-ticket":
                 (case.worktree / "other.txt").write_text("other")
-                expected = "other.txt"
+                expected = "to-plan"
             elif reason == "invalid":
                 ticket.write_text(ticket.read_text().replace("title: Landing", "title: Wrong"))
                 expected = "filename slug is stale"
@@ -81,6 +81,49 @@ def test_task_land_guards(
                 assert case.git("rev-parse", "main") == before
                 assert case.git("rev-parse", "HEAD", cwd=case.worktree) == tip
                 assert not case.git("status", "--porcelain", cwd=case.worktree)
+
+
+def test_land_done_task_branch_with_code_change(
+    landing: LandingRepo, monkeypatch: pytest.MonkeyPatch
+):
+    landing.finish_ticket()
+    (landing.worktree / "work.txt").write_text("work\n")
+    landing.git("add", "work.txt", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "work", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land")
+    monkeypatch.chdir(landing.root)
+    assert "landed TASK-1" in result.output
+    assert (landing.root / "work.txt").read_text() == "work\n"
+    assert not landing.worktree.exists()
+    assert "task-1" not in landing.git("branch", "--list")
+
+
+def test_land_task_branch_with_code_change_refuses(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
+):
+    for reason in ("review", "setup", "check"):
+        with subtests.test(reason=reason):
+            case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
+            case.finish_ticket()
+            if reason == "review":
+                ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+                ticket.write_text(ticket.read_text().replace("status: done", "status: review"))
+                case.git("add", "chitty/tasks", cwd=case.worktree)
+                case.git("commit", "--quiet", "-m", "review", cwd=case.worktree)
+            else:
+                config = case.root / "chitty.toml"
+                config.write_text(config.read_text().replace(f'{reason} = "true"\n', ""))
+                case.git("add", "chitty.toml")
+                case.git("commit", "--quiet", "-m", "remove setting")
+            (case.worktree / "work.txt").write_text("work\n")
+            case.git("add", "work.txt", cwd=case.worktree)
+            case.git("commit", "--quiet", "-m", "work", cwd=case.worktree)
+            before = case.git("rev-parse", "main")
+            monkeypatch.chdir(case.worktree)
+            result = case.run("land", exit_code=1)
+            assert reason in result.output
+            assert case.git("rev-parse", "main") == before
 
 
 def test_land_waits_for_main_checkout_lock(landing: LandingRepo):

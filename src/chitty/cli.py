@@ -35,7 +35,6 @@ from chitty.import_backlog import import_directory
 from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
-from chitty.land import land as land_plan
 from chitty.model import (
     ACCEPTANCE_CRITERIA,
     DEFAULT_LIST_STATUSES,
@@ -49,7 +48,7 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
-from chitty.run import RUN_LOOP_PAUSE_SECONDS, RunInterrupted, cold_read, run_loop
+from chitty.run import RUN_LOOP_PAUSE_SECONDS, RunInterrupted, cold_read, land_branch, run_loop
 from chitty.run import run as run_next
 from chitty.selection import (
     BRANCH_CHANGE_GLYPH,
@@ -342,8 +341,8 @@ def init(enable_autocommit: bool) -> None:
 
 @cli.command()
 def land() -> None:
-    """Land a ticket-only plan or task branch as one commit."""
-    click.echo(f"landed {land_plan(_repo())}")
+    """Land a plan or task branch."""
+    click.echo(f"landed {land_branch(_repo())}")
 
 
 @cli.command()
