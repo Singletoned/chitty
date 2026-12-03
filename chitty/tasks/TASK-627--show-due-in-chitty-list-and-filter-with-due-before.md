@@ -1,6 +1,6 @@
 ---
 title: Show `due` in `chitty list` and filter with `--due-before`
-status: todo
+status: done
 labels:
   - epic:TASK-619
 created: 2026-11-23
@@ -24,9 +24,31 @@ Out of scope: `chitty next` preferring overdue tickets, `--blockers` output, set
 
 ## Acceptance Criteria
 
-- [ ] A new Hypothesis property test `tests/test_due_date.py::TestDueList::test_due_before_keeps_exactly_earlier_due` passes: each example empties `chitty/tasks` (examples share one repository), writes 0–20 `todo` tickets, each with no `due` or a date in 2000–2099, and picks a `DATE` in the same range; the set of IDs from `chitty list --all --due-before DATE --json` and the set from the MCP `list` tool with `due_before` both equal the IDs of the tickets whose `due` is before `DATE`. Call the MCP tool through the `call` helper in `tests/test_mcp.py` (move it to `tests/support.py` rather than copying it).
-- [ ] New tests `tests/test_due_date.py::TestDueList::test_plain_list_shows_due_and_overdue` and `tests/test_due_date.py::TestDueList::test_terminal_list_shows_due_and_overdue` pass: with today fixed (plain) or with dates far in the past and future (terminal), a ticket due today or later shows `due <date>`, one due earlier shows `overdue <date>`, and one without `due` shows neither, in the places the Description gives.
-- [ ] A new test `tests/test_due_date.py::TestDueList::test_due_before_refuses_malformed_date` passes: `chitty list --due-before 01-12-2026` exits with a usage error naming the value, and the MCP `list` tool raises a `ToolError` for the same value.
+- [x] A new Hypothesis property test `tests/test_due_date.py::TestDueList::test_due_before_keeps_exactly_earlier_due` passes: each example empties `chitty/tasks` (examples share one repository), writes 0–20 `todo` tickets, each with no `due` or a date in 2000–2099, and picks a `DATE` in the same range; the set of IDs from `chitty list --all --due-before DATE --json` and the set from the MCP `list` tool with `due_before` both equal the IDs of the tickets whose `due` is before `DATE`. Call the MCP tool through the `call` helper in `tests/test_mcp.py` (move it to `tests/support.py` rather than copying it).
+- [x] New tests `tests/test_due_date.py::TestDueList::test_plain_list_shows_due_and_overdue` and `tests/test_due_date.py::TestDueList::test_terminal_list_shows_due_and_overdue` pass: with today fixed (plain) or with dates far in the past and future (terminal), a ticket due today or later shows `due <date>`, one due earlier shows `overdue <date>`, and one without `due` shows neither, in the places the Description gives.
+- [x] A new test `tests/test_due_date.py::TestDueList::test_due_before_refuses_malformed_date` passes: `chitty list --due-before 01-12-2026` exits with a usage error naming the value, and the MCP `list` tool raises a `ToolError` for the same value.
+
+## Plan
+
+Add shared due-date filtering and boundary validation for CLI and MCP, render due dates in both list views, and cover filtering and display with focused and property tests. Run formatting, checks and tests before review.
+
+## Notes
+
+### 2026-12-03T01:30:16Z jolly-amber-quail
+
+All four requested TestDueList tests failed against the unfixed implementation and pass with the change. The full suite passed (1506 tests); make check passed.
+
+### 2026-12-03T01:37:56Z able-white-yellowhammer
+
+Reviewed: checks and full suite pass; verified new tests against the merge base.
+1: pass - TestDueList property passes for CLI and MCP; at merge base with test changes, pytest fails with No such option --due-before.
+2: pass - both display tests and width test pass; at merge base plain_list rejects the today argument and terminal output lacks overdue text.
+3: pass - malformed-date test passes for CLI and MCP; at merge base the CLI error does not name the supplied date.
+Evidence: make check; make test (1507 passed); .venv/bin/pytest tests/test_due_date.py::TestDueList -q (5 passed); same tests with test changes applied to merge base (5 failed).
+
+## Summary
+
+Lists now show due and overdue dates and filter strictly earlier dates through CLI and MCP, with ISO date validation and property tests.
 
 ## History
 
@@ -45,3 +67,9 @@ Out of scope: `chitty next` preferring overdue tickets, `--blockers` output, set
 - 2026-12-02T14:52:51Z plan-loop planning → to-approve
 - 2026-12-02T22:49:17Z human: changed owner
 - 2026-12-02T22:49:17Z human to-approve → todo
+- 2026-12-03T01:24:02Z jolly-amber-quail todo → doing
+- 2026-12-03T01:26:13Z jolly-amber-quail: wrote the plan
+- 2026-12-03T01:30:16Z jolly-amber-quail: changed notes, summary; ticked acceptance criteria
+- 2026-12-03T01:32:08Z jolly-amber-quail doing → review
+- 2026-12-03T01:37:56Z able-white-yellowhammer: changed notes
+- 2026-12-03T01:37:56Z able-white-yellowhammer review → done
