@@ -142,7 +142,6 @@ def test_unset_defaults_leave_agent_arguments_unchanged(models: RunModelDefaults
     assert models.run_ticket() == "default work TASK-1"
 
 
-@pytest.mark.usefixtures("models")
 def test_initial_template_places_models_before_tables():
     """The initial config lists the model settings before `[agent_commands]`, so uncommenting them
     does not put them in the wrong TOML table.

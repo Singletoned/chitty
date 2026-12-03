@@ -141,7 +141,7 @@ def test_conflict_does_not_prevent_other_reads_or_edit(cli: CliRepo):
 
 
 @pytest.mark.usefixtures("ticket_reads_setup")
-def test_conflicted_ticket_fails(cli: CliRepo):
+def test_ticket_changed_on_branch_and_main_shows_branch_copy(cli: CliRepo):
     """A ticket changed on both its local branch and `main` shows the branch copy."""
     branch(cli)
     file(cli, "1", "branch")

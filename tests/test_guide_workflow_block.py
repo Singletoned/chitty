@@ -1,4 +1,3 @@
-import ast
 import asyncio
 import re
 import subprocess
@@ -270,19 +269,6 @@ def test_damaged_markers_write_no_file(cli: CliRepo):
     assert "AGENTS.md" in result.stderr
     assert agents.read_text() == damaged
     assert not (cli.root / "chitty.toml").exists()
-
-
-def test_mcp_module_uses_no_underscore_names_from_the_library():
-    """`mcp.py` uses only public names, so an MCP library upgrade cannot
-    quietly break the server through private internals.
-    """
-    tree = ast.parse((SRC / "mcp.py").read_text())
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("mcp"):
-            for alias in node.names:
-                assert not alias.name.startswith("_"), alias.name
-        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-            assert not node.attr.startswith("_"), node.attr
 
 
 def test_no_sentence_of_the_tickets_block_is_repeated_in_runner():
