@@ -1,8 +1,9 @@
 ---
 title: Group `chitty list` by epic with `--by-epic`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10150
+owner: plan-loop
 created: 2026-11-30
 moved_from: TASK-YAWNKY
 ---
@@ -18,3 +19,5 @@ With `--by-epic`, list each parent (the ticket an `epic:<ID>` label names) follo
 - 2026-11-30T22:42:41Z sunny-bronze-yellowhammer → backlog
 - 2026-11-30T22:42:43Z sunny-bronze-yellowhammer: renumbered from TASK-YAWNKY
 - 2026-12-01T16:42:32Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T10:53:29Z plan-loop: changed owner
+- 2026-12-03T10:53:29Z plan-loop to-plan → planning
