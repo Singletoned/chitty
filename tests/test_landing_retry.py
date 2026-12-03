@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from chitty.errors import ChittyError
+from chitty.git import DirtyWorkingTree
 from chitty.run import _land
 from chitty.store import NextAction
 from tests.conftest import LandingRepo
@@ -214,7 +215,7 @@ def test_fast_forward_failure_without_main_move_is_not_retried(landing: LandingR
         [sys.executable, str(landing.tmp / "check.py"), str(landing.root), str(count), "untracked"]
     )
     action = NextAction("review", landing.main_repo.resolve(landing.ticket))
-    with pytest.raises(ChittyError) as raised:
+    with pytest.raises(DirtyWorkingTree) as raised:
         _land(landing.main_repo, landing.worktree, action, "true", command)
     assert "main moved" not in str(raised.value)
     assert len(count.read_text().splitlines()) == 1

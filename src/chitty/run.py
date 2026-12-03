@@ -475,6 +475,13 @@ def _remove_merged_branches(main_repo: Repo) -> None:
         print(f"removed merged branch {branch}", file=sys.stderr)
 
 
+def _report_dirty_main(task_id: TaskId, error: git.DirtyWorkingTree) -> None:
+    print(
+        f"not landed {task_id} yet: the main checkout is dirty; a later run retries it\n{error}",
+        file=sys.stderr,
+    )
+
+
 def _land_pending(main_repo: Repo) -> RunResult | None:
     """Retry completed local ticket branches before choosing new work."""
     tasks = {str(task.id).lower(): task.id for task in main_repo.all_tasks()}
@@ -502,13 +509,18 @@ def _land_pending(main_repo: Repo) -> RunResult | None:
         task_id = stored.id
         action = NextAction("review", task_id)
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
-        if _land(
-            main_repo,
-            worktree,
-            action,
-            setup,
-            landing_command(main_repo.config.check, main_repo.config.landing_check),
-        ):
+        try:
+            landed = _land(
+                main_repo,
+                worktree,
+                action,
+                setup,
+                landing_command(main_repo.config.check, main_repo.config.landing_check),
+            )
+        except git.DirtyWorkingTree as error:
+            _report_dirty_main(task_id, error)
+            return None
+        if landed:
             print(f"landed {task_id}")
             return RunResult(action, "done", "done")
     return None
@@ -882,13 +894,16 @@ def _run_ticket_with_log(
                 )
         if status_outcome(old_status, new_status) == "land":
             context["phase"] = "landing"
-            _land(
-                main_repo,
-                worktree,
-                action,
-                setup,
-                landing_command(main_repo.config.check, main_repo.config.landing_check),
-            )
+            try:
+                _land(
+                    main_repo,
+                    worktree,
+                    action,
+                    setup,
+                    landing_command(main_repo.config.check, main_repo.config.landing_check),
+                )
+            except git.DirtyWorkingTree as error:
+                _report_dirty_main(action.id, error)
     except RunInterrupted:
         raise
     except AgentStartFailed:

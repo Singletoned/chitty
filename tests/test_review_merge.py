@@ -185,6 +185,29 @@ def test_review_lands_directly_without_an_extra_review(review_repo: ReviewMergeR
     assert not review_repo.git("branch", "--list", "task-1").strip()
 
 
+def test_dirty_main_at_landing_keeps_ticket_done(review_repo: ReviewMergeRepo):
+    review_repo.branch_for_review()
+    hook = review_repo.tmp / "dirty_main.py"
+    hook.write_text(
+        f"from pathlib import Path\nPath({str(review_repo.root / 'stray')!r}).write_text('dirty')\n"
+    )
+    (review_repo.logs / "review_hook").write_text(str(hook))
+    head = review_repo.git("rev-parse", "main")
+
+    result = review_repo.run("run", "--mode", "review")
+
+    assert result.stdout == "TASK-1: review → done\n"
+    assert (
+        "not landed TASK-1 yet: the main checkout is dirty; a later run retries it" in result.stderr
+    )
+    assert "working tree is dirty" in result.stderr
+    assert review_repo.git("rev-parse", "main") == head
+    ticket = review_repo.git("show", "task-1:chitty/tasks/TASK-1--review-me.md")
+    assert "status: done" in ticket
+    assert "Runner error" not in ticket
+    assert review_repo.worktree.exists()
+
+
 def test_landing_waits_for_main_checkout_write(review_repo: ReviewMergeRepo):
     """Landing waits for another process holding the main-checkout lock, so it never trips over a
     write in progress.
