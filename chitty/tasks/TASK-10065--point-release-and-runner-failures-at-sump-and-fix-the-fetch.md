@@ -1,9 +1,10 @@
 ---
 title: Point release and runner failures at Sump, and fix the fetch-errors reference
-status: to-plan
+status: planning
 labels:
   - quick-win
   - epic:TASK-10153
+owner: plan-loop
 created: 2026-11-27
 ---
 
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-11-30T20:31:29Z sunny-bronze-yellowhammer: changed labels
 - 2026-11-30T20:42:00Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:17Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-03T09:04:53Z plan-loop: changed owner
+- 2026-12-03T09:04:53Z plan-loop to-plan → planning
