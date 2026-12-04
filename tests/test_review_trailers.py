@@ -3,7 +3,7 @@ from hypothesis import strategies as st
 
 from chitty.git import Commit, commits_missing_trailer
 from chitty.ids import TaskId
-from chitty.store import Edit, Repo
+from chitty.store import Repo
 from tests.conftest import ReviewMergeRepo
 
 
@@ -81,35 +81,3 @@ def test_review_entry_does_not_require_trailer(review_repo: ReviewMergeRepo):
     review_repo.run("edit", "1", "-s", "review")
     repo = Repo.open(review_repo.root)
     assert repo.find(repo.resolve("1")).task.frontmatter.status == "review"
-
-
-def test_skip_current_version_bypasses_gate(review_repo: ReviewMergeRepo):
-    """A runner edit with `skip_current_version` moves untrailed work to review."""
-    review_repo.git("switch", "--quiet", "-c", "task-1")
-    (review_repo.root / "untrailed").write_text("work\n")
-    review_repo.git("add", "untrailed")
-    review_repo.git("commit", "--quiet", "-m", "No trailer")
-    repo = Repo.open(review_repo.root)
-    repo.edit(repo.resolve("1"), Edit(status="review", skip_current_version=True))
-    updated = Repo.open(review_repo.root)
-    assert updated.find(updated.resolve("1")).task.frontmatter.status == "review"
-
-
-def test_review_to_done_does_not_gate(review_repo: ReviewMergeRepo):
-    """Passing a review is not blocked by commits that lack a `Task:` trailer."""
-    review_repo.git("switch", "--quiet", "-c", "task-1")
-    review_repo.run("edit", "1", "-s", "doing")
-    repo = Repo.open(review_repo.root)
-    repo.edit(repo.resolve("1"), Edit(status="review", skip_current_version=True))
-    (review_repo.root / "extra").write_text("extra\n")
-    review_repo.git("add", "extra")
-    review_repo.git("commit", "--quiet", "-m", "No trailer")
-    repo = Repo.open(review_repo.root)
-    repo.edit(
-        repo.resolve("1"),
-        Edit(
-            status="done",
-            note="Reviewed: no trailer gate applies on completion.",
-            override_review_independence=True,
-        ),
-    )

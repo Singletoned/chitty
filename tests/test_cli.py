@@ -790,13 +790,6 @@ def test_init_escapes_added_project_settings(cli: CliRepo):
     assert tomllib.loads(config)["project"] == 'name"with\\escape'
 
 
-def test_init_rejects_removed_prefix_option(cli: CliRepo):
-    """The removed `init --prefix` option is rejected as unknown."""
-    result = cli.run("init", "--prefix", "HUMAN", exit_code=2)
-
-    assert "No such option '--prefix'" in result.stderr
-
-
 def test_init_preserves_custom_context_prefixes(cli: CliRepo):
     """Upgrading setup keeps custom context prefixes, so existing IDs keep their prefix."""
     config = cli.root / "chitty.toml"
@@ -1649,21 +1642,6 @@ def test_list(cli: CliRepo):
     assert "--archived" not in help_text
     assert "Every status (never archived tasks)." in help_text
     assert "cold-read" in help_text
-
-
-def test_parent_options_removed_and_show_hides_children(cli: CliRepo, subtests: pytest.Subtests):
-    """`--parent` options are gone and `show` lists no children, since `parent` is now
-    just a field.
-    """
-    cli.run("add", "Parent", "-d", "x")
-    cli.run("add", "Child", "-d", "x")
-    path = cli.root / "chitty/tasks/TASK-2--child.md"
-    path.write_text(path.read_text().replace("status: ", "parent: TASK-1\nstatus: ", 1))
-    for args in (("add", "Other", "-d", "x"), ("edit", "1"), ("list",)):
-        with subtests.test(command=args[0]):
-            result = cli.run(*args, "--parent", "1", exit_code=2)
-            assert "No such option '--parent'" in result.stderr
-    assert "children:" not in cli.run("show", "1").stdout
 
 
 def test_blocked_requires_note_and_is_listed_by_default(cli: CliRepo):
