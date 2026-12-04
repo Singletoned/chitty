@@ -1,6 +1,6 @@
 ---
 title: "Detached worktrees: add to `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
 depends_on:
@@ -50,3 +50,5 @@ Out of scope: moving callers over (`TASK-10292`, `TASK-10293`, `TASK-10294`); `c
 - 2026-12-03T23:27:05Z plan-loop cold-read → planning
 - 2026-12-03T23:27:13Z plan-loop: changed owner
 - 2026-12-03T23:27:13Z plan-loop planning → to-approve
+- 2026-12-04T11:57:44Z human: changed owner
+- 2026-12-04T11:57:44Z human to-approve → todo
