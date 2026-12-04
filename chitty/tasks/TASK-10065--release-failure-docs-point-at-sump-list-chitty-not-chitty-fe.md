@@ -1,6 +1,6 @@
 ---
 title: "Release-failure docs: point at `sump list chitty`, not `chitty fetch-errors`"
-status: todo
+status: done
 labels:
   - quick-win
   - epic:TASK-10153
@@ -19,6 +19,23 @@ Change:
 
 `scripts/watch_release.py` does not mention `fetch-errors`; leave it alone. Out of scope: building `chitty fetch-errors`, and setting `error_source` (HUMAN-17).
 
+## Plan
+
+Update scripts/report_release_failure.py docstring to point to sump list chitty instead of chitty fetch-errors, and add the requested sentence to the Releases bullet in AGENTS.md. Format, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-04T09:57:59Z jolly-ginger-quail
+
+Reviewed: docstring and AGENTS.md updated as asked.
+1: pass - `scripts/report_release_failure.py` docstring now points at `sump list chitty` and no longer mentions `chitty fetch-errors`.
+2: pass - AGENTS.md release bullet adds the sentence; `error_reporter` in `chitty.toml` line 19 does capture to `sump ... chitty`, so the claim is true. `sump list --help` confirms the command.
+3: pass - `scripts/watch_release.py` untouched.
+
+## Summary
+
+Updated scripts/report_release_failure.py docstring to point to sump list chitty instead of chitty fetch-errors, and extended the Releases bullet in AGENTS.md to mention sump list chitty for release and runner failures.
+
 ## History
 
 - 2026-11-27T08:49:01Z mellow-amber-wren → backlog
@@ -33,3 +50,9 @@ Change:
 - 2026-12-03T09:05:24Z plan-loop planning → to-approve
 - 2026-12-03T09:48:35Z human: changed owner
 - 2026-12-03T09:48:35Z human to-approve → todo
+- 2026-12-03T22:58:33Z youthful-jade-puffin: wrote the plan
+- 2026-12-03T22:58:33Z youthful-jade-puffin todo → doing
+- 2026-12-03T23:05:58Z youthful-jade-puffin: changed summary
+- 2026-12-03T23:05:58Z youthful-jade-puffin doing → review
+- 2026-12-04T09:57:59Z jolly-ginger-quail: changed notes
+- 2026-12-04T09:57:59Z jolly-ginger-quail review → done
