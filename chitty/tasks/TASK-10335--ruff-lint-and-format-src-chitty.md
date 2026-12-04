@@ -1,6 +1,6 @@
 ---
 title: "Ruff: lint and format `src/chitty/`"
-status: todo
+status: done
 created: 2026-12-04
 ---
 
@@ -21,6 +21,22 @@ Out of scope: wrapping long lines; changing the selected rules or line length.
 - [ ] `.venv/bin/ruff check --no-fix --show-files .` lists `src/chitty/cli.py` and lists no file under the top-level `chitty/` directory.
 - [ ] No new test: `make check` passes and `make test` passes.
 
+## Plan
+
+Anchor the ticket directory exclusion, temporarily ignore package line lengths, run the project formatter, fix remaining lint findings, and verify file selection, checks, and tests.
+
+## Notes
+
+### 2026-12-04T21:37:40Z brisk-teal-lapwing
+
+Reviewed: Ruff selection and project checks verified.
+1: pass - `.venv/bin/ruff check --no-fix --show-files .` lists `src/chitty/cli.py` and no files under top-level `chitty/`.
+2: pass - `make check` passed; `make test` passed (1609 tests, 759 subtests); no tests added.
+
+## Summary
+
+Anchored the Ruff exclusion, formatted and linted the package, and deferred long-line cleanup to the follow-up. File selection, make check and make test pass (1609 tests and 759 subtests).
+
 ## History
 
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel → backlog
@@ -35,3 +51,9 @@ Out of scope: wrapping long lines; changing the selected rules or line length.
 - 2026-12-04T21:11:48Z sunny-fawn-kestrel: changed description, acceptance criteria
 - 2026-12-04T21:11:48Z sunny-fawn-kestrel cold-read → planning
 - 2026-12-04T21:11:53Z sunny-fawn-kestrel planning → todo
+- 2026-12-04T21:26:10Z plucky-umber-eel todo → doing
+- 2026-12-04T21:28:07Z plucky-umber-eel: wrote the plan
+- 2026-12-04T21:32:26Z plucky-umber-eel: changed owner, summary
+- 2026-12-04T21:32:26Z plucky-umber-eel doing → review
+- 2026-12-04T21:37:40Z brisk-teal-lapwing: changed notes
+- 2026-12-04T21:37:40Z brisk-teal-lapwing review → done
