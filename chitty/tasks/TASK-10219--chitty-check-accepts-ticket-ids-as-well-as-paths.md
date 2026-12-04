@@ -1,6 +1,6 @@
 ---
 title: "`chitty check` accepts ticket IDs as well as paths"
-status: todo
+status: done
 created: 2026-12-02
 ---
 
@@ -29,9 +29,30 @@ Out of scope: `chitty fix`, shell completion, and checking copies on other branc
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_check_paths.py::test_id_matches_path` (Hypothesis): for tickets with numeric or alphanumeric suffixes, active or archived, in configured and unconfigured directories, and the ID in any letter case, `check_paths` given the ID returns that ticket's file and nothing else. A bare number does the same for the default prefix. Arguments may be any mix of IDs and paths; the result keeps their order.
-- [ ] `tests/test_cli.py::test_check_accepts_ids` (example test: fixed CLI cases) covers: an ID of a ticket with broken front matter reports that problem and exits 1; another, clean ticket's ID exits 0 with no output, despite the broken ticket and a stray file; a shared ID reports both files; an unknown ID exits 1 with `no file for TASK-99 in this checkout`.
-- [ ] `tests/test_mcp.py::test_check_accepts_ids` (example test: thin front end): for a ticket whose only problem is a warning, MCP `check` with `paths=["1"]` returns exactly one problem, with that ticket's path and severity `warning`, and equals `chitty check --json 1`.
+- [x] `tests/test_property_check_paths.py::test_id_matches_path` (Hypothesis): for tickets with numeric or alphanumeric suffixes, active or archived, in configured and unconfigured directories, and the ID in any letter case, `check_paths` given the ID returns that ticket's file and nothing else. A bare number does the same for the default prefix. Arguments may be any mix of IDs and paths; the result keeps their order.
+- [x] `tests/test_cli.py::test_check_accepts_ids` (example test: fixed CLI cases) covers: an ID of a ticket with broken front matter reports that problem and exits 1; another, clean ticket's ID exits 0 with no output, despite the broken ticket and a stray file; a shared ID reports both files; an unknown ID exits 1 with `no file for TASK-99 in this checkout`.
+- [x] `tests/test_mcp.py::test_check_accepts_ids` (example test: thin front end): for a ticket whose only problem is a warning, MCP `check` with `paths=["1"]` returns exactly one problem, with that ticket's path and severity `warning`, and equals `chitty check --json 1`.
+
+## Plan
+
+Resolve ID arguments centrally by scanning discovered contexts, preserving path and argument order; wire both front ends and update help. Add property and front-end tests, first demonstrating the bug, then run formatting and checks.
+
+## Notes
+
+### 2026-12-04T00:04:43Z quick-teal-zander
+
+Before the fix, both new CLI and MCP tests failed: IDs were reported as paths outside any context.
+
+### 2026-12-04T00:12:22Z calm-zinc-otter
+
+Reviewed: Complete diff inspected; make check and all three targeted tests pass.
+1: pass - test_id_matches_path passes; on the merge base with branch tests and PYTHONPATH pointing at its src, pytest fails collection because check_paths does not exist.
+2: pass - test_check_accepts_ids passes; on the merge base pytest fails because task-1 is treated as a path outside any context.
+3: pass - MCP test_check_accepts_ids passes; on the merge base pytest fails because 1 is treated as a path outside any context.
+
+## Summary
+
+CLI and MCP check expand IDs to matching checkout files, including shared and archived IDs; paths remain supported. Property and front-end tests pass, as do make check and make test.
 
 ## History
 
@@ -47,3 +68,10 @@ Out of scope: `chitty fix`, shell completion, and checking copies on other branc
 - 2026-12-03T20:17:43Z plan-loop planning → to-approve
 - 2026-12-03T22:46:02Z human: changed owner
 - 2026-12-03T22:46:02Z human to-approve → todo
+- 2026-12-04T00:02:27Z quick-teal-zander todo → doing
+- 2026-12-04T00:04:08Z quick-teal-zander: wrote the plan
+- 2026-12-04T00:04:43Z quick-teal-zander: changed notes
+- 2026-12-04T00:07:14Z quick-teal-zander: changed summary
+- 2026-12-04T00:08:40Z quick-teal-zander doing → review
+- 2026-12-04T00:12:22Z calm-zinc-otter: changed notes; ticked acceptance criteria
+- 2026-12-04T00:12:22Z calm-zinc-otter review → done
