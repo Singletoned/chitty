@@ -1,6 +1,6 @@
 ---
 title: Fix broken code spans in existing tickets
-status: todo
+status: blocked
 depends_on:
   - TASK-10347
 created: 2026-12-04
@@ -19,9 +19,27 @@ This is mechanical: script the listing, then work through the tickets in batches
 
 - [ ] `chitty check` run in the main checkout after landing reports no "has broken backticks" warning. No new test.
 
+## Plan
+
+List broken-backtick warnings, repair the affected ticket fields using Chitty in batches while preserving their meaning, and rerun checks before handoff.
+
+## Notes
+
+### 2026-12-04T22:47:28Z able-ebony-dormouse
+
+Blocked by the active planning claim on TASK-331; wait for that work to finish before repairing its ticket.
+
+## Summary
+
+This ticket repairs existing tickets so `chitty check` no longer warns about broken backticks. The check currently warns on TASK-331, but that ticket is being planned in its own `task-331` worktree; Chitty refuses an edit because golden-amber-jay holds its planning claim. Editing that worktree or taking over the claim is outside this session's authority. Prefer waiting for that planning work to finish and land, then re-run the warning list and repair all affected tickets together; alternatively its planner could fix the backticks before landing. No ticket content was repaired in this session.
+
 ## History
 
 - 2026-12-04T22:20:39Z sunny-fawn-kestrel → planning
 - 2026-12-04T22:21:07Z sunny-fawn-kestrel planning → cold-read
 - 2026-12-04T22:21:56Z sunny-fawn-kestrel cold-read → todo
 - 2026-12-04T22:22:59Z sunny-fawn-kestrel: renumbered from TASK-BVW9B8
+- 2026-12-04T22:44:23Z able-ebony-dormouse todo → doing
+- 2026-12-04T22:46:25Z able-ebony-dormouse: wrote the plan
+- 2026-12-04T22:47:28Z able-ebony-dormouse: changed notes, summary
+- 2026-12-04T22:47:28Z able-ebony-dormouse doing → blocked
