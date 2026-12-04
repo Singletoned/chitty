@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -7,6 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from chitty_dev import mutate
+from tests.support import CONFIG, isolated_environ
 
 
 @given(
@@ -66,23 +68,31 @@ def git(root: Path, *args: str) -> str:
     ).stdout
 
 
-def run_script(root: Path) -> subprocess.CompletedProcess[str]:
+def run_script(root: Path, tmp_path: Path, shadow_root: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-m", "chitty_dev.mutate"],
         cwd=root,
         capture_output=True,
         text=True,
         check=False,
+        env=isolated_environ(os.environ, tmp_path, shadow_root),
     )
 
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
-    root = tmp_path.resolve()
+    root = tmp_path.resolve() / "repo"
+    root.mkdir()
     git(root, "init", "--quiet", "-b", "main")
     git(root, "config", "user.email", "test@example.com")
     git(root, "config", "user.name", "Test")
-    write(root, "Makefile", "install:\n\t@echo $(CURDIR) >> ../../install.log\n")
+    write(
+        root,
+        "Makefile",
+        "install:\n\t@echo $(CURDIR) >> ../../install.log\n"
+        "\t@printf '%s\\n' \"$$(git branch --show-current)\" >> ../../install.log\n",
+    )
+    write(root, "chitty.toml", 'setup = "make install"\n' + CONFIG)
     write(
         root,
         "pyproject.toml",
@@ -101,11 +111,11 @@ def root(tmp_path: Path) -> Path:
     return root
 
 
-def test_survivors(root: Path):
+def test_survivors(root: Path, tmp_path: Path, shadow_root: Path):
     """`chitty_dev.mutate` runs mutmut in a throwaway worktree, writes one report and removes the
     worktree, so `make mutate` leaves the checkout clean.
     """
-    result = run_script(root)
+    result = run_script(root, tmp_path, shadow_root)
     assert result.returncode == 0, result.stderr
     reports = list((root / "tmp/mutate").glob("*.md"))
     assert len(reports) == 1
@@ -115,12 +125,26 @@ def test_survivors(root: Path):
     assert "### line 2: survived:" in report
     assert "-    return a + b" in report
     installs = (root / "install.log").read_text().splitlines()
-    assert len(installs) == 1
-    assert installs[0].startswith(str(root / ".worktrees/mutate-"))
+    assert len(installs) == 2
+    assert installs[0].startswith(str(root / ".worktrees/detached-mutate-"))
+    assert installs[1] == ""
     assert git(root, "worktree", "list", "--porcelain").count("worktree ") == 1
 
 
-def test_unmutated_failure(root: Path):
+def test_failed_setup_keeps_the_worktree(root: Path, tmp_path: Path, shadow_root: Path):
+    write(root, "Makefile", "install:\n\t@echo setup failed deliberately\n\t@exit 1\n")
+    git(root, "add", "Makefile")
+    git(root, "commit", "--quiet", "-m", "fail setup")
+    result = run_script(root, tmp_path, shadow_root)
+    assert result.returncode != 0
+    worktrees = list((root / ".worktrees").iterdir())
+    assert len(worktrees) == 1
+    assert str(worktrees[0]) in result.stderr
+    assert "setup failed deliberately" in (worktrees[0] / ".chitty/check.log").read_text()
+    assert not list((root / "tmp/mutate").glob("*"))
+
+
+def test_unmutated_failure(root: Path, tmp_path: Path, shadow_root: Path):
     """When the tests fail before mutation, the script fails loudly, writes no report and still
     removes its worktree.
     """
@@ -131,7 +155,7 @@ def test_unmutated_failure(root: Path):
     )
     git(root, "add", "tests/test_mod.py")
     git(root, "commit", "--quiet", "-m", "fail")
-    result = run_script(root)
+    result = run_script(root, tmp_path, shadow_root)
     assert result.returncode != 0
     assert "CalledProcessError" in result.stderr
     assert "mutmut', 'run'" in result.stderr
