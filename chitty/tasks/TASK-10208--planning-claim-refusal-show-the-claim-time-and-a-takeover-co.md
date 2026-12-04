@@ -1,9 +1,8 @@
 ---
 title: "Planning claim refusal: show the claim time and a takeover command"
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -46,3 +45,5 @@ Regression tests: `tests/test_check_edit.py::test_planning_claim`, `tests/test_c
 - 2026-12-03T19:54:12Z plan-loop: changed acceptance criteria
 - 2026-12-03T19:54:12Z plan-loop cold-read → planning
 - 2026-12-03T19:54:15Z plan-loop planning → to-approve
+- 2026-12-04T19:54:41Z human: changed owner
+- 2026-12-04T19:54:41Z human to-approve → todo
