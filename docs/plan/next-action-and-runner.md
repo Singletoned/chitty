@@ -108,7 +108,8 @@
 - `command_timeout` (default 3600 seconds, `0` no limit) applies separately to
   each setup, pre-agent check and landing validation command. Setup and landing
   timeouts use their existing error paths; check timeouts use the usual check
-  failure routing, including continuing an unfinished work session.
+  failure routing, including continuing an unfinished work session. A timeout on
+  a `todo` ticket with no work stops the run, as a non-zero exit does.
 - If an agent session fails before any commit, restore the selected ticket status,
   leave uncommitted files untouched, and stop the loop with an error.
 - The agent stays in the runner's process group and session, so the terminal
