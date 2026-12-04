@@ -1,6 +1,6 @@
 ---
 title: "Review guide and README: use `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
   - untestable
@@ -34,3 +34,5 @@ Out of scope: the setup guide (`TASK-10299`), the general, work and plan guides 
 - 2026-12-03T23:33:24Z plan-loop to-plan → planning
 - 2026-12-03T23:34:27Z plan-loop: changed title, labels, owner, description
 - 2026-12-03T23:34:27Z plan-loop planning → to-approve
+- 2026-12-04T09:08:24Z human: changed owner
+- 2026-12-04T09:08:24Z human to-approve → todo
