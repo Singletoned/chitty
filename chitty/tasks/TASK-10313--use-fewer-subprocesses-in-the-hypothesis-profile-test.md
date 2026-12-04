@@ -1,7 +1,6 @@
 ---
 title: Use fewer subprocesses in the Hypothesis profile test
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 ---
 
@@ -32,3 +31,5 @@ No property test: the inputs are a fixed set of 6 cases, all listed and tested, 
 - 2026-12-04T09:34:11Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T09:34:11Z plan-loop cold-read → planning
 - 2026-12-04T09:34:14Z plan-loop planning → to-approve
+- 2026-12-04T19:57:06Z human: changed owner
+- 2026-12-04T19:57:06Z human to-approve → todo
