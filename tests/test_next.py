@@ -1167,8 +1167,12 @@ def test_run_inherits_stdin(next_repo: NextRepo):
     next_repo.git("commit", "--quiet", "-m", "setup")
     fake = next_repo.root / "bin" / "pi"
     fake.parent.mkdir()
+    marker = next_repo.tmp / "stdin"
     fake.write_text(
-        "#!" + sys.executable + "\nimport sys\nassert sys.stdin.read() == 'inherited input\\n'\n"
+        "#!" + sys.executable + "\nimport pathlib, sys\n"
+        f"marker = pathlib.Path({str(marker)!r})\n"
+        "if not marker.exists():\n"
+        "    marker.write_text(sys.stdin.read())\n"
     )
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
     command = [str(Path(sys.executable).parent / "chitty"), "run"]
@@ -1184,6 +1188,7 @@ def test_run_inherits_stdin(next_repo: NextRepo):
     )
     assert result.returncode == 1
     assert "TASK-1 left at todo" in result.stderr
+    assert marker.read_text() == "inherited input\n"
 
 
 def test_run_refreshes_setup_before_starting_pi(next_repo: NextRepo):
@@ -1902,24 +1907,21 @@ def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(nex
     next_repo.git("branch", "task-1")
     fake = next_repo.root / "bin" / "pi"
     fake.parent.mkdir()
+    marker = next_repo.tmp / "cwd"
     fake.write_text(
-        "#!" + sys.executable + "\nimport os\nassert os.getcwd() == os.environ['EXPECTED_ROOT']\n"
+        "#!" + sys.executable + "\nimport os, pathlib\n"
+        f"pathlib.Path({str(marker)!r}).write_text(os.getcwd())\n"
     )
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
     previous = os.environ.get("PATH", "")
-    previous_root = os.environ.get("EXPECTED_ROOT")
     os.environ["PATH"] = f"{fake.parent}:{previous}"
-    os.environ["EXPECTED_ROOT"] = str(next_repo.root / ".worktrees" / "task-1")
     try:
         unchanged = next_repo.run("run", exit_code=1)
     finally:
         os.environ["PATH"] = previous
-        if previous_root is None:
-            os.environ.pop("EXPECTED_ROOT", None)
-        else:
-            os.environ["EXPECTED_ROOT"] = previous_root
     assert "TASK-1 left at todo" in unchanged.stderr
     worktree = next_repo.root / ".worktrees" / "task-1"
+    assert marker.read_text() == str(worktree)
     assert next_repo.git("-C", str(worktree), "branch", "--show-current").strip() == "task-1"
     branch_ticket = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
     assert "status: todo" in next_repo.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
