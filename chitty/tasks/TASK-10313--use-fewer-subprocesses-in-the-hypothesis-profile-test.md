@@ -1,6 +1,7 @@
 ---
 title: Use fewer subprocesses in the Hypothesis profile test
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -13,3 +14,5 @@ It protects something real: `make test` must repeat exactly, and must not pick u
 ## History
 
 - 2026-12-03T23:00:25Z zesty-jade-newt → to-plan
+- 2026-12-04T09:31:52Z plan-loop: changed owner
+- 2026-12-04T09:31:52Z plan-loop to-plan → planning
