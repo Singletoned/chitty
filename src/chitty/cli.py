@@ -125,7 +125,7 @@ def _tickets_workflow() -> bool:
 
 
 # Commands agents guess that do not exist, mapped to the one they wanted.
-COMMAND_HINTS = {"update": "edit"}
+COMMAND_HINTS = {"update": "edit", "status": "edit ID --status STATUS"}
 
 
 class _Group(click.Group):

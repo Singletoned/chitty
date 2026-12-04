@@ -23,6 +23,11 @@ def test_update_points_to_edit(hints: CliHintsRepo):
     assert "use `chitty edit`" in result.output
 
 
+def test_status_points_to_edit_status(hints: CliHintsRepo):
+    result = hints.run("status", "TASK-1", "to-plan", exit_code=2)
+    assert "chitty edit ID --status STATUS" in result.output
+
+
 def test_edit_accepts_short_title_option(hints: CliHintsRepo):
     """`chitty edit -t` sets the title, so the short option works like `--title`."""
     hints.run("edit", "TASK-1", "-t", "Renamed")
