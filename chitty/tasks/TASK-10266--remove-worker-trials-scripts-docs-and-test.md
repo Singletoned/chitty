@@ -1,6 +1,6 @@
 ---
 title: "Remove worker trials: scripts, docs and test"
-status: todo
+status: done
 created: 2026-12-03
 moved_from: TASK-W4GYGA
 ---
@@ -27,8 +27,24 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] `git ls-files scripts/worker_trial tests/test_worker_trial_hidden_tests.py docs/plan/worker-trials.md` prints nothing.
-- [ ] `git grep -niE 'worker[ _-]trial' -- . ':!chitty/'` prints nothing.
+- [x] `git ls-files scripts/worker_trial tests/test_worker_trial_hidden_tests.py docs/plan/worker-trials.md` prints nothing.
+- [x] `git grep -niE 'worker[ _-]trial' -- . ':!chitty/'` prints nothing.
+
+## Plan
+
+Remove the specified trial scripts, test and documentation references; verify both Git-based criteria and run the project checks.
+
+## Notes
+
+### 2026-12-04T00:49:09Z honest-ebony-adder
+
+Reviewed: Removal is complete; make check and make test pass (1558 tests, 765 subtests).
+1: pass - `git ls-files scripts/worker_trial tests/test_worker_trial_hidden_tests.py docs/plan/worker-trials.md` prints nothing.
+2: pass - `git grep -niE 'worker[ _-]trial' -- . ':!chitty/'` prints nothing and exits 1.
+
+## Summary
+
+Removed the retired worker trial scripts, test and documentation. Both Git-based removal checks pass; make check and make test pass (1558 tests).
 
 ## History
 
@@ -41,3 +57,9 @@ Out of scope:
 - 2026-12-03T20:28:17Z plan-loop cold-read → to-approve
 - 2026-12-03T22:50:20Z human: changed owner
 - 2026-12-03T22:50:20Z human to-approve → todo
+- 2026-12-04T00:39:35Z mellow-khaki-urchin todo → doing
+- 2026-12-04T00:41:13Z mellow-khaki-urchin: wrote the plan
+- 2026-12-04T00:42:56Z mellow-khaki-urchin: changed summary; ticked acceptance criteria
+- 2026-12-04T00:44:29Z mellow-khaki-urchin doing → review
+- 2026-12-04T00:49:09Z honest-ebony-adder: changed notes
+- 2026-12-04T00:49:09Z honest-ebony-adder review → done
