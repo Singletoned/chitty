@@ -1,6 +1,7 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -22,3 +23,5 @@ Suggestion origin: tiro
 - 2026-12-02T15:48:32Z kind-ebony-gannet: changed notes
 - 2026-12-04T11:56:05Z kind-ebony-gannet: changed title, description
 - 2026-12-04T11:56:05Z kind-ebony-gannet backlog → to-plan
+- 2026-12-04T12:13:56Z plan-loop: changed owner
+- 2026-12-04T12:13:56Z plan-loop to-plan → planning
