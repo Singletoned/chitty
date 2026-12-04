@@ -1601,6 +1601,15 @@ def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
     assert cli.run("next").stdout == "work TASK-4\n"
 
 
+def test_review_clears_owner_for_runner(cli: CliRepo):
+    cli.run("add", "Owned work", "-d", "x", "--owner", "agent-a")
+    cli.run("edit", "1", "-s", "doing")
+    assert cli.json("show", "1")["owner"] == "agent-a"
+    cli.run("edit", "1", "-s", "review")
+    assert not cli.json("show", "1").get("owner")
+    assert cli.run("next", "--mode", "review").stdout == "review TASK-1\n"
+
+
 def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo):
     """Ties sort by context order then ID number, not as text, so `TASK-10` follows `TASK-9`."""
     for number in range(1, 11):
