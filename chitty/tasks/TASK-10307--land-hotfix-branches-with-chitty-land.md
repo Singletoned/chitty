@@ -1,9 +1,8 @@
 ---
 title: Land `hotfix/` branches with `chitty land`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-R3RR4J
 ---
@@ -48,3 +47,5 @@ No property test: the inputs are Git repository states with a small fixed set of
 - 2026-12-04T09:28:27Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T09:28:27Z plan-loop cold-read → planning
 - 2026-12-04T09:28:34Z plan-loop planning → to-approve
+- 2026-12-04T19:55:37Z human: changed owner
+- 2026-12-04T19:55:37Z human to-approve → todo
