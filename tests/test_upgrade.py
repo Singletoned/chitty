@@ -9,6 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from chitty import upgrade
 from chitty.cli import main
@@ -87,6 +89,23 @@ def test_main_alerts_after_release_and_preserves_exit(data: Data):
         upgrade.check_for_upgrade()
     assert not data.pending.exists()
     assert _PyPIHandler.requests == 2
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(elapsed=st.integers(min_value=0, max_value=120))
+def test_retry_waits_after_last_check(data: Data, monkeypatch: pytest.MonkeyPatch, elapsed: int):
+    """A pending release is checked only once its retry interval has elapsed."""
+    last_check = 1_700_000_000
+    data.pending.write_text("0.1.31\n")
+    os.utime(data.pending, (last_check, last_check))
+    _PyPIHandler.requests = 0
+    monkeypatch.setattr(_PyPIHandler, "version", "0.1.30")
+    monkeypatch.setattr(upgrade, "UPGRADE_RETRY_SECONDS", 60)
+    monkeypatch.setattr(upgrade, "_now", lambda: last_check + elapsed)
+
+    upgrade.check_for_upgrade()
+
+    assert _PyPIHandler.requests == (1 if elapsed >= 60 else 0)
 
 
 def test_failed_request_keeps_pending_release(data: Data):
