@@ -1,8 +1,9 @@
 ---
 title: Warn before an edit when a runner is working the ticket
-status: to-plan
+status: planning
 labels:
   - bug
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -27,3 +28,5 @@ Suggestion origin: circuitry
 - 2026-12-02T15:51:08Z kind-ebony-gannet: changed labels
 - 2026-12-04T11:55:57Z kind-ebony-gannet: changed title, description
 - 2026-12-04T11:55:57Z kind-ebony-gannet backlog → to-plan
+- 2026-12-04T12:08:06Z plan-loop: changed owner
+- 2026-12-04T12:08:06Z plan-loop to-plan → planning
