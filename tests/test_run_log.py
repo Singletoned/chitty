@@ -17,21 +17,24 @@ from tests.conftest import CliRepo
 
 
 @given(
-    st.integers(1, 255),
+    st.text(alphabet="abc012 ", min_size=1),
     st.text(alphabet="abc012/", min_size=1),
     st.text(alphabet="abc012", min_size=1).map(lambda name: Path("/") / name),
     st.lists(st.text(alphabet="abc012 ", max_size=30), max_size=60).map("\n".join),
 )
-def test_tail_and_paths(returncode, check_log, logs, output):
-    """The failing-check message names the status, check log and logs folder and ends with the last
+def test_tail_and_paths(reason, check_log, logs, output):
+    """The failing-check message names the reason, check log and logs folder and ends with the last
     30 lines of output, so the cause is visible without opening a file.
     """
     from chitty.run import main_check_failure_message
 
-    message = main_check_failure_message(returncode, check_log, logs, output)
+    message = main_check_failure_message(reason, check_log, logs, output)
     first, separator, tail = message.partition("\n\n")
     assert "main fails the check" in first
-    assert f"status {returncode}" in first
+    assert first == (
+        f"main fails the check ({reason}; output in `{check_log}`, "
+        f"saved in `{logs}`); fix `main`, then restart `chitty run`"
+    )
     assert f"`{check_log}`" in first
     assert f"`{logs}`" in first
     if output.splitlines():

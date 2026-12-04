@@ -9,6 +9,8 @@ from unittest.mock import patch
 import pytest
 
 from chitty.commands import CommandTimedOut, run_logged
+from chitty.run import next_action
+from chitty.store import Repo
 from tests.conftest import CliRepo
 from tests.test_next import NextRepo
 
@@ -72,11 +74,28 @@ def test_todo_setup_timeout(timeout_repo: NextRepo):
     assert_todo_timeout(timeout_repo, "setup")
 
 
-def test_todo_check_timeout(timeout_repo: NextRepo):
-    """A check that times out before a `todo` ticket starts marks it as a runner error, so no agent
-    starts on an unchecked branch.
-    """
-    assert_todo_timeout(timeout_repo, "check")
+def test_todo_check_timeout_stops_run(timeout_repo: NextRepo):
+    slow_project(timeout_repo, "check")
+    timeout_repo.commit_ticket("Todo", "todo")
+    marker = timeout_repo.tmp / "agent-started"
+    timeout_repo.install_fake_pi(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n"
+    )
+    result = timeout_repo.run("run", "--mode", "work", exit_code=1)
+    assert "main fails the check" in result.stderr
+    assert "check timed out after 1 seconds" in result.stderr
+    assert not marker.exists()
+    ticket = timeout_repo.git("show", "task-1:chitty/tasks/TASK-1--todo.md")
+    assert "status: todo" in ticket
+    assert "Not started: `main` fails the check: check timed out after 1 seconds" in ticket
+    assert "Runner error (check)" not in ticket
+    worktree = timeout_repo.root / ".worktrees/task-1"
+    logs = list((timeout_repo.root / ".git/chitty/run").glob("TASK-1-*.log"))
+    assert len(logs) == 1
+    check_log = (worktree / ".chitty/check.log").read_bytes()
+    assert logs[0].read_bytes() == check_log
+    assert check_log.endswith(b"# timed out after 1 seconds\n")
+    assert str(next_action(Repo.open(timeout_repo.root)).id) == "TASK-1"
 
 
 def assert_todo_timeout(timeout_repo: NextRepo, phase):

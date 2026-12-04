@@ -1884,9 +1884,9 @@ def display_path(path: Path, main_root: Path) -> str:
     return str(path.relative_to(main_root)) if path.is_relative_to(main_root) else str(path)
 
 
-def main_check_failure_message(returncode: int, check_log: str, run_log: Path, output: str) -> str:
+def main_check_failure_message(reason: str, check_log: str, run_log: Path, output: str) -> str:
     message = (
-        f"main fails the check (check exited with status {returncode}; output in `{check_log}`, "
+        f"main fails the check ({reason}; output in `{check_log}`, "
         f"saved in `{run_log}`); fix `main`, then restart `chitty run`"
     )
     lines = output.splitlines()
@@ -1907,12 +1907,12 @@ def _run_check(
     """Validate the prepared worktree before spending an agent or review session."""
     print(f"{action.id}: running check in {display_path(branch_repo.root, main_root)}...", file=sys.stderr)
     uncommitted = git.uncommitted_paths(branch_repo.root)
+    timed_out = False
     try:
         returncode = run_logged("check", command, branch_repo.root, timeout)
-    except CommandTimedOut as error:
-        return _handle_check_failure(
-            branch_repo, action, str(error), run_log_path, context, uncommitted, exited=True, selected_status=selected_status
-        )
+    except CommandTimedOut:
+        timed_out = True
+        reason = f"check timed out after {timeout} seconds"
     except FileNotFoundError:
         output = f"check command not found: {command}"
         return _handle_check_failure(
@@ -1920,14 +1920,17 @@ def _run_check(
         )
     except KeyboardInterrupt:
         raise RunInterrupted("check") from None
-    if returncode == 0:
-        return None
-    detail = f"check exited with status {returncode}; output in `.chitty/check.log`"
-    if uncommitted:
+    else:
+        if returncode == 0:
+            return None
+        reason = f"check exited with status {returncode}"
+    detail = f"{reason}; output in `.chitty/check.log`"
+    if uncommitted and not timed_out:
         listed = ", ".join(f"`{path}`" for path in uncommitted)
         detail += f"; the worktree had uncommitted changes before the check: {listed}"
-    elif (
-        action.mode == "work"
+    if (
+        not uncommitted
+        and action.mode == "work"
         and selected_status == "todo"
         and not _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
     ):
@@ -1940,7 +1943,7 @@ def _run_check(
             Edit(
                 status="todo",
                 note=(
-                    f"Not started: `main` fails the check: check exited with status {returncode}; "
+                    f"Not started: `main` fails the check: {reason}; "
                     f"output in `{check_log}` (saved in `{run_log_path}`)"
                 ),
                 skip_verdicts=True,
@@ -1949,7 +1952,7 @@ def _run_check(
         )
         raise MainCheckFailed(
             main_check_failure_message(
-                returncode, check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")
+                reason, check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")
             )
         )
     return _handle_check_failure(
