@@ -1,6 +1,6 @@
 ---
 title: Clear the owner on entering `review`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
   - needs-minor
@@ -32,3 +32,5 @@ Out of scope: changing selection; owners on other status changes.
 - 2026-12-04T12:02:13Z plan-loop: changed acceptance criteria
 - 2026-12-04T12:02:23Z plan-loop cold-read → to-approve
 - 2026-12-04T12:02:38Z plan-loop: renumbered from TASK-D9WNXR
+- 2026-12-04T19:58:09Z human: changed owner
+- 2026-12-04T19:58:09Z human to-approve → todo
