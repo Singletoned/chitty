@@ -769,12 +769,14 @@ def claim_refusal(task_id: str, task: Task, actor: str, releasing: bool) -> str 
     """Explain a conflicting planning claim, if this write is not permitted."""
     if task.frontmatter.status != "planning" or actor == "human" or releasing:
         return None
-    for _, claimant, _, status in reversed(task.attributed_transitions()):
+    for when, claimant, _, status in reversed(task.attributed_transitions()):
         if status == "planning":
             if claimant != actor:
+                timestamp = when.strftime("%Y-%m-%dT%H:%M:%SZ")
                 return (
-                    f"{task_id} is being planned by {claimant}; leave it alone, or release it "
-                    f"with `chitty edit {task_id} -s to-plan --note <reason>`"
+                    f"{task_id} is being planned by {claimant}, who claimed it at {timestamp}; "
+                    f"leave it alone, or take it over with `chitty edit {task_id} -s to-plan "
+                    f"--note <reason> && chitty edit {task_id} -s planning`"
                 )
             break
     return None
