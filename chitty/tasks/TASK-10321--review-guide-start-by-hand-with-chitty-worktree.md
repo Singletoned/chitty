@@ -1,6 +1,6 @@
 ---
 title: "Review guide: start by hand with `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
   - untestable
@@ -34,3 +34,5 @@ Edits elsewhere in the file are `TASK-10294`.
 - 2026-12-03T23:36:12Z plan-loop: changed dependencies
 - 2026-12-03T23:39:09Z plan-loop planning → to-approve
 - 2026-12-03T23:39:12Z plan-loop: renumbered from TASK-CVXBPJ
+- 2026-12-04T09:10:56Z human: changed owner
+- 2026-12-04T09:10:56Z human to-approve → todo
