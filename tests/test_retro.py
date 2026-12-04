@@ -105,6 +105,21 @@ def test_reports_reviews_cold_reads_sessions_and_commits_by_week(retro_repo: Ret
     assert "- 1 TASK-2" in output
 
 
+def test_letter_id_ticket_is_read(retro_repo: RetroRepo):
+    (retro_repo.root / "chitty" / "tasks" / "TASK-AB12CD--broken.md").write_text(
+        "---\ntitle: x\n---\n"
+    )
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), str(retro_repo.root)],
+        env={**os.environ, "XDG_DATA_HOME": str(retro_repo.data)},
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "TASK-AB12CD: no `created:` date" in result.stderr
+
+
 def test_ticket_without_created_date_fails_loudly(retro_repo: RetroRepo):
     """`retro.py` fails naming a ticket with no `created:` date, rather than dropping it from the
     weekly figures.
