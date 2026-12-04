@@ -1,6 +1,6 @@
 ---
 title: Diff-scope criteria fail review because ticket metadata is committed on the branch
-status: backlog
+status: dropped
 labels:
   - bug
 created: 2026-12-02
@@ -16,8 +16,14 @@ In circuitry, CIRCUIT-101 failed review only because its criterion said git diff
 
 Suggestion origin: circuitry
 
+## Summary
+
+Dropped by the person, 2026-12-04: one badly worded criterion in one repository. A criterion such as "no code changes outside `DESIGN.md`" already works.
+
 ## History
 
 - 2026-12-02T15:48:25Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:26Z kind-ebony-gannet: changed notes
 - 2026-12-02T15:50:38Z kind-ebony-gannet: changed labels
+- 2026-12-04T20:02:27Z kind-ebony-gannet: changed summary
+- 2026-12-04T20:02:27Z kind-ebony-gannet backlog → dropped
