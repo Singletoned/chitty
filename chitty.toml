@@ -20,9 +20,12 @@ landing_check = "sh scripts/check_linux.sh"
 agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p --no-extensions --no-skills --skill ~/.pi/agent/skills/python-dev {prompt}"
 # Send `chitty run` failures to the local Sump queue (TASK-289, TASK-10061).
 error_reporter = "sump capture chitty --message {message} --context-json {context}"
+# Before choosing a ticket, triage new Sump errors (HUMAN-17).
+error_source = "python3 scripts/claim_errors.py"
 
 work_model = "openai-codex/gpt-6.1-terra" # default for work sessions
 review_model = "openai-codex/gpt-6.1-terra" # default for review sessions
+triage_model = "openai-codex/gpt-6.2-sol" # stronger than work_model: triage judges causes
 # rebase_model = "provider/model" # default for rebase sessions
 
 archive = "move"
