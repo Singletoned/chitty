@@ -1,9 +1,8 @@
 ---
 title: Count letter-ID tickets in `scripts/retro.py`
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-H6JTJY
 ---
@@ -39,3 +38,5 @@ Out of scope: where the script lives (`TASK-10287`), and any other change to its
 - 2026-12-04T12:03:52Z plan-loop: changed title, labels, description, acceptance criteria, questions
 - 2026-12-04T12:03:52Z plan-loop planning → cold-read
 - 2026-12-04T12:04:56Z plan-loop cold-read → to-approve
+- 2026-12-04T19:56:04Z human: changed owner
+- 2026-12-04T19:56:04Z human to-approve → todo
