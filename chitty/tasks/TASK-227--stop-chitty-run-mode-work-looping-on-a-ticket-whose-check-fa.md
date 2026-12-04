@@ -12,6 +12,7 @@ created: 2026-11-07
 In work mode, `chitty run` runs the configured `check` in the ticket worktree before starting the agent (`_run_check`, `src/chitty/run.py:160` and `run.py:592`). When the check fails, `_fail_check` (`run.py:630`) adds a `Review failed (work)` note, moves the ticket to `doing`, starts no agent, and exits 0. In work mode nobody else will fix the branch, so `while uv run chitty run --mode work || [ $? -eq 3 ]; do sleep 60; done` picks the same ticket every minute. This was seen with `TASK-179` (54 times) on 2026-11-07 and `TASK-131` on 2026-11-08. `REVIEW_FAILURE_LIMIT` never stops it, because `_escalate_repeated_failure` counts only review → `doing` moves.
 
 Decided with the human on 2026-11-08:
+
 - In both cases below, `<detail>` is the text `_run_check` already builds: `check exited with status N:` plus the last 20 output lines fenced with `_code_block`, or `check command not found: X` when the executable is missing.
 - Work mode, ticket already `doing`: the failing check is the worker's job to fix. Add the note `Check failed before this session: <detail>` with a note-only `Edit` (no status, so History records no transition). Then start the agent as usual, with the claim step unchanged. Do not use the `Review failed` wording, so the note is not mistaken for a review verdict.
 - Work mode, ticket in `todo`: no agent can fix it in this run. On a new branch the failure is `main`'s; on an existing branch (which `_worktree` reuses) it is that branch's. Raise `ChittyError` (exit 1) with `check failed before <ID> started: <detail>`. Change nothing in the ticket and start no agent. Leave the worktree and branch in place.
@@ -38,17 +39,18 @@ Needs the human's decision on the proposal before refining and a cold read.
 The human adopted the proposal on 2026-11-08. Refined to it; cold read next.
 
 Cold read 1 (Haiku, `refs/cold-read/TASK-227/1`): implemented; all three tests failed first, `make check` passed. Outcomes:
+
 1. `_fail_check` is at `run.py:630`, not 622. Fixed.
 2. A `todo` ticket can have an existing branch, so `check failed on main` could blame the wrong place. Fixed: the message is `check failed before <ID> started`, and the Description names both cases.
 3. A missing check executable gives `check command not found: X`, not `check exited with status N`. Fixed: both cases use `<detail>`, defined as `_run_check`'s existing text.
 4. Whether the `todo` error is fenced. Fixed: it uses the same `<detail>`, so it is.
 5. The new test's exit status was unstated. Fixed: a do-nothing fake agent exits 1 with `was unchanged`, and the criterion says so.
 6. Whether the `doing` note changes status. Fixed: a note-only `Edit`.
-The reader had to guess at 4, 5 and 6, so those were the gaps a weaker model hit. None changed the design, so no second read.
+   The reader had to guess at 4, 5 and 6, so those were the gaps a weaker model hit. None changed the design, so no second read.
 
 Regression coverage failed before the fix: the two todo check-failure tests exited 0 after moving the ticket to doing, and the doing-ticket test also exited 0 before starting the agent.
 
-Verified focused regression tests and full ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+Verified focused regression tests and full ! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
 306 files already formatted
 uv run ruff check --no-fix .

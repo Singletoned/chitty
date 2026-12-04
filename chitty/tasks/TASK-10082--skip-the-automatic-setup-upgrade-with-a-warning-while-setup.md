@@ -45,7 +45,7 @@ Failing-first: with store.py from the merge base, all 15 dirty subsets and the u
 
 Reviewed: implementation and tests meet the criteria.
 1: pass - make check passes all subsets and untracked case; copying the tests into a temporary merge-base worktree and running python -m pytest -q tests/test_setup_upgrade_dirty.py produced 15 subtest failures and one untracked failure, all due to the missing warning.
-2: pass - make check passed (1300 tests); the clean, unrelated-file, and refresh regressions passed. grep -n _dirty_setup_files src/chitty/store.py shows calls at lines 873 and 899.
+2: pass - make check passed (1300 tests); the clean, unrelated-file, and refresh regressions passed. grep -n \_dirty_setup_files src/chitty/store.py shows calls at lines 873 and 899.
 
 Runner error (landing): cannot renumber TASK-SNYWDV: TASK-604 links to it in depends_on
 
@@ -63,7 +63,7 @@ Landing blocker resolved on main: TASK-10068 is done and commit `e7089f5dd` rest
 
 Reviewed: implementation and tests meet the criteria.
 1: pass - make check passes all 15 dirty subsets and untracked case; running python -m pytest -q tests/test_setup_upgrade_dirty.py with the tests copied into a temporary merge-base worktree produced 15 subtest failures and one untracked failure due to the missing warning.
-2: pass - make check passed (1336 tests, 702 subtests), including clean, unrelated-file and refresh regressions; grep -n _dirty_setup_files src/chitty/store.py shows calls in _prepare_write and refresh_setup.
+2: pass - make check passed (1336 tests, 702 subtests), including clean, unrelated-file and refresh regressions; grep -n \_dirty_setup_files src/chitty/store.py shows calls in \_prepare_write and refresh_setup.
 
 ## Summary
 

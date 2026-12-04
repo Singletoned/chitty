@@ -23,7 +23,7 @@ Out of scope: reviews that fail before the agent starts (`_prepare_review`, `_fa
 
 ## Plan
 
-Add pure outcome functions for agent exits, status transitions, and loop steps, then call them at the existing decision points. Make _run_agent return a timeout result instead of raising, update the three direct timeout tests, and add Hypothesis property tests covering explicit boundary values. Run regression tests before fixing, then make check and commit implementation.
+Add pure outcome functions for agent exits, status transitions, and loop steps, then call them at the existing decision points. Make \_run_agent return a timeout result instead of raising, update the three direct timeout tests, and add Hypothesis property tests covering explicit boundary values. Run regression tests before fixing, then make check and commit implementation.
 
 ## Notes
 

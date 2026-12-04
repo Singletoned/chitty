@@ -31,7 +31,7 @@ Tests: no property; this is real process and file handling. New tests go in a ne
 
 ## Plan
 
-Restore src/chitty/run.py and tests/test_run_timeout.py to main, and delete the stale tests/test_run_agent_output.py in one commit. Then implement direct binary-file output in _run_agent: flush and seek the caller-owned log to EOF, pass it as stdout with stderr merged, wait with the existing timeout/process-tree termination behavior, and return only the bytes written between the starting offset and the size observed after wait. Open a TemporaryFile around _run_agent in _run_session. Update timeout tests to supply binary temporary logs. Add fresh direct-call tests for byte-exact append behavior, prompt return despite a lingering descendant, and timeout output preservation, including the specified wrong-implementation checks. Run focused tests and make check, then commit implementation and tests with Task: TASK-276.
+Restore src/chitty/run.py and tests/test_run_timeout.py to main, and delete the stale tests/test_run_agent_output.py in one commit. Then implement direct binary-file output in \_run_agent: flush and seek the caller-owned log to EOF, pass it as stdout with stderr merged, wait with the existing timeout/process-tree termination behavior, and return only the bytes written between the starting offset and the size observed after wait. Open a TemporaryFile around \_run_agent in \_run_session. Update timeout tests to supply binary temporary logs. Add fresh direct-call tests for byte-exact append behavior, prompt return despite a lingering descendant, and timeout output preservation, including the specified wrong-implementation checks. Run focused tests and make check, then commit implementation and tests with Task: TASK-276.
 
 ## Notes
 
@@ -48,7 +48,7 @@ Addressed the lingering-pipe finding with chunked reads and an incremental UTF-8
 Review failed (tests): Preserve and log incomplete UTF-8 output at the grace deadline, and add a regression test. The prior review reported lost unterminated output; its ASCII example is fixed, but this newly discovered multibyte variant remains unresolved.
 1: pass - make check printed OK (792 tests); the prior review recorded that the new test errors against main without the log argument.
 2: pass - make check printed OK for invalid bytes and closed log; the prior review recorded failure against main without the log argument.
-3: fail - A direct _run_agent invocation started a descendant sleeping 3 seconds and flushed raw bytes b"\xe2\x82" without a newline. It printed stdout: b"\xe2\x82" and an empty log, which remained empty after EOF: the incremental decoder retains the fragment until EOF, after the log has detached. Flush pending decoder bytes with replacement at the deadline without losing later stderr output. The existing descendant regression does not cover this case. The previous review recorded that the test fails against main.
+3: fail - A direct \_run_agent invocation started a descendant sleeping 3 seconds and flushed raw bytes b"\\xe2\\x82" without a newline. It printed stdout: b"\\xe2\\x82" and an empty log, which remained empty after EOF: the incremental decoder retains the fragment until EOF, after the log has detached. Flush pending decoder bytes with replacement at the deadline without losing later stderr output. The existing descendant regression does not cover this case. The previous review recorded that the test fails against main.
 4: pass - make check printed OK, including timeout tests; the previous review recorded failure against main without the log argument.
 
 Regression test first failed against the unfixed code: the incomplete UTF-8 fragment was absent from the log at the grace deadline. After the fix, focused output tests and make check pass. Decoder access is serialized with the reader, and its pending fragment is finalized and written before the log detaches; later reader output continues to stderr.
@@ -56,7 +56,7 @@ Regression test first failed against the unfixed code: the incomplete UTF-8 frag
 Review failed (work): A newly discovered race loses output already read before the grace deadline when stderr writes are slow. Synchronize delivery and detachment so retained output is not silently omitted from the log; add a regression. The previously reported incomplete UTF-8 case now passes.
 1: pass - make check printed OK for 793 tests, including ordering; the first review recorded that the test fails against main.
 2: pass - make check printed OK for invalid bytes and closed log; the first review recorded that the test fails against main.
-3: fail - A direct _run_agent invocation with a StringIO stderr whose write sleeps 3 seconds, an in-memory log, and an agent printing BEFORE showed `returned: b'BEFORE\n' log: ''` after the 2-second grace; after the reader finished it printed `after reader: '' stderr: 'BEFORE\n'`. The reader decodes before acquiring the log lock, so the deadline detaches the log while an earlier stderr write is in progress. Output read within the deadline is lost from the log. The earlier ASCII and incomplete UTF-8 regressions pass in make check; their original failures are documented in the prior review notes.
+3: fail - A direct \_run_agent invocation with a StringIO stderr whose write sleeps 3 seconds, an in-memory log, and an agent printing BEFORE showed `returned: b'BEFORE\n' log: ''` after the 2-second grace; after the reader finished it printed `after reader: '' stderr: 'BEFORE\n'`. The reader decodes before acquiring the log lock, so the deadline detaches the log while an earlier stderr write is in progress. Output read within the deadline is lost from the log. The earlier ASCII and incomplete UTF-8 regressions pass in make check; their original failures are documented in the prior review notes.
 4: pass - make check printed OK, including timeout and existing timeout tests; the first review recorded failure against main.
 
 Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
@@ -80,7 +80,7 @@ Reviewed: The previous thread and decoder findings concern the superseded design
 
 ## Summary
 
-Implemented direct binary log output in _run_agent, bounded returned bytes to the file range written during the call, retained timeout process-tree handling, and supplied a temporary binary log from _run_session. Added byte-exact append, lingering-descendant, and timeout regressions, including committed faulty implementations. Verification: make check passed (793 tests); focused output and timeout tests passed. Follow-up: none.
+Implemented direct binary log output in \_run_agent, bounded returned bytes to the file range written during the call, retained timeout process-tree handling, and supplied a temporary binary log from \_run_session. Added byte-exact append, lingering-descendant, and timeout regressions, including committed faulty implementations. Verification: make check passed (793 tests); focused output and timeout tests passed. Follow-up: none.
 
 ## History
 

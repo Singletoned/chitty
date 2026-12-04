@@ -14,14 +14,14 @@ Change the `role == "cold-read"` check in `guide` in `src/chitty/store.py` so th
 
 - Ticket `cold-read` in this checkout: the checkout is `repo.root`.
 - Otherwise, on the main branch only: from `repo.branch_changes(task_id)` (it takes a resolved `TaskId`), keep copies in `cold-read` whose branch has a local worktree (`git.worktree_for_branch`; remote-tracking refs have none). Exactly one: that worktree. None: today's error, unchanged. More than one: refuse, naming each worktree.
-- In the cold-read guide only (other roles' output is unchanged), after `Work only on Chitty ticket <ID>.` add a paragraph: ``Work in `<checkout>` and run Chitty there as `<chitty>`.`` `<chitty>` is `Path(sys.executable).parent / "chitty"`, the rule `_agent_path` in `src/chitty/run.py` uses; like `_agent_path`, raise `ChittyError` if it is not a file.
+- In the cold-read guide only (other roles' output is unchanged), after `Work only on Chitty ticket <ID>.` add a paragraph: `` Work in `<checkout>` and run Chitty there as `<chitty>`. `` `<chitty>` is `Path(sys.executable).parent / "chitty"`, the rule `_agent_path` in `src/chitty/run.py` uses; like `_agent_path`, raise `ChittyError` if it is not a file.
 
 Out of scope: running the guide from a plan worktree that does not hold the ticket; `src/chitty/roles/cold-read.md` (`TASK-561` edits it); `.claude/agents/cold-reader.md`, which `TASK-10267` updates after this lands.
 
 ## Acceptance Criteria
 
 - [x] Hypothesis property test `tests/test_guide_cold_read.py::test_finds_plan_worktree`: in a Git repository with `TASK-1` committed on `main` in `planning`, draw a list of 0 to 3 statuses from `STATUSES` and, for each, make a branch with a worktree under `.worktrees/` and a commit setting `TASK-1` to that status. Count the `cold-read` entries. Run `chitty guide cold-read TASK-1` in the main checkout. Exactly one: exit 0, and stdout's second paragraph names that worktree and a Chitty path that is a file. None: exit 1 with today's message (`TASK-1 is planning in this checkout, not cold-read; ...`). Several: exit 1, empty stdout, stderr names each of their worktrees. Fails today, because `main` refuses the one-branch case.
-- [x] Update `tests/test_guide_cold_read.py::test_names_the_ticket_first` and `tests/test_guide_cold_read.py::test_ticket_status` so that, when the ticket is `cold-read` in this checkout, the expected stdout has ``Work in `<repo.root>` and run Chitty there as `<chitty>`.`` as its second paragraph. They fail today, because that paragraph is missing.
+- [x] Update `tests/test_guide_cold_read.py::test_names_the_ticket_first` and `tests/test_guide_cold_read.py::test_ticket_status` so that, when the ticket is `cold-read` in this checkout, the expected stdout has `` Work in `<repo.root>` and run Chitty there as `<chitty>`. `` as its second paragraph. They fail today, because that paragraph is missing.
 
 ## Plan
 

@@ -1,5 +1,5 @@
 ---
-title: "Cold-read guide: read a ticket as if its `depends_on` tickets have landed"
+title: 'Cold-read guide: read a ticket as if its `depends_on` tickets have landed'
 status: done
 labels:
   - untestable

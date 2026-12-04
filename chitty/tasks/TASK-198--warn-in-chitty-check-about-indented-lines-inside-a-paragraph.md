@@ -30,7 +30,7 @@ Out of scope: other ways pasted output gets rewritten that this rule does not ca
 ## Plan
 
 1. Add focused tests in tests/test_check.py for indented paragraph warnings and exclusions (fenced code, indented code, list continuation), verifying the warning message and field scope.
-2. Extend _markdown_warnings in src/chitty/check.py to inspect block-level paragraph tokens and source line ranges using split("\n"), emitting one warning per affected markdown field.
+2. Extend \_markdown_warnings in src/chitty/check.py to inspect block-level paragraph tokens and source line ranges using split("\\n"), emitting one warning per affected markdown field.
 3. Run the focused regression tests, then make format and make check; record verification and finish the ticket for review.
 
 ## Notes
@@ -59,7 +59,7 @@ Reviewed: implementation and focused tests satisfy both criteria; make format &&
 
 ## Summary
 
-Implemented top-level paragraph indentation warnings for Description, Plan, Notes, and Summary using markdown-it source maps and split("\n"). Added regression coverage for Notes plus fenced, indented-code, and list exclusions. Verified with make format && make check; ready for review.
+Implemented top-level paragraph indentation warnings for Description, Plan, Notes, and Summary using markdown-it source maps and split("\\n"). Added regression coverage for Notes plus fenced, indented-code, and list exclusions. Verified with make format && make check; ready for review.
 
 ## History
 

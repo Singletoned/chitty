@@ -1,5 +1,5 @@
 ---
-title: "Planning and review guides: weigh guide length when wording changes"
+title: 'Planning and review guides: weigh guide length when wording changes'
 status: done
 labels:
   - untestable
@@ -14,6 +14,7 @@ created: 2026-11-23
 `tests/test_guide_word_budget.py` used to cap guide word counts. `TASK-640` removes it, because the numbers were arbitrary and the worker met them partway through a ticket. The concern behind them is real: agents read the guides in every session in every repository that uses Chitty, and the guides grew to about 4,100 words before the budget (TASK-352). Decision (the person, 2026-11-23): weigh length where the wording is decided, not in a test.
 
 Change:
+
 - `src/chitty/roles/plan.md`, near the paragraph about `untestable` tickets: a ticket that adds text to agent guides or prompts says what it cuts to make room, or why the guides should grow.
 - `src/chitty/roles/review.md`, as one sentence in the bullet starting "Fail only for an unmet criterion": for an `untestable` ticket that changes guide or prompt text, fail it with cause `work` and set `-s doing` when you can give a shorter wording that keeps every requirement; put that wording in the note.
 

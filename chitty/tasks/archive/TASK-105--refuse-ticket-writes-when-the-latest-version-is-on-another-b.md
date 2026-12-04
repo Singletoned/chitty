@@ -41,7 +41,7 @@ Verified all criteria with `make check`: CLI coverage exercises worktree, no-wor
 
 Ready for independent review. Re-checked all five criteria after `chitty fix`; `make check` passes.
 
-Reviewed: independently verified all five criteria, including cross-branch CLI and MCP coverage; [36mmake check[0m and [36mchitty check[0m pass.
+Reviewed: independently verified all five criteria, including cross-branch CLI and MCP coverage; \[36mmake check\[0m and \[36mchitty check\[0m pass.
 
 Correction: independent verification ran make check, chitty check, and chitty fix successfully.
 

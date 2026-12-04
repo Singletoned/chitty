@@ -1,5 +1,5 @@
 ---
-title: "Pi extension left over: warn in `--check-setup`"
+title: 'Pi extension left over: warn in `--check-setup`'
 status: dropped
 labels:
   - epic:TASK-10260

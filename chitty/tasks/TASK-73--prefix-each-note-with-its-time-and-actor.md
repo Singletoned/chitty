@@ -20,6 +20,7 @@ Use one time and actor per call: `_edit_stored` computes `when` and the actor be
 A note heading is a line `HEADING_RE` (`src/chitty/model.py`) matches as level 3 (0–3 leading spaces) whose text is `<timestamp> <actor>`, the actor being the non-empty rest of the line. One function decides this for both uses below.
 
 Add in `src/chitty/model.py` `Task.note_references()` (heading texts in Notes, in file order) and `Task.with_stamped_note(texts, when, actor)`, with these rules:
+
 - A reference equal to the last reference joins that entry, with no new heading.
 - A reference equal to an earlier one is refused with an error naming it.
 - Note text containing a note-heading line is refused.

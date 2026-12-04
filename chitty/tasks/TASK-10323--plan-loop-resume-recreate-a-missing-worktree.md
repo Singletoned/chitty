@@ -1,5 +1,5 @@
 ---
-title: "Plan loop resume: recreate a missing worktree"
+title: 'Plan loop resume: recreate a missing worktree'
 status: done
 labels:
   - epic:TASK-10260

@@ -1,5 +1,5 @@
 ---
-title: "`chitty init`: write top-level `prefix`, no contexts"
+title: '`chitty init`: write top-level `prefix`, no contexts'
 status: done
 labels:
   - epic:TASK-262

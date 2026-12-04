@@ -18,7 +18,7 @@ In `src/chitty/store.py`:
 - Add pure helper `direct_done_refusal(previous_status: str, *, human: bool, has_note: bool, has_summary: bool) -> str | None` for moves to `done` from a status other than `review` or `done` in a review-required context:
   - `not human`: return `"setting status done requires -s review first"`.
   - `previous_status == "error"`: return `None` if `has_note`, else `"moving error → done requires --note with the reason" + SAME_COMMAND`.
-  - `previous_status in HUMAN_DONE_SUMMARY_STATUSES`: return `None` if `has_summary`, else ``f"moving {previous_status} → done requires --summary with the reason in the same `chitty edit` command; an earlier summary does not count"``.
+  - `previous_status in HUMAN_DONE_SUMMARY_STATUSES`: return `None` if `has_summary`, else `` f"moving {previous_status} → done requires --summary with the reason in the same `chitty edit` command; an earlier summary does not count" ``.
   - Every other status (`cold-read`, `todo`, `doing`, `blocked`, `dropped`): return `"setting status done requires -s review first"`.
 - Call `direct_done_refusal` from `Repo._edit_stored` (replacing the inline `error → done` check) with `has_note=any(note and note.strip() for note in (edit.note, *edit.notes))` and `has_summary=bool(edit.summary and edit.summary.strip())`, raising `ChittyError(refusal)` when non-`None`.
 - Keep existing guards: random-ID contexts still require `chitty move`, `review = false` contexts keep allowing direct `done`, and non-human edits (including MCP `edit`) keep refusing direct `done`.

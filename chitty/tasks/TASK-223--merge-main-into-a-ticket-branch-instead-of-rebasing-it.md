@@ -10,8 +10,9 @@ created: 2026-11-06
 The human decided on 2026-11-06 to prefer merging the main branch into a ticket branch over rebasing it. A rebase replays every commit and can hit the same conflict once per commit, as the old setup-upgrade commits on today's branches did. A merge resolves the conflict once and is quicker. A messier history is acceptable. Landing on the main branch stays fast-forward only: the main branch moves to the branch tip, which contains the merge.
 
 Change `_prepare_review` in `src/chitty/run.py`:
+
 - Instead of `git.rebase(worktree, main_branch)`, it calls a new `git.merge_main(worktree, main_branch)`. That runs `git -c rerere.enabled=false merge --no-edit <main_branch>` in the worktree and returns the conflicting paths, or an empty list on success.
-- On a conflict it runs `git merge --abort` and fails the review as today, with the note `Review failed (integration): merging `<main_branch>` conflicts in ...`.
+- On a conflict it runs `git merge --abort` and fails the review as today, with the note `Review failed (integration): merging `\<main_branch>` conflicts in ...`.
 - When the branch already contains the main branch, the merge does nothing.
 - Replace `rebase_in_progress` with a check for an unfinished merge (`MERGE_HEAD`) in the review path, in the Ctrl-C handling, and in `_worktree`'s "unfinished rebase" refusals. Keep the existing rebase check alongside it in `_worktree`, because a person may still rebase by hand.
 - Keep `-c rerere.enabled=false`, for the reason in `git.rebase`'s comment.
@@ -33,6 +34,7 @@ Implement merge-based review preparation in src/chitty/git.py and run.py, includ
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-223/1`; tests failed before and passed after; `make check` OK, 362 tests). Outcomes:
+
 - The config and `AGENTS.md` checks after a merge: confirmed correct, because `main...HEAD` equals `main..HEAD` once `main` is merged in.
 - An unfinished merge in a ticket worktree made the review's autocommit fail with `cannot do a partial commit during a merge`: covered by the refusal in criterion 2.
 - No merge commit when the branch has no commits of its own: accepted, criterion 1 reworded.

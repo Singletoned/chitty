@@ -1,5 +1,5 @@
 ---
-title: "Add `chitty list --needs-human`: what waits on the person, most important first"
+title: 'Add `chitty list --needs-human`: what waits on the person, most important first'
 status: done
 labels:
   - plan-next

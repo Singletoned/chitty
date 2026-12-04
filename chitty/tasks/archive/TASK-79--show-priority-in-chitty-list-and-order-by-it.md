@@ -23,7 +23,7 @@ Review failed (independent review by a separate session; the earlier pass was a 
 
 Fixed the review finding: equal-priority items now retain the repository traversal order instead of sorting IDs lexically. Added and first ran the regression test under the unfixed ordering; it failed with `HUMAN-1` and `TASK-10` misplaced. Verified with the focused test, `make format`, and `make check`.
 
-Reviewed: verified  fixes the reported stable-order defect without changing status or priority ordering; regression covers text and JSON across contexts and two-digit IDs. make check passed (164 tests).
+Reviewed: verified fixes the reported stable-order defect without changing status or priority ordering; regression covers text and JSON across contexts and two-digit IDs. make check passed (164 tests).
 
 Correction: Reviewed commit `1d9b120`; it fixes the stable-order defect without changing status or priority ordering.
 

@@ -25,6 +25,7 @@ Nothing tells a person which tickets a `chitty run` is working on right now, or 
 Update the run-lock paragraph in `README.md` and the "Next action and runner" section of `PLAN.md`.
 
 Out of scope:
+
 - Loops idle between runs, which hold no lock.
 - Runs on other machines.
 
@@ -41,6 +42,7 @@ Implement lock records and holder parsing in locks.py, thread actor/mode through
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-207/1`; implemented items 1 and 2; tests failed first; `make check` OK). Outcomes:
+
 - Three existing `show`-versus-`add`/`renumber` JSON tests break: fixed, the ticket names them.
 - `run_lock` signature not given: fixed, required keyword arguments `actor` and `mode`, and callers are updated.
 - Where the actor assignment goes: fixed, directly before `with ExitStack()`.

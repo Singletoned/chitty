@@ -1,5 +1,5 @@
 ---
-title: "Re-claiming a planned ticket: refuse another planner"
+title: 'Re-claiming a planned ticket: refuse another planner'
 status: done
 labels:
   - bug

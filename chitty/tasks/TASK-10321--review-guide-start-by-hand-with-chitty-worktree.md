@@ -1,5 +1,5 @@
 ---
-title: "Review guide: start by hand with `chitty worktree`"
+title: 'Review guide: start by hand with `chitty worktree`'
 status: todo
 labels:
   - epic:TASK-10260

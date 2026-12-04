@@ -8,8 +8,7 @@ created: 2026-11-22
 
 When `chitty run` starts a `todo` ticket, it runs the configured check in the
 fresh worktree before any work is done. If `main` itself fails that check,
-the ticket goes to `error` with only `check exited with status 2; output in
-.chitty/check.log`, and every later ticket does the same, with nothing saying
+the ticket goes to `error` with only `check exited with status 2; output in .chitty/check.log`, and every later ticket does the same, with nothing saying
 that `main` is the cause. Seen in taidy, 2026-11-22 (taidy `TASK-21`).
 
 Change: in `_run_check` (`src/chitty/run.py` around line 1458), only on the
@@ -20,14 +19,16 @@ non-zero exit path where `detail = f"check exited with status ..."` is built
 (the branch has only ticket-file changes, so its code is `main`'s), append
 this sentence to `detail` before calling `_handle_check_failure`:
 
-    ; the branch has no work yet, so `main` fails this check
+```
+; the branch has no work yet, so `main` fails this check
+```
 
 Other check failures keep today's text. The ticket still goes to `error`
 as today. Stopping the run in this case is TASK-583, not this ticket.
 
 Test: in `tests/test_next.py`,
 `test_run_check_failure_on_todo_ticket_records_error_on_branch` (around line
-1301) is this exact case. Add assertions there that `task.section("Notes")`
+1301\) is this exact case. Add assertions there that `task.section("Notes")`
 (the test's existing `repo.find(...)` view) and `branch_ticket` (the test's
 existing `git show task-1:...` text) both contain "the branch has no work yet, so `main` fails this check". Record that
 they fail before the change. The existing `assertIn(detail, ...)` lines keep

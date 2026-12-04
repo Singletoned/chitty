@@ -10,8 +10,10 @@ created: 2026-11-24
 
 On 2026-11-23, `chitty edit TASK-576 ...` run in `.worktrees/task-576` failed with:
 
-    Error: `git ls-tree -r -z --full-tree refs/heads/task-yj6vbs -- chitty` failed in .worktrees/task-576:
-    fatal: Not a valid object name refs/heads/task-yj6vbs
+```
+Error: `git ls-tree -r -z --full-tree refs/heads/task-yj6vbs -- chitty` failed in .worktrees/task-576:
+fatal: Not a valid object name refs/heads/task-yj6vbs
+```
 
 Another session had deleted branch `task-yj6vbs` between Chitty listing branches and reading them. Re-running the same command succeeded. With many runners landing and cleaning up branches in one checkout, this race will recur. Fix: when reading a branch that was listed but no longer resolves, skip that branch (it is gone, so it holds no newer ticket version) instead of failing the whole command. Test: list branches, delete one before the read (inject between the two steps), and check the command still succeeds.
 

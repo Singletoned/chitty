@@ -20,6 +20,7 @@ In `PLAN.md`, extend the `chitty init` bullet near line 53 (the one that ends "t
 There's no `__version__` bump, because nothing `chitty init` writes changes.
 
 Out of scope:
+
 - Repairing `task-197`. It needs `main` integrated, which is the worker's job.
 - The strict-config change (`TASK-201`).
 
@@ -36,6 +37,7 @@ In `Repo._prepare_write`, after `_check_setup_version()`, return early when `git
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-204/1`; both tests failed before and passed after; `make check` OK, 308 tests). Outcomes:
+
 - The existing `test_worktree_keeps_the_main_checkout_registered` breaks under the fix: fixed, the ticket and criterion 3 now name it.
 - The "setup-upgrade section" of `PLAN.md` didn't exist: fixed, the ticket now names the `chitty init` bullet.
 - A recorded version newer than the running Chitty is untested in a worktree: fixed, the ticket says it must still error. Testing it is optional, since `_check_setup_version` is unchanged.

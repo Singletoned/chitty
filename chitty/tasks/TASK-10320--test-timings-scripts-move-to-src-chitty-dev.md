@@ -1,5 +1,5 @@
 ---
-title: "Test timings scripts: move to `src/chitty_dev/`"
+title: 'Test timings scripts: move to `src/chitty_dev/`'
 status: backlog
 labels:
   - epic:TASK-10152

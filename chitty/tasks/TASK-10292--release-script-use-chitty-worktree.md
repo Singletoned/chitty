@@ -1,5 +1,5 @@
 ---
-title: "Release script: use `chitty worktree`"
+title: 'Release script: use `chitty worktree`'
 status: done
 labels:
   - epic:TASK-10260

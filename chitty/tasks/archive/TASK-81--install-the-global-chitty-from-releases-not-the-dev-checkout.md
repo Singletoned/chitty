@@ -13,7 +13,7 @@ Both `chitty` commands on this machine are editable installs of this checkout (`
 
 ## Plan
 
-Inspect the release version and current installation metadata, then replace only the global `uv` tool installation with the released `chitty[mcp]` package while retaining this checkout\u0027s development environment. Document the supported global-versus-development setup in `README.md`, verify the installed version and extras, run `make check`, tick applicable criteria, and run `chitty fix`.
+Inspect the release version and current installation metadata, then replace only the global `uv` tool installation with the released `chitty[mcp]` package while retaining this checkout\\u0027s development environment. Document the supported global-versus-development setup in `README.md`, verify the installed version and extras, run `make check`, tick applicable criteria, and run `chitty fix`.
 
 ## Notes
 
@@ -23,7 +23,7 @@ No longer waits on TASK-80 (deferred): it needs only a published release (HUMAN-
 
 `HUMAN-4` is done: 0.1.15 is on PyPI (release run `41422338867`).
 
-Reviewed: confirmed the README guidance and that the  tool is  with isolated site-packages; the repository environment remains editable and local.
+Reviewed: confirmed the README guidance and that the tool is with isolated site-packages; the repository environment remains editable and local.
 
 ## Summary
 

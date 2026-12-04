@@ -1,5 +1,5 @@
 ---
-title: "`chitty worktree`: warn about uncommitted files"
+title: '`chitty worktree`: warn about uncommitted files'
 status: todo
 labels:
   - epic:TASK-10260

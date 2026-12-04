@@ -17,8 +17,8 @@ Add three run-level tests to `tests/test_review_merge.py`, driven by `chitty run
 These failures reach landing only if they appear while the reviewer runs. Before review, the runner already sends a branch that changes protected files or `chitty.toml` to `doing` (`_fail_review`, about `run.py:1321-1342`). So the fake reviewer must make the change during its session. The fixture's fake agent already advances `main` during review when `logs/advance_main` exists. Add one more optional hook in the same style, for example a script path in a `logs` file that the agent runs in the worktree after it marks the ticket `done`, and use it for the first two cases:
 
 - Protected file: `protected_paths` covers a file (set it before `branch_for_review`, as `tests/test_protected_paths.py` does), and the reviewer commits a change to it. Landing raises `the branch changes protected files` (about `run.py:1557`).
-- Config: the reviewer commits a change to `chitty.toml`. Landing raises `the branch changes `chitty.toml`` from the check before the rebase (about `run.py:1523`). The matching check after the rebase (about `run.py:1552`) only differs from the first one in edge cases, so this ticket does not need to reach it.
-- Conflict: the branch adds `main-late.txt` with content other than the hook's `main advanced during review`, and `logs/advance_main` makes the reviewer commit `main-late.txt` to `main`. The landing rebase conflicts (`conflicts in `main-late.txt``).
+- Config: the reviewer commits a change to `chitty.toml`. Landing raises `the branch changes `chitty.toml\`\` from the check before the rebase (about `run.py:1523`). The matching check after the rebase (about `run.py:1552`) only differs from the first one in edge cases, so this ticket does not need to reach it.
+- Conflict: the branch adds `main-late.txt` with content other than the hook's `main advanced during review`, and `logs/advance_main` makes the reviewer commit `main-late.txt` to `main`. The landing rebase conflicts (`conflicts in `main-late.txt\`\`).
 
 No property test: these are fixed integration cases around external Git processes, with no pure core.
 

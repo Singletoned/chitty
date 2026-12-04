@@ -1,5 +1,5 @@
 ---
-title: "Release selector test: use explicit examples"
+title: 'Release selector test: use explicit examples'
 status: to-approve
 owner: plan-loop
 created: 2026-12-03

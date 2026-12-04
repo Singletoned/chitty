@@ -9,7 +9,7 @@ created: 2026-11-06
 
 ## Description
 
-Only `chitty init` on the main checkout writes Chitty's managed block in `AGENTS.md` (the human's decision, 2026-11-06), just as only it writes `chitty.toml` (`TASK-212`). In the same `_prepare_review` check in `src/chitty/run.py` that `TASK-212` adds, fail the ticket if the branch changes the managed block compared with `main`. Use the note `Review failed (work): the branch changes Chitty's managed block in `AGENTS.md`; only `chitty init` on the main checkout may change it. Restore that block from `main`.`.
+Only `chitty init` on the main checkout writes Chitty's managed block in `AGENTS.md` (the human's decision, 2026-11-06), just as only it writes `chitty.toml` (`TASK-212`). In the same `_prepare_review` check in `src/chitty/run.py` that `TASK-212` adds, fail the ticket if the branch changes the managed block compared with `main`. Use the note `Review failed (work): the branch changes Chitty's managed block in `AGENTS.md`; only `chitty init`on the main checkout may change it. Restore that block from`main`.`.
 
 - **The block.** It is the text from the `GUIDE_BEGIN` line to the `GUIDE_END` line (`src/chitty/store.py`). A file without markers uses the legacy `## Chitty` section. Factor the lookup out of `_managed_agents` into a public `managed_block`, so both use one function. Read file contents at a ref with a new `git.file_at(root, ref, path)`.
 - **Allowed.** Edits to the rest of `AGENTS.md` are allowed.
@@ -52,13 +52,13 @@ Verified with make check: 340 Python tests and Node tests pass. /Users/singleton
 /Users/singletoned/src/singletoned/chitty/.worktrees/task-218/chitty/tasks/archive/TASK-45--write-chitty-toml-inline-comments-with-a-single-space.md: warning: Description contains literal '*' Markdown delimiter; use backticks for code
 /Users/singletoned/src/singletoned/chitty/.worktrees/task-218/chitty/tasks/archive/TASK-47--guide-tells-agents-to-put-paths-globs-and-code-in-backticks.md: warning: Description contains literal '*' Markdown delimiter; use backticks for code
 /Users/singletoned/src/singletoned/chitty/.worktrees/task-218/chitty/tasks/archive/TASK-49--warn-in-chitty-check-when-task-text-has-markdown-characters.md: warning: Description contains literal '*' Markdown delimiter; use backticks for code
-/Users/singletoned/src/singletoned/chitty/.worktrees/task-218/chitty/tasks/archive/TASK-56--remove-prefix-from-chitty-init-prefixes-name-queues-not-proj.md: warning: Acceptance Criteria #2 contains literal '*' Markdown delimiter; use backticks for code completed with pre-existing Markdown delimiter warnings in unrelated tickets.
+/Users/singletoned/src/singletoned/chitty/.worktrees/task-218/chitty/tasks/archive/TASK-56--remove-prefix-from-chitty-init-prefixes-name-queues-not-proj.md: warning: Acceptance Criteria #2 contains literal '\*' Markdown delimiter; use backticks for code completed with pre-existing Markdown delimiter warnings in unrelated tickets.
 
 Verification note: make check passed; the fix command reported only pre-existing Markdown delimiter warnings in unrelated tickets.
 
-Review failed (work): _changed_agents_block treats an AGENTS.md file present only on the branch as unchanged when main has no AGENTS.md (or no managed block). A branch containing only outside text returns False, violating the required one-sided-file edge case. Compare file presence/block presence separately and add regression coverage; restore criterion 1 after verification.
+Review failed (work): \_changed_agents_block treats an AGENTS.md file present only on the branch as unchanged when main has no AGENTS.md (or no managed block). A branch containing only outside text returns False, violating the required one-sided-file edge case. Compare file presence/block presence separately and add regression coverage; restore criterion 1 after verification.
 1: fail - one-sided AGENTS.md presence is not detected
-2: pass - managed_block and _managed_agents coverage is present
+2: pass - managed_block and \_managed_agents coverage is present
 
 Regression test failed before the fix: a branch-only AGENTS.md containing only outside text was incorrectly treated as unchanged. The comparison now checks file presence before managed-block content. Focused review tests and full make check pass; chitty fix reported only pre-existing Markdown delimiter warnings in unrelated task files.
 
@@ -68,7 +68,7 @@ Rebased onto main and resolved the pre-existing `src/chitty/git.py` integration 
 
 Reviewed: implementation, regression coverage, and init compatibility verified; make format && make check passed.
 1: pass - review rejection and outside-block allowance verified
-2: pass - managed_block and _managed_agents coverage verified
+2: pass - managed_block and \_managed_agents coverage verified
 
 ## Summary
 

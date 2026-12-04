@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: verify new claims before a cold-read reread, and split after a third failed read"
+title: 'Plan guide: verify new claims before a cold-read reread, and split after a third failed read'
 status: backlog
 created: 2026-11-19
 ---

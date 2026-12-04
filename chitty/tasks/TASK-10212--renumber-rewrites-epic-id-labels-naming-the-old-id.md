@@ -13,6 +13,7 @@ When `chitty land`, `chitty run` or `chitty renumber` gives a ticket a new ID, i
 Change `rewrite_task` so that a label exactly equal to `"epic:" + str(old)`, for an `old` in the mapping, becomes `"epic:" + str(new)` in the same position. Compare strings case-sensitively, as `replace_ids` does for text: do not parse the label with `TaskId.parse`, which upper-cases. Leave every other label alone, including bare ID labels such as `TASK-1`, labels mentioning an ID in prose, and named epics such as `epic:plan-loop`.
 
 Tests in `tests/test_property_renumbering.py`:
+
 - `property_preserved` keeps checking labels, except those exactly equal to `epic:<mapped old>`; `test_rendered_mutation_fails_preserved_multiline_labels` (bare `TASK-1` label) depends on that check and must still pass.
 - `property_fields` checks the rewritten `epic:` labels.
 - `rewrite_cases` gets labels from `ticket_texts(IDS)`, which are prose. Append drawn `epic:` labels naming mapped IDs, unmapped IDs and a name such as `epic:other`, never `epic:<target>`.

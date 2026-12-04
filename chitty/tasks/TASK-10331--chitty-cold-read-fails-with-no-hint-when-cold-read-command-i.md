@@ -1,5 +1,5 @@
 ---
-title: "`chitty cold-read` fails with no hint when `cold_read_command` is unset"
+title: '`chitty cold-read` fails with no hint when `cold_read_command` is unset'
 status: dropped
 created: 2026-12-04
 ---

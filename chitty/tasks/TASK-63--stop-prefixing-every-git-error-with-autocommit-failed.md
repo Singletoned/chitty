@@ -10,8 +10,10 @@ created: 2026-10-30
 
 Change the message in `_git` to name the command without blaming autocommit:
 
-    `git rev-parse --verify no-such-ref` failed in /path/to/repo:
-    fatal: Needed a single revision
+```
+`git rev-parse --verify no-such-ref` failed in /path/to/repo:
+fatal: Needed a single revision
+```
 
 That is, `f"`{shown}` failed in {root}:\n{stderr}"`, with `shown` and `stderr` as they are now.
 
@@ -30,7 +32,7 @@ Out of scope: autocommit context for the other Git calls inside `git.commit` (`l
 
 ## Plan
 
-Update _git to report the failed Git command directly, then wrap only git.commit failures with the autocommit context. Add the missing-ref regression test in tests/test_git.py, first run it against the current code to verify it fails, then run make check and record verification.
+Update \_git to report the failed Git command directly, then wrap only git.commit failures with the autocommit context. Add the missing-ref regression test in tests/test_git.py, first run it against the current code to verify it fails, then run make check and record verification.
 
 ## Notes
 
@@ -43,27 +45,27 @@ Cold read by a fresh Haiku subagent, 2026-11-07, kept as `refs/cold-read/TASK-63
 - Rejected: archived `TASK-62` quotes the old prefix; archived tickets are history and stay as written.
 - The commit-path fix changes the design, so a second read follows.
 
-Second cold read by a fresh Haiku subagent, 2026-11-07, kept as `refs/cold-read/TASK-63/2`. The new test failed first for the right reason, `make check` passed, and with only the `_git` change both hook tests failed, so criterion 2 does guard the commit path. Hook output after the fix: ``Error: autocommit failed: `git commit --quiet --only -m chitty: add TASK-1 X ...` failed in ...:`` then `nope`. Nothing serious. Outcomes:
+Second cold read by a fresh Haiku subagent, 2026-11-07, kept as `refs/cold-read/TASK-63/2`. The new test failed first for the right reason, `make check` passed, and with only the `_git` change both hook tests failed, so criterion 2 does guard the commit path. Hook output after the fix: `` Error: autocommit failed: `git commit --quiet --only -m chitty: add TASK-1 X ...` failed in ...: `` then `nope`. Nothing serious. Outcomes:
 
 - Fixed: the `git.commit` line number, now `git.py:21`.
 - Fixed: criterion 1 now names `tests/test_git.py`.
-- Rejected, now stated as out of scope: wrapping the other Git calls inside `git.commit`. A stale `index.lock` gives ``Error: `git add -- ...` failed in ...: fatal: Unable to create ... index.lock``, which already names the command and the cause, and wrapping the whole body, handler included, is more change than this ticket needs.
+- Rejected, now stated as out of scope: wrapping the other Git calls inside `git.commit`. A stale `index.lock` gives `` Error: `git add -- ...` failed in ...: fatal: Unable to create ... index.lock ``, which already names the command and the cause, and wrapping the whole body, handler included, is more change than this ticket needs.
 - Rejected: "failed" appearing twice in the hook message. It reads clearly.
 
-Verified: the new missing-ref test failed before the fix with the old  message. After changing  and preserving the wrapper in , the focused missing-ref and both unchanged pre-commit hook tests pass; uv sync --all-extras
+Verified: the new missing-ref test failed before the fix with the old message. After changing and preserving the wrapper in , the focused missing-ref and both unchanged pre-commit hook tests pass; uv sync --all-extras
 npm ci
 
 added 1 package, and audited 2 packages in 362ms
 
 1 package is looking for funding
-  run `npm fund` for details
+run `npm fund` for details
 
 found 0 vulnerabilities
 uv run ruff check --exit-zero .
 All checks passed!
 uv run ruff format .
 305 files left unchanged
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 uv run ruff format --check .
 305 files already formatted

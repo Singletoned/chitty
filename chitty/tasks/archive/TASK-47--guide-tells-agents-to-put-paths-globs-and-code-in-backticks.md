@@ -6,7 +6,7 @@ created: 2026-10-28
 
 ## Description
 
-An agent wrote the criterion 'static/photos/*.jpg are copied into output/'. The bare * is a CommonMark delimiter that happens to render literally, and the project formatter escaped it as \*. A formatter can't tell a glob is code, so the fix belongs where agents write the text: one line in the managed guide block. Don't auto-wrap tokens. The check warning is a separate ticket (TASK-49).
+An agent wrote the criterion 'static/photos/\*.jpg are copied into output/'. The bare * is a CommonMark delimiter that happens to render literally, and the project formatter escaped it as \*. A formatter can't tell a glob is code, so the fix belongs where agents write the text: one line in the managed guide block. Don't auto-wrap tokens. The check warning is a separate ticket (TASK-49).
 
 ## Acceptance Criteria
 

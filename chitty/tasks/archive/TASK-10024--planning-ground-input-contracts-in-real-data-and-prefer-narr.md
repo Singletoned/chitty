@@ -1,5 +1,5 @@
 ---
-title: "Planning: ground input contracts in real data, and prefer narrowing scope over adding rules"
+title: 'Planning: ground input contracts in real data, and prefer narrowing scope over adding rules'
 status: backlog
 created: 2026-11-25
 moved_from: TASK-XVRS67
@@ -12,6 +12,7 @@ Evidence (echonomicon TASK-133, "Rank live podcasts from Podcast Index rows"): a
 Cause: `chitty guide plan` says "resolve every reader finding": strengthen, split or reject. In practice findings get resolved by adding text. Nothing asks whether the case can occur. The "open inputs" property signal pushes the same way.
 
 Suggestion for `chitty guide plan` (and the matching line in `guide cold-read`):
+
 - Take an input contract from the real source (schema, caller, sample data) when one exists. Reject anything outside it at the boundary with one loud check. Do not specify behaviour for it.
 - Before resolving a finding by adding a rule, ask whether the case occurs in practice. If it does not, resolve it by narrowing the contract or rejecting the finding, not by adding text.
 - When a fix makes the ticket shorter, prefer it.

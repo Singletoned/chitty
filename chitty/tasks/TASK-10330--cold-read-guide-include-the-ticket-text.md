@@ -1,5 +1,5 @@
 ---
-title: "Cold-read guide: include the ticket text"
+title: 'Cold-read guide: include the ticket text'
 status: todo
 created: 2026-12-04
 ---

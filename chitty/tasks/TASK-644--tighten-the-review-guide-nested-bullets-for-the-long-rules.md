@@ -1,5 +1,5 @@
 ---
-title: "Tighten the review guide: nested bullets for the long rules"
+title: 'Tighten the review guide: nested bullets for the long rules'
 status: done
 labels:
   - untestable
@@ -16,6 +16,7 @@ created: 2026-11-23
 Change `src/chitty/roles/review.md`: split the two long bullets into a lead line with nested bullets, and reduce the earlier-notes bullet to one or two sentences. Keep: the dirty-worktree stop, the failure causes and their order, `--uncheck` for failed criteria, the per-criterion line format, and showing that each needed test fails without the change.
 
 Rules for this tightening:
+
 - Keep every instruction and its meaning. Remove repeats within the file, filler and roundabout phrasing. Turn a long bullet that bundles a list into a short lead line with nested bullets.
 - Keep the advice general: the guides reach every repository that uses Chitty, in any language.
 - Do not move rules to other files unless this ticket says to.
@@ -35,6 +36,7 @@ Restructured `src/chitty/roles/review.md` (839 to 816 words):
 - Unchanged: the dirty-worktree stop (bullet 2), the bullet on showing each test fails without the change, and every other bullet.
 
 Sentences removed outright, and where their point lives:
+
 - "The dirty-worktree stop above still applies." (inspection bullet) -> the dirty-worktree stop itself, bullet 2, which applies unconditionally.
 - "Gather all actionable planning issues in the `Review failed (design):` note with the verdicts below." -> the failure-note bullet: every failure, `design` included, gets one note with all of the pass's findings.
 - "Report all findings from this pass together in that one note." -> "every failure gets one note" plus "Group all findings from this pass under the relevant criterion".

@@ -1,5 +1,5 @@
 ---
-title: "Cold-reader agent: follow the checkout the guide names"
+title: 'Cold-reader agent: follow the checkout the guide names'
 status: done
 labels:
   - untestable

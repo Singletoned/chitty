@@ -1,5 +1,5 @@
 ---
-title: "Reused ticket worktrees refuse status edits: TASK-370/TASK-384 now block real runs"
+title: 'Reused ticket worktrees refuse status edits: TASK-370/TASK-384 now block real runs'
 status: done
 labels:
   - epic:TASK-376

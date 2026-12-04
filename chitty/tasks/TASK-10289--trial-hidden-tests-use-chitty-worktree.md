@@ -1,5 +1,5 @@
 ---
-title: "Trial hidden tests: use `chitty worktree`"
+title: 'Trial hidden tests: use `chitty worktree`'
 status: dropped
 labels:
   - epic:TASK-10260

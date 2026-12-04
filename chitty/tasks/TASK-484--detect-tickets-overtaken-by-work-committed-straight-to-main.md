@@ -9,12 +9,14 @@ created: 2026-11-21
 ## Description
 
 Evidence from echonomicon, 2026-11-19 (chitty 0.6.1). Between 14:25 and 14:38 a hand-run session committed five changes directly to `main`, with no `Task:` trailers: `0426d87` (player skip buttons, cleaned join playback), `d3a35e1` (removed words in partly cut lines), `5f317e0` (per-cut verdict forms on diagnostics), `d329ee1` and `022f1db` (review nav link). Together they implemented all or most of TASK-159, 160, 161, 163 and 164, but the tickets stayed `todo` or `error`. That evening `chitty run` gave them to work and repair agents, and those runs were wasted:
+
 - TASK-161: the repair agent rewrote the feature as `a7feac7`, which conflicted with `d3a35e1` on rebase.
 - TASK-160: a worker found the link "already implemented" and sent it to `planning`.
 - TASK-164: a worker built a second `_join_button` that shadowed `main`s styled one, and review failed on the conflict.
 - Detected by hand afterwards, from commit titles matching ticket titles.
 
 Ideas, cheapest first:
+
 1. Before starting a work or repair agent, run the ticket acceptance-criteria tests or check against `main`. If a criterion names a test that already exists and passes on `main`, say so in the agent prompt ("this may already be implemented on `main` by <commits>; verify first and, if so, send it to review").
 2. List `main` commits since the ticket branch was made (or since the ticket last changed) that touch the files the ticket names, and put them in the work or repair prompt, so the agent starts by checking whether the work is done.
 3. A `chitty` check or `next` warning when `main` has commits without a `Task:` trailer that touch files named in open tickets, so a planner can reconcile them before a run.

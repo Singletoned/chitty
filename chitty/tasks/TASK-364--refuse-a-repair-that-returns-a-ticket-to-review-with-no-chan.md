@@ -46,6 +46,7 @@ The revised regression fixture still fails: the CLI-only case ends with the main
 Planning, 2026-11-17: no ticket defect found. Likely cause of the fixture confusion: `chitty show` resolves a ticket across branches and prefers the newest committed version, so after a refused repair whose agent committed `review` on the repair branch it reports `review` although `main` still says `error` (see `TASK-366`). Assert the status in the main checkout's ticket file (parse it, or `git show main:<path>`), not with `chitty show`. The worktree has an uncommitted change to `tests/test_repair_requires_work.py` from the last session.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -125,6 +126,7 @@ make: *** [check] Error 2
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-364`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

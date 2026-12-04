@@ -1,5 +1,5 @@
 ---
-title: "No-`main` dependency test: use a real no-`main` repository"
+title: 'No-`main` dependency test: use a real no-`main` repository'
 status: done
 created: 2026-12-03
 moved_from: TASK-WAZBBX

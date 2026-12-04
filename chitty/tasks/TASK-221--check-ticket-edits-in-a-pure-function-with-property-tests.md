@@ -28,6 +28,7 @@ The human wants to move towards pure decision functions tested with property-bas
    - Each property must run in well under a second, so these tests stay in `make check`.
 
 Out of scope:
+
 - Restructuring `chitty run` itself.
 - Removing the existing slow tests. A later ticket decides which become smoke tests, using what this one shows.
 
@@ -44,6 +45,7 @@ Extract pure check_edit validation from Repo.edit, add run.py claim/fail helpers
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-221/1`; the reintroduced `TASK-206` bug was caught, and the shrunk counterexample was a `review` task with one unticked criterion and empty history; the six properties take about 0.9 s). Outcomes:
+
 - Config-dependent checks can't be pure: fixed, they stay in `Repo.edit`.
 - A hard-coded edit in the test wouldn't see a `run.py` bug: fixed, extract `claim_edit` and `fail_review_edit`.
 - The first property failed for reviewers with work on the task: fixed, the reviewer is a fresh actor, as in `chitty run`.

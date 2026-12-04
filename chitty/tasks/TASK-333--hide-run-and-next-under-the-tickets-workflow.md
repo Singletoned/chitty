@@ -45,6 +45,7 @@ Review failed (tests): Add coverage for the missing command cases and make the t
 Fixed tickets workflow refusals to raise during command resolution, before Click parses options or handles --help. Expanded tests for argument/help invocations and command execution in runner and no-config contexts. Verified: focused workflow tests and make format && make check pass (584 Python tests and Node tests). The requested regression test was not run before the fix in this revision; prior review evidence reports the original defect. No follow-ups.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -230,6 +231,7 @@ make: *** [check] Error 9
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-333`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

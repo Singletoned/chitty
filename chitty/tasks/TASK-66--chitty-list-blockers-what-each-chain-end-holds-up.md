@@ -1,5 +1,5 @@
 ---
-title: "`chitty list --blockers`: what each chain end holds up"
+title: '`chitty list --blockers`: what each chain end holds up'
 status: done
 labels:
   - epic:TASK-70
@@ -16,8 +16,10 @@ Add `chitty list --blockers` (`list_` in `src/chitty/cli.py`). It lists only tic
 
 Text output is a new row format, the same on a terminal or a pipe: ID, the full status word in brackets, the full title (never cut; `list_width` does not apply), then `| holds up <count>: <IDs>`. No glyphs, priority column or labels:
 
-    TASK-78 [review] Rebuild the map from real coastline data | holds up 2: TASK-67, TASK-80
-    TASK-82 [review] Filter nearby results by date and distance | holds up 1: TASK-84
+```
+TASK-78 [review] Rebuild the map from real coastline data | holds up 2: TASK-67, TASK-80
+TASK-82 [review] Filter nearby results by date and distance | holds up 1: TASK-84
+```
 
 - The IDs are the ticket's held-up set, sorted by `TaskId` (so `TASK-2` before `TASK-10`). The count is the size of the set.
 - Rows are ordered by effective priority rank, then larger held-up set first, then `TaskId`. Status and the `bug` label do not affect the order.

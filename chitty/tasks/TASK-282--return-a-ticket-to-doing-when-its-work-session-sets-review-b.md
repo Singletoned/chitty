@@ -21,12 +21,12 @@ Out of scope: paths Git quotes in `git status --porcelain` (listed as Git prints
 
 Tests: add to class `TestRunContinue` in `tests/test_run_continue.py`, using its `write_fake` fake agent. Before the run, commit a tracked file `tracked.py` (`changed = False`) on `main`. The fake runs its `edit` snippet in the worktree, then stages only the ticket file and commits, so files the snippet writes stay uncommitted. Snippets: status, `text = text.replace('status: doing', 'status: review')` (or `'status: blocked'`); untracked, `Path('left.py').write_text('x = 1\n')`; modified, `Path('tracked.py').write_text('changed = True\n')`. `setUp` commits only the config, so commit `tracked.py` in the test body. Run `chitty run --ticket <id>`, then read the status with `chitty show`, the note, and `git status --porcelain` in `.worktrees/<id>`. No property: the behaviour depends on a small fixed set of cases, each listed and tested as a `subTest`:
 
-| status the agent sets | worktree state left | expected ticket status | note |
-| --- | --- | --- | --- |
-| `review` | untracked `left.py` | `doing` | contains `Returned to doing (work)` and `` `left.py` `` |
-| `review` | `tracked.py` modified, not staged | `doing` | contains `Returned to doing (work)` and `` `tracked.py` `` |
-| `review` | clean | `review` | no `Returned to doing` note |
-| `blocked` | untracked `left.py` | `blocked` | no `Returned to doing` note |
+| status the agent sets | worktree state left               | expected ticket status | note                                                       |
+| --------------------- | --------------------------------- | ---------------------- | ---------------------------------------------------------- |
+| `review`              | untracked `left.py`               | `doing`                | contains `Returned to doing (work)` and `` `left.py` ``    |
+| `review`              | `tracked.py` modified, not staged | `doing`                | contains `Returned to doing (work)` and `` `tracked.py` `` |
+| `review`              | clean                             | `review`               | no `Returned to doing` note                                |
+| `blocked`             | untracked `left.py`               | `blocked`              | no `Returned to doing` note                                |
 
 In the two `doing` rows the run's last output line is `<id>: doing → doing` and the fake was invoked exactly once (`len(self.invocations_seen()) == 1`). In every case `git status --porcelain` in the worktree is unchanged by the runner: `?? left.py`, ` M tracked.py`, or empty, as left. The first two rows fail today (the ticket stays `review`); the third and fourth pass today and guard wrong versions W1 (returning on any status, not only `review`, caught by the `blocked` row) and W2 (returning whenever the session ends, dirty or clean, caught by the clean row). Run the test once against W1 and W2 as uncommitted edits, without committing them, and record the results in a note.
 

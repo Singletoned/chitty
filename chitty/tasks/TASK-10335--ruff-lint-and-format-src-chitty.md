@@ -1,5 +1,5 @@
 ---
-title: "Ruff: lint and format `src/chitty/`"
+title: 'Ruff: lint and format `src/chitty/`'
 status: done
 created: 2026-12-04
 ---

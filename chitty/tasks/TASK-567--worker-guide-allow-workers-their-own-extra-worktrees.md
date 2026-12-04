@@ -1,5 +1,5 @@
 ---
-title: "Worker guide: allow workers their own extra worktrees"
+title: 'Worker guide: allow workers their own extra worktrees'
 status: done
 labels:
   - quick-win

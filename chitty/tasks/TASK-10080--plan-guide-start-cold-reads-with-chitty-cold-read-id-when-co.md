@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: start cold reads with `chitty cold-read <ID>` when configured"
+title: 'Plan guide: start cold reads with `chitty cold-read <ID>` when configured'
 status: done
 labels:
   - untestable

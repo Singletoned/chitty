@@ -46,7 +46,7 @@ Review failed: an unknown `--chitty-work` or `--chitty-review` ID starts an agen
 
 Verified unknown --chitty-work and --chitty-review IDs fail during session startup before any agent turn; regression test added. Ran npm test and make check.
 
-Review failed: starting  for a ticket already outside / (or  for one outside ) still sends an agent turn.  reads and discards the status before , so it cannot immediately notify and shut down as required once the named ticket has left its stage. Handle inactive status at startup and add a regression test that verifies no agent turn starts.
+Review failed: starting for a ticket already outside / (or for one outside ) still sends an agent turn. reads and discards the status before , so it cannot immediately notify and shut down as required once the named ticket has left its stage. Handle inactive status at startup and add a regression test that verifies no agent turn starts.
 
 Review clarification: the preceding note lost its code spans because the review command shell expanded backticks. Starting `pi --chitty-work` for a ticket already outside `todo`/`doing` (or `pi --chitty-review` for one outside `review`) still sends an agent turn. `start()` reads and discards the status before `sendUserMessage()`, so it cannot immediately notify and shut down once the named ticket has left its stage. Handle inactive status at startup and add a regression test that verifies no agent turn starts.
 

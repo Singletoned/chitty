@@ -55,18 +55,19 @@ Review failed (integration): rebasing onto `main` conflicts in `src/chitty/roles
 Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
 
 Unblocked by a human-run session. All three failed reviews were rebase conflicts with `main`, mostly on `tests/test_cli.py`'s guide tests and `__version__`, not problems with the work. Rebased onto `main` (`0.1.40`):
+
 - Both sides of each conflicting guide test are kept.
 - The new `main` guide text sits alongside this ticket's change; the role files keep `TASK-219`'s sentence.
 - `chitty.toml` and `AGENTS.md` match `main` (`TASK-212`, `TASK-218`).
 - `__version__` is `0.1.41`.
-`make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
+  `make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/roles/review.md
-make: *** [check] Error 1
+src/chitty/roles/review.md
+make: \*\*\* [check] Error 1
 
 Owner set to `human` on 2026-11-07, before `chitty run --mode work` looped on it as it did 54 times on `TASK-179`: the branch has `__version__` 0.1.41 and `main` has 0.1.42, so the check fails, and in work mode a failed check only adds a note and leaves the ticket in `doing`, so no agent starts to fix it. `TASK-224` removes branch version bumps. Clear the owner once it lands.
 
@@ -75,6 +76,7 @@ Unparked: TASK-227 now lets a worker fix a failing check on a doing ticket. Rech
 Aligned the guide regression-test location with current repository guidance: use a dedicated `tests/test_guide_<topic>.py` file rather than adding to `TestGuide` in `tests/test_cli.py`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
@@ -88,6 +90,7 @@ Focused regression test passes and verifies all required guide phrases and exclu
 Unblocked for integration: the last blocker was the branch check_version_bump policy, which TASK-224 removed on main. This branch is 240 commits behind main and still has the old check and version. Merge current main into this branch, preserve the existing uncommitted test migration in tests/test_cli.py and tests/test_guide_review_evidence.py, leave generated setup and branch version untouched, then run make check before requesting review. Do not run chitty init on the ticket branch.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py

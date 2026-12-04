@@ -1,5 +1,5 @@
 ---
-title: "Mutation script: move to `src/chitty_dev/`, not shipped"
+title: 'Mutation script: move to `src/chitty_dev/`, not shipped'
 status: done
 labels:
   - epic:TASK-10152

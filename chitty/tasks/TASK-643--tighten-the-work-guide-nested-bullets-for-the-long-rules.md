@@ -1,5 +1,5 @@
 ---
-title: "Tighten the work guide: nested bullets for the long rules"
+title: 'Tighten the work guide: nested bullets for the long rules'
 status: done
 labels:
   - untestable
@@ -17,6 +17,7 @@ created: 2026-11-23
 Change `src/chitty/roles/work.md`. For example, the `planning` bullet could become a lead line ("Set `-s planning` when the ticket cannot guide the work:") with one nested bullet per trigger. Follow it with a short bullet for the stop rule and the note: stop building at the first trigger but keep checking the rest; one note with each issue, its evidence and the decision needed; commit partial work; keep the branch and worktree. Merge "Tests may create temp directories." and "Reading other branches through Git or `chitty` is fine." into one clause. Keep the budget sentence `TASK-624` adds to the `-s blocked` bullet, and keep "(see omission exception below)" pointing at the right bullet.
 
 Rules for this tightening:
+
 - Keep every instruction and its meaning. Remove repeats within the file, filler and roundabout phrasing. Turn a long bullet that bundles a list into a short lead line with nested bullets.
 - Keep the advice general: the guides reach every repository that uses Chitty, in any language.
 - Do not move rules to other files unless this ticket says to.
@@ -36,11 +37,12 @@ Restructured `src/chitty/roles/work.md` (615 to about 610 words; the gain is str
 - Moved "Leave `human` tickets in `todo`..." out of the `blocked` bullet into its own bullet. The `TASK-624` budget sentence is kept word for word.
 
 Sentences removed outright, and where their point lives:
+
 - "At the first blocker, stop implementation, not investigation." -> reworded as the lead line of the stop bullet.
 - "Before changing status, finish reading the ticket..." -> first nested point of the stop bullet.
 - "On return, ownership is cleared and the run stops." -> "Setting `planning` clears ownership and stops the run."
 - "This applies only to choices the ticket leaves open..." -> merged into the omission lead line.
-No instruction was dropped.
+  No instruction was dropped.
 
 Verification: `make check`, run by `chitty edit -s review`.
 

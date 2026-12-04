@@ -38,7 +38,7 @@ Strengthen the existing TestNext regression test only: rename it, capture main b
 
 ## Notes
 
-Wrong-version experiment: temporarily changed _handle_check_failure to record via the main checkout. The focused existing test failed first at tests/test_next.py:1303, asserting status: doing in main; wrong version left status: error on main. Restored src/chitty/run.py immediately.
+Wrong-version experiment: temporarily changed \_handle_check_failure to record via the main checkout. The focused existing test failed first at tests/test_next.py:1303, asserting status: doing in main; wrong version left status: error on main. Restored src/chitty/run.py immediately.
 
 Reviewed:
 1: pass - Focused unittest passed; the requested wrong main-checkout version failed first with `status: doing` not found, showing `status: error` instead. Diff retains existing assertions and adds the specified branch and main checks.

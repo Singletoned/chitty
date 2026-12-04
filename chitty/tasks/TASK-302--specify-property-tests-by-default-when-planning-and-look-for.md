@@ -100,6 +100,7 @@ Review failed (tests): Add the missing pure-function and internal-surface bullet
 Review fix regression was verified: the extended planning-guide test failed before adding the missing bullet, then passed after the guide change. Focused guide tests and make format && make check passed; chitty fix emitted existing task-text warnings only.
 
 Review failed (work): check exited with status 2:
+
 ```text
 landed TASK-1
 landed TASK-2

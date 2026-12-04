@@ -50,7 +50,7 @@ Reviewed: make format && make check passed: 496 Python tests and 27 Node tests; 
 
 ## Summary
 
-Handoff: chitty run continues an agent session that exits 0 with its ticket status unchanged, when the command has {prompt}. It runs again with the continuation prompt and -c, up to MAX_CONTINUATIONS (5) times, then fails with was unchanged. Changes are in src/chitty/run.py (_agent_sessions, _run_session, continuation_prompt), with docs in README.md and PLAN.md. Verification: make check passes (496 tests, ruff, pyright). Follow-ups: the review-mode continuation prompt and its path are not covered by a test; add one if a reviewer wants it.
+Handoff: chitty run continues an agent session that exits 0 with its ticket status unchanged, when the command has {prompt}. It runs again with the continuation prompt and -c, up to MAX_CONTINUATIONS (5) times, then fails with was unchanged. Changes are in src/chitty/run.py (\_agent_sessions, \_run_session, continuation_prompt), with docs in README.md and PLAN.md. Verification: make check passes (496 tests, ruff, pyright). Follow-ups: the review-mode continuation prompt and its path are not covered by a test; add one if a reviewer wants it.
 
 ## History
 

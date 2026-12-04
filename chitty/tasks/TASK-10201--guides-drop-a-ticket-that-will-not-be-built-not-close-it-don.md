@@ -1,5 +1,5 @@
 ---
-title: "Guides: drop a ticket that will not be built, not close it `done`"
+title: 'Guides: drop a ticket that will not be built, not close it `done`'
 status: done
 labels:
   - untestable

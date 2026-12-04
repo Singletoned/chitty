@@ -1,5 +1,5 @@
 ---
-title: "Trial runner script: use `chitty worktree`"
+title: 'Trial runner script: use `chitty worktree`'
 status: dropped
 labels:
   - epic:TASK-10260

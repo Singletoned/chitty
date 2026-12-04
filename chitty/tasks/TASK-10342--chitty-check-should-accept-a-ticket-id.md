@@ -1,5 +1,5 @@
 ---
-title: "`chitty check` should accept a ticket ID"
+title: '`chitty check` should accept a ticket ID'
 status: dropped
 created: 2026-12-04
 ---

@@ -43,10 +43,11 @@ Owner cleared: the branch now has `main`'s `chitty.toml` again, so `main`'s `chi
 Review failed (integration): rebasing onto `main` conflicts in `chitty.toml`.
 
 Rebased onto `main` by a human-run session. My earlier "restore `main`'s `chitty.toml`" commit brought in `random_ids`, which this branch's older code couldn't read, so the agent's `chitty show` failed. Resolved:
+
 - `chitty.toml` matches `main`'s again.
 - `__version__` is `0.1.36`, one above `main`'s.
 - `tests/test_cli.py` keeps both sets of guide tests.
-`make check` passes (330 tests). The earlier `Review failed (integration)` conflicts in `tests/test_cli.py` and `chitty.toml` are resolved by this rebase. Re-check the criteria and move the ticket to review.
+  `make check` passes (330 tests). The earlier `Review failed (integration)` conflicts in `tests/test_cli.py` and `chitty.toml` are resolved by this rebase. Re-check the criteria and move the ticket to review.
 
 Verified both guide outputs contain `repeated --check`, `in one call`, `joined with`, and `autocommit = true`; version 0.1.36 is above main version 0.1.35. `make format && make check` passes (330 Python tests and Node tests). `chitty fix` completed with existing Markdown delimiter warnings in unrelated task files.
 

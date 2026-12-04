@@ -18,7 +18,7 @@ created: 2026-11-11
 
 ## Plan
 
-Add a focused unittest in tests/test_agent_environment.py that asserts no PI_, CLAUDE_, CODEX_, or CHITTY_ variables remain. First run it with the specified variables exported to confirm it fails. Then clear those prefixes in tests/__init__.py at import time, rerun the isolated test and full make check with the variables exported, and commit only the two implementation/test paths.
+Add a focused unittest in tests/test_agent_environment.py that asserts no PI\_, CLAUDE\_, CODEX\_, or CHITTY\_ variables remain. First run it with the specified variables exported to confirm it fails. Then clear those prefixes in tests/__init__.py at import time, rerun the isolated test and full make check with the variables exported, and commit only the two implementation/test paths.
 
 ## Notes
 

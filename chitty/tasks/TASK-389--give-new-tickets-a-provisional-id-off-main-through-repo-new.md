@@ -45,7 +45,7 @@ Regression evidence: before updating the linked-worktree test, make check failed
 
 Review failed (tests): A newly discovered missing-main-ref case is accepted; add a regression test and match local refs exactly and remote branch names after the remote component.
 1: pass - make check: 662 tests OK, including linked, switched and detached checkout tests; worker recorded the linked-worktree test failing before the change because add routed to backlog.
-2: fail - make check passes the listed cases, but a real-Git CLI probe renamed main to master, created only refs/heads/other/main, and ran add: exit 0, added TASK-DT2QRP. No refs/heads/main or refs/remotes/*/main exists, so it must fail naming main and main_branch and create no file.
+2: fail - make check passes the listed cases, but a real-Git CLI probe renamed main to master, created only refs/heads/other/main, and ran add: exit 0, added TASK-DT2QRP. No refs/heads/main or refs/remotes/\*/main exists, so it must fail naming main and main_branch and create no file.
 3: pass - make check: move feature to main and duplicate renumber tests pass.
 4: pass - make check: collision retry, exhaustion and remote-only main tests pass; 662 tests OK, ruff and pyright clean.
 

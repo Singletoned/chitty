@@ -145,7 +145,8 @@ Wrong versions, exact (planner, 2026-11-24; supersedes the list in the previous 
                             index.setdefault(ids.parse_filename(path.name)[0], []).append(path)
 ```
 
-  Must fail: `test_invalid_active_entry_raises_for_any_lookup` and `test_invalid_archived_entry_raises_for_any_lookup`.
+Must fail: `test_invalid_active_entry_raises_for_any_lookup` and `test_invalid_archived_entry_raises_for_any_lookup`.
+
 - W4, property. Change `self._working_index = index` to `self._working_index = {key: sorted(paths, key=lambda path: path.name) for key, paths in index.items()}`. Must fail: `test_lookup_matches_the_files_on_disk`.
 - W5, ref case. In `_ref_ticket_index`, change the `continue` under `except ids.IdError:` to `raise`. Must fail: `test_ref_files_with_unparseable_names_are_skipped`.
 - W6, ref-index invalidation, covered by an existing test. In `_invalidate`, delete `self._ref_index.clear()`. Must fail: `tests/test_source_copy.py::TestSourceCopy::test_invalidation`.

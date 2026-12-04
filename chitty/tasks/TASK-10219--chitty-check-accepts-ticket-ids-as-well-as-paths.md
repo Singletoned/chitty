@@ -1,5 +1,5 @@
 ---
-title: "`chitty check` accepts ticket IDs as well as paths"
+title: '`chitty check` accepts ticket IDs as well as paths'
 status: done
 created: 2026-12-02
 ---

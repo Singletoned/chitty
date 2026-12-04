@@ -25,7 +25,7 @@ Out of scope: changing `pi-subagent`, and whether workers should use subagents a
 
 ## Plan
 
-1. Update the session-start guard to allow flag-driven starts only in `tui` mode, retaining identity and state setup for all modes.\n2. Test both inherited flags in `rpc` and `tui` modes, verifying no `rpc` prompt and that session identity is still established.\n3. Bump the version, run the focused Node tests and `make check`, then re-verify every criterion before review.
+1. Update the session-start guard to allow flag-driven starts only in `tui` mode, retaining identity and state setup for all modes.\\n2. Test both inherited flags in `rpc` and `tui` modes, verifying no `rpc` prompt and that session identity is still established.\\n3. Bump the version, run the focused Node tests and `make check`, then re-verify every criterion before review.
 
 ## Notes
 

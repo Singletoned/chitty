@@ -27,6 +27,7 @@ Add an internal `skip_verdicts` field to the `Edit` dataclass. `Repo.edit` skips
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-206/1`; the two run tests failed before and passed after; `make check` OK). Outcomes:
+
 - Why the existing tests miss the bug (tickets with no criteria): fixed, the ticket now explains it.
 - `branch_for_review` has no criteria support: fixed, the ticket says to add one with `chitty edit 1 --ac`.
 - Criterion 2 relied on existing tests for the manual guard, but none exist: fixed, it now requires a new test.

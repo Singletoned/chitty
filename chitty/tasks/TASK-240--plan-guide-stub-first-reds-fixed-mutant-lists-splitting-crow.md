@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: stub-first reds, fixed mutant lists, splitting crowded criteria"
+title: 'Plan guide: stub-first reds, fixed mutant lists, splitting crowded criteria'
 status: done
 created: 2026-11-10
 ---

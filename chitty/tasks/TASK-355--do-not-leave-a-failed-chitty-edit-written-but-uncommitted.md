@@ -27,7 +27,7 @@ Update the refusal property fixture so chitty.toml is committed into the clean G
 The regression property failed without rollback: Hypothesis observed both a refused edit leaving changed ticket bytes and a generated case no longer refused after the shared repo had been mutated. With rollback, the property passes for 30 examples and the full suite passes.
 
 Review failed (tests): The property must establish and assert a clean Git status, not merely compare against its baseline.
-1: fail - Newly discovered: running TestRefusedEditProperty.setUp and printing repr(case._snapshot()[1]) produced '?? chitty.toml\n'; the property compares statuses without asserting empty, so it does not meet the clean-status requirement. Commit or otherwise track the fixture config and explicitly assert empty status after each edit. make format && make check passed (603 tests); the property passed on this branch and failed against main store.py with a changed-file assertion and Hypothesis FlakyFailure.
+1: fail - Newly discovered: running TestRefusedEditProperty.setUp and printing repr(case.\_snapshot()[1]) produced '?? chitty.toml\\n'; the property compares statuses without asserting empty, so it does not meet the clean-status requirement. Commit or otherwise track the fixture config and explicitly assert empty status after each edit. make format && make check passed (603 tests); the property passed on this branch and failed against main store.py with a changed-file assertion and Hypothesis FlakyFailure.
 
 Fixed the review finding: the property fixture now commits chitty.toml, asserts the baseline Git status is clean, and verifies status remains clean after every refused edit. Focused property passed; make format and make check passed (603 tests; make check exit 0).
 

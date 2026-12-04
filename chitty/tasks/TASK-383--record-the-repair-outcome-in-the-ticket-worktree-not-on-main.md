@@ -29,7 +29,7 @@ Tests: real-Git, fake-agent runner tests in a new `tests/test_run_repair_on_bran
 
 ## Plan
 
-Add real-Git fake-agent runner tests for repair outcomes on an existing branch and an unbranched error ticket. Verify main remains unchanged, branch ticket state/notes/owner, and absence of an extra review commit. Then change _run_ticket to write the blocked runner note through a Repo rooted at the worktree and remove the main checkout edit. Run focused tests against old behavior first, then make check, format, update ticket handoff and commit implementation.
+Add real-Git fake-agent runner tests for repair outcomes on an existing branch and an unbranched error ticket. Verify main remains unchanged, branch ticket state/notes/owner, and absence of an extra review commit. Then change \_run_ticket to write the blocked runner note through a Repo rooted at the worktree and remove the main checkout edit. Run focused tests against old behavior first, then make check, format, update ticket handoff and commit implementation.
 
 ## Notes
 

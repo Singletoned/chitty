@@ -1,5 +1,5 @@
 ---
-title: "Runner: make worktrees through one path"
+title: 'Runner: make worktrees through one path'
 status: dropped
 labels:
   - epic:TASK-10260

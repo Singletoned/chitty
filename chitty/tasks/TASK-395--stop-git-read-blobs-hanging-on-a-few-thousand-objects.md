@@ -25,13 +25,14 @@ Tests: in `tests/test_git.py`, inheriting `RepoTestCase`, a repository with 5000
 
 ## Plan
 
-Add a RepoTestCase regression test that creates and commits 5,000 approximately 1 KB files, invokes this checkout’s chitty.git._read_blobs in a subprocess with a 20-second timeout, and verifies every returned object and content. Run it against the current implementation to confirm the hang. Replace the sequential blocking pipe writes/reads in _read_blobs with subprocess.communicate(input=...), then parse its returned stdout using the existing cat-file batch framing and preserve missing-object, malformed-header, non-blob, decoding, and Git-failure behavior. Run the focused test, formatting, and make check; commit implementation and test with a Task: TASK-395 trailer, record verification, then set the ticket to review.
+Add a RepoTestCase regression test that creates and commits 5,000 approximately 1 KB files, invokes this checkout’s chitty.git.\_read_blobs in a subprocess with a 20-second timeout, and verifies every returned object and content. Run it against the current implementation to confirm the hang. Replace the sequential blocking pipe writes/reads in \_read_blobs with subprocess.communicate(input=...), then parse its returned stdout using the existing cat-file batch framing and preserve missing-object, malformed-header, non-blob, decoding, and Git-failure behavior. Run the focused test, formatting, and make check; commit implementation and test with a Task: TASK-395 trailer, record verification, then set the ticket to review.
 
 ## Notes
 
 The 5,000-object regression test timed out at 20 seconds against the original implementation, then passed after the communicate-based fix. Focused tests passed. make check reached all 653 tests but failed twice on the unrelated existing Hypothesis test test_refused_edit_restores_repository, with generated note 0 newline = triggering a TaskError message mismatch; ruff and pyright passed.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -171,6 +172,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-395`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

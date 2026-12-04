@@ -32,7 +32,7 @@ The extension-based repository command was removed in `c2eae4b`; the human trial
 Regression-first evidence: tests.test_pi_retirement failed before changing generated examples because the example still contained extension flags. The fake-agent actor test passed normally and failed when I temporarily removed run_actor assignment, confirming it catches lost CHITTY_ACTOR propagation. make format && make check passed: 577 Python tests, Ruff and Pyright; the extension-only Node test was removed while npm ci and pinned Prettier remain. chitty fix passed; implementation committed as 8a74ebf (Task: TASK-279).
 
 Reviewed:
-1: pass - Complete diff removes bundled extension and tests; examples enumerated in README.md, docs/plan/config.md, docs/plan/next-action-and-runner.md, src/chitty/roles/setup.md, src/chitty/config.py, src/chitty/store.py and src/chitty/run.py use {prompt}. The generated-example test passed in make check and failed against the main-branch _add_missing_settings with AssertionError showing the old extension command.
+1: pass - Complete diff removes bundled extension and tests; examples enumerated in README.md, docs/plan/config.md, docs/plan/next-action-and-runner.md, src/chitty/roles/setup.md, src/chitty/config.py, src/chitty/store.py and src/chitty/run.py use {prompt}. The generated-example test passed in make check and failed against the main-branch \_add_missing_settings with AssertionError showing the old extension command.
 2: pass - make format && make check passed 577 tests, Ruff and Pyright. The fake-agent and child actor test passed in make check; temporarily removing runner CHITTY_ACTOR assignment made that test fail, printing TASK-1: todo → error instead of TASK-1: doing → blocked. Restored the runner afterward.
 
 ## Summary

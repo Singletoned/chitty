@@ -16,7 +16,7 @@ On 2026-11-23, five registered repositories (chladnify, circuitry, mullion, shel
 
 Add a pure function `agent_command_warnings(agent_command: str | None, agent_commands: Mapping[str, str]) -> list[str]` to `src/chitty/config.py`. For `agent_command` (when not `None` and not blank) and for each `agent_commands` entry in sorted name order, when the command text does not contain `{prompt}`, it returns one line:
 
-``<setting> has no {prompt}; Chitty no longer manages the Pi extension that `{mode}`/`{id}` commands relied on, so use a print-mode command such as `pi -p {prompt}` ``
+`` <setting> has no {prompt}; Chitty no longer manages the Pi extension that `{mode}`/`{id}` commands relied on, so use a print-mode command such as `pi -p {prompt}`  ``
 
 where `<setting>` is `agent_command` or `agent_commands.<name>`, as `_agent_setting` in `src/chitty/run.py` names them. A command that contains `{prompt}` gives no line.
 

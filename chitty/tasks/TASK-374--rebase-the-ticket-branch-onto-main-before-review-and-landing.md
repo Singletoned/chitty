@@ -51,6 +51,7 @@ On hold 2026-11-18: the ticket state model is being redesigned (the ticket branc
 Implemented `git.rebase_onto`; review and landing now rebase onto main, abort conflicts, and translate Ctrl-C to `RunInterrupted("rebase")`. Removed merge helpers. Added direct clean/conflict Git tests; updated real runner, retry, and guide coverage. Focused suites passed (72 tests). `make check` passed all 736 tests; first full run had one transient existing `tests.test_next.TestNext.test_run_cases` failure, and rerun passed. `git diff --check` passed. `chitty fix` completed with existing warnings in unrelated task files.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -162,6 +163,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-374`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

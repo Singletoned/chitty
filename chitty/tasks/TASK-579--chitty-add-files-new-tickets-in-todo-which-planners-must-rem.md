@@ -1,5 +1,5 @@
 ---
-title: "`chitty add` files new tickets in `todo`, which planners must remember to undo"
+title: '`chitty add` files new tickets in `todo`, which planners must remember to undo'
 status: done
 labels:
   - question

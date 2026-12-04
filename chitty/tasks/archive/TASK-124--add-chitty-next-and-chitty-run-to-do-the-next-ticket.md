@@ -88,7 +88,7 @@ uv run pyright
 0 errors, 0 warnings, 0 informations
 uv run python -m unittest discover -s tests -t .
 [ticket 1ac4e97] worker change
- 1 file changed, 1 insertion(+), 1 deletion(-): archived dependencies count as met; full priority order and  before  are covered; a test sends SIGINT to the Pi child and confirms exit 130 without a traceback. Re-checked all nine criteria.
+1 file changed, 1 insertion(+), 1 deletion(-): archived dependencies count as met; full priority order and before are covered; a test sends SIGINT to the Pi child and confirms exit 130 without a traceback. Re-checked all nine criteria.
 
 Correction: verified reviewer fixes with `make check`: archived dependencies count as met; full priority order and `TASK-9` before `TASK-12` are covered; a test sends SIGINT to the Pi child and confirms exit 130 without a traceback. Re-checked all nine criteria.
 

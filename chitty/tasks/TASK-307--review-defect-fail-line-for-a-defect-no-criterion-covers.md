@@ -1,5 +1,5 @@
 ---
-title: "Review `defect: fail` line for a defect no criterion covers"
+title: 'Review `defect: fail` line for a defect no criterion covers'
 status: done
 labels:
   - epic:TASK-10148

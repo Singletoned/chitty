@@ -22,7 +22,7 @@ Out of scope: supporting pre-release versions properly, including running an `rc
 
 ## Plan
 
-Add regression coverage in tests/test_config.py for newer unknown top-level keys in both chitty.toml and pyproject.toml, asserting one warning and equal-version rejection. Add version-read coverage for 0.2.0rc1 with and without unknown keys. Move version parsing in _allow_newer_top_level_keys after unknown-key detection so known-only reads do not parse the recorded version; preserve rejection for unknown keys with malformed versions. Run focused tests and make check.
+Add regression coverage in tests/test_config.py for newer unknown top-level keys in both chitty.toml and pyproject.toml, asserting one warning and equal-version rejection. Add version-read coverage for 0.2.0rc1 with and without unknown keys. Move version parsing in \_allow_newer_top_level_keys after unknown-key detection so known-only reads do not parse the recorded version; preserve rejection for unknown keys with malformed versions. Run focused tests and make check.
 
 ## Notes
 
@@ -30,7 +30,7 @@ Cold read by a fresh Sonnet subagent, 2026-11-05. Fixed: labelled the `pyproject
 
 Owner set to human only so `chitty run` skips it while a separate reviewer reviews it; cleared by that review.
 
-Reviewed: 1) tests parametrised over chitty.toml and pyproject.toml: newer version warns once, equal version raises Extra inputs. 2) config.py moves _version_key after the unknown-key check; test loads 0.2.0rc1 without unknown keys and still raises invalid Chitty version with one. make check passed.
+Reviewed: 1) tests parametrised over chitty.toml and pyproject.toml: newer version warns once, equal version raises Extra inputs. 2) config.py moves \_version_key after the unknown-key check; test loads 0.2.0rc1 without unknown keys and still raises invalid Chitty version with one. make check passed.
 
 ## Summary
 

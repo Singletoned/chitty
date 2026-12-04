@@ -1,5 +1,5 @@
 ---
-title: "Add a `difficulty` field to tickets: `low`, `medium` or `high`"
+title: 'Add a `difficulty` field to tickets: `low`, `medium` or `high`'
 status: done
 labels:
   - epic:TASK-308

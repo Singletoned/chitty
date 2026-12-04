@@ -23,7 +23,7 @@ Tests, in `tests/test_planning_worktrees.py`:
 
 - Rewrite `assert_conflict(ref)` as `assert_warning(ref, status)`. From the plan worktree, `chitty edit TASK-1 --note Draft` exits 0, its output contains `branch_change_warning(TaskId("TASK", 1), ref, status)`, and the note is committed on the plan branch. Use it in the four conflict tests: `test_main_conflict` (status `todo`), `test_sibling_rename_conflict` (`todo`), `test_ticket_deletion_conflict` (`None`), and `test_remote_only_conflict_and_negative_control` (`todo`). The negative control patches `_planning_conflict_warnings` to return `[]` and expects no `also changed on` in the output.
 - Add the same check for `chitty note TASK-1 Draft`, for `chitty archive TASK-1` (after moving the ticket to `done` with `--human`, or as the existing archive test does), and for `chitty edit TASK-1 -s cold-read` from `planning` (so `_commit`'s check warnings are added too), in `test_main_conflict`'s setup.
-No property test: a small fixed set of Git states, each listed above, and the text is checked exactly.
+  No property test: a small fixed set of Git states, each listed above, and the text is checked exactly.
 
 Each rewritten and added test fails before the change, because the write is refused.
 

@@ -16,9 +16,11 @@ moved_from: TASK-H93BJC
 
 When stdout is not a terminal, replace the History entries with one summary line, so agents get it without any guide change:
 
-    ## History
+```
+## History
 
-    12 entries; last: 2026-12-01T16:53:05Z plan-loop to-plan → planning. `chitty show TASK-10174 --history` prints all.
+12 entries; last: 2026-12-01T16:53:05Z plan-loop to-plan → planning. `chitty show TASK-10174 --history` prints all.
+```
 
 - Every History entry is a line starting `- ` (status changes, date-only legacy changes such as `- 2026-10-20 → backlog`, and events such as `- <ts> <actor>: changed notes`; see `model.py`). The count is the number of entries; `last:` is the last entry without its leading `- `, whatever its shape.
 - A ticket without a History section has none in the output, as now. The parser rejects an empty History section, so there is always at least one entry.
@@ -46,7 +48,7 @@ Add a history-aware formatting option and select it from terminal detection or -
 ### 2026-12-01T22:53:30Z brisk-umber-zander
 
 Reviewed: Implementation and complete diff inspected; make check passed (1530 tests).
-1: pass - test_summary_replaces_only_history passes in make check; running it on merge-base with the new test fails with TypeError: _format() got an unexpected keyword argument 'full_history'.
+1: pass - test_summary_replaces_only_history passes in make check; running it on merge-base with the new test fails with TypeError: \_format() got an unexpected keyword argument 'full_history'.
 2: pass - test_piped_show_summarises_history_unless_asked passes in make check; running it on merge-base with the new test fails with No such option '--history'.
 3: pass - regression test test_add_and_show passes in make check.
 

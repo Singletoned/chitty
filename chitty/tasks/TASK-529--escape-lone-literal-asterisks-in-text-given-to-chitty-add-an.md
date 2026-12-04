@@ -18,11 +18,11 @@ Split from `TASK-348` on 2026-11-21. `TASK-348` adds `escape_literal_asterisks` 
 - Single-`*` emphasis is given up (`needs-minor`): an author who writes `*word*` gets literal asterisks.
 - Keep the literal-delimiter warning in `src/chitty/check.py`: hand-edited files still need it. `TASK-533` (a dependency) stops it warning about escaped `\*`. After both, `test_warning_does_not_fail_check` in `tests/test_cli.py`, which writes `static/photos/*.jpg` through `chitty add`, no longer gets a warning: have it write the ticket file directly instead (`chitty/tasks/TASK-1--glob.md` with valid frontmatter), keeping what it checks.
 
-Test, in `tests/test_cli.py`, reading the raw ticket file (found with `next((self.root / "chitty/tasks").glob("TASK-1--*.md"))`, as other CLI tests do): ``files/*.jpg and `x*y` `` given to `chitty add -d`, `chitty edit --note`, `--ac` and `--summary` is stored in the ticket file as ``files/\*.jpg and `x*y` ``.
+Test, in `tests/test_cli.py`, reading the raw ticket file (found with `next((self.root / "chitty/tasks").glob("TASK-1--*.md"))`, as other CLI tests do): `` files/*.jpg and `x*y`  `` given to `chitty add -d`, `chitty edit --note`, `--ac` and `--summary` is stored in the ticket file as `` files/\*.jpg and `x*y`  ``.
 
 ## Acceptance Criteria
 
-- [x] The CLI test stores ``files/\*.jpg and `x*y` `` for each of `add -d`, `edit --note`, `--ac` and `--summary`, and fails before the change
+- [x] The CLI test stores `` files/\*.jpg and `x*y`  `` for each of `add -d`, `edit --note`, `--ac` and `--summary`, and fails before the change
 - [x] `test_warning_does_not_fail_check` writes its file directly and keeps its assertions; `make check` passes
 
 ## Plan

@@ -1,5 +1,5 @@
 ---
-title: "`chitty cold-read`: move status to cold-read and back"
+title: '`chitty cold-read`: move status to cold-read and back'
 status: to-approve
 labels:
   - epic:TASK-10260

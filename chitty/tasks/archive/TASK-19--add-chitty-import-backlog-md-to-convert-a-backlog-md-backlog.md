@@ -15,6 +15,7 @@ created: 2026-10-26
 Several of our repos (circuitry, sump) use Backlog.md and should move to chitty. Add an explicit converter, chitty import backlog-md, which reads a repo's backlog/ directory and writes the equivalent chitty tasks, so each repo's migration is one command rather than a one-off script.
 
 Mapping:
+
 - Statuses: To Do → todo, In Progress → doing, Done → done. Any other configured status (circuitry's Backburner) → backlog, with a note recording the original status. Drafts → backlog.
 - IDs: TASK-n keeps its number. Subtasks (TASK-n.m) get the next free numbers and a parent field pointing at TASK-n. Every reference, in depends_on and in body text, is rewritten to the new ID, and each converted task gets a note recording its Backlog.md ID.
 - Frontmatter: title, labels and priority carry over; dependencies → depends_on; created_date → created (date only); the first assignee → owner. ordinal and updated_date are dropped (git keeps the dates). references and modified_files move into the body as lists.

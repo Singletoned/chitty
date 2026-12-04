@@ -31,7 +31,7 @@ Add isolated non-Git characterization tests for both autocommit settings, verify
 
 ## Notes
 
-Mutation check: test_autocommit_requires_git_without_changes fails when Repo._prepare_write is patched to return None: the error instead comes from git ls-files and lacks requires.
+Mutation check: test_autocommit_requires_git_without_changes fails when Repo.\_prepare_write is patched to return None: the error instead comes from git ls-files and lacks requires.
 
 Reviewed:
 1: pass - `make check` passed all 1098 tests, including both non-Git tests. The existing mutation note records the required failure; independently patching `Repo._prepare_write` to return None and running test 2 printed `FAILED (failures=1)` because `requires` was absent from the git error.

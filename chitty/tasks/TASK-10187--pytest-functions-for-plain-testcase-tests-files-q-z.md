@@ -34,7 +34,7 @@ Baseline before editing: 1500 tests collected (134 in the 21 files in scope). Af
 ### 2026-12-02T22:46:07Z mellow-jade-heron
 
 Reviewed: conversion preserves the inspected tests; scratch fault injection replacing tree_hash.sh output made test_clean_tree_is_head_tree fail with AssertionError (1 failed).
-1: pass - rg -n '^class \w+\((unittest\.)?TestCase\)' tests reports only tests/support.py:98 RepoTestCase.
+1: pass - rg -n '^class \\w+((unittest.)?TestCase)' tests reports only tests/support.py:98 RepoTestCase.
 2: pass - make check passes; uv run pytest --collect-only -q tests | tail -1 reports 1500, matching the recorded baseline. make test: 1500 passed, 837 subtests passed.
 
 ## Summary

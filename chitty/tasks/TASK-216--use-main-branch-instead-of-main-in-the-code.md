@@ -27,11 +27,12 @@ Out of scope: docs and guides (`TASK-217`), and the `Makefile` `release` target,
 
 ## Plan
 
-Move main-checkout discovery into git.py, add store._main_branch that reads the main checkout config for linked worktrees, thread the configured branch through dependency and runner operations, and add/update tests covering master plus missing worktree config. Run the regression test unfixed first, then format and make check.
+Move main-checkout discovery into git.py, add store.\_main_branch that reads the main checkout config for linked worktrees, thread the configured branch through dependency and runner operations, and add/update tests covering master plus missing worktree config. Run the regression test unfixed first, then format and make check.
 
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-216/1`, built on `TASK-214`'s read; the `master` tests failed before and passed after; `make check` OK). Outcomes:
+
 - `chitty next` and MCP `next` run from worktrees: fixed, the ticket adds the `_main_branch` helper.
 - The circular import from `store.py`: fixed, `git.main_checkout`, shared with `TASK-212`.
 - A second `main_files` caller: fixed, it's named.
@@ -40,12 +41,12 @@ Cold read 1 (Sonnet, `refs/cold-read/TASK-216/1`, built on `TASK-214`'s read; th
 - The `REPORT` fixture's hard-coded `main`: noted.
 - Size: confirmed right.
 
-Verified configured branch handling with src/chitty/config.py:77:    main_branch: str = "main"
-src/chitty/store.py:1124:        if branch is not None and branch != "main": (only the documented TASK-214 lines remain). uv run ruff check --exit-zero .
+Verified configured branch handling with src/chitty/config.py:77: main_branch: str = "main"
+src/chitty/store.py:1124: if branch is not None and branch != "main": (only the documented TASK-214 lines remain). uv run ruff check --exit-zero .
 All checks passed!
 uv run ruff format .
 297 files left unchanged
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 uv run ruff format --check .
 297 files already formatted

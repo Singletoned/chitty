@@ -1,5 +1,5 @@
 ---
-title: "Detached worktrees: add to `chitty worktree`"
+title: 'Detached worktrees: add to `chitty worktree`'
 status: done
 labels:
   - epic:TASK-10260

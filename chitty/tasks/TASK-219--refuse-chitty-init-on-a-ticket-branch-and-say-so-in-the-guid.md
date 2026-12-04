@@ -28,7 +28,7 @@ Move main-checkout detection into src/chitty/git.py and make init reject linked 
 
 Split from `TASK-212` on 2026-11-06. Items 2 and 3 of its first cold read (`refs/cold-read/TASK-212/1`) implement most of this; that read predates the managed-block sentence.
 
-Verified the linked-worktree regression test fails before the fix and passes after it;  now reports the main checkout and leaves setup files unchanged. Full uv run ruff check --exit-zero .
+Verified the linked-worktree regression test fails before the fix and passes after it; now reports the main checkout and leaves setup files unchanged. Full uv run ruff check --exit-zero .
 All checks passed!
 uv run ruff format .
 296 files left unchanged

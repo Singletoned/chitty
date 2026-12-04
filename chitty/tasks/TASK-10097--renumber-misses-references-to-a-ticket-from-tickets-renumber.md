@@ -1,5 +1,5 @@
 ---
-title: "`renumber` misses references to a ticket from tickets renumbered earlier in the same run"
+title: '`renumber` misses references to a ticket from tickets renumbered earlier in the same run'
 status: dropped
 created: 2026-11-28
 ---

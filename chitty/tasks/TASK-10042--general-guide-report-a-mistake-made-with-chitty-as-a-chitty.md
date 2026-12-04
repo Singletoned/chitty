@@ -1,5 +1,5 @@
 ---
-title: "General guide: report a mistake made with Chitty as a Chitty defect"
+title: 'General guide: report a mistake made with Chitty as a Chitty defect'
 status: done
 labels:
   - untestable

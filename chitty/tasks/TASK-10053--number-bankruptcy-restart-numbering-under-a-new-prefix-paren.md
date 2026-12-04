@@ -1,5 +1,5 @@
 ---
-title: "Number bankruptcy: restart numbering under a new prefix (parent)"
+title: 'Number bankruptcy: restart numbering under a new prefix (parent)'
 status: done
 labels:
   - needs-minor

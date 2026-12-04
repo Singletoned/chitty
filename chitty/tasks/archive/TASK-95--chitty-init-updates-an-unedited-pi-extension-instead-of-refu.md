@@ -1,5 +1,5 @@
 ---
-title: "`chitty init` updates an unedited Pi extension instead of refusing"
+title: '`chitty init` updates an unedited Pi extension instead of refusing'
 status: done
 priority: high
 created: 2026-11-01

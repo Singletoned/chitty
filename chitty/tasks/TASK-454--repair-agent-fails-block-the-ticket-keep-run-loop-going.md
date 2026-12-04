@@ -1,5 +1,5 @@
 ---
-title: "Repair agent fails: block the ticket, keep `run --loop` going"
+title: 'Repair agent fails: block the ticket, keep `run --loop` going'
 status: done
 labels:
   - epic:TASK-10149

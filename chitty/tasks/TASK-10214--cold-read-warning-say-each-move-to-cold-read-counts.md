@@ -1,5 +1,5 @@
 ---
-title: "Cold-read warning: say each move to `cold-read` counts"
+title: 'Cold-read warning: say each move to `cold-read` counts'
 status: to-approve
 labels:
   - bug

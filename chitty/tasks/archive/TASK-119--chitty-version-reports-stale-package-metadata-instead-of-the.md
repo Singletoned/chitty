@@ -1,5 +1,5 @@
 ---
-title: "`chitty --version` reports stale package metadata instead of the running code"
+title: '`chitty --version` reports stale package metadata instead of the running code'
 status: done
 created: 2026-11-03
 ---

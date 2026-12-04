@@ -35,7 +35,7 @@ Regression after fix: pytest test_status_changed_during_setup_does_not_start_age
 
 Reviewed: The preparation guard matches the specified expected status and preserves stopped-rebase behavior.
 1: pass - The setup-driven test passes in the runner suite; applying its test diff to the merge-base and running PYTHONPATH=<base>/src python -m pytest -q tests/test_run_continue.py -k test_status_changed_during_setup_does_not_start_agent fails with status error != review.
-2: pass - TEST_TIER=check .venv/bin/python -m pytest -q -n auto tests/test_run_\*.py: 148 passed; make check: 1347 passed, 705 subtests passed. A first serial runner-suite invocation timed out; the parallel rerun completed.
+2: pass - TEST_TIER=check .venv/bin/python -m pytest -q -n auto tests/test_run\_\*.py: 148 passed; make check: 1347 passed, 705 subtests passed. A first serial runner-suite invocation timed out; the parallel rerun completed.
 
 ## Summary
 

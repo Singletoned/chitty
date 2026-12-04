@@ -9,6 +9,7 @@ created: 2026-11-23
 Observed in echonomicon on 2026-11-22 with TASK-171.
 
 What happened:
+
 1. The review's integration step rebased `task-171` onto `main` and hit a conflict in `pyproject.toml`. TASK-170 had changed the same `extend-select` line.
 2. The runner started a rebase-resolution agent in the worktree while the rebase was still in progress. That agent exited with status 2 before doing anything. Log: `.git/chitty/run/TASK-171-20261122163343174193Z.log`.
 3. The project's `agent_command` is `env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p ...`. `uv run` parses `pyproject.toml` first, and failed with `TOML parse error at line 52: <<<<<<< HEAD`. So no agent can ever start while that file has conflict markers.
@@ -17,6 +18,7 @@ What happened:
 Fixed by hand: I resolved the conflict (union of both lists), ran `git rebase --continue`, and `mate check` passed.
 
 Suggestions:
+
 - When the rebase agent exits non-zero, run `git rebase --abort` before giving the ticket back. That way later agents start from a clean branch, not a half-finished rebase.
 - Try conflict resolution without the agent first. Start the resolution agent in a way that does not depend on parsing the conflicted file.
 - Or document that `agent_command` must not depend on files that can conflict, such as `pyproject.toml` through `uv run`. In that case, recommend calling the worktree's `.venv/bin/<agent>` directly, with `PATH` set.

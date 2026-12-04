@@ -36,7 +36,7 @@ With the human: the queued emoji must read as blocked by another ticket, not jus
 
 Cold read by a fresh Sonnet subagent, 2026-11-06. Fixed: the shape of the refactor (`skip_reason` plus unchanged `ticket_action` errors), that dependency reasons use `_dependency_is_done` on `main`, alignment by fixed two-column glyphs and a seven-character status, where the reason goes, no reason for `backlog`/`blocked`/`done`, the first reason winning, `skipped` only in the two list outputs, the `human` context, broken dependencies shown not raised, 🔒 only on `todo` because `doing` and `review` ignore dependencies, and which doc sections change. Rejected: none.
 
-Review failed (work): skip_reason does not report non-human owners. A todo or doing ticket owned by another agent is unmarked by chitty list, but _ticket_action skips it when chitty next runs without --owner, so criterion 3 is unmet. Return the owner reason (for example, 👤 agent) from the shared skip logic and add regression coverage.
+Review failed (work): skip_reason does not report non-human owners. A todo or doing ticket owned by another agent is unmarked by chitty list, but \_ticket_action skips it when chitty next runs without --owner, so criterion 3 is unmet. Return the owner reason (for example, 👤 agent) from the shared skip logic and add regression coverage.
 1: pass - documentation describes the glyphs and reasons
 2: pass - status glyph and skipped-field coverage is present
 3: fail - non-human owned tickets are unmarked even though chitty next skips them

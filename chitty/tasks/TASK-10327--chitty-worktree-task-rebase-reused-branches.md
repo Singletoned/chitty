@@ -1,5 +1,5 @@
 ---
-title: "`chitty worktree task`: rebase reused branches"
+title: '`chitty worktree task`: rebase reused branches'
 status: done
 labels:
   - epic:TASK-10260

@@ -36,11 +36,11 @@ The test requirements contradict each other: criterion 2 and the description req
 Replanned 2026-11-22: tests rename their calls as well as imports; see the Description.
 
 Review failed (work): A moved helper test still imports through the old module.
-1: pass - Both specified git grep commands printed no matches; diff shows all moved definitions in commands.py and no run.py _git definition.
+1: pass - Both specified git grep commands printed no matches; diff shows all moved definitions in commands.py and no run.py \_git definition.
 2: fail - Newly discovered: tests/test_command_timeout.py imports CommandTimedOut and run_logged from chitty.run, contrary to the description requiring moved names in all four files to be imported from chitty.commands. Change that import to chitty.commands. make check printed 1067 tests and OK, including these four files; the other test changes are limited to imports and renamed uses.
 
 Reviewed: The helper move preserves the existing bodies and the previous import finding is resolved.
-1: pass - Both specified git grep commands printed no matches; the diff shows the moved definitions and no run.py _git definition.
+1: pass - Both specified git grep commands printed no matches; the diff shows the moved definitions and no run.py \_git definition.
 2: pass - The four test diffs change only imports and moved-name uses; make check printed 1068 tests and OK, with ruff and pyright passing. No new test was required for this move.
 
 ## Summary

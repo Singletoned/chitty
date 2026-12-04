@@ -15,7 +15,7 @@ Change `src/chitty/roles/plan.md`, keeping the advice general because the guide 
 
 - A ticket that builds on what an unfinished ticket adds or changes, not only on it landing first, stays in `planning` with a note naming that ticket. When that ticket is done, check this one against what landed, cold-read it again, then move it to `todo`. A ticket that only has to land after another, with nothing of the other ticket's in its description, can go to `todo` with `depends_on`.
 
-`src/chitty/roles/plan.md` has guide tests; if one pins the bullet list, update it in a new `tests/test_guide_plan_dependency_reread.py` that checks the new bullet's key phrases (`stays in \`planning\``, `cold-read it again`), following `tests/test_guide_plan.py`.
+`src/chitty/roles/plan.md` has guide tests; if one pins the bullet list, update it in a new `tests/test_guide_plan_dependency_reread.py` that checks the new bullet's key phrases (`stays in \`planning\``, `cold-read it again`), following `tests/test_guide_plan.py\`.
 
 ## Notes
 

@@ -31,26 +31,28 @@ Out of scope: using the setting (`TASK-216`), docs (`TASK-217`), and remotes or 
 ## Notes
 
 Cold read 1 (Sonnet, of the original whole-feature ticket; `make check` OK across about 15 files). Outcomes:
+
 - Too large: fixed, split into this ticket (the setting), `TASK-215` (code) and `TASK-216` (docs and guides).
 - A required key broke every existing config before `init` could add it: fixed with the migration rule above. An old config without the key means `main`, which isn't a hidden default because that was the only behaviour.
 - Detached `HEAD`, linked worktree and non-Git `init`: decided above.
 - Test-config churn: listed.
 - The Pi extension doesn't mention `main`, and `chitty list` doesn't use `main_files`: those claims are gone from the split tickets.
 - `_main_checkout` duplication: `TASK-215` reuses the existing one.
-The ref `refs/cold-read/TASK-214/1` followed the old design and was deleted.
+  The ref `refs/cold-read/TASK-214/1` followed the old design and was deleted.
 
 Split note correction: the code ticket is `TASK-216` and the docs ticket `TASK-217`; `TASK-215` is unrelated.
 
 Rescoped on 2026-11-06. The human said "The easy solution is don't have required settings", so `main_branch` is optional with default `main`. The migration rule and the missing-key error are gone. The second cold read was stopped before it reported.
 
 Cold read 2 (Sonnet, `refs/cold-read/TASK-214/1`; the `master` tests failed before and passed after; `make check` OK). Outcomes:
+
 - The version bump would make every repository warn for no benefit: fixed, no bump.
 - How `init` knows the branch: fixed, the ticket points to `git.current_branch`.
 - An optional line in `INITIAL_CONFIG`: fixed, insert after formatting.
 - An existing `[tool.chitty]` is treated as an upgrade: stated.
 - The reader added a non-empty validator: accepted.
 - The detached-`HEAD` and outside-Git tests pass both before and after: accepted, because they test that nothing is written.
-The ref includes a version bump, so a worker should drop that hunk.
+  The ref includes a version bump, so a worker should drop that hunk.
 
 Regression tests failed before implementation: RepoConfig had no main_branch and init omitted the master setting. After implementation, config loading and init coverage pass for chitty.toml, [tool.chitty], main, detached/outside Git, and existing-config upgrades. chitty fix emitted pre-existing Markdown delimiter warnings for unrelated tickets but made no changes.
 

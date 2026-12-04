@@ -16,9 +16,10 @@ Every ticket that changes the guides or setup bumps `__version__` on its branch,
    - lists ticket files under `chitty/` that changed since it (`git diff --name-only <tag>..HEAD -- chitty/`), including archived ones, and reads their labels;
    - prints the next version, counting from the higher of the last tag's version and the current `__version__`: minor (`0.1.40` → `0.2.0`) if any has `needs-minor`, otherwise patch. Counting from the tag alone would go backwards: on 2026-11-06 the last tag was `v0.1.35` while `main` said `0.1.40`, and other repositories running the editable `chitty` from `main` may already record `0.1.40`;
    - prints the labelled tickets to stderr, as a start for release notes.
-   The `release` target keeps its existing guards (on `main`, clean tree, not behind `origin/main`). It then writes the new version into `src/chitty/__init__.py`, commits `Release <version>`, tags and pushes as today. With no tag yet, the script fails, naming the problem.
+     The `release` target keeps its existing guards (on `main`, clean tree, not behind `origin/main`). It then writes the new version into `src/chitty/__init__.py`, commits `Release <version>`, tags and pushes as today. With no tag yet, the script fails, naming the problem.
 
 Decisions:
+
 - Read labels with Chitty's own parser (`chitty.model.parse`), so a malformed ticket fails the release loudly.
 - Count from the highest `v*` tag by version, not the most recent tag.
 - Labels on tickets deleted since the tag are lost. That's accepted, because this repository archives by moving (`archive = "move"`); say so in a comment.
@@ -38,6 +39,7 @@ Inspect the release workflow and Chitty parser APIs, then replace branch version
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-224/1`; 8 tests failed first and then passed; `make check` OK; the release recipe itself was never run, by instruction). Outcomes:
+
 - How labels are read: decided, Chitty's parser.
 - Labels on tickets deleted since the tag are lost: accepted for this repository, with a comment.
 - A failed push leaves a local commit and tag: fixed, `make release` prints the undo.
@@ -53,7 +55,7 @@ Reviewed: release-time version selection, label handling, Makefile guards, focus
 
 ## Summary
 
-Implemented release-time version selection in scripts/release_version.py, including highest valid v* tag selection, current-version precedence, patch/minor ticket-label detection, archived tickets, and clear missing-tag failure. Removed branch version enforcement, updated release guidance, and changed make release to commit, tag, push, and report push rollback instructions. Handoff: review the compact Makefile version-write command and release behavior. Verification: focused release tests and full make format && make check pass. Follow-ups: none.
+Implemented release-time version selection in scripts/release_version.py, including highest valid v\* tag selection, current-version precedence, patch/minor ticket-label detection, archived tickets, and clear missing-tag failure. Removed branch version enforcement, updated release guidance, and changed make release to commit, tag, push, and report push rollback instructions. Handoff: review the compact Makefile version-write command and release behavior. Verification: focused release tests and full make format && make check pass. Follow-ups: none.
 
 ## History
 

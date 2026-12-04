@@ -48,6 +48,7 @@ Review failed (tests): Restore the missing mixed-case suffix coverage.
 3: pass - make check exited 0: ruff and pyright passed and 641 test suites reported OK.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

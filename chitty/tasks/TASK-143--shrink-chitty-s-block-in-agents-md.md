@@ -41,7 +41,7 @@ Changed 2026-11-04: the human decided the block should have strict markers, in `
 
 Implemented the concise managed guide, refreshed this repository with updated /Users/singletoned/src/singletoned/chitty/.worktrees/task-143/chitty.toml
 updated /Users/singletoned/.local/share/chitty/inbox/chitty
-updated /Users/singletoned/src/singletoned/chitty/.worktrees/task-143/AGENTS.md, and verified legacy-block replacement. The version is 0.1.39 because the version-bump check reported main at 0.1.38 despite the branch ref showing 0.1.37;  was left unchanged per repository instructions.
+updated /Users/singletoned/src/singletoned/chitty/.worktrees/task-143/AGENTS.md, and verified legacy-block replacement. The version is 0.1.39 because the version-bump check reported main at 0.1.38 despite the branch ref showing 0.1.37; was left unchanged per repository instructions.
 
 Correction: the prior note and summary lost literal backtick quoting because the shell expanded backticks; the implementation and verification claims remain unchanged.
 

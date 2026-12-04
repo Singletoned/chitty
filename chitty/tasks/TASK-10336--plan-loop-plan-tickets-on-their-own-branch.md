@@ -1,5 +1,5 @@
 ---
-title: "Plan loop: plan tickets on their own branch"
+title: 'Plan loop: plan tickets on their own branch'
 status: todo
 created: 2026-12-04
 ---

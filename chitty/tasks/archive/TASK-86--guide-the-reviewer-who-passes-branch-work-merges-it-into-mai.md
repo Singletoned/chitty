@@ -1,5 +1,5 @@
 ---
-title: "Guide: the reviewer who passes branch work merges it into `main`"
+title: 'Guide: the reviewer who passes branch work merges it into `main`'
 status: done
 labels:
   - epic:TASK-58

@@ -1,5 +1,5 @@
 ---
-title: "Config: top-level `prefix` and `old_prefixes`"
+title: 'Config: top-level `prefix` and `old_prefixes`'
 status: done
 labels:
   - epic:TASK-262

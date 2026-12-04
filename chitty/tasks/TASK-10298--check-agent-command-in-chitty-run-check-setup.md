@@ -1,5 +1,5 @@
 ---
-title: "Check agent command: in `chitty run --check-setup`"
+title: 'Check agent command: in `chitty run --check-setup`'
 status: dropped
 labels:
   - epic:TASK-10260

@@ -1,5 +1,5 @@
 ---
-title: "Landed plan branches: remove worktree and branch"
+title: 'Landed plan branches: remove worktree and branch'
 status: done
 labels:
   - epic:TASK-10260

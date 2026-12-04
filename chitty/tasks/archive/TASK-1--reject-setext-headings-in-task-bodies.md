@@ -23,7 +23,7 @@ Inspect the fence-aware body parser, reject setext heading syntax outside fences
 
 Question: Which setext underline forms currently escape section validation, and where should their source line be reported? I will answer this from the parser and tests before changing behavior.
 
-Answer: _split_sections in src/chitty/model.py is fence-aware but treats every non-ATX line as content. Both = and - underline forms therefore escape validation. The underline source line is available during its existing enumerated loop; a blank preceding line distinguishes the required valid thematic break.
+Answer: \_split_sections in src/chitty/model.py is fence-aware but treats every non-ATX line as content. Both = and - underline forms therefore escape validation. The underline source line is available during its existing enumerated loop; a blank preceding line distinguishes the required valid thematic break.
 
 Verified: focused regression tests failed before the parser change; all parser behavior and the full make check suite now pass.
 

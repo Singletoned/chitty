@@ -42,7 +42,7 @@ Add ref-backed fixtures and demonstrate both refusal regressions, then scan sele
 Before the fix, both test_branch_only_link and test_branch_adds_link failed: ChittyError not raised (unittest, 2 failures).
 
 Reviewed: selected ref guard and complete diff checked.
-1: pass - make check passed; disabling _guard_ref_links and running both named unittest cases produced two failures, ChittyError not raised. The worker recorded the pre-fix failing run.
+1: pass - make check passed; disabling \_guard_ref_links and running both named unittest cases produced two failures, ChittyError not raised. The worker recorded the pre-fix failing run.
 2: pass - make check printed Ran 1078 tests and OK, including the prose and existing link guard tests.
 
 ## Summary

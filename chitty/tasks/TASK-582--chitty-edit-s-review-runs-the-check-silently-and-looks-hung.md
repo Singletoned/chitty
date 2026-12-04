@@ -1,5 +1,5 @@
 ---
-title: "`chitty edit -s review` runs the check silently and looks hung"
+title: '`chitty edit -s review` runs the check silently and looks hung'
 status: done
 created: 2026-11-22
 ---
@@ -15,17 +15,20 @@ there is nothing to check; this ticket covers the cases where it still runs.
 Change: in that block, just before `commands.run_logged("check", ...)`,
 print to stderr
 
-    running check <command> before review (output in .chitty/check.log)
+```
+running check <command> before review (output in .chitty/check.log)
+```
 
 (exactly this text, with the configured command substituted and no backticks)
 
 and after it returns (pass or fail, not on exceptions) print
 
-    check finished in <N>s
+```
+check finished in <N>s
+```
 
 where `<N>` is whole seconds rounded down (`int(...)`) from
-`time.monotonic()` (add `import time` to `store.py`). Use `click.echo(...,
-err=True)` or `print(..., file=sys.stderr)`, whichever `store.py` already
+`time.monotonic()` (add `import time` to `store.py`). Use `click.echo(..., err=True)` or `print(..., file=sys.stderr)`, whichever `store.py` already
 uses for stderr messages (`grep -n "file=sys.stderr\|err=True" src/chitty/store.py`). When the check is skipped (`skipped check: HEAD is already on main`), neither new line is printed.
 
 Tests, in `tests/test_review_check.py`, reusing `prepare()`:

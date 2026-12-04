@@ -1,5 +1,5 @@
 ---
-title: "Work guide: let workers settle small edge cases and record them"
+title: 'Work guide: let workers settle small edge cases and record them'
 status: done
 labels:
   - duplicate
@@ -9,6 +9,7 @@ created: 2026-11-22
 ## Description
 
 On 2026-11-21 TASK-391 (renumber provisional tickets) went `doing → planning` seven times. Each worker read deeper, found the next edge case, and returned the ticket without building anything. The cases were real, but each had an obvious default the planner chose in minutes:
+
 - outside Git with `autocommit = true` (keep the existing refusal);
 - reusing a number a ticket already mentions (reserve mentioned numbers);
 - a rewritten title changing the slug (use the final title's slug);

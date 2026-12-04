@@ -18,7 +18,7 @@ In echonomicon on 2026-11-24, after a plan branch landed, `chitty renumber chitt
 
 `Repo.renumber(path)` (`src/chitty/store.py`) keeps today's behaviour when other files share the ticket's ID. When no other file does, it renumbers that one ticket by reusing the body of `renumber_provisional` with the ticket as the only candidate: references to the old ID rewritten in every writable ticket, `moved_from` recorded, `provisional` cleared, one commit with the message `chitty: renumber <new ID> <title>`. It returns that change with `()` as the references, since none are left to check.
 
-- `_plan_provisional_renumbering` takes a required `candidates` argument: `None` for today's selection (every provisional ticket in a sequential context), or a tuple of IDs. Update its existing callers in the tests to pass `None`. It refuses with ``ProvisionalOffMain`` off `main` before anything else, as today, and refuses with a clear error when a given candidate is in a random-ID context.
+- `_plan_provisional_renumbering` takes a required `candidates` argument: `None` for today's selection (every provisional ticket in a sequential context), or a tuple of IDs. Update its existing callers in the tests to pass `None`. It refuses with `ProvisionalOffMain` off `main` before anything else, as today, and refuses with a clear error when a given candidate is in a random-ID context.
 - `plan_renumbering` (`src/chitty/renumbering.py`) accepts numbered candidates as well as provisional ones: drop its "is not provisional" refusal and the matching assertion in `tests/test_property_renumbering.py`, keeping the duplicate refusal.
 - Update the `renumber` help in `src/chitty/cli.py` to say a ticket with a unique ID is renumbered and its references rewritten.
 

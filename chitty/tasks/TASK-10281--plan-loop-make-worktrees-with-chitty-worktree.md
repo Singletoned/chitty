@@ -1,5 +1,5 @@
 ---
-title: "Plan loop: make worktrees with `chitty worktree`"
+title: 'Plan loop: make worktrees with `chitty worktree`'
 status: done
 labels:
   - epic:TASK-10260

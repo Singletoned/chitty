@@ -52,7 +52,7 @@ Decisions:
   - `tests/test_repair_requires_work.py`, the `uncommitted` case gets its own branch of the `if`: it expects `repair agent left TASK-1 in invalid status error; expected review or blocked` in `stderr`, and the main checkout's ticket file still says `status: error`. The `edit` case keeps its assertions.
   - `tests/test_provisional_ids.py` `test_move_provisional_off_main_then_promote_on_main`: on `feature`, `move TASK-1 human` exits 1 with `latest committed version is on branch main`; then, with `_provisional_draw` patched to 0, `add Branch` gives `TASK-AAAAAA` and `move TASK-AAAAAA human` gives `HUMAN-AAAAAA`. Promotion now gives `TASK-2`, because `main` still holds `TASK-1`.
   - Unchanged and passing: `test_ticket_worktree_write_does_not_wait` (`tests/test_main_checkout_lock.py`), `tests/test_list_performance.py` and `test_dependency_check_parses_only_the_dependency`.
-  If `make check` shows any other failure, it is not a planned migration: return the ticket to `planning` naming it.
+    If `make check` shows any other failure, it is not a planned migration: return the ticket to `planning` naming it.
 - One ticket: these migrations cannot land apart from the switch without `make check` failing in between. The renames that pass before and after are `TASK-505`; the ID rule is `TASK-504`; the CLI wiring tests are `TASK-506`, which starts after this lands. `TASK-474` to `TASK-478` already test each placement directly.
 
 Tests: no new test file here (`TASK-506` adds them). The migrated tests assert the new behaviour. `make check` takes about a minute; run it with a shell timeout of at least five minutes. No property: the generated property over placements is `TASK-393`.

@@ -20,7 +20,6 @@ Record in a subclass of `MCPServer` that overrides `call_tool(name, arguments, c
 - `options` are the names in `arguments` that the tool declares; undeclared names are dropped, because they can hold anything. Required ones such as `id` count.
 - `error` is null on success, else the class name of the original exception: the first exception in the `__cause__` chain that is not a `ToolError` (or a subclass), else the outermost. `_as_tool` and the library each wrap once, so one `__cause__` is not enough. The exception still reaches the client unchanged.
 
-
 Out of scope: the `chitty://guide` resource, a report over the log, and changing `record_call`.
 
 Tests take the `cli` fixture, so they never touch the real log.

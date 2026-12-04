@@ -34,11 +34,11 @@ Register and load a Hypothesis settings profile with deadline=None in tests/__in
 
 ## Notes
 
-The ticket records the main reproduction: Repo.edit(Edit(note="0\n=", depends_on=["TASK-1"])) raises the section-boundary error instead of the expected finalize-write error. The specified plain_note cases prevent that class of invalid generated note.
+The ticket records the main reproduction: Repo.edit(Edit(note="0\\n=", depends_on=["TASK-1"])) raises the section-boundary error instead of the expected finalize-write error. The specified plain_note cases prevent that class of invalid generated note.
 
 Reviewed: All criteria verified; no earlier review findings.
 1: pass - Profile diff registers and loads deadline=None; focused unittest passed; running that test with main tests/__init__.py failed with timedelta(milliseconds=200) is not None; grep -n deadline tests/test_property_provisional.py printed nothing.
-2: pass - TestPlainNote passed all specified cases; running its unchanged class against the main module produced 12 NameError errors for missing plain_note. Repo.edit with Edit(note="0\n=", depends_on=["TASK-1"]) printed TaskError: Notes text changed section boundaries; use ### for headings and close code fences. The repository code is unchanged from main.
+2: pass - TestPlainNote passed all specified cases; running its unchanged class against the main module produced 12 NameError errors for missing plain_note. Repo.edit with Edit(note="0\\n=", depends_on=["TASK-1"]) printed TaskError: Notes text changed section boundaries; use ### for headings and close code fences. The repository code is unchanged from main.
 3: pass - make check passed: ruff, pyright, and 717 unittest suites OK.
 
 ## Summary

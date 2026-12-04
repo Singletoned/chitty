@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: ground gates on tool output in a real sample"
+title: 'Plan guide: ground gates on tool output in a real sample'
 status: dropped
 created: 2026-12-02
 ---

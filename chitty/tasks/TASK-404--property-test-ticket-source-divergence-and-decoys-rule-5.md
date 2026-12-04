@@ -59,6 +59,7 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-404`
 
 Error output:
+
 ```text
 main moved during each of the 3 landing attempts
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-404 or the main checkout before retrying.
@@ -75,6 +76,7 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-404`
 
 Error output:
+
 ```text
 main moved during each of the 3 landing attempts
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-404 or the main checkout before retrying.

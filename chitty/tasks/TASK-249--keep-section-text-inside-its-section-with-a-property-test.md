@@ -33,7 +33,7 @@ Add the Hypothesis property test in tests/test_property_sections.py, first confi
 
 Possible starting point: `refs/cold-read/TASK-249/2` (`git show refs/cold-read/TASK-249/2:<path>`). Check it against the criteria; don't trust it.
 
-Hypothesis regression test failed before the fix with a lone ``` counterexample in both section replacement and note append. make format && make check passes (451 Python tests and Node tests); CLI regression confirms ## Plan is rejected without changing the file and ### Plan remains in Description.
+Hypothesis regression test failed before the fix with a lone \`\`\` counterexample in both section replacement and note append. make format && make check passes (451 Python tests and Node tests); CLI regression confirms ## Plan is rejected without changing the file and ### Plan remains in Description.
 
 Reviewed:
 1: pass - Property tests fail against main with an unclosed fence and pass after the fix.

@@ -27,7 +27,7 @@ Docs: in `docs/plan/config.md`, the `priorities` line shows the new default, and
 Tests, in a new `tests/test_priority_glyphs.py` (add an empty stub of `split_priority` first so the tests fail on assertions, not `ImportError`):
 
 - `split_priority`: each example above; `⬆️` alone is refused through config validation with the message above.
-- Property, with Hypothesis: for a glyph that is `""` or one to three values from `["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]` joined, a name of one or more characters from `string.ascii_lowercase + "^`-"`, and a separator of `""` or one space (only when the glyph is non-empty), `split_priority(glyph + sep + name) == (glyph, name)`.
+- Property, with Hypothesis: for a glyph that is `""` or one to three values from `["⏫", "🔥", "👍🏽", "🏳️‍🌈", "⬆️"]` joined, a name of one or more characters from `string.ascii_lowercase + "^`-"`, and a separator of `""`or one space (only when the glyph is non-empty),`split_priority(glyph + sep + name) == (glyph, name)\`.
 - In a `RepoTestCase` repository whose config is `CONFIG` (`tests/support.py`) with `priorities = ["🔥now", "", "later"]` before its first table: `chitty add -p later` and `chitty add -p now` succeed, and `chitty list --json` lists the `now` ticket first.
 
 Out of scope: showing the glyphs in `chitty list` (`TASK-10081`).

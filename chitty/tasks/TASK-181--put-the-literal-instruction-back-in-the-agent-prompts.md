@@ -31,11 +31,12 @@ Review failed (integration): rebasing onto `main` conflicts in `tests/test_cli.p
 Review failed (integration): rebasing onto `main` conflicts in `chitty.toml`, `src/chitty/__init__.py`, `tests/test_cli.py`, `tests/test_pi_extension.py`.
 
 Rebased onto `main` by a human-run session. My earlier "restore `main`'s `chitty.toml`" commit brought in `random_ids`, which this branch's older code couldn't read. Resolved:
+
 - `chitty.toml` matches `main`'s.
 - `__version__` is `0.1.36`, which `TASK-173` also takes, so whichever lands second bumps again.
 - `tests/test_cli.py` keeps both sets of guide tests.
 - `tests/test_pi_extension.py` compares against `__version__`.
-`make check` passes (330 tests). Re-check the criteria.
+  `make check` passes (330 tests). Re-check the criteria.
 
 This branch edits Chitty's managed block in `AGENTS.md`. Under `TASK-218`, branches may not: restore the block from `main` (`git checkout main -- AGENTS.md` if the rest of the file is unchanged) and change only `src/chitty/guide.md` or `src/chitty/roles/`. The main checkout regenerates `AGENTS.md` after landing.
 
@@ -44,21 +45,22 @@ Review failed (integration): rebasing onto `main` conflicts in `tests/test_cli.p
 Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
 
 Unblocked by a human-run session. All three failed reviews were rebase conflicts with `main`, mostly on `tests/test_cli.py`'s guide tests and `__version__`, not problems with the work. Rebased onto `main` (`0.1.40`):
+
 - Both sides of each conflicting guide test are kept.
 - The new `main` guide text sits alongside this ticket's change; the role files keep `TASK-219`'s sentence.
 - `chitty.toml` and `AGENTS.md` match `main` (`TASK-212`, `TASK-218`).
 - `__version__` is `0.1.41`.
-`make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
+  `make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/plan.md
-  src/chitty/roles/review.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/plan.md
+src/chitty/roles/review.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Owner set to `human` on 2026-11-07, before `chitty run --mode work` looped on it as it did 54 times on `TASK-179`: the branch has `__version__` 0.1.41 and `main` has 0.1.42, so the check fails, and in work mode a failed check only adds a note and leaves the ticket in `doing`, so no agent starts to fix it. `TASK-224` removes branch version bumps. Clear the owner once it lands.
 
@@ -67,6 +69,7 @@ Unparked after TASK-224 and TASK-227: branches no longer bump the version or reg
 Aligned the guide regression-test location with current repository guidance: use a dedicated `tests/test_guide_<topic>.py` file rather than adding to `TestGuide` in `tests/test_cli.py`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
@@ -78,12 +81,13 @@ check_version_bump: changed files require a version above main (0.1.43), but wor
 make: *** [check] Error 1
 ```
 
-Blocked: the required ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
-uv run python scripts/check_version_bump.py fails only at : these guide-source edits require a version above main (0.1.43), but criterion 2 explicitly forbids changing  (currently 0.1.41). The test was confirmed to fail against main's guide sources and pass against this branch's sources; format succeeds. Human decision needed: reconcile the ticket's no-version-bump criterion with the check policy before completion.
+Blocked: the required ! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
+uv run python scripts/check_version_bump.py fails only at : these guide-source edits require a version above main (0.1.43), but criterion 2 explicitly forbids changing (currently 0.1.41). The test was confirmed to fail against main's guide sources and pass against this branch's sources; format succeeds. Human decision needed: reconcile the ticket's no-version-bump criterion with the check policy before completion.
 
 Unblocked for integration: the last blocker was the branch check_version_bump policy, which TASK-224 removed on main. This branch is 241 commits behind main and still has the old check and version. Merge current main into this branch, preserve the existing uncommitted test migration in tests/test_cli.py and tests/test_guide_literal_star.py, remove obsolete branch-only version/setup changes, then run make check before requesting review. The stale branch may still warn about setup; do not run chitty init on the ticket branch.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py

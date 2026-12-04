@@ -1,5 +1,5 @@
 ---
-title: "`git.worktree_for_branch` hides `git worktree list` failures"
+title: '`git.worktree_for_branch` hides `git worktree list` failures'
 status: done
 labels:
   - bug

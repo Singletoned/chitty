@@ -26,7 +26,7 @@ Tests: real-Git tests in a new `tests/test_failed_writes_restore.py`, inheriting
 
 ## Plan
 
-Add Repo._all_or_nothing() to snapshot task-context file bytes and the Git index after _prepare_write(), restore them and invalidate caches on any exception, then re-raise unchanged. Wrap every listed public ticket-write operation, including edit. Add real-Git regression tests in tests/test_failed_writes_restore.py for each specified failing-hook command, including archive delete mode and direct Repo.restore; verify status and ticket bytes restore, then rerun each successfully without the hook. Run regressions unfixed to confirm failure, then make check and commit implementation and tests.
+Add Repo.\_all_or_nothing() to snapshot task-context file bytes and the Git index after \_prepare_write(), restore them and invalidate caches on any exception, then re-raise unchanged. Wrap every listed public ticket-write operation, including edit. Add real-Git regression tests in tests/test_failed_writes_restore.py for each specified failing-hook command, including archive delete mode and direct Repo.restore; verify status and ticket bytes restore, then rerun each successfully without the hook. Run regressions unfixed to confirm failure, then make check and commit implementation and tests.
 
 ## Notes
 
@@ -35,6 +35,7 @@ Reproduced 2026-11-18 in `.worktrees/task-359` (branch `task-359`, clean worktre
 Also on `main` 2026-11-18: `chitty edit TASK-372 --note ...` then `chitty archive TASK-372` (status `planning`, no local or remote `task-372` branch; the branch existed earlier and was removed after landing) failed the same way and left the move uncommitted. `TASK-366` archived fine on `main` minutes earlier. Repro candidate: a ticket whose active path appears in the history of a deleted branch or of `main` itself.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -113,6 +114,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-388`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

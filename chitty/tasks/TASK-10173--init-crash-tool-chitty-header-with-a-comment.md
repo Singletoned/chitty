@@ -1,5 +1,5 @@
 ---
-title: "Init crash: `[tool.chitty]` header with a comment"
+title: 'Init crash: `[tool.chitty]` header with a comment'
 status: done
 labels:
   - bug
@@ -38,7 +38,7 @@ Decided: upgrade_config and standard_layout also locate the header -> update bot
 
 ### 2026-12-01T20:32:41Z rosy-hazel-falcon
 
-Before fix, both requested regression tests fail with AssertionError in _add_missing_settings (pytest, 2 failed).
+Before fix, both requested regression tests fail with AssertionError in \_add_missing_settings (pytest, 2 failed).
 
 ### 2026-12-01T20:35:27Z rosy-hazel-falcon
 
@@ -47,8 +47,8 @@ The expanded shared strategy exposed a literal header assumption in the layout p
 ### 2026-12-01T20:45:15Z tidy-silver-falcon
 
 Reviewed: Commented headers are handled consistently; make check passed (1518 tests).
-1: pass - test_upgrade_keeps_old_config passes in make check; running it with the branch tests at the merge base failed with AssertionError in _add_missing_settings on the explicit commented-header example. The strategy generates commented pyproject headers.
-2: pass - test_autocommit_with_commented_header passes in make check; running it with the branch tests at the merge base failed with AssertionError in _add_missing_settings. The remaining init workflow tests also pass unchanged.
+1: pass - test_upgrade_keeps_old_config passes in make check; running it with the branch tests at the merge base failed with AssertionError in \_add_missing_settings on the explicit commented-header example. The strategy generates commented pyproject headers.
+2: pass - test_autocommit_with_commented_header passes in make check; running it with the branch tests at the merge base failed with AssertionError in \_add_missing_settings. The remaining init workflow tests also pass unchanged.
 
 ## Summary
 

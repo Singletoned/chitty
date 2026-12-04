@@ -10,7 +10,7 @@ created: 2026-11-20
 
 ## Description
 
-When Chitty cannot choose a ticket's source, `chitty list`, `chitty next` and the runner fail for every ticket, printing only that one error. Seen 2026-11-25: `TASK-10082` changed on both `task-fer4eb` and `main` (a hand edit on `main`, commit `19109451`), and `chitty list` printed `Error: ticket `TASK-10082` changed on both `task-fer4eb` and `main`` and no tickets. TASK-602 will let `main` be written while a ticket branch also changes the ticket, so this state will be easier to reach.
+When Chitty cannot choose a ticket's source, `chitty list`, `chitty next` and the runner fail for every ticket, printing only that one error. Seen 2026-11-25: `TASK-10082` changed on both `task-fer4eb` and `main` (a hand edit on `main`, commit `19109451`), and `chitty list` printed `Error: ticket `TASK-10082`changed on both`task-fer4eb`and`main\`\` and no tickets. TASK-602 will let `main` be written while a ticket branch also changes the ticket, so this state will be easier to reach.
 
 The two errors come from `ticket_source` in `src/chitty/ticket_source.py`: `ticket <id> has diverged refs: ...` and `ticket <id> changed on both <ref> and <main>`. Listing reaches them through `Repo._tasks_in_location` -> `_source_files` -> `_choose_source` (`src/chitty/store.py`).
 

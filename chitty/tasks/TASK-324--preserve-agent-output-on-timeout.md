@@ -16,7 +16,7 @@ The review of `TASK-318` found that `_run_session` in `src/chitty/run.py` drops 
 
 ## Plan
 
-Update the existing real-subprocess timeout integration test to print and flush a marker, then assert the resulting ticket error contains both the marker and timeout duration. Run that regression against the current implementation and record its failure. Preserve captured stdout when _run_session formats timeout errors, then run the focused test and the repository format/check commands. Commit only implementation/test files and hand off with verification evidence.
+Update the existing real-subprocess timeout integration test to print and flush a marker, then assert the resulting ticket error contains both the marker and timeout duration. Run that regression against the current implementation and record its failure. Preserve captured stdout when \_run_session formats timeout errors, then run the focused test and the repository format/check commands. Commit only implementation/test files and hand off with verification evidence.
 
 ## Notes
 

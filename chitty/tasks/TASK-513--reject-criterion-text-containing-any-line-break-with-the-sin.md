@@ -9,7 +9,7 @@ created: 2026-11-21
 
 ## Description
 
-Found 2026-11-21 in a cold read. `_criterion_text` in `src/chitty/model.py` rejects only `\n`, but `parse` splits lines with `str.splitlines`, which also breaks at `\x0b`, `\x0c`, `\x1c`, `\x1d`, `\x1e`, `\x85`, `\u2028` and `\u2029` (and `\r`). So `with_criteria(add=("a\x0cb",), ...)` gets past validation, and the re-parse in `_rebuild` raises a misleading `'
+Found 2026-11-21 in a cold read. `_criterion_text` in `src/chitty/model.py` rejects only `\n`, but `parse` splits lines with `str.splitlines`, which also breaks at `\x0b`, `\x0c`, `\x1c`, `\x1d`, `\x1e`, `\x85`, `\u2028` and `\u2029` (and `\r`). So `with_criteria(add=("a\x0cb",), ...)` gets past validation, and the re-parse in `_rebuild` raises a misleading \`'
 
 ## Acceptance Criteria
 

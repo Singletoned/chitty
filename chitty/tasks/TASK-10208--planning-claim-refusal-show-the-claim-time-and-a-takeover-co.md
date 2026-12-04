@@ -1,5 +1,5 @@
 ---
-title: "Planning claim refusal: show the claim time and a takeover command"
+title: 'Planning claim refusal: show the claim time and a takeover command'
 status: done
 labels:
   - bug

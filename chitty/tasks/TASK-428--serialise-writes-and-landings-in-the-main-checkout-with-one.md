@@ -40,9 +40,10 @@ Cold read 2026-11-19 (first use of the `cold-reader` agent) outcomes: the check 
 
 Second cold read 2026-11-19 outcomes: the setup-upgrade paths are accepted untested (same lock, rare path); the `refresh_setup` dirty check is inside the lock; exact edit to the `check` string and the `held` path; the old code fails at the `landed TASK-1` assertion, since a failed landing exits 0.
 
-Regression evidence: the main-write test failed when _all_or_nothing stopped acquiring the new lock (edit exited while holder owned it). The landing/write race test failed when the final landing lock window was removed (review moved to error). Both pass with the implementation. make check passes format, Ruff and Pyright but unittest-parallel repeatedly stalls around the same point and timed out after 3600 seconds; focused lock, review-merge and landing suites pass (43 tests).
+Regression evidence: the main-write test failed when \_all_or_nothing stopped acquiring the new lock (edit exited while holder owned it). The landing/write race test failed when the final landing lock window was removed (review moved to error). Both pass with the implementation. make check passes format, Ruff and Pyright but unittest-parallel repeatedly stalls around the same point and timed out after 3600 seconds; focused lock, review-merge and landing suites pass (43 tests).
 
 Runner error (check): check exited with status -15:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -136,6 +137,7 @@ make: *** [check] Error 143
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-428`
 
 Error output:
+
 ````text
 check exited with status -15:
 ```text
@@ -232,6 +234,7 @@ make: *** [check] Error 143
 Back to `doing` 2026-11-19 (human-approved): the review check hung twice in `make check`, 27 minutes and then 19 minutes, and was killed both times; the error recorded just before this note is that kill. Cause: `main_checkout_lock` in `src/chitty/locks.py` opens `main-checkout.lock` and takes an exclusive `fcntl.flock` on each entry. `flock` belongs to the open file description, so a second entry in the same process (a new `os.open` of the same file) blocks forever. A test worker was seen holding the file open twice. The lock is taken around landing (`run.py` near lines 1073 and 1118) and also inside store writes (`store.py` near lines 428, 450 and 472), so a store write made while the landing lock is held, or one write nested in another, deadlocks. Fix: make the lock re-entrant within a process (a per-process depth count keyed by lock path, locking only on the first entry and unlocking on the last), or make sure the inner callers never take it. Add a test that enters `main_checkout_lock` twice in one process, run under a short timeout, so it fails rather than hangs without the fix. Run `make check` with a timeout (for example `timeout 600 make check`) to confirm the suite finishes.
 
 Check failed before this session: check exited with status -15:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

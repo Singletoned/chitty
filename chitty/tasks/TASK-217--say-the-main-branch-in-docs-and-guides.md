@@ -22,7 +22,7 @@ Out of scope: `scripts/check_version_bump.py`'s own hard-coded `main`, which onl
 
 ## Acceptance Criteria
 
-- [x] Run ``grep -n '`main`' src/chitty/guide.md src/chitty/roles/*.md README.md PLAN.md``: it matches only `README.md` line 34 and `PLAN.md` lines 650–651. `PLAN.md`'s `## Config` section documents `main_branch` as optional with default `main`.
+- [x] Run `` grep -n '`main`' src/chitty/guide.md src/chitty/roles/*.md README.md PLAN.md ``: it matches only `README.md` line 34 and `PLAN.md` lines 650–651. `PLAN.md`'s `## Config` section documents `main_branch` as optional with default `main`.
 - [x] `__version__` is bumped and `make check` passes.
 
 ## Plan
@@ -32,10 +32,11 @@ Update the specified guide, role, README, and PLAN references to say "the main b
 ## Notes
 
 Cold read 1 (Opus, read-only; docs only, so nothing to run). Outcomes:
+
 - The criterion couldn't pass, because documenting the default would itself match: fixed, the default is written as code and the allowed matches are listed.
 - The broken code span around the grep: fixed, it uses double backticks.
 - Version-bump reasoning: fixed, the bump is required by `check_version_bump.py`; only `guide.md` is the managed block.
-- `(`main_branch` in `chitty.toml`)` in the managed guide: rejected, plain "the main branch", because of `TASK-143` and `pyproject` configs.
+- `(`main_branch`in`chitty.toml`)` in the managed guide: rejected, plain "the main branch", because of `TASK-143` and `pyproject` configs.
 - `README:34` and `PLAN:650–651`: decided, leave them, because they're about this repository.
 - Overlap with `TASK-151`'s merge sentences: noted.
 - This repository's stale `AGENTS.md`: noted for reviewers.

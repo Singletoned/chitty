@@ -1,5 +1,5 @@
 ---
-title: "`chitty land` lands a passed ticket branch with code"
+title: '`chitty land` lands a passed ticket branch with code'
 status: done
 labels:
   - epic:TASK-10260

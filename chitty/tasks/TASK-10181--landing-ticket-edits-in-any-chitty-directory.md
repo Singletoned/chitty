@@ -1,5 +1,5 @@
 ---
-title: "Landing: ticket edits in any `chitty/` directory"
+title: 'Landing: ticket edits in any `chitty/` directory'
 status: done
 labels:
   - epic:TASK-262

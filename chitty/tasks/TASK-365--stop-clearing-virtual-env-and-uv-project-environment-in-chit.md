@@ -38,7 +38,7 @@ Reviewed:
 
 ## Summary
 
-Removed clearing of VIRTUAL_ENV and UV_PROJECT_ENVIRONMENT from _command_environment; retained CHITTY_USAGE_FILE removal and updated its docstring. Deleted obsolete environment tests and updated the runner integration test. Verification: focused test passed; it failed with the usage-file pop temporarily removed; make check passed (614 tests); git grep found only the permitted guide-test phrases. chitty fix TASK-365 was attempted but the CLI rejected this task path as not a task file in any context. No follow-ups beyond the planned main-branch chitty.toml cleanup.
+Removed clearing of VIRTUAL_ENV and UV_PROJECT_ENVIRONMENT from \_command_environment; retained CHITTY_USAGE_FILE removal and updated its docstring. Deleted obsolete environment tests and updated the runner integration test. Verification: focused test passed; it failed with the usage-file pop temporarily removed; make check passed (614 tests); git grep found only the permitted guide-test phrases. chitty fix TASK-365 was attempted but the CLI rejected this task path as not a task file in any context. No follow-ups beyond the planned main-branch chitty.toml cleanup.
 
 ## History
 

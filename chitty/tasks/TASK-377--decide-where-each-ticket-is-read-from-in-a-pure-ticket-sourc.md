@@ -84,6 +84,7 @@ Runner error (agent): TASK-377 was unchanged; only committed changes are visible
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-377`
 
 Error output:
+
 ```text
 TASK-377 was unchanged; only committed changes are visible to `chitty run`
 ```
@@ -93,6 +94,7 @@ Planning session 2026-11-19: held back from automatic runs (owner `human`). The 
 Planning 2026-11-19: the planner wrote the tests, as the owner decided after two workers could not build the generators; not split, because with the tests written nothing is left to divide. Commit `Property-test ticket_source rules 1 to 3 with shared graph and ref generators` adds `Graph`, `graphs()`, `task_ids()`, `decoy_names()`, `ref_maps()`, `current_branches()` and `call()`, and three properties: `test_rule_1_provisional_reads_the_working_tree`, `test_rules_2_and_3_candidates_main_contains_are_dropped` and `test_rule_3_no_candidates_reads_main`. The fixed examples for rules 4 to 6 stay, on `legacy_graphs()`, until `TASK-403` and `TASK-404` replace them. `ref_maps` takes separate candidate and decoy commits, so rule 2 can place candidates only on commits `main_tip` contains; the description, `TASK-403` and `TASK-404` now say so.
 
 Evidence, each with `.venv/bin/python -m unittest` on the three properties, mutants by hand and not committed:
+
 - stub raising `NotImplementedError`: all three error (`FAILED (errors=3)`).
 - ignoring `provisional` (`if False:`): `test_rule_1_provisional_reads_the_working_tree` fails.
 - keeping a candidate equal to `main_tip` (`contains(main_tip, tip) and tip != main_tip`): `test_rules_2_and_3_candidates_main_contains_are_dropped` fails.
