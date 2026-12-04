@@ -1,4 +1,5 @@
 import shlex
+import tempfile
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -6,6 +7,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from scripts import plan_loop
 from scripts.plan_loop import (
     REQUIRED,
     answers_from_form,
@@ -36,6 +38,35 @@ VALID = {
     "cold_read": "Passed.",
     "questions": [],
 }
+
+
+@given(st.integers(min_value=1), st.booleans(), st.sampled_from(["saved", "different", "missing"]))
+def test_restore_cwd(number, exists, result):
+    with tempfile.TemporaryDirectory() as directory:
+        saved = Path(directory) / "saved"
+        other = Path(directory) / "other"
+        task_id = f"TASK-{number}"
+        calls = []
+        if exists:
+            saved.mkdir()
+
+        def create(id):
+            calls.append(id)
+            if result == "saved":
+                saved.mkdir()
+            elif result == "different":
+                other.mkdir()
+            return other if result == "different" else saved
+
+        data = {"id": task_id, "cwd": str(saved)}
+        if not exists and result != "saved":
+            with pytest.raises(ValueError) as exc:
+                plan_loop.restore_cwd(data, create)
+            assert str(saved) in str(exc.value)
+            assert str(other if result == "different" else saved) in str(exc.value)
+        else:
+            plan_loop.restore_cwd(data, create)
+        assert calls == ([] if exists else [task_id])
 
 
 @given(st.text())
