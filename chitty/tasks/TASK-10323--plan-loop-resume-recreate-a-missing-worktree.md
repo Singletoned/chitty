@@ -1,6 +1,6 @@
 ---
 title: "Plan loop resume: recreate a missing worktree"
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 created: 2026-12-04
@@ -21,8 +21,28 @@ Out of scope: a worktree that is missing while its branch still exists; `chitty 
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_plan_loop.py::test_restore_cwd`, a property test with Hypothesis, builds its temporary directory inside the test body (`tempfile`, not the `tmp_path` fixture). It varies the ticket ID (valid IDs such as `TASK-<n>`; the fake `create` does not build paths from it), whether `cwd` exists, and whether the fake `create` makes and returns the saved path, a different path, or the saved path without making it. It shows: an existing `cwd` never calls `create`; a missing one calls it once with the ticket ID; any result other than the saved path, made as a directory, raises `ValueError`.
-- [ ] The diff shows `resume()` and `resume_answered()` each calling `restore_cwd` before they start the agent, and `rg "Missing cwd" scripts/plan_loop.py` prints nothing.
+- [x] `tests/test_plan_loop.py::test_restore_cwd`, a property test with Hypothesis, builds its temporary directory inside the test body (`tempfile`, not the `tmp_path` fixture). It varies the ticket ID (valid IDs such as `TASK-<n>`; the fake `create` does not build paths from it), whether `cwd` exists, and whether the fake `create` makes and returns the saved path, a different path, or the saved path without making it. It shows: an existing `cwd` never calls `create`; a missing one calls it once with the ticket ID; any result other than the saved path, made as a directory, raises `ValueError`.
+- [x] The diff shows `resume()` and `resume_answered()` each calling `restore_cwd` before they start the agent, and `rg "Missing cwd" scripts/plan_loop.py` prints nothing.
+
+## Plan
+
+Add and property-test worktree restoration, then invoke it before both resume paths using the existing worktree CLI and main checkout.
+
+## Notes
+
+### 2026-12-04T20:22:12Z zesty-navy-crane
+
+The new property test failed before the fix because restore_cwd did not exist; it passes after implementation.
+
+### 2026-12-04T20:27:19Z golden-khaki-zander
+
+Reviewed: Plan worktrees are restored before resuming.
+1: pass - The Hypothesis test covers the requested cases; `.venv/bin/python -m pytest tests/test_plan_loop.py -q` passed 21 tests. Applying the test to the merge base and running `python -m pytest tests/test_plan_loop.py::test_restore_cwd -q` failed with `AttributeError: module 'scripts.plan_loop' has no attribute 'restore_cwd'`.
+2: pass - The diff calls `restore_cwd` before both agent subprocesses; `rg 'Missing cwd' scripts/plan_loop.py` found nothing. `make check` passed.
+
+## Summary
+
+Restores a missing plan worktree before either resume path and validates the returned path. Property test covers existing, restored, wrong and missing directories; plan-loop tests and make check pass.
 
 ## History
 
@@ -37,3 +57,9 @@ Out of scope: a worktree that is missing while its branch still exists; `chitty 
 - 2026-12-04T09:25:23Z plan-loop: renumbered from TASK-YCXB4Z
 - 2026-12-04T19:57:33Z human: changed owner
 - 2026-12-04T19:57:33Z human to-approve → todo
+- 2026-12-04T20:19:21Z zesty-navy-crane todo → doing
+- 2026-12-04T20:21:22Z zesty-navy-crane: wrote the plan
+- 2026-12-04T20:22:12Z zesty-navy-crane: changed notes, summary
+- 2026-12-04T20:23:57Z zesty-navy-crane doing → review
+- 2026-12-04T20:27:19Z golden-khaki-zander: changed notes; ticked acceptance criteria
+- 2026-12-04T20:27:19Z golden-khaki-zander review → done
