@@ -10,6 +10,9 @@ review = true
 setup = "make install"
 # The runner runs this before every work and review agent and on landing.
 check = "make check test"
+# Landing runs the check in a Linux container instead (HUMAN-13); Docker must
+# be running, or landing fails.
+landing_check = "sh scripts/check_linux.sh"
 # Run the agent with this worktree's `.venv` first on `PATH`, so a bare `chitty`
 # is the branch's code, not whichever global install comes first. The `env -u`
 # stops an exported `UV_PROJECT_ENVIRONMENT` sending `uv run` to the shared one.
