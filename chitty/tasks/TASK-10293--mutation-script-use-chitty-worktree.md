@@ -1,6 +1,6 @@
 ---
 title: "Mutation script: use `chitty worktree`"
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 depends_on:
@@ -27,9 +27,30 @@ No property test: the change only runs other programs.
 
 ## Acceptance Criteria
 
-- [ ] Test `tests/test_mutate.py::test_survivors` also checks that `setup` ran once, that its directory starts with the fixture repository's `.worktrees/detached-mutate-`, and that it ran on no branch (the fixture's `install` target records the directory and `git branch --show-current`). The rest of the test is kept: the report is written and the worktree is gone.
-- [ ] Test `tests/test_mutate.py::test_failed_setup_keeps_the_worktree`: with a committed `install` target that prints a line and exits 1, the script exits non-zero, stderr names the one worktree under `.worktrees/`, that worktree's `.chitty/check.log` holds the line, and no report is written.
-- [ ] Regression tests: the rest of `tests/test_mutate.py` passes, and `make check` passes.
+- [x] Test `tests/test_mutate.py::test_survivors` also checks that `setup` ran once, that its directory starts with the fixture repository's `.worktrees/detached-mutate-`, and that it ran on no branch (the fixture's `install` target records the directory and `git branch --show-current`). The rest of the test is kept: the report is written and the worktree is gone.
+- [x] Test `tests/test_mutate.py::test_failed_setup_keeps_the_worktree`: with a committed `install` target that prints a line and exits 1, the script exits non-zero, stderr names the one worktree under `.worktrees/`, that worktree's `.chitty/check.log` holds the line, and no report is written.
+- [x] Regression tests: the rest of `tests/test_mutate.py` passes, and `make check` passes.
+
+## Plan
+
+Add isolated integration tests for detached setup success and failure, verify they fail against the current script, then invoke the adjacent Chitty executable before the cleanup scope. Run formatting, mutation tests and checks, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-04T12:41:41Z able-maroon-crane
+
+Before the fix, both focused tests failed: the setup directory used the old mutate prefix and a failed setup removed its worktree.
+
+### 2026-12-04T12:47:10Z quick-dusky-zander
+
+Reviewed: Detached mutation worktrees meet the criteria.
+1: pass - `.venv/bin/pytest tests/test_mutate.py -q` passes; the test on merge-base with branch tests fails because the path uses `mutate-` instead of `detached-mutate-`.
+2: pass - The same pytest run passes; the test on merge-base with branch tests fails with `len(worktrees) == 0` after failed setup.
+3: pass - `.venv/bin/pytest tests/test_mutate.py -q` (4 passed) and `make check` pass.
+
+## Summary
+
+Mutation testing now creates its detached worktree through the adjacent Chitty executable. Successful runs clean up; failed setup leaves the worktree and check log for diagnosis. Verified mutation tests and make check.
 
 ## History
 
@@ -44,3 +65,10 @@ No property test: the change only runs other programs.
 - 2026-12-03T23:33:11Z plan-loop planning → to-approve
 - 2026-12-04T09:04:38Z human: changed owner
 - 2026-12-04T09:04:38Z human to-approve → todo
+- 2026-12-04T12:38:17Z able-maroon-crane todo → doing
+- 2026-12-04T12:40:20Z able-maroon-crane: wrote the plan
+- 2026-12-04T12:41:41Z able-maroon-crane: changed notes
+- 2026-12-04T12:41:54Z able-maroon-crane: changed summary
+- 2026-12-04T12:43:37Z able-maroon-crane doing → review
+- 2026-12-04T12:47:10Z quick-dusky-zander: changed notes; ticked acceptance criteria
+- 2026-12-04T12:47:10Z quick-dusky-zander review → done
