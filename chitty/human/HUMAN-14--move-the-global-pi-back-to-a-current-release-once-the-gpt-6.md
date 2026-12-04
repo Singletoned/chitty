@@ -15,6 +15,13 @@ Why: Pi 1.6.0 sends `reasoning.effort: "medium"` and puts the chosen level in `c
 
 Done when: a Pi release after 1.6.0 includes the fix; install it globally, run one `chitty run --ticket` work session with `work_model = "openai-codex/gpt-6-luna"`, and confirm from its session file in `~/.pi/agent/sessions` that most assistant messages have a `thinking` block. If not, stay on 1.5.2.
 
+## Notes
+
+### 2026-12-04T22:56:11Z able-yellow-puffin
+
+Checked 2026-12-04: the global Pi is 1.7.0 (installed 2026-11-27), not 1.5.2, so the hold was broken. Pi 1.6.1, 1.7.0 and 1.8.0 (latest, 2026-12-03) release notes do not mention the Codex `reasoning.effort` / `configuration_update` fix (issue 12361 is still closed, not fixed). Assistant messages with thinking, from `~/.pi/agent/sessions`: `gpt-6.1-terra` (the current `work_model`) was 45-66% from 2026-11-08 to 2026-11-21, then 28-42% every day from 2026-11-22 to 2026-12-04 (on 1.6.0, then 1.7.0). `gpt-6-luna` has not been used since 2026-11-25. So the regression probably still applies to terra. Decision for the person: downgrade to 1.5.2 again, or wait for a release that names the fix.
+
 ## History
 
 - 2026-11-25T12:06:58Z sunny-hazel-gannet → todo
+- 2026-12-04T22:56:11Z able-yellow-puffin: changed notes
