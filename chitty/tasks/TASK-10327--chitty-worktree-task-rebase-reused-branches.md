@@ -1,6 +1,6 @@
 ---
 title: "`chitty worktree task`: rebase reused branches"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
 created: 2026-12-04
@@ -34,3 +34,5 @@ Out of scope: `review` tickets (the runner merges `main` into those, it does not
 - 2026-12-04T12:02:10Z plan-loop: changed description
 - 2026-12-04T12:02:27Z plan-loop cold-read → to-approve
 - 2026-12-04T12:02:38Z plan-loop: renumbered from TASK-H39H8W
+- 2026-12-04T19:57:46Z human: changed owner
+- 2026-12-04T19:57:46Z human to-approve → todo
