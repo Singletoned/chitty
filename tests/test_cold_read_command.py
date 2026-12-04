@@ -7,12 +7,15 @@ from pathlib import Path
 
 import pytest
 
+import chitty
 from chitty.model import parse
 from tests.conftest import CliRepo
 
 
 class ColdReadCommandRepo(CliRepo):
     def set_up(self) -> None:
+        config = self.root / "chitty.toml"
+        config.write_text(config.read_text().replace('project = "repo"\n', ""))
         self.run("add", "Fixture", "-d", "Fixture description", "-s", "cold-read")
         self.script = self.tmp / "reader.py"
         self.record = self.tmp / "record.json"
@@ -94,7 +97,12 @@ def test_runs_reader_with_prompt_and_checkout_executable(
     assert result.returncode == 0, result.stderr
     assert "FINDINGS" in result.stdout
     args, executable = json.loads(reader.record.read_text())
-    assert args == ["TASK-1", expected.stdout + "\n\nThe planner doubts: the fixture"]
+    assert args == [
+        "TASK-1",
+        f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"
+        + expected.stdout
+        + "\n\nThe planner doubts: the fixture",
+    ]
     assert executable == os.path.realpath(Path(sys.executable).parent / "chitty")
     after = parse(path.read_text())
     before_history = before.section("History")

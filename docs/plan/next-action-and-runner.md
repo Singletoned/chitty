@@ -97,7 +97,13 @@
 - `{mode}` is `work`, `review`, or `repair` for an error ticket.
 - Split like a shell, then placeholders replaced per word.
 - `{prompt}` is the `chitty guide <mode> <ID>` output, as one argument.
-  Without it the command must have `{mode}` and `{id}`.
+  Each prompt begins with `chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3`,
+  then a blank line. Fields are ordered space-separated `key=value` pairs;
+  role is `work`, `review`, `repair`, `rebase`, `cold-read` or `triage`, ticket
+  and project are omitted when absent, and version is the Chitty version.
+  Continuations retain the session role. Commands without `{prompt}` and guides
+  copied by hand have no marker. Without `{prompt}` the command must have
+  `{mode}` and `{id}`.
 - Arguments after `--` go to the agent.
 - `work_model`/`review_model`/`rebase_model` add `--model MODEL` for that mode, unless the
   command or forwarded arguments already give `--model`. Chitty has no

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import chitty
 from chitty.errors import ChittyError
 from chitty.locks import triage_lock
 from chitty.store import Repo, guide
@@ -94,7 +95,8 @@ def test_source_output_starts_one_triage_session_before_selection(triage: RunTri
     prompt = calls[0][1][1]
     repo = Repo.open(triage.root)
     assert prompt.startswith(
-        guide("triage", None, directory=triage.root, workflow=repo.config.workflow)
+        f"chitty-session: role=triage project=repo version={chitty.__version__}\n\n"
+        + guide("triage", None, directory=triage.root, workflow=repo.config.workflow)
     )
     assert prompt.endswith("an error")
     assert calls[0][1][2:] == ["--model", "test/model"]

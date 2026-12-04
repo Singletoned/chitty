@@ -23,7 +23,7 @@ from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.inbox import suggest
 from chitty.mcp import create_server
-from chitty.run import _record_usage, run_loop
+from chitty.run import _record_usage, run_loop, session_marker
 from chitty.store import Repo, guide, next_action, ticket_action
 from tests.conftest import CliRepo
 from tests.support import ticket_file
@@ -2751,7 +2751,7 @@ def test_run_runs_setup_before_claim_and_leaves_review_unchanged(next_repo: Next
         "name = 'work' if 'status: doing' in status else 'review'\n"
         # A continued session appends `-c` after a continuation prompt.
         "if sys.argv[2:] == ['-c']:\n"
-        "    assert sys.argv[1].startswith('Continue ')\n"
+        "    assert sys.argv[1].split('\\n\\n', 1)[1].startswith('Continue ')\n"
         "else:\n"
         "    assert sys.argv[2:] == []\n"
         "    assert '\\n' in sys.argv[1]\n"
@@ -2781,7 +2781,11 @@ def test_run_runs_setup_before_claim_and_leaves_review_unchanged(next_repo: Next
     assert repeated.stderr == "no next ticket\n"
     assert (worktree / "pi-ran").exists()
     assert (worktree / "agent-arguments-work").read_text() == repr(
-        [guide("work", "TASK-1", directory=Path.cwd(), workflow="runner")]
+        [
+            session_marker("work", "TASK-1", "repo")
+            + "\n\n"
+            + guide("work", "TASK-1", directory=Path.cwd(), workflow="runner")
+        ]
     )
     assert (worktree / "setup-ran").read_text() == "1"
     assert not (worktree / "interpreted").exists()
@@ -2800,7 +2804,11 @@ def test_run_runs_setup_before_claim_and_leaves_review_unchanged(next_repo: Next
     assert review.stdout == "TASK-1: review → error\n"
     review_prompt = (worktree / "agent-arguments-review").read_text()
     assert review_prompt == repr(
-        [guide("review", "TASK-1", directory=Path.cwd(), workflow="runner")]
+        [
+            session_marker("review", "TASK-1", "repo")
+            + "\n\n"
+            + guide("review", "TASK-1", directory=Path.cwd(), workflow="runner")
+        ]
     )
     assert '"' in review_prompt
     assert (

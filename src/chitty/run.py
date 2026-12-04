@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, BinaryIO, Literal
 from uuid import uuid4
 
-from chitty import git, locks
+from chitty import __version__, git, locks
 from chitty.actor import actor, run_actor
 from chitty.commands import (
     RUN_LOG,
@@ -405,7 +405,7 @@ def _triage(repo: Repo, agent: str | None) -> None:
         except ValueError as error:
             raise ChittyError(f"invalid {setting}: {error}") from error
         prompt = guide("triage", None, directory=repo.root, workflow=repo.config.workflow)
-        rendered = render_command(words, "triage", "", f"{prompt}\n\n{output}")
+        rendered = render_command(words, "triage", "", f"{prompt}\n\n{output}", repo.config.project)
         argv = _resolve_argv(repo, setting, rendered)
         session = (*argv, *_model_arguments(repo, "triage", argv, ()))
         try:
@@ -445,7 +445,7 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     prompt = guide("cold-read", task_id, directory=repo.root, workflow=repo.config.workflow)
     if doubts is not None:
         prompt += f"\n\nThe planner doubts: {doubts}"
-    argv = render_command(words, "cold-read", str(task_id), prompt)
+    argv = render_command(words, "cold-read", str(task_id), prompt, repo.config.project)
     environment = command_environment()
     environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
@@ -456,13 +456,26 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     return result
 
 
-def render_command(words: Sequence[str], mode: str, ticket_id: str, prompt: str) -> tuple[str, ...]:
+def session_marker(role: str, ticket_id: str | None, project: str | None) -> str:
+    fields = [f"role={role}"]
+    if ticket_id is not None:
+        fields.append(f"ticket={ticket_id}")
+    if project is not None:
+        fields.append(f"project={project}")
+    fields.append(f"version={__version__}")
+    return "chitty-session: " + " ".join(fields)
+
+
+def render_command(
+    words: Sequence[str], mode: str, ticket_id: str, prompt: str, project: str | None
+) -> tuple[str, ...]:
     """Expand command words in order, keeping placeholder text in prompt literal."""
+    marked_prompt = session_marker(mode, ticket_id or None, project) + "\n\n" + prompt
     return tuple(
         os.path.expanduser(word)
         .replace("{mode}", mode)
         .replace("{id}", ticket_id)
-        .replace("{prompt}", prompt)
+        .replace("{prompt}", marked_prompt)
         for word in words
     )
 
@@ -1547,7 +1560,7 @@ def _agent_command(
             )
     is_repair = repo.find(action.id).task.frontmatter.status == "error"
     command_mode = mode if mode == "rebase" else "repair" if is_repair else mode
-    rendered = render_command(words, command_mode, str(action.id), prompt)
+    rendered = render_command(words, command_mode, str(action.id), prompt, repo.config.project)
     return _resolve_argv(repo, setting, rendered)
 
 

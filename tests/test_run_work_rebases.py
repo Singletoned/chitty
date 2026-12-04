@@ -5,6 +5,7 @@ from unittest import mock
 
 import pytest
 
+import chitty
 from chitty.model import ChittyError
 from tests.conftest import ReviewMergeRepo
 
@@ -183,10 +184,13 @@ def conflict(review_repo: ReviewMergeRepo, status, dirty=False):
     )
 
 
-def assert_stopped(review_repo: ReviewMergeRepo):
+def assert_stopped(review_repo: ReviewMergeRepo, role="work"):
     prompt = (review_repo.logs / "prompt").read_text()
     rebase = files("chitty").joinpath("roles/rebase.md").read_text().rstrip()
-    assert prompt.startswith("0\nWork only on Chitty ticket TASK-1.\n\n" + rebase)
+    assert prompt.startswith(
+        f"0\nchitty-session: role={role} ticket=TASK-1 project=repo "
+        f"version={chitty.__version__}\n\n" + "Work only on Chitty ticket TASK-1.\n\n" + rebase
+    )
     assert not (review_repo.logs / "setup").exists()
 
 
@@ -214,7 +218,10 @@ def ticket_conflict(review_repo: ReviewMergeRepo, status):
     result = review_repo.run("run", "--mode", "work", exit_code=1)
     assert (review_repo.logs / "prompt").exists(), result.output
     prompt = (review_repo.logs / "prompt").read_text()
-    assert prompt.startswith("0\nWork only on Chitty ticket TASK-1.\n\n## Chitty work")
+    assert prompt.startswith(
+        f"0\nchitty-session: role=work ticket=TASK-1 project=repo version={chitty.__version__}\n\n"
+        "Work only on Chitty ticket TASK-1.\n\n## Chitty work"
+    )
     assert (review_repo.logs / "setup").exists()
     ticket = review_repo.git("show", f"task-1:{path.relative_to(review_repo.root)}")
     assert "Branch description." in ticket
@@ -234,7 +241,7 @@ def test_conflict_error_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
     """A rebase conflict on an `error` branch goes to the rebase agent too."""
     result = conflict(review_repo, "error")
     assert result.stdout == "TASK-1: error → blocked\n"
-    assert_stopped(review_repo)
+    assert_stopped(review_repo, "repair")
 
 
 @pytest.mark.usefixtures("conflict_agent_setup")

@@ -178,6 +178,18 @@ replaces `check` when landing. Both commands are parsed without a shell; it
 must include `{mode}` and `{id}`, or `{prompt}`.
 Chitty replaces placeholders after splitting it;
 `{prompt}` contains `chitty guide <mode> <ID>` output as one argument.
+Each prompt Chitty sends starts with a marker line, followed by a blank line:
+
+```text
+chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3
+```
+
+Fields are space-separated `key=value` pairs in that order. `role` is `work`,
+`review`, `repair`, `rebase`, `cold-read` or `triage`; `ticket` and `project`
+are omitted when absent. `version` is the Chitty version. Continued sessions
+retain their role. Commands without `{prompt}` and guides copied by hand have no
+marker.
+
 If the agent exits 0 but leaves the ticket's status unchanged, Chitty continues
 the same session when the command has `{prompt}`: it runs the command again with
 a continuation prompt in place of `{prompt}` and `-c` appended, up to five times
