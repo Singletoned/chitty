@@ -1,9 +1,8 @@
 ---
 title: "Mutation script: use `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10290
   - TASK-10287
@@ -43,3 +42,5 @@ No property test: the change only runs other programs.
 - 2026-12-03T23:33:06Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T23:33:06Z plan-loop cold-read → planning
 - 2026-12-03T23:33:11Z plan-loop planning → to-approve
+- 2026-12-04T09:04:38Z human: changed owner
+- 2026-12-04T09:04:38Z human to-approve → todo
