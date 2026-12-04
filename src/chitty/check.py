@@ -99,6 +99,28 @@ def _formatter_escapes(character: str, text: str, index: int) -> bool:
     return not (character == "_" and before.isalnum() and after.isalnum())
 
 
+def code_span_problems(text: str) -> list[str]:
+    """Find unpaired backticks and code spans starting inside words."""
+    problems: list[str] = []
+    for token in MARKDOWN_DELIMITERS.parse(text):
+        if token.type != "inline":
+            continue
+        previous = None
+        for child in token.children or []:
+            if child.type == "text" and "`" in child.content:
+                problems.append("unpaired backtick")
+            if (
+                child.type == "code_inline"
+                and previous is not None
+                and previous.type == "text"
+                and previous.content
+                and previous.content[-1].isalnum()
+            ):
+                problems.append("code span starts inside a word")
+            previous = child
+    return problems
+
+
 def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
     """Report Markdown that formatters will rewrite unexpectedly."""
     fields: list[tuple[str, str | None]] = [(name, task.section(name)) for name in MARKDOWN_FIELDS]
@@ -110,6 +132,14 @@ def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
     for field, text in fields:
         if text is None:
             continue
+        if problems := code_span_problems(text):
+            warnings.append(
+                Problem(
+                    path,
+                    f"{field} has broken backticks: {'; '.join(problems)}; check the pairs",
+                    "warning",
+                )
+            )
         tokens = MARKDOWN.parse(text)
         if field in MARKDOWN_FIELDS and any(
             token.type == "paragraph_open"
