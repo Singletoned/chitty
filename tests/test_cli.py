@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import string
 import subprocess
 import tomllib
 from datetime import date
@@ -10,10 +11,13 @@ from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
+from hypothesis import HealthCheck, example, given, settings
+from hypothesis import strategies as st
 
 from chitty.cli import _complete_context, _complete_task_id
 from chitty.cli import cli as command
 from chitty.config import CHITTY_VERSION, resolve_workflow
+from chitty.markdown import escape_literal_asterisks
 from chitty.store import _add_missing_settings, guide, managed_guide
 from tests.conftest import CliRepo
 from tests.support import CrossBranch, ticket_file
@@ -2197,6 +2201,60 @@ def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Pa
         (False, "Reworded"),
         (False, "Three"),
     ]
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@example(text="`code` with 'apostrophes' and \"quotes\"", number=2)
+@given(
+    text=st.text(alphabet=string.printable[:95], min_size=1).filter(
+        lambda value: bool(value.strip())
+    ),
+    number=st.integers(min_value=1, max_value=3),
+)
+def test_edit_set_criterion_file_preserves_positions(cli: CliRepo, edit_path: Path, text, number):
+    if len(cli.json("show", "1")["acceptance_criteria"]) == 2:
+        cli.run("edit", "1", "--ac", "Three")
+    before = cli.json("show", "1")["acceptance_criteria"]
+    result = CliRunner().invoke(
+        command, ["edit", "1", "--set-ac-file", str(number), "-"], input=text
+    )
+    assert result.exit_code == 0, result.output
+    after = cli.json("show", "1")["acceptance_criteria"]
+    assert [c["text"] for c in after] == [
+        escape_literal_asterisks(text).strip() if i == number else c["text"]
+        for i, c in enumerate(before, 1)
+    ]
+
+
+def test_edit_set_criterion_file_rejects_multiple_stdin(cli: CliRepo, edit_path: Path):
+    original = edit_path.read_text()
+    result = CliRunner().invoke(
+        command, ["edit", "1", "--set-ac-file", "1", "-", "--note-file", "-"], input="text"
+    )
+    assert result.exit_code != 0
+    assert "only one file option can read stdin" in result.stderr
+    assert "--set-ac-file" in result.stderr and "--note-file" in result.stderr
+    assert edit_path.read_text() == original
+
+
+def test_edit_set_criterion_file_inherits_set_ac_rules(cli: CliRepo, edit_path: Path):
+    replacement = cli.tmp / "criterion.txt"
+    replacement.write_text("replacement")
+    original = edit_path.read_text()
+    cases = [
+        (["--set-ac-file", "3", str(replacement)], "--set-ac 3: there are 2 acceptance criteria"),
+        (["--set-ac-file", "1", str(replacement), "--rm-ac", "1"], "both --set-ac and --rm-ac"),
+        (["--set-ac-file", "1", str(replacement), "--set-ac", "1", "x"], "--set-ac"),
+    ]
+    for args, error in cases:
+        result = cli.run("edit", "1", *args, exit_code=1)
+        assert error in result.stderr
+        assert edit_path.read_text() == original
+    cli.run("edit", "1", "-s", "review")
+    original = edit_path.read_text()
+    result = cli.run("edit", "1", "--set-ac-file", "1", str(replacement), exit_code=1)
+    assert "--set-ac is not allowed while a task is in review" in result.stderr
+    assert edit_path.read_text() == original
 
 
 def test_edit_set_criterion_rejects_invalid_and_conflicting_numbers(cli: CliRepo, edit_path: Path):
