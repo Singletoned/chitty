@@ -1,6 +1,6 @@
 ---
 title: Land `hotfix/` branches with `chitty land`
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 created: 2026-12-03
@@ -32,8 +32,28 @@ No property test: the inputs are Git repository states with a small fixed set of
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_land.py::test_land_hotfix_branch`: in a `hotfix/<name>` worktree with one commit changing a non-ticket file, `chitty land` prints `landed hotfix/<name>`, `main` then contains that file, the commit message has no `Task:` trailer, and the worktree and branch are gone.
-- [ ] New test `tests/test_land.py::test_land_hotfix_branch_refuses`, with a subtest for each cause and the text its output must contain: an uncommitted change in the worktree (`uncommitted changes`); a committed change to a path that `main`'s `chitty.toml` lists in `protected_paths` (`protected files`); and a failing landing check (`landing check exited`), made by committing `check = "false"` to `chitty.toml` on `main` before the worktree is made, with `landing_check` unset. Each `chitty land` exits 1 and leaves `main`, the branch and the worktree in place.
+- [x] New test `tests/test_land.py::test_land_hotfix_branch`: in a `hotfix/<name>` worktree with one commit changing a non-ticket file, `chitty land` prints `landed hotfix/<name>`, `main` then contains that file, the commit message has no `Task:` trailer, and the worktree and branch are gone.
+- [x] New test `tests/test_land.py::test_land_hotfix_branch_refuses`, with a subtest for each cause and the text its output must contain: an uncommitted change in the worktree (`uncommitted changes`); a committed change to a path that `main`'s `chitty.toml` lists in `protected_paths` (`protected files`); and a failing landing check (`landing check exited`), made by committing `check = "false"` to `chitty.toml` on `main` before the worktree is made, with `landing_check` unset. Each `chitty land` exits 1 and leaves `main`, the branch and the worktree in place.
+
+## Plan
+
+Share the locked code-branch landing pipeline between tickets and hotfixes, preserving ticket-only operations; add fixed Git-state tests, update the guide and design note, and run checks.
+
+## Notes
+
+### 2026-12-04T21:44:12Z tidy-indigo-crane
+
+The new hotfix tests failed before the fix: landing refused the branch instead of performing the requested operation or guard.
+
+### 2026-12-04T21:51:57Z kind-maroon-kestrel
+
+Reviewed: Shared landing pipeline and complete diff inspected; make check and tests/test_land.py pass.
+1: pass - test_land_hotfix_branch passes; on merge base with branch tests applied it fails with "landing requires a plan/ or task- branch".
+2: pass - test_land_hotfix_branch_refuses passes all three subtests; on merge base each fails with "landing requires a plan/ or task- branch" instead of the expected guard message.
+
+## Summary
+
+Hotfix branches now use the shared locked code landing pipeline, preserving commits and applying guards, checks, retries and cleanup. Added landing and refusal tests and updated the guide and design note. make check and make test passed.
 
 ## History
 
@@ -49,3 +69,11 @@ No property test: the inputs are Git repository states with a small fixed set of
 - 2026-12-04T09:28:34Z plan-loop planning → to-approve
 - 2026-12-04T19:55:37Z human: changed owner
 - 2026-12-04T19:55:37Z human to-approve → todo
+- 2026-12-04T21:40:36Z tidy-indigo-crane todo → doing
+- 2026-12-04T21:42:44Z tidy-indigo-crane: wrote the plan
+- 2026-12-04T21:44:12Z tidy-indigo-crane: changed notes
+- 2026-12-04T21:46:38Z tidy-indigo-crane: changed summary
+- 2026-12-04T21:48:19Z tidy-indigo-crane: changed owner
+- 2026-12-04T21:48:19Z tidy-indigo-crane doing → review
+- 2026-12-04T21:51:57Z kind-maroon-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-04T21:51:57Z kind-maroon-kestrel review → done
