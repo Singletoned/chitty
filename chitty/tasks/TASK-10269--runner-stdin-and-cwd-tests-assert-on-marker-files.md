@@ -1,7 +1,6 @@
 ---
 title: "Runner stdin and cwd tests: assert on marker files"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 ---
 
@@ -30,3 +29,5 @@ Keep the other assertions. Change only these two tests. Fixed examples, not prop
 - 2026-12-03T23:14:44Z plan-loop planning → cold-read
 - 2026-12-03T23:18:08Z plan-loop cold-read → planning
 - 2026-12-03T23:18:22Z plan-loop planning → to-approve
+- 2026-12-04T08:58:50Z human: changed owner
+- 2026-12-04T08:58:50Z human to-approve → todo
