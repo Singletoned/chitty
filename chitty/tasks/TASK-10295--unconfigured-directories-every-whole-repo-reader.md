@@ -1,10 +1,9 @@
 ---
 title: "Unconfigured directories: every whole-repo reader"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
 difficulty: medium
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-AG5YDC
 ---
@@ -35,3 +34,5 @@ moved_from: TASK-AG5YDC
 - 2026-12-03T19:49:17Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T19:50:15Z plan-loop cold-read → to-approve
 - 2026-12-03T19:50:23Z plan-loop: renumbered from TASK-AG5YDC
+- 2026-12-04T09:04:06Z human: changed owner
+- 2026-12-04T09:04:06Z human to-approve → todo
