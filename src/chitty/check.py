@@ -268,6 +268,31 @@ def _guide_warnings(repo: Repo) -> list[Problem]:
     return []
 
 
+def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
+    """Expand IDs to their checkout files, leaving paths unchanged."""
+    result: list[Path] = []
+    for argument in arguments:
+        if "/" in argument:
+            result.append(Path(argument))
+            continue
+        try:
+            task_id = repo.resolve(argument)
+        except ids.IdError:
+            result.append(Path(argument))
+            continue
+        matches = [
+            path
+            for context in repo.discovered_contexts()
+            for archived in (False, True)
+            for path, problem in scan(context, archived, allow_any_prefix=True)
+            if problem is None and ids.parse_filename(path.name)[0] == task_id
+        ]
+        if not matches:
+            raise ChittyError(f"no file for {task_id} in this checkout")
+        result.extend(matches)
+    return result
+
+
 def check(
     repo: Repo,
     contexts: Sequence[Context],

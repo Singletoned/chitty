@@ -2491,6 +2491,22 @@ def test_check(cli: CliRepo):
     assert "History' may only contain" in result.stdout
 
 
+def test_check_accepts_ids(cli: CliRepo):
+    cli.run("add", "Broken", "-d", "x")
+    cli.run("add", "Clean", "-d", "x")
+    directory = cli.root / "chitty/tasks"
+    broken = directory / "TASK-1--broken.md"
+    broken.write_text(broken.read_text().replace("status: todo", "status: unknown"))
+    (directory / "stray.txt").write_text("stray")
+    assert "status:" in cli.run("check", "task-1", exit_code=1).stdout
+    assert cli.run("check", "TASK-2").stdout == ""
+    duplicate = directory / "TASK-1--duplicate.md"
+    duplicate.write_text(broken.read_text())
+    result = cli.run("check", "1", exit_code=1)
+    assert str(broken) in result.stdout and str(duplicate) in result.stdout
+    assert "no file for TASK-99 in this checkout" in cli.run("check", "99", exit_code=1).output
+
+
 def test_criteria_warning_does_not_fail_check(cli: CliRepo):
     """A too-many-criteria warning is reported but `check` still passes."""
     cli.run(

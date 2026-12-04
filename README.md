@@ -66,7 +66,7 @@ chitty add "Rotate prod password" --owner human -d "Needs a person."
 chitty move 1 human               # new ID there; references are rewritten
 chitty renumber chitty/tasks/TASK-24--old-title.md  # one of two files sharing an ID
 chitty archive HUMAN-1
-chitty check                      # validate everything; non-zero on problems
+chitty check [ID|PATH]...         # validate all or selected tickets; non-zero on errors
 chitty fix                        # repair safe problems; fail if any remain
 chitty archive                     # process every completed task before a merge request
 chitty guide                      # managed `AGENTS.md` instructions for coding agents
