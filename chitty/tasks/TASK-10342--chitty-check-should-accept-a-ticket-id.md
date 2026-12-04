@@ -1,6 +1,6 @@
 ---
 title: "`chitty check` should accept a ticket ID"
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ Running `chitty check TASK-10075` in a plan worktree failed with 'TASK-10075: no
 
 Suggestion origin: chitty
 
+## Summary
+
+Already works: `chitty check TASK-10342` accepts IDs and exits 0.
+
 ## History
 
 - 2026-12-04T20:05:32Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:32Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:51Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:03:51Z sunny-fawn-kestrel backlog → dropped
