@@ -65,6 +65,7 @@ ERROR_RETRY = (
 )
 # Each lost race removes a candidate, so a few attempts are plenty.
 RUN_LOG_RETENTION = timedelta(days=30)
+PLAN_BRANCH_RETENTION = timedelta(hours=24)
 REPORT_LOG_TAIL_LINES = 40
 RUN_LOCK_ATTEMPTS = 10
 MAIN_CHECK_TAIL_LINES = 30
@@ -472,7 +473,7 @@ def _run_agent(
 
 
 def _remove_merged_branches(main_repo: Repo) -> None:
-    """Remove clean linked worktrees for local ticket branches contained by main."""
+    """Remove eligible merged ticket and old plan branches and their clean worktrees."""
     root = main_repo.root
     # A missing worktree directory leaves stale metadata; prune before looking up branches.
     git.prune_worktrees(root)
@@ -481,19 +482,30 @@ def _remove_merged_branches(main_repo: Repo) -> None:
     )
     main_tip = main_repo.config.main_branch
     for branch in git.local_branches(root):
-        if not branch.startswith(prefixes) or not ID_RE.fullmatch(branch):
+        is_plan = branch.startswith("plan/")
+        if not is_plan and (not branch.startswith(prefixes) or not ID_RE.fullmatch(branch)):
             continue
         if not git.is_ancestor(root, branch, main_tip):
             continue
-        task_id = branch.upper()
-        stored = main_repo.lookup(TaskId.parse(task_id))
-        worktree = git.worktree_for_branch(root, branch)
         reason = None
-        if stored is not None and not stored.archived and stored.task.frontmatter.status != "done":
-            reason = f"{task_id} is {stored.task.frontmatter.status}"
-        elif locks.is_locked(root, task_id):
-            reason = "run lock is held"
-        elif worktree is not None and worktree.resolve() == root.resolve():
+        if is_plan:
+            timestamp = git.newest_reflog_timestamp(root, branch)
+            if timestamp is None:
+                reason = "no reflog"
+            elif datetime.fromtimestamp(timestamp, UTC) >= datetime.now(UTC) - PLAN_BRANCH_RETENTION:
+                reason = "reflog entry is less than 24 hours old"
+        else:
+            task_id = branch.upper()
+            stored = main_repo.lookup(TaskId.parse(task_id))
+            if stored is not None and not stored.archived and stored.task.frontmatter.status != "done":
+                reason = f"{task_id} is {stored.task.frontmatter.status}"
+            elif locks.is_locked(root, task_id):
+                reason = "run lock is held"
+        if reason:
+            print(f"kept merged branch {branch}: {reason}", file=sys.stderr)
+            continue
+        worktree = git.worktree_for_branch(root, branch)
+        if worktree is not None and worktree.resolve() == root.resolve():
             reason = "is the main checkout"
         elif worktree is not None and git.uncommitted_paths(worktree):
             reason = "worktree has uncommitted changes"
