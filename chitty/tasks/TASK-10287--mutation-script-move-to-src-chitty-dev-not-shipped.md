@@ -1,9 +1,8 @@
 ---
 title: "Mutation script: move to `src/chitty_dev/`, not shipped"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-YF7XWY
 ---
@@ -44,3 +43,5 @@ No new property test: the code only moves, and existing tests cover it.
 - 2026-12-03T23:22:56Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T23:23:04Z plan-loop cold-read → planning
 - 2026-12-03T23:23:11Z plan-loop planning → to-approve
+- 2026-12-04T09:03:14Z human: changed owner
+- 2026-12-04T09:03:14Z human to-approve → todo
