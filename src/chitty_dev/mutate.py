@@ -71,10 +71,11 @@ def run(command: list[str], cwd: Path) -> str:
 def main() -> None:
     root = Path.cwd()
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    worktree = root / ".worktrees" / f"mutate-{timestamp}"
-    run(["git", "worktree", "add", "--detach", str(worktree), "main"], root)
+    chitty = Path(sys.executable).parent / "chitty"
+    worktree = Path(
+        run([str(chitty), "worktree", "detached", f"mutate-{timestamp}"], root).rstrip("\n")
+    )
     try:
-        run(["make", "install"], worktree)
         mutmut = [sys.executable, "-m", "mutmut"]
         run([*mutmut, "run"], worktree)
         results = run([*mutmut, "results"], worktree)
