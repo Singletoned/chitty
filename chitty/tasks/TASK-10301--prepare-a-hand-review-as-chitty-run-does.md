@@ -1,6 +1,6 @@
 ---
 title: Prepare a hand review as `chitty run` does
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 created: 2026-12-03
@@ -29,10 +29,32 @@ Out of scope: running the check (the ticket that depends on this one), the revie
 
 ## Acceptance Criteria
 
-- [ ] Test `tests/test_review_worktree.py::test_prepares_review` (`review_repo` fixture): after `branch_for_review()` and `move_main()`, `chitty worktree task 1` exits 0, prints only the worktree path, and `main` is an ancestor of the worktree's `HEAD`. The fixture's setup log reads `merged`, so setup ran after the rebase. A second run gives the same `HEAD`.
-- [ ] Test `tests/test_review_worktree.py::test_refuses_review` (add the worktree with `git worktree add` first; commit `protected_paths` on `main` before branching, as `tests/test_protected_paths.py::protect` does), one case each for an untracked file in the worktree, a rebase conflict, a changed `chitty.toml`, a changed managed `AGENTS.md` block and a changed protected file. Each exits 1 with empty stdout; stderr has `cannot prepare TASK-1 for review`, the path at fault (`AGENTS.md` for the block) and the worktree path; setup did not run; the ticket is still `review`; no rebase is in progress. The branch tip is unchanged in the first two cases.
-- [ ] Test `tests/test_review_worktree.py::test_interrupted_rebase`: with `git.rebase_onto` replaced as in `tests/test_review_merge.py::test_interrupting_the_rebase_aborts_it_and_exits_130` and conflicting `shared=` contents, the command exits 130 and no rebase is in progress.
-- [ ] Regression tests: `tests/test_review_merge.py`, `tests/test_protected_paths.py` and `tests/test_worktree_command.py` pass, and `make check` passes.
+- [x] Test `tests/test_review_worktree.py::test_prepares_review` (`review_repo` fixture): after `branch_for_review()` and `move_main()`, `chitty worktree task 1` exits 0, prints only the worktree path, and `main` is an ancestor of the worktree's `HEAD`. The fixture's setup log reads `merged`, so setup ran after the rebase. A second run gives the same `HEAD`.
+- [x] Test `tests/test_review_worktree.py::test_refuses_review` (add the worktree with `git worktree add` first; commit `protected_paths` on `main` before branching, as `tests/test_protected_paths.py::protect` does), one case each for an untracked file in the worktree, a rebase conflict, a changed `chitty.toml`, a changed managed `AGENTS.md` block and a changed protected file. Each exits 1 with empty stdout; stderr has `cannot prepare TASK-1 for review`, the path at fault (`AGENTS.md` for the block) and the worktree path; setup did not run; the ticket is still `review`; no rebase is in progress. The branch tip is unchanged in the first two cases.
+- [x] Test `tests/test_review_worktree.py::test_interrupted_rebase`: with `git.rebase_onto` replaced as in `tests/test_review_merge.py::test_interrupting_the_rebase_aborts_it_and_exits_130` and conflicting `shared=` contents, the command exits 130 and no rebase is in progress.
+- [x] Regression tests: `tests/test_review_merge.py`, `tests/test_protected_paths.py` and `tests/test_worktree_command.py` pass, and `make check` passes.
+
+## Plan
+
+Add real-Git manual-review tests first and verify they fail; share the runner forbidden-change checks, then prepare review worktrees under the existing lock before setup. Update help and documentation, run formatting and regression checks, and hand off for review.
+
+## Notes
+
+### 2026-12-04T09:58:20Z daring-fawn-toad
+
+Before the fix, pytest tests/test_review_worktree.py failed all seven cases: no rebase, refusals, or interrupt handling.
+
+### 2026-12-04T11:18:49Z quick-ochre-wren
+
+Reviewed: Manual review preparation matches the runner safeguards.
+1: pass - test_prepares_review passes; on the merge-base with branch tests and PYTHONPATH set to its src, it fails at the ancestor check.
+2: pass - all five test_refuses_review cases pass; all five fail on the merge-base with branch tests.
+3: pass - test_interrupted_rebase passes; it fails on the merge-base with branch tests.
+4: pass - make check and pytest tests/test_review_worktree.py tests/test_review_merge.py tests/test_protected_paths.py tests/test_worktree_command.py: 69 passed.
+
+## Summary
+
+Manual review worktrees now reject dirty files, rebase onto the configured main branch, and share the runner forbidden-change checks before setup. Conflicts and interruptions abort the rebase. Added real-Git coverage and updated help and documentation. Verified make check and 69 focused and regression tests.
 
 ## History
 
@@ -47,3 +69,10 @@ Out of scope: running the check (the ticket that depends on this one), the revie
 - 2026-12-03T23:39:01Z plan-loop planning → to-approve
 - 2026-12-04T09:09:24Z human: changed owner
 - 2026-12-04T09:09:24Z human to-approve → todo
+- 2026-12-04T09:55:26Z daring-fawn-toad todo → doing
+- 2026-12-04T09:57:30Z daring-fawn-toad: wrote the plan
+- 2026-12-04T09:58:20Z daring-fawn-toad: changed notes
+- 2026-12-04T10:02:18Z daring-fawn-toad: changed summary
+- 2026-12-04T10:05:26Z daring-fawn-toad doing → review
+- 2026-12-04T11:18:49Z quick-ochre-wren: changed notes; ticked acceptance criteria
+- 2026-12-04T11:18:49Z quick-ochre-wren review → done
