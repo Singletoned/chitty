@@ -1589,7 +1589,30 @@ def create_worktree(repo: Repo, kind: Literal["task", "plan", "hotfix"], name: s
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
         if action.mode == "review":
             _prepare_manual_review(main_repo, worktree, str(task_id))
-        return _prepare_worktree(main_repo, worktree)
+        path = _prepare_worktree(main_repo, worktree)
+        if action.mode == "review":
+            _check_manual_review(main_repo, path, str(task_id))
+        return path
+
+
+def _check_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
+    def refuse(message: str) -> None:
+        raise ChittyError(f"cannot prepare {task_id} for review: {message}; worktree: {worktree}")
+
+    if command := repo.config.check:
+        try:
+            status = run_logged("check", command, worktree, repo.config.command_timeout)
+        except FileNotFoundError:
+            refuse(f"check command not found: {command}")
+        except CommandTimedOut:
+            refuse(f"check timed out after {repo.config.command_timeout} seconds; output in `.chitty/check.log`")
+        except KeyboardInterrupt:
+            raise RunInterrupted("check") from None
+        else:
+            if status:
+                refuse(f"check exited with status {status}; output in `.chitty/check.log`")
+    if uncommitted := git.uncommitted_paths(worktree):
+        refuse("uncommitted files: " + ", ".join(f"`{path}`" for path in uncommitted))
 
 
 def _prepare_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
