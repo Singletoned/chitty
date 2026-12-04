@@ -47,6 +47,10 @@ Reviewed: complete diff and all criteria inspected; no property test needed for 
 2: pass - `make check` printed OK; rerunning the success test with fixture `release.sh` from `main` printed ERROR, `FileNotFoundError` for `linux-ran`, as recorded in the implementation note. The failing make check test also passed with its ordering assertion.
 3: pass - inspected `scripts/release.sh` and `AGENTS.md`; both mention the Linux check. `make check` printed OK, 788 tests, and pyright reported 0 errors.
 
+### 2026-12-04T23:13:14Z witty-hazel-quail
+
+Sump triage: all four release runs failed at `Check project`; the PyPI publish job was skipped. `v0.4.0` and `v0.4.1` hit the Linux `test_run_cases` fake-repair commit timestamp tie (archived `TASK-438`, fixed in `c22e3a607`). `v0.6.0` hit two Linux fixture bugs: the release test's bare origin did not default to `main` (`251c161a0`), and Prettier silently skipped the test file under `/tmp` (`b4bd84066`). `v0.7.0` inherited Hypothesis CI defaults in its thorough profile (`39bfa4cee`); the local Linux check now also sets `CI` (`f351a3d51`). No open release blocker from these runs.
+
 ## Summary
 
 Implemented Linux check after release commit and before tag/push; failure aborts with required diagnostic and leaves no tag/push/worktree. Updated fixture regression coverage and release docs. Verified focused release tests and make check (788 tests). Follow-up: none.
@@ -65,3 +69,4 @@ Implemented Linux check after release commit and before tag/push; failure aborts
 - 2026-11-20T00:30:35Z intrepid-lilac-ibis doing → review
 - 2026-11-20T00:36:08Z nimble-jade-adder: changed notes; ticked acceptance criteria
 - 2026-11-20T00:36:08Z nimble-jade-adder review → done
+- 2026-12-04T23:13:14Z witty-hazel-quail: changed notes

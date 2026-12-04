@@ -53,6 +53,10 @@ Reviewed: dirty main checkout defers landing and retries safely; make check pass
 1: pass - test_dirty_main_at_landing_keeps_ticket_done passes; on merge-base with the new test it fails with stdout `TASK-1: done → error` instead of `review → done`.
 2: pass - test_pending_landing_skips_dirty_main_then_lands passes; on merge-base with the new test it fails with `ChittyError: working tree is dirty`. The updated retry test and all three named regression tests pass. Ran the six named tests with `.venv/bin/pytest -q` (6 passed).
 
+### 2026-12-04T23:13:17Z witty-hazel-quail
+
+Sump triage: `TASK-10165` was a pre-fix instance. The review passed, but the untracked `tmp-10174-desc.md` in the main checkout made landing move the ticket to `error`. The checkout was cleaned and the ticket landed. `TASK-679` now defers landing without changing the ticket to `error`; recovery for older tickets still stuck there is covered by `TASK-10265`.
+
 ## Summary
 
 Dirty main checkouts now defer landing without changing passed tickets from done; pending landings retry on later runs. Both new tests failed before the fix and pass afterward; make check and make test pass.
@@ -81,3 +85,4 @@ Dirty main checkouts now defer landing without changing passed tickets from done
 - 2026-12-03T13:06:22Z youthful-bronze-crane doing → review
 - 2026-12-03T13:10:31Z intrepid-amber-raven: changed notes; ticked acceptance criteria
 - 2026-12-03T13:10:31Z intrepid-amber-raven review → done
+- 2026-12-04T23:13:17Z witty-hazel-quail: changed notes

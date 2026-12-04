@@ -62,6 +62,10 @@ Reviewed: implementation and complete diff checked.
 1: pass - Both property tests fail with None-returning stubs in a temporary merge-base worktree: pytest -q tests/test_plan_loop.py -k 'test_worktree_arguments or test_session_left_nothing' reports 2 failed; both pass with the implementation.
 2: pass - git grep -nE '"worktree", "add"' scripts/plan_loop.py prints nothing; .venv/bin/pytest -q tests/test_plan_loop.py reports 20 passed.
 
+### 2026-12-04T23:13:25Z witty-hazel-quail
+
+Sump occurrence `a4f687001e764bb7ba7ebfcd83560583` is the pre-fix timeout-test failure described above, not a plan-loop regression. The slow-start fix is `0c09d2e5d` on `main`.
+
 ## Summary
 
 Planning worktrees now use Chitty setup and failed sessions are cleaned up only when their status matches the post-setup baseline. Added property tests; make check and the plan-loop tests pass.
@@ -96,3 +100,4 @@ Planning worktrees now use Chitty setup and failed sessions are cleaned up only 
 - 2026-12-03T23:08:55Z upbeat-hazel-quail error → review
 - 2026-12-03T23:30:13Z calm-amber-marten: changed notes; ticked acceptance criteria
 - 2026-12-03T23:30:13Z calm-amber-marten review → done
+- 2026-12-04T23:13:25Z witty-hazel-quail: changed notes

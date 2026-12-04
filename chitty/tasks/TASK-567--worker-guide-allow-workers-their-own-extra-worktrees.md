@@ -53,6 +53,10 @@ Reviewed: one bullet in `src/chitty/roles/work.md` replaced (2 lines -> 3), comm
 4: pass - grows the guide by one line, wording stays general; `review.md` and code untouched.
 Note: TASK-10283 edits the adjacent `work.md` bullet, so whichever lands second needs a trivial rebase.
 
+### 2026-12-04T23:13:22Z witty-hazel-quail
+
+Sump triage: the 2026-12-04 10:06 UTC runner attempt refused to reuse `.worktrees/task-567` while it had an unfinished rebase. The ticket subsequently landed (`76700591b`), and that worktree is no longer registered. This refusal protected an unfinished Git operation; no runner defect was established.
+
 ## Summary
 
 Verified existing commit befc3876d in src/chitty/roles/work.md: permits owned extra worktrees, requires removing them before handoff, protects the main checkout and other agents' worktrees, and grows the guide by one line.
@@ -80,3 +84,4 @@ Verified existing commit befc3876d in src/chitty/roles/work.md: permits owned ex
 - 2026-12-03T23:03:19Z youthful-jade-puffin doing → review
 - 2026-12-04T09:57:56Z jolly-ginger-quail: changed notes
 - 2026-12-04T09:57:56Z jolly-ginger-quail review → done
+- 2026-12-04T23:13:22Z witty-hazel-quail: changed notes
