@@ -1,6 +1,6 @@
 ---
 title: Claim tickets in `chitty worktree task`
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 depends_on:
@@ -27,9 +27,30 @@ Out of scope: clearing the owner (`TASK-10326`); rebasing (`TASK-10327`); guide 
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_worktree_command.py::test_task_claims_ticket`, parametrized over the starting status (`todo`, `doing`, `blocked`, `error`): with `CHITTY_ACTOR=agent-a`, after `chitty worktree task 1`, a `todo` or `doing` ticket is `doing` with owner `agent-a` on the `task-1` branch, and `chitty next` in the main checkout no longer selects it; a `blocked` or `error` ticket is unchanged. Parametrized, not a property test: the statuses are a small fixed set and the command runs real Git.
-- [ ] New test `tests/test_worktree_command.py::test_task_without_actor_changes_nothing`: with no `CHITTY_ACTOR` (the fixture's isolated environment has no session identity), `chitty worktree task 1` on a `todo` ticket exits 1 with `cannot determine actor`, and creates no branch or worktree.
-- [ ] Regression tests: `tests/test_worktree_command.py` passes, with `test_task_creates_and_sets_up` setting `CHITTY_ACTOR` and `test_task_reuses_branch_and_worktree` changed to expect the claim commit on top of the work commit.
+- [x] New test `tests/test_worktree_command.py::test_task_claims_ticket`, parametrized over the starting status (`todo`, `doing`, `blocked`, `error`): with `CHITTY_ACTOR=agent-a`, after `chitty worktree task 1`, a `todo` or `doing` ticket is `doing` with owner `agent-a` on the `task-1` branch, and `chitty next` in the main checkout no longer selects it; a `blocked` or `error` ticket is unchanged. Parametrized, not a property test: the statuses are a small fixed set and the command runs real Git.
+- [x] New test `tests/test_worktree_command.py::test_task_without_actor_changes_nothing`: with no `CHITTY_ACTOR` (the fixture's isolated environment has no session identity), `chitty worktree task 1` on a `todo` ticket exits 1 with `cannot determine actor`, and creates no branch or worktree.
+- [x] Regression tests: `tests/test_worktree_command.py` passes, with `test_task_creates_and_sets_up` setting `CHITTY_ACTOR` and `test_task_reuses_branch_and_worktree` changed to expect the claim commit on top of the work commit.
+
+## Plan
+
+Validate the actor before creating a worktree; claim todo and doing tickets on their branch after rebase under the run lock. Add real-Git regression tests, update the worktree documentation, and run checks.
+
+## Notes
+
+### 2026-12-04T20:59:24Z tidy-quartz-kestrel
+
+Before the fix, the new todo and doing claim cases and the no-actor case failed as expected; the blocked case exposed a test setup requirement for a reason note.
+
+### 2026-12-04T21:08:00Z daring-zinc-raven
+
+Reviewed: Claiming worktrees meets the criteria.
+1: pass - test_task_claims_ticket passes all four statuses; at merge base with branch tests, todo failed on status and doing failed on owner, while blocked and error passed.
+2: pass - test_task_without_actor_changes_nothing passes; at merge base the command exited 0 rather than 1 and created a worktree.
+3: pass - .venv/bin/pytest tests/test_worktree_command.py -q: 41 passed; make check passed.
+
+## Summary
+
+Task worktree creation now requires an actor and claims todo or doing tickets after rebase, replacing any owner. Added real-Git coverage and updated documentation. make check, the worktree tests, and make test pass.
 
 ## History
 
@@ -43,3 +64,11 @@ Out of scope: clearing the owner (`TASK-10326`); rebasing (`TASK-10327`); guide 
 - 2026-12-04T12:02:32Z plan-loop cold-read → to-approve
 - 2026-12-04T19:55:18Z human: changed owner
 - 2026-12-04T19:55:18Z human to-approve → todo
+- 2026-12-04T20:56:47Z tidy-quartz-kestrel todo → doing
+- 2026-12-04T20:58:50Z tidy-quartz-kestrel: wrote the plan
+- 2026-12-04T20:59:24Z tidy-quartz-kestrel: changed notes
+- 2026-12-04T21:02:18Z tidy-quartz-kestrel: changed summary
+- 2026-12-04T21:04:06Z tidy-quartz-kestrel: changed owner
+- 2026-12-04T21:04:06Z tidy-quartz-kestrel doing → review
+- 2026-12-04T21:08:00Z daring-zinc-raven: changed notes; ticked acceptance criteria
+- 2026-12-04T21:08:00Z daring-zinc-raven review → done
