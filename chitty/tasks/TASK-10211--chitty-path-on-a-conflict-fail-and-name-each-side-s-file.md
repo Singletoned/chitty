@@ -1,10 +1,9 @@
 ---
 title: "`chitty path` on a conflict: fail and name each side's file"
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-376
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -42,3 +41,5 @@ Out of scope: a ref selector option; `show`, `edit` and `cold-read`, which keep 
 - 2026-12-03T19:58:24Z plan-loop: changed acceptance criteria
 - 2026-12-03T19:58:24Z plan-loop cold-read → planning
 - 2026-12-03T19:58:26Z plan-loop planning → to-approve
+- 2026-12-04T08:58:16Z human: changed owner
+- 2026-12-04T08:58:16Z human to-approve → todo
