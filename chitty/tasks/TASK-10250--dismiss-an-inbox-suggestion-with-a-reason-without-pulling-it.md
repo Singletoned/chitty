@@ -1,6 +1,6 @@
 ---
 title: Dismiss an inbox suggestion with a reason, without pulling it
-status: todo
+status: done
 labels:
   - epic:TASK-635
 created: 2026-12-02
@@ -30,10 +30,32 @@ Out of scope: dismissing observations, listing or restoring dismissed suggestion
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property test `tests/test_property_inbox.py::test_dismiss_selected_ids_keeps_rest`: for any waiting suggestions and any non-empty selection of their IDs (repeats allowed), `dismiss` returns the selected IDs once each in first-given order and leaves exactly the others waiting; adding an unknown ID raises, leaving all waiting and no record.
-- [ ] Hypothesis property test `tests/test_property_inbox.py::test_dismiss_record_round_trip`: for any non-blank reason without `\n` (valid Unicode), and any title and description `suggest` accepts, `_read_suggestion` on the record gives the stripped reason, today as `dismissed`, and the same title, origin, created date and description as `list_waiting` gave before; blank reasons and reasons with an inner `\n` raise and leave it waiting.
-- [ ] `tests/test_inbox.py::test_dismiss_restores_inbox_when_record_fails`: with a directory already at the second record's path, dismissing two raises; both are waiting again, with no first record and no `.processing` file. `tests/test_inbox.py::test_dismiss_refuses_project_owned_elsewhere`: a live owner in another repository is refused and the suggestion stays waiting. (Fixed states, so examples.)
-- [ ] `tests/test_cli.py::test_inbox_dismiss` and `tests/test_mcp.py::test_inbox_dismiss`: dismissing two of three suggestions reports both IDs, leaves one listed and creates no ticket; `--dismiss` without `--id`, or with `--pull`, `--observations` (CLI only) or `PROJECT`, fails and dismisses nothing. (Fixed options, so examples.)
+- [x] Hypothesis property test `tests/test_property_inbox.py::test_dismiss_selected_ids_keeps_rest`: for any waiting suggestions and any non-empty selection of their IDs (repeats allowed), `dismiss` returns the selected IDs once each in first-given order and leaves exactly the others waiting; adding an unknown ID raises, leaving all waiting and no record.
+- [x] Hypothesis property test `tests/test_property_inbox.py::test_dismiss_record_round_trip`: for any non-blank reason without `\n` (valid Unicode), and any title and description `suggest` accepts, `_read_suggestion` on the record gives the stripped reason, today as `dismissed`, and the same title, origin, created date and description as `list_waiting` gave before; blank reasons and reasons with an inner `\n` raise and leave it waiting.
+- [x] `tests/test_inbox.py::test_dismiss_restores_inbox_when_record_fails`: with a directory already at the second record's path, dismissing two raises; both are waiting again, with no first record and no `.processing` file. `tests/test_inbox.py::test_dismiss_refuses_project_owned_elsewhere`: a live owner in another repository is refused and the suggestion stays waiting. (Fixed states, so examples.)
+- [x] `tests/test_cli.py::test_inbox_dismiss` and `tests/test_mcp.py::test_inbox_dismiss`: dismissing two of three suggestions reports both IDs, leaves one listed and creates no ticket; `--dismiss` without `--id`, or with `--pull`, `--observations` (CLI only) or `PROJECT`, fails and dismisses nothing. (Fixed options, so examples.)
+
+## Plan
+
+Validate and claim selected suggestions, write reversible local dismissal records, then remove claims; expose the operation through CLI and MCP and cover selection, round trips, failures and option validation.
+
+## Notes
+
+### 2026-12-04T00:20:36Z able-pearl-eel
+
+Decided: an existing dismissal record -> refuse instead of overwriting it, because rollback must never remove an earlier record. A thorough property run exposed fixture leakage when Hypothesis stopped during selection; moved the draw inside cleanup and verified the fix.
+
+### 2026-12-04T00:27:25Z lively-lilac-stoat
+
+Reviewed: Focused tests and make check pass; make test: 1559 passed.
+1: pass - test_dismiss_selected_ids_keeps_rest passes; on merge base with branch tests, pytest fails collection because dismissed_path does not exist.
+2: pass - test_dismiss_record_round_trip passes; on merge base with branch tests, pytest fails collection because dismissed_path does not exist.
+3: pass - both specified test_inbox tests pass; on merge base with branch tests, pytest fails collection because dismissed_path does not exist.
+4: pass - both interface tests pass; on merge base with branch tests, CLI test fails with No such option --dismiss and MCP test fails DID NOT RAISE ToolError.
+
+## Summary
+
+Added local, reasoned dismissal of selected inbox suggestions through CLI and MCP, with rollback on record-write failure and property and interface coverage. Verified make check, make test, focused tests and thorough property tests.
 
 ## History
 
@@ -56,3 +78,10 @@ Out of scope: dismissing observations, listing or restoring dismissed suggestion
 - 2026-12-03T20:22:11Z plan-loop planning → to-approve
 - 2026-12-03T22:47:34Z human: changed owner
 - 2026-12-03T22:47:34Z human to-approve → todo
+- 2026-12-04T00:14:54Z able-pearl-eel todo → doing
+- 2026-12-04T00:16:39Z able-pearl-eel: wrote the plan
+- 2026-12-04T00:20:36Z able-pearl-eel: changed notes
+- 2026-12-04T00:20:59Z able-pearl-eel: changed summary
+- 2026-12-04T00:22:25Z able-pearl-eel doing → review
+- 2026-12-04T00:27:25Z lively-lilac-stoat: changed notes; ticked acceptance criteria
+- 2026-12-04T00:27:25Z lively-lilac-stoat review → done
