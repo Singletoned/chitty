@@ -1,6 +1,6 @@
 ---
 title: Warn about broken code spans in tickets
-status: todo
+status: done
 created: 2026-12-04
 moved_from: TASK-DPFRKQ
 ---
@@ -27,8 +27,28 @@ Out of scope: refusing writes (a follow-up ticket makes this an error once exist
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_check.py::test_code_span_problems_property`: over text built from words of letters and digits and well-formed code spans (content of letters, digits and inner spaces, not starting or ending with a space, holding no backtick), always separated by a space, `code_span_problems` returns nothing; and inserting one extra backtick anywhere outside a code span, or joining a word directly before a code span's opening backtick, makes it return at least one problem.
-- [ ] New test `tests/test_check.py::test_warns_for_broken_code_spans` with the `store` fixture and subtests: each of the two example lines in the Description, used verbatim as a Description, gives exactly one warning naming the Description; a plural `s` straight after a code span, and an escaped backtick (backslash then backtick), give none.
+- [x] New Hypothesis property test `tests/test_check.py::test_code_span_problems_property`: over text built from words of letters and digits and well-formed code spans (content of letters, digits and inner spaces, not starting or ending with a space, holding no backtick), always separated by a space, `code_span_problems` returns nothing; and inserting one extra backtick anywhere outside a code span, or joining a word directly before a code span's opening backtick, makes it return at least one problem.
+- [x] New test `tests/test_check.py::test_warns_for_broken_code_spans` with the `store` fixture and subtests: each of the two example lines in the Description, used verbatim as a Description, gives exactly one warning naming the Description; a plural `s` straight after a code span, and an escaped backtick (backslash then backtick), give none.
+
+## Plan
+
+Add parser-based code span diagnostics and one warning per field, then cover generated valid and damaged spans plus the ticket examples and block exclusions. Run formatting, checks and tests before handoff.
+
+## Notes
+
+### 2026-12-04T22:33:50Z tidy-indigo-eel
+
+The new tests failed before implementation at collection because code_span_problems did not exist; both pass with the implementation.
+
+### 2026-12-04T22:41:30Z mellow-ebony-zander
+
+Reviewed: implementation and complete diff checked; make check passes.
+1: pass - test_code_span_problems_property passes; on the merge base with an empty function stub it fails asserting [] for an inserted backtick.
+2: pass - test_warns_for_broken_code_spans passes all six subtests; on the merge base with the test copied in, both broken examples fail with 0 warnings rather than 1. Both baseline checks used pytest on the two named tests in a temporary merge-base worktree.
+
+## Summary
+
+Added parser-based warnings for broken code spans in ticket fields, with property and example tests. make check and make test pass.
 
 ## History
 
@@ -39,3 +59,11 @@ Out of scope: refusing writes (a follow-up ticket makes this an error once exist
 - 2026-12-04T22:22:51Z sunny-fawn-kestrel cold-read → planning
 - 2026-12-04T22:22:54Z sunny-fawn-kestrel planning → todo
 - 2026-12-04T22:22:59Z sunny-fawn-kestrel: renumbered from TASK-DPFRKQ
+- 2026-12-04T22:30:00Z tidy-indigo-eel todo → doing
+- 2026-12-04T22:33:13Z tidy-indigo-eel: wrote the plan
+- 2026-12-04T22:33:50Z tidy-indigo-eel: changed notes
+- 2026-12-04T22:35:58Z tidy-indigo-eel: changed summary; ticked acceptance criteria
+- 2026-12-04T22:37:53Z tidy-indigo-eel: changed owner
+- 2026-12-04T22:37:53Z tidy-indigo-eel doing → review
+- 2026-12-04T22:41:30Z mellow-ebony-zander: changed notes
+- 2026-12-04T22:41:30Z mellow-ebony-zander review → done
