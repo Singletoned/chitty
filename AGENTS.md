@@ -84,7 +84,7 @@ Treat anything you get wrong with Chitty as a defect; report without asking: `ch
 
 Never commit your changes on `main`. Outside ticket work, create a worktree with
 `chitty worktree plan <name>` or `chitty worktree hotfix <name>`, run the
-checks, then fast-forward `main` (`chitty land` does this for a `plan/` branch).
+checks, then fast-forward `main` (`chitty land` does this for `plan/` and `hotfix/` branches).
 
 A ticket lands on `main` only after its review passes; a worker never lands
 its own ticket. Under `chitty run`, the runner lands it: it rebases the ticket
