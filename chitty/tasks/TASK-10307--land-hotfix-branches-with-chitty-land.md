@@ -1,6 +1,6 @@
 ---
 title: Land `hotfix/` branches with `chitty land`
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10260
 owner: plan-loop
@@ -10,11 +10,31 @@ moved_from: TASK-R3RR4J
 
 ## Description
 
-Found in the `TASK-10260` review (2026-12-03). Needs planning.
+`chitty worktree hotfix <name>` makes a `hotfix/<name>` branch, but `chitty land` refuses it: `land_branch` in `src/chitty/run.py` hands every branch that is not `task-` to `land.land` (`src/chitty/land.py`), which raises `landing requires a plan/ or task- branch`. So people and agents rebase, run the checks and fast-forward `main` by hand, the step that failed unnoticed on ticket branches before `TASK-10075`.
 
-`chitty worktree hotfix <name>` makes a hotfix branch, but `chitty land` refuses it (`landing requires a plan/ or task- branch`, `src/chitty/land.py`). So people and agents rebase, run the checks and fast-forward `main` by hand, which is the step that failed unnoticed on ticket branches before `TASK-10075`.
+Make `land_branch` land a `hotfix/` branch through the same steps the runner uses for a code-changing ticket in `_land_locked`, under the landing lock:
 
-Land a `hotfix/` branch through the runner's steps in `_land_locked` (`src/chitty/run.py`): rebase, config and protected-path guards, setup, landing check, fast-forward, then remove the worktree and branch. To settle: `_land_locked` is tied to a `done` ticket and adds `Task:` trailers, so decide what to share. Then shorten the hand-landing sentence in `src/chitty/guide.md`.
+- refuse a dirty main checkout, a main checkout not on `main`, uncommitted changes in the worktree, and a branch with no commits ahead of `main`;
+- the `chitty.toml`, managed `AGENTS.md` block and `protected_paths` guards;
+- rebase onto `main`, the configured `setup`, the landing check (`landing_command(check, landing_check)`), renumber provisional tickets and fast-forward `main`, with the same retries when `main` moves;
+- remove the worktree and branch afterwards, as for tickets.
+
+`setup` and `check` must be configured, as `land_branch` already requires for ticket branches. Print `landed hotfix/<name>`.
+
+Skip the ticket-only steps: the ticket lookup and `done` status check, `git.add_task_trailers` and `git.squash_bookkeeping`. Hotfix commits land as written.
+
+Share one landing path, with no second copy of the retry loop: move the guards, retry loop and clean-up out of `_land_locked` into a helper that takes the branch name, a label for messages, and `ticket: TaskId | None`. With `None` it skips the ticket-only steps above and the early `return True` cases for a missing branch or worktree. `_land(main_repo, worktree, action, setup, check)` keeps its signature, which many tests call, and passes the ticket. The function is about 140 lines now, so split it into focused helpers as you go.
+
+Then edit the sentence in `src/chitty/guide.md` that ends "(`chitty land` does this for a `plan/` branch)" to say `chitty land` does this for both, and replace "Nothing treats `hotfix/` specially yet;" in `docs/plan/pipeline-and-feedback.md` with the new behaviour. Do not edit `AGENTS.md` (the main checkout updates its managed block later).
+
+Out of scope: `plan/` and `task-` landing behaviour; removing old `hotfix/` branches (`TASK-10306` covers `plan/` only).
+
+No property test: the inputs are Git repository states with a small fixed set of cases, listed in the criteria.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_land.py::test_land_hotfix_branch`: in a `hotfix/<name>` worktree with one commit changing a non-ticket file, `chitty land` prints `landed hotfix/<name>`, `main` then contains that file, the commit message has no `Task:` trailer, and the worktree and branch are gone.
+- [ ] New test `tests/test_land.py::test_land_hotfix_branch_refuses`, with a subtest for each cause and the text its output must contain: an uncommitted change in the worktree (`uncommitted changes`); a committed change to a path that `main`'s `chitty.toml` lists in `protected_paths` (`protected files`); and a failing landing check (`landing check exited`), made by committing `check = "false"` to `chitty.toml` on `main` before the worktree is made, with `landing_check` unset. Each `chitty land` exits 1 and leaves `main`, the branch and the worktree in place.
 
 ## History
 
@@ -22,3 +42,9 @@ Land a `hotfix/` branch through the runner's steps in `_land_locked` (`src/chitt
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-R3RR4J
 - 2026-12-04T09:26:10Z plan-loop: changed owner
 - 2026-12-04T09:26:10Z plan-loop to-plan → planning
+- 2026-12-04T09:27:31Z plan-loop: changed description, acceptance criteria
+- 2026-12-04T09:27:35Z plan-loop: changed acceptance criteria
+- 2026-12-04T09:27:40Z plan-loop planning → cold-read
+- 2026-12-04T09:28:27Z plan-loop: changed description, acceptance criteria
+- 2026-12-04T09:28:27Z plan-loop cold-read → planning
+- 2026-12-04T09:28:34Z plan-loop planning → to-approve
