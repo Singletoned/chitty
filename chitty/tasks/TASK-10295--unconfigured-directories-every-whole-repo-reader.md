@@ -1,6 +1,6 @@
 ---
 title: "Unconfigured directories: every whole-repo reader"
-status: todo
+status: done
 labels:
   - epic:TASK-262
 difficulty: medium
@@ -22,9 +22,30 @@ moved_from: TASK-AG5YDC
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_unconfigured_readers.py::test_mcp_list_and_check_cover_unconfigured_directories`: the MCP `list` includes `OTHER-1`; after its frontmatter `status` is changed to `nope`, the MCP `check` reports a problem. It fails today: `list` omits the ticket and `check` reports nothing.
-- [ ] New test `tests/test_unconfigured_readers.py::test_failed_autoformat_restores_unconfigured_ticket`: with `autoformat = "false"` in `chitty.toml`, `chitty edit OTHER-1 -s doing` exits 1 and leaves the file's bytes unchanged. It fails today: the file keeps `status: doing`.
-- [ ] Regression tests: `make test` passes with no existing test edited, including `tests/test_unconfigured_directories.py::test_dependency_check_and_next`, where `chitty next` exits 3 although `OTHER-1` is `todo`.
+- [x] New test `tests/test_unconfigured_readers.py::test_mcp_list_and_check_cover_unconfigured_directories`: the MCP `list` includes `OTHER-1`; after its frontmatter `status` is changed to `nope`, the MCP `check` reports a problem. It fails today: `list` omits the ticket and `check` reports nothing.
+- [x] New test `tests/test_unconfigured_readers.py::test_failed_autoformat_restores_unconfigured_ticket`: with `autoformat = "false"` in `chitty.toml`, `chitty edit OTHER-1 -s doing` exits 1 and leaves the file's bytes unchanged. It fails today: the file keeps `status: doing`.
+- [x] Regression tests: `make test` passes with no existing test edited, including `tests/test_unconfigured_directories.py::test_dependency_check_and_next`, where `chitty next` exits 3 although `OTHER-1` is `todo`.
+
+## Plan
+
+Add failing MCP and rollback tests for an unconfigured ticket, then use discovered contexts for whole-repository operations while explicitly restricting next selection to configured contexts. Run formatting, checks and the full test suite.
+
+## Notes
+
+### 2026-12-04T09:36:29Z friendly-russet-dormouse
+
+Before the fix, pytest tests/test_unconfigured_readers.py failed both tests: MCP list omitted OTHER-1 and failed autoformat left the edited bytes behind.
+
+### 2026-12-04T09:45:56Z mellow-khaki-yellowhammer
+
+Reviewed: Whole-repository readers use discovered contexts while next remains limited to configured contexts.
+1: pass - make test passed; on merge-base, PYTHONPATH=src pytest tests/test_unconfigured_readers.py failed because MCP list omitted OTHER-1; removing that first assertion in the temporary worktree independently showed check omitted the invalid status.
+2: pass - make test passed; the same merge-base test run failed because the edited file retained doing rather than its original bytes.
+3: pass - make test: 1559 passed, 759 subtests passed; no existing tests changed. make check passed.
+
+## Summary
+
+Whole-repository readers now discover unconfigured ticket directories; next selection remains restricted to configured contexts. Added MCP and failed-autoformat regression tests, both observed failing before the fix. make check and make test pass.
 
 ## History
 
@@ -36,3 +57,10 @@ moved_from: TASK-AG5YDC
 - 2026-12-03T19:50:23Z plan-loop: renumbered from TASK-AG5YDC
 - 2026-12-04T09:04:06Z human: changed owner
 - 2026-12-04T09:04:06Z human to-approve → todo
+- 2026-12-04T09:34:13Z friendly-russet-dormouse todo → doing
+- 2026-12-04T09:36:04Z friendly-russet-dormouse: wrote the plan
+- 2026-12-04T09:36:29Z friendly-russet-dormouse: changed notes
+- 2026-12-04T09:39:06Z friendly-russet-dormouse: changed summary
+- 2026-12-04T09:40:44Z friendly-russet-dormouse doing → review
+- 2026-12-04T09:45:56Z mellow-khaki-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-04T09:45:56Z mellow-khaki-yellowhammer review → done
