@@ -13,12 +13,25 @@ from uuid import uuid4
 
 import yaml
 
-from chitty.config import check_project_owner, config_source, dismissed_path, inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import (
+    check_project_owner,
+    config_source,
+    dismissed_path,
+    inbox_path,
+    load_repo_config,
+    register_project,
+    registered_projects,
+)
 from chitty.errors import ChittyError
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import new_task, render_scalar
-from chitty.store import BACKLOG_DESCRIPTION, Change, Edit, Repo
-from chitty.store import _default_project as _default_project  # pyright: ignore[reportPrivateUsage]
+from chitty.store import (
+    BACKLOG_DESCRIPTION,
+    Change,
+    Edit,
+    Repo,
+    _default_project,  # pyright: ignore[reportPrivateUsage]
+)
 
 
 def suggest(
@@ -76,7 +89,9 @@ def suggest(
     }
     if task:
         frontmatter["task"] = task
-    text = "---\n" + "".join(f"{key}: {render_scalar(value)}\n" for key, value in frontmatter.items())
+    text = "---\n" + "".join(
+        f"{key}: {render_scalar(value)}\n" for key, value in frontmatter.items()
+    )
     text += "---\n\n"
     if description:
         text += f"## Description\n\n{normalized}\n"
@@ -163,7 +178,9 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                 )
                 created_paths.extend(created.paths)
                 origin = item.get("origin", "unknown")
-                changes.append(repo.edit(created.task.id, Edit(note=f"Suggestion origin: {origin}")))
+                changes.append(
+                    repo.edit(created.task.id, Edit(note=f"Suggestion origin: {origin}"))
+                )
                 task_ids.append(str(created.task.id))
             if changes:
                 paths = tuple(path for change in changes for path in change.paths)

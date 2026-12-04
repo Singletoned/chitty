@@ -71,14 +71,17 @@ def ticket_references(
     """Find valid, case-sensitive ticket references in text, in appearance order."""
     allowed = set(prefixes)
     foreign_pattern = (
-        re.compile(r"(?<![A-Za-z0-9._-])(?:" + "|".join(map(re.escape, foreign)) + r") `?\Z", re.IGNORECASE)
-        if foreign else None
+        re.compile(
+            r"(?<![A-Za-z0-9._-])(?:" + "|".join(map(re.escape, foreign)) + r") `?\Z", re.IGNORECASE
+        )
+        if foreign
+        else None
     )
     found: list[TaskId] = []
     seen: set[TaskId] = set()
     for match in re.finditer(r"(?<![A-Za-z0-9-])([A-Za-z]+)-([A-Za-z0-9]+)", text):
         if match[1] not in allowed or (
-            foreign_pattern is not None and foreign_pattern.search(text[:match.start()])
+            foreign_pattern is not None and foreign_pattern.search(text[: match.start()])
         ):
             continue
         try:

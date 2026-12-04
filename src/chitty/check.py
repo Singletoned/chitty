@@ -21,17 +21,26 @@ from chitty.model import (
     Task,
     parse,
 )
-from chitty.store import ARCHIVE_DIR, Context, Repo, managed_block, scan
-from chitty.store import _managed_agents as _managed_agents  # pyright: ignore[reportPrivateUsage]
+from chitty.store import (
+    ARCHIVE_DIR,
+    Context,
+    Repo,
+    _managed_agents,  # pyright: ignore[reportPrivateUsage]
+    managed_block,
+    scan,
+)
 
 
 def unfinished_landed(
-    commits: Sequence[git.TrailerCommit], statuses: Mapping[TaskId, str],
+    commits: Sequence[git.TrailerCommit],
+    statuses: Mapping[TaskId, str],
     ticket_directories: Sequence[PurePosixPath],
 ) -> dict[TaskId, str]:
     result: dict[TaskId, str] = {}
     for commit in commits:
-        if commit.subject.startswith("chitty: ") or not git.has_work_beyond_tickets(commit.paths, ticket_directories):
+        if commit.subject.startswith("chitty: ") or not git.has_work_beyond_tickets(
+            commit.paths, ticket_directories
+        ):
             continue
         for task_id in commit.task_ids:
             if task_id in statuses and statuses[task_id] != "done":
@@ -69,7 +78,9 @@ def cold_reads_since_retitle(history: str) -> int:
             count += transition["new"] == "cold-read"
         elif event := HISTORY_EVENT_RE.fullmatch(line):
             for action in event["action"].split(HISTORY_ACTION_SEPARATOR):
-                if action.startswith("changed ") and "title" in action.removeprefix("changed ").split(", "):
+                if action.startswith("changed ") and "title" in action.removeprefix(
+                    "changed "
+                ).split(", "):
                     count = 0
     return count
 
@@ -219,8 +230,11 @@ def _unfinished_landed_warnings(
     main = repo.config.main_branch
     landed = unfinished_landed(git.trailer_commits(repo.root, main), statuses, directories)
     return [
-        Problem(by_id[task_id][0], f"commit {sha[:10]} on {main} has work for "
-                f"{task_id}, which is {statuses[task_id]}", "warning")
+        Problem(
+            by_id[task_id][0],
+            f"commit {sha[:10]} on {main} has work for {task_id}, which is {statuses[task_id]}",
+            "warning",
+        )
         for task_id, sha in landed.items()
     ]
 
@@ -231,13 +245,19 @@ def _blocked_warnings(
     finished = {
         task_id
         for task_id, paths in by_id.items()
-        if len(paths) == 1 and paths[0] in tasks
+        if len(paths) == 1
+        and paths[0] in tasks
         and (paths[0].parent.name == ARCHIVE_DIR or tasks[paths[0]].frontmatter.status == "done")
     }
     return [
-        Problem(path, "blocked, but every depends_on ticket is done; move it on or drop the dependencies", "warning")
+        Problem(
+            path,
+            "blocked, but every depends_on ticket is done; move it on or drop the dependencies",
+            "warning",
+        )
         for path, task in tasks.items()
-        if task.frontmatter.status == "blocked" and task.frontmatter.depends_on
+        if task.frontmatter.status == "blocked"
+        and task.frontmatter.depends_on
         and all(TaskId.parse(reference) in finished for reference in task.frontmatter.depends_on)
     ]
 
@@ -259,12 +279,14 @@ def _guide_warnings(repo: Repo) -> list[Problem]:
     except ManagedGuideError as error:
         return [Problem(agents, str(error), "warning")]
     if existing != updated:
-        return [Problem(
-            agents,
-            f'the Chitty guide block does not match workflow = "{repo.config.workflow}"; '
-            're-run chitty init',
-            "warning",
-        )]
+        return [
+            Problem(
+                agents,
+                f'the Chitty guide block does not match workflow = "{repo.config.workflow}"; '
+                "re-run chitty init",
+                "warning",
+            )
+        ]
     return []
 
 
@@ -327,7 +349,8 @@ def check(
                         if count > 1:
                             problems.append(Problem(path, f"duplicate note reference: {reference}"))
                     if (
-                        task.frontmatter.status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                        task.frontmatter.status
+                        in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
                         and len(task.criteria) > MAX_CRITERIA
                     ):
                         problems.append(
@@ -342,11 +365,18 @@ def check(
                     spec_words = len((task.section("Description") or "").split()) + sum(
                         len(criterion.text.split()) for criterion in task.criteria
                     )
-                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and spec_words > MAX_SPEC_WORDS:
-                        problems.append(Problem(
-                            path, f"specification has {spec_words} words; simplify or split "
-                            f"tickets above {MAX_SPEC_WORDS} words", "warning"
-                        ))
+                    if (
+                        status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                        and spec_words > MAX_SPEC_WORDS
+                    ):
+                        problems.append(
+                            Problem(
+                                path,
+                                f"specification has {spec_words} words; simplify or split "
+                                f"tickets above {MAX_SPEC_WORDS} words",
+                                "warning",
+                            )
+                        )
                     if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}:
                         size = path.stat().st_size
                         if size > MAX_TICKET_BYTES:
@@ -355,23 +385,36 @@ def check(
                                 for name in SECTION_ORDER
                             }
                             largest = max(SECTION_ORDER, key=section_sizes.__getitem__)
-                            problems.append(Problem(
-                                path, f"ticket file is {size} bytes; trim it below {MAX_TICKET_BYTES} "
-                                f"(largest section: {largest}, {section_sizes[largest]} bytes)",
-                                "warning",
-                            ))
+                            problems.append(
+                                Problem(
+                                    path,
+                                    f"ticket file is {size} bytes; trim it below {MAX_TICKET_BYTES} "
+                                    f"(largest section: {largest}, {section_sizes[largest]} bytes)",
+                                    "warning",
+                                )
+                            )
                     notes_words = len((task.section("Notes") or "").split())
                     if status in {"to-approve", "todo"} and notes_words > MAX_TODO_NOTES_WORDS:
-                        problems.append(Problem(
-                            path, f"notes have {notes_words} words; clear resolved notes with "
-                            "--set-notes ''", "warning"
-                        ))
+                        problems.append(
+                            Problem(
+                                path,
+                                f"notes have {notes_words} words; clear resolved notes with "
+                                "--set-notes ''",
+                                "warning",
+                            )
+                        )
                     cold_reads = cold_reads_since_retitle(task.section(HISTORY) or "")
-                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and cold_reads > MAX_COLD_READS:
-                        problems.append(Problem(
-                            path, f"{cold_reads} cold reads; simplify or split instead of another read",
-                            "warning"
-                        ))
+                    if (
+                        status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                        and cold_reads > MAX_COLD_READS
+                    ):
+                        problems.append(
+                            Problem(
+                                path,
+                                f"{cold_reads} cold reads; simplify or split instead of another read",
+                                "warning",
+                            )
+                        )
                     task_id, _slug = ids.parse_filename(path.name)
                     expected_name = ids.filename(task_id, ids.slugify(task.frontmatter.title))
                     if path.name != expected_name:

@@ -69,7 +69,7 @@ data_file = "${COVERAGE_ROOT-.}/.coverage"
 
 [tool.ruff]
 # Ticket files are prose; a Python snippet in one must not fail `make check`.
-extend-exclude = ["chitty"]
+extend-exclude = ["/chitty"]
 fix = true
 unsafe-fixes = true
 line-length = 100
@@ -83,6 +83,8 @@ unfixable = ["F841"]
 
 [tool.ruff.lint.per-file-ignores]
 "!src/**" = ["ANN"]
+# TASK-10344 removes this exemption after wrapping long lines.
+"src/chitty/**" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

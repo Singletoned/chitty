@@ -46,7 +46,6 @@ from chitty.ids import TaskId
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import (
     DESCRIPTION,
-    STATUSES as TASK_STATUSES,
     HISTORY,
     HISTORY_ACTION_SEPARATOR,
     HISTORY_LINE_RE,
@@ -57,13 +56,16 @@ from chitty.model import (
     Frontmatter,
     LegacyParentError,
     Task,
+    TaskError,
     _render_field,  # pyright: ignore[reportPrivateUsage]
     _StringLoader,  # pyright: ignore[reportPrivateUsage]
-    TaskError,
     claim_refusal,
     criterion_checkbox_warnings,
     new_task,
     parse,
+)
+from chitty.model import (
+    STATUSES as TASK_STATUSES,
 )
 from chitty.renumbering import blocking_link, passed_over, plan_renumbering, rewrite_task
 from chitty.selection import (
@@ -74,8 +76,8 @@ from chitty.selection import (
     blocking_ids,
     choose,
     dependency_marker,
-    empty_queue_summary,
     effective_rank,
+    empty_queue_summary,
     held_up,
     priority_rank,
 )
@@ -89,6 +91,8 @@ SETUP_FILES = (CONFIG_NAME, "pyproject.toml", AGENTS_FILE, ".gitignore")
 
 def _dirty_setup_files(root: Path) -> list[str]:
     return [name for name in SETUP_FILES if git.dirty_paths(root, Path(name))]
+
+
 CLAUDE_FILE = "CLAUDE.md"
 GUIDE_BEGIN = "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->"
 GUIDE_END = "<!-- chitty:end -->"
@@ -104,9 +108,12 @@ RANDOM_ID_MAX = 99_999_999
 # Collisions are vanishingly rare, so many failed draws mean something is wrong.
 RANDOM_ID_ATTEMPTS = 100
 
+
 def branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str:
-    return (f"{task_id} also changed on {ref} (status there: {status if status is not None else 'deleted'}); "
-            "merge or rebase it now and resolve any conflict")
+    return (
+        f"{task_id} also changed on {ref} (status there: {status if status is not None else 'deleted'}); "
+        "merge or rebase it now and resolve any conflict"
+    )
 
 
 def _ticket_path_id(path: Path) -> TaskId | None:
@@ -140,7 +147,11 @@ def direct_done_refusal(
             return 'a person closes an untestable ticket with -s done --human --summary "<reason>"'
         return "setting status done requires -s review first"
     if previous_status == "error":
-        return None if has_note else "moving error → done requires --note with the reason" + SAME_COMMAND
+        return (
+            None
+            if has_note
+            else "moving error → done requires --note with the reason" + SAME_COMMAND
+        )
     if previous_status in HUMAN_DONE_SUMMARY_STATUSES or untestable_direct:
         if has_summary:
             return None
@@ -403,7 +414,9 @@ class Repo:
         self._branch_tips_value: dict[str, str] | None = None
         self._merged_branch_tips_value: set[str] | None = None
         self._main_branch_value: str | None = None
-        self._branch_changes_index: dict[TaskId, list[tuple[str, list[tuple[Path, str]]]]] | None = None
+        self._branch_changes_index: (
+            dict[TaskId, list[tuple[str, list[tuple[Path, str]]]]] | None
+        ) = None
 
     @classmethod
     def open(cls, root: Path) -> "Repo":
@@ -419,7 +432,9 @@ class Repo:
         if config is None:
             known = ", ".join(self.config.contexts)
             raise ChittyError(f"no context {name!r} in {self.root} (known: {known})")
-        return Context(name, config.prefix, self.root / BACKLOG_DIR / name, tuple(config.old_prefixes))
+        return Context(
+            name, config.prefix, self.root / BACKLOG_DIR / name, tuple(config.old_prefixes)
+        )
 
     @property
     def default_context(self) -> Context:
@@ -645,8 +660,11 @@ class Repo:
         blobs = git.read_blobs(self.root, objects)
         index: dict[TaskId, list[tuple[str, list[tuple[Path, str]]]]] = {}
         for ref, tip, task_id, paths in candidates:
-            copies = [(path, blobs[(f"{tip}:{path}", path)][1]) for path in paths
-                      if (f"{tip}:{path}", path) in blobs]
+            copies = [
+                (path, blobs[(f"{tip}:{path}", path)][1])
+                for path in paths
+                if (f"{tip}:{path}", path) in blobs
+            ]
             index.setdefault(task_id, []).append((ref, copies[:1]))
         self._branch_changes_index = index
 
@@ -824,7 +842,8 @@ class Repo:
             remote,
             contains,
             changed_on_both,
-            planning=self.planning_branch() is not None and bool(self._working_ticket_files(task_id)),
+            planning=self.planning_branch() is not None
+            and bool(self._working_ticket_files(task_id)),
         )
         return full_ref(source) if source != WORKING_TREE else WORKING_TREE
 
@@ -896,7 +915,9 @@ class Repo:
                         continue
                 entries = matching
             selected[ref] = entries
-        objects = [(object_id, path) for entries in selected.values() for path, object_id in entries]
+        objects = [
+            (object_id, path) for entries in selected.values() for path, object_id in entries
+        ]
         contents = git.read_blobs(self.root, objects)
         self._ticket_ref_files = {}
         for ref, entries in selected.items():
@@ -1103,7 +1124,9 @@ class Repo:
     ) -> Change:
         """Create a task. References in depends_on may be shorthand."""
         if fields.get("status") == "dropped":
-            raise ChittyError("create the ticket, then drop it with chitty edit -s dropped --summary")
+            raise ChittyError(
+                "create the ticket, then drop it with chitty edit -s dropped --summary"
+            )
         self._prepare_write()
         fields = dict(fields)
         priority = fields.get("priority")
@@ -1128,7 +1151,9 @@ class Repo:
         task = task.with_section(HISTORY, "").with_history(
             now, actor_name, None, task.frontmatter.status
         )
-        task = task.with_stamped_note([escape_literal_asterisks(note) for note in notes], now, actor_name)
+        task = task.with_stamped_note(
+            [escape_literal_asterisks(note) for note in notes], now, actor_name
+        )
         task_id, provisional = self.new_id(context)
         task = task.with_field("provisional", True if provisional else None)
         path = context.directory / ids.filename(task_id, ids.slugify(title))
@@ -1136,7 +1161,12 @@ class Repo:
             self._write(path, task.render())
             stored = StoredTask(task_id, context.name, path, False, task)
             return self._commit(
-                Change(stored, (path,), (stored,), warnings=tuple(criterion_checkbox_warnings(criteria))),
+                Change(
+                    stored,
+                    (path,),
+                    (stored,),
+                    warnings=tuple(criterion_checkbox_warnings(criteria)),
+                ),
                 "add",
             )
 
@@ -1169,7 +1199,7 @@ class Repo:
             ref, copies = self._conflict_fallback(task_id, error)
             stored = self._stored_task(task_id, self._parse_source_copy(task_id, ref, copies))
             if stored is None:
-                raise error
+                raise
             return replace(stored, conflict=error.summary)
 
     def find_for_path(self, task_id: TaskId) -> StoredTask:
@@ -1183,7 +1213,8 @@ class Repo:
             files_by_ref = self._ref_files()
             for ref in error.refs:
                 full_ref = next(
-                    name for name in (f"refs/heads/{ref}", f"refs/remotes/{ref}")
+                    name
+                    for name in (f"refs/heads/{ref}", f"refs/remotes/{ref}")
                     if name in files_by_ref
                 )
                 copies = self._ref_ticket_files(full_ref, task_id)
@@ -1192,13 +1223,18 @@ class Repo:
                     lines.append(f"{ref}: no copy")
             raise ChittyError("\n".join(lines)) from error
 
-    def source_conflict(self, task_id: TaskId) -> tuple[SourceConflict, list[tuple[str, str]]] | None:
+    def source_conflict(
+        self, task_id: TaskId
+    ) -> tuple[SourceConflict, list[tuple[str, str]]] | None:
         try:
             self.find(task_id)
         except SourceConflict as error:
             base = subprocess.run(
-                ["git", "merge-base", "--octopus", *error.refs], cwd=self.root,
-                capture_output=True, text=True, check=False,
+                ["git", "merge-base", "--octopus", *error.refs],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                check=False,
             )
             if base.returncode == 1:
                 raise ChittyError(f"{error}; no common history") from error
@@ -1223,8 +1259,20 @@ class Repo:
                 diff = ""
                 if paths:
                     diff = subprocess.run(
-                        ["git", "diff", "--no-color", "--no-ext-diff", base.stdout.strip(), ref,
-                         "--", *paths], cwd=self.root, capture_output=True, text=True, check=True,
+                        [
+                            "git",
+                            "diff",
+                            "--no-color",
+                            "--no-ext-diff",
+                            base.stdout.strip(),
+                            ref,
+                            "--",
+                            *paths,
+                        ],
+                        cwd=self.root,
+                        capture_output=True,
+                        text=True,
+                        check=True,
                     ).stdout
                 changes.append((ref, diff))
             return error, changes
@@ -1258,8 +1306,11 @@ class Repo:
                 if changed_id == task_id:
                     changed.append(Path(path))
             if changed:
-                copies = [(path, content) for path in changed
-                          if (content := git.file_at(self.root, ref, path)) is not None]
+                copies = [
+                    (path, content)
+                    for path in changed
+                    if (content := git.file_at(self.root, ref, path)) is not None
+                ]
                 source = self._parse_source_copy(task_id, ref, copies[:1])
                 status = source.task.frontmatter.status if source else None
                 warnings.append(branch_change_warning(task_id, ref, status))
@@ -1298,10 +1349,14 @@ class Repo:
             names = ", ".join(name for name in self.config.priority_names if name)
             raise ChittyError(f"priority {priority!r} is not configured; choose from {names}")
 
-    def _edit_stored(self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()) -> Change:
-        warnings += tuple(criterion_checkbox_warnings(
-            [*edit.add_criteria, *(text for _, text in edit.set_criteria)]
-        ))
+    def _edit_stored(
+        self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()
+    ) -> Change:
+        warnings += tuple(
+            criterion_checkbox_warnings(
+                [*edit.add_criteria, *(text for _, text in edit.set_criteria)]
+            )
+        )
         if edit.priority:
             self._validate_priority(edit.priority)
         task_id = stored.id
@@ -1367,11 +1422,18 @@ class Repo:
             if transitions and transitions[-1][1] == "review":
                 failed_at = transitions[-1][0]
                 result = subprocess.run(
-                    ["git", "log", "--format=%at %s", f"{self._main_branch()}..HEAD"], cwd=self.root,
-                    check=True, capture_output=True, text=True,
+                    ["git", "log", "--format=%at %s", f"{self._main_branch()}..HEAD"],
+                    cwd=self.root,
+                    check=True,
+                    capture_output=True,
+                    text=True,
                 )
-                commits = [(int(timestamp), subject) for timestamp, _, subject in
-                           (line.partition(" ") for line in result.stdout.splitlines())]
+                commits = [
+                    (int(timestamp), subject)
+                    for timestamp, _, subject in (
+                        line.partition(" ") for line in result.stdout.splitlines()
+                    )
+                ]
                 if not has_fix_since(int(failed_at.timestamp()), commits):
                     timestamp = failed_at.strftime("%Y-%m-%dT%H:%M:%SZ")
                     raise ChittyError(
@@ -1396,10 +1458,15 @@ class Repo:
                     and git.is_ancestor(self.root, "HEAD", self._main_branch())
                 )
                 if skip_check:
-                    print(f"skipped check: HEAD is already on {self._main_branch()}", file=sys.stderr)
+                    print(
+                        f"skipped check: HEAD is already on {self._main_branch()}", file=sys.stderr
+                    )
                 if entering_review and self.config.check and not skip_check:
                     command = self.config.check
-                    print(f"running check {command} before review (output in .chitty/check.log)", file=sys.stderr)
+                    print(
+                        f"running check {command} before review (output in .chitty/check.log)",
+                        file=sys.stderr,
+                    )
                     start = time.monotonic()
                     try:
                         status = commands.run_logged(
@@ -1432,7 +1499,9 @@ class Repo:
                     message += "."
                 message += " Nothing from this edit was saved."
                 if failed_check and self.config.setup:
-                    message += f" If this worktree was never set up, run `{self.config.setup}` first."
+                    message += (
+                        f" If this worktree was never set up, run `{self.config.setup}` first."
+                    )
                 raise ChittyError(message) from error
         if edit.replace_in_description:
             if edit.description is not None:
@@ -1595,7 +1664,9 @@ class Repo:
                                 "only tickets before `doing` are renumbered"
                             )
                         if context.name not in sequential:
-                            raise ChittyError(f"cannot renumber {task_id} in random-ID context {context.name}")
+                            raise ChittyError(
+                                f"cannot renumber {task_id} in random-ID context {context.name}"
+                            )
                         selected.append(task_id)
         if not selected:
             return {}, (), (), ()
@@ -1632,17 +1703,25 @@ class Repo:
             blocked.setdefault(old, message)
         skipped = tuple(blocked[old] for old in sorted(blocked))
         if blocked:
-            mapping = plan_renumbering(used, [old for old in selected if old not in blocked], avoid=avoid)
+            mapping = plan_renumbering(
+                used, [old for old in selected if old not in blocked], avoid=avoid
+            )
         messages = tuple(
             f"{prefix}-{number}: mentioned in "
-            + ", ".join(sorted({str(mapping.get(owner, owner)) for owner in mentions[TaskId(prefix, number)]}))
+            + ", ".join(
+                sorted(
+                    {str(mapping.get(owner, owner)) for owner in mentions[TaskId(prefix, number)]}
+                )
+            )
             for prefix, numbers in sorted(passed_over(used, avoid, mapping).items())
             for number in numbers
         )
         return mapping, tuple(writable), skipped, messages
 
     @staticmethod
-    def _blocking_links(stored: StoredTask, mapping: dict[TaskId, TaskId]) -> list[tuple[TaskId, str]]:
+    def _blocking_links(
+        stored: StoredTask, mapping: dict[TaskId, TaskId]
+    ) -> list[tuple[TaskId, str]]:
         remaining = dict(mapping)
         result: list[tuple[TaskId, str]] = []
         while (link := blocking_link(stored.task.frontmatter, remaining)) is not None:
@@ -1745,6 +1824,7 @@ class Repo:
             for task_id, group in groups.items():
                 if len(group) < 2:
                     continue
+
                 def key(stored: StoredTask) -> tuple[str, Path]:
                     history = stored.task.section(HISTORY) or ""
                     dates = [
@@ -1805,7 +1885,9 @@ class Repo:
         self._prepare_write()
         with self._all_or_nothing():
             tasks = [
-                task for context in self.discovered_contexts() for task in self.tasks(context, "active")
+                task
+                for context in self.discovered_contexts()
+                for task in self.tasks(context, "active")
             ]
             for task in tasks:
                 if task.conflict is not None:
@@ -1973,8 +2055,7 @@ class Repo:
             references = tuple(
                 other
                 for other in self.all_tasks()
-                if other.id != new_id
-                and old in other.task.frontmatter.depends_on
+                if other.id != new_id and old in other.task.frontmatter.depends_on
             )
             return change, references, ()
 
@@ -2023,7 +2104,9 @@ class Repo:
             # local import keeps the dependency one-directional at module load.
             from chitty.check import check, errors, fix
 
-            directories = tuple(context.directory.resolve() for context in self.discovered_contexts())
+            directories = tuple(
+                context.directory.resolve() for context in self.discovered_contexts()
+            )
             task_paths = [
                 path
                 for path in existing
@@ -2034,18 +2117,26 @@ class Repo:
             # scan to `chitty check`.
             if task_paths:
                 if self.config.autoformat or self.config.autocommit:
-                    _, problems = fix(self, self.discovered_contexts(), task_paths, include_worktree_state=False)
+                    _, problems = fix(
+                        self, self.discovered_contexts(), task_paths, include_worktree_state=False
+                    )
                 else:
-                    problems = check(self, self.discovered_contexts(), task_paths, include_worktree_state=False)
+                    problems = check(
+                        self, self.discovered_contexts(), task_paths, include_worktree_state=False
+                    )
                 if blocking := errors(problems):
                     details = "\n".join(str(problem) for problem in blocking)
                     raise ChittyError(
                         f"cannot finalize task write with unresolved problems:\n{details}"
                     )
                 if checked_move:
-                    change = replace(change, warnings=change.warnings + tuple(
-                        str(problem) for problem in problems if problem.severity != "error"
-                    ))
+                    change = replace(
+                        change,
+                        warnings=change.warnings
+                        + tuple(
+                            str(problem) for problem in problems if problem.severity != "error"
+                        ),
+                    )
         if self.config.autoformat:
             formatter.run(self.root, self.config.autoformat, existing)
         if self.config.autocommit:
@@ -2188,7 +2279,9 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
     if returning_to_planning and not any(
         note and note.strip() for note in (edit.note, *edit.notes)
     ):
-        raise ChittyError(f"moving {previous_status} → to-plan requires --note with the reason" + SAME_COMMAND)
+        raise ChittyError(
+            f"moving {previous_status} → to-plan requires --note with the reason" + SAME_COMMAND
+        )
     is_review_transition = previous_status == "review" and edit.status in {
         "doing",
         "done",
@@ -2228,8 +2321,12 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
     if returning_to_planning:
         returns = _count_since_block(
             task,
-            {("doing", "planning"), ("review", "planning"),
-             ("doing", "to-plan"), ("review", "to-plan")},
+            {
+                ("doing", "planning"),
+                ("review", "planning"),
+                ("doing", "to-plan"),
+                ("review", "to-plan"),
+            },
         )
         if returns >= PLANNING_RETURN_LIMIT:
             reason = (
@@ -2308,14 +2405,22 @@ def _count_since_block(task: Task, transitions: set[tuple[str, str]]) -> int:
 
 def _escalate(edit: Edit, reason: str, summary: str) -> Edit:
     first_line = next(
-        (line.strip() for note in (edit.note, *edit.notes) if note
-         for line in note.splitlines() if line.strip()),
+        (
+            line.strip()
+            for note in (edit.note, *edit.notes)
+            if note
+            for line in note.splitlines()
+            if line.strip()
+        ),
         "",
     )
     if first_line:
         summary += f": {first_line}"
     return replace(
-        edit, status="blocked", owner="human", notes=(*edit.notes, reason),
+        edit,
+        status="blocked",
+        owner="human",
+        notes=(*edit.notes, reason),
         summary=edit.summary or summary,
     )
 
@@ -2378,7 +2483,9 @@ def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
     if len(worktrees) == 1:
         return worktrees[0]
     if worktrees:
-        raise ChittyError(f"{task_id} is cold-read in multiple worktrees: " + ", ".join(map(str, worktrees)))
+        raise ChittyError(
+            f"{task_id} is cold-read in multiple worktrees: " + ", ".join(map(str, worktrees))
+        )
     raise ChittyError(
         f"{task_id} is {status} in this checkout, not cold-read; "
         "run this in the checkout where it is being planned (see git worktree list)"
@@ -2510,7 +2617,7 @@ def standard_layout(text: str, pyproject: bool) -> str:
     """Order top-level settings without changing entries or surrounding tables."""
     if pyproject:
         start, _ = _chitty_section(text, True)
-        if text[start:start + 1] == "\n":
+        if text[start : start + 1] == "\n":
             start += 1
     else:
         start = 0
@@ -2529,7 +2636,11 @@ def standard_layout(text: str, pyproject: bool) -> str:
         section.append(line)
         end += len(line)
 
-    order = {key: (group, index) for group, keys in enumerate(CONFIG_LAYOUT) for index, key in enumerate(keys)}
+    order = {
+        key: (group, index)
+        for group, keys in enumerate(CONFIG_LAYOUT)
+        for index, key in enumerate(keys)
+    }
     blocks: list[tuple[str | None, bool, str]] = []
     pending: list[str] = []
     i = 0
@@ -2557,7 +2668,11 @@ def standard_layout(text: str, pyproject: bool) -> str:
             key = match.group(1) if match and match.group(1) in order else None
             blocks.append((key, False, "".join(pending) + entry))
             pending = []
-    blocks.sort(key=lambda block: (*order[block[0]], not block[1]) if block[0] else (len(CONFIG_LAYOUT), 0, False))
+    blocks.sort(
+        key=lambda block: (
+            (*order[block[0]], not block[1]) if block[0] else (len(CONFIG_LAYOUT), 0, False)
+        )
+    )
     groups: list[str] = []
     previous = -1
     for key, _, block in blocks:
@@ -2596,7 +2711,7 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
         updated = _add_missing_agent_commands_table(updated, settings, pyproject)
     start, end = _chitty_section(updated, pyproject)
     section = re.sub(
-        r'''(?m)^([ \t]*chitty_version[ \t]*=[ \t]*)["'][^"']*["'](?=[ \t]*(?:#.*)?$)''',
+        r"""(?m)^([ \t]*chitty_version[ \t]*=[ \t]*)["'][^"']*["'](?=[ \t]*(?:#.*)?$)""",
         rf'\g<1>"{CHITTY_VERSION}"',
         updated[start:end],
     )
@@ -2742,7 +2857,9 @@ def parent_to_label(text: str) -> str:
     validated = Frontmatter.model_validate(data)
     rendered = validated.model_dump(exclude_unset=True)
     fields = "".join(
-        line for key, value in rendered.items() if value is not None
+        line
+        for key, value in rendered.items()
+        if value is not None
         for line in _render_field(key, value)
     )
     return f"---\n{fields}---\n{body}"
@@ -2766,9 +2883,7 @@ def init_from_cli(directory: Path, enable_autocommit: bool) -> list[Path]:
         return init_repo(directory, False, "chitty: upgrade repository setup")
 
 
-def init_repo(
-    directory: Path, enable_autocommit: bool, commit_message: str | None
-) -> list[Path]:
+def init_repo(directory: Path, enable_autocommit: bool, commit_message: str | None) -> list[Path]:
     """Create or non-destructively upgrade the repository's Chitty setup."""
     main = git.main_checkout(directory) if git.is_linked_worktree(directory) else directory
     if main != directory and config_source(main) is not None:
@@ -2848,23 +2963,25 @@ def init_repo(
                             path.write_text(migrated)
                             written.append(path)
             recorded_version = settings.get("chitty_version")
-            if recorded_version != CHITTY_VERSION:
-                if recorded_version is None or version_key(recorded_version) <= version_key(
-                    LAST_SHARED_PLANNING_VERSION
-                ):
-                    repo = Repo(directory, config)
-                    for context in repo.discovered_contexts():
-                        for path, problem in scan(context, False, allow_any_prefix=True):
-                            if problem:
-                                raise ChittyError(f"{path}: {problem}")
-                            task = parse(path.read_text())
-                            if task.frontmatter.status == "planning":
-                                originals.setdefault(path, _file_state(path))
-                                task = task.with_field("status", "to-plan").with_field("owner", None)
-                                task = task.with_history(datetime.now(UTC), "chitty", "planning", "to-plan")
-                                path.write_text(task.render())
-                                if path not in written:
-                                    written.append(path)
+            if recorded_version != CHITTY_VERSION and (
+                recorded_version is None
+                or version_key(recorded_version) <= version_key(LAST_SHARED_PLANNING_VERSION)
+            ):
+                repo = Repo(directory, config)
+                for context in repo.discovered_contexts():
+                    for path, problem in scan(context, False, allow_any_prefix=True):
+                        if problem:
+                            raise ChittyError(f"{path}: {problem}")
+                        task = parse(path.read_text())
+                        if task.frontmatter.status == "planning":
+                            originals.setdefault(path, _file_state(path))
+                            task = task.with_field("status", "to-plan").with_field("owner", None)
+                            task = task.with_history(
+                                datetime.now(UTC), "chitty", "planning", "to-plan"
+                            )
+                            path.write_text(task.render())
+                            if path not in written:
+                                written.append(path)
             if enable_autocommit:
                 updated = _set_autocommit(updated, source == pyproject_path)
             if updated != text:
@@ -2930,14 +3047,15 @@ def ordered(
     )
 
 
-
 def epic_groups(
     tasks: Sequence[StoredTask], active: dict[str, StoredTask]
 ) -> list[tuple[str | None, StoredTask | None, list[StoredTask]]]:
     """Group listed tasks under the heads named by their first epic label."""
+
     def epic(task: StoredTask) -> str | None:
-        return next((label[5:] for label in task.task.frontmatter.labels
-                     if label.startswith("epic:")), None)
+        return next(
+            (label[5:] for label in task.task.frontmatter.labels if label.startswith("epic:")), None
+        )
 
     values = [epic(task) for task in tasks]
     heads = {value for value in values if value is not None and value in active}
@@ -2959,6 +3077,7 @@ def epic_groups(
         result.append((None, None, ungrouped))
     return result
 
+
 def _selection_facts(
     repo: Repo, stored: StoredTask, *, locked: bool, dependencies: bool
 ) -> TicketFacts:
@@ -2974,7 +3093,11 @@ def _selection_facts(
                 dependency_facts.append(DependencyFact(reference, "broken", str(error)))
                 break
             dependency_facts.append(
-                DependencyFact(reference, "done" if complete else "unfinished", status=None if complete else dependency.task.frontmatter.status)
+                DependencyFact(
+                    reference,
+                    "done" if complete else "unfinished",
+                    status=None if complete else dependency.task.frontmatter.status,
+                )
             )
     return TicketFacts(
         str(stored.id),
@@ -3196,8 +3319,13 @@ def next_action(
     else:
         order = tuple(status for status in configured_order if status != "error")
     selected = choose(
-        tuple(facts), modes=modes, owner=owner, order=order, priorities=repo.config.priority_names,
-        held=held_up(facts), priority_of={fact.id: fact.priority for fact in facts},
+        tuple(facts),
+        modes=modes,
+        owner=owner,
+        order=order,
+        priorities=repo.config.priority_names,
+        held=held_up(facts),
+        priority_of={fact.id: fact.priority for fact in facts},
     )
     if selected is None:
         message = (

@@ -49,7 +49,9 @@ def passed_over(
         assert isinstance(new.number, int)
         highest[new.prefix] = max(highest.get(new.prefix, 0), new.number)
     return {
-        prefix: sorted(n for n in avoid.get(prefix, set()) if max(used.get(prefix, set()), default=0) < n < end)
+        prefix: sorted(
+            n for n in avoid.get(prefix, set()) if max(used.get(prefix, set()), default=0) < n < end
+        )
         for prefix, end in highest.items()
     }
 

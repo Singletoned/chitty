@@ -13,7 +13,8 @@ import tempfile
 import time
 import tomllib
 import traceback
-from collections.abc import Set as AbstractSet, Sequence
+from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
 from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -24,8 +25,8 @@ from uuid import uuid4
 from chitty import git, locks
 from chitty.actor import actor, run_actor
 from chitty.commands import (
-    CommandTimedOut,
     RUN_LOG,
+    CommandTimedOut,
     code_block,
     command_environment,
     run_git,
@@ -188,9 +189,14 @@ def check_setup(repo: Repo, agent: str | None) -> None:
         )
     git.prune_worktrees(main_repo.root)
     worktree = main_repo.root / ".worktrees" / f"check-setup-{uuid4()}"
-    run_git(main_repo.root, "worktree", "add", "--detach", str(worktree), main_repo.config.main_branch)
+    run_git(
+        main_repo.root, "worktree", "add", "--detach", str(worktree), main_repo.config.main_branch
+    )
     try:
-        for phase, command in (("setup", main_repo.config.setup), ("check", main_repo.config.check)):
+        for phase, command in (
+            ("setup", main_repo.config.setup),
+            ("check", main_repo.config.check),
+        ):
             assert command is not None  # Validated by preflight.
             _check_setup_command(phase, command, worktree, main_repo.config.command_timeout)
     finally:
@@ -209,7 +215,9 @@ def _check_setup_command(phase: str, command: str, worktree: Path, timeout: int)
         if isinstance(error, FileNotFoundError):
             raise ChittyError(f"{phase} command {command!r}: missing executable") from error
         if isinstance(error, CommandTimedOut):
-            raise ChittyError(f"{phase} command {command!r} timed out after {timeout} seconds") from error
+            raise ChittyError(
+                f"{phase} command {command!r} timed out after {timeout} seconds"
+            ) from error
         raise
     except KeyboardInterrupt:
         raise RunInterrupted(phase) from None
@@ -302,8 +310,13 @@ def _triage(repo: Repo, agent: str | None) -> None:
         try:
             words = shlex.split(source)
             result = subprocess.run(
-                words, cwd=repo.root, env=command_environment(), capture_output=True,
-                text=True, timeout=repo.config.command_timeout or None, check=False,
+                words,
+                cwd=repo.root,
+                env=command_environment(),
+                capture_output=True,
+                text=True,
+                timeout=repo.config.command_timeout or None,
+                check=False,
             )
         except subprocess.TimeoutExpired as error:
             stderr = (error.stderr or b"").decode(errors="replace")
@@ -311,7 +324,9 @@ def _triage(repo: Repo, agent: str | None) -> None:
         except (OSError, ValueError) as error:
             raise ChittyError(f"error_source could not run: {error}") from error
         if result.returncode:
-            raise ChittyError(f"error_source exited with status {result.returncode}: {result.stderr}")
+            raise ChittyError(
+                f"error_source exited with status {result.returncode}: {result.stderr}"
+            )
         output = result.stdout.strip()
         if not output:
             return
@@ -326,11 +341,16 @@ def _triage(repo: Repo, agent: str | None) -> None:
         session = (*argv, *_model_arguments(repo, "triage", argv, ()))
         try:
             result = subprocess.run(
-                session, cwd=repo.root, env=command_environment(),
-                timeout=repo.config.agent_timeout or None, check=False,
+                session,
+                cwd=repo.root,
+                env=command_environment(),
+                timeout=repo.config.agent_timeout or None,
+                check=False,
             )
         except subprocess.TimeoutExpired as error:
-            raise ChittyError(f"{setting} timed out after {repo.config.agent_timeout} seconds") from error
+            raise ChittyError(
+                f"{setting} timed out after {repo.config.agent_timeout} seconds"
+            ) from error
         except OSError as error:
             raise ChittyError(f"{setting} could not run: {error}") from error
         if result.returncode:
@@ -341,11 +361,11 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     command = repo.config.cold_read_command
     if command is None:
         raise ChittyError(
-            'cold_read_command is not configured. Add to chitty.toml:\n'
+            "cold_read_command is not configured. Add to chitty.toml:\n"
             '  cold_read_command = "pi -p {prompt}"\n'
-            'Or put the ticket in cold-read in this checkout and give the output of\n'
-            f'  chitty guide cold-read {task_id}\n'
-            'to a fresh cheap-model agent.'
+            "Or put the ticket in cold-read in this checkout and give the output of\n"
+            f"  chitty guide cold-read {task_id}\n"
+            "to a fresh cheap-model agent."
         )
     try:
         words = shlex.split(command)
@@ -430,7 +450,12 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
             report_error(
                 repo,
                 f"chitty run --loop stopped: exit {exit_code}",
-                {"actor": actor(), "phase": "loop", "arguments": list(arguments), "exit_code": exit_code},
+                {
+                    "actor": actor(),
+                    "phase": "loop",
+                    "arguments": list(arguments),
+                    "exit_code": exit_code,
+                },
             )
             return exit_code
         # Schedule from completion, so attempt duration does not shorten the wait.
@@ -492,12 +517,18 @@ def _remove_merged_branches(main_repo: Repo) -> None:
             timestamp = git.newest_reflog_timestamp(root, branch)
             if timestamp is None:
                 reason = "no reflog"
-            elif datetime.fromtimestamp(timestamp, UTC) >= datetime.now(UTC) - PLAN_BRANCH_RETENTION:
+            elif (
+                datetime.fromtimestamp(timestamp, UTC) >= datetime.now(UTC) - PLAN_BRANCH_RETENTION
+            ):
                 reason = "reflog entry is less than 24 hours old"
         else:
             task_id = branch.upper()
             stored = main_repo.lookup(TaskId.parse(task_id))
-            if stored is not None and not stored.archived and stored.task.frontmatter.status != "done":
+            if (
+                stored is not None
+                and not stored.archived
+                and stored.task.frontmatter.status != "done"
+            ):
                 reason = f"{task_id} is {stored.task.frontmatter.status}"
             elif locks.is_locked(root, task_id):
                 reason = "run lock is held"
@@ -611,10 +642,10 @@ def _lock_ticket(
 def should_prune_log(
     name: str, modified: datetime, now: datetime, locked_ids: AbstractSet[str]
 ) -> bool:
-    if not name.endswith('.log'):
+    if not name.endswith(".log"):
         return False
-    task, separator, stamp = name[:-4].rpartition('-')
-    if not separator or re.fullmatch(r'[0-9]{20}Z', stamp) is None:
+    task, separator, stamp = name[:-4].rpartition("-")
+    if not separator or re.fullmatch(r"[0-9]{20}Z", stamp) is None:
         return False
     try:
         task_id = TaskId.parse(task)
@@ -627,7 +658,7 @@ def _prune_run_logs(root: Path) -> None:
     common = git_common_dir(root)
     if common is None:
         return
-    directory = common / 'chitty' / 'run'
+    directory = common / "chitty" / "run"
     if not directory.exists():
         return
     locked = locks.locked_ids(root)
@@ -645,7 +676,7 @@ def _prune_run_logs(root: Path) -> None:
             except FileNotFoundError:
                 continue
             except OSError as error:
-                print(f'warning: could not prune {path}: {error}', file=sys.stderr)
+                print(f"warning: could not prune {path}: {error}", file=sys.stderr)
 
 
 def log_path(git_common_dir: Path, ticket_id: TaskId, now: datetime) -> Path:
@@ -731,7 +762,9 @@ def _run_ticket_with_log(
                 ),
             )
             context["phase"] = "review"
-            report_error(main_repo, f"{action.id} moved to error (review): {note.splitlines()[0]}", context)
+            report_error(
+                main_repo, f"{action.id} moved to error (review): {note.splitlines()[0]}", context
+            )
             return RunResult(action, "review", change.task.task.frontmatter.status)
     existing_worktree = git.worktree_for_branch(main_root, str(action.id).lower())
     relative_ticket = stored.path.relative_to(main_root)
@@ -749,7 +782,9 @@ def _run_ticket_with_log(
                 stop_on_conflict=not git.uncommitted_paths(worktree),
             )
         except ChittyError as error:
-            return _record_ticket_error(Repo(worktree, main_repo.config), action, "rebase", error, run_log_path, context)
+            return _record_ticket_error(
+                Repo(worktree, main_repo.config), action, "rebase", error, run_log_path, context
+            )
     branch_repo = Repo(worktree, main_repo.config)
     if action.mode == "work" and not stopped:
         ref = f"refs/chitty/stash/{action.id}"
@@ -790,7 +825,9 @@ def _run_ticket_with_log(
         try:
             _setup(setup, worktree, main_repo.config.command_timeout)
         except ChittyError as error:
-            failed = _record_ticket_error(branch_repo, action, "setup", error, run_log_path, context)
+            failed = _record_ticket_error(
+                branch_repo, action, "setup", error, run_log_path, context
+            )
             return RunResult(action, selected_status, failed.new_status)
 
     if action.mode == "review":
@@ -803,7 +840,9 @@ def _run_ticket_with_log(
         try:
             _agent_path(agent_environment, bin_dir)
         except ChittyError as error:
-            failed = _record_ticket_error(work_repo, action, "review preparation", error, run_log_path, context)
+            failed = _record_ticket_error(
+                work_repo, action, "review preparation", error, run_log_path, context
+            )
             return RunResult(action, selected_status, failed.new_status)
         failed = _prepare_review(
             work_repo,
@@ -829,8 +868,15 @@ def _run_ticket_with_log(
     context["phase"] = "check"
     if not stopped and (
         failed := _run_check(
-            branch_repo, main_root, action, check, selected_status, main_repo.config.command_timeout,
-            log, run_log_path, context,
+            branch_repo,
+            main_root,
+            action,
+            check,
+            selected_status,
+            main_repo.config.command_timeout,
+            log,
+            run_log_path,
+            context,
         )
     ):
         if action.mode == "work" and selected_status == "todo":
@@ -840,7 +886,8 @@ def _run_ticket_with_log(
         return blocked
     old_status = work_repo.find(action.id).task.frontmatter.status
     expected = (
-        "doing" if action.mode == "work" and selected_status == "todo" and not stopped
+        "doing"
+        if action.mode == "work" and selected_status == "todo" and not stopped
         else selected_status
     )
     if old_status != expected:
@@ -862,7 +909,11 @@ def _run_ticket_with_log(
             _agent_path(agent_environment, bin_dir)
         head = run_git(worktree, "rev-parse", "HEAD").strip()
         try:
-            session = (*agent_command, *arguments, *_model_arguments(main_repo, action.mode, agent_command, arguments))
+            session = (
+                *agent_command,
+                *arguments,
+                *_model_arguments(main_repo, action.mode, agent_command, arguments),
+            )
             context["model"] = session_model(session) or "agent default"
             new_status = _agent_sessions(
                 main_repo,
@@ -922,11 +973,15 @@ def _run_ticket_with_log(
                     )
             if repair_failure:
                 agent_head = run_git(worktree, "rev-parse", "HEAD").strip()
-                note = (f"{repair_failure}\n\nWorktree: `{worktree}`\n"
-                        f"Branch HEAD: `{agent_head}`\nRun log: `{run_log_path}`")
+                note = (
+                    f"{repair_failure}\n\nWorktree: `{worktree}`\n"
+                    f"Branch HEAD: `{agent_head}`\nRun log: `{run_log_path}`"
+                )
                 Repo(worktree, main_repo.config).edit(
                     action.id,
-                    Edit(status="blocked", note=note, skip_verdicts=True, skip_current_version=True),
+                    Edit(
+                        status="blocked", note=note, skip_verdicts=True, skip_current_version=True
+                    ),
                 )
                 report_error(main_repo, repair_failure, context)
                 new_status = "blocked"
@@ -961,13 +1016,22 @@ def _run_ticket_with_log(
         raise
     except LandingCheckFailed as error:
         old = branch_repo.find(action.id).task.frontmatter.status
-        tail = "\n".join((worktree / ".chitty/check.log").read_text().splitlines()[-LANDING_LOG_TAIL_LINES:])
-        note = (f"Review failed (integration): after rebasing onto `main`, the landing check failed: {error}"
-                f"\n\n{code_block(tail)}\n\nWorktree: `{worktree}`")
-        change = branch_repo.edit(action.id, Edit(status="doing", note=note, skip_verdicts=True, skip_current_version=True))
+        tail = "\n".join(
+            (worktree / ".chitty/check.log").read_text().splitlines()[-LANDING_LOG_TAIL_LINES:]
+        )
+        note = (
+            f"Review failed (integration): after rebasing onto `main`, the landing check failed: {error}"
+            f"\n\n{code_block(tail)}\n\nWorktree: `{worktree}`"
+        )
+        change = branch_repo.edit(
+            action.id,
+            Edit(status="doing", note=note, skip_verdicts=True, skip_current_version=True),
+        )
         handoff = RunResult(action, old, change.task.task.frontmatter.status)
     except ChittyError as error:
-        handoff = _record_ticket_error(branch_repo, action, context["phase"], error, run_log_path, context)
+        handoff = _record_ticket_error(
+            branch_repo, action, context["phase"], error, run_log_path, context
+        )
     finally:
         if new_status is None:
             try:
@@ -994,7 +1058,7 @@ def _run_ticket_with_log(
 
 def continuation_step(progress: Sequence[bool], cap: int) -> Literal["continue", "stop"]:
     """Stop after more than cap consecutive idle sessions."""
-    return "stop" if len(progress) > cap and not any(progress[-(cap + 1):]) else "continue"
+    return "stop" if len(progress) > cap and not any(progress[-(cap + 1) :]) else "continue"
 
 
 def stop_reason(output: str) -> str | None:
@@ -1003,15 +1067,21 @@ def stop_reason(output: str) -> str | None:
     for line in reversed(output.split("\n")):
         line = line.strip()
         if line.startswith(marker):
-            return line[len(marker):].strip() or None
+            return line[len(marker) :].strip() or None
     return None
 
 
 def stalled_agent_message(first_line: str, seconds: int, returncode: int, output: str) -> str:
     """Describe the last session of a stalled agent."""
     tail = output.splitlines()[-AGENT_OUTPUT_TAIL_LINES:] if output else ["(no output)"]
-    return "\n".join([first_line, f"Stopped because: {stop_reason(output) or '(not given)'}",
-                      f"last session: exit {returncode} after {seconds}s", *tail])
+    return "\n".join(
+        [
+            first_line,
+            f"Stopped because: {stop_reason(output) or '(not given)'}",
+            f"last session: exit {returncode} after {seconds}s",
+            *tail,
+        ]
+    )
 
 
 def _agent_sessions(
@@ -1028,8 +1098,10 @@ def _agent_sessions(
     """Run the agent, continuing it while its ticket stays unchanged; return the new status."""
     continuations = 0
     progress: list[bool] = []
-    ticket_directories = [PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-                          for context in main_repo.discovered_contexts()]
+    ticket_directories = [
+        PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
+        for context in main_repo.discovered_contexts()
+    ]
     command = agent_command
     while True:
         continuing = continuations > 0
@@ -1053,18 +1125,38 @@ def _agent_sessions(
         if status_outcome(old_status, new_status) != "unchanged":
             return new_status
         after = git.ref_commit(worktree, "HEAD")
-        progress.append(bool(before and after and before != after and has_work_beyond_tickets(
-            git.paths_between(worktree, before, after), ticket_directories
-        )))
+        progress.append(
+            bool(
+                before
+                and after
+                and before != after
+                and has_work_beyond_tickets(
+                    git.paths_between(worktree, before, after), ticket_directories
+                )
+            )
+        )
         stopped = continuation_step(progress, MAX_CONTINUATIONS) == "stop"
         accepts_prompt = _accepts_prompt(main_repo, agent)
         if stopped and accepts_prompt:
             command = _agent_command(
-                main_repo, action, agent, worktree=worktree, mode=action.mode,
-                continuation=True, reason=True,
+                main_repo,
+                action,
+                agent,
+                worktree=worktree,
+                mode=action.mode,
+                continuation=True,
+                reason=True,
             )
             completed, seconds = _run_session(
-                main_repo, action, command, arguments, worktree, environment, True, action.mode, log,
+                main_repo,
+                action,
+                command,
+                arguments,
+                worktree,
+                environment,
+                True,
+                action.mode,
+                log,
                 continuations + 2,
             )
             new_status = _status_after_agent(main_repo.root, worktree, action)
@@ -1083,7 +1175,9 @@ def _agent_sessions(
             )
             output = completed.stdout.decode(errors="replace") if completed.stdout else ""
             error_type = AgentStalled if action.mode == "work" else ChittyError
-            raise error_type(stalled_agent_message(first_line, seconds, completed.returncode, output))
+            raise error_type(
+                stalled_agent_message(first_line, seconds, completed.returncode, output)
+            )
         continuations += 1
         command = _agent_command(
             main_repo, action, agent, worktree=worktree, mode=action.mode, continuation=True
@@ -1138,8 +1232,10 @@ def _run_session(
 
 def stop_reason_prompt() -> str:
     """Ask a stalled agent for its reason and next concrete step."""
-    return ("Stop working. End your reply with a single line: "
-            "Stopped because: <reason>. Next step: <the first concrete step it would take next>")
+    return (
+        "Stop working. End your reply with a single line: "
+        "Stopped because: <reason>. Next step: <the first concrete step it would take next>"
+    )
 
 
 def continuation_prompt(mode: Literal["work", "review"], ticket_id: str) -> str:
@@ -1250,8 +1346,8 @@ def session_model(session: Sequence[str]) -> str | None:
             selected = next(words, None)
             if selected is not None:
                 model = selected
-        elif word.startswith("--model=") and word[len("--model="):]:
-            model = word[len("--model="):]
+        elif word.startswith("--model=") and word[len("--model=") :]:
+            model = word[len("--model=") :]
     return model
 
 
@@ -1448,7 +1544,7 @@ def _prepare_review(
 def review_refusal(worktree: Path, main_branch: str, protected_paths: Sequence[str]) -> str | None:
     """Describe a forbidden branch change, if any."""
     if changed := _changed_config(worktree, main_branch):
-        return (f"the branch changes `{changed}`; only `chitty init` on the main checkout may change it.")
+        return f"the branch changes `{changed}`; only `chitty init` on the main checkout may change it."
     if _changed_agents_block(worktree, main_branch):
         return (
             "the branch changes Chitty's managed block in AGENTS.md; "
@@ -1592,7 +1688,9 @@ def create_worktree(
         directory = worktree_directory(kind, name)
         ref = at if at is not None else main_repo.config.main_branch
         try:
-            commit = run_git(repo.root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").strip()
+            commit = run_git(
+                repo.root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"
+            ).strip()
         except ChittyError as error:
             raise ChittyError(f"cannot resolve commit {ref!r}: {error}") from error
         worktree = main_repo.root / ".worktrees" / directory
@@ -1605,7 +1703,15 @@ def create_worktree(
         if git.has_local_branch(main_repo.root, branch):
             raise ChittyError(f"branch {branch} already exists")
         worktree = main_repo.root / ".worktrees" / directory
-        run_git(main_repo.root, "worktree", "add", "-b", branch, str(worktree), main_repo.config.main_branch)
+        run_git(
+            main_repo.root,
+            "worktree",
+            "add",
+            "-b",
+            branch,
+            str(worktree),
+            main_repo.config.main_branch,
+        )
         return _prepare_worktree(main_repo, worktree)
     owner = actor()
     task_id = main_repo.resolve(name)
@@ -1616,12 +1722,16 @@ def create_worktree(
     if status in ("done", "dropped"):
         raise ChittyError(f"cannot create worktree for {task_id}: ticket is {status}")
     action = NextAction("review" if status == "review" else "work", task_id)
-    with locks.run_lock(main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode):
+    with locks.run_lock(
+        main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode
+    ):
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
         if action.mode == "review":
             _prepare_manual_review(main_repo, worktree, str(task_id))
         elif _rebase_work_worktree(
-            worktree, task_id, main_repo.config.main_branch,
+            worktree,
+            task_id,
+            main_repo.config.main_branch,
             stop_on_conflict=not git.uncommitted_paths(worktree),
         ):
             raise ChittyError(
@@ -1654,7 +1764,9 @@ def _check_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
         except FileNotFoundError:
             refuse(f"check command not found: {command}")
         except CommandTimedOut:
-            refuse(f"check timed out after {repo.config.command_timeout} seconds; output in `.chitty/check.log`")
+            refuse(
+                f"check timed out after {repo.config.command_timeout} seconds; output in `.chitty/check.log`"
+            )
         except KeyboardInterrupt:
             raise RunInterrupted("check") from None
         else:
@@ -1741,7 +1853,10 @@ def land_branch(repo: Repo) -> str:
     if not check:
         raise ChittyError("cannot land: check is not configured")
     if not _land(
-        main_repo, root, NextAction("review", task_id), setup,
+        main_repo,
+        root,
+        NextAction("review", task_id),
+        setup,
         landing_command(check, main_repo.config.landing_check),
     ):
         raise ChittyError(f"cannot land {task_id}")
@@ -1895,8 +2010,13 @@ def _land_locked(
         git.remove_worktree(main_root, worktree)
         git.delete_branch(main_root, branch)
     except ChittyError as error:
-        kept = f"worktree {worktree} and branch {branch}" if worktree.exists() else f"branch {branch}"
-        print(f"kept {kept} after landing {action.id}: {' '.join(str(error).splitlines())}", file=sys.stderr)
+        kept = (
+            f"worktree {worktree} and branch {branch}" if worktree.exists() else f"branch {branch}"
+        )
+        print(
+            f"kept {kept} after landing {action.id}: {' '.join(str(error).splitlines())}",
+            file=sys.stderr,
+        )
     return True
 
 
@@ -1925,7 +2045,9 @@ def _setup(command: str, worktree: Path, timeout: int) -> None:
         raise ChittyError(f"setup exited with status {returncode}; output in `.chitty/check.log`")
 
 
-def _runner_error_note(phase: str, error: str, worktree: Path, log_path: Path, model: str | None) -> str:
+def _runner_error_note(
+    phase: str, error: str, worktree: Path, log_path: Path, model: str | None
+) -> str:
     """Put the first error line in the heading and any remaining output in a fence."""
     lines = error.splitlines() or [""]
     note = f"Runner error ({phase}): {lines[0]}\n\nWorktree: `{worktree}`\n\nLog: `{log_path}`"
@@ -1937,7 +2059,11 @@ def _runner_error_note(phase: str, error: str, worktree: Path, log_path: Path, m
 
 
 def _record_ticket_error(
-    branch_repo: Repo, action: NextAction, phase: str, error: ChittyError, log_path: Path,
+    branch_repo: Repo,
+    action: NextAction,
+    phase: str,
+    error: ChittyError,
+    log_path: Path,
     context: dict[str, Any],
 ) -> RunResult:
     """Persist a recoverable runner failure on the ticket branch."""
@@ -1948,7 +2074,9 @@ def _record_ticket_error(
             f"original error: {error}"
         )
     old_status = branch_repo.find(action.id).task.frontmatter.status
-    note = _runner_error_note(phase, str(error), worktree, log_path, context.get("model") if phase == "agent" else None)
+    note = _runner_error_note(
+        phase, str(error), worktree, log_path, context.get("model") if phase == "agent" else None
+    )
     try:
         change = branch_repo.edit(
             action.id,
@@ -1964,7 +2092,9 @@ def _record_ticket_error(
             f"cannot record runner error for {action.id}: {handoff_error}; original error: {error}"
         ) from handoff_error
     context["phase"] = phase
-    report_error(branch_repo, f"{action.id} moved to error ({phase}): {str(error).splitlines()[0]}", context)
+    report_error(
+        branch_repo, f"{action.id} moved to error ({phase}): {str(error).splitlines()[0]}", context
+    )
     return RunResult(action, old_status, change.task.task.frontmatter.status)
 
 
@@ -1993,7 +2123,10 @@ def _run_check(
     context: dict[str, Any],
 ) -> RunResult | None:
     """Validate the prepared worktree before spending an agent or review session."""
-    print(f"{action.id}: running check in {display_path(branch_repo.root, main_root)}...", file=sys.stderr)
+    print(
+        f"{action.id}: running check in {display_path(branch_repo.root, main_root)}...",
+        file=sys.stderr,
+    )
     uncommitted = git.uncommitted_paths(branch_repo.root)
     timed_out = False
     try:
@@ -2004,7 +2137,14 @@ def _run_check(
     except FileNotFoundError:
         output = f"check command not found: {command}"
         return _handle_check_failure(
-            branch_repo, action, output, run_log_path, context, uncommitted, exited=False, selected_status=selected_status
+            branch_repo,
+            action,
+            output,
+            run_log_path,
+            context,
+            uncommitted,
+            exited=False,
+            selected_status=selected_status,
         )
     except KeyboardInterrupt:
         raise RunInterrupted("check") from None
@@ -2044,7 +2184,14 @@ def _run_check(
             )
         )
     return _handle_check_failure(
-        branch_repo, action, detail, run_log_path, context, uncommitted, exited=True, selected_status=selected_status
+        branch_repo,
+        action,
+        detail,
+        run_log_path,
+        context,
+        uncommitted,
+        exited=True,
+        selected_status=selected_status,
     )
 
 
@@ -2079,4 +2226,6 @@ def _handle_check_failure(
             Edit(note=f"Check failed before this session: {detail}", skip_verdicts=True),
         )
         return None
-    return _record_ticket_error(branch_repo, action, "check", ChittyError(detail), run_log_path, context)
+    return _record_ticket_error(
+        branch_repo, action, "check", ChittyError(detail), run_log_path, context
+    )

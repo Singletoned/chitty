@@ -15,8 +15,7 @@ from click.shell_completion import CompletionItem
 from chitty import locks
 from chitty.actor import actor, pi_session_environment_missing
 from chitty.check import check as check_repo
-from chitty.check import check_paths
-from chitty.check import errors
+from chitty.check import check_paths, errors
 from chitty.check import fix as fix_repo
 from chitty.config import (
     CHITTY_VERSION,
@@ -33,8 +32,8 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
 from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
-from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
 from chitty.inbox import dismiss as dismiss_suggestions
+from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import (
@@ -54,10 +53,12 @@ from chitty.run import (
     RUN_LOOP_PAUSE_SECONDS,
     RunInterrupted,
     cold_read,
-    check_setup as check_runner_setup,
     create_worktree,
     land_branch,
     run_loop,
+)
+from chitty.run import (
+    check_setup as check_runner_setup,
 )
 from chitty.run import run as run_next
 from chitty.selection import (
@@ -65,29 +66,31 @@ from chitty.selection import (
     BROKEN_DEPENDENCY_GLYPH,
     CONFLICT_GLYPH,
     NEEDS_HUMAN_ORDER,
+)
+from chitty.selection import (
     needs_human as ticket_needs_human,
 )
 from chitty.store import (
-    summary_sections,
     Change,
     Edit,
     Repo,
     StoredTask,
     blocker_reason,
-    blocking_ids_for,
     blocker_rows,
+    blocking_ids_for,
     dependency_reason,
+    epic_groups,
     guide,
     init_from_cli,
     list_marker,
     matches,
     next_action,
-    epic_groups,
     ordered,
     renumbered_dict,
     repository_guide,
     resolve_add_target,
     skip_reason,
+    summary_sections,
 )
 from chitty.upgrade import check_for_upgrade
 
@@ -368,14 +371,21 @@ def pull() -> None:
 @click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
 def inbox(
-    project: str | None, import_suggestions: bool, ids: tuple[str, ...], dismiss: str | None, observations: bool, as_json: bool
+    project: str | None,
+    import_suggestions: bool,
+    ids: tuple[str, ...],
+    dismiss: str | None,
+    observations: bool,
+    as_json: bool,
 ) -> None:
     """List waiting suggestions, or import them with --pull."""
     if ids and not import_suggestions and dismiss is None:
         raise click.UsageError("--id requires --pull or --dismiss")
     if dismiss is not None:
         if not ids or import_suggestions or observations or project is not None:
-            raise click.UsageError("--dismiss requires --id and cannot be combined with --pull, --observations or PROJECT")
+            raise click.UsageError(
+                "--dismiss requires --id and cannot be combined with --pull, --observations or PROJECT"
+            )
         repo = _repo()
         click.echo(f"actor {actor()}")
         for ident in dismiss_suggestions(repo, ids, dismiss):
@@ -567,7 +577,9 @@ def add(
             click.echo(warning)
 
 
-def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | None) -> date | None:
+def _due_before_option(
+    ctx: click.Context, param: click.Parameter, value: str | None
+) -> date | None:
     if value is None:
         return None
     try:
@@ -596,7 +608,9 @@ def _due_before_option(ctx: click.Context, param: click.Parameter, value: str | 
 @click.option("--search", help="Case-insensitive match on title and body.")
 @click.option("--due-before", callback=_due_before_option, help="Due strictly before YYYY-MM-DD.")
 @click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
-@click.option("--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first.")
+@click.option(
+    "--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first."
+)
 @click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
 @click.option("--by-epic", is_flag=True, help="Group tickets by epic.")
 @json_option
@@ -616,7 +630,9 @@ def list_(
     if needs_human and (statuses or all_):
         raise click.UsageError("--needs-human cannot be combined with --status or --all")
     if by_epic and (as_json or blockers):
-        raise click.UsageError(f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}")
+        raise click.UsageError(
+            f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}"
+        )
     repo = _repo()
     selected = repo.discovered_contexts()
     if needs_human:
@@ -630,12 +646,16 @@ def list_(
         if matches(task, selected_statuses, labels, owner, search, due_before)
         and (
             not needs_human
-            or ticket_needs_human(task.task.frontmatter.status, task.context, task.task.frontmatter.owner)
+            or ticket_needs_human(
+                task.task.frontmatter.status, task.context, task.task.frontmatter.owner
+            )
         )
     ]
     rows = blocker_rows(repo, tasks) if blockers else []
-    tasks = [task for task, _ in rows] if blockers else ordered(
-        tasks, selected_statuses, priorities=repo.config.priority_names
+    tasks = (
+        [task for task, _ in rows]
+        if blockers
+        else ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
     )
     if not tasks:
         click.echo(
@@ -647,30 +667,46 @@ def list_(
         click.echo("suggestions waiting: run chitty inbox --pull", err=True)
     if blockers:
         if as_json:
-            _print_json([
-                {"id": str(task.id), "status": task.task.frontmatter.status,
-                 "title": task.task.frontmatter.title, "priority": task.task.frontmatter.priority,
-                 "holds_up": held}
-                for task, held in rows
-            ])
+            _print_json(
+                [
+                    {
+                        "id": str(task.id),
+                        "status": task.task.frontmatter.status,
+                        "title": task.task.frontmatter.title,
+                        "priority": task.task.frontmatter.priority,
+                        "holds_up": held,
+                    }
+                    for task, held in rows
+                ]
+            )
         else:
             for task, held in rows:
                 fm = task.task.frontmatter
-                click.echo(f"{task.id} [{fm.status}] {fm.title} | holds up {len(held)}: {', '.join(held)}")
+                click.echo(
+                    f"{task.id} [{fm.status}] {fm.title} | holds up {len(held)}: {', '.join(held)}"
+                )
         return
     groups = epic_groups(tasks, {str(task.id): task for task in active}) if by_epic else []
-    display_tasks = ([task for _, head, members in groups for task in ([head] if head else []) + members]
-                     if by_epic else tasks)
+    display_tasks = (
+        [task for _, head, members in groups for task in ([head] if head else []) + members]
+        if by_epic
+        else tasks
+    )
     changes = [
         [change for change in repo.branch_changes(task.id) if change.branch != task.branch]
         for task in display_tasks
     ]
     if as_json:
-        _print_json([
-            {**task.as_dict(), "skipped": skip_reason(repo, task),
-             "changed_on": [{"branch": c.branch, "status": c.status} for c in task_changes]}
-            for task, task_changes in zip(tasks, changes, strict=True)
-        ])
+        _print_json(
+            [
+                {
+                    **task.as_dict(),
+                    "skipped": skip_reason(repo, task),
+                    "changed_on": [{"branch": c.branch, "status": c.status} for c in task_changes],
+                }
+                for task, task_changes in zip(tasks, changes, strict=True)
+            ]
+        )
         return
     width = max((len(str(t.id)) for t in display_tasks), default=0)
     show_priority = any(t.task.frontmatter.priority is not None for t in display_tasks)
@@ -682,10 +718,17 @@ def list_(
     if terminal is None:
         if tasks:
             if by_epic:
-                details = {str(t.id): (r, b) for t, r, b in zip(display_tasks, reasons, blocker_markers, strict=True)}
+                details = {
+                    str(t.id): (r, b)
+                    for t, r, b in zip(display_tasks, reasons, blocker_markers, strict=True)
+                }
                 sections: list[str] = []
                 for value, head, members in groups:
-                    name = f"{head.id} {head.task.frontmatter.title} [{head.task.frontmatter.status}]" if head else (f"epic:{value}" if value is not None else "no epic")
+                    name = (
+                        f"{head.id} {head.task.frontmatter.title} [{head.task.frontmatter.status}]"
+                        if head
+                        else (f"epic:{value}" if value is not None else "no epic")
+                    )
                     sections.append(f"## {name} ({len(members)})")
                     sections.extend(_plain_row(t, *details[str(t.id)], today) for t in members)
                 click.echo("\n".join(sections))
@@ -697,7 +740,14 @@ def list_(
         return
     show_markers = any(reasons)
     show_blockers = any(blocker_markers)
-    def row(stored: StoredTask, reason: str | None, blocker: str | None, task_changes: object, indent: int) -> str:
+
+    def row(
+        stored: StoredTask,
+        reason: str | None,
+        blocker: str | None,
+        task_changes: object,
+        indent: int,
+    ) -> str:
         fm = stored.task.frontmatter
         line = f"{stored.id!s:<{width}}  {STATUS_GLYPHS[fm.status]} {STATUS_LABELS[fm.status]:<5}"
         if show_priority:
@@ -709,7 +759,8 @@ def list_(
         open_questions = bool(stored.task.open_questions)
         label_text = (
             "  " + label_summary(fm.labels, open_questions=open_questions)
-            if fm.labels or open_questions else ""
+            if fm.labels or open_questions
+            else ""
         )
         due_text = f"  {_due_text(fm.due, today)}" if fm.due else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
@@ -724,10 +775,17 @@ def list_(
         )
         return f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}"
 
-    details = {str(t.id): (r, b, c) for t, r, b, c in zip(display_tasks, reasons, blocker_markers, changes, strict=True)}
+    details = {
+        str(t.id): (r, b, c)
+        for t, r, b, c in zip(display_tasks, reasons, blocker_markers, changes, strict=True)
+    }
     if by_epic:
         for value, head, members in groups:
-            click.echo(row(head, *details[str(head.id)], 0) if head else (f"epic:{value}" if value is not None else "no epic"))
+            click.echo(
+                row(head, *details[str(head.id)], 0)
+                if head
+                else (f"epic:{value}" if value is not None else "no epic")
+            )
             for member in members:
                 click.echo("  " + row(member, *details[str(member.id)], 2))
     else:
@@ -747,9 +805,11 @@ def plain_list(
 ) -> str:
     lines: list[str] = []
     for status in dict.fromkeys(ticket.task.frontmatter.status for ticket in tickets):
-        group = [(ticket, marker, blocker)
-                 for ticket, marker, blocker in zip(tickets, markers, blockers, strict=True)
-                 if ticket.task.frontmatter.status == status]
+        group = [
+            (ticket, marker, blocker)
+            for ticket, marker, blocker in zip(tickets, markers, blockers, strict=True)
+            if ticket.task.frontmatter.status == status
+        ]
         lines.append(f"## {status} ({len(group)})")
         for ticket, marker, blocker in group:
             lines.append(_plain_row(ticket, marker, blocker, today))
@@ -830,8 +890,12 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
 @cli.command("worktree")
 @click.argument("kind", type=click.Choice(["task", "plan", "hotfix", "detached"]))
 @click.argument("name", metavar="NAME", shell_complete=_complete_task_id)
-@click.option("--at", metavar="COMMIT", help="Starting commit for a detached worktree (default: main branch).")
-def worktree(kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None) -> None:
+@click.option(
+    "--at", metavar="COMMIT", help="Starting commit for a detached worktree (default: main branch)."
+)
+def worktree(
+    kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None
+) -> None:
     """Create a worktree and run setup; reuse ticket worktrees.
 
     Review tickets are checked for uncommitted files, rebased onto main and
@@ -876,7 +940,9 @@ def run(
     modes: tuple[Literal["work", "review"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; other arguments go to the agent."""
-    if check_setup and (ticket is not None or owner is not None or errors or loop or modes or ctx.args):
+    if check_setup and (
+        ticket is not None or owner is not None or errors or loop or modes or ctx.args
+    ):
         raise click.UsageError("--check-setup can only be combined with --agent")
     if errors and (ticket is not None or modes or owner is not None):
         raise click.UsageError("--errors cannot be combined with --ticket, --mode, or --owner")
@@ -931,15 +997,28 @@ def show(task_id: str, as_json: bool, history: bool) -> None:
         worked_on = []
     running = locks.holder(repo.root, str(stored.id))
     dependencies = dependency_reason(repo, stored)
-    changes = [change for change in repo.branch_changes(stored.id) if change.branch != stored.branch]
+    changes = [
+        change for change in repo.branch_changes(stored.id) if change.branch != stored.branch
+    ]
     conflict = repo.source_conflict(stored.id) if stored.conflict else None
-    details = {} if conflict is None else {
-        "conflict_hint": conflict[0].hint,
-        "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
-    }
+    details = (
+        {}
+        if conflict is None
+        else {
+            "conflict_hint": conflict[0].hint,
+            "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
+        }
+    )
     if as_json:
-        _print_json({**stored.as_dict(), **details, "running": running, "dependency_marker": dependencies,
-                     "changed_on": [{"branch": c.branch, "status": c.status} for c in changes]})
+        _print_json(
+            {
+                **stored.as_dict(),
+                **details,
+                "running": running,
+                "dependency_marker": dependencies,
+                "changed_on": [{"branch": c.branch, "status": c.status} for c in changes],
+            }
+        )
     else:
         output = _format(stored, full_history=history or _terminal_columns() is not None)
         if worked_on:
@@ -1051,12 +1130,23 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 @click.option("--uncheck", type=int, multiple=True, help="Untick criterion N (repeatable).")
 @click.option("--question", multiple=True, help="Append a question (repeatable).")
 @click.option(
-    "--question-file", type=click.File(encoding="utf-8"), multiple=True,
+    "--question-file",
+    type=click.File(encoding="utf-8"),
+    multiple=True,
     help="Read one question per file ('-' for stdin; repeatable).",
 )
-@click.option("--answer", type=(int, str), multiple=True, metavar="N TEXT", help="Answer question N (repeatable).")
 @click.option(
-    "--answer-file", type=(int, click.File(encoding="utf-8")), multiple=True, metavar="N FILE",
+    "--answer",
+    type=(int, str),
+    multiple=True,
+    metavar="N TEXT",
+    help="Answer question N (repeatable).",
+)
+@click.option(
+    "--answer-file",
+    type=(int, click.File(encoding="utf-8")),
+    multiple=True,
+    metavar="N FILE",
     help="Read answer N from a file ('-' for stdin; repeatable).",
 )
 @click.option("--plan", help="Replace the Plan section; '' removes it.")

@@ -63,13 +63,21 @@ def land(repo: Repo) -> str:
                 raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
             result = repo.renumber_provisional()
             if result.skipped:
-                raise ChittyError(f"provisional tickets not renumbered: {', '.join(result.skipped)}")
-            subprocess.run(["git", "reset", "--soft", base], cwd=root, check=True, capture_output=True)
+                raise ChittyError(
+                    f"provisional tickets not renumbered: {', '.join(result.skipped)}"
+                )
+            subprocess.run(
+                ["git", "reset", "--soft", base], cwd=root, check=True, capture_output=True
+            )
             add_paths = ["chitty"] if task_id is None else ["."]
-            subprocess.run(["git", "add", "-A", "--", *add_paths], cwd=root, check=True, capture_output=True)
+            subprocess.run(
+                ["git", "add", "-A", "--", *add_paths], cwd=root, check=True, capture_output=True
+            )
             diff = subprocess.run(
                 ["git", "diff", "--cached", "--no-renames", "--name-only", "-z"],
-                cwd=root, check=True, capture_output=True,
+                cwd=root,
+                check=True,
+                capture_output=True,
             ).stdout
             changed = [PurePosixPath(path.decode()) for path in diff.split(b"\0") if path]
             if not changed:
@@ -93,7 +101,9 @@ def land(repo: Repo) -> str:
             ticket_ids = sorted({_ticket_id(path) for path in changed})
             subprocess.run(
                 ["git", "commit", "--quiet", "-m", f"chitty: plan {', '.join(ticket_ids)}"],
-                cwd=root, check=True, capture_output=True,
+                cwd=root,
+                check=True,
+                capture_output=True,
             )
             if git.current_branch(main_root) != main:
                 raise ChittyError(f"the main checkout must be on branch {main}")
@@ -102,7 +112,9 @@ def land(repo: Repo) -> str:
             landed = True
         except BaseException:
             if not landed:
-                subprocess.run(["git", "reset", "--hard", tip], cwd=root, check=True, capture_output=True)
+                subprocess.run(
+                    ["git", "reset", "--hard", tip], cwd=root, check=True, capture_output=True
+                )
                 subprocess.run(["git", "clean", "-fd"], cwd=root, check=True, capture_output=True)
             raise
     return git.ref_commit(root, "HEAD") or ""
