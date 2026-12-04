@@ -1,9 +1,8 @@
 ---
 title: Claim tickets in `chitty worktree task`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10326
   - TASK-10327
@@ -42,3 +41,5 @@ Out of scope: clearing the owner (`TASK-10326`); rebasing (`TASK-10327`); guide 
 - 2026-12-04T12:00:14Z plan-loop planning → cold-read
 - 2026-12-04T12:01:58Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T12:02:32Z plan-loop cold-read → to-approve
+- 2026-12-04T19:55:18Z human: changed owner
+- 2026-12-04T19:55:18Z human to-approve → todo
