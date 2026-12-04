@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
@@ -8,7 +9,13 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from chitty import inbox
-from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import (
+    dismissed_path,
+    inbox_path,
+    load_repo_config,
+    register_project,
+    registered_projects,
+)
 from chitty.errors import ChittyError
 from chitty.inbox import pull, suggest
 from chitty.store import BACKLOG_DESCRIPTION, Repo, _default_project
@@ -219,6 +226,57 @@ def test_pull_selected_ids_imports_only_those(store: Repo, count, data):
     finally:
         for path in paths:
             path.unlink(missing_ok=True)
+
+
+@settings(max_examples=examples(10), deadline=None)
+@given(count=st.integers(min_value=1, max_value=5), data=st.data())
+def test_dismiss_selected_ids_keeps_rest(store: Repo, count, data):
+    paths = [suggest("target", f"Item {i}", None, False, store.root) for i in range(count)]
+    ids = [inbox.suggestion_id(path) for path in paths]
+    missing = "f" * 32 if "f" * 32 not in ids else "e" * 32
+    try:
+        selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
+        with pytest.raises(ChittyError):
+            inbox.dismiss(store, [*selected, missing], "reason")
+        assert {item["id"] for item in inbox.list_waiting(store)} == set(ids)
+        assert not list(dismissed_path("target").glob("*.md"))
+        assert inbox.dismiss(store, selected, "reason") == list(dict.fromkeys(selected))
+        assert {item["id"] for item in inbox.list_waiting(store)} == set(ids) - set(selected)
+    finally:
+        for path in paths:
+            path.unlink(missing_ok=True)
+            (dismissed_path("target") / path.name).unlink(missing_ok=True)
+
+
+@settings(max_examples=examples(EXAMPLES), deadline=None)
+@given(
+    title=TITLES,
+    description=DESCRIPTIONS,
+    reason=st.text(alphabet=st.characters(blacklist_categories=("Cs",))),
+)
+def test_dismiss_record_round_trip(store: Repo, title, description, reason):
+    try:
+        path = suggest("target", title, description, False, store.root)
+    except ChittyError:
+        return
+    ident = inbox.suggestion_id(path)
+    record = dismissed_path("target") / path.name
+    try:
+        before = next(item for item in inbox.list_waiting(store) if item["id"] == ident)
+        if not reason.strip() or "\n" in reason.strip():
+            with pytest.raises(ChittyError):
+                inbox.dismiss(store, [ident], reason)
+            assert path.exists()
+        else:
+            assert inbox.dismiss(store, [ident], reason) == [ident]
+            after = inbox._read_suggestion(record)
+            for field in ("title", "origin", "created", "description"):
+                assert after[field] == before[field]
+            assert after["reason"] == reason.strip()
+            assert str(after["dismissed"]) == date.today().isoformat()
+    finally:
+        path.unlink(missing_ok=True)
+        record.unlink(missing_ok=True)
 
 
 @settings(max_examples=examples(EXAMPLES), deadline=None)

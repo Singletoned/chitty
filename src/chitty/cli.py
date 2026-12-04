@@ -34,6 +34,7 @@ from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, Provis
 from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
 from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
+from chitty.inbox import dismiss as dismiss_suggestions
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import (
@@ -362,15 +363,24 @@ def pull() -> None:
 @cli.command()
 @click.argument("project", required=False, shell_complete=_complete_project)
 @click.option("--pull", "import_suggestions", is_flag=True, help="Import waiting suggestions.")
-@click.option("--id", "ids", multiple=True, help="Import this suggestion ID (repeatable; requires --pull).")
+@click.option("--id", "ids", multiple=True, help="Select this suggestion ID (repeatable).")
+@click.option("--dismiss", help="Dismiss selected suggestions with this reason.")
 @click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
 def inbox(
-    project: str | None, import_suggestions: bool, ids: tuple[str, ...], observations: bool, as_json: bool
+    project: str | None, import_suggestions: bool, ids: tuple[str, ...], dismiss: str | None, observations: bool, as_json: bool
 ) -> None:
     """List waiting suggestions, or import them with --pull."""
-    if ids and not import_suggestions:
-        raise click.UsageError("--id requires --pull")
+    if ids and not import_suggestions and dismiss is None:
+        raise click.UsageError("--id requires --pull or --dismiss")
+    if dismiss is not None:
+        if not ids or import_suggestions or observations or project is not None:
+            raise click.UsageError("--dismiss requires --id and cannot be combined with --pull, --observations or PROJECT")
+        repo = _repo()
+        click.echo(f"actor {actor()}")
+        for ident in dismiss_suggestions(repo, ids, dismiss):
+            click.echo(f"dismissed {ident}")
+        return
     if import_suggestions and project is not None:
         raise click.UsageError("--pull cannot be combined with PROJECT")
     if import_suggestions and observations:

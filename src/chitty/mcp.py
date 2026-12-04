@@ -20,6 +20,7 @@ from chitty.check import fix as fix_repo
 from chitty.config import configured_workflow, find_root, search_root
 from chitty.errors import ChittyError
 from chitty.inbox import list_waiting, suggestion_id, withdraw as withdraw_suggestion
+from chitty.inbox import dismiss as dismiss_suggestions
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import DEFAULT_LIST_STATUSES, STATUSES
@@ -111,12 +112,17 @@ def whoami() -> str:
     return actor()
 
 
-@_tool("inbox", "List waiting suggestions, or import them with pull=true; ids selects suggestions.")
+@_tool("inbox", "List suggestions, pull them, or dismiss selected ids with a reason.")
 def inbox(
-    pull: bool = False, project: str | None = None, ids: list[str] | None = None
+    pull: bool = False, project: str | None = None, ids: list[str] | None = None,
+    dismiss: str | None = None,
 ) -> list[dict[str, object]] | list[str]:
-    if ids is not None and not pull:
-        raise ChittyError("ids requires pull=true")
+    if ids is not None and not pull and dismiss is None:
+        raise ChittyError("ids requires pull=true or dismiss")
+    if dismiss is not None:
+        if not ids or pull or project is not None:
+            raise ChittyError("dismiss requires ids and cannot be combined with pull or project")
+        return dismiss_suggestions(_repo(), ids, dismiss)
     if pull and project is not None:
         raise ChittyError("pull cannot be combined with project")
     if pull:

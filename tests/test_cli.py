@@ -1224,6 +1224,27 @@ def test_inbox_lists_and_pulls_suggestions(cli: CliRepo, monkeypatch: pytest.Mon
     assert "no suggestions waiting" in empty.stderr
 
 
+def test_inbox_dismiss(cli: CliRepo):
+    cli.run("init")
+    for title in ("First", "Second", "Third"):
+        cli.run("suggest", cli.root.name, title)
+    ids = [item["id"] for item in cli.json("inbox")]
+    for args in (
+        ("--dismiss", "reason"),
+        ("--dismiss", "reason", "--pull", "--id", ids[0]),
+        ("--dismiss", "reason", "--observations", "--id", ids[0]),
+        (cli.root.name, "--dismiss", "reason", "--id", ids[0]),
+    ):
+        cli.run("inbox", *args, exit_code=2)
+    assert len(cli.json("inbox")) == 3
+    before = set((cli.root / "chitty").rglob("*.md"))
+    result = cli.run("inbox", "--id", ids[0], "--id", ids[1], "--dismiss", "reason")
+    assert "actor " in result.stdout
+    assert all(f"dismissed {ident}" in result.stdout for ident in ids[:2])
+    assert [item["id"] for item in cli.json("inbox")] == ids[2:]
+    assert set((cli.root / "chitty").rglob("*.md")) == before
+
+
 def test_inbox_pull_with_ids(cli: CliRepo):
     """`inbox --pull --id` pulls only the chosen suggestions, and `--id` without `--pull` is
     rejected.
