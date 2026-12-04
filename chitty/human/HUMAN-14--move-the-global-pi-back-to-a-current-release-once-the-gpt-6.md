@@ -1,6 +1,6 @@
 ---
 title: Move the global Pi back to a current release once the GPT-6 reasoning fix ships
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -21,7 +21,13 @@ Done when: a Pi release after 1.6.0 includes the fix; install it globally, run o
 
 Checked 2026-12-04: the global Pi is 1.7.0 (installed 2026-11-27), not 1.5.2, so the hold was broken. Pi 1.6.1, 1.7.0 and 1.8.0 (latest, 2026-12-03) release notes do not mention the Codex `reasoning.effort` / `configuration_update` fix (issue 12361 is still closed, not fixed). Assistant messages with thinking, from `~/.pi/agent/sessions`: `gpt-6.1-terra` (the current `work_model`) was 45-66% from 2026-11-08 to 2026-11-21, then 28-42% every day from 2026-11-22 to 2026-12-04 (on 1.6.0, then 1.7.0). `gpt-6-luna` has not been used since 2026-11-25. So the regression probably still applies to terra. Decision for the person: downgrade to 1.5.2 again, or wait for a release that names the fix.
 
+## Summary
+
+Pi 1.7.0 (global since 2026-11-27) fixes the 1.6.0 regression: with a constant thinking level it sends `reasoning.effort` once and no `configuration_update` items ("pin the initial effort", issue 12361), the same request 1.5.2 sends. Same-day control on 2026-12-04, TASK-664 in throwaway clones (`tmp/worker-trial/run_trial7.sh`): luna on 1.5.2 had thinking on 47% of calls, on 1.7.0 54% and 50% (two runs), similar reasoning tokens, all reached `review`; on 1.6.0 (2026-11-25) it was 0%. The ticket's "most messages" bar came from 1.5.2's 71% on 2026-11-25; 1.5.2 itself now gets 47%, so the remaining drop is on the backend, not Pi. Staying on 1.7.0.
+
 ## History
 
 - 2026-11-25T12:06:58Z sunny-hazel-gannet → todo
 - 2026-12-04T22:56:11Z able-yellow-puffin: changed notes
+- 2026-12-04T23:35:01Z able-yellow-puffin: changed summary
+- 2026-12-04T23:35:01Z able-yellow-puffin todo → done
