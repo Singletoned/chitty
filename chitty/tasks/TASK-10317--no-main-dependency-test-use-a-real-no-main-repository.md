@@ -1,7 +1,6 @@
 ---
 title: "No-`main` dependency test: use a real no-`main` repository"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 moved_from: TASK-WAZBBX
 ---
@@ -28,3 +27,5 @@ Change only this test. A fixed example, not a property: it checks one branch lay
 - 2026-12-03T23:18:00Z plan-loop cold-read → planning
 - 2026-12-03T23:18:14Z plan-loop planning → to-approve
 - 2026-12-03T23:18:25Z plan-loop: renumbered from TASK-WAZBBX
+- 2026-12-04T11:15:27Z human: changed owner
+- 2026-12-04T11:15:27Z human to-approve → todo
