@@ -17,6 +17,31 @@ def configure(runner: RunnerRepo, setup: str | None) -> None:
     runner.git("commit", "--quiet", "-m", "configure setup")
 
 
+@pytest.mark.parametrize("kind", ["task", "plan", "hotfix"])
+def test_warns_about_uncommitted_main_files(runner: RunnerRepo, kind: str) -> None:
+    if kind == "task":
+        runner.ticket()
+    tracked = runner.root / "tracked.txt"
+    tracked.write_text("original\n")
+    runner.git("add", "tracked.txt")
+    runner.git("commit", "-m", "add tracked file")
+    tracked.write_text("changed\n")
+    (runner.root / "untracked.txt").write_text("new\n")
+    name = "1" if kind == "task" else "x"
+    result = runner.run("worktree", kind, name)
+    assert result.stdout == f"{runner.root / '.worktrees' / f'{kind}-{name}'}\n"
+    assert result.stderr.startswith("warning:")
+    assert "`tracked.txt`" in result.stderr
+    assert "`untracked.txt`" in result.stderr
+    assert "uncommitted in the main checkout" in result.stderr
+    assert "will not be in the worktree" in result.stderr
+
+
+def test_clean_main_gives_no_warning(runner: RunnerRepo) -> None:
+    result = runner.run("worktree", "plan", "x")
+    assert result.stderr == ""
+
+
 @pytest.mark.parametrize("linked", [False, True])
 @pytest.mark.parametrize("setup", [True, False])
 def test_task_creates_and_sets_up(
