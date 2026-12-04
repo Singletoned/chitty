@@ -1,7 +1,6 @@
 import json
 import os
 import re
-import string
 import subprocess
 import tomllib
 from datetime import date
@@ -2205,10 +2204,12 @@ def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Pa
 
 @settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
 @example(text="`code` with 'apostrophes' and \"quotes\"", number=2)
+@example(text="日本語 café 🚀", number=1)
 @given(
-    text=st.text(alphabet=string.printable[:95], min_size=1).filter(
-        lambda value: bool(value.strip())
-    ),
+    text=st.text(
+        alphabet=st.characters(exclude_categories=("Cs",), exclude_characters="\r\n"),
+        min_size=1,
+    ).filter(lambda value: bool(value.strip())),
     number=st.integers(min_value=1, max_value=3),
 )
 def test_edit_set_criterion_file_preserves_positions(cli: CliRepo, edit_path: Path, text, number):
