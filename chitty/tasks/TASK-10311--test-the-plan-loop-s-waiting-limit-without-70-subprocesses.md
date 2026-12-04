@@ -1,6 +1,7 @@
 ---
 title: Test the plan loop's waiting limit without 70 subprocesses
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -13,3 +14,5 @@ Move the counting into a pure function and test that directly, covering what the
 ## History
 
 - 2026-12-03T22:59:37Z zesty-jade-newt → to-plan
+- 2026-12-04T09:29:01Z plan-loop: changed owner
+- 2026-12-04T09:29:01Z plan-loop to-plan → planning
