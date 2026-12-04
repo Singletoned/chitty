@@ -1170,6 +1170,26 @@ class Repo:
                 raise error
             return replace(stored, conflict=error.summary)
 
+    def find_for_path(self, task_id: TaskId) -> StoredTask:
+        try:
+            stored = self.find_for_show(task_id)
+            if stored.conflict:
+                self.find(task_id)
+            return stored
+        except SourceConflict as error:
+            lines = [str(error)]
+            files_by_ref = self._ref_files()
+            for ref in error.refs:
+                full_ref = next(
+                    name for name in (f"refs/heads/{ref}", f"refs/remotes/{ref}")
+                    if name in files_by_ref
+                )
+                copies = self._ref_ticket_files(full_ref, task_id)
+                lines.extend(f"{ref}:{path}" for path, _ in copies)
+                if not copies:
+                    lines.append(f"{ref}: no copy")
+            raise ChittyError("\n".join(lines)) from error
+
     def source_conflict(self, task_id: TaskId) -> tuple[SourceConflict, list[tuple[str, str]]] | None:
         try:
             self.find(task_id)
