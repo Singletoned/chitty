@@ -1,0 +1,38 @@
+---
+title: "Plan loop resume: recreate a missing worktree"
+status: to-approve
+labels:
+  - epic:TASK-10260
+owner: plan-loop
+created: 2026-12-04
+moved_from: TASK-YCXB4Z
+---
+
+## Description
+
+`scripts/plan_loop.py` resumes an agent session with `cwd` set to the plan worktree saved in the record (`var/plan-loop/<ID>.yaml`). `resume()` then fails with `FileNotFoundError` and `resume_answered()` raises `ValueError` ("Missing cwd") when that worktree is gone. `TASK-10306` will make `chitty run` remove landed `plan/` worktrees, so the loop must recreate a missing worktree before resuming.
+
+Add `restore_cwd(data, create)` to `scripts/plan_loop.py`. When `Path(data["cwd"])` is a directory, it does nothing. Otherwise it calls `create(data["id"])`, which returns a `Path`, and raises `ValueError` naming both paths if that path is not `Path(data["cwd"])` or is not a directory afterwards.
+
+`resume()` and `resume_answered()` call it before starting the agent. Their `create` runs `Path(sys.executable).parent / "chitty"` (as `run()` does) with `worktree_arguments(task_id)`, in `main_checkout(env)`, with `check=True`, and returns `Path` of its printed path without the trailing newline. Drop the "Missing cwd" check that `restore_cwd` replaces.
+
+The path is the same as before, so the agent finds its session again. The new worktree is a fresh checkout of `main`: unlanded commits or files from the old one are not recovered.
+
+Out of scope: a worktree that is missing while its branch still exists; `chitty worktree` already refuses that loudly.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_plan_loop.py::test_restore_cwd`, a property test with Hypothesis, builds its temporary directory inside the test body (`tempfile`, not the `tmp_path` fixture). It varies the ticket ID (valid IDs such as `TASK-<n>`; the fake `create` does not build paths from it), whether `cwd` exists, and whether the fake `create` makes and returns the saved path, a different path, or the saved path without making it. It shows: an existing `cwd` never calls `create`; a missing one calls it once with the ticket ID; any result other than the saved path, made as a directory, raises `ValueError`.
+- [ ] The diff shows `resume()` and `resume_answered()` each calling `restore_cwd` before they start the agent, and `rg "Missing cwd" scripts/plan_loop.py` prints nothing.
+
+## History
+
+- 2026-12-04T09:22:04Z plan-loop → planning
+- 2026-12-04T09:22:33Z plan-loop planning → cold-read
+- 2026-12-04T09:23:56Z plan-loop cold-read → planning
+- 2026-12-04T09:24:05Z plan-loop: changed description, acceptance criteria
+- 2026-12-04T09:24:05Z plan-loop planning → cold-read
+- 2026-12-04T09:24:58Z plan-loop cold-read → planning
+- 2026-12-04T09:25:02Z plan-loop: changed description, acceptance criteria
+- 2026-12-04T09:25:02Z plan-loop planning → to-approve
+- 2026-12-04T09:25:23Z plan-loop: renumbered from TASK-YCXB4Z
