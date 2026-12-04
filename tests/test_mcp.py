@@ -212,6 +212,17 @@ def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
         call("inbox")
 
 
+def test_check_accepts_ids(cli: CliRepo):
+    call("add", title="Warning", description="placeholder")
+    path = cli.root / "chitty/tasks/TASK-1--warning.md"
+    path.write_text(path.read_text().replace("placeholder", "static/photos/*.jpg"))
+    problems = call("check", paths=["1"])
+    assert problems == cli.json("check", "1")
+    assert len(problems) == 1
+    assert problems[0]["path"] == str(path)
+    assert problems[0]["severity"] == "warning"
+
+
 def test_check_and_fix_include_problem_severity(cli: CliRepo):
     """MCP `check` and `fix` return the CLI's JSON, including each problem's severity."""
     call("add", title="Warning", description="static/photos/*.jpg")

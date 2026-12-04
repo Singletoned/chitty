@@ -102,7 +102,7 @@ file holds the decisions behind them.
 
 ## `check` and `fix`
 
-- `check` is read-only. Errors exit non-zero; warnings do not.
+- `check` is read-only. It accepts mixed IDs and paths, or checks all files when omitted. IDs select every matching checkout file, including archived files. Errors exit non-zero; warnings do not.
 - `fix` applies safe repairs, reports what remains, and exits non-zero only
   for remaining errors. It never rewrites warning-only Markdown: use backticks
   for literal delimiters in code.

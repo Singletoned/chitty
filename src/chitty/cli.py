@@ -15,6 +15,7 @@ from click.shell_completion import CompletionItem
 from chitty import locks
 from chitty.actor import actor, pi_session_environment_missing
 from chitty.check import check as check_repo
+from chitty.check import check_paths
 from chitty.check import errors
 from chitty.check import fix as fix_repo
 from chitty.config import (
@@ -1232,16 +1233,16 @@ def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool
 
 
 @cli.command("check")
-@click.argument("paths", nargs=-1, type=click.Path(path_type=Path))
+@click.argument("paths", nargs=-1, type=str, metavar="[ID|PATH]...")
 @json_option
-def check_(paths: tuple[Path, ...], as_json: bool) -> None:
+def check_(paths: tuple[str, ...], as_json: bool) -> None:
     """Validate task files. Exits non-zero if there are any problems.
 
-    With PATHs, only those files are checked; otherwise every context.
+    With IDs or paths, only those files are checked; otherwise every context.
     """
     repo = _repo()
     contexts = repo.discovered_contexts()
-    problems = check_repo(repo, contexts, paths)
+    problems = check_repo(repo, contexts, check_paths(repo, paths))
     if as_json:
         _print_json(
             [{"path": str(p.path), "message": p.message, "severity": p.severity} for p in problems]
