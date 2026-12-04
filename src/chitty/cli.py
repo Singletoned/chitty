@@ -313,6 +313,7 @@ def _check_stdin_files(
     note_stdin_count: int = 0,
     ac_stdin_count: int = 0,
     ac_files: tuple[TextIO, ...] = (),
+    set_ac_files: tuple[TextIO, ...] = (),
     question_files: tuple[TextIO, ...] = (),
     answer_files: tuple[TextIO, ...] = (),
     **files: TextIO | None,
@@ -324,6 +325,7 @@ def _check_stdin_files(
     ]
     names.extend(["--note-file"] * note_stdin_count)
     names.extend(["--ac-file"] * (ac_stdin_count + sum(reads_stdin(f.name) for f in ac_files)))
+    names.extend("--set-ac-file" for f in set_ac_files if reads_stdin(f.name))
     names.extend("--question-file" for f in question_files if reads_stdin(f.name))
     names.extend("--answer-file" for f in answer_files if reads_stdin(f.name))
     if len(names) > 1:
@@ -1126,6 +1128,13 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 @click.option(
     "--set-ac", type=(int, str), nargs=2, multiple=True, help="Replace criterion N (repeatable)."
 )
+@click.option(
+    "--set-ac-file",
+    type=(int, click.File(encoding="utf-8")),
+    multiple=True,
+    metavar="N FILE",
+    help="Read replacement criterion N from a file ('-' for stdin; repeatable).",
+)
 @click.option("--check", type=int, multiple=True, help="Tick criterion N (repeatable).")
 @click.option("--uncheck", type=int, multiple=True, help="Untick criterion N (repeatable).")
 @click.option("--question", multiple=True, help="Append a question (repeatable).")
@@ -1205,6 +1214,7 @@ def edit(
     ac_file: tuple[TextIO, ...],
     rm_ac: tuple[int, ...],
     set_ac: tuple[tuple[int, str], ...],
+    set_ac_file: tuple[tuple[int, TextIO], ...],
     check: tuple[int, ...],
     uncheck: tuple[int, ...],
     question: tuple[str, ...],
@@ -1233,6 +1243,7 @@ def edit(
         note_stdin_count=notes.count("-"),
         ac_stdin_count=ac.count("-"),
         ac_files=ac_file,
+        set_ac_files=tuple(file for _, file in set_ac_file),
         question_files=question_file,
         answer_files=tuple(file for _, file in answer_file),
         description_file=description_file,
@@ -1261,7 +1272,7 @@ def edit(
         replace_in_description=replace_in_description,
         add_criteria=_ordered_criteria(ac, ac_file),
         rm_criteria=rm_ac,
-        set_criteria=set_ac,
+        set_criteria=(*set_ac, *((n, file.read()) for n, file in set_ac_file)),
         check=check,
         uncheck=uncheck,
         add_questions=(*question, *(file.read() for file in question_file)),
