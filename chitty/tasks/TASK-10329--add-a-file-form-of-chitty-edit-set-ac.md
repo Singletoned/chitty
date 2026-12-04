@@ -1,6 +1,6 @@
 ---
 title: Add a file form of chitty edit --set-ac
-status: backlog
+status: planning
 created: 2026-12-04
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-12-04T20:05:27Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:28Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:11Z sunny-fawn-kestrel backlog → planning
