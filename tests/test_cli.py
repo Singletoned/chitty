@@ -2153,12 +2153,12 @@ def test_edit_replaces_notes_and_records_history(cli: CliRepo, edit_path: Path):
     section.
     """
     cli.run("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
-    cli.run("edit", "1", "--set-notes", "Only this")
-    shown = cli.run("show", "1").stdout
+    cli.run("edit", "2", "--set-notes", "Only this")
+    shown = cli.run("show", "2").stdout
     assert "## Notes\n\nOnly this" in shown
     assert "replaced notes" in shown
-    cli.run("edit", "1", "--set-notes", "")
-    assert "## Notes" not in cli.run("show", "1").stdout
+    cli.run("edit", "2", "--set-notes", "")
+    assert "## Notes" not in cli.run("show", "2").stdout
 
 
 def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_path: Path):
@@ -2166,13 +2166,13 @@ def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_
     writing nothing.
     """
     cli.run("add", "Notes", "-d", "x", "--note", "First")
-    before = cli.run("show", "1").stdout
-    cli.run("edit", "1", "--set-notes", "Replacement", "--note", "Append", exit_code=1)
-    assert cli.run("show", "1").stdout == before
-    cli.run("edit", "1", "-s", "review")
-    before = cli.run("show", "1").stdout
-    cli.run("edit", "1", "--set-notes", "Replacement", exit_code=1)
-    assert cli.run("show", "1").stdout == before
+    before = cli.run("show", "2").stdout
+    cli.run("edit", "2", "--set-notes", "Replacement", "--note", "Append", exit_code=1)
+    assert cli.run("show", "2").stdout == before
+    cli.run("edit", "2", "-s", "review")
+    before = cli.run("show", "2").stdout
+    cli.run("edit", "2", "--set-notes", "Replacement", exit_code=1)
+    assert cli.run("show", "2").stdout == before
 
 
 def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Path):
