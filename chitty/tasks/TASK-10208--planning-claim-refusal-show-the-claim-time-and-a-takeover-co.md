@@ -1,6 +1,6 @@
 ---
 title: "Planning claim refusal: show the claim time and a takeover command"
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -26,7 +26,26 @@ Regression tests: `tests/test_check_edit.py::test_planning_claim`, `tests/test_c
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property `tests/test_check_edit.py::test_planning_claim_names_time_and_takeover` passes and fails without the change. It varies the History of a ticket whose status is `planning` (one or more moves into `planning`, with other moves before or between them; chosen actors; whole-second UTC times in any order) and the editing actor, and calls `claim_refusal` with `TASK-1` and `releasing=False`. Property: when the last timed `planning` move in file order was made by another actor and the editing actor is not `human`, it returns exactly the message in the description, with that move's actor and time; otherwise it returns `None`.
+- [x] New Hypothesis property `tests/test_check_edit.py::test_planning_claim_names_time_and_takeover` passes and fails without the change. It varies the History of a ticket whose status is `planning` (one or more moves into `planning`, with other moves before or between them; chosen actors; whole-second UTC times in any order) and the editing actor, and calls `claim_refusal` with `TASK-1` and `releasing=False`. Property: when the last timed `planning` move in file order was made by another actor and the editing actor is not `human`, it returns exactly the message in the description, with that move's actor and time; otherwise it returns `None`.
+
+## Plan
+
+Add a property exercising file-ordered timed planning claims and verify it fails against the existing message; update the refusal to include the claim time and takeover command, then run regression tests and checks.
+
+## Notes
+
+### 2026-12-04T19:58:13Z zesty-hazel-badger
+
+The new property failed against the unfixed implementation: the refusal omitted the timestamp and takeover command.
+
+### 2026-12-04T20:05:53Z friendly-yellow-raven
+
+Reviewed: Planning claim refusals show the claim time and takeover command.
+1: pass - The new property and both named regression tests pass (3 passed); applying the test to the merge-base and running `PYTHONPATH="$tmp/src" "$venv/bin/python" -m pytest -q tests/test_check_edit.py::test_planning_claim_names_time_and_takeover` fails with the old refusal missing the time and takeover command.
+
+## Summary
+
+Planning claim refusals now show the last timed claim and the complete takeover command. The new property failed before the fix and passes alongside the existing regressions, make check and make test.
 
 ## History
 
@@ -47,3 +66,10 @@ Regression tests: `tests/test_check_edit.py::test_planning_claim`, `tests/test_c
 - 2026-12-03T19:54:15Z plan-loop planning → to-approve
 - 2026-12-04T19:54:41Z human: changed owner
 - 2026-12-04T19:54:41Z human to-approve → todo
+- 2026-12-04T19:55:42Z zesty-hazel-badger todo → doing
+- 2026-12-04T19:57:43Z zesty-hazel-badger: wrote the plan
+- 2026-12-04T19:58:13Z zesty-hazel-badger: changed notes
+- 2026-12-04T20:00:23Z zesty-hazel-badger: changed summary
+- 2026-12-04T20:02:08Z zesty-hazel-badger doing → review
+- 2026-12-04T20:05:53Z friendly-yellow-raven: changed notes; ticked acceptance criteria
+- 2026-12-04T20:05:53Z friendly-yellow-raven review → done
