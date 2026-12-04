@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 TOP_FAILING_TICKETS = 5
 
-TICKET_GLOB = "chitty/**/[A-Z]*-[0-9]*--*.md"
+TICKET_GLOB = "chitty/**/[A-Z]*-[A-Z0-9]*--*.md"
 TRANSITION = re.compile(r"^- (\d{4}-\d\d-\d\d)\S* \S+ (\S+) → (\S+)$", re.MULTILINE)
 VERDICT = re.compile(r"^(?:Reviewed:|Review failed \(([a-z]+)[^)]*\))", re.MULTILINE)
 COLD_READ_NOTE = re.compile(r"^cold read", re.IGNORECASE | re.MULTILINE)
