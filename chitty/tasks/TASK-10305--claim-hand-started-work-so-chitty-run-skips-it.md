@@ -1,8 +1,9 @@
 ---
 title: Claim hand-started work so `chitty run` skips it
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-HRT4V8
 ---
@@ -19,3 +20,5 @@ To settle: whether `chitty worktree task` claims a `todo` ticket and sets an own
 
 - 2026-12-03T20:26:17Z plan-loop → to-plan
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-HRT4V8
+- 2026-12-04T09:16:23Z plan-loop: changed owner
+- 2026-12-04T09:16:23Z plan-loop to-plan → planning
