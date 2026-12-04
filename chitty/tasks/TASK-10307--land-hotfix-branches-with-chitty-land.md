@@ -1,8 +1,9 @@
 ---
 title: Land `hotfix/` branches with `chitty land`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-R3RR4J
 ---
@@ -19,3 +20,5 @@ Land a `hotfix/` branch through the runner's steps in `_land_locked` (`src/chitt
 
 - 2026-12-03T20:26:13Z plan-loop → to-plan
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-R3RR4J
+- 2026-12-04T09:26:10Z plan-loop: changed owner
+- 2026-12-04T09:26:10Z plan-loop to-plan → planning
