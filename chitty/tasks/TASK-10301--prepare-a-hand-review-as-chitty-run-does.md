@@ -1,9 +1,8 @@
 ---
 title: Prepare a hand review as `chitty run` does
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-A2QE7V
 ---
@@ -46,3 +45,5 @@ Out of scope: running the check (the ticket that depends on this one), the revie
 - 2026-12-03T23:37:36Z plan-loop: changed acceptance criteria
 - 2026-12-03T23:37:36Z plan-loop cold-read → planning
 - 2026-12-03T23:39:01Z plan-loop planning → to-approve
+- 2026-12-04T09:09:24Z human: changed owner
+- 2026-12-04T09:09:24Z human to-approve → todo
