@@ -43,6 +43,7 @@ file holds the decisions behind them.
   must be clean, are rebased onto the configured main branch, and are checked
   for forbidden config, managed guide and protected-path changes. Refusals
   leave the ticket and worktree for the reviewer; conflicts abort the rebase.
+  After setup, review worktrees also run the configured check and must be clean.
 - `worktree plan NAME` and `worktree hotfix NAME` create a new branch from the
   configured main branch and run the same setup. Existing branches are refused;
   worktree directories are `.worktrees/plan-NAME` and `.worktrees/hotfix-NAME`.

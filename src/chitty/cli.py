@@ -834,7 +834,8 @@ def worktree(kind: Literal["task", "plan", "hotfix"], name: str) -> None:
     """Create a worktree and run setup; reuse ticket worktrees.
 
     Review tickets are checked for uncommitted files, rebased onto main and
-    checked for forbidden changes before setup. Refusals leave the worktree.
+    checked for forbidden changes before setup, then run the configured check.
+    Refusals leave the worktree.
     """
     try:
         path = create_worktree(_repo(warn_setup_version=False), kind, name)

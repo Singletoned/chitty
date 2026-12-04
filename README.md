@@ -253,7 +253,8 @@ each ticket worktree before the agent starts; it is parsed without a shell.
 For manual work, `chitty worktree task 12` creates or reuses the ticket worktree
 and runs the same setup, printing its absolute path for `cd` or scripts. For
 review tickets it first refuses uncommitted files, rebases onto the configured
-main branch and refuses forbidden changes; failures leave the worktree intact.
+main branch and refuses forbidden changes, then runs the configured check after
+setup. Failures or uncommitted files after the check leave the worktree intact.
 `chitty worktree plan NAME` and `chitty worktree hotfix NAME` create new
 `plan/NAME` or `hotfix/NAME` branches from the configured main branch and run
 setup; existing branches are refused. Names must start with an ASCII letter or
