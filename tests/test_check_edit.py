@@ -179,6 +179,42 @@ def test_planning_claim(claimant, other, status, releasing):
             assert result is None
 
 
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(("planner-a", "planner-b", "human")),
+            st.sampled_from(("planning", "todo", "to-plan")),
+            st.datetimes(
+                min_value=datetime(2000, 1, 1),
+                max_value=datetime(2100, 12, 31, 23, 59, 59),
+                timezones=st.just(UTC),
+            ).map(lambda value: value.replace(microsecond=0)),
+        ),
+        max_size=8,
+    ),
+    st.sampled_from(("planner-a", "planner-b", "human", "other")),
+)
+def test_planning_claim_names_time_and_takeover(history, actor):
+    from chitty.model import claim_refusal
+
+    task = make_task("planning", [], None, [])
+    # Guarantee a claim while allowing later entries to supersede it in file order.
+    history = [("planner-a", "planning", datetime(2026, 1, 1, tzinfo=UTC)), *history]
+    for planner, destination, when in history:
+        task = task.with_history(when, planner, "to-plan", destination)
+    claimant, _, when = next(entry for entry in reversed(history) if entry[1] == "planning")
+    if actor == claimant or actor == "human":
+        expected = None
+    else:
+        timestamp = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+        expected = (
+            f"TASK-1 is being planned by {claimant}, who claimed it at {timestamp}; "
+            "leave it alone, or take it over with `chitty edit TASK-1 -s to-plan "
+            "--note <reason> && chitty edit TASK-1 -s planning`"
+        )
+    assert claim_refusal("TASK-1", task, actor, releasing=False) == expected
+
+
 @given(tasks(statuses=st.just("todo")))
 def test_claim_edit_is_accepted_for_every_todo_task(task):
     """The runner's claim edit passes validation for any `todo` ticket, so `chitty run` can always
