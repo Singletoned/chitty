@@ -39,7 +39,7 @@ thorough: own-venv node_modules/.bin/prettier ## run every test, drawing new ran
 	uv run coverage html -q -d tmp/coverage
 
 mutate: own-venv ## mutation-test main in a temporary worktree; write a report to tmp/mutate/
-	uv run python scripts/mutate.py
+	uv run python -m chitty_dev.mutate
 
 format: own-venv ## format and auto-fix Python code
 	uv run ruff check --exit-zero .

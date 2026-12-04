@@ -59,7 +59,7 @@ dev = [
 [tool.mutmut]
 source_paths = ["src/chitty/"]
 pytest_add_cli_args_test_selection = ["tests/"]
-also_copy = ["README.md", "scripts/", "node_modules/"]
+also_copy = ["README.md", "scripts/", "node_modules/", "src/chitty_dev/"]
 
 [tool.coverage.run]
 branch = true
