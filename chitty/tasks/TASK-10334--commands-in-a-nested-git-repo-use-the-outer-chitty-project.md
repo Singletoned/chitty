@@ -1,6 +1,6 @@
 ---
 title: Commands in a nested Git repo use the outer Chitty project
-status: backlog
+status: planning
 created: 2026-12-04
 ---
 
@@ -25,3 +25,4 @@ Suggestion origin: chitty
 
 - 2026-12-04T20:05:29Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:13Z sunny-fawn-kestrel backlog → planning
