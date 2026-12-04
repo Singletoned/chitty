@@ -1,6 +1,6 @@
 ---
 title: "Check agent command: in `chitty run --check-setup`"
-status: todo
+status: dropped
 labels:
   - epic:TASK-10260
 depends_on:
@@ -26,6 +26,10 @@ Out of scope: checking later words or models; starting the agent.
 - [ ] New test `tests/test_check_setup.py::test_check_setup_validates_agent_command`, with cases for the default command: missing executable, first word a relative path containing `/`, no placeholders, and an unclosed quote; and, with `--agent`, an unknown name and a named command with a missing executable. Each exits non-zero, names the setting or agent name, runs neither `setup` nor `check`, and leaves `git worktree list` unchanged. A valid default and a valid named command each exit 0 and print the resolved executable.
 - [ ] Regression tests: `.venv/bin/pytest tests/test_next.py` passes with its agent-command error tests unchanged.
 
+## Summary
+
+The person decided (2026-12-04) to remove `chitty run --check-setup` (TASK-10324), so this follow-on is not needed.
+
 ## History
 
 - 2026-12-03T20:10:55Z plan-loop → planning
@@ -41,3 +45,5 @@ Out of scope: checking later words or models; starting the agent.
 - 2026-12-03T20:14:51Z plan-loop: renumbered from TASK-CFCD6J
 - 2026-12-04T09:07:41Z human: changed owner
 - 2026-12-04T09:07:41Z human to-approve → todo
+- 2026-12-04T11:29:38Z plan-loop: changed summary
+- 2026-12-04T11:29:38Z plan-loop todo → dropped
