@@ -1,6 +1,6 @@
 ---
 title: Check timeout on untouched `todo` ticket stops the run
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -39,6 +39,27 @@ No property test for the routing: it needs real processes and Git.
 - [ ] `tests/test_run_log.py::test_tail_and_paths` passes a generated `reason` string to `main_check_failure_message` and finds it in the first paragraph, instead of a generated exit status. It fails without the change.
 - [ ] Regression tests: `tests/test_command_timeout.py::test_todo_setup_timeout`, `tests/test_command_timeout.py::test_doing_check_timeout_continues`, `tests/test_next.py::test_run_check_failure_on_todo_ticket_stops_run`, `tests/test_next.py::test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run`, `tests/test_next.py::test_run_check_command_not_found_on_doing_ticket_errors_without_agent`.
 
+## Plan
+
+Add failing timeout routing and message tests, then share the fresh-ticket main-check failure path for nonzero exits and timeouts; update runner documentation and run checks and regressions.
+
+## Notes
+
+### 2026-12-04T09:14:27Z honest-pearl-falcon
+
+Before the fix, the new timeout test failed because the run returned 0 and moved the ticket to error; the reason-message property test failed because the old function prepended the exit-status wording.
+
+### 2026-12-04T09:21:15Z tidy-russet-crane
+
+Reviewed: Timeout routing and shared failure message meet the requirements; documentation updated.
+1: pass - `pytest -q tests/test_command_timeout.py::test_todo_check_timeout_stops_run` passes; with branch tests applied to the merge base and `PYTHONPATH` pointing to its `src`, it fails because the run exits 0 and sets error.
+2: pass - `pytest -q tests/test_run_log.py::test_tail_and_paths` passes; on the merge base with branch tests it fails because the old message prepends `check exited with status`.
+3: pass - All five named regression tests passed in the seven-test pytest run.
+
+## Summary
+
+Fresh todo check timeouts now stop the run, restore todo and save the check log, using the same path as nonzero exits. Updated runner documentation and verified timeout, message and routing regressions.
+
 ## History
 
 - 2026-12-02T15:48:17Z kind-ebony-gannet → backlog
@@ -56,3 +77,10 @@ No property test for the routing: it needs real processes and Git.
 - 2026-12-03T20:01:59Z plan-loop planning → to-approve
 - 2026-12-04T09:00:02Z human: changed owner
 - 2026-12-04T09:00:02Z human to-approve → todo
+- 2026-12-04T09:11:54Z honest-pearl-falcon todo → doing
+- 2026-12-04T09:13:41Z honest-pearl-falcon: wrote the plan
+- 2026-12-04T09:14:27Z honest-pearl-falcon: changed notes
+- 2026-12-04T09:15:52Z honest-pearl-falcon: changed summary
+- 2026-12-04T09:17:24Z honest-pearl-falcon doing → review
+- 2026-12-04T09:21:15Z tidy-russet-crane: changed notes
+- 2026-12-04T09:21:15Z tidy-russet-crane review → done
