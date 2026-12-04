@@ -1,7 +1,6 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-02
 ---
 
@@ -54,3 +53,5 @@ Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty
 - 2026-12-04T12:18:07Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T12:18:07Z plan-loop cold-read → planning
 - 2026-12-04T12:18:13Z plan-loop planning → to-approve
+- 2026-12-04T16:49:44Z human: changed owner
+- 2026-12-04T16:49:44Z human to-approve → todo
