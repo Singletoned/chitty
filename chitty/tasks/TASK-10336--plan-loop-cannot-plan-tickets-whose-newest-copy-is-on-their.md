@@ -1,6 +1,6 @@
 ---
 title: Plan loop cannot plan tickets whose newest copy is on their own branch
-status: backlog
+status: planning
 created: 2026-12-04
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: chitty
 
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:20Z sunny-fawn-kestrel backlog → planning
