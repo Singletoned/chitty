@@ -39,7 +39,10 @@ file holds the decisions behind them.
   from any checkout, runs the main checkout's configured setup under the ticket
   run lock, and prints only the absolute worktree path. Setup failures retain
   the worktree and report its path on stderr. Finished or archived tickets and
-  review tickets without a branch are refused.
+  review tickets without a branch are refused. Before setup, review worktrees
+  must be clean, are rebased onto the configured main branch, and are checked
+  for forbidden config, managed guide and protected-path changes. Refusals
+  leave the ticket and worktree for the reviewer; conflicts abort the rebase.
 - `worktree plan NAME` and `worktree hotfix NAME` create a new branch from the
   configured main branch and run the same setup. Existing branches are refused;
   worktree directories are `.worktrees/plan-NAME` and `.worktrees/hotfix-NAME`.

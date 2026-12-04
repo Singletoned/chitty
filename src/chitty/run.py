@@ -1429,28 +1429,23 @@ def _prepare_review(
                 "Review failed (integration): rebasing onto `main` conflicts in "
                 f"{listed}; the rebase session failed: {failure}",
             )
+    if refusal := review_refusal(worktree, main_branch, work_repo.config.protected_paths):
+        return _fail_review(work_repo, action, f"Review failed (work): {refusal}")
+    return None
+
+
+def review_refusal(worktree: Path, main_branch: str, protected_paths: Sequence[str]) -> str | None:
+    """Describe a forbidden branch change, if any."""
     if changed := _changed_config(worktree, main_branch):
-        return _fail_review(
-            work_repo,
-            action,
-            "Review failed (work): the branch changes "
-            f"`{changed}`; only `chitty init` on the main checkout may change it.",
-        )
+        return (f"the branch changes `{changed}`; only `chitty init` on the main checkout may change it.")
     if _changed_agents_block(worktree, main_branch):
-        return _fail_review(
-            work_repo,
-            action,
-            "Review failed (work): the branch changes Chitty's managed block in AGENTS.md; "
-            "only chitty init on the main checkout may change it. Restore that block from main.",
+        return (
+            "the branch changes Chitty's managed block in AGENTS.md; "
+            "only chitty init on the main checkout may change it. Restore that block from main."
         )
-    if changed := git.changed_files(worktree, main_branch, work_repo.config.protected_paths):
+    if changed := git.changed_files(worktree, main_branch, protected_paths):
         listed = ", ".join(f"`{path}`" for path in changed)
-        return _fail_review(
-            work_repo,
-            action,
-            "Review failed (work): the branch changes protected files: "
-            f"{listed}. Restore them from `{main_branch}`.",
-        )
+        return f"the branch changes protected files: {listed}. Restore them from `{main_branch}`."
     return None
 
 
@@ -1592,7 +1587,28 @@ def create_worktree(repo: Repo, kind: Literal["task", "plan", "hotfix"], name: s
     action = NextAction("review" if status == "review" else "work", task_id)
     with locks.run_lock(main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode):
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
+        if action.mode == "review":
+            _prepare_manual_review(main_repo, worktree, str(task_id))
         return _prepare_worktree(main_repo, worktree)
+
+
+def _prepare_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
+    def refuse(message: str) -> None:
+        raise ChittyError(f"cannot prepare {task_id} for review: {message}; worktree: {worktree}")
+
+    if uncommitted := git.uncommitted_paths(worktree):
+        refuse("uncommitted files: " + ", ".join(f"`{path}`" for path in uncommitted))
+    try:
+        conflicts = git.rebase_onto(worktree, repo.config.main_branch)
+    except KeyboardInterrupt:
+        if git.rebase_in_progress(worktree):
+            git.abort_rebase(worktree)
+        raise RunInterrupted("rebase") from None
+    if conflicts:
+        git.abort_rebase(worktree)
+        refuse("rebase conflicts in " + ", ".join(f"`{path}`" for path in conflicts))
+    if refusal := review_refusal(worktree, repo.config.main_branch, repo.config.protected_paths):
+        refuse(refusal)
 
 
 def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
