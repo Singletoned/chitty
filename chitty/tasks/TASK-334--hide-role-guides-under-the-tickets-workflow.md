@@ -57,6 +57,7 @@ Runner error (agent): agent timed out after 7200 seconds:
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-334`
 
 Error output:
+
 ```text
 (no output)
 ```

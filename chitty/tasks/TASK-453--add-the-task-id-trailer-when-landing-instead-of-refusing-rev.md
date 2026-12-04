@@ -1,5 +1,5 @@
 ---
-title: "Add the `Task: <ID>` trailer when landing, instead of refusing review without it"
+title: 'Add the `Task: <ID>` trailer when landing, instead of refusing review without it'
 status: done
 priority: high
 created: 2026-11-19
@@ -36,11 +36,12 @@ Extend the property alphabet to include embedded tabs, rerun the property and bo
 
 Suggestion origin: chitty
 
-Blocking requirement conflict found while running the new property test. Criterion 1 requires with_task_trailer("", TASK-1) to return exactly "Task: TASK-1\n" and also requires commits_missing_trailer(result, TASK-1) to be empty. Existing commits_missing_trailer deliberately treats every one-paragraph message as missing because a trailer requires a blank-line-separated final paragraph; the requested one-line output therefore fails that assertion. The description also explicitly says a one-paragraph message has no trailer block. The planner must decide whether the empty-message example changes, or whether commits_missing_trailer semantics should accept a one-line Task trailer (which changes existing policy). I stopped before choosing or weakening the test. Focused run also found a separate test setup issue: the direct merge test tried switching to main from its linked worktree while main is checked out in the main checkout; fix that after requirements are resolved.
+Blocking requirement conflict found while running the new property test. Criterion 1 requires with_task_trailer("", TASK-1) to return exactly "Task: TASK-1\\n" and also requires commits_missing_trailer(result, TASK-1) to be empty. Existing commits_missing_trailer deliberately treats every one-paragraph message as missing because a trailer requires a blank-line-separated final paragraph; the requested one-line output therefore fails that assertion. The description also explicitly says a one-paragraph message has no trailer block. The planner must decide whether the empty-message example changes, or whether commits_missing_trailer semantics should accept a one-line Task trailer (which changes existing policy). I stopped before choosing or weakening the test. Focused run also found a separate test setup issue: the direct merge test tried switching to main from its linked worktree while main is checked out in the main checkout; fix that after requirements are resolved.
 
 Planning 2026-11-20: empty messages now raise `ValueError`, and a one-paragraph message always gets a blank line before `Task:`. Resumed as `doing`, not `todo`, because the branch holds partial work and the pre-session check would send a `todo` ticket with failing work to `error` (fixed by `TASK-481`). Branch rebased onto `main`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -217,6 +218,7 @@ Returning to planning: criterion 1 conflicts with the required `message.rstrip()
 Planning 2026-11-20: criterion 1 now counts `Task: TASK-1` lines after `rstrip()` on both sides, which resolves the `Task: TASK-1 ` case. The other failures in the last check note (the outdated empty-message test, the merge fixture, the retry `HEAD` expectation, and the removed review cleanliness gate, which must stay) are implementation work against clear criteria. Resumed as `doing`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

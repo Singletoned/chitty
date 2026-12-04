@@ -22,7 +22,7 @@ Out of scope: stopping a worker starting a nested `chitty run` at all, and runni
 
 ## Plan
 
-Add a linked-worktree guard in run.py immediately after opening the main repository, comparing setup versions with _version_key and rejecting only missing/older main setup before preflight. Add focused integration coverage for the older-version refusal and verify no agent start or main checkout changes. Update the README and PLAN setup descriptions, then run the targeted tests and full make check.
+Add a linked-worktree guard in run.py immediately after opening the main repository, comparing setup versions with \_version_key and rejecting only missing/older main setup before preflight. Add focused integration coverage for the older-version refusal and verify no agent start or main checkout changes. Update the README and PLAN setup descriptions, then run the targeted tests and full make check.
 
 ## Notes
 

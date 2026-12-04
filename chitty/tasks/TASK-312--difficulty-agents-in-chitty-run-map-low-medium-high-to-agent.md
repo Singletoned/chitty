@@ -1,5 +1,5 @@
 ---
-title: "Difficulty agents in `chitty run`: map `low`/`medium`/`high` to `[agent_commands]`"
+title: 'Difficulty agents in `chitty run`: map `low`/`medium`/`high` to `[agent_commands]`'
 status: backlog
 labels:
   - epic:TASK-308

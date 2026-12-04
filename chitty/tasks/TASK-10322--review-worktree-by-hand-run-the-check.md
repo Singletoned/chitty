@@ -1,5 +1,5 @@
 ---
-title: "Review worktree by hand: run the check"
+title: 'Review worktree by hand: run the check'
 status: done
 labels:
   - epic:TASK-10260

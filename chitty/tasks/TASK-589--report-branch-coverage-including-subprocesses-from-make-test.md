@@ -25,9 +25,13 @@ Recipe, tried on the full suite while planning (2026-11-22, a worktree at `main`
   ```
 
   The data file must be absolute: tests run subprocesses in temporary directories, and a relative data file there loses their data. Coverage expands `${COVERAGE_ROOT-.}` from the environment, defaulting to the current directory for a run outside `make`.
+
 - `Makefile` `test` target only (leave `check` alone): set `COVERAGE_ROOT=$(CURDIR)` and add `--coverage --coverage-html tmp/coverage` on its `unittest-parallel` line. Read the rest of that line from the `Makefile` when you start (`TASK-587` changes it first) and keep it.
+
 - `tests/test_run_error_reporter.py`, `test_interrupted_agent_calls_reporter`: its fake agent kills itself with `SIGINT` and the test asserts exit 130. With coverage loaded in the agent, Python turns the signal into `KeyboardInterrupt` and exits 1, so the test fails under `make test`. In that test only (around line 138; other tests in the file use the same shebang and stay as they are), change the agent text `"#!" + sys.executable + "\nimport os, signal\nos.kill(os.getpid(), signal.SIGINT)\n"` to start `"#!" + sys.executable + " -S\n"`: `-S` skips the `site` module and so the `.pth` file that starts coverage, and the agent needs neither. Keep the exit-130 assertion. Tried while planning: passes with and without coverage. (A `signal.SIG_DFL` reset was also tried; it was not settled, so do not use it.)
+
 - `.gitignore`: add `.coverage` and `.coverage.*`. `tmp/` is already ignored (`/tmp/`).
+
 - `AGENTS.md`: add to the bullet `TASK-587` writes about `make check` and `make test` that it reports coverage, with the HTML at `tmp/coverage/index.html`.
 
 Known noise, out of scope: the planning run printed three `coverage` warnings or `DataError` tracebacks (`Exception ignored in atexit callback`) from child processes that exit after `unittest-parallel` has removed its temporary data directory. They do not change the exit status or the result.

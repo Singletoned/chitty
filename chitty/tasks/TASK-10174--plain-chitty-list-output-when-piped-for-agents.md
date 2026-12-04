@@ -18,16 +18,18 @@ When stdout is not a terminal, print a plain format written for an LLM reader. K
 
 Plain format:
 
-    ## todo (2)
-    TASK-359 Resolve ticket-file conflicts mechanically | priority: high | labels: bug
-    TASK-603 Show other branches' changes to a ticket | waits on TASK-3 | labels: epic:TASK-376
-    ## review (1)
-    TASK-12 Add the thing
+```
+## todo (2)
+TASK-359 Resolve ticket-file conflicts mechanically | priority: high | labels: bug
+TASK-603 Show other branches' changes to a ticket | waits on TASK-3 | labels: epic:TASK-376
+## review (1)
+TASK-12 Add the thing
+```
 
 - One `## <status> (<count>)` heading per status that has tickets, in the existing order; full status names (`to-plan`, not `plan`).
-- One line per ticket: ID, a space, the full title (never cut), then only the fields that are set, each after ` | `: `priority: <name>`, the marker in words, `labels: <a>, <b>` (sorted).
+- One line per ticket: ID, a space, the full title (never cut), then only the fields that are set, each after `|`: `priority: <name>`, the marker in words, `labels: <a>, <b>` (sorted).
 - Every marker is the text `list_marker` in `src/chitty/store.py` returns after its glyph (for example `waits on TASK-3`, `running`, `human`), or `blocking` for the bare blocker glyph.
-- Fields are not escaped: a title containing ` | ` is printed as it is. The reader is an LLM, and `--json` is the format for parsing.
+- Fields are not escaped: a title containing `|` is printed as it is. The reader is an LLM, and `--json` is the format for parsing.
 - No emoji and no padding. Ticket order, filters and the stderr lines (`no tasks:`, `suggestions waiting:`, `warning:`) stay as they are.
 
 Put the formatting in a pure function in `src/chitty/cli.py`, for example `plain_list(tickets, markers)` returning the text.
@@ -40,7 +42,7 @@ Out of scope: `chitty show` (TASK-10176) and `chitty inbox`.
 
 ## Acceptance Criteria
 
-- [x] Property test `tests/test_list_plain.py::TestPlainList::test_plain_list_keeps_every_ticket_and_field` (Hypothesis): for generated tickets (statuses, priorities set or unset, labels, titles of any length including non-ASCII and ` | `), piped `chitty list --all` lists every ID once, in the same order as `chitty list --all --json`, under its status heading, on a line starting `<ID> <full title>`; the rest of each line holds its priority and every label, and the headings and the rest of each line contain no glyph from `STATUS_GLYPHS`, `RepoConfig.priority_glyphs` or `src/chitty/selection.py`.
+- [x] Property test `tests/test_list_plain.py::TestPlainList::test_plain_list_keeps_every_ticket_and_field` (Hypothesis): for generated tickets (statuses, priorities set or unset, labels, titles of any length including non-ASCII and `|`), piped `chitty list --all` lists every ID once, in the same order as `chitty list --all --json`, under its status heading, on a line starting `<ID> <full title>`; the rest of each line holds its priority and every label, and the headings and the rest of each line contain no glyph from `STATUS_GLYPHS`, `RepoConfig.priority_glyphs` or `src/chitty/selection.py`.
 - [x] `tests/test_list_plain.py::TestPlainList::test_plain_list_shows_markers_as_words`: piped `chitty list` prints `waits on TASK-1` on a ticket that depends on unfinished, unowned TASK-1, and `blocking` on TASK-1.
 - [x] Regression tests: the decorated-table tests in `tests/test_cli.py`, `tests/test_list_blockers.py` and `tests/test_statuses_planning.py` pass, with their expected output unchanged, when `chitty.cli._terminal_columns` is patched to report a terminal.
 

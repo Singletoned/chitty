@@ -1,5 +1,5 @@
 ---
-title: "Baseline: classify every past review failure by cause"
+title: 'Baseline: classify every past review failure by cause'
 status: done
 labels:
   - epic:TASK-106
@@ -45,43 +45,43 @@ Method: S means a plain reading of the ticket's words already makes the behaviou
 
 Every failure. Cited: S stated, L left out. Kind: defect means behaviour was wrong; deliverable means a stated test, doc or version bump was missing or weak while behaviour was right; stricter means behaviour was right and the reviewer read the criterion more tightly; process means branch, merge or a self-return. Reviewer is the Pi session that failed it: other, same as the worker's, or none found.
 
-| Failure | Cause | Cited | Kind | Reviewer | Finding |
-| --- | --- | --- | --- | --- | --- |
-| `TASK-31` #1 | work | S | defect | same | upgrade skips `review` on a substring match (crit 2) |
-| `TASK-31` #2 | work | S | defect | same | `add` accepts an initial `done` under enforcement (crit 3) |
-| `TASK-31` #3 | work | S | defect | same | `pyproject` upgrade mistakes another table's `review` key (crit 2) |
-| `TASK-34` #1 | work | S | defect | same | partial deletion loses a claimed suggestion (crit 1) |
-| `TASK-34` #2 | work | S | defect | same | `KeyboardInterrupt` bypasses claim recovery (crit 1, description) |
-| `TASK-35` #1 | work | S+L | defect | same | `AGENTS.md` bypasses autocommit (crit 3); partial imports and archive history not stated |
-| `TASK-35` #2 | design | L | defect | same | writes before the `try` are not rolled back; the ticket never asks for rollback |
-| `TASK-43` #1 | design | L | defect | other | only `init` renders the prefix; the ticket named only the managed block; human redesigned |
-| `TASK-46` #1 | tests | S | deliverable | other | regression test passes without the fix (crit 4); fix itself correct |
-| `TASK-46` #2 | tests | S | deliverable | none | same test still passes without the fix (crit 4) |
-| `TASK-46` #3 | tests | S | deliverable | none | same finding again; worker re-verified without changing it |
-| `TASK-49` #1 | design | S+L | defect | none | description and crit 4 conflict on `snake_case`, 96 false warnings; MCP drops `severity`, exact pin not stated |
-| `TASK-51` #1 | design | L | defect | none | no `project` name gives a bare `AssertionError`; not in the ticket |
-| `TASK-77` #1 | work | S | defect | same | failed commit leaves files (description); commented `autocommit = false` not enabled (crit 1) |
-| `TASK-79` #1 | work | L | defect | other | string sort scrambles ties; a regression, so `work` though unstated. History shows `done → doing` |
-| `TASK-82` #1 | work | S | defect | other | `fix` still writes in a stale repository (crit 3) |
-| `TASK-87` #1 | design | L | defect | other | `PI_CODING_AGENT_DIR` ignored; never mentioned in the ticket |
-| `TASK-93` #1 | work | L | process | same | worker returned its own ticket 23 seconds later for a missing bump; repository rule, not the ticket. No reviewer |
-| `TASK-93` #2 | tests | S | deliverable | other | tests omit `error` and `aborted` turns (crit 1) |
-| `TASK-98` #1 | integration | S | process | none | implementation from `67eb452` missing from the tree |
-| `TASK-99` #1 | tests | S | deliverable | other | no History assertions for the three paths (crit 2) |
-| `TASK-99` #2 | work | S | deliverable | other | `PLAN.md` not updated (crit 3) |
-| `TASK-99` #3 | work | S | stricter | other | deleted file's History append, invisible once removed (crit 2) |
-| `TASK-104` #1 | integration | L | process | other | conflicts with `TASK-102` after it merged; no criterion involved |
-| `TASK-104` #2 | integration | S | deliverable | none | bump dropped by a rebase (crit 4); note says `work`, but the rebase is the earliest stage |
-| `TASK-118` #1 | design | S | deliverable | other | criteria describe the local machine, so a branch cannot show them; human forced the pass |
-| `TASK-123` #1 | work | S | defect | other | unknown ID starts a turn; in Decisions, no criterion. The author's retro says `design` |
-| `TASK-123` #2 | design | L | defect | other | ticket already out of stage still starts a turn; never mentioned |
-| `TASK-124` #1 | work | S | defect | other | archived dependency unmet; two tests weaker than their criteria |
-| `TASK-126` #1 | tests | S | deliverable | other | tests missing (crit 1, 8), hand run unrecorded (crit 11), `README.md` (crit 13) |
-| `TASK-126` #2 | work | S | defect | other | `npm test` fails (crit 5); worktree check wrong in a subdirectory (crit 15) |
-| `TASK-126` #3 | design | S | defect | other | actors collide 1 in 289: literal criterion, older fault; human narrowed the criterion |
-| `TASK-126` #4 | tests | S | stricter | other | tests exist; reviewer wants claim-branch and ordering assertions (crit 1, 7) |
-| `TASK-126` #5 | work | S | deliverable | other | `__version__` not bumped though the unblock note said to (crit 5) |
-| `TASK-126` #6 | design | L | defect | other | relative `PATH` entry; human closed it as narrow and moved it to `TASK-136` |
+| Failure       | Cause       | Cited | Kind        | Reviewer | Finding                                                                                                          |
+| ------------- | ----------- | ----- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `TASK-31` #1  | work        | S     | defect      | same     | upgrade skips `review` on a substring match (crit 2)                                                             |
+| `TASK-31` #2  | work        | S     | defect      | same     | `add` accepts an initial `done` under enforcement (crit 3)                                                       |
+| `TASK-31` #3  | work        | S     | defect      | same     | `pyproject` upgrade mistakes another table's `review` key (crit 2)                                               |
+| `TASK-34` #1  | work        | S     | defect      | same     | partial deletion loses a claimed suggestion (crit 1)                                                             |
+| `TASK-34` #2  | work        | S     | defect      | same     | `KeyboardInterrupt` bypasses claim recovery (crit 1, description)                                                |
+| `TASK-35` #1  | work        | S+L   | defect      | same     | `AGENTS.md` bypasses autocommit (crit 3); partial imports and archive history not stated                         |
+| `TASK-35` #2  | design      | L     | defect      | same     | writes before the `try` are not rolled back; the ticket never asks for rollback                                  |
+| `TASK-43` #1  | design      | L     | defect      | other    | only `init` renders the prefix; the ticket named only the managed block; human redesigned                        |
+| `TASK-46` #1  | tests       | S     | deliverable | other    | regression test passes without the fix (crit 4); fix itself correct                                              |
+| `TASK-46` #2  | tests       | S     | deliverable | none     | same test still passes without the fix (crit 4)                                                                  |
+| `TASK-46` #3  | tests       | S     | deliverable | none     | same finding again; worker re-verified without changing it                                                       |
+| `TASK-49` #1  | design      | S+L   | defect      | none     | description and crit 4 conflict on `snake_case`, 96 false warnings; MCP drops `severity`, exact pin not stated   |
+| `TASK-51` #1  | design      | L     | defect      | none     | no `project` name gives a bare `AssertionError`; not in the ticket                                               |
+| `TASK-77` #1  | work        | S     | defect      | same     | failed commit leaves files (description); commented `autocommit = false` not enabled (crit 1)                    |
+| `TASK-79` #1  | work        | L     | defect      | other    | string sort scrambles ties; a regression, so `work` though unstated. History shows `done → doing`                |
+| `TASK-82` #1  | work        | S     | defect      | other    | `fix` still writes in a stale repository (crit 3)                                                                |
+| `TASK-87` #1  | design      | L     | defect      | other    | `PI_CODING_AGENT_DIR` ignored; never mentioned in the ticket                                                     |
+| `TASK-93` #1  | work        | L     | process     | same     | worker returned its own ticket 23 seconds later for a missing bump; repository rule, not the ticket. No reviewer |
+| `TASK-93` #2  | tests       | S     | deliverable | other    | tests omit `error` and `aborted` turns (crit 1)                                                                  |
+| `TASK-98` #1  | integration | S     | process     | none     | implementation from `67eb452` missing from the tree                                                              |
+| `TASK-99` #1  | tests       | S     | deliverable | other    | no History assertions for the three paths (crit 2)                                                               |
+| `TASK-99` #2  | work        | S     | deliverable | other    | `PLAN.md` not updated (crit 3)                                                                                   |
+| `TASK-99` #3  | work        | S     | stricter    | other    | deleted file's History append, invisible once removed (crit 2)                                                   |
+| `TASK-104` #1 | integration | L     | process     | other    | conflicts with `TASK-102` after it merged; no criterion involved                                                 |
+| `TASK-104` #2 | integration | S     | deliverable | none     | bump dropped by a rebase (crit 4); note says `work`, but the rebase is the earliest stage                        |
+| `TASK-118` #1 | design      | S     | deliverable | other    | criteria describe the local machine, so a branch cannot show them; human forced the pass                         |
+| `TASK-123` #1 | work        | S     | defect      | other    | unknown ID starts a turn; in Decisions, no criterion. The author's retro says `design`                           |
+| `TASK-123` #2 | design      | L     | defect      | other    | ticket already out of stage still starts a turn; never mentioned                                                 |
+| `TASK-124` #1 | work        | S     | defect      | other    | archived dependency unmet; two tests weaker than their criteria                                                  |
+| `TASK-126` #1 | tests       | S     | deliverable | other    | tests missing (crit 1, 8), hand run unrecorded (crit 11), `README.md` (crit 13)                                  |
+| `TASK-126` #2 | work        | S     | defect      | other    | `npm test` fails (crit 5); worktree check wrong in a subdirectory (crit 15)                                      |
+| `TASK-126` #3 | design      | S     | defect      | other    | actors collide 1 in 289: literal criterion, older fault; human narrowed the criterion                            |
+| `TASK-126` #4 | tests       | S     | stricter    | other    | tests exist; reviewer wants claim-branch and ordering assertions (crit 1, 7)                                     |
+| `TASK-126` #5 | work        | S     | deliverable | other    | `__version__` not bumped though the unblock note said to (crit 5)                                                |
+| `TASK-126` #6 | design      | L     | defect      | other    | relative `PATH` entry; human closed it as narrow and moved it to `TASK-136`                                      |
 
 Real defect or stricter reading? 20 of 35 found a real defect in behaviour: 11 on stated behaviour, 7 on cases the ticket left out, 2 on both. Another 10 found a stated deliverable missing or weak while the behaviour was right. Only 2 were a stricter reading in the narrow sense (`TASK-99` #3, `TASK-126` #4), and 3 were process. If the 9 defects touching left-out cases also count as wider than the ticket, the upper figure for "stricter" is 11. No failure was shown to be reviewer error, so `review` is 0, but the human overrode two outcomes: `TASK-118` was forced through and `TASK-126` #6 was closed as narrow. In 11 of the 16 later-round failures, by my reading, the finding already existed at the previous review, including all 6 since `TASK-104` told reviewers to report everything (`TASK-123` #2, `TASK-126` #2 to #6). So reviewers finding more on each pass drives repeat failures more than a stricter reading does.
 

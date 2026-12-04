@@ -1,5 +1,5 @@
 ---
-title: "Watch: cold reads need a base ref and pruning of stale reads"
+title: 'Watch: cold reads need a base ref and pruning of stale reads'
 status: dropped
 priority: low
 owner: human

@@ -1,5 +1,5 @@
 ---
-title: "Watch: `chitty edit` slow while cold-read agents run"
+title: 'Watch: `chitty edit` slow while cold-read agents run'
 status: dropped
 priority: low
 owner: human

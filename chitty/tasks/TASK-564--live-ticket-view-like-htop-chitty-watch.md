@@ -1,5 +1,5 @@
 ---
-title: "Live ticket view, like htop: `chitty watch`"
+title: 'Live ticket view, like htop: `chitty watch`'
 status: backlog
 labels:
   - epic:TASK-10153

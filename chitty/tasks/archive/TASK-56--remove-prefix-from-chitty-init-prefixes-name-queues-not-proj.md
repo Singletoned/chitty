@@ -11,7 +11,7 @@ chitty init --prefix lets a repo rename its default context's prefix to the proj
 ## Acceptance Criteria
 
 - [x] chitty init has no --prefix option; a new repo's default context uses TASK
-- [x] Existing chitty.toml files with a custom contexts.*.prefix still load and work unchanged, and init leaves them alone
+- [x] Existing chitty.toml files with a custom contexts.\*.prefix still load and work unchanged, and init leaves them alone
 - [x] Adding further contexts with their own prefix in config still works
 - [x] PLAN.md states the rule (prefixes name queues, not projects or types; type is a label) and the CLI section, README and tests drop --prefix
 

@@ -1,5 +1,5 @@
 ---
-title: "Work guide: line count is not a reason to bounce mechanical work"
+title: 'Work guide: line count is not a reason to bounce mechanical work'
 status: dropped
 created: 2026-12-04
 ---

@@ -15,7 +15,7 @@ created: 2026-11-19
 In `src/chitty/run.py`:
 
 - Add a required `log_path: Path` parameter (no default) to `_runner_error_note` and `_record_ticket_error`.
-- `_runner_error_note` puts a ``Log: `{log_path}` `` paragraph (separated by a blank line) directly after ``Worktree: `{worktree}` `` and before any `Error output:` block and `ERROR_RETRY`.
+- `_runner_error_note` puts a `` Log: `{log_path}`  `` paragraph (separated by a blank line) directly after `` Worktree: `{worktree}`  `` and before any `Error output:` block and `ERROR_RETRY`.
 - Pass `run_log_path` from every `_record_ticket_error` call in `_run_ticket_with_log` (rebase, work setup, review preparation, review setup, and the `except ChittyError` catch-all covering agent timeout, non-zero exit after committing, stalled/unchanged runs, and landing errors).
 - Add a required `run_log_path: Path` parameter to `_handle_check_failure` and pass `run_log_path` from its three call sites in `_run_check` through to `_record_ticket_error`.
 
@@ -33,8 +33,8 @@ Tests:
 
 ## Acceptance Criteria
 
-- [x] `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_extra_output_has_blank_line_before_fence` and `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_note` (using Hypothesis over generated phases, error text, and `log_path` `Path` values) verify that `_runner_error_note` includes ``\n\nLog: `{log_path}` `` immediately after ``Worktree: `{worktree}` `` and before any `Error output:` block and `ERROR_RETRY`.
-- [x] In `tests/test_run_log.py`, `tests.test_run_log.TestRunLog.test_timeout`, `tests.test_run_log.TestRunLog.test_setup_failure`, `tests.test_run_log.TestRunLog.test_nonzero_exit_after_commit_error_note_names_log`, and `tests.test_run_log.TestRunLog.test_stalled_agent_error_note_names_log` run real-Git `chitty run` sessions with fake agents and confirm each ticket moves to `error` with ``Log: `<absolute log path>` `` in its note matching the single log file announced on stderr (and containing the agent's marker for the three agent failures). Regression tests: `make check` passes.
+- [x] `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_extra_output_has_blank_line_before_fence` and `tests.test_property_runner_error_note.TestRunnerErrorNoteProperties.test_note` (using Hypothesis over generated phases, error text, and `log_path` `Path` values) verify that `_runner_error_note` includes `` \n\nLog: `{log_path}`  `` immediately after `` Worktree: `{worktree}`  `` and before any `Error output:` block and `ERROR_RETRY`.
+- [x] In `tests/test_run_log.py`, `tests.test_run_log.TestRunLog.test_timeout`, `tests.test_run_log.TestRunLog.test_setup_failure`, `tests.test_run_log.TestRunLog.test_nonzero_exit_after_commit_error_note_names_log`, and `tests.test_run_log.TestRunLog.test_stalled_agent_error_note_names_log` run real-Git `chitty run` sessions with fake agents and confirm each ticket moves to `error` with `` Log: `<absolute log path>`  `` in its note matching the single log file announced on stderr (and containing the agent's marker for the three agent failures). Regression tests: `make check` passes.
 
 ## Plan
 

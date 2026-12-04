@@ -1,5 +1,5 @@
 ---
-title: "Work guide: size means decisions, not lines"
+title: 'Work guide: size means decisions, not lines'
 status: todo
 labels:
   - untestable

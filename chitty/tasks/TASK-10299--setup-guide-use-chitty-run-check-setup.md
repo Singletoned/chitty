@@ -1,5 +1,5 @@
 ---
-title: "Setup guide: use `chitty run --check-setup`"
+title: 'Setup guide: use `chitty run --check-setup`'
 status: dropped
 labels:
   - untestable

@@ -1,5 +1,5 @@
 ---
-title: "Cold-read guide: commit before applying mutants"
+title: 'Cold-read guide: commit before applying mutants'
 status: dropped
 labels:
   - epic:TASK-284

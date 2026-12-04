@@ -18,13 +18,19 @@ Add `src/chitty/roles/work.md`, `review.md` and `plan.md`, as package data like 
 Every rule in `guide.md` needs a home, or a reason recorded in a note for dropping it. Several are in no prompt today, so would be easy to lose:
 
 - `work`: planning and claiming as they remain, ticking criteria, notes, `--summary`, `chitty fix`, `Task: <ID>` commit lines, cheap defaults, and blocked and `human` handling.
+
 - `review`: never reviewing your own work, every criterion, one failure note in the `Review failed (<cause>): ...` form from `PLAN.md` with its causes, and `--uncheck`. The guide does not ask for that form yet, and a `TASK-126` review missed it. Fail only for an unmet criterion or a demonstrated defect, such as a throwaway failing test, and file a ticket for anything else. A reviewer who finds a ticket too large should say so in the note and suggest how to split it. Both decided by the human on 2026-11-04.
+
 - `plan`: writing tickets, the cold read, promoting `backlog` tickets, `parent`, and `chitty archive`.
+
 - `work` and `review` both: `chitty suggest` and `chitty add` for unrelated findings. `plan.md` takes the cold-read procedure from `PLAN.md`, which then points to it, and covers writing tickets: the ready definition and about five criteria.
 
 - `chitty guide` with no argument prints the `AGENTS.md` block, as now.
+
 - `chitty guide <role>` prints that role's instructions.
+
 - `chitty guide <role> <ID>` prints the same, preceded by a line saying to work only on that ticket. The ticket's own content is not included, and the ID is not looked up, so this needs no repository: the agent's `chitty show` reports a bad ID.
+
 - An unknown role fails with a message listing the roles. `plan` with an ID fails, because planning is not about one ticket.
 
 `guide()` in `src/chitty/store.py` holds the logic and `cli.py` stays thin. The paragraph `guide_` in `cli.py` adds when `pi_session_environment_missing()` must not appear in role output, because that output becomes a prompt.

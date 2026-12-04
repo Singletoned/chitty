@@ -1,5 +1,5 @@
 ---
-title: "`chitty land` fails first time when `main` moved"
+title: '`chitty land` fails first time when `main` moved'
 status: done
 labels:
   - bug

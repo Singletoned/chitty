@@ -8,7 +8,7 @@ created: 2026-10-26
 
 ## Description
 
-Tab-complete commands, options, task IDs and context names in bash and zsh. Click has completion built in (eval "$(_CHITTY_COMPLETE=zsh_source chitty)"), so this is mostly custom completers for dynamic values plus docs, not a new command.
+Tab-complete commands, options, task IDs and context names in bash and zsh. Click has completion built in (eval "$(\_CHITTY_COMPLETE=zsh_source chitty)"), so this is mostly custom completers for dynamic values plus docs, not a new command.
 
 ## Acceptance Criteria
 

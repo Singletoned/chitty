@@ -1,5 +1,5 @@
 ---
-title: "Planning guide: check property-test generators against wrong versions instead of committing them"
+title: 'Planning guide: check property-test generators against wrong versions instead of committing them'
 status: done
 labels:
   - untestable

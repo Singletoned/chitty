@@ -23,7 +23,7 @@ Fix, as the first class conversion in `epic:pytest-style`: rewrite the test clas
 - `tests/test_leave_doing_clean.py`, `tests/test_fix_since_review.py`
 - `tests/test_provisional_preflight.py`, `tests/test_provisional_link_guard.py`, `tests/test_provisional_preflight_errors.py`
 
- Turn each class's `setUp` and helpers into fixtures and plain functions built on the `cli` or `repo` fixture from `tests/conftest.py`. Put a fixture used by several of the files in `tests/conftest.py`. Each test that exists today then runs exactly once. The `prepare_main_setup()` call in `TestRunRepairOnBranch.setUp` is setup for that file's own tests only. `TestProvisionalPreflight` borrows the `git`, `init_git` and `commit` methods of `TestTicketIds` (`tests/test_ticket_ids.py`) through `SourceCopyErrorChecks`: add them to `tests/support.py` as plain functions taking the repository root (`git(root, *args)` returning stripped stdout, `init_git(root)`, `commit_all(root)`), for later conversions to reuse too. Leave `tests/test_ticket_ids.py` and `tests/test_source_copy_errors.py` unchanged.
+Turn each class's `setUp` and helpers into fixtures and plain functions built on the `cli` or `repo` fixture from `tests/conftest.py`. Put a fixture used by several of the files in `tests/conftest.py`. Each test that exists today then runs exactly once. The `prepare_main_setup()` call in `TestRunRepairOnBranch.setUp` is setup for that file's own tests only. `TestProvisionalPreflight` borrows the `git`, `init_git` and `commit` methods of `TestTicketIds` (`tests/test_ticket_ids.py`) through `SourceCopyErrorChecks`: add them to `tests/support.py` as plain functions taking the repository root (`git(root, *args)` returning stripped stdout, `init_git(root)`, `commit_all(root)`), for later conversions to reuse too. Leave `tests/test_ticket_ids.py` and `tests/test_source_copy_errors.py` unchanged.
 
 Guard against copies coming back: add a pure function `duplicate_test_runs(items)` to `tests/support.py`. It takes `(node ID, key)` pairs, where a key is any hashable value, and returns, for each key seen with more than one node ID, the list of those node IDs in input order; groups are ordered by the first appearance of their key. Call it from a `pytest_collection_modifyitems` hook in `tests/conftest.py` with the key `(getattr(item.obj, "__func__", item.obj), item.name)`, and raise `pytest.UsageError` naming every group when any exist. A copied test has the same function and name; a parametrized test has one function but a different name for each parameter, so it stays allowed, as do tests generated as separate functions (for example in `tests/test_review_rebase_session.py`).
 
@@ -72,10 +72,12 @@ Reviewed: Converted setups preserve the original tests, and the collection guard
 Converted the 11 files to pytest functions. Shared fixtures `runner`, `claims` and `doing` live in `tests/conftest.py`. `git`, `init_git`, `commit_all`, `ticket_file` and `duplicate_test_runs` are in `tests/support.py`. The `pytest_collection_modifyitems` guard raises `pytest.UsageError` listing each copied test's node IDs.
 
 Evidence:
+
 1. `uv run pytest -q tests/test_duplicate_test_runs.py::test_duplicate_test_runs` passes. Without the change it fails on import because `duplicate_test_runs` did not exist. Mutation: sorting each group instead of keeping input order makes it fail.
 2. Collection went from 1595 to 1483 (exit 0). That removes 116 duplicate runs, adds 1 guard test and adds 3 more because the 4 fresh-repository subtests in `test_repair_requires_work.py` are now `parametrize` cases (see notes). The ticket's "110" was measured before newer tests landed. No class is left in the 11 files, including `TestHasFixSince`, which became a function. The copy probe exits 4 and names both node IDs for all 10 copied tests.
 
 Other changes:
+
 - `test_repair_start_failure_stops_and_leaves_error` now calls the shared helper `fail_agent_on_branch` instead of another test.
 - In `test_links`, the old subTest loop always skipped `stale=True`, so it is now a plain `check_refusal(repo, False)`.
 - Environment and cwd changes now go through `monkeypatch`.

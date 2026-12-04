@@ -10,6 +10,7 @@ created: 2026-11-01
 An agent must be able to tell whether it did a ticket's work, including after compaction, and Chitty must record who did what (TASK-55). Agents cannot set environment variables for their own session (each command runs in a fresh shell), so the identity must come from the harness. Plugins, hooks or harness settings are acceptable if needed. Subagents count as their parent for now (decided with the human, 2026-11-01).
 
 Known so far:
+
 - Claude Code sets `CLAUDE_CODE_SESSION_ID` in every shell command; it survived compaction (checked 2026-11-01: it matched the transcript file name after a compaction). `CLAUDE_CODE_CHILD_SESSION=1` is set even in a top-level session, so it does not identify subagents. `AI_AGENT` names the harness and version (`claude-code_2-1-314_agent`).
 - Pi has `PI_SESSION_ID`, but only exposes it to shells when the `exposeSessionEnvironment` setting is on (TASK-57).
 - Codex: not yet checked.

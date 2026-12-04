@@ -20,6 +20,7 @@ Add two statuses so ticket writing is visible: `planning` (a ticket being writte
 - Update the existing tests that assert the default list: `tests/test_cli.py` around lines 1296 and 1304. In the `chitty list --help` test, assert `planning` and `cold-read` as separate words, because Click wraps help text.
 
 Out of scope:
+
 - Transitions stay unenforced: any status may follow any other, as today.
 - `chitty run` running cold reads (TASK-259); `queued` and `blocked_by` flags (TASK-70, TASK-74).
 

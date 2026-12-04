@@ -12,6 +12,7 @@ The human wants ownership to be the one way to keep a ticket out of the loops. A
 Today, `_skip_reason` in `src/chitty/store.py` returns early for `review` tickets before its owner check. So a plain run still selects owned `review` tickets unless the owner is `human` (`TASK-197`'s rule). Change it so that, in plain selection, a ticket with any owner is skipped at `review`, `doing` and `todo` alike, with the reason `👤 <owner>`. `human` keeps its current treatment, including the `human` context. `--owner NAME` still selects only that owner's tickets, in any active status. `chitty run --ticket ID` still ignores non-human ownership.
 
 Update:
+
 - the paragraph in `README.md` around lines 101–108 about owned tickets, whose sentences are also out of order today;
 - `PLAN.md`: the `owner` text under the frontmatter table (around lines 232–236) and in "Next action and runner" (around line 699);
 - `test_owner_filter_reserves_work_but_not_review` in `tests/test_next.py`, which expects an owned `review` ticket to be selected (`TASK-197`'s old rule).
@@ -27,11 +28,12 @@ Out of scope: who sets or clears owners.
 
 ## Plan
 
-Remove the review-status early return from _skip_reason so plain selection skips every owned active ticket while preserving human and --owner behavior. Update the owner guidance in README.md and PLAN.md, revise/add regression coverage for next, run, MCP next, list, and --owner review selection, then run make format and make check.
+Remove the review-status early return from \_skip_reason so plain selection skips every owned active ticket while preserving human and --owner behavior. Update the owner guidance in README.md and PLAN.md, revise/add regression coverage for next, run, MCP next, list, and --owner review selection, then run make format and make check.
 
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-222/1`; the new tests failed before and passed after; `make check` OK; the whole code change was one early return). Outcomes:
+
 - The test to replace wasn't named: fixed, it's named.
 - `PLAN.md` locations were vague: fixed, with approximate line numbers.
 - Version bump: fixed, the ticket says none.
@@ -39,7 +41,7 @@ Cold read 1 (Sonnet, `refs/cold-read/TASK-222/1`; the new tests failed before an
 - No guide or Pi extension text mentions owned reviews: confirmed.
 - `chitty run` stderr carries other output: the reader matched its end; accepted.
 
-Verified the updated regression test failed before the _skip_reason fix, then passed after it. Plain next and MCP owner filtering preserve --owner review selection; list now reports 👤 agent for owned todo, doing, and review tickets. make format && make check passed (342 Python tests and Node tests). chitty fix completed with existing Markdown delimiter warnings.
+Verified the updated regression test failed before the \_skip_reason fix, then passed after it. Plain next and MCP owner filtering preserve --owner review selection; list now reports 👤 agent for owned todo, doing, and review tickets. make format && make check passed (342 Python tests and Node tests). chitty fix completed with existing Markdown delimiter warnings.
 
 Reviewed: implementation, documentation, tests, and verification passed.
 1: pass - Plain next, MCP next, list, and owner-filter behavior verified; shared run selection uses the same corrected path.

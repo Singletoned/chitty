@@ -20,7 +20,7 @@ Change: in `_runner_error_note` (`src/chitty/run.py` around line 1402), write
 
 Test: add to `tests/test_property_runner_error_note.py` an exact-string
 test: `_runner_error_note("check", "first\nsecond", Path("/w"))` equals
-``'Runner error (check): first\n\nWorktree: `/w`\n\nError output:\n\n```text\nsecond\n```'``.
+```` 'Runner error (check): first\n\nWorktree: `/w`\n\nError output:\n\n```text\nsecond\n```' ````.
 Record that it fails before the change. The existing property (line 30)
 mirrors the implementation, so it is not evidence on its own.
 

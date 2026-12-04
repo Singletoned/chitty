@@ -1,5 +1,5 @@
 ---
-title: "Test the upgrade retry wait: a pending release is checked at most once a minute"
+title: 'Test the upgrade retry wait: a pending release is checked at most once a minute'
 status: todo
 created: 2026-12-03
 ---

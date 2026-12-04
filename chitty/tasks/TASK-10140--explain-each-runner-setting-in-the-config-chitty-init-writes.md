@@ -25,7 +25,7 @@ One line above the block says the runner needs `workflow = "runner"` and that `c
 
 ## Plan
 
-Update INITIAL_CONFIG in src/chitty/config.py and _add_missing_settings/_add_missing_agent_commands_table in src/chitty/store.py with one-line explanations and typical values for each runner setting, plus the workflow = runner header line. Update tests comparing init output.
+Update INITIAL_CONFIG in src/chitty/config.py and \_add_missing_settings/\_add_missing_agent_commands_table in src/chitty/store.py with one-line explanations and typical values for each runner setting, plus the workflow = runner header line. Update tests comparing init output.
 
 ## Notes
 
@@ -41,7 +41,7 @@ Reviewed: runner comments shared through `RUNNER_SETTING_LINES` in `config.py`, 
 
 ## Summary
 
-Shared commented runner setting lines between INITIAL_CONFIG in src/chitty/config.py and _add_missing_settings/_add_missing_agent_commands_table in src/chitty/store.py, adding one-line explanations, typical values, and the workflow = runner header line. Updated init, model-defaults, and config-layout tests.
+Shared commented runner setting lines between INITIAL_CONFIG in src/chitty/config.py and \_add_missing_settings/\_add_missing_agent_commands_table in src/chitty/store.py, adding one-line explanations, typical values, and the workflow = runner header line. Updated init, model-defaults, and config-layout tests.
 
 ## History
 

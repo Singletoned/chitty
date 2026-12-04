@@ -19,6 +19,7 @@ A defect in the ticket is any of these five, written with these exact phrases (a
 A defect in the ticket always goes to planning, even when it could be worked around cheaply; the worker's cheap-to-reverse default applies only to choices the ticket leaves open. A reviewer who finds a defect in the ticket writes `Review failed (design):` and sets `-s planning`; `-s doing` is only for implementation defects against clear requirements. `blocked` stays for external obstacles. The note still gives the discovery, why the ticket cannot guide the work, and the decision needed. The store validation from `TASK-323` does not change.
 
 Files:
+
 - `src/chitty/roles/work.md`: the bullet starting `For missing or contradictory requirements`, and the cheap-to-reverse default bullet after it.
 - `src/chitty/roles/review.md`: the same bullet; the sentence `A ticket that is itself wrong also fails, with the cause design`, which must now say it goes to planning; and the bullet `If the ticket is too large, say so in the failure note and suggest how to split it`, which must now route to planning with the suggested split in the note.
 - `continuation_prompt` in `src/chitty/run.py`.

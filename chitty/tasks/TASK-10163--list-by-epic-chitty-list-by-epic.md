@@ -1,5 +1,5 @@
 ---
-title: "List by epic: `chitty list --by-epic`"
+title: 'List by epic: `chitty list --by-epic`'
 status: done
 labels:
   - epic:TASK-10150

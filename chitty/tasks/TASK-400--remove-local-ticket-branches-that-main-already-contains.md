@@ -44,6 +44,7 @@ Planning issue discovered: the required startup cleanup deletes every local tick
 Planning 2026-11-20: the review-state question in the earlier notes is resolved in the Description (keep merged branches of tickets that are not `done`). The branch's partial code predates it: it skips unknown IDs and has no status rule; fix both. Branch rebased onto `main` (old tip tagged `task-400-before-rebase`). Resumed as `doing` because the branch holds partial work.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

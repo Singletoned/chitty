@@ -61,6 +61,7 @@ Replaced the three legacy fixed examples with generated selection and changed_on
 Verification: focused property module passes (6 tests); formatter, Ruff and pyright pass. make check executes 743 tests but exits non-zero on unrelated tests.test_next.TestNext.test_run_cases: expected exit code 3, got 0. This is the known nested chitty run fixture/configuration mismatch, not caused by TASK-403.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -172,6 +173,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-403`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

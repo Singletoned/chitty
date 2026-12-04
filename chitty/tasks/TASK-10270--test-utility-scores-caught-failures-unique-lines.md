@@ -1,5 +1,5 @@
 ---
-title: "Test utility scores: caught failures, unique lines"
+title: 'Test utility scores: caught failures, unique lines'
 status: to-approve
 labels:
   - epic:TASK-10152

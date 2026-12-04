@@ -1,5 +1,5 @@
 ---
-title: "Check warns: blocked ticket with all dependencies done"
+title: 'Check warns: blocked ticket with all dependencies done'
 status: done
 labels:
   - epic:TASK-70

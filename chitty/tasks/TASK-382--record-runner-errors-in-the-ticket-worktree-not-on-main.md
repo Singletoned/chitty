@@ -74,12 +74,12 @@ Unblocked 2026-11-19: the claim was written on `main` while this branch already 
 
 Reviewed: Earlier test findings were narrowed by planning and the two retained work-mode cases now cover the specified assertions; review and landing cases are assigned to TASK-422 and TASK-423.
 1: pass - The two named unittest cases printed OK on the branch; replacing src/chitty/run.py temporarily with main version printed FAILED (failures=2), both at the unchanged main-head assertion; restored the branch file.
-2: pass - git diff main -- src/chitty/run.py shows _handle_check_failure takes branch_repo and has no git.main_checkout call.
+2: pass - git diff main -- src/chitty/run.py shows \_handle_check_failure takes branch_repo and has no git.main_checkout call.
 3: pass - make check printed OK, 734 tests; ruff and pyright passed.
 
 ## Summary
 
-Runner errors are recorded on ticket branches. Verification: focused tests.test_run_errors_on_branch (7 tests), make check (734 tests), and git diff --check pass. _handle_check_failure uses branch_repo and contains no git.main_checkout call. No follow-up.
+Runner errors are recorded on ticket branches. Verification: focused tests.test_run_errors_on_branch (7 tests), make check (734 tests), and git diff --check pass. \_handle_check_failure uses branch_repo and contains no git.main_checkout call. No follow-up.
 
 ## History
 

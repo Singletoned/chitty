@@ -1,5 +1,5 @@
 ---
-title: "Re-check 2026-12-03: stale planner claims block requeuing tickets that workers handed back"
+title: 'Re-check 2026-12-03: stale planner claims block requeuing tickets that workers handed back'
 status: dropped
 labels:
   - bug

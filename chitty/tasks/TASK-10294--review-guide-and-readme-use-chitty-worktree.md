@@ -1,5 +1,5 @@
 ---
-title: "Review guide and README: use `chitty worktree`"
+title: 'Review guide and README: use `chitty worktree`'
 status: todo
 labels:
   - epic:TASK-10260

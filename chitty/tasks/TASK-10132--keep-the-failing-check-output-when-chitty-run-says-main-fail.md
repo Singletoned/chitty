@@ -16,14 +16,14 @@ In `src/chitty/run.py`:
 
 - Add module-level constant `MAIN_CHECK_TAIL_LINES = 30`.
 - Add pure helper `main_check_failure_message(returncode: int, check_log: str, run_log: Path, output: str) -> str`:
-  - First line: ``f"main fails the check (check exited with status {returncode}; output in `{check_log}`, saved in `{run_log}`); fix `main`, then restart `chitty run`"``.
+  - First line: `` f"main fails the check (check exited with status {returncode}; output in `{check_log}`, saved in `{run_log}`); fix `main`, then restart `chitty run`" ``.
   - If `output.splitlines()` is non-empty, append `"\n\n"` and the last `MAIN_CHECK_TAIL_LINES` lines joined by `"\n"`.
   - If `output.splitlines()` is empty, return the first line only.
 - Pass the persistent run log (`log: BinaryIO`, opened by `_run_ticket`, and its absolute `Path` `run_log_path`) into `_run_ticket_with_log` and `_run_check`.
 - In `_run_check`'s `MainCheckFailed` branch (`action.mode == "work"`, `selected_status == "todo"`, no branch work, clean before check):
   1. Read raw bytes from `branch_repo.root / RUN_LOG` (where `RUN_LOG` is `chitty.commands.RUN_LOG`), write them to `log`, and call `log.flush()`.
   2. Qualify the check log path with `display_path(branch_repo.root / RUN_LOG, main_root)` (for example `.worktrees/task-1/.chitty/check.log`).
-  3. Record the ticket note as ``f"Not started: `main` fails the check: check exited with status {returncode}; output in `{qualified_check_log}` (saved in `{run_log_path}`)"`` — keeping raw check output out of the ticket note so Markdown-like check output cannot break task files.
+  3. Record the ticket note as `` f"Not started: `main` fails the check: check exited with status {returncode}; output in `{qualified_check_log}` (saved in `{run_log_path}`)" `` — keeping raw check output out of the ticket note so Markdown-like check output cannot break task files.
   4. Raise `MainCheckFailed(main_check_failure_message(returncode, qualified_check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")))`.
 
 ### Out of scope

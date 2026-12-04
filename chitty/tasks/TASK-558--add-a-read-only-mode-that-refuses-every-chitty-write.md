@@ -14,6 +14,7 @@ Evidence: on 2026-11-21 a cold-reader subagent probing `chitty archive` with no 
 Suggestion: an environment toggle named for its effect, `CHITTY_READ_ONLY=1`. While it is set, every command that would change anything refuses before touching a file, with an error naming the command and the variable, for example `chitty archive refused: CHITTY_READ_ONLY is set`. Reads (`show`, `list`, `next`, `guide`, `path`, `whoami`, `check`, `inbox` without `--pull`) work as usual.
 
 Covered writes:
+
 - Ticket writes through `Repo` (`add`, `edit`, `note`, `archive`, `move`, `renumber`, `fix`): enforce it at the one place every write passes, such as `Repo._prepare_write` in `src/chitty/store.py`, so the CLI and MCP cannot diverge.
 - Writes outside the store: `init`, `run` (worktrees, claims, landing), `inbox --pull`, and `suggest`, which writes to another project's inbox.
 - The MCP server: its write tools refuse the same way, so an MCP client can be given read-only access.

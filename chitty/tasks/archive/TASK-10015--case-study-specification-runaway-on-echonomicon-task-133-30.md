@@ -1,5 +1,5 @@
 ---
-title: "Case study: specification runaway on echonomicon TASK-133 (30 lines of code, 2,000 words of spec, 13 sessions, nothing committed)"
+title: 'Case study: specification runaway on echonomicon TASK-133 (30 lines of code, 2,000 words of spec, 13 sessions, nothing committed)'
 status: backlog
 created: 2026-11-25
 moved_from: TASK-QBQV9E
@@ -28,17 +28,17 @@ That is a filter and a sort: roughly 30 lines of Python, or one SQL
 
 ### What happened
 
-| When (2026) | Event | Description size |
-|---|---|---|
-| 11-12 20:12 | Ticket written | 390 words |
-| 11-24 12:25 | Unparked; `author` and `artwork_url` added | 462 |
-| 11-24 15:21–15:32 | Cold reads 2–6: each finding answered with new rules, examples and tests | 530 → 921 → 1,161 (peak) → 1,122 |
-| 11-24 15:37 | Worker 1 takes it, writes a plan, returns it to planning after 2 minutes: "too large to complete in this session" | — |
-| 11-24 ~22:00 | Split: example tests to TASK-BCHE6A (579 words), malformed-column tests to TASK-VY5XWK (399 words) | ~1,100 |
-| 11-24 22:20–22:25 | Cold reads 7–9: generator recipe refined (near-miss rows, U+2028, time shifts) | ~1,100 |
-| 11-24 22:28 | Worker 2: runner check error on a stale uncommitted draft; ticket to `error` | — |
-| 11-24 22:51 | Triage back to `doing` with instructions | — |
-| 11-24 22:53 | Worker 3 returns it to planning: what to do with a non-null, non-string value in `podcastGuid`, `itunesAuthor`, `imageUrl`? | 1,098 |
+| When (2026)       | Event                                                                                                                       | Description size                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 11-12 20:12       | Ticket written                                                                                                              | 390 words                        |
+| 11-24 12:25       | Unparked; `author` and `artwork_url` added                                                                                  | 462                              |
+| 11-24 15:21–15:32 | Cold reads 2–6: each finding answered with new rules, examples and tests                                                    | 530 → 921 → 1,161 (peak) → 1,122 |
+| 11-24 15:37       | Worker 1 takes it, writes a plan, returns it to planning after 2 minutes: "too large to complete in this session"           | —                                |
+| 11-24 ~22:00      | Split: example tests to TASK-BCHE6A (579 words), malformed-column tests to TASK-VY5XWK (399 words)                          | ~1,100                           |
+| 11-24 22:20–22:25 | Cold reads 7–9: generator recipe refined (near-miss rows, U+2028, time shifts)                                              | ~1,100                           |
+| 11-24 22:28       | Worker 2: runner check error on a stale uncommitted draft; ticket to `error`                                                | —                                |
+| 11-24 22:51       | Triage back to `doing` with instructions                                                                                    | —                                |
+| 11-24 22:53       | Worker 3 returns it to planning: what to do with a non-null, non-string value in `podcastGuid`, `itunesAuthor`, `imageUrl`? | 1,098                            |
 
 The totals at the time of writing:
 
@@ -129,7 +129,7 @@ These causes compound, and each one is reasonable on its own.
   - a wrong expected exception (`FileNotFoundError` vs an assertion), repeated
     by a planning answer that had not checked the code;
   - finally, "five temporary edits" when four were listed.
-  Never over the feature.
+    Never over the feature.
 - **TASK-217** (S3 subscription records) is the counterexample: its bounces
   found real defects, namely deleted regression tests, a fake S3 that refused
   plain overwrites, and a fixture that cannot pass without
@@ -158,8 +158,8 @@ In order of how early they act:
      1,100 words, so the existing 5-criterion warning never fired);
    - more than 3 cold reads;
    - more than 2 worker returns to planning.
-   Each one escalates to the owner or a stronger planner instead of another
-   cheap round.
+     Each one escalates to the owner or a stronger planner instead of another
+     cheap round.
 4. **Mutation testing as a tool, not prose.** Replace hand-written "wrong
    versions" with a configured mutation run at review. That deletes the
    largest and most brittle part of both TASK-133 and TASK-213.

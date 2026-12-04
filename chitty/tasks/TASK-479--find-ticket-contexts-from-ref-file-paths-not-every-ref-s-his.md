@@ -20,7 +20,7 @@ Decisions:
 
 Tests: real Git, in a new `tests/test_discovered_contexts.py` with a class inheriting `CliTestCase` from `tests/test_cli.py` (which inherits `RepoTestCase`, so the inbox is isolated), set up with `git init -b main` and a first commit of `chitty.toml` as `tests/test_unconfigured_directories.py` does. The configured context is `tasks` with prefix `TASK`. Each case calls `Repo.open(self.root).discovered_contexts()` from the main checkout on `main` and compares the set of context names:
 
-- `main` only: commit `chitty/other/TASK-3--x.md` on `main`, then remove the whole `chitty/other` directory from the working tree with `shutil.rmtree`, without committing, so only `main's tip has it; `other` is discovered.
+- `main` only: commit `chitty/other/TASK-3--x.md` on `main`, then remove the whole `chitty/other` directory from the working tree with `shutil.rmtree`, without committing, so only `main's tip has it; `other\` is discovered.
 - Ticket branch, own file: on branch `task-5` from `main`, commit `chitty/fifth/TASK-5--x.md`, switch back to `main`; `fifth` is discovered.
 - Ticket branch, another ticket's file: on branch `task-6`, commit `chitty/sixth/TASK-9--y.md`, switch back; `sixth` is not discovered.
 - Unrelated branch: on branch `feature`, commit `chitty/feat/TASK-7--z.md`, switch back; `feat` is not discovered.
@@ -47,6 +47,7 @@ The prescribed implementation makes `tests.test_check.TestCheck.test_reports_eve
 Planning 2026-11-20: discovery no longer goes through `ticket_ids()`; see the `_ref_files` decision. Keep the implementation in `a60c5c9d` and adapt it: drop `ticket_paths()` if nothing else needs it.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -179,6 +180,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-479`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text
@@ -314,6 +316,7 @@ make: *** [check] Error 1
 Moved `error` to `doing` 2026-11-20: the failing pre-session check is the earlier implementation in `a60c5c9d` (discovery through `ticket_ids()` raises on `stray.txt` in `test_reports_every_problem`). The ticket was re-planned for exactly that; adapt the code to the `_ref_files` decision.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

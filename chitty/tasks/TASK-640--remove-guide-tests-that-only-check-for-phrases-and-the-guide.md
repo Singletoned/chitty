@@ -18,6 +18,7 @@ Delete these files under `tests/`, all `test_guide_*.py`:
 The comparison of CLI output with `guide()` in `tests/test_guide_backticks.py` is also made by `test_prints_role_guides_without_a_repository` in `tests/test_cli.py`, so deleting the file loses nothing. These lists are the complete set: if you find another test that seems to match the rule, note it instead of removing it.
 
 In files that are kept, remove only these tests:
+
 - `tests/test_guide_cold_read.py`: `test_prints_the_reader_procedure`, `test_plan_guide_points_at_the_reader_guide`.
 - `tests/test_guide_plan_restored.py`: class `TestPlanGuideRestored`, and `test_cold_read_guide_addresses_only_the_reader` from class `TestGuidesStayGeneral`. Keep that class and its `test_no_guide_names_a_ticket`.
 - `tests/test_guide_rebase.py`, `test_role_and_cli_expose_rebase_instructions`: remove the assertions on `rebase.md` text and on `guide rebase TASK-1` output; keep the `guide --help` assertions, which check CLI help, and rename the test to `test_help_names_the_rebase_guide`.
@@ -30,6 +31,7 @@ In files that are kept, remove only these tests:
 Remove imports and helpers left unused. Keep everything else, including `tests/test_guide_workflow_block.py` (with `TestSplitGuide`, a rule over all text of both block halves) and its snapshot `tests/fixtures/guide-runner-expected.md`, which test how the block is built and upgraded.
 
 Also:
+
 - `AGENTS.md` (outside the managed block): replace the bullet starting "Put a ticket's new guide tests in their own file" with: do not add tests that only check that a guide or prompt contains a phrase; test the code that builds or serves guides instead.
 - `docs/plan/agent-instructions.md`: record the decision and the reason in one bullet.
 

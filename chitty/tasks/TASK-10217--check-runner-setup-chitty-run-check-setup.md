@@ -1,5 +1,5 @@
 ---
-title: "Check runner setup: `chitty run --check-setup`"
+title: 'Check runner setup: `chitty run --check-setup`'
 status: done
 labels:
   - epic:TASK-10260

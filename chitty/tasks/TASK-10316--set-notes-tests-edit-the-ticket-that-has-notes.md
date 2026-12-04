@@ -1,5 +1,5 @@
 ---
-title: "`--set-notes` tests: edit the ticket that has notes"
+title: '`--set-notes` tests: edit the ticket that has notes'
 status: done
 created: 2026-12-03
 moved_from: TASK-QZV9EJ

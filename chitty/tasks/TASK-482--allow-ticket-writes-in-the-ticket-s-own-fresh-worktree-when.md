@@ -33,6 +33,7 @@ Criterion 1 requires a pre-fix CLI failure that cannot occur until dependent TAS
 Planning 2026-11-21: criterion 1 restored as guards (an earlier planning edit wrongly said the CLI case fails today); criterion 2's direct unchanged-`main` test is the fails-before evidence, as this worker found. Resumed as `doing` with the partial tests in `cf35be2f`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

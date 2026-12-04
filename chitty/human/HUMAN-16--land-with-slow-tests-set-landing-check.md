@@ -1,5 +1,5 @@
 ---
-title: "Land with slow tests: set `landing_check`"
+title: 'Land with slow tests: set `landing_check`'
 status: todo
 labels:
   - epic:TASK-10152

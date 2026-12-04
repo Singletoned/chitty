@@ -32,7 +32,7 @@ Cold read by a fresh Sonnet subagent, 2026-11-05. No wrong claims; it confirmed 
 
 `PLAN.md` still said to run the two modes one after the other, though `TASK-162` is `done` and its criterion asked to replace that sentence; this change removes it, since it rewrote the same paragraph. `ClickException.exit_code` is a class variable to Pyright, so exit 3 comes from a small subclass, `_NoNextTicketException`, in `cli.py`. Checked with the real binary in a scratch repo: `chitty next --mode review` printed the error and exited 3.
 
-Review failed (tests): the changed empty-queue assertions expect stderr without Click’s required Error: prefix, but _NoNextTicketException correctly preserves the usual ClickException line requested by the ticket. The three affected tests fail: test_next_output_and_empty_queue, test_next_mode_selects_only_its_own_tickets, and test_run_mode_selects_only_its_own_tickets_and_is_not_forwarded. Update their expected stderr and rerun make check.
+Review failed (tests): the changed empty-queue assertions expect stderr without Click’s required Error: prefix, but \_NoNextTicketException correctly preserves the usual ClickException line requested by the ticket. The three affected tests fail: test_next_output_and_empty_queue, test_next_mode_selects_only_its_own_tickets, and test_run_mode_selects_only_its_own_tickets_and_is_not_forwarded. Update their expected stderr and rerun make check.
 
 Changed after the early merge, at the human's report that `Error: no next ticket for --mode work` reads as a failure: the idle message is now a plain stderr line, still exit 3. Not yet on `main`; the reviewer's merge brings it.
 

@@ -33,7 +33,7 @@ Tests go in `tests/test_next.py`, using its fake `pi` pattern and a check script
 
 ## Plan
 
-Update _handle_check_failure to distinguish a check process exiting non-zero from a missing command. In work mode, for doing/error tickets, write the full-detail note through the worktree Repo, preserve status, and continue without a claimed result; keep todo, missing-command, and review behavior unchanged. Update focused tests for doing/error and missing command, verify the doing/error regression tests fail before the implementation, update the runner design note, then format and run make check.
+Update \_handle_check_failure to distinguish a check process exiting non-zero from a missing command. In work mode, for doing/error tickets, write the full-detail note through the worktree Repo, preserve status, and continue without a claimed result; keep todo, missing-command, and review behavior unchanged. Update focused tests for doing/error and missing command, verify the doing/error regression tests fail before the implementation, update the runner design note, then format and run make check.
 
 ## Notes
 

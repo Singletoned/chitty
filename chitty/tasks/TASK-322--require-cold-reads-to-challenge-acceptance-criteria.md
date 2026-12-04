@@ -29,11 +29,11 @@ Write the agreed guidance myself. Keep literal implementation and ambiguity repo
 Runner error (landing): `git merge --ff-only task-322` failed in /Users/singletoned/src/singletoned/chitty:
 hint: Diverging branches can't be fast-forwarded, you need to either:
 hint:
-hint: 	git merge --no-ff
+hint: git merge --no-ff
 hint:
 hint: or:
 hint:
-hint: 	git rebase
+hint: git rebase
 hint:
 hint: Disable this message with "git config set advice.diverging false"
 fatal: Not possible to fast-forward, aborting.
@@ -42,6 +42,7 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty-cold-re
 Worktree: `/Users/singletoned/src/singletoned/chitty-cold-read-sufficiency`
 
 Error output:
+
 ```text
 `git merge --ff-only task-322` failed in /Users/singletoned/src/singletoned/chitty:
 hint: Diverging branches can't be fast-forwarded, you need to either:

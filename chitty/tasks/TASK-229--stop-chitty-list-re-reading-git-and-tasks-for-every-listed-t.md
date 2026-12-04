@@ -18,6 +18,7 @@ created: 2026-11-08
 One `chitty list` spawns 92 git subprocesses and 4,307 YAML parses. A profile showed 9.2s of 10.8s inside `skip_reason`.
 
 Decisions:
+
 - Cache on the `Repo` instance, which lives for one CLI command or one MCP tool call (`src/chitty/mcp.py:57` opens a new one each call). Cache the result of `_tasks_in_location` per (context, archived), `git.current_branch`, `git.dirty_paths` per directory, `_main_branch`, and `git.main_files` per (branch, directories). Keep the accessors private `Repo` methods, as `_history()` (`store.py:283`) is. `_tasks_in_location` returns a new list each call.
 - Add `Repo._invalidate()`, which clears every one of these caches and `_historical_files` (nothing clears that today). Call it after each `Repo` write: `_write`, each `stored.path.unlink()` and `stored.path.rename()`, `git.move` in `_save`, and the end of `_commit`. `check.fix` and the formatter write outside `Repo` but run only from `_commit`, so the call at its end covers them. A read after a write on the same `Repo` must see the write.
 - Cache `config.git_common_dir` per root with `functools.cache`. It cannot change for a path. Do not cache `locks.locked_ids`, because locks change while a run is going.
@@ -41,6 +42,7 @@ Out of scope: caching across commands, files changed by other processes while on
 ## Notes
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-229/1`): the implementation passed `make check`; the criterion 1 test failed first with `120 != 32`; `chitty list` dropped from about 4s to 1.4s. Outcomes:
+
 1. An in-process `CliRunner` count differs by one between runs, because `git_common_dir` is cached per process. Fixed: criterion 1 runs `chitty list` in a subprocess.
 2. The criterion 1 setup is non-obvious. Fixed: it names `review = false` and `CHITTY_ACTOR`.
 3. Criterion 2 passes without the fix. Fixed: it is labelled a regression guard.

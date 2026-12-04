@@ -14,6 +14,7 @@ created: 2026-11-22
 On 2026-11-21 a cold reader probing `chitty archive` with no ID ran it in the main checkout and moved 112 done tickets into `chitty/tasks/archive/` before it was killed. The cold-read guide says to make no Chitty writes, but nothing enforces it. `TASK-558` adds `CHITTY_READ_ONLY=1`, which makes every Chitty write refuse. This ticket makes cold readers run with it.
 
 Changes:
+
 - `cold_read` in `src/chitty/run.py` (behind `chitty cold-read`) sets `CHITTY_READ_ONLY=1` in the environment it passes to the reader process.
 - `src/chitty/roles/cold-read.md`: replace the bullet "Run no Chitty writes (`add`, `edit`, `note`, `fix`, etc.)." with one saying to put `CHITTY_READ_ONLY=1` before every `chitty` command, so a slip is refused. This covers readers started by hand (the `.claude/agents/cold-reader.md` agent, or a Pi prompt), which `chitty cold-read` does not start. Same length, so the guide does not grow. Do not add a test for this wording.
 

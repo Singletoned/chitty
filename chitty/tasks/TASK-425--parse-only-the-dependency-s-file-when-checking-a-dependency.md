@@ -29,6 +29,7 @@ Filter cached main-branch paths by parsed filename ID before parsing ticket cont
 ## Notes
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -86,12 +87,14 @@ make: *** [check] Error 1
 Implemented by the planner, as the owner asked; reviewed by the normal reviewer.
 
 Evidence, `.venv/bin/python -m unittest` on the two new tests in `tests/test_next.py`:
+
 - Old code: `test_dependency_check_parses_only_the_dependency` fails with `AssertionError: 10 != 1` (ten files on `main`); `test_malformed_other_ticket_on_main_does_not_break_a_dependency` raises `ChittyError: refs/heads/main:chitty/tasks/TASK-2--done-1.md: frontmatter is not valid YAML`.
 - New code: both pass.
 - `chitty list` in the main checkout, two runs each: `real 4.23` and `4.25` with the Chitty of `main`; `real 1.29` and `1.29` with the Chitty of this branch.
 - `make check`: `Ran 744 tests`, `OK`. One earlier run of `tests.test_next` failed only in `test_run_cases` (`TASK-1: blocked → error`, expected exit 3), the known flaky test from the inbox; it passed on rerun and in `make check`.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -203,6 +206,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-425`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

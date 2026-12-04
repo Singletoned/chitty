@@ -1,5 +1,5 @@
 ---
-title: "`chitty run` prepares the worktree and claim before starting Pi"
+title: '`chitty run` prepares the worktree and claim before starting Pi'
 status: done
 labels:
   - epic:TASK-106
@@ -30,10 +30,10 @@ This supersedes two parts of `TASK-124`: Pi's working directory becomes the work
 1. Run the equivalent of `chitty inbox --pull` from the main checkout, if the repository has a `project`. A failure stops the run. This only adds `backlog` tickets, so it cannot change the selection.
 2. Select the ticket. If its file has uncommitted changes in the main checkout, stop with a loud error, as a new branch would not contain them.
 3. Find the worktree by branch name, `<id in lower case>` (for example `task-124`). Do not use `StoredTask.branch`: it can name another branch holding the same version, or a remote ref. A branch that exists only on a remote is not considered; the `TASK-105` guard then refuses the claim loudly.
-    - Branch exists and has a linked worktree: use it, wherever it is, per `git worktree list`. Uncommitted files there are left alone: a `doing` ticket is resuming, and `TASK-120` deals with them before a review.
-    - Branch exists with no worktree: add one at `.worktrees/<branch>` in the main checkout.
-    - Branch does not exist: in mode `work`, create it from local `main` at `.worktrees/<branch>`. In mode `review`, this is a loud error, as there is nothing to review.
-    - Anything else Git refuses, such as a stale directory, is a loud error with Git's message.
+   - Branch exists and has a linked worktree: use it, wherever it is, per `git worktree list`. Uncommitted files there are left alone: a `doing` ticket is resuming, and `TASK-120` deals with them before a review.
+   - Branch exists with no worktree: add one at `.worktrees/<branch>` in the main checkout.
+   - Branch does not exist: in mode `work`, create it from local `main` at `.worktrees/<branch>`. In mode `review`, this is a loud error, as there is nothing to review.
+   - Anything else Git refuses, such as a stale directory, is a loud error with Git's message.
 4. Run `setup` in the worktree, every time, because dependencies may have changed since the last session. It is parsed without a shell, like `autoformat`, with output inherited and stdin closed. A failure stops the run, leaving the worktree in place and the ticket unclaimed. The next run reuses the worktree and runs `setup` again.
 5. In mode `work`, if the ticket is `todo`, set it to `doing` in the worktree through `Repo.edit`, so the claim is committed on the branch.
 6. Read the ticket's status. This is the `TASK-124` baseline for "did the status change", so a claim alone never counts as progress and a dead session stops a loop on its first run. The accepted extra session in `TASK-124`'s notes no longer applies.
@@ -138,7 +138,7 @@ Verified the remaining criteria with `make check` (227 tests): fake Pi proves wo
 
 Independent review failed. 1. Criterion 1: the already-linked-worktree test does not assert the fake Pi working directory; it writes through WORKER, so it passes even if Pi starts elsewhere. 2. Criterion 5: npm test exits 1. The baseline/resumed-session Node test now reaches the linked-worktree guard with a main-checkout fixture and lacks ctx.shutdown, producing ctx.shutdown is not a function. 3. Criterion 15: requireLinkedWorktree compares raw git-dir and git-common-dir strings. In a main-checkout subdirectory Git returns an absolute git-dir and a relative common-dir, so they differ and Pi is incorrectly allowed to start. Its purported subdirectory test mocks identical .git output instead of exercising these real spellings. Fix the comparison by resolving both paths relative to ctx.cwd and make the test use the actual subdirectory behavior.
 
-Addressed independent-review findings: fake Pi now asserts its existing linked-worktree working directory;  compares Git paths resolved against ; and its Node test creates a real main-checkout subdirectory. The real test uses Git's physical path because Git emits physical paths there, isolating the intended absolute-versus-relative comparison. Verified with uv run ruff format --check .
+Addressed independent-review findings: fake Pi now asserts its existing linked-worktree working directory; compares Git paths resolved against ; and its Node test creates a real main-checkout subdirectory. The real test uses Git's physical path because Git emits physical paths there, isolating the intended absolute-versus-relative comparison. Verified with uv run ruff format --check .
 188 files already formatted
 uv run ruff check --no-fix .
 All checks passed!
@@ -146,11 +146,11 @@ uv run pyright
 0 errors, 0 warnings, 0 informations
 uv run python -m unittest discover -s tests -t .
 [task-1 91e871a] worker change
- 1 file changed, 1 insertion(+), 1 deletion(-)
+1 file changed, 1 insertion(+), 1 deletion(-)
 updated TASK-1 /private/var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/.ctx-mode-LOEPu1/tmpz9gs6r0y/repo/.worktrees/task-1/chitty/tasks/TASK-1--first.md actor frosty-dolphin
 updated TASK-2 /private/var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/.ctx-mode-LOEPu1/tmpz9gs6r0y/repo/.worktrees/task-2/chitty/tasks/TASK-2--second.md actor kind-raven
 [task-1 469ff6b] worker change
- 1 file changed, 1 insertion(+), 1 deletion(-) (ruff, pyright, 227 Python tests, and 25 Node tests).
+1 file changed, 1 insertion(+), 1 deletion(-) (ruff, pyright, 227 Python tests, and 25 Node tests).
 
 Re-verified criteria 5 and 15 after the repair: `npm test -- --test src/chitty/integrations/pi/tests/chitty.test.ts` passes all 25 tests. This includes the prompt assertions and the real Git main-checkout-subdirectory refusal. Criterion 16 was already checked; the prior `--check 16` was harmless.
 

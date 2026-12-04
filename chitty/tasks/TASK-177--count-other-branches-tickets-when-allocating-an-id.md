@@ -22,7 +22,7 @@ Split on 2026-11-05: repairing a collision that has already happened, and giving
 
 ## Plan
 
-Inspect Repo.next_number and history helpers, add a filename-only scan of committed active and archive task paths from _history, and cover active/archive branch-only allocation with regression tests. Update PLAN.md ID and collision rules to document branch visibility limits. Run the full check suite, then record verified criteria and handoff.
+Inspect Repo.next_number and history helpers, add a filename-only scan of committed active and archive task paths from \_history, and cover active/archive branch-only allocation with regression tests. Update PLAN.md ID and collision rules to document branch visibility limits. Run the full check suite, then record verified criteria and handoff.
 
 ## Notes
 

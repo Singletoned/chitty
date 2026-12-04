@@ -82,13 +82,13 @@ stay aligned.
 
 ## Plan
 
-Replace the alignment test's _columns oracle with the specified terminal-width function and fixture; verify both regression tests fail on the old glyphs, retain the existing centralized constants, then run make check and commit implementation changes.
+Replace the alignment test's \_columns oracle with the specified terminal-width function and fixture; verify both regression tests fail on the old glyphs, retain the existing centralized constants, then run make check and commit implementation changes.
 
 ## Notes
 
 Cold read 2: constant placement fixed to `selection.py`, alignment test added; nothing else serious.
 
-Before the fix, test_list_glyphs fails for all three priority glyphs because each contains two characters; the alignment test passes under the existing _columns calculation.
+Before the fix, test_list_glyphs fails for all three priority glyphs because each contains two characters; the alignment test passes under the existing \_columns calculation.
 
 Review failed (design): The alignment regression uses the unchanged `_columns` calculation, which already reports the old priority glyph as two columns. The worker's before-fix note confirms the alignment test passes before the change, so it cannot detect the reported terminal-rendering defect. Specify a verifiable regression fixture and assertions that distinguish the original behavior without relying on the unchanged calculation. Newly discovered: the human skip path also retains an inline glyph, contrary to the requirement to centralize every skip glyph; replace it with `HUMAN_GLYPH` so the glyph test covers the actual value.
 1: fail - `selection.py` returns an inline human glyph for human context or owner, bypassing `HUMAN_GLYPH` and the constants test. Use the constant in that branch.

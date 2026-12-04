@@ -21,7 +21,7 @@ Out of scope: listing tickets whose copies really differ (TASK-472).
 
 ## Acceptance Criteria
 
-- [x] A real-Git test: commit ticket `TASK-1` on `main`, branch `task-1`, make the same ticket edit on both `main` and `task-1` as separate commits (byte-identical files, both sides changed since the split): `chitty list` and `chitty show TASK-1` succeed and show that copy. Fails today with ``ticket `TASK-1` changed on both `task-1` and `main` ``.
+- [x] A real-Git test: commit ticket `TASK-1` on `main`, branch `task-1`, make the same ticket edit on both `main` and `task-1` as separate commits (byte-identical files, both sides changed since the split): `chitty list` and `chitty show TASK-1` succeed and show that copy. Fails today with `` ticket `TASK-1` changed on both `task-1` and `main`  ``.
 - [x] Regression tests: when the two copies differ, `changed on both` is still raised, as `tests/test_authoritative_listing.py` and `tests/test_source_copy_errors.py` expect; `tests/test_property_ticket_source.py` passes; `make check` passes.
 
 ## Plan

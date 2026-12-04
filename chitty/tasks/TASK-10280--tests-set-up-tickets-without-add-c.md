@@ -1,5 +1,5 @@
 ---
-title: "Tests: set up tickets without `add -c`"
+title: 'Tests: set up tickets without `add -c`'
 status: done
 labels:
   - epic:TASK-262

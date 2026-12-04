@@ -7,7 +7,7 @@ moved_from: TASK-SFW3R9
 
 ## Description
 
-On 2026-11-25, after `TASK-664` landed (provisional tickets now follow the branch rules), `chitty list` in the main checkout failed with only `Error: ticket `TASK-10082` changed on both `task-fer4eb` and `main`` and printed no tickets. Runner selection reads the same facts, so it is likely blocked too.
+On 2026-11-25, after `TASK-664` landed (provisional tickets now follow the branch rules), `chitty list` in the main checkout failed with only `Error: ticket `TASK-10082`changed on both`task-fer4eb`and`main\`\` and printed no tickets. Runner selection reads the same facts, so it is likely blocked too.
 
 Cause of the conflict: a planner had set `TASK-10082` to `planning` on `main` by hand (commit `19109451`) to stop a selection loop that `TASK-664` fixes, while its branch also had edits. Fixed by reverting that commit on `main` (`334c2b4d`).
 

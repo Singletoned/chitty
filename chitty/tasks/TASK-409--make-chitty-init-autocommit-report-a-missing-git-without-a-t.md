@@ -10,7 +10,7 @@ Running `chitty init --autocommit` when `git` is missing from `PATH` prints a ra
 
 ### Scope
 
-- In `src/chitty/git.py`, update `require_clean(root: Path)` to catch `FileNotFoundError` from `_git(root, "status", "--porcelain", "--no-renames")`. If `root.is_dir()` is true, raise ``ChittyError("cannot confirm a clean Git working tree: `git` was not found on PATH")`` chained from the `FileNotFoundError`. Otherwise re-raise `FileNotFoundError` so a missing working directory is not reported as a missing `git` binary.
+- In `src/chitty/git.py`, update `require_clean(root: Path)` to catch `FileNotFoundError` from `_git(root, "status", "--porcelain", "--no-renames")`. If `root.is_dir()` is true, raise `` ChittyError("cannot confirm a clean Git working tree: `git` was not found on PATH") `` chained from the `FileNotFoundError`. Otherwise re-raise `FileNotFoundError` so a missing working directory is not reported as a missing `git` binary.
 - `init_repo` (`src/chitty/store.py`) calls `git.require_clean` before touching any file when `enable_autocommit` is true, and `cli` (`src/chitty/cli.py`) converts `ChittyError` into a clean exit-1 error without a traceback. Note that `chitty init` reads `Path.cwd()` (not `CHITTY_ROOT`), so CLI tests must `chdir` into each target directory.
 - Add tests in `tests/test_no_git_installed.py` on `TestGitUnavailableHelpers`. Example tests suit this change because it wraps one external-process `FileNotFoundError` boundary across a small fixed set of cases with no pure core.
 

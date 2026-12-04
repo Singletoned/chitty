@@ -1,5 +1,5 @@
 ---
-title: "Remove worker trials: scripts, docs and test"
+title: 'Remove worker trials: scripts, docs and test'
 status: done
 created: 2026-12-03
 moved_from: TASK-W4GYGA

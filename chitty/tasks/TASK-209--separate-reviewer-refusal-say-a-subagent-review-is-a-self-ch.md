@@ -1,5 +1,5 @@
 ---
-title: "Separate-reviewer refusal: say a subagent review is a self-check"
+title: 'Separate-reviewer refusal: say a subagent review is a self-check'
 status: done
 labels:
   - epic:TASK-283

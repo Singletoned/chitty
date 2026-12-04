@@ -26,7 +26,7 @@ Tests: in `tests/test_run_model_defaults.py`, which tests the existing model set
 
 ## Plan
 
-Add optional rebase_model to configuration validation and both generated templates. Make _model_arguments select an explicit model setting from its mode and reject unknown modes; update its caller. Cover set/unset/model-override and invalid mode, config validation, plus init insertion/idempotence in model-default tests. Document the setting and run focused tests followed by make format and make check.
+Add optional rebase_model to configuration validation and both generated templates. Make \_model_arguments select an explicit model setting from its mode and reject unknown modes; update its caller. Cover set/unset/model-override and invalid mode, config validation, plus init insertion/idempotence in model-default tests. Document the setting and run focused tests followed by make format and make check.
 
 ## Notes
 
@@ -41,7 +41,7 @@ Resolved the upgrade adjacency case: init now inserts the missing rebase_model c
 
 Review failed (tests): Newly discovered configuration corruption in init; restrict review_model lookup and insertion offset to the Chitty section and add regression coverage for other TOML tables. The earlier adjacency failure in the previous review note is resolved by the upgrade regression test.
 1: pass - make check printed Ran 678 tests and OK; mode selection test exercises set, unset rebase and explicit override.
-2: fail - Running _add_missing_settings on a pyproject with a commented review_model in [tool.chitty] and an active review_model in [tool.other] inserted rebase_model in the other table and split its comment with other additions; tomllib.loads printed TOMLDecodeError Expected equals after a key. The prior upgrade adjacency test was reported failing before the fix in the implementation attempt note and now passes in make check. Blank validation and unknown mode also pass in make check.
+2: fail - Running \_add_missing_settings on a pyproject with a commented review_model in [tool.chitty] and an active review_model in [tool.other] inserted rebase_model in the other table and split its comment with other additions; tomllib.loads printed TOMLDecodeError Expected equals after a key. The prior upgrade adjacency test was reported failing before the fix in the implementation attempt note and now passes in make check. Blank validation and unknown mode also pass in make check.
 3: pass - Both plan documents mention rebase_model; make check printed Ran 678 tests and OK.
 
 Review follow-up: scoped review_model adjacency lookup to the [tool.chitty] section, preventing a review_model in another pyproject table from being used as the insertion point and corrupting TOML. Added regression coverage preserving [tool.other]. Focused model-default tests pass (9 tests); make check passes (679 tests). make format run; chitty fix reports existing Markdown underscore warnings.

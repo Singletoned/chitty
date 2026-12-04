@@ -10,6 +10,7 @@ created: 2026-11-06
 Every Chitty write to a ticket should come from one Chitty version: the one running `chitty run`, from the main checkout. In this repository it doesn't. `agent_command` and `[agent_commands].claude` in `chitty.toml` wrap the agent in `uv run --no-sync`, which puts the ticket worktree's `.venv/bin` first on `PATH`, so the agent's bare `chitty` is the branch's code. The comment above `agent_command` says this is deliberate. The human decided on 2026-11-06 that it's a bug: the branch's code is unreviewed, it may be a different version, and it can write ticket state that `main`'s Chitty then can't read (`TASK-204`).
 
 Changes, all in `src/chitty/run.py` plus docs:
+
 1. Find the runner's own executable as `Path(sys.executable).parent / "chitty"`, the script installed beside the running interpreter. Don't use `shutil.which`, which can find a different `chitty` earlier on `PATH`. Fail loudly with `ChittyError` if that file doesn't exist.
 2. Pass the agent an explicit `env=`, built immediately before the agent's `subprocess.run`, so variables set just before it (such as `CHITTY_USAGE_FILE`) are kept. Copy `os.environ`, put that directory first on `PATH`, and remove `VIRTUAL_ENV` and `UV_PROJECT_ENVIRONMENT`, which the `env -u` in today's agent commands removes. The agent's `make` targets still use the worktree's `.venv`, because the `Makefile` sets `PATH`, `VIRTUAL_ENV` and `UV_PROJECT_ENVIRONMENT` itself.
 3. Update the `chitty run` section of `README.md` and "Next action and runner" in `PLAN.md`. Without the wrapper, `pi` and `claude` come from the global `PATH`, which is intended.
@@ -34,6 +35,7 @@ Out of scope: running the agent in a container.
 Under `TASK-212`, a branch may not change `chitty.toml`. The `agent_command` and `[agent_commands]` edit in item 2 must be done on the main checkout by a human-run session after this lands, not on the branch. Settle this with the cold-read findings.
 
 Cold read 1 (Sonnet, `refs/cold-read/TASK-213/1`; the test failed before and passed after; `make check` OK). Outcomes:
+
 - Criterion 1 couldn't be built as written: fixed, the test now puts a fake `chitty` first on `PATH`.
 - `shutil.which` is fragile: fixed, use `Path(sys.executable).parent / "chitty"`, which also removes the test suite's dependence on `PATH`.
 - `VIRTUAL_ENV` and `UV_PROJECT_ENVIRONMENT` would leak into the agent: fixed, they're stripped.
@@ -41,7 +43,7 @@ Cold read 1 (Sonnet, `refs/cold-read/TASK-213/1`; the test failed before and pas
 - The `chitty.toml` edit: moved off the branch under `TASK-212`, to be done on `main` after landing.
 - `pi` and `claude` now come from the global `PATH`: accepted, that's intended.
 - No version bump: confirmed.
-The reader's ref follows the old scope (it edits `chitty.toml` and uses `which`), so it was deleted.
+  The reader's ref follows the old scope (it edits `chitty.toml` and uses `which`), so it was deleted.
 
 Verified regression test fails before the fix (fake branch chitty resolved first and leaked virtual-environment variables), passes after the fix. make format && make check passes; chitty.toml is unchanged. Follow-up: a human-run session on main must remove the env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync wrappers from agent_command and [agent_commands].claude.
 

@@ -21,7 +21,7 @@ Decided (the person, 2026-11-26): `make check` refuses a symlinked `.venv` and o
 
 In the `check` target of `Makefile`:
 
-1. As the first recipe line, refuse when `$(CURDIR)/.venv` is a symlink (`test -L`), with a message such as ``.venv is a symlink to another checkout's venv; run `rm .venv`, then `make install` ``. (`make install` alone would sync through the link too.) `UV_PROJECT_ENVIRONMENT` is already set by the Makefile, so the path is the only case.
+1. As the first recipe line, refuse when `$(CURDIR)/.venv` is a symlink (`test -L`), with a message such as `` .venv is a symlink to another checkout's venv; run `rm .venv`, then `make install`  ``. (`make install` alone would sync through the link too.) `UV_PROJECT_ENVIRONMENT` is already set by the Makefile, so the path is the only case.
 2. Before the first `uv run` line, run `uv sync --all-extras --quiet`, so extras are current too.
 
 Verify in scratch checkouts under a temporary directory, never against the main checkout's `.venv`: for the symlink case, link a scratch worktree's `.venv` to another scratch checkout's venv and compare that venv's file listing before and after; for the stale case, `uv pip uninstall mcp` in a scratch worktree's own venv.

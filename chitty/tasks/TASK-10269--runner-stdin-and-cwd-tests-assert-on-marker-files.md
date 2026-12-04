@@ -1,5 +1,5 @@
 ---
-title: "Runner stdin and cwd tests: assert on marker files"
+title: 'Runner stdin and cwd tests: assert on marker files'
 status: done
 created: 2026-12-03
 ---

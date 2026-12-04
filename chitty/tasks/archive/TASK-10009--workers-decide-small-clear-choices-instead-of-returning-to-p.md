@@ -1,5 +1,5 @@
 ---
-title: "Workers: decide small, clear choices instead of returning to planning"
+title: 'Workers: decide small, clear choices instead of returning to planning'
 status: backlog
 created: 2026-11-25
 moved_from: TASK-FAD8AM

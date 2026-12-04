@@ -17,16 +17,16 @@ Kind 2: `git worktree add <root>/.worktrees/task-<n> task-<n>`, returning that p
 
 Expected results, read with `Repo.open(<worktree>)` (`find(TASK-5)` and `tasks(context("tasks"), "all")`), confirmed by a planner probe and a cold reader's probe on `main` 2026-11-22. Write this table in the test; loop over exactly these placements and variants:
 
-| placement | no edit | with `edit_uncommitted(<worktree>, 5)` |
-| --- | --- | --- |
-| b | `branch` | `uncommitted` |
-| d | `remote` | not run (open question below) |
-| e | error containing `` `origin/task-5` `` and `` `task-5` `` | same error |
-| g | `branch`, archived | not run (the active file is gone there) |
-| h | not listed (`find` raises containing `no task`; `tasks` gives `[]`) | not run (the file is deleted there; `edit_uncommitted` would create it) |
-| j | `main-2` | `main-2` |
-| k | error containing `` `task-5` `` and `` `main` `` (`changed on both`) | same error |
-| l | `remote` | `remote` |
+| placement | no edit                                                              | with `edit_uncommitted(<worktree>, 5)`                                  |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| b         | `branch`                                                             | `uncommitted`                                                           |
+| d         | `remote`                                                             | not run (open question below)                                           |
+| e         | error containing `` `origin/task-5` `` and `` `task-5` ``            | same error                                                              |
+| g         | `branch`, archived                                                   | not run (the active file is gone there)                                 |
+| h         | not listed (`find` raises containing `no task`; `tasks` gives `[]`)  | not run (the file is deleted there; `edit_uncommitted` would create it) |
+| j         | `main-2`                                                             | `main-2`                                                                |
+| k         | error containing `` `task-5` `` and `` `main` `` (`changed on both`) | same error                                                              |
+| l         | `remote`                                                             | `remote`                                                                |
 
 Open question (recorded for the owner): in (d) with an uncommitted edit in the worktree the read gives `uncommitted`, although `ticket_source` returns `origin/task-<n>` for that state and (l) hides the edit. Leave that variant out until the owner decides whether it is a bug.
 

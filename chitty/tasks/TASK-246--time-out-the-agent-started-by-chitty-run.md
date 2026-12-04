@@ -36,13 +36,14 @@ Approach recorded; implementing.
 
 Verified end-to-end timeout with child cleanup and usage-log entry; verified zero disables timeout, strict invalid-value rejection, 7200 default and patched 2-second default; verified inherited process group. make format && make check passed (429 suites plus Node tests). chitty fix completed; tree is clean.
 
-Review failed (tests): Descendants do not receive the specified grace period when the agent exits on SIGTERM: the runner waits only for the agent, then immediately SIGKILLs remaining descendants. Add a regression test with a descendant that handles SIGTERM and needs time to clean up, and wait the grace period for surviving descendants before escalation. A throwaway _run_agent test with a child whose SIGTERM handler sleeps 0.5 seconds then writes a marker printed `agent timed out after 2 seconds` and `elapsed: 2.84 child cleanup completed: False` (including a subsequent 0.8-second wait). `make format && make check` passed: 442 Python tests and Node tests.
+Review failed (tests): Descendants do not receive the specified grace period when the agent exits on SIGTERM: the runner waits only for the agent, then immediately SIGKILLs remaining descendants. Add a regression test with a descendant that handles SIGTERM and needs time to clean up, and wait the grace period for surviving descendants before escalation. A throwaway \_run_agent test with a child whose SIGTERM handler sleeps 0.5 seconds then writes a marker printed `agent timed out after 2 seconds` and `elapsed: 2.84 child cleanup completed: False` (including a subsequent 0.8-second wait). `make format && make check` passed: 442 Python tests and Node tests.
 
 1: fail - Descendant cleanup escalates without the specified grace period.
 2: pass - Configuration and default timeout tests passed.
 3: pass - Inherited process group test passed.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 .....TASK-1: doing → review
 .......no next ticket for --mode work

@@ -57,23 +57,24 @@ warning: cannot read usage file /var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T
 Error: autocommit failed: `git merge --ff-only task-1` in /private/var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/tmpdktbvbf3/repo:
 hint: Diverging branches can't be fast-forwarded, you need to either:
 hint:
-hint: 	git merge --no-ff
+hint: git merge --no-ff
 hint:
 hint: or:
 hint:
-hint: 	git rebase
+hint: git rebase
 hint:
 hint: Disable this message with "git config set advice.diverging false"
 fatal: Not possible to fast-forward, aborting.
 
+______________________________________________________________________
 
-----------------------------------------------------------------------
 Ran 365 tests in 85.501s
 
 FAILED (failures=5)
-make: *** [check] Error 5
+make: \*\*\* [check] Error 5
 
 Review failed (work): check exited with status 2:
+
 ```text
 AssertionError: 1 != 0 : Running check in /private/var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/tmpeqobikgr/repo/.worktrees/task-1...
 warning: cannot read usage file /var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/chitty-usage-7e7vl3di/session.json: file is missing
@@ -98,6 +99,7 @@ make: *** [check] Error 5
 ```
 
 Review failed (work): check exited with status 2:
+
 ```text
 
 
@@ -122,6 +124,7 @@ make: *** [check] Error 5
 ```
 
 Review failed (work): check exited with status 2:
+
 ```text
 
 
@@ -146,6 +149,7 @@ make: *** [check] Error 5
 ```
 
 Review failed (work): check exited with status 2:
+
 ```text
 ======================================================================
 test_concurrent_reviewers_take_different_tickets (tests.test_run_lock.TestRunLock.test_concurrent_reviewers_take_different_tickets)
@@ -170,6 +174,7 @@ make: *** [check] Error 5
 ```
 
 Review failed (work): check exited with status 2:
+
 ```text
 
 
@@ -200,6 +205,7 @@ Unparked: TASK-227 now starts an agent for a doing ticket even if its pre-sessio
 Clarified the landing method: the human chose merge in TASK-223; the old rebase wording in the description and criterion contradicted the plan.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 
 
@@ -249,13 +255,13 @@ The human requested that I investigate and resolve the third-review escalation. 
 
 Completed the review feedback with end-to-end review-mode coverage for direct linear fast-forward landing, moved-main landing, and failed landing check preservation; failures identify the human and ticket worktree. Focused tests: 16 passed. make format && make check passed: 388 Python tests, Node tests, Ruff, and Pyright. `chitty fix` completed; it reported existing Markdown warnings in unrelated tickets and this ticket’s pre-existing Notes text.
 
-Review failed (work): When the ticket branch and worktree are already gone, landing must do nothing, but _land_locked checks the main checkout first. Reproduced by removing both, adding an untracked file to main, and calling _land: it raises a dirty-tree error and asks a human to resolve a nonexistent landing problem. Detect the gone branch before the clean and branch guards, and add regression coverage. make format && make check passed.
+Review failed (work): When the ticket branch and worktree are already gone, landing must do nothing, but \_land_locked checks the main checkout first. Reproduced by removing both, adding an untracked file to main, and calling \_land: it raises a dirty-tree error and asks a human to resolve a nonexistent landing problem. Detect the gone branch before the clean and branch guards, and add regression coverage. make format && make check passed.
 
 1: pass - Review fast-forwards main with linear history, done status and cleanup.
 2: pass - Moved main, successful check, conflict and failing check are covered.
 3: fail - Guard handling erroneously refuses an already-landed ticket when main is dirty instead of doing nothing.
 
-Regression confirmed before the fix: removing the ticket worktree and branch, then dirtying main, made _land raise the clean-check error instead of returning. The landing path now detects both missing resources before checking main; focused landing/review tests pass (25), and make format && make check passes (389 Python tests plus Node tests, Ruff, Pyright). chitty fix completed; it reports existing Markdown warnings.
+Regression confirmed before the fix: removing the ticket worktree and branch, then dirtying main, made \_land raise the clean-check error instead of returning. The landing path now detects both missing resources before checking main; focused landing/review tests pass (25), and make format && make check passes (389 Python tests plus Node tests, Ruff, Pyright). chitty fix completed; it reports existing Markdown warnings.
 
 Review failed (work): the worktree has uncommitted changes: `src/chitty/run.py`, `tests/test_landing.py`.
 

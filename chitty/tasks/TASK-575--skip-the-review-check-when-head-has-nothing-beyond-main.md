@@ -15,8 +15,7 @@ minutes checking code that had landed in `9027093c`, and looked hung. Under
 `chitty run` every branch is checked again by the landing check before it
 reaches `main`, so skipping the review check there loses nothing.
 
-Change: in `Repo.edit` (`src/chitty/store.py`, the `if entering_review and
-self.config.check:` block, around line 986), skip the check when
+Change: in `Repo.edit` (`src/chitty/store.py`, the `if entering_review and self.config.check:` block, around line 986), skip the check when
 `self.config.workflow == "runner"` and
 `git.is_ancestor(self.root, "HEAD", self._main_branch())` is true. Use
 `is_ancestor`, not `git.branch_commits`: `branch_commits` ignores merge
@@ -24,7 +23,9 @@ commits, and a branch whose only new commit is a merge must still be checked.
 When skipping, print exactly this line to stderr, with `<main>` replaced by
 the value of `self._main_branch()` (for example `main`):
 
-    skipped check: HEAD is already on <main>
+```
+skipped check: HEAD is already on <main>
+```
 
 The clean-worktree and current-version checks still run. The `tickets`
 workflow is unchanged: work there is committed on `main`, so the check stays

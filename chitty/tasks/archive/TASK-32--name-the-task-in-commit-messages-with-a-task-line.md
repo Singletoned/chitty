@@ -1,5 +1,5 @@
 ---
-title: "Name the task in commit messages with a Task: line"
+title: 'Name the task in commit messages with a Task: line'
 status: done
 labels:
   - docs

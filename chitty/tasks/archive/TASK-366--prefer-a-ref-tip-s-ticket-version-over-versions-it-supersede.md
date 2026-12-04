@@ -17,6 +17,7 @@ Change historical file selection to compare each path only among commits that ar
 ## Notes
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -235,6 +236,7 @@ make: *** [check] Error 15
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-366`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

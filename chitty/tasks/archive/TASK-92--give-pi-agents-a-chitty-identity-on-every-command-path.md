@@ -10,6 +10,7 @@ created: 2026-11-01
 A Pi agent cannot write: Chitty finds `PI_CODING_AGENT=true` but no `PI_SESSION_ID`, even after TASK-75, `chitty init` and a restart.
 
 Diagnosis (2026-11-01, from Pi 1.4.0's code, `dist/core/tools/bash.js`):
+
 - `exposeSessionEnvironment` is not a Pi setting. It is an option of Pi's built-in bash tool, and it defaults to `true`. Nothing reads it from `settings.json`, so the key `chitty init` writes there has no effect.
 - Pi deletes `PI_SESSION_ID` from every command's environment and adds it back only inside its own bash tool, when that tool runs with a tool context.
 - Every other path loses it: context-mode's `ctx_execute`-style tools (installed here; they run commands in its own server process), extensions calling `pi.exec` (including Chitty's own Pi extension), and anything else that spawns processes. Subagents from `@mjakl/pi-subagent` are new Pi processes, so their bash tool exposes their own session ID: a different name from the parent, against the rule that subagents count as their parent.

@@ -27,7 +27,7 @@ Existing tests: `tests/test_review_merge.py` (around line 141) and `tests/test_l
 
 ## Plan
 
-Add a git helper beside file_at that resolves the merge-base of the supplied refs, raises ChittyError naming both refs when none exists, and reads the requested file at that commit. Update _changed_agents_block to compare the branch block with the merge-base block while retaining malformed-branch detection and existing missing-file semantics. Add regression coverage for a main-only managed-block refresh and landing, plus the existing branch-edit guard; run the focused tests before the fix, then make check/format.
+Add a git helper beside file_at that resolves the merge-base of the supplied refs, raises ChittyError naming both refs when none exists, and reads the requested file at that commit. Update \_changed_agents_block to compare the branch block with the merge-base block while retaining malformed-branch detection and existing missing-file semantics. Add regression coverage for a main-only managed-block refresh and landing, plus the existing branch-edit guard; run the focused tests before the fix, then make check/format.
 
 ## Notes
 
@@ -41,7 +41,7 @@ Review failed (tests): Add a test asserting `_changed_agents_block` returns `Tru
 2: fail - No test changes the managed block on both main and the ticket branch.
 3: pass - The landing regression preserves the refreshed block on main.
 
-Criterion 2 regression test is in progress. Test setup commits distinct managed-block edits on task-1 and main, but _changed_agents_block currently returns False; investigating ref/file lookup before accepting criterion.
+Criterion 2 regression test is in progress. Test setup commits distinct managed-block edits on task-1 and main, but \_changed_agents_block currently returns False; investigating ref/file lookup before accepting criterion.
 
 Criterion 2 remains unverified. The test mutation is made in the branch worktree, but the test fixture subsequently reports identical AGENTS.md blobs at task-1 and its merge-base despite an asserted text mutation. Need diagnose fixture/Git setup before a valid criterion test can be completed.
 

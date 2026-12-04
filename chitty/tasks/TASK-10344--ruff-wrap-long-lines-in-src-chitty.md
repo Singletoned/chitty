@@ -1,5 +1,5 @@
 ---
-title: "Ruff: wrap long lines in `src/chitty/`"
+title: 'Ruff: wrap long lines in `src/chitty/`'
 status: todo
 depends_on:
   - TASK-10335

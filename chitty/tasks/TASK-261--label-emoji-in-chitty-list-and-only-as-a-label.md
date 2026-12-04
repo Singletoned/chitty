@@ -16,22 +16,28 @@ Change:
 
 - In `src/chitty/model.py`, beside `STATUS_GLYPHS`, add `EPIC_GLYPH = "🧩"`, this map, and a pure function `label_summary(labels: list[str]) -> str`:
 
-      LABEL_GLYPHS = {
-          "bug": "🐞",
-          "untestable": "🙋",
-          "needs-minor": "📣",
-          "blocks-release": "🛑",
-          "parent": "👑",
-          "quick-win": "⚡",
-          "guide": "📖",
-          "needs-discussion": "💬",
-          "question": "❓",
-      }
+  ```
+  LABEL_GLYPHS = {
+      "bug": "🐞",
+      "untestable": "🙋",
+      "needs-minor": "📣",
+      "blocks-release": "🛑",
+      "parent": "👑",
+      "quick-win": "⚡",
+      "guide": "📖",
+      "needs-discussion": "💬",
+      "question": "❓",
+  }
+  ```
 
   `label_summary` returns the glyphs for the labels present, in `LABEL_GLYPHS` order, then `EPIC_GLYPH` if any label starts with `epic:` (once however many there are), with no separator; then a space if both parts are present; then the remaining labels sorted in `[a,b]`. For example `["guide", "epic:TASK-1", "bug", "epic:TASK-2", "cli"]` gives `🐞📖🧩 [cli]`, `["bug"]` gives `🐞`, `["cli"]` gives `[cli]`, `[]` gives `""`.
+
 - In `list_` in `src/chitty/cli.py`, build `label_text` as `"  " + label_summary(fm.labels)` when the ticket has labels, instead of the `[...]` join. Title shortening already measures `label_text` with `_columns`.
+
 - In `skip_reason` in `src/chitty/selection.py`, drop the special case for owner `untestable`: such a ticket gets `👤 untestable` like any other owner. Remove `UNTESTABLE_GLYPH`. `UNTESTABLE_OWNER` stays; other code uses it.
+
 - Tests that change: `tests/test_list_glyphs.py::TestListGlyphs::test_glyphs_are_single_wide_characters` checks `LABEL_GLYPHS` values and `EPIC_GLYPH` instead of `UNTESTABLE_GLYPH` (all are East Asian Width `W`, as `TASK-576` requires); `tests/test_property_next.py::TestPropertyNext::test_untestable_marker_only_replaces_owned_skip_reason` drops its `🙋 untestable` exception and is renamed `test_untestable_owner_is_owned_skip_reason`.
+
 - Remove `🙋` from the marker lists in `README.md` (around line 98), `docs/plan/cli.md` (skip column and JSON `skipped`) and `docs/plan/next-action-and-runner.md`. In `docs/plan/cli.md`, add one sub-bullet under `Rows:` saying labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs. If `TASK-10180` lands first, remove any `🙋` it adds too.
 
 The map is fixed in `model.py`, not set in `chitty.toml`: nobody has asked for per-project glyphs.

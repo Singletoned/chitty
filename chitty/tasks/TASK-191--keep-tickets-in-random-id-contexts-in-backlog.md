@@ -26,9 +26,9 @@ Inspect the repository add/edit/move flows and existing tests, add regression co
 
 Cold read of the split by a fresh Sonnet subagent, 2026-11-05. Serious, both fixed: the description check runs before the context is known; and `Repo.move` reassigns `task` in a loop, an existing bug that would have lost the status and reports another ticket's content. Also fixed: recording History, the order in `Repo.add`, and the test needing a Git repository.
 
-Regression tests failed before the fix: CLI rejected descriptionless todo adds in random-ID contexts, moves did not set backlog, and promotion was not covered. Added store/CLI behavior and tests. The promotion test commits the ticket on main because _require_current_version intentionally refuses a move while the newest copy is on another branch; that behavior is unchanged.
+Regression tests failed before the fix: CLI rejected descriptionless todo adds in random-ID contexts, moves did not set backlog, and promotion was not covered. Added store/CLI behavior and tests. The promotion test commits the ticket on main because \_require_current_version intentionally refuses a move while the newest copy is on another branch; that behavior is unchanged.
 
-Reviewed: make format and make check pass, including 336 unittest cases and Node tests. The promotion test correctly commits on main because _require_current_version rejects moves from a newer branch copy.
+Reviewed: make format and make check pass, including 336 unittest cases and Node tests. The promotion test correctly commits on main because \_require_current_version rejects moves from a newer branch copy.
 
 1: pass - Regression tests verify random-ID add backlog behavior, edit refusal, and move into backlog history.
 2: pass - Git-backed regression verifies promotion to next TASK ID, backlog status, reference rewriting, and returned title.

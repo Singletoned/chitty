@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: let a ticket go to `todo` when its dependency pins the contract"
+title: 'Plan guide: let a ticket go to `todo` when its dependency pins the contract'
 status: done
 labels:
   - untestable

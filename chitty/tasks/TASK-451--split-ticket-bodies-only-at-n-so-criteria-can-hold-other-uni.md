@@ -20,7 +20,7 @@ Change, in `src/chitty/model.py` only:
 
 A trial of exactly this change (2026-11-25) broke only `test_new_criterion_rejects_all_line_breaks` in `tests/test_model.py`; narrow it to `\n` and `\r`.
 
-Out of scope: frontmatter. Titles, labels and owners holding these characters keep today's behaviour (two earlier attempts that also changed frontmatter splitting exposed YAML and suggestion-inbox round-trip bugs; that is a separate ticket if wanted). Also out: History parsing (`transitions`, `timed_transitions`), `_text_lines`, `src/chitty/check.py`. Line numbers in parse errors keep counting frontmatter as today. A body line holding \u2028 before a heading marker is now one line, so the marker is not a heading; that matches CommonMark and is intended.
+Out of scope: frontmatter. Titles, labels and owners holding these characters keep today's behaviour (two earlier attempts that also changed frontmatter splitting exposed YAML and suggestion-inbox round-trip bugs; that is a separate ticket if wanted). Also out: History parsing (`transitions`, `timed_transitions`), `_text_lines`, `src/chitty/check.py`. Line numbers in parse errors keep counting frontmatter as today. A body line holding \\u2028 before a heading marker is now one line, so the marker is not a heading; that matches CommonMark and is intended.
 
 Tests, in a new `tests/test_criteria_line_breaks.py`, using Hypothesis with `examples(...)` from `tests/__init__.py`:
 

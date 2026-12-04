@@ -10,6 +10,7 @@ created: 2026-11-16
 `TASK-336` (commit `989a26a`) made cold reads read-only, but its rewrite of `src/chitty/roles/plan.md`, `src/chitty/roles/cold-read.md` and `docs/plan/pipeline-and-feedback.md` also removed advice outside its scope and introduced wrong wording. Restore and correct it, keeping the read-only procedure.
 
 Restore in `src/chitty/roles/plan.md` (text as before `989a26a`; `git show 989a26a^:src/chitty/roles/plan.md`):
+
 - `Err on the side of splitting` and `About five criteria is the limit; split larger work.`
 - `Use its optional` `parent` `field to group flat IDs.`
 - `Ask whether odd existing behaviour is a bug before writing around it.`

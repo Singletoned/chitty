@@ -1,5 +1,5 @@
 ---
-title: "Follow-up: false budget claims stopped under Chitty 0.7.0"
+title: 'Follow-up: false budget claims stopped under Chitty 0.7.0'
 status: backlog
 created: 2026-11-23
 ---

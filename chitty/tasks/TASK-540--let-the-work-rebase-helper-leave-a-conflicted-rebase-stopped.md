@@ -40,6 +40,7 @@ Runner error (landing): landing check exited with status 2; output in `.chitty/c
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-540`
 
 Error output:
+
 ```text
 Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktrees/task-540 or the main checkout before retrying.
 ```

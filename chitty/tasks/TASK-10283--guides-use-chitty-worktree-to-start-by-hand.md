@@ -1,5 +1,5 @@
 ---
-title: "Guides: use `chitty worktree` to start by hand"
+title: 'Guides: use `chitty worktree` to start by hand'
 status: done
 labels:
   - untestable

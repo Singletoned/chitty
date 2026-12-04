@@ -36,7 +36,7 @@ Tests, in `tests/test_config_workflow.py`, with Hypothesis, the repository's pro
 
 ## Plan
 
-Update resolve_workflow to use LAST_RUNNER_DEFAULT_VERSION = "0.5.0", treating missing/unparsable versions and normalized numeric versions <= the boundary as runner. Keep explicit workflow and shared version parsing unchanged. Rewrite the Hypothesis oracle independently, add the specified boundary examples and config assertions, update docs/plan/config.md, demonstrate the three incorrect implementations fail the tests, then run make format and make check and commit implementation changes with a Task: TASK-415 trailer.
+Update resolve_workflow to use LAST_RUNNER_DEFAULT_VERSION = "0.5.0", treating missing/unparsable versions and normalized numeric versions \<= the boundary as runner. Keep explicit workflow and shared version parsing unchanged. Rewrite the Hypothesis oracle independently, add the specified boundary examples and config assertions, update docs/plan/config.md, demonstrate the three incorrect implementations fail the tests, then run make format and make check and commit implementation changes with a Task: TASK-415 trailer.
 
 ## Notes
 
@@ -46,6 +46,7 @@ Reviewed: Complete diff and criteria inspected; no previous review notes.
 1: pass - `make check` passed; in-memory old comparator made `TestResolveWorkflow.test_missing_workflow_follows_setup_version` fail on `0.5.0` with tickets != runner.
 2: pass - `make check` passed all 696 tests; in-memory old comparator made `TestWorkflowConfig.test_missing_workflow_resolves_from_setup_version` fail on `0.5.0` with tickets != runner.
 3: pass - `make check` passed; `docs/plan/config.md` describes the boundary and its reason. Independent in-memory mutation runs printed:
+
 - Old numeric `< (0, 5, 0)`: `0.5.0`, property test failed with tickets != runner.
 - Numeric `<= (0, 5, 0)` without normalization: `0.5.0.0`, property test failed with tickets != runner.
 - Text `<= "0.5.0"`: `0.10`, property test failed with runner != tickets.

@@ -1,5 +1,5 @@
 ---
-title: "Flaky tests are bugs: say so in the work and review guides"
+title: 'Flaky tests are bugs: say so in the work and review guides'
 status: to-plan
 labels:
   - untestable

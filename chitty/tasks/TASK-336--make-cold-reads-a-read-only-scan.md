@@ -13,6 +13,7 @@ Make a cold read one read-only pass. A fresh agent on a cheap model, close to th
 The planner keeps the sufficiency read, done on the ticket text, the referenced code and the reader report. The fixed mutant list goes: without an implementation nothing runs it. The plan guide keeps its advice to say which test must fail without the fix, until the runner proves it (`TASK-338`, not part of this ticket). Problems a read misses come back through the existing return to planning (`TASK-323`): the plan guide says plainly that this is the expected route, not a failure.
 
 Files:
+
 - `src/chitty/roles/cold-read.md` (rewrite the procedure and the report list).
 - `src/chitty/roles/plan.md`: the bullets on mutants, `Cold-read every ticket`, the sufficiency read, `A read that only probed`, and starting the reader (keeping refs and starting-point notes).
 - The Cold read section of `docs/plan/pipeline-and-feedback.md`.

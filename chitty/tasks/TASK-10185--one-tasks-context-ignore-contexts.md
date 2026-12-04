@@ -1,5 +1,5 @@
 ---
-title: "One `tasks` context: ignore `[contexts]`"
+title: 'One `tasks` context: ignore `[contexts]`'
 status: todo
 labels:
   - epic:TASK-262

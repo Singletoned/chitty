@@ -36,6 +36,7 @@ Update the two specified tests in tests/test_review_merge.py to assert ticket-br
 ## Notes
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -147,6 +148,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-422`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text
@@ -264,7 +266,7 @@ Blocked by Chitty branch validation: TASK-422’s latest committed ticket file i
 
 Reset 2026-11-19: blocked because the runner claimed it on `main` while branch `task-422` held a newer copy (the bug in `TASK-384`). No implementation work had been done; removed worktree and branch `task-422` (tip `37060b63`, ticket edits only); back to `todo`.
 
-Mutation evidence: with the review setup and landing _record_ticket_error calls incorrectly passed Repo(main_root, main_repo.config), setup test failed at unchanged-main git rev-parse (actual 442cab… vs expected f67cdb…); landing test failed at unchanged-main git rev-parse (actual bd3488… vs expected 3f4db6…). Restored src/chitty/run.py. With the landing fake’s review-marker write and git add removed, the landing test failed at done → error (actual review → done), confirming the check trips on the marker. Restored the fake.
+Mutation evidence: with the review setup and landing \_record_ticket_error calls incorrectly passed Repo(main_root, main_repo.config), setup test failed at unchanged-main git rev-parse (actual 442cab… vs expected f67cdb…); landing test failed at unchanged-main git rev-parse (actual bd3488… vs expected 3f4db6…). Restored src/chitty/run.py. With the landing fake’s review-marker write and git add removed, the landing test failed at done → error (actual review → done), confirming the check trips on the marker. Restored the fake.
 
 Reviewed:
 1: pass - make check ran 765 tests and printed OK; inspected both tests and all specified assertions. The mutation evidence note records both tests failing on unchanged main and the marker removal failing on done → error.

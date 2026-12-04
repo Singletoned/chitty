@@ -1,5 +1,5 @@
 ---
-title: "Plan guide: label listed items instead of counting them in prose"
+title: 'Plan guide: label listed items instead of counting them in prose'
 status: backlog
 created: 2026-11-25
 moved_from: TASK-DSR23B

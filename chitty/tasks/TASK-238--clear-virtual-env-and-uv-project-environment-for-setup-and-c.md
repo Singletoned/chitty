@@ -19,19 +19,19 @@ Implement this now. The person is also fixing their shell environment globally, 
 
 ## Plan
 
-Replace the mocked _run_check assertion with a real child process that records its environment, matching the setup and landing-check tests. Run the focused test with the environment helper temporarily disabled to prove it fails, restore the fix, then run formatting and checks.
+Replace the mocked \_run_check assertion with a real child process that records its environment, matching the setup and landing-check tests. Run the focused test with the environment helper temporarily disabled to prove it fails, restore the fix, then run formatting and checks.
 
 ## Notes
 
 Cold read 1 (Haiku): no serious findings. Accepted: the agent launch is already covered by `test_run_uses_runner_chitty_and_strips_worktree_environment` in `tests/test_next.py`; keep it as the launch check, no new launch test needed. A `_run_check` test may build a real repo with one ticket (`Repo.open`, `NextAction`). Possible starting point: `git diff main...refs/cold-read/TASK-238/1`; check it against the current criteria, not trust it.
 
-Regression tests failed before implementation for setup and landing-check; all three command paths now pass with both variables set. make format and make check pass (426 Python tests and Node tests). Test for _run_check verifies subprocess env directly; setup and landing check execute a child that records its environment.
+Regression tests failed before implementation for setup and landing-check; all three command paths now pass with both variables set. make format and make check pass (426 Python tests and Node tests). Test for \_run_check verifies subprocess env directly; setup and landing check execute a child that records its environment.
 
 Review failed (tests): `uv run python -m unittest tests.test_run_environment -v` printed 3 tests OK, and `make format && make check` passed 439 Python tests and the Node tests.
 
 1: fail - The `_run_check` test mocks `subprocess.run` and runs `true` instead of running a command that writes its environment to a file. Replace the mock with a real child command that records its environment, and demonstrate that this test fails against the unfixed behavior and passes with the fix.
 
-Replaced the _run_check subprocess mock with a real child that records its environment. Confirmed this regression test fails when _command_environment stops stripping the variables, then passes with the fix. make format && make check passed.
+Replaced the \_run_check subprocess mock with a real child that records its environment. Confirmed this regression test fails when \_command_environment stops stripping the variables, then passes with the fix. make format && make check passed.
 
 Reviewed: `make format && make check` passed (451 Python tests and Node tests). HUMAN-10 tracks the follow-up.
 
@@ -39,7 +39,7 @@ Reviewed: `make format && make check` passed (451 Python tests and Node tests). 
 
 ## Summary
 
-Updated the _run_check regression test to verify a real child process environment. Confirmed failure with environment stripping disabled; make format && make check passed. Implementation remains committed as c2c7d57; test update committed separately. Follow-up: review necessity on or after 2026-11-17.
+Updated the \_run_check regression test to verify a real child process environment. Confirmed failure with environment stripping disabled; make format && make check passed. Implementation remains committed as c2c7d57; test update committed separately. Follow-up: review necessity on or after 2026-11-17.
 
 ## History
 

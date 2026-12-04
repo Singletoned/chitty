@@ -1,5 +1,5 @@
 ---
-title: "Planning guide: give wrong versions as literal edits with checked expected failures"
+title: 'Planning guide: give wrong versions as literal edits with checked expected failures'
 status: backlog
 created: 2026-11-25
 moved_from: TASK-E4AW3D

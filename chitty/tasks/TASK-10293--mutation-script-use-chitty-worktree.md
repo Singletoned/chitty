@@ -1,5 +1,5 @@
 ---
-title: "Mutation script: use `chitty worktree`"
+title: 'Mutation script: use `chitty worktree`'
 status: done
 labels:
   - epic:TASK-10260

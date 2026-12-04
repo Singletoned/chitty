@@ -33,6 +33,7 @@ Blocked: The implementation removes Pi extension/settings handling from init and
 Planner, 2026-11-14: the block note lists only in-scope work (rewriting legacy init/extension assertions in `tests/test_cli.py` and `tests/test_next.py`, and giving the Hypothesis test a suitable `deadline`), not an external obstacle, so this returns to `doing`. Continue from the existing commits on `task-321`.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -184,6 +185,7 @@ make: *** [check] Error 9
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-321`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text
@@ -340,6 +342,7 @@ Planner, 2026-11-14: this `error` comes from the pre-session check failing on un
 Planner, 2026-11-14: TASK-329 has landed, so a failing pre-session check on a `doing` ticket now adds a note and starts the agent. Returned from `error` to `doing` so the normal runner resumes it; the earlier uncommitted work in `.worktrees/task-321` (`src/chitty/roles/setup.md`, `src/chitty/store.py`, `tests/test_init_pi_isolation.py`) is the implementation so far.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

@@ -23,7 +23,7 @@ Decisions:
 - `_run_check` in `src/chitty/run.py` keeps its signature (`tests/test_run_environment.py` calls it with a `Mock`) and its `Running check in ...` line on stderr. It calls `run_check`, maps `KeyboardInterrupt` to `RunInterrupted("check")` as now, and passes `detail` and `exited` to `_handle_check_failure`.
 - On failure `Repo.edit` raises `ChittyError` starting `cannot move <ID> to review; check failed:` followed by the detail. Nothing is written or committed. Ctrl-C during the check writes nothing either.
 - Do not run `chitty fix`: every Chitty write already runs it on the ticket it writes, and it repairs only ticket files.
-- In `work.md`, replace ``run `chitty fix`, format and check, then commit your changes: `chitty edit -s review` refuses while the worktree has uncommitted files.`` (the text after `TASK-342`) with ``format and commit your changes: `chitty edit -s review` runs the configured check and refuses if it fails or the worktree has uncommitted files.``
+- In `work.md`, replace `` run `chitty fix`, format and check, then commit your changes: `chitty edit -s review` refuses while the worktree has uncommitted files. `` (the text after `TASK-342`) with `` format and commit your changes: `chitty edit -s review` runs the configured check and refuses if it fails or the worktree has uncommitted files. ``
 
 `needs-minor`: `chitty edit -s review` now refuses in any repository whose configured check fails.
 
@@ -46,6 +46,7 @@ Extract shared command helpers and check execution into commands.py; wire Repo.e
 Implementation is partial: shared command helpers and the work guide text are committed in a2204fa, but Repo.edit integration, runner refactor, regression tests, and verification are unfinished. I cannot identify a defect in the ticket requirements or an external obstacle; returning to planning is not justified by the ticket rules. The worktree and branch are preserved for a worker to continue.
 
 Runner error (check): check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
@@ -75,6 +76,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-343`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text

@@ -1,5 +1,5 @@
 ---
-title: "Unconfigured directories: every whole-repo reader"
+title: 'Unconfigured directories: every whole-repo reader'
 status: done
 labels:
   - epic:TASK-262

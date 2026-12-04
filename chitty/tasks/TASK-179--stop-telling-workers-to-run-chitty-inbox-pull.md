@@ -47,449 +47,451 @@ Review failed (integration): rebasing onto `main` conflicts in `tests/test_cli.p
 Escalated to human review: failed review 3 times. A human should decide how to proceed, then unblock it.
 
 Unblocked by a human-run session. All three failed reviews were rebase conflicts with `main`, mostly on `tests/test_cli.py`'s guide tests and `__version__`, not problems with the work. Rebased onto `main` (`0.1.40`):
+
 - Both sides of each conflicting guide test are kept.
 - The new `main` guide text sits alongside this ticket's change; the role files keep `TASK-219`'s sentence.
 - `chitty.toml` and `AGENTS.md` match `main` (`TASK-212`, `TASK-218`).
 - `__version__` is `0.1.41`.
-`make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
+  `make check` passes (360 tests). Several open tickets also use `0.1.41`, so whichever lands second will need its version bumped again.
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.41), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Review failed (work): check exited with status 2:
-! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py
 check_version_bump: changed files require a version above main (0.1.42), but working tree has 0.1.41:
-  src/chitty/guide.md
-  src/chitty/roles/work.md
-make: *** [check] Error 1
+src/chitty/guide.md
+src/chitty/roles/work.md
+make: \*\*\* [check] Error 1
 
 Owner set to `human` on 2026-11-07: `chitty run --mode work` looped on this ticket 54 times. Its check fails because the branch has `__version__` 0.1.41 and `main` has 0.1.42, and in work mode a failed check only adds a note and leaves the ticket in `doing`, so no agent ever starts to fix it. `TASK-224` removes branch version bumps. Clear the owner once it lands.
 
 Unparked after TASK-224 and TASK-227: branches no longer bump the version or regenerate managed setup; a doing ticket with a failed check now starts a worker. Recheck and finish the branch before review.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run python scripts/check_version_bump.py

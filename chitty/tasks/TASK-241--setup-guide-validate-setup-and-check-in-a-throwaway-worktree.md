@@ -1,5 +1,5 @@
 ---
-title: "Setup guide: validate setup and check in a throwaway worktree; bootstrap targets"
+title: 'Setup guide: validate setup and check in a throwaway worktree; bootstrap targets'
 status: done
 created: 2026-11-10
 ---

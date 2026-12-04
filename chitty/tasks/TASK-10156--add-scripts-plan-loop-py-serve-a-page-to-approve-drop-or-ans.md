@@ -1,5 +1,5 @@
 ---
-title: "Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets"
+title: 'Add `scripts/plan_loop.py serve`: a page to approve, drop or answer planned tickets'
 status: done
 labels:
   - epic:plan-loop

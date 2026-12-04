@@ -1,5 +1,5 @@
 ---
-title: "Retro: find out whether tickets reach a third failed review because of planning"
+title: 'Retro: find out whether tickets reach a third failed review because of planning'
 status: to-plan
 labels:
   - retro

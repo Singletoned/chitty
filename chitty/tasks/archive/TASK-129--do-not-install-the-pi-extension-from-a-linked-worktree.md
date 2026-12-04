@@ -52,7 +52,7 @@ uv run pyright
 0 errors, 0 warnings, 0 informations
 uv run python -m unittest discover -s tests -t .
 [ticket 09920ba] worker change
- 1 file changed, 1 insertion(+), 1 deletion(-) passed (215 tests), and  passed.
+1 file changed, 1 insertion(+), 1 deletion(-) passed (215 tests), and passed.
 
 Correction: Reviewed: all five acceptance criteria independently passed; `make check` passed (215 tests), and `git diff --check main...HEAD` passed.
 

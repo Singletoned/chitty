@@ -1,5 +1,5 @@
 ---
-title: "`chitty next --count N`: show the runner queue"
+title: '`chitty next --count N`: show the runner queue'
 status: todo
 created: 2026-12-04
 ---

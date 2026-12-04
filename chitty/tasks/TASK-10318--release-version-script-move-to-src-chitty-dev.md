@@ -1,5 +1,5 @@
 ---
-title: "Release version script: move to `src/chitty_dev/`"
+title: 'Release version script: move to `src/chitty_dev/`'
 status: todo
 labels:
   - epic:TASK-10152

@@ -39,7 +39,7 @@ Cold read 2026-11-19 outcomes: restated `_run_logged`; dropped the wrong `refres
 
 Second cold read 2026-11-19 outcomes: the fails-before evidence names the first failing assertion instead of assuming `FileNotFoundError`; exact edits for the landing marker and the guard setup; `Error output:` left to `TASK-427`.
 
-Before the fix, the setup regression first failed its assertion that the note contains `setup exited with status 9; output in `.chitty/check.log``; the landing regression first failed the equivalent assertion for status 7. Both notes contained their command output instead. The missing setup command guard passed before the fix.
+Before the fix, the setup regression first failed its assertion that the note contains `setup exited with status 9; output in `.chitty/check.log\`\`; the landing regression first failed the equivalent assertion for status 7. Both notes contained their command output instead. The missing setup command guard passed before the fix.
 
 Reviewed:
 1: pass - `make check` printed `Ran 902 tests` and `OK`. Running the two changed tests and the missing-command guard with a scratch copy of `cda4e9f9:src/chitty/run.py` printed `FF.`: the first failures were the setup status 9 and landing status 7 log-path note assertions respectively, and the guard passed. The recorded pre-fix evidence agrees.
@@ -51,6 +51,7 @@ Resolve the landing problem in /Users/singletoned/src/singletoned/chitty/.worktr
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-426`
 
 Error output:
+
 ```text
 working tree is dirty in /Users/singletoned/src/singletoned/chitty; commit or stash these first:
 ?? tmp-spike378.txt

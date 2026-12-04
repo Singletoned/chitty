@@ -31,6 +31,7 @@ Runner error (agent): TASK-319 was unchanged; only committed changes are visible
 Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-319`
 
 Error output:
+
 ```text
 TASK-319 was unchanged; only committed changes are visible to `chitty run`
 ```

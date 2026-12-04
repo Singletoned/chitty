@@ -1,5 +1,5 @@
 ---
-title: "Release-failure docs: point at `sump list chitty`, not `chitty fetch-errors`"
+title: 'Release-failure docs: point at `sump list chitty`, not `chitty fetch-errors`'
 status: done
 labels:
   - quick-win

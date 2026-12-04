@@ -1,5 +1,5 @@
 ---
-title: "Epic tickets hold no work: say so in the plan guide"
+title: 'Epic tickets hold no work: say so in the plan guide'
 status: dropped
 labels:
   - untestable

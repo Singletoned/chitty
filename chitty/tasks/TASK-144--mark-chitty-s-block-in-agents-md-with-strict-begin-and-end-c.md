@@ -30,6 +30,7 @@ In `init_repo` in `src/chitty/store.py`, replace exactly the text from the begin
 - Anything else with markers (one without the other, reversed, or more than one pair): fail with a message naming `AGENTS.md`, and write nothing, saying to remove the marker lines so the next `chitty init` can migrate the block. A person must repair it, because Chitty no longer knows what is its own. An older `chitty init` run on a marked file causes this, since it replaces from `## Chitty` to the end of the file and drops the end marker. Markers in a code fence count too, which at worst gives this same loud failure.
 
 Use a distinct error type for this. `chitty init` and `chitty run` fail with it. `_prepare_write` in `src/chitty/store.py` must not: it runs `init_repo` before every write while the recorded version is stale, so a damaged marker would otherwise stop every write in the repository until repaired. There it warns on stderr, skips the upgrade so it is retried next time, and lets the write go ahead.
+
 - No markers but a `## Chitty` line, which is every existing repository: migrate once by using the old pattern to find the block, then writing it with markers. Comparing against known versions instead would mean shipping a record of all 26 versions of `guide.md` in Git, and the human preferred markers. The change goes through Git, so it can be seen and undone. Keep the blank line before a following section, and report the migration on stderr. As with any migration, unheaded text after an old block is replaced this once.
 
 Bump `__version__`, so existing repositories upgrade. This repository's `AGENTS.md` then upgrades through `chitty init` in the main checkout after landing, so do not edit its block by hand on the branch.
@@ -48,7 +49,7 @@ Out of scope: CRLF, because `read_text` and `write_text` already normalise a who
 
 ## Plan
 
-1. Inspect init_repo, _prepare_write, import_backlog, existing tests, README.md, and versioning.
+1. Inspect init_repo, \_prepare_write, import_backlog, existing tests, README.md, and versioning.
 2. Implement strict marker parsing, migration, distinct error handling, and stale-upgrade warning behavior without changing guide output.
 3. Add focused unittest coverage for creation, migration, replacement/idempotence, malformed markers, and stale writes; update README.md and PLAN.md and bump version.
 4. Run focused tests, then make format and make check; inspect the final diff and commit with Task: TASK-144.
@@ -60,11 +61,12 @@ Cold read by a fresh Sonnet subagent with `TASK-145`, 2026-11-04. Fixed: a damag
 Review failed (integration): rebasing onto `main` conflicts in `chitty.toml`.
 
 Rebased onto `main` by a human-run session to unstick the branch. `main`'s `chitty` had upgraded this branch's `chitty.toml` to config this branch's code couldn't read (`TASK-204`). Conflicts resolved:
+
 - `chitty.toml` keeps `main`'s `chitty_version = "0.1.33"`.
 - `__version__` is now `0.1.34`, one patch above `main`, because this branch changes the managed block. If `TASK-203` (also `0.1.34`) lands first, bump again.
 - `src/chitty/errors.py` and `store.py` keep both `NoNextTicket` and `ManagedGuideError`.
 - `tests/test_pi_extension.py` compares against `__version__` rather than a literal.
-`make check` passes (310 tests). The next Chitty write here will record `0.1.34` in `chitty.toml`; after that, `main`'s `chitty` (`0.1.33`) refuses writes in this worktree until it lands. Re-check each criterion against the rebased code.
+  `make check` passes (310 tests). The next Chitty write here will record `0.1.34` in `chitty.toml`; after that, `main`'s `chitty` (`0.1.33`) refuses writes in this worktree until it lands. Re-check each criterion against the rebased code.
 
 Review failed (tests): acceptance criterion 4 is not demonstrated by the submitted tests. There is no test that puts a backslash in the guide, asserts a second `chitty init` is byte-for-byte/idempotent, or runs `prettier` against the resulting `AGENTS.md`; the existing formatter tests cover rendered task files only. Add focused coverage for all three cases, then re-verify the criterion.
 1: pass - marker creation and guide output are covered.
@@ -84,6 +86,7 @@ Reviewed: implementation and diff inspected; focused init/import tests, ruff, an
 ## Summary
 
 Added focused coverage for marked-block replacement with a backslash, exact second-init idempotence, preserved surrounding unheaded text, and prettier no-op behavior. Verification: focused TestInit and all 96 CLI tests pass; ruff format/check and pyright pass; full Python suite (320 tests) passes.
+
 > test
 > node --experimental-strip-types --test-reporter=dot --test src/chitty/integrations/pi/tests/chitty.test.ts
 

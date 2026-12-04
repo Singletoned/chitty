@@ -1,5 +1,5 @@
 ---
-title: "Work guide: suggest small unrelated work instead of adding tickets on a ticket branch"
+title: 'Work guide: suggest small unrelated work instead of adding tickets on a ticket branch'
 status: done
 labels:
   - untestable

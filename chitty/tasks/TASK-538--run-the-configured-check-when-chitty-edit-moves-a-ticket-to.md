@@ -28,7 +28,7 @@ Tests: new `tests/test_review_check.py`, classes inheriting `ReviewMergeTestCase
 
 1. A check that prints `boom` and exits 3: `chitty edit 1 -s review` exits 1 with `check failed with status 3`; `.chitty/check.log` contains `boom`; `TASK-1` stays `doing`; `git log` gains no commit.
 2. A check naming a missing command: exits 1 with `check command not found`; `TASK-1` stays `doing`.
-3. A check that exits 0 after creating `made.txt`: exits 1 with `the worktree has uncommitted changes: `made.txt``; `TASK-1` stays `doing`.
+3. A check that exits 0 after creating `made.txt`: exits 1 with `the worktree has uncommitted changes: `made.txt\`\`; `TASK-1` stays `doing`.
 4. Guard: with a failing check that writes a marker file outside the repository, `Repo.edit` with `Edit(status="review", skip_current_version=True)` moves `TASK-1` to `review`, and the marker is never written.
 
 The existing `tests/test_review_merge.py` tests enter review through `chitty edit` and so now run their landing-check script there; they must still pass unchanged.

@@ -1,5 +1,5 @@
 ---
-title: "Cold-read guide: report reds in the reply, keep scratch in the worktree, filter findings"
+title: 'Cold-read guide: report reds in the reply, keep scratch in the worktree, filter findings'
 status: done
 created: 2026-11-10
 ---
@@ -9,7 +9,9 @@ created: 2026-11-10
 Four additions to the cold-read guide, `src/chitty/roles/cold-read.md`, from planning mullion. Each saves the planner a round of fixes or a repeat read.
 
 - Readers may not write to Chitty, so tickets that ask the worker to record a failing test in a note confused them. Tell readers to put red test output in their report, never in a ticket note.
+
 - Readers wrote scratch logs to `/tmp` or the main checkout. Tell them to keep every scratch file inside the read worktree and delete it before running the check, because the check may lint stray files.
+
 - Reads converged only once readers reported just the findings that change what a worker builds or how a reviewer verifies it, and listed choices left to the worker in one line without asking for a ticket change. Say that in the report section, as a rule over the whole list: keep the existing report items, but report an unverified behaviour, unhandled state or wrong claim only when it passes that filter.
 
 - One reader reported its full test run as passing from the shell pipeline's exit status while the runner had printed `FAILED (failures=15, errors=261)`. Tell readers to quote the test runner's own summary line as evidence of a pass or fail, not an exit status.

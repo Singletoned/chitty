@@ -1,5 +1,5 @@
 ---
-title: "`chitty init` commits its setup changes when `autocommit` is on"
+title: '`chitty init` commits its setup changes when `autocommit` is on'
 status: done
 labels:
   - bug

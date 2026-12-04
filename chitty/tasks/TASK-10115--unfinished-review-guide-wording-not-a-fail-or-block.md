@@ -1,5 +1,5 @@
 ---
-title: "Unfinished review guide wording: not a fail or block"
+title: 'Unfinished review guide wording: not a fail or block'
 status: to-approve
 labels:
   - epic:TASK-10148

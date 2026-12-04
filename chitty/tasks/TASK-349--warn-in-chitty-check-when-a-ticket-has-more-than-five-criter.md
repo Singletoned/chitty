@@ -32,6 +32,7 @@ Review failed (tests): New findings; assert warning multiplicity and make the pr
 3: fail - The guide and assertion contain the required replacement, and `rg` confirms the later sentence remains. However, `make format && make check` failed: Hypothesis reported `FlakyFailure`, with a 260.48ms example exceeding the 200ms deadline on the first run and taking 157.97ms on retry. Remove the timing sensitivity and rerun the full check.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
 uv run ruff format --check .

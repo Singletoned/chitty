@@ -1,5 +1,5 @@
 ---
-title: "Cold reads here: decide `cold_read_command`"
+title: 'Cold reads here: decide `cold_read_command`'
 status: backlog
 labels:
   - epic:TASK-10260

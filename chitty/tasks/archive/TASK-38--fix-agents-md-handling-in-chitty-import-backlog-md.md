@@ -23,7 +23,7 @@ Add filesystem-backed import tests for marker-delimited and bare Backlog.md guid
 
 ## Notes
 
-Also seen on a clone of circuitry: an opening <CRITICAL_INSTRUCTION> tag inside the Backlog.md block is left behind with the START marker (its closing tag is swallowed). Removing START..END inclusive fixes both. Workaround until fixed: delete those leftover lines by hand.
+Also seen on a clone of circuitry: an opening \<CRITICAL_INSTRUCTION> tag inside the Backlog.md block is left behind with the START marker (its closing tag is swallowed). Removing START..END inclusive fixes both. Workaround until fixed: delete those leftover lines by hand.
 
 Ready for review: make check passes.
 

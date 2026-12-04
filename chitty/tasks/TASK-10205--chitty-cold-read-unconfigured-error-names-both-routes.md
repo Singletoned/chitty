@@ -1,5 +1,5 @@
 ---
-title: "`chitty cold-read` unconfigured error names both routes"
+title: '`chitty cold-read` unconfigured error names both routes'
 status: done
 labels:
   - bug

@@ -29,6 +29,7 @@ Add strict optional job_order validation to RepoConfig, defaulting selection to 
 Possible starting point: `git diff main...refs/cold-read/TASK-270/1`. Check it against the current criteria; do not trust it. It lacks the random-order property test and the docs.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ....TASK-1: doing → review
 .............no next ticket for --mode work
@@ -53,6 +54,7 @@ make: *** [check] Error 1
 ```
 
 Check failed before this session: check exited with status 2:
+
 ```text
 ...TASK-1: doing → review
 .............no next ticket for --mode work
@@ -81,6 +83,7 @@ Blocked by the planner, 2026-11-11: two print-mode sessions stopped early with u
 Unblocked by the planner, 2026-11-12: TASK-288 (continuing sessions) is done. The uncommitted work in this worktree is still there; `make check` failed in `test_configured_job_order_and_omitted_status`.
 
 Check failed before this session: check exited with status 2:
+
 ```text
 .TASK-1: doing → review
 .............no next ticket for --mode work
@@ -104,12 +107,12 @@ FAILED (failures=1)
 make: *** [check] Error 1
 ```
 
-Fixed the omitted-status regression test: its cleanup searched frontmatter for an uid=501(singletoned) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae),701(com.apple.sharepoint.group.1) field that task files do not contain, so it left the todo ticket present. The corrected test removes the file by its ID-prefixed filename and now fails/passes meaningfully; the focused test passes.
+Fixed the omitted-status regression test: its cleanup searched frontmatter for an uid=501(singletoned) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(\_appserverusr),80(admin),81(\_appserveradm),33(\_appstore),98(\_lpadmin),100(\_lpoperator),204(\_developer),250(\_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae),701(com.apple.sharepoint.group.1) field that task files do not contain, so it left the todo ticket present. The corrected test removes the file by its ID-prefixed filename and now fails/passes meaningfully; the focused test passes.
 
 Verification: uv run ruff check --exit-zero .
 All checks passed!
 uv run ruff format .
-389 files left unchanged passed. ! git grep -nE '^(<<<<<<< |>>>>>>> |=======$)'
+389 files left unchanged passed. ! git grep -nE '^(\<<\<<\<<< |>>>>>>> |=======$)'
 uv run ruff format --check .
 389 files already formatted
 uv run ruff check --no-fix .
@@ -120,8 +123,8 @@ uv run unittest-parallel -s tests -t . --level test
 Deleted branch task-1 (was 8928f24).
 Deleted branch task-2 (was 6170414).
 [task-1 0d0e8fc] work
- 1 file changed, 1 insertion(+)
- create mode 100644 agent-args
+1 file changed, 1 insertion(+)
+create mode 100644 agent-args
 updated TASK-1 /private/var/folders/k6/f9sc719s7796fqb92smsvq0r0000gn/T/tmpx71w1vu8/repo/.worktrees/task-1/chitty/tasks/TASK-1--work.md actor honest-heron
 TASK-1: doing → review
 landed TASK-1
