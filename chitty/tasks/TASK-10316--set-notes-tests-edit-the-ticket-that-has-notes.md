@@ -1,7 +1,6 @@
 ---
 title: "`--set-notes` tests: edit the ticket that has notes"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 moved_from: TASK-QZV9EJ
 ---
@@ -27,3 +26,5 @@ Change only these two tests. Fixed examples, not properties: this corrects the I
 - 2026-12-03T23:18:03Z plan-loop cold-read → planning
 - 2026-12-03T23:18:17Z plan-loop planning → to-approve
 - 2026-12-03T23:18:25Z plan-loop: renumbered from TASK-QZV9EJ
+- 2026-12-04T09:08:59Z human: changed owner
+- 2026-12-04T09:08:59Z human to-approve → todo
