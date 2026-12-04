@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 from itertools import product
 
+import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
@@ -8,7 +9,7 @@ from chitty.errors import ChittyError
 from chitty.model import STATUSES as MODEL_STATUSES
 from chitty.model import new_task
 from chitty.run import claim_edit, fail_review_edit
-from chitty.store import REVIEW_FAILURE_LIMIT, Edit, check_edit
+from chitty.store import REVIEW_FAILURE_LIMIT, UNBLOCK_CLEAR_OWNER_STATUSES, Edit, check_edit
 
 STATUSES = st.sampled_from(("backlog", "todo", "doing", "blocked", "review", "done"))
 TEXT = st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=12)
@@ -145,6 +146,32 @@ def test_unblocking_clears_human_owner(previous_status, new_status, current_owne
         and edit_owner is None
         and new_status
         in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing", "review"}
+    )
+    assert result.owner == ("" if clears else edit_owner)
+
+
+@example("doing", "review", "agent", None)
+@given(
+    st.sampled_from(tuple(MODEL_STATUSES)),
+    st.one_of(st.none(), st.sampled_from(tuple(MODEL_STATUSES))),
+    st.sampled_from((None, "human", "untestable", "agent")),
+    st.sampled_from((None, "", "agent")),
+)
+def test_entering_review_clears_owner(previous_status, new_status, current_owner, edit_owner):
+    task = make_task(previous_status, [], current_owner, [])
+    edit = Edit(status=new_status, owner=edit_owner, note="Reviewed: reason", skip_verdicts=True)
+    if previous_status in {"doing", "review"} and new_status == "planning":
+        with pytest.raises(ChittyError):
+            check_edit(task, edit, "reviewer")
+        return
+    result = check_edit(task, edit, "reviewer")
+    clears = edit_owner is None and (
+        (new_status == "review" and previous_status != "review")
+        or (
+            previous_status == "blocked"
+            and current_owner == "human"
+            and new_status in UNBLOCK_CLEAR_OWNER_STATUSES
+        )
     )
     assert result.owner == ("" if clears else edit_owner)
 

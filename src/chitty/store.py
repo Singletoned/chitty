@@ -2221,6 +2221,8 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
         and edit.status in UNBLOCK_CLEAR_OWNER_STATUSES
     ):
         return replace(edit, owner="")
+    if edit.status == "review" and previous_status != "review" and edit.owner is None:
+        return replace(edit, owner="")
     if edit.status == "doing" and previous_status in {"review", "done"}:
         return _escalate_repeated_failure(task, edit)
     if returning_to_planning:

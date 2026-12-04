@@ -57,9 +57,9 @@
 - A plain run first lands any non-archived `done` ticket that still has a
   branch named for its ID, in ID order. It lands one, then exits 0; the next
   run refreshes setup first. `--ticket` skips this.
-- Selection: as `chitty next`, including `--mode`. Plain runs skip owned `todo`
-  and `doing` tickets but still take owned `review` tickets. `--owner NAME`
-  takes only that agent's tickets, at any active status. `--errors` selects only
+- Selection: as `chitty next`, including `--mode`. Plain runs skip owned tickets
+  at every status; entering `review` clears the owner unless explicitly set.
+  `--owner NAME` takes only that agent's tickets, at any active status. `--errors` selects only
   `error` tickets and supplies a repair prompt; it cannot be combined with
   `--ticket`, `--mode`, or `--owner`.
 - Refused: `--mode` or `--owner` with `--ticket`, `--owner human`, empty
