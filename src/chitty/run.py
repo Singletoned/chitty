@@ -86,7 +86,6 @@ class MainCheckFailed(ChittyError):
     """The check failed before a new ticket had any work."""
 
 
-# Used by the work runner when its rebase integration lands.
 def _rebase_work_worktree(
     worktree: Path, task_id: TaskId, main_branch: str, *, stop_on_conflict: bool
 ) -> bool:
@@ -1608,6 +1607,14 @@ def create_worktree(
         worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
         if action.mode == "review":
             _prepare_manual_review(main_repo, worktree, str(task_id))
+        elif _rebase_work_worktree(
+            worktree, task_id, main_repo.config.main_branch,
+            stop_on_conflict=not git.uncommitted_paths(worktree),
+        ):
+            raise ChittyError(
+                f"rebase conflicts in {worktree}; run `git rebase --continue` or "
+                f"`git rebase --abort` there, then run `chitty worktree task {task_id}` again"
+            )
         path = _prepare_worktree(main_repo, worktree)
         if action.mode == "review":
             _check_manual_review(main_repo, path, str(task_id))

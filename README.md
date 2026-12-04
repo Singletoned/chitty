@@ -250,9 +250,12 @@ use Pi's native `PI_SESSION_ID` or set `CHITTY_ACTOR` in the environment.
 Set `autoformat = "mdformat"` in repository config to run a formatter on each
 written task file before any autocommit. Set `setup` to the command that prepares
 each ticket worktree before the agent starts; it is parsed without a shell.
-For manual work, `chitty worktree task 12` creates or reuses the ticket worktree
-and runs the same setup, printing its absolute path for `cd` or scripts. For
-review tickets it first refuses uncommitted files, rebases onto the configured
+For manual work, `chitty worktree task 12` creates or reuses the ticket worktree,
+rebases it onto the configured main branch, and runs the same setup, printing its
+absolute path for `cd` or scripts. A clean worktree stops on rebase conflicts;
+finish or abort the rebase and run the command again. With uncommitted work,
+conflicts abort the rebase and setup runs on the old base. For review tickets it
+first refuses uncommitted files, rebases onto the configured
 main branch and refuses forbidden changes, then runs the configured check after
 setup. Failures or uncommitted files after the check leave the worktree intact.
 `chitty worktree plan NAME` and `chitty worktree hotfix NAME` create new

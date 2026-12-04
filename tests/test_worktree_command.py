@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from chitty import locks
+from chitty.git import rebase_in_progress
 from chitty.run import RunInterrupted
 from tests.conftest import RunnerRepo
 from tests.support import git
@@ -48,6 +49,42 @@ def test_task_reuses_branch_and_worktree(runner: RunnerRepo) -> None:
         assert git(path, "rev-parse", "HEAD") == head
         assert (path / "prepared").exists()
         (path / "prepared").unlink()
+
+
+def test_task_rebases_reused_branch(runner: RunnerRepo) -> None:
+    runner.ticket()
+    runner.git("switch", "-c", "task-1")
+    (runner.root / "work.txt").write_text("work\n")
+    runner.git("add", "work.txt")
+    runner.git("commit", "-m", "work")
+    runner.git("switch", "main")
+    runner.git("commit", "--allow-empty", "-m", "main advances")
+    path = runner.root / ".worktrees/task-1"
+    runner.run("worktree", "task", "1")
+    git(path, "merge-base", "--is-ancestor", "main", "HEAD")
+    assert (path / "work.txt").read_text() == "work\n"
+
+
+def test_task_stops_on_rebase_conflict(runner: RunnerRepo) -> None:
+    configure(runner, "touch prepared")
+    runner.ticket()
+    (runner.root / "conflict.txt").write_text("original\n")
+    runner.git("add", "conflict.txt")
+    runner.git("commit", "-m", "base")
+    runner.git("switch", "-c", "task-1")
+    (runner.root / "conflict.txt").write_text("work\n")
+    runner.git("commit", "-am", "work")
+    runner.git("switch", "main")
+    (runner.root / "conflict.txt").write_text("main\n")
+    runner.git("commit", "-am", "main")
+    path = runner.root / ".worktrees/task-1"
+    result = runner.run("worktree", "task", "1", exit_code=1)
+    assert str(path) in result.stderr
+    assert "git rebase --continue" in result.stderr
+    assert "git rebase --abort" in result.stderr
+    assert rebase_in_progress(path)
+    assert not (path / "prepared").exists()
+    assert "unfinished rebase" in runner.run("worktree", "task", "1", exit_code=1).stderr
 
 
 @pytest.mark.parametrize("case", ["done", "dropped", "archived", "unknown", "review", "locked"])

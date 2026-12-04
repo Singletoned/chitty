@@ -37,8 +37,11 @@ file holds the decisions behind them.
 
 - `worktree task ID` creates or reuses the runner's ticket branch and worktree
   from any checkout, runs the main checkout's configured setup under the ticket
-  run lock, and prints only the absolute worktree path. Setup failures retain
-  the worktree and report its path on stderr. Finished or archived tickets and
+  run lock, and prints only the absolute worktree path. Before setup, work
+  tickets rebase onto the configured main branch. Conflicts stop a clean
+  worktree for resolution; with uncommitted work they abort the rebase and
+  setup proceeds on the old base. Setup failures retain the worktree and report
+  its path on stderr. Finished or archived tickets and
   review tickets without a branch are refused. Before setup, review worktrees
   must be clean, are rebased onto the configured main branch, and are checked
   for forbidden config, managed guide and protected-path changes. Refusals
