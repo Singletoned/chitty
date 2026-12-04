@@ -1,6 +1,7 @@
 ---
 title: Test fewer combinations of dirty setup files
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -13,3 +14,5 @@ It builds a new repository for all 15 non-empty subsets, but `_dirty_setup_files
 ## History
 
 - 2026-12-03T23:00:01Z zesty-jade-newt → to-plan
+- 2026-12-04T09:29:54Z plan-loop: changed owner
+- 2026-12-04T09:29:54Z plan-loop to-plan → planning
