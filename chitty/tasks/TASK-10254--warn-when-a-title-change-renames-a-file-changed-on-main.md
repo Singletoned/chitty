@@ -1,9 +1,10 @@
 ---
 title: Warn when a title change renames a file changed on `main`
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:TASK-376
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -27,3 +28,5 @@ Suggestion origin: circuitry
 - 2026-12-02T16:07:07Z kind-ebony-gannet: changed labels
 - 2026-12-04T11:56:01Z kind-ebony-gannet: changed title, description
 - 2026-12-04T11:56:01Z kind-ebony-gannet backlog → to-plan
+- 2026-12-04T12:05:08Z plan-loop: changed owner
+- 2026-12-04T12:05:08Z plan-loop to-plan → planning
