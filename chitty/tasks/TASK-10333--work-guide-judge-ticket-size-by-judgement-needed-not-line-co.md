@@ -1,6 +1,6 @@
 ---
 title: "Work guide: judge ticket size by judgement needed, not line count"
-status: backlog
+status: planning
 created: 2026-12-04
 ---
 
@@ -20,3 +20,4 @@ Suggestion origin: chitty
 
 - 2026-12-04T20:05:29Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:29Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:18Z sunny-fawn-kestrel backlog → planning
