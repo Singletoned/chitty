@@ -1,6 +1,6 @@
 ---
 title: "Landed plan branches: remove worktree and branch"
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 depends_on:
@@ -33,8 +33,28 @@ No property test: the inputs are Git repository states with a small fixed set of
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_run_removes_merged_branches.py::test_removes_old_merged_plan_branch`: a `plan/` branch contained in `main`, with a clean worktree and a newest reflog entry over 24 hours old, is removed with its worktree by `chitty run`, which prints `removed merged branch plan/<name>`.
-- [ ] Regression tests in `tests/test_run_removes_merged_branches.py`, which keep the branch and worktree: `test_keeps_new_plan_branch` (created now, no commits of its own), `test_keeps_unmerged_plan_branch` (a commit not in `main`, reflog over 24 hours old), and `test_keeps_dirty_plan_worktree` (merged, reflog over 24 hours old, uncommitted change).
+- [x] New test `tests/test_run_removes_merged_branches.py::test_removes_old_merged_plan_branch`: a `plan/` branch contained in `main`, with a clean worktree and a newest reflog entry over 24 hours old, is removed with its worktree by `chitty run`, which prints `removed merged branch plan/<name>`.
+- [x] Regression tests in `tests/test_run_removes_merged_branches.py`, which keep the branch and worktree: `test_keeps_new_plan_branch` (created now, no commits of its own), `test_keeps_unmerged_plan_branch` (a commit not in `main`, reflog over 24 hours old), and `test_keeps_dirty_plan_worktree` (merged, reflog over 24 hours old, uncommitted change).
+
+## Plan
+
+Extend runner cleanup to select old merged plan branches using a Git reflog timestamp helper, reuse existing worktree safety checks, and cover old, new, unmerged, dirty and missing-reflog cases with real Git repositories. Update the cleanup guidance and run checks and tests.
+
+## Notes
+
+### 2026-12-04T21:16:52Z able-quartz-dormouse
+
+Before the fix, the old merged plan removal and dirty-worktree reporting tests both failed as expected; both pass with the change.
+
+### 2026-12-04T21:22:59Z plucky-umber-kestrel
+
+Reviewed: Runner cleanup and complete diff reviewed; make check passes.
+1: pass - .venv/bin/python -m pytest tests/test_run_removes_merged_branches.py -q passes; the new removal test fails against the merge base with AssertionError: branch still exists.
+2: pass - the focused test run passes all 17 tests, including the new, unmerged and dirty plan worktree regression cases.
+
+## Summary
+
+Runner startup removes merged plan branches older than 24 hours by reflog, preserving missing reflogs and unsafe worktrees. Updated cleanup guidance. Verified make check, the focused cleanup tests and make test (1609 passed).
 
 ## History
 
@@ -51,3 +71,10 @@ No property test: the inputs are Git repository states with a small fixed set of
 - 2026-12-04T09:25:18Z plan-loop planning → to-approve
 - 2026-12-04T19:56:44Z human: changed owner
 - 2026-12-04T19:56:44Z human to-approve → todo
+- 2026-12-04T21:10:59Z able-quartz-dormouse todo → doing
+- 2026-12-04T21:13:02Z able-quartz-dormouse: wrote the plan
+- 2026-12-04T21:16:52Z able-quartz-dormouse: changed notes, summary
+- 2026-12-04T21:18:39Z able-quartz-dormouse: changed owner
+- 2026-12-04T21:18:39Z able-quartz-dormouse doing → review
+- 2026-12-04T21:22:59Z plucky-umber-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-04T21:22:59Z plucky-umber-kestrel review → done
