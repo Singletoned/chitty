@@ -1,8 +1,9 @@
 ---
 title: "Landed plan branches: remove worktree and branch"
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-JWS5BB
 ---
@@ -25,3 +26,5 @@ Then delete the merged-branch part of the clean-up note in `AGENTS.md`.
 
 - 2026-12-03T20:26:15Z plan-loop → to-plan
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-JWS5BB
+- 2026-12-04T09:20:36Z plan-loop: changed owner
+- 2026-12-04T09:20:36Z plan-loop to-plan → planning
