@@ -3,9 +3,9 @@
 # commits landing on `main` meanwhile (runners, other sessions) cannot break
 # the release. Run by `make release`; takes no arguments.
 #
-# Steps: fetch; make a detached worktree at `main`; install, choose the version,
-# bump `src/chitty/__init__.py`, run `make check test`, commit, run the Linux check,
-# and tag there; push the
+# Steps: fetch; create and set up a detached worktree at `main` with Chitty;
+# choose the version, bump `src/chitty/__init__.py`, run `make check test`,
+# commit, run the Linux check, and tag there; push the
 # commit to `origin/main` and the tag atomically; merge the tag into the local
 # `main`; remove the worktree; wait for the publish workflow.
 #
@@ -28,7 +28,7 @@ if [ -z "${CHITTY_RELEASE_LOG:-}" ]; then
 	fi
 	exit "$status"
 fi
-worktree="$root/.worktrees/release"
+worktree="$root/.worktrees/detached-release"
 
 git -C "$root" fetch origin
 if ! git -C "$root" merge-base --is-ancestor origin/main main; then
@@ -40,15 +40,20 @@ if [ -e "$worktree" ]; then
 	exit 1
 fi
 
-git -C "$root" worktree add --quiet --detach "$worktree" main
-trap 'git -C "$root" worktree remove --force "$worktree"' EXIT
+trap '[ ! -d "$worktree" ] || git -C "$root" worktree remove --force "$worktree"' EXIT
+if ! chitty worktree detached release --at main; then
+	if [ -f "$worktree/.chitty/check.log" ]; then
+		cat "$worktree/.chitty/check.log" >&2
+	fi
+	echo "release: worktree setup failed" >&2
+	exit 1
+fi
 cd "$worktree"
 
 # Use the release worktree's own environment, not one exported by direnv.
 unset VIRTUAL_ENV
 export UV_PROJECT_ENVIRONMENT="$worktree/.venv"
 
-make install
 version=$(uv run python scripts/release_version.py)
 python3 -c '
 import re, sys
