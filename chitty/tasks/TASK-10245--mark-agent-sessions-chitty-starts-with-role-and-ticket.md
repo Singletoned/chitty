@@ -1,21 +1,44 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: planning
+status: to-approve
 owner: plan-loop
 created: 2026-12-02
 ---
 
 ## Description
 
-Tools that mine local agent session history (tiro's planned session import, its TASK-4) need to tell sessions Chitty started apart from human-driven ones, and today can only guess from working directories.
+Tools that mine local agent session history (tiro TASK-4) need to tell sessions Chitty started from ones a person started; today they guess from working directories. Every agent stores its prompt as the first user message, so a marker at the start of the prompt works for any agent tool.
 
-Decided (the person, 2026-12-04): put one fixed, documented marker line at the start of every prompt Chitty passes to an agent: work, review, repair, rebase, continuation and stop-reason prompts in `src/chitty/run.py`, `chitty cold-read` and the triage prompt. Every agent stores the prompt as the first user message, so this works for any agent tool. The marker carries useful metadata, at least: the role (work, review, repair, rebase, cold-read, triage), the ticket ID, the project name, and the Chitty version. Choose a format that is easy to match and parse, and document it for importers.
+Decided (the person, 2026-12-04): one fixed, documented marker line at the start of every prompt Chitty passes to an agent, carrying the role, ticket ID, project name and Chitty version.
 
-## Notes
+### Format
 
-### 2026-12-02T15:48:32Z kind-ebony-gannet
+The first line of the prompt, then a blank line, then the prompt as now:
 
-Suggestion origin: tiro
+```
+chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3
+```
+
+- Fields in this order, single spaces, `key=value`. Values never hold a space or `=`: roles are fixed words, ticket IDs and project names are already validated before this point, and versions are PEP 440. `session_marker` trusts its callers.
+- `role` is the rendered `{mode}`: `work`, `review`, `repair`, `rebase`, `cold-read` or `triage`. In `_agent_command` that is `command_mode` (so `repair` for an `error` ticket), not `action.mode`. Continuation and stop-reason prompts carry the role of the session they resume.
+- `ticket` is left out when there is none (`triage`).
+- `project` is `config.project`, left out when unset.
+- `version` is `chitty.__version__`.
+
+### Change
+
+- Add a pure function `session_marker(role: str, ticket_id: str | None, project: str | None) -> str` in `src/chitty/run.py`, returning the line above with no trailing newline.
+- `render_command` in `src/chitty/run.py` expands `{prompt}` for all three callers: `_triage`, `cold_read` and `_agent_command`. Give it a required `project: str | None` argument (no default) and make it replace `{prompt}` with `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`. Each caller passes `repo.config.project`.
+- Update tests that compare exact prompts: `tests/test_run_repair_mode.py` (around lines 96 and 109) and `tests/test_run_work_rebases.py` (around line 189).
+- Document the format in `README.md` beside the `{prompt}` paragraph (about line 177) and in "Agent command" in `docs/plan/next-action-and-runner.md`.
+
+Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty passes them no prompt. Prompts a person copies from `chitty guide` are not marked.
+
+## Acceptance Criteria
+
+- [ ] New Hypothesis property test `tests/test_session_marker.py::test_marker_holds_given_fields`: for any of the six roles, any valid ticket ID (matching `ID_RE` in `src/chitty/ids.py`) or `None`, and any valid project name (matching `PROJECT_NAME_RE` in `src/chitty/config.py`) or `None`, `session_marker` returns one line starting `chitty-session: ` with `role`, `ticket`, `project`, `version` in that order, absent ones left out, which parses back (split on spaces, then on the first `=`) to the given values and `chitty.__version__`.
+- [ ] `tests/test_property_render_command.py::test_replaces_placeholders_in_order` is updated to draw `ticket_id` from valid IDs or `""` and `project` from valid names or `None`, and to expect `{prompt}` to expand to `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`; it fails against the current `render_command`.
+- [ ] The fixtures set no `project`, so: `tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable_without_writes` expects the prompt argument to be `f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"` followed by the guide and doubts as now, and `tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection` expects the triage prompt to start with `f"chitty-session: role=triage version={chitty.__version__}\n\n"` followed by the triage guide. Both fail against the current code.
 
 ## History
 
@@ -25,3 +48,9 @@ Suggestion origin: tiro
 - 2026-12-04T11:56:05Z kind-ebony-gannet backlog → to-plan
 - 2026-12-04T12:13:56Z plan-loop: changed owner
 - 2026-12-04T12:13:56Z plan-loop to-plan → planning
+- 2026-12-04T12:15:46Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-04T12:15:46Z plan-loop planning → cold-read
+- 2026-12-04T12:15:55Z plan-loop: changed description
+- 2026-12-04T12:18:07Z plan-loop: changed description, acceptance criteria
+- 2026-12-04T12:18:07Z plan-loop cold-read → planning
+- 2026-12-04T12:18:13Z plan-loop planning → to-approve
