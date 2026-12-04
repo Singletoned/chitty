@@ -1,3 +1,6 @@
+New Python logic with tests belongs in `src/chitty_dev/`. Scripts that mainly run
+other programs stay in `scripts/`; older scripts move over one by one.
+
 # Test reports
 
 `make test` and `make thorough` save JUnit reports under the common Git

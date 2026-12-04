@@ -20,7 +20,7 @@ class Survivor:
 def format_report(survivors: list[Survivor]) -> str:
     if not survivors:
         return "No surviving mutants."
-    sections = []
+    sections: list[str] = []
     for file in sorted({survivor.file for survivor in survivors}):
         sections.append(f"## {file}")
         for survivor in sorted(
@@ -78,7 +78,7 @@ def main() -> None:
         mutmut = [sys.executable, "-m", "mutmut"]
         run([*mutmut, "run"], worktree)
         results = run([*mutmut, "results"], worktree)
-        survivors = []
+        survivors: list[Survivor] = []
         for line in results.splitlines():
             match = re.fullmatch(r"\s+(.+): (survived|no tests)", line)
             if match:

@@ -1,4 +1,3 @@
-import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -7,18 +6,13 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "mutate.py"
-_spec = importlib.util.spec_from_file_location("mutate_script", SCRIPT)
-assert _spec is not None and _spec.loader is not None
-module = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = module
-_spec.loader.exec_module(module)
+from chitty_dev import mutate
 
 
 @given(
     st.lists(
         st.builds(
-            module.Survivor,
+            mutate.Survivor,
             file=st.sampled_from(["a.py", "b.py", "c.py"]),
             line=st.integers(),
             name=st.text(),
@@ -32,7 +26,7 @@ def test_format(survivors):
     """The mutation report groups survivors by file and line and fences each diff with more
     backticks than it contains, so every diff renders intact.
     """
-    report = module.format_report(survivors)
+    report = mutate.format_report(survivors)
     if not survivors:
         assert report == "No surviving mutants."
         return
@@ -74,7 +68,7 @@ def git(root: Path, *args: str) -> str:
 
 def run_script(root: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(SCRIPT)],
+        [sys.executable, "-m", "chitty_dev.mutate"],
         cwd=root,
         capture_output=True,
         text=True,
@@ -108,7 +102,7 @@ def root(tmp_path: Path) -> Path:
 
 
 def test_survivors(root: Path):
-    """`scripts/mutate.py` runs mutmut in a throwaway worktree, writes one report and removes the
+    """`chitty_dev.mutate` runs mutmut in a throwaway worktree, writes one report and removes the
     worktree, so `make mutate` leaves the checkout clean.
     """
     result = run_script(root)
