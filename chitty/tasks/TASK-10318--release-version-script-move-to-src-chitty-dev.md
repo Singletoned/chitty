@@ -1,9 +1,8 @@
 ---
 title: "Release version script: move to `src/chitty_dev/`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10287
   - TASK-10315
@@ -36,3 +35,5 @@ Out of scope: `release.sh` otherwise, `report_release_failure.py`, `watch_releas
 - 2026-12-03T23:23:07Z plan-loop cold-read → planning
 - 2026-12-03T23:23:15Z plan-loop planning → to-approve
 - 2026-12-03T23:23:18Z plan-loop: renumbered from TASK-ACG5B4
+- 2026-12-04T09:10:35Z human: changed owner
+- 2026-12-04T09:10:35Z human to-approve → todo
