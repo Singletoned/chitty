@@ -1,6 +1,6 @@
 ---
 title: Delete tests of removed features
-status: todo
+status: done
 created: 2026-12-03
 ---
 
@@ -21,8 +21,24 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] `git grep -nE 'test_skip_current_version_bypasses_gate|test_review_to_done_does_not_gate|test_parent_removed_from_tool_schemas|test_init_rejects_removed_prefix_option|test_parent_options_removed_and_show_hides_children' -- tests` prints nothing.
-- [ ] Regression tests: `.venv/bin/pytest tests/test_review_trailers.py tests/test_mcp.py tests/test_cli.py` passes, and so does `make check`.
+- [x] `git grep -nE 'test_skip_current_version_bypasses_gate|test_review_to_done_does_not_gate|test_parent_removed_from_tool_schemas|test_init_rejects_removed_prefix_option|test_parent_options_removed_and_show_hides_children' -- tests` prints nothing.
+- [x] Regression tests: `.venv/bin/pytest tests/test_review_trailers.py tests/test_mcp.py tests/test_cli.py` passes, and so does `make check`.
+
+## Plan
+
+Remove the five specified obsolete tests and any imports left unused, then format, run the requested regression tests and checks, and commit.
+
+## Notes
+
+### 2026-12-04T00:59:08Z zesty-zinc-urchin
+
+Reviewed: Removed only the specified obsolete tests and unused import; retained the remaining trailer tests.
+1: pass - git grep for all five specified test names under tests returned no matches.
+2: pass - .venv/bin/pytest tests/test_review_trailers.py tests/test_mcp.py tests/test_cli.py: 164 passed; make check passed.
+
+## Summary
+
+Removed the five obsolete tests and the unused Edit import. The requested regression suite passed (164 tests), make check passed, and git grep found none of the removed test names.
 
 ## History
 
@@ -36,3 +52,9 @@ Out of scope:
 - 2026-12-03T21:23:35Z plan-loop planning → to-approve
 - 2026-12-03T22:48:58Z human: changed owner
 - 2026-12-03T22:48:58Z human to-approve → todo
+- 2026-12-04T00:51:49Z tidy-ebony-urchin todo → doing
+- 2026-12-04T00:53:34Z tidy-ebony-urchin: wrote the plan
+- 2026-12-04T00:54:20Z tidy-ebony-urchin: changed summary
+- 2026-12-04T00:55:57Z tidy-ebony-urchin doing → review
+- 2026-12-04T00:59:08Z zesty-zinc-urchin: changed notes; ticked acceptance criteria
+- 2026-12-04T00:59:08Z zesty-zinc-urchin review → done
