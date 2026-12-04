@@ -35,6 +35,9 @@ file holds the decisions behind them.
 
 ## `worktree`
 
+Task, plan and hotfix worktrees warn on stderr about uncommitted files in the
+main checkout, which will not be included in the worktree.
+
 - `worktree task ID` creates or reuses the runner's ticket branch and worktree
   from any checkout, runs the main checkout's configured setup under the ticket
   run lock, and prints only the absolute worktree path. Before setup, work

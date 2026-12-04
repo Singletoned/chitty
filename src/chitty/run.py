@@ -1683,6 +1683,13 @@ def create_worktree(
 ) -> Path:
     """Create a worktree and run setup, reusing ticket worktrees under their lock."""
     main_repo = Repo.open(git.main_checkout(repo.root))
+    if kind != "detached" and (paths := git.uncommitted_paths(main_repo.root)):
+        listed = ", ".join(f"`{path}`" for path in paths)
+        print(
+            f"warning: {listed} are uncommitted in the main checkout and "
+            "will not be in the worktree",
+            file=sys.stderr,
+        )
     git.prune_worktrees(main_repo.root)
     if kind == "detached":
         directory = worktree_directory(kind, name)
