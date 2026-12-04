@@ -1,6 +1,6 @@
 ---
 title: Trial the planning loop on three real `to-plan` tickets
-status: todo
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -21,8 +21,14 @@ Workers cannot check a real Claude session, so this is the person's check of the
 
 - [ ] `scripts/plan_loop.py run --loop` plans three real tickets; each reaches the review page, at least one is approved into `todo`, and one is resumed after answering or by hand. Findings are filed as `epic:plan-loop` tickets.
 
+## Summary
+
+The person reports, 2026-12-04, having run the planning loop on what feels like 100 real tickets, which covers this trial.
+
 ## History
 
 - 2026-11-30T21:38:47Z vivid-khaki-otter → todo
 - 2026-11-30T21:41:22Z vivid-khaki-otter: changed dependencies
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from HUMAN-HYSFW8
+- 2026-12-04T23:03:47Z able-yellow-puffin: changed summary
+- 2026-12-04T23:03:47Z able-yellow-puffin todo → done
