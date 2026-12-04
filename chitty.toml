@@ -5,6 +5,9 @@ project = "chitty"
 chitty_version = "0.10.0"
 workflow = "runner"
 autocommit = true
+# Format each written ticket with mdformat, which refuses changes to the rendered
+# Markdown. Pinned in the dev dependencies; options in `.mdformat.toml`.
+autoformat = ".venv/bin/mdformat"
 review = true
 
 setup = "make install"
