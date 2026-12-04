@@ -1,9 +1,8 @@
 ---
 title: "Plan loop resume: recreate a missing worktree"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 created: 2026-12-04
 moved_from: TASK-YCXB4Z
 ---
@@ -36,3 +35,5 @@ Out of scope: a worktree that is missing while its branch still exists; `chitty 
 - 2026-12-04T09:25:02Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T09:25:02Z plan-loop planning → to-approve
 - 2026-12-04T09:25:23Z plan-loop: renumbered from TASK-YCXB4Z
+- 2026-12-04T19:57:33Z human: changed owner
+- 2026-12-04T19:57:33Z human to-approve → todo
