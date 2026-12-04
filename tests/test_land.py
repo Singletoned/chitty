@@ -83,6 +83,65 @@ def test_task_land_guards(
                 assert not case.git("status", "--porcelain", cwd=case.worktree)
 
 
+def test_land_hotfix_branch(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
+    landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
+    (landing.worktree / "work.txt").write_text("work\n")
+    landing.git("add", "work.txt", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "hotfix work", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land")
+    monkeypatch.chdir(landing.root)
+    assert "landed hotfix/example" in result.output
+    assert (landing.root / "work.txt").read_text() == "work\n"
+    assert "Task:" not in landing.git("log", "-1", "--format=%B")
+    assert not landing.worktree.exists()
+    assert not landing.git("branch", "--list", "hotfix/example").strip()
+
+
+def test_land_hotfix_branch_refuses(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
+):
+    for reason, expected in (
+        ("dirty", "uncommitted changes"),
+        ("protected", "protected files"),
+        ("check", "landing check exited"),
+    ):
+        with subtests.test(reason=reason):
+            case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
+            case.git("branch", "-m", "hotfix/example", cwd=case.worktree)
+            config = case.root / "chitty.toml"
+            if reason == "protected":
+                config.write_text('protected_paths = ["work.txt"]\n' + config.read_text())
+            if reason == "check":
+                config.write_text(config.read_text().replace('check = "true"', 'check = "false"'))
+            if reason != "dirty":
+                case.git("add", "chitty.toml")
+                case.git("commit", "--quiet", "-m", "configure")
+                case.git("reset", "--hard", "main", cwd=case.worktree)
+            (case.worktree / "work.txt").write_text("work\n")
+            if reason != "dirty":
+                case.git("add", "work.txt", cwd=case.worktree)
+                case.git("commit", "--quiet", "-m", "work", cwd=case.worktree)
+            before = case.git("rev-parse", "main")
+            monkeypatch.chdir(case.worktree)
+            result = case.run("land", exit_code=1)
+            assert expected in result.output
+            assert case.git("rev-parse", "main") == before
+            assert case.worktree.exists()
+            assert case.git("branch", "--list", "hotfix/example").strip()
+
+
+def test_land_hotfix_without_commits(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
+    landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
+    before = landing.git("rev-parse", "main")
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land", exit_code=1)
+    assert "no commits ahead" in result.output
+    assert landing.git("rev-parse", "main") == before
+    assert landing.worktree.exists()
+    assert landing.git("branch", "--list", "hotfix/example").strip()
+
+
 def test_land_done_task_branch_with_code_change(
     landing: LandingRepo, monkeypatch: pytest.MonkeyPatch
 ):
