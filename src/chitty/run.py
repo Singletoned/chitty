@@ -1595,6 +1595,7 @@ def create_worktree(
         worktree = main_repo.root / ".worktrees" / directory
         run_git(main_repo.root, "worktree", "add", "-b", branch, str(worktree), main_repo.config.main_branch)
         return _prepare_worktree(main_repo, worktree)
+    owner = actor()
     task_id = main_repo.resolve(name)
     stored = main_repo.find(task_id)
     if stored.archived:
@@ -1614,6 +1615,16 @@ def create_worktree(
             raise ChittyError(
                 f"rebase conflicts in {worktree}; run `git rebase --continue` or "
                 f"`git rebase --abort` there, then run `chitty worktree task {task_id}` again"
+            )
+        if status in ("todo", "doing"):
+            Repo(worktree, main_repo.config).edit(
+                task_id,
+                Edit(
+                    status="doing" if status == "todo" else None,
+                    owner=owner,
+                    skip_verdicts=True,
+                    skip_current_version=True,
+                ),
             )
         path = _prepare_worktree(main_repo, worktree)
         if action.mode == "review":
