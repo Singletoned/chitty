@@ -424,13 +424,16 @@ def test_no_main_keeps_dependency_behavior_and_human_context_works(next_repo: Ne
     waiting = next_repo.add("Waiting", depends_on=[dependency])
     human_dependency = next_repo.add("Human dependency", context="human", status="done")
     human_waiting = next_repo.add("Human waiting", depends_on=[human_dependency])
-    next_repo.git("init", "--quiet")
+    next_repo.git("init", "--quiet", "-b", "trunk")
     next_repo.git("config", "user.email", "test@example.com")
     next_repo.git("config", "user.name", "test")
     next_repo.git("add", "--all")
     next_repo.git("commit", "--quiet", "-m", "setup")
-    assert str(next_action(Repo.open(next_repo.root)).id) == waiting
-    assert waiting != human_waiting
+    next_repo.git("branch", "task-99")
+    repo = Repo.open(next_repo.root)
+    assert str(next_action(repo).id) == waiting
+    for task_id in (waiting, human_waiting):
+        assert str(ticket_action(repo, repo.resolve(task_id)).id) == task_id
 
 
 def test_cli_and_mcp_return_the_same_action(next_repo: NextRepo):
