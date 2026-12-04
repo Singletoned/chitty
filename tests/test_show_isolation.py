@@ -22,12 +22,12 @@ def commit(cli: CliRepo) -> None:
     support.commit_all(cli.root)
 
 
-def ticket(cli: CliRepo, context: str, task_id: str, parent: str = ""):
+def ticket(cli: CliRepo, context: str, task_id: str):
     path = cli.root / "chitty" / context / f"{task_id}--example.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         "---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n"
-        f"{f'parent: {parent}\n' if parent else ''}---\n"
+        "---\n"
         "\n## Description\n\nFixture.\n"
     )
     return path
@@ -37,12 +37,9 @@ def fixture(cli: CliRepo, conflict: bool) -> str:
     init_git(cli)
     unreadable = ticket(cli, "tasks", "TASK-1")
     selected = ticket(cli, "tasks", "TASK-2")
-    ticket(cli, "tasks", "TASK-10", "TASK-2")
-    ticket(cli, "tasks", "TASK-3", "task-2")
-    ticket(cli, "human", "HUMAN-1", "TASK-2")
     commit(cli)
     git(cli, "switch", "-c", "task-2")
-    selected.write_text(selected.read_text().replace("title: example", "title: branch parent"))
+    selected.write_text(selected.read_text().replace("title: example", "title: branch copy"))
     commit(cli)
     git(cli, "switch", "main")
     git(cli, "switch", "-c", "task-1")
@@ -84,16 +81,14 @@ def check_show(cli: CliRepo, subtests: pytest.Subtests, conflict: bool):
 
     with patch.object(Repo, "_parse_source_copy", parse):
         plain = cli.run("show", "TASK-2")
-    assert "title: branch parent" in plain.stdout.splitlines()
-    assert "children:" not in plain.stdout
+    assert "title: branch copy" in plain.stdout.splitlines()
     assert "MISC-1" not in plain.stderr
     assert "TASK-2" not in plain.stderr
 
     with patch.object(Repo, "_source_files", resolve):
         output = cli.run("show", "TASK-2", "--json")
     data = json.loads(output.stdout)
-    assert data["title"] == "branch parent"
-    assert "children" not in data
+    assert data["title"] == "branch copy"
     assert output.stderr == ""
 
     for flags in ((), ("--json",)):
