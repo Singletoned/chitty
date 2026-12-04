@@ -1,6 +1,6 @@
 ---
 title: Cold-reader agent fails in plan worktrees without `.venv`
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ The cold-reader agent for TASK-10247, started in a fresh plan-loop worktree, ran
 
 Suggestion origin: chitty
 
+## Summary
+
+Already fixed: `.claude/agents/cold-reader.md` runs the main checkout `.venv/bin/chitty` (commit 00a20ccd7).
+
 ## History
 
 - 2026-12-04T20:05:27Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:27Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:37Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:03:37Z sunny-fawn-kestrel backlog → dropped

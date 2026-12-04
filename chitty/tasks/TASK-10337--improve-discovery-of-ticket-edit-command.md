@@ -1,6 +1,6 @@
 ---
 title: Improve discovery of ticket edit command
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ A reviewer tried chitty update --help to find status and note options; the CLI r
 
 Suggestion origin: chitty
 
+## Summary
+
+Not worth it: `chitty update` already answers "use `chitty edit`"; an alias adds surface area to save one command.
+
 ## History
 
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:04:05Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:04:05Z sunny-fawn-kestrel backlog → dropped

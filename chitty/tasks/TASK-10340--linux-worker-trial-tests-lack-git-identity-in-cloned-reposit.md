@@ -1,6 +1,6 @@
 ---
 title: Linux worker trial tests lack Git identity in cloned repositories
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ created: 2026-12-04
 
 Suggestion origin: chitty
 
+## Summary
+
+Obsolete: the worker trial tests and tooling were removed in eb9ec1759.
+
 ## History
 
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:32Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:56Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:03:56Z sunny-fawn-kestrel backlog → dropped

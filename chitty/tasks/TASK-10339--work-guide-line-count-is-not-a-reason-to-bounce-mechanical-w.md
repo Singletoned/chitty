@@ -1,6 +1,6 @@
 ---
 title: "Work guide: line count is not a reason to bounce mechanical work"
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ TASK-498 (convert 11 test files, about 1400 lines, from unittest classes to pyte
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-10333 (same work-guide change about ticket size).
+
 ## History
 
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:04:08Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:04:08Z sunny-fawn-kestrel backlog → dropped

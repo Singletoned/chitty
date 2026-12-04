@@ -1,6 +1,6 @@
 ---
 title: Explain blocked status requires a note in edit help
-status: backlog
+status: dropped
 created: 2026-12-04
 ---
 
@@ -14,7 +14,13 @@ Changing a ticket to blocked failed because the reason must be supplied in the s
 
 Suggestion origin: chitty
 
+## Summary
+
+Not worth it: the refusal already says the reason must come with --note in the same `chitty edit` command; one retry does not justify longer help.
+
 ## History
 
 - 2026-12-04T20:05:28Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:29Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:59Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T21:03:59Z sunny-fawn-kestrel backlog → dropped
