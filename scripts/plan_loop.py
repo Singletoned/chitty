@@ -103,6 +103,27 @@ def worktree_arguments(task_id):
     return ["worktree", "plan", f"loop-{task_id.lower()}"]
 
 
+def restore_cwd(data, create):
+    saved = Path(data["cwd"])
+    if saved.is_dir():
+        return
+    created = create(data["id"])
+    if created != saved or not created.is_dir():
+        raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")
+
+
+def create_worktree(task_id, env):
+    result = subprocess.run(
+        [str(Path(sys.executable).parent / "chitty"), *worktree_arguments(task_id)],
+        cwd=main_checkout(env),
+        env=env,
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE,
+    )
+    return Path(result.stdout.removesuffix("\n"))
+
+
 def session_left_nothing(record_exists, status_before, status_after, commits):
     return not record_exists and status_before == status_after and commits == ""
 
@@ -150,6 +171,7 @@ def resume(task_id):
         if not acquired:
             sys.exit(f"The loop is running that session: {directory / (task_id + '.lock')}")
         data = read_record(record, task_id)
+        restore_cwd(data, lambda id: create_worktree(id, env))
         return subprocess.run(
             [*agent_command(), "--resume", data["session"]], cwd=data["cwd"], env=env, check=False
         ).returncode
@@ -181,8 +203,7 @@ def resume_answered(main, agent, env):
             if not needs_resume(data):
                 continue
             task_id = data["id"]
-            if not Path(data["cwd"]).is_dir():
-                raise ValueError(f"Missing cwd for {task_id} at {record}: {data['cwd']}")
+            restore_cwd(data, lambda id: create_worktree(id, env))
             subprocess.run(
                 [
                     *agent,
