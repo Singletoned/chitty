@@ -56,7 +56,15 @@ def priority_rank(priority: str | None, priorities: Sequence[str]) -> int:
 
 UNTESTABLE_OWNER = "untestable"
 NEEDS_HUMAN_ORDER = (
-    "error", "blocked", "to-approve", "to-plan", "planning", "cold-read", "todo", "doing", "review"
+    "error",
+    "blocked",
+    "to-approve",
+    "to-plan",
+    "planning",
+    "cold-read",
+    "todo",
+    "doing",
+    "review",
 )
 
 
@@ -111,9 +119,9 @@ def held_up(facts: Iterable[TicketFacts]) -> dict[str, frozenset[str]]:
                 if target in reverse:
                     reverse[target].add(fact.id)
     result: dict[str, frozenset[str]] = {}
-    for ticket_id in reverse:
+    for ticket_id, dependents in reverse.items():
         seen = {ticket_id}
-        pending = list(reverse[ticket_id])
+        pending = list(dependents)
         while pending:
             current = pending.pop()
             if current not in seen:
@@ -209,7 +217,11 @@ def empty_queue_summary(
             reason = "running"
         elif fact.status in STATUS_RANK and (fact.context == "human" or fact.owner == "human"):
             reason = "human"
-        elif fact.status in STATUS_RANK and owner is None and selection_owner(fact) == UNTESTABLE_OWNER:
+        elif (
+            fact.status in STATUS_RANK
+            and owner is None
+            and selection_owner(fact) == UNTESTABLE_OWNER
+        ):
             reason = "untestable"
         elif fact.status in STATUS_RANK and owner is None and selection_owner(fact) is not None:
             reason = "owned"
@@ -235,13 +247,22 @@ def empty_queue_summary(
         details: list[str] = []
         for task_id in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]:
             status = blocker_status[task_id]
-            details.append(f"{task_id}{f' ({status})' if status is not None else ''} blocks {blockers[task_id]}")
+            details.append(
+                f"{task_id}{f' ({status})' if status is not None else ''} blocks {blockers[task_id]}"
+            )
         extra = len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS
         text = ", ".join(details)
         if extra > 0:
             text += f", and {extra} more"
         lines.append(f"{counts['waiting']} waiting: {text}")
-    labels = ("running", "human", "untestable", "owned" if owner is None else f"not owned by {owner}", "broken dependency", "conflict")
+    labels = (
+        "running",
+        "human",
+        "untestable",
+        "owned" if owner is None else f"not owned by {owner}",
+        "broken dependency",
+        "conflict",
+    )
     other = [f"{counts[label]} {label}" for label in labels if counts[label]]
     if other:
         lines.append(", ".join(other))

@@ -81,12 +81,15 @@ LABEL_GLYPHS = {
 def label_summary(labels: list[str], *, open_questions: bool) -> str:
     """Summarise known labels as glyphs and retain other labels as text."""
     glyphs = "".join(
-        glyph for label, glyph in LABEL_GLYPHS.items()
+        glyph
+        for label, glyph in LABEL_GLYPHS.items()
         if label in labels or (label == "question" and open_questions)
     )
     if any(label.startswith("epic:") for label in labels):
         glyphs += EPIC_GLYPH
-    remaining = sorted(label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:"))
+    remaining = sorted(
+        label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
+    )
     text = f"[{','.join(remaining)}]" if remaining else ""
     return " ".join(part for part in (glyphs, text) if part)
 
@@ -471,8 +474,11 @@ class Task:
 
     def note_references(self) -> list[str]:
         """Return stamped note headings in file order."""
-        return [ref for line in (self.section(NOTES) or "").split("\n")
-                if (ref := _note_reference(line)) is not None]
+        return [
+            ref
+            for line in (self.section(NOTES) or "").split("\n")
+            if (ref := _note_reference(line)) is not None
+        ]
 
     def without_note(self, reference: str) -> "Task":
         """Remove all entries bearing a reference, preserving other entries."""
@@ -678,9 +684,7 @@ class Task:
         sections[index] = _Section(ACCEPTANCE_CRITERIA, (*before, *body, *new_lines, *after))
         return self._rebuild(sections=sections)
 
-    def with_questions(
-        self, add: Sequence[str], answers: Sequence[tuple[int, str]]
-    ) -> "Task":
+    def with_questions(self, add: Sequence[str], answers: Sequence[tuple[int, str]]) -> "Task":
         """Append questions and answer items numbered in the original list."""
         count = len(self.questions)
         for index, _ in answers:
@@ -695,6 +699,7 @@ class Task:
             question = self.questions[index - 1]
             if question.checked or question.answer is not None:
                 raise TaskError(f"question {index} is already answered")
+
         def clean(text: str, kind: str) -> str:
             text = text.strip()
             if not text:

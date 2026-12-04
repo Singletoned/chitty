@@ -7,10 +7,9 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
-
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Field
 
 from chitty import locks
 from chitty.actor import actor
@@ -19,10 +18,11 @@ from chitty.check import check_paths
 from chitty.check import fix as fix_repo
 from chitty.config import configured_workflow, find_root, search_root
 from chitty.errors import ChittyError
-from chitty.inbox import list_waiting, suggestion_id, withdraw as withdraw_suggestion
 from chitty.inbox import dismiss as dismiss_suggestions
+from chitty.inbox import list_waiting, suggestion_id
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
+from chitty.inbox import withdraw as withdraw_suggestion
 from chitty.model import DEFAULT_LIST_STATUSES, STATUSES
 from chitty.store import (
     Change,
@@ -114,7 +114,9 @@ def whoami() -> str:
 
 @_tool("inbox", "List suggestions, pull them, or dismiss selected ids with a reason.")
 def inbox(
-    pull: bool = False, project: str | None = None, ids: list[str] | None = None,
+    pull: bool = False,
+    project: str | None = None,
+    ids: list[str] | None = None,
     dismiss: str | None = None,
 ) -> list[dict[str, object]] | list[str]:
     if ids is not None and not pull and dismiss is None:
@@ -147,7 +149,9 @@ def suggest(
         return f"withdrew {suggestion_id(path)} {path}"
     if title is None:
         raise ChittyError("missing title")
-    path = send_suggestion(project, title, description, create, Path.cwd(), task, observation=observation)
+    path = send_suggestion(
+        project, title, description, create, Path.cwd(), task, observation=observation
+    )
     return f"{suggestion_id(path)}  {path}"
 
 
@@ -223,10 +227,14 @@ def show(id: str) -> dict[str, Any]:
     repo = _repo()
     stored = repo.find_for_show(repo.resolve(id))
     conflict = repo.source_conflict(stored.id) if stored.conflict else None
-    details = {} if conflict is None else {
-        "conflict_hint": conflict[0].hint,
-        "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
-    }
+    details = (
+        {}
+        if conflict is None
+        else {
+            "conflict_hint": conflict[0].hint,
+            "conflict_changes": [{"ref": ref, "diff": diff} for ref, diff in conflict[1]],
+        }
+    )
     return {
         **stored.as_dict(),
         **details,
@@ -234,7 +242,8 @@ def show(id: str) -> dict[str, Any]:
         "dependency_marker": dependency_reason(repo, stored),
         "changed_on": [
             {"branch": change.branch, "status": change.status}
-            for change in repo.branch_changes(stored.id) if change.branch != stored.branch
+            for change in repo.branch_changes(stored.id)
+            if change.branch != stored.branch
         ],
     }
 

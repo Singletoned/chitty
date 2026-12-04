@@ -79,8 +79,11 @@ def convert(
 
 
 def _convert_fields(
-    fields: Mapping[str, Any], body: str, old_id: str,
-    draft: bool, declared_statuses: frozenset[str],
+    fields: Mapping[str, Any],
+    body: str,
+    old_id: str,
+    draft: bool,
+    declared_statuses: frozenset[str],
 ) -> ConvertedTask:
     status = str(fields.get("status", "Draft"))
     reports: list[str] = []
@@ -203,10 +206,13 @@ def _rewrite(value: str, mapping: Mapping[str, str], reports: list[str], old_id:
 
     custom = sorted(
         (key for key in mapping if not re.fullmatch(r"TASK-\d+(?:\.\d+)?", key)),
-        key=len, reverse=True,
+        key=len,
+        reverse=True,
     )
     alternatives = "|".join([*(re.escape(key) for key in custom), r"TASK-\d+(?:\.\d+)?"])
-    return re.sub(rf"(?<![A-Za-z0-9_.-])(?:{alternatives})(?![A-Za-z0-9_-]|\.[A-Za-z0-9])", replace, value)
+    return re.sub(
+        rf"(?<![A-Za-z0-9_.-])(?:{alternatives})(?![A-Za-z0-9_-]|\.[A-Za-z0-9])", replace, value
+    )
 
 
 def import_directory(
@@ -254,7 +260,9 @@ def import_directory(
         ):
             reports.append(f"{count} tasks: {status} -> backlog")
         numbered = renumber(converted, prefix)
-        reports.extend(report for item in numbered for report in item.reports if report not in reports)
+        reports.extend(
+            report for item in numbered for report in item.reports if report not in reports
+        )
         unresolved = [report for report in reports if "reference to unknown ID" in report]
         if unresolved:
             raise ValueError("cannot import with unresolved references: " + "; ".join(unresolved))
@@ -281,7 +289,9 @@ def import_directory(
                 archived = item.old_id in archived_ids
                 task = item.task.with_history_event(datetime.now(UTC), actor(), "imported task")
                 if archived:
-                    task = task.with_legacy_history(date.today(), task.frontmatter.status, "archived")
+                    task = task.with_legacy_history(
+                        date.today(), task.frontmatter.status, "archived"
+                    )
                 task_id = ids.TaskId.parse(item.new_id)
                 directory = destination.archive_directory if archived else destination.directory
                 path = directory / ids.filename(task_id, ids.slugify(task.frontmatter.title))

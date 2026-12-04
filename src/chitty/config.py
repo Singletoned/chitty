@@ -32,8 +32,30 @@ PROJECT_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?")
 RESERVED_CONTEXT_NAMES = ("archive",)
 _WARNED_UNKNOWN_KEYS: set[Path] = set()
 CONFIG_LAYOUT = (
-    ("format", "prefix", "old_prefixes", "default_context", "project", "main_branch", "chitty_version", "workflow", "autocommit", "review"),
-    ("autoformat", "setup", "check", "landing_check", "agent_command", "cold_read_command", "error_reporter", "error_source", "agent_timeout", "command_timeout"),
+    (
+        "format",
+        "prefix",
+        "old_prefixes",
+        "default_context",
+        "project",
+        "main_branch",
+        "chitty_version",
+        "workflow",
+        "autocommit",
+        "review",
+    ),
+    (
+        "autoformat",
+        "setup",
+        "check",
+        "landing_check",
+        "agent_command",
+        "cold_read_command",
+        "error_reporter",
+        "error_source",
+        "agent_timeout",
+        "command_timeout",
+    ),
     ("work_model", "review_model", "rebase_model", "triage_model"),
     ("archive", "job_order", "priorities", "list_width", "protected_paths"),
 )
@@ -86,7 +108,9 @@ def agent_command_warnings(
     agent_command: str | None, agent_commands: Mapping[str, str]
 ) -> list[str]:
     commands = [("agent_command", agent_command)]
-    commands.extend((f"agent_commands.{name}", value) for name, value in sorted(agent_commands.items()))
+    commands.extend(
+        (f"agent_commands.{name}", value) for name, value in sorted(agent_commands.items())
+    )
     return [
         f"{setting} has no {{prompt}}; Chitty no longer manages the Pi extension that "
         "`{mode}`/`{id}` commands relied on, so use a print-mode command such as `pi -p {prompt}`"
@@ -318,7 +342,9 @@ class RepoConfig(BaseModel):
                 raise ValueError(f"priorities lists {name!r} twice")
             seen.add(name)
         if sum(split_priority(entry)[1] == "" for entry in value) != 1:
-            raise ValueError('priorities must contain "" exactly once, to place tickets with no priority')
+            raise ValueError(
+                'priorities must contain "" exactly once, to place tickets with no priority'
+            )
         return value
 
     @model_validator(mode="after")
@@ -331,7 +357,9 @@ class RepoConfig(BaseModel):
         prefixes = [p for c in self.contexts.values() for p in (c.prefix, *c.old_prefixes)]
         duplicates = sorted({p for p in prefixes if prefixes.count(p) > 1})
         if duplicates:
-            raise ValueError(f"prefix {duplicates[0]!r} is used by more than one context or repeated")
+            raise ValueError(
+                f"prefix {duplicates[0]!r} is used by more than one context or repeated"
+            )
         return self
 
 
@@ -589,11 +617,15 @@ def check_project_owner(project: str, root: Path) -> None:
     """Refuse a live, unrelated owner without changing the registration."""
     owner = inbox_path(project) / "repo"
     current = owner.read_text().strip() if owner.exists() else ""
-    if current and Path(current).is_dir() and current != str(root.resolve()):
-        if not _same_git_repository(Path(current), root):
-            raise ChittyError(
-                f"project {project!r} is registered to {current}; choose explicit project = name"
-            )
+    if (
+        current
+        and Path(current).is_dir()
+        and current != str(root.resolve())
+        and not _same_git_repository(Path(current), root)
+    ):
+        raise ChittyError(
+            f"project {project!r} is registered to {current}; choose explicit project = name"
+        )
 
 
 def register_project(project: str, root: Path | None) -> Path:

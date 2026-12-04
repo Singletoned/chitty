@@ -12,8 +12,14 @@ from chitty.ids import IdError, TaskId
 
 TRAILER_LOG_FORMAT = "%x1e%H%x1f%s%x1f%(trailers:key=Task,valueonly,separator=%x2C)%x1f"
 TRAILER_LOG_OPTIONS = (
-    "--root", "--no-show-signature", "--encoding=UTF-8", "--no-merges",
-    "--no-renames", "--name-only", "-z", f"--format={TRAILER_LOG_FORMAT}",
+    "--root",
+    "--no-show-signature",
+    "--encoding=UTF-8",
+    "--no-merges",
+    "--no-renames",
+    "--name-only",
+    "-z",
+    f"--format={TRAILER_LOG_FORMAT}",
 )
 
 
@@ -51,7 +57,9 @@ def parse_trailer_log(text: str) -> list[TrailerCommit]:
                 task_ids.append(TaskId.parse(value.strip()))
             except IdError:
                 continue
-        commits.append(TrailerCommit(sha, subject, tuple(task_ids), tuple(map(PurePosixPath, paths[:-1]))))
+        commits.append(
+            TrailerCommit(sha, subject, tuple(task_ids), tuple(map(PurePosixPath, paths[:-1])))
+        )
     return commits
 
 
@@ -60,7 +68,9 @@ def trailer_commits(root: Path, ref: str) -> list[TrailerCommit]:
     command = ["git", "log", ref, *TRAILER_LOG_OPTIONS]
     result = subprocess.run(command, check=False, cwd=root, capture_output=True)
     if result.returncode:
-        raise ChittyError(f"`{' '.join(command)}` failed in {root}:\n{result.stderr.decode().strip()}")
+        raise ChittyError(
+            f"`{' '.join(command)}` failed in {root}:\n{result.stderr.decode().strip()}"
+        )
     try:
         text = result.stdout.decode("utf-8")
     except UnicodeDecodeError as error:
@@ -101,7 +111,10 @@ def squash_plan(
 
 
 def squash_bookkeeping(
-    root: Path, main_branch: str, branch: str, task_id: TaskId,
+    root: Path,
+    main_branch: str,
+    branch: str,
+    task_id: TaskId,
     ticket_directories: Sequence[PurePosixPath],
 ) -> int:
     """Squash bookkeeping commits, preserving the branch tree or rolling back."""
@@ -113,18 +126,35 @@ def squash_bookkeeping(
     commits = branch_commits(root, main_branch)
     records: list[BranchCommit] = []
     for commit in commits:
-        paths = _git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", "--no-renames", commit.sha)
-        records.append(BranchCommit(commit.sha, commit.message.splitlines()[0], tuple(
-            PurePosixPath(path) for path in paths.split("\0") if path
-        )))
+        paths = _git(
+            root,
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            "-z",
+            "--no-renames",
+            commit.sha,
+        )
+        records.append(
+            BranchCommit(
+                commit.sha,
+                commit.message.splitlines()[0],
+                tuple(PurePosixPath(path) for path in paths.split("\0") if path),
+            )
+        )
     plan = squash_plan(records, ticket_directories)
     if plan is None:
         return 0
     old_tip = _git(root, "rev-parse", "HEAD").strip()
-    directories = [str(d) for d in ticket_directories if any(
-        _git(root, "--literal-pathspecs", "ls-tree", "-r", "--name-only", ref, "--", str(d))
-        for ref in (old_tip, main_tip)
-    )]
+    directories = [
+        str(d)
+        for d in ticket_directories
+        if any(
+            _git(root, "--literal-pathspecs", "ls-tree", "-r", "--name-only", ref, "--", str(d))
+            for ref in (old_tip, main_tip)
+        )
+    ]
     step = "reset"
     try:
         _git(root, "reset", "--hard", main_tip)
@@ -132,10 +162,29 @@ def squash_bookkeeping(
         for sha in plan.keep:
             _git(root, "cherry-pick", sha)
         step = "restore"
-        _git(root, "--literal-pathspecs", "restore", f"--source={old_tip}", "--staged", "--worktree", "--", *directories)
+        _git(
+            root,
+            "--literal-pathspecs",
+            "restore",
+            f"--source={old_tip}",
+            "--staged",
+            "--worktree",
+            "--",
+            *directories,
+        )
         step = "commit"
         count = len(plan.squashed)
-        _git(root, "commit", "--allow-empty", "-m", f"chitty: land {task_id}", "-m", f"Squashed {count} Chitty bookkeeping commits.", "-m", f"Task: {task_id}")
+        _git(
+            root,
+            "commit",
+            "--allow-empty",
+            "-m",
+            f"chitty: land {task_id}",
+            "-m",
+            f"Squashed {count} Chitty bookkeeping commits.",
+            "-m",
+            f"Task: {task_id}",
+        )
         step = "verify tree"
         if _git(root, "rev-parse", "HEAD^{tree}") != _git(root, "rev-parse", f"{old_tip}^{{tree}}"):
             raise ChittyError("rewritten tree differs from original")
@@ -291,7 +340,9 @@ def paths_between(root: Path, old: str, new: str) -> list[PurePosixPath]:
     """Return paths whose committed contents differ between two revisions."""
     result = subprocess.run(
         ["git", "diff", "-z", "--no-renames", "--name-only", old, new],
-        cwd=root, capture_output=True, check=True,
+        cwd=root,
+        capture_output=True,
+        check=True,
     )
     return [PurePosixPath(path.decode()) for path in result.stdout.split(b"\0") if path]
 
@@ -413,7 +464,9 @@ def branch_changed_ticket_paths(root: Path, main_tip: str, tip: str) -> list[Pat
     if result.returncode:
         if result.returncode == 128 and common_ancestor(root, main_tip, tip) is None:
             return []
-        raise ChittyError(f"`git {' '.join(args)}` failed in {root}:\n{result.stderr.decode().strip()}")
+        raise ChittyError(
+            f"`git {' '.join(args)}` failed in {root}:\n{result.stderr.decode().strip()}"
+        )
     return [Path(p) for p in result.stdout.decode().split("\0") if p]
 
 
