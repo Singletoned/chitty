@@ -1,9 +1,8 @@
 ---
 title: "Release script: use `chitty worktree`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10290
 created: 2026-12-03
@@ -46,3 +45,5 @@ No property test: the script mainly runs other programs.
 - 2026-12-03T23:30:08Z plan-loop: changed description
 - 2026-12-03T23:30:08Z plan-loop cold-read → planning
 - 2026-12-03T23:30:11Z plan-loop planning → to-approve
+- 2026-12-04T09:05:05Z human: changed owner
+- 2026-12-04T09:05:05Z human to-approve → todo
