@@ -1,6 +1,7 @@
 ---
 title: Test that a failed upgrade check waits before retrying
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -15,3 +16,5 @@ Found in the test audit of 2026-12-03. It belongs with "Fix tests that don't che
 ## History
 
 - 2026-12-03T23:05:54Z zesty-jade-newt → to-plan
+- 2026-12-04T09:34:38Z plan-loop: changed owner
+- 2026-12-04T09:34:38Z plan-loop to-plan → planning
