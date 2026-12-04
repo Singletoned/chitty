@@ -24,7 +24,7 @@ def test_task_creates_and_sets_up(
 ) -> None:
     configure(runner, "touch prepared" if setup else None)
     runner.ticket()
-    monkeypatch.delenv("CHITTY_ACTOR")
+    monkeypatch.setenv("CHITTY_ACTOR", "agent-a")
     if linked:
         other = runner.tmp / "other"
         runner.git("worktree", "add", "-b", "other", str(other), "main")
@@ -32,7 +32,7 @@ def test_task_creates_and_sets_up(
     path = runner.root / ".worktrees/task-1"
     result = runner.run("worktree", "task", "1")
     assert result.stdout == f"{path}\n"
-    assert git(path, "rev-parse", "HEAD") == runner.git("rev-parse", "main")
+    assert git(path, "rev-parse", "HEAD^") == runner.git("rev-parse", "main")
     assert (path / "prepared").exists() == setup
 
 
@@ -46,9 +46,47 @@ def test_task_reuses_branch_and_worktree(runner: RunnerRepo) -> None:
     path = runner.root / ".worktrees/task-1"
     for _ in range(2):
         assert runner.run("worktree", "task", "1").stdout == f"{path}\n"
-        assert git(path, "rev-parse", "HEAD") == head
+        assert git(path, "rev-parse", "HEAD^") == head
         assert (path / "prepared").exists()
         (path / "prepared").unlink()
+
+
+@pytest.mark.parametrize("status", ["todo", "doing", "blocked", "error"])
+def test_task_claims_ticket(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    runner.ticket()
+    if status != "todo":
+        runner.run("edit", "1", "-s", status, "--note", "Test state")
+    if status != "todo":
+        runner.run("edit", "1", "--owner", "previous")
+    before = runner.json("show", "1")
+    monkeypatch.setenv("CHITTY_ACTOR", "agent-a")
+    runner.run("worktree", "task", "1")
+    monkeypatch.chdir(runner.root / ".worktrees/task-1")
+    after = runner.json("show", "1")
+    if status in ("todo", "doing"):
+        assert after["status"] == "doing"
+        assert after["owner"] == "agent-a"
+        monkeypatch.chdir(runner.root)
+        result = runner.run("next", exit_code=3)
+        assert "1 owned" in result.stderr
+    else:
+        assert after["status"] == before["status"]
+        assert after["owner"] == before["owner"]
+
+
+def test_task_without_actor_changes_nothing(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner.ticket()
+    monkeypatch.delenv("CHITTY_ACTOR")
+    branches = runner.git("branch", "--list")
+    worktrees = runner.git("worktree", "list", "--porcelain")
+    result = runner.run("worktree", "task", "1", exit_code=1)
+    assert "cannot determine actor" in result.stderr
+    assert runner.git("branch", "--list") == branches
+    assert runner.git("worktree", "list", "--porcelain") == worktrees
 
 
 def test_task_rebases_reused_branch(runner: RunnerRepo) -> None:

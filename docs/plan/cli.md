@@ -38,7 +38,9 @@ file holds the decisions behind them.
 - `worktree task ID` creates or reuses the runner's ticket branch and worktree
   from any checkout, runs the main checkout's configured setup under the ticket
   run lock, and prints only the absolute worktree path. Before setup, work
-  tickets rebase onto the configured main branch. Conflicts stop a clean
+  tickets rebase onto the configured main branch; `todo` and `doing` tickets
+  are then claimed for the current actor, replacing any existing owner. An actor
+  is required before creating a ticket worktree. Conflicts stop a clean
   worktree for resolution; with uncommitted work they abort the rebase and
   setup proceeds on the old base. Setup failures retain the worktree and report
   its path on stderr. Finished or archived tickets and
