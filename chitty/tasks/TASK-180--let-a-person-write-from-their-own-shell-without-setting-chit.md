@@ -1,9 +1,10 @@
 ---
 title: Let a person write from their own shell without setting `CHITTY_ACTOR`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-283
 priority: low
+owner: plan-loop
 created: 2026-11-05
 ---
 
@@ -24,3 +25,5 @@ Fixed the `chitty run` path on 2026-11-13: it now assigns its generated run acto
 - 2026-11-13T10:32:41Z lively-violet-puffin: changed notes
 - 2026-11-30T20:31:17Z sunny-bronze-yellowhammer: changed labels
 - 2026-12-01T16:42:34Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-04T09:36:40Z plan-loop: changed owner
+- 2026-12-04T09:36:40Z plan-loop to-plan → planning
