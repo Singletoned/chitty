@@ -537,6 +537,11 @@ def inbox_path(project: str) -> Path:
     return chitty_data_path() / "inbox" / project
 
 
+def dismissed_path(project: str) -> Path:
+    """Machine-local dismissal records for a project."""
+    return chitty_data_path() / "dismissed" / project
+
+
 def usage_path(project: str) -> Path:
     """Machine-local usage history file for a registered project name."""
     base = Path(os.environ.get("XDG_DATA_HOME", "~/.local/share")).expanduser()

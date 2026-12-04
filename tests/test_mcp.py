@@ -29,6 +29,26 @@ def test_inbox_lists_named_project_and_refuses_pull_with_project(
         call("inbox", project="external", pull=True)
 
 
+def test_inbox_dismiss(cli: CliRepo):
+    cli.run("init")
+    ids = [
+        call("suggest", project=cli.root.name, title=title).split("  ")[0]
+        for title in ("First", "Second", "Third")
+    ]
+    for kwargs in (
+        {"dismiss": "reason"},
+        {"dismiss": "reason", "ids": [ids[0]], "pull": True},
+        {"dismiss": "reason", "ids": [ids[0]], "project": cli.root.name},
+    ):
+        with pytest.raises(ToolError):
+            call("inbox", **kwargs)
+    assert len(call("inbox")) == 3
+    before = set((cli.root / "chitty").rglob("*.md"))
+    assert call("inbox", ids=ids[:2], dismiss="reason") == ids[:2]
+    assert [item["id"] for item in call("inbox")] == ids[2:]
+    assert set((cli.root / "chitty").rglob("*.md")) == before
+
+
 def test_inbox_pull_with_ids(cli: CliRepo):
     """MCP `inbox` refuses `ids` without `pull` and pulls only the named suggestions, so agents can
     take one suggestion at a time.

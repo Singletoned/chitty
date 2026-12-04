@@ -45,6 +45,7 @@ chitty import backlog-md          # convert a reviewed legacy backlog/ directory
 chitty suggest other "Improve docs" -d "Explain setup."  # machine-local inbox
 chitty inbox                      # list this repo's waiting inbox suggestions
 chitty inbox --pull               # collect all as backlog tasks; add --id ID to select
+chitty inbox --id ID --dismiss REASON  # record why a suggestion was refused
 chitty whoami                     # print your stable actor name
 # `add` uses the default context; use `suggest` across projects.
 chitty add "Add search" -d "Search titles and bodies." \

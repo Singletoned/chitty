@@ -9,9 +9,15 @@ import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli
-from chitty.config import inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import (
+    dismissed_path,
+    inbox_path,
+    load_repo_config,
+    register_project,
+    registered_projects,
+)
 from chitty.errors import ChittyError
-from chitty.inbox import list_waiting, pull, suggest
+from chitty.inbox import dismiss, list_waiting, pull, suggest, suggestion_id
 from chitty.store import Repo, _default_project, init_repo
 from tests.conftest import RepoDirs
 
@@ -20,6 +26,51 @@ from tests.conftest import RepoDirs
 def dirs(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> RepoDirs:
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     return repo
+
+
+def test_dismiss_validates_before_creating_files(dirs: RepoDirs):
+    repo = Repo(dirs.root, load_repo_config(dirs.root))
+    for ids, reason in (([], "reason"), (["a" * 32], "  "), (["a" * 32], "a\nb")):
+        with pytest.raises(ChittyError):
+            dismiss(repo, ids, reason)
+    assert not dismissed_path("target").exists()
+
+
+def test_dismiss_restores_inbox_when_record_fails(dirs: RepoDirs):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    register_project("target", dirs.root)
+    repo = Repo(dirs.root, load_repo_config(dirs.root))
+    paths = [suggest("target", str(i), None, False, dirs.root) for i in range(2)]
+    destination = dismissed_path("target")
+    destination.mkdir(parents=True)
+    (destination / paths[1].name).mkdir()
+    with pytest.raises(OSError):
+        dismiss(repo, [suggestion_id(p) for p in paths], "reason")
+    assert all(p.exists() for p in paths)
+    assert not (destination / paths[0].name).exists()
+    assert not list(inbox_path("target").glob("*.processing"))
+
+
+def test_dismiss_refuses_project_owned_elsewhere(dirs: RepoDirs):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    other = dirs.tmp / "other"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    register_project("target", other)
+    path = suggest("target", "Waiting", None, False, dirs.root)
+    with pytest.raises(ChittyError, match="is registered to"):
+        dismiss(Repo(dirs.root, load_repo_config(dirs.root)), [suggestion_id(path)], "reason")
+    assert path.exists()
 
 
 def test_inbox_lists_named_project_and_path_outside_repo(

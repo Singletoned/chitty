@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import yaml
 
-from chitty.config import check_project_owner, config_source, inbox_path, load_repo_config, register_project, registered_projects
+from chitty.config import check_project_owner, config_source, dismissed_path, inbox_path, load_repo_config, register_project, registered_projects
 from chitty.errors import ChittyError
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import new_task, render_scalar
@@ -183,6 +183,38 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
             raise
         finally:
             repo.config = configured
+
+
+def dismiss(repo: Repo, ids: Sequence[str], reason: str) -> list[str]:
+    """Record and remove selected suggestions without creating tickets."""
+    reason = reason.strip()
+    if not ids:
+        raise ChittyError("dismiss requires at least one suggestion ID")
+    if not reason or "\n" in reason:
+        raise ChittyError("dismissal reason must be a non-empty single line")
+    project = _project(repo)
+    check_project_owner(project, repo.root)
+    claimed = claim_selected(project, ids)
+    written: list[Path] = []
+    try:
+        directory = dismissed_path(project)
+        directory.mkdir(parents=True, exist_ok=True)
+        for path, item in claimed:
+            record = directory / f"suggestion-{item['id']}.md"
+            text = path.read_text()
+            fields = f"reason: {render_scalar(reason)}\ndismissed: {render_scalar(date.today().isoformat())}\n"
+            opening, closing = text.split("\n---\n", 1)
+            with record.open("x") as output:
+                written.append(record)
+                output.write(f"{opening}\n{fields}---\n{closing}")
+    except BaseException:
+        for record in written:
+            record.unlink(missing_ok=True)
+        release(path for path, _ in claimed)
+        raise
+    for path, _ in claimed:
+        path.unlink()
+    return [str(item["id"]) for _, item in claimed]
 
 
 def cleanup_completed(project: str) -> None:
