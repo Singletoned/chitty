@@ -11,15 +11,18 @@ PROBE = """
 import tests
 from hypothesis import given, settings, strategies as st
 
-seen = []
+def run():
+    seen = []
 
-@settings(database=None, max_examples=20)
-@given(st.integers())
-def probe(x):
-    seen.append(x)
+    @settings(database=None, max_examples=20)
+    @given(st.integers())
+    def probe(x):
+        seen.append(x)
 
-probe()
-print(seen)
+    probe()
+    return seen
+
+print(run() == run(), settings.default.database is None)
 """
 
 
@@ -61,20 +64,10 @@ def test_examples_and_database(subtests: pytest.Subtests):
 
 
 def check_tier(tier, ci):
-    runs = [run_probe(tier, PROBE, ci) for _ in range(2)]
-    for run in runs:
-        assert run.returncode == 0, run.stderr
-    if tier == "thorough":
-        assert runs[0].stdout != runs[1].stdout
-    else:
-        assert runs[0].stdout == runs[1].stdout
-    database = run_probe(
-        tier,
-        "import tests; from hypothesis import settings; print(settings.default.database is None)",
-        ci,
-    )
-    assert database.returncode == 0, database.stderr
-    assert database.stdout.strip() == str(tier != "thorough")
+    result = run_probe(tier, PROBE, ci)
+    assert result.returncode == 0, result.stderr
+    expected = str(tier != "thorough")
+    assert result.stdout.strip().split() == [expected, expected]
 
 
 def test_unknown_tier_fails():
