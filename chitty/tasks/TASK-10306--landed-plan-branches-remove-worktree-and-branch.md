@@ -1,9 +1,8 @@
 ---
 title: "Landed plan branches: remove worktree and branch"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10323
 created: 2026-12-03
@@ -50,3 +49,5 @@ No property test: the inputs are Git repository states with a small fixed set of
 - 2026-12-04T09:23:53Z plan-loop planning → cold-read
 - 2026-12-04T09:25:07Z plan-loop cold-read → planning
 - 2026-12-04T09:25:18Z plan-loop planning → to-approve
+- 2026-12-04T19:56:44Z human: changed owner
+- 2026-12-04T19:56:44Z human to-approve → todo
