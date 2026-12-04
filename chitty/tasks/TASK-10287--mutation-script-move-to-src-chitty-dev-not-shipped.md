@@ -1,6 +1,6 @@
 ---
 title: "Mutation script: move to `src/chitty_dev/`, not shipped"
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-12-03
@@ -32,6 +32,23 @@ No new property test: the code only moves, and existing tests cover it.
 - [ ] `.venv/bin/python -c 'import chitty_dev.mutate'` succeeds, and `rm -rf tmp/wheel && uv build --wheel -o tmp/wheel && unzip -l tmp/wheel/*.whl` lists no `chitty_dev` file.
 - [ ] Regression tests: `tests/test_mutate.py` passes, and `make check` passes.
 
+## Plan
+
+Move the mutation tool into an editable-only development package, update its callers and mutmut copy configuration, then run its regression tests, type checks and wheel inspection.
+
+## Notes
+
+### 2026-12-04T09:31:29Z quick-maroon-zander
+
+Reviewed: The move preserves behaviour and meets the stated requirements.
+1: pass - git ls-files and git grep commands returned no matches.
+2: pass - .venv/bin/python imported chitty_dev.mutate; uv build --wheel and unzip -l showed no chitty_dev files.
+3: pass - .venv/bin/python -m pytest tests/test_mutate.py -q: 3 passed; make check passed.
+
+## Summary
+
+Moved the mutation tool into the editable-only development package, updated its callers and mutmut configuration, and verified regression tests, checks and wheel contents.
+
 ## History
 
 - 2026-12-03T15:29:01Z plan-loop → to-plan
@@ -45,3 +62,9 @@ No new property test: the code only moves, and existing tests cover it.
 - 2026-12-03T23:23:11Z plan-loop planning → to-approve
 - 2026-12-04T09:03:14Z human: changed owner
 - 2026-12-04T09:03:14Z human to-approve → todo
+- 2026-12-04T09:24:00Z nimble-dusky-vole todo → doing
+- 2026-12-04T09:25:49Z nimble-dusky-vole: wrote the plan
+- 2026-12-04T09:26:32Z nimble-dusky-vole: changed summary
+- 2026-12-04T09:28:14Z nimble-dusky-vole doing → review
+- 2026-12-04T09:31:29Z quick-maroon-zander: changed notes
+- 2026-12-04T09:31:29Z quick-maroon-zander review → done
