@@ -54,10 +54,3 @@ and the machine-local usage log, and changes nothing.
 Run `python3 scripts/test_timings.py` from the repository to summarise saved
 reports by tier and find tests that both passed and failed at one commit. The
 script reads the shared Git report directory and changes nothing.
-
-# Worker trials
-
-`scripts/worker_trial/` runs one `chitty run` work session per ticket and setup
-(harness, model, prompt) in throwaway clones, then compares outcome, time,
-API-equivalent cost and code against the landed reference. Method, round 1
-results and the round 2 plan: `docs/plan/worker-trials.md`.
