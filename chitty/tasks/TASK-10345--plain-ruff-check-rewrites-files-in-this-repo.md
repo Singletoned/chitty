@@ -1,6 +1,6 @@
 ---
 title: Plain `ruff check` rewrites files in this repo
-status: backlog
+status: dropped
 created: 2026-12-04
 moved_from: TASK-PCC6QH
 ---
@@ -13,7 +13,13 @@ Possible fix: remove `fix` and `unsafe-fixes` from the config and pass `--fix --
 
 From observation `3a8fceeaf218402fa5a98c7da2a518e4`.
 
+## Summary
+
+Not a config problem: fixing on every `ruff check` is intended. The incident came from an agent running plain `ruff check` by hand to count findings instead of using `--no-fix`.
+
 ## History
 
 - 2026-12-04T22:03:57Z sunny-fawn-kestrel → backlog
 - 2026-12-04T22:04:01Z sunny-fawn-kestrel: renumbered from TASK-PCC6QH
+- 2026-12-04T22:16:14Z sunny-fawn-kestrel: changed summary
+- 2026-12-04T22:16:14Z sunny-fawn-kestrel backlog → dropped
