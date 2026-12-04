@@ -260,7 +260,11 @@ setup. Failures or uncommitted files after the check leave the worktree intact.
 setup; existing branches are refused. Names must start with an ASCII letter or
 digit and contain only ASCII letters, digits, `.`, `_` or `-`, and must also be
 valid Git branch names. Setup failures leave the worktree in place and report
-its path on stderr. Set
+its path on stderr. `chitty worktree detached NAME [--at COMMIT]` creates a
+branchless worktree in `.worktrees/detached-NAME`, runs setup and prints its
+absolute path. It uses the configured main branch by default; `--at` resolves
+relative to the caller's checkout. Remove it with
+`git worktree remove --force PATH`. Set
 `agent_command` to the default agent invocation, for example
 `"pi -p {prompt}"`.
 The optional `agent_timeout` is a non-negative integer number of seconds and

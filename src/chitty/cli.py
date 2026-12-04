@@ -828,17 +828,21 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
 
 
 @cli.command("worktree")
-@click.argument("kind", type=click.Choice(["task", "plan", "hotfix"]))
+@click.argument("kind", type=click.Choice(["task", "plan", "hotfix", "detached"]))
 @click.argument("name", metavar="NAME", shell_complete=_complete_task_id)
-def worktree(kind: Literal["task", "plan", "hotfix"], name: str) -> None:
+@click.option("--at", metavar="COMMIT", help="Starting commit for a detached worktree (default: main branch).")
+def worktree(kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None) -> None:
     """Create a worktree and run setup; reuse ticket worktrees.
 
     Review tickets are checked for uncommitted files, rebased onto main and
     checked for forbidden changes before setup, then run the configured check.
-    Refusals leave the worktree.
+    Refusals leave the worktree. Detached worktrees can be removed with
+    git worktree remove --force PATH.
     """
+    if at is not None and kind != "detached":
+        raise click.UsageError("--at is only valid for detached worktrees")
     try:
-        path = create_worktree(_repo(warn_setup_version=False), kind, name)
+        path = create_worktree(_repo(warn_setup_version=False), kind, name, at)
     except RunInterrupted as interrupted:
         click.echo(f"interrupted during {interrupted.phase}", err=True)
         raise click.exceptions.Exit(130) from None
