@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 
@@ -203,3 +204,58 @@ def test_rebase_in_progress(landing: LandingRepo):
 def test_merge_in_progress(landing: LandingRepo):
     """Cleanup keeps a branch whose worktree is mid-merge, so a paused merge is not lost."""
     conflict(landing, "merge")
+
+
+def plan_worktree(landing: LandingRepo, *, old: bool, merged: bool):
+    branch = "plan/example"
+    worktree = landing.root / ".worktrees" / "plan-example"
+    landing.git("worktree", "add", "--quiet", "-b", branch, str(worktree))
+    if old:
+        subprocess.run(
+            ["git", "commit", "--allow-empty", "--quiet", "-m", "old plan"],
+            cwd=worktree,
+            env={**os.environ, "GIT_COMMITTER_DATE": "2001-01-01T00:00:00+0000"},
+            check=True,
+        )
+        if merged:
+            landing.git("merge", "--ff-only", "--quiet", branch)
+    return branch, worktree
+
+
+def test_removes_old_merged_plan_branch(landing: LandingRepo):
+    branch, worktree = plan_worktree(landing, old=True, merged=True)
+    result = run_cleanup(landing)
+    assert not exists(landing, branch)
+    assert not worktree.exists()
+    assert f"removed merged branch {branch}" in result.stderr
+
+
+def test_keeps_new_plan_branch(landing: LandingRepo):
+    branch, worktree = plan_worktree(landing, old=False, merged=True)
+    run_cleanup(landing)
+    assert exists(landing, branch)
+    assert worktree.exists()
+
+
+def test_keeps_unmerged_plan_branch(landing: LandingRepo):
+    branch, worktree = plan_worktree(landing, old=True, merged=False)
+    run_cleanup(landing)
+    assert exists(landing, branch)
+    assert worktree.exists()
+
+
+def test_keeps_dirty_plan_worktree(landing: LandingRepo):
+    branch, worktree = plan_worktree(landing, old=True, merged=True)
+    (worktree / "untracked").write_text("work")
+    result = run_cleanup(landing)
+    assert exists(landing, branch)
+    assert worktree.exists()
+    assert f"kept merged branch {branch}: worktree has uncommitted changes" in result.stderr
+
+
+def test_keeps_plan_branch_without_reflog(landing: LandingRepo):
+    branch, worktree = plan_worktree(landing, old=True, merged=True)
+    landing.git("reflog", "expire", "--expire=all", branch)
+    run_cleanup(landing)
+    assert exists(landing, branch)
+    assert worktree.exists()

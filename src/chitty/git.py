@@ -446,6 +446,19 @@ def common_ancestor(root: Path, first: str, second: str) -> str | None:
     return result.stdout.strip()
 
 
+def newest_reflog_timestamp(root: Path, branch: str) -> int | None:
+    """Return the newest branch reflog entry's Unix timestamp, if present."""
+    output = _git(
+        root, "reflog", "show", "-1", "--date=unix", "--format=%gD", f"refs/heads/{branch}"
+    ).strip()
+    if not output:
+        return None
+    match = re.search(r"@\{(\d+)\}$", output)
+    if match is None:
+        raise ChittyError(f"unexpected reflog selector: {output!r}")
+    return int(match.group(1))
+
+
 def is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
     """Whether ancestor is reachable from descendant."""
     result = subprocess.run(

@@ -52,7 +52,9 @@
   by `main_branch`; this precedes pending landings. A merged branch is kept if
   its ticket exists and is not `done`, its run lock is held, its worktree is dirty
   or has a merge/rebase in progress, it is the main checkout, or worktree/branch
-  removal fails. Ignored files do not make the worktree dirty. Emit
+  removal fails. Also remove merged `plan/` branches whose newest reflog entry
+  is over 24 hours old, subject to the same worktree checks; keep branches with
+  no reflog. Ignored files do not make the worktree dirty. Emit
   `removed merged branch <b>` or `kept merged branch <b>: <reason>` to stderr.
 - A plain run first lands any non-archived `done` ticket that still has a
   branch named for its ID, in ID order. It lands one, then exits 0; the next
