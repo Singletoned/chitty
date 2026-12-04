@@ -831,7 +831,11 @@ def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: st
 @click.argument("kind", type=click.Choice(["task", "plan", "hotfix"]))
 @click.argument("name", metavar="NAME", shell_complete=_complete_task_id)
 def worktree(kind: Literal["task", "plan", "hotfix"], name: str) -> None:
-    """Create a worktree and run its setup; ticket worktrees may be reused."""
+    """Create a worktree and run setup; reuse ticket worktrees.
+
+    Review tickets are checked for uncommitted files, rebased onto main and
+    checked for forbidden changes before setup. Refusals leave the worktree.
+    """
     try:
         path = create_worktree(_repo(warn_setup_version=False), kind, name)
     except RunInterrupted as interrupted:
