@@ -1,6 +1,8 @@
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
-from chitty.check import check, fix
+from chitty.check import check, code_span_problems, fix
 from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
 from chitty.store import Repo
@@ -211,6 +213,55 @@ def test_does_not_warn_for_markdown_constructs(store: Store):
     )
 
     assert check_problems(store) == []
+
+
+@given(data=st.data())
+def test_code_span_problems_property(data):
+    word = st.text(alphabet="abcXYZ012", min_size=1, max_size=10)
+    content = st.lists(word, min_size=1, max_size=3).map(" ".join)
+    parts = data.draw(
+        st.lists(st.one_of(word, content.map(lambda s: f"`{s}`")), min_size=1, max_size=6)
+    )
+    text = " ".join(parts)
+    assert code_span_problems(text) == []
+
+    positions = []
+    offset = 0
+    for part in parts:
+        positions.extend(
+            [offset, offset + len(part)]
+            if part.startswith("`")
+            else range(offset, offset + len(part) + 1)
+        )
+        offset += len(part) + 1
+    position = data.draw(st.sampled_from(positions))
+    assert code_span_problems(text[:position] + "`" + text[position:])
+
+    prefix = data.draw(word)
+    span = data.draw(content)
+    assert code_span_problems(" ".join([*parts, f"{prefix}`{span}`"]))
+
+
+def test_warns_for_broken_code_spans(store: Store, subtests):
+    cases = [
+        ("replace `Use `parent` to group flat IDs.` with the new sentence.", True),
+        ("fails with ``chitty run` requires setup to be configured`.", True),
+        ("`TaskId`s", False),
+        (r"an escaped \` backtick", False),
+        ("```\nmispaired ` backtick\n```", False),
+        ("    mispaired ` backtick", False),
+    ]
+    stored = store.add("Code span cases")
+    original = stored.path.read_text()
+    for description, expected in cases:
+        with subtests.test(description=description):
+            stored.path.write_text(original.replace("Describe.", description))
+            problems = check(store.repo, store.repo.contexts(), [])
+            assert len(problems) == int(expected)
+            if expected:
+                assert problems[0].severity == "warning"
+                assert problems[0].message.startswith("Description has broken backticks: ")
+                assert problems[0].message.endswith("; check the pairs")
 
 
 def test_fix_leaves_markdown_warnings(store: Store):
