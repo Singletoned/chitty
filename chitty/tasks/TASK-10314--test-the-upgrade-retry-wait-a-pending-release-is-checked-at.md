@@ -1,7 +1,6 @@
 ---
 title: "Test the upgrade retry wait: a pending release is checked at most once a minute"
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 ---
 
@@ -26,3 +25,5 @@ Out of scope: changing `src/chitty/upgrade.py` or the other tests.
 - 2026-12-04T09:35:21Z plan-loop planning → cold-read
 - 2026-12-04T09:36:20Z plan-loop: changed title, description, acceptance criteria
 - 2026-12-04T09:36:20Z plan-loop cold-read → to-approve
+- 2026-12-04T19:58:32Z human: changed owner
+- 2026-12-04T19:58:32Z human to-approve → todo
