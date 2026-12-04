@@ -1,6 +1,6 @@
 ---
 title: 'Test the upgrade retry wait: a pending release is checked at most once a minute'
-status: todo
+status: done
 created: 2026-12-03
 ---
 
@@ -14,7 +14,22 @@ Out of scope: changing `src/chitty/upgrade.py` or the other tests.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_upgrade.py::test_retry_waits_after_last_check` passes on unchanged source, and fails when the two lines `if path.stat().st_mtime > _now() - UPGRADE_RETRY_SECONDS:` and `return` in `_check` in `src/chitty/upgrade.py` are deleted (restore them afterwards)
+- [x] `tests/test_upgrade.py::test_retry_waits_after_last_check` passes on unchanged source, and fails when the two lines `if path.stat().st_mtime > _now() - UPGRADE_RETRY_SECONDS:` and `return` in `_check` in `src/chitty/upgrade.py` are deleted (restore them afterwards)
+
+## Plan
+
+Add the specified property test using the local PyPI server and fixed timestamps; verify it passes normally and fails with the retry guard temporarily removed, then restore the source, format, check and commit.
+
+## Notes
+
+### 2026-12-04T22:27:01Z kind-teal-jay
+
+Reviewed:
+1: pass - `.venv/bin/python -m pytest tests/test_upgrade.py::test_retry_waits_after_last_check -q` passed; in a temporary worktree with the retry guard deleted, the same test failed at elapsed 0 with `assert 1 == 0`. `make check` passed; the original source was unchanged.
+
+## Summary
+
+Added a property test for the pending release retry interval. The test passes on unchanged source and fails at elapsed 0 when the retry guard is removed; the source was restored. make check and tests/test_upgrade.py pass.
 
 ## History
 
@@ -27,3 +42,10 @@ Out of scope: changing `src/chitty/upgrade.py` or the other tests.
 - 2026-12-04T09:36:20Z plan-loop cold-read → to-approve
 - 2026-12-04T19:58:32Z human: changed owner
 - 2026-12-04T19:58:32Z human to-approve → todo
+- 2026-12-04T22:13:50Z youthful-lilac-dormouse todo → doing
+- 2026-12-04T22:15:57Z youthful-lilac-dormouse: wrote the plan
+- 2026-12-04T22:16:55Z youthful-lilac-dormouse: changed summary
+- 2026-12-04T22:21:05Z youthful-lilac-dormouse: changed owner
+- 2026-12-04T22:21:05Z youthful-lilac-dormouse doing → review
+- 2026-12-04T22:27:01Z kind-teal-jay: changed notes; ticked acceptance criteria
+- 2026-12-04T22:27:01Z kind-teal-jay review → done
