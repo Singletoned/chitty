@@ -1,6 +1,6 @@
 ---
 title: Worker cannot pull its own ticket back from review to fix it
-status: backlog
+status: planning
 created: 2026-12-04
 ---
 
@@ -18,3 +18,4 @@ Suggestion origin: shelfpath
 
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel → backlog
 - 2026-12-04T20:05:31Z sunny-fawn-kestrel: changed notes
+- 2026-12-04T21:03:16Z sunny-fawn-kestrel backlog → planning
