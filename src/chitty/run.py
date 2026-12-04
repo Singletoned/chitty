@@ -1550,11 +1550,16 @@ def _fail_review(work_repo: Repo, action: NextAction, note: str) -> RunResult:
     return RunResult(action, "review", change.task.task.frontmatter.status)
 
 
-def named_worktree(kind: Literal["plan", "hotfix"], name: str) -> tuple[str, str]:
-    """Map a valid name to its branch and worktree directory."""
+def worktree_directory(kind: Literal["plan", "hotfix", "detached"], name: str) -> str:
+    """Map a valid name to its worktree directory."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
         raise ChittyError(f"invalid worktree name: {name!r}")
-    return f"{kind}/{name}", f"{kind}-{name}"
+    return f"{kind}-{name}"
+
+
+def named_worktree(kind: Literal["plan", "hotfix"], name: str) -> tuple[str, str]:
+    """Map a valid name to its branch and worktree directory."""
+    return f"{kind}/{name}", worktree_directory(kind, name)
 
 
 def _prepare_worktree(repo: Repo, worktree: Path) -> Path:
@@ -1566,10 +1571,24 @@ def _prepare_worktree(repo: Repo, worktree: Path) -> Path:
     return worktree.resolve()
 
 
-def create_worktree(repo: Repo, kind: Literal["task", "plan", "hotfix"], name: str) -> Path:
+def create_worktree(
+    repo: Repo, kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None
+) -> Path:
     """Create a worktree and run setup, reusing ticket worktrees under their lock."""
     main_repo = Repo.open(git.main_checkout(repo.root))
     git.prune_worktrees(main_repo.root)
+    if kind == "detached":
+        directory = worktree_directory(kind, name)
+        ref = at if at is not None else main_repo.config.main_branch
+        try:
+            commit = run_git(repo.root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").strip()
+        except ChittyError as error:
+            raise ChittyError(f"cannot resolve commit {ref!r}: {error}") from error
+        worktree = main_repo.root / ".worktrees" / directory
+        if worktree.exists() or worktree.is_symlink():
+            raise ChittyError(f"worktree directory already exists: {worktree}")
+        run_git(main_repo.root, "worktree", "add", "--detach", str(worktree), commit)
+        return _prepare_worktree(main_repo, worktree)
     if kind != "task":
         branch, directory = named_worktree(kind, name)
         if git.has_local_branch(main_repo.root, branch):

@@ -127,3 +127,67 @@ def test_named_refuses(runner: RunnerRepo, kind: str, name: str) -> None:
     assert not result.stdout
     assert runner.git("branch", "--list") == branches
     assert runner.git("worktree", "list", "--porcelain") == worktrees
+
+
+@pytest.mark.parametrize("ref", [None, "HEAD", "main~1", "annotated"])
+def test_detached_creates_and_sets_up(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch, ref: str | None
+) -> None:
+    configure(runner, "touch prepared")
+    runner.git("tag", "-a", "annotated", "-m", "tag", "main~1")
+    other = runner.tmp / "other"
+    runner.git("worktree", "add", "-b", "other", str(other), "main")
+    git(other, "commit", "--allow-empty", "-m", "ahead")
+    expected = git(other, "rev-parse", f"{ref or 'main'}^{{commit}}")
+    branches = runner.git("branch", "--list")
+    monkeypatch.chdir(other)
+    path = runner.root / ".worktrees/detached-x"
+    args = ("--at", ref) if ref is not None else ()
+    result = runner.run("worktree", "detached", "x", *args)
+    assert result.stdout == f"{path}\n"
+    assert git(path, "branch", "--show-current") == ""
+    assert git(path, "rev-parse", "HEAD") == expected
+    assert (path / "prepared").exists()
+    assert runner.git("branch", "--list") == branches
+
+
+@pytest.mark.parametrize(
+    ("args", "message", "exit_code"),
+    [
+        (("detached", "a/b"), "a/b", 1),
+        (("detached", "x", "--at", "nope"), "nope", 1),
+        (("detached", "x", "--at=-x"), "-x", 1),
+        (("detached", "existing"), "directory", 1),
+        *(((kind, "x", "--at", "main"), "--at", 2) for kind in ("task", "plan", "hotfix")),
+    ],
+)
+def test_detached_refuses(
+    runner: RunnerRepo, args: tuple[str, ...], message: str, exit_code: int
+) -> None:
+    path = runner.root / ".worktrees/detached-existing"
+    runner.run("worktree", "detached", "existing")
+    branches = runner.git("branch", "--list")
+    worktrees = runner.git("worktree", "list", "--porcelain")
+    result = runner.run("worktree", *args, exit_code=exit_code)
+    assert not result.stdout
+    assert (str(path) if message == "directory" else message) in result.stderr
+    assert runner.git("branch", "--list") == branches
+    assert runner.git("worktree", "list", "--porcelain") == worktrees
+
+
+def test_detached_refuses_empty_directory(runner: RunnerRepo) -> None:
+    path = runner.root / ".worktrees/detached-x"
+    path.mkdir(parents=True)
+    result = runner.run("worktree", "detached", "x", exit_code=1)
+    assert not result.stdout
+    assert str(path) in result.stderr
+    assert not list(path.iterdir())
+
+
+def test_detached_setup_failure_keeps_worktree(runner: RunnerRepo) -> None:
+    configure(runner, "false")
+    path = runner.root / ".worktrees/detached-x"
+    result = runner.run("worktree", "detached", "x", exit_code=1)
+    assert not result.stdout
+    assert str(path) in result.stderr
+    assert path.exists()

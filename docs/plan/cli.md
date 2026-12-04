@@ -49,6 +49,11 @@ file holds the decisions behind them.
   worktree directories are `.worktrees/plan-NAME` and `.worktrees/hotfix-NAME`.
   Names start with an ASCII letter or digit and otherwise contain only ASCII
   letters, digits, `.`, `_` or `-`; Git also validates the resulting branch.
+- `worktree detached NAME [--at COMMIT]` creates `.worktrees/detached-NAME`
+  with detached HEAD, using the same name rule and setup. The commit defaults to
+  the configured main branch; explicit commits resolve in the caller's checkout.
+  Remove it with `git worktree remove --force PATH`. Failures retain and report
+  the worktree when setup fails. Existing worktree directories are not reused.
 
 ## `show`
 
