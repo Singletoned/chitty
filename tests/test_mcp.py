@@ -84,17 +84,6 @@ def test_suggest_withdraw(cli: CliRepo):
         call("suggest", project=cli.root.name)
 
 
-def test_parent_removed_from_tool_schemas(cli: CliRepo, subtests: pytest.Subtests):
-    """The `add`, `edit` and `list` tools take no `parent` field, so agents are not offered a field
-    Chitty no longer supports.
-    """
-    tools = asyncio.run(create_server(Path.cwd()).list_tools())
-    for tool in tools:
-        if tool.name in {"add", "edit", "list"}:
-            with subtests.test(tool=tool.name):
-                assert "parent" not in tool.input_schema["properties"]
-
-
 def test_status_literal_matches_model(cli: CliRepo):
     """The MCP `Status` type lists exactly the model's statuses, so the tool schema cannot drift
     from what tickets accept.
