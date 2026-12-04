@@ -908,12 +908,12 @@ class Repo:
         return self._ticket_ref_files
 
     def all_tasks(self) -> list[StoredTask]:
-        """List active and archived tickets in configured contexts, or `[]` if none.
+        """List active and archived tickets in discovered contexts, or `[]` if none.
 
         `_tasks_in_location` supplies the cached or parsed working-tree and
         history results; its listing errors propagate.
         """
-        return [t for context in self.contexts() for t in self.tasks(context, "all")]
+        return [t for context in self.discovered_contexts() for t in self.tasks(context, "all")]
 
     def lookup(self, task_id: TaskId) -> StoredTask | None:
         """Wrap the parsed `source_copy` as a stored task, or return `None` if absent.
@@ -1074,13 +1074,13 @@ class Repo:
     @contextmanager
     def _all_or_nothing(self) -> Generator[None, None, None]:
         with self.write_lock():
-            before = _task_file_bytes(self.contexts())
+            before = _task_file_bytes(self.discovered_contexts())
             index = _git_index_path(self.root) if self._is_repository() else None
             index_before = index.read_bytes() if index and index.exists() else None
             try:
                 yield
             except BaseException:
-                _restore_task_files(self.contexts(), before)
+                _restore_task_files(self.discovered_contexts(), before)
                 if index is not None:
                     if index_before is None:
                         index.unlink(missing_ok=True)
@@ -2021,7 +2021,7 @@ class Repo:
             # local import keeps the dependency one-directional at module load.
             from chitty.check import check, errors, fix
 
-            directories = tuple(context.directory.resolve() for context in self.contexts())
+            directories = tuple(context.directory.resolve() for context in self.discovered_contexts())
             task_paths = [
                 path
                 for path in existing
@@ -2032,9 +2032,9 @@ class Repo:
             # scan to `chitty check`.
             if task_paths:
                 if self.config.autoformat or self.config.autocommit:
-                    _, problems = fix(self, self.contexts(), task_paths, include_worktree_state=False)
+                    _, problems = fix(self, self.discovered_contexts(), task_paths, include_worktree_state=False)
                 else:
-                    problems = check(self, self.contexts(), task_paths, include_worktree_state=False)
+                    problems = check(self, self.discovered_contexts(), task_paths, include_worktree_state=False)
                 if blocking := errors(problems):
                     details = "\n".join(str(problem) for problem in blocking)
                     raise ChittyError(
@@ -2846,7 +2846,7 @@ def init_repo(
                 text, source == pyproject_path, _default_project(directory.name), config
             )
             repo = Repo(directory, config)
-            for context in repo.contexts():
+            for context in repo.discovered_contexts():
                 for archived in (False, True):
                     for path, problem in scan(context, archived, allow_any_prefix=True):
                         if problem:
@@ -2863,7 +2863,7 @@ def init_repo(
                     LAST_SHARED_PLANNING_VERSION
                 ):
                     repo = Repo(directory, config)
-                    for context in repo.contexts():
+                    for context in repo.discovered_contexts():
                         for path, problem in scan(context, False, allow_any_prefix=True):
                             if problem:
                                 raise ChittyError(f"{path}: {problem}")
@@ -3193,7 +3193,7 @@ def next_action(
     facts: list[TicketFacts] = []
     stored_by_id: dict[str, StoredTask] = {}
     for stored in repo.all_tasks():
-        if stored.archived:
+        if stored.archived or stored.context not in repo.config.contexts:
             continue
         is_locked = str(stored.id) in locked
         fact = _selection_facts(repo, stored, locked=is_locked, dependencies=True)

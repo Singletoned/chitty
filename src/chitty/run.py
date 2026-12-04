@@ -902,7 +902,7 @@ def _run_ticket_with_log(
                 )
                 ticket_directories = (
                     PurePosixPath(context.directory.relative_to(main_root).as_posix())
-                    for context in main_repo.contexts()
+                    for context in main_repo.discovered_contexts()
                 )
                 if not has_work_beyond_tickets(changed, ticket_directories):
                     repair_failure = (
@@ -1018,7 +1018,7 @@ def _agent_sessions(
     continuations = 0
     progress: list[bool] = []
     ticket_directories = [PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-                          for context in main_repo.contexts()]
+                          for context in main_repo.discovered_contexts()]
     command = agent_command
     while True:
         continuing = continuations > 0
@@ -1710,7 +1710,7 @@ def _land_locked(
         )
     ticket_directories = [
         PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-        for context in main_repo.contexts()
+        for context in main_repo.discovered_contexts()
     ]
     quick_attempts = 0
     for attempt in range(LANDING_ATTEMPTS):
