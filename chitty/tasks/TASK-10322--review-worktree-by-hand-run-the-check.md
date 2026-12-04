@@ -1,9 +1,8 @@
 ---
 title: "Review worktree by hand: run the check"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10301
 created: 2026-12-03
@@ -44,3 +43,5 @@ Out of scope: `chitty edit -s review` (`TASK-343`) and work-mode tickets.
 - 2026-12-03T23:38:57Z plan-loop cold-read → planning
 - 2026-12-03T23:39:05Z plan-loop planning → to-approve
 - 2026-12-03T23:39:12Z plan-loop: renumbered from TASK-G89X2S
+- 2026-12-04T09:11:18Z human: changed owner
+- 2026-12-04T09:11:18Z human to-approve → todo
