@@ -1,6 +1,7 @@
 ---
 title: chitty run output should show the ticket title for context
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -20,3 +21,5 @@ Suggestion origin: circuitry
 - 2026-12-02T15:48:20Z kind-ebony-gannet: changed notes
 - 2026-12-04T11:56:10Z kind-ebony-gannet: changed description
 - 2026-12-04T11:56:10Z kind-ebony-gannet backlog → to-plan
+- 2026-12-04T12:11:28Z plan-loop: changed owner
+- 2026-12-04T12:11:28Z plan-loop to-plan → planning
