@@ -1,9 +1,8 @@
 ---
 title: "Check agent command: in `chitty run --check-setup`"
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10217
 created: 2026-12-03
@@ -40,3 +39,5 @@ Out of scope: checking later words or models; starting the agent.
 - 2026-12-03T20:14:42Z plan-loop: changed description
 - 2026-12-03T20:14:46Z plan-loop planning → to-approve
 - 2026-12-03T20:14:51Z plan-loop: renumbered from TASK-CFCD6J
+- 2026-12-04T09:07:41Z human: changed owner
+- 2026-12-04T09:07:41Z human to-approve → todo
