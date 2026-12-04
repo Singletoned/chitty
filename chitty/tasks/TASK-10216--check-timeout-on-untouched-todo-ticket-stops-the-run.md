@@ -1,9 +1,8 @@
 ---
 title: Check timeout on untouched `todo` ticket stops the run
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -55,3 +54,5 @@ No property test for the routing: it needs real processes and Git.
 - 2026-12-03T20:01:56Z plan-loop cold-read → planning
 - 2026-12-03T20:01:59Z plan-loop: changed description
 - 2026-12-03T20:01:59Z plan-loop planning → to-approve
+- 2026-12-04T09:00:02Z human: changed owner
+- 2026-12-04T09:00:02Z human to-approve → todo
