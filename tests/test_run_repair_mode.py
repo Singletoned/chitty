@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+import chitty
 from tests.conftest import RunnerRepo
 
 
@@ -106,15 +107,17 @@ def test_prompt_command_uses_repair_guide(runner: RunnerRepo):
     runner.set_agent_command("fake-agent {prompt}")
     from chitty.store import guide
 
+    prompt = (
+        f"chitty-session: role=repair ticket={ticket} project=repo version={chitty.__version__}\n\n"
+        + guide("repair", ticket, directory=Path.cwd(), workflow="runner")
+    )
     fake = runner.bindir / "fake-agent"
     fake.write_text(
         f"#!{__import__('sys').executable}\n"
         "import subprocess, sys\n"
         "from pathlib import Path\n"
         f"Path({str(runner.invocations)!r}).open('a').write(repr(sys.argv[1:]) + '\\n')\n"
-        "assert sys.argv[1] == "
-        + repr(guide("repair", ticket, directory=Path.cwd(), workflow="runner"))
-        + "\n"
+        "assert sys.argv[1] == " + repr(prompt) + "\n"
         f"path = next(Path('chitty/tasks').glob('{ticket}--*.md'))\n"
         "path.write_text(path.read_text().replace('status: error', 'status: review'))\n"
         "subprocess.run(['git', 'add', str(path)], check=True)\n"
@@ -125,7 +128,5 @@ def test_prompt_command_uses_repair_guide(runner: RunnerRepo):
     )
     fake.chmod(fake.stat().st_mode | __import__("stat").S_IXUSR)
     runner.run("run", "--errors")
-    assert runner.invocations_seen() == [
-        [guide("repair", ticket, directory=Path.cwd(), workflow="runner")]
-    ]
+    assert runner.invocations_seen() == [[prompt]]
     assert runner.json("show", ticket)["status"] == "review"
