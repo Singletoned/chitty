@@ -1833,9 +1833,15 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
 
 
 def land_branch(repo: Repo) -> str:
-    """Land a code-changing task branch through the runner, otherwise land tickets only."""
+    """Land code-changing task and hotfix branches, or delegate ticket-only landing."""
     root = repo.root
     branch = git.current_branch(root)
+    if branch and branch.startswith("hotfix/"):
+        main_repo = Repo.open(git.main_checkout(root))
+        setup, check = _landing_commands(main_repo)
+        with locks.landing_lock(main_repo.root):
+            _land_code_locked(main_repo, root, branch, branch, None, setup, check)
+        return branch
     if branch is None or not branch.startswith("task-"):
         return land(repo)
     task_id = TaskId.parse(branch)
@@ -1846,21 +1852,20 @@ def land_branch(repo: Repo) -> str:
     status = main_repo.find(task_id).task.frontmatter.status
     if status != "done":
         raise ChittyError(f"cannot land {task_id}: ticket is {status}")
+    setup, check = _landing_commands(main_repo)
+    if not _land(main_repo, root, NextAction("review", task_id), setup, check):
+        raise ChittyError(f"cannot land {task_id}")
+    return str(task_id)
+
+
+def _landing_commands(main_repo: Repo) -> tuple[str, str]:
     setup = main_repo.config.setup
     check = main_repo.config.check
     if not setup:
         raise ChittyError("cannot land: setup is not configured")
     if not check:
         raise ChittyError("cannot land: check is not configured")
-    if not _land(
-        main_repo,
-        root,
-        NextAction("review", task_id),
-        setup,
-        landing_command(check, main_repo.config.landing_check),
-    ):
-        raise ChittyError(f"cannot land {task_id}")
-    return str(task_id)
+    return setup, landing_command(check, main_repo.config.landing_check)
 
 
 def _land(main_repo: Repo, worktree: Path, action: NextAction, setup: str, check: str) -> bool:
@@ -1889,32 +1894,75 @@ def _land_locked(
     if status != "done":
         print(f"not landing {action.id}: it is {status}", file=sys.stderr)
         return False
+    return _land_code_locked(main_repo, worktree, branch, str(action.id), action.id, setup, check)
+
+
+def _land_code_locked(
+    main_repo: Repo,
+    worktree: Path,
+    branch: str,
+    label: str,
+    ticket: TaskId | None,
+    setup: str,
+    check: str,
+) -> bool:
+    main_root = main_repo.root
     main_branch = main_repo.config.main_branch
     if git.current_branch(main_root) != main_branch:
-        raise ChittyError(f"the main checkout must be on branch {main_branch} to land a ticket")
+        raise ChittyError(f"the main checkout must be on branch {main_branch} to land {label}")
     with locks.main_checkout_lock(main_root):
         git.require_clean(main_root)
     # A session may have landed its own ticket before returning.
-    if not worktree.exists():
+    if ticket is not None and not worktree.exists():
         return True
     if uncommitted := git.uncommitted_paths(worktree):
         listed = ", ".join(f"`{path}`" for path in uncommitted)
-        raise ChittyError(
-            f"cannot land {action.id}; its worktree has uncommitted changes: {listed}"
-        )
+        raise ChittyError(f"cannot land {label}; its worktree has uncommitted changes: {listed}")
     if changed := _changed_config(worktree, main_branch):
         raise ChittyError(
-            f"cannot land {action.id}; the branch changes `{changed}`; "
+            f"cannot land {label}; the branch changes `{changed}`; "
             "only `chitty init` on the main checkout may change it"
         )
     if _changed_agents_block(worktree, main_branch):
         raise ChittyError(
-            f"cannot land {action.id}; the branch changes Chitty's managed block in AGENTS.md"
+            f"cannot land {label}; the branch changes Chitty's managed block in AGENTS.md"
         )
-    ticket_directories = [
-        PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-        for context in main_repo.discovered_contexts()
-    ]
+    if ticket is None and git.is_ancestor(worktree, "HEAD", main_branch):
+        raise ChittyError(f"cannot land {label}; branch has no commits ahead of {main_branch}")
+    _land_code_attempts(main_repo, worktree, branch, label, ticket, setup, check)
+    try:
+        git.remove_worktree(main_root, worktree)
+        git.delete_branch(main_root, branch)
+    except ChittyError as error:
+        kept = (
+            f"worktree {worktree} and branch {branch}" if worktree.exists() else f"branch {branch}"
+        )
+        print(
+            f"kept {kept} after landing {label}: {' '.join(str(error).splitlines())}",
+            file=sys.stderr,
+        )
+    return True
+
+
+def _land_code_attempts(
+    main_repo: Repo,
+    worktree: Path,
+    branch: str,
+    label: str,
+    ticket: TaskId | None,
+    setup: str,
+    check: str,
+) -> None:
+    main_root = main_repo.root
+    main_branch = main_repo.config.main_branch
+    ticket_directories = (
+        [
+            PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
+            for context in main_repo.discovered_contexts()
+        ]
+        if ticket is not None
+        else []
+    )
     quick_attempts = 0
     for attempt in range(LANDING_ATTEMPTS):
         try:
@@ -1927,20 +1975,19 @@ def _land_locked(
             git.abort_rebase(worktree)
             listed = ", ".join(f"`{path}`" for path in conflicts)
             raise ChittyError(
-                f"cannot land {action.id}; rebasing onto `{main_branch}` conflicts in {listed}"
+                f"cannot land {label}; rebasing onto `{main_branch}` conflicts in {listed}"
             )
-        git.add_task_trailers(worktree, main_branch, branch, action.id)
-        git.squash_bookkeeping(worktree, main_branch, branch, action.id, ticket_directories)
+        if ticket is not None:
+            git.add_task_trailers(worktree, main_branch, branch, ticket)
+            git.squash_bookkeeping(worktree, main_branch, branch, ticket, ticket_directories)
         if changed := _changed_config(worktree, main_branch):
             raise ChittyError(
-                f"cannot land {action.id}; the merged branch changes `{changed}`; "
+                f"cannot land {label}; the merged branch changes `{changed}`; "
                 "only `chitty init` on the main checkout may change it"
             )
         if changed := git.changed_files(worktree, main_branch, main_repo.config.protected_paths):
             listed = ", ".join(f"`{path}`" for path in changed)
-            raise ChittyError(
-                f"cannot land {action.id}; the branch changes protected files: {listed}"
-            )
+            raise ChittyError(f"cannot land {label}; the branch changes protected files: {listed}")
         _setup(setup, worktree, main_repo.config.command_timeout)
         _landing_check(check, worktree, main_repo.config.command_timeout)
         try:
@@ -1965,7 +2012,7 @@ def _land_locked(
                         git.abort_rebase(worktree)
                         listed = ", ".join(f"`{path}`" for path in conflicts)
                         raise ChittyError(
-                            f"cannot land {action.id}; rebasing onto `{main_branch}` "
+                            f"cannot land {label}; rebasing onto `{main_branch}` "
                             f"conflicts in {listed}"
                         )
                     try:
@@ -2006,18 +2053,6 @@ def _land_locked(
                 ) from None
             raise
         break
-    try:
-        git.remove_worktree(main_root, worktree)
-        git.delete_branch(main_root, branch)
-    except ChittyError as error:
-        kept = (
-            f"worktree {worktree} and branch {branch}" if worktree.exists() else f"branch {branch}"
-        )
-        print(
-            f"kept {kept} after landing {action.id}: {' '.join(str(error).splitlines())}",
-            file=sys.stderr,
-        )
-    return True
 
 
 def _landing_check(command: str, worktree: Path, timeout: int) -> None:
