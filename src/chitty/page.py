@@ -25,13 +25,25 @@ from chitty.store import Edit, Repo
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
 DAISYUI_CSS = "https://cdn.jsdelivr.net/npm/daisyui@5"
+DAISYUI_THEMES_CSS = "https://cdn.jsdelivr.net/npm/daisyui@5/themes.css"
 TAILWIND_JS = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"
+DEFAULT_THEME = "night"
+LIGHT_THEME = "light"
 OUTCOME_ORDER = ("questions", "ready", "drop")
 OUTCOME_BADGES: dict[str, tuple[str, str]] = {
     "questions": ("Questions", "badge-warning"),
     "ready": ("Ready", "badge-success"),
     "drop": ("Recommend drop", "badge-error"),
 }
+
+THEME_INIT_SCRIPT = (
+    "(() => {"
+    " const saved = localStorage.getItem('chitty-theme');"
+    f" if (saved === '{DEFAULT_THEME}' || saved === '{LIGHT_THEME}') {{"
+    "   document.documentElement.dataset.theme = saved;"
+    " }"
+    "})();"
+)
 
 PAGE_STYLE = """
 .md-content { overflow-wrap: anywhere; line-height: 1.6; }
@@ -64,6 +76,22 @@ PAGE_SCRIPT = """
 document.querySelectorAll('article form').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    const confirmLabel = form.dataset.confirm;
+    if (confirmLabel && form.dataset.confirmed !== 'true') {
+      const btn = form.querySelector('button');
+      const original = btn.dataset.originalLabel || btn.textContent.trim();
+      btn.dataset.originalLabel = original;
+      btn.textContent = confirmLabel;
+      btn.classList.remove('btn-outline');
+      form.dataset.confirmed = 'true';
+      clearTimeout(Number(form.dataset.confirmTimer || 0));
+      form.dataset.confirmTimer = String(setTimeout(() => {
+        form.dataset.confirmed = 'false';
+        btn.textContent = original;
+        btn.classList.add('btn-outline');
+      }, 4000));
+      return;
+    }
     const card = form.closest('article');
     const buttons = card.querySelectorAll('button');
     const reply = card.querySelector('.reply');
@@ -91,6 +119,21 @@ document.querySelectorAll('article form').forEach(form => {
     }
   });
 });
+
+const themeToggle = document.getElementById('theme-toggle');
+if (themeToggle) {
+  const syncThemeLabel = () => {
+    const isLight = document.documentElement.dataset.theme === 'light';
+    themeToggle.textContent = isLight ? 'Night' : 'Light';
+  };
+  syncThemeLabel();
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'night' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('chitty-theme', next); } catch (_) {}
+    syncThemeLabel();
+  });
+}
 
 document.querySelectorAll('[data-filter]').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -208,7 +251,8 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
         '<button type="submit" class="btn btn-outline btn-sm">Back to backlog</button></form>'
         f'<form method="post" action="{path}/discuss" class="inline">'
         '<button type="submit" class="btn btn-outline btn-sm">Needs conversation</button></form>'
-        f'<form method="post" action="{path}/drop" class="inline sm:ml-auto">'
+        f'<form method="post" action="{path}/drop" data-confirm="Confirm drop?" '
+        'class="inline sm:ml-auto">'
         '<button type="submit" class="btn btn-error btn-outline btn-sm">Drop</button></form>'
         "</div>"
     )
@@ -228,6 +272,65 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
         "</form></div></details>"
     )
     return f"{answers_form}{action_bar}{feedback_box}"
+
+
+def _render_ticket_details(ticket: dict[str, Any]) -> str:
+    escape = html.escape
+    description = str(ticket.get("description") or "").strip()
+    criteria: list[dict[str, Any]] = ticket.get("acceptance_criteria") or []
+    raw_labels: list[Any] = ticket.get("labels") or []
+    raw_depends: list[Any] = ticket.get("depends_on") or []
+    labels = [str(label) for label in raw_labels]
+    depends_on = [str(dep) for dep in raw_depends]
+    if not (description or criteria or labels or depends_on):
+        return ""
+    parts: list[str] = []
+    if labels or depends_on:
+        meta_items = [
+            f'<span class="badge badge-ghost badge-xs">{escape(label)}</span>' for label in labels
+        ]
+        if depends_on:
+            deps = ", ".join(
+                f'<code class="rounded bg-base-200 px-1 py-0.5 font-mono">{escape(dep)}</code>'
+                for dep in depends_on
+            )
+            meta_items.append(
+                f'<span class="text-xs text-base-content/70">Depends on: {deps}</span>'
+            )
+        parts.append(
+            f'<div class="flex flex-wrap items-center gap-1.5">{"".join(meta_items)}</div>'
+        )
+    if description:
+        parts.append(_render_section("Description", markdown(description)))
+    if criteria:
+        items = "".join(
+            '<li class="flex items-start gap-2">'
+            f'<span class="font-mono text-xs mt-0.5 '
+            f'{"text-success" if item.get("checked") else "text-base-content/50"}">'
+            f"{'[x]' if item.get('checked') else '[ ]'} {int(item.get('index', idx))}.</span>"
+            f'<div class="md-content text-sm flex-1">{markdown(str(item.get("text", "")))}</div>'
+            "</li>"
+            for idx, item in enumerate(criteria, 1)
+        )
+        parts.append(
+            '<section class="space-y-1.5">'
+            '<h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/60">'
+            "Acceptance criteria</h3>"
+            f'<ol class="space-y-2">{items}</ol></section>'
+        )
+    count_badge = (
+        f' <span class="badge badge-ghost badge-xs ml-1">{len(criteria)} '
+        f"{'criterion' if len(criteria) == 1 else 'criteria'}</span>"
+        if criteria
+        else ""
+    )
+    return (
+        '<details class="collapse collapse-arrow bg-base-200/50 border border-base-300">'
+        '<summary class="collapse-title text-sm font-medium min-h-0 py-2.5">'
+        f"Full ticket{count_badge}</summary>"
+        f'<div class="collapse-content space-y-4 pt-1">{"".join(parts)}</div>'
+        "</details>"
+    )
 
 
 def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
@@ -275,6 +378,7 @@ def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
         f"{waiting_badge}"
         "</div></div>"
         f'<div class="space-y-4">{primary_html}</div>'
+        f"{_render_ticket_details(ticket)}"
         f"{secondary_html}"
         f"{_render_actions(path, record, ticket['status'])}"
         f"{_render_resume_footer(task_id)}"
@@ -324,7 +428,11 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
         '<h1 class="text-lg font-bold tracking-tight">Planning</h1>'
         f"{filter_bar}"
         "</div>"
+        '<div class="flex items-center gap-1">'
+        '<button type="button" id="theme-toggle" class="btn btn-ghost btn-xs" '
+        'aria-label="Toggle color theme">Light</button>'
         '<a href="/" class="btn btn-ghost btn-xs">Refresh</a>'
+        "</div>"
         "</div></header>"
     )
 
@@ -353,11 +461,13 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
             "</div></div>"
         )
     return (
-        '<!doctype html><html lang="en"><head>'
+        f'<!doctype html><html lang="en" data-theme="{DEFAULT_THEME}"><head>'
         '<meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>Planning · Chitty</title>"
+        f"<script>{THEME_INIT_SCRIPT}</script>"
         f'<link href="{DAISYUI_CSS}" rel="stylesheet" type="text/css">'
+        f'<link href="{DAISYUI_THEMES_CSS}" rel="stylesheet" type="text/css">'
         f'<script src="{TAILWIND_JS}"></script>'
         f"<style>{PAGE_STYLE}</style>"
         '</head><body class="min-h-screen bg-base-200 text-base-content">'
