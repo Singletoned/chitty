@@ -40,18 +40,23 @@ VALID = {
 }
 
 
-@given(st.integers(min_value=1), st.booleans(), st.sampled_from(["saved", "different", "missing"]))
-def test_restore_cwd(number, exists, result):
+@given(
+    st.integers(min_value=1),
+    st.booleans(),
+    st.sampled_from(["saved", "different", "missing"]),
+    st.booleans(),
+)
+def test_restore_cwd(number, exists, result, on_branch):
     with tempfile.TemporaryDirectory() as directory:
-        saved = Path(directory) / "saved"
+        saved = Path(directory) / ("task-1" if on_branch else "plan-loop-task-1")
         other = Path(directory) / "other"
         task_id = f"TASK-{number}"
         calls = []
         if exists:
             saved.mkdir()
 
-        def create(id):
-            calls.append(id)
+        def create(id, branch):
+            calls.append((id, branch))
             if result == "saved":
                 saved.mkdir()
             elif result == "different":
@@ -66,12 +71,28 @@ def test_restore_cwd(number, exists, result):
             assert str(other if result == "different" else saved) in str(exc.value)
         else:
             plan_loop.restore_cwd(data, create)
-        assert calls == ([] if exists else [task_id])
+        assert calls == ([] if exists else [(task_id, on_branch)])
 
 
-@given(st.text())
-def test_worktree_arguments(task_id):
-    assert worktree_arguments(task_id) == ["worktree", "plan", "loop-" + task_id.lower()]
+@given(st.text(), st.booleans())
+def test_worktree_arguments(task_id, on_branch):
+    expected = (
+        ["worktree", "task", task_id]
+        if on_branch
+        else ["worktree", "plan", "loop-" + task_id.lower()]
+    )
+    assert worktree_arguments(task_id, on_branch) == expected
+
+
+def test_prompt_land_step():
+    branch = plan_loop.build_prompt(
+        "TASK-1", "session", Path("/tmp/task-1"), Path("/tmp/record"), True
+    )
+    plan = plan_loop.build_prompt(
+        "TASK-1", "session", Path("/tmp/plan"), Path("/tmp/record"), False
+    )
+    assert "do not run `chitty land`" in branch
+    assert "land the plan branch with `chitty land`" in plan
 
 
 @given(st.booleans(), st.text(), st.text(), st.text())
@@ -153,10 +174,8 @@ def test_read_record_errors(tmp_path):
     )
 )
 def test_choose_ticket(tickets):
-    choice, skipped = choose_ticket(tickets)
-    eligible = [t for t in tickets if not t.get("owner") and not t.get("branch")]
-    assert choice == (eligible[0] if eligible else None)
-    assert skipped == [t for t in tickets if not t.get("owner") and t.get("branch")]
+    eligible = [t for t in tickets if not t.get("owner")]
+    assert choose_ticket(tickets) == (eligible[0] if eligible else None)
 
 
 @given(

@@ -21,7 +21,7 @@ you would in a terminal reply, written as YAML block scalars (`|`). Put each
 question's options on their own list items.
 
 Outcomes:
-- `ready`: move the ticket to `to-approve` and land the plan branch with `chitty land`.
+- `ready`: move the ticket to `to-approve` {land}.
 - `questions`: leave the ticket in `planning`, land nothing, and list questions.
 - `drop`: leave the ticket in `planning` for the person, with no questions.
 
