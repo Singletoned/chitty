@@ -6,18 +6,24 @@ from hypothesis import strategies as st
 from chitty.commands import code_block
 from chitty.run import ERROR_RETRY, _runner_error_note
 
+LANDING_RETRY = (
+    "Retry: fix the cause, then `chitty run --errors` retries the landing without an agent."
+)
 
-@given(log_path=st.text(alphabet="abc012 /", min_size=1).map(Path))
-def test_extra_output_has_blank_line_before_fence(log_path: Path):
+
+@given(
+    phase=st.sampled_from(("setup", "review preparation", "check", "agent", "landing")),
+    log_path=st.text(alphabet="abc012 /", min_size=1).map(Path),
+)
+def test_extra_output_has_blank_line_before_fence(phase: str, log_path: Path):
     """A multi-line runner error puts a blank line before its code fence, so the ticket note
     renders the output as a code block.
     """
     assert (
-        _runner_error_note("check", "first\nsecond", Path("/w"), log_path, None)
-        == f"Runner error (check): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
+        _runner_error_note(phase, "first\nsecond", Path("/w"), log_path, None)
+        == f"Runner error ({phase}): first\n\nWorktree: `/w`\n\nLog: `{log_path}`\n\n"
         "Error output:\n\n```text\nsecond\n```\n\n"
-        "Retry: fix the cause, then `chitty run --errors` starts a repair agent, "
-        "which returns it to `review` or sets it to `blocked` with the reason."
+        + (LANDING_RETRY if phase == "landing" else ERROR_RETRY)
     )
 
 
@@ -44,7 +50,6 @@ def test_note(phase: str, parts: list[str], log_path: Path):
     expected = head
     if any(line.strip() for line in lines[1:]):
         expected += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-    assert (
-        _runner_error_note(phase, error, worktree, log_path, None)
-        == expected + "\n\n" + ERROR_RETRY
+    assert _runner_error_note(phase, error, worktree, log_path, None) == expected + "\n\n" + (
+        LANDING_RETRY if phase == "landing" else ERROR_RETRY
     )

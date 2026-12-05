@@ -18,6 +18,26 @@ def test_error_ticket_gets_repair_mode(runner: RunnerRepo):
     assert runner.invocations_seen()[0] == ["repair", ticket]
 
 
+def test_errors_lands_failed_landing_without_agent(runner: RunnerRepo, monkeypatch):
+    runner.write_fake("text = text.replace('status: error', 'status: review')")
+    ticket = runner.json("add", "Landing", "-d", "Description.", "-s", "todo")["id"]
+    worktree = runner.tmp / "branch"
+    runner.git("worktree", "add", "-b", ticket.lower(), str(worktree))
+    monkeypatch.chdir(worktree)
+    runner.run("edit", ticket, "-s", "error")
+    runner.run("edit", ticket, "-s", "done", "--human", "--note", "Reviewed.")
+    runner.run("edit", ticket, "-s", "error")
+    (worktree / "feature.txt").write_text("feature\n")
+    runner.git("-C", str(worktree), "add", "feature.txt")
+    runner.git("-C", str(worktree), "commit", "-m", "feature")
+    monkeypatch.chdir(runner.root)
+    runner.run("run", "--errors")
+    assert runner.invocations_seen() == []
+    assert runner.git("show", "main:feature.txt") == "feature"
+    assert "feature" in runner.git("log", "--format=%s", "main")
+    assert runner.json("show", ticket)["status"] == "done"
+
+
 def test_todo_ticket_gets_work_mode(runner: RunnerRepo):
     """A `todo` ticket starts the agent in `work` mode."""
     runner.set_agent_command("fake-agent {mode} {id}")

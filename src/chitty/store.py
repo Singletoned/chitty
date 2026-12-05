@@ -140,8 +140,16 @@ HUMAN_DONE_UNTESTABLE_STATUSES = frozenset({"todo", "doing"})
 
 
 def direct_done_refusal(
-    previous_status: str, *, human: bool, has_note: bool, has_summary: bool, untestable: bool
+    previous_status: str,
+    *,
+    human: bool,
+    has_note: bool,
+    has_summary: bool,
+    untestable: bool,
+    retry_landing: bool = False,
 ) -> str | None:
+    if retry_landing and previous_status == "error" and has_note:
+        return None
     untestable_direct = untestable and previous_status in HUMAN_DONE_UNTESTABLE_STATUSES
     if not human:
         if untestable_direct:
@@ -330,6 +338,8 @@ class Edit:
     # Internal, not exposed in the CLI or MCP: `chitty run` fails a review
     # before any criterion is reviewed, so there is nothing to give a verdict on.
     skip_verdicts: bool = False
+    # Internal, not exposed in the CLI or MCP: reopen a failed landing for retry.
+    retry_landing: bool = False
     # Internal runner handoff: synchronize a status in the main checkout after
     # an error repair, even though the repair branch has a newer task revision.
     skip_current_version: bool = False
@@ -1402,6 +1412,7 @@ class Repo:
                 untestable="untestable" in stored.task.frontmatter.labels,
                 has_note=any(note and note.strip() for note in (edit.note, *edit.notes)),
                 has_summary=bool(edit.summary and edit.summary.strip()),
+                retry_landing=edit.retry_landing,
             )
             if refusal is not None:
                 raise ChittyError(refusal)

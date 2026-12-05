@@ -92,6 +92,18 @@ def test_direct_done_refusal_matrix():
                 has_summary=has_summary,
                 untestable=untestable,
             )
+            retry_refusal = direct_done_refusal(
+                previous_status,
+                human=human,
+                has_note=has_note,
+                has_summary=has_summary,
+                untestable=untestable,
+                retry_landing=True,
+            )
+            if previous_status == "error" and has_note:
+                assert retry_refusal is None
+            else:
+                assert retry_refusal == refusal
             if human and (
                 (previous_status == "error" and has_note)
                 or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
