@@ -49,6 +49,7 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
+from chitty.page import serve as serve_page
 from chitty.planning import join_session, run_plan
 from chitty.run import (
     RUN_LOOP_PAUSE_SECONDS,
@@ -179,6 +180,12 @@ def cli() -> None:
 
     Coding agents: run `chitty guide` for how to work with chitty.
     """
+
+
+@cli.command()
+def serve() -> None:
+    """Serve the local planning page."""
+    serve_page()
 
 
 @cli.command()

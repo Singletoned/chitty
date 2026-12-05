@@ -33,6 +33,12 @@ file holds the decisions behind them.
   may use stdin.
 - Group related tickets with an `epic:<name>` label.
 
+## `serve`
+
+`chitty serve` shows waiting planning records and their actions on a local page.
+It listens on `127.0.0.1`, prints the URL, and uses `CHITTY_SERVE_PORT`
+(default 0, an automatically selected free port).
+
 ## `join`
 
 `chitty join ID` joins a recorded planning session with the terminal attached,
