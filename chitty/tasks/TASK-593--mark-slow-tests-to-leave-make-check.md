@@ -1,6 +1,6 @@
 ---
 title: Mark slow tests to leave `make check`
-status: to-plan
+status: backlog
 labels:
   - epic:TASK-10152
 priority: next
@@ -62,3 +62,4 @@ Moved to backlog 2026-12-05 with the person's agreement: planned as far as it ca
 - 2026-12-01T20:12:18Z plan-loop: changed dependencies
 - 2026-12-05T10:02:44Z mellow-ginger-raven: changed owner, notes
 - 2026-12-05T10:02:44Z mellow-ginger-raven planning → to-plan
+- 2026-12-05T10:02:51Z mellow-ginger-raven to-plan → backlog
