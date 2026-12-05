@@ -15,13 +15,13 @@ configure the runner.
    existing repository, inspect its configuration before changing it; use
    `chitty init` from main to refresh outdated setup. Do not run init on a
    ticket branch.
-2. Edit the existing repository-root `chitty.toml`, or `[tool.chitty]` in the
+2. Run `chitty init --workflow runner` from the main checkout. Edit the existing
+   repository-root `chitty.toml`, or `[tool.chitty]` in the
    root `pyproject.toml` if that is where this repository stores Chitty settings.
    Never create both. Put root settings before the first TOML table in
    `chitty.toml`, or directly under `[tool.chitty]` in `pyproject.toml`:
 
    ```toml
-   workflow = "runner"
    autocommit = true
    setup = "make install"
    check = "make check"
@@ -36,9 +36,7 @@ configure the runner.
    A default `agent_command` is required unless the run selects a named command
    from `[agent_commands]` (or `[tool.chitty.agent_commands]` in `pyproject.toml`)
    with `chitty run --agent NAME`. Whichever command is selected must contain
-   both `{mode}` and `{id}`, or `{prompt}` as one argument. After changing
-   `workflow`, run `chitty init` from the main checkout to refresh the managed
-   `AGENTS.md` block; `chitty check` reports it as stale until then.
+   both `{mode}` and `{id}`, or `{prompt}` as one argument.
 3. For Pi or any other agent, configure a command and a way to pass Chitty's
    role instructions, such as its prompt argument with `{prompt}`. Chitty does
    not install or update a Pi extension or modify Pi settings; remove old copies

@@ -20,6 +20,7 @@ from chitty.check import fix as fix_repo
 from chitty.config import (
     CHITTY_VERSION,
     agent_command_warnings,
+    config_source,
     configured_workflow,
     find_root,
     load_repo_config,
@@ -368,10 +369,13 @@ def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) ->
     is_flag=True,
     help="Enable autocommit and commit this clean setup change.",
 )
-def init(enable_autocommit: bool) -> None:
+@click.option("--workflow", type=click.Choice(["tickets", "runner"]))
+def init(enable_autocommit: bool, workflow: str | None) -> None:
     """Create or upgrade Chitty configuration and agent instructions."""
-    paths = init_from_cli(Path.cwd(), enable_autocommit)
+    paths = init_from_cli(Path.cwd(), enable_autocommit, workflow=workflow)
     config = load_repo_config(Path.cwd())
+    if workflow == "runner" and not config.review:
+        click.echo(f"reviews stay off until review = true is set in {config_source(Path.cwd())}")
     for warning in agent_command_warnings(config.agent_command, config.agent_commands):
         click.echo(f"warning: {warning}", err=True)
     if not paths:

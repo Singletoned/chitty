@@ -41,6 +41,7 @@ Adding to `PATH` repoints no `uv` environment, unlike the variables above.
 ```sh
 chitty init                       # create/upgrade config and register its machine-local project inbox
 chitty init --autocommit          # enable autocommit and commit the clean setup change
+chitty init --workflow runner     # choose runner (or tickets) workflow
 chitty import backlog-md          # convert a reviewed legacy backlog/ directory
 chitty suggest other "Improve docs" -d "Explain setup."  # machine-local inbox
 chitty inbox                      # list this repo's waiting inbox suggestions

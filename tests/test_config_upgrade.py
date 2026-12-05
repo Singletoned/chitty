@@ -19,7 +19,7 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
     path.write_text(text)
     config = load_repo_config(repo.root)
     selected = config.contexts[config.default_context]
-    updated = upgrade_config(text, pyproject, "example", config)
+    updated = upgrade_config(text, pyproject, "example", config, workflow=config.workflow)
     path.write_text(updated)
     result = load_repo_config(repo.root)
     data = tomllib.loads(text)
@@ -29,7 +29,9 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
     assert new["prefix"] == selected.prefix
     assert result.contexts[result.default_context].old_prefixes == selected.old_prefixes
     assert new.get("contexts") == old.get("contexts")
-    assert upgrade_config(updated, pyproject, "example", result) == updated
+    assert (
+        upgrade_config(updated, pyproject, "example", result, workflow=result.workflow) == updated
+    )
 
 
 @example(
@@ -70,7 +72,7 @@ def test_upgrade_keeps_old_config(repo: RepoDirs, case):
     path = repo.root / ("pyproject.toml" if pyproject else "chitty.toml")
     path.write_text(text)
     config = load_repo_config(repo.root)
-    updated = upgrade_config(text, pyproject, "example", config)
+    updated = upgrade_config(text, pyproject, "example", config, workflow=config.workflow)
     path.write_text(updated)
     new_config = load_repo_config(repo.root)
     old_data = tomllib.loads(text)
@@ -89,4 +91,7 @@ def test_upgrade_keeps_old_config(repo: RepoDirs, case):
                 assert value == new[key]
 
     contains(old_data, new_data)
-    assert upgrade_config(updated, pyproject, "example", new_config) == updated
+    assert (
+        upgrade_config(updated, pyproject, "example", new_config, workflow=new_config.workflow)
+        == updated
+    )
