@@ -21,7 +21,9 @@
   active chain endpoints that have waiting dependents and no unfinished or
   broken dependency of their own, independently of skip and dependency markers.
 - Prints `work ID` or `review ID`. `--json` and the read-only MCP `next` tool
-  give `{mode, id}`.
+  give `{mode, id}`. `--count N` lists up to N currently eligible tickets in
+  runner order as `mode ID title`, or a JSON list of `{mode, id, title}`. It
+  does not predict tickets that may become eligible later.
 - `--mode review` allows `review`; `--mode work` allows `doing` and `todo`.
   Repeat to allow several; none allows all. Mode filtering comes before the
   dependency check, so a bad reference in the other mode cannot block this one.

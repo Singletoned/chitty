@@ -85,6 +85,7 @@ from chitty.store import (
     list_marker,
     matches,
     next_action,
+    next_queue,
     ordered,
     renumbered_dict,
     repository_guide,
@@ -878,10 +879,24 @@ def _shorten(title: str, room: int) -> str:
 
 @cli.command("next")
 @click.option("--owner", help="Choose tickets owned by this agent.")
+@click.option("--count", type=click.IntRange(min=1), help="List up to this many queued tickets.")
 @mode_option
 @json_option
-def next_(modes: tuple[Literal["work", "review"], ...], as_json: bool, owner: str | None) -> None:
+def next_(
+    modes: tuple[Literal["work", "review"], ...],
+    as_json: bool,
+    owner: str | None,
+    count: int | None,
+) -> None:
     """Print the next ticket to work or review."""
+    if count is not None:
+        queue = next_queue(_repo(), modes=modes, owner=owner, count=count)
+        if as_json:
+            _print_json([ticket.as_dict() for ticket in queue])
+        else:
+            for ticket in queue:
+                click.echo(f"{ticket.action.mode} {ticket.action.id} {ticket.title}")
+        return
     action = next_action(_repo(), modes=modes, owner=owner)
     if as_json:
         _print_json(action.as_dict())

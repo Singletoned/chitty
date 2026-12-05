@@ -279,7 +279,30 @@ def choose(
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
 ) -> TicketFacts | None:
-    """Return the first ticket by status, bug, effective priority, dependents, and ID."""
+    """Return the first eligible ticket, if any."""
+    candidates = ranked(
+        facts,
+        priorities=priorities,
+        held=held,
+        priority_of=priority_of,
+        modes=modes,
+        owner=owner,
+        order=order,
+    )
+    return candidates[0] if candidates else None
+
+
+def ranked(
+    facts: tuple[TicketFacts, ...],
+    *,
+    priorities: Sequence[str],
+    held: Mapping[str, frozenset[str]],
+    priority_of: Mapping[str, str | None],
+    modes: tuple[Literal["work", "review", "errors"], ...] = (),
+    owner: str | None = None,
+    order: tuple[str, ...] = STATUSES,
+) -> list[TicketFacts]:
+    """Return eligible tickets by status, bug, priority, dependents, and ID."""
     statuses = mode_statuses(modes)
     candidates: list[TicketFacts] = []
     for fact in facts:
@@ -292,7 +315,7 @@ def choose(
         if owner is not None and selection_owner(fact) != owner:
             continue
         candidates.append(fact)
-    return min(
+    return sorted(
         candidates,
         key=lambda fact: (
             order.index(fact.status),
@@ -301,5 +324,4 @@ def choose(
             -len(held[fact.id]),
             _id_key(fact.id),
         ),
-        default=None,
     )

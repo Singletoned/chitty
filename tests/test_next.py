@@ -515,6 +515,21 @@ def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
         assert result.stderr == expected
 
 
+def test_next_count_lists_the_queue(next_repo: NextRepo):
+    a = next_repo.add("A")
+    b = next_repo.add("B")
+    c = next_repo.add("C")
+    next_repo.add("D", depends_on=[a])
+    assert next_repo.run("next", "--count", "5").stdout == (f"work {a} A\nwork {b} B\nwork {c} C\n")
+    assert next_repo.json("next", "--count", "2") == [
+        {"mode": "work", "id": a, "title": "A"},
+        {"mode": "work", "id": b, "title": "B"},
+    ]
+    next_repo.run("next", "--count", "0", exit_code=2)
+    result = next_repo.run("next", "--count", "5", "--mode", "review", exit_code=3)
+    assert result.stderr == "no next ticket for --mode review\n"
+
+
 def test_next_output_and_empty_queue(next_repo: NextRepo):
     """`next` prints `mode ID` or JSON, and an empty queue exits 3 without an `Error:` prefix, so
     loops can tell idle from failure.
