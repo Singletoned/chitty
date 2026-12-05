@@ -1008,6 +1008,69 @@ def _split_sections(body: list[str], first_line: int) -> tuple[list[str], list[_
     return preamble, [_Section(name, tuple(lines)) for name, lines in sections]
 
 
+@dataclass(frozen=True)
+class SectionsInput:
+    description: str | None = None
+    plan: str | None = None
+    note: str | None = None
+    summary: str | None = None
+    criteria: tuple[str, ...] = ()
+    questions: tuple[str, ...] = ()
+
+
+_SECTION_FIELDS = {
+    "Description": "description",
+    "Plan": "plan",
+    "Notes": "note",
+    "Summary": "summary",
+    "Acceptance Criteria": "criteria",
+    "Questions": "questions",
+}
+
+
+def parse_sections_file(text: str) -> SectionsInput:
+    """Parse a file containing independently editable task sections."""
+    _, sections = _split_sections(text.splitlines(keepends=True), 1)
+    values: dict[str, Any] = {}
+    for section in sections:
+        if section.name == HISTORY:
+            raise TaskError("'## History' is not allowed in a sections file")
+        lines = list(section.lines[1:])
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        if not lines:
+            raise TaskError(f"'## {section.name}' must not be empty")
+        field = _SECTION_FIELDS[section.name]
+        if field in ("criteria", "questions"):
+            items: list[str] = []
+            for line in lines:
+                if not line.strip():
+                    continue
+                match = re.fullmatch(r"(?:- |\* |\d+\. )(.+)", line.rstrip("\r\n"))
+                if not match or not match[1].strip():
+                    raise TaskError(f"'## {section.name}' may only contain one-line list items")
+                items.append(match[1])
+            values[field] = tuple(items)
+        else:
+            values[field] = "".join(lines).rstrip("\r\n")
+    return SectionsInput(**values)
+
+
+def render_sections_file(value: SectionsInput) -> str:
+    """Render sections in a canonical order for parsing back."""
+    sections: list[str] = []
+    for name, field in _SECTION_FIELDS.items():
+        content = cast(str | tuple[str, ...] | None, getattr(value, field))
+        if content is None or content == ():
+            continue
+        if isinstance(content, tuple):
+            content = "\n".join(f"- {item}" for item in content)
+        sections.append(f"## {name}\n\n{content}\n")
+    return "\n".join(sections)
+
+
 def _parse_history(sections: list[_Section]) -> None:
     section = next((s for s in sections if s.name == HISTORY), None)
     if section is None:
