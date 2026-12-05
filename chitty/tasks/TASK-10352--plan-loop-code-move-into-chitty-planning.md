@@ -1,6 +1,6 @@
 ---
 title: "Plan loop code: move into `chitty.planning`"
-status: todo
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -22,7 +22,22 @@ Out of scope: any change to behaviour or commands (`TASK-10353` and later).
 
 ## Acceptance Criteria
 
-- [ ] Regression tests: the moved tests in `tests/test_planning.py` pass, importing from `chitty.planning`, and `tests/test_plan_loop.py` still passes for what stays in the script.
+- [x] Regression tests: the moved tests in `tests/test_planning.py` pass, importing from `chitty.planning`, and `tests/test_plan_loop.py` still passes for what stays in the script.
+
+## Plan
+
+Move shared planning functions and constants into the package, load the prompt as a package resource, and split existing tests by ownership. Preserve script behavior and verify formatting, checks, and tests.
+
+## Notes
+
+### 2026-12-05T09:28:16Z nimble-fawn-raven
+
+Reviewed: Moved functions and tests preserve the existing behavior; the prompt is loaded from package resources.
+1: pass - `.venv/bin/python -m pytest -q tests/test_plan_loop.py tests/test_planning.py` (22 passed); `make check` passed.
+
+## Summary
+
+Moved shared planning loop functions and prompt into the package, and split the regression tests. Verified make check, make test (1632 passed), and wheel prompt inclusion.
 
 ## History
 
@@ -37,3 +52,10 @@ Out of scope: any change to behaviour or commands (`TASK-10353` and later).
 - 2026-12-05T08:55:45Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:55:48Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-EY884N
+- 2026-12-05T09:17:42Z intrepid-coral-crane todo → doing
+- 2026-12-05T09:19:57Z intrepid-coral-crane: wrote the plan
+- 2026-12-05T09:22:43Z intrepid-coral-crane: changed summary
+- 2026-12-05T09:24:39Z intrepid-coral-crane: changed owner
+- 2026-12-05T09:24:39Z intrepid-coral-crane doing → review
+- 2026-12-05T09:28:16Z nimble-fawn-raven: changed notes; ticked acceptance criteria
+- 2026-12-05T09:28:16Z nimble-fawn-raven review → done
