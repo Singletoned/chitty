@@ -1,7 +1,6 @@
 ---
 title: 'Release selector test: use explicit examples'
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-03
 moved_from: TASK-FT672F
 ---
@@ -29,3 +28,5 @@ Out of scope: `scripts/release_version.py`, and the other tests in the file. Fix
 - 2026-12-03T23:18:06Z plan-loop cold-read → planning
 - 2026-12-03T23:18:19Z plan-loop planning → to-approve
 - 2026-12-03T23:18:25Z plan-loop: renumbered from TASK-FT672F
+- 2026-12-05T23:59:10Z human: changed owner
+- 2026-12-05T23:59:10Z human to-approve → todo
