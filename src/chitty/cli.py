@@ -49,6 +49,7 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
+from chitty.planning import run_plan
 from chitty.run import (
     RUN_LOOP_PAUSE_SECONDS,
     RunInterrupted,
@@ -947,7 +948,7 @@ def worktree(
         "Stop on errors."
     ),
 )
-@mode_option
+@click.option("--mode", "modes", type=click.Choice(["work", "review", "plan"]), multiple=True)
 @click.pass_context
 def run(
     ctx: click.Context,
@@ -957,9 +958,15 @@ def run(
     errors: bool,
     loop: bool,
     check_setup: bool,
-    modes: tuple[Literal["work", "review"], ...],
+    modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; other arguments go to the agent."""
+    if "plan" in modes and (len(modes) != 1 or owner is not None or errors or ticket is not None):
+        raise click.UsageError(
+            "--mode plan cannot be combined with another --mode, --owner, --errors or --ticket"
+        )
+    if "plan" in modes and (agent is not None or ctx.args):
+        raise click.UsageError("--mode plan cannot be combined with --agent or extra arguments")
     if check_setup and (
         ticket is not None or owner is not None or errors or loop or modes or ctx.args
     ):
@@ -986,12 +993,16 @@ def run(
             if ctx.args:
                 options.extend(("--", *ctx.args))
             raise click.exceptions.Exit(run_loop(_repo(warn_setup_version=False), tuple(options)))
+        if modes == ("plan",):
+            run_plan(_repo(warn_setup_version=False))
+            return
+        work_modes = cast(tuple[Literal["work", "review"], ...], modes)
         result = run_next(
             _repo(warn_setup_version=False),
             ticket,
             tuple(ctx.args),
             agent=agent,
-            modes=("errors",) if errors else modes,
+            modes=("errors",) if errors else work_modes,
             owner=owner,
         )
     except RunInterrupted as interrupted:

@@ -9,8 +9,6 @@ import json
 import os
 import subprocess
 import sys
-import time
-import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
@@ -19,24 +17,14 @@ import yaml
 from markdown_it import MarkdownIt
 
 from chitty.planning import (
-    WAITING_LIMIT,
     WAITING_STATUSES,
-    agent_command,
     agent_environment,
-    build_prompt,
-    check_new_record,
-    choose_ticket,
     create_worktree,
-    failure_message,
     hold_session_lock,
     main_checkout,
+    plan_directory,
     read_record,
     restore_cwd,
-    resume_answered,
-    session_arguments,
-    session_left_nothing,
-    waiting_count,
-    worktree_arguments,
 )
 
 # CommonMark with raw HTML escaped: records are written by agents.
@@ -52,7 +40,7 @@ def resume(task_id):
     if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
         raise ValueError(f"Invalid ticket ID: {task_id}")
     env = agent_environment()
-    directory = main_checkout(env) / "var" / "plan-loop"
+    directory = plan_directory(main_checkout(env))
     record = directory / f"{task_id}.yaml"
     with hold_session_lock(directory, task_id) as acquired:
         if not acquired:
@@ -60,110 +48,21 @@ def resume(task_id):
         data = read_record(record, task_id)
         restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
         return subprocess.run(
-            [*agent_command(), "--resume", data["session"]], cwd=data["cwd"], env=env, check=False
-        ).returncode
-
-
-def run():
-    env = agent_environment()
-    chitty = str(Path(sys.executable).parent / "chitty")
-    main = main_checkout(env)
-
-    def command(*args, capture=False, cwd=main):
-        return subprocess.run(
-            args,
-            cwd=cwd,
-            env=env,
-            check=True,
-            text=True,
-            stdout=subprocess.PIPE if capture else None,
-        ).stdout
-
-    agent = agent_command()
-    if resume_answered(main, agent, env):
-        return 0
-
-    waiting_tickets = json.loads(
-        command(
-            chitty,
-            "list",
-            *(arg for status in WAITING_STATUSES for arg in ("-s", status)),
-            "--json",
-            capture=True,
-        )
-    )
-    waiting_ids = {ticket["id"] for ticket in waiting_tickets}
-    directory = main / "var" / "plan-loop"
-    waiting = waiting_count(
-        read_record(record, record.stem)
-        for record in directory.glob("*.yaml")
-        if record.stem in waiting_ids
-    )
-    if waiting >= WAITING_LIMIT:
-        print(f"Waiting limit of {WAITING_LIMIT} records reached.")
-        return 3
-
-    tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
-    ticket = choose_ticket(tickets)
-    if ticket is None:
-        print("No unowned to-plan tickets.")
-        return 3
-    task_id = ticket["id"]
-    on_branch = bool(ticket.get("branch"))
-    if not on_branch:
-        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
-    worktree = Path(
-        command(chitty, *worktree_arguments(task_id, on_branch), capture=True).removesuffix("\n")
-    )
-    if on_branch:
-        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop", cwd=worktree)
-    branch = f"plan/loop-{task_id.lower()}"
-    status_before = command(
-        "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
-    )
-    head_before = command("git", "-C", str(worktree), "rev-parse", "HEAD", capture=True).strip()
-    session = str(uuid.uuid4())
-    record = main / "var" / "plan-loop" / f"{task_id}.yaml"
-    record.parent.mkdir(parents=True, exist_ok=True)
-    prompt = build_prompt(task_id, session, worktree, record, on_branch)
-    prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
-    with hold_session_lock(record.parent, task_id) as acquired:
-        if not acquired:
-            raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
-        started = time.time()
-        result = subprocess.run(
-            session_arguments(agent, session, task_id, prompt),
-            cwd=worktree,
+            [
+                "claude",
+                "--model",
+                "opus",
+                "--permission-mode",
+                "bypassPermissions",
+                "--disallowedTools",
+                "Bash(git push *)",
+                "--resume",
+                data["session"],
+            ],
+            cwd=data["cwd"],
             env=env,
             check=False,
-        )
-        if result.returncode:
-            clean = session_left_nothing(
-                record.exists(),
-                status_before,
-                command(
-                    "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
-                ),
-                command(
-                    "git", "-C", str(worktree), "rev-list", f"{head_before}..HEAD", capture=True
-                ),
-            )
-            message = failure_message(task_id, result.returncode, clean, worktree, agent, session)
-            if clean:
-                if on_branch:
-                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "", cwd=worktree)
-                else:
-                    command("git", "worktree", "remove", str(worktree))
-                    command("git", "branch", "-d", branch)
-                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
-            print(message, file=sys.stderr)
-            return 1
-        data = read_record(record, task_id)
-        check_new_record(data, task_id, session, worktree, record)
-        for other in record.parent.glob("*.yaml"):
-            if other != record and other.stat().st_mtime >= started:
-                read_record(other, other.stem)
-    return 0
+        ).returncode
 
 
 def render_page(records, tickets, invalid):
@@ -261,7 +160,7 @@ def answers_from_form(body, questions):
 def serve():
     env = os.environ.copy()
     main = main_checkout(env)
-    directory = main / "var" / "plan-loop"
+    directory = plan_directory(main)
     chitty = str(Path(sys.executable).parent / "chitty")
 
     class Handler(BaseHTTPRequestHandler):
@@ -358,14 +257,9 @@ def serve():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] in (["run"], ["run", "--loop"]):
-        while True:
-            result = run()
-            if result or sys.argv[1:] == ["run"]:
-                sys.exit(result)
     if len(sys.argv) == 3 and sys.argv[1] == "resume":
         sys.exit(resume(sys.argv[2]))
     if sys.argv[1:] == ["serve"]:
         serve()
     else:
-        sys.exit("Usage: plan_loop.py run [--loop]|serve|resume ID")
+        sys.exit("Usage: plan_loop.py serve|resume ID")
