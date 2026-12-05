@@ -1,10 +1,7 @@
 """Local planning page."""
 
 import html
-import json
 import os
-import subprocess
-import sys
 from collections.abc import Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +19,7 @@ from chitty.planning import (
     plan_directory,  # pyright: ignore[reportUnknownVariableType]
     read_record,  # pyright: ignore[reportUnknownVariableType]
 )
+from chitty.store import Edit, Repo
 
 # CommonMark with raw HTML escaped: records are written by agents.
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
@@ -151,9 +149,9 @@ def button_reply(action: str, task_id: str, error: str | None) -> tuple[int, str
     }[action]
 
 
-def edit_arguments(action: str, record: dict[str, Any], owner: str | None) -> list[str]:
+def page_edit(action: str, record: dict[str, Any], owner: str | None) -> Edit:
     if action == "approve":
-        return ["-s", "todo", "--owner", "untestable" if owner == "untestable" else "", "--human"]
+        return Edit(status="todo", owner="untestable" if owner == "untestable" else "", human=True)
     if action not in {"drop", "backlog"}:
         raise ValueError(f"Unknown edit action: {action}")
     summary = (
@@ -162,16 +160,13 @@ def edit_arguments(action: str, record: dict[str, Any], owner: str | None) -> li
         else "\n\n".join(record[key] for key in ("problem", "solution", "why"))
     )
     if action == "drop":
-        return ["-s", "dropped", "--summary", summary, "--human"]
-    return [
-        "-s",
-        "backlog",
-        "--owner",
-        "",
-        "--note",
-        "Sent back to backlog from planning. Planner's summary:\n\n" + summary,
-        "--human",
-    ]
+        return Edit(status="dropped", summary=summary, human=True)
+    return Edit(
+        status="backlog",
+        owner="",
+        note="Sent back to backlog from planning. Planner's summary:\n\n" + summary,
+        human=True,
+    )
 
 
 def answers_from_form(body: str, questions: list[str]) -> list[str] | None:
@@ -203,7 +198,6 @@ def serve() -> None:
     port = serve_port(env)
     main = main_checkout(env)
     directory = plan_directory(main)
-    chitty = str(Path(sys.executable).parent / "chitty")
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status: int, body: str, content_type: str = "text/plain") -> None:
@@ -211,11 +205,6 @@ def serve() -> None:
             self.send_header("Content-Type", f"{content_type}; charset=utf-8")
             self.end_headers()
             self.wfile.write(body.encode())
-
-        def chitty_command(self, *args: str) -> subprocess.CompletedProcess[str]:
-            return subprocess.run(
-                [chitty, *args], cwd=main, env=env, text=True, capture_output=True, check=False
-            )
 
         def do_GET(self) -> None:
             if self.path != "/":
@@ -228,13 +217,17 @@ def serve() -> None:
                     records.append(read_record(path, path.stem))
                 except ValueError as exc:
                     invalid.append((path.stem, str(exc)))
-            # One list call: a show per record took about a second each.
-            status_options = [option for status in WAITING_STATUSES for option in ("-s", status)]
-            result = self.chitty_command("list", *status_options, "--json")
-            if result.returncode:
-                self.reply(409, result.stderr or result.stdout)
+            try:
+                repo = Repo.open(main)
+                tickets = {
+                    str(task.id): task.as_dict()
+                    for context in repo.discovered_contexts()
+                    for task in repo.tasks(context, "active")
+                    if task.task.frontmatter.status in WAITING_STATUSES
+                }
+            except ChittyError as exc:
+                self.reply(409, str(exc))
                 return
-            tickets = {ticket["id"]: ticket for ticket in json.loads(result.stdout)}
             self.reply(200, render_page(records, tickets, invalid), "text/html")
 
         def do_POST(self) -> None:
@@ -256,20 +249,24 @@ def serve() -> None:
                 return
             path = directory / f"{task_id}.yaml"
             record = read_record(path, task_id)
-            if action == "approve":
-                result = self.chitty_command("show", task_id, "--json")
-                if result.returncode:
-                    self.reply(*button_reply(action, task_id, result.stderr or result.stdout))
+            if action in {"approve", "drop", "backlog"}:
+                try:
+                    repo = Repo.open(main)
+                    resolved_id = repo.resolve(task_id)
+                    owner = None
+                    if action == "approve":
+                        shown = repo.find_for_show(resolved_id).task.frontmatter
+                        if shown.status != "to-approve":
+                            self.reply(*button_reply(action, task_id, "Ticket is not to-approve"))
+                            return
+                        owner = shown.owner
+                    repo.for_human_edit(resolved_id).edit(
+                        resolved_id, page_edit(action, record, owner)
+                    )
+                except ChittyError as exc:
+                    self.reply(*button_reply(action, task_id, str(exc)))
                     return
-                shown = json.loads(result.stdout)
-                if shown["status"] != "to-approve":
-                    self.reply(*button_reply(action, task_id, "Ticket is not to-approve"))
-                    return
-                result = self.chitty_command(
-                    "edit", task_id, *edit_arguments(action, record, shown["owner"])
-                )
-            elif action in {"drop", "backlog"}:
-                result = self.chitty_command("edit", task_id, *edit_arguments(action, record, None))
+                path.unlink()
             else:
                 if action == "answers":
                     length = int(self.headers.get("Content-Length", "0"))
@@ -291,12 +288,6 @@ def serve() -> None:
                 else:
                     record["discuss"] = True
                 path.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
-                result = None
-            if result is not None:
-                if result.returncode:
-                    self.reply(*button_reply(action, task_id, result.stderr or result.stdout))
-                    return
-                path.unlink()
             self.reply(*button_reply(action, task_id, None))
 
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:

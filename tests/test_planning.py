@@ -19,9 +19,9 @@ from chitty.errors import ChittyError
 from chitty.page import (
     answers_from_form,
     button_reply,
-    edit_arguments,
     feedback_from_form,
     markdown,
+    page_edit,
     render_page,
     serve_port,
 )
@@ -371,6 +371,43 @@ def test_feedback_form_and_waiting_card(feedback):
     assert "Waiting for the planner" not in page and "<button>Send back</button>" in page
 
 
+@pytest.mark.parametrize(
+    "action,status", [("approve", "todo"), ("drop", "dropped"), ("backlog", "backlog")]
+)
+def test_page_ticket_actions(runner, action, status):
+    runner.run("add", "Plan this", "-s", "to-approve", "-d", "Plan it")
+    directory = runner.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    record = directory / "TASK-1.yaml"
+    record.write_text(yaml.safe_dump(VALID))
+    server = subprocess.Popen(
+        [sys.executable, "-c", "from chitty.page import serve; serve()"],
+        cwd=runner.root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert server.stdout is not None
+        port = int(server.stdout.readline().strip().rsplit(":", 1)[1].rstrip("/"))
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        assert response.status == 200
+        assert "Plan this" in response.read().decode()
+        connection.request("POST", f"/tickets/TASK-1/{action}")
+        response = connection.getresponse()
+        assert response.status == 200, response.read().decode()
+        response.read()
+        assert not record.exists()
+        assert runner.json("show", "TASK-1")["status"] == status
+        connection.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+        if server.stdout is not None:
+            server.stdout.close()
+
+
 def test_feedback_post(runner):
     directory = runner.root / ".git" / "chitty" / "plan"
     directory.mkdir(parents=True)
@@ -667,24 +704,26 @@ def test_record_text_is_rendered_as_markdown():
     why=st.text(),
     owner=st.one_of(st.none(), st.sampled_from(["", "untestable"]), st.text()),
 )
-def test_edit_arguments(problem, solution, why, owner):
+def test_page_edit(problem, solution, why, owner):
     record = {"problem": problem, "solution": solution, "why": why}
     summary = f"{problem}\n\n{solution}\n\n{why}"
     for action, status in (("approve", "todo"), ("drop", "dropped"), ("backlog", "backlog")):
-        args = edit_arguments(action, record, owner)
-        assert args[:2] == ["-s", status]
-        assert "--human" in args
-        if action == "approve":
-            assert args[args.index("--owner") + 1] == (
-                "untestable" if owner == "untestable" else ""
-            )
-        elif action == "drop":
-            assert args[args.index("--summary") + 1] == summary
-        else:
-            assert args[args.index("--owner") + 1] == ""
-            assert args[args.index("--note") + 1] == (
-                "Sent back to backlog from planning. Planner's summary:\n\n" + summary
-            )
+        edit = page_edit(action, record, owner)
+        assert edit.status == status
+        assert edit.human is True
+        assert edit.owner == (
+            ("untestable" if owner == "untestable" else "")
+            if action == "approve"
+            else ""
+            if action == "backlog"
+            else None
+        )
+        assert edit.summary == (summary if action == "drop" else None)
+        assert edit.note == (
+            "Sent back to backlog from planning. Planner's summary:\n\n" + summary
+            if action == "backlog"
+            else None
+        )
 
 
 def test_page_shows_problem_solution_why():
@@ -703,9 +742,10 @@ def test_page_shows_problem_solution_why():
     assert all(field in new for field in fields)
     assert new.index(fields[0]) < new.index(fields[1]) < new.index(fields[2])
     assert "<h3>Summary</h3><p>Old summary</p>" in old
-    for action, option in (("drop", "--summary"), ("backlog", "--note")):
-        args = edit_arguments(action, legacy, None)
-        assert args[args.index(option) + 1].endswith("Old summary")
+    assert page_edit("drop", legacy, None).summary == "Old summary"
+    assert page_edit("backlog", legacy, None).note == (
+        "Sent back to backlog from planning. Planner's summary:\n\nOld summary"
+    )
 
 
 @given(
