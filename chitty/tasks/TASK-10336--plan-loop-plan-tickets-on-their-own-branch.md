@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: plan tickets on their own branch'
-status: todo
+status: done
 created: 2026-12-04
 ---
 
@@ -25,6 +25,42 @@ Out of scope: the review page; tickets owned by someone else.
 - [ ] Update `tests/test_plan_loop.py::test_worktree_arguments` to take a generated `on_branch` too: it returns `["worktree", "task", task_id]` when `on_branch` is true and `["worktree", "plan", "loop-" + task_id.lower()]` otherwise.
 - [ ] New test `tests/test_plan_loop.py::test_prompt_land_step`: `build_prompt(..., on_branch=True)` tells the agent not to run `chitty land`, and `build_prompt(..., on_branch=False)` tells it to run `chitty land`.
 
+## Plan
+
+Update selection and worktree restoration for ticket branches, track the pre-session commit for cleanup, and extract branch-aware prompt construction. Add focused property and workflow tests, verify failures before the fix, then run formatting and checks.
+
+## Notes
+
+### 2026-12-05T03:04:28Z brisk-navy-zander
+
+Before the fix, the four focused selection, worktree arguments, restoration and prompt tests failed; all pass after the change.
+
+### 2026-12-05T03:12:04Z honest-ochre-kestrel
+
+Reviewed: selection, worktree restoration and branch-aware prompt changes verified.
+1: pass - test_choose_ticket passes; on merge-base it fails with (None, []) != None.
+2: pass - test_worktree_arguments passes; on merge-base it fails with TypeError for the extra argument.
+3: pass - test_prompt_land_step passes; on merge-base it fails with AttributeError for build_prompt.
+Evidence: pytest tests/test_plan_loop.py -q: 22 passed; make check passed. The three tests were also run against the merge-base with the branch test changes applied.
+
+### 2026-12-05T04:12:14Z honest-ochre-kestrel
+
+Runner error (landing): landing check timed out after 3600 seconds; output in `.chitty/check.log`
+
+Worktree: `/Users/singletoned/src/singletoned/chitty/.worktrees/task-10336`
+
+Log: `/Users/singletoned/src/singletoned/chitty/.git/chitty/run/TASK-10336-20261205030829109629Z.log`
+
+Retry: fix the cause, then `chitty run --errors` starts a repair agent, which returns it to `review` or sets it to `blocked` with the reason.
+
+### 2026-12-05T09:02:21Z human
+
+Landing retry, 2026-12-05, with the person's agreement: the landing check timed out because OrbStack's VM was suspended while the Mac was in DarkWake, not because of this branch. Docker answers again; set back to `done` so the runner retries landing without another review.
+
+## Summary
+
+The planning loop now selects returned tickets and plans them in their existing task worktrees, preserving the branch on an empty failed session. Resumes restore the correct worktree type, and prompts distinguish task branches from plan branches. Verified with make check and make test (1623 passed).
+
 ## History
 
 - 2026-12-04T20:05:30Z sunny-fawn-kestrel → backlog
@@ -39,3 +75,14 @@ Out of scope: the review page; tickets owned by someone else.
 - 2026-12-04T21:16:00Z sunny-fawn-kestrel: changed description, acceptance criteria
 - 2026-12-04T21:16:00Z sunny-fawn-kestrel cold-read → planning
 - 2026-12-04T21:16:04Z sunny-fawn-kestrel planning → todo
+- 2026-12-05T02:57:09Z brisk-navy-zander todo → doing
+- 2026-12-05T03:00:12Z brisk-navy-zander: wrote the plan
+- 2026-12-05T03:04:28Z brisk-navy-zander: changed notes, summary
+- 2026-12-05T03:07:20Z brisk-navy-zander: changed owner
+- 2026-12-05T03:07:20Z brisk-navy-zander doing → review
+- 2026-12-05T03:12:04Z honest-ochre-kestrel: changed notes
+- 2026-12-05T03:12:04Z honest-ochre-kestrel review → done
+- 2026-12-05T04:12:14Z honest-ochre-kestrel: changed notes
+- 2026-12-05T04:12:14Z honest-ochre-kestrel done → error
+- 2026-12-05T09:02:21Z human: changed notes
+- 2026-12-05T09:02:21Z human error → done
