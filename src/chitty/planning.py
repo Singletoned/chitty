@@ -72,7 +72,12 @@ def resume_prompt(questions, answers, feedback) -> str:
     parts = [f"Question: {q}\nAnswer: {a}" for q, a in zip(questions, answers)]
     if feedback:
         parts.append(f"The person sent this plan back:\n{feedback}")
-    parts.append("Finish planning and rewrite the record without `answers` or `feedback`.")
+    if not answers and not feedback:
+        parts.append("Only rewrite the record: do not change the ticket or land anything.")
+    parts.append(
+        "Finish planning, then rewrite the record without `answers`, `feedback` or `summary`, "
+        "with `problem`, `solution` and `why` matching the ticket as it is now."
+    )
     return "\n\n".join(parts)
 
 
@@ -100,6 +105,8 @@ def check_resumed_record(before, after, record) -> None:
         raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
     if "feedback" in after:
         raise ValueError(f"Invalid record for {task_id} at {record}: feedback not removed")
+    if "summary" in after:
+        raise ValueError(f"Invalid record for {task_id} at {record}: summary not replaced")
     if (after["id"], after["session"], after["cwd"]) != (
         task_id,
         before["session"],
@@ -216,7 +223,9 @@ def join_session(repo: Repo, task_id: str) -> int:
 
 
 def needs_resume(record):
-    return bool(record.get("answers") or record.get("feedback")) and not record.get("discuss")
+    return bool(
+        record.get("answers") or record.get("feedback") or "summary" in record
+    ) and not record.get("discuss")
 
 
 def waiting_count(records):

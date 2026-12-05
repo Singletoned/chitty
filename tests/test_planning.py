@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 import pytest
 import yaml
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty import planning
@@ -175,7 +175,7 @@ def test_check_new_record(wrong):
         check_new_record(data, "TASK-1", "session", Path("/tmp/worktree"), record)
 
 
-@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers", "feedback"])))
+@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers", "feedback", "summary"])))
 def test_check_resumed_record(wrong):
     record = Path("/records/TASK-1.yaml")
     before = dict(VALID, answers=["answer"])
@@ -190,6 +190,8 @@ def test_check_resumed_record(wrong):
             if "answers" in wrong
             else "feedback not removed"
             if "feedback" in wrong
+            else "summary not replaced"
+            if "summary" in wrong
             else "id, session or cwd changed"
         )
         assert str(exc.value) == f"Invalid record for TASK-1 at {record}: {reason}"
@@ -291,6 +293,21 @@ def test_legacy_record_loads(legacy_record):
     validate_record(legacy_record)
 
 
+def test_legacy_record_waits_for_planner_unless_discussed(legacy_record):
+    tickets = {"TASK-1": {"title": "T", "status": "planning"}}
+    page = render_page([legacy_record], tickets, [])
+    assert "Waiting for the planner" in page
+    assert "<button>" not in page
+    assert waiting_count([legacy_record]) == 0
+
+    discussed = dict(legacy_record, discuss=True)
+    page = render_page([discussed], tickets, [])
+    assert "Waiting for the planner" not in page
+    assert "<button>" in page
+    assert "<h3>Summary</h3><p>Old summary</p>" in page
+    assert waiting_count([discussed]) == 1
+
+
 def test_new_record_cannot_be_legacy(legacy_record):
     with pytest.raises(ValueError, match="unexpected summary"):
         check_new_record(legacy_record, "TASK-1", "session", Path("/tmp/worktree"), Path("/record"))
@@ -339,13 +356,16 @@ def test_prompt_order(pairs):
         optional={
             "answers": st.lists(st.text()),
             "feedback": st.text(min_size=1),
+            "summary": st.text(min_size=1),
             "discuss": st.booleans(),
         },
     )
 )
+@example({"summary": "Old summary"})
 def test_needs_resume(record):
     assert needs_resume(record) == bool(
-        (record.get("answers") or record.get("feedback")) and not record.get("discuss")
+        (record.get("answers") or record.get("feedback") or "summary" in record)
+        and not record.get("discuss")
     )
 
 
@@ -356,7 +376,12 @@ def test_resume_prompt_feedback(pairs, feedback):
         assert f"Question: {question}\nAnswer: {answer}" in text
     if feedback:
         assert f"The person sent this plan back:\n{feedback}" in text
-    assert text.endswith("Finish planning and rewrite the record without `answers` or `feedback`.")
+    only_rewrite = "Only rewrite the record: do not change the ticket or land anything."
+    assert (only_rewrite in text) == (not pairs and not feedback)
+    assert text.endswith(
+        "Finish planning, then rewrite the record without `answers`, `feedback` or `summary`, "
+        "with `problem`, `solution` and `why` matching the ticket as it is now."
+    )
 
 
 @given(st.text())
