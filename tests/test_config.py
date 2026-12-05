@@ -1,5 +1,7 @@
 import contextlib
 import io
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -7,7 +9,13 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from chitty import config as config_module
-from chitty.config import CHITTY_VERSION, find_root, load_repo_config, load_user_contexts
+from chitty.config import (
+    CHITTY_VERSION,
+    find_root,
+    load_repo_config,
+    load_user_contexts,
+    search_root,
+)
 from chitty.errors import ChittyError
 from chitty.ids import PREFIX_RE
 from chitty.store import Repo
@@ -406,6 +414,43 @@ def test_rejections(repo: RepoDirs, subtests):
             (repo.root / "chitty.toml").write_text(text)
             with pytest.raises(ChittyError, match=reason):
                 load_repo_config(repo.root)
+
+
+@given(
+    st.lists(
+        st.tuples(st.booleans(), st.sampled_from([None, "file", "directory"])),
+        min_size=1,
+        max_size=8,
+    )
+)
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+def test_search_root_stays_in_its_git_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, levels: list[tuple[bool, str | None]]
+):
+    monkeypatch.delenv("CHITTY_ROOT", raising=False)
+    with tempfile.TemporaryDirectory(dir=tmp_path) as temp:
+        current = Path(temp).resolve()
+        directories = []
+        for index, (configured, git_kind) in enumerate(levels):
+            if index:
+                current = current / "nested"
+                current.mkdir()
+            directories.append(current)
+            if configured:
+                (current / "chitty.toml").write_text("")
+            if index == 0 or git_kind == "directory":
+                (current / ".git").mkdir()
+            elif git_kind == "file":
+                (current / ".git").write_text("gitdir: elsewhere\n")
+
+        expected = None
+        for directory, (configured, git_kind) in zip(reversed(directories), reversed(levels)):
+            if configured:
+                expected = directory
+                break
+            if directory == directories[0] or git_kind is not None:
+                break
+        assert search_root(current) == expected
 
 
 def test_walks_up(repo: RepoDirs):

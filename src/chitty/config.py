@@ -432,6 +432,8 @@ def search_root(start: Path) -> Path | None:
     for directory in (start, *start.parents):
         if config_source(directory) is not None:
             return directory
+        if (directory / ".git").exists():
+            return None
     return None
 
 

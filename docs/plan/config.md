@@ -2,6 +2,8 @@
 
 - In `chitty.toml` at the repo root (written by `chitty init`) or `[tool.chitty]`
   in `pyproject.toml`. Both is an error.
+- Root discovery checks each directory for configuration before stopping at a
+  Git boundary (`.git` file or directory). `CHITTY_ROOT` overrides discovery.
 - Unknown keys warn and are ignored.
 - New settings are optional, and their defaults generally keep existing
   behaviour, so configs never need migrating. A missing `workflow` defaults to
