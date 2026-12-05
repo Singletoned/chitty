@@ -57,6 +57,10 @@ Retry: fix the cause, then `chitty run --errors` starts a repair agent, which re
 
 Landing retry, 2026-12-05, with the person's agreement: the landing check timed out because OrbStack's VM was suspended while the Mac was in DarkWake, not because of this branch. Docker answers again; set back to `done` so the runner retries landing without another review.
 
+### 2026-12-05T23:49:01Z golden-navy-kestrel
+
+2026-12-05 plan-loop trial: at 23:45:04 UTC, `chitty run --loop --mode plan` stopped with exit 1 (Sump event `7acfe9895347427d9df66bdcdd926425`). Terminal output showed that `chitty worktree task TASK-10185` stopped on a rebase conflict in `.worktrees/task-10185`, before the planner claimed the ticket. `git status` shows the only conflict is in the ticket file itself. This is the stop for manual resolution specified here and in `TASK-10327`, not the earlier missing-worktree failure. Resolve the rebase in that worktree before restarting the plan loop; triage left it untouched.
+
 ## Summary
 
 The planning loop now selects returned tickets and plans them in their existing task worktrees, preserving the branch on an empty failed session. Resumes restore the correct worktree type, and prompts distinguish task branches from plan branches. Verified with make check and make test (1623 passed).
@@ -86,3 +90,4 @@ The planning loop now selects returned tickets and plans them in their existing 
 - 2026-12-05T04:12:14Z honest-ochre-kestrel done → error
 - 2026-12-05T09:02:21Z human: changed notes
 - 2026-12-05T09:02:21Z human error → done
+- 2026-12-05T23:49:01Z golden-navy-kestrel: changed notes
