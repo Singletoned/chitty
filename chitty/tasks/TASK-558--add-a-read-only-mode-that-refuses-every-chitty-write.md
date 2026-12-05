@@ -1,9 +1,8 @@
 ---
 title: Add a read-only mode that refuses every Chitty write
-status: to-approve
+status: todo
 labels:
   - epic:TASK-284
-owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -54,3 +53,5 @@ Out of scope: making cold readers set the variable (`TASK-561`); a guard inside 
 - 2026-12-05T23:43:31Z plan-loop: changed description, acceptance criteria
 - 2026-12-05T23:43:31Z plan-loop cold-read → planning
 - 2026-12-05T23:43:34Z plan-loop planning → to-approve
+- 2026-12-05T23:58:11Z human: changed owner
+- 2026-12-05T23:58:11Z human to-approve → todo
