@@ -294,18 +294,26 @@ def test_legacy_record_loads(legacy_record):
     validate_record(legacy_record)
 
 
+def _card_html(page: str, task_id: str) -> str:
+    prefix = f'<article id="{task_id}"'
+    after_open = page.split(prefix, 1)[1].split(">", 1)[1]
+    return after_open.split("</article>", 1)[0]
+
+
 def test_legacy_record_waits_for_planner_unless_discussed(legacy_record):
     tickets = {"TASK-1": {"title": "T", "status": "planning"}}
     page = render_page([legacy_record], tickets, [])
-    assert "Waiting for the planner" in page
-    assert "<button>" not in page
+    card = _card_html(page, "TASK-1")
+    assert "Waiting for the planner" in card
+    assert "<button" not in card
     assert waiting_count([legacy_record]) == 0
 
     discussed = dict(legacy_record, discuss=True)
     page = render_page([discussed], tickets, [])
-    assert "Waiting for the planner" not in page
-    assert "<button>" in page
-    assert "<h3>Summary</h3><p>Old summary</p>" in page
+    card = _card_html(page, "TASK-1")
+    assert "Waiting for the planner" not in card
+    assert "<button" in card
+    assert ">Summary</h3>" in card and "<p>Old summary</p>" in card
     assert waiting_count([discussed]) == 1
 
 
@@ -400,9 +408,11 @@ def test_feedback_form_and_waiting_card(feedback):
     ticket = {"TASK-1": {"title": "T", "status": "to-approve"}}
     record = dict(VALID, feedback="revise")
     page = render_page([record], ticket, [])
-    assert "Waiting for the planner" in page and "<button>" not in page
+    card = _card_html(page, "TASK-1")
+    assert "Waiting for the planner" in card and "<button" not in card
     page = render_page([dict(record, discuss=True)], ticket, [])
-    assert "Waiting for the planner" not in page and "<button>Send back</button>" in page
+    card = _card_html(page, "TASK-1")
+    assert "Waiting for the planner" not in card and ">Send back</button>" in card
 
 
 @pytest.mark.parametrize(
@@ -659,17 +669,18 @@ def test_page_shows_every_record(text):
         "TASK-3": {"title": "Third", "status": "to-approve"},
     }
     page = render_page(records, tickets, [])
+    assert "daisyui@" in page
     assert page.index('id="TASK-3"') < page.index('id="TASK-2"')
     assert page.index('id="TASK-2"') < page.index('id="TASK-1"')
     for record in records:
         task_id = record["id"]
         assert isinstance(task_id, str)
-        card = page.split(f'<article id="{task_id}">', 1)[1].split("</article>", 1)[0]
+        card = _card_html(page, task_id)
         ticket = tickets[task_id]
-        assert f"{task_id}: {ticket['title']}" in card
+        assert f"{task_id}:" in card and ticket["title"] in card
         assert f"Status: {ticket['status']}" in card
+        assert f"Outcome: {record['outcome']}" in card
         for label, key in (
-            ("Outcome", "outcome"),
             ("Problem", "problem"),
             ("Solution", "solution"),
             ("Why", "why"),
@@ -678,9 +689,10 @@ def test_page_shows_every_record(text):
         ):
             value = record[key]
             assert isinstance(value, str)
-            assert f"<h3>{label}</h3>{markdown(value)}" in card
+            assert f">{label}</h3>" in card and markdown(value) in card
         for i, question in enumerate(record["questions"], 1):
-            assert f'<label>{markdown(question)}<textarea name="answer-{i}"' in card
+            assert markdown(question) in card
+            assert f'<textarea name="answer-{i}"' in card
         assert f"chitty join {task_id}" in card
         assert (">Approve</button>" in card) == (ticket["status"] == "to-approve")
         assert f'action="/tickets/{task_id}/backlog"' in card
@@ -707,9 +719,16 @@ def test_page_shows_invalid_records():
     broken record is never hidden.
     """
     page = render_page([], {}, [("HUMAN-9", "record <bad>")])
-    card = page.split('<article id="HUMAN-9">', 1)[1].split("</article>", 1)[0]
+    card = _card_html(page, "HUMAN-9")
     assert "record &lt;bad&gt;" in card
     assert "chitty join HUMAN-9" in card
+
+
+def test_page_empty_state():
+    """The review page renders a clear empty state when no tickets are waiting."""
+    page = render_page([], {}, [])
+    assert "Nothing waiting for review" in page
+    assert "data-filter=" not in page
 
 
 def test_record_text_is_rendered_as_markdown():
@@ -767,15 +786,13 @@ def test_page_shows_problem_solution_why():
     legacy.update(id="TASK-2", summary="Old summary")
     tickets = {id: {"title": "T", "status": "planning"} for id in ("TASK-1", "TASK-2")}
     page = render_page([VALID, legacy], tickets, [])
-    new = page.split('<article id="TASK-1">')[1].split("</article>")[0]
-    old = page.split('<article id="TASK-2">')[1].split("</article>")[0]
-    fields = [
-        f"<h3>{label}</h3>{markdown(VALID[key])}"
-        for label, key in (("Problem", "problem"), ("Solution", "solution"), ("Why", "why"))
-    ]
-    assert all(field in new for field in fields)
-    assert new.index(fields[0]) < new.index(fields[1]) < new.index(fields[2])
-    assert "<h3>Summary</h3><p>Old summary</p>" in old
+    new = _card_html(page, "TASK-1")
+    old = _card_html(page, "TASK-2")
+    headings = [f">{label}</h3>" for label in ("Problem", "Solution", "Why")]
+    assert all(heading in new for heading in headings)
+    assert new.index(headings[0]) < new.index(headings[1]) < new.index(headings[2])
+    assert all(markdown(VALID[key]) in new for key in ("problem", "solution", "why"))
+    assert ">Summary</h3>" in old and "<p>Old summary</p>" in old
     assert page_edit("drop", legacy, None).summary == "Old summary"
     assert page_edit("backlog", legacy, None).note == (
         "Sent back to backlog from planning. Planner's summary:\n\nOld summary"
