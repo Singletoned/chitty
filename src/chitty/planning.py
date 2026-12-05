@@ -4,19 +4,24 @@
 # Existing script functions are moved unchanged; typing can follow their integration.
 # ruff: noqa: ANN001, ANN201
 import fcntl
+import json
 import os
+import re
 import shlex
 import subprocess
 import sys
+import time
+import uuid
 from contextlib import contextmanager
 from importlib.resources import files
 from pathlib import Path
 
 import yaml
 
-AGENT_COMMAND = (
-    'claude --model opus --permission-mode bypassPermissions --disallowedTools "Bash(git push *)"'
-)
+from chitty.config import git_common_dir
+from chitty.errors import ChittyError, NoNextTicket
+from chitty.store import Repo
+
 REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
 OUTCOMES = {"ready", "questions", "drop"}
 WAITING_LIMIT = 25
@@ -116,11 +121,11 @@ def session_left_nothing(record_exists, status_before, status_after, commits):
     return not record_exists and status_before == status_after and commits == ""
 
 
-def failure_message(task_id, returncode, clean, worktree, agent, session):
+def failure_message(task_id, returncode, clean, worktree, resume_command):
     message = f"{task_id}: agent exited with code {returncode}"
     if not clean:
         message += f"; continue: cd {shlex.quote(str(worktree))} && "
-        message += shlex.join([*agent, "--resume", session])
+        message += shlex.join(resume_command)
     return message
 
 
@@ -145,8 +150,19 @@ def agent_environment():
     return env
 
 
-def agent_command():
-    return shlex.split(os.environ.get("PLAN_LOOP_AGENT_COMMAND", AGENT_COMMAND))
+def plan_directory(root):
+    common = git_common_dir(root)
+    if common is None:
+        raise ChittyError(f"Not a Git repository: {root}")
+    return common / "chitty" / "plan"
+
+
+def plan_command(template, session, prompt):
+    values = {"{session}": session, "{prompt}": prompt}
+    return [
+        re.sub(r"\{(?:session|prompt)\}", lambda match: values[match.group()], word)
+        for word in shlex.split(template)
+    ]
 
 
 def needs_resume(record):
@@ -161,8 +177,7 @@ def choose_ticket(tickets):
     return next((item for item in tickets if not item.get("owner")), None)
 
 
-def resume_answered(main, agent, env) -> bool:
-    directory = main / "var" / "plan-loop"
+def resume_answered(directory, template, env) -> bool:
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
         with hold_session_lock(directory, record.stem) as acquired:
             if not acquired:
@@ -173,13 +188,9 @@ def resume_answered(main, agent, env) -> bool:
             task_id = data["id"]
             restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
             subprocess.run(
-                [
-                    *agent,
-                    "--resume",
-                    data["session"],
-                    "-p",
-                    resume_prompt(data["questions"], data["answers"]),
-                ],
+                plan_command(
+                    template, data["session"], resume_prompt(data["questions"], data["answers"])
+                ),
                 cwd=data["cwd"],
                 env=env,
                 check=True,
@@ -195,10 +206,6 @@ def main_checkout(env):
     return Path(output.splitlines()[0].removeprefix("worktree "))
 
 
-def session_arguments(agent, session, task_id, prompt):
-    return [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt]
-
-
 def build_prompt(task_id, session, worktree, record, on_branch):
     land = (
         "and do not run `chitty land`: the edits stay on the ticket's branch"
@@ -212,3 +219,113 @@ def build_prompt(task_id, session, worktree, record, on_branch):
 
 def prompt_template():
     return files("chitty").joinpath("plan_prompt.md").read_text()
+
+
+def run_plan(repo: Repo) -> None:
+    commands = repo.config.plan_commands
+    missing = [
+        name for name in ("start", "resume") if commands is None or getattr(commands, name) is None
+    ]
+    if missing:
+        raise ChittyError("Missing plan_commands: " + ", ".join(missing))
+    assert commands is not None and commands.start is not None and commands.resume is not None
+    directory = plan_directory(repo.root)
+    env = agent_environment()
+    chitty = str(Path(sys.executable).parent / "chitty")
+    main = main_checkout(env)
+
+    def command(*args: str, capture: bool = False, cwd: Path = main) -> str:
+        return subprocess.run(
+            args,
+            cwd=cwd,
+            env=env,
+            check=True,
+            text=True,
+            stdout=subprocess.PIPE if capture else None,
+        ).stdout
+
+    if resume_answered(directory, commands.resume, env):
+        return
+
+    waiting_tickets = json.loads(
+        command(
+            chitty,
+            "list",
+            *(arg for status in WAITING_STATUSES for arg in ("-s", status)),
+            "--json",
+            capture=True,
+        )
+    )
+    waiting_ids = {ticket["id"] for ticket in waiting_tickets}
+    waiting = waiting_count(
+        read_record(record, record.stem)
+        for record in directory.glob("*.yaml")
+        if record.stem in waiting_ids
+    )
+    if waiting >= WAITING_LIMIT:
+        raise NoNextTicket(f"Waiting limit of {WAITING_LIMIT} records reached.")
+
+    tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
+    ticket = choose_ticket(tickets)
+    if ticket is None:
+        raise NoNextTicket("No unowned to-plan tickets.")
+    task_id = ticket["id"]
+    on_branch = bool(ticket.get("branch"))
+    if not on_branch:
+        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
+    worktree = Path(
+        command(chitty, *worktree_arguments(task_id, on_branch), capture=True).removesuffix("\n")
+    )
+    if on_branch:
+        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop", cwd=worktree)
+    branch = f"plan/loop-{task_id.lower()}"
+    status_before = command(
+        "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
+    )
+    head_before = command("git", "-C", str(worktree), "rev-parse", "HEAD", capture=True).strip()
+    session = str(uuid.uuid4())
+    record = directory / f"{task_id}.yaml"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    prompt = build_prompt(task_id, session, worktree, record, on_branch)
+    prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
+    with hold_session_lock(record.parent, task_id) as acquired:
+        if not acquired:
+            raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
+        started = time.time()
+        result = subprocess.run(
+            plan_command(commands.start, session, prompt),
+            cwd=worktree,
+            env=env,
+            check=False,
+        )
+        if result.returncode:
+            clean = session_left_nothing(
+                record.exists(),
+                status_before,
+                command(
+                    "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
+                ),
+                command(
+                    "git", "-C", str(worktree), "rev-list", f"{head_before}..HEAD", capture=True
+                ),
+            )
+            message = failure_message(
+                task_id,
+                result.returncode,
+                clean,
+                worktree,
+                plan_command(commands.resume, session, ""),
+            )
+            if clean:
+                if on_branch:
+                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "", cwd=worktree)
+                else:
+                    command("git", "worktree", "remove", str(worktree))
+                    command("git", "branch", "-d", branch)
+                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
+            raise ChittyError(message)
+        data = read_record(record, task_id)
+        check_new_record(data, task_id, session, worktree, record)
+        for other in record.parent.glob("*.yaml"):
+            if other != record and other.stat().st_mtime >= started:
+                read_record(other, other.stem)

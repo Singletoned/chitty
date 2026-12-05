@@ -14,13 +14,6 @@ Run `make mutate` to test `main` overnight in a disposable worktree and write a
 survivor report under `tmp/mutate/`. The report is for a planner; mutants in
 subprocesses can be false survivors. No suggestions or tickets are created.
 
-# Planning loop
-
-Run `.venv/bin/python scripts/plan_loop.py run` from a Chitty repository to
-claim and plan one ticket in a Claude session. Records go in `var/plan-loop/`;
-worktrees are retained. Set `PLAN_LOOP_AGENT_COMMAND` to override the agent.
-An idle run exits 3.
-
 # Pi token analysis
 
 Read-only analysis of Pi's saved sessions, with no LLM involved. Pass one or

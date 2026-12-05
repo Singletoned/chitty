@@ -1,8 +1,10 @@
 import shlex
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
+import yaml
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -16,7 +18,6 @@ from chitty.planning import (
     hold_session_lock,
     read_record,
     resume_prompt,
-    session_arguments,
     session_left_nothing,
     validate_record,
     waiting_count,
@@ -130,7 +131,7 @@ def test_check_resumed_record(wrong):
 def test_failure_message(path, clean):
     worktree = Path("/tmp") / path.lstrip("/")
     agent = ["agent with space", "a'quote"]
-    message = failure_message("TASK-1", 7, clean, worktree, agent, "session")
+    message = failure_message("TASK-1", 7, clean, worktree, [*agent, "--resume", "session"])
     assert message.startswith("TASK-1: agent exited with code 7")
     if clean:
         assert message == "TASK-1: agent exited with code 7"
@@ -243,17 +244,79 @@ def test_answer_length_validation(questions, answers):
         validate_record(data)
 
 
-def test_session_arguments():
-    assert session_arguments(["agent", "--option"], "session", "TASK-42", "prompt") == [
-        "agent",
-        "--option",
-        "--session-id",
-        "session",
-        "--name",
-        "plan TASK-42",
-        "-p",
-        "prompt",
-    ]
+@given(
+    st.text(alphabet="abc '\"{}", max_size=30),
+    st.text(alphabet="xyz '\"{}", max_size=30),
+    st.text(alphabet="abc '\"", max_size=30),
+)
+def test_plan_session_command(session, prompt, extra):
+    prompt += " '{session}' \"{prompt}\""
+    for verb in ("start", "resume"):
+        template = shlex.join(["agent", verb, "--session={session}", "{prompt}", extra])
+        assert planning.plan_command(template, session, prompt) == [
+            "agent",
+            verb,
+            "--session=" + session,
+            prompt,
+            extra,
+        ]
+
+
+def test_run_plan_mode_refusals(cli):
+    cli.run("run", "--mode", "plan", exit_code=1)
+    for options in (("--mode", "work"), ("--owner", "x"), ("--errors",), ("--ticket", "TASK-1")):
+        cli.run("run", "--mode", "plan", *options, exit_code=2)
+    cli.run("next", "--mode", "plan", exit_code=2)
+
+
+def test_run_plan_needs_plan_commands(cli):
+    result = cli.run("run", "--mode", "plan", exit_code=1)
+    assert "plan_commands" in result.stderr
+    marker = cli.root / "marker"
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nresume = "touch {marker} {{session}} {{prompt}}"\n'
+        + 'join = "touch {session}"\n'
+    )
+    result = cli.run("run", "--mode", "plan", exit_code=1)
+    assert "start" in result.stderr
+    assert not marker.exists()
+
+
+def test_run_plan_starts_and_resumes(runner):
+    script = runner.tmp / "agent.py"
+    script.write_text("""import pathlib, re, sys, yaml
+mode, session, prompt = sys.argv[1:]
+if mode == "start":
+    task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+    path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+    record = dict(id=task, session=session, cwd=cwd, outcome="questions", summary="Summary",
+                  changes="Changes", cold_read="Passed", questions=["Why?"])
+else:
+    path = next((pathlib.Path.cwd().parent.parent / ".git" / "chitty" / "plan").glob("*.yaml"))
+    record = yaml.safe_load(path.read_text())
+    assert "Answer: because" in prompt
+    del record["answers"]
+path.write_text(yaml.safe_dump(record))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("run", "--mode", "plan")
+    record = runner.root / ".git" / "chitty" / "plan" / "TASK-1.yaml"
+    data = yaml.safe_load(record.read_text())
+    data["answers"] = ["because"]
+    record.write_text(yaml.safe_dump(data))
+    runner.run("run", "--mode", "plan")
+    assert "answers" not in yaml.safe_load(record.read_text())
+    runner.run("run", "--mode", "plan", exit_code=3)
 
 
 def test_session_lock(tmp_path):

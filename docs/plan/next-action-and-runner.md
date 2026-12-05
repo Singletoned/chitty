@@ -33,6 +33,14 @@
 
 ## `chitty run`
 
+- `--mode plan` resumes one answered planning session first, otherwise stops at
+  the waiting limit or claims the first unowned `to-plan` ticket and runs one
+  planning session. Records and locks live in the Git common directory under
+  `chitty/plan/`. It requires `[plan_commands]` start and resume, and does not
+  perform work-run preflight, triage, landing, branch cleanup or log pruning.
+  Idle exits 3; `--loop` waits and tries again. It cannot be combined with
+  another mode, `--owner`, `--errors`, or `--ticket`.
+
 - Before starting, preflight reports every missing required setting in one error;
   it does not run setup, select a ticket, or launch an agent until the error is
   fixed. The configuration looks like this (use the repository's actual
