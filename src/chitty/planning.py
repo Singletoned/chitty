@@ -22,7 +22,8 @@ from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
 from chitty.store import Repo
 
-REQUIRED = {"id", "session", "cwd", "outcome", "summary", "changes", "cold_read", "questions"}
+DETAIL_FIELDS = {"problem", "solution", "why"}
+REQUIRED = {"id", "session", "cwd", "outcome", "changes", "cold_read", "questions"} | DETAIL_FIELDS
 OUTCOMES = {"ready", "questions", "drop"}
 WAITING_LIMIT = 25
 # A record waits for the person only while its ticket has one of these statuses.
@@ -31,9 +32,15 @@ WAITING_STATUSES = ("planning", "to-approve")
 
 def validate_record(data) -> None:
     """Reject malformed planning records with an actionable error."""
-    if not isinstance(data, dict) or REQUIRED - data.keys():
+    if not isinstance(data, dict):
+        raise ValueError("record must contain all required fields")  # noqa: TRY004
+    legacy = "summary" in data and not (DETAIL_FIELDS & data.keys())
+    required = (REQUIRED - DETAIL_FIELDS) | {"summary"} if legacy else REQUIRED
+    if required - data.keys():
         raise ValueError("record must contain all required fields")
-    for field in REQUIRED - {"questions"}:
+    if not legacy and "summary" in data:
+        raise ValueError("new record must not contain summary")
+    for field in required - {"questions"}:
         if not isinstance(data[field], str) or not data[field].strip():
             raise ValueError(f"record {field} must be a non-empty string")
     if data["outcome"] not in OUTCOMES:
@@ -79,6 +86,8 @@ def read_record(record, task_id):
 
 
 def check_new_record(data, task_id, session, worktree, record) -> None:
+    if "summary" in data:
+        raise ValueError(f"Invalid record for {task_id} at {record}: unexpected summary")
     if (data["id"], data["session"], data["cwd"]) != (task_id, session, str(worktree)):
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd mismatch")
     if "answers" in data:
