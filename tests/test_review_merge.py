@@ -754,10 +754,14 @@ def test_check_flags_a_review_worktree_that_became_dirty(review_repo: ReviewMerg
     assert "untracked.txt" in result.output
 
 
-def test_a_manual_review_failure_still_requires_verdict_lines(review_repo: ReviewMergeRepo):
+def test_a_manual_review_failure_still_requires_verdict_lines(
+    review_repo: ReviewMergeRepo, monkeypatch
+):
     """A reviewer's own failure note must still have per-criterion verdict lines."""
     review_repo.run("edit", "1", "--ac", "It works")
     review_repo.branch_for_review()
+    review_repo.git("switch", "--quiet", "task-1")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
 
     result = review_repo.run(
         "edit",

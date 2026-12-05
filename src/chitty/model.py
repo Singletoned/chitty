@@ -551,6 +551,13 @@ class Task:
         entry = f"- {timestamp} {actor}: {action}"
         return self.with_section(HISTORY, f"{history}\n{entry}" if history else entry)
 
+    def review_submitter(self) -> str | None:
+        """Return the actor on the latest transition into review, if attributed."""
+        for line in reversed((self.section(HISTORY) or "").splitlines()):
+            if (transition := HISTORY_LINE_RE.fullmatch(line)) and transition["new"] == "review":
+                return transition["actor"]
+        return None
+
     def review_work(self, actor: str) -> list[str]:
         """Return review-relevant work previously recorded for an actor."""
         work: list[str] = []
