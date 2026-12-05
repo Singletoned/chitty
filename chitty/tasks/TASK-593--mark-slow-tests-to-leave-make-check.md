@@ -1,10 +1,9 @@
 ---
 title: Mark slow tests to leave `make check`
-status: planning
+status: to-plan
 labels:
   - epic:TASK-10152
 priority: next
-owner: plan-loop
 depends_on:
   - TASK-10167
   - TASK-10177
@@ -33,6 +32,12 @@ Out of scope: the mechanism (`TASK-10177`), speeding up or deleting tests (`TASK
 - [ ] To settle after `TASK-10167`: `uv run pytest --collect-only -q -m slow tests` lists exactly the agreed selection; on `main` it selects none
 - [ ] `make check` passes and its `pytest` summary reports as many `deselected` as criterion 1 lists; record its wall time, and that of `make check INCLUDE_SLOW_TESTS=1`, in a note
 
+## Notes
+
+### 2026-12-05T10:02:44Z mellow-ginger-raven
+
+Moved to backlog 2026-12-05 with the person's agreement: planned as far as it can go, waiting on `TASK-10167`, `TASK-10177` and `HUMAN-16`. Its plan-loop record's `drop` outcome was wrong; the ticket is not dropped.
+
 ## History
 
 - 2026-11-22T17:16:36Z plucky-umber-wren → backlog
@@ -55,3 +60,5 @@ Out of scope: the mechanism (`TASK-10177`), speeding up or deleting tests (`TASK
 - 2026-12-01T16:16:54Z plan-loop: replaced notes; changed description, acceptance criteria
 - 2026-12-01T20:10:40Z plan-loop: changed title, dependencies, description, acceptance criteria
 - 2026-12-01T20:12:18Z plan-loop: changed dependencies
+- 2026-12-05T10:02:44Z mellow-ginger-raven: changed owner, notes
+- 2026-12-05T10:02:44Z mellow-ginger-raven planning → to-plan
