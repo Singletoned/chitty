@@ -22,6 +22,13 @@ On the planning page, a record's summary often leaves the person unsure whether 
 
 Rewrite the `summary` cases in the moved record tests to match.
 
+### Why?
+
+- **Worth doing:** the page exists so the person can approve a plan without opening the ticket. On 2026-12-04 the person said the summaries made that hard: they often could not tell whether a summary described the problem or the fix. A plan they cannot judge from the card costs them a ticket read, or gets approved blind.
+- **Two required fields, not better prompt wording:** a prompt instruction alone ("say the problem, then the fix") is cheaper, but nothing checks it and agents drift. Required fields make every record say both, and `validate_record` already rejects malformed records at the boundary, so a record that runs them together fails loudly when it is written, not when the person reads it.
+- **Only these two:** this is the one confusion reported. Other fields (risks, scope) can follow when someone needs them.
+- **Old records still load:** about a dozen tickets wait in `to-approve` with records written before this change. Without the fallback their cards would turn invalid and lose their buttons until each is re-planned by hand. The fallback is a few lines, marked for deletion.
+
 Out of scope: other record fields.
 
 ## Acceptance Criteria
@@ -41,3 +48,4 @@ Out of scope: other record fields.
 - 2026-12-05T08:56:31Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:35Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-VYEPYJ
+- 2026-12-05T09:25:48Z witty-silver-jay: changed description
