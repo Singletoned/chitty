@@ -1,8 +1,7 @@
 ---
 title: Test 5 dirty setup file cases, not 15
-status: to-approve
+status: todo
 difficulty: low
-owner: plan-loop
 created: 2026-12-03
 ---
 
@@ -34,3 +33,5 @@ Out of scope: the other tests in the file, and any change to `src/chitty/store.p
 - 2026-12-04T09:31:24Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T09:31:24Z plan-loop cold-read → planning
 - 2026-12-04T09:31:27Z plan-loop planning → to-approve
+- 2026-12-05T23:59:29Z human: changed owner
+- 2026-12-05T23:59:29Z human to-approve → todo
