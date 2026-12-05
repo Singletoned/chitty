@@ -37,6 +37,9 @@ def tasks(draw, statuses=STATUSES):
     return make_task(status, criteria, owner, notes)
 
 
+@example(["bob", None], "alice", "alice", 0)
+@example(["alice"], "bob", "alice", 0)
+@example(["alice"], None, "alice", 0)
 @given(
     st.lists(st.one_of(st.none(), st.sampled_from(("alice", "bob", "carol"))), max_size=5),
     st.one_of(st.none(), st.sampled_from(("alice", "bob", "carol"))),
