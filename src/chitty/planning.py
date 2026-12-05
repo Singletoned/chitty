@@ -53,13 +53,20 @@ def validate_record(data) -> None:
             or any(not isinstance(answer, str) for answer in answers)
         ):
             raise ValueError("record answers must be a list of strings matching questions")
+    if "feedback" in data and (
+        not isinstance(data["feedback"], str) or not data["feedback"].strip()
+    ):
+        raise ValueError("record feedback must be a non-empty string")
     if "discuss" in data and not isinstance(data["discuss"], bool):
         raise ValueError("record discuss must be a boolean")
 
 
-def resume_prompt(questions, answers) -> str:
-    pairs = "\n\n".join(f"Question: {q}\nAnswer: {a}" for q, a in zip(questions, answers))
-    return f"{pairs}\n\nFinish planning and rewrite the record without `answers`."
+def resume_prompt(questions, answers, feedback) -> str:
+    parts = [f"Question: {q}\nAnswer: {a}" for q, a in zip(questions, answers)]
+    if feedback:
+        parts.append(f"The person sent this plan back:\n{feedback}")
+    parts.append("Finish planning and rewrite the record without `answers` or `feedback`.")
+    return "\n\n".join(parts)
 
 
 def read_record(record, task_id):
@@ -82,6 +89,8 @@ def check_resumed_record(before, after, record) -> None:
     task_id = before["id"]
     if "answers" in after:
         raise ValueError(f"Invalid record for {task_id} at {record}: answers not removed")
+    if "feedback" in after:
+        raise ValueError(f"Invalid record for {task_id} at {record}: feedback not removed")
     if (after["id"], after["session"], after["cwd"]) != (
         task_id,
         before["session"],
@@ -198,7 +207,7 @@ def join_session(repo: Repo, task_id: str) -> int:
 
 
 def needs_resume(record):
-    return bool(record.get("answers")) and not record.get("discuss")
+    return bool(record.get("answers") or record.get("feedback")) and not record.get("discuss")
 
 
 def waiting_count(records):
@@ -221,7 +230,9 @@ def resume_answered(directory, template, env) -> bool:
             restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
             subprocess.run(
                 plan_command(
-                    template, data["session"], resume_prompt(data["questions"], data["answers"])
+                    template,
+                    data["session"],
+                    resume_prompt(data["questions"], data.get("answers", []), data.get("feedback")),
                 ),
                 cwd=data["cwd"],
                 env=env,
