@@ -1,7 +1,6 @@
 ---
 title: Run output names ticket titles
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-02
 ---
 
@@ -37,3 +36,5 @@ No property test: the change is fixed output text for two lines.
 - 2026-12-04T12:13:33Z plan-loop: changed acceptance criteria
 - 2026-12-04T12:13:33Z plan-loop cold-read → planning
 - 2026-12-04T12:13:36Z plan-loop planning → to-approve
+- 2026-12-05T23:40:52Z human: changed owner
+- 2026-12-05T23:40:52Z human to-approve → todo
