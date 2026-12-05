@@ -19,11 +19,11 @@ Workers cannot check a real Claude session, so this is the person's check of the
 
 ## Acceptance Criteria
 
-- [ ] `scripts/plan_loop.py run --loop` plans three real tickets; each reaches the review page, at least one is approved into `todo`, and one is resumed after answering or by hand. Findings are filed as `epic:plan-loop` tickets.
+- [x] `scripts/plan_loop.py run --loop` plans three real tickets; each reaches the review page, at least one is approved into `todo`, and one is resumed after answering or by hand. Findings are filed as `epic:plan-loop` tickets.
 
 ## Summary
 
-The person reports, 2026-12-04, having run the planning loop on what feels like 100 real tickets, which covers this trial.
+The person reported the plan loop trial a success on 2026-12-04; follow-up moves it into Chitty (TASK-10157).
 
 ## History
 
@@ -32,3 +32,4 @@ The person reports, 2026-12-04, having run the planning loop on what feels like 
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from HUMAN-HYSFW8
 - 2026-12-04T23:03:47Z able-yellow-puffin: changed summary
 - 2026-12-04T23:03:47Z able-yellow-puffin todo → done
+- 2026-12-05T08:49:33Z human: changed summary; ticked acceptance criteria
