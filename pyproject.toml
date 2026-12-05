@@ -83,8 +83,6 @@ unfixable = ["F841"]
 
 [tool.ruff.lint.per-file-ignores]
 "!src/**" = ["ANN"]
-# TASK-10344 removes this exemption after wrapping long lines.
-"src/chitty/**" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

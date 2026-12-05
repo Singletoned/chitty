@@ -189,7 +189,8 @@ def add(
 @_tool(
     "list",
     "List tasks in every context. `status` is repeatable; it defaults to "
-    "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. `label`: all of; `search`: "
+    "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. "
+    "`label`: all of; `search`: "
     "title and body.",
 )
 def list_(
@@ -252,7 +253,8 @@ def show(id: str) -> dict[str, Any]:
     "edit",
     "Change a task. Write `plan` and set status doing before coding; tick criteria with "
     "`check` (numbers from show) as you meet them; record surprises with `note`. "
-    "Criterion numbers refer to the list before this edit. '' unsets priority/due/difficulty/owner/plan.",
+    "Criterion numbers refer to the list before this edit. "
+    "'' unsets priority/due/difficulty/owner/plan.",
 )
 def edit(
     id: str,
