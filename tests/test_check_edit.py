@@ -37,6 +37,43 @@ def tasks(draw, statuses=STATUSES):
     return make_task(status, criteria, owner, notes)
 
 
+@given(
+    st.lists(st.one_of(st.none(), st.sampled_from(("alice", "bob", "carol"))), max_size=5),
+    st.one_of(st.none(), st.sampled_from(("alice", "bob", "carol"))),
+    st.sampled_from(("alice", "bob", "carol", "other")),
+    st.integers(min_value=0, max_value=REVIEW_FAILURE_LIMIT - 1),
+)
+def test_submitter_can_withdraw_from_review(earlier_submitters, latest, actor, failures):
+    task = make_task("review", ["Criterion"], None, [])
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    for _ in range(failures):
+        task = task.with_history(when, "reviewer", "review", "doing")
+    for submitter in [*earlier_submitters, latest]:
+        if submitter is None:
+            task = task.with_legacy_history(when.date(), "doing", "review")
+        else:
+            task = task.with_history(when, submitter, "doing", "review")
+    edit = Edit(status="doing", note="Fixing the work")
+    if latest == actor:
+        check_edit(task, edit, actor)
+        with pytest.raises(ChittyError, match="requires --note"):
+            check_edit(task, Edit(status="doing"), actor)
+    else:
+        with pytest.raises(ChittyError):
+            check_edit(task, edit, actor)
+
+
+def test_review_refusal_lists_each_work_once():
+    task = make_task("review", ["Criterion"], None, [])
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    for _ in range(2):
+        task = task.with_history_event(when, "alice", "wrote the plan")
+    task = task.with_history(when, "bob", "doing", "review")
+    with pytest.raises(ChittyError) as error:
+        check_edit(task, Edit(status="done", note="Reviewed:\n1: pass - verified"), "alice")
+    assert str(error.value).count("wrote the plan") == 1
+
+
 def test_direct_done_refusal_matrix():
     """Check all direct-done decisions, including every combination of the four flags."""
     from chitty.store import direct_done_refusal

@@ -2307,15 +2307,18 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
         and not any(note.startswith("Reviewed:") for note in (edit.note, *edit.notes) if note)
     ):
         raise ChittyError("moving review → done requires --note starting 'Reviewed:'")
-    if is_review_transition and not edit.skip_verdicts:
+    withdrawal = (
+        is_review_transition and edit.status == "doing" and task.review_submitter() == reviewer
+    )
+    if is_review_transition and not withdrawal and not edit.skip_verdicts:
         _validate_review_verdict(task, edit)
     if edit.override_review_independence and not is_review_transition:
         raise ChittyError("--override-review-independence only applies to review transitions")
-    if is_review_transition:
+    if is_review_transition and not withdrawal:
         work = task.review_work(reviewer)
         if work and not edit.override_review_independence:
             raise ChittyError(
-                f"{reviewer} cannot review this task: {', '.join(work)}; "
+                f"{reviewer} cannot review this task: {', '.join(dict.fromkeys(work))}; "
                 "a subagent counts as its parent session, so treat this review as a self-check "
                 "and leave the ticket in review for a different session"
             )
