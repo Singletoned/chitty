@@ -247,6 +247,7 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
     """`validate_record` rejects a missing or empty field, an unknown outcome, and questions that
     disagree with the outcome.
     """
+    validate_record(VALID.copy())
     data = VALID.copy()
     if problem == "missing":
         del data[field]
@@ -262,21 +263,37 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
         validate_record(data)
 
 
-def test_record_versions():
-    legacy = {
+@pytest.fixture
+def legacy_record():
+    record = {
         key: value for key, value in VALID.items() if key not in {"problem", "solution", "why"}
     }
-    legacy["summary"] = "Old summary"
-    validate_record(legacy)
+    return dict(record, summary="Old summary")
+
+
+def test_legacy_record_loads(legacy_record):
+    validate_record(legacy_record)
+
+
+def test_new_record_cannot_be_legacy(legacy_record):
     with pytest.raises(ValueError, match="unexpected summary"):
-        check_new_record(legacy, "TASK-1", "session", Path("/tmp/worktree"), Path("/record"))
-    for field in ("problem", "solution", "why"):
-        with pytest.raises(ValueError):
-            validate_record(dict(legacy, **{field: "text"}))
+        check_new_record(legacy_record, "TASK-1", "session", Path("/tmp/worktree"), Path("/record"))
+
+
+@pytest.mark.parametrize("field", ["problem", "solution", "why"])
+def test_partial_new_record_with_summary_is_invalid(legacy_record, field):
+    with pytest.raises(ValueError):
+        validate_record(dict(legacy_record, **{field: "text"}))
+
+
+def test_new_record_with_summary_is_invalid():
     with pytest.raises(ValueError):
         validate_record(dict(VALID, summary="Old summary"))
+
+
+def test_blank_legacy_summary_is_invalid(legacy_record):
     with pytest.raises(ValueError):
-        validate_record(dict(legacy, summary=" "))
+        validate_record(dict(legacy_record, summary=" "))
 
 
 def test_optional_field_types():
