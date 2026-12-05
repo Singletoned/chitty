@@ -73,6 +73,15 @@ PAGE_STYLE = """
 """
 
 PAGE_SCRIPT = """
+const HANDLED_STATE = {
+  approve: {outcome: 'Approved', badge: 'badge-success', status: 'todo'},
+  drop: {outcome: 'Dropped', badge: 'badge-error', status: 'dropped'},
+  backlog: {outcome: 'Backlog', badge: 'badge-neutral', status: 'backlog'},
+  answers: {outcome: 'Waiting', badge: 'badge-info', status: null},
+  feedback: {outcome: 'Waiting', badge: 'badge-info', status: null},
+  discuss: {outcome: 'Needs conversation', badge: 'badge-warning', status: null},
+};
+
 document.querySelectorAll('article form').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -106,7 +115,31 @@ document.querySelectorAll('article form').forEach(form => {
       reply.classList.remove('alert-info');
       if (response.ok) {
         reply.classList.add('alert-success');
-        card.classList.add('opacity-60');
+        const details = card.querySelector('.card-details');
+        if (details) details.classList.add('hidden');
+        const header = card.querySelector('.card-header');
+        if (header) header.classList.remove('pb-2', 'border-b', 'border-base-200');
+        const cardBody = card.querySelector('.card-body');
+        if (cardBody) {
+          cardBody.classList.remove('gap-4');
+          cardBody.classList.add('gap-3', 'py-4');
+        }
+        card.classList.add('opacity-75');
+        const handled = HANDLED_STATE[form.dataset.action];
+        if (handled) {
+          const outcomeBadge = card.querySelector('[data-role="outcome-badge"]');
+          if (outcomeBadge) {
+            outcomeBadge.className = 'badge ' + handled.badge + ' badge-sm font-medium';
+            outcomeBadge.textContent = handled.outcome;
+            outcomeBadge.removeAttribute('title');
+          }
+          const statusBadge = card.querySelector('[data-role="status-badge"]');
+          if (statusBadge && handled.status) {
+            statusBadge.textContent = 'Status: ' + handled.status;
+          }
+          const waitingBadge = card.querySelector('[data-role="waiting-badge"]');
+          if (waitingBadge) waitingBadge.remove();
+        }
       } else {
         reply.classList.add('alert-error');
         buttons.forEach(button => { button.disabled = false; });
@@ -228,7 +261,7 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
         for i, question in enumerate(record["questions"], 1)
     )
     answers_form = (
-        f'<form method="post" action="{path}/answers" '
+        f'<form method="post" action="{path}/answers" data-action="answers" '
         'class="bg-warning/10 border border-warning/30 rounded-box p-4 space-y-4">'
         '<div class="text-xs font-semibold uppercase tracking-wider '
         'text-base-content/70">Questions</div>'
@@ -239,7 +272,7 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
         else ""
     )
     approve_form = (
-        f'<form method="post" action="{path}/approve" class="inline">'
+        f'<form method="post" action="{path}/approve" data-action="approve" class="inline">'
         '<button type="submit" class="btn btn-success btn-sm">Approve</button></form>'
         if status == "to-approve"
         else ""
@@ -247,12 +280,12 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
     action_bar = (
         '<div class="flex flex-wrap items-center gap-2 pt-1">'
         f"{approve_form}"
-        f'<form method="post" action="{path}/backlog" class="inline">'
+        f'<form method="post" action="{path}/backlog" data-action="backlog" class="inline">'
         '<button type="submit" class="btn btn-outline btn-sm">Back to backlog</button></form>'
-        f'<form method="post" action="{path}/discuss" class="inline">'
+        f'<form method="post" action="{path}/discuss" data-action="discuss" class="inline">'
         '<button type="submit" class="btn btn-outline btn-sm">Needs conversation</button></form>'
-        f'<form method="post" action="{path}/drop" data-confirm="Confirm drop?" '
-        'class="inline sm:ml-auto">'
+        f'<form method="post" action="{path}/drop" data-action="drop" '
+        'data-confirm="Confirm drop?" class="inline sm:ml-auto">'
         '<button type="submit" class="btn btn-error btn-outline btn-sm">Drop</button></form>'
         "</div>"
     )
@@ -261,7 +294,7 @@ def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
         '<summary class="collapse-title text-sm font-medium min-h-0 py-2">'
         "Send back with feedback</summary>"
         '<div class="collapse-content pt-1">'
-        f'<form method="post" action="{path}/feedback" class="space-y-3">'
+        f'<form method="post" action="{path}/feedback" data-action="feedback" class="space-y-3">'
         '<label class="block space-y-1.5">'
         '<span class="text-xs font-semibold uppercase tracking-wider '
         'text-base-content/60">Feedback</span>'
@@ -358,7 +391,8 @@ def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
         "</div></details>"
     )
     waiting_badge = (
-        '<span class="badge badge-info badge-soft badge-sm">Waiting</span>'
+        '<span data-role="waiting-badge" class="badge badge-info badge-soft badge-sm">'
+        "Waiting</span>"
         if category == "waiting"
         else ""
     )
@@ -366,22 +400,25 @@ def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
         f'<article id="{escape(task_id, quote=True)}" data-category="{category}" '
         'class="card bg-base-100 border border-base-300 shadow-sm transition-opacity">'
         '<div class="card-body gap-4">'
-        '<div class="flex flex-wrap items-start justify-between gap-2 pb-2 '
+        '<div class="card-header flex flex-wrap items-start justify-between gap-2 pb-2 '
         'border-b border-base-200">'
         '<h2 class="card-title text-lg leading-snug">'
         f'<span class="font-mono text-base-content/70">{escape(task_id)}:</span> '
         f"{escape(ticket['title'])}</h2>"
         '<div class="flex flex-wrap items-center gap-1.5">'
-        f'<span class="badge {outcome_class} badge-sm font-medium" '
+        f'<span data-role="outcome-badge" class="badge {outcome_class} badge-sm font-medium" '
         f'title="Outcome: {escape(outcome, quote=True)}">{outcome_label}</span>'
-        f'<span class="badge badge-outline badge-sm">Status: {escape(ticket["status"])}</span>'
+        '<span data-role="status-badge" class="badge badge-outline badge-sm">'
+        f"Status: {escape(ticket['status'])}</span>"
         f"{waiting_badge}"
         "</div></div>"
+        '<div class="card-details space-y-4">'
         f'<div class="space-y-4">{primary_html}</div>'
         f"{_render_ticket_details(ticket)}"
         f"{secondary_html}"
         f"{_render_actions(path, record, ticket['status'])}"
         f"{_render_resume_footer(task_id)}"
+        "</div>"
         '<p class="reply hidden alert text-sm py-2" role="status"></p>'
         "</div></article>"
     )
