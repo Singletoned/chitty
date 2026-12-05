@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -261,6 +262,57 @@ def test_agent_command_names_are_not_unknown(repo: RepoDirs):
         config = load_repo_config(repo.root)
     assert config.agent_commands == {"colour": "x"}
     assert stderr.getvalue() == ""
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), max_size=40))
+def test_plan_commands(repo: RepoDirs, command: str):
+    """Each optional planning command requires its placeholders and rejects unknown keys."""
+    path = repo.root / "chitty.toml"
+    path.write_text(CONFIG)
+    assert load_repo_config(repo.root).plan_commands is None
+    required = {
+        "start": ("{session}", "{prompt}"),
+        "resume": ("{session}", "{prompt}"),
+        "join": ("{session}",),
+    }
+    values = {key: command + " ".join(placeholders) for key, placeholders in required.items()}
+
+    def load_table(entries: dict[str, str]):
+        lines = [f"{key} = {json.dumps(value)}" for key, value in entries.items()]
+        path.write_text(CONFIG + "\n[plan_commands]\n" + "\n".join(lines) + "\n")
+        return load_repo_config(repo.root).plan_commands
+
+    loaded = load_table(values)
+    assert loaded is not None
+    assert loaded.model_dump() == values
+    assert load_table({}) is not None
+    for key, placeholders in required.items():
+        partial = load_table({key: values[key]})
+        assert partial is not None
+        assert getattr(partial, key) == values[key]
+        for missing in placeholders:
+            invalid = " ".join(p for p in placeholders if p != missing)
+            with pytest.raises(ChittyError, match=key):
+                load_table({key: invalid})
+        with pytest.raises(ChittyError, match=key):
+            load_table({key: "  "})
+    with pytest.raises(ChittyError, match="unknown_command"):
+        load_table({"unknown_command": command})
+
+
+def test_plan_commands_pyproject_and_invalid_types(repo: RepoDirs):
+    (repo.root / "chitty.toml").unlink()
+    path = repo.root / "pyproject.toml"
+    base = f"[tool.chitty]\n{PYPROJECT_CONFIG}\n[tool.chitty.plan_commands]\n"
+    path.write_text(base + 'join = "open {session}"\n')
+    commands = load_repo_config(repo.root).plan_commands
+    assert commands is not None and commands.join == "open {session}"
+    with pytest.raises(ValueError):
+        commands.join = "changed"
+    path.write_text(base + "start = 42\n")
+    with pytest.raises(ChittyError, match="start"):
+        load_repo_config(repo.root)
 
 
 def test_non_table_contexts_is_still_rejected(repo: RepoDirs):

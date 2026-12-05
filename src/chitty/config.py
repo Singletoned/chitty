@@ -11,7 +11,15 @@ from functools import cache
 from pathlib import Path
 from typing import Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from chitty import __version__, git
 from chitty.errors import ChittyError
@@ -158,6 +166,26 @@ class ContextConfig(BaseModel):
         return values
 
 
+class PlanCommands(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    start: str | None = None
+    resume: str | None = None
+    join: str | None = None
+
+    @field_validator("start", "resume", "join")
+    @classmethod
+    def _placeholders(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if value is not None:
+            if not value.strip():
+                raise ValueError("must not be blank")
+            required = ("{session}",) if info.field_name == "join" else ("{session}", "{prompt}")
+            for placeholder in required:
+                if placeholder not in value:
+                    raise ValueError(f"must contain {placeholder}")
+        return value
+
+
 class RepoConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -182,6 +210,7 @@ class RepoConfig(BaseModel):
     agent_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_TIMEOUT, ge=0)
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)
     agent_commands: dict[str, str] = {}
+    plan_commands: PlanCommands | None = None
     work_model: str | None = None
     review_model: str | None = None
     rebase_model: str | None = None
