@@ -1,6 +1,6 @@
 ---
 title: Recover an `error` ticket that only failed to land
-status: backlog
+status: planning
 labels:
   - epic:TASK-10154
 created: 2026-12-03
@@ -15,3 +15,4 @@ A ticket whose review passed but whose landing failed for a reason outside it (f
 
 - 2026-12-03T08:11:41Z plan-loop → backlog
 - 2026-12-03T08:13:04Z plan-loop: renumbered from TASK-Y3Y5N6
+- 2026-12-05T09:03:47Z mellow-ginger-raven backlog → planning
