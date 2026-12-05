@@ -1,6 +1,6 @@
 ---
 title: "`chitty run --mode plan`: replace the script loop"
-status: todo
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -29,6 +29,27 @@ Out of scope: `join` and `serve` (later tickets); moving existing records from `
 - [ ] New test `tests/test_planning.py::test_run_plan_mode_refusals`, through the `cli` fixture: `chitty run --mode plan` combined with `--mode work`, `--owner x`, `--errors` or `--ticket TASK-1` fails with a usage error, and `chitty next --mode plan` is rejected.
 - [ ] New test `tests/test_planning.py::test_run_plan_needs_plan_commands`, through the `cli` fixture: in a repository with no `[plan_commands]`, `chitty run --mode plan` fails naming `plan_commands`, and a `start` command that would write a marker file never runs (set `[plan_commands]` with only `resume` and `join`).
 
+## Plan
+
+Move the planning attempt into planning.py, use configured shell-split session commands and common Git storage, route plan mode separately through the existing loop, and cover command rendering, refusals, preflight and session behavior. Keep the remaining script interfaces working against the new record location.
+
+## Notes
+
+### 2026-12-05T09:50:45Z lively-teal-puffin
+
+Decided: plan mode with --agent or forwarded arguments -> reject them, because plan_commands selects the complete session command and silently ignoring options would mislead users. The legacy serve and resume interfaces now use the common record directory so they can still see new sessions; their replacements remain separate work. All three acceptance tests fail against the original implementation and pass with this change.
+
+### 2026-12-05T09:58:20Z mellow-russet-badger
+
+Reviewed: Complete diff inspected; `make check` and `make test` pass (1637 tests).
+1: pass - `test_plan_session_command` passes; on the merge base with the test diff it fails with missing `plan_command`.
+2: pass - `test_run_plan_mode_refusals` passes; on the merge base with the test diff it fails because `plan` is rejected outright (exit 2 instead of 1).
+3: pass - `test_run_plan_needs_plan_commands` passes; on the merge base with the test diff it fails because `plan` is rejected outright (exit 2 instead of 1).
+
+## Summary
+
+Moved planning attempts into chitty run --mode plan with configured session commands and Git-common records and locks. Preserved legacy serve and resume access, added CLI and end-to-end coverage, and verified make check and make test.
+
 ## History
 
 - 2026-12-05T08:52:14Z witty-silver-jay → planning
@@ -37,3 +58,11 @@ Out of scope: `join` and `serve` (later tickets); moving existing records from `
 - 2026-12-05T08:55:51Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:55:54Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-FFX9N2
+- 2026-12-05T09:42:38Z lively-teal-puffin todo → doing
+- 2026-12-05T09:44:50Z lively-teal-puffin: wrote the plan
+- 2026-12-05T09:50:45Z lively-teal-puffin: changed notes
+- 2026-12-05T09:51:01Z lively-teal-puffin: changed summary
+- 2026-12-05T09:52:49Z lively-teal-puffin: changed owner
+- 2026-12-05T09:52:49Z lively-teal-puffin doing → review
+- 2026-12-05T09:58:20Z mellow-russet-badger: changed notes
+- 2026-12-05T09:58:20Z mellow-russet-badger review → done
