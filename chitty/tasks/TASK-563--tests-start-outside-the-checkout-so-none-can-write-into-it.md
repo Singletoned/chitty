@@ -1,9 +1,8 @@
 ---
 title: Tests start outside the checkout so none can write into it
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10154
-owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -45,3 +44,5 @@ Out of scope:
 - 2026-12-02T14:35:11Z plan-loop: changed acceptance criteria
 - 2026-12-02T14:35:11Z plan-loop cold-read → to-approve
 - 2026-12-02T20:17:02Z plan-loop: changed acceptance criteria
+- 2026-12-05T23:27:45Z human: changed owner
+- 2026-12-05T23:27:45Z human to-approve → todo
