@@ -14,6 +14,8 @@ from chitty.selection import (
     TicketFacts,
     dependency_marker,
     empty_queue_summary,
+    held_up,
+    ranked,
     skip_reason,
 )
 from chitty.selection import STATUSES as PICK_ORDER
@@ -114,6 +116,62 @@ def choose(facts, **kwargs):
         priority_of={f.id: f.priority for f in facts},
         **kwargs,
     )
+
+
+@settings(max_examples=examples(300))
+@example(
+    [
+        TicketFacts("TASK-900", "work", "todo", "low", None, False, False),
+        TicketFacts("TASK-1", "work", "todo", "medium", None, False, False),
+        TicketFacts(
+            "TASK-2",
+            "work",
+            "todo",
+            "high",
+            None,
+            False,
+            False,
+            (DependencyFact("TASK-900", "unfinished"),),
+        ),
+    ],
+    (),
+    None,
+    PICK_ORDER,
+)
+@given(
+    facts_strategy(),
+    st.sampled_from(((), ("work",), ("review",), ("errors",))),
+    st.sampled_from((None, "agent", "untestable")),
+    st.permutations(PICK_ORDER),
+)
+def test_ranked_matches_choose(facts, modes, owner, order):
+    # Real repositories have unique IDs; the strategy can generate duplicates.
+    facts = tuple({fact.id: fact for fact in facts}.values())
+    kwargs = {
+        "priorities": CONFIG_PRIORITIES,
+        "held": held_up(facts),
+        "priority_of": {fact.id: fact.priority for fact in facts},
+        "modes": modes,
+        "owner": owner,
+        "order": order,
+    }
+    queue = ranked(facts, **kwargs)
+    eligible = [fact for fact in facts if select((fact,), **kwargs) == fact]
+    assert len(queue) == len(eligible)
+    assert set(queue) == set(eligible)
+
+    def key(fact):
+        priorities = [fact.priority] + [kwargs["priority_of"][id] for id in kwargs["held"][fact.id]]
+        return (
+            order.index(fact.status),
+            "bug" not in fact.labels,
+            min(TEST_PRIORITY_RANK[priority] for priority in priorities),
+            -len(kwargs["held"][fact.id]),
+            TaskId.parse(fact.id),
+        )
+
+    assert queue == sorted(eligible, key=key)
+    assert (queue[0] if queue else None) == select(facts, **kwargs)
 
 
 @settings(max_examples=examples(300))

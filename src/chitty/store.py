@@ -74,12 +74,12 @@ from chitty.selection import (
     TicketFacts,
     blocker_marker,
     blocking_ids,
-    choose,
     dependency_marker,
     effective_rank,
     empty_queue_summary,
     held_up,
     priority_rank,
+    ranked,
 )
 from chitty.selection import skip_reason as pure_skip_reason
 from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
@@ -282,6 +282,17 @@ class NextAction:
 
     def as_dict(self) -> dict[str, str]:
         return {"mode": self.mode, "id": str(self.id)}
+
+
+@dataclass(frozen=True)
+class QueuedTicket:
+    """An eligible action with its title."""
+
+    action: NextAction
+    title: str
+
+    def as_dict(self) -> dict[str, str]:
+        return self.action.as_dict() | {"title": self.title}
 
 
 @dataclass(frozen=True)
@@ -3293,13 +3304,18 @@ def next_action(
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
 ) -> NextAction:
-    """Select the one ticket to review or work next across every context.
+    """Select the next ticket to review or work across every context."""
+    return next_queue(repo, modes=modes, owner=owner, count=1)[0].action
 
-    Each mode adds its statuses to the choice; no mode means every mode. It
-    filters before `_ticket_action` checks dependencies, so a bad reference on a
-    ticket outside the modes does not stop this one. A ticket another
-    `chitty run` holds the run lock for is skipped.
-    """
+
+def next_queue(
+    repo: Repo,
+    *,
+    modes: tuple[Literal["work", "review", "errors"], ...],
+    owner: str | None,
+    count: int,
+) -> list[QueuedTicket]:
+    """Return up to count currently eligible tickets in runner order."""
     if owner in ("", "human"):
         raise ChittyError("--owner must name an agent, not human or empty")
     locked = locks.locked_ids(repo.root)
@@ -3318,7 +3334,7 @@ def next_action(
         order = ("error",)
     else:
         order = tuple(status for status in configured_order if status != "error")
-    selected = choose(
+    selected = ranked(
         tuple(facts),
         modes=modes,
         owner=owner,
@@ -3327,7 +3343,7 @@ def next_action(
         held=held_up(facts),
         priority_of={fact.id: fact.priority for fact in facts},
     )
-    if selected is None:
+    if not selected:
         message = (
             "no error ticket"
             if modes == ("errors",)
@@ -3337,8 +3353,12 @@ def next_action(
         )
         summary = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
         raise NoNextTicket(f"{message}\n{summary}" if summary else message)
-    stored = stored_by_id[selected.id]
-    return NextAction("review" if stored.task.frontmatter.status == "review" else "work", stored.id)
+    result: list[QueuedTicket] = []
+    for fact in selected[:count]:
+        stored = stored_by_id[fact.id]
+        mode = "review" if stored.task.frontmatter.status == "review" else "work"
+        result.append(QueuedTicket(NextAction(mode, stored.id), stored.task.frontmatter.title))
+    return result
 
 
 def matches(
