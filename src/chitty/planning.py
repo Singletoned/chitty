@@ -68,7 +68,7 @@ def validate_record(data) -> None:
         raise ValueError("record discuss must be a boolean")
 
 
-def resume_prompt(questions, answers, feedback) -> str:
+def resume_prompt(questions, answers, feedback, record) -> str:
     parts = [f"Question: {q}\nAnswer: {a}" for q, a in zip(questions, answers)]
     if feedback:
         parts.append(f"The person sent this plan back:\n{feedback}")
@@ -77,6 +77,10 @@ def resume_prompt(questions, answers, feedback) -> str:
     parts.append(
         "Finish planning, then rewrite the record without `answers`, `feedback` or `summary`, "
         "with `problem`, `solution` and `why` matching the ticket as it is now."
+    )
+    parts.append(
+        f"The record is now at `{record}`: write it there, "
+        "not at any path from earlier in this session."
     )
     return "\n\n".join(parts)
 
@@ -250,7 +254,9 @@ def resume_answered(directory, template, env) -> bool:
                 plan_command(
                     template,
                     data["session"],
-                    resume_prompt(data["questions"], data.get("answers", []), data.get("feedback")),
+                    resume_prompt(
+                        data["questions"], data.get("answers", []), data.get("feedback"), record
+                    ),
                 ),
                 cwd=data["cwd"],
                 env=env,

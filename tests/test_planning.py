@@ -343,7 +343,7 @@ def test_prompt_order(pairs):
     correctly.
     """
     questions, answers = zip(*pairs)
-    text = resume_prompt(questions, answers, None)
+    text = resume_prompt(questions, answers, None, Path("/plan/TASK-1.yaml"))
     position = 0
     for question, answer in pairs:
         fragment = f"Question: {question}\nAnswer: {answer}"
@@ -371,17 +371,25 @@ def test_needs_resume(record):
 
 @given(st.lists(st.tuples(st.text(), st.text())), st.one_of(st.none(), st.text(min_size=1)))
 def test_resume_prompt_feedback(pairs, feedback):
-    text = resume_prompt([q for q, _ in pairs], [a for _, a in pairs], feedback)
+    text = resume_prompt(
+        [q for q, _ in pairs], [a for _, a in pairs], feedback, Path("/plan/TASK-1.yaml")
+    )
     for question, answer in pairs:
         assert f"Question: {question}\nAnswer: {answer}" in text
     if feedback:
         assert f"The person sent this plan back:\n{feedback}" in text
     only_rewrite = "Only rewrite the record: do not change the ticket or land anything."
     assert (only_rewrite in text) == (not pairs and not feedback)
-    assert text.endswith(
+    assert (
         "Finish planning, then rewrite the record without `answers`, `feedback` or `summary`, "
         "with `problem`, `solution` and `why` matching the ticket as it is now."
-    )
+    ) in text
+
+
+def test_resume_prompt_names_record_path():
+    """A resumed session may remember an old record path; the prompt must name the current one."""
+    record = Path("/repo/.git/chitty/plan/TASK-1.yaml")
+    assert f"`{record}`" in resume_prompt([], [], None, record)
 
 
 @given(st.text())
