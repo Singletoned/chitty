@@ -1,6 +1,6 @@
 ---
 title: Add a read-only mode that refuses every Chitty write
-status: planning
+status: to-approve
 labels:
   - epic:TASK-284
 owner: plan-loop
@@ -9,33 +9,28 @@ created: 2026-11-22
 
 ## Description
 
-On 2026-11-21 a cold-reader subagent probing `chitty archive` with no ID ran it in the main checkout and moved 112 done tickets into `chitty/tasks/archive/` before it was killed. Tools that should only read tickets (cold readers, reviewers trying a command, dashboards) need a guarantee that Chitty will not write.
+Tools that should only read tickets (cold readers, reviewers trying a command, dashboards) have no way to stop Chitty writing. A cold reader once ran `chitty archive` in the main checkout and archived 112 tickets.
 
-Add an environment toggle, `CHITTY_READ_ONLY`. When it is `1`, every Chitty command and MCP tool that is not a known read refuses before it touches anything, with the error `chitty <command> refused: CHITTY_READ_ONLY is set`.
+Add `CHITTY_READ_ONLY`. With `CHITTY_READ_ONLY=1`, any command or MCP tool not in `READ_COMMANDS` refuses before it runs, with `chitty <command> refused: CHITTY_READ_ONLY is set`.
 
 Design:
 
-- In `src/chitty/store.py`, add `READ_COMMANDS`, the names that only read: `check`, `guide`, `inbox`, `list`, `mcp`, `next`, `path`, `pull`, `show`, `summary`, `whoami`. Add `require_writable(command: str) -> None`: it returns when the variable is unset or empty, raises `ChittyError` with the refusal above when it is `1`, and raises `ChittyError` saying `CHITTY_READ_ONLY must be 1 or unset` for any other value.
-- It is an allowlist, so a new command or tool is refused until someone adds it to `READ_COMMANDS`.
-- CLI (`src/chitty/cli.py`): `_Group` calls `require_writable` with the command name for any command not in `READ_COMMANDS`, before the command parses its own arguments. Refused commands include `add`, `edit`, `note`, `archive`, `move`, `renumber`, `fix`, `init`, `run`, `land`, `suggest`, `import` and `cold-read` (it starts an external reader).
-- MCP (`src/chitty/mcp.py`): each tool not named in `READ_COMMANDS` calls `require_writable` with its tool name, so the refusal reaches the client as a `ToolError`.
-- `inbox --pull` writes. `pull` in `src/chitty/inbox.py` (behind CLI `inbox --pull` and MCP `inbox` with `pull=true`) calls `require_writable("inbox --pull")` first.
-- Document the variable in `README.md` beside `CHITTY_ACTOR`.
+- `src/chitty/store.py`: add `READ_COMMANDS = frozenset({"check", "guide", "inbox", "list", "mcp", "next", "path", "pull", "show", "summary", "whoami"})` and `require_writable(command: str) -> None`. On each call it reads the variable: unset returns; any other value but `1`, including empty, raises `ChittyError` (`src/chitty/errors.py`) saying `CHITTY_READ_ONLY must be 1 or unset`, for every command; `1` raises the refusal when `command` is not in `READ_COMMANDS`. It is an allowlist: a new command or tool is refused until added.
+- CLI (`src/chitty/cli.py`): override `_Group.resolve_command` to call `require_writable(args[0])` before `super().resolve_command`, skipping it when `ctx.resilient_parsing` (shell completion), and to raise `ChittyError` as `click.ClickException`. Running before `super()` means the refusal wins over `get_command` errors such as `require_runner`. `chitty --help` is unaffected; `chitty add --help` is refused too, which is acceptable.
+- MCP (`src/chitty/mcp.py`): change `_as_tool(func)` to `_as_tool(name, func)`; its wrapper calls `require_writable(name)` before `func`, inside the existing `try`, so the refusal reaches the client as a `ToolError`.
+- `src/chitty/inbox.py`: `pull` calls `require_writable("inbox --pull")` and `dismiss` calls `require_writable("inbox --dismiss")` first, covering CLI `inbox --pull` / `--dismiss` and MCP `inbox` with `pull=true` / `dismiss`.
+- `README.md`: document the variable beside `CHITTY_ACTOR`.
 
-Out of scope: making cold readers set the variable, and a shell allowlist for readers (`TASK-561`, which waits on this). A guard inside `Repo` for direct Python callers: the front ends share one allowlist, so they cannot diverge.
+Tests use `pytest.mark.parametrize` rather than Hypothesis: the commands and tools are a small fixed set, taken from `cli.commands` and the server's tool list minus `READ_COMMANDS`.
+
+Out of scope: making cold readers set the variable (`TASK-561`); a guard inside `Repo` for direct Python callers.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_read_only.py::TestReadOnlyCli::test_write_commands_refuse`: a Hypothesis property. For a command drawn from `cli.commands` minus `READ_COMMANDS`, and also for `inbox --pull`, run with no other arguments under `CHITTY_READ_ONLY=1` in a Git repository with a committed ticket and a waiting suggestion: the command exits non-zero, its output contains `chitty <command> refused: CHITTY_READ_ONLY is set`, and `git status --porcelain`, `HEAD` and the inbox files are unchanged.
-- [ ] `tests/test_read_only.py::TestReadOnlyCli::test_read_commands_change_nothing`: in the same repository under `CHITTY_READ_ONLY=1`, `show`, `list`, `next`, `guide`, `path`, `whoami`, `check`, `summary`, `inbox` and `pull` (with an ID where they need one) exit as they do without the variable and leave `git status --porcelain`, `HEAD` and the inbox files unchanged. A fixed list, not a property: the read commands are a small set named here; `mcp` is left out because it serves until stdin closes.
-- [ ] `tests/test_read_only.py::TestReadOnlyCli::test_bad_value_refused`: with `CHITTY_READ_ONLY=yes`, `chitty add example` fails with `CHITTY_READ_ONLY must be 1 or unset` and creates no ticket.
-- [ ] `tests/test_read_only.py::TestReadOnlyMcp::test_write_tools_refuse`: a Hypothesis property over the MCP tools not in `READ_COMMANDS`, and `inbox` with `pull=true`: under `CHITTY_READ_ONLY=1`, calling the tool with plausible arguments raises `ToolError` containing `refused: CHITTY_READ_ONLY is set`, and the repository and inbox files are unchanged.
-
-## Notes
-
-### 2026-12-05T10:01:32Z mellow-ginger-raven
-
-Released 2026-12-05 with the person's agreement: the plan-loop session was interrupted during its cold read and left no record, so the ticket sat claimed. The partial plan above is kept; re-check it and cold-read before `todo`.
+- [ ] `tests/test_read_only.py::TestReadOnlyCli::test_write_commands_refuse`, parametrized over `cli.commands` minus `READ_COMMANDS` (no other arguments), plus `inbox --pull` and `inbox --dismiss x --id <waiting suggestion ID>`. Using the `cli` fixture, first commit a ticket and send a suggestion, then set `CHITTY_READ_ONLY=1`: each command exits non-zero with `chitty <command> refused: CHITTY_READ_ONLY is set`, and `git status --porcelain`, `HEAD` and the inbox files are unchanged.
+- [ ] Regression test: `tests/test_read_only.py::TestReadOnlyCli::test_read_commands_change_nothing`: in the same setup under `CHITTY_READ_ONLY=1`, `chitty --help`, `show`, `list`, `next`, `guide`, `path`, `whoami`, `check`, `summary`, `inbox` (listing) and `chitty pull` (the stub) exit as they do without the variable and change nothing checked in criterion 1. `mcp` is left out: it serves until stdin closes.
+- [ ] `tests/test_read_only.py::TestReadOnlyCli::test_bad_value_refused`: with `CHITTY_READ_ONLY` set to `yes` and to the empty string, `chitty add example` and `chitty show <existing ID>` both fail with `CHITTY_READ_ONLY must be 1 or unset`, and no ticket is created.
+- [ ] `tests/test_read_only.py::TestReadOnlyMcp::test_write_tools_refuse`, parametrized over the MCP tools not in `READ_COMMANDS` plus `inbox` with `pull=true` and with `dismiss` and a waiting suggestion ID. Each call passes valid values for every required parameter (an existing ticket ID where one is needed), so argument validation passes. Under `CHITTY_READ_ONLY=1` each raises `ToolError` containing `refused: CHITTY_READ_ONLY is set`, and the repository and inbox files are unchanged.
 
 ## History
 
@@ -51,3 +46,11 @@ Released 2026-12-05 with the person's agreement: the plan-loop session was inter
 - 2026-12-05T10:01:32Z mellow-ginger-raven cold-read → to-plan
 - 2026-12-05T23:38:08Z plan-loop: changed owner
 - 2026-12-05T23:38:08Z plan-loop to-plan → planning
+- 2026-12-05T23:39:40Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-05T23:39:40Z plan-loop planning → cold-read
+- 2026-12-05T23:41:50Z plan-loop: changed description, acceptance criteria
+- 2026-12-05T23:41:50Z plan-loop cold-read → planning
+- 2026-12-05T23:42:18Z plan-loop planning → cold-read
+- 2026-12-05T23:43:31Z plan-loop: changed description, acceptance criteria
+- 2026-12-05T23:43:31Z plan-loop cold-read → planning
+- 2026-12-05T23:43:34Z plan-loop planning → to-approve
