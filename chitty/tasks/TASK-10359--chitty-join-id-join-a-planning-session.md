@@ -1,6 +1,6 @@
 ---
 title: "`chitty join ID`: join a planning session"
-status: todo
+status: done
 labels:
   - epic:plan-loop
 priority: first
@@ -27,8 +27,28 @@ Out of scope: other page changes.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_planning.py::test_join_command`, a property test with Hypothesis: for generated `join` templates containing `{session}` and session IDs, the built argument list has `{session}` replaced in place, the session ID stays one argument, and no other word changes.
-- [ ] Regression tests: `tests/test_planning.py::test_restore_cwd` (moved from `tests/test_plan_loop.py`) and the two page tests asserting the hint, updated to `chitty join`.
+- [x] New test `tests/test_planning.py::test_join_command`, a property test with Hypothesis: for generated `join` templates containing `{session}` and session IDs, the built argument list has `{session}` replaced in place, the session ID stays one argument, and no other word changes.
+- [x] Regression tests: `tests/test_planning.py::test_restore_cwd` (moved from `tests/test_plan_loop.py`) and the two page tests asserting the hint, updated to `chitty join`.
+
+## Plan
+
+Implement join in planning using shared record and lock helpers, direct worktree creation and configured command; expose a thin CLI, remove script resume, update hints and docs, and cover command substitution and joining.
+
+## Notes
+
+### 2026-12-05T10:06:52Z vivid-ochre-stoat
+
+Decided: the existing restore_cwd regression test was already moved to tests/test_planning.py, so retained it in place. The join property test fails when join_session is replaced by a no-op and passes with the implementation.
+
+### 2026-12-05T10:14:25Z youthful-ebony-yellowhammer
+
+Reviewed: Join implementation and complete diff checked; make check and make test passed (1639 tests).
+1: pass - test_join_command passed; applying its test diff to the merge base and running pytest tests/test_planning.py::test_join_command failed with AttributeError: no join_session.
+2: pass - test_restore_cwd, test_page_shows_every_record and test_page_shows_invalid_records passed.
+
+## Summary
+
+Added chitty join with configured command, session locking and worktree restoration; removed script resume and updated page hints and CLI documentation. make check and make test passed; focused tests passed after the final property-test update.
 
 ## History
 
@@ -42,3 +62,10 @@ Out of scope: other page changes.
 - 2026-12-05T08:56:00Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-W579CE
 - 2026-12-05T09:58:52Z witty-silver-jay: changed priority
+- 2026-12-05T10:00:07Z vivid-ochre-stoat todo → doing
+- 2026-12-05T10:02:25Z vivid-ochre-stoat: wrote the plan
+- 2026-12-05T10:06:52Z vivid-ochre-stoat: changed notes, summary
+- 2026-12-05T10:08:49Z vivid-ochre-stoat: changed owner
+- 2026-12-05T10:08:49Z vivid-ochre-stoat doing → review
+- 2026-12-05T10:14:25Z youthful-ebony-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-05T10:14:25Z youthful-ebony-yellowhammer review → done
