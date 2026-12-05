@@ -1,6 +1,6 @@
 ---
 title: "Planning page: buttons act in place"
-status: todo
+status: done
 labels:
   - epic:plan-loop
 priority: first
@@ -27,7 +27,30 @@ Out of scope: making edits faster (`TASK-10357`); new buttons.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_planning.py::test_button_reply`, a property test with Hypothesis over ticket IDs and non-empty error texts: for each action (`approve`, `drop`, `backlog`, `answers`, `discuss`) with no error, `button_reply` returns `200` and that action's line above, distinct per action, with the ticket ID only in the `discuss` line; with an error it returns `409` and the error text.
+- [x] New test `tests/test_planning.py::test_button_reply`, a property test with Hypothesis over ticket IDs and non-empty error texts: for each action (`approve`, `drop`, `backlog`, `answers`, `discuss`) with no error, `button_reply` returns `200` and that action's line above, distinct per action, with the ticket ID only in the `discuss` line; with an error it returns `409` and the error text.
+
+## Plan
+
+Add a property-tested plain-text reply contract, update action handlers and existing HTTP expectations, then add per-card fetch feedback and a threaded server. Run formatting and checks, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-05T11:09:29Z brisk-pearl-dormouse
+
+Decided: the existing feedback action also needs an in-place success reply -> Feedback sent: the loop resumes it next, because feedback resumes planning just like answers.
+
+### 2026-12-05T11:14:11Z brisk-pearl-dormouse
+
+The new button reply property test failed before implementation because button_reply did not exist; it passes after implementation. The existing Markdown injection test needed updating to permit the page script while still rejecting injected script.
+
+### 2026-12-05T11:21:28Z eager-lilac-newt
+
+Reviewed: The reply contract and implementation meet the ticket; browser and threading behavior remain for the specified trial.
+1: pass - `make test` passed (1653 tests); applying the test to the merge base and running `python -m pytest tests/test_planning.py::test_button_reply -q` failed with `ImportError: cannot import name 'button_reply'`. `make check` passed.
+
+## Summary
+
+Planning actions now use per-card fetch feedback and plain-text replies; the server handles requests in threads. make check and make test pass. Browser behavior remains for the trial ticket to verify.
 
 ## History
 
@@ -41,3 +64,11 @@ Out of scope: making edits faster (`TASK-10357`); new buttons.
 - 2026-12-05T08:56:19Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-NDMNTJ
 - 2026-12-05T09:58:36Z witty-silver-jay: changed priority
+- 2026-12-05T11:07:13Z brisk-pearl-dormouse todo → doing
+- 2026-12-05T11:09:18Z brisk-pearl-dormouse: wrote the plan
+- 2026-12-05T11:09:29Z brisk-pearl-dormouse: changed notes
+- 2026-12-05T11:14:11Z brisk-pearl-dormouse: changed notes, summary
+- 2026-12-05T11:16:01Z brisk-pearl-dormouse: changed owner
+- 2026-12-05T11:16:01Z brisk-pearl-dormouse doing → review
+- 2026-12-05T11:21:28Z eager-lilac-newt: changed notes; ticked acceptance criteria
+- 2026-12-05T11:21:28Z eager-lilac-newt review → done
