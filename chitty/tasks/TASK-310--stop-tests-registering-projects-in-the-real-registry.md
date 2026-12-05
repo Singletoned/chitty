@@ -1,27 +1,35 @@
 ---
 title: Stop tests registering projects in the real registry
-status: planning
+status: to-plan
 labels:
   - epic:TASK-635
-owner: plan-loop
+difficulty: low
 created: 2026-11-12
 ---
 
 ## Description
 
-The real project registry (registered_projects()) on Ed's machine holds test leftovers: chitty-run-txsmwm, chitty-task-123-tlk9qr, prj, probe, repo, t45, task149-scratch, tmp-1soka7lhma, tmp-2dtrbw6oac, tmp-mehm3w3igo, tmp-mn1utr3ave, tmp-us6mtheacd, tmp-xv9qiiwofj, tmp-yhztcyxx4f, tmpoc0f637i. They look like temporary directories from tests or chitty run sandboxes calling register_project. Point the registry (and inbox_path) at a temporary home in tests, and keep chitty run worktrees from registering themselves. A cleanup for entries whose path no longer exists would also help; the 'unknown project' error lists every name, so the junk shows up there.
+Tests may register projects in the real inbox registry, `~/.local/share/chitty/inbox/`. On this machine, `tmp-du8c1ni` (2026-11-24) points at a Python temporary directory, and `tmps0tf3zag` (2026-11-18) at a Python temporary directory inside a ticket worktree. A full test run on 2026-11-06 left the registry unchanged (`TASK-169`), so these came from a test added since or from an agent's script; nobody knows which. `RepoTestCase` in `tests/support.py` points `XDG_DATA_HOME` at a temporary directory, but many tests are plain `unittest.TestCase` classes. If one of them runs `init_repo` or `chitty init` on a new repository, `register_project` in `src/chitty/config.py` writes to the real data home. So do `chitty suggest` with a path and `chitty inbox --pull`.
 
-Found 2026-11-12 while listing projects to post a suggestion.
+Fix the cause once for every test, not class by class. Add `tests/conftest.py`, which sets `XDG_DATA_HOME` to a fresh temporary directory for the whole pytest session, before any test runs. Each `pytest-xdist` worker gets its own. Set it in `os.environ` so `chitty` subprocesses started by tests inherit it. Tests that set their own `XDG_DATA_HOME` (`RepoTestCase`, `tests/test_retro.py`, `tests/test_upgrade.py` and others) keep doing so.
+
+Out of scope:
+
+- Agents probing by hand in scratchpads, and worker trials (`scripts/worker_trial/run_trial.sh` gives each trial its own project name on purpose). Their registrations die with their directories, and `TASK-50` hides dead ones.
+- Deleting the leftover registrations already on this machine.
+- `XDG_CONFIG_HOME` and `HOME`: reading the real global config does not write to the registry.
+
+No property test suits this: it is a fixed environment setting with no inputs to vary.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_data_home_isolation.py::DataHomeIsolationTest::test_data_home_is_temporary`, a plain `unittest.TestCase`, asserts that `chitty_data_path()` from `src/chitty/config.py`, resolved, is inside `Path(tempfile.gettempdir()).resolve()`. It fails without `tests/conftest.py` when `XDG_DATA_HOME` is unset.
 
 ## Notes
 
-Suggestion origin: /Users/singletoned/src/efficio/margay-eye-south
+### 2026-12-05T10:01:26Z mellow-ginger-raven
 
-The existing leftover registrations (16 inboxes whose repo pointed into temp or scratchpad directories) were deleted by hand on 2026-11-17. Pruning future dead registrations is `TASK-50`.
-
-Triage 2026-11-24, merged from TASK-691: the registry held 41 projects on 2026-11-23, about 10 of them real. `tmps0tf3zag` is registered to `.worktrees/task-401/tmps0tf3zag` in this repository, so some test still registers without a temporary `XDG_DATA_HOME`. Others: `tmp-a3nxft7jox`, `tmp-mh4uvb1knb`, `tmp-vxeisezmeh` (under `/private/var/folders/.../T/tmp.*`), `probe*`, `rep`, `rep2`, `r568`, `t559repo`, `t559show`, `ac`, `ac-probe`, `p520`, `tk`, `duetry` (agent scratchpads). Warning about registrations whose path is gone is TASK-50.
-
-Merged from TASK-10073 (2026-11-27): the inbox also held junk projects such as tmp-a3nxft7jox, tmp-mfat2d9r5z, probe, probe-bare, p1, p2, q, r, t559repo, zq-probe-59297, and about 90 chitty-trial-\* entries, so worker trials and agents probing by hand register projects too, not only tests.
+Released 2026-12-05 with the person's agreement: the plan-loop session was interrupted during its cold read and left no record, so the ticket sat claimed. The partial plan above is kept; re-check it and cold-read before `todo`.
 
 ## History
 
@@ -34,3 +42,9 @@ Merged from TASK-10073 (2026-11-27): the inbox also held junk projects such as t
 - 2026-12-01T16:40:49Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-01T23:02:34Z plan-loop: changed owner
 - 2026-12-01T23:02:34Z plan-loop to-plan → planning
+- 2026-12-01T23:03:44Z plan-loop: replaced notes; changed difficulty, description, acceptance criteria
+- 2026-12-01T23:03:44Z plan-loop planning → cold-read
+- 2026-12-01T23:03:50Z plan-loop: changed acceptance criteria
+- 2026-12-01T23:04:09Z plan-loop: changed description
+- 2026-12-05T10:01:26Z mellow-ginger-raven: changed owner, notes
+- 2026-12-05T10:01:26Z mellow-ginger-raven cold-read → to-plan
