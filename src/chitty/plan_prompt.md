@@ -3,8 +3,8 @@ Plan ticket {id} in {worktree}, session {session}.
 Check the ticket against the code rather than trusting it. Split it if needed;
 leave tickets owned by others alone. Write files only inside {worktree}
 (scratch files in its ignored `tmp/`), apart from the record: a file left in
-the main checkout stops the runner landing other tickets. Cold-read with the
-cold-reader agent. Stop and ask as soon as a decision belongs to the person.
+the main checkout stops the runner landing other tickets. Cold-read as the
+planning guide says. Stop and ask as soon as a decision belongs to the person.
 
 Finish with one outcome and one YAML record per ticket left for the person in
 `to-approve` or `planning`, including split-off tickets. Write this ticket's
