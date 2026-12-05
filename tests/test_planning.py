@@ -1,4 +1,6 @@
+import http.client
 import shlex
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -14,7 +16,14 @@ from hypothesis import strategies as st
 
 from chitty import planning
 from chitty.errors import ChittyError
-from chitty.page import answers_from_form, edit_arguments, markdown, render_page, serve_port
+from chitty.page import (
+    answers_from_form,
+    edit_arguments,
+    feedback_from_form,
+    markdown,
+    render_page,
+    serve_port,
+)
 from chitty.planning import (
     REQUIRED,
     check_new_record,
@@ -22,6 +31,7 @@ from chitty.planning import (
     choose_ticket,
     failure_message,
     hold_session_lock,
+    needs_resume,
     read_record,
     resume_prompt,
     session_left_nothing,
@@ -147,7 +157,7 @@ def test_check_new_record(wrong):
         check_new_record(data, "TASK-1", "session", Path("/tmp/worktree"), record)
 
 
-@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers"])))
+@given(st.sets(st.sampled_from(["id", "session", "cwd", "answers", "feedback"])))
 def test_check_resumed_record(wrong):
     record = Path("/records/TASK-1.yaml")
     before = dict(VALID, answers=["answer"])
@@ -157,7 +167,13 @@ def test_check_resumed_record(wrong):
     if wrong:
         with pytest.raises(ValueError) as exc:
             check_resumed_record(before, after, record)
-        reason = "answers not removed" if "answers" in wrong else "id, session or cwd changed"
+        reason = (
+            "answers not removed"
+            if "answers" in wrong
+            else "feedback not removed"
+            if "feedback" in wrong
+            else "id, session or cwd changed"
+        )
         assert str(exc.value) == f"Invalid record for TASK-1 at {record}: {reason}"
     else:
         check_resumed_record(before, after, record)
@@ -246,7 +262,7 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
 
 def test_optional_field_types():
     """`validate_record` rejects a non-boolean `discuss` and non-string answers."""
-    for extra in ({"discuss": 1}, {"answers": [None]}):
+    for extra in ({"discuss": 1}, {"answers": [None]}, {"feedback": " \n"}, {"feedback": 1}):
         data = dict(VALID, outcome="questions", questions=["q"], **extra)
         with pytest.raises(ValueError):
             validate_record(data)
@@ -258,11 +274,81 @@ def test_prompt_order(pairs):
     correctly.
     """
     questions, answers = zip(*pairs)
-    text = resume_prompt(questions, answers)
+    text = resume_prompt(questions, answers, None)
     position = 0
     for question, answer in pairs:
         fragment = f"Question: {question}\nAnswer: {answer}"
         position = text.index(fragment, position) + len(fragment)
+
+
+@given(
+    st.fixed_dictionaries(
+        {},
+        optional={
+            "answers": st.lists(st.text()),
+            "feedback": st.text(min_size=1),
+            "discuss": st.booleans(),
+        },
+    )
+)
+def test_needs_resume(record):
+    assert needs_resume(record) == bool(
+        (record.get("answers") or record.get("feedback")) and not record.get("discuss")
+    )
+
+
+@given(st.lists(st.tuples(st.text(), st.text())), st.one_of(st.none(), st.text(min_size=1)))
+def test_resume_prompt_feedback(pairs, feedback):
+    text = resume_prompt([q for q, _ in pairs], [a for _, a in pairs], feedback)
+    for question, answer in pairs:
+        assert f"Question: {question}\nAnswer: {answer}" in text
+    if feedback:
+        assert f"The person sent this plan back:\n{feedback}" in text
+    assert text.endswith("Finish planning and rewrite the record without `answers` or `feedback`.")
+
+
+@given(st.text())
+def test_feedback_form_and_waiting_card(feedback):
+    assert feedback_from_form(urlencode({"feedback": feedback})) == (feedback.strip() or None)
+    assert feedback_from_form("") is None
+    ticket = {"TASK-1": {"title": "T", "status": "to-approve"}}
+    record = dict(VALID, feedback="revise")
+    page = render_page([record], ticket, [])
+    assert "Waiting for the planner" in page and "<button>" not in page
+    page = render_page([dict(record, discuss=True)], ticket, [])
+    assert "Waiting for the planner" not in page and "<button>Send back</button>" in page
+
+
+def test_feedback_post(runner):
+    directory = runner.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    record = directory / "TASK-1.yaml"
+    record.write_text(yaml.safe_dump(dict(VALID, discuss=True)))
+    server = subprocess.Popen(
+        [sys.executable, "-c", "from chitty.page import serve; serve()"],
+        cwd=runner.root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert server.stdout is not None
+        url = server.stdout.readline().strip()
+        port = int(url.rsplit(":", 1)[1].rstrip("/"))
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        for body, status in (("feedback=++", 400), ("feedback=+revise+", 303)):
+            connection.request("POST", "/tickets/TASK-1/feedback", body)
+            response = connection.getresponse()
+            assert response.status == status
+            response.read()
+        saved = yaml.safe_load(record.read_text())
+        assert saved["feedback"] == "revise"
+        assert "discuss" not in saved
+        connection.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+        if server.stdout is not None:
+            server.stdout.close()
 
 
 @given(st.integers(min_value=0, max_value=10), st.integers(min_value=0, max_value=10))
@@ -383,8 +469,12 @@ if mode == "start":
 else:
     path = next((pathlib.Path.cwd().parent.parent / ".git" / "chitty" / "plan").glob("*.yaml"))
     record = yaml.safe_load(path.read_text())
-    assert "Answer: because" in prompt
-    del record["answers"]
+    if "answers" in record:
+        assert "Answer: because" in prompt
+        del record["answers"]
+    else:
+        assert "The person sent this plan back:\\nrevise it" in prompt
+        del record["feedback"]
 path.write_text(yaml.safe_dump(record))
 """)
     config = runner.root / "chitty.toml"
@@ -402,7 +492,12 @@ path.write_text(yaml.safe_dump(record))
     data["answers"] = ["because"]
     record.write_text(yaml.safe_dump(data))
     runner.run("run", "--mode", "plan")
-    assert "answers" not in yaml.safe_load(record.read_text())
+    data = yaml.safe_load(record.read_text())
+    assert "answers" not in data
+    data["feedback"] = "revise it"
+    record.write_text(yaml.safe_dump(data))
+    runner.run("run", "--mode", "plan")
+    assert "feedback" not in yaml.safe_load(record.read_text())
     runner.run("run", "--mode", "plan", exit_code=3)
 
 

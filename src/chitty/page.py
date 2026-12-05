@@ -18,6 +18,7 @@ from chitty.errors import ChittyError
 from chitty.planning import (
     WAITING_STATUSES,
     main_checkout,  # pyright: ignore[reportUnknownVariableType]
+    needs_resume,  # pyright: ignore[reportUnknownVariableType]
     plan_directory,  # pyright: ignore[reportUnknownVariableType]
     read_record,  # pyright: ignore[reportUnknownVariableType]
 )
@@ -75,16 +76,25 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
             if ticket["status"] == "to-approve"
             else ""
         )
+        actions = (
+            "<p>Waiting for the planner</p>"
+            if needs_resume(record)
+            else (
+                f'{answers}{approve}<form method="post" action="{path}/feedback">'
+                '<label>Feedback<textarea name="feedback" required></textarea></label>'
+                "<button>Send back</button></form>"
+                f'<form method="post" action="{path}/backlog">'
+                "<button>Back to backlog</button></form>"
+                f'<form method="post" action="{path}/drop">'
+                "<button>Drop</button></form>"
+                f'<form method="post" action="{path}/discuss">'
+                "<button>Needs conversation</button></form>"
+            )
+        )
         cards.append(
             f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
             f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
-            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>"
-            f'{answers}{approve}<form method="post" action="{path}/backlog">'
-            "<button>Back to backlog</button></form>"
-            f'<form method="post" action="{path}/drop">'
-            "<button>Drop</button></form>"
-            f'<form method="post" action="{path}/discuss">'
-            "<button>Needs conversation</button></form></article>"
+            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>{actions}</article>"
         )
     return (
         '<!doctype html><html><head><meta name="viewport" '
@@ -121,6 +131,11 @@ def answers_from_form(body: str, questions: list[str]) -> list[str] | None:
     fields = parse_qs(body, keep_blank_values=True)
     answers = [fields.get(f"answer-{i}", [""])[0] for i in range(1, len(questions) + 1)]
     return answers if answers and all(answer.strip() for answer in answers) else None
+
+
+def feedback_from_form(body: str) -> str | None:
+    feedback = parse_qs(body, keep_blank_values=True).get("feedback", [""])[0].strip()
+    return feedback or None
 
 
 def serve_port(environ: Mapping[str, str]) -> int:
@@ -180,7 +195,7 @@ def serve() -> None:
             if (
                 len(parts) != 4
                 or parts[1] != "tickets"
-                or parts[3] not in {"approve", "drop", "backlog", "answers", "discuss"}
+                or parts[3] not in {"approve", "drop", "backlog", "answers", "feedback", "discuss"}
             ):
                 self.reply(404, "Not found")
                 return
@@ -218,6 +233,14 @@ def serve() -> None:
                         self.reply(400, "Every question needs an answer")
                         return
                     record["answers"] = answers
+                elif action == "feedback":
+                    length = int(self.headers.get("Content-Length", "0"))
+                    feedback = feedback_from_form(self.rfile.read(length).decode())
+                    if feedback is None:
+                        self.reply(400, "Feedback is required")
+                        return
+                    record["feedback"] = feedback
+                    record.pop("discuss", None)
                 else:
                     record["discuss"] = True
                 path.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
