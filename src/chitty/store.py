@@ -1073,7 +1073,7 @@ class Repo:
                         file=sys.stderr,
                     )
                     return
-                init_repo(self.root, False, "chitty: upgrade repository setup")
+                init_repo(self.root, False, "chitty: upgrade repository setup", workflow=None)
         except ManagedGuideError as error:
             print(
                 f"warning: {error}; skipping repository setup upgrade until the marker lines "
@@ -1100,6 +1100,7 @@ class Repo:
                 self.root,
                 False,
                 "chitty: upgrade repository setup" if self._is_repository() else None,
+                workflow=None,
             )
             for path in paths:
                 print(path, file=sys.stderr)
@@ -2578,6 +2579,29 @@ def _chitty_section(text: str, pyproject: bool) -> tuple[int, int]:
     return start, start + following.start() if following else len(text)
 
 
+def set_workflow(text: str, workflow: str, pyproject: bool) -> str:
+    start, end = _chitty_section(text, pyproject)
+    section = text[start:end]
+    line = f'workflow = "{workflow}"'
+    existing = re.search(r"(?m)^[ \t]*workflow[ \t]*=[^\r\n]*", section)
+    if existing:
+        return (
+            text[:start]
+            + section[: existing.start()]
+            + line
+            + section[existing.end() :]
+            + text[end:]
+        )
+    version = re.search(r"(?m)^[ \t]*chitty_version[ \t]*=", section)
+    if version is None:
+        raise ChittyError("cannot add workflow: Chitty section has no chitty_version line")
+    line_end = text.find("\n", start + version.start(), end)
+    if line_end < 0:
+        return text[:end] + "\n" + line + "\n" + text[end:]
+    newline = "\r\n" if line_end and text[line_end - 1] == "\r" else "\n"
+    return text[: line_end + 1] + line + newline + text[line_end + 1 :]
+
+
 def add_runner_workflow(text: str, recorded_version: str | None, pyproject: bool) -> str:
     start, end = _chitty_section(text, pyproject)
     section = text[start:end]
@@ -2715,7 +2739,9 @@ def standard_layout(text: str, pyproject: bool) -> str:
     return text[:start] + result + text[end:]
 
 
-def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig) -> str:
+def upgrade_config(
+    text: str, pyproject: bool, project: str, config: RepoConfig, *, workflow: str
+) -> str:
     """Apply the existing configuration upgrades without touching the repository."""
     data = tomllib.loads(text)
     settings = data["tool"]["chitty"] if pyproject else data
@@ -2727,13 +2753,13 @@ def upgrade_config(text: str, pyproject: bool, project: str, config: RepoConfig)
         if context.old_prefixes:
             additions += f"old_prefixes = {json.dumps(context.old_prefixes)}\n"
         text = text[:position] + separator + additions + text[position:]
-    updated = _add_missing_settings(text, settings, pyproject, project, workflow=config.workflow)
+    updated = _add_missing_settings(text, settings, pyproject, project, workflow=workflow)
     recorded_version = settings.get("chitty_version")
     if recorded_version != CHITTY_VERSION:
         updated = add_runner_workflow(
             updated, recorded_version if isinstance(recorded_version, str) else None, pyproject
         )
-    if config.workflow == "runner":
+    if workflow == "runner":
         updated = _add_missing_agent_commands_table(updated, settings, pyproject)
     start, end = _chitty_section(updated, pyproject)
     section = re.sub(
@@ -2891,14 +2917,16 @@ def parent_to_label(text: str) -> str:
     return f"---\n{fields}---\n{body}"
 
 
-def init_from_cli(directory: Path, enable_autocommit: bool) -> list[Path]:
+def init_from_cli(directory: Path, enable_autocommit: bool, *, workflow: str | None) -> list[Path]:
     """Initialize explicitly, respecting an existing autocommit setting."""
     if enable_autocommit:
-        return init_repo(directory, True, "chitty: initialize and enable autocommit")
+        return init_repo(
+            directory, True, "chitty: initialize and enable autocommit", workflow=workflow
+        )
     if git.is_linked_worktree(directory):
-        return init_repo(directory, False, None)
+        return init_repo(directory, False, None, workflow=workflow)
     if config_source(directory) is None or not load_repo_config(directory).autocommit:
-        return init_repo(directory, False, None)
+        return init_repo(directory, False, None, workflow=workflow)
     with locks.main_checkout_lock(directory):
         dirty = _dirty_setup_files(directory)
         if dirty:
@@ -2906,10 +2934,12 @@ def init_from_cli(directory: Path, enable_autocommit: bool) -> list[Path]:
                 "repository setup files have uncommitted changes; commit or stash these first: "
                 + ", ".join(dirty)
             )
-        return init_repo(directory, False, "chitty: upgrade repository setup")
+        return init_repo(directory, False, "chitty: upgrade repository setup", workflow=workflow)
 
 
-def init_repo(directory: Path, enable_autocommit: bool, commit_message: str | None) -> list[Path]:
+def init_repo(
+    directory: Path, enable_autocommit: bool, commit_message: str | None, *, workflow: str | None
+) -> list[Path]:
     """Create or non-destructively upgrade the repository's Chitty setup."""
     main = git.main_checkout(directory) if git.is_linked_worktree(directory) else directory
     if main != directory and config_source(main) is not None:
@@ -2936,12 +2966,13 @@ def init_repo(directory: Path, enable_autocommit: bool, commit_message: str | No
         has_pyproject_config = isinstance(tool, Mapping) and "chitty" in tool
     # The block must match the workflow the config will have, so load it before
     # rendering. Damaged markers still raise here, before any file is written.
-    if config_path.exists() or has_pyproject_config:
-        workflow = load_repo_config(directory).workflow
+    if workflow is not None:
+        selected_workflow = workflow
+    elif config_path.exists() or has_pyproject_config:
+        selected_workflow = load_repo_config(directory).workflow
     else:
-        # A new config omits `workflow`, so it gets the default for this version.
-        workflow = resolve_workflow(None, CHITTY_VERSION)
-    updated_agents = _managed_agents(existing_agents, agents, workflow)
+        selected_workflow = resolve_workflow(None, CHITTY_VERSION)
+    updated_agents = _managed_agents(existing_agents, agents, selected_workflow)
     originals = {
         path: _file_state(path) for path in (config_path, pyproject_path, agents, claude, gitignore)
     }
@@ -2951,6 +2982,8 @@ def init_repo(directory: Path, enable_autocommit: bool, commit_message: str | No
         if not config_path.exists() and not has_pyproject_config:
             project = _default_project(directory.name)
             text = INITIAL_CONFIG.format(project=json.dumps(project), version=CHITTY_VERSION)
+            if workflow is not None:
+                text = set_workflow(text, workflow, False)
             branch = git.current_branch(main)
             if branch is not None and branch != "main":
                 # New repositories preserve a non-main integration branch; existing
@@ -2974,7 +3007,13 @@ def init_repo(directory: Path, enable_autocommit: bool, commit_message: str | No
             data = tomllib.loads(text)
             settings = data if source == config_path else data["tool"]["chitty"]
             updated = upgrade_config(
-                text, source == pyproject_path, _default_project(directory.name), config
+                set_workflow(text, workflow, source == pyproject_path)
+                if workflow is not None
+                else text,
+                source == pyproject_path,
+                _default_project(directory.name),
+                config,
+                workflow=selected_workflow,
             )
             repo = Repo(directory, config)
             for context in repo.discovered_contexts():

@@ -2,6 +2,7 @@ import json
 import re
 import subprocess
 import tomllib
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -15,7 +16,7 @@ from hypothesis import strategies as st
 from chitty import config as config_module
 from chitty import store as store_module
 from chitty.cli import cli as command
-from chitty.config import resolve_workflow
+from chitty.config import AGENT_COMMANDS_COMMENT, CHITTY_VERSION, INITIAL_CONFIG, resolve_workflow
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.model import new_task, parse
@@ -71,6 +72,86 @@ def config_cases(draw):
             suffix += '[agent_commands]\nworkflow = "pi -p {prompt}"\n'
     text = prefix + "\n".join(section_lines) + "\n" + suffix
     return text, version, pyproject, prefix.count("\n") + version_index, workflow
+
+
+@settings(max_examples=examples(50))
+@given(config_cases(), st.sampled_from(("tickets", "runner")))
+def test_set_workflow_changes_only_the_workflow_line(case, target):
+    text, _, pyproject, version_index, workflow = case
+    lines = text.splitlines(keepends=True)
+    replacement = f'workflow = "{target}"\n'
+    if workflow is None:
+        lines.insert(version_index + 1, replacement)
+    else:
+        start = text.index("[tool.chitty]") if pyproject else 0
+        index = text[:start].count("\n")
+        while not lines[index].startswith("workflow = "):
+            index += 1
+        lines[index] = replacement
+    updated = store_module.set_workflow(text, target, pyproject)
+    assert updated == "".join(lines)
+    data = tomllib.loads(updated)
+    assert (data["tool"]["chitty"] if pyproject else data)["workflow"] == target
+    assert store_module.set_workflow(updated, target, pyproject) == updated
+
+
+def prepare_init(cli: CliRepo):
+    (cli.root / "chitty.toml").unlink()
+    for args in (
+        ("init", "-b", "main"),
+        ("config", "user.name", "Test"),
+        ("config", "user.email", "test@example.com"),
+    ):
+        subprocess.run(["git", *args], cwd=cli.root, check=True, capture_output=True)
+
+
+def test_init_workflow_new(cli: CliRepo):
+    prepare_init(cli)
+    cli.run("init", "--workflow", "runner")
+    config = cli.root / "chitty.toml"
+    initial = INITIAL_CONFIG.format(project=json.dumps("repo"), version=CHITTY_VERSION)
+    assert config.read_text() == initial.replace(
+        f'chitty_version = "{CHITTY_VERSION}"\n',
+        f'chitty_version = "{CHITTY_VERSION}"\nworkflow = "runner"\n',
+    )
+    assert store_module.managed_guide("runner").strip() in (cli.root / "AGENTS.md").read_text()
+    before = config.read_text()
+    result = cli.run("init", "--workflow", "tickets")
+    assert config.read_text() == before.replace(
+        '\nworkflow = "runner"\n', '\nworkflow = "tickets"\n'
+    )
+    assert "reviews stay off" not in result.stdout
+    assert store_module.managed_guide("tickets").strip() in (cli.root / "AGENTS.md").read_text()
+
+
+@pytest.mark.parametrize("review_false", [False, True])
+def test_init_workflow_upgrade(cli: CliRepo, review_false: bool):
+    prepare_init(cli)
+    config = cli.root / "chitty.toml"
+    text = (
+        f'format = 1\nprefix = "TASK"\nproject = "repo"\n'
+        f'chitty_version = "{CHITTY_VERSION}"\nworkflow = "tickets"\n'
+        f"{'review = false' + chr(10) if review_false else ''}"
+        'autocommit = false\n\narchive = "move"\n'
+    )
+    config.write_text(text)
+    subprocess.run(["git", "add", "chitty.toml"], cwd=cli.root, check=True)
+    subprocess.run(["git", "commit", "-m", "config"], cwd=cli.root, check=True, capture_output=True)
+    result = cli.run("init", "--workflow", "runner")
+    expected = text.replace('workflow = "tickets"', 'workflow = "runner"').splitlines()
+    expected += list(RUNNER_LINES.values()) + [f"[agent_commands] {AGENT_COMMANDS_COMMENT}"]
+    if not review_false:
+        expected.append("# review = true")
+    assert Counter(line for line in config.read_text().splitlines() if line.strip()) == Counter(
+        line for line in expected if line.strip()
+    )
+    message = f"reviews stay off until review = true is set in {config}"
+    assert (message in result.stdout) == review_false
+    agents = cli.root / "AGENTS.md"
+    assert store_module.managed_guide("runner").strip() in agents.read_text()
+    before = config.read_text(), agents.read_text()
+    cli.run("init")
+    assert (config.read_text(), agents.read_text()) == before
 
 
 RUNNER_LINES = {
@@ -209,7 +290,7 @@ def test_autocommit_with_commented_header(repo: RepoDirs):
         ("commit", "-m", "setup"),
     ):
         subprocess.run(["git", *args], cwd=repo.root, check=True, capture_output=True)
-    init_repo(repo.root, True, "upgrade")
+    init_repo(repo.root, True, "upgrade", workflow=None)
     assert config_module.load_repo_config(repo.root).autocommit
 
 
@@ -412,7 +493,7 @@ def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo)
     """
     shared.commit_version("0.7.1")
     untouched = shared.todo.read_bytes(), shared.archived.read_bytes()
-    written = init_repo(shared.root, False, "chitty: upgrade repository setup")
+    written = init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     task = parse(shared.planning.read_text())
     assert task.frontmatter.status == "to-plan"
     assert task.frontmatter.owner is None
@@ -425,9 +506,9 @@ def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo)
 def test_second_upgrade_changes_nothing(shared: PlanningRepo):
     """A second upgrade writes and commits nothing, so `chitty init` is safe to re-run."""
     shared.commit_version("0.7.1")
-    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     before = shared.planning.read_bytes(), shared.git("rev-parse", "HEAD")
-    assert init_repo(shared.root, False, "chitty: upgrade repository setup") == []
+    assert init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None) == []
     assert (shared.planning.read_bytes(), shared.git("rev-parse", "HEAD")) == before
 
 
@@ -444,7 +525,7 @@ def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
     ):
         parse(shared.planning.read_text())
     shared.commit_version(config_module.CHITTY_VERSION)
-    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     assert parse(shared.planning.read_text()).frontmatter.labels == ["epic:TASK-1"]
 
 
@@ -456,7 +537,7 @@ def test_current_version_migrates_parents_in_active_and_archive(shared: Planning
         path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
     shared.commit_version(config_module.CHITTY_VERSION)
     untouched = shared.todo.read_bytes()
-    written = init_repo(shared.root, False, "chitty: upgrade repository setup")
+    written = init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     for path in (shared.planning, shared.archived):
         task = parse(path.read_text())
         assert "parent:" not in path.read_text()
@@ -478,7 +559,7 @@ def test_failed_upgrade_restores_before_both_migrations(shared: PlanningRepo):
         mock.patch.object(store_module.git, "commit", side_effect=RuntimeError("failed")),
         pytest.raises(RuntimeError, match="failed"),
     ):
-        init_repo(shared.root, False, "chitty: upgrade repository setup")
+        init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     assert shared.planning.read_bytes() == before
 
 
@@ -486,7 +567,7 @@ def test_current_version_does_not_migrate(shared: PlanningRepo):
     """A repo already at the current version keeps its `planning` tickets as they are."""
     shared.commit_version(config_module.CHITTY_VERSION)
     before = shared.planning.read_bytes()
-    init_repo(shared.root, False, "chitty: upgrade repository setup")
+    init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     assert shared.planning.read_bytes() == before
 
 

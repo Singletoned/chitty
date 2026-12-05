@@ -271,7 +271,7 @@ def test_create_with_path_is_pulled_after_init(dirs: RepoDirs):
     directory.mkdir()
     subprocess.run(["git", "init", "-q", str(directory)], check=True)
     suggest(str(directory), "A suggestion", None, True, dirs.root)
-    init_repo(directory, False, None)
+    init_repo(directory, False, None, workflow=None)
     store = Repo(directory, load_repo_config(directory))
     ids = pull(store, ())
     assert len(ids) == 1
