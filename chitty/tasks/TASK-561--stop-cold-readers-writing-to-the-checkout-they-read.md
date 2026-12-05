@@ -1,9 +1,8 @@
 ---
 title: Stop cold readers writing to the checkout they read
-status: to-approve
+status: todo
 labels:
   - epic:TASK-284
-owner: plan-loop
 depends_on:
   - TASK-558
 created: 2026-11-22
@@ -41,3 +40,5 @@ No property test: the reader is an external process and the change is one fixed 
 - 2026-12-02T14:15:17Z plan-loop: changed acceptance criteria
 - 2026-12-02T14:15:17Z plan-loop cold-read → planning
 - 2026-12-02T14:15:19Z plan-loop planning → to-approve
+- 2026-12-05T23:26:25Z human: changed owner
+- 2026-12-05T23:26:25Z human to-approve → todo
