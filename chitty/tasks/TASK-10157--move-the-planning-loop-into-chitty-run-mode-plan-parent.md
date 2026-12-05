@@ -10,11 +10,20 @@ moved_from: TASK-F4W8G2
 
 ## Description
 
-The long-term home of the planning loop, decided with the person on 2026-11-30. It starts as `scripts/plan_loop.py` (the other `epic:plan-loop` tickets) so it can change cheaply while we learn. Once it has planned real tickets, fold it into `chitty run`: `--mode plan` claims `to-plan` tickets, and the records, review page and resume command become Chitty features in `store.py`, with `cli.py` and `mcp.py` kept thin. Planners and `chitty next` skip tickets owned by `plan-loop`, as the script's prompt asks today.
+The planning loop began as `scripts/plan_loop.py` so it could change cheaply while we learned. The person judged the trial a success (2026-12-04), so it now moves into Chitty:
 
-Plan the children after the trial ticket for the script reports back.
+- `chitty run --mode plan` (and `--loop`) plans `to-plan` tickets. It is not part of the default loop, as with `--errors`.
+- The agent is configurable through `[plan_commands]` (`start`, `resume`, `join`); this repository uses Claude Opus.
+- `chitty join <ID>` joins a planning session; `chitty serve` serves the review page.
+- The page acts in place without reloading, lets the person send a plan back with a note, and shows each plan's problem and plan separately.
+
+Records live in `<git common dir>/chitty/plan/`. Code lives in `src/chitty/planning.py`, with `cli.py` thin. Planners and `chitty next` skip tickets owned by `plan-loop`.
+
+Children: the `epic:plan-loop` tickets, ending with the person's trial ticket.
 
 ## History
 
 - 2026-11-30T21:38:44Z vivid-khaki-otter → backlog
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-F4W8G2
+- 2026-12-05T08:49:30Z witty-silver-jay: changed description
+- 2026-12-05T08:52:56Z witty-silver-jay: changed description
