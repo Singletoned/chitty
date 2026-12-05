@@ -1120,7 +1120,7 @@ def render_scalar(value: str) -> str:
         plain = dumped.split("\n", 1)[0] == value
         if plain and not YAML_TYPED_RE.fullmatch(value):
             return value
-        if '"' in value and "'" not in value:
+        if "'" not in value and "\\" not in value:
             return f"'{value}'"
     return UNSAFE_SCALAR_RE.sub(
         lambda match: f"\\u{ord(match[0]):04x}", json.dumps(value, ensure_ascii=False)

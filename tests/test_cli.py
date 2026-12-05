@@ -1316,7 +1316,7 @@ def test_add_and_show(cli: CliRepo):
     )
     path = cli.root / "chitty/tasks/TASK-1--add-search.md"
     assert result.stdout == f"added TASK-1 {path}\n"
-    assert 'owner: "no"\n' in path.read_text()
+    assert "owner: 'no'\n" in path.read_text()
     shown = cli.run("show", "1").stdout
     assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli\n" in shown
     assert "depends_on: HUMAN-1\n" in shown
