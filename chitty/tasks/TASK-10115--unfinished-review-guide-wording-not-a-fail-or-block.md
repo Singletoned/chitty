@@ -1,6 +1,6 @@
 ---
 title: 'Unfinished review guide wording: not a fail or block'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10148
   - untestable
@@ -34,3 +34,5 @@ Out of scope: runner changes, changing `continuation_prompt`, and a warning on `
 - 2026-12-03T10:50:59Z plan-loop to-plan → planning
 - 2026-12-03T10:52:02Z plan-loop: replaced notes; changed title, labels, owner, description
 - 2026-12-03T10:52:02Z plan-loop planning → to-approve
+- 2026-12-05T23:19:28Z human: changed owner
+- 2026-12-05T23:19:28Z human to-approve → todo
