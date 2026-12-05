@@ -727,8 +727,47 @@ def test_page_shows_invalid_records():
 def test_page_empty_state():
     """The review page renders a clear empty state when no tickets are waiting."""
     page = render_page([], {}, [])
+    assert 'data-theme="night"' in page
+    assert "daisyui@5/themes.css" in page
+    assert 'id="theme-toggle"' in page
     assert "Nothing waiting for review" in page
     assert "data-filter=" not in page
+
+
+def test_page_full_ticket_details_and_drop_confirm():
+    """The review page shows a collapsible full-ticket view with description, criteria, labels and
+    dependencies (escaped), and guards Drop with a confirmation prompt.
+    """
+    tickets = {
+        "TASK-1": {
+            "title": "Add widget",
+            "status": "to-approve",
+            "description": "Adds `widget` with <script>bad()</script>.",
+            "acceptance_criteria": [
+                {"index": 1, "checked": False, "text": "Runs `chitty widget`."},
+                {"index": 2, "checked": True, "text": "Passes `make check`."},
+            ],
+            "labels": ["epic:ui", "<tag>"],
+            "depends_on": ["TASK-9"],
+        },
+        "TASK-2": {"title": "Minimal", "status": "planning"},
+    }
+    records = [VALID, dict(VALID, id="TASK-2")]
+    page = render_page(records, tickets, [])
+    full = _card_html(page, "TASK-1")
+    assert "Full ticket" in full
+    assert "2 criteria" in full
+    assert "<code>widget</code>" in full
+    assert "&lt;script&gt;bad()&lt;/script&gt;" in full
+    assert "<script>bad()</script>" not in full
+    assert "[ ] 1." in full and "<code>chitty widget</code>" in full
+    assert "[x] 2." in full and "<code>make check</code>" in full
+    assert "epic:ui" in full and "&lt;tag&gt;" in full
+    assert "Depends on:" in full and "TASK-9" in full
+    assert 'action="/tickets/TASK-1/drop" data-confirm="Confirm drop?"' in full
+
+    minimal = _card_html(page, "TASK-2")
+    assert "Full ticket" not in minimal
 
 
 def test_record_text_is_rendered_as_markdown():
