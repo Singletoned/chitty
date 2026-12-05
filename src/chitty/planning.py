@@ -126,17 +126,27 @@ def worktree_arguments(task_id, on_branch):
 
 
 def restore_cwd(data, create) -> None:
+    """Recreate a session's missing worktree at its saved path.
+
+    Agents such as Claude find a session by the folder it ran in, and a ticket
+    renumbered after planning keeps a worktree named after its old ID, so the
+    plan worktree's name comes from the saved path, not the current ID.
+    """
     saved = Path(data["cwd"])
     if saved.is_dir():
         return
-    created = create(data["id"], not saved.name.startswith("plan-loop-"))
+    on_branch = not saved.name.startswith("plan-loop-")
+    created = create(data["id"], on_branch, None if on_branch else saved.name.removeprefix("plan-"))
     if created != saved or not created.is_dir():
         raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")
 
 
-def create_worktree(task_id, on_branch, env):
+def create_worktree(task_id, on_branch, plan_name, env):
+    arguments = (
+        worktree_arguments(task_id, on_branch) if on_branch else ["worktree", "plan", plan_name]
+    )
     result = subprocess.run(
-        [str(Path(sys.executable).parent / "chitty"), *worktree_arguments(task_id, on_branch)],
+        [str(Path(sys.executable).parent / "chitty"), *arguments],
         cwd=main_checkout(env),
         env=env,
         check=True,
@@ -215,8 +225,8 @@ def join_session(repo: Repo, task_id: str) -> int:
             main = Repo.open(main_checkout(env))
             restore_cwd(
                 data,
-                lambda id, branch: create_repo_worktree(
-                    main, "task" if branch else "plan", id if branch else f"loop-{id.lower()}", None
+                lambda id, branch, plan_name: create_repo_worktree(
+                    main, "task" if branch else "plan", id if branch else plan_name, None
                 ),
             )
         except ValueError as error:
@@ -249,7 +259,9 @@ def resume_answered(directory, template, env) -> bool:
             if not needs_resume(data):
                 continue
             task_id = data["id"]
-            restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
+            restore_cwd(
+                data, lambda id, branch, plan_name: create_worktree(id, branch, plan_name, env)
+            )
             subprocess.run(
                 plan_command(
                     template,

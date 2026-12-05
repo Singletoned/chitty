@@ -115,8 +115,8 @@ def test_restore_cwd(number, exists, result, on_branch):
         if exists:
             saved.mkdir()
 
-        def create(id, branch):
-            calls.append((id, branch))
+        def create(id, branch, plan_name):
+            calls.append((id, branch, plan_name))
             if result == "saved":
                 saved.mkdir()
             elif result == "different":
@@ -131,7 +131,8 @@ def test_restore_cwd(number, exists, result, on_branch):
             assert str(other if result == "different" else saved) in str(exc.value)
         else:
             planning.restore_cwd(data, create)
-        assert calls == ([] if exists else [(task_id, on_branch)])
+        expected = (task_id, on_branch, None if on_branch else "loop-task-1")
+        assert calls == ([] if exists else [expected])
 
 
 @given(st.text(), st.booleans())
