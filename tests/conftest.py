@@ -49,6 +49,12 @@ class CliRepo(RepoDirs):
         return json.loads(self.run(*args, "--json").stdout)
 
 
+@pytest.fixture(autouse=True)
+def isolate_test_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CHITTY_ROOT", raising=False)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def shadow_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
     global _shadow_root
