@@ -17,7 +17,14 @@ In `scripts/check_linux.sh`, add a short, bounded Docker readiness check before 
 
 - [ ] Regression test: run the script with a fake Docker CLI on PATH that hangs on daemon access. Verify the script exits nonzero within a short test deadline, prints an actionable Docker error, and never starts the build. No real Docker service is required.
 
+## Notes
+
+### 2026-12-05T04:13:42Z able-umber-puffin
+
+Second occurrence on 2026-12-05: **Plan loop: plan tickets on their own branch** (`TASK-10336`) passed review but lost another hour in landing. Its `.chitty/check.log` shows `sh scripts/check_linux.sh` still waiting on `/_ping` at the OrbStack Docker socket when the runner killed it at 3600 seconds. Sump occurrence: `ea503f253dc8456bb310e82cbcb4ea6c`. The reason Docker did not answer is still unknown. Retrying landing without another review is tracked separately in `TASK-10265`.
+
 ## History
 
 - 2026-12-05T02:56:53Z brisk-navy-zander → todo
 - 2026-12-05T02:56:58Z brisk-navy-zander: renumbered from TASK-MM8Q9K
+- 2026-12-05T04:13:42Z able-umber-puffin: changed notes
