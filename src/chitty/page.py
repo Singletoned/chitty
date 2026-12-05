@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Mapping
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
@@ -99,7 +99,8 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
         cards.append(
             f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
             f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
-            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>{actions}</article>"
+            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>{actions}"
+            '<p class="reply" role="status"></p></article>'
         )
     return (
         '<!doctype html><html><head><meta name="viewport" '
@@ -110,8 +111,44 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
         "h3{font-size:1rem;margin:1rem 0 .25rem}label{display:block;margin-top:1rem}"
         "code{background:#eee;padding:0 .2em}"
         "textarea{display:block;width:100%;box-sizing:border-box}form{margin:.5rem 0}</style>"
-        "</head><body><h1>Planning</h1>" + "".join(cards) + "</body></html>"
+        "</head><body><h1>Planning</h1>"
+        + "".join(cards)
+        + """
+        <script>
+        document.querySelectorAll('article form').forEach(form => {
+          form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const card = form.closest('article');
+            const buttons = card.querySelectorAll('button');
+            const reply = card.querySelector('.reply');
+            const body = new URLSearchParams(new FormData(form));
+            buttons.forEach(button => { button.disabled = true; });
+            reply.textContent = form.querySelector('button').textContent + '…';
+            try {
+              const response = await fetch(form.action, {method: 'POST', body});
+              reply.textContent = (await response.text()).replace(/\\s+/g, ' ').trim();
+              if (!response.ok) buttons.forEach(button => { button.disabled = false; });
+            } catch (error) {
+              reply.textContent = String(error);
+              buttons.forEach(button => { button.disabled = false; });
+            }
+          });
+        });
+        </script></body></html>"""
     )
+
+
+def button_reply(action: str, task_id: str, error: str | None) -> tuple[int, str]:
+    if error is not None:
+        return 409, error
+    return 200, {
+        "approve": "Approved: now `todo`",
+        "drop": "Dropped",
+        "backlog": "Sent to backlog",
+        "answers": "Answers sent: the loop resumes it next",
+        "feedback": "Feedback sent: the loop resumes it next",
+        "discuss": f"Needs conversation: run `chitty join {task_id}`",
+    }[action]
 
 
 def edit_arguments(action: str, record: dict[str, Any], owner: str | None) -> list[str]:
@@ -169,9 +206,9 @@ def serve() -> None:
     chitty = str(Path(sys.executable).parent / "chitty")
 
     class Handler(BaseHTTPRequestHandler):
-        def reply(self, status: int, body: str) -> None:
+        def reply(self, status: int, body: str, content_type: str = "text/plain") -> None:
             self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", f"{content_type}; charset=utf-8")
             self.end_headers()
             self.wfile.write(body.encode())
 
@@ -195,10 +232,10 @@ def serve() -> None:
             status_options = [option for status in WAITING_STATUSES for option in ("-s", status)]
             result = self.chitty_command("list", *status_options, "--json")
             if result.returncode:
-                self.reply(409, html.escape(result.stderr or result.stdout))
+                self.reply(409, result.stderr or result.stdout)
                 return
             tickets = {ticket["id"]: ticket for ticket in json.loads(result.stdout)}
-            self.reply(200, render_page(records, tickets, invalid))
+            self.reply(200, render_page(records, tickets, invalid), "text/html")
 
         def do_POST(self) -> None:
             parts = urlsplit(self.path).path.split("/")
@@ -222,11 +259,11 @@ def serve() -> None:
             if action == "approve":
                 result = self.chitty_command("show", task_id, "--json")
                 if result.returncode:
-                    self.reply(409, html.escape(result.stderr or result.stdout))
+                    self.reply(*button_reply(action, task_id, result.stderr or result.stdout))
                     return
                 shown = json.loads(result.stdout)
                 if shown["status"] != "to-approve":
-                    self.reply(409, "Ticket is not to-approve")
+                    self.reply(*button_reply(action, task_id, "Ticket is not to-approve"))
                     return
                 result = self.chitty_command(
                     "edit", task_id, *edit_arguments(action, record, shown["owner"])
@@ -257,13 +294,11 @@ def serve() -> None:
                 result = None
             if result is not None:
                 if result.returncode:
-                    self.reply(409, html.escape(result.stderr or result.stdout))
+                    self.reply(*button_reply(action, task_id, result.stderr or result.stdout))
                     return
                 path.unlink()
-            self.send_response(303)
-            self.send_header("Location", "/#" + quote(task_id, safe=""))
-            self.end_headers()
+            self.reply(*button_reply(action, task_id, None))
 
-    with HTTPServer(("127.0.0.1", port), Handler) as server:
+    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
