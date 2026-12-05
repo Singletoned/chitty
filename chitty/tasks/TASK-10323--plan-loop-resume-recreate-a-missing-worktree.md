@@ -40,6 +40,10 @@ Reviewed: Plan worktrees are restored before resuming.
 1: pass - The Hypothesis test covers the requested cases; `.venv/bin/python -m pytest tests/test_plan_loop.py -q` passed 21 tests. Applying the test to the merge base and running `python -m pytest tests/test_plan_loop.py::test_restore_cwd -q` failed with `AttributeError: module 'scripts.plan_loop' has no attribute 'restore_cwd'`.
 2: pass - The diff calls `restore_cwd` before both agent subprocesses; `rg 'Missing cwd' scripts/plan_loop.py` found nothing. `make check` passed.
 
+### 2026-12-05T23:19:57Z upbeat-ginger-stoat
+
+2026-12-05 plan-loop trial: at 22:25:23 UTC, `chitty run --loop --mode plan` stopped with exit 1 (Sump event `e34d792fdb5e4efebbd38b89efc4de47`). The terminal traceback showed `restore_cwd` expected `plan-loop-task-10269` from the record but created `plan-loop-task-10315` from the current ticket ID. The follow-up fix `166ca9beb` is on `main` and recreates the saved path; the restarted loop successfully resumed `TASK-10315` at 23:18 UTC. No separate repair ticket needed.
+
 ## Summary
 
 Restores a missing plan worktree before either resume path and validates the returned path. Property test covers existing, restored, wrong and missing directories; plan-loop tests and make check pass.
@@ -63,3 +67,4 @@ Restores a missing plan worktree before either resume path and validates the ret
 - 2026-12-04T20:23:57Z zesty-navy-crane doing → review
 - 2026-12-04T20:27:19Z golden-khaki-zander: changed notes; ticked acceptance criteria
 - 2026-12-04T20:27:19Z golden-khaki-zander review → done
+- 2026-12-05T23:19:57Z upbeat-ginger-stoat: changed notes
