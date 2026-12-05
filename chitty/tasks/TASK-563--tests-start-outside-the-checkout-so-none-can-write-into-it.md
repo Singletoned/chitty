@@ -1,6 +1,6 @@
 ---
 title: Tests start outside the checkout so none can write into it
-status: todo
+status: done
 labels:
   - epic:TASK-10154
 created: 2026-11-22
@@ -24,9 +24,30 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_isolation.py::test_tests_start_outside_any_chitty_repo` (a pytest function) asserts that `search_root(Path.cwd())` returns `None` and that `CHITTY_ROOT` is not in `os.environ`. Evidence: with the fixture removed it fails, and with the fixture it passes even when run as `CHITTY_ROOT=$PWD pytest tests/test_isolation.py`.
-- [ ] New test `tests/test_isolation.py::TestIsolation::test_unittest_tests_start_outside_any_chitty_repo` (a plain `unittest.TestCase`, not `RepoTestCase`) makes the same assertions, with the same evidence.
-- [ ] `make check` and `make test` pass. No property test: this is one fixed fact about the test environment, with no varying input.
+- [x] New test `tests/test_isolation.py::test_tests_start_outside_any_chitty_repo` (a pytest function) asserts that `search_root(Path.cwd())` returns `None` and that `CHITTY_ROOT` is not in `os.environ`. Evidence: with the fixture removed it fails, and with the fixture it passes even when run as `CHITTY_ROOT=$PWD pytest tests/test_isolation.py`.
+- [x] New test `tests/test_isolation.py::TestIsolation::test_unittest_tests_start_outside_any_chitty_repo` (a plain `unittest.TestCase`, not `RepoTestCase`) makes the same assertions, with the same evidence.
+- [x] `make check` and `make test` pass. No property test: this is one fixed fact about the test environment, with no varying input.
+
+## Plan
+
+Add pytest and unittest isolation regression tests, verify both fail without the fixture, then add an autouse tmp_path and monkeypatch fixture and run formatting and full checks.
+
+## Notes
+
+### 2026-12-05T23:43:46Z lively-zinc-puffin
+
+Both new isolation tests failed without the fixture when run with CHITTY_ROOT set to the checkout; both pass with the fixture. make check and make test pass.
+
+### 2026-12-05T23:53:32Z golden-navy-kestrel
+
+Reviewed:
+1: pass - `CHITTY_ROOT="$PWD" .venv/bin/pytest -q tests/test_isolation.py` passes; applying the new test to a merge-base worktree without the fixture fails because `search_root` finds the checkout.
+2: pass - The same command passes the plain unittest test; the merge-base run fails its root assertion too.
+3: pass - `make check` passes; `make test` reports 1686 passed and 768 subtests passed.
+
+## Summary
+
+Isolated every test in its own temporary working directory and cleared CHITTY_ROOT, with pytest and plain unittest regression coverage.
 
 ## History
 
@@ -46,3 +67,10 @@ Out of scope:
 - 2026-12-02T20:17:02Z plan-loop: changed acceptance criteria
 - 2026-12-05T23:27:45Z human: changed owner
 - 2026-12-05T23:27:45Z human to-approve → todo
+- 2026-12-05T23:39:36Z lively-zinc-puffin todo → doing
+- 2026-12-05T23:41:35Z lively-zinc-puffin: wrote the plan
+- 2026-12-05T23:43:46Z lively-zinc-puffin: changed notes, summary
+- 2026-12-05T23:45:39Z lively-zinc-puffin: changed owner
+- 2026-12-05T23:45:39Z lively-zinc-puffin doing → review
+- 2026-12-05T23:53:32Z golden-navy-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-05T23:53:32Z golden-navy-kestrel review → done
