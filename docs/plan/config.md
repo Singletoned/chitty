@@ -48,7 +48,16 @@ archive = "move" # or "delete"
 
 [agent_commands]
 # name = "command" # chosen for one run with `chitty run --agent NAME`
+
+[plan_commands]
+start = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --session-id {session} -p {prompt}"
+resume = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session} -p {prompt}"
+join = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session}"
 ```
+
+The optional `[plan_commands]` table configures planning sessions. Each key is
+optional; `start` and `resume` require `{session}` and `{prompt}`, while `join`
+requires `{session}`. Values must be non-blank strings and unknown keys are errors.
 
 Commands are split like a shell (no shell runs them) and placeholders are
 substituted per word. `rebase_model` optionally supplies `--model` for rebase
