@@ -9,6 +9,7 @@ depends_on:
   - TASK-10351
   - TASK-10358
   - TASK-10357
+  - TASK-10364
 created: 2026-12-05
 moved_from: TASK-WDSGRM
 ---
@@ -35,3 +36,4 @@ File what goes wrong as `epic:plan-loop` tickets.
 - 2026-12-05T08:52:54Z witty-silver-jay: changed description, acceptance criteria
 - 2026-12-05T08:56:39Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-WDSGRM
+- 2026-12-05T09:37:18Z witty-silver-jay: changed dependencies
