@@ -3,6 +3,7 @@ title: 'Planning records: sessions keep summaries current'
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10358
   - TASK-10351
@@ -34,3 +35,4 @@ Out of scope: other record fields; removing old-record support (once no record h
 - 2026-12-05T09:38:54Z witty-silver-jay cold-read → planning
 - 2026-12-05T09:39:02Z witty-silver-jay planning → todo
 - 2026-12-05T09:39:07Z witty-silver-jay: renumbered from TASK-X78Z55
+- 2026-12-05T09:58:58Z witty-silver-jay: changed priority

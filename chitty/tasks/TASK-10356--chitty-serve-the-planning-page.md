@@ -3,6 +3,7 @@ title: "`chitty serve`: the planning page"
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10359
   - TASK-10353
@@ -39,3 +40,4 @@ Out of scope: changing how the page looks or behaves (later `epic:plan-loop` tic
 - 2026-12-05T08:56:04Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:07Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-QA65N7
+- 2026-12-05T09:58:43Z witty-silver-jay: changed priority

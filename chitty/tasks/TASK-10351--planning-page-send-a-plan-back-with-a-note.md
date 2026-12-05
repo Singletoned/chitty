@@ -3,6 +3,7 @@ title: "Planning page: send a plan back with a note"
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10356
   - TASK-10353
@@ -45,3 +46,4 @@ Out of scope: editing the ticket from the page.
 - 2026-12-05T08:56:22Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:26Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-AQJX4S
+- 2026-12-05T09:58:28Z witty-silver-jay: changed priority

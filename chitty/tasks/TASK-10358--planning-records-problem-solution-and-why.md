@@ -3,6 +3,7 @@ title: 'Planning records: problem, solution and why'
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10356
   - TASK-10352
@@ -48,3 +49,4 @@ Out of scope: other record fields; updating records when sessions resume (follow
 - 2026-12-05T09:38:51Z witty-silver-jay: changed description
 - 2026-12-05T09:38:51Z witty-silver-jay cold-read → planning
 - 2026-12-05T09:38:58Z witty-silver-jay planning → todo
+- 2026-12-05T09:58:49Z witty-silver-jay: changed priority

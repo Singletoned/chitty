@@ -3,6 +3,7 @@ title: Trial the plan loop in `chitty run` and `serve`
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 owner: human
 depends_on:
   - TASK-10354
@@ -37,3 +38,4 @@ File what goes wrong as `epic:plan-loop` tickets.
 - 2026-12-05T08:56:39Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-WDSGRM
 - 2026-12-05T09:37:18Z witty-silver-jay: changed dependencies
+- 2026-12-05T09:58:55Z witty-silver-jay: changed priority
