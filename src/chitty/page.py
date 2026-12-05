@@ -50,11 +50,16 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
         task_id = record["id"]
         ticket = tickets[task_id]
         path = "/tickets/" + quote(task_id, safe="")
+        details = (
+            [("Summary", "summary")]
+            if "summary" in record
+            else [("Problem", "problem"), ("Solution", "solution"), ("Why", "why")]
+        )
         fields = "".join(
             f"<h3>{label}</h3>{markdown(record[key])}"
             for label, key in [
                 ("Outcome", "outcome"),
-                ("Summary", "summary"),
+                *details,
                 ("Changes", "changes"),
                 ("Cold read", "cold_read"),
             ]
@@ -112,19 +117,24 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
 def edit_arguments(action: str, record: dict[str, Any], owner: str | None) -> list[str]:
     if action == "approve":
         return ["-s", "todo", "--owner", "untestable" if owner == "untestable" else "", "--human"]
+    if action not in {"drop", "backlog"}:
+        raise ValueError(f"Unknown edit action: {action}")
+    summary = (
+        record["summary"]
+        if "summary" in record
+        else "\n\n".join(record[key] for key in ("problem", "solution", "why"))
+    )
     if action == "drop":
-        return ["-s", "dropped", "--summary", record["summary"], "--human"]
-    if action == "backlog":
-        return [
-            "-s",
-            "backlog",
-            "--owner",
-            "",
-            "--note",
-            "Sent back to backlog from planning. Planner's summary:\n\n" + record["summary"],
-            "--human",
-        ]
-    raise ValueError(f"Unknown edit action: {action}")
+        return ["-s", "dropped", "--summary", summary, "--human"]
+    return [
+        "-s",
+        "backlog",
+        "--owner",
+        "",
+        "--note",
+        "Sent back to backlog from planning. Planner's summary:\n\n" + summary,
+        "--human",
+    ]
 
 
 def answers_from_form(body: str, questions: list[str]) -> list[str] | None:

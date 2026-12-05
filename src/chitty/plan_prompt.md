@@ -11,9 +11,13 @@ Finish with one outcome and one YAML record per ticket left for the person in
 record to {record}; put split-off records beside it, named <ID>.yaml. A ticket
 you file in `backlog` for later gets no record: name it in the `changes` of the
 ticket that found it. Each record must contain `id`, `session`, `cwd`,
-`outcome`, `summary`, `changes`, `cold_read`, and `questions`. The summary is
-3–5 plain sentences; changes explains what changed from the original ticket and
-why; cold_read is one line; questions is a list of strings, one per decision,
+`outcome`, `problem`, `solution`, `why`, `changes`, `cold_read`, and `questions`.
+`problem` is 1–3 plain sentences on what is wrong or missing today, as a user of
+the code would see it; do not describe the fix. `solution` is 1–3 plain sentences
+on what the ticket changes. `why` is 1–3 plain sentences on why this solution,
+and why the ticket is worth doing: the benefit, and the main alternative you
+rejected. Changes explains what changed from the original ticket and why;
+cold_read is one line; questions is a list of strings, one per decision,
 and is empty unless the outcome is `questions`: a decision that does not block
 approval goes in the ticket instead.
 All text fields are Markdown shown on a web page: use paragraphs and lists as

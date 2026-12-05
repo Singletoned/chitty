@@ -45,7 +45,9 @@ VALID = {
     "session": "session",
     "cwd": "/tmp/worktree",
     "outcome": "ready",
-    "summary": "A summary.",
+    "problem": "A problem.",
+    "solution": "A solution.",
+    "why": "A reason.",
     "changes": "No changes.",
     "cold_read": "Passed.",
     "questions": [],
@@ -249,7 +251,7 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
     if problem == "missing":
         del data[field]
     elif problem == "empty":
-        data["summary" if field == "summary" else "changes"] = ""
+        data[field if field not in {"questions", "outcome"} else "changes"] = ""
     elif problem == "outcome":
         data["outcome"] = "unknown"
     elif problem == "questions-empty":
@@ -258,6 +260,23 @@ def test_missing_or_invalid_record_fails_loudly(field, problem):
         data["questions"] = ["Why?"]
     with pytest.raises(ValueError):
         validate_record(data)
+
+
+def test_record_versions():
+    legacy = {
+        key: value for key, value in VALID.items() if key not in {"problem", "solution", "why"}
+    }
+    legacy["summary"] = "Old summary"
+    validate_record(legacy)
+    with pytest.raises(ValueError, match="unexpected summary"):
+        check_new_record(legacy, "TASK-1", "session", Path("/tmp/worktree"), Path("/record"))
+    for field in ("problem", "solution", "why"):
+        with pytest.raises(ValueError):
+            validate_record(dict(legacy, **{field: "text"}))
+    with pytest.raises(ValueError):
+        validate_record(dict(VALID, summary="Old summary"))
+    with pytest.raises(ValueError):
+        validate_record(dict(legacy, summary=" "))
 
 
 def test_optional_field_types():
@@ -464,8 +483,9 @@ mode, session, prompt = sys.argv[1:]
 if mode == "start":
     task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
     path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
-    record = dict(id=task, session=session, cwd=cwd, outcome="questions", summary="Summary",
-                  changes="Changes", cold_read="Passed", questions=["Why?"])
+    record = dict(id=task, session=session, cwd=cwd, outcome="questions",
+                  problem="Problem", solution="Solution", why="Why", changes="Changes",
+                  cold_read="Passed", questions=["Why?"])
 else:
     path = next((pathlib.Path.cwd().parent.parent / ".git" / "chitty" / "plan").glob("*.yaml"))
     record = yaml.safe_load(path.read_text())
@@ -520,7 +540,7 @@ def test_page_shows_every_record(text):
             VALID,
             id=f"TASK-{i}",
             outcome=outcome,
-            summary=f"summary {i} {text}",
+            problem=f"problem {i} {text}",
             changes=f"changes {i} {text}",
             cold_read=f"cold read {i} {text}",
             questions=[f"question {i} {text}", f"another question {i} {text}"]
@@ -546,7 +566,9 @@ def test_page_shows_every_record(text):
         assert f"Status: {ticket['status']}" in card
         for label, key in (
             ("Outcome", "outcome"),
-            ("Summary", "summary"),
+            ("Problem", "problem"),
+            ("Solution", "solution"),
+            ("Why", "why"),
             ("Changes", "changes"),
             ("Cold read", "cold_read"),
         ):
@@ -595,7 +617,7 @@ def test_record_text_is_rendered_as_markdown():
         VALID,
         id="TASK-1",
         outcome="questions",
-        summary="Uses `chitty show`.\n\nSecond paragraph <script>x</script>.",
+        problem="Uses `chitty show`.\n\nSecond paragraph <script>x</script>.",
         questions=[question],
     )
     page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}}, [])
@@ -607,10 +629,14 @@ def test_record_text_is_rendered_as_markdown():
 
 
 @given(
-    summary=st.text(), owner=st.one_of(st.none(), st.sampled_from(["", "untestable"]), st.text())
+    problem=st.text(),
+    solution=st.text(),
+    why=st.text(),
+    owner=st.one_of(st.none(), st.sampled_from(["", "untestable"]), st.text()),
 )
-def test_edit_arguments(summary, owner):
-    record = {"summary": summary}
+def test_edit_arguments(problem, solution, why, owner):
+    record = {"problem": problem, "solution": solution, "why": why}
+    summary = f"{problem}\n\n{solution}\n\n{why}"
     for action, status in (("approve", "todo"), ("drop", "dropped"), ("backlog", "backlog")):
         args = edit_arguments(action, record, owner)
         assert args[:2] == ["-s", status]
@@ -623,7 +649,30 @@ def test_edit_arguments(summary, owner):
             assert args[args.index("--summary") + 1] == summary
         else:
             assert args[args.index("--owner") + 1] == ""
-            assert args[args.index("--note") + 1].endswith(summary)
+            assert args[args.index("--note") + 1] == (
+                "Sent back to backlog from planning. Planner's summary:\n\n" + summary
+            )
+
+
+def test_page_shows_problem_solution_why():
+    legacy = {
+        key: value for key, value in VALID.items() if key not in {"problem", "solution", "why"}
+    }
+    legacy.update(id="TASK-2", summary="Old summary")
+    tickets = {id: {"title": "T", "status": "planning"} for id in ("TASK-1", "TASK-2")}
+    page = render_page([VALID, legacy], tickets, [])
+    new = page.split('<article id="TASK-1">')[1].split("</article>")[0]
+    old = page.split('<article id="TASK-2">')[1].split("</article>")[0]
+    fields = [
+        f"<h3>{label}</h3>{markdown(VALID[key])}"
+        for label, key in (("Problem", "problem"), ("Solution", "solution"), ("Why", "why"))
+    ]
+    assert all(field in new for field in fields)
+    assert new.index(fields[0]) < new.index(fields[1]) < new.index(fields[2])
+    assert "<h3>Summary</h3><p>Old summary</p>" in old
+    for action, option in (("drop", "--summary"), ("backlog", "--note")):
+        args = edit_arguments(action, legacy, None)
+        assert args[args.index(option) + 1].endswith("Old summary")
 
 
 @given(
