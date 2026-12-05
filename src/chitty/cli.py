@@ -47,7 +47,9 @@ from chitty.model import (
     STATUS_GLYPHS,
     STATUS_LABELS,
     STATUSES,
+    SectionsInput,
     label_summary,
+    parse_sections_file,
 )
 from chitty.page import serve as serve_page
 from chitty.planning import join_session, run_plan
@@ -345,7 +347,18 @@ def _check_stdin_files(
     names.extend("--question-file" for f in question_files if reads_stdin(f.name))
     names.extend("--answer-file" for f in answer_files if reads_stdin(f.name))
     if len(names) > 1:
-        raise click.UsageError(f"only one file option can read stdin: {', '.join(names)}")
+        raise click.UsageError(
+            f"only one file option can read stdin: {', '.join(names)}; "
+            "put the other texts in files, or use `--sections-file -`"
+        )
+
+
+def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) -> SectionsInput:
+    sections = parse_sections_file(file.read()) if file is not None else SectionsInput()
+    for field, (name, option, conflict) in options.items():
+        if getattr(sections, field) and conflict:
+            raise click.UsageError(f"## {name} in --sections-file conflicts with {option}")
+    return sections
 
 
 @cli.command()
@@ -538,6 +551,11 @@ def import_backlog_md(keep_source: bool) -> None:
     type=click.File(encoding="utf-8"),
     help="Read a note from a file ('-' for stdin).",
 )
+@click.option(
+    "--sections-file",
+    type=click.File(encoding="utf-8"),
+    help="Read sections from a file ('-' for stdin).",
+)
 @json_option
 def add(
     title: str,
@@ -554,6 +572,7 @@ def add(
     depends_on: tuple[str, ...],
     notes: tuple[str, ...],
     note_file: TextIO | None,
+    sections_file: TextIO | None,
     as_json: bool,
 ) -> None:
     """Create a task in the default context with status todo.
@@ -567,10 +586,28 @@ def add(
         note_stdin_count=notes.count("-"),
         ac_stdin_count=criteria.count("-"),
         ac_files=ac_file,
+        sections_file=sections_file,
     )
-    criteria = _ordered_criteria(criteria, ac_file)
+    sections = _sections(
+        sections_file,
+        {
+            "description": (
+                "Description",
+                "--description/--description-file",
+                description is not None or description_file is not None,
+            ),
+            "criteria": ("Acceptance Criteria", "--ac/--ac-file", bool(criteria or ac_file)),
+            "note": ("Notes", "--note/--note-file", bool(notes or note_file)),
+            "plan": ("Plan", "add (edit only)", True),
+            "summary": ("Summary", "add (edit only)", True),
+            "questions": ("Questions", "add (edit only)", True),
+        },
+    )
+    criteria = (*_ordered_criteria(criteria, ac_file), *sections.criteria)
     notes = tuple(sys.stdin.read() if note == "-" else note for note in notes)
-    description = _text(description, description_file, "description")
+    description = sections.description or _text(description, description_file, "description")
+    if sections.note is not None:
+        notes = (*notes, sections.note)
     root = search_root(Path.cwd())
     target = resolve_add_target(Repo.open(root) if root else None)
     random_ids = target.repo.config.contexts[target.context.name].random_ids
@@ -1237,6 +1274,11 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     is_flag=True,
     help="For people editing from the main checkout, for example to approve a review.",
 )
+@click.option(
+    "--sections-file",
+    type=click.File(encoding="utf-8"),
+    help="Read sections from a file ('-' for stdin).",
+)
 @json_option
 def edit(
     task_id: str,
@@ -1273,6 +1315,7 @@ def edit(
     set_notes_file: TextIO | None,
     summary: str | None,
     summary_file: TextIO | None,
+    sections_file: TextIO | None,
     override_review_independence: bool,
     human_edit: bool,
     as_json: bool,
@@ -1294,8 +1337,34 @@ def edit(
         note_file=note_file,
         set_notes_file=set_notes_file,
         summary_file=summary_file,
+        sections_file=sections_file,
+    )
+    sections = _sections(
+        sections_file,
+        {
+            "description": (
+                "Description",
+                "--description/--description-file",
+                description is not None or description_file is not None,
+            ),
+            "criteria": ("Acceptance Criteria", "--ac/--ac-file", bool(ac or ac_file)),
+            "note": ("Notes", "--note/--note-file", bool(notes or note_file)),
+            "questions": (
+                "Questions",
+                "--question/--question-file",
+                bool(question or question_file),
+            ),
+            "plan": ("Plan", "--plan/--plan-file", plan is not None or plan_file is not None),
+            "summary": (
+                "Summary",
+                "--summary/--summary-file",
+                summary is not None or summary_file is not None,
+            ),
+        },
     )
     notes = tuple(sys.stdin.read() if note == "-" else note for note in notes)
+    if sections.note is not None:
+        notes = (*notes, sections.note)
     repo = _repo()
     resolved_id = repo.resolve(task_id)
     if human_edit:
@@ -1311,20 +1380,20 @@ def edit(
         owner=owner,
         depends_on=depends_on,
         rm_depends_on=rm_depends_on,
-        description=_text(description, description_file, "description"),
+        description=sections.description or _text(description, description_file, "description"),
         replace_in_description=replace_in_description,
-        add_criteria=_ordered_criteria(ac, ac_file),
+        add_criteria=(*_ordered_criteria(ac, ac_file), *sections.criteria),
         rm_criteria=rm_ac,
         set_criteria=(*set_ac, *((n, file.read()) for n, file in set_ac_file)),
         check=check,
         uncheck=uncheck,
-        add_questions=(*question, *(file.read() for file in question_file)),
+        add_questions=(*question, *(file.read() for file in question_file), *sections.questions),
         answers=(*answer, *((n, file.read()) for n, file in answer_file)),
-        plan=_text(plan, plan_file, "plan"),
+        plan=sections.plan or _text(plan, plan_file, "plan"),
         notes=(*notes, note_file.read()) if note_file is not None else notes,
         rm_notes=rm_note,
         set_notes=_text(set_notes, set_notes_file, "set-notes"),
-        summary=_text(summary, summary_file, "summary"),
+        summary=sections.summary or _text(summary, summary_file, "summary"),
         override_review_independence=override_review_independence,
         human=human_edit,
     )
