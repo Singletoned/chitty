@@ -99,7 +99,9 @@ def check_resumed_record(before, after, record):
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
 
 
-def worktree_arguments(task_id):
+def worktree_arguments(task_id, on_branch):
+    if on_branch:
+        return ["worktree", "task", task_id]
     return ["worktree", "plan", f"loop-{task_id.lower()}"]
 
 
@@ -107,14 +109,14 @@ def restore_cwd(data, create):
     saved = Path(data["cwd"])
     if saved.is_dir():
         return
-    created = create(data["id"])
+    created = create(data["id"], not saved.name.startswith("plan-loop-"))
     if created != saved or not created.is_dir():
         raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")
 
 
-def create_worktree(task_id, env):
+def create_worktree(task_id, on_branch, env):
     result = subprocess.run(
-        [str(Path(sys.executable).parent / "chitty"), *worktree_arguments(task_id)],
+        [str(Path(sys.executable).parent / "chitty"), *worktree_arguments(task_id, on_branch)],
         cwd=main_checkout(env),
         env=env,
         check=True,
@@ -171,7 +173,7 @@ def resume(task_id):
         if not acquired:
             sys.exit(f"The loop is running that session: {directory / (task_id + '.lock')}")
         data = read_record(record, task_id)
-        restore_cwd(data, lambda id: create_worktree(id, env))
+        restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
         return subprocess.run(
             [*agent_command(), "--resume", data["session"]], cwd=data["cwd"], env=env, check=False
         ).returncode
@@ -186,11 +188,7 @@ def waiting_count(records):
 
 
 def choose_ticket(tickets):
-    choice = next(
-        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
-    )
-    skipped = [item for item in tickets if not item.get("owner") and item.get("branch")]
-    return choice, skipped
+    return next((item for item in tickets if not item.get("owner")), None)
 
 
 def resume_answered(main, agent, env):
@@ -203,7 +201,7 @@ def resume_answered(main, agent, env):
             if not needs_resume(data):
                 continue
             task_id = data["id"]
-            restore_cwd(data, lambda id: create_worktree(id, env))
+            restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
             subprocess.run(
                 [
                     *agent,
@@ -231,15 +229,29 @@ def session_arguments(agent, session, task_id, prompt):
     return [*agent, "--session-id", session, "--name", f"plan {task_id}", "-p", prompt]
 
 
+def build_prompt(task_id, session, worktree, record, on_branch):
+    land = (
+        "and do not run `chitty land`: the edits stay on the ticket's branch"
+        if on_branch
+        else "and land the plan branch with `chitty land`"
+    )
+    return (
+        Path(__file__)
+        .with_name("plan_loop_prompt.md")
+        .read_text()
+        .format(id=task_id, session=session, worktree=worktree, record=record, land=land)
+    )
+
+
 def run():
     env = agent_environment()
     chitty = str(Path(sys.executable).parent / "chitty")
     main = main_checkout(env)
 
-    def command(*args, capture=False):
+    def command(*args, capture=False, cwd=main):
         return subprocess.run(
             args,
-            cwd=main,
+            cwd=cwd,
             env=env,
             check=True,
             text=True,
@@ -271,35 +283,28 @@ def run():
         return 3
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
-    # A ticket whose newest copy is on another branch (usually its own `task-<n>`
-    # branch, after a worker sent it back) cannot be edited from `main`; it must be
-    # planned in that branch's worktree, so the loop leaves it to a person.
-    ticket, skipped = choose_ticket(tickets)
-    for item in skipped:
-        print(
-            f"Skipping {item['id']}: {item['id']} is on branch {item['branch']}; "
-            "plan it in that branch's worktree.",
-            file=sys.stderr,
-        )
+    ticket = choose_ticket(tickets)
     if ticket is None:
         print("No unowned to-plan tickets.")
         return 3
     task_id = ticket["id"]
-    command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
-    worktree = Path(command(chitty, *worktree_arguments(task_id), capture=True).removesuffix("\n"))
+    on_branch = bool(ticket.get("branch"))
+    if not on_branch:
+        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
+    worktree = Path(
+        command(chitty, *worktree_arguments(task_id, on_branch), capture=True).removesuffix("\n")
+    )
+    if on_branch:
+        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop", cwd=worktree)
     branch = f"plan/loop-{task_id.lower()}"
     status_before = command(
         "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
     )
+    head_before = command("git", "-C", str(worktree), "rev-parse", "HEAD", capture=True).strip()
     session = str(uuid.uuid4())
     record = main / "var" / "plan-loop" / f"{task_id}.yaml"
     record.parent.mkdir(parents=True, exist_ok=True)
-    prompt = (
-        Path(__file__)
-        .with_name("plan_loop_prompt.md")
-        .read_text()
-        .format(id=task_id, session=session, worktree=worktree, record=record)
-    )
+    prompt = build_prompt(task_id, session, worktree, record, on_branch)
     prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
     with hold_session_lock(record.parent, task_id) as acquired:
         if not acquired:
@@ -318,13 +323,18 @@ def run():
                 command(
                     "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
                 ),
-                command("git", "-C", str(worktree), "rev-list", "main..HEAD", capture=True),
+                command(
+                    "git", "-C", str(worktree), "rev-list", f"{head_before}..HEAD", capture=True
+                ),
             )
             message = failure_message(task_id, result.returncode, clean, worktree, agent, session)
             if clean:
-                command("git", "worktree", "remove", str(worktree))
-                command("git", "branch", "-d", branch)
-                command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
+                if on_branch:
+                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "", cwd=worktree)
+                else:
+                    command("git", "worktree", "remove", str(worktree))
+                    command("git", "branch", "-d", branch)
+                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
             print(message, file=sys.stderr)
             return 1
         data = read_record(record, task_id)
