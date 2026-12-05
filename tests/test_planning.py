@@ -18,6 +18,7 @@ from chitty import planning
 from chitty.errors import ChittyError
 from chitty.page import (
     answers_from_form,
+    button_reply,
     edit_arguments,
     feedback_from_form,
     markdown,
@@ -52,6 +53,21 @@ VALID = {
     "cold_read": "Passed.",
     "questions": [],
 }
+
+
+@given(task_id=st.from_regex(r"TASK-[1-9][0-9]{0,8}", fullmatch=True), error=st.text(min_size=1))
+def test_button_reply(task_id, error):
+    expected = {
+        "approve": "Approved: now `todo`",
+        "drop": "Dropped",
+        "backlog": "Sent to backlog",
+        "answers": "Answers sent: the loop resumes it next",
+        "discuss": f"Needs conversation: run `chitty join {task_id}`",
+    }
+    assert len(set(expected.values())) == len(expected)
+    for action, text in expected.items():
+        assert button_reply(action, task_id, None) == (200, text)
+        assert button_reply(action, task_id, error) == (409, error)
 
 
 @given(
@@ -371,7 +387,7 @@ def test_feedback_post(runner):
         url = server.stdout.readline().strip()
         port = int(url.rsplit(":", 1)[1].rstrip("/"))
         connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-        for body, status in (("feedback=++", 400), ("feedback=+revise+", 303)):
+        for body, status in (("feedback=++", 400), ("feedback=+revise+", 200)):
             connection.request("POST", "/tickets/TASK-1/feedback", body)
             response = connection.getresponse()
             assert response.status == status
@@ -640,7 +656,7 @@ def test_record_text_is_rendered_as_markdown():
     page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}}, [])
     assert "<code>chitty show</code>" in page
     assert "<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>" in page
-    assert "<script>" not in page
+    assert "<script>x</script>" not in page
     assert "<strong>Scope.</strong> Keep <code>depends_on</code>?" in page
     assert "<li><strong>A)</strong> Drop it.</li>" in page
 
