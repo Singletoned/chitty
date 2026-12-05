@@ -1,6 +1,6 @@
 ---
 title: 'Planning records: problem, solution and why'
-status: todo
+status: done
 labels:
   - epic:plan-loop
 priority: first
@@ -27,9 +27,41 @@ Out of scope: other record fields; updating records when sessions resume (follow
 
 ## Acceptance Criteria
 
-- [ ] Update `tests/test_planning.py::test_missing_or_invalid_record_fails_loudly`: a new record missing any of `problem`, `solution` or `why`, or with one blank, is refused; an old record (non-blank `summary`, none of the new fields) loads; a record with `summary` and some but not all new fields is refused.
-- [ ] Update `tests/test_planning.py::test_edit_arguments`: for a new record, the drop `--summary` and the backlog note contain the problem, the solution and the why in that order, separated by blank lines.
-- [ ] New test `tests/test_planning.py::test_page_shows_problem_solution_why`: a new record's card shows **Problem**, **Solution** and **Why** headings in that order, with their texts; an old record's card shows **Summary**.
+- [x] Update `tests/test_planning.py::test_missing_or_invalid_record_fails_loudly`: a new record missing any of `problem`, `solution` or `why`, or with one blank, is refused; an old record (non-blank `summary`, none of the new fields) loads; a record with `summary` and some but not all new fields is refused.
+- [x] Update `tests/test_planning.py::test_edit_arguments`: for a new record, the drop `--summary` and the backlog note contain the problem, the solution and the why in that order, separated by blank lines.
+- [x] New test `tests/test_planning.py::test_page_shows_problem_solution_why`: a new record's card shows **Problem**, **Solution** and **Why** headings in that order, with their texts; an old record's card shows **Summary**.
+
+## Plan
+
+Strengthen the validation test with a valid new-record acceptance check; separate legacy, partial and new-record checks so each runs independently. Verify the tests against the merge base, then run checks and return for review.
+
+## Notes
+
+### 2026-12-05T10:48:54Z lively-indigo-adder
+
+Regression tests for record versions, action arguments and page rendering failed against the original implementation before the fix.
+
+### 2026-12-05T10:54:27Z able-indigo-raven
+
+Review failed (tests): The invalid-record test passes against the old implementation because every new-format record is rejected for lacking `summary`; it therefore does not establish that missing or blank new fields are rejected. Add a valid new-record acceptance assertion (and keep the invalid cases), then verify the test fails against the merge base for the intended reason. Ensure the legacy and partial-field checks also execute independently of the new-record check.
+1: fail - Applying the test diff to merge base `c90944d45` and running `.venv/bin/pytest -q tests/test_planning.py::test_missing_or_invalid_record_fails_loudly` passed; `test_record_versions` failed earlier at `check_new_record`, before reaching the partial-field checks. The branch tests pass, but this does not demonstrate the required validation tests detect the old behavior.
+2: pass - Branch `pytest -q tests/test_planning.py` passed; the updated `test_edit_arguments` failed against the merge base with `KeyError: summary`.
+3: pass - Branch `pytest -q tests/test_planning.py` passed; `test_page_shows_problem_solution_why` failed against the merge base with `KeyError: summary`.
+
+### 2026-12-05T10:59:45Z plucky-white-ibis
+
+On merge base c90944d45, the valid new-record assertion fails because summary is required; the independent legacy test passes and all three partial-field cases fail because no error is raised. All pass on this branch.
+
+### 2026-12-05T11:05:26Z able-bronze-raven
+
+Reviewed: Planning record validation, actions and rendering meet the criteria; make check passed.
+1: pass - pytest -q tests/test_planning.py passed; with the test diff on merge base c90944d45, the valid new record failed validation and partial records failed to raise, while the legacy check passed.
+2: pass - test_edit_arguments passed on the branch and failed on the merge base with KeyError: summary.
+3: pass - test_page_shows_problem_solution_why passed on the branch and failed on the merge base with KeyError: summary.
+
+## Summary
+
+Planning records require problem, solution and why while legacy summaries remain readable. Strengthened validation tests after review; merge-base failures verified. make check and make test pass.
 
 ## History
 
@@ -50,3 +82,16 @@ Out of scope: other record fields; updating records when sessions resume (follow
 - 2026-12-05T09:38:51Z witty-silver-jay cold-read → planning
 - 2026-12-05T09:38:58Z witty-silver-jay planning → todo
 - 2026-12-05T09:58:49Z witty-silver-jay: changed priority
+- 2026-12-05T10:43:23Z lively-indigo-adder todo → doing
+- 2026-12-05T10:45:28Z lively-indigo-adder: wrote the plan
+- 2026-12-05T10:48:54Z lively-indigo-adder: changed notes, summary
+- 2026-12-05T10:50:38Z lively-indigo-adder: changed owner
+- 2026-12-05T10:50:38Z lively-indigo-adder doing → review
+- 2026-12-05T10:54:27Z able-indigo-raven: changed acceptance criteria, notes
+- 2026-12-05T10:54:27Z able-indigo-raven review → doing
+- 2026-12-05T10:57:37Z plucky-white-ibis: wrote the plan
+- 2026-12-05T10:59:45Z plucky-white-ibis: changed notes, summary
+- 2026-12-05T11:01:35Z plucky-white-ibis: changed owner
+- 2026-12-05T11:01:35Z plucky-white-ibis doing → review
+- 2026-12-05T11:05:26Z able-bronze-raven: changed notes; ticked acceptance criteria
+- 2026-12-05T11:05:26Z able-bronze-raven review → done
