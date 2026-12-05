@@ -764,7 +764,12 @@ def test_page_full_ticket_details_and_drop_confirm():
     assert "[x] 2." in full and "<code>make check</code>" in full
     assert "epic:ui" in full and "&lt;tag&gt;" in full
     assert "Depends on:" in full and "TASK-9" in full
-    assert 'action="/tickets/TASK-1/drop" data-confirm="Confirm drop?"' in full
+    assert 'action="/tickets/TASK-1/drop" data-action="drop" data-confirm="Confirm drop?"' in full
+    assert 'data-role="outcome-badge"' in full
+    assert 'data-role="status-badge"' in full
+    assert 'class="card-header ' in full
+    assert 'class="card-details ' in full
+    assert 'data-action="approve"' in full
 
     minimal = _card_html(page, "TASK-2")
     assert "Full ticket" not in minimal
