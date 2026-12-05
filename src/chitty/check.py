@@ -418,7 +418,8 @@ def check(
                             problems.append(
                                 Problem(
                                     path,
-                                    f"ticket file is {size} bytes; trim it below {MAX_TICKET_BYTES} "
+                                    f"ticket file is {size} bytes; trim it below "
+                                    f"{MAX_TICKET_BYTES} "
                                     f"(largest section: {largest}, {section_sizes[largest]} bytes)",
                                     "warning",
                                 )
@@ -441,7 +442,8 @@ def check(
                         problems.append(
                             Problem(
                                 path,
-                                f"{cold_reads} cold reads; simplify or split instead of another read",
+                                f"{cold_reads} cold reads; simplify or split "
+                                "instead of another read",
                                 "warning",
                             )
                         )

@@ -387,7 +387,8 @@ def inbox(
     if dismiss is not None:
         if not ids or import_suggestions or observations or project is not None:
             raise click.UsageError(
-                "--dismiss requires --id and cannot be combined with --pull, --observations or PROJECT"
+                "--dismiss requires --id and cannot be combined with --pull, "
+                "--observations or PROJECT"
             )
         repo = _repo()
         click.echo(f"actor {actor()}")
@@ -602,7 +603,8 @@ def _due_before_option(
     multiple=True,
     type=click.Choice(STATUSES),
     help=(
-        "Status to include (repeatable; defaults to to-plan, planning, cold-read, to-approve, todo, doing, "
+        "Status to include (repeatable; defaults to to-plan, planning, cold-read, to-approve, "
+        "todo, doing, "
         "blocked, error, and review)."
     ),
 )
@@ -940,7 +942,8 @@ def worktree(
     "--loop",
     is_flag=True,
     help=(
-        f"Keep running; wait {RUN_LOOP_PAUSE_SECONDS} seconds between attempts, including when idle. "
+        f"Keep running; wait {RUN_LOOP_PAUSE_SECONDS} seconds between attempts, "
+        "including when idle. "
         "Stop on errors."
     ),
 )

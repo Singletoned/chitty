@@ -1020,7 +1020,8 @@ def _run_ticket_with_log(
             (worktree / ".chitty/check.log").read_text().splitlines()[-LANDING_LOG_TAIL_LINES:]
         )
         note = (
-            f"Review failed (integration): after rebasing onto `main`, the landing check failed: {error}"
+            "Review failed (integration): after rebasing onto `main`, "
+            f"the landing check failed: {error}"
             f"\n\n{code_block(tail)}\n\nWorktree: `{worktree}`"
         )
         change = branch_repo.edit(
@@ -1544,7 +1545,10 @@ def _prepare_review(
 def review_refusal(worktree: Path, main_branch: str, protected_paths: Sequence[str]) -> str | None:
     """Describe a forbidden branch change, if any."""
     if changed := _changed_config(worktree, main_branch):
-        return f"the branch changes `{changed}`; only `chitty init` on the main checkout may change it."
+        return (
+            f"the branch changes `{changed}`; "
+            "only `chitty init` on the main checkout may change it."
+        )
     if _changed_agents_block(worktree, main_branch):
         return (
             "the branch changes Chitty's managed block in AGENTS.md; "
@@ -1772,7 +1776,8 @@ def _check_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
             refuse(f"check command not found: {command}")
         except CommandTimedOut:
             refuse(
-                f"check timed out after {repo.config.command_timeout} seconds; output in `.chitty/check.log`"
+                f"check timed out after {repo.config.command_timeout} seconds; "
+                "output in `.chitty/check.log`"
             )
         except KeyboardInterrupt:
             raise RunInterrupted("check") from None

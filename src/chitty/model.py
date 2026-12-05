@@ -937,7 +937,8 @@ def _describe(error: ValidationError) -> str:
         if detail["type"] == "extra_forbidden":
             if where == "parent":
                 reasons.append(
-                    "parent was replaced by epic:<ID> labels; on the main branch run `chitty init`, "
+                    "parent was replaced by epic:<ID> labels; "
+                    "on the main branch run `chitty init`, "
                     "on another branch rebase onto the main branch"
                 )
             else:

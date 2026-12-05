@@ -111,7 +111,8 @@ RANDOM_ID_ATTEMPTS = 100
 
 def branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str:
     return (
-        f"{task_id} also changed on {ref} (status there: {status if status is not None else 'deleted'}); "
+        f"{task_id} also changed on {ref} "
+        f"(status there: {status if status is not None else 'deleted'}); "
         "merge or rebase it now and resolve any conflict"
     )
 

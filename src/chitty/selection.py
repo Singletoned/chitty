@@ -248,7 +248,8 @@ def empty_queue_summary(
         for task_id in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]:
             status = blocker_status[task_id]
             details.append(
-                f"{task_id}{f' ({status})' if status is not None else ''} blocks {blockers[task_id]}"
+                f"{task_id}{f' ({status})' if status is not None else ''} "
+                f"blocks {blockers[task_id]}"
             )
         extra = len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS
         text = ", ".join(details)

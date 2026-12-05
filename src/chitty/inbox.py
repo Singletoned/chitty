@@ -219,7 +219,10 @@ def dismiss(repo: Repo, ids: Sequence[str], reason: str) -> list[str]:
         for path, item in claimed:
             record = directory / f"suggestion-{item['id']}.md"
             text = path.read_text()
-            fields = f"reason: {render_scalar(reason)}\ndismissed: {render_scalar(date.today().isoformat())}\n"
+            fields = (
+                f"reason: {render_scalar(reason)}\n"
+                f"dismissed: {render_scalar(date.today().isoformat())}\n"
+            )
             opening, closing = text.split("\n---\n", 1)
             with record.open("x") as output:
                 written.append(record)
