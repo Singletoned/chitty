@@ -41,6 +41,17 @@ def test_parse_sections_file_refusals(text, problem):
         parse_sections_file(text)
 
 
+def test_parse_crlf_sections():
+    text = (
+        "## Description\nBefore\n```\n## inside\n```\nAfter\n\n"
+        "## Acceptance Criteria\n- first\n2. second\n"
+    )
+    assert parse_sections_file(text.replace("\n", "\r\n")) == SectionsInput(
+        description="Before\n```\n## inside\n```\nAfter",
+        criteria=("first", "second"),
+    )
+
+
 def test_list_markers_and_notes():
     parsed = parse_sections_file(
         "## Acceptance Criteria\n- first\n* second\n42. third\n\n"
