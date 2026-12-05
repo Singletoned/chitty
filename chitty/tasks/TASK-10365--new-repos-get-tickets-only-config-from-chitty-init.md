@@ -9,7 +9,7 @@ owner: plan-loop
 depends_on:
   - TASK-331
 created: 2026-12-05
-provisional: true
+moved_from: TASK-QRRYRG
 ---
 
 ## Description
@@ -57,3 +57,4 @@ Tests:
 - 2026-12-05T20:08:15Z plan-loop: changed description, acceptance criteria
 - 2026-12-05T20:08:28Z plan-loop cold-read → planning
 - 2026-12-05T20:08:30Z plan-loop planning → to-approve
+- 2026-12-05T23:38:31Z witty-fawn-gannet: renumbered from TASK-QRRYRG

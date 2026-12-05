@@ -23,12 +23,12 @@ Decisions:
 - New pure function `set_workflow(text: str, workflow: str, pyproject: bool) -> str` in `src/chitty/store.py`, next to `add_runner_workflow`, finding the section with `_chitty_section` as it does. If the section has a line matching `^[ \t]*workflow[ \t]*=`, replace that whole line with `workflow = "<workflow>"`; otherwise insert that line directly after the `chitty_version` line, as `add_runner_workflow` does, raising the same `ChittyError` when there is none. Commented lines such as `# workflow = "tickets"` are left alone.
 - `chitty init --workflow [tickets|runner]` (a `click.Choice`) in `src/chitty/cli.py`. `init_from_cli` and `init_repo` gain a keyword-only `workflow: str | None` with no default; `cli.py` passes the option, every other caller (the `Repo` setup upgrades in `store.py`, tests) passes `workflow=None`. Without the option nothing changes.
 - `upgrade_config` gains a keyword-only `workflow: str` with no default, used instead of `config.workflow`; `init_repo` passes the option or `config.workflow`, and `tests/test_config_upgrade.py` passes `workflow=config.workflow`. Upgrade with the option: pass `set_workflow(text, ...)` into `upgrade_config`, but keep comparing the result with the on-disk `text`, so a switch that only changes the `workflow` line is still written.
-- New repository with the option: `INITIAL_CONFIG` with `set_workflow` applied. (`TASK-QRRYRG` gives new repositories a tickets-only template later.)
+- New repository with the option: `INITIAL_CONFIG` with `set_workflow` applied. (`TASK-10365` gives new repositories a tickets-only template later.)
 - `AGENTS.md`: keep the early `_managed_agents` call in `init_repo` (damaged markers fail before any write), passing the option's value when given, else today's workflow.
 - After `init --workflow runner`, if the loaded config's `review` is `false`, `cli.py` prints exactly `reviews stay off until review = true is set in <path>` to stdout, where `<path>` is `config_source(Path.cwd())` (`chitty.toml` or `pyproject.toml`). Nothing is printed without the option or with `tickets`.
 - Docs: `README.md` mentions `chitty init --workflow`; `src/chitty/roles/setup.md` step 2 says to set the workflow with `chitty init --workflow runner` from the main checkout and drops `workflow = "runner"` from its example block; the `workflow` comment in `docs/plan/config.md` says `init --workflow` sets it.
 
-Out of scope: removing runner settings when switching to `tickets`; the new-repository template (`TASK-QRRYRG`).
+Out of scope: removing runner settings when switching to `tickets`; the new-repository template (`TASK-10365`).
 
 Tests, in `tests/test_init_workflow.py`:
 
