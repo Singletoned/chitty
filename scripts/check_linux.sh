@@ -2,6 +2,20 @@
 # Checks committed HEAD only; uncommitted changes are not included.
 set -eu
 
+# Python's timeout works on both macOS and Linux, unlike GNU timeout.
+python3 - <<'PY'
+import subprocess
+import sys
+
+try:
+    subprocess.run(
+        ["docker", "info"], stdout=subprocess.DEVNULL, check=True, timeout=10
+    )
+except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+    print(f"Docker readiness check failed: {error}. Check the Docker service or context.", file=sys.stderr)
+    sys.exit(1)
+PY
+
 docker build --quiet -t chitty-linux-check \
     -f scripts/linux-check.Dockerfile scripts
 # `CI=true` matches GitHub Actions, where some tools (Hypothesis) change their
