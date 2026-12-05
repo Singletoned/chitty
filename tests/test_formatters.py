@@ -10,6 +10,10 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+import mdformat
+from hypothesis import example, given
+from hypothesis import strategies as st
+
 from chitty.model import QUESTIONS, Task, new_task, parse
 
 PRETTIER = Path(__file__).resolve().parent.parent / "node_modules" / ".bin" / "prettier"
@@ -18,7 +22,7 @@ LONG = "a criterion long enough that prettier with proseWrap always has to wrap 
 FORMATTERS = {
     "prettier": [str(PRETTIER), "--no-config", "--write"],
     "prettier-wrap": [str(PRETTIER), "--no-config", "--prose-wrap", "always", "--write"],
-    "mdformat": [sys.executable, "-m", "mdformat"],
+    "mdformat": [sys.executable, "-m", "mdformat", "--number"],
 }
 
 
@@ -70,6 +74,31 @@ def test_tool_output_is_unchanged(subtests):
     for name in ("prettier", "mdformat"):
         with subtests.test(formatter=name):
             assert run_formatter(name, text) == text
+
+
+@example(value="a: \"both' quotes", label="#tag", owner="- dash")
+@given(
+    value=st.sampled_from([": ", "#", '"', "'", "- "]).flatmap(
+        lambda prefix: st.text(alphabet="abc :#'\"-\\", max_size=12).map(
+            lambda suffix: prefix + suffix + "x"
+        )
+    ),
+    label=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
+    owner=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
+)
+def test_mdformat_leaves_generated_tickets_unchanged(value, label, owner):
+    task = new_task(
+        title=value,
+        created=date(2026, 10, 23),
+        description="Description.",
+        criteria=["First criterion", "Second criterion", "Third criterion"],
+        fields={"labels": [label, value], "owner": owner},
+    )
+    rendered = task.render()
+    assert mdformat.text(rendered, options={"number": True}, extensions={"frontmatter"}) == rendered
+    assert parse(rendered).frontmatter.title == value
+    assert parse(rendered).frontmatter.labels == [label, value]
+    assert parse(rendered).frontmatter.owner == owner
 
 
 def test_wrapped_criterion_is_one_criterion():

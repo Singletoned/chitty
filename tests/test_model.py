@@ -350,7 +350,11 @@ def test_quoting(subtests):
         with subtests.test(value=value):
             assert render_scalar(value) == value
     assert render_scalar('"quoted" title') == "'\"quoted\" title'"
-    assert render_scalar(" yes 🎉") == '" yes 🎉"'
+    assert render_scalar(" yes 🎉") == "' yes 🎉'"
+    assert render_scalar("a: b") == "'a: b'"
+    assert render_scalar("it's: quoted") == '"it\'s: quoted"'
+    assert render_scalar("a: \\b") == '"a: \\\\b"'
+    assert render_scalar("a: \t") == '"a: \\t"'
 
 
 def test_quoted_values_round_trip(subtests):
@@ -535,7 +539,7 @@ def test_new_task():
     assert task.render() == doc(
         """
             ---
-            title: "no"
+            title: 'no'
             status: todo
             labels:
               - cli
