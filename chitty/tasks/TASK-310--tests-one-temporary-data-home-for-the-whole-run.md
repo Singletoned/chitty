@@ -1,8 +1,7 @@
 ---
 title: 'Tests: one temporary data home for the whole run'
-status: to-approve
+status: todo
 difficulty: low
-owner: plan-loop
 created: 2026-11-12
 ---
 
@@ -50,3 +49,5 @@ No property test suits this: it is one fixed fact about the test environment, wi
 - 2026-12-05T23:36:40Z plan-loop: changed description
 - 2026-12-05T23:36:40Z plan-loop cold-read → planning
 - 2026-12-05T23:36:43Z plan-loop planning → to-approve
+- 2026-12-05T23:58:31Z human: changed owner
+- 2026-12-05T23:58:31Z human to-approve → todo
