@@ -450,9 +450,9 @@ def test_history_accepts_legacy_and_actor_attributed_entries():
     st.lists(
         st.one_of(
             st.tuples(
-                st.sampled_from(["todo", "doing", "review", "done", "error", "blocked"]),
-                st.sampled_from(["todo", "doing", "review", "done", "error", "blocked"]),
-            ).map(lambda pair: f"- 2026-10-23 {pair[0]} → {pair[1]}"),
+                st.one_of(st.none(), st.sampled_from(model.STATUSES)),
+                st.sampled_from(model.STATUSES),
+            ).map(lambda pair: f"- 2026-10-23 {pair[0] + ' ' if pair[0] else ''}→ {pair[1]}"),
             st.just("- 2026-10-23T14:03:05Z agent: an event"),
         )
     )
