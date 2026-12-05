@@ -1,6 +1,6 @@
 ---
 title: Fix broken code spans in existing tickets
-status: blocked
+status: todo
 depends_on:
   - TASK-10347
 created: 2026-12-04
@@ -29,6 +29,10 @@ List broken-backtick warnings, repair the affected ticket fields using Chitty in
 
 Blocked by the active planning claim on TASK-331; wait for that work to finish before repairing its ticket.
 
+### 2026-12-05T09:01:40Z mellow-ginger-raven
+
+Unblocked 2026-12-05: the planning claim on `TASK-331` was released, so its ticket can be edited. Re-run the warning list first; `chitty check` showed 30 broken-backtick warnings.
+
 ## Summary
 
 This ticket repairs existing tickets so `chitty check` no longer warns about broken backticks. The check currently warns on TASK-331, but that ticket is being planned in its own `task-331` worktree; Chitty refuses an edit because golden-amber-jay holds its planning claim. Editing that worktree or taking over the claim is outside this session's authority. Prefer waiting for that planning work to finish and land, then re-run the warning list and repair all affected tickets together; alternatively its planner could fix the backticks before landing. No ticket content was repaired in this session.
@@ -43,3 +47,5 @@ This ticket repairs existing tickets so `chitty check` no longer warns about bro
 - 2026-12-04T22:46:25Z able-ebony-dormouse: wrote the plan
 - 2026-12-04T22:47:28Z able-ebony-dormouse: changed notes, summary
 - 2026-12-04T22:47:28Z able-ebony-dormouse doing → blocked
+- 2026-12-05T09:01:40Z mellow-ginger-raven: changed notes
+- 2026-12-05T09:01:40Z mellow-ginger-raven blocked → todo
