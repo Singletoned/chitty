@@ -2,6 +2,9 @@ import shlex
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -260,6 +263,57 @@ def test_plan_session_command(session, prompt, extra):
             prompt,
             extra,
         ]
+
+
+@given(
+    st.lists(st.text(alphabet="abc xyz'\"", max_size=20), max_size=8),
+    st.text(alphabet="abc xyz'\"{}", min_size=1, max_size=30).filter(str.strip),
+)
+def test_join_command(words, session):
+    template = shlex.join([*words, "--session={session}", "{session}"])
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        directory = root / "plan"
+        directory.mkdir()
+        (directory / "TASK-1.yaml").write_text(
+            yaml.safe_dump(dict(VALID, session=session, cwd=tmp))
+        )
+        repo = SimpleNamespace(
+            root=root, config=SimpleNamespace(plan_commands=SimpleNamespace(join=template))
+        )
+        with (
+            patch.object(planning, "plan_directory", return_value=directory),
+            patch.object(planning, "main_checkout", return_value=root),
+            patch.object(planning.Repo, "open", return_value=repo),
+            patch.object(
+                planning.subprocess, "run", return_value=SimpleNamespace(returncode=0)
+            ) as run,
+        ):
+            assert planning.join_session(cast(planning.Repo, repo), "TASK-1") == 0
+        assert run.call_args.args[0] == [*words, "--session=" + session, session]
+
+
+def test_join_session_cli(runner):
+    cli = runner
+    config = cli.root / "chitty.toml"
+    cli.run("join", "TASK-1", exit_code=1)
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\njoin = "{sys.executable} '
+        + "-c 'import sys; sys.exit(7)' {session}\"\n"
+    )
+    directory = cli.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    record = directory / "TASK-1.yaml"
+    record.write_text(yaml.safe_dump(dict(VALID, cwd=str(cli.root))))
+    cli.run("join", "TASK-1", exit_code=7)
+    with hold_session_lock(directory, "TASK-1"):
+        result = cli.run("join", "TASK-1", exit_code=1)
+        assert "running that session" in result.stderr
+    result = cli.run("join", "missing", exit_code=1)
+    assert str(directory / "missing.yaml") in result.stderr
+    result = cli.run("join", "../bad", exit_code=1)
+    assert "../bad.yaml" in result.stderr
 
 
 def test_run_plan_mode_refusals(cli):

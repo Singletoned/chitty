@@ -62,7 +62,7 @@ def test_page_shows_every_record(text):
             assert f"<h3>{label}</h3>{markdown(value)}" in card
         for i, question in enumerate(record["questions"], 1):
             assert f'<label>{markdown(question)}<textarea name="answer-{i}"' in card
-        assert f"scripts/plan_loop.py resume {task_id}" in card
+        assert f"chitty join {task_id}" in card
         assert (">Approve</button>" in card) == (ticket["status"] == "to-approve")
         assert f'action="/tickets/{task_id}/backlog"' in card
 
@@ -90,7 +90,7 @@ def test_page_shows_invalid_records():
     page = render_page([], {}, [("HUMAN-9", "record <bad>")])
     card = page.split('<article id="HUMAN-9">', 1)[1].split("</article>", 1)[0]
     assert "record &lt;bad&gt;" in card
-    assert "scripts/plan_loop.py resume HUMAN-9" in card
+    assert "chitty join HUMAN-9" in card
 
 
 def test_record_text_is_rendered_as_markdown():
