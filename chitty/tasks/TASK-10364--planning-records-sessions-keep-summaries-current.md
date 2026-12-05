@@ -1,6 +1,6 @@
 ---
 title: 'Planning records: sessions keep summaries current'
-status: todo
+status: done
 labels:
   - epic:plan-loop
 priority: first
@@ -27,6 +27,27 @@ Out of scope: other record fields; removing old-record support (once no record h
 - [ ] Update `tests/test_planning.py::test_resume_prompt_feedback` (from `TASK-10351`): for generated questions, answers and feedback, `resume_prompt` contains every answer and the feedback when given, ends with the new closing line, and contains the only-rewrite line exactly when there are no answers and no feedback.
 - [ ] Update `tests/test_planning.py::test_check_resumed_record`: a resumed record that still has `summary` is refused with "summary not replaced".
 
+## Plan
+
+Extend the existing property tests for legacy records and resume prompts, verify they fail before the fix, then update resume selection, instructions and validation. Run formatting and checks, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-05T11:41:50Z plucky-lilac-newt
+
+Before the fix, the updated resume selection, prompt and validation tests each failed against the original implementation.
+
+### 2026-12-05T11:47:31Z kind-zinc-ibis
+
+Reviewed: Changes meet the criteria; make check and tests/test_planning.py pass (45 tests).
+1: pass - test_needs_resume passes; with branch tests on the merge base it fails for a legacy summary record (False instead of True). The legacy page and waiting count test also passes.
+2: pass - test_resume_prompt_feedback passes; on the merge base it fails for the missing only-rewrite instruction and old closing line.
+3: pass - test_check_resumed_record passes; on the merge base it fails because a retained summary does not raise ValueError.
+
+## Summary
+
+Legacy records now resume for rewriting unless marked discuss; resume prompts request current details and validation rejects retained summaries. Verified with make check and make test (1657 passed).
+
 ## History
 
 - 2026-12-05T09:37:15Z witty-silver-jay → planning
@@ -36,3 +57,10 @@ Out of scope: other record fields; removing old-record support (once no record h
 - 2026-12-05T09:39:02Z witty-silver-jay planning → todo
 - 2026-12-05T09:39:07Z witty-silver-jay: renumbered from TASK-X78Z55
 - 2026-12-05T09:58:58Z witty-silver-jay: changed priority
+- 2026-12-05T11:36:28Z plucky-lilac-newt todo → doing
+- 2026-12-05T11:38:48Z plucky-lilac-newt: wrote the plan
+- 2026-12-05T11:41:50Z plucky-lilac-newt: changed notes, summary
+- 2026-12-05T11:43:38Z plucky-lilac-newt: changed owner
+- 2026-12-05T11:43:38Z plucky-lilac-newt doing → review
+- 2026-12-05T11:47:31Z kind-zinc-ibis: changed notes
+- 2026-12-05T11:47:31Z kind-zinc-ibis review → done
