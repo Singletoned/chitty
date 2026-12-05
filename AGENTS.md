@@ -13,7 +13,9 @@ rules, and parts are old: update it when a decision changes.
   formatter tests use pinned prettier) whenever you want to know whether the
   tests pass; the runner also runs it before each work or review agent and on
   landing. `sh scripts/check_linux.sh` checks committed `HEAD` in a
-  Linux container. `make format` to fix formatting.
+  Linux container; it is optional, so it skips and succeeds when Docker is
+  missing or does not answer within 10 seconds, but fails if the build or
+  tests fail. `make format` to fix formatting.
 - Tests are pytest functions using fixtures and write real files in temp dirs; no filesystem
   mocking. Tests that use the inbox must take the `repo` or `cli` fixture, which assigns
   a temporary `XDG_DATA_HOME` so they never touch the real inbox. The formatter

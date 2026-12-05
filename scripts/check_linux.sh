@@ -2,8 +2,11 @@
 # Checks committed HEAD only; uncommitted changes are not included.
 set -eu
 
+# The Linux check is optional: skip it, successfully, when Docker is missing or
+# does not answer (OrbStack's VM stays suspended while macOS is in DarkWake).
+# Once Docker answers, any build or test failure fails the check.
 # Python's timeout works on both macOS and Linux, unlike GNU timeout.
-python3 - <<'PY'
+if ! python3 - <<'PY'
 import subprocess
 import sys
 
@@ -12,9 +15,16 @@ try:
         ["docker", "info"], stdout=subprocess.DEVNULL, check=True, timeout=10
     )
 except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-    print(f"Docker readiness check failed: {error}. Check the Docker service or context.", file=sys.stderr)
+    print(
+        f"Docker is not available ({error}); skipping the Linux check."
+        " Check the Docker service or context to run it.",
+        file=sys.stderr,
+    )
     sys.exit(1)
 PY
+then
+    exit 0
+fi
 
 docker build --quiet -t chitty-linux-check \
     -f scripts/linux-check.Dockerfile scripts
