@@ -1,6 +1,6 @@
 ---
 title: '`chitty next --count N`: show the runner queue'
-status: todo
+status: done
 created: 2026-12-04
 ---
 
@@ -20,8 +20,24 @@ Out of scope: predicting tickets that later become eligible (for example depende
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_property_next.py::test_ranked_matches_choose`, using the module's fact strategies and passing the real `held_up(facts)` and `priority_of` (not the empty `held` of the module's local `choose` helper): over generated facts, modes, owner and order, `ranked(...)` holds each eligible ticket once (those for which `selection.choose`, imported as `select`, returns the ticket when given it alone under the same arguments), is sorted by `select`'s key, and its first item is `select(...)`, or it is empty when `select` returns `None`.
-- [ ] New test `tests/test_next.py::test_next_count_lists_the_queue` using the `next_repo` fixture: with `todo` tickets A, B and C (IDs in that order) and `todo` ticket D depending on A, `chitty next --count 5` prints A, B, C in that order, each line `work <ID> <title>`, and not D; `chitty next --count 0` exits with code 2 (click usage error). Regression tests: `tests/test_next.py` passes unchanged.
+- [x] New Hypothesis property test `tests/test_property_next.py::test_ranked_matches_choose`, using the module's fact strategies and passing the real `held_up(facts)` and `priority_of` (not the empty `held` of the module's local `choose` helper): over generated facts, modes, owner and order, `ranked(...)` holds each eligible ticket once (those for which `selection.choose`, imported as `select`, returns the ticket when given it alone under the same arguments), is sorted by `select`'s key, and its first item is `select(...)`, or it is empty when `select` returns `None`.
+- [x] New test `tests/test_next.py::test_next_count_lists_the_queue` using the `next_repo` fixture: with `todo` tickets A, B and C (IDs in that order) and `todo` ticket D depending on A, `chitty next --count 5` prints A, B, C in that order, each line `work <ID> <title>`, and not D; `chitty next --count 0` exits with code 2 (click usage error). Regression tests: `tests/test_next.py` passes unchanged.
+
+## Plan
+
+Extract ranked selection from choose, build titled queue in store while preserving next_action, and add the optional CLI count output. Verify ranking with generated facts and cover text, JSON, limits and empty queues, then update the next-action design and run checks.
+
+## Notes
+
+### 2026-12-05T07:41:45Z friendly-yellow-gannet
+
+Reviewed: implementation and complete diff checked; make check and make test passed (1624 tests).
+1: pass - test_ranked_matches_choose passes; applying the test to the merge base with PYTHONPATH set to its src fails collection with ImportError: cannot import name 'ranked'.
+2: pass - test_next_count_lists_the_queue and tests/test_next.py pass in make test; the new test on the merge base fails with No such option '--count'.
+
+## Summary
+
+Added ranked selection and titled queue output for next --count, preserving existing next and MCP behavior. Verified make check, make test, and focused queue and ranking tests.
 
 ## History
 
@@ -45,3 +61,10 @@ Out of scope: predicting tickets that later become eligible (for example depende
 - 2026-12-04T21:11:30Z sunny-fawn-kestrel planning → cold-read
 - 2026-12-04T21:11:34Z sunny-fawn-kestrel: changed acceptance criteria
 - 2026-12-04T21:12:07Z sunny-fawn-kestrel cold-read → todo
+- 2026-12-05T07:07:07Z rosy-silver-puffin todo → doing
+- 2026-12-05T07:10:11Z rosy-silver-puffin: wrote the plan
+- 2026-12-05T07:15:38Z rosy-silver-puffin: changed summary
+- 2026-12-05T07:18:26Z rosy-silver-puffin: changed owner
+- 2026-12-05T07:18:26Z rosy-silver-puffin doing → review
+- 2026-12-05T07:41:45Z friendly-yellow-gannet: changed notes; ticked acceptance criteria
+- 2026-12-05T07:41:45Z friendly-yellow-gannet review → done
