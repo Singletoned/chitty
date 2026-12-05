@@ -3,6 +3,7 @@ title: "Planning page: buttons act in place"
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10356
 created: 2026-12-05
@@ -39,3 +40,4 @@ Out of scope: making edits faster (`TASK-10357`); new buttons.
 - 2026-12-05T08:56:16Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:19Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-NDMNTJ
+- 2026-12-05T09:58:36Z witty-silver-jay: changed priority

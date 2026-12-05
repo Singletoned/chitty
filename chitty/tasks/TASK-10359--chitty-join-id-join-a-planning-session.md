@@ -3,6 +3,7 @@ title: "`chitty join ID`: join a planning session"
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10353
 created: 2026-12-05
@@ -40,3 +41,4 @@ Out of scope: other page changes.
 - 2026-12-05T08:55:57Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:00Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-W579CE
+- 2026-12-05T09:58:52Z witty-silver-jay: changed priority

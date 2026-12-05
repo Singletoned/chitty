@@ -3,6 +3,7 @@ title: "Planning page: edits in-process, not subprocesses"
 status: todo
 labels:
   - epic:plan-loop
+priority: first
 depends_on:
   - TASK-10356
 created: 2026-12-05
@@ -32,3 +33,4 @@ Out of scope: how the page shows results.
 - 2026-12-05T08:56:10Z witty-silver-jay cold-read → planning
 - 2026-12-05T08:56:13Z witty-silver-jay planning → todo
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-QQGXG6
+- 2026-12-05T09:58:46Z witty-silver-jay: changed priority
