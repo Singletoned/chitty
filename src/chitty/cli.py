@@ -49,7 +49,7 @@ from chitty.model import (
     STATUSES,
     label_summary,
 )
-from chitty.planning import run_plan
+from chitty.planning import join_session, run_plan
 from chitty.run import (
     RUN_LOOP_PAUSE_SECONDS,
     RunInterrupted,
@@ -179,6 +179,13 @@ def cli() -> None:
 
     Coding agents: run `chitty guide` for how to work with chitty.
     """
+
+
+@cli.command()
+@click.argument("task_id")
+def join(task_id: str) -> None:
+    """Join a planning session with the terminal attached."""
+    raise SystemExit(join_session(_repo(), task_id))
 
 
 @cli.command()

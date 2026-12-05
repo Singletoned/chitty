@@ -33,6 +33,12 @@ file holds the decisions behind them.
   may use stdin.
 - Group related tickets with an `epic:<name>` label.
 
+## `join`
+
+`chitty join ID` joins a recorded planning session with the terminal attached,
+using `plan_commands.join`. It refuses a session held by the planning loop and
+restores a missing worktree before starting the configured command.
+
 ## `worktree`
 
 Task, plan and hotfix worktrees warn on stderr about uncommitted files in the

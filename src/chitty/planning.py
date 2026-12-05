@@ -165,6 +165,38 @@ def plan_command(template, session, prompt):
     ]
 
 
+def join_session(repo: Repo, task_id: str) -> int:
+    from chitty.run import create_worktree as create_repo_worktree
+
+    directory = plan_directory(repo.root)
+    record = directory / f"{task_id}.yaml"
+    if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
+        raise ChittyError(f"Invalid record path: {record}")
+    commands = repo.config.plan_commands
+    if commands is None or commands.join is None:
+        raise ChittyError("Missing plan_commands.join")
+    env = agent_environment()
+    with hold_session_lock(directory, task_id) as acquired:
+        if not acquired:
+            raise ChittyError(
+                f"The loop is running that session: {directory / (task_id + '.lock')}"
+            )
+        try:
+            data = read_record(record, task_id)
+            main = Repo.open(main_checkout(env))
+            restore_cwd(
+                data,
+                lambda id, branch: create_repo_worktree(
+                    main, "task" if branch else "plan", id if branch else f"loop-{id.lower()}", None
+                ),
+            )
+        except ValueError as error:
+            raise ChittyError(str(error)) from error
+        return subprocess.run(
+            plan_command(commands.join, data["session"], ""), cwd=data["cwd"], env=env, check=False
+        ).returncode
+
+
 def needs_resume(record):
     return bool(record.get("answers")) and not record.get("discuss")
 

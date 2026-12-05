@@ -18,13 +18,9 @@ from markdown_it import MarkdownIt
 
 from chitty.planning import (
     WAITING_STATUSES,
-    agent_environment,
-    create_worktree,
-    hold_session_lock,
     main_checkout,
     plan_directory,
     read_record,
-    restore_cwd,
 )
 
 # CommonMark with raw HTML escaped: records are written by agents.
@@ -36,42 +32,13 @@ def markdown(text):
     return MARKDOWN.render(text)
 
 
-def resume(task_id):
-    if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
-        raise ValueError(f"Invalid ticket ID: {task_id}")
-    env = agent_environment()
-    directory = plan_directory(main_checkout(env))
-    record = directory / f"{task_id}.yaml"
-    with hold_session_lock(directory, task_id) as acquired:
-        if not acquired:
-            sys.exit(f"The loop is running that session: {directory / (task_id + '.lock')}")
-        data = read_record(record, task_id)
-        restore_cwd(data, lambda id, branch: create_worktree(id, branch, env))
-        return subprocess.run(
-            [
-                "claude",
-                "--model",
-                "opus",
-                "--permission-mode",
-                "bypassPermissions",
-                "--disallowedTools",
-                "Bash(git push *)",
-                "--resume",
-                data["session"],
-            ],
-            cwd=data["cwd"],
-            env=env,
-            check=False,
-        ).returncode
-
-
 def render_page(records, tickets, invalid):
     """Render waiting records, and (ID, error) pairs for records that failed to load."""
     escape = html.escape
     cards = [
         f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: invalid record</h2>'
         f"<p>{escape(error)}</p>"
-        f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p></article>"
+        f"<p>Resume: <code>chitty join {escape(task_id)}</code></p></article>"
         for task_id, error in invalid
     ]
     waiting = [
@@ -112,7 +79,7 @@ def render_page(records, tickets, invalid):
         cards.append(
             f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
             f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
-            f"<p>Resume: <code>scripts/plan_loop.py resume {escape(task_id)}</code></p>"
+            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>"
             f'{answers}{approve}<form method="post" action="{path}/backlog">'
             "<button>Back to backlog</button></form>"
             f'<form method="post" action="{path}/drop">'
@@ -257,9 +224,7 @@ def serve():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "resume":
-        sys.exit(resume(sys.argv[2]))
     if sys.argv[1:] == ["serve"]:
         serve()
     else:
-        sys.exit("Usage: plan_loop.py serve|resume ID")
+        sys.exit("Usage: plan_loop.py serve")
