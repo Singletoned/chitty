@@ -413,7 +413,10 @@ def test_missing_landing_command_records_error(review_repo: ReviewMergeRepo):
     ticket = review_repo.git("show", "task-1:chitty/tasks/TASK-1--review-me.md")
     assert "Runner error (landing)" in ticket
     assert "command not found" in ticket
-    assert ERROR_RETRY in ticket
+    assert (
+        "Retry: fix the cause, then `chitty run --errors` retries the landing without an agent."
+        in ticket
+    )
 
 
 def test_landing_check_timeout_records_error_without_advancing_main(review_repo: ReviewMergeRepo):

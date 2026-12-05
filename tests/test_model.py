@@ -446,6 +446,23 @@ def test_history_accepts_legacy_and_actor_attributed_entries():
     assert task.transitions() == [(None, "todo"), ("todo", "doing")]
 
 
+@given(
+    st.lists(
+        st.one_of(
+            st.tuples(
+                st.sampled_from(["todo", "doing", "review", "done", "error", "blocked"]),
+                st.sampled_from(["todo", "doing", "review", "done", "error", "blocked"]),
+            ).map(lambda pair: f"- 2026-10-23 {pair[0]} → {pair[1]}"),
+            st.just("- 2026-10-23T14:03:05Z agent: an event"),
+        )
+    )
+)
+@example(["- 2026-10-23 done → error", "- 2026-10-23T14:03:05Z agent: an event"])
+def test_only_failed_to_land(lines):
+    task = parse(SAMPLE).with_section("History", "\n".join(lines))
+    assert task.only_failed_to_land() == (task.transitions()[-1:] == [("done", "error")])
+
+
 def edit(text, add=(), remove=(), set_criteria=(), check=(), uncheck=()):
     return parse(text).with_criteria(
         add=add, remove=remove, set_criteria=set_criteria, check=check, uncheck=uncheck

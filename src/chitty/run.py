@@ -275,6 +275,10 @@ def run(
             if main_repo.config.error_source is not None:
                 context["phase"] = "triage"
                 _triage(main_repo, agent)
+            if "errors" in modes:
+                _reopen_failed_landings(main_repo)
+                # Branch edits invalidate the source snapshots held by this Repo.
+                main_repo = Repo(main_repo.root, main_repo.config)
             landed = _land_pending(main_repo)
             if landed is not None:
                 return landed
@@ -562,6 +566,33 @@ def _report_dirty_main(task_id: TaskId, error: git.DirtyWorkingTree) -> None:
         f"not landed {task_id} yet: the main checkout is dirty; a later run retries it\n{error}",
         file=sys.stderr,
     )
+
+
+def _reopen_failed_landings(main_repo: Repo) -> None:
+    """Return branch-backed landing failures to the pending landing queue."""
+    branches = set(git.local_branches(main_repo.root))
+    for stored in main_repo.all_tasks():
+        if (
+            stored.archived
+            or stored.task.frontmatter.status != "error"
+            or not stored.task.only_failed_to_land()
+            or str(stored.id).lower() not in branches
+        ):
+            continue
+        worktree = _worktree(
+            main_repo.root, NextAction("review", stored.id), main_repo.config.main_branch
+        )
+        Repo(worktree, main_repo.config).edit(
+            stored.id,
+            Edit(
+                status="done",
+                note="Landing retry: the review passed and only the landing failed, so "
+                "`chitty run --errors` retries it without an agent.",
+                retry_landing=True,
+                skip_verdicts=True,
+                skip_current_version=True,
+            ),
+        )
 
 
 def _land_pending(main_repo: Repo) -> RunResult | None:
@@ -2102,7 +2133,12 @@ def _runner_error_note(
         note += f"\n\nModel: {model}"
     if any(line.strip() for line in lines[1:]):
         note += "\n\nError output:\n\n" + code_block("\n".join(lines[1:]))
-    return note + "\n\n" + ERROR_RETRY
+    retry = (
+        "Retry: fix the cause, then `chitty run --errors` retries the landing without an agent."
+        if phase == "landing"
+        else ERROR_RETRY
+    )
+    return note + "\n\n" + retry
 
 
 def _record_ticket_error(

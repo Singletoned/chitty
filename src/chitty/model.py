@@ -539,6 +539,10 @@ class Task:
         matches = (HISTORY_LINE_RE.fullmatch(line) for line in history.splitlines())
         return [(match["old"], match["new"]) for match in matches if match]
 
+    def only_failed_to_land(self) -> bool:
+        """Whether the last status transition was a failed landing."""
+        return self.transitions()[-1:] == [("done", "error")]
+
     def with_history(self, when: datetime, actor: str, old: str | None, new: str) -> "Task":
         """Append an actor-attributed UTC status transition to History."""
         timestamp = when.astimezone(UTC).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
