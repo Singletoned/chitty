@@ -24,115 +24,347 @@ from chitty.store import Edit, Repo
 # CommonMark with raw HTML escaped: records are written by agents.
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
+DAISYUI_CSS = "https://cdn.jsdelivr.net/npm/daisyui@5"
+TAILWIND_JS = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"
+OUTCOME_ORDER = ("questions", "ready", "drop")
+OUTCOME_BADGES: dict[str, tuple[str, str]] = {
+    "questions": ("Questions", "badge-warning"),
+    "ready": ("Ready", "badge-success"),
+    "drop": ("Recommend drop", "badge-error"),
+}
+
+PAGE_STYLE = """
+.md-content { overflow-wrap: anywhere; line-height: 1.6; }
+.md-content > * + * { margin-top: 0.6rem; }
+.md-content ul { list-style: disc; padding-left: 1.4rem; }
+.md-content ol { list-style: decimal; padding-left: 1.4rem; }
+.md-content li + li { margin-top: 0.25rem; }
+.md-content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+}
+.md-content pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+.md-content pre code { background: transparent; padding: 0; }
+.md-content blockquote {
+  border-left: 3px solid color-mix(in oklab, currentColor 25%, transparent);
+  padding-left: 0.75rem;
+  opacity: 0.85;
+}
+"""
+
+PAGE_SCRIPT = """
+document.querySelectorAll('article form').forEach(form => {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const card = form.closest('article');
+    const buttons = card.querySelectorAll('button');
+    const reply = card.querySelector('.reply');
+    const body = new URLSearchParams(new FormData(form));
+    buttons.forEach(button => { button.disabled = true; });
+    reply.classList.remove('hidden', 'alert-success', 'alert-error');
+    reply.classList.add('alert-info');
+    reply.textContent = form.querySelector('button').textContent.trim() + '…';
+    try {
+      const response = await fetch(form.action, {method: 'POST', body});
+      reply.textContent = (await response.text()).replace(/\\s+/g, ' ').trim();
+      reply.classList.remove('alert-info');
+      if (response.ok) {
+        reply.classList.add('alert-success');
+        card.classList.add('opacity-60');
+      } else {
+        reply.classList.add('alert-error');
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    } catch (error) {
+      reply.classList.remove('alert-info');
+      reply.classList.add('alert-error');
+      reply.textContent = String(error);
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  });
+});
+
+document.querySelectorAll('[data-filter]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const filter = tab.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(t => {
+      t.classList.toggle('btn-active', t === tab);
+      t.classList.toggle('btn-neutral', t === tab);
+      t.classList.toggle('btn-ghost', t !== tab);
+    });
+    document.querySelectorAll('main article[data-category]').forEach(card => {
+      const visible = filter === 'all' || card.dataset.category === filter;
+      card.classList.toggle('hidden', !visible);
+    });
+  });
+});
+
+document.querySelectorAll('code[data-copy]').forEach(el => {
+  el.addEventListener('click', async () => {
+    if (!navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(el.dataset.copy);
+      const hint = el.parentElement.querySelector('.copy-hint');
+      if (hint) {
+        hint.classList.remove('hidden');
+        setTimeout(() => hint.classList.add('hidden'), 1500);
+      }
+    } catch (_) {}
+  });
+});
+"""
+
 
 def markdown(text: str) -> str:
     """Render an agent's Markdown record text as HTML."""
     return MARKDOWN.render(text)
 
 
+def _render_section(label: str, body_html: str) -> str:
+    return (
+        '<section class="space-y-1">'
+        f'<h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/60">'
+        f"{label}</h3>"
+        f'<div class="md-content text-sm">{body_html}</div>'
+        "</section>"
+    )
+
+
+def _render_resume_footer(task_id: str) -> str:
+    escaped = html.escape(task_id)
+    cmd = html.escape(f"chitty join {task_id}", quote=True)
+    return (
+        '<div class="flex flex-wrap items-center justify-between gap-2 pt-3 '
+        'border-t border-base-200 text-xs text-base-content/60">'
+        "<span>Resume: "
+        f'<code data-copy="{cmd}" title="Click to copy" '
+        'class="cursor-pointer rounded bg-base-200 px-1.5 py-0.5 font-mono '
+        f'text-base-content hover:bg-base-300 transition-colors">chitty join {escaped}</code>'
+        '<span class="copy-hint ml-1.5 text-success font-medium hidden">Copied</span>'
+        "</span></div>"
+    )
+
+
+def _render_invalid_card(task_id: str, error: str) -> str:
+    escaped_id = html.escape(task_id)
+    return (
+        f'<article id="{html.escape(task_id, quote=True)}" data-category="invalid" '
+        'class="card bg-base-100 border border-error/40 shadow-sm">'
+        '<div class="card-body gap-3">'
+        '<div class="flex flex-wrap items-center justify-between gap-2">'
+        f'<h2 class="card-title text-lg"><span class="font-mono">{escaped_id}:</span> '
+        "invalid record</h2>"
+        '<span class="badge badge-error badge-sm">Invalid</span>'
+        "</div>"
+        f'<div class="alert alert-error alert-soft text-sm"><span>{html.escape(error)}</span></div>'
+        f"{_render_resume_footer(task_id)}"
+        "</div></article>"
+    )
+
+
+def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
+    if needs_resume(record):
+        return (
+            '<div class="alert alert-soft alert-info text-sm">'
+            "<span>Waiting for the planner</span></div>"
+        )
+    questions_html = "".join(
+        '<label class="block space-y-2">'
+        f'<div class="md-content text-sm">{markdown(question)}</div>'
+        f'<textarea name="answer-{i}" rows="3" required placeholder="Type your answer…" '
+        'class="textarea textarea-bordered w-full bg-base-100 text-sm"></textarea>'
+        "</label>"
+        for i, question in enumerate(record["questions"], 1)
+    )
+    answers_form = (
+        f'<form method="post" action="{path}/answers" '
+        'class="bg-warning/10 border border-warning/30 rounded-box p-4 space-y-4">'
+        '<div class="text-xs font-semibold uppercase tracking-wider '
+        'text-base-content/70">Questions</div>'
+        f"{questions_html}"
+        '<div><button type="submit" class="btn btn-primary btn-sm">Send answers</button></div>'
+        "</form>"
+        if questions_html
+        else ""
+    )
+    approve_form = (
+        f'<form method="post" action="{path}/approve" class="inline">'
+        '<button type="submit" class="btn btn-success btn-sm">Approve</button></form>'
+        if status == "to-approve"
+        else ""
+    )
+    action_bar = (
+        '<div class="flex flex-wrap items-center gap-2 pt-1">'
+        f"{approve_form}"
+        f'<form method="post" action="{path}/backlog" class="inline">'
+        '<button type="submit" class="btn btn-outline btn-sm">Back to backlog</button></form>'
+        f'<form method="post" action="{path}/discuss" class="inline">'
+        '<button type="submit" class="btn btn-outline btn-sm">Needs conversation</button></form>'
+        f'<form method="post" action="{path}/drop" class="inline sm:ml-auto">'
+        '<button type="submit" class="btn btn-error btn-outline btn-sm">Drop</button></form>'
+        "</div>"
+    )
+    feedback_box = (
+        '<details class="collapse collapse-arrow bg-base-200/40 border border-base-300">'
+        '<summary class="collapse-title text-sm font-medium min-h-0 py-2">'
+        "Send back with feedback</summary>"
+        '<div class="collapse-content pt-1">'
+        f'<form method="post" action="{path}/feedback" class="space-y-3">'
+        '<label class="block space-y-1.5">'
+        '<span class="text-xs font-semibold uppercase tracking-wider '
+        'text-base-content/60">Feedback</span>'
+        '<textarea name="feedback" rows="3" required placeholder="What should the planner change?" '
+        'class="textarea textarea-bordered w-full bg-base-100 text-sm"></textarea>'
+        "</label>"
+        '<button type="submit" class="btn btn-warning btn-sm">Send back</button>'
+        "</form></div></details>"
+    )
+    return f"{answers_form}{action_bar}{feedback_box}"
+
+
+def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
+    escape = html.escape
+    task_id = record["id"]
+    path = "/tickets/" + quote(task_id, safe="")
+    outcome = record["outcome"]
+    outcome_label, outcome_class = OUTCOME_BADGES[outcome]
+    category = "waiting" if needs_resume(record) else outcome
+    primary_fields = (
+        [("Summary", "summary")]
+        if "summary" in record
+        else [("Problem", "problem"), ("Solution", "solution"), ("Why", "why")]
+    )
+    primary_html = "".join(
+        _render_section(label, markdown(record[key])) for label, key in primary_fields
+    )
+    secondary_html = (
+        '<details class="collapse collapse-arrow bg-base-200/50 border border-base-300">'
+        '<summary class="collapse-title text-sm font-medium min-h-0 py-2.5">'
+        "Changes &amp; cold read</summary>"
+        '<div class="collapse-content space-y-4 pt-1">'
+        f"{_render_section('Changes', markdown(record['changes']))}"
+        f"{_render_section('Cold read', markdown(record['cold_read']))}"
+        "</div></details>"
+    )
+    waiting_badge = (
+        '<span class="badge badge-info badge-soft badge-sm">Waiting</span>'
+        if category == "waiting"
+        else ""
+    )
+    return (
+        f'<article id="{escape(task_id, quote=True)}" data-category="{category}" '
+        'class="card bg-base-100 border border-base-300 shadow-sm transition-opacity">'
+        '<div class="card-body gap-4">'
+        '<div class="flex flex-wrap items-start justify-between gap-2 pb-2 '
+        'border-b border-base-200">'
+        '<h2 class="card-title text-lg leading-snug">'
+        f'<span class="font-mono text-base-content/70">{escape(task_id)}:</span> '
+        f"{escape(ticket['title'])}</h2>"
+        '<div class="flex flex-wrap items-center gap-1.5">'
+        f'<span class="badge {outcome_class} badge-sm font-medium" '
+        f'title="Outcome: {escape(outcome, quote=True)}">{outcome_label}</span>'
+        f'<span class="badge badge-outline badge-sm">Status: {escape(ticket["status"])}</span>'
+        f"{waiting_badge}"
+        "</div></div>"
+        f'<div class="space-y-4">{primary_html}</div>'
+        f"{secondary_html}"
+        f"{_render_actions(path, record, ticket['status'])}"
+        f"{_render_resume_footer(task_id)}"
+        '<p class="reply hidden alert text-sm py-2" role="status"></p>'
+        "</div></article>"
+    )
+
+
+def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
+    counts = {
+        "questions": 0,
+        "ready": 0,
+        "drop": 0,
+        "waiting": 0,
+        "invalid": invalid_count,
+    }
+    for record in waiting:
+        key = "waiting" if needs_resume(record) else record["outcome"]
+        counts[key] += 1
+    total = len(waiting) + invalid_count
+    filters = [
+        ("all", "All", total),
+        ("questions", "Questions", counts["questions"]),
+        ("ready", "Ready", counts["ready"]),
+        ("drop", "Drop", counts["drop"]),
+        ("waiting", "Waiting", counts["waiting"]),
+        ("invalid", "Invalid", counts["invalid"]),
+    ]
+    filter_buttons = "".join(
+        f'<button type="button" data-filter="{key}" '
+        f'class="btn btn-xs {"btn-neutral btn-active" if key == "all" else "btn-ghost"}">'
+        f'{label} <span class="badge badge-xs badge-soft ml-0.5">{count}</span></button>'
+        for key, label, count in filters
+        if key == "all" or count > 0
+    )
+    filter_bar = (
+        f'<div class="flex flex-wrap items-center gap-1.5">{filter_buttons}</div>'
+        if total > 0
+        else ""
+    )
+    return (
+        '<header class="sticky top-0 z-10 bg-base-100/95 backdrop-blur '
+        'border-b border-base-300">'
+        '<div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center '
+        'justify-between gap-3">'
+        '<div class="flex items-center gap-3">'
+        '<h1 class="text-lg font-bold tracking-tight">Planning</h1>'
+        f"{filter_bar}"
+        "</div>"
+        '<a href="/" class="btn btn-ghost btn-xs">Refresh</a>'
+        "</div></header>"
+    )
+
+
 def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple[str, str]]) -> str:
     """Render waiting records, and (ID, error) pairs for records that failed to load."""
-    escape = html.escape
-    cards = [
-        f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: invalid record</h2>'
-        f"<p>{escape(error)}</p>"
-        f"<p>Resume: <code>chitty join {escape(task_id)}</code></p></article>"
-        for task_id, error in invalid
-    ]
-    waiting = [
-        r for r in records if r["id"] in tickets and tickets[r["id"]]["status"] in WAITING_STATUSES
-    ]
-    for record in sorted(
-        waiting, key=lambda r: (["questions", "ready", "drop"].index(r["outcome"]), r["id"])
-    ):
-        task_id = record["id"]
-        ticket = tickets[task_id]
-        path = "/tickets/" + quote(task_id, safe="")
-        details = (
-            [("Summary", "summary")]
-            if "summary" in record
-            else [("Problem", "problem"), ("Solution", "solution"), ("Why", "why")]
-        )
-        fields = "".join(
-            f"<h3>{label}</h3>{markdown(record[key])}"
-            for label, key in [
-                ("Outcome", "outcome"),
-                *details,
-                ("Changes", "changes"),
-                ("Cold read", "cold_read"),
-            ]
-        )
-        questions = "".join(
-            f'<label>{markdown(question)}<textarea name="answer-{i}" required></textarea></label>'
-            for i, question in enumerate(record["questions"], 1)
-        )
-        answers = (
-            (
-                f'<form method="post" action="{path}/answers">{questions}'
-                "<button>Send answers</button></form>"
-            )
-            if questions
-            else ""
-        )
-        approve = (
-            f'<form method="post" action="{path}/approve"><button>Approve</button></form>'
-            if ticket["status"] == "to-approve"
-            else ""
-        )
-        actions = (
-            "<p>Waiting for the planner</p>"
-            if needs_resume(record)
-            else (
-                f'{answers}{approve}<form method="post" action="{path}/feedback">'
-                '<label>Feedback<textarea name="feedback" required></textarea></label>'
-                "<button>Send back</button></form>"
-                f'<form method="post" action="{path}/backlog">'
-                "<button>Back to backlog</button></form>"
-                f'<form method="post" action="{path}/drop">'
-                "<button>Drop</button></form>"
-                f'<form method="post" action="{path}/discuss">'
-                "<button>Needs conversation</button></form>"
-            )
-        )
-        cards.append(
-            f'<article id="{escape(task_id, quote=True)}"><h2>{escape(task_id)}: '
-            f"{escape(ticket['title'])}</h2><p>Status: {escape(ticket['status'])}</p>{fields}"
-            f"<p>Resume: <code>chitty join {escape(task_id)}</code></p>{actions}"
-            '<p class="reply" role="status"></p></article>'
+    invalid_cards = [_render_invalid_card(task_id, error) for task_id, error in invalid]
+    waiting = sorted(
+        (
+            r
+            for r in records
+            if r["id"] in tickets and tickets[r["id"]]["status"] in WAITING_STATUSES
+        ),
+        key=lambda r: (OUTCOME_ORDER.index(r["outcome"]), r["id"]),
+    )
+    cards = [*invalid_cards, *(_render_card(record, tickets[record["id"]]) for record in waiting)]
+    if cards:
+        body = "".join(cards)
+    else:
+        body = (
+            '<div class="card bg-base-100 border border-base-300 shadow-sm">'
+            '<div class="card-body items-center text-center py-12 gap-2">'
+            '<h2 class="card-title text-base">Nothing waiting for review</h2>'
+            '<p class="text-sm text-base-content/70">'
+            "Run <code>chitty run --mode plan</code> to plan more tickets.</p>"
+            "</div></div>"
         )
     return (
-        '<!doctype html><html><head><meta name="viewport" '
-        'content="width=device-width, initial-scale=1">'
-        "<title>Planning</title><style>"
-        "body{font:1rem sans-serif;max-width:60rem;margin:auto;padding:1rem}"
-        "article{border:1px solid #999;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}"
-        "h3{font-size:1rem;margin:1rem 0 .25rem}label{display:block;margin-top:1rem}"
-        "code{background:#eee;padding:0 .2em}"
-        "textarea{display:block;width:100%;box-sizing:border-box}form{margin:.5rem 0}</style>"
-        "</head><body><h1>Planning</h1>"
-        + "".join(cards)
-        + """
-        <script>
-        document.querySelectorAll('article form').forEach(form => {
-          form.addEventListener('submit', async event => {
-            event.preventDefault();
-            const card = form.closest('article');
-            const buttons = card.querySelectorAll('button');
-            const reply = card.querySelector('.reply');
-            const body = new URLSearchParams(new FormData(form));
-            buttons.forEach(button => { button.disabled = true; });
-            reply.textContent = form.querySelector('button').textContent + '…';
-            try {
-              const response = await fetch(form.action, {method: 'POST', body});
-              reply.textContent = (await response.text()).replace(/\\s+/g, ' ').trim();
-              if (!response.ok) buttons.forEach(button => { button.disabled = false; });
-            } catch (error) {
-              reply.textContent = String(error);
-              buttons.forEach(button => { button.disabled = false; });
-            }
-          });
-        });
-        </script></body></html>"""
+        '<!doctype html><html lang="en"><head>'
+        '<meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        "<title>Planning · Chitty</title>"
+        f'<link href="{DAISYUI_CSS}" rel="stylesheet" type="text/css">'
+        f'<script src="{TAILWIND_JS}"></script>'
+        f"<style>{PAGE_STYLE}</style>"
+        '</head><body class="min-h-screen bg-base-200 text-base-content">'
+        f"{_render_header(waiting, len(invalid))}"
+        f'<main class="max-w-4xl mx-auto px-4 py-6 space-y-5">{body}</main>'
+        f"<script>{PAGE_SCRIPT}</script>"
+        "</body></html>"
     )
 
 
