@@ -55,6 +55,7 @@ chitty list
 chitty next                       # print the next `work ID` or `review ID` action
 chitty run --check-setup         # test setup and check in a disposable worktree
 chitty run --loop --mode work     # keep working; wait for new tickets when idle
+chitty serve                      # serve the local planning page
 chitty show 1                     # bare numbers mean the default context
 chitty edit 1 -s doing --plan "Use casefold()." --check 1
 chitty edit 1 -s review
@@ -77,6 +78,9 @@ chitty guide review TASK-12       # instructions for one review ticket
 chitty guide plan                 # instructions for writing and refining tickets
 chitty guide rebase TASK-12       # instructions for finishing a stopped rebase
 ```
+
+`chitty serve` prints its local URL. Set `CHITTY_SERVE_PORT` to ASCII digits
+from 0 to 65535 to choose its port; unset or 0 selects a free port.
 
 Every command takes `--json`. `chitty --help` and `chitty <command> --help`
 are the reference. `chitty guide` prints the managed `AGENTS.md` block; `chitty init` wraps that

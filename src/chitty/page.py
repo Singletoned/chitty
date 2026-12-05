@@ -1,38 +1,37 @@
-#!/usr/bin/env python3
-"""Plan tickets in separate agent sessions.
-
-Run only one loop at a time: loops share an actor and can race to claim tickets.
-"""
+"""Local planning page."""
 
 import html
 import json
 import os
 import subprocess
 import sys
+from collections.abc import Mapping
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
 
 import yaml
 from markdown_it import MarkdownIt
 
+from chitty.errors import ChittyError
 from chitty.planning import (
     WAITING_STATUSES,
-    main_checkout,
-    plan_directory,
-    read_record,
+    main_checkout,  # pyright: ignore[reportUnknownVariableType]
+    plan_directory,  # pyright: ignore[reportUnknownVariableType]
+    read_record,  # pyright: ignore[reportUnknownVariableType]
 )
 
 # CommonMark with raw HTML escaped: records are written by agents.
 MARKDOWN = MarkdownIt("commonmark", {"html": False})
 
 
-def markdown(text):
+def markdown(text: str) -> str:
     """Render an agent's Markdown record text as HTML."""
     return MARKDOWN.render(text)
 
 
-def render_page(records, tickets, invalid):
+def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple[str, str]]) -> str:
     """Render waiting records, and (ID, error) pairs for records that failed to load."""
     escape = html.escape
     cards = [
@@ -100,7 +99,7 @@ def render_page(records, tickets, invalid):
     )
 
 
-def edit_arguments(action, record, owner):
+def edit_arguments(action: str, record: dict[str, Any], owner: str | None) -> list[str]:
     if action == "approve":
         return ["-s", "todo", "--owner", "untestable" if owner == "untestable" else "", "--human"]
     if action == "drop":
@@ -118,35 +117,50 @@ def edit_arguments(action, record, owner):
     raise ValueError(f"Unknown edit action: {action}")
 
 
-def answers_from_form(body, questions):
+def answers_from_form(body: str, questions: list[str]) -> list[str] | None:
     fields = parse_qs(body, keep_blank_values=True)
     answers = [fields.get(f"answer-{i}", [""])[0] for i in range(1, len(questions) + 1)]
     return answers if answers and all(answer.strip() for answer in answers) else None
 
 
-def serve():
+def serve_port(environ: Mapping[str, str]) -> int:
+    value = environ.get("CHITTY_SERVE_PORT")
+    if value is None:
+        return 0
+    digits = value.lstrip("0")
+    if not value or not value.isascii() or not value.isdigit() or len(digits) > 5:
+        raise ChittyError("CHITTY_SERVE_PORT must be ASCII digits from 0 to 65535")
+    port = int(digits or "0")
+    if port > 65535:
+        raise ChittyError("CHITTY_SERVE_PORT must be ASCII digits from 0 to 65535")
+    return port
+
+
+def serve() -> None:
     env = os.environ.copy()
+    port = serve_port(env)
     main = main_checkout(env)
     directory = plan_directory(main)
     chitty = str(Path(sys.executable).parent / "chitty")
 
     class Handler(BaseHTTPRequestHandler):
-        def reply(self, status, body):
+        def reply(self, status: int, body: str) -> None:
             self.send_response(status)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(body.encode())
 
-        def chitty_command(self, *args):
+        def chitty_command(self, *args: str) -> subprocess.CompletedProcess[str]:
             return subprocess.run(
                 [chitty, *args], cwd=main, env=env, text=True, capture_output=True, check=False
             )
 
-        def do_GET(self):
+        def do_GET(self) -> None:
             if self.path != "/":
                 self.reply(404, "Not found")
                 return
-            records, invalid = [], []
+            records: list[Any] = []
+            invalid: list[tuple[str, str]] = []
             for path in sorted(directory.glob("*.yaml")):
                 try:
                     records.append(read_record(path, path.stem))
@@ -161,7 +175,7 @@ def serve():
             tickets = {ticket["id"]: ticket for ticket in json.loads(result.stdout)}
             self.reply(200, render_page(records, tickets, invalid))
 
-        def do_POST(self):
+        def do_POST(self) -> None:
             parts = urlsplit(self.path).path.split("/")
             if (
                 len(parts) != 4
@@ -217,14 +231,6 @@ def serve():
             self.send_header("Location", "/#" + quote(task_id, safe=""))
             self.end_headers()
 
-    port = int(os.environ.get("PLAN_LOOP_PORT", "0"))
     with HTTPServer(("127.0.0.1", port), Handler) as server:
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] == ["serve"]:
-        serve()
-    else:
-        sys.exit("Usage: plan_loop.py serve")
