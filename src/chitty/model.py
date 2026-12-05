@@ -1030,7 +1030,7 @@ _SECTION_FIELDS = {
 
 def parse_sections_file(text: str) -> SectionsInput:
     """Parse a file containing independently editable task sections."""
-    _, sections = _split_sections(text.splitlines(keepends=True), 1)
+    _, sections = _split_sections(text.replace("\r\n", "\n").splitlines(keepends=True), 1)
     values: dict[str, Any] = {}
     for section in sections:
         if section.name == HISTORY:
