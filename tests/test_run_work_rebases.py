@@ -213,23 +213,20 @@ def ticket_conflict(review_repo: ReviewMergeRepo, status):
     review_repo.git("commit", "--quiet", "-m", "main ticket")
     result = review_repo.run("run", "--mode", "work", exit_code=1)
     assert (review_repo.logs / "prompt").exists(), result.output
-    assert_stopped(review_repo)
+    prompt = (review_repo.logs / "prompt").read_text()
+    assert prompt.startswith("0\nWork only on Chitty ticket TASK-1.\n\n## Chitty work")
+    assert (review_repo.logs / "setup").exists()
     ticket = review_repo.git("show", f"task-1:{path.relative_to(review_repo.root)}")
+    assert "Branch description." in ticket
+    assert "Main description." not in ticket
     assert "Runner error (rebase)" not in ticket
 
 
 @pytest.mark.usefixtures("conflict_agent_setup")
-def test_ticket_conflict_doing_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
-    """A conflict in the ticket file itself on a `doing` branch also goes to the rebase agent and is
-    not recorded as a runner error.
-    """
-    ticket_conflict(review_repo, "doing")
-
-
-@pytest.mark.usefixtures("conflict_agent_setup")
-def test_ticket_conflict_todo_starts_agent_with_rebase(review_repo: ReviewMergeRepo):
-    """A conflict in the ticket file on a `todo` branch goes to the rebase agent."""
-    ticket_conflict(review_repo, "todo")
+@pytest.mark.parametrize("status", ["doing", "todo"])
+def test_ticket_conflict_starts_work_agent(review_repo: ReviewMergeRepo, status: str):
+    """A conflict in the ticket file is resolved before the work agent starts."""
+    ticket_conflict(review_repo, status)
 
 
 @pytest.mark.usefixtures("conflict_agent_setup")

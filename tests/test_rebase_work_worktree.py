@@ -121,6 +121,52 @@ def test_stop_on_conflict(rebase_repo: RebaseRepo):
     assert not (rebase_repo.worktree / "u.txt").exists()
 
 
+@pytest.mark.parametrize("stop", [False, True])
+def test_multiple_ticket_conflicts(rebase_repo: RebaseRepo, stop: bool):
+    ticket = rebase_repo.repo / "chitty/tasks/TASK-1--ticket.md"
+    ticket.parent.mkdir(parents=True)
+    ticket.write_text("original\n")
+    rebase_repo.git("add", ".")
+    rebase_repo.git("commit", "--amend", "--no-edit")
+    rebase_repo.git("branch", "task-1")
+    rebase_repo.git("worktree", "add", str(rebase_repo.worktree), "task-1")
+    work_ticket = rebase_repo.worktree / ticket.relative_to(rebase_repo.repo)
+    for text in ("branch first\n", "branch second\n"):
+        work_ticket.write_text(text)
+        subprocess.run(["git", "commit", "-am", text.strip()], cwd=rebase_repo.worktree, check=True)
+    ticket.write_text("main\n")
+    rebase_repo.git("commit", "-am", "modify")
+    assert not _rebase_work_worktree(
+        rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=stop
+    )
+    assert not git.rebase_in_progress(rebase_repo.worktree)
+    assert work_ticket.read_text() == "branch second\n"
+    rebase_repo.git("merge-base", "--is-ancestor", "main", "task-1")
+
+
+@pytest.mark.parametrize("stop", [False, True])
+def test_deleted_ticket_conflict(rebase_repo: RebaseRepo, stop: bool):
+    ticket = rebase_repo.repo / "chitty/tasks/TASK-1--ticket.md"
+    ticket.parent.mkdir(parents=True)
+    ticket.write_text("original\n")
+    rebase_repo.git("add", ".")
+    rebase_repo.git("commit", "--amend", "--no-edit")
+    rebase_repo.git("branch", "task-1")
+    rebase_repo.git("worktree", "add", str(rebase_repo.worktree), "task-1")
+    work_ticket = rebase_repo.worktree / ticket.relative_to(rebase_repo.repo)
+    work_ticket.unlink()
+    subprocess.run(["git", "commit", "-am", "delete"], cwd=rebase_repo.worktree, check=True)
+    ticket.write_text("main\n")
+    rebase_repo.git("commit", "-am", "modify")
+    assert (
+        _rebase_work_worktree(
+            rebase_repo.worktree, TaskId("TASK", 1), "main", stop_on_conflict=stop
+        )
+        == stop
+    )
+    assert git.rebase_in_progress(rebase_repo.worktree) == stop
+
+
 def test_stop_clean(rebase_repo: RebaseRepo):
     """With `stop_on_conflict` and no conflict, the rebase finishes and untracked files return,
     so stopping only happens when needed.

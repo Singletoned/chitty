@@ -938,6 +938,12 @@ def rebase_onto(root: Path, main_branch: str) -> list[str]:
         text=True,
         check=False,
     )
+    return _rebase_result(root, completed, f"rebase {main_branch}")
+
+
+def _rebase_result(
+    root: Path, completed: subprocess.CompletedProcess[str], command: str
+) -> list[str]:
     if completed.returncode == 0:
         return []
     output = "\n".join(
@@ -949,8 +955,31 @@ def rebase_onto(root: Path, main_branch: str) -> list[str]:
         if conflicts:
             return conflicts
         abort_rebase(root)
-        raise ChittyError(f"`git rebase {main_branch}` stopped in {root}:\n{output}")
-    raise ChittyError(f"`git rebase {main_branch}` failed in {root}:\n{output}")
+        raise ChittyError(f"`git {command}` stopped in {root}:\n{output}")
+    raise ChittyError(f"`git {command}` failed in {root}:\n{output}")
+
+
+def both_modified_conflicts(root: Path) -> set[str]:
+    """Return paths with a both-modified conflict, without Git path quoting."""
+    status = _git(root, "status", "--porcelain", "-z", "--no-renames")
+    return {entry[3:] for entry in status.split("\0") if entry.startswith("UU ")}
+
+
+def resolve_with_theirs(root: Path, paths: Sequence[str]) -> None:
+    _git(root, "checkout", "--theirs", "--", *paths)
+    _git(root, "add", "--", *paths)
+
+
+def continue_rebase(root: Path) -> list[str]:
+    completed = subprocess.run(
+        ["git", "-c", "rerere.enabled=false", "rebase", "--continue"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "GIT_EDITOR": "true"},
+    )
+    return _rebase_result(root, completed, "rebase --continue")
 
 
 def abort_rebase(root: Path) -> None:
