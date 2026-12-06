@@ -1,6 +1,6 @@
 ---
 title: 'Cold-read checkout: find branch-only tickets'
-status: to-approve
+status: todo
 created: 2026-12-06
 moved_from: TASK-AXEAPZ
 ---
@@ -25,3 +25,5 @@ Out of scope: how `chitty show` and other commands treat branch-only tickets.
 - 2026-12-06T15:03:06Z plan-loop cold-read → planning
 - 2026-12-06T15:03:13Z plan-loop: renumbered from TASK-AXEAPZ
 - 2026-12-06T15:03:28Z plan-loop planning → to-approve
+- 2026-12-06T17:28:43Z human: changed owner
+- 2026-12-06T17:28:43Z human to-approve → todo
