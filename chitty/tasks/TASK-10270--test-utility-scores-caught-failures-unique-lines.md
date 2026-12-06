@@ -1,9 +1,8 @@
 ---
 title: 'Test utility scores: caught failures, unique lines'
-status: to-approve
+status: to-plan
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10169
 created: 2026-12-03
@@ -27,6 +26,12 @@ Out of scope: reading `.coverage`, the page, and `main` (`TASK-10167`).
 - [ ] `tests/test_test_utility.py::test_unique_lines_properties` (Hypothesis property; vary a mapping of a few files and lines to sets of test IDs, sometimes including `""`): the counts sum to the number of lines whose non-empty contexts are exactly one test, and every counted test is one of those contexts.
 - [ ] Regression tests: `tests/test_test_timings.py` passes.
 
+## Notes
+
+### 2026-12-06T17:42:37Z witty-silver-jay
+
+Sent back to planning: its planning record was lost, so it never reached the approval page (decided with the person 2026-12-06).
+
 ## History
 
 - 2026-12-03T11:03:15Z plan-loop → planning
@@ -35,3 +40,5 @@ Out of scope: reading `.coverage`, the page, and `main` (`TASK-10167`).
 - 2026-12-03T11:04:30Z plan-loop cold-read → planning
 - 2026-12-03T11:05:10Z plan-loop planning → to-approve
 - 2026-12-03T11:05:15Z plan-loop: renumbered from TASK-HCJQPK
+- 2026-12-06T17:42:37Z witty-silver-jay: changed owner, notes
+- 2026-12-06T17:42:37Z witty-silver-jay to-approve → to-plan

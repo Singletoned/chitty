@@ -1,9 +1,8 @@
 ---
 title: Plot each test's utility against its run time
-status: to-approve
+status: to-plan
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10169
   - TASK-10271
@@ -30,6 +29,12 @@ Out of scope: choosing or marking tests, and recording new data.
 - [ ] `tests/test_test_utility.py::test_render_properties` (Hypothesis property; vary lists of `Point` with unique test IDs, none containing another, medians from 0 up, and scores from 0 up): every test ID appears in exactly two `<title>` elements, and the table rows list the tests in order of median, slowest first, ties by test ID.
 - [ ] `tests/test_test_utility.py::test_writes_page`: in a temporary Git repository holding two `check` reports with tree hashes and no skipped results, and a `.coverage` written with the `CoverageData` API (`set_context` with the reports' `<classname>.<name>` IDs, `add_lines`), running the script prints the page path and writes `tmp/test-utility.html`, where each test ID in the reports appears in exactly two `<title>` elements. With `.coverage` removed, and again with only the empty context in it, the script exits non-zero and the error names the absolute `.coverage` path.
 
+## Notes
+
+### 2026-12-06T17:42:34Z witty-silver-jay
+
+Sent back to planning: its planning record was lost, so it never reached the approval page (decided with the person 2026-12-06).
+
 ## History
 
 - 2026-12-01T15:09:37Z plan-loop → to-plan
@@ -51,3 +56,5 @@ Out of scope: choosing or marking tests, and recording new data.
 - 2026-12-03T11:04:47Z plan-loop: changed acceptance criteria
 - 2026-12-03T11:04:58Z plan-loop: changed description, acceptance criteria
 - 2026-12-03T11:05:13Z plan-loop planning → to-approve
+- 2026-12-06T17:42:34Z witty-silver-jay: changed owner, notes
+- 2026-12-06T17:42:34Z witty-silver-jay to-approve → to-plan

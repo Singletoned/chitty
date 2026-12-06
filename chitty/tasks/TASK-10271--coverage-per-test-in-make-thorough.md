@@ -1,9 +1,8 @@
 ---
 title: Coverage per test in `make thorough`
-status: to-approve
+status: to-plan
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-MGDHPR
 ---
@@ -31,6 +30,12 @@ No property test: this is process wiring with no pure core; the criterion tests 
 - [ ] `tests/test_coverage_contexts.py::test_subprocess_lines_carry_test_id`: in `tmp_path`, write a coverage config (`patch = subprocess`, `parallel = true`, `data_file` under `tmp_path`) and a script that calls the helper with ID `a`, starts a Python child, runs one line, then does the same with ID `b` without that line. Run `coverage run` on it with every `COVERAGE_*` variable removed from the environment and the repository root on `PYTHONPATH` (to import `tests.support`), so the suite's own coverage does not interfere, then `coverage combine`. `CoverageData.contexts_by_lineno` gives the child's lines both `a` and `b`, and the line run only after `a` gives `a` only.
 - [ ] After `make thorough`, `CoverageData(".coverage")` read in the checkout has in `measured_contexts()` the JUnit ID of every test from `tests/test_review_merge.py` that passed in that run's report (the newest `thorough` report in `.git/chitty/test-runs/`).
 
+## Notes
+
+### 2026-12-06T17:42:41Z witty-silver-jay
+
+Sent back to planning: its planning record was lost, so it never reached the approval page (decided with the person 2026-12-06).
+
 ## History
 
 - 2026-12-03T10:59:45Z plan-loop → planning
@@ -45,3 +50,5 @@ No property test: this is process wiring with no pure core; the criterion tests 
 - 2026-12-03T11:03:34Z plan-loop planning → cold-read
 - 2026-12-03T11:05:08Z plan-loop cold-read → to-approve
 - 2026-12-03T11:05:15Z plan-loop: renumbered from TASK-MGDHPR
+- 2026-12-06T17:42:41Z witty-silver-jay: changed owner, notes
+- 2026-12-06T17:42:41Z witty-silver-jay to-approve → to-plan
