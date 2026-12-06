@@ -9,7 +9,7 @@ created: 2026-11-06
 
 ## Description
 
-On 2026-11-06 `chitty run --mode review` stopped with \`\`git rebase main` stopped in .../.worktrees/task-144` and exited 1. The human's global Git config sets `rerere.enabled` and `rerere.autoupdate`: Git replayed a recorded resolution for a `chitty.toml` conflict and staged it (`Staged 'chitty.toml' using previous resolution.`), but a rebase still stops after any conflict. `rebase` in `src/chitty/git.py` (from `TASK-120`) then finds no unmerged paths, aborts and raises the `stopped` `ChittyError`, so the review loop dies instead of sending the ticket back.
+On 2026-11-06 `chitty run --mode review` stopped with `` `git rebase main` stopped in .../.worktrees/task-144 `` and exited 1. The human's global Git config sets `rerere.enabled` and `rerere.autoupdate`: Git replayed a recorded resolution for a `chitty.toml` conflict and staged it (`Staged 'chitty.toml' using previous resolution.`), but a rebase still stops after any conflict. `rebase` in `src/chitty/git.py` (from `TASK-120`) then finds no unmerged paths, aborts and raises the `stopped` `ChittyError`, so the review loop dies instead of sending the ticket back.
 
 Decision (cheap to change): run that rebase as `git -c rerere.enabled=false rebase <onto>`. A review must see the branch as it rebases, not with a resolution recorded for another branch, and a conflict goes back to the worker as `Review failed (integration)`, as `TASK-120` designed. Comment the code saying why. Continuing the rebase with the replayed resolution was rejected: nobody would have checked that resolution for this branch.
 
@@ -51,3 +51,4 @@ Verified: `test_a_recorded_resolution_is_not_replayed_into_the_review` sets `rer
 - 2026-11-06T10:04:12Z friendly-newt: changed notes
 - 2026-11-06T10:04:12Z friendly-newt review → done
 - 2026-11-11T10:18:01Z vivid-yellowhammer: changed parent
+- 2026-12-06T13:27:15Z plan-loop: changed description

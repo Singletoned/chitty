@@ -22,7 +22,7 @@ Out of scope: asking the stalled agent why it stopped (TASK-10262), and a cap on
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_run_continue.py::test_unchanged_ticket_is_continued_once_then_fails` (renamed from `test_unchanged_ticket_is_continued_five_times_then_fails`): a fake agent that never changes the ticket (`NO_CHANGE`) ends `doing → error` after 2 invocations, and the note contains `is still `doing` after 1 continuation with no new work committed`.
+- [ ] `tests/test_run_continue.py::test_unchanged_ticket_is_continued_once_then_fails` (renamed from `test_unchanged_ticket_is_continued_five_times_then_fails`): a fake agent that never changes the ticket (`NO_CHANGE`) ends `doing → error` after 2 invocations, and the note contains ``is still `doing` after 1 continuation with no new work committed``.
 - [ ] In `tests/test_run_continue.py`, `test_notes_are_not_progress` and `test_stall_without_commits_stops_and_leaves_todo` expect 2 invocations and `test_amended_commit_is_not_progress` expects 3 (1 productive + 2 idle); `test_notes_are_not_progress` quotes `after 1 continuation` instead of `after 5 continuations`.
 - [ ] Regression tests: `tests/test_run_continue.py::test_productive_sessions_continue` (8 productive sessions still continue), `tests/test_run_continue.py::test_command_without_prompt_is_not_continued` and `tests/test_continuation_step.py` pass.
 
@@ -66,3 +66,4 @@ Reduced the idle continuation limit to one, corrected singular and plural stop m
 - 2026-12-03T10:12:26Z nimble-dusky-ibis doing → review
 - 2026-12-03T10:16:37Z nimble-yellow-vole: changed notes
 - 2026-12-03T10:16:37Z nimble-yellow-vole review → done
+- 2026-12-06T13:27:11Z plan-loop: changed acceptance criteria

@@ -12,7 +12,7 @@ created: 2026-11-21
 
 Split from `TASK-348` on 2026-11-21. Once `TASK-529` and `TASK-530` make Chitty escape lone literal asterisks itself, the guides no longer need to tell agents to do it.
 
-Remove the instruction, which today reads `When you write a literal single `*`in Markdown, escape it or enclose the pattern in backticks, for example`files/*.jpg`.` (wrapped differently in each file):
+Remove the instruction, which today reads ``When you write a literal single `*` in Markdown, escape it or enclose the pattern in backticks, for example `files/*.jpg`.`` (wrapped differently in each file):
 
 - `src/chitty/guide.md` (line 4): delete only that sentence; keep `Put paths, commands, IDs, and code in backticks.`
 - `src/chitty/roles/work.md` (line 8) and `src/chitty/roles/review.md` (line 6): delete the bullet that holds it.
@@ -51,3 +51,4 @@ Removed obsolete literal asterisk guidance and its test. Verified grep finds no 
 - 2026-11-22T01:50:52Z zesty-yellow-jay doing → review
 - 2026-11-22T01:55:32Z youthful-teal-marten: changed notes; ticked acceptance criteria
 - 2026-11-22T01:55:32Z youthful-teal-marten review → done
+- 2026-12-06T13:28:06Z plan-loop: changed description

@@ -9,7 +9,7 @@ created: 2026-11-06
 
 Only `chitty init` in the main checkout may change a repository's Chitty config. In other repositories it is vital that ticket branches never do. On 2026-11-06, `task-173`, `task-179` and `task-181` each changed `chitty_version` in `chitty.toml`, through `chitty init` or an automatic setup upgrade run on the branch. `main`'s `chitty` then refused to write to the newer ones (`repository needs Chitty 0.1.35 or later`), and the review loop stopped. `TASK-204` already stops automatic upgrades in linked worktrees. This ticket is the check before review. `TASK-218` adds the same check for `AGENTS.md`'s managed block, and `TASK-219` covers `chitty init` and the guides.
 
-**Before review.** In `_prepare_review` in `src/chitty/run.py`, after the rebase onto `main`, fail the ticket if the branch changes the Chitty config compared with `main`. Use the existing `_fail_review`, with `Review failed (work): the branch changes `<file>`; only `chitty init`on the main checkout may change it. Restore it with`git checkout main -- <file>`.`, where `<file>` is `chitty.toml` or `pyproject.toml`, whichever holds the config
+**Before review.** In `_prepare_review` in `src/chitty/run.py`, after the rebase onto `main`, fail the ticket if the branch changes the Chitty config compared with `main`. Use the existing `_fail_review`, with ``Review failed (work): the branch changes `<file>`; only `chitty init` on the main checkout may change it. Restore it with `git checkout main -- <file>`.``, where `<file>` is `chitty.toml` or `pyproject.toml`, whichever holds the config
 
 - Use `git diff --quiet main...HEAD -- chitty.toml`.
 - When the config is in `pyproject.toml` (`config_source` in `src/chitty/config.py`), compare the parsed `[tool.chitty]` table on both sides instead, because a branch may legitimately change other parts of `pyproject.toml`.
@@ -101,3 +101,4 @@ Handoff: review preflight now also rejects branches that delete the repository�
 - 2026-11-06T19:54:55Z rosy-quail doing → review
 - 2026-11-06T19:58:27Z kind-badger: changed notes; ticked acceptance criteria
 - 2026-11-06T19:58:27Z kind-badger review → done
+- 2026-12-06T13:27:24Z plan-loop: changed description

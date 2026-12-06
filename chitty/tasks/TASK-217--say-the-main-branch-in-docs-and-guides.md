@@ -36,7 +36,7 @@ Cold read 1 (Opus, read-only; docs only, so nothing to run). Outcomes:
 - The criterion couldn't pass, because documenting the default would itself match: fixed, the default is written as code and the allowed matches are listed.
 - The broken code span around the grep: fixed, it uses double backticks.
 - Version-bump reasoning: fixed, the bump is required by `check_version_bump.py`; only `guide.md` is the managed block.
-- `(`main_branch`in`chitty.toml`)` in the managed guide: rejected, plain "the main branch", because of `TASK-143` and `pyproject` configs.
+- ``(`main_branch` in `chitty.toml`)`` in the managed guide: rejected, plain "the main branch", because of `TASK-143` and `pyproject` configs.
 - `README:34` and `PLAN:650–651`: decided, leave them, because they're about this repository.
 - Overlap with `TASK-151`'s merge sentences: noted.
 - This repository's stale `AGENTS.md`: noted for reviewers.
@@ -67,3 +67,4 @@ Updated guide, review role, README, and PLAN wording to say the main branch; doc
 - 2026-11-06T21:28:31Z kind-gannet doing → review
 - 2026-11-06T21:30:55Z golden-urchin: changed notes; ticked acceptance criteria
 - 2026-11-06T21:30:55Z golden-urchin review → done
+- 2026-12-06T13:27:28Z plan-loop: replaced notes

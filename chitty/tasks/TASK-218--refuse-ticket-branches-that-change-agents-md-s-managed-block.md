@@ -9,7 +9,7 @@ created: 2026-11-06
 
 ## Description
 
-Only `chitty init` on the main checkout writes Chitty's managed block in `AGENTS.md` (the human's decision, 2026-11-06), just as only it writes `chitty.toml` (`TASK-212`). In the same `_prepare_review` check in `src/chitty/run.py` that `TASK-212` adds, fail the ticket if the branch changes the managed block compared with `main`. Use the note `Review failed (work): the branch changes Chitty's managed block in `AGENTS.md`; only `chitty init`on the main checkout may change it. Restore that block from`main`.`.
+Only `chitty init` on the main checkout writes Chitty's managed block in `AGENTS.md` (the human's decision, 2026-11-06), just as only it writes `chitty.toml` (`TASK-212`). In the same `_prepare_review` check in `src/chitty/run.py` that `TASK-212` adds, fail the ticket if the branch changes the managed block compared with `main`. Use the note ``Review failed (work): the branch changes Chitty's managed block in `AGENTS.md`; only `chitty init` on the main checkout may change it. Restore that block from `main`.``.
 
 - **The block.** It is the text from the `GUIDE_BEGIN` line to the `GUIDE_END` line (`src/chitty/store.py`). A file without markers uses the legacy `## Chitty` section. Factor the lookup out of `_managed_agents` into a public `managed_block`, so both use one function. Read file contents at a ref with a new `git.file_at(root, ref, path)`.
 - **Allowed.** Edits to the rest of `AGENTS.md` are allowed.
@@ -93,3 +93,4 @@ Implemented managed-block protection for `AGENTS.md`: added `git.file_at`, share
 - 2026-11-06T20:29:08Z lively-dormouse doing → review
 - 2026-11-06T20:33:14Z daring-badger: changed notes; ticked acceptance criteria
 - 2026-11-06T20:33:14Z daring-badger review → done
+- 2026-12-06T13:27:32Z plan-loop: changed description

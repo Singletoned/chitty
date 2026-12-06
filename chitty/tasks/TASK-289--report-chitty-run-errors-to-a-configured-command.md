@@ -49,7 +49,7 @@ Review failed (tests): Cover errors from main checkout discovery after configura
 1: pass - `make format && make check` printed `Ran 518 tests` and `OK`; disabling `report_error` made `test_failing_run_reports_message_and_ticket_context` error with a missing report file.
 2: pass - `make check` passed existing runs and `test_empty_queue_does_not_report`; the preceding review also ran a successful configured-reporter run and printed `successful run: 0 report exists: False`.
 3: pass - `make check` passed `test_failing_reporter_warns_and_preserves_failure`; disabling `report_error` made that test fail. The preceding review ran the failing reporter and printed `warning: error_reporter exited with status 7` and `Error: agent exited with status 1`.
-4: fail - `test_argument_error_reports_message_and_ticket_context` passes and errors with a missing report when reporting is disabled, but a throwaway CLI run with configured reporter after removing the temporary repository `.git` printed `Error: `git rev-parse --git-common-dir` failed` and `report exists: False`. This post-config Chitty error must also be reported.
+4: fail - `test_argument_error_reports_message_and_ticket_context` passes and errors with a missing report when reporting is disabled, but a throwaway CLI run with configured reporter after removing the temporary repository `.git` printed ``Error: `git rev-parse --git-common-dir` failed`` and `report exists: False`. This post-config Chitty error must also be reported.
 
 Third failed review: blocked for human resolution. See the preceding review note for the unmet criterion and reproduction.
 
@@ -115,3 +115,4 @@ Error reporting covers configured failures including argument validation and mai
 - 2026-11-13T08:53:35Z kind-ginger-heron doing → review
 - 2026-11-13T08:57:31Z sunny-ebony-vole: changed notes; ticked acceptance criteria
 - 2026-11-13T08:57:31Z sunny-ebony-vole review → done
+- 2026-12-06T13:27:36Z plan-loop: replaced notes

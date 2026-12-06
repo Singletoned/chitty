@@ -36,7 +36,7 @@ Tests: real-Git, fake-agent runner tests in `tests/test_review_merge.py` and `te
 
 - [x] `git.rebase_onto` returns `[]` and leaves no rebase in progress for a clean rebase, and returns the unmerged paths with the rebase stopped for a conflict, in `tests/test_git.py`
 - [x] A review run where `main` has a new commit to a file the branch does not touch: `git rev-list --merges main..task-<n>` is empty, `main` is an ancestor of the branch, and the fake reviewer starts once; this fails before the change
-- [x] A review run whose rebase conflicts on a code file: no rebase is in progress afterwards, the ticket is `doing` with a note containing `Review failed (integration): rebasing onto `main` conflicts in` and the path in backticks, and no reviewer starts; this fails before the change (today's note says `merging`)
+- [x] A review run whose rebase conflicts on a code file: no rebase is in progress afterwards, the ticket is `doing` with a note containing ``Review failed (integration): rebasing onto `main` conflicts in`` and the path in backticks, and no reviewer starts; this fails before the change (today's note says `merging`)
 - [x] A landing after a non-conflicting commit on `main` fast-forwards `main` to the rebased branch with no merge commit (`git rev-list --merges` is empty for the landed range); this fails before the change
 - [x] `git.merge` and `git.merge_main` are gone, the retargeted interrupt tests and the flipped merge-count assertions pass, and `docs/plan/next-action-and-runner.md` has the principle and the rebase under both headings; `make check` passes
 
@@ -330,3 +330,5 @@ Fixed whitespace-containing conflict path parsing with NUL-delimited Git output.
 - 2026-11-19T16:14:23Z brisk-yellow-toad doing → review
 - 2026-11-19T16:17:39Z intrepid-bronze-falcon: changed notes
 - 2026-11-19T16:17:39Z intrepid-bronze-falcon review → done
+- 2026-12-06T13:27:43Z plan-loop: changed acceptance criteria
+- 2026-12-06T13:31:42Z plan-loop: ticked acceptance criteria

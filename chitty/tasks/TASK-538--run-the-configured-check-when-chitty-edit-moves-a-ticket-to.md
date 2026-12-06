@@ -16,7 +16,7 @@ Decisions:
 
 - Inside that gate, only when `entering_review` (not `passing_review`), after the uncommitted-changes refusal passes and only if `self.config.check` is set, call `commands.run_logged("check", self.config.check, self.root, self.config.command_timeout)`.
   - exit 0: run the uncommitted-changes refusal again (a check that formats or writes files), then `_require_current_version(stored)` again (the check may take minutes), then carry on with the edit.
-  - non-zero exit `N`: raise `ChittyError(f"cannot move {task_id} to review; check failed with status {N}; output in `.chitty/check.log`")`.
+  - non-zero exit `N`: raise ``ChittyError(f"cannot move {task_id} to review; check failed with status {N}; output in `.chitty/check.log`")``.
   - `CommandTimedOut`: raise `ChittyError(f"cannot move {task_id} to review; {error}")`.
   - `FileNotFoundError`: raise `ChittyError(f"cannot move {task_id} to review; check command not found: {command}")`.
   - `KeyboardInterrupt` propagates. In every refusal nothing is written or committed.
@@ -71,3 +71,4 @@ Implemented configured review checks and refusal handling. The three regression 
 - 2026-11-22T02:30:03Z quick-dusky-eel doing → review
 - 2026-11-22T02:34:58Z honest-dusky-urchin: changed notes; ticked acceptance criteria
 - 2026-11-22T02:34:58Z honest-dusky-urchin review → done
+- 2026-12-06T13:28:10Z plan-loop: changed description
