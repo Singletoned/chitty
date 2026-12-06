@@ -1363,7 +1363,7 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 def test_add_errors(cli: CliRepo):
     """`add` rejects unknown dependencies and requires a description."""
     result = cli.run("add", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
-    assert "no task HUMAN-4" in result.stderr
+    assert "has prefix 'HUMAN'" in result.stderr
     cli.run("add", "X", exit_code=2)
 
 
@@ -1373,7 +1373,7 @@ def test_dynamic_completion_lists_contexts_and_active_ids_first(cli: CliRepo):
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human")
     cli.run("archive", "HUMAN-1")
 
-    assert [item.value for item in _complete_context(None, None, "")] == ["tasks", "human"]
+    assert [item.value for item in _complete_context(None, None, "")] == ["tasks"]
     assert [item.value for item in _complete_task_id(None, None, "")] == ["TASK-1", "HUMAN-1"]
 
 
@@ -1655,7 +1655,7 @@ def test_list(cli: CliRepo):
     assert [t["id"] for t in cli.json("list", "-l", "cli", "-l", "search")] == ["TASK-1"]
     empty = cli.run("list", "-s", "blocked")
     assert empty.stdout == ""
-    assert "no tasks: contexts=tasks,human; statuses=blocked" in empty.stderr
+    assert "no tasks: contexts=tasks; statuses=blocked" in empty.stderr
     assert cli.json("list", "-s", "blocked") == []
     help_text = cli.run("list", "--help").stdout
     assert "--archived" not in help_text
