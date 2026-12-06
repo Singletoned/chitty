@@ -1,8 +1,9 @@
 ---
 title: 'Test utility scores: caught failures, unique lines'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 depends_on:
   - TASK-10169
 created: 2026-12-03
@@ -42,3 +43,5 @@ Sent back to planning: its planning record was lost, so it never reached the app
 - 2026-12-03T11:05:15Z plan-loop: renumbered from TASK-HCJQPK
 - 2026-12-06T17:42:37Z witty-silver-jay: changed owner, notes
 - 2026-12-06T17:42:37Z witty-silver-jay to-approve → to-plan
+- 2026-12-06T17:46:43Z plan-loop: changed owner
+- 2026-12-06T17:46:43Z plan-loop to-plan → planning
