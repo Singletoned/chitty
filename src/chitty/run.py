@@ -54,7 +54,6 @@ from chitty.store import (
     NextAction,
     Repo,
     StoredTask,
-    cold_read_checkout,
     guide,
     managed_block,
     next_action,
@@ -382,6 +381,13 @@ def _triage(repo: Repo, agent: str | None) -> None:
 
 
 def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
+    resolved = repo.resolve(task_id)
+    status = repo.find(resolved).task.frontmatter.status
+    if status not in {"planning", "cold-read"}:
+        raise ChittyError(f"{task_id} is {status} in this checkout, not planning or cold-read")
+    if status == "planning":
+        for warning in repo.edit_current(resolved, Edit(status="cold-read")).warnings:
+            print(warning, file=sys.stderr)
     command = repo.config.cold_read_command
     if command is None:
         raise ChittyError(
@@ -401,15 +407,21 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     if doubts is not None:
         prompt += f"\n\nThe planner doubts: {doubts}"
     argv = render_command(words, "cold-read", str(task_id), prompt, repo.config.project)
-    checkout = cold_read_checkout(repo, repo.resolve(task_id))
     environment = command_environment()
     environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
         _agent_path(environment, Path(directory))
-        result = subprocess.run(argv, cwd=checkout, env=environment, check=False).returncode
+        result = subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
     if result == 0:
-        checkout_repo = Repo.open(checkout)
-        checkout_repo.record_cold_read(checkout_repo.resolve(task_id))
+        repo.record_cold_read(resolved)
+        for warning in repo.edit_current(resolved, Edit(status="planning")).warnings:
+            print(warning, file=sys.stderr)
+    else:
+        print(
+            f"{task_id} stays in cold-read; rerun chitty cold-read {task_id}, "
+            "or move it to planning",
+            file=sys.stderr,
+        )
     return result
 
 

@@ -41,8 +41,8 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Take `to-plan` tickets before `backlog`: claim one with `-s planning` in the
   main checkout, plan in the worktree `chitty worktree plan <name>` makes, and
   edit its text only when finished.
-  Use `-s cold-read`, `-s planning` to settle findings, then `-s todo` and run
-  `chitty land` in the plan worktree, which lands all its edits as one commit;
+  Settle findings, then use `-s todo` and run `chitty land` in the plan
+  worktree, which lands all its edits as one commit;
   do bulk edits there too. Leave other planners' tickets alone.
   Change status in the same edit as the text it depends on. Chain dependent
   Chitty commands with `&&` so a refusal stops the rest. Group related tickets
@@ -50,11 +50,11 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Cold-read every ticket. If a change is too small to justify a ticket and cold
   read, do it directly (e.g. on a `hotfix/` branch) rather than ticketing it.
 - Plan one ticket at a time. Check every claim about code, commands, tests, or
-  other tickets against the source as you write it; moving a ticket to `cold-read`
-  or `todo` shows its `chitty check` warnings.
-- Run `chitty cold-read <ID> "<doubts>"` if `cold_read_command` is set; else
-  start a fresh cheap-model reader with `chitty guide cold-read <ID>` and your
-  doubts.
+  other tickets against the source as you write it.
+- Run `chitty cold-read <ID> "<doubts>"` if `cold_read_command` is set; it moves
+  the ticket to `cold-read` and back to `planning` on success. Otherwise use
+  `-s cold-read`, give `chitty guide cold-read <ID>` and your doubts to a fresh
+  cheap-model reader, then use `-s planning`.
 - Cap cold reads at **1–2 rounds**: stop after one if it finds no blockers;
   re-read only after substantive edits. If round two still finds serious
   problems, simplify, narrow, or split.
