@@ -38,7 +38,6 @@ from chitty.planning import (
     session_left_nothing,
     validate_record,
     waiting_count,
-    worktree_arguments,
 )
 
 VALID = {
@@ -104,19 +103,18 @@ def test_serve_port(extra, value):
     st.integers(min_value=1),
     st.booleans(),
     st.sampled_from(["saved", "different", "missing"]),
-    st.booleans(),
 )
-def test_restore_cwd(number, exists, result, on_branch):
+def test_restore_cwd(number, exists, result):
     with tempfile.TemporaryDirectory() as directory:
-        saved = Path(directory) / ("task-1" if on_branch else "plan-loop-task-1")
+        saved = Path(directory) / "plan-loop-task-1"
         other = Path(directory) / "other"
         task_id = f"TASK-{number}"
         calls = []
         if exists:
             saved.mkdir()
 
-        def create(id, branch, plan_name):
-            calls.append((id, branch, plan_name))
+        def create(plan_name):
+            calls.append(plan_name)
             if result == "saved":
                 saved.mkdir()
             elif result == "different":
@@ -131,26 +129,19 @@ def test_restore_cwd(number, exists, result, on_branch):
             assert str(other if result == "different" else saved) in str(exc.value)
         else:
             planning.restore_cwd(data, create)
-        expected = (task_id, on_branch, None if on_branch else "loop-task-1")
+        expected = "loop-task-1"
         assert calls == ([] if exists else [expected])
 
 
-@given(st.text(), st.booleans())
-def test_worktree_arguments(task_id, on_branch):
-    expected = (
-        ["worktree", "task", task_id]
-        if on_branch
-        else ["worktree", "plan", "loop-" + task_id.lower()]
-    )
-    assert worktree_arguments(task_id, on_branch) == expected
+def test_restore_cwd_refuses_task_worktree(tmp_path):
+    calls = []
+    with pytest.raises(ValueError, match="is not a plan-loop worktree"):
+        planning.restore_cwd({"id": "TASK-1", "cwd": str(tmp_path / "task-1")}, calls.append)
+    assert not calls
 
 
 def test_prompt_land_step():
-    branch = planning.build_prompt(
-        "TASK-1", "session", Path("/tmp/task-1"), Path("/tmp/record"), True
-    )
-    plan = planning.build_prompt("TASK-1", "session", Path("/tmp/plan"), Path("/tmp/record"), False)
-    assert "do not run `chitty land`" in branch
+    plan = planning.build_prompt("TASK-1", "session", Path("/tmp/plan"), Path("/tmp/record"))
     assert "land the plan branch with `chitty land`" in plan
 
 
@@ -241,7 +232,7 @@ def test_read_record_errors(tmp_path):
     )
 )
 def test_choose_ticket(tickets):
-    eligible = [t for t in tickets if not t.get("owner")]
+    eligible = [t for t in tickets if not t.get("owner") and not t.get("branch")]
     assert choose_ticket(tickets) == (eligible[0] if eligible else None)
 
 
@@ -635,51 +626,16 @@ path.write_text(yaml.safe_dump(record))
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
-def test_run_plan_blocks_unpreparable_ticket(runner):
-    marker = runner.tmp / "agent-ran"
+def test_run_plan_skips_branch_ticket(runner):
     script = runner.tmp / "agent.py"
-    script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
-    config = runner.root / "chitty.toml"
-    config.write_text(
-        config.read_text()
-        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
-        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
-    )
-    (runner.root / "conflict.txt").write_text("base\n")
-    runner.git("add", "chitty.toml", "conflict.txt")
-    runner.git("commit", "-m", "configure planning")
-    runner.git("switch", "-c", "task-1")
-    ticket = runner.root / "chitty/tasks/TASK-1--plan-this.md"
-    ticket.parent.mkdir(parents=True, exist_ok=True)
-    ticket.write_text(
-        "---\ntitle: Plan this\nstatus: to-plan\ncreated: 2026-01-01\n---\n"
-        "\n## Description\n\nPlan it.\n"
-    )
-    (runner.root / "conflict.txt").write_text("branch\n")
-    runner.git("add", str(ticket), "conflict.txt")
-    runner.git("commit", "-m", "branch ticket")
-    runner.git("switch", "main")
-    (runner.root / "conflict.txt").write_text("main\n")
-    runner.git("add", "conflict.txt")
-    runner.git("commit", "-m", "conflict on main")
-    assert runner.json("list", "-s", "to-plan")[0]["branch"] == "task-1"
-
-    runner.run("run", "--mode", "plan")
-    assert not marker.exists()
-    shown = runner.run("show", "TASK-1").stdout
-    assert "status: blocked" in shown
-    assert "owner:" not in shown
-    notes = shown.split("## Notes\n", 1)[1].split("\n## ", 1)[0]
-    last_note = notes.rsplit("\n### ", 1)[1]
-    note_body = last_note.split("\n", 1)[1].lstrip()
-    assert note_body.startswith("Plan loop could not prepare the worktree:")
-    assert "rebase conflicts" in note_body
-    assert not planning.git.rebase_in_progress(runner.root / ".worktrees/task-1")
-
-
-def test_run_plan_blocks_branch_when_worktree_cannot_be_created(runner):
-    script = runner.tmp / "agent.py"
-    script.write_text("raise AssertionError('agent must not run')\n")
+    script.write_text("""import pathlib, re, sys, yaml
+session, prompt = sys.argv[1:]
+task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome="ready",
+    problem="Problem", solution="Solution", why="Why", changes="Changes",
+    cold_read="Passed", questions=[])))
+""")
     config = runner.root / "chitty.toml"
     config.write_text(
         config.read_text()
@@ -697,18 +653,49 @@ def test_run_plan_blocks_branch_when_worktree_cannot_be_created(runner):
     )
     runner.git("add", str(ticket))
     runner.git("commit", "-m", "branch ticket")
+    before = runner.git("rev-parse", "task-1").strip()
     runner.git("switch", "main")
-    obstruction = runner.root / ".worktrees/task-1"
-    obstruction.mkdir(parents=True)
-    (obstruction / "keep").write_text("obstruction")
+    ticket2 = runner.root / "chitty/tasks/TASK-2--plan-another.md"
+    ticket2.parent.mkdir(parents=True, exist_ok=True)
+    ticket2.write_text(
+        "---\ntitle: Plan another\nstatus: to-plan\ncreated: 2026-01-02\n---\n"
+        "\n## Description\n\nPlan it.\n"
+    )
+    runner.git("add", str(ticket2))
+    runner.git("commit", "-m", "main ticket")
+    result = runner.run("run", "--mode", "plan")
+    assert "skipped TASK-1: has branch task-1" in result.stderr
+    assert (runner.root / ".git/chitty/plan/TASK-2.yaml").exists()
+    assert runner.git("rev-parse", "task-1").strip() == before
+
+
+def test_run_plan_blocks_unpreparable_ticket(runner):
+    marker = runner.tmp / "agent-ran"
+    script = runner.tmp / "agent.py"
+    script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    obstruction = runner.root / ".worktrees/plan-loop-task-1"
+    obstruction.parent.mkdir(parents=True, exist_ok=True)
+    obstruction.write_text("obstruction")
 
     runner.run("run", "--mode", "plan")
+    assert not marker.exists()
     shown = runner.run("show", "TASK-1").stdout
     assert "status: blocked" in shown
     assert "owner:" not in shown
-    assert "Plan loop could not prepare the worktree:" in shown
-    assert (obstruction / "keep").read_text() == "obstruction"
-    assert planning.git.worktree_for_branch(runner.root, "task-1") is None
+    notes = shown.split("## Notes\n", 1)[1].split("\n## ", 1)[0]
+    last_note = notes.rsplit("\n### ", 1)[1]
+    note_body = last_note.split("\n", 1)[1].lstrip()
+    assert note_body.startswith("Plan loop could not prepare the worktree:")
+    assert "already exists" in note_body
 
 
 def test_run_plan_blocks_unpreparable_new_plan(runner):
