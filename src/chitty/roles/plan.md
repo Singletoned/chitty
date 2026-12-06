@@ -14,9 +14,9 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 
 - Put paths, globs, commands, IDs, and code in backticks in titles,
   descriptions, criteria, and notes. Pass text with backticks or apostrophes
-  through a file option such as `--description-file`, using `-` and a quoted heredoc (`<<'EOF'`) for
-  stdin. Cite another project's ticket with its name first, for example
-  `other TASK-4`.
+  through a file option (`--description-file -`, or `--sections-file -` for
+  several fields) with one quoted heredoc (`<<'EOF'`). Cite another project's
+  ticket with its name first, for example `other TASK-4`.
 - Put the words that identify a ticket in the first 25 characters of its
   title: `chitty list` cuts titles short at common terminal widths.
 - Search tickets with `chitty list --all --search <text>`, which reads each
