@@ -88,7 +88,8 @@ def plot(points: list[Point], score: str, label: str) -> str:
         + "".join(circles)
         + f'<text x="{margin}" y="{height - 15}">{MIN_SECONDS:g} s</text>'
         + f'<text x="{width - margin}" y="{height - 15}" text-anchor="end">'
-        + f'{10**max_x:.3g} s</text><text x="{margin}" y="{margin - 10}">{max_y:.3g}</text></svg>'
+        + f"{10 ** (min_x + x_range):.15g} s</text>"
+        + f'<text x="{margin}" y="{margin - 10}">{max_y:.3g}</text></svg>'
     )
 
 

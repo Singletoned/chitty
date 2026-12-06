@@ -1,4 +1,5 @@
 import importlib.util
+import math
 import subprocess
 import sys
 from fractions import Fraction
@@ -148,6 +149,45 @@ def test_render_properties(values):
     assert [row[0] for row in page.rows] == [
         p.test for p in sorted(points, key=lambda p: (-p.median, p.test))
     ]
+
+
+def test_plot_axis_matches_point_positions():
+    class AxisParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.circles = []
+            self.labels = []
+            self.in_text = False
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "circle":
+                cx = dict(attrs)["cx"]
+                assert cx is not None
+                self.circles.append(float(cx))
+            if tag == "text":
+                self.in_text = True
+
+        def handle_endtag(self, tag):
+            if tag == "text":
+                self.in_text = False
+
+        def handle_data(self, data):
+            if self.in_text:
+                self.labels.append(data)
+
+    for median in (0.002, 0.1):
+        parser = AxisParser()
+        parser.feed(
+            utility.plot([utility.Point("test", median, Fraction(), 0)], "unique", "Unique")
+        )
+        right = float(parser.labels[1].removesuffix(" s"))
+        expected = (
+            50
+            + math.log10(median / utility.MIN_SECONDS)
+            / math.log10(right / utility.MIN_SECONDS)
+            * 700
+        )
+        assert abs(parser.circles[0] - expected) < 0.01
 
 
 def test_writes_page(tmp_path):
