@@ -54,6 +54,7 @@ from chitty.store import (
     NextAction,
     Repo,
     StoredTask,
+    cold_read_checkout,
     guide,
     managed_block,
     next_action,
@@ -400,13 +401,15 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     if doubts is not None:
         prompt += f"\n\nThe planner doubts: {doubts}"
     argv = render_command(words, "cold-read", str(task_id), prompt, repo.config.project)
+    checkout = cold_read_checkout(repo, repo.resolve(task_id))
     environment = command_environment()
     environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
         _agent_path(environment, Path(directory))
-        result = subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
+        result = subprocess.run(argv, cwd=checkout, env=environment, check=False).returncode
     if result == 0:
-        repo.record_cold_read(repo.resolve(task_id))
+        checkout_repo = Repo.open(checkout)
+        checkout_repo.record_cold_read(checkout_repo.resolve(task_id))
     return result
 
 
