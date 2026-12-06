@@ -1,6 +1,6 @@
 ---
 title: Add a read-only mode that refuses every Chitty write
-status: todo
+status: done
 labels:
   - epic:TASK-284
 created: 2026-11-22
@@ -31,6 +31,32 @@ Out of scope: making cold readers set the variable (`TASK-561`); a guard inside 
 - [ ] `tests/test_read_only.py::TestReadOnlyCli::test_bad_value_refused`: with `CHITTY_READ_ONLY` set to `yes` and to the empty string, `chitty add example` and `chitty show <existing ID>` both fail with `CHITTY_READ_ONLY must be 1 or unset`, and no ticket is created.
 - [ ] `tests/test_read_only.py::TestReadOnlyMcp::test_write_tools_refuse`, parametrized over the MCP tools not in `READ_COMMANDS` plus `inbox` with `pull=true` and with `dismiss` and a waiting suggestion ID. Each call passes valid values for every required parameter (an existing ticket ID where one is needed), so argument validation passes. Under `CHITTY_READ_ONLY=1` each raises `ToolError` containing `refused: CHITTY_READ_ONLY is set`, and the repository and inbox files are unchanged.
 
+## Plan
+
+Add a shared environment-validated allowlist guard at CLI and MCP dispatch and inbox mutation boundaries; document it and test all registered write commands and tools plus read-only regressions and state preservation.
+
+## Notes
+
+### 2026-12-06T02:12:05Z brisk-ochre-heron
+
+Before the fix, test_write_commands_refuse[add] failed: Click reported a missing TITLE instead of refusing read-only execution.
+
+### 2026-12-06T02:13:32Z brisk-ochre-heron
+
+With the MCP dispatch guard removed, test_write_tools_refuse[add] failed with a description validation error instead of the read-only refusal; the guard was restored.
+
+### 2026-12-06T02:27:32Z friendly-jade-newt
+
+Reviewed: make check and pytest -q tests/test_read_only.py passed (43 tests).
+1: pass - CLI write and inbox tests pass; on merge-base with tests copied and allowlist constant supplied, add failed with missing TITLE and both inbox cases exited 0.
+2: pass - read-command regression tests pass and compare exit codes and repository/inbox snapshots.
+3: pass - bad-value tests pass; on merge-base all four failed because validation was absent.
+4: pass - MCP write and inbox tests pass; on merge-base add failed with description validation instead of refusal and both inbox cases did not raise ToolError.
+
+## Summary
+
+Added CHITTY_READ_ONLY allowlist enforcement for CLI, MCP and inbox mutations, documented its scope, and tested registered commands and tools plus unchanged repository and inbox state. make check and make test passed; pre-fix CLI and MCP refusal tests failed as expected.
+
 ## History
 
 - 2026-11-22T09:47:32Z friendly-jade-stoat → backlog
@@ -55,3 +81,12 @@ Out of scope: making cold readers set the variable (`TASK-561`); a guard inside 
 - 2026-12-05T23:43:34Z plan-loop planning → to-approve
 - 2026-12-05T23:58:11Z human: changed owner
 - 2026-12-05T23:58:11Z human to-approve → todo
+- 2026-12-06T02:08:14Z brisk-ochre-heron todo → doing
+- 2026-12-06T02:11:28Z brisk-ochre-heron: wrote the plan
+- 2026-12-06T02:12:05Z brisk-ochre-heron: changed notes
+- 2026-12-06T02:13:32Z brisk-ochre-heron: changed notes
+- 2026-12-06T02:16:42Z brisk-ochre-heron: changed summary
+- 2026-12-06T02:19:44Z brisk-ochre-heron: changed owner
+- 2026-12-06T02:19:44Z brisk-ochre-heron doing → review
+- 2026-12-06T02:27:32Z friendly-jade-newt: changed notes
+- 2026-12-06T02:27:32Z friendly-jade-newt review → done
