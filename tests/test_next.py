@@ -156,6 +156,16 @@ def next_repo(cli: CliRepo) -> Iterator[NextRepo]:
             cleanup()
 
 
+def test_empty_queue_names_chain_end(next_repo: NextRepo):
+    approval = next_repo.add("Approval", status="to-approve")
+    middle = next_repo.add("Middle", depends_on=[approval])
+    next_repo.add("Waiting", depends_on=[middle])
+    stderr = next_repo.run("next", exit_code=3).stderr
+    assert f"{approval} (to-approve) blocks 2" in stderr
+    assert middle not in stderr
+    assert "1 to approve" in stderr
+
+
 def test_selection_order_and_exclusions(next_repo: NextRepo, subtests: pytest.Subtests):
     """`next_action` ranks review before work, doing before todo, bugs first, then priority (unset
     between medium and low), then ID.
