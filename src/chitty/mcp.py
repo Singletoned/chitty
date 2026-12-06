@@ -348,13 +348,23 @@ def edit(
         summary=summary,
         override_review_independence=override_review_independence,
     )
-    return _change_result(repo.edit_current(repo.resolve(id), changes)[0])
+    resolved = repo.resolve(id)
+    warning = repo.run_warning(resolved)
+    result = _change_result(repo.edit_current(resolved, changes))
+    if warning:
+        result.setdefault("warnings", []).append(warning)
+    return result
 
 
 @_tool("note", "Append text as a paragraph to a task's Notes section.")
 def note(id: str, text: str) -> dict[str, Any]:
     repo = _repo()
-    return _change_result(repo.edit_current(repo.resolve(id), Edit(note=text))[0])
+    resolved = repo.resolve(id)
+    warning = repo.run_warning(resolved)
+    result = _change_result(repo.edit_current(resolved, Edit(note=text)))
+    if warning:
+        result.setdefault("warnings", []).append(warning)
+    return result
 
 
 @_tool("move", "Move a task to another context in this repo; it gets a new ID there.")
