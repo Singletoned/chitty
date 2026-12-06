@@ -1,6 +1,6 @@
 ---
 title: 'Docs: one `tasks` context, no random IDs'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - untestable
@@ -24,3 +24,5 @@ moved_from: TASK-BWP8K5
 - 2026-12-06T00:51:40Z plan-loop → planning
 - 2026-12-06T01:01:11Z plan-loop planning → to-approve
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-BWP8K5
+- 2026-12-06T13:16:32Z human: changed owner
+- 2026-12-06T13:16:32Z human to-approve → todo
