@@ -1,7 +1,6 @@
 ---
 title: '`chitty cold-read`: run the reader in the cold-read checkout'
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-04
 ---
 
@@ -61,3 +60,5 @@ No property test: this wires one chosen path into a subprocess call, and `tests/
 - 2026-12-06T15:01:00Z plan-loop: changed acceptance criteria
 - 2026-12-06T15:01:00Z plan-loop cold-read → planning
 - 2026-12-06T15:01:21Z plan-loop planning → to-approve
+- 2026-12-06T17:28:18Z human: changed owner
+- 2026-12-06T17:28:18Z human to-approve → todo
