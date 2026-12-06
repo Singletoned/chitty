@@ -243,7 +243,7 @@ def test_code_span_problems_property(data):
     assert code_span_problems(" ".join([*parts, f"{prefix}`{span}`"]))
 
 
-def test_warns_for_broken_code_spans(store: Store, subtests):
+def test_errors_for_broken_code_spans(store: Store, subtests):
     cases = [
         ("replace `Use `parent` to group flat IDs.` with the new sentence.", True),
         ("fails with ``chitty run` requires setup to be configured`.", True),
@@ -260,7 +260,7 @@ def test_warns_for_broken_code_spans(store: Store, subtests):
             problems = check(store.repo, store.repo.contexts(), [])
             assert len(problems) == int(expected)
             if expected:
-                assert problems[0].severity == "warning"
+                assert problems[0].severity == "error"
                 assert problems[0].message.startswith("Description has broken backticks: ")
                 assert problems[0].message.endswith("; check the pairs")
 
