@@ -1,10 +1,9 @@
 ---
 title: 'Tests: `HUMAN-` setups without the `human` context'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
 difficulty: low
-owner: plan-loop
 depends_on:
   - TASK-10372
 created: 2026-12-06
@@ -37,3 +36,5 @@ moved_from: TASK-VX88SN
 - 2026-12-06T01:00:34Z plan-loop: changed description
 - 2026-12-06T01:00:52Z plan-loop cold-read → to-approve
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-VX88SN
+- 2026-12-06T11:18:09Z human: changed owner
+- 2026-12-06T11:18:09Z human to-approve → todo
