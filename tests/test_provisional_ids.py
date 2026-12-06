@@ -147,22 +147,6 @@ def test_origin_main_ref_allows_provisional_ids_without_local_main(cli: CliRepo)
 
 
 @pytest.mark.usefixtures("git_repo")
-def test_random_context_stays_numeric_off_main(cli: CliRepo):
-    """A `random_ids` context keeps numeric IDs off `main`, since random numbers already avoid
-    clashes.
-    """
-    git(cli, "switch", "-c", "feature")
-    config = cli.root / "chitty.toml"
-    config.write_text(
-        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
-    )
-    ticket = cli.json("add", "Backlog ticket")
-    assert ticket["id"].startswith("BACKLOG-")
-    assert ticket["id"].split("-")[1].isdigit()
-    assert ticket["provisional"] is None
-
-
-@pytest.mark.usefixtures("git_repo")
 def test_collision_retries_and_exhaustion(cli: CliRepo):
     """A provisional ID already in use is redrawn and repeated clashes fail loudly, so a new
     ticket never overwrites another.

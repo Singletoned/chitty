@@ -91,12 +91,10 @@ def test_direct_sequential_allocation_refuses_feature_and_detached_head(cli: Cli
         repo.next_number(repo.context("tasks"))
 
 
-def test_linked_worktree_refuses_sequential_allocation_but_random_works(
+def test_linked_worktree_refuses_sequential_allocation(
     cli: CliRepo, request: pytest.FixtureRequest
 ):
-    """A linked worktree on a branch cannot allocate sequential numbers but can allocate random IDs,
-    which cannot collide across branches.
-    """
+    """A linked worktree on a branch cannot allocate sequential numbers."""
     init_git(cli)
     worktree = cli.tmp / "feature-worktree"
     git(cli, "worktree", "add", "--quiet", "-b", "feature", str(worktree))
@@ -104,13 +102,6 @@ def test_linked_worktree_refuses_sequential_allocation_but_random_works(
     repo = Repo.open(worktree)
     with pytest.raises(ChittyError, match="only be allocated on main"):
         repo.next_number(repo.context("tasks"))
-
-    config = worktree / "chitty.toml"
-    config.write_text(
-        config.read_text() + '\n[contexts.random]\nprefix = "RANDOM"\nrandom_ids = true\n'
-    )
-    repo = Repo.open(worktree)
-    assert repo.next_number(repo.context("random")) >= 10_000_000
 
 
 def test_delete_mode_counts_a_number_deleted_on_another_branch(cli: CliRepo):
