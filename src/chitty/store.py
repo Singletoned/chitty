@@ -1,6 +1,7 @@
 """Contexts on disk: find, list, read, write, move, archive."""
 
 import json
+import os
 import re
 import secrets
 import shutil
@@ -83,6 +84,21 @@ from chitty.selection import (
 )
 from chitty.selection import skip_reason as pure_skip_reason
 from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
+
+READ_COMMANDS = frozenset(
+    {"check", "guide", "inbox", "list", "mcp", "next", "path", "pull", "show", "summary", "whoami"}
+)
+
+
+def require_writable(command: str) -> None:
+    value = os.environ.get("CHITTY_READ_ONLY")
+    if value is None:
+        return
+    if value != "1":
+        raise ChittyError("CHITTY_READ_ONLY must be 1 or unset")
+    if command not in READ_COMMANDS:
+        raise ChittyError(f"chitty {command} refused: CHITTY_READ_ONLY is set")
+
 
 ARCHIVE_DIR = "archive"
 AGENTS_FILE = "AGENTS.md"

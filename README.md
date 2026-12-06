@@ -257,6 +257,10 @@ or a coding harness session identity: `CLAUDE_CODE_SESSION_ID`, `PI_SESSION_ID`,
 agent and descendants so they share one actor name. For standalone Pi sessions,
 use Pi's native `PI_SESSION_ID` or set `CHITTY_ACTOR` in the environment.
 
+Set `CHITTY_READ_ONLY=1` to refuse CLI commands and MCP tools that write,
+including inbox pull and dismiss. Unset it for normal operation; other values
+are rejected. This does not restrict direct Python API callers.
+
 Set `autoformat = "mdformat"` in repository config to run a formatter on each
 written task file before any autocommit. Set `setup` to the command that prepares
 each ticket worktree before the agent starts; it is parsed without a shell.
