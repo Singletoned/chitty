@@ -54,6 +54,21 @@ def test_untestable_agent_validates_merged_commands(repo: RepoDirs):
     assert load_repo_config(repo.root).untestable_agent == "writer"
 
 
+def test_join_commands_merge_and_validate(repo: RepoDirs):
+    path = repo.root / "chitty.toml"
+    machine = repo.config_home / "chitty" / "config.toml"
+    machine.parent.mkdir(parents=True, exist_ok=True)
+    machine.write_text('[join_commands]\nwriter = "machine"\nother = "other"\n')
+    path.write_text(path.read_text() + '\n[agent_commands]\nwriter = "work"\n')
+    with pytest.raises(ChittyError, match="join_commands.other"):
+        load_repo_config(repo.root)
+    path.write_text(path.read_text() + 'other = "work"\n[join_commands]\nwriter = "repo"\n')
+    assert load_repo_config(repo.root).join_commands == {"writer": "repo", "other": "other"}
+    path.write_text(path.read_text().replace('writer = "repo"', 'writer = "  "'))
+    with pytest.raises(ChittyError, match="blank"):
+        load_repo_config(repo.root)
+
+
 def test_job_order_validates_statuses_and_duplicates(repo: RepoDirs, subtests):
     """`job_order` rejects an empty list, unknown statuses and repeats, so a typo cannot silently
     stop the runner picking work.

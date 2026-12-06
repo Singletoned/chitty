@@ -203,6 +203,21 @@ def join_session(repo: Repo, task_id: str) -> int:
     record = directory / f"{task_id}.yaml"
     if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
         raise ChittyError(f"Invalid record path: {record}")
+    if not record.exists():
+        try:
+            task = repo.find(repo.resolve(task_id)).task.frontmatter
+        except (ChittyError, ValueError) as error:
+            raise ChittyError(f"No planning record at {record}: {error}") from error
+        if "untestable" not in task.labels and task.owner != "untestable":
+            raise ChittyError(f"{task_id} is not untestable and has no planning record at {record}")
+        agent = repo.config.untestable_agent
+        if agent is None:
+            raise ChittyError("Missing untestable_agent")
+        command = repo.config.join_commands.get(agent)
+        if command is None:
+            raise ChittyError(f"Missing join_commands.{agent}")
+        worktree = create_repo_worktree(repo, "task", task_id, None)
+        return subprocess.run(shlex.split(command), cwd=worktree, check=False).returncode
     commands = repo.config.plan_commands
     if commands is None or commands.join is None:
         raise ChittyError("Missing plan_commands.join")
