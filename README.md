@@ -19,8 +19,8 @@ uvx chitty --help                 # run without installing
 
 To develop Chitty itself, use `make install` in its clone. Each checkout,
 including a Git worktree, keeps its disposable virtual environment in `.venv`;
-run `make install` after creating a worktree before using its development
-commands. Use `uv run chitty` to run a worktree's own code. Do not export
+create worktrees with `chitty worktree`, which runs `make install` there. Use
+`uv run chitty` to run a worktree's own code. Do not export
 `VIRTUAL_ENV` or `UV_PROJECT_ENVIRONMENT` from `.envrc`: direnv passes them down
 to worktrees, where `uv` would repoint a shared install at the worktree.
 
