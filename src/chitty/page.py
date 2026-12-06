@@ -84,7 +84,7 @@ const HANDLED_STATE = {
   discuss: {outcome: 'Needs conversation', badge: 'badge-warning', status: null},
 };
 
-document.querySelectorAll('article form').forEach(form => {
+document.querySelectorAll('article form[data-action]').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const confirmLabel = form.dataset.confirm;
@@ -477,6 +477,7 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
         'justify-between gap-3">'
         '<div class="flex items-center gap-3">'
         '<h1 class="text-lg font-bold tracking-tight">Planning</h1>'
+        '<a href="/review" class="btn btn-ghost btn-xs">Review</a>'
         f"{filter_bar}"
         "</div>"
         '<div class="flex items-center gap-1">'
@@ -534,6 +535,54 @@ def render_page(
         f'<main class="max-w-4xl mx-auto px-4 py-6 space-y-5">{body}</main>'
         f"<script>{PAGE_SCRIPT}</script>"
         "</body></html>"
+    )
+
+
+def render_review_page(tickets: list[dict[str, Any]]) -> str:
+    cards: list[str] = []
+    for ticket in tickets:
+        task_id = html.escape(ticket["id"], quote=True)
+        criteria = "".join(
+            f"<li>{markdown(item['text'])}</li>" for item in ticket["acceptance_criteria"]
+        )
+        diff = ticket["diff"]
+        diff_html = (
+            "<details><summary>Diff</summary>"
+            f'<pre class="overflow-auto">{html.escape(diff)}</pre></details>'
+            if diff is not None
+            else f"No branch {html.escape(ticket['review_branch'])}"
+        )
+        cards.append(
+            f'<article id="{task_id}" class="card bg-base-100 border border-base-300">'
+            '<div class="card-body gap-3">'
+            f'<h2 class="card-title">{task_id}: {html.escape(ticket["title"])}</h2>'
+            f"{_render_section('Description', markdown(ticket.get('description') or ''))}"
+            f"{_render_section('Criteria', f'<ol>{criteria}</ol>')}"
+            f"{_render_section('Notes', markdown(ticket['review_notes']))}"
+            f"{diff_html}"
+            f'<form method="post" action="/review/{task_id}/approve">'
+            '<button class="btn btn-primary">Approve</button></form>'
+            f'<form method="post" action="/review/{task_id}/changes">'
+            '<textarea name="feedback" class="textarea textarea-bordered" required></textarea>'
+            '<button class="btn">Suggest changes</button></form>'
+            f"{_render_resume_footer(ticket['id'])}"
+            "</div></article>"
+        )
+    body = "".join(cards) or "Nothing waiting for review"
+    return (
+        f'<!doctype html><html lang="en" data-theme="{DEFAULT_THEME}"><head>'
+        '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        "<title>Review · Chitty</title>"
+        f'<script>{THEME_INIT_SCRIPT}</script><link href="{DAISYUI_CSS}" rel="stylesheet">'
+        f'<link href="{DAISYUI_THEMES_CSS}" rel="stylesheet"><script src="{TAILWIND_JS}"></script>'
+        f"<style>{PAGE_STYLE}</style></head>"
+        '<body class="min-h-screen bg-base-200 text-base-content">'
+        '<header class="bg-base-100 border-b border-base-300">'
+        '<div class="max-w-4xl mx-auto px-4 py-3">'
+        '<a href="/" class="btn btn-ghost btn-xs">Planning</a> '
+        "<strong>Review</strong></div></header>"
+        f'<main class="max-w-4xl mx-auto px-4 py-6 space-y-5">{body}</main>'
+        f"<script>{PAGE_SCRIPT}</script></body></html>"
     )
 
 
@@ -608,6 +657,14 @@ def serve() -> None:
             self.wfile.write(body.encode())
 
         def do_GET(self) -> None:
+            if self.path == "/review":
+                try:
+                    tickets = Repo.open(main).review_tickets()
+                except ChittyError as exc:
+                    self.reply(409, str(exc))
+                    return
+                self.reply(200, render_review_page(tickets), "text/html")
+                return
             if self.path != "/":
                 self.reply(404, "Not found")
                 return
@@ -648,6 +705,22 @@ def serve() -> None:
 
         def do_POST(self) -> None:
             parts = urlsplit(self.path).path.split("/")
+            if len(parts) == 4 and parts[1] == "review" and parts[3] in {"approve", "changes"}:
+                length = int(self.headers.get("Content-Length", "0"))
+                feedback = feedback_from_form(self.rfile.read(length).decode())
+                if parts[3] == "changes" and not feedback:
+                    self.reply(400, "Feedback is required")
+                    return
+                try:
+                    repo = Repo.open(main)
+                    repo.review_page_edit(repo.resolve(parts[2]), parts[3], feedback)
+                except (ChittyError, ValueError) as exc:
+                    self.reply(409, str(exc))
+                    return
+                self.send_response(303)
+                self.send_header("Location", "/review")
+                self.end_headers()
+                return
             if (
                 len(parts) != 4
                 or parts[1] != "tickets"

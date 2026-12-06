@@ -81,6 +81,7 @@ from chitty.selection import (
     held_up,
     priority_rank,
     ranked,
+    selection_owner,
 )
 from chitty.selection import skip_reason as pure_skip_reason
 from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
@@ -467,6 +468,60 @@ class Repo:
             for context in self.discovered_contexts()
             for stored in self.tasks(context, "active")
         ]
+
+    def review_tickets(self) -> list[dict[str, Any]]:
+        """Return untestable review tickets and their branch diffs, oldest first."""
+        eligible = {
+            fact.id
+            for fact in self.selection_facts()
+            if fact.status == "review" and selection_owner(fact) == "untestable"
+        }
+        tickets: list[dict[str, Any]] = []
+        for context in self.discovered_contexts():
+            for stored in self.tasks(context, "active"):
+                if str(stored.id) not in eligible:
+                    continue
+                branch = str(stored.id).lower()
+                diff = None
+                if f"refs/heads/{branch}" in git.branch_tips(self.root):
+                    diff = subprocess.run(
+                        ["git", "diff", "--no-color", "--no-ext-diff", f"main...{branch}"],
+                        cwd=self.root,
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout
+                tickets.append(
+                    {
+                        **stored.as_dict(),
+                        "diff": diff,
+                        "review_branch": branch,
+                        "review_notes": stored.task.section("Notes") or "",
+                    }
+                )
+        return sorted(tickets, key=lambda ticket: (str(ticket["created"]), ticket["id"]))
+
+    def review_page_edit(self, task_id: TaskId, action: str, feedback: str | None) -> Change:
+        fact = next((f for f in self.selection_facts() if f.id == str(task_id)), None)
+        if fact is None or fact.status != "review" or selection_owner(fact) != "untestable":
+            raise ChittyError(f"{task_id}: not an untestable review ticket")
+        if action == "approve":
+            edit = Edit(
+                status="done",
+                note="Reviewed: approved by the person on the review page.",
+                human=True,
+                skip_verdicts=True,
+            )
+        elif action == "changes" and feedback and feedback.strip():
+            edit = Edit(
+                status="doing",
+                note=f"Review failed (person): {feedback.strip()}",
+                human=True,
+                skip_verdicts=True,
+            )
+        else:
+            raise ChittyError("Feedback is required")
+        return self.for_human_edit(task_id).edit(task_id, edit)
 
     # -- contexts --------------------------------------------------------
 
