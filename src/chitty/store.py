@@ -1363,29 +1363,41 @@ class Repo:
             raise ChittyError(f"no local draft for {task_id} in {self.root / BACKLOG_DIR}")
         return draft, self._planning_conflict_warnings(task_id, branch)
 
-    def edit_current(self, task_id: TaskId, edit: Edit) -> tuple[Change, bool]:
+    def run_warning(self, task_id: TaskId) -> str | None:
+        holder = locks.holder(self.root, str(task_id))
+        if holder is None or holder["you"]:
+            return None
+        branch = str(task_id).lower()
+        worktree = git.worktree_for_branch(self.root, branch)
+        location = f" (worktree {worktree})" if worktree else ""
+        actor = holder.get("actor") or f"pid {holder.get('pid', 'unknown')}"
+        return (
+            f"warning: {task_id} has runner {holder.get('mode', 'unknown')} "
+            f"by {actor} on branch {branch}{location}"
+        )
+
+    def edit_current(self, task_id: TaskId, edit: Edit) -> Change:
         if branch := self.planning_branch() or self.own_ticket_branch(task_id):
             return self.edit_planning(task_id, edit, branch)
-        return self.edit(task_id, edit), False
+        return self.edit(task_id, edit)
 
-    def edit_planning(self, task_id: TaskId, edit: Edit, branch: str) -> tuple[Change, bool]:
+    def edit_planning(self, task_id: TaskId, edit: Edit, branch: str) -> Change:
         draft, warnings = self._branch_task(task_id, branch)
-        active = locks.holder(self.root, str(task_id)) is not None
         self._prepare_write()
         if edit.is_empty():
             raise ChittyError("nothing to change")
-        return self._edit_stored(draft, edit, tuple(warnings)), active
+        return self._edit_stored(draft, edit, tuple(warnings))
 
     def edit(self, task_id: TaskId, edit: Edit) -> Change:
         """Apply an edit. References in depends_on may be shorthand."""
         if branch := self.own_ticket_branch(task_id):
-            return self.edit_planning(task_id, edit, branch)[0]
+            return self.edit_planning(task_id, edit, branch)
         self._prepare_write()
         if edit.is_empty():
             raise ChittyError("nothing to change")
         return self._edit_stored(self.find(task_id), edit)
 
-    def record_cold_read(self, task_id: TaskId) -> tuple[Change, bool]:
+    def record_cold_read(self, task_id: TaskId) -> Change:
         return self.edit_current(task_id, Edit(cold_read=True))
 
     def _validate_priority(self, priority: str) -> None:

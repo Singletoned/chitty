@@ -1,8 +1,11 @@
 import functools
 import operator
 
+from chitty import locks, mcp
+from chitty.ids import TaskId
 from chitty.model import parse
-from tests.conftest import CliRepo
+from chitty.store import Repo
+from tests.conftest import CliRepo, RunnerRepo
 from tests.test_mcp import call
 
 
@@ -67,3 +70,54 @@ def test_missing_dependency_refuses_move_without_changing_file(cli: CliRepo):
     result = cli.run("edit", task["id"], "-s", "todo", exit_code=1)
     assert "TASK-999999" in result.output
     assert parse(path.read_text()).frontmatter.status == "planning"
+
+
+def test_run_warning_on_main_before_saving(runner: RunnerRepo, monkeypatch):
+    runner.ticket()
+    with locks.run_lock(runner.root, "TASK-1", actor="other", mode="work"):
+        for index, args in enumerate(
+            (
+                ("edit", "TASK-1", "--note", "x"),
+                ("edit", "TASK-1", "--human", "--note", "human note"),
+                ("note", "TASK-1", "another note"),
+                ("edit", "TASK-1"),
+            )
+        ):
+            monkeypatch.setenv("CHITTY_ACTOR", f"test-agent-{index}")
+            result = runner.run(*args, exit_code=1 if len(args) == 2 else 0)
+            assert all(s in result.stderr for s in ("TASK-1", "task-1", "other", "work"))
+            if len(args) == 2:
+                assert result.stderr.index("task-1") < result.stderr.index("nothing to change")
+
+
+def test_no_run_warning_for_own_run_or_no_run(runner: RunnerRepo):
+    runner.ticket()
+    assert "warning:" not in runner.run("note", "TASK-1", "idle").stderr
+    with locks.run_lock(runner.root, "TASK-1", actor="test-agent", mode="review"):
+        assert "warning:" not in runner.run("note", "TASK-1", "own").stderr
+
+
+def test_warning_names_worktree_and_pid(runner: RunnerRepo):
+    runner.ticket()
+    worktree = runner.tmp / "worker"
+    runner.git("worktree", "add", "-b", "task-1", str(worktree))
+    try:
+        with locks.run_lock(runner.root, "TASK-1", actor="other", mode="work"):
+            lock = runner.root / ".git/chitty/run/TASK-1.lock"
+            lock.write_text('{"pid": 123, "mode": "work"}')
+            warning = Repo.open(runner.root).run_warning(TaskId.parse("TASK-1"))
+            assert warning is not None
+            assert "pid 123" in warning
+            assert str(worktree) in warning
+    finally:
+        runner.git("worktree", "remove", "--force", str(worktree))
+
+
+def test_run_warning_on_mcp(runner: RunnerRepo, monkeypatch):
+    runner.ticket()
+    with locks.run_lock(runner.root, "TASK-1", actor="other", mode="review"):
+        edit = mcp.edit("TASK-1", note="edit")
+        monkeypatch.setenv("CHITTY_ACTOR", "another-agent")
+        note = mcp.note("TASK-1", "note")
+    assert edit["warnings"] == note["warnings"]
+    assert all(s in edit["warnings"][0] for s in ("TASK-1", "task-1", "other", "review"))

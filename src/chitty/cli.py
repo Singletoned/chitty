@@ -33,7 +33,6 @@ from chitty.config import (
     version_key,
 )
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
-from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
 from chitty.inbox import dismiss as dismiss_suggestions
 from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
@@ -1458,6 +1457,8 @@ def edit(
         notes = (*notes, sections.note)
     repo = _repo()
     resolved_id = repo.resolve(task_id)
+    if warning := repo.run_warning(resolved_id):
+        click.echo(warning, err=True)
     if human_edit:
         repo = repo.for_human_edit(resolved_id)
     changes = Edit(
@@ -1491,8 +1492,7 @@ def edit(
     if human_edit:
         change = repo.edit(resolved_id, changes)
     else:
-        change, active = repo.edit_current(resolved_id, changes)
-        _warn_active(resolved_id, active)
+        change = repo.edit_current(resolved_id, changes)
     escalated = status in {"doing", "to-plan"} and change.task.task.frontmatter.status == "blocked"
     _report(change, as_json, "escalated to human review" if escalated else "updated")
     if not as_json:
@@ -1512,15 +1512,6 @@ def edit(
                 click.echo(
                     f"{reference} {stored.task.frontmatter.status} {stored.task.frontmatter.title}"
                 )
-
-
-def _warn_active(task_id: TaskId, active: bool) -> None:
-    if active:
-        click.echo(
-            f"warning: runner work or review is in progress for {task_id}; "
-            "coordinate with the other agent before continuing",
-            err=True,
-        )
 
 
 @cli.command()
@@ -1547,8 +1538,9 @@ def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool
     assert text is not None
     repo = _repo()
     resolved_id = repo.resolve(task_id)
-    change, active = repo.edit_current(resolved_id, Edit(note=text))
-    _warn_active(resolved_id, active)
+    if warning := repo.run_warning(resolved_id):
+        click.echo(warning, err=True)
+    change = repo.edit_current(resolved_id, Edit(note=text))
     _report(change, as_json, "updated")
     if not as_json:
         for warning in change.warnings:

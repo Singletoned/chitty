@@ -359,10 +359,10 @@ def test_idle_branch_and_live_runner_lock(planning_worktrees: PlanningWorktreesR
             held = planning_worktrees.run("edit", "TASK-1", "--note", "During lock", "--json")
         released = planning_worktrees.run("edit", "TASK-1", "--note", "After lock")
         assert json.loads(held.stdout)["id"] == "TASK-1"
-    assert "coordinate" not in idle.stderr
-    assert "coordinate" in held.stderr
+    assert "TASK-1" not in idle.stderr
     assert "TASK-1" in held.stderr
-    assert "coordinate" not in released.stderr
+    assert "task-1" in held.stderr
+    assert "TASK-1" not in released.stderr
     assert (
         planning_worktrees.git("rev-list", "--count", "main..HEAD", cwd=planning_worktrees.plan)
         == "3"
