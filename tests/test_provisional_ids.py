@@ -114,44 +114,6 @@ def test_outside_git_keeps_sequential_ids(cli: CliRepo):
 
 
 @pytest.mark.usefixtures("git_repo")
-def test_move_provisional_off_main_then_promote_on_main(
-    cli: CliRepo, request: pytest.FixtureRequest
-):
-    """Moving a provisional ticket off `main` keeps its suffix, and moving it on `main` gives a
-    sequential ID, so promotion clears the provisional marker.
-    """
-    cli.json("add", "Source", "-d", "Description.")
-    git(cli, "add", "--all")
-    git(cli, "commit", "--quiet", "-m", "source")
-    worktree = cli.tmp / "feature-worktree"
-    git(cli, "worktree", "add", "--quiet", "-b", "feature", str(worktree))
-    request.addfinalizer(
-        partial(
-            subprocess.run,
-            ["git", "-C", str(cli.root), "worktree", "remove", "--force", str(worktree)],
-            check=True,
-        )
-    )
-    previous = Path.cwd()
-    try:
-        os.chdir(worktree)
-        with mock.patch("chitty.store._provisional_draw", return_value=0):
-            created = cli.json("add", "Branch", "-d", "Description.")
-            assert created["id"] == "TASK-AAAAAA"
-            moved = cli.json("move", "TASK-AAAAAA", "human")
-        assert moved["id"] == "HUMAN-AAAAAA"
-        assert moved["provisional"]
-        git(cli, "add", "--all", cwd=worktree)
-        git(cli, "commit", "--quiet", "-m", "move", cwd=worktree)
-    finally:
-        os.chdir(previous)
-    git(cli, "merge", "--quiet", "feature")
-    promoted = cli.json("move", "HUMAN-AAAAAA", "tasks")
-    assert promoted["id"] == "TASK-2"
-    assert promoted["provisional"] is None
-
-
-@pytest.mark.usefixtures("git_repo")
 def test_renumber_provisional_duplicate_on_main_clears_marker(cli: CliRepo):
     """`chitty renumber` on `main` gives a duplicate a sequential ID and drops `provisional`, so
     renumbered tickets are ordinary tickets.

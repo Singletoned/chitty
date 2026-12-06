@@ -89,8 +89,7 @@ def test_commands_match_with_and_without_git(repo: RepoDirs, subtests: pytest.Su
         ("edit", "TASK-1", "-s", "planning"),
         ("note", "TASK-1", "x"),
         ("check",),
-        ("move", "TASK-1", "human"),
-        ("archive",),
+        ("archive", "TASK-1"),
     )
     for index, args in enumerate(cases):
         with subtests.test(command=args):
@@ -104,21 +103,8 @@ def test_commands_match_with_and_without_git(repo: RepoDirs, subtests: pytest.Su
                     "PATH": path,
                     "CHITTY_ACTOR": "test",
                 }
-                if args[0] == "archive":
-                    moved = CliRunner().invoke(
-                        cli,
-                        ["move", "TASK-1", "human"],
-                        env=invocation_env,
-                    )
-                    assert moved.exit_code == 0, moved.output
-                    moved_id = re.search(r"HUMAN-\d+", moved.output)
-                    if moved_id is None:
-                        pytest.fail(f"move output did not include the new ID: {moved.output}")
-                    command_args = ["archive", moved_id.group()]
-                else:
-                    command_args = list(args)
                 config.git_common_dir.cache_clear()
-                result = CliRunner().invoke(cli, command_args, env=invocation_env)
+                result = CliRunner().invoke(cli, list(args), env=invocation_env)
                 assert result.exit_code == 0, result.output
                 outputs.append(result.output.replace(str(root), "<ROOT>"))
                 files = {}

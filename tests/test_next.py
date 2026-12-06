@@ -255,15 +255,6 @@ def test_numeric_id_ordering_and_unmet_doing_dependency(next_repo: NextRepo):
     assert doing == "TASK-14"
 
 
-def test_tie_breaks_across_contexts_by_task_id(next_repo: NextRepo):
-    """Equal tickets in different contexts are ordered by full task ID, so the choice is stable."""
-    config = next_repo.root / "chitty.toml"
-    config.write_text(config.read_text() + '\n[contexts.alpha]\nprefix = "ALPHA"\n')
-    next_repo.add("Task")
-    next_repo.add("Alpha", context="alpha")
-    assert str(next_action(Repo.open(next_repo.root)).id) == "ALPHA-1"
-
-
 def test_selection_excludes_each_ineligible_ticket(next_repo: NextRepo, subtests: pytest.Subtests):
     """`next_action` skips backlog, blocked, done, human and waiting tickets, and counts done or
     archived dependencies as met.

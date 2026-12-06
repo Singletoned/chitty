@@ -2455,7 +2455,6 @@ def test_refuses_all_single_ticket_writes_from_another_worktree(
     for args in (
         ("edit", "1", "--note", "Blocked."),
         ("note", "1", "Blocked."),
-        ("move", "1", "human"),
         ("archive", "1"),
     ):
         with subtests.test(args=args):
@@ -2631,21 +2630,6 @@ def test_warning_does_not_fail_check(cli: CliRepo):
     assert "warning:" in result.stdout
     warning = json.loads(cli.run("check", "--json").stdout)[0]
     assert warning["severity"] == "warning"
-
-
-def test_move(cli: CliRepo):
-    """`move` gives the ticket a new ID in the target context, records the old one, and rewrites
-    references to it.
-    """
-    cli.run("add", "Needs a person", "-d", "x")
-    cli.run("add", "Blocked", "-d", "x", "--depends-on", "1")
-    result = cli.run("move", "1", "human")
-    moved = cli.root / "chitty/human/HUMAN-1--needs-a-person.md"
-    blocked = cli.root / "chitty/tasks/TASK-2--blocked.md"
-    assert result.stdout == f"moved HUMAN-1 {moved}\nrewrote reference in {blocked}\n"
-    assert cli.json("show", "TASK-2")["depends_on"] == ["HUMAN-1"]
-    assert cli.json("show", "HUMAN-1")["moved_from"] == "TASK-1"
-    assert "already in context" in cli.run("move", "HUMAN-1", "human", exit_code=1).stderr
 
 
 def test_delete_mode_removes_dependency_references(cli: CliRepo):

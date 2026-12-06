@@ -309,7 +309,7 @@ def test_edit_replaces_criterion_in_place_and_unticks_it(cli: CliRepo):
 
 
 def test_same_json_as_cli(cli: CliRepo):
-    """MCP tools return the same JSON as the CLI for add, edit, show, note, list, path, check, move
+    """MCP tools return the same JSON as the CLI for add, edit, show, note, list, path, check
     and archive, so the front ends cannot diverge.
     """
     added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
@@ -334,8 +334,7 @@ def test_same_json_as_cli(cli: CliRepo):
     assert call("list", status=["doing"]) == cli_list
     assert call("path", id="1") == cli.json("path", "1")
     assert call("check") == []
-    assert call("move", id="1", context="human")["id"] == "HUMAN-1"
-    assert call("archive", id="HUMAN-1")["archived"]
+    assert call("archive", id="1")["archived"]
 
 
 def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):

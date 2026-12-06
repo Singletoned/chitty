@@ -62,13 +62,6 @@ def assert_refused(seeded: Seeded, *args):
     assert files(seeded.root) == before
 
 
-def test_move_refused(seeded: Seeded):
-    """With autocommit on outside a Git repository, `move` refuses without touching files and says
-    to run `git init`.
-    """
-    assert_refused(seeded, "move", "TASK-1", "human")
-
-
 def test_fix_refused(seeded: Seeded):
     """With autocommit on outside a Git repository, `fix` refuses without touching files and says to
     run `git init`.

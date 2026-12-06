@@ -431,28 +431,6 @@ def test_archive_and_restore(store: Store):
     assert "archived → todo" in (restored.task.section("History") or "")
 
 
-def test_move_rewrites_references(store: Store):
-    """Moving a ticket to another context renumbers it and rewrites dependents' references
-    without touching their history.
-    """
-    store.add("First")
-    store.add("Second")
-    blocker = store.add("Needs a person")
-    dependent = store.add("Blocked", depends_on=[str(blocker.id)])
-    dependent_history = dependent.task.section("History")
-    store.add("Human thing", context=store.human)
-    change = store.repo.move(blocker.id, store.human)
-    moved = change.task
-    assert moved.id == TaskId("HUMAN", 2)
-    assert moved.path.name == "HUMAN-2--needs-a-person.md"
-    assert moved.task.frontmatter.moved_from == "TASK-3"
-    assert not blocker.path.exists()
-    rewritten = store.repo.find(dependent.id)
-    assert rewritten.task.frontmatter.depends_on == ["HUMAN-2"]
-    assert rewritten.task.section("History") == dependent_history
-    assert set(change.paths) == {blocker.path, moved.path, dependent.path}
-
-
 def test_unexpected_files_are_errors(store: Store):
     """An unknown file in a ticket directory is an error naming it, not silently ignored."""
     store.add("One")
