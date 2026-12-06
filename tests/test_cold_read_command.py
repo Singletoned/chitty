@@ -10,6 +10,7 @@ import pytest
 import chitty
 from chitty.model import parse
 from tests.conftest import CliRepo
+from tests.support import git
 
 
 class ColdReadCommandRepo(CliRepo):
@@ -110,6 +111,36 @@ def test_runs_reader_with_prompt_and_checkout_executable(
     assert before_history is not None and after_history is not None
     assert after_history.count(": cold read") == 1
     assert after.with_section("History", before_history).render() == before.render()
+
+
+def test_reader_runs_in_cold_read_worktree(reader: ColdReadCommandRepo):
+    reader.run("edit", "TASK-1", "-s", "planning")
+    reader.script.write_text(
+        "import os\nfrom pathlib import Path\n"
+        f"Path({str(reader.record)!r}).write_text(os.getcwd())\n"
+    )
+    reader.configure(reader.command() + " {prompt}")
+    git(reader.root, "init", "--quiet", "-b", "main")
+    git(reader.root, "config", "user.email", "test@example.com")
+    git(reader.root, "config", "user.name", "Test")
+    git(reader.root, "add", ".")
+    git(reader.root, "commit", "--quiet", "-m", "planning ticket")
+    worktree = reader.tmp / "plan-worktree"
+    git(reader.root, "worktree", "add", "--quiet", "-b", "plan/test", str(worktree))
+    work_ticket = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    work_ticket.write_text(
+        parse(work_ticket.read_text()).with_field("status", "cold-read").render()
+    )
+    git(worktree, "add", ".")
+    git(worktree, "commit", "--quiet", "-m", "cold-read ticket")
+
+    result = reader.invoke("cold-read", "TASK-1")
+    assert result.returncode == 0, result.stderr
+    assert Path(reader.record.read_text()).resolve() == worktree.resolve()
+    main_ticket = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
+    work_ticket = worktree / main_ticket.relative_to(reader.root)
+    assert ": cold read" in (parse(work_ticket.read_text()).section("History") or "")
+    assert ": cold read" not in (parse(main_ticket.read_text()).section("History") or "")
 
 
 @pytest.mark.parametrize("exit_code", [0, 3])
