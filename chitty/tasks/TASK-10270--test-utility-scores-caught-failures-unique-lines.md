@@ -1,9 +1,8 @@
 ---
 title: 'Test utility scores: caught failures, unique lines'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10169
 created: 2026-12-03
@@ -49,3 +48,5 @@ Out of scope: reading `.coverage` or report files, the page, and `main` (`TASK-1
 - 2026-12-06T17:49:24Z plan-loop: changed acceptance criteria
 - 2026-12-06T17:49:24Z plan-loop cold-read → planning
 - 2026-12-06T17:49:26Z plan-loop planning → to-approve
+- 2026-12-06T18:26:48Z human: changed owner
+- 2026-12-06T18:26:48Z human to-approve → todo
