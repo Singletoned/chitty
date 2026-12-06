@@ -11,7 +11,9 @@ def test_passing_check_announces_the_agent(review_repo: ReviewMergeRepo):
 
     result = review_repo.run("run", "--mode", "review")
 
-    check = result.stderr.splitlines().index("TASK-1: running check in .worktrees/task-1...")
+    check = result.stderr.splitlines().index(
+        "TASK-1 (Review me): running check in .worktrees/task-1..."
+    )
     agent = result.stderr.splitlines().index("Check passed; review agent is working on TASK-1...")
     assert check < agent
 

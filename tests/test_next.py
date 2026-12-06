@@ -1640,6 +1640,17 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     assert changed_paths == [relative_ticket_path]
 
 
+def test_run_names_title_when_checking(next_repo: NextRepo):
+    next_repo.write_failing_checker()
+    title = "Fix the parser without shortening this title"
+    next_repo.commit_ticket(title, "todo")
+    next_repo.install_fake_pi("pass\n")
+
+    result = next_repo.run("run", exit_code=1)
+
+    assert f"TASK-1 ({title}): running check in" in result.stderr
+
+
 def test_run_check_failure_on_todo_ticket_with_uncommitted_work_starts_agent(next_repo: NextRepo):
     """A failing check on uncommitted work starts the agent with the affected paths."""
     next_repo.write_failing_checker()

@@ -634,7 +634,7 @@ def _land_pending(main_repo: Repo) -> RunResult | None:
             _report_dirty_main(task_id, error)
             return None
         if landed:
-            print(f"landed {task_id}")
+            print(f"landed {task_id} ({stored.task.frontmatter.title})")
             return RunResult(action, "done", "done")
     return None
 
@@ -2206,8 +2206,9 @@ def _run_check(
     context: dict[str, Any],
 ) -> RunResult | None:
     """Validate the prepared worktree before spending an agent or review session."""
+    title = branch_repo.find(action.id).task.frontmatter.title
     print(
-        f"{action.id}: running check in {display_path(branch_repo.root, main_root)}...",
+        f"{action.id} ({title}): running check in {display_path(branch_repo.root, main_root)}...",
         file=sys.stderr,
     )
     uncommitted = git.uncommitted_paths(branch_repo.root)
