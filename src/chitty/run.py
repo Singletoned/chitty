@@ -382,6 +382,7 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
         prompt += f"\n\nThe planner doubts: {doubts}"
     argv = render_command(words, "cold-read", str(task_id), prompt)
     environment = command_environment()
+    environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
         _agent_path(environment, Path(directory))
         return subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode

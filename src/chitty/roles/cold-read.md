@@ -16,7 +16,7 @@ Criteria only; skip Notes.
 
 - Assume `depends_on` tickets have landed as their text describes; report
   contradictions with them, not their absence from `main`.
-- Run no Chitty writes (`add`, `edit`, `note`, `fix`, etc.).
+- Prefix every `chitty` command with `CHITTY_READ_ONLY=1` so writes are refused.
 - Make no worktree, branch, ref, or commit, and leave `git status` unchanged.
   You may write a throwaway probe outside the checkout when it settles a doubt
   faster than reading.

@@ -45,6 +45,34 @@ class ColdReadCommandRepo(CliRepo):
         return f"{shlex.quote(sys.executable)} {shlex.quote(str(self.script))}"
 
 
+def test_reader_runs_read_only(cli: CliRepo):
+    cli.run("add", "Fixture", "-d", "Fixture description", "-s", "cold-read")
+    script = cli.tmp / "reader.py"
+    record = cli.tmp / "record.json"
+    script.write_text(
+        "import json, subprocess\n"
+        "from pathlib import Path\n"
+        "result = subprocess.run(['chitty', 'note', 'TASK-1', 'probe'], "
+        "capture_output=True, text=True, check=False)\n"
+        f"Path({str(record)!r}).write_text(json.dumps("
+        "[result.returncode, result.stdout + result.stderr]))\n"
+    )
+    command = f"{shlex.quote(sys.executable)} {shlex.quote(str(script))} {{prompt}}"
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'workflow = "runner"',
+            f'workflow = "runner"\ncold_read_command = {json.dumps(command)}',
+        )
+    )
+    before = {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*") if p.is_file()}
+    cli.run("cold-read", "TASK-1")
+    status, output = json.loads(record.read_text())
+    assert status != 0
+    assert "CHITTY_READ_ONLY" in output
+    assert before == {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*") if p.is_file()}
+
+
 @pytest.fixture
 def reader(cli: CliRepo) -> ColdReadCommandRepo:
     case = ColdReadCommandRepo(cli.tmp, cli.root, cli.config_home)
