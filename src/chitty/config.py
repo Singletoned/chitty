@@ -212,6 +212,7 @@ class RepoConfig(BaseModel):
     agent_idle_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_IDLE_TIMEOUT, ge=0)
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)
     agent_commands: dict[str, str] = {}
+    join_commands: dict[str, str] = {}
     plan_commands: PlanCommands | None = None
     work_model: str | None = None
     review_model: str | None = None
@@ -330,6 +331,13 @@ class RepoConfig(BaseModel):
             raise ValueError("must not be empty")
         return value
 
+    @field_validator("join_commands")
+    @classmethod
+    def _join_commands(cls, value: dict[str, str]) -> dict[str, str]:
+        if any(not name.strip() or not command.strip() for name, command in value.items()):
+            raise ValueError("names and commands must not be blank")
+        return value
+
     @field_validator("protected_paths")
     @classmethod
     def _protected_paths(cls, paths: list[str]) -> list[str]:
@@ -407,6 +415,7 @@ class MachineConfig(BaseModel):
     review_model: str | None = None
     rebase_model: str | None = None
     agent_commands: dict[str, str] = {}
+    join_commands: dict[str, str] = {}
 
     @field_validator("agent_command", "work_model", "review_model", "rebase_model")
     @classmethod
@@ -415,7 +424,7 @@ class MachineConfig(BaseModel):
             raise ValueError("must not be blank")
         return value
 
-    @field_validator("agent_commands")
+    @field_validator("agent_commands", "join_commands")
     @classmethod
     def _commands(cls, value: dict[str, str]) -> dict[str, str]:
         if any(not name.strip() or not command.strip() for name, command in value.items()):
@@ -492,12 +501,13 @@ def load_repo_config(root: Path) -> RepoConfig:
     if isinstance(data, Mapping):
         settings = dict(cast(Mapping[str, object], data))
         defaults = machine.model_dump(exclude_unset=True)
-        commands = defaults.pop("agent_commands", {})
+        for key in ("agent_commands", "join_commands"):
+            commands = defaults.pop(key, {})
+            repo_commands = settings.get(key, {})
+            if isinstance(repo_commands, Mapping):
+                settings[key] = {**commands, **repo_commands}
         for name, value in defaults.items():
             settings.setdefault(name, value)
-        repo_commands = settings.get("agent_commands", {})
-        if isinstance(repo_commands, Mapping):
-            settings["agent_commands"] = {**commands, **repo_commands}
         data = settings
     config = _validate_data(data, source, RepoConfig)
     if config.untestable_agent is not None and config.untestable_agent not in config.agent_commands:
@@ -505,6 +515,11 @@ def load_repo_config(root: Path) -> RepoConfig:
             f"{source}: untestable_agent names missing agent_commands entry "
             f"{config.untestable_agent!r}"
         )
+    for name in config.join_commands:
+        if name not in config.agent_commands:
+            raise ChittyError(
+                f"{source}: join_commands.{name} has no matching agent_commands entry"
+            )
     return config
 
 

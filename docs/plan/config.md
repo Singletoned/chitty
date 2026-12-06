@@ -52,6 +52,9 @@ archive = "move" # or "delete"
 [agent_commands]
 # name = "command" # chosen for one run with `chitty run --agent NAME`
 
+[join_commands]
+# writer = "agy -c" # interactive continuation for the named agent
+
 [plan_commands]
 start = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --session-id {session} -p {prompt}"
 resume = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session} -p {prompt}"
@@ -61,6 +64,13 @@ join = "claude --model opus --permission-mode bypassPermissions --disallowedTool
 `untestable_agent` must name a merged `[agent_commands]` entry. It enables
 unowned selection of untestable work and chooses that agent for work sessions;
 `chitty run --agent` overrides it. Untestable review remains human-led.
+
+The optional `[join_commands]` table maps names from the merged `[agent_commands]`
+to non-blank interactive continuation commands. `chitty join` uses the command
+for `untestable_agent` in the ticket worktree when there is no planning record.
+`agy --help` describes `agy -c` as continuing the most recent conversation; it
+does not say whether selection is restricted to the working directory, so verify
+which conversation opens before sharing information.
 
 The optional `[plan_commands]` table configures planning sessions. Each key is
 optional; `start` and `resume` require `{session}` and `{prompt}`, while `join`
@@ -85,7 +95,7 @@ successful attempt ends the streak. Command failures warn without stopping the l
 
 `$XDG_CONFIG_HOME/chitty/config.toml` (default `~/.config/chitty/config.toml`)
 optionally supplies `agent_command`, `work_model`, `review_model`, `rebase_model`,
-and `[agent_commands]`. Repository values override each scalar and each command
+`[agent_commands]`, and `[join_commands]`. Repository values override each scalar and each command
 name independently. All values and command names must be non-blank; unknown keys
 and invalid TOML are errors. Other settings remain per repository, and `chitty init`
 validates and writes repository configuration without copying machine defaults.
