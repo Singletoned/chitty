@@ -1,6 +1,6 @@
 ---
 title: 'Cold-read count: record each read on the ticket'
-status: todo
+status: done
 labels:
   - bug
   - epic:cold-read-route
@@ -25,15 +25,34 @@ Out of scope: removing the hand-started route and setting `cold_read_command` he
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cold_read_command.py::test_records_successful_read`, parametrized over reader exit codes 0 and 3 (no property: the reader is an external process with two branches): after `chitty cold-read TASK-1`, the ticket has one `cold read` History event for exit 0 and none for exit 3, and the command exits with the reader code. It fails today, because no event is written.
-- [ ] The Hypothesis property `tests/test_check_ticket_size.py::test_cold_reads_since_retitle` also draws `cold read` events, and expects only those to count, reset by a title change. It fails today, because moves into `cold-read` are counted.
-- [ ] Regression tests: the updated tests named in the description, the rest of `tests/test_cold_read_command.py`, and `make test` pass.
+- [x] New test `tests/test_cold_read_command.py::test_records_successful_read`, parametrized over reader exit codes 0 and 3 (no property: the reader is an external process with two branches): after `chitty cold-read TASK-1`, the ticket has one `cold read` History event for exit 0 and none for exit 3, and the command exits with the reader code. It fails today, because no event is written.
+- [x] The Hypothesis property `tests/test_check_ticket_size.py::test_cold_reads_since_retitle` also draws `cold read` events, and expects only those to count, reset by a title change. It fails today, because moves into `cold-read` are counted.
+- [x] Regression tests: the updated tests named in the description, the rest of `tests/test_cold_read_command.py`, and `make test` pass.
+
+## Plan
+
+Add failing command and counting tests, then record successful reads through the existing edit history and count those events; update regression fixtures and run formatting and checks.
 
 ## Notes
 
 ### 2026-12-02T15:48:17Z kind-ebony-gannet
 
 Suggestion origin: chitty
+
+### 2026-12-06T13:29:33Z tidy-amber-heron
+
+Before the fix, the successful-reader test failed because no event was recorded, and the counting property failed on a status transition; the nonzero-reader case passed.
+
+### 2026-12-06T13:40:06Z upbeat-indigo-yellowhammer
+
+Reviewed: implementation and complete branch diff checked.
+1: pass - make test passes; on merge-base with branch tests, PYTHONPATH=<merge-base>/src TEST_TIER=check .venv/bin/pytest -q tests/test_cold_read_command.py::test_records_successful_read failed for exit 0 (0 events, expected 1), and exit 3 passed.
+2: pass - make test passes; the same merge-base pytest run of tests/test_check_ticket_size.py::test_cold_reads_since_retitle failed on a move to cold-read (1, expected 0).
+3: pass - make test: 1751 passed, 750 subtests passed.
+
+## Summary
+
+Successful cold-read commands now record a history event; warnings count those events since the last retitle instead of status transitions. Tests cover successful and failed readers and the counting rule. make check and make test pass.
 
 ## History
 
@@ -61,3 +80,11 @@ Suggestion origin: chitty
 - 2026-12-06T00:00:54Z plan-loop planning → to-approve
 - 2026-12-06T13:14:54Z human: changed owner
 - 2026-12-06T13:14:54Z human to-approve → todo
+- 2026-12-06T13:26:35Z tidy-amber-heron todo → doing
+- 2026-12-06T13:28:47Z tidy-amber-heron: wrote the plan
+- 2026-12-06T13:29:33Z tidy-amber-heron: changed notes
+- 2026-12-06T13:32:35Z tidy-amber-heron: changed summary
+- 2026-12-06T13:34:28Z tidy-amber-heron: changed owner
+- 2026-12-06T13:34:28Z tidy-amber-heron doing → review
+- 2026-12-06T13:40:06Z upbeat-indigo-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-06T13:40:06Z upbeat-indigo-yellowhammer review → done
