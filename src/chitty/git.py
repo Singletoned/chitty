@@ -736,6 +736,14 @@ def worktree_for_branch(root: Path, branch: str) -> Path | None:
             worktree = Path(line.removeprefix("worktree "))
         elif line == f"branch refs/heads/{branch}":
             return worktree
+        elif line == "detached" and worktree is not None:
+            for name in ("rebase-merge", "rebase-apply"):
+                head = (
+                    worktree
+                    / _git(worktree, "rev-parse", "--git-path", f"{name}/head-name").strip()
+                )
+                if head.is_file() and head.read_text().strip() == f"refs/heads/{branch}":
+                    return worktree
     return None
 
 

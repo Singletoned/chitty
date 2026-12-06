@@ -10,6 +10,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from contextlib import contextmanager
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import yaml
 
+from chitty import git
 from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
 from chitty.store import Repo
@@ -300,6 +302,25 @@ def prompt_template():
     return files("chitty").joinpath("plan_prompt.md").read_text()
 
 
+@contextmanager
+def ticket_edit_worktree(main: Path, task_id: str):
+    worktree = git.worktree_for_branch(main, task_id.lower())
+    if worktree is not None:
+        if git.rebase_in_progress(worktree):
+            git.abort_rebase(worktree)
+        yield worktree
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        worktree = Path(directory) / "ticket"
+        subprocess.run(
+            ["git", "worktree", "add", str(worktree), task_id.lower()], cwd=main, check=True
+        )
+        try:
+            yield worktree
+        finally:
+            subprocess.run(["git", "worktree", "remove", str(worktree)], cwd=main, check=True)
+
+
 def run_plan(repo: Repo) -> None:
     commands = repo.config.plan_commands
     missing = [
@@ -313,7 +334,9 @@ def run_plan(repo: Repo) -> None:
     chitty = str(Path(sys.executable).parent / "chitty")
     main = main_checkout(env)
 
-    def command(*args: str, capture: bool = False, cwd: Path = main) -> str:
+    def command(
+        *args: str, capture: bool = False, capture_error: bool = False, cwd: Path = main
+    ) -> str:
         return subprocess.run(
             args,
             cwd=cwd,
@@ -321,6 +344,7 @@ def run_plan(repo: Repo) -> None:
             check=True,
             text=True,
             stdout=subprocess.PIPE if capture else None,
+            stderr=subprocess.PIPE if capture_error else None,
         ).stdout
 
     if resume_answered(directory, commands.resume, env):
@@ -352,9 +376,35 @@ def run_plan(repo: Repo) -> None:
     on_branch = bool(ticket.get("branch"))
     if not on_branch:
         command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
-    worktree = Path(
-        command(chitty, *worktree_arguments(task_id, on_branch), capture=True).removesuffix("\n")
-    )
+    try:
+        worktree = Path(
+            command(
+                chitty, *worktree_arguments(task_id, on_branch), capture=True, capture_error=True
+            ).removesuffix("\n")
+        )
+    except subprocess.CalledProcessError as error:
+        note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
+
+        def block(cwd: Path) -> None:
+            command(
+                chitty,
+                "edit",
+                task_id,
+                "-s",
+                "blocked",
+                "--owner",
+                "",
+                "--note",
+                note,
+                cwd=cwd,
+            )
+
+        if on_branch:
+            with ticket_edit_worktree(main, task_id) as edit_cwd:
+                block(edit_cwd)
+        else:
+            block(main)
+        return
     if on_branch:
         command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop", cwd=worktree)
     branch = f"plan/loop-{task_id.lower()}"
