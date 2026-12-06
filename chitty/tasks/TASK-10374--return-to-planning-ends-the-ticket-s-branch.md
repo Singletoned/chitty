@@ -1,6 +1,6 @@
 ---
 title: Return to planning ends the ticket's branch
-status: todo
+status: done
 labels:
   - epic:plan-loop
   - needs-minor
@@ -32,6 +32,27 @@ Update the text that says a return keeps the branch: `src/chitty/roles/review.md
 - [ ] In `tests/test_run_lands_ticket_only_branch.py`, `test_code_change_does_not_land` becomes `test_code_change_returns_only_the_ticket`: with `COMMIT_CODE=1`, `main`'s ticket has `status: to-plan`, `Needs a decision.` and the `Earlier work` note, the committed code file is not on `main`, and `refs/heads/task-1` does not exist.
 - [ ] `test_ticket_only_return_lands` and `test_dirty_worktree_reports_error_and_keeps_ticket_on_branch` in `tests/test_run_lands_ticket_only_branch.py` pass unchanged (regression tests).
 
+## Plan
+
+Identify code commits on returned work and review branches; preserve their hashes in a ticket note, safely copy only the ticket to main under the landing lock, and remove the old branch. Cover returns, conflicts, and regressions with tests, then update the guidance.
+
+## Notes
+
+### 2026-12-06T11:11:05Z quick-jade-wren
+
+The three rewritten return tests failed against the original runner (branches remained and main stayed todo); all five focused tests pass with the change.
+
+### 2026-12-06T11:19:55Z tidy-ochre-stoat
+
+Reviewed: The return path, cleanup and guidance match the ticket; make check passed.
+1: pass - Both return tests pass; with their changes applied to the merge base and PYTHONPATH set to its src, pytest failed both because the worktree remained.
+2: pass - The code-return test passes; the same merge-base run failed because main remained todo.
+3: pass - Both unchanged regression tests passed in the focused pytest run.
+
+## Summary
+
+Work and review returns now preserve code commit hashes in the ticket, copy only that ticket to main under locks, and remove the old worktree and branch. Updated guidance and return tests. make check and make test passed; the three changed bug tests failed before the fix.
+
 ## History
 
 - 2026-12-06T11:01:16Z witty-silver-jay → cold-read
@@ -40,3 +61,11 @@ Update the text that says a return keeps the branch: `src/chitty/roles/review.md
 - 2026-12-06T11:05:42Z witty-silver-jay: changed description, acceptance criteria
 - 2026-12-06T11:05:51Z witty-silver-jay cold-read → todo
 - 2026-12-06T11:05:57Z witty-silver-jay: renumbered from TASK-F7MPCJ
+- 2026-12-06T11:06:46Z quick-jade-wren todo → doing
+- 2026-12-06T11:09:02Z quick-jade-wren: wrote the plan
+- 2026-12-06T11:11:05Z quick-jade-wren: changed notes
+- 2026-12-06T11:13:31Z quick-jade-wren: changed summary
+- 2026-12-06T11:15:27Z quick-jade-wren: changed owner
+- 2026-12-06T11:15:27Z quick-jade-wren doing → review
+- 2026-12-06T11:19:55Z tidy-ochre-stoat: changed notes
+- 2026-12-06T11:19:55Z tidy-ochre-stoat review → done
