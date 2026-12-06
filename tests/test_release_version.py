@@ -1,15 +1,12 @@
 import importlib.util
 import os
-import string
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from hypothesis import given
-from hypothesis import strategies as st
 
-from chitty.model import STATUSES, parse
+from chitty.model import parse
 
 SCRIPT = Path(__file__).parents[1] / "scripts" / "release_version.py"
 _spec = importlib.util.spec_from_file_location("release_version", SCRIPT)
@@ -29,48 +26,6 @@ def parsed_ticket(status: str, labels: list[str], title: str):
         "---\n\n"
         "## Description\n\nExample.\n"
     )
-
-
-@st.composite
-def ticket_pairs(draw):
-    status = draw(st.sampled_from(STATUSES))
-    labels = draw(
-        st.sets(
-            st.sampled_from(
-                [
-                    "blocks-release",
-                    "needs-minor",
-                    "other",
-                    "blocks-release-later",
-                    "needs-minor-old",
-                ]
-            )
-        )
-    )
-    title = draw(
-        st.text(alphabet=string.ascii_letters + " ", min_size=1).filter(
-            lambda value: any(char in string.ascii_letters for char in value)
-        )
-    )
-    directory = draw(
-        st.sampled_from(
-            [
-                "chitty/tasks",
-                "chitty/human",
-                "chitty/backlog",
-                "chitty/tasks/archive",
-            ]
-        )
-    )
-    if directory.endswith("backlog"):
-        identifier = f"BACKLOG-{draw(st.integers(min_value=1, max_value=99999999)):08d}"
-    elif directory.endswith("human"):
-        identifier = f"HUMAN-{draw(st.integers(min_value=1, max_value=999999))}"
-    else:
-        identifier = f"TASK-{draw(st.integers(min_value=1, max_value=999999))}"
-    slug = draw(st.sampled_from(["example", "archive-notes"]))
-    path = Path(directory) / f"{identifier}--{slug}.md"
-    return path, parsed_ticket(status, sorted(labels), title)
 
 
 class ReleaseRepo:
@@ -132,25 +87,30 @@ def release_repo(tmp_path: Path) -> ReleaseRepo:
     return ReleaseRepo(tmp_path)
 
 
-@given(st.lists(ticket_pairs(), max_size=20))
-def test_ticket_selectors_match_labels_status_and_archive_parts(tickets):
-    """`release_blockers` picks open, unarchived `blocks-release` tickets and `minor_tickets` picks
-    done `needs-minor` ones, and near-miss labels count as neither.
-    """
-    blockers = [
-        pair
-        for pair in tickets
-        if "blocks-release" in pair[1].frontmatter.labels
-        and pair[1].frontmatter.status not in {"done", "dropped"}
-        and "archive" not in pair[0].parts
-    ]
-    minors = [
-        pair
-        for pair in tickets
-        if "needs-minor" in pair[1].frontmatter.labels and pair[1].frontmatter.status == "done"
-    ]
-    assert _release_version.release_blockers(tickets) == blockers
-    assert _release_version.minor_tickets(tickets) == minors
+@pytest.mark.parametrize(
+    ("path", "status", "labels", "blocker", "minor"),
+    [
+        ("chitty/tasks/TASK-1--example.md", "todo", ["blocks-release"], True, False),
+        ("chitty/tasks/TASK-1--example.md", "done", ["blocks-release"], False, False),
+        ("chitty/tasks/TASK-1--example.md", "dropped", ["blocks-release"], False, False),
+        ("chitty/tasks/archive/TASK-1--example.md", "todo", ["blocks-release"], False, False),
+        ("chitty/tasks/TASK-1--example.md", "todo", [], False, False),
+        ("chitty/tasks/TASK-1--example.md", "todo", ["blocks-release-later"], False, False),
+        ("chitty/tasks/TASK-1--archive.md", "todo", ["blocks-release"], True, False),
+        ("chitty/tasks/TASK-1--example.md", "done", ["needs-minor"], False, True),
+        ("chitty/tasks/archive/TASK-1--example.md", "done", ["needs-minor"], False, True),
+        ("chitty/tasks/TASK-1--example.md", "todo", ["needs-minor"], False, False),
+        ("chitty/tasks/TASK-1--example.md", "dropped", ["needs-minor"], False, False),
+        ("chitty/tasks/TASK-1--example.md", "done", [], False, False),
+        ("chitty/tasks/TASK-1--example.md", "done", ["needs-minor-old"], False, False),
+    ],
+)
+def test_ticket_selectors_match_labels_status_and_archive_parts(
+    path, status, labels, blocker, minor
+):
+    ticket = (Path(path), parsed_ticket(status, labels, "Example"))
+    assert _release_version.release_blockers([ticket]) == ([ticket] if blocker else [])
+    assert _release_version.minor_tickets([ticket]) == ([ticket] if minor else [])
 
 
 def test_patch_bump_without_label(release_repo: ReleaseRepo):
