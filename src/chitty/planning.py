@@ -10,7 +10,6 @@ import re
 import shlex
 import subprocess
 import sys
-import tempfile
 import time
 import uuid
 from contextlib import contextmanager
@@ -19,7 +18,6 @@ from pathlib import Path
 
 import yaml
 
-from chitty import git
 from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
 from chitty.store import Repo
@@ -121,12 +119,6 @@ def check_resumed_record(before, after, record) -> None:
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
 
 
-def worktree_arguments(task_id, on_branch):
-    if on_branch:
-        return ["worktree", "task", task_id]
-    return ["worktree", "plan", f"loop-{task_id.lower()}"]
-
-
 def restore_cwd(data, create) -> None:
     """Recreate a session's missing worktree at its saved path.
 
@@ -137,18 +129,16 @@ def restore_cwd(data, create) -> None:
     saved = Path(data["cwd"])
     if saved.is_dir():
         return
-    on_branch = not saved.name.startswith("plan-loop-")
-    created = create(data["id"], on_branch, None if on_branch else saved.name.removeprefix("plan-"))
+    if not saved.name.startswith("plan-loop-"):
+        raise ValueError(f"Cannot restore cwd: {saved} is not a plan-loop worktree")
+    created = create(saved.name.removeprefix("plan-"))
     if created != saved or not created.is_dir():
         raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")
 
 
-def create_worktree(task_id, on_branch, plan_name, env):
-    arguments = (
-        worktree_arguments(task_id, on_branch) if on_branch else ["worktree", "plan", plan_name]
-    )
+def create_worktree(plan_name, env):
     result = subprocess.run(
-        [str(Path(sys.executable).parent / "chitty"), *arguments],
+        [str(Path(sys.executable).parent / "chitty"), "worktree", "plan", plan_name],
         cwd=main_checkout(env),
         env=env,
         check=True,
@@ -227,9 +217,7 @@ def join_session(repo: Repo, task_id: str) -> int:
             main = Repo.open(main_checkout(env))
             restore_cwd(
                 data,
-                lambda id, branch, plan_name: create_repo_worktree(
-                    main, "task" if branch else "plan", id if branch else plan_name, None
-                ),
+                lambda plan_name: create_repo_worktree(main, "plan", plan_name, None),
             )
         except ValueError as error:
             raise ChittyError(str(error)) from error
@@ -249,7 +237,9 @@ def waiting_count(records):
 
 
 def choose_ticket(tickets):
-    return next((item for item in tickets if not item.get("owner")), None)
+    return next(
+        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
+    )
 
 
 def resume_answered(directory, template, env) -> bool:
@@ -261,9 +251,7 @@ def resume_answered(directory, template, env) -> bool:
             if not needs_resume(data):
                 continue
             task_id = data["id"]
-            restore_cwd(
-                data, lambda id, branch, plan_name: create_worktree(id, branch, plan_name, env)
-            )
+            restore_cwd(data, lambda plan_name: create_worktree(plan_name, env))
             subprocess.run(
                 plan_command(
                     template,
@@ -287,38 +275,18 @@ def main_checkout(env):
     return Path(output.splitlines()[0].removeprefix("worktree "))
 
 
-def build_prompt(task_id, session, worktree, record, on_branch):
-    land = (
-        "and do not run `chitty land`: the edits stay on the ticket's branch"
-        if on_branch
-        else "and land the plan branch with `chitty land`"
-    )
+def build_prompt(task_id, session, worktree, record):
     return prompt_template().format(
-        id=task_id, session=session, worktree=worktree, record=record, land=land
+        id=task_id,
+        session=session,
+        worktree=worktree,
+        record=record,
+        land="and land the plan branch with `chitty land`",
     )
 
 
 def prompt_template():
     return files("chitty").joinpath("plan_prompt.md").read_text()
-
-
-@contextmanager
-def ticket_edit_worktree(main: Path, task_id: str):
-    worktree = git.worktree_for_branch(main, task_id.lower())
-    if worktree is not None:
-        if git.rebase_in_progress(worktree):
-            git.abort_rebase(worktree)
-        yield worktree
-        return
-    with tempfile.TemporaryDirectory() as directory:
-        worktree = Path(directory) / "ticket"
-        subprocess.run(
-            ["git", "worktree", "add", str(worktree), task_id.lower()], cwd=main, check=True
-        )
-        try:
-            yield worktree
-        finally:
-            subprocess.run(["git", "worktree", "remove", str(worktree)], cwd=main, check=True)
 
 
 def run_plan(repo: Repo) -> None:
@@ -369,44 +337,30 @@ def run_plan(repo: Repo) -> None:
         raise NoNextTicket(f"Waiting limit of {WAITING_LIMIT} records reached.")
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
+    for item in tickets:
+        if item.get("branch"):
+            print(f"skipped {item['id']}: has branch {item['branch']}", file=sys.stderr)
     ticket = choose_ticket(tickets)
     if ticket is None:
         raise NoNextTicket("No unowned to-plan tickets.")
     task_id = ticket["id"]
-    on_branch = bool(ticket.get("branch"))
-    if not on_branch:
-        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
+    command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
     try:
         worktree = Path(
             command(
-                chitty, *worktree_arguments(task_id, on_branch), capture=True, capture_error=True
+                chitty,
+                "worktree",
+                "plan",
+                f"loop-{task_id.lower()}",
+                capture=True,
+                capture_error=True,
             ).removesuffix("\n")
         )
     except subprocess.CalledProcessError as error:
         note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
 
-        def block(cwd: Path) -> None:
-            command(
-                chitty,
-                "edit",
-                task_id,
-                "-s",
-                "blocked",
-                "--owner",
-                "",
-                "--note",
-                note,
-                cwd=cwd,
-            )
-
-        if on_branch:
-            with ticket_edit_worktree(main, task_id) as edit_cwd:
-                block(edit_cwd)
-        else:
-            block(main)
+        command(chitty, "edit", task_id, "-s", "blocked", "--owner", "", "--note", note)
         return
-    if on_branch:
-        command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop", cwd=worktree)
     branch = f"plan/loop-{task_id.lower()}"
     status_before = command(
         "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
@@ -415,7 +369,7 @@ def run_plan(repo: Repo) -> None:
     session = str(uuid.uuid4())
     record = directory / f"{task_id}.yaml"
     record.parent.mkdir(parents=True, exist_ok=True)
-    prompt = build_prompt(task_id, session, worktree, record, on_branch)
+    prompt = build_prompt(task_id, session, worktree, record)
     prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
     with hold_session_lock(record.parent, task_id) as acquired:
         if not acquired:
@@ -446,12 +400,9 @@ def run_plan(repo: Repo) -> None:
                 plan_command(commands.resume, session, ""),
             )
             if clean:
-                if on_branch:
-                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "", cwd=worktree)
-                else:
-                    command("git", "worktree", "remove", str(worktree))
-                    command("git", "branch", "-d", branch)
-                    command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
+                command("git", "worktree", "remove", str(worktree))
+                command("git", "branch", "-d", branch)
+                command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
             raise ChittyError(message)
         data = read_record(record, task_id)
         check_new_record(data, task_id, session, worktree, record)
