@@ -1,9 +1,8 @@
 ---
 title: '`chitty cold-read`: move status to cold-read and back'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
-owner: plan-loop
 depends_on:
   - TASK-10214
 created: 2026-12-03
@@ -44,3 +43,5 @@ Out of scope: the hand route, how `chitty check` counts reads, refusing to run i
 - 2026-12-04T09:15:52Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T09:15:52Z plan-loop cold-read → planning
 - 2026-12-04T09:15:59Z plan-loop planning → to-approve
+- 2026-12-06T17:29:37Z human: changed owner
+- 2026-12-06T17:29:37Z human to-approve → todo
