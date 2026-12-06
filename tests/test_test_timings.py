@@ -32,6 +32,7 @@ def runs_strategy(draw):
                 tier=st.sampled_from(["check", "test"]),
                 commit=st.sampled_from(["a", "b", "c"]),
                 results=st.dictionaries(st.integers(0, 25).map(str), result, max_size=25),
+                tree=st.one_of(st.none(), st.sampled_from(["a", "b"])),
             ),
             max_size=25,
         )
@@ -153,6 +154,14 @@ def test_reports_and_bad_filename(script):
     result = script.run()
     assert result.returncode != 0
     assert "notes.xml" in result.stderr
+
+
+def test_read_run_tree(script):
+    old = script.report("01", "")
+    new = old.with_name(f"20261201T000002Z-check-{script.commit}-abc123.xml")
+    new.write_text("<testsuite/>")
+    assert module.read_run(old).tree is None
+    assert module.read_run(new).tree == "abc123"
 
 
 def test_invalid_reports(script, subtests):

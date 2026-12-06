@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 SLOWEST_TESTS = 20
 RECENT_RUNS = 10
-REPORT_NAME = re.compile(r"(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]+)(?:-[0-9a-f]+)?\.xml")
+REPORT_NAME = re.compile(r"(\d{8}T\d{6}Z)-([a-z]+)-([0-9a-f]+)(?:-([0-9a-f]+))?\.xml")
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class Run:
     tier: str
     commit: str
     results: dict[str, Result]
+    tree: str | None
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,8 @@ def read_run(path: pathlib.Path) -> Run:
             else "passed"
         )
         results[test] = Result(seconds, outcome)
-    return Run(*match.groups(), results)
+    time, tier, commit, tree = match.groups()
+    return Run(time, tier, commit, results, tree)
 
 
 def summarise(runs: list[Run]) -> Summary:
