@@ -2515,6 +2515,11 @@ def repository_guide(start_dir: Path) -> str:
     return managed_guide(workflow)
 
 
+def branch_worktree(repo: Repo, branch: str) -> Path | None:
+    """Return the worktree for a local branch, if it is checked out."""
+    return git.worktree_for_branch(repo.root, branch)
+
+
 def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
     status = None
     if repo.exists(task_id):

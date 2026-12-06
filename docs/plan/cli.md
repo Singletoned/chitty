@@ -76,6 +76,8 @@ main checkout, which will not be included in the worktree.
 
 ## `show`
 
+- Text puts branch changes before the ticket, naming the worktree when a local
+  branch is checked out. JSON keeps its existing `changed_on` data.
 - Piped text summarises History; `--history` or terminal output shows it in full.
   JSON and all other sections remain unchanged.
 

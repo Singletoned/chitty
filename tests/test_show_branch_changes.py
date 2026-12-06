@@ -120,9 +120,24 @@ def test_text(cli: CliRepo):
     """`show` prints a `changed on` line for each branch that changes the ticket."""
     fixture(cli)
     lines = cli.run("show", "TASK-1").stdout.splitlines()
-    assert [x for x in lines if x.startswith("changed on ")] == [
+    assert lines[:3] == [
         "changed on plan/x: todo",
         "changed on plan/y: deleted",
+        "TASK-1",
+    ]
+
+
+def test_text_names_worktree(cli: CliRepo):
+    fixture(cli)
+    worktree = cli.root.parent / "plan-x"
+    git(cli, "worktree", "add", str(worktree), "plan/x")
+    git(cli, "update-ref", "refs/remotes/origin/plan/x", git(cli, "rev-parse", "plan/x"))
+    lines = cli.run("show", "TASK-1").stdout.splitlines()
+    assert lines[:4] == [
+        "changed on origin/plan/x: todo",
+        f"changed on plan/x: todo, in {worktree.resolve()}",
+        "changed on plan/y: deleted",
+        "TASK-1",
     ]
 
 
