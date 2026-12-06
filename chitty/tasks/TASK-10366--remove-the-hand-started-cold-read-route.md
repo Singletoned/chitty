@@ -1,9 +1,8 @@
 ---
 title: Remove the hand-started cold-read route
-status: to-approve
+status: todo
 labels:
   - epic:cold-read-route
-owner: plan-loop
 depends_on:
   - TASK-10367
 created: 2026-12-05
@@ -38,3 +37,5 @@ Out of scope: `chitty guide cold-read <ID>` and its help examples in `src/chitty
 - 2026-12-06T13:36:27Z plan-loop planning → cold-read
 - 2026-12-06T13:37:35Z plan-loop cold-read → planning
 - 2026-12-06T13:37:40Z plan-loop planning → to-approve
+- 2026-12-06T17:29:51Z human: changed owner
+- 2026-12-06T17:29:51Z human to-approve → todo
