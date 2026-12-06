@@ -1,6 +1,6 @@
 ---
 title: Run output names ticket titles
-status: todo
+status: done
 created: 2026-12-02
 ---
 
@@ -22,6 +22,26 @@ No property test: the change is fixed output text for two lines.
 - [ ] New test `tests/test_next.py::test_run_names_title_when_checking` uses the `next_repo` fixture to run `chitty run` on a `todo` ticket and asserts stderr contains `TASK-1 (<title>): running check in`.
 - [ ] Change the exact stdout match in `tests/test_landing.py::test_run_lands_pending_before_agent_and_next_run_selects_work` to start `landed TASK-1 (<title>)`, using that ticket's title.
 
+## Plan
+
+Add focused output assertions for check and pending landing, verify they fail, then print the stored titles at both reporting sites and run checks and tests.
+
+## Notes
+
+### 2026-12-06T00:02:28Z friendly-khaki-vole
+
+Both focused output tests failed on the original code and passed after the change. The full suite exposed an existing exact progress-line assertion, which was updated.
+
+### 2026-12-06T00:36:04Z upbeat-violet-yellowhammer
+
+Reviewed: Output changes and complete diff checked; make check passed.
+1: pass - test_run_names_title_when_checking passes on the branch; pytest on the merge base with the test changes failed because the title was absent from stderr.
+2: pass - test_run_lands_pending_before_agent_and_next_run_selects_work passes on the branch; pytest on the merge base with the test changes failed with `landed TASK-1` instead of `landed TASK-1 (Landing)`.
+
+## Summary
+
+Runner check and pending landing output now include full ticket titles. Focused tests, make check, and make test pass.
+
 ## History
 
 - 2026-12-02T15:48:20Z kind-ebony-gannet → backlog
@@ -38,3 +58,10 @@ No property test: the change is fixed output text for two lines.
 - 2026-12-04T12:13:36Z plan-loop planning → to-approve
 - 2026-12-05T23:40:52Z human: changed owner
 - 2026-12-05T23:40:52Z human to-approve → todo
+- 2026-12-05T23:55:20Z friendly-khaki-vole todo → doing
+- 2026-12-05T23:57:35Z friendly-khaki-vole: wrote the plan
+- 2026-12-06T00:02:28Z friendly-khaki-vole: changed notes, summary
+- 2026-12-06T00:07:59Z friendly-khaki-vole: changed owner
+- 2026-12-06T00:07:59Z friendly-khaki-vole doing → review
+- 2026-12-06T00:36:04Z upbeat-violet-yellowhammer: changed notes
+- 2026-12-06T00:36:04Z upbeat-violet-yellowhammer review → done
