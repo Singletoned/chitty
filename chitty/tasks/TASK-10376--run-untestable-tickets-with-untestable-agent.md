@@ -1,6 +1,6 @@
 ---
 title: Run untestable tickets with `untestable_agent`
-status: todo
+status: done
 labels:
   - epic:empty-queue
   - needs-minor
@@ -29,6 +29,27 @@ Out of scope: this repository's `chitty.toml` (ticket branches never edit it; af
 - [ ] A new test `tests/test_run_untestable_agent.py::test_run_uses_untestable_agent` checks that `chitty run` on an `untestable` `todo` ticket runs the `[agent_commands]` entry named by `untestable_agent`, not `agent_command`, and that `--agent X` runs `X` instead. Write the fake agent inline, following `tests/test_run_model_defaults.py`.
 - [ ] A new test in `tests/test_config.py` checks that `load_repo_config` raises `ChittyError` naming the missing entry when `untestable_agent` names no `[agent_commands]` entry, and accepts a name defined only in the machine config.
 
+## Plan
+
+Validate the optional named agent after config merging; pass its availability into selection and route untestable work to it unless explicitly overridden. Add focused selection, configuration and runner tests, update the design documentation, and run formatting and checks.
+
+## Notes
+
+### 2026-12-06T14:21:02Z vivid-violet-zander
+
+Decided: explicitly owned untestable tickets also use the configured agent for work, because selection already treats that owner as untestable.
+
+### 2026-12-06T14:27:52Z sunny-bronze-stoat
+
+Reviewed: Focused tests pass and make check passes. Applied the three new tests to a temporary merge-base worktree and ran pytest with PYTHONPATH pointing to its src; all three failed as expected.
+1: pass - test_untestable_agent_makes_untestable_work_selectable and unchanged test_untestable_label_without_owner_is_not_selected pass; baseline new test fails with no next ticket, 1 untestable.
+2: pass - test_run_uses_untestable_agent passes for configured and explicit agents; baseline fails with default instead of writer.
+3: pass - test_untestable_agent_validates_merged_commands passes; baseline fails because ChittyError is not raised.
+
+## Summary
+
+Added validated untestable_agent configuration, automatic work selection and agent routing with explicit override; review remains human-led. Added CLI, runner and merged-config tests and updated design docs. make check and make test passed (1760 tests).
+
 ## History
 
 - 2026-12-06T11:31:04Z calm-indigo-vole → planning
@@ -42,3 +63,11 @@ Out of scope: this repository's `chitty.toml` (ticket branches never edit it; af
 - 2026-12-06T11:36:54Z calm-indigo-vole planning → todo
 - 2026-12-06T11:37:16Z calm-indigo-vole: renumbered from TASK-GKH3HJ
 - 2026-12-06T12:11:23Z calm-indigo-vole: changed description
+- 2026-12-06T14:14:53Z vivid-violet-zander todo → doing
+- 2026-12-06T14:17:07Z vivid-violet-zander: wrote the plan
+- 2026-12-06T14:21:02Z vivid-violet-zander: changed notes
+- 2026-12-06T14:21:24Z vivid-violet-zander: changed summary
+- 2026-12-06T14:23:29Z vivid-violet-zander: changed owner
+- 2026-12-06T14:23:29Z vivid-violet-zander doing → review
+- 2026-12-06T14:27:52Z sunny-bronze-stoat: changed notes
+- 2026-12-06T14:27:52Z sunny-bronze-stoat review → done
