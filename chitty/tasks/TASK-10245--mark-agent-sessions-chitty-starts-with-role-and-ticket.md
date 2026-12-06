@@ -1,7 +1,6 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: to-approve
-owner: plan-loop
+status: todo
 created: 2026-12-02
 ---
 
@@ -79,3 +78,5 @@ An earlier implementation, commit `09a56c10d` (`Mark agent prompts with session 
 - 2026-12-06T01:11:06Z plan-loop cold-read → planning
 - 2026-12-06T01:11:13Z plan-loop planning → to-approve
 - 2026-12-06T10:59:55Z witty-silver-jay: replaced notes
+- 2026-12-06T13:15:09Z human: changed owner
+- 2026-12-06T13:15:09Z human to-approve → todo
