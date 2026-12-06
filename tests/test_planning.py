@@ -635,6 +635,103 @@ path.write_text(yaml.safe_dump(record))
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
+def test_run_plan_blocks_unpreparable_ticket(runner):
+    marker = runner.tmp / "agent-ran"
+    script = runner.tmp / "agent.py"
+    script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    (runner.root / "conflict.txt").write_text("base\n")
+    runner.git("add", "chitty.toml", "conflict.txt")
+    runner.git("commit", "-m", "configure planning")
+    runner.git("switch", "-c", "task-1")
+    ticket = runner.root / "chitty/tasks/TASK-1--plan-this.md"
+    ticket.parent.mkdir(parents=True, exist_ok=True)
+    ticket.write_text(
+        "---\ntitle: Plan this\nstatus: to-plan\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nPlan it.\n"
+    )
+    (runner.root / "conflict.txt").write_text("branch\n")
+    runner.git("add", str(ticket), "conflict.txt")
+    runner.git("commit", "-m", "branch ticket")
+    runner.git("switch", "main")
+    (runner.root / "conflict.txt").write_text("main\n")
+    runner.git("add", "conflict.txt")
+    runner.git("commit", "-m", "conflict on main")
+    assert runner.json("list", "-s", "to-plan")[0]["branch"] == "task-1"
+
+    runner.run("run", "--mode", "plan")
+    assert not marker.exists()
+    shown = runner.run("show", "TASK-1").stdout
+    assert "status: blocked" in shown
+    assert "owner:" not in shown
+    note = shown.rsplit("Plan loop could not prepare the worktree:", 1)[1]
+    assert "rebase conflicts" in note
+    assert not planning.git.rebase_in_progress(runner.root / ".worktrees/task-1")
+
+
+def test_run_plan_blocks_branch_when_worktree_cannot_be_created(runner):
+    script = runner.tmp / "agent.py"
+    script.write_text("raise AssertionError('agent must not run')\n")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.git("switch", "-c", "task-1")
+    ticket = runner.root / "chitty/tasks/TASK-1--plan-this.md"
+    ticket.parent.mkdir(parents=True, exist_ok=True)
+    ticket.write_text(
+        "---\ntitle: Plan this\nstatus: to-plan\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nPlan it.\n"
+    )
+    runner.git("add", str(ticket))
+    runner.git("commit", "-m", "branch ticket")
+    runner.git("switch", "main")
+    obstruction = runner.root / ".worktrees/task-1"
+    obstruction.mkdir(parents=True)
+    (obstruction / "keep").write_text("obstruction")
+
+    runner.run("run", "--mode", "plan")
+    shown = runner.run("show", "TASK-1").stdout
+    assert "status: blocked" in shown
+    assert "owner:" not in shown
+    assert "Plan loop could not prepare the worktree:" in shown
+    assert (obstruction / "keep").read_text() == "obstruction"
+    assert planning.git.worktree_for_branch(runner.root, "task-1") is None
+
+
+def test_run_plan_blocks_unpreparable_new_plan(runner):
+    marker = runner.tmp / "agent-ran"
+    script = runner.tmp / "agent.py"
+    script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.git("branch", "plan/loop-task-1")
+
+    runner.run("run", "--mode", "plan")
+    assert not marker.exists()
+    shown = runner.run("show", "TASK-1").stdout
+    assert "status: blocked" in shown
+    assert "owner:" not in shown
+    assert "Plan loop could not prepare the worktree:" in shown
+    runner.run("run", "--mode", "plan", exit_code=3)
+
+
 def test_session_lock(tmp_path):
     with hold_session_lock(tmp_path, "TASK-42") as acquired:
         assert acquired is True
