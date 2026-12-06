@@ -6,7 +6,7 @@ created: 2026-11-01
 
 ## Description
 
-Text passed on the command line in double quotes loses anything in backticks, because the shell runs it as a command. In `circuitry` (commit `90a902f`, `CIRCUIT-67`, 2026-10-29) a reviewer's `--note "... `chitty list --all` reports ..."` pasted the full output of `chitty list --all`, 75 lines, into the note, and other backticked words vanished. Chitty's own guidance asks for backticks around code, so agents hit this often. `TASK-68` adds a guidance line about single quotes. This ticket gives agents a way to pass a note with no shell quoting at all.
+Text passed on the command line in double quotes loses anything in backticks, because the shell runs it as a command. In `circuitry` (commit `90a902f`, `CIRCUIT-67`, 2026-10-29) a reviewer's ``--note "... `chitty list --all` reports ..."`` pasted the full output of `chitty list --all`, 75 lines, into the note, and other backticked words vanished. Chitty's own guidance asks for backticks around code, so agents hit this often. `TASK-68` adds a guidance line about single quotes. This ticket gives agents a way to pass a note with no shell quoting at all.
 
 Add `--note-file` to `chitty edit` and `chitty add` in `src/chitty/cli.py`, like `--description-file` and `--plan-file` on `edit`:
 
@@ -70,3 +70,4 @@ Implemented `--note-file` for `chitty add` and `chitty edit`, including stdin su
 - 2026-11-08T10:15:54Z friendly-dormouse doing → review
 - 2026-11-08T11:01:51Z vivid-puffin: changed notes; ticked acceptance criteria
 - 2026-11-08T11:01:51Z vivid-puffin review → done
+- 2026-12-06T13:28:20Z plan-loop: changed description

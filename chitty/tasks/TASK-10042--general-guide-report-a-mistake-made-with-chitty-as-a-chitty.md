@@ -38,7 +38,7 @@ Limit: `chitty suggest chitty` works only where the Chitty repo has registered i
 
 ## Summary
 
-Added one concise line (34 words, down from 39 in the ticket draft) to `src/chitty/guide.md` after `Run `chitty --help` for the command reference.`:
+Added one concise line (34 words, down from 39 in the ticket draft) to `src/chitty/guide.md` after ``Run `chitty --help` for the command reference.``:
 
 Treat anything you get wrong with Chitty (wrong command or place, easy slip, confusing error) as a Chitty defect; report it without asking: `chitty suggest chitty "<title>" -d "<what happened; what would have prevented it>"`.
 
@@ -62,3 +62,4 @@ Branch `task-a48db7` (worktree `.worktrees/task-a48db7`). `make check` passed vi
 - 2026-11-26T20:07:51Z intrepid-russet-falcon: changed notes
 - 2026-11-26T20:07:51Z intrepid-russet-falcon review → done
 - 2026-11-26T20:30:10Z intrepid-russet-falcon: renumbered from TASK-A48DB7
+- 2026-12-06T13:26:23Z plan-loop: changed summary

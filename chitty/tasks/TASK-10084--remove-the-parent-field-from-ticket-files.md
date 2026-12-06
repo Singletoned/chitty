@@ -13,7 +13,7 @@ moved_from: TASK-A2GEFR
 
 Last of three (after `TASK-10085`, which migrates every `parent:` to an `epic:<ID>` label on setup upgrade, and `TASK-10086`, which removes the options): remove `parent` from the ticket model and everything that reads it.
 
-- `src/chitty/model.py`: remove `parent` from `Frontmatter` and `FIELD_ORDER`. A file that still has it is refused, through the existing `extra_forbidden` handling, with `parent was replaced by epic:<ID> labels; run `chitty init` in the main checkout to migrate`.
+- `src/chitty/model.py`: remove `parent` from `Frontmatter` and `FIELD_ORDER`. A file that still has it is refused, through the existing `extra_forbidden` handling, with ``parent was replaced by epic:<ID> labels; run `chitty init` in the main checkout to migrate``.
 - `src/chitty/check.py`: the parent graph and cycle check, and `fix`'s parent-ID repair.
 - `src/chitty/store.py` and `src/chitty/renumbering.py`: `move` and renumbering stop rewriting `parent`.
 - `src/chitty/import_backlog.py`: a Backlog.md parent becomes an `epic:<ID>` label on the child instead of `parent`, and its parent checks go.
@@ -69,3 +69,4 @@ Removed legacy parent fields and reference handling, retained setup migration, a
 - 2026-11-28T10:20:29Z nimble-pearl-otter doing → review
 - 2026-11-28T10:25:28Z youthful-lilac-otter: changed notes
 - 2026-11-28T10:25:28Z youthful-lilac-otter review → done
+- 2026-12-06T13:26:38Z plan-loop: changed description

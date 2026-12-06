@@ -25,7 +25,7 @@ Out of scope: leaving the ticket in `doing` instead of `error` when the cap is h
 
 - [ ] A Hypothesis property test of `continuation_step(progress, cap)` in a new file `tests/test_continuation_step.py` draws a non-empty list of booleans (one per session) and a cap from 0 to 6. It asserts the result is `stop` exactly when the list ends with more than `cap` consecutive `False` values, otherwise `continue`; appending `True` never gives `stop`.
 - [ ] A work-mode test in `tests/test_run_continue.py` (its fake-agent fixture, which logs invocations) uses an agent that, in each of its first 7 sessions, writes and `git add`s a new non-ticket file named from its invocation count (so each commit differs) and commits it without changing the ticket, then sets `review` on the 8th. `chitty run --ticket` prints `doing → review` and the fixture saw 8 invocations. This fails on `main`, where the 6th unchanged session sets `error`.
-- [ ] In `tests/test_run_continue.py`, an agent that only appends a note through `chitty note` each session (moving HEAD but changing only the ticket file) ends `doing → error` after 6 invocations, and the ticket's note reads `<ID> is still `doing`after 5 continuations with no new work committed; only committed changes are visible to`chitty run\`\`; `test_unchanged_ticket_is_continued_five_times_then_fails` asserts the same new wording.
+- [ ] In `tests/test_run_continue.py`, an agent that only appends a note through `chitty note` each session (moving HEAD but changing only the ticket file) ends `doing → error` after 6 invocations, and the ticket's note reads ``<ID> is still `doing` after 5 continuations with no new work committed; only committed changes are visible to `chitty run` ``; `test_unchanged_ticket_is_continued_five_times_then_fails` asserts the same new wording.
 - [ ] In `tests/test_run_continue.py`, an agent that commits one non-ticket file in its first session and then runs `git commit --amend --no-edit --allow-empty` in every later session ends `doing → error` after 7 invocations (1 productive + 6 idle); a three-dot diff would never stop it.
 - [ ] A fake agent whose `agent_command` lacks `{prompt}` (as in `test_command_without_prompt_is_not_continued`) and makes no change ends `doing → error` after 1 invocation, with a note containing `after 0 continuations with no new work committed`.
 
@@ -94,3 +94,4 @@ Strengthened both error-note assertions after review. Both fail against the orig
 - 2026-11-23T11:51:11Z honest-ebony-gannet doing → review
 - 2026-11-23T11:56:43Z youthful-lilac-marten: changed notes
 - 2026-11-23T11:56:43Z youthful-lilac-marten review → done
+- 2026-12-06T13:28:17Z plan-loop: changed acceptance criteria

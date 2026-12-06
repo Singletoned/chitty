@@ -23,12 +23,12 @@ Tests, new file `tests/test_edit_human.py`, inheriting `CliTestCase` from `tests
 
 - `test_human_edit_writes_in_the_worktree`: from `self.root`, `run_cli("edit", "TASK-1", "-s", "done", "--note", "Reviewed: ok", "--human")` exits 0 and its output contains `.worktrees/task-1`. Then `git show task-1:<path>`, where `<path>` is the file matching `chitty/tasks/TASK-1--*.md` (found with a glob, as `tests/test_landing.py` does), contains `status: done` and a history line containing `human review → done`; `git rev-parse main` is unchanged from before the command; `git status --porcelain` is empty in both checkouts; `os.environ["CHITTY_ACTOR"]` is still `test-agent` after the command (restore it, since `CliRunner` runs in this process). Without the change it fails: the option does not exist. Because `test-agent` moved the ticket to `review`, an implementation that writes in the worktree but leaves the actor alone is refused by review independence, so this test also covers the actor override.
 - `test_edit_without_human_still_refuses`: the same command without `--human` exits 1 with `latest committed version is on branch task-1`.
-- `test_human_edit_without_a_worktree_keeps_the_refusal`: on `main`, `git switch -c task-3`, `edit TASK-3 --note x` (committed on `task-3`), `git switch main`; no worktree has `task-3`. `edit TASK-3 --note y --human` exits 1 with `run \`git switch task-3\` first`, `git rev-parse task-3`and`main`are unchanged, and`os.environ.get("CHITTY_ACTOR")`is still`test-agent`(the restore also runs on refusal). Then delete`CHITTY_ACTOR`from`os.environ\`, repeat the command, and assert the variable is absent afterwards (restore it for the other tests).
+- `test_human_edit_without_a_worktree_keeps_the_refusal`: on `main`, `git switch -c task-3`, `edit TASK-3 --note x` (committed on `task-3`), `git switch main`; no worktree has `task-3`. `edit TASK-3 --note y --human` exits 1 with ``run `git switch task-3` first``, `git rev-parse task-3` and `main` are unchanged, and `os.environ.get("CHITTY_ACTOR")` is still `test-agent` (the restore also runs on refusal). Then delete `CHITTY_ACTOR` from `os.environ`, repeat the command, and assert the variable is absent afterwards (restore it for the other tests).
 - `test_human_edit_of_a_ticket_on_main_uses_main`: `TASK-2` exists only on `main`; `edit TASK-2 --note x --human` from `self.root` writes on `main` and its history line contains `human`.
 
 No property: a fixed set of three placements (ticket on the current branch, on a branch with a worktree, on a branch without one), each listed and tested. Without the change the first test fails only because the option is unknown (exit 2); that is the expected evidence, and the actor override is covered by review independence as above.
 
-Out of scope: the remote-only refusal (`run \`git switch --track ...\` first`), which keeps its message untested here; the same flag on other commands (`archive`, `move`), the MCP front end, and `TASK-385\`'s refusals.
+Out of scope: the remote-only refusal (``run `git switch --track ...` first``), which keeps its message untested here; the same flag on other commands (`archive`, `move`), the MCP front end, and `TASK-385`'s refusals.
 
 ## Acceptance Criteria
 
@@ -73,3 +73,4 @@ Implemented explicit chitty edit --human with target-worktree selection and scop
 - 2026-11-20T00:12:55Z witty-ochre-kestrel doing → review
 - 2026-11-20T00:18:12Z zesty-bronze-lapwing: changed notes
 - 2026-11-20T00:18:12Z zesty-bronze-lapwing review → done
+- 2026-12-06T13:27:55Z plan-loop: changed description

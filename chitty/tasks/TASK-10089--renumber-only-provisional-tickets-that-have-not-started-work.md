@@ -16,7 +16,7 @@ Change, in `Repo._plan_provisional_renumbering` (`src/chitty/store.py`):
 
 - Add `RENUMBERABLE_STATUSES` to `src/chitty/model.py`: the `STATUSES` before `doing`.
 - Bare renumber (`candidates is None`) leaves out a ticket whose status is not in `RENUMBERABLE_STATUSES`. It is not added to `skipped`, because `chitty land` (`src/chitty/land.py`) and the runner refuse when anything is skipped, and such a ticket keeps its provisional ID on purpose.
-- An explicit candidate (`chitty renumber <path>`) in another status raises `ChittyError("cannot renumber <id>: status <status>; only tickets before `doing` are renumbered")`, and nothing is written.
+- An explicit candidate (`chitty renumber <path>`) in another status raises ``ChittyError("cannot renumber <id>: status <status>; only tickets before `doing` are renumbered")``, and nothing is written.
 - A left-out ticket keeps its ID, file name and `provisional: true`, but mentions of renumbered tickets in it are still rewritten, as for any other ticket, so its links stay valid.
 
 Out of scope: accepting an ID instead of a path (`TASK-10097` follow-up), explaining a skipped number (`TASK-10123`).
@@ -62,3 +62,4 @@ Renumber only provisional tickets before doing; refuse explicit later-status can
 - 2026-11-28T19:54:15Z zesty-ochre-lapwing doing → review
 - 2026-11-28T20:02:26Z upbeat-hazel-newt: changed notes; ticked acceptance criteria
 - 2026-11-28T20:02:26Z upbeat-hazel-newt review → done
+- 2026-12-06T13:26:58Z plan-loop: changed description

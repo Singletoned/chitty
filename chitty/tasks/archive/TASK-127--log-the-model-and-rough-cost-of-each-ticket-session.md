@@ -27,7 +27,7 @@ The log's file name comes from the `project` after `refresh_setup`, which adds o
 
 One line per `chitty run` that reaches starting Pi, as one JSON object:
 
-`{"ticket", "mode", "actor", "started" (UTC ISO 8601 ending `Z`, like History), "seconds", "status_before", "status_after", "models"}`
+``{"ticket", "mode", "actor", "started" (UTC ISO 8601 ending `Z`, like History), "seconds", "status_before", "status_after", "models"}``
 
 `models` is a list with one `{"provider", "model", "input", "output", "cacheRead", "cacheWrite", "cost"}` per provider and model, summed across the session and any subagent sessions. An empty list means Pi made no billed calls. `null` means unknown. `actor` is the name from `actor()`, matching History, not the raw UUID. `status_before` is the one `TASK-126` reads after the claim. A missing usage file gives `models` null; `TASK-148` adds the warning and the other failures.
 
@@ -113,3 +113,4 @@ Added a real-file regression test proving a repository without a project is refr
 - 2026-11-05T12:12:53Z kind-otter: changed notes
 - 2026-11-05T12:12:53Z kind-otter review → done
 - 2026-11-05T14:44:53Z vivid-wren done → archived
+- 2026-12-06T13:28:27Z plan-loop: changed description
