@@ -1,6 +1,6 @@
 ---
 title: 'Tests: delete cross-context `move` and `next` tests'
-status: todo
+status: done
 labels:
   - epic:TASK-262
 difficulty: low
@@ -24,8 +24,28 @@ moved_from: TASK-KN3AWN
 
 ## Acceptance Criteria
 
-- [ ] With the temporary edit applied, uncommitted, none of the tests the description names fails or errors (deleted ones no longer exist); without the test changes, the same edit makes each of them fail. Record both results in a note, then revert the edit.
-- [ ] Regression tests: `make test` passes on the committed branch, and `git diff --stat main...HEAD -- src` is empty.
+- [x] With the temporary edit applied, uncommitted, none of the tests the description names fails or errors (deleted ones no longer exist); without the test changes, the same edit makes each of them fail. Record both results in a note, then revert the edit.
+- [x] Regression tests: `make test` passes on the committed branch, and `git diff --stat main...HEAD -- src` is empty.
+
+## Plan
+
+Apply the specified temporary configuration change and run the named tests to establish the baseline; remove only the listed cross-context tests and steps, rerun them with the temporary change, then revert it, format, check, commit and run the full suite.
+
+## Notes
+
+### 2026-12-06T11:39:02Z plucky-violet-adder
+
+With the temporary configuration patch, the original named tests all failed or errored: 12 failures, 1 error (including move and archive subtests). After removing the specified cases, the four surviving tests passed with 11 subtests; the temporary patch was reverted. Decided: retain archive coverage using TASK-1 rather than HUMAN-1, because archive itself does not require a context move.
+
+### 2026-12-06T11:49:14Z tidy-fawn-yellowhammer
+
+Reviewed:
+1: pass - In a temporary merge-base worktree, applied the specified config diff and ran the ten named pytest nodes with PYTHONPATH set to that worktree: 12 failed, 1 error. Applied the branch test diff and reran the four surviving nodes: 4 passed, 11 subtests passed. The temporary worktree and patch were removed; the worker recorded both results.
+2: pass - `make test` passed (1762 tests, 765 subtests); `git diff --stat main...HEAD -- src` was empty.
+
+## Summary
+
+Removed the specified cross-context move and next tests and steps while retaining archive coverage on TASK-1. The temporary single-context patch reproduced all named failures before the change and the surviving tests passed with it; the patch was reverted. Committed 540c067cb; make check and make test pass, and the branch has no src changes.
 
 ## History
 
@@ -37,3 +57,11 @@ moved_from: TASK-KN3AWN
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-KN3AWN
 - 2026-12-06T11:18:00Z human: changed owner
 - 2026-12-06T11:18:00Z human to-approve → todo
+- 2026-12-06T11:35:41Z plucky-violet-adder todo → doing
+- 2026-12-06T11:38:08Z plucky-violet-adder: wrote the plan
+- 2026-12-06T11:39:02Z plucky-violet-adder: changed notes
+- 2026-12-06T11:41:21Z plucky-violet-adder: changed summary
+- 2026-12-06T11:43:21Z plucky-violet-adder: changed owner
+- 2026-12-06T11:43:21Z plucky-violet-adder doing → review
+- 2026-12-06T11:49:14Z tidy-fawn-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-06T11:49:14Z tidy-fawn-yellowhammer review → done
