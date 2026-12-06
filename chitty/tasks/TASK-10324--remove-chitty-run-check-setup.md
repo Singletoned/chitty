@@ -1,6 +1,6 @@
 ---
 title: Remove `chitty run --check-setup`
-status: todo
+status: done
 labels:
   - epic:TASK-10260
   - needs-minor
@@ -24,8 +24,24 @@ Out of scope: the setup guide, which never mentioned the option; `chitty worktre
 
 ## Acceptance Criteria
 
-- [ ] `rg -n 'check-setup|check_setup\b|check_runner_setup|_check_setup_command' src tests README.md docs` finds nothing, and `chitty run --help` does not mention `--check-setup`.
-- [ ] Regression tests: `make check test` passes.
+- [x] `rg -n 'check-setup|check_setup\b|check_runner_setup|_check_setup_command' src tests README.md docs` finds nothing, and `chitty run --help` does not mention `--check-setup`.
+- [x] Regression tests: `make check test` passes.
+
+## Plan
+
+Apply the earlier removal, preserve subsequent runner changes when resolving conflicts, then verify the search, help output, and full checks before review.
+
+## Notes
+
+### 2026-12-06T15:51:15Z youthful-bronze-falcon
+
+Reviewed: Removal preserves subsequent runner changes.
+1: pass - specified rg search returned no matches; .venv/bin/chitty run --help omits --check-setup.
+2: pass - make check test passed: 1750 tests and 747 subtests, ruff and pyright clean.
+
+## Summary
+
+Removed the runner setup check option, implementation, tests and documentation; retained later plan mode changes. Search and run help confirm removal; make check test passes.
 
 ## History
 
@@ -52,3 +68,10 @@ Out of scope: the setup guide, which never mentioned the option; `chitty worktre
 - 2026-12-06T13:15:53Z plan-loop planning → to-approve
 - 2026-12-06T14:52:38Z human: changed owner
 - 2026-12-06T14:52:38Z human to-approve → todo
+- 2026-12-06T15:39:23Z mellow-pearl-jay todo → doing
+- 2026-12-06T15:41:36Z mellow-pearl-jay: wrote the plan
+- 2026-12-06T15:43:58Z mellow-pearl-jay: changed summary
+- 2026-12-06T15:45:53Z mellow-pearl-jay: changed owner
+- 2026-12-06T15:45:53Z mellow-pearl-jay doing → review
+- 2026-12-06T15:51:15Z youthful-bronze-falcon: changed notes; ticked acceptance criteria
+- 2026-12-06T15:51:15Z youthful-bronze-falcon review → done
