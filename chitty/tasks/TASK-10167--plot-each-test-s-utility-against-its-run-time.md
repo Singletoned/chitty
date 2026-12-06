@@ -1,9 +1,8 @@
 ---
 title: Plot each test's utility against its run time
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 depends_on:
   - TASK-10169
   - TASK-10271
@@ -60,3 +59,5 @@ Out of scope: choosing or marking tests, recording new data, and moving the scri
 - 2026-12-06T17:45:09Z plan-loop: changed description, acceptance criteria
 - 2026-12-06T17:45:09Z plan-loop cold-read → planning
 - 2026-12-06T17:45:12Z plan-loop planning → to-approve
+- 2026-12-06T18:25:51Z human: changed owner
+- 2026-12-06T18:25:51Z human to-approve → todo
