@@ -485,6 +485,21 @@ def test_untestable_label_without_owner_is_not_selected(next_repo: NextRepo):
     assert ticket in result.stdout
 
 
+def test_untestable_agent_makes_untestable_work_selectable(next_repo: NextRepo):
+    config = next_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = false", 'autocommit = false\nuntestable_agent = "writer"'
+        )
+        + '\n[agent_commands]\nwriter = "fake"\n'
+    )
+    ticket = next_repo.add("Labelled untestable", labels=["untestable"])
+    assert ticket in next_repo.run("next").stdout
+    assert ticket in next_repo.run("next", "--owner", "untestable").stdout
+    next_repo.run("edit", ticket, "-s", "review")
+    assert "1 untestable" in next_repo.run("next", exit_code=3).stderr
+
+
 def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
     """An empty `next` explains on stderr what is waiting and on what, so a person can see why
     runners are idle.

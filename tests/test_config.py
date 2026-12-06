@@ -39,6 +39,21 @@ def test_loads(repo: RepoDirs):
     assert config.agent_timeout == 7200
 
 
+def test_untestable_agent_validates_merged_commands(repo: RepoDirs):
+    path = repo.root / "chitty.toml"
+    path.write_text(
+        path.read_text().replace(
+            "autocommit = false", 'autocommit = false\nuntestable_agent = "writer"'
+        )
+    )
+    with pytest.raises(ChittyError, match="writer"):
+        load_repo_config(repo.root)
+    machine = repo.config_home / "chitty" / "config.toml"
+    machine.parent.mkdir(parents=True, exist_ok=True)
+    machine.write_text('[agent_commands]\nwriter = "fake"\n')
+    assert load_repo_config(repo.root).untestable_agent == "writer"
+
+
 def test_job_order_validates_statuses_and_duplicates(repo: RepoDirs, subtests):
     """`job_order` rejects an empty list, unknown statuses and repeats, so a typo cannot silently
     stop the runner picking work.

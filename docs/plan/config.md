@@ -31,6 +31,7 @@ review = true # done only through review → done; default follows workflow
 # check = "make check" # validates the worktree before the agent; also on landing unless landing_check is set
 # landing_check = "sh scripts/check_linux.sh" # replaces check on landing only
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
+# untestable_agent = "writer" # name from merged [agent_commands]
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
 # error_source = "sump new chitty" # triage source
@@ -54,6 +55,10 @@ start = "claude --model opus --permission-mode bypassPermissions --disallowedToo
 resume = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session} -p {prompt}"
 join = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session}"
 ```
+
+`untestable_agent` must name a merged `[agent_commands]` entry. It enables
+unowned selection of untestable work and chooses that agent for work sessions;
+`chitty run --agent` overrides it. Untestable review remains human-led.
 
 The optional `[plan_commands]` table configures planning sessions. Each key is
 optional; `start` and `resume` require `{session}` and `{prompt}`, while `join`

@@ -345,6 +345,13 @@ def run(
             context["phase"] = "selection"
             action = _lock_ticket(held, main_repo, ticket, modes, owner)
             context.update(ticket=str(action.id), mode=action.mode, phase="ticket")
+            task = main_repo.find(action.id).task.frontmatter
+            if (
+                agent is None
+                and action.mode == "work"
+                and ("untestable" in task.labels or task.owner == "untestable")
+            ):
+                agent = main_repo.config.untestable_agent
             return _run_ticket(main_repo, project, action, arguments, agent, context)
     except RunInterrupted as interrupted:
         report_error(

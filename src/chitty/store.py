@@ -3297,7 +3297,9 @@ def _skip_reason(
         )
     )
     fact = _selection_facts(repo, stored, locked=is_locked, dependencies=may_read_dependencies)
-    return pure_skip_reason(fact, include_owner=include_owner)
+    return pure_skip_reason(
+        fact, include_owner=include_owner, untestable_agent=repo.config.untestable_agent is not None
+    )
 
 
 def _ticket_action(
@@ -3433,6 +3435,7 @@ def next_queue(
         owner=owner,
         order=order,
         priorities=repo.config.priority_names,
+        untestable_agent=repo.config.untestable_agent is not None,
         held=held_up(facts),
         priority_of={fact.id: fact.priority for fact in facts},
     )
@@ -3444,7 +3447,13 @@ def next_queue(
             if not modes
             else f"no next ticket for --mode {' or '.join(modes)}"
         )
-        summary = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
+        summary = empty_queue_summary(
+            facts,
+            modes=modes,
+            owner=owner,
+            order=order,
+            untestable_agent=repo.config.untestable_agent is not None,
+        )
         raise NoNextTicket(f"{message}\n{summary}" if summary else message)
     result: list[QueuedTicket] = []
     for fact in selected[:count]:
