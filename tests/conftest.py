@@ -11,13 +11,35 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+from _pytest.junitxml import mangle_test_address
 from click.testing import CliRunner, Result
 
 from chitty.cli import cli as command
 from chitty.git import rebase_in_progress
 from chitty.run import _land
 from chitty.store import NextAction, Repo
-from tests.support import CONFIG, SourceCopy, duplicate_test_runs, git, isolated_environ
+from tests.support import (
+    CONFIG,
+    SourceCopy,
+    duplicate_test_runs,
+    git,
+    isolated_environ,
+    label_coverage,
+)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item: pytest.Item) -> Iterator[None]:
+    saved_config = os.environ.get("COVERAGE_PROCESS_CONFIG")
+    label_coverage(".".join(mangle_test_address(item.nodeid)))
+    try:
+        return (yield)
+    finally:
+        label_coverage(None)
+        if saved_config is None:
+            os.environ.pop("COVERAGE_PROCESS_CONFIG", None)
+        else:
+            os.environ["COVERAGE_PROCESS_CONFIG"] = saved_config
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
