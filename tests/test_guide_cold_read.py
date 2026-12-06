@@ -83,8 +83,8 @@ def test_ticket_status(repo: RepoDirs, ticket: Path, status):
         assert f"TASK-1 is {status} in this checkout, not cold-read" in result.stderr
 
 
-@given(statuses=st.lists(st.sampled_from(STATUSES), max_size=3))
-def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses):
+@given(statuses=st.lists(st.sampled_from(STATUSES), max_size=3), main_has_ticket=st.booleans())
+def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses, main_has_ticket):
     with TemporaryDirectory() as tmp, monkeypatch.context() as env:
         repo = make_repo(Path(tmp), env)
         env.chdir(repo.root)
@@ -92,23 +92,34 @@ def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses):
         git(repo.root, "init", "--quiet", "-b", "main")
         git(repo.root, "config", "user.email", "test@example.com")
         git(repo.root, "config", "user.name", "Test")
-        store = Repo.open(repo.root)
-        ticket = store.add(
-            store.context("tasks"),
-            "Ticket",
-            "Description",
-            [],
-            {"status": "planning"},
-            date(2026, 1, 1),
-        ).task.path
+
+        def add_ticket(root: Path, status: str) -> Path:
+            store = Repo.open(root)
+            return store.add(
+                store.context("tasks"),
+                "Ticket",
+                "Description",
+                [],
+                {"status": status},
+                date(2026, 1, 1),
+            ).task.path
+
+        ticket = add_ticket(repo.root, "planning") if main_has_ticket else None
         git(repo.root, "add", ".")
         git(repo.root, "commit", "--quiet", "-m", "main ticket")
         matches = []
         for i, status in enumerate(statuses):
             worktree = repo.root / ".worktrees" / f"plan-{i}"
             git(repo.root, "worktree", "add", "--quiet", "-b", f"plan-{i}", str(worktree))
-            copy = worktree / ticket.relative_to(repo.root)
-            copy.write_text(parse(copy.read_text()).with_field("status", status).render())
+            if ticket is not None:
+                copy = worktree / ticket.relative_to(repo.root)
+                copy.write_text(parse(copy.read_text()).with_field("status", status).render())
+            else:
+                created = add_ticket(worktree, "planning")
+                copy = created.with_name("TASK-1--ticket.md")
+                text = created.read_text().replace(created.name.split("--")[0], "TASK-1")
+                created.unlink()
+                copy.write_text(parse(text).with_field("status", status).render())
             git(worktree, "add", str(copy))
             git(worktree, "commit", "--quiet", "--allow-empty", "-m", status)
             if status == "cold-read":
@@ -125,6 +136,9 @@ def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses):
             assert result.exit_code == 1
             assert result.stdout == ""
             if not matches:
-                assert "TASK-1 is planning in this checkout, not cold-read;" in result.stderr
+                if main_has_ticket:
+                    assert "TASK-1 is planning in this checkout, not cold-read;" in result.stderr
+                else:
+                    assert "TASK-1 has no copy in this checkout" in result.stderr
             else:
                 assert all(str(path) in result.stderr for path in matches)

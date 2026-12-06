@@ -2516,10 +2516,11 @@ def repository_guide(start_dir: Path) -> str:
 
 
 def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
-    stored = repo.find_for_show(task_id)
-    status = stored.task.frontmatter.status
-    if status == "cold-read":
-        return repo.root
+    status = None
+    if repo.exists(task_id):
+        status = repo.find_for_show(task_id).task.frontmatter.status
+        if status == "cold-read":
+            return repo.root
     worktrees = [
         path
         for change in repo.branch_changes(task_id)
@@ -2531,6 +2532,11 @@ def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
     if worktrees:
         raise ChittyError(
             f"{task_id} is cold-read in multiple worktrees: " + ", ".join(map(str, worktrees))
+        )
+    if status is None:
+        raise ChittyError(
+            f"{task_id} has no copy in this checkout and is not cold-read in any worktree; "
+            "run this in the main checkout or where it is cold-read"
         )
     raise ChittyError(
         f"{task_id} is {status} in this checkout, not cold-read; "
