@@ -30,7 +30,11 @@ def snapshot(cli: CliRepo) -> tuple[str, str, dict[str, bytes]]:
     return (
         git(cli.root, "status", "--porcelain"),
         git(cli.root, "rev-parse", "HEAD"),
-        {str(p.relative_to(data)): p.read_bytes() for p in data.rglob("*") if p.is_file()},
+        {
+            str(p.relative_to(data)): p.read_bytes()
+            for p in data.rglob("*")
+            if p.is_file() and not p.is_relative_to(data / "chitty" / "calls")
+        },
     )
 
 

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sys
+import time
 import unicodedata
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ from click.shell_completion import CompletionItem
 
 from chitty import locks
 from chitty.actor import actor, pi_session_environment_missing
+from chitty.call_log import record_call
 from chitty.check import check as check_repo
 from chitty.check import check_paths, errors
 from chitty.check import fix as fix_repo
@@ -106,7 +108,19 @@ SUMMARY_MAX_HOURS = 8784
 RUNNER_COMMANDS = ("run", "next")
 
 
-class CriteriaOrderCommand(click.Command):
+class _Command(click.Command):
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        remaining = super().parse_args(ctx, args)
+        ctx.meta["call_options"] = [
+            max(param.opts + param.secondary_opts, key=len)
+            for param in self.params
+            if isinstance(param, click.Option)
+            and ctx.get_parameter_source(param.name) == click.core.ParameterSource.COMMANDLINE
+        ]
+        return remaining
+
+
+class CriteriaOrderCommand(_Command):
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
         _, _, order = self.make_parser(ctx).parse_args(args.copy())
         ctx.meta["criteria_order"] = [param.name for param in order]
@@ -138,10 +152,32 @@ def _tickets_workflow() -> bool:
 COMMAND_HINTS = {"update": "edit", "status": "edit ID --status STATUS"}
 
 
-class _Group(click.Group):
+class _NestedGroup(click.Group):
+    command_class = _Command
+
     def resolve_command(
         self, ctx: click.Context, args: list[str]
     ) -> tuple[str | None, click.Command | None, list[str]]:
+        if args[0] not in self.commands:
+            ctx.meta["call_command"] = None
+            ctx.meta["call_unknown"] = True
+        name, command, rest = super().resolve_command(ctx, args)
+        if name is not None:
+            ctx.meta["call_command"] = f"{ctx.meta['call_command']} {name}"
+        return name, command, rest
+
+
+class _Group(click.Group):
+    command_class = _Command
+    group_class = _NestedGroup
+
+    def resolve_command(
+        self, ctx: click.Context, args: list[str]
+    ) -> tuple[str | None, click.Command | None, list[str]]:
+        if args[0] in self.commands or args[0] in COMMAND_HINTS:
+            ctx.meta["call_command"] = args[0]
+        else:
+            ctx.meta["call_unknown"] = True
         if not ctx.resilient_parsing:
             try:
                 require_writable(args[0])
@@ -171,17 +207,57 @@ class _Group(click.Group):
         return super().get_command(ctx, cmd_name)
 
     def invoke(self, ctx: click.Context) -> Any:
-        if user_contexts_path().exists():
-            click.echo("warning: contexts.toml is ignored; use chitty suggest", err=True)
+        started = datetime.now(UTC)
+        clock = time.monotonic()
+        exit_code = 0
+        error_name = None
         try:
-            return super().invoke(ctx)
-        except NoNextTicket as error:
-            # An idle queue is a normal outcome for a loop, not a failure, so
-            # it gets a plain line on stderr rather than click's `Error:`.
-            click.echo(str(error), err=True)
-            ctx.exit(NO_NEXT_TICKET_EXIT)
-        except ChittyError as error:
-            raise click.ClickException(str(error)) from error
+            if user_contexts_path().exists():
+                click.echo("warning: contexts.toml is ignored; use chitty suggest", err=True)
+            try:
+                return super().invoke(ctx)
+            except NoNextTicket as error:
+                click.echo(str(error), err=True)
+                ctx.exit(NO_NEXT_TICKET_EXIT)
+            except ChittyError as error:
+                raise click.ClickException(str(error)) from error
+        except BaseException as error:
+            original = error
+            if isinstance(error, click.exceptions.Exit) and isinstance(
+                error.__context__, NoNextTicket
+            ):
+                original = error.__context__
+            elif isinstance(error, click.ClickException) and isinstance(
+                error.__cause__, ChittyError
+            ):
+                original = error.__cause__
+            if isinstance(error, click.exceptions.Exit):
+                exit_code = error.exit_code
+            elif isinstance(error, SystemExit):
+                exit_code = (
+                    error.code if isinstance(error.code, int) else (0 if error.code is None else 1)
+                )
+            elif isinstance(error, click.ClickException):
+                exit_code = error.exit_code
+            else:
+                exit_code = 1
+            if exit_code:
+                error_name = (
+                    "NoSuchCommand"
+                    if ctx.meta.get("call_unknown") and isinstance(error, click.UsageError)
+                    else type(original).__name__
+                )
+            raise
+        finally:
+            record_call(
+                front_end="cli",
+                command=ctx.meta.get("call_command"),
+                options=ctx.meta.get("call_options", []),
+                exit_code=exit_code,
+                error=error_name,
+                started=started,
+                seconds=time.monotonic() - clock,
+            )
 
 
 @click.group(cls=_Group)
@@ -1661,7 +1737,7 @@ Examples:
 """
 
 
-class GuideCommand(click.Command):
+class GuideCommand(_Command):
     def format_help_text(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         if _tickets_workflow():
             with formatter.indentation():
