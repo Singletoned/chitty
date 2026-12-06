@@ -1,6 +1,6 @@
 ---
 title: Stop cold readers writing to the checkout they read
-status: todo
+status: done
 labels:
   - epic:TASK-284
 depends_on:
@@ -23,7 +23,26 @@ No property test: the reader is an external process and the change is one fixed 
 
 ## Acceptance Criteria
 
-- [ ] Add a module-level pytest function `tests/test_cold_read_command.py::test_reader_runs_read_only` beside the existing class, using the `cli` fixture from `tests/conftest.py`: add `TASK-1` in `cold-read`, then configure `cold_read_command` as a Python reader script that runs `chitty note TASK-1 probe`, records its exit status and output to a file, and exits 0. After `chitty cold-read TASK-1`, the recorded status is non-zero, the recorded output names `CHITTY_READ_ONLY`, and every file under `chitty/` is byte-for-byte unchanged. It fails without the change, because the note succeeds.
+- [x] Add a module-level pytest function `tests/test_cold_read_command.py::test_reader_runs_read_only` beside the existing class, using the `cli` fixture from `tests/conftest.py`: add `TASK-1` in `cold-read`, then configure `cold_read_command` as a Python reader script that runs `chitty note TASK-1 probe`, records its exit status and output to a file, and exits 0. After `chitty cold-read TASK-1`, the recorded status is non-zero, the recorded output names `CHITTY_READ_ONLY`, and every file under `chitty/` is byte-for-byte unchanged. It fails without the change, because the note succeeds.
+
+## Plan
+
+Add an end-to-end reader subprocess test and verify it fails before the fix; set the read-only environment for cold readers, update the manual-reader guide, then run formatting and checks.
+
+## Notes
+
+### 2026-12-06T02:51:11Z plucky-dusky-falcon
+
+Before the fix, test_reader_runs_read_only failed as expected: the probe note exited 0.
+
+### 2026-12-06T03:06:31Z brisk-hazel-vole
+
+Reviewed:
+1: pass - `.venv/bin/pytest -q tests/test_cold_read_command.py::test_reader_runs_read_only` passes; on the merge base with the test applied, `PYTHONPATH="$dir/src:$dir" .venv/bin/python -m pytest -q tests/test_cold_read_command.py::test_reader_runs_read_only` failed with `assert 0 != 0` as the note succeeded. `make check` passes. The reader environment and manual guide set read-only as specified.
+
+## Summary
+
+Cold readers now inherit CHITTY_READ_ONLY=1; the manual guide instructs the same. The subprocess test confirms a note is refused and ticket files remain unchanged. The test failed before the fix and passes after it; make check passes.
 
 ## History
 
@@ -42,3 +61,11 @@ No property test: the reader is an external process and the change is one fixed 
 - 2026-12-02T14:15:19Z plan-loop planning → to-approve
 - 2026-12-05T23:26:25Z human: changed owner
 - 2026-12-05T23:26:25Z human to-approve → todo
+- 2026-12-06T02:47:24Z plucky-dusky-falcon todo → doing
+- 2026-12-06T02:50:48Z plucky-dusky-falcon: wrote the plan
+- 2026-12-06T02:51:11Z plucky-dusky-falcon: changed notes
+- 2026-12-06T02:51:38Z plucky-dusky-falcon: changed summary
+- 2026-12-06T02:59:57Z plucky-dusky-falcon: changed owner
+- 2026-12-06T02:59:57Z plucky-dusky-falcon doing → review
+- 2026-12-06T03:06:31Z brisk-hazel-vole: changed notes; ticked acceptance criteria
+- 2026-12-06T03:06:31Z brisk-hazel-vole review → done
