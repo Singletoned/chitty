@@ -11,19 +11,19 @@ from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.store import GUIDE_BEGIN, GUIDE_END, Context, Edit, Repo, managed_block
 from tests.conftest import RepoDirs
+from tests.support import ticket_file
 
 TODAY = date(2026, 10, 23)
 
 
 @dataclass
 class Store:
-    """A `repo` fixture opened as a `Repo`, with its two contexts and `CHITTY_ACTOR` set."""
+    """A `repo` fixture opened as a `Repo`, with its tasks context and `CHITTY_ACTOR` set."""
 
     tmp: Path
     root: Path
     repo: Repo
     tasks: Context
-    human: Context
 
     def add(self, title, context=None, **fields):
         context = context or self.tasks
@@ -33,7 +33,7 @@ class Store:
 def open_store(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Store:
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     repo = Repo.open(dirs.root)
-    return Store(dirs.tmp, dirs.root, repo, repo.context("tasks"), repo.context("human"))
+    return Store(dirs.tmp, dirs.root, repo, repo.context("tasks"))
 
 
 @pytest.fixture
@@ -79,8 +79,8 @@ def test_managed_block_reads_marked_and_legacy_files(store: Store):
 
 def test_missing_directory_is_empty(store: Store):
     """A context whose directory does not exist lists no tickets and is not created by reading."""
-    assert store.repo.tasks(store.human, "all") == []
-    assert not store.human.directory.exists()
+    assert store.repo.tasks(store.tasks, "all") == []
+    assert not store.tasks.directory.exists()
 
 
 def test_add_numbers_sequentially_and_names_files(store: Store):
@@ -171,9 +171,9 @@ def test_numbers_ignore_committed_tasks_on_another_branch(
 
 def test_add_checks_dependencies(store: Store):
     """`add` refuses a dependency on a ticket that does not exist, so links never dangle."""
-    with pytest.raises(ChittyError, match="no task HUMAN-1"):
-        store.add("Blocked", depends_on=["HUMAN-1"])
-    store.add("Password", context=store.human)
+    ticket_file(store.root, "human", "HUMAN-1", title="Password")
+    with pytest.raises(ChittyError, match="no task TASK-999"):
+        store.add("Blocked", depends_on=["TASK-999"])
     assert store.add("Blocked", depends_on=["HUMAN-1"]).task.frontmatter.depends_on == ["HUMAN-1"]
 
 

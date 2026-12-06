@@ -7,6 +7,7 @@ from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
 from chitty.store import Repo
 from tests.conftest import RepoDirs
+from tests.support import ticket_file
 from tests.test_store import Store, open_store
 
 
@@ -45,13 +46,13 @@ def test_reports_every_problem(store: Store):
     instead of one per run.
     """
     good = store.add("Good")
-    blocker = store.add("Blocker", context=store.human)
+    blocker = ticket_file(store.root, "human", "HUMAN-1", title="Blocker")
     store.add("Blocked")
     broken = store.add("Broken")
     broken.path.write_text("nope\n")
     duplicate = store.tasks.directory / "TASK-1--again.md"
     duplicate.write_text(good.path.read_text())
-    blocker.path.unlink()
+    blocker.unlink()
     (store.tasks.directory / "stray.txt").write_text("")
     problems = "\n".join(check_problems(store))
     assert f"{broken.path}: file must start" in problems
@@ -333,10 +334,10 @@ def test_scoped_to_context_and_paths(store: Store):
     reported as such.
     """
     bad_task = store.add("Bad")
-    bad_human = store.add("Bad", context=store.human)
-    for stored in (bad_task, bad_human):
-        stored.path.write_text("nope\n")
-    assert len(check_problems(store, contexts=[store.human])) == 1
+    bad_human = ticket_file(store.root, "human", "HUMAN-1", title="Bad")
+    for path in (bad_task.path, bad_human):
+        path.write_text("nope\n")
+    assert len(check_problems(store, contexts=[store.tasks])) == 1
     assert len(check_problems(store, paths=[bad_task.path])) == 1
     outside = store.root / "README.md"
     outside.write_text("")

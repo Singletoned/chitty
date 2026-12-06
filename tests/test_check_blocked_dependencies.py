@@ -10,6 +10,7 @@ from chitty.model import STATUSES
 from chitty.store import Edit, Repo
 from tests import examples
 from tests.conftest import RepoDirs
+from tests.support import ticket_file
 
 MESSAGE = "blocked, but every depends_on ticket is done; move it on or drop the dependencies"
 
@@ -108,16 +109,13 @@ def test_dependency_in_another_context_is_resolved_for_path_filter(
     """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
-    other = store.context("human")
-    dependency = store.add(other, "Other", "Description.", [], {}, date(2026, 1, 1)).task
-    other.archive_directory.mkdir(parents=True, exist_ok=True)
-    dependency.path.rename(other.archive_directory / dependency.path.name)
+    ticket_file(repo.root, "human/archive", "HUMAN-1", title="Other")
     waiting = store.add(
         store.context("tasks"),
         "Waiting",
         "Description.",
         [],
-        {"depends_on": [str(dependency.id)]},
+        {"depends_on": ["HUMAN-1"]},
         date(2026, 1, 1),
     ).task
     store.edit(waiting.id, Edit(status="blocked", note="Waiting."))
