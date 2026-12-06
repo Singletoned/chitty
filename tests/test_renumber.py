@@ -344,19 +344,3 @@ def test_rewrites_epic_labels_naming_the_renumbered_ticket(cli: CliRepo, subtest
             new = cli.json("renumber", str(path))["task"]["id"]
             assert cli.json("show", child["id"])["labels"] == [f"epic:{new}", "epic:other"]
             cli.run("check")
-
-
-def test_refuses_unique_ticket_in_random_id_context(cli: CliRepo):
-    """`renumber` refuses a unique ticket in a random-ID context, where its ID cannot clash and
-    needs no change.
-    """
-    config = cli.root / "chitty.toml"
-    config.write_text(
-        config.read_text().replace("[contexts.tasks]", "[contexts.tasks]\nrandom_ids = true")
-    )
-    target = cli.json("add", "Target", "-d", "Description.")
-    path = Path(target["path"])
-    before = path.read_bytes()
-    result = cli.run("renumber", str(path), exit_code=1)
-    assert "random-ID context" in result.stderr
-    assert path.read_bytes() == before

@@ -140,30 +140,17 @@ def test_non_string_setup_version_gives_only_its_own_error(repo: RepoDirs):
 
 
 def test_review_default_and_overrides_under_each_workflow(repo: RepoDirs, subtests):
-    """Review defaults on for `runner` and off for `tickets`, and repo then context settings
-    override it, so each level can opt in or out.
-    """
-    for workflow, repo_review, context_review in itertools.product(
-        WORKFLOWS, SETTINGS_VALUES, SETTINGS_VALUES
-    ):
-        with subtests.test(
-            workflow=workflow, repo_review=repo_review, context_review=context_review
-        ):
+    """Review defaults on for `runner` and off for `tickets`, with a repository override."""
+    for workflow, repo_review in itertools.product(WORKFLOWS, SETTINGS_VALUES):
+        with subtests.test(workflow=workflow, repo_review=repo_review):
             extra = f'workflow = "{workflow}"\n'
             if repo_review is not None:
                 extra += f"review = {str(repo_review).lower()}\n"
             text = config_text(extra=extra)
-            if context_review is not None:
-                text = text.replace(
-                    'prefix = "TASK"',
-                    f'prefix = "TASK"\nreview = {str(context_review).lower()}',
-                )
             (repo.root / "chitty.toml").write_text(text)
 
             store = Repo.open(repo.root)
             default = workflow == "runner"
             expected_review = default if repo_review is None else repo_review
-            expected_required = expected_review if context_review is None else context_review
-
             assert store.config.review is expected_review
-            assert store.review_required(store.default_context) is expected_required
+            assert store.review_required(store.default_context) is expected_review

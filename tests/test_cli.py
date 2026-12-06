@@ -1886,36 +1886,6 @@ def test_review_can_be_disabled(cli: CliRepo):
     cli.run("edit", "1", "-s", "done")
 
 
-def test_context_review_override_can_disable_the_repository_default(cli: CliRepo):
-    """A context's `review = false` overrides the repository default for that context only."""
-    config = cli.root / "chitty.toml"
-    config.write_text(
-        config.read_text().replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = false')
-    )
-
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done directly")
-    cli.run("edit", "HUMAN-1", "-s", "done")
-    refused = cli.run("add", "Task needs review", "-d", "x", "-s", "done", exit_code=1)
-
-    assert "requires -s review first" in refused.stderr
-
-
-def test_context_review_override_can_require_review(cli: CliRepo):
-    """A context's `review = true` requires review there even when the repository turns it off."""
-    config = cli.root / "chitty.toml"
-    config.write_text(
-        config.read_text()
-        .replace("autocommit = false", "autocommit = false\nreview = false")
-        .replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = true')
-    )
-
-    cli.run("add", "Task done directly", "-d", "x", "-s", "done")
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human needs review")
-    refused = cli.run("edit", "HUMAN-1", "-s", "done", exit_code=1)
-
-    assert "requires -s review first" in refused.stderr
-
-
 @pytest.fixture
 def edit_path(cli: CliRepo) -> Path:
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Blocker")

@@ -152,18 +152,6 @@ def test_agent_timeout_requires_nonnegative_toml_integer(repo: RepoDirs, subtest
                 load_repo_config(repo.root)
 
 
-def test_context_review_override_loads(repo: RepoDirs):
-    """A context's own `review = false` loads, so one context can skip review."""
-    config_path = repo.root / "chitty.toml"
-    config_path.write_text(
-        config_path.read_text().replace('prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = false')
-    )
-
-    config = load_repo_config(repo.root)
-
-    assert not config.contexts["human"].review
-
-
 def test_loads_pyproject_tool_table(repo: RepoDirs):
     """Config loads from `[tool.chitty]` in `pyproject.toml`, so Python repos need no other file."""
     (repo.root / "chitty.toml").unlink()
@@ -454,9 +442,6 @@ def test_rejections(repo: RepoDirs, subtests):
         "autocommit": CONFIG.replace("autocommit = false", 'autocommit = "no"'),
         "archive": CONFIG.replace("autocommit = false", 'archive = "remove"'),
         "review": CONFIG.replace("autocommit = false", 'review = "sometimes"'),
-        "contexts.human.review": CONFIG.replace(
-            'prefix = "HUMAN"', 'prefix = "HUMAN"\nreview = "sometimes"'
-        ),
         "format": CONFIG.replace("format = 1", "format = 2"),
         "invalid TOML": CONFIG + "[[[",
         "not allowed": CONFIG.replace("contexts.human", "contexts.archive"),

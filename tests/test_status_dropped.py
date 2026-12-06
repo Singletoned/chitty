@@ -1,5 +1,3 @@
-from unittest import mock
-
 import pytest
 
 from chitty.ids import TaskId
@@ -7,7 +5,6 @@ from chitty.model import STATUSES, parse
 from chitty.store import Repo
 from tests.conftest import CliRepo
 from tests.support import CONFIG
-from tests.test_backlog_context import BACKLOG
 
 
 class DroppedStatusRepo(CliRepo):
@@ -22,55 +19,15 @@ def dropped_status(cli: CliRepo) -> DroppedStatusRepo:
     return case
 
 
-def test_add_dropped_is_refused(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
+def test_add_dropped_is_refused(dropped_status: DroppedStatusRepo):
     """`chitty add -s dropped` is refused with advice and writes nothing,
     so every dropped ticket records why through `edit --summary`.
     """
-    config = dropped_status.root / "chitty.toml"
-    config.write_text(config.read_text() + BACKLOG)
-    for context, args in (("tasks", ("T", "-d", "x")), ("backlog", ("Idea",))):
-        with subtests.test(context=context):
-            config.write_text(
-                config.read_text().replace(
-                    'default_context = "tasks"', f'default_context = "{context}"'
-                )
-            )
-            before = {
-                p: p.read_bytes()
-                for p in (dropped_status.root / "chitty").rglob("*")
-                if p.is_file()
-            }
-            result = dropped_status.run("add", *args, "-s", "dropped", exit_code=1)
-            assert (
-                "create the ticket, then drop it with chitty edit -s dropped --summary"
-                in result.stderr
-            )
-            after = {
-                p: p.read_bytes()
-                for p in (dropped_status.root / "chitty").rglob("*")
-                if p.is_file()
-            }
-            assert before == after
-
-
-def test_backlog_ticket_cannot_be_dropped(dropped_status: DroppedStatusRepo):
-    """Dropping a backlog item is refused with a hint to move it to tasks first,
-    since only tickets carry the dropped status.
-    """
-    config = dropped_status.root / "chitty.toml"
-    config.write_text(config.read_text() + BACKLOG)
-    config.write_text(
-        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
-    )
-    with mock.patch("chitty.store._random_number", return_value=48213907):
-        dropped_status.run("add", "Idea")
-    path = dropped_status.root / "chitty/backlog/BACKLOG-48213907--idea.md"
-    before = path.read_bytes()
-    result = dropped_status.run(
-        "edit", "BACKLOG-48213907", "-s", "dropped", "--summary", "x", exit_code=1
-    )
-    assert "chitty move BACKLOG-48213907 tasks" in result.stderr
-    assert path.read_bytes() == before
+    before = {p: p.read_bytes() for p in (dropped_status.root / "chitty").rglob("*") if p.is_file()}
+    result = dropped_status.run("add", "T", "-d", "x", "-s", "dropped", exit_code=1)
+    assert "create the ticket, then drop it with chitty edit -s dropped --summary" in result.stderr
+    after = {p: p.read_bytes() for p in (dropped_status.root / "chitty").rglob("*") if p.is_file()}
+    assert before == after
 
 
 def test_edit_to_dropped(dropped_status: DroppedStatusRepo, subtests: pytest.Subtests):
