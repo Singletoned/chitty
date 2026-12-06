@@ -22,6 +22,8 @@ from tests.conftest import RepoDirs
                 st.just("event"),
                 st.sampled_from(
                     [
+                        "cold read",
+                        "replaced notes; cold read",
                         "changed title",
                         "changed title, description",
                         "changed description, notes",
@@ -42,9 +44,9 @@ def test_cold_reads_since_retitle(entries):
     for kind, value in entries:
         if kind == "transition":
             lines.append(f"- 2026-01-01T00:00:00Z a planning → {value}")
-            expected += value == "cold-read"
         else:
             lines.append(f"- 2026-01-01T00:00:00Z a: {value}")
+            expected += sum(action == "cold read" for action in value.split("; "))
             if value in {
                 "changed title",
                 "changed title, description",
@@ -65,7 +67,7 @@ def test_retitle_resets_warning(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
         context, "Ticket", "description", [], {"status": "planning"}, date(2026, 1, 1)
     ).task.path
     task = parse(path.read_text())
-    transition = "- 2026-01-01T00:00:00Z a planning → cold-read"
+    transition = "- 2026-01-01T00:00:00Z a: cold read"
     event = "- 2026-01-01T00:00:00Z a: changed title, description"
     for retitled in (False, True):
         lines = [transition] * 3 + ([event] if retitled else []) + [transition]
@@ -177,7 +179,10 @@ def test_limits(
         task = task.with_field("status", status)
     if notes_words:
         task = task.with_section("Notes", "word " * notes_words)
-    history_text = "\n".join(f"- 2026-01-01 → {new}" for new in history)
+    history_text = "\n".join(
+        f"- 2026-01-01T00:00:00Z a: {'cold read' if new == 'cold-read' else 'replaced notes'}"
+        for new in history
+    )
     task = task.with_section("History", history_text)
     path.write_text(task.render())
     if archived:

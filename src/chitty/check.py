@@ -15,7 +15,6 @@ from chitty.model import (
     HISTORY,
     HISTORY_ACTION_SEPARATOR,
     HISTORY_EVENT_RE,
-    HISTORY_LINE_RE,
     SECTION_ORDER,
     SectionName,
     Task,
@@ -71,13 +70,13 @@ MAX_COLD_READS = 2
 
 
 def cold_reads_since_retitle(history: str) -> int:
-    """Count cold-read transitions after the most recent title change."""
+    """Count cold-read events after the most recent title change."""
     count = 0
     for line in history.splitlines():
-        if transition := HISTORY_LINE_RE.fullmatch(line):
-            count += transition["new"] == "cold-read"
-        elif event := HISTORY_EVENT_RE.fullmatch(line):
+        if event := HISTORY_EVENT_RE.fullmatch(line):
             for action in event["action"].split(HISTORY_ACTION_SEPARATOR):
+                if action == "cold read":
+                    count += 1
                 if action.startswith("changed ") and "title" in action.removeprefix(
                     "changed "
                 ).split(", "):
