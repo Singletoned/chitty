@@ -86,32 +86,35 @@ def test_outcome_logged(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, subtests)
     git(cli.root, "config", "user.name", "Test")
     cli.run("init")
     cli.run("add", "Existing", "-d", "Description")
-    before = len(records())
-    result = runner.invoke(command, ["import", "backlog-md"])
-    assert result.exit_code == 1
-    assert "already contains tasks" in result.output
-    assert len(records()) == before + 1
-    record = records()[-1]
-    assert (record["command"], record["exit"], record["error"]) == (
-        "import backlog-md",
-        1,
-        "ChittyError",
-    )
-    with monkeypatch.context() as patch:
+    with subtests.test(args=["import", "backlog-md"]):
+        before = len(records())
+        result = runner.invoke(command, ["import", "backlog-md"])
+        assert result.exit_code == 1
+        assert "already contains tasks" in result.output
+        assert len(records()) == before + 1
+        record = records()[-1]
+        assert (record["command"], record["exit"], record["error"]) == (
+            "import backlog-md",
+            1,
+            "ChittyError",
+        )
+    with subtests.test(case="unexpected exception"), monkeypatch.context() as patch:
         patch.setattr("chitty.cli._repo", lambda: (_ for _ in ()).throw(KeyError("secret")))
+        before = len(records())
         result = runner.invoke(command, ["list"])
         assert result.exit_code == 1
-        assert (records()[-1]["command"], records()[-1]["exit"], records()[-1]["error"]) == (
-            "list",
-            1,
-            "KeyError",
-        )
-    with monkeypatch.context() as patch:
+        assert len(records()) == before + 1
+        record = records()[-1]
+        assert (record["command"], record["exit"], record["error"]) == ("list", 1, "KeyError")
+    with subtests.test(case="cold-read exit"), monkeypatch.context() as patch:
         patch.setattr("chitty.cli._repo", lambda: None)
         patch.setattr("chitty.cli.cold_read", lambda *args: 7)
+        before = len(records())
         result = runner.invoke(command, ["cold-read", "TASK-1"])
         assert result.exit_code == 7
-        assert (records()[-1]["command"], records()[-1]["exit"], records()[-1]["error"]) == (
+        assert len(records()) == before + 1
+        record = records()[-1]
+        assert (record["command"], record["exit"], record["error"]) == (
             "cold-read",
             7,
             "SystemExit",
