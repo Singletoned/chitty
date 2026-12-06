@@ -12,6 +12,7 @@ src/chitty/
   git.py             Git calls, autocommit
   locks.py           per-ticket run locks
   run.py             `chitty run`
+  call_log.py        machine-local CLI and MCP call log writer
   inbox.py           machine-local suggestion inboxes
   import_backlog.py  pure conversion of one Backlog.md task file
   upgrade.py         advice about newer Chitty releases
