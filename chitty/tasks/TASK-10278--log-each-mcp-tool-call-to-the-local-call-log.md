@@ -1,6 +1,6 @@
 ---
 title: Log each MCP tool call to the local call log
-status: todo
+status: done
 labels:
   - epic:usage-tracking
 depends_on:
@@ -29,6 +29,26 @@ Tests take the `cli` fixture, so they never touch the real log.
 - [ ] `tests/test_mcp_call_log.py::test_options_logged_without_values`, a Hypothesis property: for any subset of the `edit` tool's arguments, with generated values holding a sentinel, plus undeclared names holding a second sentinel, the last line's `options` is exactly the declared names given, sorted, and neither sentinel is in the log.
 - [ ] `tests/test_mcp_call_log.py::test_outcome_logged`, a subtest per row (fixed set): a success (null), `show` of a missing ticket (`ChittyError`), `show` without `id` (`ValidationError`), an unknown tool (null `command`, `ToolError`) and a store function patched to raise `KeyError` (`KeyError`) each log one line with `front_end` `mcp`, null `exit` and that `error`, and the caller gets the same kind of result or exception as before.
 
+## Plan
+
+Subclass MCPServer to record declared argument names and outcomes around the public call_tool method, preserving exceptions; add isolated property and outcome tests, then run formatting and checks.
+
+## Notes
+
+### 2026-12-06T04:12:45Z open-coral-vole
+
+Decided: allow Python exception dunder attributes in the MCP public-API guard, because inspecting exception causes and class names does not use private MCP library names. Both new tests failed against the original server because no call log existed; all six cases pass with the change.
+
+### 2026-12-06T04:24:21Z friendly-quartz-kestrel
+
+Reviewed:
+1: pass - `python -m pytest tests/test_mcp_call_log.py -q` passed; with branch test copied to merge-base and `PYTHONPATH` pointing at its src, the property failed with FileNotFoundError for the absent call log.
+2: pass - the same command passed all five outcome cases; at merge-base all five failed with FileNotFoundError for the absent call log. Inspected exception propagation and public schema lookup in the complete diff.
+
+## Summary
+
+MCP tool calls now log declared option names and unwrapped outcomes without argument values; exceptions remain unchanged. make check and make test passed (1756 tests, 782 subtests).
+
 ## History
 
 - 2026-12-03T12:50:27Z plan-loop → planning
@@ -40,3 +60,10 @@ Tests take the `cli` fixture, so they never touch the real log.
 - 2026-12-03T12:54:25Z plan-loop: renumbered from TASK-V4HAMK
 - 2026-12-03T19:32:35Z human: changed owner
 - 2026-12-03T19:32:35Z human to-approve → todo
+- 2026-12-06T04:00:51Z open-coral-vole todo → doing
+- 2026-12-06T04:04:23Z open-coral-vole: wrote the plan
+- 2026-12-06T04:12:45Z open-coral-vole: changed notes, summary
+- 2026-12-06T04:17:51Z open-coral-vole: changed owner
+- 2026-12-06T04:17:51Z open-coral-vole doing → review
+- 2026-12-06T04:24:21Z friendly-quartz-kestrel: changed notes
+- 2026-12-06T04:24:21Z friendly-quartz-kestrel review → done
