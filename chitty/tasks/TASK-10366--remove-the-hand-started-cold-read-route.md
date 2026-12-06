@@ -1,8 +1,9 @@
 ---
 title: Remove the hand-started cold-read route
-status: to-plan
+status: planning
 labels:
   - epic:cold-read-route
+owner: plan-loop
 depends_on:
   - TASK-10367
 created: 2026-12-05
@@ -23,3 +24,5 @@ Out of scope: `chitty guide cold-read <ID>` itself, which `chitty cold-read` use
 
 - 2026-12-05T23:58:39Z plan-loop → to-plan
 - 2026-12-06T00:00:58Z plan-loop: renumbered from TASK-PQ8AB7
+- 2026-12-06T13:35:34Z plan-loop: changed owner
+- 2026-12-06T13:35:34Z plan-loop to-plan → planning
