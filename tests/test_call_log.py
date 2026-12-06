@@ -77,12 +77,11 @@ def test_calls_path_uses_utc_month(repo: RepoDirs, started: datetime) -> None:
 
 
 def test_project_and_actor(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> None:
-    from chitty.config import load_repo_config
-
     started = datetime(2024, 1, 1, tzinfo=UTC)
     monkeypatch.chdir(repo.root)
     monkeypatch.setenv("CHITTY_ACTOR", "tester")
-    project = load_repo_config(repo.root).project
+    config = repo.root / "chitty.toml"
+    config.write_text('project = "example-project"\n' + config.read_text())
 
     def log() -> dict:
         record_call(
@@ -96,7 +95,8 @@ def test_project_and_actor(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> N
         )
         return json.loads(calls_path(started).read_text().splitlines()[-1])
 
-    assert (log()["project"], log()["actor"]) == (project, "tester")
+    entry = log()
+    assert (entry["project"], entry["actor"]) == ("example-project", "tester")
     monkeypatch.chdir(repo.tmp)
     assert log()["project"] is None
     monkeypatch.chdir(repo.root)
