@@ -119,6 +119,10 @@ def check_resumed_record(before, after, record) -> None:
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
 
 
+class UnrestorableWorktree(ValueError):
+    """A missing saved worktree is not a plan-loop worktree."""
+
+
 def restore_cwd(data, create) -> None:
     """Recreate a session's missing worktree at its saved path.
 
@@ -130,7 +134,7 @@ def restore_cwd(data, create) -> None:
     if saved.is_dir():
         return
     if not saved.name.startswith("plan-loop-"):
-        raise ValueError(f"Cannot restore cwd: {saved} is not a plan-loop worktree")
+        raise UnrestorableWorktree(f"Cannot restore cwd: {saved} is not a plan-loop worktree")
     created = create(saved.name.removeprefix("plan-"))
     if created != saved or not created.is_dir():
         raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")
@@ -266,7 +270,15 @@ def resume_answered(directory, template, env) -> bool:
             if not needs_resume(data):
                 continue
             task_id = data["id"]
-            restore_cwd(data, lambda plan_name: create_worktree(plan_name, env))
+            try:
+                restore_cwd(data, lambda plan_name: create_worktree(plan_name, env))
+            except UnrestorableWorktree:
+                print(
+                    f"Warning: skipping {task_id}, record {record}: old worktree "
+                    f"{data['cwd']} cannot be recreated automatically; recover it manually.",
+                    file=sys.stderr,
+                )
+                continue
             subprocess.run(
                 plan_command(
                     template,

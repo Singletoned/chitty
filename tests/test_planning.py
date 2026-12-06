@@ -1,4 +1,5 @@
 import http.client
+import os
 import re
 import shlex
 import subprocess
@@ -140,6 +141,18 @@ def test_restore_cwd_refuses_task_worktree(tmp_path):
     with pytest.raises(ValueError, match="is not a plan-loop worktree"):
         planning.restore_cwd({"id": "TASK-1", "cwd": str(tmp_path / "task-1")}, calls.append)
     assert not calls
+
+
+def test_resume_propagates_other_restoration_errors(tmp_path):
+    record = tmp_path / "TASK-1.yaml"
+    record.write_text(
+        yaml.safe_dump(dict(VALID, cwd=str(tmp_path / "plan-loop-task-1"), feedback="Revise"))
+    )
+    with (
+        patch.object(planning, "create_worktree", return_value=tmp_path / "wrong"),
+        pytest.raises(ValueError, match="expected .* created"),
+    ):
+        planning.resume_answered(tmp_path, "unused", {})
 
 
 def test_prompt_land_step():
@@ -635,6 +648,40 @@ path.write_text(yaml.safe_dump(record))
     runner.run("run", "--mode", "plan")
     assert "feedback" not in yaml.safe_load(record.read_text())
     runner.run("run", "--mode", "plan", exit_code=3)
+
+
+def test_run_plan_skips_missing_legacy_worktree(runner):
+    directory = runner.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    old = directory / "TASK-1.yaml"
+    saved = runner.root / ".worktrees" / "task-331"
+    old.write_text(yaml.safe_dump(dict(VALID, cwd=str(saved), feedback="Keep this feedback")))
+    original = old.read_bytes()
+    new = directory / "TASK-2.yaml"
+    new.write_text(
+        yaml.safe_dump(dict(VALID, id="TASK-2", cwd=str(runner.root), feedback="Revise"))
+    )
+    os.utime(old, (1, 1))
+    script = runner.tmp / "resume.py"
+    script.write_text(
+        "import pathlib, sys, yaml\n"
+        f"path = pathlib.Path({str(new)!r})\n"
+        "assert sys.argv[1] == 'session'\n"
+        "data = yaml.safe_load(path.read_text())\n"
+        "del data['feedback']\n"
+        "path.write_text(yaml.safe_dump(data))\n"
+    )
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + '\n[plan_commands]\nstart = "unused {session} {prompt}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    result = runner.run("run", "--mode", "plan")
+    assert all(value in result.stderr for value in ("TASK-1", str(old), str(saved)))
+    assert "cannot be recreated automatically" in result.stderr
+    assert old.read_bytes() == original
+    assert "feedback" not in yaml.safe_load(new.read_text())
 
 
 def test_run_plan_skips_branch_ticket(runner):
