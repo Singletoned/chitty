@@ -128,6 +128,24 @@ def test_task_rebases_reused_branch(runner: RunnerRepo) -> None:
     assert (path / "work.txt").read_text() == "work\n"
 
 
+def test_task_resolves_own_ticket_conflict(runner: RunnerRepo) -> None:
+    runner.ticket()
+    ticket = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
+    runner.git("switch", "-c", "task-1")
+    ticket.write_text(ticket.read_text().replace("Description.", "Branch description."))
+    runner.git("commit", "-am", "branch description")
+    runner.git("switch", "main")
+    ticket.write_text(ticket.read_text().replace("Description.", "Main description."))
+    runner.git("commit", "-am", "main description")
+    path = runner.root / ".worktrees/task-1"
+    runner.run("worktree", "task", "1")
+    git(path, "merge-base", "--is-ancestor", "main", "HEAD")
+    assert not rebase_in_progress(path)
+    text = (path / ticket.relative_to(runner.root)).read_text()
+    assert "Branch description." in text
+    assert "Main description." not in text
+
+
 def test_task_stops_on_rebase_conflict(runner: RunnerRepo) -> None:
     configure(runner, "touch prepared")
     runner.ticket()

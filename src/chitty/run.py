@@ -95,6 +95,17 @@ def _rebase_work_worktree(
     saved = git.save_work(worktree, ref, f"chitty {task_id} before rebase")
     try:
         unresolved = git.rebase_onto(worktree, main_branch)
+        while unresolved:
+            both_modified = git.both_modified_conflicts(worktree)
+            if not all(
+                PurePosixPath(path).parent == PurePosixPath("chitty/tasks")
+                and PurePosixPath(path).name.startswith(f"{task_id}--")
+                and path in both_modified
+                for path in unresolved
+            ):
+                break
+            git.resolve_with_theirs(worktree, unresolved)
+            unresolved = git.continue_rebase(worktree)
     except ChittyError:
         if saved:
             git.restore_work(worktree, ref)
