@@ -34,6 +34,7 @@ STATUSES = (
     "planning",
     "cold-read",
     "error",
+    "to-approve",
 )
 PRIORITIES = ("high", "medium", None, "low")
 TEST_STATUS_RANK = {status: i for i, status in enumerate(("review", "doing", "todo"))}
@@ -188,11 +189,19 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
     """When nothing can be chosen, the summary counts every ticket in scope by skip reason and names
     the top blockers, whatever the input order.
     """
+    facts = list({fact.id: fact for fact in facts}.values())
+    references = [f.id for f in facts] + ["TASK-9000"]
     facts = [
         replace(
             f,
             dependencies=tuple(
-                DependencyFact(f"{'task' if lower else 'TASK'}-{n}", "unfinished", status="blocked")
+                DependencyFact(
+                    references[n % len(references)].lower()
+                    if lower
+                    else references[n % len(references)],
+                    "unfinished",
+                    status="blocked",
+                )
                 for n, lower in (dependencies[i] if i < len(dependencies) else [])
             )
             + tuple(d for d in f.dependencies if d.state == "broken"),
@@ -209,7 +218,26 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
         if not f.archived and f.status in order and (not modes or f.status in allowed[modes[0]])
     ]
     counts = Counter()
+    counts["to approve"] = sum(not f.archived and f.status == "to-approve" for f in facts)
     blockers = Counter()
+    by_id = {TaskId.parse(f.id): f for f in facts}
+    blocker_status = {}
+
+    def ends(task_id, status, path):
+        fact = by_id.get(task_id)
+        if fact is not None:
+            status = fact.status
+        dependencies = (
+            [] if fact is None else [d for d in fact.dependencies if d.state == "unfinished"]
+        )
+        if task_id in path or not dependencies:
+            blocker_status[task_id] = status
+            return {task_id}
+        result = set()
+        for dependency in dependencies:
+            result |= ends(TaskId.parse(dependency.reference), dependency.status, path | {task_id})
+        return result
+
     for f in scope:
         if f.conflict is not None:
             reason = "conflict"
@@ -228,19 +256,26 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
         else:
             reason = "waiting"
             assert f.status == "todo"
-            blockers.update({TaskId.parse(d.reference) for d in f.dependencies})
+            chain_ends = set()
+            for d in f.dependencies:
+                if d.state == "unfinished":
+                    chain_ends |= ends(TaskId.parse(d.reference), d.status, {TaskId.parse(f.id)})
+            blockers.update(chain_ends)
         counts[reason] += 1
-    assert sum(counts.values()) == len(scope)
+    assert sum(counts.values()) == len(scope) + counts["to approve"]
     lines = []
     if counts["waiting"]:
         ranked = sorted(blockers, key=lambda b: (-blockers[b], b))
         text = ", ".join(
-            f"{b} (blocked) blocks {blockers[b]}" for b in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]
+            f"{b}{f' ({blocker_status[b]})' if blocker_status[b] is not None else ''} "
+            f"blocks {blockers[b]}"
+            for b in ranked[:MAX_EMPTY_QUEUE_BLOCKERS]
         )
         if len(ranked) > MAX_EMPTY_QUEUE_BLOCKERS:
             text += f", and {len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS} more"
         lines.append(f"{counts['waiting']} waiting: {text}")
     labels = (
+        "to approve",
         "running",
         "human",
         "untestable",
@@ -254,7 +289,7 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
     expected = "\n".join(lines) or None
     actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
     assert actual == expected
-    assert (actual is None) == (not scope)
+    assert (actual is None) == (not scope and not counts["to approve"])
     shuffled = data.draw(st.permutations(facts))
     assert actual == empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
 

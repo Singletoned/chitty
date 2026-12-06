@@ -209,12 +209,17 @@ def empty_queue_summary(
     order: tuple[str, ...] = STATUSES,
     untestable_agent: bool = False,
 ) -> str | None:
-    """Summarise skipped in-scope tickets and their direct blockers."""
+    """Summarise skipped in-scope tickets and their dependency chain ends."""
+    facts = tuple(facts)
+    by_id = {TaskId.parse(fact.id): fact for fact in facts}
     statuses = mode_statuses(modes)
     counts: Counter[str] = Counter()
     blockers: Counter[TaskId] = Counter()
     blocker_status: dict[TaskId, str | None] = {}
     for fact in facts:
+        if not fact.archived and fact.status == "to-approve":
+            counts["to approve"] += 1
+            continue
         if fact.archived or fact.status not in order:
             continue
         if statuses is not None and fact.status not in statuses:
@@ -252,11 +257,25 @@ def empty_queue_summary(
             elif any(d.state == "unfinished" for d in fact.dependencies):
                 reason = "waiting"
                 per_ticket: set[TaskId] = set()
-                for dependency in fact.dependencies:
-                    if dependency.state == "unfinished":
-                        task_id = TaskId.parse(dependency.reference)
+                pending = [
+                    (d, frozenset({TaskId.parse(fact.id)}))
+                    for d in fact.dependencies
+                    if d.state == "unfinished"
+                ]
+                while pending:
+                    dependency, path = pending.pop()
+                    task_id = TaskId.parse(dependency.reference)
+                    target = by_id.get(task_id)
+                    unfinished = (
+                        [d for d in target.dependencies if d.state == "unfinished"]
+                        if target is not None
+                        else []
+                    )
+                    if task_id in path or not unfinished:
                         per_ticket.add(task_id)
-                        blocker_status[task_id] = dependency.status
+                        blocker_status[task_id] = target.status if target else dependency.status
+                    else:
+                        pending.extend((d, path | {task_id}) for d in unfinished)
                 blockers.update(per_ticket)
         if reason:
             counts[reason] += 1
@@ -276,6 +295,7 @@ def empty_queue_summary(
             text += f", and {extra} more"
         lines.append(f"{counts['waiting']} waiting: {text}")
     labels = (
+        "to approve",
         "running",
         "human",
         "untestable",
