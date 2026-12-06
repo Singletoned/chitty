@@ -1,6 +1,6 @@
 ---
 title: 'Cold-read guide: include the ticket text'
-status: to-approve
+status: planning
 owner: plan-loop
 created: 2026-12-04
 ---
@@ -71,3 +71,4 @@ Out of scope: `.claude/agents/cold-reader.md`; Pi prompts; changing source selec
 - 2026-12-06T13:19:18Z plan-loop: changed description
 - 2026-12-06T13:21:36Z plan-loop: changed description
 - 2026-12-06T13:21:36Z plan-loop cold-read → to-approve
+- 2026-12-06T14:58:01Z plan-loop to-approve → planning
