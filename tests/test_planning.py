@@ -669,8 +669,11 @@ def test_run_plan_blocks_unpreparable_ticket(runner):
     shown = runner.run("show", "TASK-1").stdout
     assert "status: blocked" in shown
     assert "owner:" not in shown
-    note = shown.rsplit("Plan loop could not prepare the worktree:", 1)[1]
-    assert "rebase conflicts" in note
+    notes = shown.split("## Notes\n", 1)[1].split("\n## ", 1)[0]
+    last_note = notes.rsplit("\n### ", 1)[1]
+    note_body = last_note.split("\n", 1)[1].lstrip()
+    assert note_body.startswith("Plan loop could not prepare the worktree:")
+    assert "rebase conflicts" in note_body
     assert not planning.git.rebase_in_progress(runner.root / ".worktrees/task-1")
 
 
