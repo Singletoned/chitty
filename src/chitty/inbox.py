@@ -31,6 +31,7 @@ from chitty.store import (
     Edit,
     Repo,
     _default_project,  # pyright: ignore[reportPrivateUsage]
+    require_writable,
 )
 
 
@@ -154,6 +155,7 @@ def _project(repo: Repo) -> str:
 
 def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     """Turn claimed suggestions into backlog tasks in one repository."""
+    require_writable("inbox --pull")
     project = _project(repo)
     register_project(project, repo.root)
     cleanup_completed(project)
@@ -204,6 +206,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
 
 def dismiss(repo: Repo, ids: Sequence[str], reason: str) -> list[str]:
     """Record and remove selected suggestions without creating tickets."""
+    require_writable("inbox --dismiss")
     reason = reason.strip()
     if not ids:
         raise ChittyError("dismiss requires at least one suggestion ID")

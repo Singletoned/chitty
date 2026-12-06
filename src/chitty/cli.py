@@ -94,6 +94,7 @@ from chitty.store import (
     ordered,
     renumbered_dict,
     repository_guide,
+    require_writable,
     resolve_add_target,
     skip_reason,
     summary_sections,
@@ -138,6 +139,16 @@ COMMAND_HINTS = {"update": "edit", "status": "edit ID --status STATUS"}
 
 
 class _Group(click.Group):
+    def resolve_command(
+        self, ctx: click.Context, args: list[str]
+    ) -> tuple[str | None, click.Command | None, list[str]]:
+        if not ctx.resilient_parsing:
+            try:
+                require_writable(args[0])
+            except ChittyError as error:
+                raise click.ClickException(str(error)) from error
+        return super().resolve_command(ctx, args)
+
     def list_commands(self, ctx: click.Context) -> list[str]:
         names = super().list_commands(ctx)
         return (

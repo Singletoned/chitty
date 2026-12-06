@@ -33,6 +33,7 @@ from chitty.store import (
     next_action,
     renumbered_dict,
     repository_guide,
+    require_writable,
     resolve_add_target,
     skip_reason,
 )
@@ -68,10 +69,11 @@ def _tool[F: Callable[..., Any]](name: str, description: str) -> Callable[[F], F
     return decorator
 
 
-def _as_tool(func: Callable[..., Any]) -> Callable[..., Any]:
+def _as_tool(name: str, func: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
+            require_writable(name)
             return func(*args, **kwargs)
         except ChittyError as error:
             raise ToolError(str(error)) from error
@@ -92,7 +94,7 @@ def create_server(start_dir: Path) -> MCPServer:
     for name, description, func in _TOOLS:
         if tickets and name == "next":
             continue
-        server.tool(name=name, description=description)(_as_tool(func))
+        server.tool(name=name, description=description)(_as_tool(name, func))
     return server
 
 
