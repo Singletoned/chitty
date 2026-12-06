@@ -1,6 +1,6 @@
 ---
 title: 'Tests: `HUMAN-` setups without the `human` context'
-status: todo
+status: done
 labels:
   - epic:TASK-262
 difficulty: low
@@ -27,6 +27,27 @@ moved_from: TASK-VX88SN
 - [ ] `rg -n 'context\("human"\)|store\.human' tests --glob '!test_config.py'` prints nothing; it prints matches today.
 - [ ] Regression tests: `make test` passes on the committed branch, and `git diff --stat main...HEAD -- src` is empty.
 
+## Plan
+
+Replace human-context test setup with direct ticket files, verify the prescribed temporary single-context patch fails before and passes after, then revert it and run the full suite.
+
+## Notes
+
+### 2026-12-06T12:08:33Z mellow-pearl-quail
+
+Temporary single-context patch: before changes, 1 failed and 43 errors; after changes, 47 passed and 14 subtests passed. Reverted the patch. Decided: use a missing TASK-999 dependency and create HUMAN-1 before the first lookup, because an unconfigured missing HUMAN prefix has a different error and discovery is cached.
+
+### 2026-12-06T12:18:09Z honest-zinc-kestrel
+
+Reviewed: complete diff inspected; temporary configuration edit reverted.
+1: pass - prescribed pytest with temporary patch: merge-base with PYTHONPATH set to its src had 1 failed, 3 passed, 43 errors; branch had 47 passed, 14 subtests passed.
+2: pass - rg for human context and store.human outside test_config.py returned no matches.
+3: pass - make test: 1762 passed, 765 subtests passed; git diff --stat main...HEAD -- src was empty.
+
+## Summary
+
+Replaced human-context test setup with direct HUMAN ticket files. Single-context patch: 44 failures/errors before, 47 tests passed after; patch reverted. make check and make test passed; no src changes.
+
 ## History
 
 - 2026-12-06T00:37:31Z plan-loop → planning
@@ -38,3 +59,11 @@ moved_from: TASK-VX88SN
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-VX88SN
 - 2026-12-06T11:18:09Z human: changed owner
 - 2026-12-06T11:18:09Z human to-approve → todo
+- 2026-12-06T12:04:55Z mellow-pearl-quail todo → doing
+- 2026-12-06T12:07:04Z mellow-pearl-quail: wrote the plan
+- 2026-12-06T12:08:33Z mellow-pearl-quail: changed notes
+- 2026-12-06T12:10:34Z mellow-pearl-quail: changed summary
+- 2026-12-06T12:12:28Z mellow-pearl-quail: changed owner
+- 2026-12-06T12:12:28Z mellow-pearl-quail doing → review
+- 2026-12-06T12:18:09Z honest-zinc-kestrel: changed notes
+- 2026-12-06T12:18:09Z honest-zinc-kestrel review → done
