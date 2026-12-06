@@ -77,6 +77,7 @@ RUN_LOOP_PAUSE_SECONDS = 60
 # An agent that leaves its ticket unchanged is continued this many times at most.
 MAX_CONTINUATIONS = 1
 AGENT_OUTPUT_TAIL_LINES = 40
+AGENT_POLL_SECONDS = 5
 CONTINUE_ARGUMENT = "-c"  # Each agent CLI's flag for resuming its latest session.
 
 
@@ -554,32 +555,87 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
         time.sleep(RUN_LOOP_PAUSE_SECONDS)
 
 
+def session_stop(elapsed: float, idle: float, timeout: int, idle_timeout: int) -> str | None:
+    if timeout and elapsed >= timeout:
+        return "timed out"
+    if idle_timeout and idle >= idle_timeout:
+        return "idle"
+    return None
+
+
+def _activity_snapshot(
+    cwd: Path, log: BinaryIO
+) -> tuple[int, str | None, bytes, tuple[int | None, ...]]:
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "-z", "--untracked-files=all"],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    ).stdout
+    records = status.split(b"\0")
+    times: list[int | None] = []
+    index = 0
+    while index < len(records) and records[index]:
+        record = records[index]
+        paths = [record[3:]]
+        if b"R" in record[:2] or b"C" in record[:2]:
+            index += 1
+            paths.append(records[index])
+        for path in paths:
+            try:
+                times.append((cwd / os.fsdecode(path)).lstat().st_mtime_ns)
+            except FileNotFoundError:
+                times.append(None)
+        index += 1
+    return os.fstat(log.fileno()).st_size, git.ref_commit(cwd, "HEAD"), status, tuple(times)
+
+
 def _run_agent(
     command: list[str],
     *,
     cwd: Path,
     env: dict[str, str],
     timeout: int,
+    idle_timeout: int,
     log: BinaryIO,
 ) -> subprocess.CompletedProcess[bytes]:
-    """Write merged agent output to log, terminating timed-out process trees."""
+    """Write merged agent output to log, terminating stalled process trees."""
     log.flush()
     log.seek(0, os.SEEK_END)
     offset = log.tell()
+    snapshot = _activity_snapshot(cwd, log) if idle_timeout else None
+    started = last_activity = time.monotonic()
     process = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
-    timed_out = False
-    try:
-        process.wait(timeout=timeout or None)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        terminate_process_tree(process)
+    reason = None
+    while True:
+        now = time.monotonic()
+        wait = AGENT_POLL_SECONDS
+        if timeout:
+            wait = min(wait, max(0, timeout - (now - started)))
+        if idle_timeout:
+            wait = min(wait, max(0, idle_timeout - (now - last_activity)))
+        try:
+            process.wait(timeout=wait)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        now = time.monotonic()
+        if idle_timeout:
+            current = _activity_snapshot(cwd, log)
+            if current != snapshot:
+                snapshot = current
+                last_activity = now
+        reason = session_stop(now - started, now - last_activity, timeout, idle_timeout)
+        if reason:
+            terminate_process_tree(process)
+            break
 
     end = os.fstat(log.fileno()).st_size
     log.seek(offset)
     output = log.read(end - offset)
     result = subprocess.CompletedProcess(command, process.returncode, stdout=output)
-    if timed_out:
-        result.stderr = b"timed out"
+    if reason:
+        result.stderr = reason.encode()
     return result
 
 
@@ -1325,6 +1381,7 @@ def _run_session(
             cwd=worktree,
             env=environment,
             timeout=repo.config.agent_timeout,
+            idle_timeout=repo.config.agent_idle_timeout,
             log=log,
         )
     except FileNotFoundError:
@@ -1332,6 +1389,12 @@ def _run_session(
     except KeyboardInterrupt:
         raise RunInterrupted("agent") from None
     seconds = round(time.monotonic() - started)
+    if completed.stderr == b"idle":
+        output = completed.stdout.decode(errors="replace") if completed.stdout else "(no output)"
+        raise ChittyError(
+            f"agent made no progress for {repo.config.agent_idle_timeout} seconds "
+            f"(no output, commit or worktree change):\n{output}"
+        )
     timed_out = completed.stderr == b"timed out"
     outcome = agent_exit(completed.returncode, timed_out)
     if outcome == "interrupted":

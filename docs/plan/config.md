@@ -36,6 +36,7 @@ review = true # done only through review → done; default follows workflow
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
 # error_source = "sump new chitty" # triage source
 # agent_timeout = 7200 # seconds; 0 is no limit
+# agent_idle_timeout = 1800 # seconds without activity; 0 disables
 # command_timeout = 3600 # seconds per setup or check invocation; 0 is no limit
 # work_model = "provider/model" # when the agent command names no model
 # review_model = "provider/model"

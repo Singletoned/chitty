@@ -32,6 +32,7 @@ ROOT_ENV = "CHITTY_ROOT"
 CHITTY_VERSION = __version__
 LIST_WIDTH = 100
 DEFAULT_AGENT_TIMEOUT = 7200
+DEFAULT_AGENT_IDLE_TIMEOUT = 1800
 DEFAULT_COMMAND_TIMEOUT = 3600
 LAST_RUNNER_DEFAULT_VERSION = "0.5.0"
 LAST_SHARED_PLANNING_VERSION = "0.8.0"
@@ -62,6 +63,7 @@ CONFIG_LAYOUT = (
         "error_reporter",
         "error_source",
         "agent_timeout",
+        "agent_idle_timeout",
         "command_timeout",
     ),
     ("work_model", "review_model", "rebase_model", "triage_model"),
@@ -209,6 +211,7 @@ class RepoConfig(BaseModel):
     error_reporter: str | None = None
     error_source: str | None = None
     agent_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_TIMEOUT, ge=0)
+    agent_idle_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_IDLE_TIMEOUT, ge=0)
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)
     agent_commands: dict[str, str] = {}
     plan_commands: PlanCommands | None = None

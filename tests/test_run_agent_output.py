@@ -17,6 +17,7 @@ def call_agent(root: Path, function, script, log, timeout=10):
         cwd=root,
         env=os.environ.copy(),
         timeout=timeout,
+        idle_timeout=0,
         log=log,
     )
 
@@ -62,7 +63,7 @@ def test_output_is_appended_and_results_are_per_call(repo: RepoDirs, subtests: p
         result.stdout = log.read()
         return result
 
-    def does_not_seek_to_end(command, *, cwd, env, timeout, log):
+    def does_not_seek_to_end(command, *, cwd, env, timeout, idle_timeout, log):
         log.flush()
         offset = log.tell()
         process = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
