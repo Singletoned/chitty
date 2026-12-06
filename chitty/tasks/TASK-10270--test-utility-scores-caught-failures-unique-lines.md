@@ -1,6 +1,6 @@
 ---
 title: 'Test utility scores: caught failures, unique lines'
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10152
 owner: plan-loop
@@ -12,26 +12,22 @@ moved_from: TASK-HCJQPK
 
 ## Description
 
-`TASK-10167` plots how useful each test is against its median run time. Decided with the person, 2026-12-01: measure usefulness two ways. This ticket adds the two scores as pure functions in a new `scripts/test_utility.py`; `TASK-10167` adds the page and `main`.
+`TASK-10167` plots how useful each test is against its median run time. Decided with the person, 2026-12-01: measure usefulness two ways. This ticket adds the two scores as pure functions in a new `scripts/test_utility.py`; `TASK-10167` adds the page, `main` and the reading of reports.
 
-Reuse `read_run` from `scripts/test_timings.py` (`import test_timings`; the new test loads the script by path as `tests/test_test_timings.py` does). Add a required last field `tree: str | None` to `Run`: the hash ending a `<time>-<tier>-<commit>-<tree>.xml` name, or `None` for older names (`scripts/README.md`, "Test reports"). Make the tree group in `REPORT_NAME` capturing and pass it to `Run` in `read_run`; update `runs_strategy` in `tests/test_test_timings.py`. Test IDs are `<classname>.<name>`, as `read_run` builds them.
+In `scripts/test_timings.py`, add a required last field `tree: str | None` to `Run`: the hash ending a `<time>-<tier>-<commit>-<tree>.xml` name, or `None` for older names (`scripts/README.md`, "Test reports"). Make the tree group in `REPORT_NAME` capturing, and rewrite `Run(*match.groups(), results)` in `read_run` to pass `results` then the tree. Add `tree=` to `runs_strategy` in `tests/test_test_timings.py`.
 
-- `caught_failures(runs) -> dict[str, Fraction]` (exact, so order cannot change sums): failures a test caught on changed code. Use runs with a tree, from every tier; older reports name `HEAD` even when the tree had changes. A test catches at a tree when it failed there and never passed there (skips do not count as passes). A test that failed and passed at one tree is flaky: it gets nothing and does not share that tree. Each catching tree gives one point, shared equally among its catching tests; a tree with none gives no point, so if a broken import fails 200 tests, each gets 1/200. Only tests with points appear.
-- `unique_lines(contexts_by_line) -> dict[str, int]`: takes a mapping from `(file, line)` to the coverage contexts that ran it (JUnit IDs, labelled by `TASK-10271`; used as they are), and counts per test the lines it alone ran. Ignore the empty context (code run outside a test). Only tests with lines appear.
+`scripts/test_utility.py` imports nothing from `test_timings` in this ticket. `tests/test_test_utility.py` loads both scripts by path, as `tests/test_test_timings.py` does, and builds `Run` and `Result` values from the loaded `test_timings`. Test IDs are `<classname>.<name>`, as `read_run` builds them.
 
-Out of scope: reading `.coverage`, the page, and `main` (`TASK-10167`).
+- `caught_failures(runs) -> dict[str, Fraction]` (exact, so order cannot change sums): failures a test caught on changed code. Ignore runs whose tree is `None`: older reports name `HEAD` even when the tree had changes. Group the rest by tree hash alone, across every tier. Outcome `"failed"` (which includes JUnit errors) is a failure; `"skipped"` is neither a pass nor a failure. Within one tree, across all its runs: a test that failed and never passed catches there; a test that both failed and passed is flaky and gets nothing there. Each tree with `n` catching tests gives each of them `Fraction(1, n)`, so if a broken import fails 200 tests, each gets 1/200. A test's score is the sum of its shares; only tests with a share appear.
+- `unique_lines(contexts_by_line: dict[tuple[str, int], set[str]]) -> dict[str, int]`: counts per test the lines it alone ran. Contexts are JUnit test IDs (`TASK-10271` labels real coverage this way; this function does not need it to land). Ignore the empty context `""` (code run outside a test). Only tests with lines appear.
+
+Out of scope: reading `.coverage` or report files, the page, and `main` (`TASK-10167`).
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_test_utility.py::test_caught_failures_properties` (Hypothesis property; vary runs over a few trees including `None`, tiers, test IDs and outcomes): runs with no tree do not change the result; a test with both a pass and a failure at a tree gets nothing from it; the scores sum to the number of trees where at least one test failed and never passed; and shuffling the runs gives the same result.
-- [ ] `tests/test_test_utility.py::test_unique_lines_properties` (Hypothesis property; vary a mapping of a few files and lines to sets of test IDs, sometimes including `""`): the counts sum to the number of lines whose non-empty contexts are exactly one test, and every counted test is one of those contexts.
+- [ ] `tests/test_test_utility.py::test_caught_failures_properties` (Hypothesis property; vary runs over a few trees including `None`, tiers, test IDs and outcomes): the result equals a reference model in the test built from the rule above, and every value is a `Fraction`; adding runs with no tree does not change it; and shuffling the runs gives the same result.
+- [ ] `tests/test_test_utility.py::test_unique_lines_properties` (Hypothesis property; vary a mapping of a few files and lines to sets of test IDs, sometimes including `""`): the result equals a reference model in the test that counts, per test, the lines whose non-empty contexts are exactly that one test.
 - [ ] Regression tests: `tests/test_test_timings.py` passes.
-
-## Notes
-
-### 2026-12-06T17:42:37Z witty-silver-jay
-
-Sent back to planning: its planning record was lost, so it never reached the approval page (decided with the person 2026-12-06).
 
 ## History
 
@@ -45,3 +41,11 @@ Sent back to planning: its planning record was lost, so it never reached the app
 - 2026-12-06T17:42:37Z witty-silver-jay to-approve → to-plan
 - 2026-12-06T17:46:43Z plan-loop: changed owner
 - 2026-12-06T17:46:43Z plan-loop to-plan → planning
+- 2026-12-06T17:47:21Z plan-loop: replaced notes; changed description
+- 2026-12-06T17:47:21Z plan-loop planning → cold-read
+- 2026-12-06T17:48:40Z plan-loop: changed description, acceptance criteria
+- 2026-12-06T17:48:40Z plan-loop cold-read → planning
+- 2026-12-06T17:48:47Z plan-loop planning → cold-read
+- 2026-12-06T17:49:24Z plan-loop: changed acceptance criteria
+- 2026-12-06T17:49:24Z plan-loop cold-read → planning
+- 2026-12-06T17:49:26Z plan-loop planning → to-approve
