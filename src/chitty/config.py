@@ -148,10 +148,6 @@ class ContextConfig(BaseModel):
 
     prefix: str
     old_prefixes: list[str] = []
-    review: bool | None = None
-    # Number new tickets randomly instead of sequentially, so tickets raised on
-    # different branches cannot collide: only `main` hands out sequential IDs.
-    random_ids: bool = False
 
     @field_validator("prefix")
     @classmethod
@@ -514,23 +510,7 @@ def _remove_unknown_configuration_keys(data: object, source: Path) -> object:
     settings = cast(Mapping[str, object], data)
     top_level_unknown = sorted(set(settings) - RepoConfig.model_fields.keys())
     cleaned = {key: value for key, value in settings.items() if key not in top_level_unknown}
-    context_unknown: list[str] = []
-    contexts = settings.get("contexts")
-    if isinstance(contexts, Mapping):
-        context_tables = cast(Mapping[str, object], contexts)
-        cleaned_contexts: dict[str, object] = dict(context_tables)
-        for context_name, context_value in context_tables.items():
-            if not isinstance(context_value, Mapping):
-                continue
-            context = cast(Mapping[str, object], context_value)
-            unknown = sorted(set(context) - ContextConfig.model_fields.keys())
-            if unknown:
-                context_unknown.extend(f"contexts.{context_name}.{key}" for key in unknown)
-                cleaned_contexts[context_name] = {
-                    key: value for key, value in context.items() if key not in unknown
-                }
-        cleaned["contexts"] = cleaned_contexts
-    names = [*top_level_unknown, *sorted(context_unknown)]
+    names = top_level_unknown
     if names and source not in _WARNED_UNKNOWN_KEYS:
         print(
             f"{source}: ignoring unknown configuration key(s) {', '.join(names)}; "

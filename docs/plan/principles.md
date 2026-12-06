@@ -18,9 +18,8 @@
     newer copy is refused, because writing `main`'s older copy would hide the
     work in progress. Writes never cross branches.
   - So worktrees need `autocommit = true` (or commit every Chitty write).
-  - Sequential contexts allocate numbers on the configured main branch (or
-    outside Git) and provisional IDs off it. `random_ids` contexts use random
-    numbers on any branch. `check` reports duplicate IDs.
+  - Tickets get sequential numbers on the configured main branch (or outside
+    Git) and provisional IDs off it. `check` reports duplicate IDs.
 - **Simple first.** Add complexity when use shows the need.
 - **Plain Markdown.** Every ticket file survives the supported formatters
   unchanged in meaning ([Task file](task-file.md)). No HTML comments, sentinel

@@ -119,8 +119,6 @@ PLANNING_RETURN_LIMIT = 3
 ROLE_NAMES = ("work", "review", "repair", "plan", "cold-read", "setup", "rebase", "triage")
 TICKETS_ROLE_NAMES = frozenset({"plan", "cold-read", "setup"})
 # Random IDs have eight digits with no leading zero, which `ID_RE` requires.
-RANDOM_ID_MIN = 10_000_000
-RANDOM_ID_MAX = 99_999_999
 # Collisions are vanishingly rare, so many failed draws mean something is wrong.
 RANDOM_ID_ATTEMPTS = 100
 
@@ -479,12 +477,6 @@ class Repo:
     @property
     def default_context(self) -> Context:
         return self.context(self.config.default_context)
-
-    def review_required(self, context: Context) -> bool:
-        """Whether tasks in a context must pass through review before completion."""
-        config = self.config.contexts.get(context.name)
-        override = config.review if config is not None else None
-        return self.config.review if override is None else override
 
     def context_of(self, task_id: TaskId) -> Context:
         """Resolve a context from the first selected path, without parsing the ticket.
@@ -1173,14 +1165,12 @@ class Repo:
         priority = fields.get("priority")
         if isinstance(priority, str):
             self._validate_priority(priority)
-        if self.config.contexts[context.name].random_ids:
-            fields["status"] = "backlog"
         depends_on = fields.get("depends_on")
         if isinstance(depends_on, list):
             fields["depends_on"] = self._references(depends_on)
             self.check_dependencies(fields["depends_on"])
         status = fields.get("status", "todo")
-        if status == "done" and self.review_required(context):
+        if status == "done" and self.config.review:
             raise ChittyError("setting status done requires -s review first")
         if description is None:
             if status != "backlog":
@@ -1428,7 +1418,7 @@ class Repo:
         if (
             edit.status == "done"
             and edit.status != previous_status
-            and self.review_required(self.context_of(task_id))
+            and self.config.review
             and previous_status != "review"
         ):
             refusal = direct_done_refusal(
@@ -1622,8 +1612,6 @@ class Repo:
 
     def new_id(self, context: Context) -> tuple[TaskId, bool]:
         """Choose an ID appropriate to the context and current Git checkout."""
-        if self.config.contexts[context.name].random_ids:
-            return TaskId(context.prefix, self.next_number(context)), False
         if self._is_repository():
             main_branch = self._main_branch()
             if self._current_branch() != main_branch:
@@ -1679,11 +1667,6 @@ class Repo:
             main = self._main_branch()
             if branch != main:
                 main_ref = f"refs/heads/{main}"
-        sequential = {
-            context.name: context
-            for context in self.contexts()
-            if not self.config.contexts[context.name].random_ids
-        }
         disk_paths: list[Path] = []
         disk_entries: list[tuple[Context, Path, bool]] = []
         writable: list[StoredTask] = []
@@ -1702,8 +1685,7 @@ class Repo:
                     writable.append(stored)
                     if candidates is None:
                         if (
-                            context.name in sequential
-                            and stored.task.frontmatter.provisional
+                            stored.task.frontmatter.provisional
                             and stored.task.frontmatter.status in RENUMBERABLE_STATUSES
                             and (main_ref is None or not self._ref_ticket_files(main_ref, task_id))
                         ):
@@ -1714,10 +1696,6 @@ class Repo:
                             raise ChittyError(
                                 f"cannot renumber {task_id}: status {status}; "
                                 "only tickets before `doing` are renumbered"
-                            )
-                        if context.name not in sequential:
-                            raise ChittyError(
-                                f"cannot renumber {task_id} in random-ID context {context.name}"
                             )
                         selected.append(task_id)
         if not selected:
@@ -1734,7 +1712,7 @@ class Repo:
                     )
                 seen[task_id] = path
 
-        used = {context.prefix: self._used_numbers(context) for context in sequential.values()}
+        used = {context.prefix: self._used_numbers(context) for context in self.contexts()}
         self._reserve_numbers(used, self.ticket_ids())
         avoid: dict[str, set[int]] = {prefix: set() for prefix in used}
         mentions: dict[TaskId, set[TaskId]] = {}
@@ -1824,14 +1802,6 @@ class Repo:
 
     def next_number(self, context: Context) -> int:
         used = self._used_numbers(context)
-        if self.config.contexts[context.name].random_ids:
-            for _ in range(RANDOM_ID_ATTEMPTS):
-                if (number := _random_number()) not in used:
-                    return number
-            raise ChittyError(
-                f"no unused random number in context {context.name!r} "
-                f"after {RANDOM_ID_ATTEMPTS} attempts"
-            )
         if self._is_repository() and self._current_branch() != self._main_branch():
             raise ChittyError("sequential ticket numbers can only be allocated on main")
         return ids.next_number(used)
@@ -2642,11 +2612,6 @@ def _add_missing_agent_commands_table(
 
 def _provisional_draw(n: int) -> int:
     return secrets.randbelow(n)
-
-
-def _random_number() -> int:
-    """A random ticket number for a `random_ids` context; tests patch it."""
-    return RANDOM_ID_MIN + secrets.randbelow(RANDOM_ID_MAX - RANDOM_ID_MIN + 1)
 
 
 def standard_layout(text: str, pyproject: bool) -> str:
