@@ -1,6 +1,6 @@
 ---
 title: 'Show: put `changed on` lines first, with worktree'
-status: to-approve
+status: todo
 created: 2026-12-06
 moved_from: TASK-NNS4WE
 ---
@@ -29,3 +29,5 @@ No property test: this is a fixed output format; which branches appear is covere
 - 2026-12-06T15:01:52Z plan-loop cold-read → planning
 - 2026-12-06T15:02:00Z plan-loop planning → to-approve
 - 2026-12-06T15:03:13Z plan-loop: renumbered from TASK-NNS4WE
+- 2026-12-06T17:29:17Z human: changed owner
+- 2026-12-06T17:29:17Z human to-approve → todo
