@@ -460,6 +460,14 @@ class Repo:
     def open(cls, root: Path) -> "Repo":
         return cls(root, load_repo_config(root))
 
+    def selection_facts(self) -> list[TicketFacts]:
+        """Build dependency and priority facts for all active tickets."""
+        return [
+            _selection_facts(self, stored, locked=False, dependencies=True)
+            for context in self.discovered_contexts()
+            for stored in self.tasks(context, "active")
+        ]
+
     # -- contexts --------------------------------------------------------
 
     def contexts(self) -> list[Context]:
@@ -3141,11 +3149,7 @@ def blocking_ids_for(repo: Repo) -> set[str]:
 
 def blocker_rows(repo: Repo, selected: Sequence[StoredTask]) -> list[tuple[StoredTask, list[str]]]:
     """Return selected chain ends and their dependents, ordered by impact."""
-    facts = [
-        _selection_facts(repo, stored, locked=False, dependencies=True)
-        for context in repo.discovered_contexts()
-        for stored in repo.tasks(context, "active")
-    ]
+    facts = repo.selection_facts()
     by_id = {fact.id: fact for fact in facts}
     blocking = blocking_ids(facts)
     held = held_up(facts)

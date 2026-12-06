@@ -1,4 +1,5 @@
 import http.client
+import re
 import shlex
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from hypothesis import strategies as st
 
 from chitty import planning
 from chitty.errors import ChittyError
+from chitty.ids import TaskId
 from chitty.page import (
     answers_from_form,
     button_reply,
@@ -293,14 +295,18 @@ def _card_html(page: str, task_id: str) -> str:
 
 def test_legacy_record_waits_for_planner_unless_discussed(legacy_record):
     tickets = {"TASK-1": {"title": "T", "status": "planning"}}
-    page = render_page([legacy_record], tickets, [])
+    page = render_page(
+        [legacy_record], tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)}
+    )
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" in card
     assert "<button" not in card
     assert waiting_count([legacy_record]) == 0
 
     discussed = dict(legacy_record, discuss=True)
-    page = render_page([discussed], tickets, [])
+    page = render_page(
+        [discussed], tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)}
+    )
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" not in card
     assert "<button" in card
@@ -398,10 +404,15 @@ def test_feedback_form_and_waiting_card(feedback):
     assert feedback_from_form("") is None
     ticket = {"TASK-1": {"title": "T", "status": "to-approve"}}
     record = dict(VALID, feedback="revise")
-    page = render_page([record], ticket, [])
+    page = render_page([record], ticket, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" in card and "<button" not in card
-    page = render_page([dict(record, discuss=True)], ticket, [])
+    page = render_page(
+        [dict(record, discuss=True)],
+        ticket,
+        [],
+        {f"TASK-{i}": (0, 0, False) for i in range(1, 101)},
+    )
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" not in card and ">Send back</button>" in card
 
@@ -733,8 +744,8 @@ def test_session_lock(tmp_path):
 
 @given(st.text(min_size=1).filter(lambda s: bool(s.strip())))
 def test_page_shows_every_record(text):
-    """The review page shows every waiting record's fields, questions and actions, newest ticket
-    first, so the person can act on each one.
+    """The review page shows every waiting record's fields, questions and actions, in ticket ID
+    order, so the person can act on each one.
     """
     records = [
         dict(
@@ -755,10 +766,10 @@ def test_page_shows_every_record(text):
         "TASK-2": {"title": "Second", "status": "to-approve"},
         "TASK-3": {"title": "Third", "status": "to-approve"},
     }
-    page = render_page(records, tickets, [])
+    page = render_page(records, tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     assert "daisyui@" in page
-    assert page.index('id="TASK-3"') < page.index('id="TASK-2"')
-    assert page.index('id="TASK-2"') < page.index('id="TASK-1"')
+    assert page.index('id="TASK-1"') < page.index('id="TASK-2"')
+    assert page.index('id="TASK-2"') < page.index('id="TASK-3"')
     for record in records:
         task_id = record["id"]
         assert isinstance(task_id, str)
@@ -794,7 +805,7 @@ def test_page_hides_tickets_not_waiting():
     tickets = {
         f"TASK-{i}": {"title": "T", "status": status} for i, status in zip((1, 2, 3, 4), statuses)
     }
-    page = render_page(records, tickets, [])
+    page = render_page(records, tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     assert 'id="TASK-1"' in page
     assert 'id="TASK-2"' in page
     assert 'id="TASK-3"' not in page
@@ -805,7 +816,9 @@ def test_page_shows_invalid_records():
     """The review page shows an unreadable record as an escaped error with its resume command, so a
     broken record is never hidden.
     """
-    page = render_page([], {}, [("HUMAN-9", "record <bad>")])
+    page = render_page(
+        [], {}, [("HUMAN-9", "record <bad>")], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)}
+    )
     card = _card_html(page, "HUMAN-9")
     assert "record &lt;bad&gt;" in card
     assert "chitty join HUMAN-9" in card
@@ -813,7 +826,7 @@ def test_page_shows_invalid_records():
 
 def test_page_empty_state():
     """The review page renders a clear empty state when no tickets are waiting."""
-    page = render_page([], {}, [])
+    page = render_page([], {}, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     assert 'data-theme="night"' in page
     assert "daisyui@5/themes.css" in page
     assert 'id="theme-toggle"' in page
@@ -840,7 +853,7 @@ def test_page_full_ticket_details_and_drop_confirm():
         "TASK-2": {"title": "Minimal", "status": "planning"},
     }
     records = [VALID, dict(VALID, id="TASK-2")]
-    page = render_page(records, tickets, [])
+    page = render_page(records, tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     full = _card_html(page, "TASK-1")
     assert "Full ticket" in full
     assert "2 criteria" in full
@@ -874,7 +887,12 @@ def test_record_text_is_rendered_as_markdown():
         problem="Uses `chitty show`.\n\nSecond paragraph <script>x</script>.",
         questions=[question],
     )
-    page = render_page([record], {"TASK-1": {"title": "T", "status": "planning"}}, [])
+    page = render_page(
+        [record],
+        {"TASK-1": {"title": "T", "status": "planning"}},
+        [],
+        {f"TASK-{i}": (0, 0, False) for i in range(1, 101)},
+    )
     assert "<code>chitty show</code>" in page
     assert "<p>Second paragraph &lt;script&gt;x&lt;/script&gt;.</p>" in page
     assert "<script>x</script>" not in page
@@ -916,7 +934,9 @@ def test_page_shows_problem_solution_why():
     }
     legacy.update(id="TASK-2", summary="Old summary")
     tickets = {id: {"title": "T", "status": "planning"} for id in ("TASK-1", "TASK-2")}
-    page = render_page([VALID, legacy], tickets, [])
+    page = render_page(
+        [VALID, legacy], tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)}
+    )
     new = _card_html(page, "TASK-1")
     old = _card_html(page, "TASK-2")
     headings = [f">{label}</h3>" for label in ("Problem", "Solution", "Why")]
@@ -943,3 +963,83 @@ def test_answers_from_form(questions, data, missing):
         del fields[f"answer-{len(answers)}"]
     expected = answers if answers and not missing and all(a.strip() for a in answers) else None
     assert answers_from_form(urlencode(fields), questions) == expected
+
+
+@given(
+    numbers=st.lists(st.integers(1, 100), min_size=1, max_size=12, unique=True),
+    data=st.data(),
+)
+def test_render_page_orders_cards_by_rank(numbers, data):
+    ids = [f"TASK-{n}" for n in numbers]
+    ids = list(data.draw(st.permutations(ids)))
+    ranks = {
+        task_id: data.draw(st.tuples(st.integers(0, 3), st.integers(0, 5), st.booleans()))
+        for task_id in ids
+    }
+    tickets = {task_id: {"title": "T", "status": "to-approve"} for task_id in ids}
+    records = [dict(VALID, id=task_id) for task_id in ids]
+    page = render_page(records, tickets, [("HUMAN-1", "bad")], ranks)
+    actual = re.findall(r'<article id="(TASK-[0-9]+)"', page)
+    assert actual == sorted(
+        ids, key=lambda task_id: (ranks[task_id][0], -ranks[task_id][1], TaskId.parse(task_id))
+    )
+    assert page.index('<article id="HUMAN-1"') < page.index('<article id="TASK-')
+
+
+@given(count=st.integers(0, 10), questions=st.booleans())
+def test_card_shows_glyphs(count, questions):
+    tickets = {"TASK-1": {"title": "T", "status": "to-approve", "labels": ["bug"]}}
+    page = render_page([VALID], tickets, [], {"TASK-1": (0, count, questions)})
+    title = _card_html(page, "TASK-1").split("</h2>")[0]
+    assert "🛂" in title and "🐞" in title
+    assert (f"🚧{count}" in title) == (count > 0)
+    assert ("❓" in title) == questions
+
+
+def test_page_requires_waiting_rank():
+    with pytest.raises(KeyError):
+        render_page([VALID], {"TASK-1": {"title": "T", "status": "planning"}}, [], {})
+
+
+def test_serve_ranks_using_all_active_tickets(cli):
+    from tests.test_list_blockers import seed_blockers
+
+    seed_blockers(
+        cli,
+        [
+            ("Medium", "to-approve", "medium", []),
+            ("Low", "to-approve", "low", [1]),
+            ("High dependent", "todo", "high", [2]),
+            ("Independent", "to-approve", "medium", []),
+        ],
+    )
+    directory = cli.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    for number in (1, 2, 4):
+        (directory / f"TASK-{number}.yaml").write_text(
+            yaml.safe_dump(dict(VALID, id=f"TASK-{number}"))
+        )
+    server = subprocess.Popen(
+        [sys.executable, "-c", "from chitty.page import serve; serve()"],
+        cwd=cli.root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert server.stdout is not None
+        port = int(server.stdout.readline().strip().rsplit(":", 1)[1].rstrip("/"))
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        assert response.status == 200
+        page = response.read().decode()
+        assert page.index('<article id="TASK-1"') < page.index('<article id="TASK-2"')
+        assert page.index('<article id="TASK-2"') < page.index('<article id="TASK-4"')
+        assert "🚧2" in _card_html(page, "TASK-1")
+        assert "🚧1" in _card_html(page, "TASK-2")
+        connection.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+        if server.stdout is not None:
+            server.stdout.close()
