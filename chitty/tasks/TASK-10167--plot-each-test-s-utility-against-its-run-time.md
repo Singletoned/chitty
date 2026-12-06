@@ -1,8 +1,9 @@
 ---
 title: Plot each test's utility against its run time
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 depends_on:
   - TASK-10169
   - TASK-10271
@@ -58,3 +59,5 @@ Sent back to planning: its planning record was lost, so it never reached the app
 - 2026-12-03T11:05:13Z plan-loop planning → to-approve
 - 2026-12-06T17:42:34Z witty-silver-jay: changed owner, notes
 - 2026-12-06T17:42:34Z witty-silver-jay to-approve → to-plan
+- 2026-12-06T17:42:57Z plan-loop: changed owner
+- 2026-12-06T17:42:57Z plan-loop to-plan → planning
