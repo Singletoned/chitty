@@ -136,7 +136,7 @@ def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
                 Problem(
                     path,
                     f"{field} has broken backticks: {'; '.join(problems)}; check the pairs",
-                    "warning",
+                    "error",
                 )
             )
         tokens = MARKDOWN.parse(text)

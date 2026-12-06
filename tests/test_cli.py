@@ -2028,6 +2028,23 @@ def test_replace_in_description_checks_each_result_before_writing(cli: CliRepo, 
     assert edit_path.read_text() == snapshot
 
 
+def test_edit_refuses_broken_code_spans(cli: CliRepo, edit_path: Path):
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    git_output(cli, "init", "--quiet")
+    git_output(cli, "config", "user.email", "test@example.com")
+    git_output(cli, "config", "user.name", "Test")
+    before = edit_path.read_bytes()
+    result = CliRunner().invoke(
+        command,
+        ["edit", "1", "--description-file", "-"],
+        input="replace `Use `parent` to group flat IDs.` with the new sentence.\n",
+    )
+    assert result.exit_code != 0
+    assert "cannot finalize task write" in result.output
+    assert edit_path.read_bytes() == before
+
+
 def test_edit_everything(cli: CliRepo, edit_path: Path):
     """One `edit` can change every field at once with one history line, and empty values remove
     optional fields.
