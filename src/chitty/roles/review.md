@@ -21,6 +21,9 @@ weak tests, and accept sensible choices.
   note; report all findings together in one note. Cite earlier review notes for
   still-unresolved findings. If missing resources limit verification, report
   the limit and check what you safely can without passing unverified parts.
+  Finish the review you were given, including checks you were told to run; not
+  finishing is never a fail or `blocked`. If you cannot go on, leave the ticket
+  in `review`, change nothing, and say why in your reply.
 - With `autocommit = true`, Chitty commits ticket edits, not code or tests.
 - Fail only for an unmet criterion or demonstrated defect. Run code to prove a
   runtime claim; reasoning alone demonstrates nothing. File a ticket for
