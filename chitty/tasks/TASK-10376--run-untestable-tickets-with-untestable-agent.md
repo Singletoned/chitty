@@ -16,7 +16,7 @@ Add an optional `chitty.toml` setting `untestable_agent`: the name of an `[agent
 
 When it is set:
 
-- **Selection.** With no `--owner`, `untestable` tickets in `todo` or `doing` are no longer skipped, so `chitty next`, `chitty run` and `chitty run --loop` pick them in normal order, and the empty-queue summary stops counting them as `untestable`. `untestable` tickets in `review` stay skipped (TASK-10379 handles them). `selection.py` takes no config today: pass a flag in from the `store.py` callers. Leave `selection_owner` unchanged, so `--owner untestable` still selects them and the lock records the same owner as now.
+- **Selection.** With no `--owner`, `untestable` tickets in `todo` or `doing` are no longer skipped, so `chitty next`, `chitty run` and `chitty run --loop` pick them in normal order, and the empty-queue summary stops counting them as `untestable`. `untestable` tickets in `review` stay skipped (the person reviews them on the `chitty serve` review page, TASK-10382). `selection.py` takes no config today: pass a flag in from the `store.py` callers. Leave `selection_owner` unchanged, so `--owner untestable` still selects them and the lock records the same owner as now.
 - **Agent.** When `chitty run` runs an `untestable` ticket and no `--agent` is given, it uses the `untestable_agent` name as if passed with `--agent` (`run.py`, where `agent_command` or `agent_commands.get(agent)` is chosen). An explicit `--agent` wins. Other tickets are unaffected.
 
 When it is unset, nothing changes. Document the setting in `docs/plan/config.md` and the routing in `docs/plan/pipeline-and-feedback.md`, where untestable tickets are described.
@@ -41,3 +41,4 @@ Out of scope: this repository's `chitty.toml` (ticket branches never edit it; af
 - 2026-12-06T11:36:02Z calm-indigo-vole cold-read → planning
 - 2026-12-06T11:36:54Z calm-indigo-vole planning → todo
 - 2026-12-06T11:37:16Z calm-indigo-vole: renumbered from TASK-GKH3HJ
+- 2026-12-06T12:11:23Z calm-indigo-vole: changed description
