@@ -8,13 +8,12 @@ file holds the decisions behind them.
 - `--json` on reads, and on writes (printing the resulting ticket).
 - Every error exits non-zero with a message on stderr.
 - No prompts or wizards; flags specify everything.
-- Shell completion (Click's, bash and zsh) completes ticket IDs and contexts
+- Shell completion (Click's, bash and zsh) completes ticket IDs
   inside a repository, and nothing outside one.
 - IDs: `TASK-13` in any case, or bare `13` for the default context. Output and
   writes use upper case. `check` reports lower-case `depends_on` entries; `fix`
   rewrites them.
-- `add` uses `default_context`; `move` names a context in this repository.
-  Other repositories get work through `chitty suggest`; `contexts.toml` is
+- Other repositories get work through `chitty suggest`; `contexts.toml` is
   ignored with a warning.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it.
 
@@ -137,7 +136,7 @@ main checkout, which will not be included in the worktree.
   for literal delimiters in code.
 - Autocommit runs `fix` on written files first; only errors block it.
 
-## `archive`, `move`, `renumber`
+## `archive`, `renumber`
 
 - `archive` with no ID processes every non-archived `done` ticket in one
   batch; run it before a merge request.
@@ -145,10 +144,6 @@ main checkout, which will not be included in the worktree.
     `… → archived`.
   - `archive = "delete"`: delete the file and its History, remove exact
     `depends_on` entries elsewhere; numbers stay used, read from Git.
-- `move ID CTX`: within this repository; allocates a new ID in the target
-  context, keeps the slug, sets `moved_from`, and rewrites `depends_on`
-  references. No cross-repository move: `suggest` there, then
-  `archive` here.
 - `renumber` without a path first resolves shared IDs, keeping the file with the
   earliest History transition (path breaks ties), then renumbers provisional
   tickets, on a branch containing main's tip (or outside Git). On a branch it

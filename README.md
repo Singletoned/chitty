@@ -66,7 +66,6 @@ chitty edit 1 --note "Safari needs a polyfill."
 chitty edit 1 -s blocked --note "Awaiting a product decision."
 chitty add "Refine sync idea" -s backlog  # stores a default refinement note
 chitty add "Rotate prod password" --owner human -d "Needs a person."
-chitty move 1 human               # new ID there; references are rewritten
 chitty renumber chitty/tasks/TASK-24--old-title.md  # one of two files sharing an ID
 chitty archive HUMAN-1
 chitty check [ID|PATH]...         # validate all or selected tickets; non-zero on errors
@@ -141,8 +140,7 @@ Use `--parent TASK-1` to show a parent's direct children.
 `--all` includes every status but never archive folders.
 When a merge leaves two files sharing an ID, which `chitty check` reports,
 `chitty renumber PATH` gives that one file a new ID using its context's
-allocation rules, keeping its slug and recording `moved_from`. It refuses a
-file whose ID is unique (use `chitty move`). It does not rewrite references, because a
+allocation rules, keeping its slug and recording `moved_from`. It does not rewrite references, because a
 `depends_on` or `parent` naming the shared ID cannot say which file it meant;
 it lists each ticket naming the old ID for you to check.
 `chitty next` chooses tickets in the configured `job_order` (default

@@ -194,7 +194,6 @@ def test_tools_mirror_the_cli(cli: CliRepo):
             "edit",
             "note",
             "fix",
-            "move",
             "renumber",
             "archive",
             "check",

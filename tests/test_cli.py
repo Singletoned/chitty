@@ -13,7 +13,7 @@ from click.testing import CliRunner
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
-from chitty.cli import _complete_context, _complete_task_id
+from chitty.cli import _complete_task_id
 from chitty.cli import cli as command
 from chitty.config import CHITTY_VERSION, resolve_workflow
 from chitty.markdown import escape_literal_asterisks
@@ -1367,13 +1367,12 @@ def test_add_errors(cli: CliRepo):
     cli.run("add", "X", exit_code=2)
 
 
-def test_dynamic_completion_lists_contexts_and_active_ids_first(cli: CliRepo):
-    """Shell completion lists contexts in config order and active IDs before archived ones."""
+def test_dynamic_completion_lists_active_ids_first(cli: CliRepo):
+    """Shell completion lists active IDs before archived ones."""
     cli.run("add", "Task", "-d", "x")
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human")
     cli.run("archive", "HUMAN-1")
 
-    assert [item.value for item in _complete_context(None, None, "")] == ["tasks"]
     assert [item.value for item in _complete_task_id(None, None, "")] == ["TASK-1", "HUMAN-1"]
 
 
@@ -1385,7 +1384,6 @@ def test_dynamic_completion_outside_a_repo_is_silent(
     """
     monkeypatch.chdir(cli.tmp)
 
-    assert _complete_context(None, None, "") == []
     assert _complete_task_id(None, None, "") == []
 
 
@@ -2786,11 +2784,3 @@ def test_role_guides_omit_the_pi_session_diagnostic(
     for role in ("work", "review", "plan"):
         with subtests.test(role=role):
             assert "set `CHITTY_ACTOR`" not in cli.run("guide", role).stdout
-
-
-def test_move_reports_the_moved_task_not_the_last_one_rewritten(cli: CliRepo):
-    """`move` reports the ticket it moved, not the last ticket whose references it rewrote."""
-    ticket_file(cli.root, "human", "HUMAN-1", "Description.", title="Moved one")
-    ticket_file(cli.root, "human", "HUMAN-2", "Description.", title="Zzz other")
-    moved = cli.json("move", "HUMAN-1", "tasks")
-    assert (moved["id"], moved["title"]) == ("TASK-1", "Moved one")

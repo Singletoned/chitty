@@ -367,12 +367,6 @@ def note(id: str, text: str) -> dict[str, Any]:
     return result
 
 
-@_tool("move", "Move a task to another context in this repo; it gets a new ID there.")
-def move(id: str, context: str) -> dict[str, Any]:
-    repo = _repo()
-    return repo.move(repo.resolve(id), repo.context(context)).task.as_dict()
-
-
 @_tool(
     "renumber",
     "Give one of several task files sharing an ID the next number; lists tickets to check.",
