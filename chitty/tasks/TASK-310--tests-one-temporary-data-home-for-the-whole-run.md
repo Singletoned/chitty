@@ -1,6 +1,6 @@
 ---
 title: 'Tests: one temporary data home for the whole run'
-status: todo
+status: done
 difficulty: low
 created: 2026-11-12
 ---
@@ -22,8 +22,28 @@ No property test suits this: it is one fixed fact about the test environment, wi
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_data_home_isolation.py::test_data_home_is_temporary`, a pytest function that takes `tmp_path_factory` but not the `repo` or `cli` fixture, asserts that `chitty_data_path().resolve()` (from `src/chitty/config.py`) is inside `tmp_path_factory.getbasetemp().resolve()`. It fails without the new fixture and passes with it.
-- [ ] `make check` and `make test` pass.
+- [x] New test `tests/test_data_home_isolation.py::test_data_home_is_temporary`, a pytest function that takes `tmp_path_factory` but not the `repo` or `cli` fixture, asserts that `chitty_data_path().resolve()` (from `src/chitty/config.py`) is inside `tmp_path_factory.getbasetemp().resolve()`. It fails without the new fixture and passes with it.
+- [x] `make check` and `make test` pass.
+
+## Plan
+
+Add the requested standalone isolation test, verify it fails without the fixture, then add a session-scoped temporary XDG data home and run formatting and checks.
+
+## Notes
+
+### 2026-12-06T01:02:40Z mellow-fawn-eel
+
+The new isolation test failed before the fixture with XDG_DATA_HOME unset: chitty_data_path resolved to the real user data directory. It passes with the fixture.
+
+### 2026-12-06T01:13:38Z zesty-khaki-kestrel
+
+Reviewed: Session data home isolation meets the requirements.
+1: pass - The standalone test passes in `make test`; on the merge base, `env -u XDG_DATA_HOME PYTHONPATH=<base>/src python -m pytest -q tests/test_data_home_isolation.py` fails with `AssertionError`, resolving to `~/.local/share/chitty` outside the temporary base.
+2: pass - `make check` and `make test` passed; 1688 tests and 768 subtests passed.
+
+## Summary
+
+Added a session-scoped temporary XDG data home and a standalone isolation test. Confirmed the test fails before the fix; make check and make test pass (1688 tests).
 
 ## History
 
@@ -51,3 +71,10 @@ No property test suits this: it is one fixed fact about the test environment, wi
 - 2026-12-05T23:36:43Z plan-loop planning → to-approve
 - 2026-12-05T23:58:31Z human: changed owner
 - 2026-12-05T23:58:31Z human to-approve → todo
+- 2026-12-06T00:37:24Z mellow-fawn-eel todo → doing
+- 2026-12-06T00:52:45Z mellow-fawn-eel: wrote the plan
+- 2026-12-06T01:02:40Z mellow-fawn-eel: changed notes, summary
+- 2026-12-06T01:05:49Z mellow-fawn-eel: changed owner
+- 2026-12-06T01:05:49Z mellow-fawn-eel doing → review
+- 2026-12-06T01:13:38Z zesty-khaki-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-06T01:13:38Z zesty-khaki-kestrel review → done
