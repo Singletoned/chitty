@@ -359,6 +359,8 @@ class Edit:
     # Internal runner handoff: synchronize a status in the main checkout after
     # an error repair, even though the repair branch has a newer task revision.
     skip_current_version: bool = False
+    # Internal: record a successfully completed cold read.
+    cold_read: bool = False
 
     def is_empty(self) -> bool:
         return not any(
@@ -1383,6 +1385,9 @@ class Repo:
             raise ChittyError("nothing to change")
         return self._edit_stored(self.find(task_id), edit)
 
+    def record_cold_read(self, task_id: TaskId) -> tuple[Change, bool]:
+        return self.edit_current(task_id, Edit(cold_read=True))
+
     def _validate_priority(self, priority: str) -> None:
         if not priority or priority not in self.config.priority_names:
             names = ", ".join(name for name in self.config.priority_names if name)
@@ -1562,8 +1567,12 @@ class Repo:
                 raise ChittyError(f"{task_id} is done; it cannot be dropped")
             if not (task.section(SUMMARY) or "").strip():
                 raise ChittyError(f"dropping {task_id} needs a --summary saying why")
-        # An edit that changes nothing writes nothing, so it records no History either.
-        action = _history_action(edit) if task.render() != stored.task.render() else None
+        # A cold read is itself an event, even without other changes.
+        action = (
+            _history_action(edit)
+            if edit.cold_read or task.render() != stored.task.render()
+            else None
+        )
         actor_name = None
         if edit.status is not None and edit.status != stored.task.frontmatter.status or action:
             actor_name = edit_actor
@@ -3547,6 +3556,8 @@ def _history_action(edit: Edit) -> str | None:
         actions.append("ticked acceptance criteria")
     if edit.override_review_independence:
         actions.append("overrode review independence")
+    if edit.cold_read:
+        actions.append("cold read")
     return HISTORY_ACTION_SEPARATOR.join(actions) or None
 
 

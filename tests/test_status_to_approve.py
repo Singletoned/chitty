@@ -32,9 +32,7 @@ def test_move_to_approve_is_checked_like_todo(cli: CliRepo):
     cli.run("add", "Oversized", "-s", "planning", "-d", "word " * 501)
     path = cli.root / "chitty/tasks/TASK-1--oversized.md"
     task = parse(path.read_text()).with_section("Notes", "word " * 201)
-    task = task.with_section(
-        "History", "\n".join(["- 2026-01-01T00:00:00Z a planning → cold-read"] * 3)
-    )
+    task = task.with_section("History", "\n".join(["- 2026-01-01T00:00:00Z a: cold read"] * 3))
     path.write_text(task.render())
     approve = cli.run("edit", "TASK-1", "-s", "to-approve").stdout
     cli.run("edit", "TASK-1", "-s", "planning")

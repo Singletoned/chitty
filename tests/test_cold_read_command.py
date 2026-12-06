@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from chitty.model import parse
 from tests.conftest import CliRepo
 
 
@@ -65,12 +66,10 @@ def test_reader_runs_read_only(cli: CliRepo):
             f'workflow = "runner"\ncold_read_command = {json.dumps(command)}',
         )
     )
-    before = {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*") if p.is_file()}
     cli.run("cold-read", "TASK-1")
     status, output = json.loads(record.read_text())
     assert status != 0
     assert "CHITTY_READ_ONLY" in output
-    assert before == {p: p.read_bytes() for p in (cli.root / "chitty").rglob("*") if p.is_file()}
 
 
 @pytest.fixture
@@ -80,23 +79,41 @@ def reader(cli: CliRepo) -> ColdReadCommandRepo:
     return case
 
 
-def test_runs_reader_with_prompt_and_checkout_executable_without_writes(
+def test_runs_reader_with_prompt_and_checkout_executable(
     reader: ColdReadCommandRepo,
 ):
     """`chitty cold-read` passes the reader the cold-read guide plus the doubts and this checkout's
-    `chitty`, and writes no ticket files, so the reader sees the right prompt and version.
+    `chitty`, and records the read, so the reader sees the right prompt and version.
     """
     reader.configure(reader.command() + " {id} {prompt}")
     expected = reader.invoke("guide", "cold-read", "TASK-1")
     assert expected.returncode == 0, expected.stderr
-    before = {p: p.read_bytes() for p in (reader.root / "chitty").rglob("*") if p.is_file()}
+    path = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
+    before = parse(path.read_text())
     result = reader.invoke("cold-read", "TASK-1", "the fixture")
     assert result.returncode == 0, result.stderr
     assert "FINDINGS" in result.stdout
     args, executable = json.loads(reader.record.read_text())
     assert args == ["TASK-1", expected.stdout + "\n\nThe planner doubts: the fixture"]
     assert executable == os.path.realpath(Path(sys.executable).parent / "chitty")
-    assert before == {p: p.read_bytes() for p in (reader.root / "chitty").rglob("*") if p.is_file()}
+    after = parse(path.read_text())
+    before_history = before.section("History")
+    after_history = after.section("History")
+    assert before_history is not None and after_history is not None
+    assert after_history.count(": cold read") == 1
+    assert after.with_section("History", before_history).render() == before.render()
+
+
+@pytest.mark.parametrize("exit_code", [0, 3])
+def test_records_successful_read(reader: ColdReadCommandRepo, exit_code: int):
+    reader.script.write_text(f"raise SystemExit({exit_code})\n")
+    reader.configure(reader.command() + " {prompt}")
+    result = reader.invoke("cold-read", "TASK-1")
+    assert result.returncode == exit_code, result.stderr
+    path = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
+    assert (parse(path.read_text()).section("History") or "").count(": cold read") == int(
+        exit_code == 0
+    )
 
 
 def test_unconfigured_error_names_both_routes(reader: ColdReadCommandRepo):

@@ -443,7 +443,10 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
         _agent_path(environment, Path(directory))
-        return subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
+        result = subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
+    if result == 0:
+        repo.record_cold_read(repo.resolve(task_id))
+    return result
 
 
 def render_command(words: Sequence[str], mode: str, ticket_id: str, prompt: str) -> tuple[str, ...]:
