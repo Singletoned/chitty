@@ -374,7 +374,7 @@ def test_run_lands_pending_before_agent_and_next_run_selects_work(landing: Landi
     os.environ["PATH"] = f"{fake.parent}:{previous}"
     try:
         first = landing.run("run")
-        assert first.stdout == "landed TASK-1\nTASK-1: done → done\n"
+        assert first.stdout == "landed TASK-1 (Landing)\nTASK-1: done → done\n"
         second = landing.run("run")
     finally:
         os.environ["PATH"] = previous
