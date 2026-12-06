@@ -1,9 +1,8 @@
 ---
 title: Coverage per test in `make thorough`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
-owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-MGDHPR
 ---
@@ -57,3 +56,5 @@ No property test: this is process wiring with no pure core; criterion 1 tests it
 - 2026-12-06T17:54:03Z plan-loop: changed acceptance criteria
 - 2026-12-06T17:54:03Z plan-loop cold-read → planning
 - 2026-12-06T17:54:05Z plan-loop planning → to-approve
+- 2026-12-06T18:26:02Z human: changed owner
+- 2026-12-06T18:26:02Z human to-approve → todo
