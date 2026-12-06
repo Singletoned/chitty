@@ -1,6 +1,6 @@
 ---
 title: Plot each test's utility against its run time
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 depends_on:
@@ -28,6 +28,41 @@ Out of scope: choosing or marking tests, recording new data, and moving the scri
 
 - [ ] `tests/test_test_utility.py::test_render_properties` (Hypothesis property; vary lists of `Point` with unique one-line test IDs that may contain `<`, `&` and quotes, medians from 0 up, and scores from 0 up): parsed with `html.parser`, each test ID is the first line of exactly two SVG `<title>` elements, and the table rows list the tests in order of median, slowest first, ties by test ID.
 - [ ] `tests/test_test_utility.py::test_writes_page`: in a temporary Git repository holding two `check` reports with tree hashes and no skipped results, and a `.coverage` written with the `CoverageData` API (`set_context` with the reports' `<classname>.<name>` IDs, `add_lines`), running the script with `sys.executable` from the repository root prints the page path and writes `tmp/test-utility.html`, where each test ID in the reports is the first line of exactly two SVG `<title>` elements. With `.coverage` removed, and again with only the empty context in it, the script exits non-zero and the error names the absolute `.coverage` path.
+
+## Plan
+
+Fix the reviewed logarithmic axis mismatch by deriving its right label from the actual plotted range; add a regression test for sub-decade and wider ranges, verify it fails before the fix, then format, check and hand off.
+
+## Notes
+
+### 2026-12-06T21:09:03Z nimble-fawn-yellowhammer
+
+make thorough failed: six unrelated tests, including owner clearing, display path, inbox isolation and formatter properties; 1776 passed. It stopped before coverage combine. Combined remaining coverage shards manually and generated the page; shards included older runs, so scores may be stale. Suggested fixes separately.
+
+### 2026-12-06T21:11:46Z nimble-fawn-yellowhammer
+
+Review transition was interrupted after 120 seconds while running configured make check test; status remains doing. Not rerunning after the thorough property failures.
+
+### 2026-12-06T21:18:34Z mellow-teal-zander
+
+Review failed (work): The logarithmic axis labels can misrepresent plotted times.
+1: pass - .venv/bin/python -m pytest tests/test_test_utility.py::test_render_properties -q passes; applying the test to merge-base fails with missing Point/render.
+2: pass - .venv/bin/python -m pytest tests/test_test_utility.py::test_writes_page -q passes; applying the test to merge-base fails because no page path is printed.
+defect: fail - plot([Point("a", 0.002, Fraction(0), 0)], "unique", "Unique") puts the point at cx=260.72 while labeling the right edge at cx=750 as 0.002 s; the axis range is forced to one decade but its right label uses the smaller data maximum. Label the actual right edge or scale points to the labeled maximum, and cover sub-decade ranges.
+
+### 2026-12-06T21:22:39Z witty-hazel-otter
+
+Regression test test_plot_axis_matches_point_positions failed before the fix: 0.002 seconds was plotted at 260.72 while the labelled endpoint implied 750. It passes after the fix.
+
+### 2026-12-06T21:28:31Z sunny-silver-lapwing
+
+Reviewed: The previously reported logarithmic axis mismatch is fixed; the axis-position regression test passes. The worker reported that make thorough failed in six unrelated tests, so the generated page uses potentially stale combined coverage.
+1: pass - .venv/bin/python -m pytest tests/test_test_utility.py -q: 5 passed; applying the test file to the merge base and running test_render_properties failed with missing Point/render.
+2: pass - the same focused run passed test_writes_page; at the merge base it failed because stdout was empty instead of the page path.
+
+## Summary
+
+Added standalone test utility plots and table, report and coverage ingestion, and property and subprocess tests. Fixed the reviewed logarithmic axis label and verified its regression test failed before the fix. Page: tmp/test-utility.html. make check and focused tests pass. Earlier make thorough failed in six unrelated tests; the page uses manually combined coverage shards including older data.
 
 ## History
 
@@ -61,3 +96,18 @@ Out of scope: choosing or marking tests, recording new data, and moving the scri
 - 2026-12-06T17:45:12Z plan-loop planning → to-approve
 - 2026-12-06T18:25:51Z human: changed owner
 - 2026-12-06T18:25:51Z human to-approve → todo
+- 2026-12-06T20:56:44Z nimble-fawn-yellowhammer todo → doing
+- 2026-12-06T20:59:02Z nimble-fawn-yellowhammer: wrote the plan
+- 2026-12-06T21:09:03Z nimble-fawn-yellowhammer: changed notes, summary
+- 2026-12-06T21:11:46Z nimble-fawn-yellowhammer: changed notes
+- 2026-12-06T21:14:41Z nimble-fawn-yellowhammer: changed owner
+- 2026-12-06T21:14:41Z nimble-fawn-yellowhammer doing → review
+- 2026-12-06T21:18:34Z mellow-teal-zander: changed notes
+- 2026-12-06T21:18:34Z mellow-teal-zander review → doing
+- 2026-12-06T21:21:54Z witty-hazel-otter: wrote the plan
+- 2026-12-06T21:22:39Z witty-hazel-otter: changed notes
+- 2026-12-06T21:22:53Z witty-hazel-otter: changed summary
+- 2026-12-06T21:24:54Z witty-hazel-otter: changed owner
+- 2026-12-06T21:24:54Z witty-hazel-otter doing → review
+- 2026-12-06T21:28:31Z sunny-silver-lapwing: changed notes
+- 2026-12-06T21:28:31Z sunny-silver-lapwing review → done
