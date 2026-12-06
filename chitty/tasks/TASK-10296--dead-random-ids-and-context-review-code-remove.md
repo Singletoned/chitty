@@ -1,6 +1,6 @@
 ---
 title: 'Dead `random_ids` and context `review` code: remove'
-status: todo
+status: done
 labels:
   - epic:TASK-262
 difficulty: low
@@ -24,9 +24,30 @@ moved_from: TASK-DKJWTQ
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_config.py::test_context_tables_are_ignored_silently`: loading a config with `prefix = "WORK"` and `[contexts.backlog]` containing `random_ids = true` and `colour = "red"` prints nothing to stderr. It fails today: stderr names `contexts.backlog.colour`.
-- [ ] `rg 'random_ids|_random_number|review_required|random-ID' src` prints nothing. It prints matches today.
-- [ ] Regression tests: `make check` and `make test` pass.
+- [x] New test `tests/test_config.py::test_context_tables_are_ignored_silently`: loading a config with `prefix = "WORK"` and `[contexts.backlog]` containing `random_ids = true` and `colour = "red"` prints nothing to stderr. It fails today: stderr names `contexts.backlog.colour`.
+- [x] `rg 'random_ids|_random_number|review_required|random-ID' src` prints nothing. It prints matches today.
+- [x] Regression tests: `make check` and `make test` pass.
+
+## Plan
+
+Remove obsolete context settings and random-ID paths, retain sequential and provisional allocation, silence legacy context table warnings, and update tests and documentation. Verify the new warning test fails before the fix, then run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-06T15:26:32Z friendly-jade-jay
+
+The new silent-context test fails before the fix: stderr reports contexts.backlog.colour.
+
+### 2026-12-06T15:37:29Z brisk-ebony-urchin
+
+Reviewed:
+1: pass - New test passes in make test; with branch test applied at merge base, PYTHONPATH=<baseline>/src python -m pytest tests/test_config.py::test_context_tables_are_ignored_silently -q fails on contexts.backlog.colour warning.
+2: pass - rg 'random_ids|_random_number|review_required|random-ID' src returns no matches.
+3: pass - make check and make test pass (1765 tests, 747 subtests).
+
+## Summary
+
+Removed obsolete context random-ID and review overrides, silently ignore legacy context tables, and updated documentation and tests. The new warning test failed before the fix and passes afterward; make check and make test pass.
 
 ## History
 
@@ -38,3 +59,10 @@ moved_from: TASK-DKJWTQ
 - 2026-12-03T19:50:23Z plan-loop: renumbered from TASK-DKJWTQ
 - 2026-12-03T22:48:11Z human: changed owner
 - 2026-12-03T22:48:11Z human to-approve → todo
+- 2026-12-06T15:23:53Z friendly-jade-jay todo → doing
+- 2026-12-06T15:26:04Z friendly-jade-jay: wrote the plan
+- 2026-12-06T15:26:32Z friendly-jade-jay: changed notes
+- 2026-12-06T15:31:48Z friendly-jade-jay: changed owner, summary
+- 2026-12-06T15:31:48Z friendly-jade-jay doing → review
+- 2026-12-06T15:37:29Z brisk-ebony-urchin: changed notes; ticked acceptance criteria
+- 2026-12-06T15:37:29Z brisk-ebony-urchin review → done
