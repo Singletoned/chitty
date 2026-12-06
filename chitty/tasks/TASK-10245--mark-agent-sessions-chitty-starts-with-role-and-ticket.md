@@ -1,6 +1,7 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: todo
+status: to-approve
+owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -28,7 +29,7 @@ chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3
 
 - Add a pure function `session_marker(role: str, ticket_id: str | None, project: str | None) -> str` in `src/chitty/run.py`, returning the line above with no trailing newline.
 - `render_command` in `src/chitty/run.py` expands `{prompt}` for all three callers: `_triage`, `cold_read` and `_agent_command`. Give it a required `project: str | None` argument (no default) and make it replace `{prompt}` with `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`. Each caller passes `repo.config.project`.
-- Update tests that compare exact prompts: `tests/test_run_repair_mode.py` (around lines 96 and 109) and `tests/test_run_work_rebases.py` (around line 189).
+- Update tests that compare exact prompts: `tests/test_run_repair_mode.py::test_prompt_command_uses_repair_guide`, the `conflict` helper in `tests/test_run_work_rebases.py`, and `tests/test_next.py::test_run_runs_setup_before_claim_and_leaves_review_unchanged` (work, review and `-c` continuation prompts).
 - Document the format in `README.md` beside the `{prompt}` paragraph (about line 177) and in "Agent command" in `docs/plan/next-action-and-runner.md`.
 
 Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty passes them no prompt. Prompts a person copies from `chitty guide` are not marked.
@@ -37,7 +38,15 @@ Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty
 
 - [ ] New Hypothesis property test `tests/test_session_marker.py::test_marker_holds_given_fields`: for any of the six roles, any valid ticket ID (matching `ID_RE` in `src/chitty/ids.py`) or `None`, and any valid project name (matching `PROJECT_NAME_RE` in `src/chitty/config.py`) or `None`, `session_marker` returns one line starting `chitty-session: ` with `role`, `ticket`, `project`, `version` in that order, absent ones left out, which parses back (split on spaces, then on the first `=`) to the given values and `chitty.__version__`.
 - [ ] `tests/test_property_render_command.py::test_replaces_placeholders_in_order` is updated to draw `ticket_id` from valid IDs or `""` and `project` from valid names or `None`, and to expect `{prompt}` to expand to `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`; it fails against the current `render_command`.
-- [ ] The fixtures set no `project`, so: `tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable_without_writes` expects the prompt argument to be `f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"` followed by the guide and doubts as now, and `tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection` expects the triage prompt to start with `f"chitty-session: role=triage version={chitty.__version__}\n\n"` followed by the triage guide. Both fail against the current code.
+- [ ] `tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable_without_writes` removes `project` from its fixture and expects the prompt argument to be `f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"` followed by the guide and doubts as now. `tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection` keeps its fixture's `project = "repo"` and expects the prompt to start with `f"chitty-session: role=triage project=repo version={chitty.__version__}\n\n"` followed by the triage guide. Both fail against the current code.
+
+## Plan
+
+Add the session marker at prompt rendering, pass project from each caller, and cover marker fields and actual cold-read and triage prompts with property and integration tests. Update existing prompt assertions and document the format.
+
+## Notes
+
+An earlier implementation, commit `09a56c10d` (`Mark agent prompts with session metadata`), matches the criteria as now written. Its branch was removed: start from `main`, `git cherry-pick 09a56c10d`, and check it rather than starting again.
 
 ## History
 
@@ -55,3 +64,18 @@ Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty
 - 2026-12-04T12:18:13Z plan-loop planning → to-approve
 - 2026-12-04T16:49:44Z human: changed owner
 - 2026-12-04T16:49:44Z human to-approve → todo
+- 2026-12-04T16:50:03Z calm-indigo-newt todo → doing
+- 2026-12-04T16:52:03Z calm-indigo-newt: wrote the plan
+- 2026-12-04T16:53:09Z calm-indigo-newt: changed notes
+- 2026-12-04T17:00:12Z calm-indigo-newt: changed owner, notes
+- 2026-12-04T17:00:12Z calm-indigo-newt doing → to-plan
+- 2026-12-06T01:03:22Z plan-loop: changed owner
+- 2026-12-06T01:03:22Z plan-loop to-plan → planning
+- 2026-12-06T01:06:05Z plan-loop: replaced notes; changed acceptance criteria
+- 2026-12-06T01:06:12Z plan-loop: changed notes
+- 2026-12-06T01:06:12Z plan-loop planning → cold-read
+- 2026-12-06T01:08:39Z plan-loop: changed acceptance criteria
+- 2026-12-06T01:11:06Z plan-loop: changed description
+- 2026-12-06T01:11:06Z plan-loop cold-read → planning
+- 2026-12-06T01:11:13Z plan-loop planning → to-approve
+- 2026-12-06T10:59:55Z witty-silver-jay: replaced notes
