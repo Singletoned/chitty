@@ -11,9 +11,11 @@ weak tests, and accept sensible choices.
 - If `chitty show <ID>` has a `running:` line not starting `you (`, another run
   holds the ticket: change no files or status (including `blocked`); stop and
   report it for retry after the run ends.
-- Review in the ticket's branch worktree. First run `git status --short`; if
-  there are uncommitted changes, do not inspect or fix them: write a short
-  `--summary` naming the dirty paths, set `-s blocked --owner human`, and stop.
+- Review in the ticket's branch worktree; if started by hand, in the one
+  `chitty worktree task <ID>` prints. If it refuses for a conflict, check or
+  forbidden change, fail the review. First run `git status --short`; for
+  uncommitted changes, do not inspect or fix them: write a `--summary` naming
+  the paths, set `-s blocked --owner human`, and stop.
 - Stay inside the ticket's worktree (temp dirs for tests, reading other
   branches via Git/`chitty`, and temporary detached worktrees are the only
   exceptions).
