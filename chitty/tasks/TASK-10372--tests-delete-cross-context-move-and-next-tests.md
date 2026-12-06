@@ -1,10 +1,9 @@
 ---
 title: 'Tests: delete cross-context `move` and `next` tests'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
 difficulty: low
-owner: plan-loop
 created: 2026-12-06
 moved_from: TASK-KN3AWN
 ---
@@ -36,3 +35,5 @@ moved_from: TASK-KN3AWN
 - 2026-12-06T00:59:53Z plan-loop: changed description
 - 2026-12-06T01:00:46Z plan-loop cold-read → to-approve
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-KN3AWN
+- 2026-12-06T11:18:00Z human: changed owner
+- 2026-12-06T11:18:00Z human to-approve → todo
