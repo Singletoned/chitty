@@ -1,10 +1,9 @@
 ---
 title: 'Cold-read count: record each read on the ticket'
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:cold-read-route
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -60,3 +59,5 @@ Suggestion origin: chitty
 - 2026-12-06T00:00:45Z plan-loop: changed description
 - 2026-12-06T00:00:45Z plan-loop cold-read → planning
 - 2026-12-06T00:00:54Z plan-loop planning → to-approve
+- 2026-12-06T13:14:54Z human: changed owner
+- 2026-12-06T13:14:54Z human to-approve → todo
