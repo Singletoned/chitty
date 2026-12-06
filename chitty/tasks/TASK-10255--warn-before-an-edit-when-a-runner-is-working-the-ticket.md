@@ -1,9 +1,8 @@
 ---
 title: Warn before an edit when a runner is working the ticket
-status: to-approve
+status: todo
 labels:
   - bug
-owner: plan-loop
 created: 2026-12-02
 ---
 
@@ -59,3 +58,5 @@ Suggestion origin: circuitry
 - 2026-12-04T12:10:44Z plan-loop cold-read → planning
 - 2026-12-04T12:11:01Z plan-loop: changed description, acceptance criteria
 - 2026-12-04T12:11:01Z plan-loop planning → to-approve
+- 2026-12-06T13:15:47Z human: changed owner
+- 2026-12-06T13:15:47Z human to-approve → todo
