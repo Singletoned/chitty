@@ -82,6 +82,7 @@ from chitty.store import (
     blocker_reason,
     blocker_rows,
     blocking_ids_for,
+    branch_worktree,
     dependency_reason,
     epic_groups,
     guide,
@@ -1169,15 +1170,20 @@ def show(task_id: str, as_json: bool, history: bool) -> None:
             }
         )
     else:
-        output = _format(stored, full_history=history or _terminal_columns() is not None)
+        lines: list[str] = []
+        for change in changes:
+            line = f"changed on {change.branch}: {change.status or 'deleted'}"
+            if (path := branch_worktree(repo, change.branch)) is not None:
+                line += f", in {path}"
+            lines.append(line)
+        lines.append(_format(stored, full_history=history or _terminal_columns() is not None))
+        output = "\n".join(lines)
         if worked_on:
             output += "\nworked on: " + ", ".join(worked_on)
         if running is not None:
             output += "\nrunning: " + _running_line(running)
         if dependencies is not None:
             output += "\ndependencies: " + dependencies
-        for change in changes:
-            output += f"\nchanged on {change.branch}: {change.status or 'deleted'}"
         if conflict is not None:
             output += f"\nconflict: {conflict[0]}"
             for ref, diff in conflict[1]:
