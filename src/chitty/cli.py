@@ -63,9 +63,6 @@ from chitty.run import (
     land_branch,
     run_loop,
 )
-from chitty.run import (
-    check_setup as check_runner_setup,
-)
 from chitty.run import run as run_next
 from chitty.selection import (
     BRANCH_CHANGE_GLYPH,
@@ -1066,7 +1063,6 @@ def worktree(
 @click.option("--owner", help="Choose tickets owned by this agent.")
 @click.option("--agent", metavar="NAME", help="Use the named command from [agent_commands].")
 @click.option("--errors", is_flag=True, help="Repair error tickets only.")
-@click.option("--check-setup", is_flag=True, help="Test setup and check in a disposable worktree.")
 @click.option(
     "--loop",
     is_flag=True,
@@ -1085,7 +1081,6 @@ def run(
     agent: str | None,
     errors: bool,
     loop: bool,
-    check_setup: bool,
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; other arguments go to the agent."""
@@ -1095,19 +1090,11 @@ def run(
         )
     if "plan" in modes and (agent is not None or ctx.args):
         raise click.UsageError("--mode plan cannot be combined with --agent or extra arguments")
-    if check_setup and (
-        ticket is not None or owner is not None or errors or loop or modes or ctx.args
-    ):
-        raise click.UsageError("--check-setup can only be combined with --agent")
     if errors and (ticket is not None or modes or owner is not None):
         raise click.UsageError("--errors cannot be combined with --ticket, --mode, or --owner")
     if loop and ticket is not None:
         raise click.UsageError("--loop cannot be used with --ticket")
     try:
-        if check_setup:
-            check_runner_setup(_repo(warn_setup_version=False), agent)
-            click.echo("setup and check passed")
-            return
         if loop:
             options: list[str] = []
             if owner is not None:
