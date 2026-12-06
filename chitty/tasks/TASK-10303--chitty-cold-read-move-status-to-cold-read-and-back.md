@@ -1,6 +1,6 @@
 ---
 title: '`chitty cold-read`: move status to cold-read and back'
-status: todo
+status: done
 labels:
   - epic:TASK-10260
 depends_on:
@@ -28,9 +28,34 @@ Out of scope: the hand route, how `chitty check` counts reads, refusing to run i
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cold_read_command.py::test_moves_ticket_around_a_passing_read`: `chitty cold-read TASK-1` exits 0, the reader runs, and the ticket ends in `planning`. Starting from `planning` adds exactly one move into `cold-read` to its History; starting from `cold-read` adds none.
-- [ ] `tests/test_cold_read_command.py::test_status_refusal_and_exit_code` asserts: for each of `backlog`, `to-plan`, `to-approve`, `todo`, `doing`, `blocked`, `error`, `review`, `done` and `dropped`, the command exits 1 naming the status, the reader does not run and the ticket is unchanged; when the reader exits 3, the command exits 3, the ticket stays in `cold-read` and stderr says so; a passing rerun ends in `planning` with one move into `cold-read` in total. No property test: the statuses are a small fixed set, all tested.
-- [ ] Regression tests: `tests/test_cold_read_command.py` (all tests) and `make check` pass.
+- [x] New test `tests/test_cold_read_command.py::test_moves_ticket_around_a_passing_read`: `chitty cold-read TASK-1` exits 0, the reader runs, and the ticket ends in `planning`. Starting from `planning` adds exactly one move into `cold-read` to its History; starting from `cold-read` adds none.
+- [x] `tests/test_cold_read_command.py::test_status_refusal_and_exit_code` asserts: for each of `backlog`, `to-plan`, `to-approve`, `todo`, `doing`, `blocked`, `error`, `review`, `done` and `dropped`, the command exits 1 naming the status, the reader does not run and the ticket is unchanged; when the reader exits 3, the command exits 3, the ticket stays in `cold-read` and stderr says so; a passing rerun ends in `planning` with one move into `cold-read` in total. No property test: the statuses are a small fixed set, all tested.
+- [x] Regression tests: `tests/test_cold_read_command.py` (all tests) and `make check` pass.
+
+## Plan
+
+Validate the local status, transition through Repo.edit_current around the reader while preserving successful-read events, update the planning guide and CLI tests, then run formatting and checks.
+
+## Notes
+
+### 2026-12-06T17:43:25Z brisk-violet-toad
+
+Decided: cold-read counting discrepancy -> preserve successful-read events from TASK-10214, because that landed change counts successful reads rather than status moves; failed retries therefore still do not add a read.
+
+### 2026-12-06T17:44:34Z brisk-violet-toad
+
+Before implementation the new passing-read and failed-reader tests failed against the original command: planning was refused instead of starting the reader.
+
+### 2026-12-06T17:53:16Z intrepid-fawn-eel
+
+Reviewed: implementation and complete diff checked.
+1: pass - pytest test_moves_ticket_around_a_passing_read passes both starts; with branch tests applied at merge base and PYTHONPATH set to its src, both fail on status or return code.
+2: pass - pytest test_status_refusal_and_exit_code passes all status subtests and retry; at merge base it fails because the reader returns 1 instead of 3.
+3: pass - pytest -q tests/test_cold_read_command.py: 10 passed, 13 subtests passed; make check passes.
+
+## Summary
+
+Cold-read now validates the local ticket, moves it into cold-read and returns it to planning after a successful reader; failures retain cold-read for retry. Updated the planning guide and command tests. make check and the cold-read command tests pass.
 
 ## History
 
@@ -45,3 +70,11 @@ Out of scope: the hand route, how `chitty check` counts reads, refusing to run i
 - 2026-12-04T09:15:59Z plan-loop planning → to-approve
 - 2026-12-06T17:29:37Z human: changed owner
 - 2026-12-06T17:29:37Z human to-approve → todo
+- 2026-12-06T17:41:04Z brisk-violet-toad todo → doing
+- 2026-12-06T17:43:25Z brisk-violet-toad: changed notes; wrote the plan
+- 2026-12-06T17:44:34Z brisk-violet-toad: changed notes
+- 2026-12-06T17:45:11Z brisk-violet-toad: changed summary
+- 2026-12-06T17:49:12Z brisk-violet-toad: changed owner
+- 2026-12-06T17:49:12Z brisk-violet-toad doing → review
+- 2026-12-06T17:53:16Z intrepid-fawn-eel: changed notes; ticked acceptance criteria
+- 2026-12-06T17:53:16Z intrepid-fawn-eel review → done
