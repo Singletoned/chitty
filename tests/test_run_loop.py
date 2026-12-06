@@ -9,6 +9,8 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from chitty.errors import NO_NEXT_TICKET_EXIT
 from chitty.run import RUN_LOOP_PAUSE_SECONDS, run_loop
@@ -37,6 +39,99 @@ class RunLoopRepo(CliRepo):
 def loop_repo(cli: CliRepo) -> RunLoopRepo:
     case = RunLoopRepo(cli.tmp, cli.root, cli.config_home)
     return case
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(st.lists(st.sampled_from([0, NO_NEXT_TICKET_EXIT]), max_size=20))
+def test_idle_command_runs_once_per_idle_streak(loop_repo: RunLoopRepo, codes: list[int]):
+    config = loop_repo.root / "chitty.toml"
+    text = config.read_text()
+    if 'idle_command = "notify {message}"' not in text:
+        config.write_text(
+            text.replace(
+                "autocommit = false", 'autocommit = false\nidle_command = "notify {message}"'
+            )
+        )
+    repo = Repo.open(loop_repo.root)
+    summary = loop_repo.root / ".git/chitty/idle-summary.txt"
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    attempts = iter([*codes, 2])
+    notifications = []
+    expected = []
+    idle = False
+    for index, code in enumerate(codes):
+        if code == NO_NEXT_TICKET_EXIT and not idle:
+            expected.append(f"summary {index}")
+        idle = code == NO_NEXT_TICKET_EXIT
+    index = 0
+
+    def run(argv, **kwargs):
+        nonlocal index
+        if argv[0] == "notify":
+            notifications.append(argv[1])
+            return subprocess.CompletedProcess(argv, 0)
+        code = next(attempts)
+        if code == NO_NEXT_TICKET_EXIT:
+            summary.write_text(f"summary {index}")
+        index += 1
+        return subprocess.CompletedProcess(argv, code)
+
+    with (
+        patch("chitty.run.Path.is_file", return_value=True),
+        patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.subprocess.run", side_effect=run),
+        patch("chitty.run.time.sleep"),
+    ):
+        assert run_loop(repo, ()) == 2
+    assert notifications == expected
+
+
+def test_failing_idle_command_warns_and_continues(loop_repo: RunLoopRepo, capsys):
+    config = loop_repo.root / "chitty.toml"
+    text = config.read_text()
+    if 'idle_command = "notify {message}"' not in text:
+        config.write_text(
+            text.replace(
+                "autocommit = false", 'autocommit = false\nidle_command = "notify {message}"'
+            )
+        )
+    repo = Repo.open(loop_repo.root)
+    summary = loop_repo.root / ".git/chitty/idle-summary.txt"
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text("empty")
+    codes = iter([NO_NEXT_TICKET_EXIT, 0, 2])
+
+    def run(argv, **kwargs):
+        return subprocess.CompletedProcess(argv, 7 if argv[0] == "notify" else next(codes))
+
+    with (
+        patch("chitty.run.Path.is_file", return_value=True),
+        patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.subprocess.run", side_effect=run),
+        patch("chitty.run.time.sleep"),
+    ):
+        assert run_loop(repo, ()) == 2
+    assert "warning: idle_command exited with status 7" in capsys.readouterr().err
+
+
+def test_missing_idle_summary_fails_loudly(loop_repo: RunLoopRepo):
+    config = loop_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = false", 'autocommit = false\nidle_command = "notify {message}"'
+        )
+    )
+    repo = Repo.open(loop_repo.root)
+    with (
+        patch("chitty.run.Path.is_file", return_value=True),
+        patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch(
+            "chitty.run.subprocess.run",
+            return_value=subprocess.CompletedProcess([], NO_NEXT_TICKET_EXIT),
+        ),
+        pytest.raises(FileNotFoundError, match="idle-summary.txt"),
+    ):
+        run_loop(repo, ())
 
 
 def test_stop_reports_once(loop_repo: RunLoopRepo):

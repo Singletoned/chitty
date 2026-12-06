@@ -34,6 +34,7 @@ review = true # done only through review → done; default follows workflow
 # untestable_agent = "writer" # name from merged [agent_commands]
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
+# idle_command = "terminal-notifier -title Chitty -message {message}" # once per idle streak in run --loop
 # error_source = "sump new chitty" # triage source
 # agent_timeout = 7200 # seconds; 0 is no limit
 # agent_idle_timeout = 1800 # seconds without activity; 0 disables
@@ -75,7 +76,10 @@ Before landing or selecting a ticket, `error_source` runs without a shell and
 prints new errors on stdout; nonblank output starts one triage session using
 `triage_model` if set. Named tickets skip triage, as do runners that cannot
 acquire the triage lock. With a source configured, the selected agent command
-must include `{prompt}`. Both settings must be non-blank.
+must include `{prompt}`. Both settings must be non-blank. The optional non-blank
+`idle_command` runs once on the first empty attempt of each `chitty run --loop`
+idle streak, with `{message}` replaced by the full no-ticket explanation. A
+successful attempt ends the streak. Command failures warn without stopping the loop.
 
 ## Machine-wide runner defaults
 

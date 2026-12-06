@@ -284,6 +284,14 @@ def test_main_checkout_discovery_error_reports(reporting: RunErrorReporterRepo):
     assert json.loads(context)["actor"]
 
 
+def test_empty_queue_writes_idle_summary(reporting: RunErrorReporterRepo):
+    reporting.setup_repo(None)
+    result = reporting.run("run", "--mode", "work", exit_code=3)
+    summary = reporting.root / ".git/chitty/idle-summary.txt"
+    assert summary.read_text() == "no next ticket for --mode work"
+    assert result.stderr.endswith(summary.read_text() + "\n")
+
+
 def test_empty_queue_does_not_report_without_agent_identity(
     reporting: RunErrorReporterRepo,
 ):
