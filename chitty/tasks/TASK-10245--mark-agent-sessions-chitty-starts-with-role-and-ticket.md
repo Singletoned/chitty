@@ -1,6 +1,6 @@
 ---
 title: Mark agent sessions Chitty starts, with role and ticket
-status: todo
+status: done
 created: 2026-12-02
 ---
 
@@ -35,17 +35,32 @@ Out of scope: commands with only `{mode}` and `{id}` get no marker, since Chitty
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_session_marker.py::test_marker_holds_given_fields`: for any of the six roles, any valid ticket ID (matching `ID_RE` in `src/chitty/ids.py`) or `None`, and any valid project name (matching `PROJECT_NAME_RE` in `src/chitty/config.py`) or `None`, `session_marker` returns one line starting `chitty-session: ` with `role`, `ticket`, `project`, `version` in that order, absent ones left out, which parses back (split on spaces, then on the first `=`) to the given values and `chitty.__version__`.
-- [ ] `tests/test_property_render_command.py::test_replaces_placeholders_in_order` is updated to draw `ticket_id` from valid IDs or `""` and `project` from valid names or `None`, and to expect `{prompt}` to expand to `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`; it fails against the current `render_command`.
-- [ ] `tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable_without_writes` removes `project` from its fixture and expects the prompt argument to be `f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"` followed by the guide and doubts as now. `tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection` keeps its fixture's `project = "repo"` and expects the prompt to start with `f"chitty-session: role=triage project=repo version={chitty.__version__}\n\n"` followed by the triage guide. Both fail against the current code.
+- [x] New Hypothesis property test `tests/test_session_marker.py::test_marker_holds_given_fields`: for any of the six roles, any valid ticket ID (matching `ID_RE` in `src/chitty/ids.py`) or `None`, and any valid project name (matching `PROJECT_NAME_RE` in `src/chitty/config.py`) or `None`, `session_marker` returns one line starting `chitty-session: ` with `role`, `ticket`, `project`, `version` in that order, absent ones left out, which parses back (split on spaces, then on the first `=`) to the given values and `chitty.__version__`.
+- [x] `tests/test_property_render_command.py::test_replaces_placeholders_in_order` is updated to draw `ticket_id` from valid IDs or `""` and `project` from valid names or `None`, and to expect `{prompt}` to expand to `session_marker(mode, ticket_id or None, project) + "\n\n" + prompt`; it fails against the current `render_command`.
+- [x] `tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable_without_writes` removes `project` from its fixture and expects the prompt argument to be `f"chitty-session: role=cold-read ticket=TASK-1 version={chitty.__version__}\n\n"` followed by the guide and doubts as now. `tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection` keeps its fixture's `project = "repo"` and expects the prompt to start with `f"chitty-session: role=triage project=repo version={chitty.__version__}\n\n"` followed by the triage guide. Both fail against the current code.
 
 ## Plan
 
-Add the session marker at prompt rendering, pass project from each caller, and cover marker fields and actual cold-read and triage prompts with property and integration tests. Update existing prompt assertions and document the format.
+Cherry-pick the earlier implementation, verify its tests demonstrate the previous behavior fails, then run formatting and checks and review the resulting changes.
 
 ## Notes
 
 An earlier implementation, commit `09a56c10d` (`Mark agent prompts with session metadata`), matches the criteria as now written. Its branch was removed: start from `main`, `git cherry-pick 09a56c10d`, and check it rather than starting again.
+
+### 2026-12-06T14:49:39Z eager-quartz-eel
+
+The cold-read and triage integration tests both failed against the original renderer because the marker was absent; they pass with the implementation. The cherry-pick conflicted with newer cold-read tests and another newer work-conflict assertion needed updating.
+
+### 2026-12-06T14:56:09Z upbeat-russet-raven
+
+Reviewed: Complete diff inspected; focused tests and make check pass.
+1: pass - pytest tests/test_session_marker.py::test_marker_holds_given_fields passes; fault injection changing version to wrong fails with AssertionError.
+2: pass - pytest tests/test_property_render_command.py::test_replaces_placeholders_in_order passes; restoring unmarked prompt replacement fails with AssertionError.
+3: pass - pytest tests/test_cold_read_command.py::test_runs_reader_with_prompt_and_checkout_executable tests/test_run_triage.py::test_source_output_starts_one_triage_session_before_selection passes; restoring unmarked prompt replacement fails both with AssertionError.
+
+## Summary
+
+Cherry-picked and adapted session markers for agent prompts, documented the format, and verified make check and make test (1760 passed).
 
 ## History
 
@@ -80,3 +95,10 @@ An earlier implementation, commit `09a56c10d` (`Mark agent prompts with session 
 - 2026-12-06T10:59:55Z witty-silver-jay: replaced notes
 - 2026-12-06T13:15:09Z human: changed owner
 - 2026-12-06T13:15:09Z human to-approve → todo
+- 2026-12-06T14:42:52Z eager-quartz-eel todo → doing
+- 2026-12-06T14:45:10Z eager-quartz-eel: wrote the plan
+- 2026-12-06T14:49:39Z eager-quartz-eel: changed notes, summary
+- 2026-12-06T14:51:38Z eager-quartz-eel: changed owner
+- 2026-12-06T14:51:38Z eager-quartz-eel doing → review
+- 2026-12-06T14:56:09Z upbeat-russet-raven: changed notes; ticked acceptance criteria
+- 2026-12-06T14:56:09Z upbeat-russet-raven review → done
