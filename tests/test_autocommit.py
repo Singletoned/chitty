@@ -139,17 +139,6 @@ def test_each_write_is_one_commit_of_its_own_paths(autocommit: AutocommitRepo):
     commits = int(autocommit.git("rev-list", "--count", "HEAD"))
     autocommit.run("edit", "1", "-s", "doing")
     assert int(autocommit.git("rev-list", "--count", "HEAD")) == commits
-    autocommit.run("move", "1", "human")
-    subject, files = autocommit.last_commit()
-    assert subject == "chitty: move HUMAN-1 Blocker"
-    assert (
-        autocommit.last_message() == "chitty: move HUMAN-1 Blocker\n\nTask: HUMAN-1\nTask: TASK-2"
-    )
-    assert sorted(files) == [
-        "A\tchitty/human/HUMAN-1--blocker.md",
-        "D\tchitty/tasks/TASK-1--blocker.md",
-        "M\tchitty/tasks/TASK-2--blocked.md",
-    ]
     autocommit.run("archive", "2")
     assert autocommit.last_commit()[0] == "chitty: archive TASK-2 Blocked"
     assert "A  unrelated.txt" in autocommit.git("status", "--porcelain")

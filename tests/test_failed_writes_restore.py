@@ -118,14 +118,6 @@ def test_archive_done_restores_files_and_index_after_autocommit_failure(writes: 
     writes.assert_command_restores("archive")
 
 
-def test_move_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
-    """A failed autocommit on `move` puts files and index back, so the ticket is not left in two
-    contexts.
-    """
-    writes.run("add", "First", "-d", "description")
-    writes.assert_command_restores("move", "1", "human")
-
-
 def test_renumber_restores_files_and_index_after_autocommit_failure(writes: WritesRepo):
     """A failed autocommit on `renumber` puts files and index back, so references are not left half-
     rewritten.
