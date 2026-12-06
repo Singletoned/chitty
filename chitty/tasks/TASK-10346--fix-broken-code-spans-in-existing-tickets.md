@@ -1,6 +1,6 @@
 ---
 title: Fix broken code spans in existing tickets
-status: todo
+status: done
 depends_on:
   - TASK-10347
 created: 2026-12-04
@@ -23,7 +23,18 @@ Out of scope: other `chitty check` warnings, such as word counts or the literal 
 
 ## Acceptance Criteria
 
-- [ ] `chitty check`, run on a ticket branch that contains the repair commit, reports no "has broken backticks" warning. No new test: the check itself is the test.
+- [x] `chitty check`, run on a ticket branch that contains the repair commit, reports no "has broken backticks" warning. No new test: the check itself is the test.
+
+## Notes
+
+### 2026-12-06T15:06:02Z rosy-pearl-heron
+
+Reviewed: inspected the complete branch diff and repair commit; the repaired ticket text preserves its intended meaning and criterion checkbox states.
+1: pass - `git merge-base --is-ancestor a1546f25418c7dbb7ea3ef972a03bb3850719a78 HEAD` exited 0; `chitty check` exited 0 without broken-backtick warnings. Remaining warnings are out of scope.
+
+## Summary
+
+Verified repair commit a1546f25418c7dbb7ea3ef972a03bb3850719a78 is an ancestor of HEAD. `chitty check` succeeds with no broken-backticks warnings; unrelated existing warnings remain. No code changes or new tests were needed.
 
 ## History
 
@@ -51,3 +62,9 @@ Out of scope: other `chitty check` warnings, such as word counts or the literal 
 - 2026-12-06T13:33:45Z plan-loop cold-read → to-approve
 - 2026-12-06T14:53:19Z human: changed owner
 - 2026-12-06T14:53:19Z human to-approve → todo
+- 2026-12-06T14:58:07Z plucky-hazel-jay todo → doing
+- 2026-12-06T15:00:33Z plucky-hazel-jay: changed summary; ticked acceptance criteria
+- 2026-12-06T15:02:28Z plucky-hazel-jay: changed owner
+- 2026-12-06T15:02:28Z plucky-hazel-jay doing → review
+- 2026-12-06T15:06:02Z rosy-pearl-heron: changed notes
+- 2026-12-06T15:06:02Z rosy-pearl-heron review → done
