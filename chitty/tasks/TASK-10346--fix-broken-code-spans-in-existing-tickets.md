@@ -1,6 +1,7 @@
 ---
 title: Fix broken code spans in existing tickets
-status: to-plan
+status: planning
+owner: plan-loop
 depends_on:
   - TASK-10347
 created: 2026-12-04
@@ -56,3 +57,5 @@ This ticket repairs existing tickets so `chitty check` no longer warns about bro
 - 2026-12-05T12:12:23Z jolly-ginger-adder todo → doing
 - 2026-12-05T12:15:11Z jolly-ginger-adder: changed owner, notes
 - 2026-12-05T12:15:11Z jolly-ginger-adder doing → to-plan
+- 2026-12-06T13:23:00Z plan-loop: changed owner
+- 2026-12-06T13:23:00Z plan-loop to-plan → planning
