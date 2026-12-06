@@ -61,6 +61,10 @@ Landing retry, 2026-12-05, with the person's agreement: the landing check timed 
 
 2026-12-05 plan-loop trial: at 23:45:04 UTC, `chitty run --loop --mode plan` stopped with exit 1 (Sump event `7acfe9895347427d9df66bdcdd926425`). Terminal output showed that `chitty worktree task TASK-10185` stopped on a rebase conflict in `.worktrees/task-10185`, before the planner claimed the ticket. `git status` shows the only conflict is in the ticket file itself. This is the stop for manual resolution specified here and in `TASK-10327`, not the earlier missing-worktree failure. Resolve the rebase in that worktree before restarting the plan loop; triage left it untouched.
 
+### 2026-12-06T01:16:44Z nimble-amber-vole
+
+2026-12-06 plan-loop trial: at 01:12:52 UTC, `chitty run --loop --mode plan` stopped with exit 1 (Sump event `89f99fd1d20045a6b0ae640b9b65391b`). The terminal shows `chitty worktree task TASK-10324` stopped on a rebase conflict before the planner claimed “Remove `chitty run --check-setup`”. Git shows an unresolved conflict in `src/chitty/cli.py` in `.worktrees/task-10324`; unlike the earlier `TASK-10185` incident, this is not a ticket-file conflict. This is the manual-resolution stop specified here and in `TASK-10327`. The inbox suggestion “Plan loop: one unpreparable ticket stops the whole loop” (`c6e1e36ac3b940a4a599dbd5bbeac3df`) already tracks changing that policy. Triage left the rebase untouched.
+
 ## Summary
 
 The planning loop now selects returned tickets and plans them in their existing task worktrees, preserving the branch on an empty failed session. Resumes restore the correct worktree type, and prompts distinguish task branches from plan branches. Verified with make check and make test (1623 passed).
@@ -91,3 +95,4 @@ The planning loop now selects returned tickets and plans them in their existing 
 - 2026-12-05T09:02:21Z human: changed notes
 - 2026-12-05T09:02:21Z human error → done
 - 2026-12-05T23:49:01Z golden-navy-kestrel: changed notes
+- 2026-12-06T01:16:44Z nimble-amber-vole: changed notes
