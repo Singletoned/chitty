@@ -12,6 +12,8 @@ import yaml
 from markdown_it import MarkdownIt
 
 from chitty.errors import ChittyError
+from chitty.ids import TaskId
+from chitty.model import STATUS_GLYPHS, label_summary
 from chitty.planning import (
     WAITING_STATUSES,
     main_checkout,  # pyright: ignore[reportUnknownVariableType]
@@ -19,6 +21,7 @@ from chitty.planning import (
     plan_directory,  # pyright: ignore[reportUnknownVariableType]
     read_record,  # pyright: ignore[reportUnknownVariableType]
 )
+from chitty.selection import BLOCKER_GLYPH, effective_rank, held_up
 from chitty.store import Edit, Repo
 
 # CommonMark with raw HTML escaped: records are written by agents.
@@ -29,7 +32,6 @@ DAISYUI_THEMES_CSS = "https://cdn.jsdelivr.net/npm/daisyui@5/themes.css"
 TAILWIND_JS = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"
 DEFAULT_THEME = "night"
 LIGHT_THEME = "light"
-OUTCOME_ORDER = ("questions", "ready", "drop")
 OUTCOME_BADGES: dict[str, tuple[str, str]] = {
     "questions": ("Questions", "badge-warning"),
     "ready": ("Ready", "badge-success"),
@@ -366,10 +368,22 @@ def _render_ticket_details(ticket: dict[str, Any]) -> str:
     )
 
 
-def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
+def _render_card(
+    record: dict[str, Any], ticket: dict[str, Any], rank: tuple[int, int, bool]
+) -> str:
     escape = html.escape
     task_id = record["id"]
     path = "/tickets/" + quote(task_id, safe="")
+    _, count, open_questions = rank
+    glyphs = " ".join(
+        part
+        for part in (
+            STATUS_GLYPHS[ticket["status"]],
+            label_summary(ticket.get("labels", []), open_questions=open_questions),
+            f"{BLOCKER_GLYPH}{count}" if count else "",
+        )
+        if part
+    )
     outcome = record["outcome"]
     outcome_label, outcome_class = OUTCOME_BADGES[outcome]
     category = "waiting" if needs_resume(record) else outcome
@@ -404,7 +418,7 @@ def _render_card(record: dict[str, Any], ticket: dict[str, Any]) -> str:
         'border-b border-base-200">'
         '<h2 class="card-title text-lg leading-snug">'
         f'<span class="font-mono text-base-content/70">{escape(task_id)}:</span> '
-        f"{escape(ticket['title'])}</h2>"
+        f"{escape(ticket['title'])} {escape(glyphs)}</h2>"
         '<div class="flex flex-wrap items-center gap-1.5">'
         f'<span data-role="outcome-badge" class="badge {outcome_class} badge-sm font-medium" '
         f'title="Outcome: {escape(outcome, quote=True)}">{outcome_label}</span>'
@@ -474,7 +488,12 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
     )
 
 
-def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple[str, str]]) -> str:
+def render_page(
+    records: list[Any],
+    tickets: dict[str, Any],
+    invalid: list[tuple[str, str]],
+    ranks: dict[str, tuple[int, int, bool]],
+) -> str:
     """Render waiting records, and (ID, error) pairs for records that failed to load."""
     invalid_cards = [_render_invalid_card(task_id, error) for task_id, error in invalid]
     waiting = sorted(
@@ -483,9 +502,12 @@ def render_page(records: list[Any], tickets: dict[str, Any], invalid: list[tuple
             for r in records
             if r["id"] in tickets and tickets[r["id"]]["status"] in WAITING_STATUSES
         ),
-        key=lambda r: (OUTCOME_ORDER.index(r["outcome"]), r["id"]),
+        key=lambda r: (ranks[r["id"]][0], -ranks[r["id"]][1], TaskId.parse(r["id"])),
     )
-    cards = [*invalid_cards, *(_render_card(record, tickets[record["id"]]) for record in waiting)]
+    cards = [
+        *invalid_cards,
+        *(_render_card(record, tickets[record["id"]], ranks[record["id"]]) for record in waiting),
+    ]
     if cards:
         body = "".join(cards)
     else:
@@ -598,16 +620,31 @@ def serve() -> None:
                     invalid.append((path.stem, str(exc)))
             try:
                 repo = Repo.open(main)
-                tickets = {
-                    str(task.id): task.as_dict()
+                waiting = [
+                    task
                     for context in repo.discovered_contexts()
                     for task in repo.tasks(context, "active")
                     if task.task.frontmatter.status in WAITING_STATUSES
+                ]
+                tickets = {str(task.id): task.as_dict() for task in waiting}
+                facts = repo.selection_facts()
+                by_id = {fact.id: fact for fact in facts}
+                held = held_up(facts)
+                priority_of = {fact.id: fact.priority for fact in facts}
+                ranks = {
+                    str(task.id): (
+                        effective_rank(
+                            by_id[str(task.id)], held, priority_of, repo.config.priority_names
+                        ),
+                        len(held[str(task.id)]),
+                        bool(task.task.open_questions),
+                    )
+                    for task in waiting
                 }
             except ChittyError as exc:
                 self.reply(409, str(exc))
                 return
-            self.reply(200, render_page(records, tickets, invalid), "text/html")
+            self.reply(200, render_page(records, tickets, invalid, ranks), "text/html")
 
         def do_POST(self) -> None:
             parts = urlsplit(self.path).path.split("/")
