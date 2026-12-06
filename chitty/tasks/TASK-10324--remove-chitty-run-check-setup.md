@@ -1,8 +1,9 @@
 ---
 title: Remove `chitty run --check-setup`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+owner: plan-loop
 created: 2026-12-04
 moved_from: TASK-M7PP9V
 ---
@@ -58,3 +59,5 @@ The branch was removed when the ticket was sent back. The removal is commit `170
 - 2026-12-04T22:55:58Z witty-indigo-heron: changed owner, notes
 - 2026-12-04T22:55:58Z witty-indigo-heron doing → to-plan
 - 2026-12-06T10:59:32Z witty-silver-jay: changed notes
+- 2026-12-06T13:14:28Z plan-loop: changed owner
+- 2026-12-06T13:14:28Z plan-loop to-plan → planning
