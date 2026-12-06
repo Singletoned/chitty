@@ -54,7 +54,7 @@ cd "$worktree"
 unset VIRTUAL_ENV
 export UV_PROJECT_ENVIRONMENT="$worktree/.venv"
 
-version=$(uv run python scripts/release_version.py)
+version=$(uv run python -m chitty_dev.release_version)
 python3 -c '
 import re, sys
 from pathlib import Path

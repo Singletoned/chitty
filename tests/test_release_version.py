@@ -1,4 +1,3 @@
-import importlib.util
 import os
 import subprocess
 import sys
@@ -7,12 +6,7 @@ from pathlib import Path
 import pytest
 
 from chitty.model import parse
-
-SCRIPT = Path(__file__).parents[1] / "scripts" / "release_version.py"
-_spec = importlib.util.spec_from_file_location("release_version", SCRIPT)
-assert _spec is not None and _spec.loader is not None
-_release_version = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_release_version)
+from chitty_dev import release_version
 
 
 def parsed_ticket(status: str, labels: list[str], title: str):
@@ -73,7 +67,7 @@ class ReleaseRepo:
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(Path(__file__).parents[1] / "src")
         return subprocess.run(
-            [sys.executable, str(SCRIPT)],
+            [sys.executable, "-m", "chitty_dev.release_version"],
             cwd=self.root,
             check=False,
             capture_output=True,
@@ -109,8 +103,8 @@ def test_ticket_selectors_match_labels_status_and_archive_parts(
     path, status, labels, blocker, minor
 ):
     ticket = (Path(path), parsed_ticket(status, labels, "Example"))
-    assert _release_version.release_blockers([ticket]) == ([ticket] if blocker else [])
-    assert _release_version.minor_tickets([ticket]) == ([ticket] if minor else [])
+    assert release_version.release_blockers([ticket]) == ([ticket] if blocker else [])
+    assert release_version.minor_tickets([ticket]) == ([ticket] if minor else [])
 
 
 def test_patch_bump_without_label(release_repo: ReleaseRepo):
