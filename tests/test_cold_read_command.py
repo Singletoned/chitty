@@ -17,7 +17,7 @@ class ColdReadCommandRepo(CliRepo):
     def set_up(self) -> None:
         config = self.root / "chitty.toml"
         config.write_text(config.read_text().replace('project = "repo"\n', ""))
-        self.run("add", "Fixture", "-d", "Fixture description", "-s", "cold-read")
+        self.run("add", "Fixture", "-d", "Fixture description", "-s", "planning")
         self.script = self.tmp / "reader.py"
         self.record = self.tmp / "record.json"
         self.script.write_text(
@@ -90,6 +90,7 @@ def test_runs_reader_with_prompt_and_checkout_executable(
     `chitty`, and records the read, so the reader sees the right prompt and version.
     """
     reader.configure(reader.command() + " {id} {prompt}")
+    reader.run("edit", "TASK-1", "-s", "cold-read")
     expected = reader.invoke("guide", "cold-read", "TASK-1")
     assert expected.returncode == 0, expected.stderr
     path = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
@@ -110,11 +111,10 @@ def test_runs_reader_with_prompt_and_checkout_executable(
     after_history = after.section("History")
     assert before_history is not None and after_history is not None
     assert after_history.count(": cold read") == 1
-    assert after.with_section("History", before_history).render() == before.render()
+    assert after.frontmatter.status == "planning"
 
 
-def test_reader_runs_in_cold_read_worktree(reader: ColdReadCommandRepo):
-    reader.run("edit", "TASK-1", "-s", "planning")
+def test_reader_runs_in_current_checkout(reader: ColdReadCommandRepo):
     reader.script.write_text(
         "import os\nfrom pathlib import Path\n"
         f"Path({str(reader.record)!r}).write_text(os.getcwd())\n"
@@ -136,11 +136,11 @@ def test_reader_runs_in_cold_read_worktree(reader: ColdReadCommandRepo):
 
     result = reader.invoke("cold-read", "TASK-1")
     assert result.returncode == 0, result.stderr
-    assert Path(reader.record.read_text()).resolve() == worktree.resolve()
+    assert Path(reader.record.read_text()).resolve() == reader.root.resolve()
     main_ticket = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
     work_ticket = worktree / main_ticket.relative_to(reader.root)
-    assert ": cold read" in (parse(work_ticket.read_text()).section("History") or "")
-    assert ": cold read" not in (parse(main_ticket.read_text()).section("History") or "")
+    assert ": cold read" not in (parse(work_ticket.read_text()).section("History") or "")
+    assert ": cold read" in (parse(main_ticket.read_text()).section("History") or "")
 
 
 @pytest.mark.parametrize("exit_code", [0, 3])
@@ -186,18 +186,57 @@ def test_invalid_commands(reader: ColdReadCommandRepo, subtests: pytest.Subtests
             assert not reader.record.exists()
 
 
-def test_status_refusal_and_exit_code(reader: ColdReadCommandRepo):
-    """`chitty cold-read` refuses a ticket not in `cold-read` and returns the reader's exit code, so
-    failures reach the caller.
-    """
+@pytest.mark.parametrize("start", ["planning", "cold-read"])
+def test_moves_ticket_around_a_passing_read(reader: ColdReadCommandRepo, start: str):
     reader.configure(reader.command() + " {prompt}")
-    reader.run("edit", "TASK-1", "-s", "planning")
-    reader.run("edit", "TASK-1", "-s", "todo")
+    if start == "cold-read":
+        reader.run("edit", "TASK-1", "-s", start)
+    path = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
+    before = (parse(path.read_text()).section("History") or "").count("→ cold-read")
     result = reader.invoke("cold-read", "TASK-1")
-    assert result.returncode == 1, result.stderr
-    assert "is todo in this checkout, not cold-read" in result.stderr
-    assert not reader.record.exists()
-    reader.run("edit", "TASK-1", "-s", "planning")
-    reader.run("edit", "TASK-1", "-s", "cold-read")
+    assert result.returncode == 0, result.stderr
+    assert reader.record.exists()
+    task = parse(path.read_text())
+    assert task.frontmatter.status == "planning"
+    assert (task.section("History") or "").count("→ cold-read") - before == (start == "planning")
+
+
+def test_status_refusal_and_exit_code(reader: ColdReadCommandRepo, subtests: pytest.Subtests):
+    reader.configure(reader.command() + " {prompt}")
+    path = next((reader.root / "chitty/tasks").glob("TASK-1--*.md"))
+    original = path.read_text()
+    for status in (
+        "backlog",
+        "to-plan",
+        "to-approve",
+        "todo",
+        "doing",
+        "blocked",
+        "error",
+        "review",
+        "done",
+        "dropped",
+    ):
+        with subtests.test(status=status):
+            path.write_text(parse(original).with_field("status", status).render())
+            before = path.read_text()
+            result = reader.invoke("cold-read", "TASK-1")
+            assert result.returncode == 1, result.stderr
+            assert status in result.stderr
+            assert not reader.record.exists()
+            assert path.read_text() == before
+    path.write_text(original)
     reader.script.write_text("raise SystemExit(3)\n")
-    assert reader.invoke("cold-read", "TASK-1").returncode == 3
+    result = reader.invoke("cold-read", "TASK-1")
+    assert result.returncode == 3
+    assert (
+        "TASK-1 stays in cold-read; rerun chitty cold-read TASK-1, or move it to planning"
+        in result.stderr
+    )
+    assert parse(path.read_text()).frontmatter.status == "cold-read"
+    reader.script.write_text("print('success')\n")
+    result = reader.invoke("cold-read", "TASK-1")
+    assert result.returncode == 0, result.stderr
+    task = parse(path.read_text())
+    assert task.frontmatter.status == "planning"
+    assert (task.section("History") or "").count("→ cold-read") == 1
