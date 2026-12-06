@@ -15,8 +15,8 @@ weak tests, and accept sensible choices.
   there are uncommitted changes, do not inspect or fix them: write a short
   `--summary` naming the dirty paths, set `-s blocked --owner human`, and stop.
 - Stay inside the ticket's worktree (temp dirs for tests, reading other
-  branches via Git/`chitty`, and a temporary merge-base worktree for verifying
-  test failures are the only exceptions).
+  branches via Git/`chitty`, and temporary detached worktrees are the only
+  exceptions).
 - Inspect every acceptance criterion and the complete diff before writing the
   note; report all findings together in one note. Cite earlier review notes for
   still-unresolved findings. If missing resources limit verification, report
@@ -54,11 +54,12 @@ weak tests, and accept sensible choices.
   - `--uncheck` every failed criterion; set `-s doing` for implementation
     defects against clear requirements.
 - For each non-regression test a criterion needs, verify yourself that it fails
-  without the change (e.g. apply the branch's test changes in a temporary
-  merge-base worktree, run it, then remove that worktree) and record the
-  command and failure. For a test-only change on already-existing code, verify
-  test strength directly (e.g. a quick scratch fault injection in a temp
-  worktree). Tests marked `Regression tests:` only need to pass.
+  without the change (e.g. apply the branch's test changes in the worktree
+  `chitty worktree detached <ID>-base --at <merge base>` prints, run it, then
+  `git worktree remove --force <path>`) and record the command and failure. For
+  a test-only change on already-existing code, verify test strength directly
+  (e.g. fault injection in one `--at HEAD`). Tests marked `Regression tests:`
+  only need to pass.
 - Leave spec tests untouched. On a pass, set `-s done --note "Reviewed: ..."`.
   `chitty run` lands passes, so leave branches and worktrees in place.
 - File unrelated work with `chitty add` (or `--owner human`, or `chitty suggest
