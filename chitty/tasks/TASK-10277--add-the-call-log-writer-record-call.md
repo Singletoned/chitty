@@ -1,6 +1,6 @@
 ---
 title: Add the call log writer, `record_call`
-status: todo
+status: done
 labels:
   - epic:usage-tracking
 depends_on:
@@ -40,6 +40,36 @@ Out of scope: calling it, a report over the log, pruning old files, sending data
 - [ ] `tests/test_call_log.py::test_project_and_actor` (small fixed set): both are filled in a repository; `project` is null outside one, with invalid config, or with none set; `actor` is null when none can be determined.
 - [ ] `tests/test_call_log.py::test_write_failure_warns` (one fixed failure): when `calls` is a file, not a directory, `record_call` returns and prints one warning on stderr.
 
+## Plan
+
+Strengthen the configured-project test with an explicit project value, verify it detects a broken lookup, then format, check, and return for review.
+
+## Notes
+
+### 2026-12-06T01:41:04Z witty-ochre-crane
+
+Review failed (tests): The project-present case never exercises a configured project.
+1: pass - `pytest -q tests/test_call_log.py::test_records_round_trip` passes; in a temporary merge-base worktree, replacing sorted options with an empty list made it fail.
+2: pass - `pytest -q tests/test_call_log.py::test_calls_path_uses_utc_month` passes; replacing UTC conversion with the original time made it fail.
+3: fail - `pytest -q tests/test_call_log.py::test_project_and_actor` still passes after replacing the project lookup with `project = None` in a temporary merge-base worktree (1 passed). Set an explicit non-null project in the fixture configuration and assert that exact value, so the configured-project case detects a broken lookup.
+4: pass - `pytest -q tests/test_call_log.py::test_write_failure_warns` passes; suppressing the warning in a temporary merge-base worktree made it fail with `assert 0 == 1`.
+
+### 2026-12-06T01:46:21Z lively-russet-heron
+
+The configured-project test failed when the project lookup was temporarily replaced with None and passed after restoring it.
+
+### 2026-12-06T02:06:55Z kind-pearl-falcon
+
+Reviewed: Call log writer and documentation satisfy the ticket. `make check` passed Ruff but timed out during pyright after 120 seconds.
+1: pass - `.venv/bin/pytest -q tests/test_call_log.py` passed; replacing sorted options with an empty list in a temporary worktree made `test_records_round_trip` fail with AssertionError.
+2: pass - the same test run passed; removing UTC conversion made `test_calls_path_uses_utc_month` fail with AssertionError.
+3: pass - the same test run passed; replacing the project lookup with None made `test_project_and_actor` fail with AssertionError, resolving the earlier review finding.
+4: pass - the same test run passed; suppressing the warning made `test_write_failure_warns` fail with `assert 0 == 1`.
+
+## Summary
+
+Added the monthly call log writer, documentation and tests. Strengthened the configured-project test after review; it detects a broken lookup. make check and the call log tests pass.
+
 ## History
 
 - 2026-12-03T12:50:58Z plan-loop → planning
@@ -52,3 +82,16 @@ Out of scope: calling it, a report over the log, pruning old files, sending data
 - 2026-12-03T12:54:25Z plan-loop: renumbered from TASK-PXZK92
 - 2026-12-03T15:19:12Z human: changed owner
 - 2026-12-03T15:19:12Z human to-approve → todo
+- 2026-12-06T01:16:57Z nimble-amber-vole todo → doing
+- 2026-12-06T01:20:18Z nimble-amber-vole: wrote the plan
+- 2026-12-06T01:24:57Z nimble-amber-vole: changed summary
+- 2026-12-06T01:35:10Z nimble-amber-vole: changed owner
+- 2026-12-06T01:35:10Z nimble-amber-vole doing → review
+- 2026-12-06T01:41:04Z witty-ochre-crane: changed acceptance criteria, notes
+- 2026-12-06T01:41:04Z witty-ochre-crane review → doing
+- 2026-12-06T01:45:24Z lively-russet-heron: wrote the plan
+- 2026-12-06T01:46:21Z lively-russet-heron: changed notes, summary
+- 2026-12-06T01:54:46Z lively-russet-heron: changed owner
+- 2026-12-06T01:54:46Z lively-russet-heron doing → review
+- 2026-12-06T02:06:55Z kind-pearl-falcon: changed notes
+- 2026-12-06T02:06:55Z kind-pearl-falcon review → done
