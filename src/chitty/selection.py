@@ -157,7 +157,9 @@ def _id_key(value: str) -> TaskId:
     return TaskId.parse(value)
 
 
-def skip_reason(fact: TicketFacts, *, include_owner: bool = True) -> str | None:
+def skip_reason(
+    fact: TicketFacts, *, include_owner: bool = True, untestable_agent: bool = False
+) -> str | None:
     """Explain why an active ticket cannot be selected, if applicable."""
     if fact.conflict is not None:
         return f"{CONFLICT_GLYPH} {fact.conflict}"
@@ -167,7 +169,13 @@ def skip_reason(fact: TicketFacts, *, include_owner: bool = True) -> str | None:
         return f"{RUNNING_GLYPH} running"
     if fact.context == "human" or fact.owner == "human":
         return f"{HUMAN_GLYPH} human"
-    if include_owner and (owner := selection_owner(fact)) is not None:
+    if (
+        include_owner
+        and (owner := selection_owner(fact)) is not None
+        and not (
+            untestable_agent and owner == UNTESTABLE_OWNER and fact.status in {"todo", "doing"}
+        )
+    ):
         return f"{HUMAN_GLYPH} {owner}"
     if fact.status != "todo":
         return None
@@ -199,6 +207,7 @@ def empty_queue_summary(
     modes: tuple[str, ...] = (),
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
+    untestable_agent: bool = False,
 ) -> str | None:
     """Summarise skipped in-scope tickets and their direct blockers."""
     statuses = mode_statuses(modes)
@@ -221,9 +230,19 @@ def empty_queue_summary(
             fact.status in STATUS_RANK
             and owner is None
             and selection_owner(fact) == UNTESTABLE_OWNER
+            and not (untestable_agent and fact.status in {"todo", "doing"})
         ):
             reason = "untestable"
-        elif fact.status in STATUS_RANK and owner is None and selection_owner(fact) is not None:
+        elif (
+            fact.status in STATUS_RANK
+            and owner is None
+            and selection_owner(fact) is not None
+            and not (
+                untestable_agent
+                and selection_owner(fact) == UNTESTABLE_OWNER
+                and fact.status in {"todo", "doing"}
+            )
+        ):
             reason = "owned"
         elif owner is not None and selection_owner(fact) != owner:
             reason = f"not owned by {owner}"
@@ -302,6 +321,7 @@ def ranked(
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
+    untestable_agent: bool = False,
 ) -> list[TicketFacts]:
     """Return eligible tickets by status, bug, priority, dependents, and ID."""
     statuses = mode_statuses(modes)
@@ -311,7 +331,10 @@ def ranked(
             continue
         if statuses is not None and fact.status not in statuses:
             continue
-        if skip_reason(fact, include_owner=owner is None) is not None:
+        if (
+            skip_reason(fact, include_owner=owner is None, untestable_agent=untestable_agent)
+            is not None
+        ):
             continue
         if owner is not None and selection_owner(fact) != owner:
             continue

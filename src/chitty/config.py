@@ -204,6 +204,7 @@ class RepoConfig(BaseModel):
     check: str | None = None
     landing_check: str | None = None
     agent_command: str | None = None
+    untestable_agent: str | None = None
     cold_read_command: str | None = None
     error_reporter: str | None = None
     error_source: str | None = None
@@ -495,7 +496,13 @@ def load_repo_config(root: Path) -> RepoConfig:
         if isinstance(repo_commands, Mapping):
             settings["agent_commands"] = {**commands, **repo_commands}
         data = settings
-    return _validate_data(data, source, RepoConfig)
+    config = _validate_data(data, source, RepoConfig)
+    if config.untestable_agent is not None and config.untestable_agent not in config.agent_commands:
+        raise ChittyError(
+            f"{source}: untestable_agent names missing agent_commands entry "
+            f"{config.untestable_agent!r}"
+        )
+    return config
 
 
 def _remove_unknown_configuration_keys(data: object, source: Path) -> object:
