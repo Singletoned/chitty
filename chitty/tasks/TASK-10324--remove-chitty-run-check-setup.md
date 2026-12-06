@@ -1,10 +1,9 @@
 ---
 title: Remove `chitty run --check-setup`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
   - needs-minor
-owner: plan-loop
 created: 2026-12-04
 moved_from: TASK-M7PP9V
 ---
@@ -51,3 +50,5 @@ Out of scope: the setup guide, which never mentioned the option; `chitty worktre
 - 2026-12-06T13:15:50Z plan-loop: changed labels, description
 - 2026-12-06T13:15:50Z plan-loop cold-read → planning
 - 2026-12-06T13:15:53Z plan-loop planning → to-approve
+- 2026-12-06T14:52:38Z human: changed owner
+- 2026-12-06T14:52:38Z human to-approve → todo
