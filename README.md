@@ -107,18 +107,11 @@ as `⏫` high, `➖` medium or `⏬` low. Titles are cut with `…` so rows fit 
 message goes to stderr. A separate `🚧` column marks active tickets with waiting
 dependents and no unfinished or broken dependencies of their own, including
 those with another marker. `--json` gives the full reason as `skipped`. Review is required before `done` by default.
-A context can set `review = false` to override that setting; generated `human`
-contexts do this so people can close their own tasks directly. Plain
-`chitty add` uses the default context. In Git, sequential contexts allocate
-numbers on the configured main branch and use provisional IDs (such as
-`TASK-K7Q2M4`) off it. The file has `provisional: true`; use the ID in
-commands and ticket references like any other ID. Outside Git, sequential
-contexts use numbers.
-
-A context with `random_ids = true` uses random numbers from 10000000 to
-99999999 on any branch, rather than sequential numbers or provisional IDs.
-`chitty init` adds such a `backlog` context (prefix `BACKLOG`) unless one or a
-`BACKLOG` prefix already exists.
+Set `review = false` to disable that requirement. Plain `chitty add` uses the
+default context. In Git, tickets get sequential numbers on the configured main
+branch and provisional IDs (such as `TASK-K7Q2M4`) off it. The file has
+`provisional: true`; use the ID in commands and ticket references like any
+other ID. Outside Git, tickets use numbers.
 
 The third failed review (`review → doing`) since a task was last blocked sets
 it `blocked` with owner `human` instead, so agents stop bouncing it.

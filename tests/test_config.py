@@ -251,8 +251,18 @@ def test_unknown_keys_warn_and_load_from_both_sources(repo: RepoDirs, subtests):
                 assert config.default_context == "tasks"
                 assert (
                     stderr.getvalue() == f"{config_path}: ignoring unknown configuration key(s) "
-                    "colour, contexts.tasks.colour; check the spelling or upgrade Chitty\n"
+                    "colour; check the spelling or upgrade Chitty\n"
                 )
+
+
+def test_context_tables_are_ignored_silently(repo: RepoDirs, capsys):
+    config_path = repo.root / "chitty.toml"
+    config_path.write_text(
+        'prefix = "WORK"\nformat = 1\nautocommit = false\n'
+        '\n[contexts.backlog]\nrandom_ids = true\ncolour = "red"\n'
+    )
+    load_repo_config(repo.root)
+    assert capsys.readouterr().err == ""
 
 
 def test_agent_command_names_are_not_unknown(repo: RepoDirs):
@@ -425,7 +435,6 @@ def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subt
     context = load_repo_config(repo.root).contexts["tasks"]
     assert context.prefix == "A"
     assert context.old_prefixes == []
-    assert context.review is None
     for ignored in ('contexts = "not a table"', "default_context = 42\ncontexts = false"):
         path.write_text(f'format = 1\nautocommit = false\nprefix = "A"\n{ignored}\n')
         config = load_repo_config(repo.root)

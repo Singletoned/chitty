@@ -170,6 +170,6 @@ main checkout, which will not be included in the worktree.
   - References are never rewritten: a `depends_on` naming a shared
     ID cannot say which file it meant. It lists every ticket naming the old ID
     for a person to check.
-- Both commands allocate IDs like `add`: random numeric IDs in `random_ids`
-  contexts, sequential numbers on the configured main branch or outside
-  Git, and provisional IDs marked `provisional: true` otherwise.
+- Both commands allocate IDs like `add`: sequential numbers on the configured
+  main branch or outside Git, and provisional IDs marked `provisional: true`
+  otherwise.

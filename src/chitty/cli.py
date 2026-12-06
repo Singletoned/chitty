@@ -688,8 +688,7 @@ def add(
         notes = (*notes, sections.note)
     root = search_root(Path.cwd())
     target = resolve_add_target(Repo.open(root) if root else None)
-    random_ids = target.repo.config.contexts[target.context.name].random_ids
-    if description is None and status != "backlog" and not random_ids:
+    if description is None and status != "backlog":
         raise click.UsageError("--description is required unless --status backlog")
     fields = {
         "status": status,

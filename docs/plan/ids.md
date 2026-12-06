@@ -9,14 +9,6 @@
   main checkout with the current prefix, active or archived, committed or not (with
   `archive = "delete"`, also numbers deleted on any branch). Only `main`
   hands out sequential numbers; elsewhere new tickets get provisional IDs.
-- `random_ids = true` draws `n` from 10000000 to 99999999 instead
-  (`BACKLOG-48213907`), retrying up to `RANDOM_ID_ATTEMPTS` times. Random IDs
-  avoid the numbers in this checkout's files only; a clash with another branch
-  is possible but unlikely and accepted.
-- The `backlog` context (`chitty/backlog/`, prefix `BACKLOG`) uses random IDs.
-  It is unrelated to the `backlog` status. Plain `chitty add` in a linked
-  worktree files there; an explicit `-c` wins, and inbox pulls use the default
-  context.
 
 ## Filenames
 

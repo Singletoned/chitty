@@ -153,4 +153,3 @@ def test_review_default_and_overrides_under_each_workflow(repo: RepoDirs, subtes
             default = workflow == "runner"
             expected_review = default if repo_review is None else repo_review
             assert store.config.review is expected_review
-            assert store.review_required(store.default_context) is expected_review
