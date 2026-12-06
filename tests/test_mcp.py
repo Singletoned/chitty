@@ -461,4 +461,4 @@ def test_mcp_module_uses_no_underscore_names_from_the_library():
             for alias in node.names:
                 assert not alias.name.startswith("_"), alias.name
         if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-            assert not node.attr.startswith("_"), node.attr
+            assert node.attr in {"__cause__", "__name__"}, node.attr

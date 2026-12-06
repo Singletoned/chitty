@@ -2,17 +2,20 @@
 names) and return what the CLI prints with --json. Needs the `mcp` extra."""
 
 import functools
+import time
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp_types import CallToolResult, InputRequiredResult
 from pydantic import Field
 
 from chitty import locks
 from chitty.actor import actor
+from chitty.call_log import record_call
 from chitty.check import check as check_repo
 from chitty.check import check_paths
 from chitty.check import fix as fix_repo
@@ -81,10 +84,41 @@ def _as_tool(name: str, func: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 
+class LoggedMCPServer(MCPServer[Any]):
+    async def call_tool(
+        self, name: str, arguments: dict[str, Any], context: Context[Any, Any] | None = None
+    ) -> CallToolResult | InputRequiredResult:
+        started = datetime.now(UTC)
+        clock = time.monotonic()
+        tools = await self.list_tools()
+        tool = next((item for item in tools if item.name == name), None)
+        properties: dict[str, Any] = tool.input_schema.get("properties", {}) if tool else {}
+        options = arguments.keys() & properties.keys()
+        error = None
+        try:
+            return await super().call_tool(name, arguments, context)
+        except Exception as exc:
+            original = exc
+            while isinstance(original, ToolError) and original.__cause__ is not None:
+                original = original.__cause__
+            error = type(exc if isinstance(original, ToolError) else original).__name__
+            raise
+        finally:
+            record_call(
+                front_end="mcp",
+                command=name if tool else None,
+                options=options,
+                exit_code=None,
+                error=error,
+                started=started,
+                seconds=time.monotonic() - clock,
+            )
+
+
 def create_server(start_dir: Path) -> MCPServer:
     """Build the server; its instructions and guide follow the repository at `start_dir`."""
     text = repository_guide(start_dir)
-    server = MCPServer(name="chitty", instructions=text)
+    server = LoggedMCPServer(name="chitty", instructions=text)
 
     @server.resource("chitty://guide", name="guide", mime_type="text/markdown")
     def guide_resource() -> str:
