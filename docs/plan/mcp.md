@@ -2,7 +2,7 @@
 
 - `chitty mcp` runs a stdio server (`MCPServer`, mcp ≥ 2).
 - Tools mirror the CLI, with the same names and arguments: `add`, `suggest`,
-  `inbox`, `whoami`, `list`, `show`, `edit`, `note`, `move`, `renumber`,
+  `inbox`, `whoami`, `list`, `show`, `edit`, `note`, `renumber`,
   `archive`, `check`, `fix`, `path`, and read-only `next`. They return the
   CLI's `--json` output; a Chitty error is a tool error.
 - One resource, `chitty://guide`: the managed `AGENTS.md` block.

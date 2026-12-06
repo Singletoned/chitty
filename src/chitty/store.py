@@ -1424,18 +1424,7 @@ class Repo:
         edit_actor = "human" if edit.human else actor()
         if refusal := claim_refusal(str(task_id), stored.task, edit_actor, releasing):
             raise ChittyError(refusal)
-        context_config = self.config.contexts.get(stored.context)
         previous_status = stored.task.frontmatter.status
-        if (
-            edit.status is not None
-            and edit.status != "backlog"
-            and context_config is not None
-            and context_config.random_ids
-        ):
-            raise ChittyError(
-                f"{task_id} is in a random-ID context; "
-                f"run `chitty move {task_id} tasks` to promote it"
-            )
         if (
             edit.status == "done"
             and edit.status != previous_status
@@ -2018,48 +2007,6 @@ class Repo:
             stored = self.find(task_id)
             self._require_current_version(stored)
             return self._commit(self._set_archived(stored, False), "restore")
-
-    def move(self, task_id: TaskId, target: Context) -> Change:
-        """Give a task the next ID in another context and rewrite references to it."""
-        self._prepare_write()
-        stored = self.find(task_id)
-        if refusal := claim_refusal(str(stored.id), stored.task, actor(), False):
-            raise ChittyError(refusal)
-        self._require_current_version(stored)
-        if target.name == stored.context:
-            raise ChittyError(f"{task_id} is already in context {target.name!r}")
-        new_id, provisional = self.new_id(target)
-        directory = target.archive_directory if stored.archived else target.directory
-        old, new = str(task_id), str(new_id)
-        moved_task = stored.task.with_field(
-            "depends_on", _replace(stored.task.frontmatter.depends_on, old, new)
-        )
-        if (
-            self.config.contexts[target.name].random_ids
-            and moved_task.frontmatter.status != "backlog"
-        ):
-            moved_task = moved_task.with_history(
-                datetime.now(UTC), actor(), moved_task.frontmatter.status, "backlog"
-            )
-            moved_task = moved_task.with_field("status", "backlog")
-        moved_task = moved_task.with_field("provisional", True if provisional else None)
-        with self._all_or_nothing():
-            moved = self._relocate(stored, new_id, target, directory, moved_task)
-            touched = [stored.path, moved.path]
-            changes: list[Change] = []
-            for other in self.all_tasks():
-                task = other.task
-                if old not in task.frontmatter.depends_on:
-                    continue
-                if old in task.frontmatter.depends_on:
-                    task = task.with_field(
-                        "depends_on", _replace(task.frontmatter.depends_on, old, new)
-                    )
-                change = self._save(other, task)
-                touched += change.paths
-                changes.append(change)
-            tasks = _unique_tasks((moved, *(task for change in changes for task in change.tasks)))
-            return self._commit(Change(moved, tuple(touched), tasks), "move")
 
     def renumber_target(self, text: str) -> Path:
         """Resolve an ID to its one local file, or leave a path unchanged."""
@@ -3592,7 +3539,3 @@ def _update_list(
         raise ChittyError(f"no {noun} {missing[0]!r} to remove")
     kept = [item for item in current if item not in remove]
     return kept + [item for item in dict.fromkeys(add) if item not in kept]
-
-
-def _replace(references: list[str], old: str, new: str) -> list[str]:
-    return [new if reference == old else reference for reference in references]

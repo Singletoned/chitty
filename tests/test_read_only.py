@@ -44,7 +44,6 @@ TOOL_ARGS = {
     "add": {"title": "Example"},
     "edit": {"id": "TASK-1"},
     "note": {"id": "TASK-1", "text": "Example"},
-    "move": {"id": "TASK-1", "context": "tasks"},
     "renumber": {"path": "TASK-1"},
 }
 

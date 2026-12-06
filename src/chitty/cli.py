@@ -321,18 +321,6 @@ mode_option = click.option(
 )
 
 
-def _complete_context(
-    _ctx: click.Context | None, _param: click.Parameter | None, incomplete: str
-) -> list[CompletionItem]:
-    try:
-        contexts = _repo().contexts()
-    except ChittyError:
-        return []
-    return [
-        CompletionItem(context.name) for context in contexts if context.name.startswith(incomplete)
-    ]
-
-
 def _complete_project(
     ctx: click.Context, parameter: click.Parameter, incomplete: str
 ) -> list[CompletionItem]:
@@ -1613,26 +1601,6 @@ def path(task_id: str, as_json: bool) -> None:
         _print_json({"id": str(stored.id), "path": str(stored.path)})
     else:
         click.echo(str(stored.path))
-
-
-@cli.command()
-@click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
-@click.argument("context", shell_complete=_complete_context)
-@json_option
-def move(task_id: str, context: str, as_json: bool) -> None:
-    """Move a task to another context in this repo.
-
-    It gets a new ID using the target context's allocation rules: random
-    numeric IDs in random_ids contexts, sequential numbers on the configured
-    main branch (or outside Git), and provisional IDs otherwise. It keeps its
-    slug, records moved_from, and rewrites depends_on references.
-    """
-    repo = _repo()
-    change = repo.move(repo.resolve(task_id), repo.context(context))
-    _report(change, as_json, "moved")
-    if not as_json:
-        for touched in change.paths[2:]:
-            click.echo(f"rewrote reference in {touched}")
 
 
 @cli.command()
