@@ -41,7 +41,9 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - **Return to `-s to-plan` only for real blockers:** a genuine contradiction,
   a false claim about the codebase, an unverifiable criterion, a consequential
   choice with competing alternatives where guessing risks failing review, or a
-  ticket clearly too large for one session (propose a split).
+  ticket needing more independent decisions than one session can make (propose
+  a split). Many files with the same mechanical change are not too large:
+  script it or work in batches, committing as you go.
   - Finish reading the ticket and checking the rest of the relevant code before
     bouncing.
   - Write one clear note giving the evidence and the decision needed, commit
