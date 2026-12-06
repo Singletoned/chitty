@@ -1,6 +1,6 @@
 ---
 title: Warn before an edit when a runner is working the ticket
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-02
@@ -37,11 +37,34 @@ Out of scope: refusing the edit; other write commands (`move`, `rename`, `archiv
 - [ ] New test `tests/test_edit_warnings.py::test_no_run_warning_for_own_run_or_no_run`: no warning when no lock is held, or when the lock's actor equals `CHITTY_ACTOR` (the worker or reviewer editing its own ticket). Regression test: `tests/test_planning_worktrees.py::test_idle_branch_and_live_runner_lock`, updated to assert the ticket ID and branch rather than the old sentence.
 - [ ] New test `tests/test_edit_warnings.py::test_run_warning_on_mcp`: while another actor holds the lock, the MCP `edit` and `note` tools return the same warning in `warnings`.
 
+## Plan
+
+Centralize run-lock warning generation in Repo; show it before CLI edits and attach it to successful MCP results. Add focused lock-state and frontend tests, verify they fail before the fix, then run formatting and checks.
+
 ## Notes
 
 ### 2026-12-02T15:48:37Z kind-ebony-gannet
 
 Suggestion origin: circuitry
+
+### 2026-12-06T13:47:18Z vivid-quartz-eel
+
+Before the fix, the new CLI and MCP warning tests failed: CLI emitted no warning and MCP returned no warnings. Both pass after the change.
+
+### 2026-12-06T13:49:41Z vivid-quartz-eel
+
+Full review check exposed changed missing-Git autocommit errors; preserved the existing prerequisite error and confirmed the prerequisite grid passes.
+
+### 2026-12-06T13:57:32Z eager-amber-jay
+
+Reviewed: Complete diff inspected; make check and make test passed (1755 tests, 750 subtests).
+1: pass - test_run_warning_on_main_before_saving passes; on merge-base with the new test it fails asserting the warning is absent.
+2: pass - test_no_run_warning_for_own_run_or_no_run and test_idle_branch_and_live_runner_lock pass; the former also fails when the own-holder suppression is removed in a temporary worktree (unexpected warning).
+3: pass - test_run_warning_on_mcp passes; on merge-base with the new test it fails with KeyError: 'warnings'.
+
+## Summary
+
+Run-lock warnings now identify the actor, mode, branch and available worktree before CLI edits, and appear in successful MCP edit and note results. Own runs do not warn. Focused tests and make check pass.
 
 ## History
 
@@ -60,3 +83,11 @@ Suggestion origin: circuitry
 - 2026-12-04T12:11:01Z plan-loop planning → to-approve
 - 2026-12-06T13:15:47Z human: changed owner
 - 2026-12-06T13:15:47Z human to-approve → todo
+- 2026-12-06T13:41:58Z vivid-quartz-eel todo → doing
+- 2026-12-06T13:44:14Z vivid-quartz-eel: wrote the plan
+- 2026-12-06T13:47:18Z vivid-quartz-eel: changed notes, summary
+- 2026-12-06T13:49:41Z vivid-quartz-eel: changed notes
+- 2026-12-06T13:51:31Z vivid-quartz-eel: changed owner
+- 2026-12-06T13:51:31Z vivid-quartz-eel doing → review
+- 2026-12-06T13:57:32Z eager-amber-jay: changed notes
+- 2026-12-06T13:57:32Z eager-amber-jay review → done
