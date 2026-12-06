@@ -1,10 +1,9 @@
 ---
 title: Stop an idle agent session after 30 minutes with no activity
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10153
   - needs-minor
-owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -49,3 +48,5 @@ Out of scope: retrying, asking the agent why it stopped (TASK-657), streaming ag
 - 2026-12-05T23:30:23Z plan-loop: changed acceptance criteria
 - 2026-12-05T23:30:23Z plan-loop cold-read → planning
 - 2026-12-05T23:30:32Z plan-loop planning → to-approve
+- 2026-12-06T14:53:29Z human: changed owner
+- 2026-12-06T14:53:29Z human to-approve → todo
