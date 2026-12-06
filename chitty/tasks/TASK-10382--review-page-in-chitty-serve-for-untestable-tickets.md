@@ -1,6 +1,6 @@
 ---
 title: Review page in `chitty serve` for untestable tickets
-status: todo
+status: done
 labels:
   - epic:empty-queue
 depends_on:
@@ -25,9 +25,31 @@ Out of scope: making `chitty join` work for these tickets (a separate ticket); r
 
 ## Acceptance Criteria
 
-- [ ] A new test `tests/test_review_page.py::test_review_page_lists_untestable_review_tickets` creates a real ticket branch with one changed file, and checks that `GET /review` lists the `untestable` ticket in `review` with its title and the changed file in the diff, and does not list an unowned `review` ticket or an `untestable` ticket in `todo`. Start the server as `tests/test_planning.py` does.
-- [ ] A new test `tests/test_review_page.py::test_approve_sets_done` checks that `POST /review/<ID>/approve` leaves the ticket `done` with a note starting `Reviewed:`, its owner still `untestable`, and redirects back to `/review`.
-- [ ] A new test `tests/test_review_page.py::test_suggest_changes_returns_to_doing` checks that `POST /review/<ID>/changes` with feedback text leaves the ticket `doing` with a note starting `Review failed (person):` that contains the text, and that empty feedback is refused with status 400.
+- [x] A new test `tests/test_review_page.py::test_review_page_lists_untestable_review_tickets` creates a real ticket branch with one changed file, and checks that `GET /review` lists the `untestable` ticket in `review` with its title and the changed file in the diff, and does not list an unowned `review` ticket or an `untestable` ticket in `todo`. Start the server as `tests/test_planning.py` does.
+- [x] A new test `tests/test_review_page.py::test_approve_sets_done` checks that `POST /review/<ID>/approve` leaves the ticket `done` with a note starting `Reviewed:`, its owner still `untestable`, and redirects back to `/review`.
+- [x] A new test `tests/test_review_page.py::test_suggest_changes_returns_to_doing` checks that `POST /review/<ID>/changes` with feedback text leaves the ticket `doing` with a note starting `Review failed (person):` that contains the text, and that empty feedback is refused with status 400.
+
+## Plan
+
+Add store-backed review selection and human actions, render a review page with branch diffs, and exercise the HTTP flow with real branches. Update the pipeline guide and run project checks.
+
+## Notes
+
+### 2026-12-06T17:11:02Z quick-silver-raven
+
+Decided: oldest first means ticket creation date, with ticket ID as a deterministic tie-breaker, because tickets have no dedicated review-entry timestamp. The three acceptance tests fail against the original implementation with HTTP 404 and pass with this change.
+
+### 2026-12-06T17:18:44Z witty-teal-stoat
+
+Reviewed: Review page and human actions verified.
+1: pass - test_review_page_lists_untestable_review_tickets passes; on merge-base it fails with GET /review 404.
+2: pass - test_approve_sets_done passes; on merge-base it fails with POST approve 404.
+3: pass - test_suggest_changes_returns_to_doing passes; on merge-base it fails with POST changes 404 instead of 400.
+All five review page tests and make check pass.
+
+## Summary
+
+Added the untestable review page with branch diffs, human approval and feedback, plus HTTP tests and pipeline documentation. make check and make test pass; acceptance tests were verified to fail against the original implementation.
 
 ## History
 
@@ -38,3 +60,11 @@ Out of scope: making `chitty join` work for these tickets (a separate ticket); r
 - 2026-12-06T12:12:09Z calm-indigo-vole cold-read → planning
 - 2026-12-06T12:12:29Z calm-indigo-vole planning → todo
 - 2026-12-06T12:12:35Z calm-indigo-vole: renumbered from TASK-ZZVAD8
+- 2026-12-06T17:05:08Z quick-silver-raven todo → doing
+- 2026-12-06T17:07:22Z quick-silver-raven: wrote the plan
+- 2026-12-06T17:11:02Z quick-silver-raven: changed notes
+- 2026-12-06T17:13:02Z quick-silver-raven: changed summary
+- 2026-12-06T17:14:55Z quick-silver-raven: changed owner
+- 2026-12-06T17:14:55Z quick-silver-raven doing → review
+- 2026-12-06T17:18:44Z witty-teal-stoat: changed notes; ticked acceptance criteria
+- 2026-12-06T17:18:44Z witty-teal-stoat review → done
