@@ -235,53 +235,6 @@ class RunResult:
     new_status: str
 
 
-def check_setup(repo: Repo, agent: str | None) -> None:
-    """Check main's setup and check commands in a disposable worktree."""
-    main_repo = Repo.open(git.main_checkout(repo.root))
-    _preflight(main_repo, agent)
-    _agent_setting(main_repo, agent)
-    paths = git.uncommitted_paths(main_repo.root)
-    if paths:
-        print(
-            "warning: the worktree will not contain uncommitted files: " + ", ".join(paths),
-            file=sys.stderr,
-        )
-    git.prune_worktrees(main_repo.root)
-    worktree = main_repo.root / ".worktrees" / f"check-setup-{uuid4()}"
-    run_git(
-        main_repo.root, "worktree", "add", "--detach", str(worktree), main_repo.config.main_branch
-    )
-    try:
-        for phase, command in (
-            ("setup", main_repo.config.setup),
-            ("check", main_repo.config.check),
-        ):
-            assert command is not None  # Validated by preflight.
-            _check_setup_command(phase, command, worktree, main_repo.config.command_timeout)
-    finally:
-        run_git(main_repo.root, "worktree", "remove", "--force", str(worktree))
-
-
-def _check_setup_command(phase: str, command: str, worktree: Path, timeout: int) -> None:
-    try:
-        status = run_logged(phase, command, worktree, timeout)
-        if status:
-            raise ChittyError(f"{phase} command {command!r} exited with status {status}")
-    except (FileNotFoundError, CommandTimedOut, ChittyError) as error:
-        log = worktree / RUN_LOG
-        if log.exists():
-            print(log.read_text(errors="replace"), end="", file=sys.stderr)
-        if isinstance(error, FileNotFoundError):
-            raise ChittyError(f"{phase} command {command!r}: missing executable") from error
-        if isinstance(error, CommandTimedOut):
-            raise ChittyError(
-                f"{phase} command {command!r} timed out after {timeout} seconds"
-            ) from error
-        raise
-    except KeyboardInterrupt:
-        raise RunInterrupted(phase) from None
-
-
 def run(
     repo: Repo,
     ticket: str | None,
