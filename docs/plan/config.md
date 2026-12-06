@@ -102,16 +102,21 @@ validates and writes repository configuration without copying machine defaults.
 
 ## Contexts
 
-- Directory `chitty/<name>/`; not configurable.
+- Every repository has one configured context, `tasks`, in `chitty/tasks/`.
+  When top-level `prefix` is set, its `prefix` and `old_prefixes` are used;
+  otherwise those from the `default_context` table are used. Every other
+  `[contexts.*]` setting (including `random_ids` and per-context `review`) is
+  ignored.
 - To restart numbering under a new prefix, on `main` set the top-level `prefix`
   to the new prefix and add the old prefix to top-level `old_prefixes` (a list
-  of strings). Old IDs remain resolvable. All current and old prefixes must be
-  unique across contexts.
-- A context's `review` overrides the repository's; unset inherits it.
-- `chitty init` creates only the `tasks` directory for new repositories. For
-  existing configurations it copies the default context's prefix and old prefixes
-  to the top level when `prefix` is missing, leaving existing contexts unchanged.
-- Contexts are local to a repository. Send work elsewhere with
+  of strings). Old IDs remain resolvable, and all prefixes must be unique.
+- Tickets in other `chitty/` directories, such as `HUMAN-` and `BACKLOG-`
+  tickets, keep their IDs and can be shown, listed, edited and archived, but
+  `chitty next` and `chitty run` never select them.
+- `chitty init` creates only `chitty/tasks/`. For existing configurations it
+  copies the default context's prefix and old prefixes to the top level when
+  `prefix` is missing.
+- Tickets are local to a repository. Send work elsewhere with
   `chitty suggest PROJECT TITLE`; the receiver runs `chitty inbox --pull`.
   `PROJECT` is a registered name; it is a path only if it contains `/`, is `.`,
   or starts with `~` or `.`.

@@ -164,11 +164,10 @@ main checkout, which will not be included in the worktree.
   tickets, empty when nothing changes.
 - `renumber PATH` repairs two files sharing an ID, as a merge of two branches
   can leave. Such files collapse into one ticket for `show`, `edit` and
-  `list`, so it takes a path. It refuses a path that is not a ticket in a
-  context. A unique ID is renumbered on main in a sequential context, with
-  its references rewritten.
-  - The file keeps its slug, gets a new ID by the context's allocation rules,
-    and records `moved_from`.
+  `list`, so it takes a path. It refuses a path that is not a ticket in
+  `chitty/tasks/`. A unique ID is renumbered on main, with its references
+  rewritten.
+  - The file keeps its slug, gets the next ID, and records `moved_from`.
   - References are never rewritten: a `depends_on` naming a shared
     ID cannot say which file it meant. It lists every ticket naming the old ID
     for a person to check.

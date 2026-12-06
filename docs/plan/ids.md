@@ -1,10 +1,12 @@
 # IDs
 
 - `<PREFIX>-<n>`, such as `TASK-13`. The ID is not repeated in frontmatter.
-- `PREFIX` is the context's prefix: `[A-Z]+`, unique in the repository. It
-  names a queue (`TASK` for `tasks/`, `HUMAN` for `human/`), not a project or
-  type: a ticket's type can change but its ID cannot, so type is a label. New
-  repositories get `TASK`; custom prefixes keep working.
+- `PREFIX` is `[A-Z]+` for `tasks/` (`TASK` for new repositories; custom
+  prefixes keep working). It does not name a type: a ticket's type can change
+  but its ID cannot, so type is a label. Tickets in other `chitty/`
+  directories, such as `HUMAN-` and `BACKLOG-` tickets, keep their IDs and can
+  be shown, listed, edited and archived, but `chitty next` and `chitty run`
+  never select them.
 - `n` is unpadded: one above the highest number in the ticket files of the
   main checkout with the current prefix, active or archived, committed or not (with
   `archive = "delete"`, also numbers deleted on any branch). Only `main`
@@ -30,6 +32,6 @@
 
 ## References
 
-- Commands take `TASK-13` or bare `13` for the default context.
+- Commands take `TASK-13` or bare `13` for `tasks`.
 - Stored references (`depends_on`, `moved_from`) are always full
   `PREFIX-n`.
