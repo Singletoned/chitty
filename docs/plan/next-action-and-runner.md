@@ -123,6 +123,10 @@
 - `agent_timeout` (default 7200 seconds, `0` no limit) applies per session. On
   expiry: `SIGTERM` the agent and its descendants, `SIGKILL` after
   `AGENT_KILL_GRACE_SECONDS`, print `agent timed out after N seconds`, exit 1.
+- `agent_idle_timeout` (default 1800 seconds, `0` disables) applies per session.
+  Log growth, a new worktree HEAD or a change in Git status or the modification
+  time of a listed path resets the idle clock. On expiry, stop the process tree
+  and record an error with the agent output. The total timeout takes precedence.
 - `command_timeout` (default 3600 seconds, `0` no limit) applies separately to
   each setup, pre-agent check and landing validation command. Setup and landing
   timeouts use their existing error paths; check timeouts use the usual check

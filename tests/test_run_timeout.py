@@ -6,6 +6,9 @@ import tempfile
 import time
 from unittest.mock import patch
 
+from hypothesis import given
+from hypothesis import strategies as st
+
 from chitty.commands import terminate_process_tree
 from chitty.run import _run_agent
 from tests.conftest import CliRepo, RepoDirs
@@ -66,6 +69,48 @@ def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
         assert not state or state.startswith("Z")
 
 
+def test_idle_agent_is_stopped_and_ticket_errors(cli: CliRepo):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        .replace(
+            "autocommit = false",
+            'autocommit = true\nsetup = "true"\nagent_timeout = 60\nagent_idle_timeout = 2',
+        )
+        .replace(
+            'agent_command = "pi --chitty-{mode} {id}"', 'agent_command = "fake-agent {mode} {id}"'
+        )
+    )
+    subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=cli.root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=cli.root, check=True)
+    cli.run("add", "Idle test", "-d", "Exercise idle timeout")
+    subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
+    subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
+    bindir = cli.tmp / "bin"
+    bindir.mkdir()
+    pid_file = cli.tmp / "agent-pids"
+    fake = bindir / "fake-agent"
+    fake.write_text(f"#!/bin/sh\necho IDLE_MARKER\nsleep 60 &\necho $$ $! > '{pid_file}'\nwait\n")
+    fake.chmod(0o755)
+    started = time.monotonic()
+    with (
+        patch.dict(os.environ, {"PATH": f"{bindir}:{os.environ['PATH']}"}),
+        patch("chitty.run.AGENT_POLL_SECONDS", 0.1),
+    ):
+        result = cli.run("run", "--mode", "work")
+    assert time.monotonic() - started < 20
+    assert result.stdout == "TASK-1: doing → error\n"
+    error = cli.run("show", "TASK-1").stdout
+    assert "agent made no progress for 2 seconds" in error
+    assert "IDLE_MARKER" in error
+    for pid in map(int, pid_file.read_text().split()):
+        state = subprocess.run(
+            ["ps", "-o", "stat=", "-p", str(pid)], check=False, capture_output=True, text=True
+        ).stdout.strip()
+        assert not state or state.startswith("Z")
+
+
 def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: RepoDirs):
     """A timeout kills the agent and its children but not the runner's process group, so the runner
     survives to record the error.
@@ -85,6 +130,7 @@ def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: Re
             cwd=repo.root,
             env=os.environ.copy(),
             timeout=1,
+            idle_timeout=0,
             log=log,
         )
     assert result.stderr == b"timed out"
@@ -148,7 +194,43 @@ def test_zero_timeout_waits_for_normal_completion(repo: RepoDirs):
             cwd=repo.root,
             env=os.environ.copy(),
             timeout=0,
+            idle_timeout=0,
             log=log,
         )
     assert result.returncode == 0
     assert time.monotonic() - started >= 3
+
+
+@given(*(st.integers(min_value=0) for _ in range(4)))
+def test_session_stop_follows_timeout_then_idle_limit(elapsed, idle, timeout, idle_timeout):
+    from chitty.run import session_stop
+
+    expected = (
+        "timed out"
+        if timeout and elapsed >= timeout
+        else "idle"
+        if idle_timeout and idle >= idle_timeout
+        else None
+    )
+    assert session_stop(elapsed, idle, timeout, idle_timeout) == expected
+
+
+def test_agent_changing_worktree_is_not_idle(repo: RepoDirs):
+    subprocess.run(["git", "init", "--quiet"], cwd=repo.root, check=True)
+    script = (
+        "import time\n"
+        "for i in range  (10):\n"
+        "    open('activity', 'w').write(str(i))\n"
+        "    time.sleep(0.5)\n"
+    )
+    with tempfile.TemporaryFile() as log, patch("chitty.run.AGENT_POLL_SECONDS", 0.1):
+        result = _run_agent(
+            [sys.executable, "-c", script],
+            cwd=repo.root,
+            env=os.environ.copy(),
+            timeout=60,
+            idle_timeout=2,
+            log=log,
+        )
+    assert result.returncode == 0
+    assert result.stderr != b"idle"

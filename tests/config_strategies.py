@@ -23,6 +23,7 @@ def valid_configs(draw):
         "error_reporter": '"report"',
         "error_source": '"errors"',
         "agent_timeout": "0",
+        "agent_idle_timeout": "0",
         "command_timeout": "1",
         "work_model": '"model"',
         "review_model": '"model"',

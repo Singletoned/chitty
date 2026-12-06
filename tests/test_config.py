@@ -557,3 +557,18 @@ def test_user_contexts_loads(repo: RepoDirs):
     path.parent.mkdir(parents=True)
     path.write_text('[contexts.notes]\nrepo = "~/notes"\n')
     assert load_user_contexts().contexts["notes"].repo == "~/notes"
+
+
+def test_agent_idle_timeout_defaults_to_1800_and_requires_nonnegative_integer(repo: RepoDirs):
+    assert load_repo_config(repo.root).agent_idle_timeout == 1800
+    for value in ("0", "-5", '"10"'):
+        (repo.root / "chitty.toml").write_text(
+            CONFIG.replace(
+                "autocommit = false", f"agent_idle_timeout = {value}\nautocommit = false"
+            )
+        )
+        if value == "0":
+            assert load_repo_config(repo.root).agent_idle_timeout == 0
+        else:
+            with pytest.raises(ChittyError, match="agent_idle_timeout"):
+                load_repo_config(repo.root)
