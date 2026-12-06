@@ -1,6 +1,6 @@
 ---
 title: 'Approval page: sort by priority, then tickets freed'
-status: todo
+status: done
 labels:
   - epic:empty-queue
 created: 2026-12-06
@@ -31,6 +31,27 @@ Out of scope: page filters; `chitty list`.
 - [ ] A new Hypothesis test `tests/test_planning.py::test_card_shows_glyphs` varies the held-up count from 0 to 10 and checks the card shows the status glyph, the `bug` label as `🐞`, and `🚧N` exactly when N > 0.
 - [ ] Regression tests: `tests/test_list_blockers.py` passes unchanged after `blocker_rows` uses the new `Repo` method.
 
+## Plan
+
+Expose active selection facts on Repo, use them to compute approval ranks in the HTTP handler, and render sorted cards with existing glyph helpers. Add property and integration coverage, verify regression tests, then format and check.
+
+## Notes
+
+### 2026-12-06T16:42:14Z quick-violet-stoat
+
+The new property tests and missing-rank test failed against the original renderer because it did not accept ranks; all pass with the implementation.
+
+### 2026-12-06T16:48:05Z rosy-indigo-quail
+
+Reviewed: Approval ordering and glyphs meet the requested behavior.
+1: pass - `pytest -q tests/test_planning.py` passes; the new ordering property fails against merge-base with TypeError because the original renderer lacks ranks.
+2: pass - `pytest -q tests/test_planning.py` passes; the new glyph property fails against merge-base with the same TypeError.
+3: pass - `pytest -q tests/test_list_blockers.py` passes unchanged. `make check` passes.
+
+## Summary
+
+Approval cards now sort by effective priority, tickets held up, and natural ticket ID; title glyphs show status, labels, questions, and impact. Shared active-ticket facts also power blocker rows. Property and HTTP integration tests cover ordering and glyphs; make check and make test pass.
+
 ## History
 
 - 2026-12-06T11:30:23Z calm-indigo-vole → planning
@@ -43,3 +64,10 @@ Out of scope: page filters; `chitty list`.
 - 2026-12-06T11:36:23Z calm-indigo-vole cold-read → planning
 - 2026-12-06T11:36:47Z calm-indigo-vole planning → todo
 - 2026-12-06T11:37:16Z calm-indigo-vole: renumbered from TASK-Z8H9Z8
+- 2026-12-06T16:35:26Z quick-violet-stoat todo → doing
+- 2026-12-06T16:37:44Z quick-violet-stoat: wrote the plan
+- 2026-12-06T16:42:14Z quick-violet-stoat: changed notes, summary
+- 2026-12-06T16:44:10Z quick-violet-stoat: changed owner
+- 2026-12-06T16:44:10Z quick-violet-stoat doing → review
+- 2026-12-06T16:48:05Z rosy-indigo-quail: changed notes
+- 2026-12-06T16:48:05Z rosy-indigo-quail review → done
