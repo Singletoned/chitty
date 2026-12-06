@@ -61,6 +61,7 @@ CONFIG_LAYOUT = (
         "agent_command",
         "cold_read_command",
         "error_reporter",
+        "idle_command",
         "error_source",
         "agent_timeout",
         "agent_idle_timeout",
@@ -205,6 +206,7 @@ class RepoConfig(BaseModel):
     untestable_agent: str | None = None
     cold_read_command: str | None = None
     error_reporter: str | None = None
+    idle_command: str | None = None
     error_source: str | None = None
     agent_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_TIMEOUT, ge=0)
     agent_idle_timeout: int = Field(default_factory=lambda: DEFAULT_AGENT_IDLE_TIMEOUT, ge=0)
@@ -319,7 +321,9 @@ class RepoConfig(BaseModel):
             raise ValueError("must not be blank")
         return value
 
-    @field_validator("setup", "check", "landing_check", "error_reporter", "error_source")
+    @field_validator(
+        "setup", "check", "landing_check", "error_reporter", "error_source", "idle_command"
+    )
     @classmethod
     def _command(cls, value: str | None) -> str | None:
         if value is not None and not value.strip():

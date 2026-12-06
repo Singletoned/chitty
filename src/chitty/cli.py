@@ -62,6 +62,7 @@ from chitty.run import (
     create_worktree,
     land_branch,
     run_loop,
+    write_idle_summary,
 )
 from chitty.run import run as run_next
 from chitty.selection import (
@@ -213,6 +214,8 @@ class _Group(click.Group):
             try:
                 return super().invoke(ctx)
             except NoNextTicket as error:
+                if ctx.invoked_subcommand == "run":
+                    write_idle_summary(_repo(warn_setup_version=False).root, str(error))
                 click.echo(str(error), err=True)
                 ctx.exit(NO_NEXT_TICKET_EXIT)
             except ChittyError as error:

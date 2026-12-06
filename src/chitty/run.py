@@ -454,20 +454,37 @@ def report_error(repo: Repo, message: str, context: dict[str, Any]) -> None:
             path.read_text(errors="replace").splitlines()[-REPORT_LOG_TAIL_LINES:]
         )
     values = {"message": message, "context": json.dumps(context, sort_keys=True)}
+    _run_notification(command, "error_reporter", values)
+
+
+def _run_notification(command: str, name: str, values: dict[str, str]) -> None:
     try:
         argv = [
-            _PLACEHOLDER.sub(lambda match: values[match.group(1)], word)
+            _PLACEHOLDER.sub(lambda match: values.get(match.group(1), match.group(0)), word)
             for word in shlex.split(command)
         ]
         completed = subprocess.run(argv, check=False, env=command_environment())
     except (OSError, ValueError) as reporter_error:
-        print(f"warning: error_reporter did not run: {reporter_error}", file=sys.stderr)
+        print(f"warning: {name} did not run: {reporter_error}", file=sys.stderr)
         return
     if completed.returncode:
         print(
-            f"warning: error_reporter exited with status {completed.returncode}",
+            f"warning: {name} exited with status {completed.returncode}",
             file=sys.stderr,
         )
+
+
+def idle_summary_path(root: Path) -> Path:
+    common = git_common_dir(root)
+    if common is None:
+        raise ChittyError(f"git common directory not found for {root}")
+    return common / "chitty" / "idle-summary.txt"
+
+
+def write_idle_summary(root: Path, message: str) -> None:
+    path = idle_summary_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(message)
 
 
 def _loop_rule(label: str) -> str:
@@ -481,6 +498,7 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
     executable = Path(sys.executable).parent / "chitty"
     if not executable.is_file():
         raise ChittyError(f"runner chitty executable not found: {executable}")
+    idle = False
     while True:
         print(_loop_rule(f"chitty run · {datetime.now():%H:%M:%S}"), file=sys.stderr)
         completed = subprocess.run([str(executable), "run", *arguments], check=False)
@@ -498,6 +516,11 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
                 },
             )
             return exit_code
+        is_idle = completed.returncode == NO_NEXT_TICKET_EXIT
+        if is_idle and not idle and repo.config.idle_command is not None:
+            message = idle_summary_path(repo.root).read_text()
+            _run_notification(repo.config.idle_command, "idle_command", {"message": message})
+        idle = is_idle
         # Schedule from completion, so attempt duration does not shorten the wait.
         next_run = datetime.now() + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)
         outcome = "no ticket" if completed.returncode == NO_NEXT_TICKET_EXIT else "finished"
