@@ -1,7 +1,6 @@
 ---
 title: Fix broken code spans in existing tickets
-status: to-approve
-owner: plan-loop
+status: todo
 depends_on:
   - TASK-10347
 created: 2026-12-04
@@ -50,3 +49,5 @@ Out of scope: other `chitty check` warnings, such as word counts or the literal 
 - 2026-12-06T13:32:06Z plan-loop planning → cold-read
 - 2026-12-06T13:33:45Z plan-loop: changed description
 - 2026-12-06T13:33:45Z plan-loop cold-read → to-approve
+- 2026-12-06T14:53:19Z human: changed owner
+- 2026-12-06T14:53:19Z human to-approve → todo
