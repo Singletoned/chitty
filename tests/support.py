@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import coverage
 import yaml
 from mcp_types import CallToolResult
 
@@ -36,6 +37,14 @@ CONFIG = textwrap.dedent(
     prefix = "HUMAN"
     """
 ).lstrip()
+
+
+def label_coverage(test_id: str | None) -> None:
+    cov = coverage.Coverage.current()
+    if cov is not None:
+        cov.switch_context(test_id or "")
+        cov.config.context = test_id
+        os.environ["COVERAGE_PROCESS_CONFIG"] = cov.config.serialize()
 
 
 def call(name: str, **arguments: Any) -> Any:
