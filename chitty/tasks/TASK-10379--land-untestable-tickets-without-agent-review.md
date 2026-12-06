@@ -1,6 +1,6 @@
 ---
 title: Land untestable tickets without agent review
-status: todo
+status: dropped
 labels:
   - epic:empty-queue
   - needs-minor
@@ -28,6 +28,10 @@ Update `docs/plan/pipeline-and-feedback.md`: with `untestable_agent` set, untest
 - [ ] A new test `tests/test_run_untestable_agent.py::test_untestable_review_lands_without_agent` checks that with `untestable_agent` set, `chitty run` (no `--owner`) picks an `untestable` ticket in `review`, starts no agent, lands the branch on `main`, and leaves the ticket `done` with a note starting `Reviewed:` that names the agent.
 - [ ] A new test `tests/test_run_untestable_agent.py::test_untestable_landing_check_failure` checks that if the landing check fails, the ticket goes back to `doing` with a `Review failed (integration)` note, as a passed review whose landing fails does today.
 
+## Summary
+
+Replaced by the person's review of untestable tickets on a chitty serve page: work run unseen in the loop needs a human look.
+
 ## History
 
 - 2026-12-06T11:31:21Z calm-indigo-vole → planning
@@ -37,3 +41,5 @@ Update `docs/plan/pipeline-and-feedback.md`: with `untestable_agent` set, untest
 - 2026-12-06T11:35:13Z calm-indigo-vole planning → cold-read
 - 2026-12-06T11:36:58Z calm-indigo-vole cold-read → todo
 - 2026-12-06T11:37:16Z calm-indigo-vole: renumbered from TASK-SF6GHT
+- 2026-12-06T12:10:42Z calm-indigo-vole: changed summary
+- 2026-12-06T12:10:42Z calm-indigo-vole todo → dropped
