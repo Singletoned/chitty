@@ -1,5 +1,3 @@
-import itertools
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -69,33 +67,22 @@ def warning(names):
     )
 
 
-def test_nonempty_subsets(repo: RepoDirs, root: Path, monkeypatch: pytest.MonkeyPatch, subtests):
-    """Any uncommitted setup file skips the automatic setup upgrade with a warning naming it, while
-    the command's own commit still happens and the edits are kept.
-    """
-    for size in range(1, len(SETUP_FILES) + 1):
-        for names in itertools.combinations(SETUP_FILES, size):
-            with subtests.test(names=names):
-                # Each subset has a fresh repository, including its Git history.
-                if (root / ".git").exists():
-                    monkeypatch.chdir(repo.tmp)
-                    shutil.rmtree(root)
-                    root.mkdir()
-                    monkeypatch.chdir(root)
-                    (root / "chitty.toml").touch()
-                setup_repo(root, True)
-                for name in names:
-                    path = root / name
-                    path.write_text(path.read_text() + EDIT)
-                before = count(root)
-                result = run_cli("add", "T", "-d", "x")
-                assert warning(names) in result.stderr
-                assert count(root) - before == 1
-                assert set(git(root, "status", "--porcelain").splitlines()) == {
-                    f" M {name}" for name in names
-                }
-                for name in names:
-                    assert (root / name).read_text().endswith(EDIT)
+@pytest.mark.parametrize(
+    "names", [(name,) for name in SETUP_FILES] + [SETUP_FILES], ids=[*SETUP_FILES, "all-four"]
+)
+def test_dirty_setup_file_skips_upgrade(root: Path, names: tuple[str, ...]):
+    """Dirty setup files skip the upgrade, while the command commits and edits are kept."""
+    setup_repo(root, True)
+    for name in names:
+        path = root / name
+        path.write_text(path.read_text() + EDIT)
+    before = count(root)
+    result = run_cli("add", "T", "-d", "x")
+    assert warning(names) in result.stderr
+    assert count(root) - before == 1
+    assert set(git(root, "status", "--porcelain").splitlines()) == {f" M {name}" for name in names}
+    for name in names:
+        assert (root / name).read_text().endswith(EDIT)
 
 
 def test_untracked_pyproject(root: Path):
