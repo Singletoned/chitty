@@ -1,6 +1,6 @@
 ---
 title: "Rebase: resolve conflicts only in the ticket's own file"
-status: todo
+status: done
 labels:
   - epic:plan-loop
 priority: high
@@ -17,8 +17,32 @@ On its own branch the branch's copy of the ticket is the one Chitty reads. So in
 
 ## Acceptance Criteria
 
-- [ ] A new test in `tests/test_worktree_command.py`, `test_task_resolves_own_ticket_conflict`, built like `test_task_stops_on_rebase_conflict`: `main` and branch `task-1` each replace the same Description line of TASK-1's file with different text. `chitty worktree task 1` exits 0; afterwards `git merge-base --is-ancestor main HEAD` succeeds in the worktree, no rebase is in progress, and the worktree's ticket file contains the branch's line and not `main`'s.
-- [ ] The existing `tests/test_worktree_command.py::test_task_stops_on_rebase_conflict` passes unchanged (regression test): a conflict in another file still stops with the same message.
+- [x] A new test in `tests/test_worktree_command.py`, `test_task_resolves_own_ticket_conflict`, built like `test_task_stops_on_rebase_conflict`: `main` and branch `task-1` each replace the same Description line of TASK-1's file with different text. `chitty worktree task 1` exits 0; afterwards `git merge-base --is-ancestor main HEAD` succeeds in the worktree, no rebase is in progress, and the worktree's ticket file contains the branch's line and not `main`'s.
+- [x] The existing `tests/test_worktree_command.py::test_task_stops_on_rebase_conflict` passes unchanged (regression test): a conflict in another file still stops with the same message.
+
+## Plan
+
+Add a failing worktree conflict test, then continue rebases only for the current ticket when Git reports a normal both-modified content conflict; preserve existing handling for all other conflicts and test multi-step and deletion cases.
+
+## Notes
+
+### 2026-12-06T09:27:40Z intrepid-indigo-heron
+
+The new own-ticket conflict test fails before the fix: worktree task exits 1 with the existing rebase conflict message.
+
+### 2026-12-06T09:49:20Z intrepid-indigo-heron
+
+Existing runner tests expected a rebase agent for own-ticket conflicts; updated them to verify the work agent starts after automatic resolution.
+
+### 2026-12-06T09:55:24Z friendly-navy-marten
+
+Reviewed: Own-ticket conflicts resolve while unrelated conflicts retain the existing behavior.
+1: pass - pytest tests/test_worktree_command.py::test_task_resolves_own_ticket_conflict passes; applying the test to the merge base fails with exit 1 and the rebase conflict message. Multi-step and deletion cases also pass in tests/test_rebase_work_worktree.py.
+2: pass - unchanged test_task_stops_on_rebase_conflict passes. The focused worktree and runner suite passed 23 tests.
+
+## Summary
+
+Automatically resolve both-modified conflicts in the current ticket during worktree rebases, retaining normal handling for other conflicts. Covered repeated conflicts, deletion conflicts, runner behavior, and the worktree command; make check and make test pass.
 
 ## History
 
@@ -29,3 +53,11 @@ On its own branch the branch's copy of the ticket is the one Chitty reads. So in
 - 2026-12-06T09:23:59Z witty-silver-jay: changed description
 - 2026-12-06T09:24:30Z witty-silver-jay cold-read → todo
 - 2026-12-06T09:24:35Z witty-silver-jay: renumbered from TASK-D34KNJ
+- 2026-12-06T09:24:51Z intrepid-indigo-heron todo → doing
+- 2026-12-06T09:27:12Z intrepid-indigo-heron: wrote the plan
+- 2026-12-06T09:27:40Z intrepid-indigo-heron: changed notes
+- 2026-12-06T09:49:20Z intrepid-indigo-heron: changed notes, summary
+- 2026-12-06T09:51:18Z intrepid-indigo-heron: changed owner
+- 2026-12-06T09:51:18Z intrepid-indigo-heron doing → review
+- 2026-12-06T09:55:24Z friendly-navy-marten: changed notes; ticked acceptance criteria
+- 2026-12-06T09:55:24Z friendly-navy-marten review → done
