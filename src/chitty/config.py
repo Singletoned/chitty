@@ -256,20 +256,23 @@ class RepoConfig(BaseModel):
                 raise ValueError("old_prefixes requires prefix")
             if "default_context" not in settings:
                 raise ValueError("prefix is required when default_context is omitted")
-            return settings
-        settings.setdefault("default_context", "tasks")
-        selected = settings["default_context"]
-        contexts = settings.get("contexts", {})
-        if isinstance(contexts, Mapping) and isinstance(selected, str):
-            tables = dict(cast(Mapping[str, object], contexts))
-            if selected in tables or selected == "tasks":
-                context = tables.get(selected, {})
-                if isinstance(context, Mapping):
-                    table = dict(cast(Mapping[str, object], context))
-                    table["prefix"] = settings["prefix"]
-                    table["old_prefixes"] = settings.get("old_prefixes", [])
-                    tables[selected] = table
-            settings["contexts"] = tables
+            selected = settings["default_context"]
+            contexts = settings.get("contexts")
+            if not isinstance(contexts, Mapping):
+                raise ValueError("contexts must be a table")
+            if not isinstance(selected, str) or selected not in contexts:
+                raise ValueError(f"default_context {selected!r} is not in [contexts]")
+            context = cast(Mapping[str, object], contexts)[selected]
+            if isinstance(context, ContextConfig):
+                context = context.model_dump()
+            if not isinstance(context, Mapping):
+                raise ValueError(f"contexts.{selected} must be a table")
+            legacy = cast(Mapping[str, object], context)
+            table = {key: legacy[key] for key in ("prefix", "old_prefixes") if key in legacy}
+        else:
+            table = {"prefix": settings["prefix"], "old_prefixes": settings.get("old_prefixes", [])}
+        settings["default_context"] = "tasks"
+        settings["contexts"] = {"tasks": table}
         return settings
 
     @field_validator("prefix")

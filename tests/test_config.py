@@ -31,8 +31,8 @@ def test_loads(repo: RepoDirs):
     """`chitty.toml` loads with its contexts and documented defaults, so a minimal config works."""
     config = load_repo_config(repo.root)
     assert config.default_context == "tasks"
-    assert config.contexts["human"].prefix == "HUMAN"
-    assert config.contexts["human"].review is None
+    assert set(config.contexts) == {"tasks"}
+    assert config.contexts["tasks"].prefix == "TASK"
     assert config.archive == "move"
     assert config.review
     assert config.agent_command == "pi --chitty-{mode} {id}"
@@ -160,7 +160,8 @@ def test_loads_pyproject_tool_table(repo: RepoDirs):
     config = load_repo_config(repo.root)
 
     assert config.default_context == "tasks"
-    assert config.contexts["human"].prefix == "HUMAN"
+    assert set(config.contexts) == {"tasks"}
+    assert config.contexts["tasks"].prefix == "TASK"
     assert config.agent_command == "pi --chitty-{mode} {id}"
 
 
@@ -322,13 +323,11 @@ def test_non_table_contexts_is_still_rejected(repo: RepoDirs):
 def test_context_prefixes_are_valid_and_unique(
     repo: RepoDirs, first, first_old, second, second_old
 ):
-    """Every prefix and old prefix must be valid and unique across contexts, so each ticket ID maps
-    to one context.
-    """
+    """Only the selected context's prefixes must be valid and unique."""
     text = CONFIG.replace('prefix = "TASK"', f'prefix = "{first}"\nold_prefixes = {first_old!r}')
     text = text.replace('prefix = "HUMAN"', f'prefix = "{second}"\nold_prefixes = {second_old!r}')
     (repo.root / "chitty.toml").write_text(text)
-    prefixes = [first, *first_old, second, *second_old]
+    prefixes = [first, *first_old]
     invalid = {p for p in prefixes if not PREFIX_RE.fullmatch(p)}
     duplicates = {p for p in prefixes if prefixes.count(p) > 1}
     if invalid or duplicates:
@@ -370,20 +369,12 @@ def test_top_level_prefix_resolution(repo: RepoDirs, prefix, old, default, table
         if previous is not None:
             lines.append(f"old_prefixes = {previous!r}")
     (repo.root / "chitty.toml").write_text("\n".join(lines) + "\n")
-    effective = dict(tables)
-    selected = default or "tasks"
-    if prefix is not None and (selected in effective or selected == "tasks"):
-        effective[selected] = (prefix, old or [])
-    values = [
-        p
-        for current, previous in effective.values()
-        for p in ([current] + (previous or []))
-        if p is not None
-    ]
+    selected = tables.get(default) if default is not None else None
+    current, previous = (prefix, old or []) if prefix is not None else (selected or (None, []))
+    values = [p for p in [current, *(previous or [])] if p is not None]
     valid = (
-        not (prefix is None and (old is not None or default is None))
-        and selected in effective
-        and all(current is not None for current, _ in effective.values())
+        not (prefix is None and (old is not None or default is None or selected is None))
+        and current is not None
         and all(PREFIX_RE.fullmatch(p) for p in values)
         and len(values) == len(set(values))
     )
@@ -392,10 +383,10 @@ def test_top_level_prefix_resolution(repo: RepoDirs, prefix, old, default, table
             load_repo_config(repo.root)
     else:
         config = load_repo_config(repo.root)
-        assert config.default_context == selected
-        for name, (current, previous) in effective.items():
-            assert config.contexts[name].prefix == current
-            assert config.contexts[name].old_prefixes == (previous or [])
+        assert config.default_context == "tasks"
+        assert set(config.contexts) == {"tasks"}
+        assert config.contexts["tasks"].prefix == current
+        assert config.contexts["tasks"].old_prefixes == (previous or [])
 
 
 def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subtests):
@@ -419,7 +410,13 @@ def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subt
     context = load_repo_config(repo.root).contexts["tasks"]
     assert context.prefix == "A"
     assert context.old_prefixes == []
-    assert not context.review
+    assert context.review is None
+    for ignored in ('contexts = "not a table"', "default_context = 42\ncontexts = false"):
+        path.write_text(f'format = 1\nautocommit = false\nprefix = "A"\n{ignored}\n')
+        config = load_repo_config(repo.root)
+        assert config.default_context == "tasks"
+        assert set(config.contexts) == {"tasks"}
+        assert config.contexts["tasks"].prefix == "A"
 
 
 def test_context_old_prefixes(repo: RepoDirs):
@@ -428,7 +425,7 @@ def test_context_old_prefixes(repo: RepoDirs):
     path.write_text(CONFIG.replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]'))
     store = Repo.open(repo.root)
     assert store.context("tasks").old_prefixes == ("TASK",)
-    assert store.context("human").old_prefixes == ()
+    assert set(store.config.contexts) == {"tasks"}
 
 
 def test_rejections(repo: RepoDirs, subtests):
@@ -437,14 +434,11 @@ def test_rejections(repo: RepoDirs, subtests):
     """
     cases = {
         "default_context 'nope'": CONFIG.replace('"tasks"', '"nope"', 1),
-        "used by more than one": CONFIG.replace('"HUMAN"', '"TASK"'),
-        "upper-case": CONFIG.replace('"HUMAN"', '"human"'),
         "autocommit": CONFIG.replace("autocommit = false", 'autocommit = "no"'),
         "archive": CONFIG.replace("autocommit = false", 'archive = "remove"'),
         "review": CONFIG.replace("autocommit = false", 'review = "sometimes"'),
         "format": CONFIG.replace("format = 1", "format = 2"),
         "invalid TOML": CONFIG + "[[[",
-        "not allowed": CONFIG.replace("contexts.human", "contexts.archive"),
     }
     for reason, text in cases.items():
         with subtests.test(reason=reason):

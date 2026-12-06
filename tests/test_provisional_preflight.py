@@ -11,15 +11,13 @@ from tests.support import commit_all, git, init_git, ticket_file
 
 
 def base(repo: RepoDirs):
-    config = repo.root / "chitty.toml"
-    config.write_text(config.read_text() + "random_ids = true\n")
     init_git(repo.root)
     files = {
         ticket_file(repo.root, "tasks", "TASK-3"),
         ticket_file(repo.root, "tasks", "TASK-BAAAAA", provisional=True),
         ticket_file(repo.root, "tasks/archive", "TASK-AAAAAA", provisional=True),
-        ticket_file(repo.root, "human", "HUMAN-AAAAAA", provisional=True),
     }
+    ticket_file(repo.root, "human", "HUMAN-AAAAAA", provisional=True)
     ticket_file(repo.root, "other/archive", "TASK-CAAAAA", provisional=True)
     commit_all(repo.root)
     return files
