@@ -1,6 +1,7 @@
 ---
 title: 'Cold-read guide: include the ticket text'
-status: to-plan
+status: planning
+owner: plan-loop
 created: 2026-12-04
 ---
 
@@ -74,3 +75,5 @@ The prescribed `Repo.open(checkout).find(task_id)` does not necessarily read the
 - 2026-12-04T23:52:08Z able-hazel-puffin: changed notes
 - 2026-12-04T23:52:15Z able-hazel-puffin: changed owner, notes
 - 2026-12-04T23:52:15Z able-hazel-puffin doing → to-plan
+- 2026-12-06T13:17:26Z plan-loop: changed owner
+- 2026-12-06T13:17:26Z plan-loop to-plan → planning
