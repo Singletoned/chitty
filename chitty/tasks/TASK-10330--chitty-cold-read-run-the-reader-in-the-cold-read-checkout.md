@@ -1,6 +1,6 @@
 ---
 title: '`chitty cold-read`: run the reader in the cold-read checkout'
-status: todo
+status: done
 created: 2026-12-04
 ---
 
@@ -16,8 +16,28 @@ No property test: this wires one chosen path into a subprocess call, and `tests/
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cold_read_command.py::test_reader_runs_in_cold_read_worktree`: with the ticket `planning` on committed `main` and `cold-read` committed in one plan worktree, `chitty cold-read TASK-1` run in the main checkout starts the reader with that worktree as its working directory (the reader script records `os.getcwd()`; compare resolved paths) and exits 0. Afterwards the worktree's ticket file has a "cold read" History entry and main's ticket file has none.
-- [ ] Regression tests: `tests/test_cold_read_command.py` passes.
+- [x] New test `tests/test_cold_read_command.py::test_reader_runs_in_cold_read_worktree`: with the ticket `planning` on committed `main` and `cold-read` committed in one plan worktree, `chitty cold-read TASK-1` run in the main checkout starts the reader with that worktree as its working directory (the reader script records `os.getcwd()`; compare resolved paths) and exits 0. Afterwards the worktree's ticket file has a "cold read" History entry and main's ticket file has none.
+- [x] Regression tests: `tests/test_cold_read_command.py` passes.
+
+## Plan
+
+Add an integration regression test with divergent main and plan worktree tickets, confirm it fails, then run and record the reader in the checkout selected by cold_read_checkout. Run formatting, checks and cold-read tests.
+
+## Notes
+
+### 2026-12-06T17:31:52Z zesty-teal-raven
+
+Regression test fails before the fix: reader records the main checkout instead of the plan worktree.
+
+### 2026-12-06T17:39:11Z kind-dusky-wren
+
+Reviewed: implementation and complete diff checked; make check passed.
+1: pass - test_reader_runs_in_cold_read_worktree passes; in a temporary merge-base checkout with the test applied and its own environment, .venv/bin/pytest -q tests/test_cold_read_command.py::test_reader_runs_in_cold_read_worktree failed because the reader ran in repo rather than plan-worktree.
+2: pass - .venv/bin/pytest -q tests/test_cold_read_command.py: 8 passed, 3 subtests passed.
+
+## Summary
+
+Run the reader and record its successful read in the selected cold-read checkout. Added a worktree regression test, confirmed it fails before the fix, and passed the cold-read command tests and make check.
 
 ## History
 
@@ -62,3 +82,11 @@ No property test: this wires one chosen path into a subprocess call, and `tests/
 - 2026-12-06T15:01:21Z plan-loop planning → to-approve
 - 2026-12-06T17:28:18Z human: changed owner
 - 2026-12-06T17:28:18Z human to-approve → todo
+- 2026-12-06T17:28:52Z zesty-teal-raven todo → doing
+- 2026-12-06T17:31:12Z zesty-teal-raven: wrote the plan
+- 2026-12-06T17:31:52Z zesty-teal-raven: changed notes
+- 2026-12-06T17:33:09Z zesty-teal-raven: changed summary
+- 2026-12-06T17:35:06Z zesty-teal-raven: changed owner
+- 2026-12-06T17:35:06Z zesty-teal-raven doing → review
+- 2026-12-06T17:39:11Z kind-dusky-wren: changed notes; ticked acceptance criteria
+- 2026-12-06T17:39:11Z kind-dusky-wren review → done
