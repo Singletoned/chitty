@@ -4,19 +4,18 @@
 repo/
   chitty.toml
   chitty/
-    tasks/                 default context
+    tasks/
       TASK-2--add-search.md
       archive/
         TASK-1--bootstrap.md
-    human/
-      HUMAN-1--rotate-prod-password.md
-    backlog/
-      BACKLOG-48213907--idea.md
 ```
 
-- `chitty/` is the root; each context is a subdirectory, with done tickets in
-  `<context>/archive/`. Nothing else lives under `chitty/`.
-- A missing context directory is an empty context, created on first write.
+- `chitty/` is the root; active tickets live in `chitty/tasks/`, with done
+  tickets in `chitty/tasks/archive/`.
+- Tickets in other `chitty/` directories (such as `human/` or `backlog/` with
+  `HUMAN-` or `BACKLOG-` IDs) keep their IDs and can be shown, listed, edited
+  and archived, but `chitty next` and `chitty run` never select them.
+- A missing `chitty/tasks/` directory is empty and created on first write.
   `init` creates only `chitty/tasks/`. Git does not track empty directories, so
   a fresh clone may have none.
 - Root discovery (CLI and MCP): `CHITTY_ROOT` if set, else the nearest parent

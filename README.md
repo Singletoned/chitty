@@ -4,7 +4,7 @@ Markdown-native task tracker for repos worked on by humans and coding agents.
 Put in a chitty; an agent (or you) picks it up; the file is the record.
 
 Each task is one markdown file with YAML frontmatter under
-`chitty/<context>/`, e.g. `chitty/tasks/TASK-12--add-search.md`. The files are
+`chitty/tasks/`, e.g. `chitty/tasks/TASK-12--add-search.md`. The files are
 the only state: no database, no index. The tool only ever changes the lines
 it means to, so prettier and mdformat leave its output alone and diffs stay
 small. See `docs/plan/` for the full design.
@@ -131,13 +131,12 @@ clear requirements return to `doing`; external obstacles requiring help use
 Use `--parent TASK-1` to show a parent's direct children.
 `--all` includes every status but never archive folders.
 When a merge leaves two files sharing an ID, which `chitty check` reports,
-`chitty renumber PATH` gives that one file a new ID using its context's
-allocation rules, keeping its slug and recording `moved_from`. It does not rewrite references, because a
+`chitty renumber PATH` gives that one file a new ID, keeping its slug and recording `moved_from`. It does not rewrite references, because a
 `depends_on` or `parent` naming the shared ID cannot say which file it meant;
 it lists each ticket naming the old ID for you to check.
 `chitty next` chooses tickets in the configured `job_order` (default
 `["review", "doing", "todo"]`), then puts tickets labelled `bug` first, then
-uses priority and task ID, across all non-human contexts. Omitted statuses are never selected. Plain selection
+uses priority and task ID, from `chitty/tasks/`. Omitted statuses are never selected. Plain selection
 skips every owned ticket; `chitty list` uses the same skip rules and reports
 ownership, human context, unmet `todo` dependencies, and broken dependency
 references. `doing` and `review` tickets ignore dependencies; dependency
@@ -358,9 +357,14 @@ with `autocommit = true`, Chitty commits the setup upgrade separately before
 writing. `chitty run` also refreshes setup before starting the agent: in a main Git
 checkout it commits changed setup files separately. From a linked worktree it
 leaves setup alone, but refuses to run when the main checkout's setup is older
-or unrecorded; run `chitty run` from the main checkout instead. Contexts are
-configured in `chitty.toml` or `[tool.chitty]` in `pyproject.toml`
-(not both). Unknown configuration keys are ignored with a warning. To send work
+or unrecorded; run `chitty run` from the main checkout instead. Repository
+settings live in `chitty.toml` or `[tool.chitty]` in `pyproject.toml` (not
+both), with one configured context, `tasks`, in `chitty/tasks/`; other
+`[contexts.*]` settings (such as `random_ids` and per-context `review`) are
+ignored. Tickets in other `chitty/` directories, such as `HUMAN-` and
+`BACKLOG-` tickets, keep their IDs and can be shown, listed, edited and
+archived, but `chitty next` and `chitty run` never select them. Unknown
+configuration keys are ignored with a warning. To send work
 to another repository, use `chitty suggest PROJECT`;
 the receiving repository imports it with `chitty inbox --pull`. `PROJECT` is a
 registered name unless it contains `/`, is `.`, or starts with `~` or `.`; those
