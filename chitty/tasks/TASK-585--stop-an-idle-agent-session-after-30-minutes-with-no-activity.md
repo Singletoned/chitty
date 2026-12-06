@@ -1,6 +1,6 @@
 ---
 title: Stop an idle agent session after 30 minutes with no activity
-status: todo
+status: done
 labels:
   - epic:TASK-10153
   - needs-minor
@@ -31,6 +31,29 @@ Out of scope: retrying, asking the agent why it stopped (TASK-657), streaming ag
 - [ ] New test `tests/test_config.py::test_agent_idle_timeout_defaults_to_1800_and_requires_nonnegative_integer`: with no setting, `agent_idle_timeout` is 1800; `0` loads as 0; `-5` and `"10"` fail with a configuration error naming `agent_idle_timeout`.
 - [ ] Regression tests: every existing test in `tests/test_run_timeout.py`, `tests/test_review_rebase_session.py` and `tests/test_property_run_outcome.py`. Existing direct `_run_agent` calls may add `idle_timeout=0`; nothing else in them changes.
 
+## Plan
+
+Add idle timeout configuration and snapshot-based polling to agent sessions; test timeout precedence, inactivity termination, worktree activity and configuration, then run regression checks.
+
+## Notes
+
+### 2026-12-06T15:15:06Z upbeat-violet-jay
+
+Before implementation, the new timeout property and configuration tests failed because session_stop and agent_idle_timeout did not exist. Decided: disabled idle timeout skips snapshots, because no activity tracking is needed and direct agent calls can run outside Git.
+
+### 2026-12-06T15:22:00Z open-jade-badger
+
+Reviewed: implementation and complete diff checked; make check passed.
+1: pass - property test passes; on merge-base it fails importing session_stop.
+2: pass - integration test passes; on merge-base it fails because AGENT_POLL_SECONDS is absent.
+3: pass - worktree activity test passes; on merge-base it fails because AGENT_POLL_SECONDS is absent.
+4: pass - configuration test passes; on merge-base it fails because agent_idle_timeout is absent.
+5: pass - pytest on tests/test_run_timeout.py, tests/test_review_rebase_session.py and tests/test_property_run_outcome.py passed; existing direct calls only add idle_timeout.
+
+## Summary
+
+Added configurable idle-session termination with log, HEAD and worktree activity tracking; process-tree cleanup and error reporting retain agent output. Added property, configuration, integration and activity tests. make check and make test pass.
+
 ## History
 
 - 2026-11-22T13:57:51Z friendly-jade-stoat → backlog
@@ -50,3 +73,10 @@ Out of scope: retrying, asking the agent why it stopped (TASK-657), streaming ag
 - 2026-12-05T23:30:32Z plan-loop planning → to-approve
 - 2026-12-06T14:53:29Z human: changed owner
 - 2026-12-06T14:53:29Z human to-approve → todo
+- 2026-12-06T15:07:52Z upbeat-violet-jay todo → doing
+- 2026-12-06T15:10:15Z upbeat-violet-jay: wrote the plan
+- 2026-12-06T15:15:06Z upbeat-violet-jay: changed notes, summary
+- 2026-12-06T15:17:04Z upbeat-violet-jay: changed owner
+- 2026-12-06T15:17:04Z upbeat-violet-jay doing → review
+- 2026-12-06T15:22:00Z open-jade-badger: changed notes
+- 2026-12-06T15:22:00Z open-jade-badger review → done
