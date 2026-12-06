@@ -1009,6 +1009,11 @@ def delete_branch(root: Path, branch: str) -> None:
     _git(root, "branch", "-d", branch)
 
 
+def force_delete_branch(root: Path, branch: str) -> None:
+    """Delete a local branch even when it has not been merged."""
+    _git(root, "branch", "-D", branch)
+
+
 def _check_saved_work_ref(ref: str) -> None:
     prefix = "refs/chitty/stash/"
     if not ref.startswith(prefix) or not ref[len(prefix) :]:

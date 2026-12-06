@@ -29,7 +29,8 @@
 - A return to planning requires one nonblank note explaining the discoveries,
   why the ticket cannot guide the work, and the decisions or corrections needed,
   with evidence for each. Finish reading the ticket and inspecting relevant code
-  before returning; keep the branch and worktree.
+  before returning. Under `chitty run`, the runner returns the ticket to `main`
+  and removes the branch and worktree, keeping code commit hashes in a note.
 - Workers make decisions loudly: when a ticket leaves a small detail open, has
   a minor typo or miscount, or has one sensible default with no obvious
   competing alternative, the worker chooses it, records

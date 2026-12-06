@@ -35,7 +35,8 @@ weak tests, and accept sensible choices.
   codebase, unverifiable criterion, consequential unresolved fork, ticket too
   large to finish in one session, or repeated `tests` failures with the same
   cause. Finish checking the remaining criteria, state the evidence and
-  decision needed, and keep the branch and worktree.
+  decision needed. Under `chitty run`, the runner returns the ticket to `main`
+  and removes the branch and worktree, keeping code commit hashes in a note.
 - When setting `-s blocked` for a human, write the `--summary` you would want
   to read with zero prior context — what the ticket is for, why it stopped, the
   options if a decision is needed, and your preferred option and why.
