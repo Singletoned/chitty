@@ -1,8 +1,9 @@
 ---
 title: Coverage per test in `make thorough`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+owner: plan-loop
 created: 2026-12-03
 moved_from: TASK-MGDHPR
 ---
@@ -52,3 +53,5 @@ Sent back to planning: its planning record was lost, so it never reached the app
 - 2026-12-03T11:05:15Z plan-loop: renumbered from TASK-MGDHPR
 - 2026-12-06T17:42:41Z witty-silver-jay: changed owner, notes
 - 2026-12-06T17:42:41Z witty-silver-jay to-approve → to-plan
+- 2026-12-06T17:50:53Z plan-loop: changed owner
+- 2026-12-06T17:50:53Z plan-loop to-plan → planning
