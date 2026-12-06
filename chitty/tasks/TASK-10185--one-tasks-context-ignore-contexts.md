@@ -1,6 +1,6 @@
 ---
 title: "One `tasks` context: ignore `[contexts]`"
-status: todo
+status: done
 labels:
   - epic:TASK-262
   - needs-minor
@@ -33,10 +33,32 @@ moved_from: TASK-R744JF
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_single_context.py::test_one_tasks_context`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"`, `workflow = "runner"`, `autocommit = false`, `review = true`, `default_context = "backlog"`, a `[contexts.backlog]` table with only `random_ids = true`, and a `[contexts.other]` table with only `review = false`, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md` with status `todo`, and `chitty edit WORK-1 -s done` is refused with `setting status done requires -s review first`. It fails today (`contexts.other.prefix: Field required`).
-- [ ] New test `tests/test_single_context.py::test_backlog_ticket_leaves_backlog`: in the same repository, a file `chitty/backlog/BACKLOG-12345678--y.md` with status `backlog`, written by the test, is moved by `chitty edit BACKLOG-12345678 -s todo`: the file stays at the same path with status `todo`. It fails today.
-- [ ] Rewritten property `tests/test_config.py::test_top_level_prefix_resolution` (Hypothesis, keeping its generated `prefix`, `old_prefixes`, `default_context` and context tables): every config that should load has `default_context == "tasks"` and exactly one context, `tasks`, with the resolved prefix and old prefixes; every other config raises `ChittyError`, with validity as the description gives it. It fails today.
-- [ ] Regression tests: `tests/test_old_prefixes.py` and `tests/test_unconfigured_directories.py` pass unchanged, and `make test` passes.
+- [x] New test `tests/test_single_context.py::test_one_tasks_context`: in a Git repository on `main` whose `chitty.toml` has `chitty_version` set to `CHITTY_VERSION`, `prefix = "WORK"`, `workflow = "runner"`, `autocommit = false`, `review = true`, `default_context = "backlog"`, a `[contexts.backlog]` table with only `random_ids = true`, and a `[contexts.other]` table with only `review = false`, `chitty add x -d y` creates `chitty/tasks/WORK-1--x.md` with status `todo`, and `chitty edit WORK-1 -s done` is refused with `setting status done requires -s review first`. It fails today (`contexts.other.prefix: Field required`).
+- [x] New test `tests/test_single_context.py::test_backlog_ticket_leaves_backlog`: in the same repository, a file `chitty/backlog/BACKLOG-12345678--y.md` with status `backlog`, written by the test, is moved by `chitty edit BACKLOG-12345678 -s todo`: the file stays at the same path with status `todo`. It fails today.
+- [x] Rewritten property `tests/test_config.py::test_top_level_prefix_resolution` (Hypothesis, keeping its generated `prefix`, `old_prefixes`, `default_context` and context tables): every config that should load has `default_context == "tasks"` and exactly one context, `tasks`, with the resolved prefix and old prefixes; every other config raises `ChittyError`, with validity as the description gives it. It fails today.
+- [x] Regression tests: `tests/test_old_prefixes.py` and `tests/test_unconfigured_directories.py` pass unchanged, and `make test` passes.
+
+## Plan
+
+Reuse the earlier single-context tests and property, verify they fail, then resolve configuration to tasks and update the specified affected expectations. Run formatting, checks and the full test suite before handoff.
+
+## Notes
+
+### 2026-12-06T14:01:43Z jolly-pearl-badger
+
+Before the fix, both new single-context tests and the rewritten prefix-resolution property failed; the CLI tests reported contexts.other.prefix missing.
+
+### 2026-12-06T14:12:57Z witty-lilac-ibis
+
+Reviewed: Single-context resolution and complete diff checked.
+1: pass - test_one_tasks_context passes; on merge-base with branch tests and PYTHONPATH=src it fails with contexts.other.prefix: Field required.
+2: pass - test_backlog_ticket_leaves_backlog passes; on merge-base with branch tests and PYTHONPATH=src it fails with contexts.other.prefix: Field required.
+3: pass - test_top_level_prefix_resolution passes; on merge-base with branch tests and PYTHONPATH=src it fails on extra contexts, wrong default, and rejected valid config.
+4: pass - make test: 1757 passed, 747 subtests passed; regression files unchanged. make check passes.
+
+## Summary
+
+Resolved repository configuration to the single tasks context using top-level or selected legacy prefixes; updated CLI and renumbering expectations. The three new or rewritten tests failed before the fix. make check and make test passed (1757 tests); unchanged old-prefix and unconfigured-directory regressions passed.
 
 ## History
 
@@ -85,3 +107,11 @@ moved_from: TASK-R744JF
 - 2026-12-06T09:48:52Z witty-silver-jay: changed dependencies
 - 2026-12-06T09:49:01Z witty-silver-jay: changed description
 - 2026-12-06T10:52:23Z witty-silver-jay: changed description
+- 2026-12-06T13:59:23Z jolly-pearl-badger todo → doing
+- 2026-12-06T14:01:29Z jolly-pearl-badger: wrote the plan
+- 2026-12-06T14:01:43Z jolly-pearl-badger: changed notes
+- 2026-12-06T14:05:10Z jolly-pearl-badger: changed summary
+- 2026-12-06T14:07:04Z jolly-pearl-badger: changed owner
+- 2026-12-06T14:07:04Z jolly-pearl-badger doing → review
+- 2026-12-06T14:12:57Z witty-lilac-ibis: changed notes; ticked acceptance criteria
+- 2026-12-06T14:12:57Z witty-lilac-ibis review → done
