@@ -50,7 +50,7 @@ def tag_versions() -> list[tuple[tuple[int, ...], str]]:
     tags = git("tag", "--list", "v*").splitlines()
     if not tags:
         raise ValueError("no v* tags found")
-    versions = []
+    versions: list[tuple[tuple[int, ...], str]] = []
     for tag in tags:
         match = TAG_RE.fullmatch(tag)
         if match is None:
@@ -61,7 +61,7 @@ def tag_versions() -> list[tuple[tuple[int, ...], str]]:
 
 def changed_ticket_paths(tag: str) -> list[Path]:
     changed = git("diff", "--name-only", f"{tag}..HEAD", "--", "chitty/").splitlines()
-    paths = []
+    paths: list[Path] = []
     for name in changed:
         path = Path(name)
         # Deleted tickets have no labels left to read; archive-by-move keeps the
@@ -77,7 +77,7 @@ def main() -> None:
     current_version = version(VERSION_FILE.read_text(), str(VERSION_FILE))
     base = max(tag_version, current_version)
 
-    tickets = []
+    tickets: list[tuple[Path, Task]] = []
     for path in Path("chitty").rglob("*.md"):
         if "archive" not in path.parts:
             parse_filename(path.name)
@@ -90,7 +90,7 @@ def main() -> None:
             print(f"{task_id}: {task.frontmatter.title}", file=sys.stderr)
         raise SystemExit(1)
 
-    labelled = []
+    labelled: list[tuple[Path, Task]] = []
     for path in changed_ticket_paths(tag):
         labelled.append((path, parse(path.read_text())))
     minor = minor_tickets(labelled)

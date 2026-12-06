@@ -38,7 +38,7 @@ Path(os.environ["WATCHED"]).write_text(sys.argv[1])
 """
 
 # `uv run python ARGS` becomes `python3 ARGS`, with this checkout's `src`
-# importable so `scripts/release_version.py` can read the tickets.
+# importable so `chitty_dev.release_version` can read the tickets.
 FAKE_UV = """\
 #!/bin/sh
 printf '%s\n%s\n' "${VIRTUAL_ENV-unset}" "${UV_PROJECT_ENVIRONMENT-unset}" > "$UV_ENV_RECORD"
@@ -74,7 +74,7 @@ class ReleaseRepo:
             CONFIG.replace('check = "true"', f'setup = {setup}\ncheck = "true"')
         )
         (self.root / "scripts").mkdir()
-        for name in ("release.sh", "release_version.py", "report_release_failure.py"):
+        for name in ("release.sh", "report_release_failure.py"):
             shutil.copy(CHECKOUT / "scripts" / name, self.root / "scripts" / name)
         (self.root / "scripts" / "check_linux.sh").write_text(
             f'git log -1 --format=%s >> "{self.tmp}/linux-ran"\nsh "{self.linux_script}"\n'
