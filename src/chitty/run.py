@@ -135,6 +135,53 @@ def _only_ticket_paths(paths: Sequence[str]) -> bool:
     return all(is_ticket_path(PurePosixPath(path)) for path in paths)
 
 
+def _return_to_planning(main_repo: Repo, worktree: Path, task_id: TaskId) -> None:
+    if dirty := git.uncommitted_paths(worktree):
+        raise ChittyError(f"uncommitted changes: {', '.join(dirty)}")
+    main = main_repo.config.main_branch
+    commits = run_git(worktree, "rev-list", "--reverse", f"{main}..HEAD").splitlines()
+    code = [
+        commit
+        for commit in commits
+        if not _only_ticket_paths(
+            [
+                path
+                for path in run_git(
+                    worktree, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", commit
+                ).split("\0")
+                if path
+            ]
+        )
+    ]
+    repo = Repo(worktree, main_repo.config)
+    if not code:
+        with locks.landing_lock(main_repo.root):
+            land(repo)
+        return
+    repo.edit(
+        task_id,
+        Edit(
+            note="Branch removed on return to planning. Earlier work, oldest first "
+            "(git cherry-pick if useful):\n" + "\n".join(code),
+            skip_verdicts=True,
+            skip_current_version=True,
+        ),
+    )
+    path = repo.find(task_id).path.relative_to(worktree)
+    with locks.landing_lock(main_repo.root), locks.main_checkout_lock(main_repo.root):
+        if git.dirty_paths(main_repo.root, path) or git.file_at(
+            main_repo.root, main, path
+        ) != git.file_at_merge_base(worktree, main, "HEAD", path):
+            raise ChittyError(f"ticket changed on main: {path}")
+        content = git.file_at(worktree, "HEAD", path)
+        if content is None:
+            raise ChittyError(f"ticket missing on branch: {path}")
+        (main_repo.root / path).write_text(content)
+        git.commit(main_repo.root, [main_repo.root / path], f"chitty: return {task_id} to planning")
+    git.remove_worktree(main_repo.root, worktree)
+    git.force_delete_branch(main_repo.root, str(task_id).lower())
+
+
 def agent_exit(
     returncode: int, timed_out: bool
 ) -> Literal["interrupted", "timed out", "failed", "ok"]:
@@ -982,14 +1029,15 @@ def _run_ticket_with_log(
                 f"agent failed before committing anything; {action.id} left at "
                 f"{selected_status}: {error}"
             ) from error
-        if (
-            action.mode == "work"
-            and not repairing
-            and new_status in {"to-plan", "blocked", "dropped"}
-            and worktree.exists()
-        ):
+        if not repairing and worktree.exists():
             try:
-                if not _branch_has_work(worktree, main_repo.config.main_branch):
+                if action.mode in {"work", "review"} and new_status == "to-plan":
+                    _return_to_planning(main_repo, worktree, action.id)
+                elif (
+                    action.mode == "work"
+                    and new_status in {"blocked", "dropped"}
+                    and not _branch_has_work(worktree, main_repo.config.main_branch)
+                ):
                     with locks.landing_lock(main_repo.root):
                         land(Repo(worktree, main_repo.config))
             except ChittyError as error:

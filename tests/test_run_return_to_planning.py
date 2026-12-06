@@ -1,4 +1,4 @@
-import os
+import subprocess
 import sys
 
 import pytest
@@ -14,6 +14,7 @@ def return_from(review_repo: ReviewMergeRepo, source):
     (review_repo.root / "work.txt").write_text("Partial implementation\n")
     review_repo.git("add", "work.txt")
     review_repo.git("commit", "--quiet", "-m", "partial implementation\n\nTask: TASK-1")
+    code_hash = review_repo.git("rev-parse", "task-1").strip()
     review_repo.run("edit", "1", "-s", "doing")
     if source == "review":
         review_repo.run("edit", "1", "-s", "review")
@@ -34,34 +35,44 @@ def return_from(review_repo: ReviewMergeRepo, source):
     result = review_repo.run("run", "--ticket", "TASK-1")
     assert result.stdout == f"TASK-1: {source} → to-plan\n"
     assert log.read_text() == f"{'review' if source == 'review' else 'work'}\n"
-    assert review_repo.git("rev-parse", "main") == main_head
-    assert (review_repo.worktree / ".git").exists()
-    assert (review_repo.worktree / "work.txt").read_text() == "Partial implementation\n"
-    review_repo.git("show-ref", "--verify", "refs/heads/task-1")
-    assert len(review_repo.git("worktree", "list", "--porcelain").split("worktree ")) - 1 == 2
+    assert not review_repo.worktree.exists()
+    assert not (review_repo.root / "work.txt").exists()
+    assert (
+        subprocess.run(
+            ["git", "show-ref", "--verify", "--quiet", "refs/heads/task-1"],
+            cwd=review_repo.root,
+            check=False,
+        ).returncode
+        == 1
+    )
+    review_repo.git("cat-file", "-e", code_hash)
+    changed = review_repo.git("diff", "--name-only", f"{main_head.strip()}..main").splitlines()
+    assert changed == [
+        str(
+            next((review_repo.root / "chitty/tasks").glob("TASK-1--*.md")).relative_to(
+                review_repo.root
+            )
+        )
+    ]
     repo = Repo.open(review_repo.root)
     stored = repo.find(repo.resolve("1"))
     assert stored.task.frontmatter.status == "to-plan"
     assert stored.task.frontmatter.owner is None
+    text = stored.path.read_text()
+    assert "contract missing" in text
+    assert "Earlier work, oldest first" in text
+    assert code_hash in text
     assert "TASK-1" in review_repo.run("list", "-s", "to-plan").stdout
     review_repo.run("next", exit_code=3)
     with pytest.raises(ChittyError, match="status is to-plan"):
         ticket_action(repo, repo.resolve("1"))
-    # The returned ticket remains on its branch and can be planned there.
-    os.chdir(review_repo.worktree)
-    review_repo.run("edit", "1", "--description", "Contract decided in planning.")
-    assert review_repo.git("rev-parse", "main") == main_head
 
 
 def test_worker_return_stops_without_landing_or_losing_work(review_repo: ReviewMergeRepo):
-    """A worker that returns its ticket to `to-plan` stops the run without landing, keeps the branch
-    and work, and leaves the ticket to be planned on its branch.
-    """
+    """A worker returns only the ticket to main and preserves code hashes."""
     return_from(review_repo, "doing")
 
 
 def test_reviewer_return_stops_without_landing_or_losing_work(review_repo: ReviewMergeRepo):
-    """A reviewer that returns its ticket to `to-plan` stops the run without landing and keeps the
-    branch and work for planning.
-    """
+    """A reviewer returns only the ticket to main and preserves code hashes."""
     return_from(review_repo, "review")

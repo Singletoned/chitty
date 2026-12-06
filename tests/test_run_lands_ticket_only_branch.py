@@ -101,9 +101,19 @@ def test_dirty_worktree_reports_error_and_keeps_ticket_on_branch(
     )
 
 
-def test_code_change_does_not_land(landing_run: RunLandsTicketOnlyBranchRepo):
-    """A return that also commits code is not landed, so unreviewed code never reaches `main`."""
+def test_code_change_returns_only_the_ticket(landing_run: RunLandsTicketOnlyBranchRepo):
+    """Unreviewed code stays off main while the ticket returns to planning."""
     with patch.dict(os.environ, {"COMMIT_CODE": "1"}):
         landing_run.run("run")
-    assert "status: todo" in landing_run.main_ticket()
-    assert "Needs a decision." not in landing_run.main_ticket()
+    assert "status: to-plan" in landing_run.main_ticket()
+    assert "Needs a decision." in landing_run.main_ticket()
+    assert "Earlier work, oldest first" in landing_run.main_ticket()
+    assert not (landing_run.root / "code.txt").exists()
+    assert (
+        subprocess.run(
+            ["git", "show-ref", "--verify", "--quiet", "refs/heads/task-1"],
+            cwd=landing_run.root,
+            check=False,
+        ).returncode
+        == 1
+    )
