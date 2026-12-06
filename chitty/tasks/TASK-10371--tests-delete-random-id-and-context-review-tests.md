@@ -1,6 +1,6 @@
 ---
 title: 'Tests: delete random-ID and context `review` tests'
-status: todo
+status: done
 labels:
   - epic:TASK-262
 difficulty: low
@@ -27,8 +27,28 @@ moved_from: TASK-CHNTY8
 
 ## Acceptance Criteria
 
-- [ ] With the temporary edit applied, uncommitted, none of the tests the description names fails or errors, apart from the `test_rejections` cases `used by more than one`, `upper-case` and `not allowed`, which `TASK-10185` changes (deleted tests no longer exist, and `.venv/bin/pytest tests/test_backlog_context.py` passes). Without the test changes, the same edit makes each named test fail. Record both results in a note, then revert the edit.
-- [ ] Regression tests: `make test` passes on the committed branch, and `git diff --stat main...HEAD -- src` is empty.
+- [x] With the temporary edit applied, uncommitted, none of the tests the description names fails or errors, apart from the `test_rejections` cases `used by more than one`, `upper-case` and `not allowed`, which `TASK-10185` changes (deleted tests no longer exist, and `.venv/bin/pytest tests/test_backlog_context.py` passes). Without the test changes, the same edit makes each named test fail. Record both results in a note, then revert the edit.
+- [x] Regression tests: `make test` passes on the committed branch, and `git diff --stat main...HEAD -- src` is empty.
+
+## Plan
+
+Apply the specified configuration patch and run the named tests to establish failures; remove only the obsolete test cases, repeat the patched checks, revert the patch, then format, check and run the full suite before committing and handing off.
+
+## Notes
+
+### 2026-12-06T13:15:08Z friendly-khaki-adder
+
+With the specified temporary config patch before test changes, all named obsolete tests or cases failed: 28 failures, 12 passes and 49 passing subtests; the three expected unrelated rejection cases also failed. After test changes, the surviving named tests passed except those three expected rejection cases: 15 passes, 42 passing subtests and 3 failed subtests. Reverted the config patch.
+
+### 2026-12-06T13:24:37Z youthful-amber-dormouse
+
+Reviewed:
+1: pass - With the specified config patch, pytest on the surviving named tests passed except the three explicitly allowed rejection subtests; config patch reverted. The worker recorded the pre-change failures and post-change results in the earlier note; the diff removes the specified obsolete cases.
+2: pass - make test: 1749 passed, 750 subtests passed; git diff --stat main...HEAD -- src was empty.
+
+## Summary
+
+Removed tests for random IDs and per-context review while retaining sequential allocation, workflow and repository review coverage. The specified temporary configuration patch was tested before and after and reverted. make check and make test pass; no src changes.
 
 ## History
 
@@ -39,3 +59,11 @@ moved_from: TASK-CHNTY8
 - 2026-12-06T09:48:34Z witty-silver-jay: renumbered from TASK-CHNTY8
 - 2026-12-06T11:18:18Z human: changed owner
 - 2026-12-06T11:18:18Z human to-approve → todo
+- 2026-12-06T12:20:06Z friendly-khaki-adder todo → doing
+- 2026-12-06T13:00:01Z friendly-khaki-adder: wrote the plan
+- 2026-12-06T13:15:08Z friendly-khaki-adder: changed notes
+- 2026-12-06T13:17:15Z friendly-khaki-adder: changed summary
+- 2026-12-06T13:19:11Z friendly-khaki-adder: changed owner
+- 2026-12-06T13:19:11Z friendly-khaki-adder doing → review
+- 2026-12-06T13:24:37Z youthful-amber-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-06T13:24:37Z youthful-amber-dormouse review → done
