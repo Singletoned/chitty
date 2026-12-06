@@ -1364,6 +1364,8 @@ class Repo:
         return draft, self._planning_conflict_warnings(task_id, branch)
 
     def run_warning(self, task_id: TaskId) -> str | None:
+        if self.config.autocommit and shutil.which("git") is None:
+            self._prepare_write()
         holder = locks.holder(self.root, str(task_id))
         if holder is None or holder["you"]:
             return None
