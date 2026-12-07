@@ -1,6 +1,8 @@
 ---
 title: Explain how to fix 'Missing plan_commands' and drop the stray actor error
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-JB3XMC
 ---
@@ -44,3 +46,5 @@ The stray `cannot determine actor` error after the loop stops belongs to `TASK-1
 - 2026-12-07T22:21:17Z kind-ochre-toad backlog → to-plan
 - 2026-12-07T22:22:17Z kind-ochre-toad: renumbered from TASK-JB3XMC
 - 2026-12-07T22:35:50Z kind-ochre-toad: changed notes
+- 2026-12-07T23:58:30Z plan-loop: changed owner
+- 2026-12-07T23:58:30Z plan-loop to-plan → planning
