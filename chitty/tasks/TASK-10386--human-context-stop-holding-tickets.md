@@ -5,7 +5,8 @@ labels:
   - epic:TASK-262
   - epic:owner-labels
   - needs-minor
-owner: plan-loop
+  - owner:plan-loop
+
 created: 2026-12-07
 moved_from: TASK-C586RG
 ---

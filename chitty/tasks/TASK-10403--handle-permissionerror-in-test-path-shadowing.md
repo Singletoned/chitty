@@ -1,6 +1,6 @@
 ---
 title: Handle PermissionError in test PATH shadowing
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-HXSYYD
 ---
@@ -24,3 +24,4 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:14Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:14Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-HXSYYD
+- 2026-12-07T22:21:12Z kind-ochre-toad backlog → to-plan

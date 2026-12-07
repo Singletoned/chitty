@@ -1,6 +1,6 @@
 ---
 title: Migrate parent fields on live ticket branches, not just main
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-KGW2J3
 ---
@@ -17,8 +17,14 @@ Suggested fix: when `chitty init` migrates, it should also migrate the task file
 
 Suggestion origin: taidy
 
+## Summary
+
+Only hit in the one-off 0.10 to 0.11 `parent` migration; not worth building now.
+
 ## History
 
 - 2026-12-07T21:40:23Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:23Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-KGW2J3
+- 2026-12-07T22:17:30Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:30Z kind-ochre-toad backlog → dropped

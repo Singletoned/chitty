@@ -1,6 +1,6 @@
 ---
 title: Say before work starts that plan worktrees take ticket files only
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-FD9MPF
 ---
@@ -15,8 +15,14 @@ In tiro on 7 Dec 2026, an agent made a `chitty worktree plan` worktree for a doc
 
 Suggestion origin: tiro
 
+## Summary
+
+Duplicate of TASK-10391.
+
 ## History
 
 - 2026-12-07T21:40:18Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:19Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-FD9MPF
+- 2026-12-07T22:17:50Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:50Z kind-ochre-toad backlog → dropped

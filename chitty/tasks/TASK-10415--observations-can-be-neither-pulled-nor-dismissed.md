@@ -1,6 +1,6 @@
 ---
 title: Observations can be neither pulled nor dismissed
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-PNMX8B
 ---
@@ -20,3 +20,4 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:21Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:21Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-PNMX8B
+- 2026-12-07T22:21:07Z kind-ochre-toad backlog → to-plan

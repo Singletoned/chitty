@@ -1,6 +1,6 @@
 ---
 title: Flag likely duplicate suggestions at suggest and inbox time
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-RY3K3R
 ---
@@ -39,8 +39,14 @@ Also: the error above (`Description text changed section boundaries; use ### for
 
 Suggestion origin: taidy
 
+## Summary
+
+Duplicate of TASK-636 (duplicate hints in `chitty inbox`); its examples are noted there.
+
 ## History
 
 - 2026-12-07T21:40:12Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:13Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-RY3K3R
+- 2026-12-07T22:17:19Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:19Z kind-ochre-toad backlog → dropped

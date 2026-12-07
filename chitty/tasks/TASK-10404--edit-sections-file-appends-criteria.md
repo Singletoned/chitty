@@ -1,6 +1,6 @@
 ---
 title: edit --sections-file appends criteria
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-JJBSJW
 ---
@@ -15,8 +15,14 @@ Planning TASK-10389: `chitty edit <ID> --sections-file -` with a `## Description
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-10429.
+
 ## History
 
 - 2026-12-07T21:40:17Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:17Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-JJBSJW
+- 2026-12-07T22:17:37Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:37Z kind-ochre-toad backlog → dropped

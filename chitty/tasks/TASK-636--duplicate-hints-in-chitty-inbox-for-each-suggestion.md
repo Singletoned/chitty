@@ -41,6 +41,10 @@ Sent back to backlog from planning. Planner's summary:
 
 `chitty inbox` will show up to three existing tickets with similar titles under each waiting suggestion, so a triager can spot duplicates without searching. The same hints go in `--json`, in the MCP `inbox` tool, and under each `pulled <ID>` line from `--pull`. Two titles count as similar when they share at least two significant words (lower-cased, 3 or more characters, not stop words). Candidates are all tickets, active and archived, of any status. `Repo.all_tasks()` loads them in about 0.7 s here, so the listing stays quick.
 
+### 2026-12-07T22:20:41Z kind-ochre-toad
+
+Example from TASK-10418 (taidy, 2026-12-04): one pull brought 7 suggestions, 4 distinct; four reports of one taplo panic shared the words `taplo`, `panic` and `comment`. In chitty on 2026-12-07, 47 pulled suggestions held about 25 distinct issues.
+
 ## History
 
 - 2026-11-23T10:41:19Z witty-russet-gannet → backlog
@@ -58,3 +62,4 @@ Sent back to backlog from planning. Planner's summary:
 - 2026-12-03T07:43:39Z plan-loop cold-read → to-approve
 - 2026-12-03T10:42:20Z human: changed owner, notes
 - 2026-12-03T10:42:20Z human to-approve → backlog
+- 2026-12-07T22:20:41Z kind-ochre-toad: changed notes

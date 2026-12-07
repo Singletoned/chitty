@@ -1,6 +1,6 @@
 ---
 title: chitty init writes inline TOML comments that crash taplo
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-YBXKNE
 ---
@@ -19,8 +19,14 @@ Suggested: have `chitty init` put explanatory comments on their own line above t
 
 Suggestion origin: taidy
 
+## Summary
+
+Not a Chitty bug, as decided in TASK-10234: taplo 0.9.0 panics on valid TOML; taidy is moving to tombi.
+
 ## History
 
 - 2026-12-07T21:40:25Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:25Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-YBXKNE
+- 2026-12-07T22:17:23Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:23Z kind-ochre-toad backlog → dropped

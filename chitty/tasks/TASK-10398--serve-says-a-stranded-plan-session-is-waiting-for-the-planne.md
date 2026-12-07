@@ -1,6 +1,6 @@
 ---
 title: Serve says a stranded plan session is waiting for the planner
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-F7HFNE
 ---
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:22Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:23Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-F7HFNE
+- 2026-12-07T22:21:02Z kind-ochre-toad backlog → to-plan

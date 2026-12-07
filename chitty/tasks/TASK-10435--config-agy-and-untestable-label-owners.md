@@ -3,7 +3,8 @@ title: 'Config: agy and `untestable` label owners'
 status: todo
 labels:
   - epic:owner-labels
-owner: human
+  - owner:human
+
 depends_on:
   - TASK-10437
   - TASK-10387

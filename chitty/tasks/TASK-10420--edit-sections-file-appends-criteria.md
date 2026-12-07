@@ -1,6 +1,6 @@
 ---
 title: '`edit --sections-file` appends criteria'
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-SJ5YA7
 ---
@@ -15,8 +15,14 @@ Running `chitty edit TASK-10386 --sections-file -` with a full Description, Acce
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-10429.
+
 ## History
 
 - 2026-12-07T21:40:14Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:14Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-SJ5YA7
+- 2026-12-07T22:17:40Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:40Z kind-ochre-toad backlog → dropped

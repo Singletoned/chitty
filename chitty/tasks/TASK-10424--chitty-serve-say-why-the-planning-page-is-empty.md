@@ -1,6 +1,6 @@
 ---
 title: '`chitty serve`: say why the planning page is empty'
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-V9MJ7Q
 ---
@@ -20,3 +20,4 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:25Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:25Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-V9MJ7Q
+- 2026-12-07T22:21:14Z kind-ochre-toad backlog → to-plan

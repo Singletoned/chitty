@@ -1,6 +1,6 @@
 ---
 title: '`--sections-file`: `- [ ]` criteria get a second checkbox'
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-TEY6HT
 ---
@@ -19,8 +19,14 @@ Cost: a doubled-checkbox ticket, then two more edits (append, then `--rm-ac` x3)
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-10429.
+
 ## History
 
 - 2026-12-07T21:40:24Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:25Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-TEY6HT
+- 2026-12-07T22:17:44Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:44Z kind-ochre-toad backlog → dropped
