@@ -1,8 +1,9 @@
 ---
 title: 'Runs: record the agent in History'
-status: to-plan
+status: planning
 labels:
   - epic:owner-labels
+owner: plan-loop
 created: 2026-12-07
 moved_from: TASK-K585V9
 ---
@@ -40,3 +41,5 @@ The review checkout requirement is based on an outdated runner design: `src/chit
 - 2026-12-07T21:15:24Z quick-hazel-otter todo → doing
 - 2026-12-07T21:18:07Z quick-hazel-otter: changed owner, notes
 - 2026-12-07T21:18:07Z quick-hazel-otter doing → to-plan
+- 2026-12-07T21:18:32Z plan-loop: changed owner
+- 2026-12-07T21:18:32Z plan-loop to-plan → planning
