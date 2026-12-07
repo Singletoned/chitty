@@ -1,6 +1,6 @@
 ---
 title: '`chitty edit --sections-file` appends criteria instead of replacing them'
-status: backlog
+status: planning
 created: 2026-12-07
 moved_from: TASK-Y7ZVN2
 ---
@@ -25,3 +25,4 @@ Merged duplicates from triage on 2026-12-07: TASK-10401, TASK-10404, TASK-10420,
 - 2026-12-07T21:40:27Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-Y7ZVN2
 - 2026-12-07T22:20:22Z kind-ochre-toad: changed notes
+- 2026-12-07T22:22:35Z kind-ochre-toad backlog → planning
