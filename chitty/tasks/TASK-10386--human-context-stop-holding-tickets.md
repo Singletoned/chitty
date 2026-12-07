@@ -1,10 +1,11 @@
 ---
 title: '`human` context: stop holding tickets'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-262
   - epic:owner-labels
   - needs-minor
+owner: plan-loop
 created: 2026-12-07
 moved_from: TASK-C586RG
 ---
@@ -53,3 +54,5 @@ Acceptance criterion 1 conflicts with the current selection rule. `RepoConfig._r
 - 2026-12-07T21:21:34Z witty-bronze-crane: wrote the plan
 - 2026-12-07T21:26:30Z witty-bronze-crane: changed owner, notes
 - 2026-12-07T21:26:30Z witty-bronze-crane doing → to-plan
+- 2026-12-07T21:27:01Z plan-loop: changed owner
+- 2026-12-07T21:27:01Z plan-loop to-plan → planning
