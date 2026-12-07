@@ -1,6 +1,6 @@
 ---
 title: 'Eventual queue: what the loop will run'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-JTMZGF
 ---
@@ -19,8 +19,28 @@ Out of scope: any CLI (next ticket); `--mode`, `--owner` and `--agent` variants;
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property tests in `tests/test_property_next.py` for `selection.eventual_queue`, over generated ticket facts with statuses, owners, contexts, labels, priorities, locks, conflicts and dependencies among the generated tickets (references in mixed case), with `untestable_agent` drawn: every returned ticket appears once; each returned `todo` ticket's dependencies are `done` or appear earlier in the result; the first ticket is `ranked(...)[0]` with the same arguments on the facts with every lock cleared (or the result is empty when that returns nothing), so locked tickets are included; and after marking every returned ticket `done`, `ranked` returns nothing. Stub `eventual_queue` to return `[]` first so the tests fail on assertions.
-- [ ] New test `tests/test_next.py::test_eventual_queue_from_repo` (through `store.eventual_queue` on a real repository): ticket A `todo`, B `todo` depending on A, C `todo` depending on a `to-plan` ticket D, and E `todo` owned by `human`; the result is A then B.
+- [x] Hypothesis property tests in `tests/test_property_next.py` for `selection.eventual_queue`, over generated ticket facts with statuses, owners, contexts, labels, priorities, locks, conflicts and dependencies among the generated tickets (references in mixed case), with `untestable_agent` drawn: every returned ticket appears once; each returned `todo` ticket's dependencies are `done` or appear earlier in the result; the first ticket is `ranked(...)[0]` with the same arguments on the facts with every lock cleared (or the result is empty when that returns nothing), so locked tickets are included; and after marking every returned ticket `done`, `ranked` returns nothing. Stub `eventual_queue` to return `[]` first so the tests fail on assertions.
+- [x] New test `tests/test_next.py::test_eventual_queue_from_repo` (through `store.eventual_queue` on a real repository): ticket A `todo`, B `todo` depending on A, C `todo` depending on a `to-plan` ticket D, and E `todo` owned by `human`; the result is A then B.
+
+## Plan
+
+Add property tests against a stub and confirm failure, then implement the repeated ranking simulation and share repository selection inputs with next_queue. Add the real-repository scenario and run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-07T23:18:57Z friendly-hazel-raven
+
+The eventual queue property failed against the required empty stub: an eligible review ticket was omitted.
+
+### 2026-12-07T23:31:41Z plucky-dusky-kestrel
+
+Reviewed:
+1: pass - make check and make test passed; in a detached HEAD with eventual_queue stubbed to return [], PYTHONPATH=src pytest tests/test_property_next.py::test_eventual_queue_properties failed with None != TASK-1.
+2: pass - make test passed; with the same empty stub, PYTHONPATH=src pytest tests/test_next.py::test_eventual_queue_from_repo failed with [] != [TASK-1, TASK-2].
+
+## Summary
+
+Implemented eventual queue simulation and shared repository selection inputs. Property tests failed against the empty stub and pass with the implementation; repository scenario, make check and make test pass.
 
 ## History
 
@@ -39,3 +59,11 @@ Out of scope: any CLI (next ticket); `--mode`, `--owner` and `--agent` variants;
 - 2026-12-07T23:10:10Z kind-ochre-toad: changed acceptance criteria
 - 2026-12-07T23:10:13Z kind-ochre-toad: changed description, acceptance criteria
 - 2026-12-07T23:10:23Z kind-ochre-toad planning → todo
+- 2026-12-07T23:16:00Z friendly-hazel-raven todo → doing
+- 2026-12-07T23:18:18Z friendly-hazel-raven: wrote the plan
+- 2026-12-07T23:18:57Z friendly-hazel-raven: changed notes
+- 2026-12-07T23:22:06Z friendly-hazel-raven: changed summary
+- 2026-12-07T23:24:10Z friendly-hazel-raven: changed owner
+- 2026-12-07T23:24:10Z friendly-hazel-raven doing → review
+- 2026-12-07T23:31:41Z plucky-dusky-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-07T23:31:41Z plucky-dusky-kestrel review → done
