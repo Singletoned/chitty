@@ -1,6 +1,8 @@
 ---
 title: 'Plan loop: do not resume records whose ticket has left planning'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-YJXBST
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:15Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-YJXBST
 - 2026-12-07T22:20:48Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:48:41Z plan-loop: changed owner
+- 2026-12-07T23:48:41Z plan-loop to-plan → planning
