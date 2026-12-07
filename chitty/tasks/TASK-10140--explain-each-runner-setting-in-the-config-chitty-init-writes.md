@@ -3,7 +3,6 @@ title: Explain each runner setting in the config `chitty init` writes
 status: done
 labels:
   - untestable
-owner: untestable
 depends_on:
   - TASK-10138
 created: 2026-11-28
@@ -55,3 +54,4 @@ Shared commented runner setting lines between INITIAL_CONFIG in src/chitty/confi
 - 2026-12-03T23:17:18Z youthful-jade-puffin doing → review
 - 2026-12-04T09:58:02Z jolly-ginger-quail: changed notes
 - 2026-12-04T09:58:02Z jolly-ginger-quail review → done
+- 2026-12-07T21:37:28Z plucky-ebony-falcon: changed owner

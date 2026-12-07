@@ -5,7 +5,6 @@ labels:
   - quick-win
   - guide
   - untestable
-owner: untestable
 created: 2026-11-22
 ---
 
@@ -85,3 +84,4 @@ Verified existing commit befc3876d in src/chitty/roles/work.md: permits owned ex
 - 2026-12-04T09:57:56Z jolly-ginger-quail: changed notes
 - 2026-12-04T09:57:56Z jolly-ginger-quail review → done
 - 2026-12-04T23:13:22Z witty-hazel-quail: changed notes
+- 2026-12-07T21:37:16Z plucky-ebony-falcon: changed owner

@@ -4,7 +4,6 @@ status: to-plan
 labels:
   - untestable
   - epic:TASK-607
-owner: untestable
 created: 2026-11-23
 ---
 
@@ -24,3 +23,4 @@ Then split the build into small tickets under TASK-607.
 
 - 2026-11-23T10:40:43Z witty-russet-gannet → backlog
 - 2026-12-01T16:42:01Z sunny-bronze-yellowhammer backlog → to-plan
+- 2026-12-07T21:37:02Z plucky-ebony-falcon: changed owner

@@ -4,7 +4,6 @@ status: dropped
 labels:
   - untestable
   - guide
-owner: untestable
 created: 2026-11-24
 ---
 
@@ -36,3 +35,4 @@ The ticket now asks for one rule in `src/chitty/roles/plan.md`: an epic ticket h
 - 2026-12-03T08:14:16Z plan-loop planning → to-approve
 - 2026-12-03T11:40:50Z human: changed summary
 - 2026-12-03T11:40:50Z human to-approve → dropped
+- 2026-12-07T21:37:31Z plucky-ebony-falcon: changed owner
