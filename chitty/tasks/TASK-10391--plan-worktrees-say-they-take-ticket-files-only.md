@@ -1,6 +1,6 @@
 ---
 title: 'Plan worktrees: say they take ticket files only'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-A3JS8X
 ---
@@ -19,7 +19,26 @@ Out of scope: letting `plan/` branches land other files; `chitty.toml` on hotfix
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_land.py::test_refusals`: capture the `ChittyError` and, for the `non-ticket` reason only, assert its message contains `plan/` branches land ticket files only and `chitty worktree hotfix`; add a `non-ticket-root` reason that commits `README.md` and asserts the same. Fails today because the message is only `not a ticket file`. No property: one fixed message, and `tests/test_property_landing_paths.py` already covers which paths count as ticket files.
+- [x] `tests/test_land.py::test_refusals`: capture the `ChittyError` and, for the `non-ticket` reason only, assert its message contains `plan/` branches land ticket files only and `chitty worktree hotfix`; add a `non-ticket-root` reason that commits `README.md` and asserts the same. Fails today because the message is only `not a ticket file`. No property: one fixed message, and `tests/test_property_landing_paths.py` already covers which paths count as ticket files.
+
+## Plan
+
+Add failing coverage for both invalid plan-branch paths, then improve the plan-only error and clarify worktree guidance; format, check and test.
+
+## Notes
+
+### 2026-12-07T22:50:43Z kind-bronze-badger
+
+Both new refusal subtests failed against the original short errors and passed after the change.
+
+### 2026-12-07T22:58:37Z kind-ochre-otter
+
+Reviewed: Plan-only errors and worktree guidance match the requested changes.
+1: pass - `make check` and `make test` passed (1794 tests, 757 subtests). Applying the test diff to base `a618952f1` and running `pytest tests/test_land.py::test_refusals -q` failed both non-ticket subtests on the original short errors.
+
+## Summary
+
+Clarified plan versus hotfix worktrees in guidance and help, and added actionable plan landing errors for both invalid path types. make check and make test pass.
 
 ## History
 
@@ -34,3 +53,10 @@ Out of scope: letting `plan/` branches land other files; `chitty.toml` on hotfix
 - 2026-12-07T22:27:37Z kind-ochre-toad: changed description
 - 2026-12-07T22:27:40Z kind-ochre-toad: changed acceptance criteria
 - 2026-12-07T22:27:43Z kind-ochre-toad planning → todo
+- 2026-12-07T22:45:45Z kind-bronze-badger todo → doing
+- 2026-12-07T22:48:05Z kind-bronze-badger: wrote the plan
+- 2026-12-07T22:50:43Z kind-bronze-badger: changed notes, summary
+- 2026-12-07T22:52:47Z kind-bronze-badger: changed owner
+- 2026-12-07T22:52:47Z kind-bronze-badger doing → review
+- 2026-12-07T22:58:37Z kind-ochre-otter: changed notes; ticked acceptance criteria
+- 2026-12-07T22:58:37Z kind-ochre-otter review → done
