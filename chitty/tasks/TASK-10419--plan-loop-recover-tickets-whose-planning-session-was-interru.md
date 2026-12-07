@@ -1,6 +1,8 @@
 ---
 title: 'Plan loop: recover tickets whose planning session was interrupted'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-S2MWJJ
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:16Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-S2MWJJ
 - 2026-12-07T22:20:51Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:39:48Z plan-loop: changed owner
+- 2026-12-07T23:39:48Z plan-loop to-plan → planning
