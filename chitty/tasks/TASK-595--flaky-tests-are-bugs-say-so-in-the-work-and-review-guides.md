@@ -1,10 +1,11 @@
 ---
 title: 'Flaky tests are bugs: say so in the work and review guides'
-status: to-plan
+status: planning
 labels:
   - untestable
   - guide
   - epic:TASK-10152
+owner: plan-loop
 created: 2026-11-22
 ---
 
@@ -23,3 +24,5 @@ The person's rule: a test that passes and fails on the same code is a bug, in th
 - 2026-11-30T22:12:08Z sunny-bronze-yellowhammer: changed title
 - 2026-12-01T16:41:47Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-07T21:36:59Z plucky-ebony-falcon: changed owner
+- 2026-12-07T21:41:51Z plan-loop: changed owner
+- 2026-12-07T21:41:51Z plan-loop to-plan → planning
