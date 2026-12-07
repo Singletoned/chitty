@@ -14,6 +14,7 @@ from chitty.selection import (
     TicketFacts,
     dependency_marker,
     empty_queue_summary,
+    eventual_queue,
     held_up,
     ranked,
     skip_reason,
@@ -91,6 +92,71 @@ def facts_strategy(draw):
     )
     count = draw(st.integers(min_value=2, max_value=5))
     return draw(st.lists(preferred, min_size=count, max_size=count) | st.lists(fact, max_size=20))
+
+
+@st.composite
+def eventual_facts(draw):
+    facts = list({f.id: f for f in draw(facts_strategy())}.values())
+    result = []
+    for fact in facts:
+        targets = draw(st.lists(st.sampled_from(facts), max_size=3))
+        dependencies = tuple(
+            DependencyFact(
+                target.id.lower() if draw(st.booleans()) else target.id,
+                "done" if target.status == "done" or target.archived else "unfinished",
+            )
+            for target in targets
+        )
+        result.append(
+            replace(
+                fact, dependencies=dependencies, conflict=draw(st.sampled_from((None, "conflict")))
+            )
+        )
+    return tuple(result)
+
+
+@settings(max_examples=examples(300))
+@given(eventual_facts(), st.permutations(PICK_ORDER), st.booleans())
+def test_eventual_queue_properties(facts, order, untestable_agent):
+    unlocked = tuple(replace(f, locked=False) for f in facts)
+
+    def candidates(current):
+        return ranked(
+            current,
+            order=order,
+            priorities=CONFIG_PRIORITIES,
+            untestable_agent=untestable_agent,
+            held=held_up(current),
+            priority_of={f.id: f.priority for f in current},
+        )
+
+    result = eventual_queue(
+        facts, order=order, priorities=CONFIG_PRIORITIES, untestable_agent=untestable_agent
+    )
+    initial = candidates(unlocked)
+    assert (result[0].id if result else None) == (initial[0].id if initial else None)
+    ids = [f.id for f in result]
+    assert len(ids) == len(set(ids))
+    original = {f.id: f for f in facts}
+    for i, fact in enumerate(result):
+        if fact.status == "todo":
+            assert all(
+                d.state == "done" or str(TaskId.parse(d.reference)) in ids[:i]
+                for d in original[fact.id].dependencies
+            )
+    completed = set(ids)
+    final = tuple(
+        replace(
+            f,
+            status="done" if f.id in completed else f.status,
+            dependencies=tuple(
+                replace(d, state="done") if str(TaskId.parse(d.reference)) in completed else d
+                for d in f.dependencies
+            ),
+        )
+        for f in unlocked
+    )
+    assert not candidates(final)
 
 
 def independently_choosable(fact, mode=None, owner=None):

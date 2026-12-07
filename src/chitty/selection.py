@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from chitty.ids import TaskId
@@ -330,6 +330,45 @@ def choose(
         order=order,
     )
     return candidates[0] if candidates else None
+
+
+def eventual_queue(
+    facts: tuple[TicketFacts, ...],
+    *,
+    order: tuple[str, ...],
+    priorities: Sequence[str],
+    untestable_agent: bool,
+) -> list[TicketFacts]:
+    """Simulate successful runs until no more tickets can be selected."""
+    current = tuple(replace(fact, locked=False) for fact in facts)
+    result: list[TicketFacts] = []
+    while True:
+        candidates = ranked(
+            current,
+            order=order,
+            priorities=priorities,
+            untestable_agent=untestable_agent,
+            held=held_up(current),
+            priority_of={fact.id: fact.priority for fact in current},
+        )
+        if not candidates:
+            return result
+        selected = candidates[0]
+        result.append(selected)
+        selected_id = TaskId.parse(selected.id)
+        current = tuple(
+            replace(
+                fact,
+                status="done" if fact.id == selected.id else fact.status,
+                dependencies=tuple(
+                    replace(dependency, state="done")
+                    if TaskId.parse(dependency.reference) == selected_id
+                    else dependency
+                    for dependency in fact.dependencies
+                ),
+            )
+            for fact in current
+        )
 
 
 def ranked(
