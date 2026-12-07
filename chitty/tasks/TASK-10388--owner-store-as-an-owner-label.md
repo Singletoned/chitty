@@ -1,6 +1,6 @@
 ---
 title: 'Owner: store as an `owner:` label'
-status: todo
+status: doing
 labels:
   - epic:owner-labels
   - needs-minor
@@ -42,3 +42,4 @@ Out of scope: what the owner means for selection, `untestable`, the `human` cont
 - 2026-12-07T21:13:38Z plucky-ebony-falcon: changed acceptance criteria
 - 2026-12-07T21:14:26Z plucky-ebony-falcon planning → todo
 - 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-CVQV5V
+- 2026-12-07T21:27:45Z vivid-violet-raven todo → doing
