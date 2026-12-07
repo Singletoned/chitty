@@ -29,7 +29,7 @@ Out of scope: what the owner means for selection, `untestable`, the `human` cont
 
 ## Plan
 
-Represent owners through validated labels, migrate legacy frontmatter on fix and branch reads, update creation/import paths and fixtures, and exercise CLI migration and validation with property and regression tests.
+Preserve unrelated frontmatter text during legacy owner migration using targeted YAML edits; add regression tests proving comments survive fix, then run checks and tests.
 
 ## Notes
 
@@ -72,3 +72,4 @@ Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, 
 - 2026-12-07T21:46:33Z vivid-violet-raven doing → review
 - 2026-12-07T21:55:37Z calm-ginger-toad: changed notes
 - 2026-12-07T21:55:37Z calm-ginger-toad review → doing
+- 2026-12-07T21:58:51Z golden-indigo-toad: wrote the plan
