@@ -1,6 +1,8 @@
 ---
 title: '`chitty serve`: say why the planning page is empty'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-V9MJ7Q
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:25Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-V9MJ7Q
 - 2026-12-07T22:21:14Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:44:44Z plan-loop: changed owner
+- 2026-12-07T23:44:44Z plan-loop to-plan → planning
