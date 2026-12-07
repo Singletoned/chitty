@@ -3,7 +3,6 @@ title: Tell agents to send observations with `chitty suggest --observation`
 status: done
 labels:
   - untestable
-owner: untestable
 depends_on:
   - TASK-117
 created: 2026-11-27
@@ -43,3 +42,4 @@ Extended the `chitty suggest` sentence in `src/chitty/guide.md` (and updated the
 - 2026-11-28T21:45:48Z quick-ebony-otter doing → review
 - 2026-11-29T02:41:16Z nimble-jade-raven: changed notes
 - 2026-11-29T02:41:16Z nimble-jade-raven review → done
+- 2026-12-07T21:37:23Z plucky-ebony-falcon: changed owner

@@ -4,7 +4,6 @@ status: dropped
 labels:
   - untestable
   - epic:TASK-10260
-owner: untestable
 depends_on:
   - TASK-10217
 created: 2026-12-03
@@ -27,3 +26,4 @@ The person decided (2026-12-04) to remove `chitty run --check-setup` (TASK-10324
 - 2026-12-03T20:14:51Z plan-loop: renumbered from TASK-PZGJGW
 - 2026-12-04T11:29:43Z plan-loop: changed summary
 - 2026-12-04T11:29:43Z plan-loop to-approve → dropped
+- 2026-12-07T21:37:33Z plucky-ebony-falcon: changed owner

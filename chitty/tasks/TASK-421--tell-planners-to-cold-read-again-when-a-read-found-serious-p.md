@@ -3,7 +3,6 @@ title: Tell planners to cold-read again when a read found serious problems
 status: done
 labels:
   - untestable
-owner: untestable
 created: 2026-11-19
 ---
 
@@ -27,3 +26,4 @@ Reworded the re-read bullet in `src/chitty/roles/plan.md`: read again after a fi
 - 2026-11-19T21:42:16Z daring-amber-kestrel doing → review
 - 2026-11-20T08:25:07Z lively-bronze-crane: changed notes
 - 2026-11-20T08:25:07Z lively-bronze-crane review → done
+- 2026-12-07T21:37:11Z plucky-ebony-falcon: changed owner

@@ -3,7 +3,6 @@ title: Return a ticket to planning when it leaves a test for the worker to desig
 status: done
 labels:
   - untestable
-owner: untestable
 created: 2026-11-19
 ---
 
@@ -34,3 +33,4 @@ Added the reason to the return-to-planning list in `work.md` (with "Do not desig
 - 2026-11-19T21:40:56Z daring-amber-kestrel doing → review
 - 2026-11-20T08:23:13Z lively-bronze-crane: changed notes
 - 2026-11-20T08:23:13Z lively-bronze-crane review → done
+- 2026-12-07T21:37:09Z plucky-ebony-falcon: changed owner

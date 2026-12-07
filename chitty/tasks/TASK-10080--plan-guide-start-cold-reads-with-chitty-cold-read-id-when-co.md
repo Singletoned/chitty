@@ -4,7 +4,6 @@ status: done
 labels:
   - untestable
 priority: medium
-owner: untestable
 depends_on:
   - TASK-10079
 created: 2026-11-27
@@ -43,3 +42,4 @@ Replaced the cold-read line in `src/chitty/roles/plan.md` to tell planners to ru
 - 2026-11-28T21:39:20Z quick-ebony-otter doing → review
 - 2026-11-29T02:36:05Z nimble-jade-raven: changed notes
 - 2026-11-29T02:36:05Z nimble-jade-raven review → done
+- 2026-12-07T21:37:07Z plucky-ebony-falcon: changed owner

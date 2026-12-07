@@ -3,7 +3,6 @@ title: Tell planners to land `plan/` branches with `chitty land`
 status: done
 labels:
   - untestable
-owner: untestable
 depends_on:
   - TASK-340
 created: 2026-11-27
@@ -43,3 +42,4 @@ Updated `src/chitty/roles/plan.md` ("then `-s todo` and run `chitty land` in the
 - 2026-11-28T21:48:31Z quick-ebony-otter doing → review
 - 2026-11-29T02:41:32Z nimble-jade-raven: changed notes
 - 2026-11-29T02:41:32Z nimble-jade-raven review → done
+- 2026-12-07T21:37:26Z plucky-ebony-falcon: changed owner

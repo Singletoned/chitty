@@ -3,7 +3,6 @@ title: Shorten the `AGENTS.md` runner block to what the role guides do not say
 status: done
 labels:
   - untestable
-owner: untestable
 depends_on:
   - TASK-640
   - TASK-608
@@ -70,3 +69,4 @@ Tightened, nothing removed: the landing paragraph (worker never lands its own ti
 - 2026-11-24T23:17:57Z human doing → review
 - 2026-11-24T23:26:33Z mellow-teal-jay: changed notes
 - 2026-11-24T23:26:33Z mellow-teal-jay review → done
+- 2026-12-07T21:37:21Z plucky-ebony-falcon: changed owner

@@ -3,7 +3,6 @@ title: Tell planners to cold-read again when a ticket it builds on lands
 status: done
 labels:
   - untestable
-owner: untestable
 created: 2026-11-19
 ---
 
@@ -42,3 +41,4 @@ Added the bullet after "Re-check claims about other tickets" in `src/chitty/role
 - 2026-11-19T21:58:13Z human: changed notes
 - 2026-11-19T21:58:13Z human review → done
 - 2026-12-06T13:27:51Z plan-loop: changed description
+- 2026-12-07T21:37:14Z plucky-ebony-falcon: changed owner

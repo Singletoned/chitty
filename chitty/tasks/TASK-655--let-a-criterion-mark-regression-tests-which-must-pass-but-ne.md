@@ -4,7 +4,6 @@ status: done
 labels:
   - untestable
 priority: high
-owner: untestable
 created: 2026-11-24
 ---
 
@@ -58,3 +57,4 @@ Done on branch `task-655` (commit `ebc571ab`): every change listed in the descri
 - 2026-11-24T23:16:49Z human doing → review
 - 2026-11-24T23:27:03Z mellow-teal-jay: changed notes
 - 2026-11-24T23:27:03Z mellow-teal-jay review → done
+- 2026-12-07T21:37:04Z plucky-ebony-falcon: changed owner

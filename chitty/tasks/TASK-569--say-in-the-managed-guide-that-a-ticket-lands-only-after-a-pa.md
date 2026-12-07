@@ -3,7 +3,6 @@ title: Say in the managed guide that a ticket lands only after a passing review
 status: done
 labels:
   - untestable
-owner: untestable
 created: 2026-11-22
 ---
 
@@ -28,3 +27,4 @@ Reworded the first paragraph of `src/chitty/guide-runner.md` (and its fixture): 
 - 2026-11-22T10:09:54Z friendly-jade-stoat doing → review
 - 2026-11-22T11:31:12Z human: changed notes
 - 2026-11-22T11:31:12Z human review → done
+- 2026-12-07T21:37:18Z plucky-ebony-falcon: changed owner
