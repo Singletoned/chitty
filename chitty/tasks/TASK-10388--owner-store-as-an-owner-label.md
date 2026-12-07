@@ -1,6 +1,6 @@
 ---
 title: 'Owner: store as an `owner:` label'
-status: review
+status: done
 labels:
   - epic:owner-labels
   - needs-minor
@@ -49,6 +49,13 @@ defect: fail - Running owner_to_label on a valid legacy ticket with a '# importa
 
 Regression test failed before the fix: legacy owner migration discarded frontmatter comments. Added coverage for block and flow label layouts; make check and make test pass.
 
+### 2026-12-07T22:10:58Z quick-maroon-crane
+
+Reviewed: make check and make test passed (1791 tests); the earlier comment-loss finding is resolved by the migration comment tests. The repository's chitty check currently reports legacy owners in TASK-10386 and TASK-10435 from divergent sources.
+1: pass - test_owner_round_trip passes; on the merge base with PYTHONPATH=src it fails with labels ['x'] instead of ['x', 'owner:0'].
+2: pass - test_owner_label_refusals passes; on the merge base the edit adding a second owner label exits 0 instead of 1.
+3: pass - test_legacy_owner_key_migrated and test_legacy_owner_on_another_branch pass; on the merge base the migration test fails because check exits 0. The branch test passes on the base because it already supports legacy owner keys.
+
 ## Summary
 
 Owner labels and legacy migration implemented; migration now preserves unrelated frontmatter comments and label formatting. make check and make test pass (1791 tests). Original owner property and comment regression tests failed before their fixes. One divergent legacy ticket source was safely skipped during repository migration, as noted.
@@ -80,3 +87,5 @@ Owner labels and legacy migration implemented; migration now preserves unrelated
 - 2026-12-07T22:02:39Z golden-indigo-toad: changed notes, summary
 - 2026-12-07T22:04:38Z golden-indigo-toad: changed owner
 - 2026-12-07T22:04:38Z golden-indigo-toad doing → review
+- 2026-12-07T22:10:58Z quick-maroon-crane: changed notes
+- 2026-12-07T22:10:58Z quick-maroon-crane review → done
