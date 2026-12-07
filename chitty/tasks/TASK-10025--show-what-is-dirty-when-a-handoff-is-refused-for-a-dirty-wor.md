@@ -3,7 +3,7 @@ title: Show what is dirty when a handoff is refused for a dirty worktree
 status: dropped
 labels:
   - epic:TASK-10149
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-25
 ---
 

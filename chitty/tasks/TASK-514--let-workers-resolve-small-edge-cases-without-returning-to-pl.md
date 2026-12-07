@@ -3,7 +3,7 @@ title: Let workers resolve small edge cases without returning to planning
 status: done
 labels:
   - untestable
-owner: nimble-umber-adder
+  - owner:nimble-umber-adder
 created: 2026-11-21
 ---
 

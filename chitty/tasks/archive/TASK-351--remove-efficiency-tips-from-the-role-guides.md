@@ -3,7 +3,7 @@ title: Remove efficiency tips from the role guides
 status: done
 labels:
   - untestable
-owner: untestable
+  - owner:untestable
 created: 2026-11-16
 ---
 

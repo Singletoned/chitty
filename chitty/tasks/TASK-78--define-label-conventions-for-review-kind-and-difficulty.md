@@ -4,7 +4,7 @@ status: dropped
 labels:
   - needs-discussion
   - epic:TASK-308
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-01
 ---
 

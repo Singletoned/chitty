@@ -1,7 +1,8 @@
 ---
 title: Test the plan loop's waiting limit without 70 subprocesses
 status: dropped
-owner: plan-loop
+labels:
+  - owner:plan-loop
 created: 2026-12-03
 ---
 

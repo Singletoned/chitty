@@ -4,7 +4,7 @@ status: done
 labels:
   - untestable
   - epic:TASK-376
-owner: nimble-umber-adder
+  - owner:nimble-umber-adder
 created: 2026-11-21
 ---
 

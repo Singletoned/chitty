@@ -3,7 +3,7 @@ title: 'Tighten the setup guide: remove repeated Pi and agent-command advice'
 status: done
 labels:
   - untestable
-owner: plucky-indigo-eel
+  - owner:plucky-indigo-eel
 depends_on:
   - TASK-640
 created: 2026-11-23

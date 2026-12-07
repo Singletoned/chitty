@@ -1,7 +1,8 @@
 ---
 title: suggest resolves registered project names before local paths
 status: done
-owner: human
+labels:
+  - owner:human
 created: 2026-10-28
 ---
 

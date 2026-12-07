@@ -4,7 +4,7 @@ status: backlog
 labels:
   - untestable
   - epic:TASK-376
-owner: untestable
+  - owner:untestable
 depends_on:
   - TASK-385
   - TASK-397

@@ -1,7 +1,8 @@
 ---
 title: Start every `chitty run` agent in print mode, without the Pi extension
 status: dropped
-owner: plan-loop
+labels:
+  - owner:plan-loop
 created: 2026-11-11
 ---
 

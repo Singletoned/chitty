@@ -4,7 +4,7 @@ status: to-plan
 labels:
   - retro
   - epic:TASK-10151
-owner: human
+  - owner:human
 created: 2026-11-19
 ---
 

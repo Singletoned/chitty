@@ -1,7 +1,8 @@
 ---
 title: Restore planning advice that TASK-336 removed
 status: done
-owner: human
+labels:
+  - owner:human
 created: 2026-11-16
 ---
 

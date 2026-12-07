@@ -3,7 +3,7 @@ title: Work agents give up on larger tickets with "can't complete in this turn"
 status: dropped
 labels:
   - epic:TASK-10149
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-22
 ---
 

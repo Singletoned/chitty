@@ -3,7 +3,7 @@ title: Tell agents to branch from `main` as `plan/` or `hotfix/` instead of comm
 status: done
 labels:
   - untestable
-owner: plucky-indigo-eel
+  - owner:plucky-indigo-eel
 created: 2026-11-23
 ---
 

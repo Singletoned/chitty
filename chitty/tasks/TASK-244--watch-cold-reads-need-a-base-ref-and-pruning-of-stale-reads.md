@@ -1,8 +1,9 @@
 ---
 title: 'Watch: cold reads need a base ref and pruning of stale reads'
 status: dropped
+labels:
+  - owner:human
 priority: low
-owner: human
 created: 2026-11-10
 ---
 

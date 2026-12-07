@@ -3,7 +3,7 @@ title: Say that temporary directories created by the test suite are allowed
 status: done
 labels:
   - untestable
-owner: untestable
+  - owner:untestable
 created: 2026-11-16
 ---
 

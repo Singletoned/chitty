@@ -97,7 +97,7 @@ def test_mdformat_leaves_generated_tickets_unchanged(value, label, owner):
     rendered = task.render()
     assert mdformat.text(rendered, options={"number": True}, extensions={"frontmatter"}) == rendered
     assert parse(rendered).frontmatter.title == value
-    assert parse(rendered).frontmatter.labels == [label, value]
+    assert parse(rendered).frontmatter.labels == [label, value, f"owner:{owner}"]
     assert parse(rendered).frontmatter.owner == owner
 
 

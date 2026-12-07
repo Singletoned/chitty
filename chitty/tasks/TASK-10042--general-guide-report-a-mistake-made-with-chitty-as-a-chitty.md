@@ -3,7 +3,7 @@ title: 'General guide: report a mistake made with Chitty as a Chitty defect'
 status: done
 labels:
   - untestable
-owner: human
+  - owner:human
 created: 2026-11-26
 moved_from: TASK-A48DB7
 ---

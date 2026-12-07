@@ -3,7 +3,7 @@ title: Wait for a Chitty write to commit before refusing to land on a dirty `mai
 status: dropped
 labels:
   - epic:TASK-10154
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-19
 ---
 

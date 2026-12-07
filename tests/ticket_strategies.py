@@ -47,11 +47,13 @@ def _ticket_texts(draw, ids: list[TaskId]):
         fields.append(f"priority: {draw(st.sampled_from(PRIORITIES))}")
     if draw(st.booleans()):
         fields.append(f"difficulty: {draw(st.sampled_from(DIFFICULTIES))}")
+    labels = []
     if draw(st.booleans()):
         labels = draw(st.lists(prose, min_size=1, max_size=2, unique=True))
-        fields.append(f"labels: {json.dumps(labels)}")
     if draw(st.booleans()):
-        fields.append(f"owner: {scalar(draw(prose))}")
+        labels.append(f"owner:{draw(prose)}")
+    if labels:
+        fields.append(f"labels: {json.dumps(labels)}")
     if draw(st.booleans()):
         dependencies = draw(st.lists(identifier, min_size=1, max_size=len(ids), unique=True))
         fields.append(f"depends_on: {json.dumps(dependencies)}")

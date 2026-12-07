@@ -3,7 +3,7 @@ title: Repair agent cannot edit a ticket from its worktree when the run recorded
 status: dropped
 labels:
   - epic:TASK-376
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-21
 ---
 

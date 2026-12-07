@@ -1,8 +1,9 @@
 ---
 title: Run tickets with `claude` as the agent
 status: todo
+labels:
+  - owner:human
 priority: high
-owner: human
 depends_on:
   - TASK-142
   - TASK-154

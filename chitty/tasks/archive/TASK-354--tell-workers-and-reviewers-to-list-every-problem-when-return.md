@@ -3,7 +3,7 @@ title: Tell workers and reviewers to list every problem when returning a ticket 
 status: done
 labels:
   - untestable
-owner: untestable
+  - owner:untestable
 depends_on:
   - TASK-360
 created: 2026-11-16

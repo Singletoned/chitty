@@ -16,6 +16,7 @@ from chitty.model import (
     HISTORY_ACTION_SEPARATOR,
     HISTORY_EVENT_RE,
     SECTION_ORDER,
+    LegacyOwnerError,
     SectionName,
     Task,
     parse,
@@ -26,6 +27,7 @@ from chitty.store import (
     Repo,
     _managed_agents,  # pyright: ignore[reportPrivateUsage]
     managed_block,
+    owner_to_label,
     scan,
 )
 
@@ -205,14 +207,23 @@ def fix(
                 if problem or (wanted and path.resolve() not in wanted):
                     continue
                 try:
-                    task = parse(path.read_text())
+                    original = path.read_text()
+                    migrated_owner = False
+                    try:
+                        task = parse(original)
+                    except LegacyOwnerError:
+                        task = parse(owner_to_label(original))
+                        migrated_owner = True
                     task_id, _slug = ids.parse_filename(path.name)
                 except ChittyError:
                     continue
                 source = repo.source_of(task_id)
                 if source is not None and not (wanted and repo.planning_branch() is not None):
-                    skipped.append(Problem(path, f"skipped: read from {source}", "warning"))
-                    continue
+                    _, copies = repo._source_files(task_id)  # pyright: ignore[reportPrivateUsage]
+                    same_copy = copies == [(path.relative_to(repo.root), original)]
+                    if not (migrated_owner and same_copy):
+                        skipped.append(Problem(path, f"skipped: read from {source}", "warning"))
+                        continue
                 if counts[task_id] > 1:
                     skipped.append(
                         Problem(
@@ -231,11 +242,13 @@ def fix(
                         fixed.append(Problem(path, f"renamed to {target.name}"))
                         path = target
                     canonical = [str(TaskId.parse(item)) for item in task.frontmatter.depends_on]
-                    if canonical == task.frontmatter.depends_on:
-                        continue
-                    task = task.with_field("depends_on", canonical)
-                    path.write_text(task.render())
-                    fixed.append(Problem(path, "rewrote depends_on IDs as upper-case"))
+                    if canonical != task.frontmatter.depends_on:
+                        task = task.with_field("depends_on", canonical)
+                        fixed.append(Problem(path, "rewrote depends_on IDs as upper-case"))
+                    if task.render() != original:
+                        path.write_text(task.render())
+                        if migrated_owner:
+                            fixed.append(Problem(path, "migrated legacy owner to label"))
                 except ChittyError:
                     continue
     return fixed, skipped + check(

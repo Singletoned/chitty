@@ -3,7 +3,7 @@ title: Remove guide text for rules the code already enforces
 status: done
 labels:
   - untestable
-owner: untestable
+  - owner:untestable
 created: 2026-11-16
 ---
 

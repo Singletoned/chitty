@@ -4,7 +4,7 @@ status: planning
 labels:
   - untestable
   - epic:TASK-607
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-23
 ---
 

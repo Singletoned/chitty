@@ -3,8 +3,8 @@ title: Tell environment failures from ticket failures in `chitty run`
 status: dropped
 labels:
   - epic:TASK-10149
+  - owner:plan-loop
 priority: next
-owner: plan-loop
 created: 2026-11-21
 ---
 

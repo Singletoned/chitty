@@ -1,7 +1,8 @@
 ---
 title: Re-sample planned tickets for property tests after TASK-302
 status: done
-owner: human
+labels:
+  - owner:human
 depends_on:
   - TASK-302
 created: 2026-11-12

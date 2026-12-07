@@ -3,6 +3,7 @@ title: 'Plan guide: start cold reads with `chitty cold-read <ID>` when configure
 status: done
 labels:
   - untestable
+  - owner:untestable
 priority: medium
 depends_on:
   - TASK-10079

@@ -3,7 +3,7 @@ title: Do not start a run on a ticket whose latest version is on another branch
 status: dropped
 labels:
   - epic:TASK-376
-owner: plan-loop
+  - owner:plan-loop
 depends_on:
   - TASK-386
 created: 2026-11-19

@@ -3,7 +3,7 @@ title: Set `cold_read_command` for this repository
 status: to-plan
 labels:
   - epic:cold-read-route
-owner: human
+  - owner:human
 created: 2026-12-05
 moved_from: TASK-T443YW
 ---

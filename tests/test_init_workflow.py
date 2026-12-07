@@ -526,7 +526,7 @@ def test_legacy_parent_is_rejected_then_migrated(shared: PlanningRepo):
         parse(shared.planning.read_text())
     shared.commit_version(config_module.CHITTY_VERSION)
     init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
-    assert parse(shared.planning.read_text()).frontmatter.labels == ["epic:TASK-1"]
+    assert parse(shared.planning.read_text()).frontmatter.labels == ["owner:planner", "epic:TASK-1"]
 
 
 def test_current_version_migrates_parents_in_active_and_archive(shared: PlanningRepo):
@@ -541,7 +541,7 @@ def test_current_version_migrates_parents_in_active_and_archive(shared: Planning
     for path in (shared.planning, shared.archived):
         task = parse(path.read_text())
         assert "parent:" not in path.read_text()
-        assert task.frontmatter.labels == ["epic:TASK-1"]
+        assert task.frontmatter.labels == ["owner:planner", "epic:TASK-1"]
         assert path in written
     assert shared.todo.read_bytes() == untouched
 

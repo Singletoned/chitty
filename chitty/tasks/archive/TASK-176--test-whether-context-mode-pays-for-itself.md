@@ -1,8 +1,9 @@
 ---
 title: Test whether `context-mode` pays for itself
 status: todo
+labels:
+  - owner:human
 priority: low
-owner: human
 depends_on:
   - TASK-156
 created: 2026-11-04

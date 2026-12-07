@@ -1316,9 +1316,9 @@ def test_add_and_show(cli: CliRepo):
     )
     path = cli.root / "chitty/tasks/TASK-1--add-search.md"
     assert result.stdout == f"added TASK-1 {path}\n"
-    assert "owner: 'no'\n" in path.read_text()
+    assert "  - owner:no\n" in path.read_text()
     shown = cli.run("show", "1").stdout
-    assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli\n" in shown
+    assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli, owner:no\n" in shown
     assert "depends_on: HUMAN-1\n" in shown
     assert f"created: {date.today().isoformat()}\n" in shown
     assert "## Acceptance Criteria\n\n1. [ ] Matches title\n2. [ ] Case-insensitive" in shown
@@ -2081,7 +2081,7 @@ def test_edit_everything(cli: CliRepo, edit_path: Path):
     )
     data = cli.json("show", "1")
     assert data["title"] == "Renamed"
-    assert data["labels"] == ["b"]
+    assert data["labels"] == ["b", "owner:claude"]
     assert data["priority"] == "low"
     assert data["depends_on"] == ["HUMAN-1"]
     assert [(c["checked"], c["text"]) for c in data["acceptance_criteria"]] == [

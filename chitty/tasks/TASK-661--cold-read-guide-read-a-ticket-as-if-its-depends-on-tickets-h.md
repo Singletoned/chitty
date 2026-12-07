@@ -3,7 +3,7 @@ title: 'Cold-read guide: read a ticket as if its `depends_on` tickets have lande
 status: done
 labels:
   - untestable
-owner: human
+  - owner:human
 created: 2026-11-24
 ---
 

@@ -3,7 +3,7 @@ title: 'Runner: make worktrees through one path'
 status: dropped
 labels:
   - epic:TASK-10260
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-12-03
 moved_from: TASK-HCHKHE
 ---

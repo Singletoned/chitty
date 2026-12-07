@@ -3,8 +3,8 @@ title: Warn in `chitty check` about tickets that keep cycling or growing
 status: dropped
 labels:
   - epic:TASK-10150
+  - owner:plan-loop
 priority: medium
-owner: plan-loop
 created: 2026-11-25
 moved_from: TASK-PT4DEM
 ---

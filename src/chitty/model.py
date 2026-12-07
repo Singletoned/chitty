@@ -116,7 +116,6 @@ FIELD_ORDER = (
     "labels",
     "priority",
     "difficulty",
-    "owner",
     "depends_on",
     "created",
     "due",
@@ -191,6 +190,10 @@ class LegacyParentError(TaskError):
     """The only frontmatter error is a valid legacy parent ID."""
 
 
+class LegacyOwnerError(TaskError):
+    """The only frontmatter error is a legacy owner key."""
+
+
 def _note_reference(line: str) -> str | None:
     heading = HEADING_RE.fullmatch(line)
     if heading and heading[2] == "###" and heading[3] and NOTE_REFERENCE_RE.fullmatch(heading[3]):
@@ -253,7 +256,6 @@ class Frontmatter(BaseModel):
     labels: list[str] = []
     priority: str | None = None
     difficulty: Literal["low", "medium", "high"] | None = None
-    owner: str | None = None
     depends_on: list[str] = []
     created: date
     due: date | None = None
@@ -272,7 +274,11 @@ class Frontmatter(BaseModel):
             raise ValueError("priority must not be empty; remove the key instead")
         return value
 
-    @field_validator("title", "owner")
+    @property
+    def owner(self) -> str | None:
+        return next((label[6:] for label in self.labels if label.startswith("owner:")), None)
+
+    @field_validator("title")
     @classmethod
     def _single_line(cls, value: str | None) -> str | None:
         return None if value is None else _check_single_line(value)
@@ -282,6 +288,11 @@ class Frontmatter(BaseModel):
     def _labels(cls, value: list[str]) -> list[str]:
         for label in value:
             _check_single_line(label)
+        owners = [label[6:] for label in value if label.startswith("owner:")]
+        if len(owners) > 1:
+            raise ValueError("multiple owner labels")
+        if owners and (not owners[0] or any(c in owners[0] for c in "\r\n\0")):
+            raise ValueError("owner must be non-empty and contain no CR, LF or NUL")
         if len(set(value)) != len(value):
             raise ValueError("contains duplicates")
         return value
@@ -375,6 +386,7 @@ class Task:
 
     def as_dict(self) -> dict[str, Any]:
         data = self.frontmatter.model_dump(mode="json")
+        data["owner"] = self.frontmatter.owner
         data["description"] = self.section(DESCRIPTION)
         data["acceptance_criteria"] = [
             {"index": index, "checked": c.checked, "text": c.text}
@@ -391,6 +403,12 @@ class Task:
         return data
 
     # -- editing ---------------------------------------------------------
+
+    def with_owner(self, owner: str | None) -> "Task":
+        labels = [label for label in self.frontmatter.labels if not label.startswith("owner:")]
+        if owner:
+            labels.append(f"owner:{owner}")
+        return self.with_field("labels", labels)
 
     def with_field(self, key: str, value: FieldValue) -> "Task":
         """Set a key from `FIELD_ORDER` and revalidate the frontmatter.
@@ -876,7 +894,13 @@ def new_task(
         .with_section(DESCRIPTION, escape_literal_asterisks(description))
     )
     for key, value in fields.items():
-        task = task.with_field(key, value)
+        if key != "owner":
+            task = task.with_field(key, value)
+    if "owner" in fields:
+        owner = fields["owner"]
+        if owner is not None and not isinstance(owner, str):
+            raise TaskError("owner must be a string")
+        task = task.with_owner(owner)
     task = task.with_criteria(
         add=[escape_literal_asterisks(c) for c in criteria],
         remove=(),
@@ -930,6 +954,12 @@ def _load_frontmatter(fm_lines: list[str], fields: list[_FieldSpan]) -> Frontmat
     except ValidationError as error:
         details = error.errors()
         parent = data_keys.get("parent")
+        if (
+            len(details) == 1
+            and details[0]["loc"] == ("owner",)
+            and details[0]["type"] == "extra_forbidden"
+        ):
+            raise LegacyOwnerError(_describe(error)) from None
         if (
             len(details) == 1
             and details[0]["loc"] == ("parent",)
@@ -1187,7 +1217,7 @@ def render_scalar(value: str) -> str:
         plain = dumped.split("\n", 1)[0] == value
         if plain and not YAML_TYPED_RE.fullmatch(value):
             return value
-        if "'" not in value and "\\" not in value:
+        if "'" not in value:
             return f"'{value}'"
     return UNSAFE_SCALAR_RE.sub(
         lambda match: f"\\u{ord(match[0]):04x}", json.dumps(value, ensure_ascii=False)

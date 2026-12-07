@@ -3,7 +3,7 @@ title: Property-test `ticket_source` divergence and decoys (rule 5)
 status: done
 labels:
   - epic:TASK-376
-owner: human
+  - owner:human
 depends_on:
   - TASK-377
   - TASK-403

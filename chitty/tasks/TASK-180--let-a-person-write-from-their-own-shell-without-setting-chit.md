@@ -3,8 +3,8 @@ title: Let a person write from their own shell without setting `CHITTY_ACTOR`
 status: dropped
 labels:
   - epic:TASK-283
+  - owner:plan-loop
 priority: low
-owner: plan-loop
 created: 2026-11-05
 ---
 

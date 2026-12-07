@@ -170,7 +170,10 @@ def ticket_file(
     path = root / "chitty" / location / f"{task_id}--{slugify(title)}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     fields: dict[str, Any] = {"title": title, "status": status, "created": "2026-01-01"}
-    extra = {"owner": owner, "labels": labels, "priority": priority, "depends_on": depends_on}
+    all_labels = list(labels or [])
+    if owner is not None:
+        all_labels.append(f"owner:{owner}")
+    extra = {"labels": all_labels or None, "priority": priority, "depends_on": depends_on}
     fields.update({key: value for key, value in extra.items() if value is not None})
     if provisional:
         fields["provisional"] = True

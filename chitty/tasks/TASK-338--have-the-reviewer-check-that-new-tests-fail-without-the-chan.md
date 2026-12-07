@@ -3,7 +3,7 @@ title: Have the reviewer check that new tests fail without the change
 status: done
 labels:
   - untestable
-owner: vivid-ginger-heron
+  - owner:vivid-ginger-heron
 created: 2026-11-16
 ---
 
