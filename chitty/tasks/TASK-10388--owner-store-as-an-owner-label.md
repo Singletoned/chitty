@@ -23,9 +23,9 @@ Out of scope: what the owner means for selection, `untestable`, the `human` cont
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in `tests/test_owner_label.py`: for any non-empty owner without CR, LF or NUL set with `chitty edit --owner`, the saved file has exactly one `owner:<value>` label and no `owner` key, and `chitty show --json` reports that owner; `--owner ''` then leaves no `owner:` label.
-- [ ] `tests/test_owner_label.py::test_owner_label_refusals`: `chitty edit --add-label owner:b` on a ticket labelled `owner:a` fails naming the ticket; `chitty edit --owner` with a CR in the value fails; a file written by hand with two `owner:` labels makes `chitty check` fail naming it.
-- [ ] `tests/test_owner_label.py::test_legacy_owner_key_migrated`: a file with `owner: human` in its frontmatter is reported by `chitty check`; after `chitty fix` it has the label `owner:human`, no `owner` key, and `chitty show` reports owner `human`. A copy with `owner: human` on another branch still loads.
+- [x] A Hypothesis property test in `tests/test_owner_label.py`: for any non-empty owner without CR, LF or NUL set with `chitty edit --owner`, the saved file has exactly one `owner:<value>` label and no `owner` key, and `chitty show --json` reports that owner; `--owner ''` then leaves no `owner:` label.
+- [x] `tests/test_owner_label.py::test_owner_label_refusals`: `chitty edit --add-label owner:b` on a ticket labelled `owner:a` fails naming the ticket; `chitty edit --owner` with a CR in the value fails; a file written by hand with two `owner:` labels makes `chitty check` fail naming it.
+- [x] `tests/test_owner_label.py::test_legacy_owner_key_migrated`: a file with `owner: human` in its frontmatter is reported by `chitty check`; after `chitty fix` it has the label `owner:human`, no `owner` key, and `chitty show` reports owner `human`. A copy with `owner: human` on another branch still loads.
 
 ## Plan
 
@@ -36,6 +36,10 @@ Represent owners through validated labels, migrate legacy frontmatter on fix and
 ### 2026-12-07T21:40:16Z vivid-violet-raven
 
 Decided: migrate an unchanged source copy in a ticket worktree -> allow owner-only repair, because its bytes match the selected source; retain the existing skip for divergent copies. Baseline property test failed against HEAD: the saved labels lacked owner:0. Repository fix migrated 86 files; it skipped TASK-10386 because its selected branch differs from this worktree, leaving one reported legacy owner until that branch lands or is migrated.
+
+## Summary
+
+Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, legacy migration and cross-branch reads. Verified make check and make test (1787 passed); property failed against the original code. Repository fix migrated 86 files; one divergent ticket source was safely skipped, as noted.
 
 ## History
 
@@ -55,3 +59,4 @@ Decided: migrate an unchanged source copy in a ticket worktree -> allow owner-on
 - 2026-12-07T21:27:45Z vivid-violet-raven todo → doing
 - 2026-12-07T21:29:59Z vivid-violet-raven: wrote the plan
 - 2026-12-07T21:40:16Z vivid-violet-raven: changed notes
+- 2026-12-07T21:42:44Z vivid-violet-raven: changed summary; ticked acceptance criteria
