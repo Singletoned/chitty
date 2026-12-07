@@ -48,6 +48,10 @@ Reviewed:
 1: pass - make check passes; the new test on merge-base 68b82a132 fails with 18 stderr lines and CalledProcessError instead of one line.
 2: pass - make check passes; the new test on merge-base 68b82a132 fails all file, commit and record subtests because stderr lacks the resume command. Regression tests also pass in make check.
 
+### 2026-12-07T23:26:26Z plucky-dusky-kestrel
+
+Triage, 2026-12-07 23:16 UTC: Claude hit its 5-hour usage limit during `TASK-10412` (confirmed in the session transcript). The plan loop released the claim back to `to-plan`, cleared the owner, and stopped with exit 1 as designed. The loop stop report is Sump occurrence `a65e71fff3a449a392a69afd842295f0`. No new Chitty bug found.
+
 ## Summary
 
 Failed planning sessions release untouched claims after removing their worktree and branch; sessions with work retain the claim and print a quoted resume command. New failure tests failed before the fix and pass with it; make check passed.
@@ -71,3 +75,4 @@ Failed planning sessions release untouched claims after removing their worktree 
 - 2026-12-01T20:55:52Z friendly-zinc-urchin doing → review
 - 2026-12-01T21:01:28Z vivid-dusky-ibis: changed notes; ticked acceptance criteria
 - 2026-12-01T21:01:28Z vivid-dusky-ibis review → done
+- 2026-12-07T23:26:26Z plucky-dusky-kestrel: changed notes
