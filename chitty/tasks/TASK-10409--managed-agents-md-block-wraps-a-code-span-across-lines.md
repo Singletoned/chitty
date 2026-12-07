@@ -1,6 +1,6 @@
 ---
 title: Managed AGENTS.md block wraps a code span across lines
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-MJSTDF
 ---
@@ -15,8 +15,14 @@ The block that Chitty manages in AGENTS.md has the code span `Review failed (<ca
 
 Suggestion origin: taidy
 
+## Summary
+
+Fixed directly on `hotfix/review-note-wrap` (landed 2026-12-07): `src/chitty/guide-runner.md` no longer breaks a code span across lines; `AGENTS.md` follows at the next `chitty init`.
+
 ## History
 
 - 2026-12-07T21:40:22Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:22Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-MJSTDF
+- 2026-12-07T23:22:07Z kind-ochre-toad: changed summary
+- 2026-12-07T23:22:07Z kind-ochre-toad backlog → dropped

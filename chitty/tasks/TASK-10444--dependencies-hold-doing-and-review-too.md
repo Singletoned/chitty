@@ -1,0 +1,17 @@
+---
+title: 'Dependencies: hold `doing` and `review` too'
+status: to-plan
+created: 2026-12-07
+moved_from: TASK-XRF3KS
+---
+
+## Description
+
+The runner checks dependencies only for `todo` tickets: `skip_reason` in `src/chitty/selection.py` returns before `dependency_marker` for any other status, and the run-time check in `src/chitty/store.py` (`cannot run <ID>: it has unfinished dependencies`) applies only when the status is `todo`. `docs/plan/next-action-and-runner.md` states the rule: "`doing` and `review` ignore dependencies". This is safe only while a ticket can start just once its dependencies are done. A dependency added after work starts, or a dependency reopened, lets the runner work or review a ticket whose dependency is unfinished. The person questioned this rule on 2026-12-07.
+
+Decide whether `doing` and `review` tickets should also wait on unfinished dependencies, and if so change both checks and the doc. `TASK-10405` (eventual queue) copies the current rule and would follow the change.
+
+## History
+
+- 2026-12-07T23:22:09Z kind-ochre-toad → to-plan
+- 2026-12-07T23:22:12Z kind-ochre-toad: renumbered from TASK-XRF3KS
