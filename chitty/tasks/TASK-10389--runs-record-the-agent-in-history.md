@@ -1,6 +1,6 @@
 ---
 title: 'Runs: record the agent in History'
-status: todo
+status: to-plan
 labels:
   - epic:owner-labels
 created: 2026-12-07
@@ -22,6 +22,12 @@ Out of scope: planning sessions (started from `plan_commands` in `planning.py`),
 - [ ] `tests/test_run_agent_history.py::test_run_records_agent`: `chitty run` on a `todo` ticket with `--agent writer` (a fake agent script that copies the ticket file when it starts) leaves a History entry `ran work with agent_commands.writer`, already present in the copy; without `--agent` the entry names `agent_command`.
 - [ ] A Hypothesis property test in `tests/test_run_agent_history.py` calling `last_agent` directly: for any sequence of History entries mixing agent entries for several modes with other entries, it returns the agent of the newest entry for the asked mode, or `None` when there is none.
 
+## Notes
+
+### 2026-12-07T21:18:07Z quick-hazel-otter
+
+The review checkout requirement is based on an outdated runner design: `src/chitty/run.py` records review outcomes with `branch_repo` or `work_repo`, and `_prepare_review` / `_fail_review` edit the ticket worktree. `docs/plan/next-action-and-runner.md` says ticket files change only on their branch. Main can still have the old `todo` ticket, so writing the review event there would fork History and cause conflicts or lose the event on landing. Decide whether to record review attempts on the ticket branch instead (recommended, matching current status changes), and update the requirement and review test accordingly.
+
 ## History
 
 - 2026-12-07T21:11:02Z plucky-ebony-falcon → planning
@@ -31,3 +37,6 @@ Out of scope: planning sessions (started from `plan_commands` in `planning.py`),
 - 2026-12-07T21:14:01Z plucky-ebony-falcon: changed acceptance criteria
 - 2026-12-07T21:14:36Z plucky-ebony-falcon planning → todo
 - 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-K585V9
+- 2026-12-07T21:15:24Z quick-hazel-otter todo → doing
+- 2026-12-07T21:18:07Z quick-hazel-otter: changed owner, notes
+- 2026-12-07T21:18:07Z quick-hazel-otter doing → to-plan
