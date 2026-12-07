@@ -341,7 +341,7 @@ def test_refusals(
     """`chitty land` refuses a wrong branch, uncommitted changes, non-ticket files,
     no changes or a conflict, leaving main, the branch and Git state untouched.
     """
-    for reason in ("branch", "dirty", "non-ticket", "empty", "conflict"):
+    for reason in ("branch", "dirty", "non-ticket", "non-ticket-root", "empty", "conflict"):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
             if reason != "branch":
@@ -357,6 +357,10 @@ def test_refusals(
                 (case.worktree / "chitty/tasks/notes.txt").write_text("not a ticket")
                 case.git("add", "chitty/tasks", cwd=case.worktree)
                 case.git("commit", "--quiet", "-m", "notes", cwd=case.worktree)
+            if reason == "non-ticket-root":
+                (case.worktree / "README.md").write_text("not a ticket")
+                case.git("add", "README.md", cwd=case.worktree)
+                case.git("commit", "--quiet", "-m", "readme", cwd=case.worktree)
             if reason == "conflict":
                 main_ticket = case.root / ticket.relative_to(case.worktree)
                 main_ticket.write_text(main_ticket.read_text() + "main change\n")
@@ -364,8 +368,11 @@ def test_refusals(
                 case.git("commit", "--quiet", "-m", "main change")
             main_before = case.git("rev-parse", "main")
             branch_before = case.git("rev-parse", "HEAD", cwd=case.worktree)
-            with pytest.raises(ChittyError):
+            with pytest.raises(ChittyError) as exc:
                 land(Repo.open(case.worktree))
+            if reason in ("non-ticket", "non-ticket-root"):
+                assert "plan/` branches land ticket files only" in str(exc.value)
+                assert "chitty worktree hotfix" in str(exc.value)
             assert case.git("rev-parse", "main") == main_before
             assert case.git("rev-parse", "HEAD", cwd=case.worktree) == branch_before
             assert not git.rebase_in_progress(case.worktree)

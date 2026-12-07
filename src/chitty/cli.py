@@ -1049,6 +1049,8 @@ def worktree(
 ) -> None:
     """Create a worktree and run setup; reuse ticket worktrees.
 
+    Use plan for ticket edits only and hotfix for any other change.
+
     Review tickets are checked for uncommitted files, rebased onto main and
     checked for forbidden changes before setup, then run the configured check.
     Refusals leave the worktree. Detached worktrees can be removed with
