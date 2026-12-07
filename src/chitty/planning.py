@@ -289,6 +289,7 @@ def resume_answered(directory, template, env) -> bool:
                 ),
                 cwd=data["cwd"],
                 env=env,
+                stdin=subprocess.DEVNULL,
                 check=True,
             )
             updated = read_record(record, task_id)
@@ -406,6 +407,7 @@ def run_plan(repo: Repo) -> None:
             plan_command(commands.start, session, prompt),
             cwd=worktree,
             env=env,
+            stdin=subprocess.DEVNULL,
             check=False,
         )
         if result.returncode:
