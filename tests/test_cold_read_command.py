@@ -173,17 +173,13 @@ def test_records_successful_read(reader: ColdReadCommandRepo, exit_code: int):
     )
 
 
-def test_unconfigured_error_names_both_routes(reader: ColdReadCommandRepo):
-    """Without `cold_read_command`, `chitty cold-read` explains how to configure it and how to cold-
-    read by hand, so the planner is never stuck.
-    """
+def test_unconfigured_error_names_setting(reader: ColdReadCommandRepo):
+    """Without `cold_read_command`, explain how to configure it."""
     result = reader.invoke("cold-read", "TASK-1")
     assert result.returncode == 1, result.stderr
     assert "chitty.toml" in result.stderr
     assert 'cold_read_command = "pi -p {prompt}"' in result.stderr
-    assert "chitty guide cold-read TASK-1" in result.stderr
-    assert "ticket in cold-read in this checkout" in result.stderr
-    assert "fresh cheap-model agent" in result.stderr
+    assert "chitty guide cold-read" not in result.stderr
     assert not reader.record.exists()
 
 

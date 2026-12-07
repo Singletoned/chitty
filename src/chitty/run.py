@@ -393,10 +393,7 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     if command is None:
         raise ChittyError(
             "cold_read_command is not configured. Add to chitty.toml:\n"
-            '  cold_read_command = "pi -p {prompt}"\n'
-            "Or put the ticket in cold-read in this checkout and give the output of\n"
-            f"  chitty guide cold-read {task_id}\n"
-            "to a fresh cheap-model agent."
+            '  cold_read_command = "pi -p {prompt}"'
         )
     try:
         words = shlex.split(command)
