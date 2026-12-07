@@ -54,6 +54,20 @@ def test_untestable_agent_validates_merged_commands(repo: RepoDirs):
     assert load_repo_config(repo.root).untestable_agent == "writer"
 
 
+def test_label_owners_refuses_unknown_owner(repo: RepoDirs):
+    path = repo.root / "chitty.toml"
+    original = path.read_text()
+    for entry in ('work = "unknown"', 'typo = "human"'):
+        path.write_text(original + f"\n[label_owners.example]\n{entry}\n")
+        with pytest.raises(ChittyError, match="label_owners.example"):
+            load_repo_config(repo.root)
+    machine = repo.config_home / "chitty" / "config.toml"
+    machine.parent.mkdir(parents=True, exist_ok=True)
+    machine.write_text('[agent_commands]\nwriter = "fake"\n')
+    path.write_text(original + '\n[label_owners.example]\nwork = "writer"\n')
+    assert load_repo_config(repo.root).label_owners == {"example": {"work": "writer"}}
+
+
 def test_join_commands_merge_and_validate(repo: RepoDirs):
     path = repo.root / "chitty.toml"
     machine = repo.config_home / "chitty" / "config.toml"

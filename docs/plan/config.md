@@ -52,6 +52,10 @@ archive = "move" # or "delete"
 [agent_commands]
 # name = "command" # chosen for one run with `chitty run --agent NAME`
 
+[label_owners.untestable]
+work = "human" # entering todo or doing; or a configured agent name
+review = "human" # entering review
+
 [join_commands]
 # writer = "agy -c" # interactive continuation for the named agent
 
@@ -64,6 +68,11 @@ join = "claude --model opus --permission-mode bypassPermissions --disallowedTool
 `untestable_agent` must name a merged `[agent_commands]` entry. It enables
 unowned selection of untestable work and chooses that agent for work sessions;
 `chitty run --agent` overrides it. Untestable review remains human-led.
+
+The optional repository-only `[label_owners.LABEL]` tables assign owners on status
+changes. Steps are `work` (todo or doing) and `review`; owners must be `human`
+or a name in the merged `[agent_commands]`. Conflicting labels fail the edit;
+an explicit owner, including an empty owner, overrides the rule.
 
 The optional `[join_commands]` table maps names from the merged `[agent_commands]`
 to non-blank interactive continuation commands. `chitty join` uses the command

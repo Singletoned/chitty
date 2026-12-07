@@ -63,6 +63,7 @@ from chitty.model import (
     _StringLoader,  # pyright: ignore[reportPrivateUsage]
     claim_refusal,
     criterion_checkbox_warnings,
+    label_owner,
     new_task,
     parse,
 )
@@ -1613,6 +1614,13 @@ class Repo:
             if any(not old for old, _ in edit.replace_in_description):
                 raise ChittyError("--replace-in-description OLD cannot be empty")
             replace_pairs(stored.task.section(DESCRIPTION) or "", edit.replace_in_description)
+        if edit.status is not None and edit.status != previous_status and edit.owner is None:
+            labels = _update_list(
+                stored.task.frontmatter.labels, edit.add_labels, edit.rm_labels, "label"
+            )
+            owner = label_owner(labels, edit.status, self.config.label_owners)
+            if owner is not None:
+                edit = replace(edit, owner=owner)
         edit = check_edit(stored.task, edit, edit_actor, str(task_id))
         edit = replace(
             edit,
