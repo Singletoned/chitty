@@ -78,26 +78,24 @@ def test_review_refusal_lists_each_work_once():
 
 
 def test_direct_done_refusal_matrix():
-    """Check all direct-done decisions, including every combination of the four flags."""
+    """Check all direct-done decisions, including every combination of the three flags."""
     from chitty.store import direct_done_refusal
 
     for previous_status in MODEL_STATUSES:
         if previous_status in {"review", "done"}:
             continue
-        for human, has_note, has_summary, untestable in product((False, True), repeat=4):
+        for human, has_note, has_summary in product((False, True), repeat=3):
             refusal = direct_done_refusal(
                 previous_status,
                 human=human,
                 has_note=has_note,
                 has_summary=has_summary,
-                untestable=untestable,
             )
             retry_refusal = direct_done_refusal(
                 previous_status,
                 human=human,
                 has_note=has_note,
                 has_summary=has_summary,
-                untestable=untestable,
                 retry_landing=True,
             )
             if previous_status == "error" and has_note:
@@ -107,25 +105,16 @@ def test_direct_done_refusal_matrix():
             if human and (
                 (previous_status == "error" and has_note)
                 or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
-                or (untestable and previous_status in {"todo", "doing"} and has_summary)
             ):
                 assert refusal is None
             elif human and previous_status == "error":
                 assert refusal is not None
                 assert "--note" in refusal
                 assert previous_status in refusal
-            elif human and (
-                previous_status in {"backlog", "to-plan", "planning"}
-                or (untestable and previous_status in {"todo", "doing"})
-            ):
+            elif human and previous_status in {"backlog", "to-plan", "planning"}:
                 assert refusal is not None
                 assert "--summary" in refusal
                 assert previous_status in refusal
-            elif not human and untestable and previous_status in {"todo", "doing"}:
-                assert refusal is not None
-                assert "--human" in refusal
-                assert "--summary" in refusal
-                assert refusal != "setting status done requires -s review first"
             else:
                 assert refusal == "setting status done requires -s review first"
 

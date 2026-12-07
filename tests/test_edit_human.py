@@ -86,39 +86,33 @@ def test_cli_human_edit_preserves_environment_with_session(
 def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
     """The CLI passes the current edit and ticket properties to the direct-done rule."""
     cases = (
-        ("error", False, None, ["--human", "--note", "reason"], None),
-        ("error", False, None, ["--human"], "moving error → done requires --note"),
+        ("error", None, ["--human", "--note", "reason"], None),
+        ("error", None, ["--human"], "moving error → done requires --note"),
         (
             "error",
-            False,
             None,
             ["--note", "reason"],
             "setting status done requires -s review first",
         ),
-        ("planning", False, None, ["--human", "--summary", "Fixed."], None),
+        ("planning", None, ["--human", "--summary", "Fixed."], None),
         (
             "planning",
-            False,
             None,
             ["--human", "--summary", "   "],
             "moving planning → done requires --summary",
         ),
-        ("planning", False, "Earlier.", ["--human"], "moving planning → done requires --summary"),
-        ("todo", True, None, ["--human", "--summary", "Fixed."], None),
+        ("planning", "Earlier.", ["--human"], "moving planning → done requires --summary"),
         (
             "todo",
-            False,
             None,
             ["--human", "--summary", "Fixed."],
             "setting status done requires -s review first",
         ),
     )
-    for number, (status, untestable, earlier, args, refusal) in enumerate(cases, 4):
-        with subtests.test(status=status, untestable=untestable, earlier=earlier, args=args):
+    for number, (status, earlier, args, refusal) in enumerate(cases, 4):
+        with subtests.test(status=status, earlier=earlier, args=args):
             task = f"TASK-{number}"
             edits.run("add", f"Ticket {number}", "-d", "Description.")
-            if untestable:
-                edits.run("edit", task, "--add-label", "untestable")
             edits.run("edit", task, "-s", status)
             if earlier:
                 edits.run("edit", task, "--summary", earlier)
@@ -130,6 +124,14 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
             else:
                 assert "status: done" in content
                 assert f"human {status} → done" in content
+
+    edits.run("add", "Untestable ticket", "-d", "Description.")
+    task = f"TASK-{len(cases) + 4}"
+    edits.run("edit", task, "--add-label", "untestable")
+    edits.run("edit", task, "-s", "todo")
+    result = edits.run("edit", task, "-s", "done", "--human", "--summary", "Fixed.", exit_code=1)
+    assert "setting status done requires -s review first" in result.output
+    assert "status: todo" in edits.ticket_path(edits.root, task).read_text()
 
 
 def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
