@@ -1,6 +1,6 @@
 ---
 title: 'Dependencies: hold `doing` and `review` too'
-status: cold-read
+status: planning
 created: 2026-12-07
 moved_from: TASK-XRF3KS
 ---
@@ -18,3 +18,4 @@ Decide whether `doing` and `review` tickets should also wait on unfinished depen
 - 2026-12-07T23:27:02Z kind-ochre-toad to-plan → planning
 - 2026-12-07T23:27:06Z kind-ochre-toad planning → cold-read
 - 2026-12-07T23:27:30Z kind-ochre-toad: cold read
+- 2026-12-07T23:27:34Z kind-ochre-toad cold-read → planning
