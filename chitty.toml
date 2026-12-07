@@ -34,6 +34,8 @@ archive = "move"
 priorities = ["🔥first", "⏩next", "⏫high", "➖medium", "", "⏬low"]
 list_width = 80
 
+cold_read_command = "timeout 600 pi-as Ed -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra {prompt}"
+
 [contexts.tasks]
 prefix = "TASK"
 
