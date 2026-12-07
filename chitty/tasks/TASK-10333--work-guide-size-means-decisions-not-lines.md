@@ -1,9 +1,6 @@
 ---
 title: 'Work guide: size means decisions, not lines'
-status: todo
-labels:
-  - untestable
-owner: untestable
+status: done
 created: 2026-12-04
 ---
 
@@ -15,6 +12,20 @@ In `src/chitty/roles/work.md`, under "Return to `-s to-plan` only for real block
 
 The guide grows by about one line. That is worth it because the bounce has happened repeatedly and costs a human approval each time. Keep the wording general: no repository, language or tool names.
 
+## Plan
+
+Update the size-blocker wording in src/chitty/roles/work.md so size refers to independent decisions rather than mechanical multi-file edits.
+
+## Notes
+
+### 2026-12-07T09:10:28Z upbeat-indigo-zander
+
+Reviewed: The guide uses independent decisions as the size blocker, recommends scripting or batches with commits for mechanical changes, and stays general. No numbered criteria or required tests. `make check` passed.
+
+## Summary
+
+Updated src/chitty/roles/work.md so too-large blockers refer to independent decisions rather than mechanical multi-file changes.
+
 ## History
 
 - 2026-12-04T20:05:29Z sunny-fawn-kestrel → backlog
@@ -23,3 +34,11 @@ The guide grows by about one line. That is worth it because the bounce has happe
 - 2026-12-04T21:07:49Z sunny-fawn-kestrel: changed title, labels, owner, description
 - 2026-12-04T21:07:51Z sunny-fawn-kestrel: replaced notes
 - 2026-12-04T21:07:51Z sunny-fawn-kestrel planning → todo
+- 2026-12-06T21:55:27Z youthful-umber-vole: changed owner
+- 2026-12-06T21:55:27Z youthful-umber-vole todo → doing
+- 2026-12-06T21:56:04Z youthful-umber-vole: wrote the plan
+- 2026-12-06T21:59:23Z youthful-umber-vole: changed owner, summary
+- 2026-12-06T21:59:23Z youthful-umber-vole doing → review
+- 2026-12-07T08:48:01Z human: changed labels
+- 2026-12-07T09:10:28Z upbeat-indigo-zander: changed notes
+- 2026-12-07T09:10:28Z upbeat-indigo-zander review → done
