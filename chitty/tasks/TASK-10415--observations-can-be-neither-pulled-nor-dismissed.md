@@ -1,6 +1,8 @@
 ---
 title: Observations can be neither pulled nor dismissed
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-PNMX8B
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:21Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-PNMX8B
 - 2026-12-07T22:21:07Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:35:54Z plan-loop: changed owner
+- 2026-12-07T23:35:54Z plan-loop to-plan → planning
