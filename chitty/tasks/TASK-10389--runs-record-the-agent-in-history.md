@@ -3,7 +3,7 @@ title: 'Runs: record the agent in History'
 status: to-approve
 labels:
   - epic:owner-labels
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-K585V9
 ---

@@ -4,7 +4,7 @@ status: done
 labels:
   - untestable
   - epic:TASK-10026
-owner: human
+  - owner:human
 depends_on:
   - TASK-10029
 created: 2026-11-25

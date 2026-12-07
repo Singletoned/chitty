@@ -3,8 +3,8 @@ title: 'Baseline: classify every past review failure by cause'
 status: done
 labels:
   - epic:TASK-106
+  - owner:human
 priority: high
-owner: human
 created: 2026-11-03
 ---
 

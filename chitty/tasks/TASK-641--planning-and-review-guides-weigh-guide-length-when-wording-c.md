@@ -3,7 +3,7 @@ title: 'Planning and review guides: weigh guide length when wording changes'
 status: done
 labels:
   - untestable
-owner: plucky-indigo-eel
+  - owner:plucky-indigo-eel
 depends_on:
   - TASK-640
 created: 2026-11-23

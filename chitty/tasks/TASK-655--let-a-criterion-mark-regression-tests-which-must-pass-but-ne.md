@@ -3,6 +3,7 @@ title: Let a criterion mark regression tests, which must pass but need not fail 
 status: done
 labels:
   - untestable
+  - owner:untestable
 priority: high
 created: 2026-11-24
 ---

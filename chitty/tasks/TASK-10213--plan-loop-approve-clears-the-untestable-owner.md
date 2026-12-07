@@ -3,7 +3,7 @@ title: Plan-loop approve clears the `untestable` owner
 status: dropped
 labels:
   - bug
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-12-02
 ---
 

@@ -1,8 +1,9 @@
 ---
 title: Install the global `chitty` from PyPI
 status: todo
+labels:
+  - owner:human
 priority: medium
-owner: human
 depends_on:
   - TASK-80
 created: 2026-11-04

@@ -892,9 +892,10 @@ def list_(
         if show_blockers:
             line += f"  {_two_columns(blocker or '')}"
         open_questions = bool(stored.task.open_questions)
+        labels = [label for label in fm.labels if not label.startswith("owner:")]
         label_text = (
-            "  " + label_summary(fm.labels, open_questions=open_questions)
-            if fm.labels or open_questions
+            "  " + label_summary(labels, open_questions=open_questions)
+            if labels or open_questions
             else ""
         )
         due_text = f"  {_due_text(fm.due, today)}" if fm.due else ""
@@ -963,8 +964,9 @@ def _plain_row(ticket: StoredTask, marker: str | None, blocker: str | None, toda
     count = len(ticket.task.open_questions)
     if count:
         fields.append(f"{count} open question{'s' if count != 1 else ''}")
-    if fm.labels:
-        fields.append(f"labels: {', '.join(sorted(fm.labels))}")
+    labels = [label for label in fm.labels if not label.startswith("owner:")]
+    if labels:
+        fields.append(f"labels: {', '.join(sorted(labels))}")
     if fm.due:
         kind, value = _due_text(fm.due, today).split(" ")
         fields.append(f"{kind}: {value}")
@@ -1213,6 +1215,8 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
         elif value is not None:
             rendered = "true" if key == "provisional" else value
             lines.append(f"{key}: {rendered}")
+    if stored.task.frontmatter.owner is not None:
+        lines.append(f"owner: {stored.task.frontmatter.owner}")
     lines.append(f"path: {stored.path}")
     if stored.branch:
         lines.append(f"branch: {stored.branch}")

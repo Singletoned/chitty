@@ -3,7 +3,7 @@ title: Start the worker when a `doing` ticket's own branch fails the pre-agent c
 status: dropped
 labels:
   - epic:TASK-10149
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-21
 ---
 

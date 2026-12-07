@@ -1,8 +1,9 @@
 ---
 title: Check `claude` usage logging against a real session
 status: todo
+labels:
+  - owner:human
 priority: medium
-owner: human
 depends_on:
   - TASK-155
   - TASK-157

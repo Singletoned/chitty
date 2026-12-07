@@ -3,7 +3,7 @@ title: Resolve ticket-file conflicts when landing, and never leave a worktree mi
 status: dropped
 labels:
   - epic:TASK-10154
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-21
 ---
 

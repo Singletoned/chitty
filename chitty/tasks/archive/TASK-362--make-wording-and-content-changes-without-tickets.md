@@ -1,7 +1,8 @@
 ---
 title: Make wording and content changes without tickets
 status: done
-owner: human
+labels:
+  - owner:human
 created: 2026-11-16
 ---
 

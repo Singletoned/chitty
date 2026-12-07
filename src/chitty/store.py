@@ -55,6 +55,7 @@ from chitty.model import (
     SUMMARY,
     FieldValue,
     Frontmatter,
+    LegacyOwnerError,
     LegacyParentError,
     Task,
     TaskError,
@@ -383,7 +384,7 @@ class Edit:
         if self.difficulty is not None:
             task = task.with_field("difficulty", self.difficulty or None)
         if self.owner is not None:
-            task = task.with_field("owner", self.owner or None)
+            task = task.with_owner(self.owner)
         if self.depends_on or self.rm_depends_on:
             references = _update_list(
                 fm.depends_on, self.depends_on, self.rm_depends_on, "dependency"
@@ -841,6 +842,8 @@ class Repo:
                 task = parse(content)
             except LegacyParentError:
                 task = parse(parent_to_label(content))
+            except LegacyOwnerError:
+                task = parse(owner_to_label(content))
         except TaskError as error:
             location = f"{short}:{path}" if short is not None else str(self.root / path)
             raise ChittyError(f"{location}: {error}") from None
@@ -1617,7 +1620,12 @@ class Repo:
             rm_depends_on=self._references(edit.rm_depends_on),
         )
         now = datetime.now(UTC)
-        task = edit.apply(stored.task, now, edit_actor)
+        try:
+            task = edit.apply(stored.task, now, edit_actor)
+        except TaskError as error:
+            if "owner" in str(error):
+                raise TaskError(f"{task_id}: {error}") from error
+            raise
         if task.frontmatter.status == "dropped":
             if previous_status == "done":
                 raise ChittyError(f"{task_id} is done; it cannot be dropped")
@@ -2917,6 +2925,29 @@ def _managed_agents(existing: str, agents: Path, workflow: str) -> str:
     return (existing.rstrip("\n") + "\n\n" if existing.strip() else "") + rendered
 
 
+def owner_to_label(text: str) -> str:
+    """Move a legacy owner into a label."""
+    lines = text.splitlines(keepends=True)
+    close = lines.index("---\n", 1)
+    data: dict[str, Any] = yaml.load("".join(lines[1:close]), Loader=_StringLoader)
+    if "owner" not in data:
+        return text
+    owner = data.pop("owner")
+    if owner is not None and not isinstance(owner, str):
+        raise ChittyError("legacy owner must be a string")
+    labels = data.setdefault("labels", [])
+    if owner:
+        labels.append(f"owner:{owner}")
+    validated = Frontmatter.model_validate(data)
+    fields = "".join(
+        line
+        for key, value in validated.model_dump(exclude_unset=True).items()
+        if value is not None
+        for line in _render_field(key, value)
+    )
+    return f"---\n{fields}---\n{''.join(lines[close + 1 :])}"
+
+
 def parent_to_label(text: str) -> str:
     """Move a legacy parent into an epic label without parsing the legacy field."""
     lines = text.splitlines(keepends=True)
@@ -3065,7 +3096,7 @@ def init_repo(
                         task = parse(path.read_text())
                         if task.frontmatter.status == "planning":
                             originals.setdefault(path, _file_state(path))
-                            task = task.with_field("status", "to-plan").with_field("owner", None)
+                            task = task.with_field("status", "to-plan").with_owner(None)
                             task = task.with_history(
                                 datetime.now(UTC), "chitty", "planning", "to-plan"
                             )

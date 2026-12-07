@@ -5,7 +5,7 @@ labels:
   - untestable
   - guide
   - epic:TASK-10152
-owner: untestable
+  - owner:untestable
 created: 2026-11-22
 ---
 

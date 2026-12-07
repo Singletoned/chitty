@@ -1,7 +1,8 @@
 ---
 title: 'Cold-read guide: say when a probe-only read is acceptable and give readers the mutant list'
 status: dropped
-owner: plan-loop
+labels:
+  - owner:plan-loop
 created: 2026-11-11
 ---
 

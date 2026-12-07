@@ -3,7 +3,7 @@ title: 'Land with slow tests: set `landing_check`'
 status: todo
 labels:
   - epic:TASK-10152
-owner: human
+  - owner:human
 depends_on:
   - TASK-10177
 created: 2026-12-01

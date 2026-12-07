@@ -3,7 +3,7 @@ title: 'Planning guide: check property-test generators against wrong versions in
 status: done
 labels:
   - untestable
-owner: friendly-zinc-dormouse
+  - owner:friendly-zinc-dormouse
 created: 2026-11-23
 ---
 

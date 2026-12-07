@@ -3,8 +3,8 @@ title: Trim this repository's Pi prompt
 status: todo
 labels:
   - untestable
+  - owner:untestable
 priority: high
-owner: untestable
 created: 2026-11-04
 ---
 

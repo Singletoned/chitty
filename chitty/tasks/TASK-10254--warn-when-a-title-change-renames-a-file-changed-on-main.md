@@ -4,7 +4,7 @@ status: dropped
 labels:
   - bug
   - epic:TASK-376
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-12-02
 ---
 

@@ -4,7 +4,7 @@ status: done
 labels:
   - bug
   - runner
-owner: human
+  - owner:human
 depends_on:
   - TASK-325
   - TASK-326

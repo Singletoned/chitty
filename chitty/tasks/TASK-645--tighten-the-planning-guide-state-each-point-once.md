@@ -3,7 +3,7 @@ title: 'Tighten the planning guide: state each point once'
 status: done
 labels:
   - untestable
-owner: plucky-indigo-eel
+  - owner:plucky-indigo-eel
 depends_on:
   - TASK-640
   - TASK-615

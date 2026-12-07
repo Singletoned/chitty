@@ -3,7 +3,7 @@ title: Run an occasional audit of `main` that writes reports for planning
 status: dropped
 labels:
   - epic:TASK-10152
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-11
 ---
 

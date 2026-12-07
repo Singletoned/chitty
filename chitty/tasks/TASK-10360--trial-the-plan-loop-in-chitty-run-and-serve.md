@@ -3,8 +3,8 @@ title: Trial the plan loop in `chitty run` and `serve`
 status: todo
 labels:
   - epic:plan-loop
+  - owner:human
 priority: first
-owner: human
 depends_on:
   - TASK-10354
   - TASK-10351

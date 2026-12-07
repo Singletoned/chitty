@@ -3,7 +3,7 @@ title: Stop telling workers to check git status before review
 status: done
 labels:
   - untestable
-owner: human
+  - owner:human
 created: 2026-11-16
 ---
 

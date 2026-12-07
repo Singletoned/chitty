@@ -3,8 +3,8 @@ title: Stop the work continuation prompt offering `planning` as an equal way out
 status: todo
 labels:
   - untestable
+  - owner:untestable
 priority: high
-owner: untestable
 created: 2026-11-24
 ---
 

@@ -1,8 +1,9 @@
 ---
 title: 'Watch: `chitty edit` slow while cold-read agents run'
 status: dropped
+labels:
+  - owner:human
 priority: low
-owner: human
 created: 2026-11-10
 ---
 

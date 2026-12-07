@@ -3,7 +3,7 @@ title: 'Plan guide: let a ticket go to `todo` when its dependency pins the contr
 status: done
 labels:
   - untestable
-owner: human
+  - owner:human
 created: 2026-11-26
 moved_from: TASK-HR7PKP
 ---

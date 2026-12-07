@@ -3,7 +3,7 @@ title: Do not rerun the landing check when `main` moved only by ticket-file comm
 status: dropped
 labels:
   - epic:TASK-10154
-owner: plan-loop
+  - owner:plan-loop
 created: 2026-11-21
 ---
 

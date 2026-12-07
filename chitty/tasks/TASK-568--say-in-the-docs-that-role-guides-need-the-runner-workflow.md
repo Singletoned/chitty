@@ -3,7 +3,7 @@ title: Say in the docs that role guides need the runner workflow
 status: done
 labels:
   - untestable
-owner: vivid-ginger-heron
+  - owner:vivid-ginger-heron
 depends_on:
   - TASK-334
 created: 2026-11-22

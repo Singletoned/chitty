@@ -3,7 +3,7 @@ title: Tell workers that budget, time or context is never a reason to block
 status: done
 labels:
   - untestable
-owner: friendly-zinc-dormouse
+  - owner:friendly-zinc-dormouse
 created: 2026-11-23
 ---
 

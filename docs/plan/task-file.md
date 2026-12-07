@@ -7,8 +7,8 @@ status: todo
 labels:
   - search
   - cli
+  - owner:ed
 priority: medium
-owner: ed
 depends_on:
   - TASK-7
   - HUMAN-1
@@ -51,7 +51,6 @@ Strict: unknown keys are an error.
 | `labels`     | list[string]        | no       | absent means `[]`                       |
 | `priority`   | any non-empty name | no       | absent means unset; configured names are checked on write and by `chitty check` (TASK-10038) |
 | `difficulty` | `low\|medium\|high` | no       | absent means unset |
-| `owner`      | string              | no       | one line: `human`, a name, an agent     |
 | `depends_on` | list[ID]            | no       | any context in the same repo            |
 | `created`    | date                | yes      | ISO 8601, set once                      |
 | `moved_from` | ID                  | no       | set by `move`: the ID in the old context |
@@ -61,13 +60,13 @@ Strict: unknown keys are an error.
   `planning` (a planner has it) and `cold-read` (being written), `to-approve` (awaiting human approval), `todo`, `doing`, `error` (recoverable automation failure),
   `blocked` (needs a human or external prerequisite), `review`, `done`,
   `dropped` (will not be done).
-- An owner reserves `todo` and `doing` tickets for that agent: see
+- An `owner:<name>` label reserves `todo` and `doing` tickets for that agent: see
   [Next action and runner](next-action-and-runner.md). `chitty run --ticket ID`
   ignores non-human owners.
 - No `updated` field: Git has it, and the field would conflict on every merge.
-- YAML scalars all load as strings, so `owner: no` is `"no"` and `status: on`
+- YAML scalars all load as strings, so `status: on`
   is an unknown status, not `True`.
-- Written free text (`title`, `owner`, `labels`) is quoted when YAML 1.1 or 1.2
+- Written free text (`title`, `labels`) is quoted when YAML 1.1 or 1.2
   would read it as a non-string (`"no"`, `"2026-10-23"`, `"1e3"`). `created` is
   written unquoted.
 

@@ -3,8 +3,8 @@ title: Stop different sessions sharing an actor name
 status: backlog
 labels:
   - bug
+  - owner:human
 priority: low
-owner: human
 created: 2026-11-04
 ---
 

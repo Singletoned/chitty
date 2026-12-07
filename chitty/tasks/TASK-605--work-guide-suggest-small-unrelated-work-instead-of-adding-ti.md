@@ -3,7 +3,7 @@ title: 'Work guide: suggest small unrelated work instead of adding tickets on a 
 status: done
 labels:
   - untestable
-owner: human
+  - owner:human
 created: 2026-11-23
 ---
 

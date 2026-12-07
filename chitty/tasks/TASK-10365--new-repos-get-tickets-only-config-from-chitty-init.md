@@ -4,6 +4,7 @@ status: todo
 labels:
   - epic:TASK-331
   - needs-minor
+  - owner:plan-loop
 priority: high
 depends_on:
   - TASK-331
