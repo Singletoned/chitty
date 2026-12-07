@@ -1,0 +1,44 @@
+---
+title: 'Owner: store as an `owner:` label'
+status: todo
+labels:
+  - epic:owner-labels
+  - needs-minor
+created: 2026-12-07
+moved_from: TASK-CVQV5V
+---
+
+## Description
+
+Store a ticket's owner as a label `owner:<name>` instead of the `owner` frontmatter field. This removes one field and makes owner work like `epic:` labels (`model.py:88-91`).
+
+- `Frontmatter` in `src/chitty/model.py`: remove the `owner` field (from the class, `FIELD_ORDER` and the `@field_validator("title", "owner")` at line 275). Add a read-only `owner` property that returns the value of the one `owner:` label, or `None`. Code that reads `.owner` keeps working.
+- Validate at the boundary: a ticket with two `owner:` labels, an empty `owner:` label, or an owner containing CR, LF or NUL is refused when parsed and when edited. The error names the ticket.
+- Writing: replace the `with_field("owner", ...)` calls at `store.py:386` (`Edit.apply`) and `store.py:3068` with a helper that replaces any `owner:` label (`''` or `None` removes it). In `Edit.apply`, it must work on the labels as changed earlier in the same edit, so `--add-label x --owner y` keeps both. `new_task` and `import_backlog.py:115` (`assignee`) go through the same helper. `chitty add --owner`, `chitty edit --owner` and the MCP `owner` arguments keep working.
+- `--json` output keeps an `owner` key: `as_dict()` (`model.py` near line 362) adds it from the property, because `model_dump` leaves properties out.
+- Old files: copy the legacy `parent` pattern. `parse` raises a new `LegacyOwnerError` (like `LegacyParentError`, `model.py:189`) for a file whose only problem is an `owner:` frontmatter key, and a text function `owner_to_label` (like `parent_to_label`, `store.py:2920`) rewrites it. Reading copies from other branches (`store.py:842`) falls back to `owner_to_label` as it does for parent, so unrebased branches still load. `chitty fix` (`check.py:184`) catches `LegacyOwnerError` before its `except ChittyError: continue`, rewrites the file with `owner_to_label`, and writes it even when `depends_on` is unchanged. In the same commit, run `chitty fix` on this repository.
+- Update `docs/plan/task-file.md` (lines 11 and 54) and test fixtures that write an `owner:` key (for example `tests/support.py:173`, `tests/ticket_strategies.py:54`, `tests/test_model.py`).
+
+Out of scope: what the owner means for selection, `untestable`, the `human` context.
+
+## Acceptance Criteria
+
+- [ ] A Hypothesis property test in `tests/test_owner_label.py`: for any non-empty owner without CR, LF or NUL set with `chitty edit --owner`, the saved file has exactly one `owner:<value>` label and no `owner` key, and `chitty show --json` reports that owner; `--owner ''` then leaves no `owner:` label.
+- [ ] `tests/test_owner_label.py::test_owner_label_refusals`: `chitty edit --add-label owner:b` on a ticket labelled `owner:a` fails naming the ticket; `chitty edit --owner` with a CR in the value fails; a file written by hand with two `owner:` labels makes `chitty check` fail naming it.
+- [ ] `tests/test_owner_label.py::test_legacy_owner_key_migrated`: a file with `owner: human` in its frontmatter is reported by `chitty check`; after `chitty fix` it has the label `owner:human`, no `owner` key, and `chitty show` reports owner `human`. A copy with `owner: human` on another branch still loads.
+
+## History
+
+- 2026-12-07T17:32:11Z plucky-ebony-falcon → planning
+- 2026-12-07T17:32:23Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-07T17:32:28Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-07T17:33:54Z plucky-ebony-falcon planning → cold-read
+- 2026-12-07T17:35:38Z plucky-ebony-falcon: changed description, acceptance criteria
+- 2026-12-07T17:35:38Z plucky-ebony-falcon cold-read → planning
+- 2026-12-07T17:35:47Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-07T21:11:41Z plucky-ebony-falcon planning → cold-read
+- 2026-12-07T21:13:36Z plucky-ebony-falcon: changed description
+- 2026-12-07T21:13:36Z plucky-ebony-falcon cold-read → planning
+- 2026-12-07T21:13:38Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-07T21:14:26Z plucky-ebony-falcon planning → todo
+- 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-CVQV5V
