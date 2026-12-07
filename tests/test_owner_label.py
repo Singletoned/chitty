@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
@@ -45,6 +46,37 @@ def test_legacy_owner_key_migrated(cli: CliRepo):
     data = json.loads(cli.run("show", "TASK-1", "--json").stdout)
     assert data["owner"] == "human"
     assert "owner:human" in data["labels"]
+
+
+def test_legacy_owner_migration_preserves_frontmatter_comments(cli: CliRepo):
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    text = path.read_text().replace(
+        "status: todo\n",
+        "# important\nstatus: todo # status note\n"
+        "labels:\n  - existing # label note\n# owner note\nowner: human # inline owner\n",
+    )
+    path.write_text(text)
+    cli.run("fix")
+    migrated = path.read_text()
+    for comment in (
+        "# important",
+        "# status note",
+        "# label note",
+        "# owner note",
+        "# inline owner",
+    ):
+        assert comment in migrated
+    assert cli.json("show", "TASK-1")["labels"] == ["existing", "owner:human"]
+
+
+@pytest.mark.parametrize("labels", ["labels: [existing,]", "labels:\n- existing", "labels: []"])
+def test_legacy_owner_migration_label_layouts(cli: CliRepo, labels: str):
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    path.write_text(
+        path.read_text().replace("status: todo\n", f"status: todo\n{labels}\nowner: human\n")
+    )
+    cli.run("fix")
+    assert cli.json("show", "TASK-1")["owner"] == "human"
 
 
 def test_legacy_owner_on_another_branch(cli: CliRepo, source: SourceCopy):
