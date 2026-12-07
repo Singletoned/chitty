@@ -1,6 +1,8 @@
 ---
 title: Renumbering on landing should rename planning records
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-NW39T6
 ---
@@ -25,3 +27,5 @@ Suggestion origin: chitty
 - 2026-12-07T23:15:53Z plan-loop to-plan → planning
 - 2026-12-07T23:16:11Z plan-loop: changed owner
 - 2026-12-07T23:16:11Z plan-loop planning → to-plan
+- 2026-12-07T23:25:51Z plan-loop: changed owner
+- 2026-12-07T23:25:51Z plan-loop to-plan → planning
