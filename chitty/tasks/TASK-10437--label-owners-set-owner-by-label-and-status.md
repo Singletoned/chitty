@@ -1,6 +1,6 @@
 ---
 title: 'Label owners: set owner by label and status'
-status: todo
+status: done
 labels:
   - epic:owner-labels
   - needs-minor
@@ -31,6 +31,27 @@ Out of scope: running a ticket with the agent its owner names (`TASK-10387`), se
 - [ ] `tests/test_label_owners.py::test_review_owner_from_label`: in a repository with no configured check, with `[label_owners.untestable] review = "human"`, `chitty edit -s review` on a `doing` ticket labelled `untestable` leaves owner `human`; `--owner x` in the same edit leaves owner `x`.
 - [ ] `tests/test_config.py::test_label_owners_refuses_unknown_owner`: a `[label_owners]` entry naming an owner that is not `human` or an `[agent_commands]` name, or a step other than `work` and `review`, fails at config load naming the entry.
 
+## Plan
+
+Add repository-only validated label-owner configuration, resolve owners by status and labels before edit validation, and cover configuration, resolution, and CLI transitions with tests; document the setting.
+
+## Notes
+
+### 2026-12-07T22:15:29Z kind-zinc-vole
+
+Decided: labels changed in the same status edit -> resolve the resulting labels, because they describe the ticket entering the new status.
+
+### 2026-12-07T22:27:07Z intrepid-quartz-falcon
+
+Reviewed: Implementation and complete diff checked; `make check` and `make test` passed (1794 tests).
+1: pass - `tests/test_label_owners.py::test_label_owner_property` passes; on the merge base it fails collection because `label_owner` does not exist.
+2: pass - `tests/test_label_owners.py::test_review_owner_from_label` passes; on the merge base, running the same test after removing the unrelated missing-function import and property test fails its owner assertion.
+3: pass - `tests/test_config.py::test_label_owners_refuses_unknown_owner` passes; on the merge base it fails with `DID NOT RAISE ChittyError`.
+
+## Summary
+
+Added repository label-owner configuration, validated against merged agent commands; status transitions assign owners from resulting labels unless explicitly overridden. Added property, CLI and config tests and documented the setting. make check and make test pass.
+
 ## History
 
 - 2026-12-07T21:38:01Z plucky-ebony-falcon → planning
@@ -42,3 +63,11 @@ Out of scope: running a ticket with the agent its owner names (`TASK-10387`), se
 - 2026-12-07T21:41:18Z plucky-ebony-falcon: renumbered from TASK-SK36M7
 - 2026-12-07T21:54:56Z plucky-ebony-falcon: changed description
 - 2026-12-07T21:54:59Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-07T22:12:51Z kind-zinc-vole todo → doing
+- 2026-12-07T22:15:10Z kind-zinc-vole: wrote the plan
+- 2026-12-07T22:15:29Z kind-zinc-vole: changed notes
+- 2026-12-07T22:18:46Z kind-zinc-vole: changed summary
+- 2026-12-07T22:21:01Z kind-zinc-vole: changed owner
+- 2026-12-07T22:21:01Z kind-zinc-vole doing → review
+- 2026-12-07T22:27:07Z intrepid-quartz-falcon: changed notes
+- 2026-12-07T22:27:07Z intrepid-quartz-falcon review → done
