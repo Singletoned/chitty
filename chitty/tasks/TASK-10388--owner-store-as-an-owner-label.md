@@ -45,9 +45,13 @@ Review failed (work): Legacy owner migration silently deletes frontmatter commen
 3: pass - test_legacy_owner_key_migrated and test_legacy_owner_on_another_branch pass; on the merge base the migration test fails because check exits 0 for the legacy key. The branch-read test also passes on the base because that version natively reads legacy owners.
 defect: fail - Running owner_to_label on a valid legacy ticket with a '# important' frontmatter comment produces migrated frontmatter without that comment. chitty fix uses this function, so upgrading loses user data; preserve existing comments and other unrelated frontmatter text. Reproduced with .venv/bin/python importing chitty.store.owner_to_label and passing frontmatter containing title, '# important', status, owner and created.
 
+### 2026-12-07T22:02:39Z golden-indigo-toad
+
+Regression test failed before the fix: legacy owner migration discarded frontmatter comments. Added coverage for block and flow label layouts; make check and make test pass.
+
 ## Summary
 
-Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, legacy migration and cross-branch reads. Verified make check and make test (1787 passed); property failed against the original code. Repository fix migrated 86 files; one divergent ticket source was safely skipped, as noted.
+Owner labels and legacy migration implemented; migration now preserves unrelated frontmatter comments and label formatting. make check and make test pass (1791 tests). Original owner property and comment regression tests failed before their fixes. One divergent legacy ticket source was safely skipped during repository migration, as noted.
 
 ## History
 
@@ -73,3 +77,4 @@ Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, 
 - 2026-12-07T21:55:37Z calm-ginger-toad: changed notes
 - 2026-12-07T21:55:37Z calm-ginger-toad review → doing
 - 2026-12-07T21:58:51Z golden-indigo-toad: wrote the plan
+- 2026-12-07T22:02:39Z golden-indigo-toad: changed notes, summary
