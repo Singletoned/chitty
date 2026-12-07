@@ -1,6 +1,6 @@
 ---
 title: 'Owner: store as an `owner:` label'
-status: doing
+status: review
 labels:
   - epic:owner-labels
   - needs-minor
@@ -78,3 +78,5 @@ Owner labels and legacy migration implemented; migration now preserves unrelated
 - 2026-12-07T21:55:37Z calm-ginger-toad review → doing
 - 2026-12-07T21:58:51Z golden-indigo-toad: wrote the plan
 - 2026-12-07T22:02:39Z golden-indigo-toad: changed notes, summary
+- 2026-12-07T22:04:38Z golden-indigo-toad: changed owner
+- 2026-12-07T22:04:38Z golden-indigo-toad doing → review
