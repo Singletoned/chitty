@@ -1,11 +1,10 @@
 ---
 title: New repos get tickets-only config from `chitty init`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-331
   - needs-minor
 priority: high
-owner: plan-loop
 depends_on:
   - TASK-331
 created: 2026-12-05
@@ -58,3 +57,5 @@ Tests:
 - 2026-12-05T20:08:28Z plan-loop cold-read → planning
 - 2026-12-05T20:08:30Z plan-loop planning → to-approve
 - 2026-12-05T23:38:31Z witty-fawn-gannet: renumbered from TASK-QRRYRG
+- 2026-12-07T21:51:13Z human: changed owner
+- 2026-12-07T21:51:13Z human to-approve → todo
