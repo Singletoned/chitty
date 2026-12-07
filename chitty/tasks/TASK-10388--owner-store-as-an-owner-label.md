@@ -1,6 +1,6 @@
 ---
 title: 'Owner: store as an `owner:` label'
-status: review
+status: doing
 labels:
   - epic:owner-labels
   - needs-minor
@@ -37,6 +37,14 @@ Represent owners through validated labels, migrate legacy frontmatter on fix and
 
 Decided: migrate an unchanged source copy in a ticket worktree -> allow owner-only repair, because its bytes match the selected source; retain the existing skip for divergent copies. Baseline property test failed against HEAD: the saved labels lacked owner:0. Repository fix migrated 86 files; it skipped TASK-10386 because its selected branch differs from this worktree, leaving one reported legacy owner until that branch lands or is migrated.
 
+### 2026-12-07T21:55:37Z calm-ginger-toad
+
+Review failed (work): Legacy owner migration silently deletes frontmatter comments; preserve them when moving the owner into labels.
+1: pass - tests/test_owner_label.py::test_owner_round_trip passes; on the merge base with PYTHONPATH=src it fails because labels are ['x'] instead of ['x', 'owner:0'].
+2: pass - test_owner_label_refusals passes; on the merge base it fails because adding a second owner label exits 0.
+3: pass - test_legacy_owner_key_migrated and test_legacy_owner_on_another_branch pass; on the merge base the migration test fails because check exits 0 for the legacy key. The branch-read test also passes on the base because that version natively reads legacy owners.
+defect: fail - Running owner_to_label on a valid legacy ticket with a '# important' frontmatter comment produces migrated frontmatter without that comment. chitty fix uses this function, so upgrading loses user data; preserve existing comments and other unrelated frontmatter text. Reproduced with .venv/bin/python importing chitty.store.owner_to_label and passing frontmatter containing title, '# important', status, owner and created.
+
 ## Summary
 
 Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, legacy migration and cross-branch reads. Verified make check and make test (1787 passed); property failed against the original code. Repository fix migrated 86 files; one divergent ticket source was safely skipped, as noted.
@@ -62,3 +70,5 @@ Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, 
 - 2026-12-07T21:42:44Z vivid-violet-raven: changed summary; ticked acceptance criteria
 - 2026-12-07T21:46:33Z vivid-violet-raven: changed owner
 - 2026-12-07T21:46:33Z vivid-violet-raven doing → review
+- 2026-12-07T21:55:37Z calm-ginger-toad: changed notes
+- 2026-12-07T21:55:37Z calm-ginger-toad review → doing
