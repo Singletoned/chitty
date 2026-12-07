@@ -1184,10 +1184,7 @@ def test_run_uses_runner_chitty_and_drops_usage_file(next_repo: NextRepo):
     assert environment["usage_file"] is None
 
 
-def test_run_inherits_stdin(next_repo: NextRepo):
-    """The agent inherits the runner's stdin, so an agent command that reads input interactively
-    still works.
-    """
+def test_run_agent_stdin_is_closed(next_repo: NextRepo):
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1203,26 +1200,23 @@ def test_run_inherits_stdin(next_repo: NextRepo):
     fake.parent.mkdir()
     marker = next_repo.tmp / "stdin"
     fake.write_text(
-        "#!" + sys.executable + "\nimport pathlib, sys\n"
+        "#!" + sys.executable + "\nimport os, pathlib\n"
         f"marker = pathlib.Path({str(marker)!r})\n"
-        "if not marker.exists():\n"
-        "    marker.write_text(sys.stdin.read())\n"
+        "marker.write_text(str(os.fstat(0).st_rdev == os.stat(os.devnull).st_rdev))\n"
     )
     fake.chmod(fake.stat().st_mode | stat.S_IXUSR)
-    command = [str(Path(sys.executable).parent / "chitty"), "run"]
+    command = [str(Path(sys.executable).parent / "chitty"), "run", "--mode", "work"]
     environment = os.environ | {"PATH": f"{fake.parent}:{os.environ.get('PATH', '')}"}
-    result = subprocess.run(
+    with subprocess.Popen(
         command,
         cwd=next_repo.root,
         env=environment,
-        input="inherited input\n",
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 1
-    assert "TASK-1 left at todo" in result.stderr
-    assert marker.read_text() == "inherited input\n"
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ) as process:
+        assert process.wait(timeout=60) == 1
+    assert marker.read_text() == "True"
 
 
 def test_run_refreshes_setup_before_starting_pi(next_repo: NextRepo):

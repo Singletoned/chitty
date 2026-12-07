@@ -114,6 +114,24 @@ def test_runs_reader_with_prompt_and_checkout_executable(
     assert after.frontmatter.status == "planning"
 
 
+def test_reader_stdin_is_closed(reader: ColdReadCommandRepo):
+    reader.script.write_text(
+        "import os\nfrom pathlib import Path\n"
+        f"Path({str(reader.record)!r}).write_text("
+        "str(os.fstat(0).st_rdev == os.stat(os.devnull).st_rdev))\n"
+    )
+    reader.configure(reader.command() + " {prompt}")
+    with subprocess.Popen(
+        [str(Path(sys.executable).parent / "chitty"), "cold-read", "TASK-1"],
+        cwd=reader.root,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ) as process:
+        assert process.wait(timeout=60) == 0
+    assert reader.record.read_text() == "True"
+
+
 def test_reader_runs_in_current_checkout(reader: ColdReadCommandRepo):
     reader.script.write_text(
         "import os\nfrom pathlib import Path\n"

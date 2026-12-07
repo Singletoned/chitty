@@ -86,6 +86,8 @@
 
 ### Agent command
 
+- Non-interactive agents receive stdin from the null device; planning join retains
+  the terminal stdin.
 - `{mode}` is `work`, `review`, or `repair` for an error ticket.
 - Split like a shell, then placeholders replaced per word.
 - `{prompt}` is the `chitty guide <mode> <ID>` output, as one argument.

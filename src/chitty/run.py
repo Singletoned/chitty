@@ -366,6 +366,7 @@ def _triage(repo: Repo, agent: str | None) -> None:
             result = subprocess.run(
                 session,
                 cwd=repo.root,
+                stdin=subprocess.DEVNULL,
                 env=command_environment(),
                 timeout=repo.config.agent_timeout or None,
                 check=False,
@@ -411,7 +412,9 @@ def cold_read(repo: Repo, task_id: str, doubts: str | None) -> int:
     environment["CHITTY_READ_ONLY"] = "1"
     with tempfile.TemporaryDirectory() as directory:
         _agent_path(environment, Path(directory))
-        result = subprocess.run(argv, cwd=repo.root, env=environment, check=False).returncode
+        result = subprocess.run(
+            argv, cwd=repo.root, env=environment, stdin=subprocess.DEVNULL, check=False
+        ).returncode
     if result == 0:
         repo.record_cold_read(resolved)
         for warning in repo.edit_current(resolved, Edit(status="planning")).warnings:
@@ -596,7 +599,9 @@ def _run_agent(
     offset = log.tell()
     snapshot = _activity_snapshot(cwd, log) if idle_timeout else None
     started = last_activity = time.monotonic()
-    process = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
+    process = subprocess.Popen(
+        command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT
+    )
     reason = None
     while True:
         now = time.monotonic()
