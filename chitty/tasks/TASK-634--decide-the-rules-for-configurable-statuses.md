@@ -1,9 +1,10 @@
 ---
 title: Decide the rules for configurable statuses
-status: to-plan
+status: planning
 labels:
   - untestable
   - epic:TASK-607
+owner: plan-loop
 created: 2026-11-23
 ---
 
@@ -24,3 +25,5 @@ Then split the build into small tickets under TASK-607.
 - 2026-11-23T10:40:43Z witty-russet-gannet → backlog
 - 2026-12-01T16:42:01Z sunny-bronze-yellowhammer backlog → to-plan
 - 2026-12-07T21:37:02Z plucky-ebony-falcon: changed owner
+- 2026-12-07T21:44:13Z plan-loop: changed owner
+- 2026-12-07T21:44:13Z plan-loop to-plan → planning
