@@ -213,6 +213,7 @@ class RepoConfig(BaseModel):
     command_timeout: int = Field(default_factory=lambda: DEFAULT_COMMAND_TIMEOUT, ge=0)
     agent_commands: dict[str, str] = {}
     join_commands: dict[str, str] = {}
+    label_owners: dict[str, dict[str, str]] = {}
     plan_commands: PlanCommands | None = None
     work_model: str | None = None
     review_model: str | None = None
@@ -515,6 +516,13 @@ def load_repo_config(root: Path) -> RepoConfig:
             f"{source}: untestable_agent names missing agent_commands entry "
             f"{config.untestable_agent!r}"
         )
+    for label, steps in config.label_owners.items():
+        for step, owner in steps.items():
+            entry = f"label_owners.{label}.{step}"
+            if step not in ("work", "review"):
+                raise ChittyError(f"{source}: {entry} has unknown step {step!r}")
+            if owner != "human" and owner not in config.agent_commands:
+                raise ChittyError(f"{source}: {entry} names unknown owner {owner!r}")
     for name in config.join_commands:
         if name not in config.agent_commands:
             raise ChittyError(

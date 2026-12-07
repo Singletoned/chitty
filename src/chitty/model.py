@@ -229,6 +229,23 @@ def _check_single_line(value: str) -> str:
     return value
 
 
+def label_owner(
+    labels: Sequence[str], status: str, label_owners: Mapping[str, Mapping[str, str]]
+) -> str | None:
+    step = "work" if status in ("todo", "doing") else "review" if status == "review" else None
+    if step is None:
+        return None
+    selected: tuple[str, str] | None = None
+    for label in labels:
+        owner = label_owners.get(label, {}).get(step)
+        if owner is None:
+            continue
+        if selected is not None and selected[1] != owner:
+            raise ChittyError(f"conflicting label owners for {selected[0]!r} and {label!r}")
+        selected = (label, owner)
+    return selected[1] if selected else None
+
+
 def _check_id(value: str) -> str:
     if not ID_RE.fullmatch(value):
         raise ValueError(f"{value!r} is not a task ID (PREFIX-N, e.g. TASK-13)")
