@@ -51,10 +51,7 @@ guide or prompt text says what it cuts to make room, or why they should grow.
   read, do it directly (e.g. on a `hotfix/` branch) rather than ticketing it.
 - Plan one ticket at a time. Check every claim about code, commands, tests, or
   other tickets against the source as you write it.
-- Run `chitty cold-read <ID> "<doubts>"` if `cold_read_command` is set; it moves
-  the ticket to `cold-read` and back to `planning` on success. Otherwise use
-  `-s cold-read`, give `chitty guide cold-read <ID>` and your doubts to a fresh
-  cheap-model reader, then use `-s planning`.
+- Run `chitty cold-read <ID> "<doubts>"`.
 - Cap cold reads at **1–2 rounds**: stop after one if it finds no blockers;
   re-read only after substantive edits. If round two still finds serious
   problems, simplify, narrow, or split.

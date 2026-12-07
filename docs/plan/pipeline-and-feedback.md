@@ -95,7 +95,7 @@ asking the first. And a human can read it quickly without wading through history
 ## Cold read
 
 - The planner's part is `chitty guide plan`; the reader's is
-  `chitty guide cold-read <ID>`, which the planner passes to the reader.
+  `chitty guide cold-read <ID>`, which `chitty cold-read` passes to the reader.
 - Every ticket gets a cold read (if a change is too small to justify a ticket
   and cold read, do it directly on a `hotfix/` branch instead). A fresh,
   cheap-model agent reads the ticket and the code and documents it names, with
@@ -127,12 +127,7 @@ asking the first. And a human can read it quickly without wading through history
 - Workers and reviewers never cold-read.
 - A ticket reaches `todo` only after its findings have outcomes, because
   `chitty run` takes anything in `todo` (`TASK-147` was claimed mid-read).
-- In this repository readers run on Haiku, to show what a weak model struggles
-  with. Planners in Claude Code start the `cold-reader` agent
-  (`.claude/agents/cold-reader.md`) with only the ticket ID: it fetches
-  `chitty guide cold-read <ID>` itself, so the guide is never pasted by hand
-  (2026-11-19, after a pasted `$(...)` reached a reader unexpanded). While a planner's own subagent works on a ticket, the ticket keeps an
-  owner, so `chitty run` leaves it alone.
+- In this repository readers run through `cold_read_command` in `chitty.toml`.
 
 ## Spec tests
 
