@@ -32,6 +32,10 @@ Suggestion origin: shelfpath
 
 Merged TASK-FYRX2P (echonomicon, same report). The second error, `cannot determine actor`, is TASK-10417; this ticket is the `Missing plan_commands` message, and possibly a commented `[plan_commands]` template from `chitty init`.
 
+### 2026-12-07T22:35:50Z kind-ochre-toad
+
+The stray `cannot determine actor` error after the loop stops belongs to `TASK-10417`; plan only the `Missing plan_commands` message and the `chitty init` template here.
+
 ## History
 
 - 2026-12-07T22:16:33Z kind-ochre-toad → backlog
@@ -39,3 +43,4 @@ Merged TASK-FYRX2P (echonomicon, same report). The second error, `cannot determi
 - 2026-12-07T22:20:38Z kind-ochre-toad: changed notes
 - 2026-12-07T22:21:17Z kind-ochre-toad backlog → to-plan
 - 2026-12-07T22:22:17Z kind-ochre-toad: renumbered from TASK-JB3XMC
+- 2026-12-07T22:35:50Z kind-ochre-toad: changed notes
