@@ -1,6 +1,6 @@
 ---
 title: Set `cold_read_command` for this repository
-status: to-plan
+status: done
 labels:
   - epic:cold-read-route
   - owner:human
@@ -16,7 +16,13 @@ Choose a `cold_read_command` for this repository and set it in `chitty.toml`, fo
 
 Out of scope: removing the hand-started route from guides and docs (a separate ticket that waits on this one).
 
+## Summary
+
+Set `cold_read_command` in `chitty.toml` (Pi with Terra on the Ed account, so planner and reader are different models); a real `chitty cold-read TASK-10444` ran through it on 2026-12-07 in 31 seconds and returned useful findings.
+
 ## History
 
 - 2026-12-05T23:58:28Z plan-loop → to-plan
 - 2026-12-06T00:00:58Z plan-loop: renumbered from TASK-T443YW
+- 2026-12-07T23:27:49Z human: changed summary
+- 2026-12-07T23:27:49Z human to-plan → done
