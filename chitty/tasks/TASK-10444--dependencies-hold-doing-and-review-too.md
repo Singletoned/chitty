@@ -1,6 +1,6 @@
 ---
 title: 'Dependencies: hold `doing` and `review` too'
-status: planning
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-XRF3KS
 ---
@@ -11,6 +11,12 @@ The runner checks dependencies only for `todo` tickets: `skip_reason` in `src/ch
 
 Decide whether `doing` and `review` tickets should also wait on unfinished dependencies, and if so change both checks and the doc. `TASK-10405` (eventual queue) copies the current rule and would follow the change.
 
+## Notes
+
+### 2026-12-07T23:27:45Z kind-ochre-toad
+
+A cold read on 2026-12-07 found a third gate: `src/chitty/store.py` (around line 3332) loads dependency facts only for `todo` tickets, so changing `skip_reason` alone would not be enough. If the rule changes, `TASK-10405` (eventual queue) must change with it.
+
 ## History
 
 - 2026-12-07T23:22:09Z kind-ochre-toad → to-plan
@@ -19,3 +25,5 @@ Decide whether `doing` and `review` tickets should also wait on unfinished depen
 - 2026-12-07T23:27:06Z kind-ochre-toad planning → cold-read
 - 2026-12-07T23:27:30Z kind-ochre-toad: cold read
 - 2026-12-07T23:27:34Z kind-ochre-toad cold-read → planning
+- 2026-12-07T23:27:45Z kind-ochre-toad: changed notes
+- 2026-12-07T23:27:45Z kind-ochre-toad planning → to-plan
