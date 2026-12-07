@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: recover tickets whose planning session was interrupted'
-status: planning
+status: to-approve
 labels:
   - owner:plan-loop
 created: 2026-12-07
@@ -9,13 +9,28 @@ moved_from: TASK-S2MWJJ
 
 ## Description
 
-`TASK-310` and `TASK-558` have been stuck in `planning`, owned by `plan-loop`, since 2026-12-01 23:04 and 2026-12-02 11:47. Each Claude session (transcripts under `~/.claude/projects/*plan-loop-task-310` and `*plan-loop-task-558`) ended with its cold-reader tool call returning "[Request interrupted by user for tool use]", most likely because the loop process was stopped or restarted mid-session. Neither wrote a record to `var/plan-loop/`, so the review page never shows them, `resume_answered` never resumes them, and the claim and `var/plan-loop/<ID>.lock` stay. The "failed session that left nothing" cleanup in `src/chitty/planning.py` only runs when the loop sees the session exit. Their partial planning commits sit on the `plan-loop-task-310` and `plan-loop-task-558` branches. Cost: two tickets silently stalled for 3-4 days, found only by asking. Suggested fix: when the loop starts, find tickets in `planning` owned by `plan-loop` that have no record and no live session, and either resume the saved session or return them to `to-plan` (keeping the branch), reporting each one.
+If `chitty run --mode plan` (or its `--loop`) is stopped mid-session, the agent dies with it, and nothing cleans up. The ticket stays in `planning` (or `cold-read`), owned by `plan-loop`, with no record in `.git/chitty/plan/`. The page never shows it, `resume_answered` never resumes it, and the loop never takes it again. The failed-session cleanup in `run_plan` (`src/chitty/planning.py`) only runs when the loop sees the agent exit. Seen with `TASK-310` and `TASK-558`: stalled 3–4 days, found only by asking (both since finished by hand).
 
-## Notes
+Change `src/chitty/planning.py`:
 
-### 2026-12-07T21:40:16Z kind-ochre-toad
+- `run_plan` deletes any old `<ID>.session` in the plan directory before it claims a ticket. Once it holds the session lock, and before starting the agent, it writes `<ID>.session`: YAML with `session` and `cwd` (the worktree).
+- New pure function `interrupted_ids(tickets, record_ids)`: from `chitty list --json` items, the IDs whose status is `planning` or `cold-read`, owner is `plan-loop` and ID is not in `record_ids`, in input order.
+- After `resume_answered` returns `False`, `run_plan` lists `planning` and `cold-read` tickets and checks each interrupted ID whose session lock it can take (a held lock means a live session; skip it). Under the lock, skip it if its record now exists:
+  - With `<ID>.session`: recreate a missing `cwd` with `restore_cwd`, then run `plan_commands.resume` with the saved session, `check=True` and a prompt saying the session stopped before writing its record, so finish planning and write the record at `<record path>`. Then `read_record` and `check_new_record` against the saved session and `cwd`, and return. One resume per run.
+  - Without it: print one stderr line naming the ticket and saying it has no saved session, so release it by hand. Go on.
+- Update the `--mode plan` bullet in `docs/plan/next-action-and-runner.md`.
 
-Suggestion origin: chitty
+Out of scope: releasing or deleting interrupted work automatically, removing `.lock` or `.session` files, and skipping stale answered records (`TASK-10432`).
+
+Property test with Hypothesis for `interrupted_ids`. The rest is fixed cases using an external agent process, tested like `test_run_plan_starts_and_resumes`.
+
+Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `tests/test_planning.py::test_run_plan_skips_missing_legacy_worktree`.
+
+## Acceptance Criteria
+
+- [ ] `tests/test_planning.py::test_interrupted_ids` passes: for generated tickets (any status, owner `plan-loop`, another or none) and record ID sets, the result is exactly the IDs with status `planning` or `cold-read`, owner `plan-loop` and no record, in input order.
+- [ ] `tests/test_planning.py::test_run_plan_resumes_interrupted_session` passes: a fake start agent commits in its worktree and exits 1 without a record; the next `chitty run --mode plan` runs the resume command once, in that worktree, with the same session and a prompt naming the record path; the agent writes a valid record and the run exits 0.
+- [ ] `tests/test_planning.py::test_run_plan_reports_interrupted_without_session` passes: a `planning` ticket owned by `plan-loop` with no record and no `.session` file gives a stderr line naming it, starts no agent, and the run exits 3 when nothing is `to-plan`; with its session lock held instead, there is no such line.
 
 ## History
 
@@ -25,3 +40,11 @@ Suggestion origin: chitty
 - 2026-12-07T22:20:51Z kind-ochre-toad backlog → to-plan
 - 2026-12-07T23:39:48Z plan-loop: changed owner
 - 2026-12-07T23:39:48Z plan-loop to-plan → planning
+- 2026-12-07T23:41:40Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-07T23:41:51Z plan-loop: changed acceptance criteria
+- 2026-12-07T23:42:03Z plan-loop: changed acceptance criteria
+- 2026-12-07T23:42:13Z plan-loop planning → cold-read
+- 2026-12-07T23:42:42Z plan-loop: cold read
+- 2026-12-07T23:42:46Z plan-loop cold-read → planning
+- 2026-12-07T23:43:03Z plan-loop: changed description
+- 2026-12-07T23:43:14Z plan-loop planning → to-approve
