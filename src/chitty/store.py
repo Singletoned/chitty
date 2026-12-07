@@ -2938,14 +2938,43 @@ def owner_to_label(text: str) -> str:
     labels = data.setdefault("labels", [])
     if owner:
         labels.append(f"owner:{owner}")
-    validated = Frontmatter.model_validate(data)
-    fields = "".join(
-        line
-        for key, value in validated.model_dump(exclude_unset=True).items()
-        if value is not None
-        for line in _render_field(key, value)
-    )
-    return f"---\n{fields}---\n{''.join(lines[close + 1 :])}"
+    Frontmatter.model_validate(data)
+    frontmatter = "".join(lines[1:close])
+    node: yaml.Node = yaml.compose(frontmatter, Loader=_StringLoader)  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType]
+    assert isinstance(node, yaml.MappingNode)
+    nodes = {key.value: (key, value) for key, value in node.value}
+    owner_key, owner_value = nodes["owner"]
+    changes = [(owner_key.start_mark.index, owner_value.end_mark.index, "")]
+    if owner:
+        rendered = _render_field("labels", [f"owner:{owner}"])[1].strip()[2:]
+        if "labels" not in nodes:
+            changes.append(
+                (
+                    owner_key.start_mark.index,
+                    owner_key.start_mark.index,
+                    f"labels:\n  - {rendered}\n",
+                )
+            )
+        else:
+            _, labels_node = nodes["labels"]
+            assert isinstance(labels_node, yaml.SequenceNode)
+            if labels_node.flow_style:
+                if labels_node.value:
+                    position = labels_node.value[-1].end_mark.index
+                    changes.append((position, position, f", {rendered}"))
+                else:
+                    position = labels_node.end_mark.index - 1
+                    changes.append((position, position, rendered))
+            else:
+                last = labels_node.value[-1]
+                line_start = frontmatter.rfind("\n", 0, last.start_mark.index) + 1
+                prefix = frontmatter[line_start : last.start_mark.index]
+                position = frontmatter.find("\n", last.end_mark.index)
+                position = len(frontmatter) if position < 0 else position + 1
+                changes.append((position, position, f"{prefix}{rendered}\n"))
+    for start, end, replacement in sorted(changes, reverse=True):
+        frontmatter = frontmatter[:start] + replacement + frontmatter[end:]
+    return f"---\n{frontmatter}---\n{''.join(lines[close + 1 :])}"
 
 
 def parent_to_label(text: str) -> str:
