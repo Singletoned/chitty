@@ -1,0 +1,22 @@
+---
+title: '`chitty edit --sections-file` appends criteria instead of replacing them'
+status: backlog
+created: 2026-12-07
+moved_from: TASK-Y7ZVN2
+---
+
+## Description
+
+`chitty edit TASK-X --sections-file f.md` with an `## Acceptance Criteria` section replaced the Description but appended the criteria to the existing list, doubling them (seen on TASK-D34KNJ and TASK-XY3D22, 2026-12-06). Also, `1. [ ] text` in a sections file is kept as literal text with only a warning, so a second edit produced `[ ] [ ]`. Either a sections file's criteria replace the list, as Description does, or the help says they append; and `[ ] ` at the start of a new criterion should be dropped, since it is the plain way people write criteria.
+
+## Notes
+
+### 2026-12-07T21:40:27Z kind-ochre-toad
+
+Suggestion origin: chitty
+
+## History
+
+- 2026-12-07T21:40:27Z kind-ochre-toad → backlog
+- 2026-12-07T21:40:27Z kind-ochre-toad: changed notes
+- 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-Y7ZVN2
