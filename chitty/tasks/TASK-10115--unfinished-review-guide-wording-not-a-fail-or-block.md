@@ -1,10 +1,8 @@
 ---
 title: 'Unfinished review guide wording: not a fail or block'
-status: todo
+status: done
 labels:
   - epic:TASK-10148
-  - untestable
-owner: untestable
 created: 2026-11-28
 ---
 
@@ -22,6 +20,20 @@ No runner change is needed: when a review agent leaves its ticket in `review`, `
 
 Out of scope: runner changes, changing `continuation_prompt`, and a warning on `chitty edit -s doing|blocked` for notes without a `fail` line. The wider review verdict design stays with the parent, `TASK-10148`.
 
+## Plan
+
+Add the unfinished-review rule beside the missing-resources sentence in src/chitty/roles/review.md, verify checks and tests pass, commit, and move to review.
+
+## Notes
+
+### 2026-12-07T08:52:49Z jolly-jade-adder
+
+Reviewed: Guide wording and placement match the requested rule; the existing external-obstacle guidance remains unchanged. The checkout guide command serves the new text. make check passed; make test passed (1783 tests, 757 subtests). No numbered acceptance criteria or new tests were specified.
+
+## Summary
+
+Added the unfinished-review rule beside the missing-resources sentence in src/chitty/roles/review.md so unfinished reviews stay in review rather than failing or blocking the ticket.
+
 ## History
 
 - 2026-11-28T13:02:06Z mellow-pearl-adder → backlog
@@ -36,3 +48,11 @@ Out of scope: runner changes, changing `continuation_prompt`, and a warning on `
 - 2026-12-03T10:52:02Z plan-loop planning → to-approve
 - 2026-12-05T23:19:28Z human: changed owner
 - 2026-12-05T23:19:28Z human to-approve → todo
+- 2026-12-06T21:47:38Z youthful-umber-vole: changed owner
+- 2026-12-06T21:47:38Z youthful-umber-vole todo → doing
+- 2026-12-06T21:48:16Z youthful-umber-vole: wrote the plan
+- 2026-12-06T21:51:58Z youthful-umber-vole: changed owner, summary
+- 2026-12-06T21:51:58Z youthful-umber-vole doing → review
+- 2026-12-07T08:47:52Z human: changed labels
+- 2026-12-07T08:52:49Z jolly-jade-adder: changed notes
+- 2026-12-07T08:52:49Z jolly-jade-adder review → done
