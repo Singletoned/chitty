@@ -15,9 +15,9 @@ A ticket that cannot guide the work goes back to `to-plan` with a note giving
 the evidence and the decision needed; external obstacles go to `blocked`,
 implementation defects to `doing`.
 
-Every review note, passing or failing, starts `Reviewed:` or `Review failed
-(<cause>):`, then has one line per criterion: `<number>: pass - <evidence>` or
-`<number>: fail - <reason>`, where evidence is the command or test that shows
-it. A test criterion passes only with evidence that the test fails without the
+Every review note, passing or failing, starts `Reviewed:` or
+`Review failed (<cause>):`, then has one line per criterion:
+`<number>: pass - <evidence>` or `<number>: fail - <reason>`, where evidence is
+the command or test that shows it. A test criterion passes only with evidence that the test fails without the
 change, except a test the criterion marks as a regression test, which only has
 to pass.
