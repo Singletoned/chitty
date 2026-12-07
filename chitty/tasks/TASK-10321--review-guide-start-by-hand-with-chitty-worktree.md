@@ -1,10 +1,8 @@
 ---
 title: 'Review guide: start by hand with `chitty worktree`'
-status: todo
+status: done
 labels:
   - epic:TASK-10260
-  - untestable
-owner: untestable
 depends_on:
   - TASK-10322
   - TASK-10301
@@ -28,6 +26,20 @@ The guide grows by about 20 words, because a hand-started reviewer otherwise nev
 
 Edits elsewhere in the file are `TASK-10294`.
 
+## Plan
+
+Update the review worktree bullet in src/chitty/roles/review.md to instruct hand-started reviewers to use chitty worktree task <ID> and fail the review on refusal.
+
+## Notes
+
+### 2026-12-07T09:05:52Z able-bronze-crane
+
+Reviewed: The review guide matches the requested replacement; the complete branch diff contains no other guide changes. `make check` passed; `make test` passed (1783 tests, 757 subtests). No numbered acceptance criteria or required new tests.
+
+## Summary
+
+Updated src/chitty/roles/review.md so hand-started reviewers use chitty worktree task <ID> and fail the review on refusal.
+
 ## History
 
 - 2026-12-03T23:36:03Z plan-loop → planning
@@ -36,3 +48,11 @@ Edits elsewhere in the file are `TASK-10294`.
 - 2026-12-03T23:39:12Z plan-loop: renumbered from TASK-CVXBPJ
 - 2026-12-04T09:10:56Z human: changed owner
 - 2026-12-04T09:10:56Z human to-approve → todo
+- 2026-12-06T21:53:13Z youthful-umber-vole: changed owner
+- 2026-12-06T21:53:13Z youthful-umber-vole todo → doing
+- 2026-12-06T21:53:56Z youthful-umber-vole: wrote the plan
+- 2026-12-06T21:56:57Z youthful-umber-vole: changed owner, summary
+- 2026-12-06T21:56:57Z youthful-umber-vole doing → review
+- 2026-12-07T08:47:58Z human: changed labels
+- 2026-12-07T09:05:52Z able-bronze-crane: changed notes
+- 2026-12-07T09:05:52Z able-bronze-crane review → done
