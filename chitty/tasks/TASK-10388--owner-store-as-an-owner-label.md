@@ -1,6 +1,6 @@
 ---
 title: 'Owner: store as an `owner:` label'
-status: doing
+status: review
 labels:
   - epic:owner-labels
   - needs-minor
@@ -60,3 +60,5 @@ Owners now use validated owner labels, with CLI/MCP compatibility, JSON output, 
 - 2026-12-07T21:29:59Z vivid-violet-raven: wrote the plan
 - 2026-12-07T21:40:16Z vivid-violet-raven: changed notes
 - 2026-12-07T21:42:44Z vivid-violet-raven: changed summary; ticked acceptance criteria
+- 2026-12-07T21:46:33Z vivid-violet-raven: changed owner
+- 2026-12-07T21:46:33Z vivid-violet-raven doing → review
