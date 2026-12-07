@@ -1,6 +1,8 @@
 ---
 title: 'Plan loop: give a ticket waiting on dependencies its own outcome'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-YT2WPE
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:19Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-YT2WPE
 - 2026-12-07T22:20:54Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:52:05Z plan-loop: changed owner
+- 2026-12-07T23:52:05Z plan-loop to-plan → planning
