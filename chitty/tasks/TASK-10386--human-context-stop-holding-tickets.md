@@ -1,6 +1,6 @@
 ---
 title: '`human` context: stop holding tickets'
-status: todo
+status: to-plan
 labels:
   - epic:TASK-262
   - epic:owner-labels
@@ -26,6 +26,16 @@ Out of scope: storing the owner as a label (`epic:owner-labels`), the `[contexts
 - [ ] `tests/test_fix_human_owner.py::test_fix_sets_human_owner`: `chitty fix` gives owner `human` to an active unowned ticket in the `human` context, and changes neither an archived one nor one owned by someone else.
 - [ ] Regression test: `chitty run --ticket` on a ticket owned by `human` is still refused with "owner is human".
 
+## Plan
+
+Add failing selection and migration tests, then remove context-based holds and migrate active unowned human-context tickets during fix. Update existing expectations, run fix on this repository, format and run checks and tests.
+
+## Notes
+
+### 2026-12-07T21:26:30Z witty-bronze-crane
+
+Acceptance criterion 1 conflicts with the current selection rule. `RepoConfig._resolve_prefixes` (`src/chitty/config.py`) always configures only `tasks`; `next_queue` (`src/chitty/store.py`) explicitly excludes every unconfigured context. Removing the listed human checks still leaves an unowned `human`-directory ticket unselectable: I verified the new criterion test still fails with `no next ticket` after those removals. The exclusion was explicitly required by Unconfigured directories: every whole-repo reader (TASK-10295), including a regression test for `chitty/other/`. Decide whether to select all discovered directories (reversing that rule), select only `human` as a special exception, or change this ticket's criterion. Recommend selecting all discovered directories if the intention is to remove context-based selection entirely; that is a broader behavior change requiring updated tests and release notes. The migration test failed before the fix as expected; no implementation changes retained.
+
 ## History
 
 - 2026-12-07T17:33:46Z plucky-ebony-falcon → planning
@@ -39,3 +49,7 @@ Out of scope: storing the owner as a label (`epic:owner-labels`), the `[contexts
 - 2026-12-07T21:14:24Z plucky-ebony-falcon: changed acceptance criteria
 - 2026-12-07T21:14:33Z plucky-ebony-falcon planning → todo
 - 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-C586RG
+- 2026-12-07T21:19:18Z witty-bronze-crane todo → doing
+- 2026-12-07T21:21:34Z witty-bronze-crane: wrote the plan
+- 2026-12-07T21:26:30Z witty-bronze-crane: changed owner, notes
+- 2026-12-07T21:26:30Z witty-bronze-crane doing → to-plan
