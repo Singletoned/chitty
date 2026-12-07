@@ -85,6 +85,7 @@ from chitty.selection import (
     ranked,
     selection_owner,
 )
+from chitty.selection import eventual_queue as pure_eventual_queue
 from chitty.selection import skip_reason as pure_skip_reason
 from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
 
@@ -3447,16 +3448,10 @@ def next_action(
     return next_queue(repo, modes=modes, owner=owner, count=1)[0].action
 
 
-def next_queue(
+def _queue_inputs(
     repo: Repo,
-    *,
-    modes: tuple[Literal["work", "review", "errors"], ...],
-    owner: str | None,
-    count: int,
-) -> list[QueuedTicket]:
-    """Return up to count currently eligible tickets in runner order."""
-    if owner in ("", "human"):
-        raise ChittyError("--owner must name an agent, not human or empty")
+) -> tuple[tuple[TicketFacts, ...], dict[str, StoredTask], tuple[str, ...], bool]:
+    """Build the shared repository snapshot and plain-run selection settings."""
     locked = locks.locked_ids(repo.root)
     facts: list[TicketFacts] = []
     stored_by_id: dict[str, StoredTask] = {}
@@ -3467,19 +3462,43 @@ def next_queue(
         fact = _selection_facts(repo, stored, locked=is_locked, dependencies=True)
         facts.append(fact)
         stored_by_id[str(stored.id)] = stored
-    # Keep omitted statuses out of selection; error tickets are opt-in.
     configured_order = STATUSES if repo.config.job_order is None else tuple(repo.config.job_order)
+    order = tuple(status for status in configured_order if status != "error")
+    return tuple(facts), stored_by_id, order, repo.config.untestable_agent is not None
+
+
+def eventual_queue(repo: Repo) -> list[StoredTask]:
+    """Return tickets a plain loop can eventually run, assuming success."""
+    facts, stored_by_id, order, untestable_agent = _queue_inputs(repo)
+    selected = pure_eventual_queue(
+        facts,
+        order=order,
+        priorities=repo.config.priority_names,
+        untestable_agent=untestable_agent,
+    )
+    return [stored_by_id[fact.id] for fact in selected]
+
+
+def next_queue(
+    repo: Repo,
+    *,
+    modes: tuple[Literal["work", "review", "errors"], ...],
+    owner: str | None,
+    count: int,
+) -> list[QueuedTicket]:
+    """Return up to count currently eligible tickets in runner order."""
+    if owner in ("", "human"):
+        raise ChittyError("--owner must name an agent, not human or empty")
+    facts, stored_by_id, order, untestable_agent = _queue_inputs(repo)
     if "errors" in modes:
         order = ("error",)
-    else:
-        order = tuple(status for status in configured_order if status != "error")
     selected = ranked(
         tuple(facts),
         modes=modes,
         owner=owner,
         order=order,
         priorities=repo.config.priority_names,
-        untestable_agent=repo.config.untestable_agent is not None,
+        untestable_agent=untestable_agent,
         held=held_up(facts),
         priority_of={fact.id: fact.priority for fact in facts},
     )
@@ -3496,7 +3515,7 @@ def next_queue(
             modes=modes,
             owner=owner,
             order=order,
-            untestable_agent=repo.config.untestable_agent is not None,
+            untestable_agent=untestable_agent,
         )
         raise NoNextTicket(f"{message}\n{summary}" if summary else message)
     result: list[QueuedTicket] = []

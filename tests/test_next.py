@@ -156,6 +156,15 @@ def next_repo(cli: CliRepo) -> Iterator[NextRepo]:
             cleanup()
 
 
+def test_eventual_queue_from_repo(next_repo: NextRepo):
+    a = next_repo.add("A")
+    b = next_repo.add("B", depends_on=[a])
+    d = next_repo.add("D", status="to-plan")
+    next_repo.add("C", depends_on=[d])
+    next_repo.add("E", owner="human")
+    assert [str(task.id) for task in store.eventual_queue(Repo.open(next_repo.root))] == [a, b]
+
+
 def test_empty_queue_names_chain_end(next_repo: NextRepo):
     approval = next_repo.add("Approval", status="to-approve")
     middle = next_repo.add("Middle", depends_on=[approval])
