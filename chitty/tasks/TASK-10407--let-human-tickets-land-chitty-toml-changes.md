@@ -1,6 +1,8 @@
 ---
 title: Let human tickets land `chitty.toml` changes
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-KTP9X7
 ---
@@ -26,3 +28,5 @@ Merged TASK-GCWS7D (shelfpath) and TASK-S2J5J4 (echonomicon), both 2026-12-07: a
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-KTP9X7
 - 2026-12-07T22:20:36Z kind-ochre-toad: changed notes
 - 2026-12-07T22:21:04Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:11:22Z plan-loop: changed owner
+- 2026-12-07T23:11:22Z plan-loop to-plan → planning
