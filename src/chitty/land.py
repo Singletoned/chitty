@@ -54,7 +54,13 @@ def land(repo: Repo) -> str:
             raise ChittyError("branch has no ticket changes")
         if task_id is None:
             for path in paths:
-                _ticket_id(path)
+                try:
+                    _ticket_id(path)
+                except ChittyError as error:
+                    raise ChittyError(
+                        f"{error}; `plan/` branches land ticket files only: put other changes "
+                        "on a `chitty worktree hotfix <name>` branch"
+                    ) from error
         landed = False
         try:
             conflicts = git.rebase_onto(root, base)
