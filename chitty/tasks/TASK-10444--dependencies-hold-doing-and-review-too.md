@@ -17,3 +17,4 @@ Decide whether `doing` and `review` tickets should also wait on unfinished depen
 - 2026-12-07T23:22:12Z kind-ochre-toad: renumbered from TASK-XRF3KS
 - 2026-12-07T23:27:02Z kind-ochre-toad to-plan → planning
 - 2026-12-07T23:27:06Z kind-ochre-toad planning → cold-read
+- 2026-12-07T23:27:30Z kind-ochre-toad: cold read
