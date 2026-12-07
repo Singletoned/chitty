@@ -1,6 +1,8 @@
 ---
 title: Say why the re-run chitty init warning fires
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-PEQWG8
 ---
@@ -30,3 +32,5 @@ Suggestion origin: taidy
 - 2026-12-07T21:40:14Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-PEQWG8
 - 2026-12-07T22:21:09Z kind-ochre-toad backlog → to-plan
+- 2026-12-07T23:30:58Z plan-loop: changed owner
+- 2026-12-07T23:30:58Z plan-loop to-plan → planning
