@@ -1,6 +1,6 @@
 ---
 title: '`chitty worktree task`: resolve ticket-file rebase conflicts itself'
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-VH22ZC
 ---
@@ -15,8 +15,14 @@ moved_from: TASK-VH22ZC
 
 Suggestion origin: chitty
 
+## Summary
+
+Obsolete for the plan loop: TASK-10375 no longer plans on ticket branches. Branch rebase conflicts in general belong to TASK-374 and TASK-223.
+
 ## History
 
 - 2026-12-07T21:40:20Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:21Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-VH22ZC
+- 2026-12-07T22:17:09Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:09Z kind-ochre-toad backlog → dropped

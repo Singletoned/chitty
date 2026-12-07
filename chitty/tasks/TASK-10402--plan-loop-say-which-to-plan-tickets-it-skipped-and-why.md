@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: say which to-plan tickets it skipped and why'
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-FZ58HK
 ---
@@ -22,3 +22,4 @@ Suggestion origin: chitty
 - 2026-12-07T21:40:17Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:18Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-FZ58HK
+- 2026-12-07T22:20:56Z kind-ochre-toad backlog → to-plan

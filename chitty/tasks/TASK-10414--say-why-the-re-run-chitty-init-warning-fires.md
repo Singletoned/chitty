@@ -1,6 +1,6 @@
 ---
 title: Say why the re-run chitty init warning fires
-status: backlog
+status: to-plan
 created: 2026-12-07
 moved_from: TASK-PEQWG8
 ---
@@ -29,3 +29,4 @@ Suggestion origin: taidy
 - 2026-12-07T21:40:13Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:14Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-PEQWG8
+- 2026-12-07T22:21:09Z kind-ochre-toad backlog → to-plan

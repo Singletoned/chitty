@@ -15,8 +15,13 @@ A thorough run on TASK-10271 found five property test failures: mdformat changes
 
 Suggestion origin: chitty
 
+### 2026-12-07T22:20:33Z kind-ochre-toad
+
+Merged TASK-10394. The latest thorough run (`.git/chitty/test-runs/20261206T210148Z-thorough-...xml`) still has 6 failures out of 2539.
+
 ## History
 
 - 2026-12-07T21:40:21Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:22Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-XGNZGQ
+- 2026-12-07T22:20:33Z kind-ochre-toad: changed notes

@@ -1,6 +1,6 @@
 ---
 title: Edit `--sections-file` appends criteria
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-FXJAFD
 ---
@@ -15,8 +15,14 @@ While re-planning TASK-10330, `chitty edit TASK-10330 --sections-file f.md` with
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of TASK-10429.
+
 ## History
 
 - 2026-12-07T21:40:24Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:24Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-FXJAFD
+- 2026-12-07T22:17:33Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:33Z kind-ochre-toad backlog → dropped

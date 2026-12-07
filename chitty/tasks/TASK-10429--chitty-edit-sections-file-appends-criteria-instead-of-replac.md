@@ -15,8 +15,13 @@ moved_from: TASK-Y7ZVN2
 
 Suggestion origin: chitty
 
+### 2026-12-07T22:20:22Z kind-ochre-toad
+
+Merged duplicates from triage on 2026-12-07: TASK-10401, TASK-10404, TASK-10420, TASK-10422 (six reports in two days). Two problems: (a) an `## Acceptance Criteria` section in `chitty edit --sections-file` appends to the criteria instead of replacing them, as `## Description` does; (b) a criterion written `- [ ] text` or `1. [ ] text` keeps `[ ]` as text, giving `- [ ] [ ] text` (also on `chitty add --sections-file`). Plan as two tickets.
+
 ## History
 
 - 2026-12-07T21:40:27Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:27Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-Y7ZVN2
+- 2026-12-07T22:20:22Z kind-ochre-toad: changed notes

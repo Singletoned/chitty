@@ -1,6 +1,6 @@
 ---
 title: Cold-reader agent fails on tickets in a plan worktree
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-FFNDG2
 ---
@@ -15,8 +15,14 @@ The `.claude/agents/cold-reader.md` agent always runs `chitty guide cold-read <I
 
 Suggestion origin: chitty
 
+## Summary
+
+Superseded: TASK-10383 lets `chitty guide cold-read` find branch-only tickets, and TASK-10366 deletes the hand-started cold-reader agent once TASK-10367 sets `cold_read_command`.
+
 ## History
 
 - 2026-12-07T21:40:21Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:21Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-FFNDG2
+- 2026-12-07T22:16:56Z kind-ochre-toad: changed summary
+- 2026-12-07T22:16:56Z kind-ochre-toad backlog → dropped

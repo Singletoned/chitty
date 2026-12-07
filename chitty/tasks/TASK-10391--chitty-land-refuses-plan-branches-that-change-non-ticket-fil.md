@@ -17,8 +17,13 @@ The project guidance (generated CLAUDE.md section) says: "Outside ticket work, c
 
 Suggestion origin: tiro
 
+### 2026-12-07T22:20:29Z kind-ochre-toad
+
+Merged TASK-10399 (tiro): the managed guidance says to use `chitty worktree plan` or `chitty worktree hotfix` outside ticket work, without saying `plan/` takes ticket files only. Fix the guidance and `chitty worktree plan --help`, and make the `not a ticket file` error say to use `chitty worktree hotfix`.
+
 ## History
 
 - 2026-12-07T21:40:26Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:26Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-A3JS8X
+- 2026-12-07T22:20:29Z kind-ochre-toad: changed notes

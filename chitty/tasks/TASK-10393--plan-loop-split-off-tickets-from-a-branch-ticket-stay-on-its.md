@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: split-off tickets from a branch ticket stay on its branch'
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-BK9EH4
 ---
@@ -15,8 +15,14 @@ Planning branch ticket TASK-10185 in its own worktree, the session split off TAS
 
 Suggestion origin: chitty
 
+## Summary
+
+Obsolete: TASK-10375 plans every ticket from `main`, so no split-off tickets are made on a ticket branch.
+
 ## History
 
 - 2026-12-07T21:40:26Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:26Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-BK9EH4
+- 2026-12-07T22:17:06Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:06Z kind-ochre-toad backlog → dropped

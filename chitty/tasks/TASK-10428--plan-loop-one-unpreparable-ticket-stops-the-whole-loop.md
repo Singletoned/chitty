@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: one unpreparable ticket stops the whole loop'
-status: backlog
+status: dropped
 created: 2026-12-07
 moved_from: TASK-Y6Z39R
 ---
@@ -15,8 +15,14 @@ In `run_plan` (`src/chitty/planning.py`), a failing `chitty worktree task` (reba
 
 Suggestion origin: chitty
 
+## Summary
+
+Fixed by TASK-10369: the plan loop blocks a ticket whose worktree cannot be prepared and moves on.
+
 ## History
 
 - 2026-12-07T21:40:24Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:24Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-Y6Z39R
+- 2026-12-07T22:17:13Z kind-ochre-toad: changed summary
+- 2026-12-07T22:17:13Z kind-ochre-toad backlog → dropped

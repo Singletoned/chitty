@@ -15,8 +15,13 @@ An edit using --summary-file and -s blocked was refused because --note is also r
 
 Suggestion origin: chitty
 
+### 2026-12-07T22:20:26Z kind-ochre-toad
+
+Merged TASK-10410 (taidy): moving `doing` to `to-plan` also needs `--note` in the same command; noting first and then changing status fails.
+
 ## History
 
 - 2026-12-07T21:40:20Z kind-ochre-toad → backlog
 - 2026-12-07T21:40:20Z kind-ochre-toad: changed notes
 - 2026-12-07T21:40:35Z kind-ochre-toad: renumbered from TASK-NV7FK7
+- 2026-12-07T22:20:26Z kind-ochre-toad: changed notes
