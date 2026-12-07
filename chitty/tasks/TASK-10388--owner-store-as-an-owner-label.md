@@ -31,6 +31,12 @@ Out of scope: what the owner means for selection, `untestable`, the `human` cont
 
 Represent owners through validated labels, migrate legacy frontmatter on fix and branch reads, update creation/import paths and fixtures, and exercise CLI migration and validation with property and regression tests.
 
+## Notes
+
+### 2026-12-07T21:40:16Z vivid-violet-raven
+
+Decided: migrate an unchanged source copy in a ticket worktree -> allow owner-only repair, because its bytes match the selected source; retain the existing skip for divergent copies. Baseline property test failed against HEAD: the saved labels lacked owner:0. Repository fix migrated 86 files; it skipped TASK-10386 because its selected branch differs from this worktree, leaving one reported legacy owner until that branch lands or is migrated.
+
 ## History
 
 - 2026-12-07T17:32:11Z plucky-ebony-falcon → planning
@@ -48,3 +54,4 @@ Represent owners through validated labels, migrate legacy frontmatter on fix and
 - 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-CVQV5V
 - 2026-12-07T21:27:45Z vivid-violet-raven todo → doing
 - 2026-12-07T21:29:59Z vivid-violet-raven: wrote the plan
+- 2026-12-07T21:40:16Z vivid-violet-raven: changed notes
