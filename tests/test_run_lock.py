@@ -81,10 +81,22 @@ class RunLock(CliRepo):
         self.git("branch", ticket.lower())
         return ticket
 
-    def wait_for(self, *paths: Path) -> None:
+    def wait_for(self, *paths: Path, processes: tuple[subprocess.Popen[str], ...] = ()) -> None:
         deadline = time.monotonic() + WAIT_SECONDS
         while not all(path.exists() for path in paths):
-            assert time.monotonic() < deadline, f"timed out waiting for {paths}"
+            exited = any(process.poll() is not None for process in processes)
+            if exited or time.monotonic() >= deadline:
+                for process in processes:
+                    if process.poll() is None:
+                        process.kill()
+                details = []
+                for process in processes:
+                    stdout, stderr = process.communicate(timeout=WAIT_SECONDS)
+                    details.append(
+                        f"exit code: {process.returncode}\nstdout:\n{stdout}\nstderr:\n{stderr}"
+                    )
+                reason = "process exited" if exited else "timed out"
+                raise AssertionError(f"{reason} waiting for {paths}\n" + "\n".join(details))
             time.sleep(POLL_SECONDS)
 
 
@@ -254,6 +266,48 @@ def test_a_run_holds_the_lock_and_frees_it_however_it_ends(lock: RunLock):
     assert not is_locked(lock.root, succeeded)
 
 
+def test_wait_for_reports_exited_process(lock: RunLock):
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import sys; print('boom', file=sys.stderr); sys.exit(1)"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    started = time.monotonic()
+    try:
+        with pytest.raises(AssertionError) as error:
+            lock.wait_for(lock.logs / "never", processes=(process,))
+        assert time.monotonic() - started < 10
+        assert "boom" in str(error.value)
+        assert "exit code: 1" in str(error.value)
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=WAIT_SECONDS)
+
+
+def test_wait_for_timeout_kills_and_reports_running_process(
+    lock: RunLock, monkeypatch: pytest.MonkeyPatch
+):
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(60)"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        monkeypatch.setattr("tests.test_run_lock.WAIT_SECONDS", 0.1)
+        with pytest.raises(AssertionError, match="timed out") as error:
+            lock.wait_for(lock.logs / "never", processes=(process,))
+        assert f"exit code: {process.returncode}" in str(error.value)
+        assert process.returncode is not None
+        assert process.communicate(timeout=1) == ("", "")
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=10)
+
+
 def test_concurrent_reviewers_take_different_tickets(lock: RunLock):
     """Two reviewers started together take different tickets and a third reports none left, so
     parallel runners do not collide.
@@ -273,7 +327,9 @@ def test_concurrent_reviewers_take_different_tickets(lock: RunLock):
         for _ in tickets
     ]
     try:
-        lock.wait_for(*(lock.logs / f"{ticket}.started" for ticket in tickets))
+        lock.wait_for(
+            *(lock.logs / f"{ticket}.started" for ticket in tickets), processes=tuple(reviewers)
+        )
         idle = lock.run("run", "--mode", "review", exit_code=3)
         assert idle.stderr.endswith("no next ticket for --mode review\n2 running\n")
     finally:
