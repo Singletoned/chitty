@@ -121,8 +121,6 @@ asking the first. And a human can read it quickly without wading through history
     when it finds no real blockers; read again after fixing what a read found,
     with no fixed limit. If a second read still finds serious problems,
     simplify, narrow, or split instead of patching again, then read again.
-    (Changed 2026-12-08: agents treated "1–2 rounds" as a hard stop and
-    skipped needed reads.)
 - Before `todo`, resolve findings by simplifying, narrowing, rejecting
   speculative edge cases, or fixing real blockers — preferring changes that make
   the ticket shorter. Clear stale notes before `todo`.
