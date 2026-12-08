@@ -1,6 +1,6 @@
 ---
 title: 'Runs: record the agent in History'
-status: todo
+status: done
 labels:
   - epic:owner-labels
 created: 2026-12-07
@@ -23,6 +23,27 @@ Out of scope: planning sessions (`plan_commands` in `planning.py`), continuation
 - [ ] `tests/test_run_agent_history.py::test_run_records_agent` runs `chitty run` twice on `todo` tickets, using a fake agent script (as in `tests/test_run_model_defaults.py`) that copies its ticket file when it starts: with `--agent writer` the copy already contains a History event `ran work with agent_commands.writer`; without `--agent` it contains `ran work with agent_command`.
 - [ ] `tests/test_run_agent_history.py::test_review_records_agent`: `chitty run` on a `review` ticket commits `ran review with agent_command` to the ticket file on the ticket branch, and the fake agent's copy taken at start already contains it.
 - [ ] A Hypothesis property test in `tests/test_run_agent_history.py` calling `last_agent` directly: for any sequence of History lines mixing `ran work with <agent>` and `ran review with <agent>` events, status transitions and other events, it returns the setting name (for example `agent_commands.writer`) from the newest event for the asked mode, never one for the other mode, or `None` when there is none.
+
+## Plan
+
+Record an event-only edit in the ticket worktree before each work or review agent starts; parse the latest matching History event in the model. Add runner integration tests and a History property test, verify failure before implementing, then run checks and tests.
+
+## Notes
+
+### 2026-12-08T09:51:22Z youthful-jade-wren
+
+Attempt events add a branch commit before agent startup, including failed starts. This also makes an uncommitted repair status visible on its branch; the existing empty-repair check still blocks it. Updated the affected runner tests. The new integration tests failed before the fix because the events were absent; the property test failed because last_agent did not exist.
+
+### 2026-12-08T10:00:12Z friendly-fawn-falcon
+
+Reviewed: Complete diff inspected; make check and make test passed (1819 tests).
+1: pass - test_run_records_agent passed; on the merge base it failed because the work event was absent.
+2: pass - test_review_records_agent passed; on the merge base it failed because the review event was absent.
+3: pass - test_last_agent_history passed; on the merge base it failed with AttributeError because last_agent was absent. Baseline command: .venv/bin/python -m pytest tests/test_run_agent_history.py -q in a detached merge-base worktree with the new test file copied in.
+
+## Summary
+
+Recorded the configured agent in branch History before each work or review attempt, and added latest-agent lookup plus integration and property tests. make check and make test pass (1819 tests).
 
 ## History
 
@@ -47,3 +68,10 @@ Out of scope: planning sessions (`plan_commands` in `planning.py`), continuation
 - 2026-12-07T21:22:27Z plan-loop planning → to-approve
 - 2026-12-08T09:40:18Z human: changed owner
 - 2026-12-08T09:40:18Z human to-approve → todo
+- 2026-12-08T09:40:42Z youthful-jade-wren todo → doing
+- 2026-12-08T09:43:00Z youthful-jade-wren: wrote the plan
+- 2026-12-08T09:51:22Z youthful-jade-wren: changed notes, summary
+- 2026-12-08T09:53:46Z youthful-jade-wren: changed owner
+- 2026-12-08T09:53:46Z youthful-jade-wren doing → review
+- 2026-12-08T10:00:12Z friendly-fawn-falcon: changed notes
+- 2026-12-08T10:00:12Z friendly-fawn-falcon review → done
