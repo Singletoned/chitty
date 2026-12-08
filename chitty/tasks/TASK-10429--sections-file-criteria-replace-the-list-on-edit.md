@@ -1,6 +1,8 @@
 ---
 title: '`--sections-file` criteria replace the list on `edit`'
-status: todo
+status: done
+labels:
+  - needs-minor
 created: 2026-12-07
 moved_from: TASK-Y7ZVN2
 ---
@@ -23,6 +25,27 @@ Out of scope: a leading `[ ]` on a criterion line (`TASK-10439`); MCP, which has
 - [ ] Replace `tests/test_sections_file.py::test_sections_criteria_append_after_existing_edits` with a Hypothesis property test `test_sections_criteria_replace_list`: for a generated existing list of criteria, some ticked, and a generated non-empty new list, `chitty edit 1 --sections-file -` with that `## Acceptance Criteria` leaves exactly the new list, all unticked, and the description unchanged. Fails today because the old items stay.
 - [ ] New parametrized test `tests/test_sections_file.py::test_sections_criteria_refusals`: on `edit`, `## Acceptance Criteria` with each of `--rm-ac 1`, `--set-ac 1 x`, `--set-ac-file 1 <file>`, `--check 1` and `--uncheck 1` fails with `cannot be combined with` and the option's name (`--set-ac` for the file form); with the ticket in `review`, `## Acceptance Criteria` alone fails with `not allowed while a task is in review`. The ticket file is unchanged each time.
 
+## Plan
+
+Replace section-file criteria through a dedicated Edit field, validate incompatible edits and review status, and cover replacement and refusals with CLI tests.
+
+## Notes
+
+### 2026-12-08T03:09:38Z open-teal-urchin
+
+Before the fix, the replacement property failed because old criteria remained, and all five incompatible-option cases succeeded instead of refusing.
+
+### 2026-12-08T03:23:47Z eager-quartz-dormouse
+
+Reviewed: replacement and refusal behaviour verified; make check and make test pass (1811 tests).
+1: pass - property passes on branch; on merge base it fails with duplicate old criterion remaining.
+2: pass - all six parametrized cases pass on branch; on merge base the five incompatible edits succeed and the review error names --ac instead.
+Base verification: applied the test diff in a detached merge-base worktree and ran pytest tests/test_sections_file.py -k 'test_sections_criteria_replace_list or test_sections_criteria_refusals' -q; all seven cases failed as expected.
+
+## Summary
+
+Section-file criteria now replace the existing list; incompatible options and edits during review are refused. Added property and refusal tests. make check and make test pass.
+
 ## History
 
 - 2026-12-07T21:40:27Z kind-ochre-toad → backlog
@@ -40,3 +63,10 @@ Out of scope: a leading `[ ]` on a criterion line (`TASK-10439`); MCP, which has
 - 2026-12-07T22:26:30Z kind-ochre-toad cold-read → planning
 - 2026-12-07T22:26:32Z kind-ochre-toad: changed acceptance criteria
 - 2026-12-07T22:26:35Z kind-ochre-toad planning → todo
+- 2026-12-08T02:46:41Z open-teal-urchin todo → doing
+- 2026-12-08T03:04:25Z open-teal-urchin: wrote the plan
+- 2026-12-08T03:09:38Z open-teal-urchin: changed labels, notes, summary
+- 2026-12-08T03:12:54Z open-teal-urchin: changed owner
+- 2026-12-08T03:12:54Z open-teal-urchin doing → review
+- 2026-12-08T03:23:47Z eager-quartz-dormouse: changed notes
+- 2026-12-08T03:23:47Z eager-quartz-dormouse review → done
