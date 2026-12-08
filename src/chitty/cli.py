@@ -1066,7 +1066,7 @@ def worktree(
     click.echo(path)
 
 
-@cli.command("run", context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
+@cli.command("run", context_settings={"allow_extra_args": True})
 @click.option("--ticket", metavar="ID", help="Run the next ticket, or the one named by --ticket.")
 @click.option("--owner", help="Choose tickets owned by this agent.")
 @click.option("--agent", metavar="NAME", help="Use the named command from [agent_commands].")
@@ -1091,7 +1091,7 @@ def run(
     loop: bool,
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
-    """Run the next ticket, or the one named by --ticket; other arguments go to the agent."""
+    """Run the next ticket, or the one named by --ticket; arguments after -- go to the agent."""
     if "plan" in modes and (len(modes) != 1 or owner is not None or errors or ticket is not None):
         raise click.UsageError(
             "--mode plan cannot be combined with another --mode, --owner, --errors or --ticket"

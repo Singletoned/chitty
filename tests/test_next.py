@@ -2200,6 +2200,27 @@ def test_run_agent_rejects_unknown_and_invalid_without_claiming(next_repo: NextR
     )
 
 
+def test_run_refuses_unknown_option(next_repo: NextRepo):
+    next_repo.check_project("true")
+    next_repo.add("First")
+    next_repo.git("add", "--all")
+    next_repo.git("commit", "--quiet", "-m", "setup")
+    marker = next_repo.root / "agent-ran"
+    next_repo.install_fake_pi(
+        "from pathlib import Path\n"
+        f"Path({str(marker)!r}).write_text('ran')\n"
+        "path, = Path('chitty/tasks').glob('*.md')\n"
+        "path.write_text(path.read_text().replace('status: doing', 'status: blocked'))\n"
+    )
+
+    result = next_repo.run("run", "--check-setup", exit_code=2)
+
+    assert "No such option" in result.stderr
+    repo = Repo.open(next_repo.root)
+    assert repo.find(repo.resolve("TASK-1")).task.frontmatter.status == "todo"
+    assert not marker.exists()
+
+
 def test_run_agent_selects_command_and_forwards_arguments(next_repo: NextRepo):
     """`--agent` picks the named command and forwards arguments after `--` but not `--agent`;
     without it the default command runs.
