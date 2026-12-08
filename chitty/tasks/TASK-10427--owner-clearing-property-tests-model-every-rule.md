@@ -1,6 +1,6 @@
 ---
 title: 'Owner-clearing property tests: model every rule'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-XGNZGQ
 ---
@@ -19,7 +19,26 @@ Add one helper in `tests/test_check_edit.py` that returns the expected owner fro
 
 ## Acceptance Criteria
 
-- [ ] Add the two failing examples above as `@example`s to their tests, and make both tests use the shared helper; `TEST_TIER=thorough .venv/bin/pytest tests/test_check_edit.py` passes. With only the `@example`s added, both tests fail today.
+- [x] Add the two failing examples above as `@example`s to their tests, and make both tests use the shared helper; `TEST_TIER=thorough .venv/bin/pytest tests/test_check_edit.py` passes. With only the `@example`s added, both tests fail today.
+
+## Plan
+
+Add the reported examples and confirm both fail, then share a no-history owner-clearing model across the properties and run thorough tests and checks.
+
+## Notes
+
+### 2026-12-08T02:38:55Z eager-ginger-ibis
+
+Decided: planning returns with an explicit owner -> model the unconditional clear, because check_edit clears it regardless of edit.owner; the thorough property found doing to to-plan with owner agent. The two requested examples both failed before the shared model.
+
+### 2026-12-08T02:45:21Z zesty-umber-gannet
+
+Reviewed: Shared model matches the no-history rules.
+1: pass - `TEST_TIER=thorough .venv/bin/pytest tests/test_check_edit.py` (16 passed) and `make check` pass. On the merge base with only the two requested examples added, `pytest -q tests/test_check_edit.py -k 'unblocking_clears_human_owner or entering_review_clears_owner'` failed both with `'' == None`. In a detached worktree, disabling the review clear and then the planning-return clear made the corresponding updated property fail (`None == ''`).
+
+## Summary
+
+Shared the no-history owner-clearing model between both properties and added the reported examples plus an explicit-owner planning return. Both reported examples failed before the fix; thorough test_check_edit and make check pass.
 
 ## History
 
@@ -35,3 +54,11 @@ Add one helper in `tests/test_check_edit.py` that returns the expected owner fro
 - 2026-12-07T22:39:51Z kind-ochre-toad cold-read → planning
 - 2026-12-07T22:39:55Z kind-ochre-toad: changed description
 - 2026-12-07T22:39:55Z kind-ochre-toad planning → todo
+- 2026-12-08T02:35:53Z eager-ginger-ibis todo → doing
+- 2026-12-08T02:38:06Z eager-ginger-ibis: wrote the plan
+- 2026-12-08T02:38:55Z eager-ginger-ibis: changed notes
+- 2026-12-08T02:39:17Z eager-ginger-ibis: changed summary
+- 2026-12-08T02:41:08Z eager-ginger-ibis: changed owner
+- 2026-12-08T02:41:08Z eager-ginger-ibis doing → review
+- 2026-12-08T02:45:21Z zesty-umber-gannet: changed notes; ticked acceptance criteria
+- 2026-12-08T02:45:21Z zesty-umber-gannet review → done
