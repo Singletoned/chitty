@@ -87,6 +87,10 @@ main checkout, which will not be included in the worktree.
   `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-s`
   narrows and repeats; it can add `backlog` and `done`. `--all` is every
   status, still without archives.
+- `--queue` shows the eventual `run --loop` queue in order, without headings or
+  markers, on terminals and pipes alike. JSON uses the normal list entries.
+  It cannot be combined with `--status`, `--all`, `--needs-human`, `--blockers`
+  or `--by-epic`; an empty queue reports `nothing queued` on stderr.
 - `--needs-human` selects errors, blocked tickets and approvals in any context,
   plus default-status tickets in the human context or owned by `human` or
   `untestable`. It orders statuses as error, blocked, to-approve, to-plan,
