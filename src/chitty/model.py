@@ -88,9 +88,11 @@ def label_summary(labels: list[str], *, open_questions: bool) -> str:
     if any(label.startswith("epic:") for label in labels):
         glyphs += EPIC_GLYPH
     remaining = sorted(
-        label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
+        format_label(label)
+        for label in labels
+        if label not in LABEL_GLYPHS and not label.startswith(("epic:", "owner:"))
     )
-    text = f"[{','.join(remaining)}]" if remaining else ""
+    text = " ".join(remaining)
     return " ".join(part for part in (glyphs, text) if part)
 
 
@@ -237,6 +239,13 @@ def parse_label(text: str) -> str:
             raise TaskError(f"invalid label {text!r}")
         return name if text[0] == "#" else f"owner:{name}"
     return text
+
+
+def format_label(label: str) -> str:
+    """Format a stored label in its input short form."""
+    if label.startswith("owner:"):
+        return "@" + label[6:]
+    return label if ":" in label else "#" + label
 
 
 def label_owner(

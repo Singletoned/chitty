@@ -50,6 +50,7 @@ from chitty.model import (
     STATUS_LABELS,
     STATUSES,
     SectionsInput,
+    format_label,
     label_summary,
     parse_label,
     parse_sections_file,
@@ -994,9 +995,8 @@ def _plain_row(ticket: StoredTask, marker: str | None, blocker: str | None, toda
     count = len(ticket.task.open_questions)
     if count:
         fields.append(f"{count} open question{'s' if count != 1 else ''}")
-    labels = [label for label in fm.labels if not label.startswith("owner:")]
-    if labels:
-        fields.append(f"labels: {', '.join(sorted(labels))}")
+    if fm.labels:
+        fields.append(f"labels: {' '.join(sorted(map(format_label, fm.labels)))}")
     if fm.due:
         kind, value = _due_text(fm.due, today).split(" ")
         fields.append(f"{kind}: {value}")
@@ -1242,7 +1242,9 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     lines = [f"{stored.id}{'  (archived)' if stored.archived else ''}"]
     for key in FIELD_ORDER:
         value = fm.get(key)
-        if isinstance(value, list):
+        if key == "labels" and value is not None:
+            lines.append(f"labels: {' '.join(sorted(map(format_label, cast(list[str], value))))}")
+        elif isinstance(value, list):
             lines.append(f"{key}: {', '.join(cast(list[str], value))}")
         elif value is not None:
             rendered = "true" if key == "provisional" else value

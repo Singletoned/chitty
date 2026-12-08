@@ -59,7 +59,7 @@ def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
 )
 def test_label_summary(labels, open_questions):
     """`label_summary` shows known labels as glyphs, any epics as one 🧩 and other
-    labels sorted in brackets.
+    labels sorted as short forms.
     """
     glyphs = "".join(
         glyph
@@ -71,7 +71,7 @@ def test_label_summary(labels, open_questions):
     other = sorted(
         label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
     )
-    expected = " ".join(filter(None, (glyphs, f"[{','.join(other)}]" if other else "")))
+    expected = " ".join(filter(None, (glyphs, " ".join("#" + label for label in other))))
     result = label_summary(labels, open_questions=open_questions)
     assert result == expected
     assert result.count("❓") == int("question" in labels or open_questions)
@@ -86,7 +86,7 @@ def test_list_shows_label_glyphs(cli: CliRepo):
     cli.run("add", "Labelled ticket", "-d", "x", *args)
     with patch("chitty.cli._terminal_columns", return_value=80):
         line = cli.run("list").stdout.splitlines()[0]
-    assert line.endswith("🐞🧩 [cli]")
+    assert line.endswith("🐞🧩 #cli")
     items = json.loads(cli.run("list", "--json").stdout)
     assert Counter(items[0]["labels"]) == Counter(labels)
 

@@ -6,7 +6,7 @@ from hypothesis import strategies as st
 
 from chitty import selection
 from chitty.config import load_repo_config
-from chitty.model import STATUS_GLYPHS, STATUSES
+from chitty.model import STATUS_GLYPHS, STATUSES, format_label
 from tests.conftest import CliRepo
 
 
@@ -69,7 +69,7 @@ def test_plain_list_keeps_every_ticket_and_field(cli: CliRepo, cases):
         if task["priority"]:
             fields.append(f"priority: {task['priority']}")
         if task["labels"]:
-            fields.append(f"labels: {', '.join(sorted(task['labels']))}")
+            fields.append(f"labels: {' '.join(sorted(map(format_label, task['labels'])))}")
         suffix = line[len(prefix) :]
         assert suffix == "".join(f" | {field}" for field in fields)
         for glyph in glyphs:
