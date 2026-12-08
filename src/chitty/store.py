@@ -361,6 +361,8 @@ class Edit:
     skip_current_version: bool = False
     # Internal: record a successfully completed cold read.
     cold_read: bool = False
+    # Internal: append an explicit History action.
+    event: str | None = None
 
     def is_empty(self) -> bool:
         return not any(
@@ -1646,10 +1648,10 @@ class Repo:
                 raise ChittyError(f"{task_id} is done; it cannot be dropped")
             if not (task.section(SUMMARY) or "").strip():
                 raise ChittyError(f"dropping {task_id} needs a --summary saying why")
-        # A cold read is itself an event, even without other changes.
+        # Explicit events and cold reads are recorded even without other changes.
         action = (
             _history_action(edit)
-            if edit.cold_read or task.render() != stored.task.render()
+            if edit.cold_read or edit.event or task.render() != stored.task.render()
             else None
         )
         actor_name = None
@@ -3678,6 +3680,8 @@ def _history_action(edit: Edit) -> str | None:
         actions.append("overrode review independence")
     if edit.cold_read:
         actions.append("cold read")
+    if edit.event:
+        actions.append(edit.event)
     return HISTORY_ACTION_SEPARATOR.join(actions) or None
 
 

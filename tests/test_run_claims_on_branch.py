@@ -14,7 +14,8 @@ def test_new_branch_claims_before_agent(claims: ClaimsRepo):
     assert "status: todo" in claims.git("show", f"main:{rel}")
     commits = claims.git("rev-list", "--reverse", "main..task-1").splitlines()
     assert "status: doing" in claims.git("show", f"{commits[0]}:{rel}")
-    assert (claims.logs / "head").read_text().strip() == commits[0]
+    assert (claims.logs / "head").read_text().strip() == commits[1]
+    assert "ran work with agent_command" in claims.git("show", f"{commits[1]}:{rel}")
     assert "status: doing" in (claims.logs / "agent").read_text()
     assert '"status": "doing"' in (claims.logs / "show").read_text()
 
@@ -36,7 +37,8 @@ def test_existing_branch_keeps_note_and_claims_before_agent(claims: ClaimsRepo):
     claims.run("run", exit_code=1)
     assert claims.git("rev-parse", "main").strip() == main
     claim = (claims.logs / "head").read_text().strip()
-    assert claims.git("rev-parse", f"{claim}^").strip() == previous
+    assert claims.git("rev-parse", f"{claim}^^").strip() == previous
+    assert "ran work with agent_command" in (claims.logs / "agent").read_text()
     assert "status: doing" in (claims.logs / "agent").read_text()
     assert "Branch note." in (claims.logs / "agent").read_text()
 

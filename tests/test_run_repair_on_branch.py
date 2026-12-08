@@ -76,8 +76,8 @@ def main_head(runner: RunnerRepo) -> str:
     return runner.git("rev-parse", "main")
 
 
-def test_review_repair_stays_on_branch_without_runner_commit(runner: RunnerRepo):
-    """A repair that moves its ticket to `review` stays on its branch with only the agent's commits,
+def test_review_repair_stays_on_branch_with_attempt_event(runner: RunnerRepo):
+    """A repair that moves its ticket to `review` stays on its branch with its attempt event,
     and cleanup keeps that branch.
     """
     ticket = repair_ticket(runner)
@@ -105,7 +105,11 @@ def test_review_repair_stays_on_branch_without_runner_commit(runner: RunnerRepo)
         capture_output=True,
         text=True,
     ).stdout.splitlines()
-    assert commits == [f"chitty: edit {ticket} Repair branch", "repair"]
+    assert commits == [
+        f"chitty: edit {ticket} Repair branch",
+        "repair",
+        f"chitty: edit {ticket} Repair branch",
+    ]
 
 
 def test_blocked_repair_appends_runner_note_on_branch(runner: RunnerRepo):

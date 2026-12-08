@@ -120,19 +120,18 @@ def test_agent_start_failure_on_todo_stops_and_leaves_todo(claims: ClaimsRepo):
     assert claims.git("rev-parse", "main").strip() == before
     assert claims.json("show", "TASK-1")["status"] == "todo"
     assert (claims.root / ".worktrees/task-1/scratch.txt").exists()
-    assert claims.git("rev-list", "--count", "main..task-1").strip() == "2"
+    assert claims.git("rev-list", "--count", "main..task-1").strip() == "3"
 
 
 def test_agent_start_failure_on_doing_leaves_doing(claims: ClaimsRepo):
-    """An agent that fails before committing on a `doing` ticket adds no error commit, so the branch
-    is left as the last worker left it.
-    """
+    """A failed agent start records the attempt but adds no error or status change."""
     make_doing_branch(claims)
     before = claims.git("rev-parse", "task-1").strip()
     failing_fake(claims)
     claims.run("run", "--ticket", "TASK-1", exit_code=1)
-    assert claims.git("rev-parse", "task-1").strip() == before
+    assert claims.git("rev-parse", "task-1^").strip() == before
     tip = claims.git("show", "task-1:chitty/tasks/TASK-1--claim-me.md")
+    assert "ran work with agent_command" in tip
     assert "status: doing" in tip
     assert "Runner error" not in tip
 
@@ -147,7 +146,10 @@ def test_repair_start_failure_stops_and_leaves_error(claims: ClaimsRepo):
     before = claims.git("rev-parse", "task-1").strip()
     result = claims.run("run", "--errors", exit_code=1)
     assert "agent failed before committing anything; TASK-1 left at error:" in result.stderr
-    assert claims.git("rev-parse", "task-1").strip() == before
+    assert claims.git("rev-parse", "task-1^").strip() == before
+    assert "ran work with agent_command" in claims.git(
+        "show", "task-1:chitty/tasks/TASK-1--claim-me.md"
+    )
 
 
 def assert_branch_error(claims: ClaimsRepo, phase: str, message: str) -> str:

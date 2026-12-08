@@ -2350,7 +2350,7 @@ def test_run_cases(next_repo: NextRepo):
         main_after_claim = next_repo.git("rev-parse", "main").strip()
         assert next_repo.git("rev-list", "--count", f"{main_head}..main").strip() == "0"
         assert next_repo.git("status", "--porcelain") == main_status
-        assert next_repo.git("rev-list", "--count", "main..task-1").strip() == "3"
+        assert next_repo.git("rev-list", "--count", "main..task-1").strip() == "4"
         invalid = next_repo.run("run", "--errors")
         assert invalid.stdout == "TASK-1: error → blocked\n"
         subprocess.run(

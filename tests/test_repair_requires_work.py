@@ -49,11 +49,7 @@ def test_repair_requires_committed_work_outside_ticket_directories(
         result = runner.run("run", "--errors")
         task = runner.json("show", ticket)
         assert task["status"] == "blocked", result.stderr
-        message = (
-            f"repair agent left {ticket} in invalid status error; expected review or blocked"
-            if case_name == "uncommitted"
-            else f"repair agent returned {ticket} to review with no change beyond its ticket files"
-        )
+        message = f"repair agent returned {ticket} to review with no change beyond its ticket files"
         note = task["notes"].rsplit("\n### ", 1)[-1]
         assert message in note
         worktree = runner.root / ".worktrees" / ticket.lower()
