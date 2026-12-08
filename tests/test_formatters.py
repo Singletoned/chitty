@@ -84,7 +84,7 @@ def test_tool_output_is_unchanged(subtests):
         )
     ),
     label=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
-    owner=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
+    owner=st.sampled_from(["a: b", "tag", "- dash", '"quoted"', "it's: quoted"]),
 )
 def test_mdformat_leaves_generated_tickets_unchanged(value, label, owner):
     task = new_task(
@@ -97,7 +97,9 @@ def test_mdformat_leaves_generated_tickets_unchanged(value, label, owner):
     rendered = task.render()
     assert mdformat.text(rendered, options={"number": True}, extensions={"frontmatter"}) == rendered
     assert parse(rendered).frontmatter.title == value
-    assert parse(rendered).frontmatter.labels == [label, value, f"owner:{owner}"]
+    assert parse(rendered).frontmatter.labels == list(
+        dict.fromkeys([label.removeprefix("#"), value.removeprefix("#"), f"owner:{owner}"])
+    )
     assert parse(rendered).frontmatter.owner == owner
 
 
@@ -126,7 +128,9 @@ def test_awkward_scalars_keep_their_meaning(subtests):
     """
     task = sample()
     for value in ("no", "2026-10-23", "1e3", '"quoted" title', "#tag", "a: b"):
-        edited = task.with_field("title", value).with_field("labels", [value, "x"])
+        edited = task.with_field("title", value).with_field(
+            "labels", [value.removeprefix("#"), "x"]
+        )
         for name in FORMATTERS:
             with subtests.test(value=value, formatter=name):
                 reparsed = parse(run_formatter(name, edited.render()))

@@ -229,6 +229,16 @@ def _check_single_line(value: str) -> str:
     return value
 
 
+def parse_label(text: str) -> str:
+    """Convert a label short form to its stored representation."""
+    if text.startswith(("#", "@")):
+        name = text[1:]
+        if not name or name.startswith(("#", "@")):
+            raise TaskError(f"invalid label {text!r}")
+        return name if text[0] == "#" else f"owner:{name}"
+    return text
+
+
 def label_owner(
     labels: Sequence[str], status: str, label_owners: Mapping[str, Mapping[str, str]]
 ) -> str | None:
@@ -305,11 +315,15 @@ class Frontmatter(BaseModel):
     def _labels(cls, value: list[str]) -> list[str]:
         for label in value:
             _check_single_line(label)
+            if label.startswith(("#", "@")):
+                raise ValueError(f"invalid stored label {label!r}")
         owners = [label[6:] for label in value if label.startswith("owner:")]
         if len(owners) > 1:
             raise ValueError("multiple owner labels")
         if owners and (not owners[0] or any(c in owners[0] for c in "\r\n\0")):
             raise ValueError("owner must be non-empty and contain no CR, LF or NUL")
+        if owners and owners[0].startswith(("#", "@")):
+            raise ValueError(f"invalid owner {owners[0]!r}")
         if len(set(value)) != len(value):
             raise ValueError("contains duplicates")
         return value
@@ -925,12 +939,16 @@ def new_task(
         .with_section(DESCRIPTION, escape_literal_asterisks(description))
     )
     for key, value in fields.items():
+        if key == "labels" and isinstance(value, (list, tuple)):
+            value = list(dict.fromkeys(parse_label(label) for label in value))
         if key != "owner":
             task = task.with_field(key, value)
-    if "owner" in fields:
-        owner = fields["owner"]
-        if owner is not None and not isinstance(owner, str):
+    owner = fields.get("owner")
+    if owner is not None:
+        if not isinstance(owner, str):
             raise TaskError("owner must be a string")
+        if task.frontmatter.owner is not None and task.frontmatter.owner != owner:
+            raise TaskError("explicit owner conflicts with label owner")
         task = task.with_owner(owner)
     task = task.with_criteria(
         add=[escape_literal_asterisks(c) for c in criteria],

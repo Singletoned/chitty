@@ -51,6 +51,7 @@ from chitty.model import (
     STATUSES,
     SectionsInput,
     label_summary,
+    parse_label,
     parse_sections_file,
 )
 from chitty.page import serve as serve_page
@@ -769,6 +770,7 @@ def list_(
     as_json: bool,
 ) -> None:
     """List tasks from every context, one per line."""
+    labels = tuple(dict.fromkeys(map(parse_label, labels)))
     if queue:
         for option, enabled in (
             ("--status", statuses),

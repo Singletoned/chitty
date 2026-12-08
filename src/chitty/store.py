@@ -68,6 +68,7 @@ from chitty.model import (
     label_owner,
     new_task,
     parse,
+    parse_label,
 )
 from chitty.model import (
     STATUSES as TASK_STATUSES,
@@ -1473,6 +1474,11 @@ class Repo:
     def _edit_stored(
         self, stored: StoredTask, edit: Edit, warnings: tuple[str, ...] = ()
     ) -> Change:
+        edit = replace(
+            edit,
+            add_labels=tuple(dict.fromkeys(map(parse_label, edit.add_labels))),
+            rm_labels=tuple(dict.fromkeys(map(parse_label, edit.rm_labels))),
+        )
         warnings += tuple(
             criterion_checkbox_warnings(
                 [

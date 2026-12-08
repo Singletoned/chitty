@@ -154,9 +154,13 @@ def test_uses_libyaml_when_available():
 @settings(max_examples=examples(100), deadline=None)
 @given(
     SINGLE_LINE,
-    SINGLE_LINE.filter(lambda value: not any(c in value for c in "\r\n\0")),
+    SINGLE_LINE.filter(
+        lambda value: not value.startswith(("#", "@")) and not any(c in value for c in "\r\n\0")
+    ),
     st.lists(
-        SINGLE_LINE.filter(lambda value: not value.startswith("owner:")), max_size=5, unique=True
+        SINGLE_LINE.filter(lambda value: not value.startswith(("owner:", "#", "@"))),
+        max_size=5,
+        unique=True,
     ),
 )
 @example("a\x7f", "a\x85", ["a\u2028", "a\u2029", "a\ufffe", "a\uffff"])
