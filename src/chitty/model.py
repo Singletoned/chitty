@@ -1100,9 +1100,17 @@ def parse_sections_file(text: str) -> SectionsInput:
                 if not line.strip():
                     continue
                 match = re.fullmatch(r"(?:- |\* |\d+\. )(.+)", line.rstrip("\r\n"))
-                if not match or not match[1].strip():
+                item = match[1] if match else ""
+                if field == "criteria":
+                    if item.startswith(("[x] ", "[X] ")):
+                        raise TaskError(
+                            "a sections file cannot tick criteria; tick them with --check"
+                        )
+                    if item == "[ ]" or item.startswith("[ ] "):
+                        item = item[4:]
+                if not item.strip():
                     raise TaskError(f"'## {section.name}' may only contain one-line list items")
-                items.append(match[1])
+                items.append(item)
             values[field] = tuple(items)
         else:
             values[field] = "".join(lines).rstrip("\r\n")

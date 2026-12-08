@@ -72,6 +72,31 @@ def invoke(args, input_text):
 
 
 @settings(max_examples=examples(5), deadline=None)
+@given(values=st.lists(line, min_size=1, max_size=3), number=st.integers(min_value=1))
+def test_criteria_checkbox_prefix(cli, values, number):
+    for marker in ("- ", "* ", f"{number}. "):
+        plain = "## Acceptance Criteria\n" + "".join(f"{marker}{v}\n" for v in values)
+        unchecked = "## Acceptance Criteria\n" + "".join(f"{marker}[ ] {v}\n" for v in values)
+        assert parse_sections_file(unchecked) == parse_sections_file(plain)
+        result = invoke(["add", "T", "-d", "description", "--sections-file", "-"], unchecked)
+        assert result.exit_code == 0, result.output
+        assert "checkbox is kept as text" not in result.output
+        for tick in ("x", "X"):
+            with pytest.raises(TaskError, match="tick them with --check"):
+                parse_sections_file(f"## Acceptance Criteria\n{marker}[{tick}] {values[0]}\n")
+    with pytest.raises(TaskError, match="may only contain one-line list items"):
+        parse_sections_file("## Acceptance Criteria\n- [ ]\n")
+
+
+def test_checkbox_prefix_only_applies_to_spaced_criteria():
+    parsed = parse_sections_file(
+        "## Acceptance Criteria\n- [ ]text\n\n## Questions\n- [ ] question\n- [x] question\n"
+    )
+    assert parsed.criteria == ("[ ]text",)
+    assert parsed.questions == ("[ ] question", "[x] question")
+
+
+@settings(max_examples=examples(5), deadline=None)
 @given(description=line, criteria=st.lists(line, max_size=3), note=line, plan=line, summary=line)
 def test_sections_file_matches_separate_options(cli, description, criteria, note, plan, summary):
     sections = SectionsInput(description=description, criteria=tuple(criteria), note=note)
