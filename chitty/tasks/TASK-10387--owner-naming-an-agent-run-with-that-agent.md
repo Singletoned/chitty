@@ -1,6 +1,6 @@
 ---
 title: 'Owner naming an agent: run with that agent'
-status: todo
+status: done
 labels:
   - epic:owner-labels
   - needs-minor
@@ -24,9 +24,34 @@ Out of scope: the rule that an unowned ticket labelled `untestable` counts as ow
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in `tests/test_selection_agent_owner.py` calling `skip_reason` directly: for any `todo` or `doing` ticket with an owner, no lock, conflict or unfinished dependency, and outside the `human` context, it returns `None` when the owner is in `agent_owners` and a held reason when it is not.
-- [ ] `tests/test_run_agent_owner.py::test_run_uses_owner_agent`: `chitty run` with no `--ticket` picks a `todo` ticket owned by `writer` and runs the `agent_commands.writer` command; with `--agent other` it runs `other`; `chitty run --owner alice` fails because `alice` is not an agent.
-- [ ] `tests/test_config.py::test_untestable_agent_refused`: loading a `chitty.toml` that sets `untestable_agent` fails with an error that names the setting.
+- [x] A Hypothesis property test in `tests/test_selection_agent_owner.py` calling `skip_reason` directly: for any `todo` or `doing` ticket with an owner, no lock, conflict or unfinished dependency, and outside the `human` context, it returns `None` when the owner is in `agent_owners` and a held reason when it is not.
+- [x] `tests/test_run_agent_owner.py::test_run_uses_owner_agent`: `chitty run` with no `--ticket` picks a `todo` ticket owned by `writer` and runs the `agent_commands.writer` command; with `--agent other` it runs `other`; `chitty run --owner alice` fails because `alice` is not an agent.
+- [x] `tests/test_config.py::test_untestable_agent_refused`: loading a `chitty.toml` that sets `untestable_agent` fails with an error that names the setting.
+
+## Plan
+
+Replace the legacy untestable-agent configuration with merged agent-owner selection and dispatch; resolve work joins from recorded agent history, update documentation and cover selection, dispatch, configuration and joining with tests.
+
+## Notes
+
+### 2026-12-08T10:29:17Z calm-lilac-urchin
+
+Confirmed the configuration regression test fails on the original implementation when the named agent exists, and passes after refusing the removed setting. Decided: an implicit untestable owner remains held even if an agent has that name, because only an explicit ticket owner should dispatch that agent.
+
+### 2026-12-08T10:34:32Z calm-lilac-urchin
+
+Against the original implementation, the selection property fails because agent_owners is unsupported and the runner integration fails with 1 owned; both pass with the change. The full suite passed (1819 tests), then a focused plain-agent join error test was added and passed.
+
+### 2026-12-08T10:44:09Z open-indigo-newt
+
+Reviewed: make check and make test passed (1820 tests). Verified the three criterion tests against the merge base in a detached worktree, then removed it.
+1: pass - test_agent_owner_is_selectable passes; on the base it fails with unexpected agent_owners keyword.
+2: pass - test_run_uses_owner_agent passes; on the base it fails with no next ticket, 1 owned.
+3: pass - test_untestable_agent_refused passes; on the base it fails with DID NOT RAISE ChittyError.
+
+## Summary
+
+Agent-owned work is selectable and runs with the named agent unless overridden; joins use the latest recorded work agent. Removed untestable_agent with a migration error. Checks and the full test suite pass; new selection, runner and configuration tests were verified against the original behavior.
 
 ## History
 
@@ -42,3 +67,14 @@ Out of scope: the rule that an unowned ticket labelled `untestable` counts as ow
 - 2026-12-07T21:14:15Z plucky-ebony-falcon: changed description
 - 2026-12-07T21:14:29Z plucky-ebony-falcon planning → todo
 - 2026-12-07T21:14:53Z plucky-ebony-falcon: renumbered from TASK-CM2NHA
+- 2026-12-08T10:02:11Z calm-lilac-urchin todo → doing
+- 2026-12-08T10:21:59Z calm-lilac-urchin: ran work with agent_command
+- 2026-12-08T10:22:16Z calm-lilac-urchin: wrote the plan
+- 2026-12-08T10:29:17Z calm-lilac-urchin: changed notes
+- 2026-12-08T10:34:32Z calm-lilac-urchin: changed notes
+- 2026-12-08T10:34:45Z calm-lilac-urchin: changed summary
+- 2026-12-08T10:37:20Z calm-lilac-urchin: changed owner
+- 2026-12-08T10:37:20Z calm-lilac-urchin doing → review
+- 2026-12-08T10:40:44Z open-indigo-newt: ran review with agent_command
+- 2026-12-08T10:44:09Z open-indigo-newt: changed notes; ticked acceptance criteria
+- 2026-12-08T10:44:09Z open-indigo-newt review → done
