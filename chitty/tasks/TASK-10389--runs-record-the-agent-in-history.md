@@ -1,9 +1,8 @@
 ---
 title: 'Runs: record the agent in History'
-status: to-approve
+status: todo
 labels:
   - epic:owner-labels
-  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-K585V9
 ---
@@ -46,3 +45,5 @@ Out of scope: planning sessions (`plan_commands` in `planning.py`), continuation
 - 2026-12-07T21:22:13Z plan-loop: changed description, acceptance criteria
 - 2026-12-07T21:22:13Z plan-loop cold-read → planning
 - 2026-12-07T21:22:27Z plan-loop planning → to-approve
+- 2026-12-08T09:40:18Z human: changed owner
+- 2026-12-08T09:40:18Z human to-approve → todo
