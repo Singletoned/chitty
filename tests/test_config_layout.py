@@ -76,7 +76,7 @@ def test_init_restores_shuffled_fresh_config(repo: RepoDirs):
     """
     path = repo.root / "chitty.toml"
     path.unlink()
-    init_repo(repo.root, False, None, workflow=None)
+    init_repo(repo.root, False, None, workflow="runner")
     fresh = path.read_text()
     assert standard_layout(fresh, False) == fresh
     section, tables = fresh.split("[", 1)
@@ -91,5 +91,5 @@ def test_init_restores_shuffled_fresh_config(repo: RepoDirs):
             blocks.append("\n".join([*pending, line]))
             pending = []
     path.write_text("\n".join(reversed(blocks)) + "\n\n[" + tables)
-    init_repo(repo.root, False, None, workflow=None)
+    init_repo(repo.root, False, None, workflow="runner")
     assert path.read_text() == fresh

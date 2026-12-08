@@ -30,6 +30,7 @@ from chitty.config import (
     INITIAL_CONFIG,
     LAST_SHARED_PLANNING_VERSION,
     RUNNER_SETTING_LINES,
+    TICKETS_CONFIG,
     RepoConfig,
     check_setup_version,
     config_source,
@@ -3095,8 +3096,9 @@ def init_repo(
         written: list[Path] = []
         if not config_path.exists() and not has_pyproject_config:
             project = _default_project(directory.name)
-            text = INITIAL_CONFIG.format(project=json.dumps(project), version=CHITTY_VERSION)
-            if workflow is not None:
+            template = TICKETS_CONFIG if selected_workflow == "tickets" else INITIAL_CONFIG
+            text = template.format(project=json.dumps(project), version=CHITTY_VERSION)
+            if selected_workflow == "runner" and workflow is not None:
                 text = set_workflow(text, workflow, False)
             branch = git.current_branch(main)
             if branch is not None and branch != "main":

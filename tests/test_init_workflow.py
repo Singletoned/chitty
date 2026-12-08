@@ -105,6 +105,24 @@ def prepare_init(cli: CliRepo):
         subprocess.run(["git", *args], cwd=cli.root, check=True, capture_output=True)
 
 
+@pytest.mark.parametrize("args", [(), ("--workflow", "tickets")])
+def test_init_writes_tickets_config(cli: CliRepo, args: tuple[str, ...]):
+    prepare_init(cli)
+    cli.run("init", *args)
+    config = cli.root / "chitty.toml"
+    agents = cli.root / "AGENTS.md"
+    assert config.read_text() == (
+        'format = 1\nprefix = "TASK"\nproject = "repo"\n'
+        f'chitty_version = "{CHITTY_VERSION}"\nworkflow = "tickets"\n'
+        'autocommit = false\n\n# autoformat = "taidy format" # run on every written task file\n'
+        '\narchive = "move" # or "delete"; retain completed files or delete them\n'
+    )
+    assert store_module.managed_guide("tickets").strip() in agents.read_text()
+    before = config.read_bytes(), agents.read_bytes()
+    cli.run("init", *args)
+    assert (config.read_bytes(), agents.read_bytes()) == before
+
+
 def test_init_workflow_new(cli: CliRepo):
     prepare_init(cli)
     cli.run("init", "--workflow", "runner")
