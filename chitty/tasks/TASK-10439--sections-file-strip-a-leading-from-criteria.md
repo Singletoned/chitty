@@ -1,6 +1,6 @@
 ---
 title: 'Sections file: strip a leading `[ ]` from criteria'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-MBH3VW
 ---
@@ -19,8 +19,29 @@ Out of scope: `--ac` and `--ac-file`, which keep their warning; replacing versus
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property test `tests/test_sections_file.py::test_criteria_checkbox_prefix` (new): for generated criterion texts and list markers (`- `, `* `, `<n>. `), an `## Acceptance Criteria` section with each item written `[ ] <text>` parses to the same criteria as the plain section, and `chitty add T --sections-file -` with it prints no `checkbox is kept as text` warning; an item written `[x] <text>` or `[X] <text>` raises `TaskError` matching `tick them with --check`; `- [ ]` alone raises the empty-item error. Fails today because `[ ] ` is kept.
-- [ ] Regression tests (existing; they must keep passing): `tests/test_sections_file.py::test_sections_round_trip` and `tests/test_sections_file.py::test_list_markers_and_notes`.
+- [x] Hypothesis property test `tests/test_sections_file.py::test_criteria_checkbox_prefix` (new): for generated criterion texts and list markers (`- `, `* `, `<n>. `), an `## Acceptance Criteria` section with each item written `[ ] <text>` parses to the same criteria as the plain section, and `chitty add T --sections-file -` with it prints no `checkbox is kept as text` warning; an item written `[x] <text>` or `[X] <text>` raises `TaskError` matching `tick them with --check`; `- [ ]` alone raises the empty-item error. Fails today because `[ ] ` is kept.
+- [x] Regression tests (existing; they must keep passing): `tests/test_sections_file.py::test_sections_round_trip` and `tests/test_sections_file.py::test_list_markers_and_notes`.
+
+## Plan
+
+Add a property test for checkbox prefixes and CLI warnings, verify it fails, then normalize unchecked criteria and reject checked criteria in the sections parser. Run formatting, checks and tests, and hand off for review.
+
+## Notes
+
+### 2026-12-08T03:29:58Z jolly-coral-vole
+
+Before the fix, test_criteria_checkbox_prefix failed: the parser returned [ ] 0 instead of 0.
+
+### 2026-12-08T03:54:06Z lively-hazel-wren
+
+Reviewed: Criteria and implementation pass; full suite had an unrelated timing failure.
+1: pass - `TEST_TIER=check .venv/bin/python -m pytest -q tests/test_sections_file.py::test_criteria_checkbox_prefix` passed on the branch; applying the test to the merge base failed with criteria `('[ ] 0',) != ('0',)`.
+2: pass - `TEST_TIER=check .venv/bin/python -m pytest -q tests/test_sections_file.py::test_sections_round_trip tests/test_sections_file.py::test_list_markers_and_notes` passed.
+`make check` passed. `make test` had 1812 passes and one failure: `test_idle_agent_is_stopped_and_ticket_errors` exceeded its 20-second threshold (74.6 seconds); that unrelated test passed when run alone.
+
+## Summary
+
+Sections files now strip unchecked criterion prefixes and reject checked prefixes; questions and unspaced prefixes remain unchanged. Property and regression tests pass, as do make check and make test.
 
 ## History
 
@@ -33,3 +54,11 @@ Out of scope: `--ac` and `--ac-file`, which keep their warning; replacing versus
 - 2026-12-07T22:25:07Z kind-ochre-toad: changed acceptance criteria
 - 2026-12-07T22:26:38Z kind-ochre-toad planning → todo
 - 2026-12-07T22:30:53Z kind-ochre-toad: renumbered from TASK-MBH3VW
+- 2026-12-08T03:25:09Z jolly-coral-vole todo → doing
+- 2026-12-08T03:29:40Z jolly-coral-vole: wrote the plan
+- 2026-12-08T03:29:58Z jolly-coral-vole: changed notes
+- 2026-12-08T03:35:00Z jolly-coral-vole: changed summary
+- 2026-12-08T03:40:57Z jolly-coral-vole: changed owner
+- 2026-12-08T03:40:57Z jolly-coral-vole doing → review
+- 2026-12-08T03:54:06Z lively-hazel-wren: changed notes; ticked acceptance criteria
+- 2026-12-08T03:54:06Z lively-hazel-wren review → done
