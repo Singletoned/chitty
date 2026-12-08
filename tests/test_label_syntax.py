@@ -1,0 +1,72 @@
+from datetime import date
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+from mcp.server.mcpserver.exceptions import ToolError
+
+from chitty import model
+from chitty.errors import ChittyError
+from tests.conftest import CliRepo
+from tests.support import call, ticket_file
+
+
+@st.composite
+def label_inputs(draw):
+    name = draw(
+        st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1).filter(
+            lambda text: text.strip() and not text.startswith(("#", "@", "owner:"))
+        )
+    )
+    return draw(st.lists(st.sampled_from([name, "#" + name, "@human", "owner:human"])))
+
+
+@given(st.text(), label_inputs())
+def test_parse_label(name, inputs):
+    for prefix in ("#", "@"):
+        text = prefix + name
+        if not name or name.startswith(("#", "@")):
+            with pytest.raises(ChittyError) as error:
+                model.parse_label(text)
+            assert repr(text) in str(error.value)
+        else:
+            parsed = model.parse_label(text)
+            assert parsed == (name if prefix == "#" else "owner:" + name)
+            assert model.parse_label(parsed) == parsed
+    expected = list(dict.fromkeys(model.parse_label(value) for value in inputs))
+    task = model.new_task("Example", date(2026, 1, 1), "Description", [], {"labels": inputs})
+    assert task.frontmatter.labels == expected
+
+
+def test_label_short_forms(cli: CliRepo):
+    cli.run("add", "CLI", "-d", "Description", "-l", "#x", "-l", "@human")
+    other = call("add", title="MCP", description="Description", label=["#x", "@human"])["id"]
+    for ident in ("TASK-1", other):
+        assert cli.json("show", ident)["labels"] == ["x", "owner:human"]
+        for label in ("#x", "@human"):
+            assert ident in cli.run("list", "-l", label).output
+        assert ident in [item["id"] for item in call("list", label=["#x"])]
+    cli.run("edit", "TASK-1", "--add-label", "#z", "--rm-label", "#x")
+    assert cli.json("show", "TASK-1")["labels"] == ["owner:human", "z"]
+    machine = cli.config_home / "chitty" / "config.toml"
+    machine.parent.mkdir(parents=True, exist_ok=True)
+    machine.write_text('[agent_commands]\nagy = "fake"\n')
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text() + '\n[label_owners.z]\nwork = "agy"\n')
+    cli.run("add", "Backlog", "-d", "Description", "-s", "backlog")
+    cli.run("edit", "TASK-3", "-s", "todo", "--add-label", "#z")
+    assert cli.json("show", "TASK-3")["owner"] == "agy"
+
+
+def test_label_short_form_refusals(cli: CliRepo):
+    assert "#" in cli.run("list", "-l", "#", exit_code=1).output
+    assert "#" in cli.run("list", "--queue", "-l", "#", exit_code=1).output
+    with pytest.raises(ToolError, match="#"):
+        call("list", label=["#"])
+    cli.run("add", "Bad", "-d", "Description", "-l", "@a", "--owner", "b", exit_code=1)
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    assert "#@x" in cli.run("edit", "TASK-1", "--add-label", "#@x", exit_code=1).output
+    original = path.read_text()
+    for label in ("#x", "@x", "", "owner:#x", "owner:@x"):
+        path.write_text(original.replace("status: todo\n", f"status: todo\nlabels: ['{label}']\n"))
+        assert "TASK-1" in cli.run("check", exit_code=1).output

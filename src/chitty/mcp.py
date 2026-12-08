@@ -26,7 +26,7 @@ from chitty.inbox import list_waiting, suggestion_id
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.inbox import withdraw as withdraw_suggestion
-from chitty.model import DEFAULT_LIST_STATUSES, STATUSES
+from chitty.model import DEFAULT_LIST_STATUSES, STATUSES, parse_label
 from chitty.store import (
     Change,
     Edit,
@@ -237,6 +237,7 @@ def list_(
     due_before: str | None = None,
     all: bool = False,
 ) -> list[dict[str, Any]]:
+    label = list(dict.fromkeys(map(parse_label, label or [])))
     if due_before is not None:
         try:
             parsed_due = date.fromisoformat(due_before)

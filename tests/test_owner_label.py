@@ -14,7 +14,11 @@ from tests.support import SourceCopy, ticket_file
     deadline=None,
     suppress_health_check=[HealthCheck.function_scoped_fixture],
 )
-@given(st.text(min_size=1).filter(lambda value: not any(c in value for c in "\r\n\0")))
+@given(
+    st.text(min_size=1).filter(
+        lambda value: not value.startswith(("#", "@")) and not any(c in value for c in "\r\n\0")
+    )
+)
 def test_owner_round_trip(cli: CliRepo, owner: str):
     path = ticket_file(cli.root, "tasks", "TASK-1")
     cli.run("edit", "TASK-1", "--add-label", "x", "--owner", owner)
