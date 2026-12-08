@@ -179,7 +179,7 @@ def test_plain_output_shows_blocking_field(cli: CliRepo):
     seed_list_blocker_fixture(cli)
     with patch("chitty.cli._terminal_columns", return_value=None):
         lines = cli.run("list", "--all").stdout.splitlines()
-    assert "TASK-6 Owned six | agent | blocking" in lines
+    assert "TASK-6 Owned six | agent | blocking | labels: @agent" in lines
     assert "TASK-1 Blocker one | blocking" in lines
 
 

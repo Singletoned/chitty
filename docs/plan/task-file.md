@@ -62,7 +62,9 @@ Strict: unknown keys are an error.
   `dropped` (will not be done).
 - An `owner:<name>` label reserves `todo` and `doing` tickets for that agent: see
   [Next action and runner](next-action-and-runner.md). `chitty run --ticket ID`
-  ignores non-human owners.
+  ignores non-human owners. `show` and plain `list` display this label as
+  `@name`, keywords as `#name`, and other key-value labels unchanged. Terminal
+  `list` hides owners and uses glyphs for recognised labels.
 - No `updated` field: Git has it, and the field would conflict on every merge.
 - YAML scalars all load as strings, so `status: on`
   is an unknown status, not `True`.

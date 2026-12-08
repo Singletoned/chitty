@@ -1340,7 +1340,7 @@ def test_add_and_show(cli: CliRepo):
     assert result.stdout == f"added TASK-1 {path}\n"
     assert "  - owner:no\n" in path.read_text()
     shown = cli.run("show", "1").stdout
-    assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: cli, owner:no\n" in shown
+    assert "TASK-1\ntitle: Add search\nstatus: todo\nlabels: #cli @no\n" in shown
     assert "depends_on: HUMAN-1\n" in shown
     assert f"created: {date.today().isoformat()}\n" in shown
     assert "## Acceptance Criteria\n\n1. [ ] Matches title\n2. [ ] Case-insensitive" in shown
@@ -1552,7 +1552,7 @@ def test_list_shortens_titles_to_the_configured_width(cli: CliRepo):
 
     lines = cli.run("list").stdout.splitlines()
 
-    assert lines == ["TASK-1  📋 todo   A title long e…  [cli]", "TASK-2  📋 todo   Short"]
+    assert lines == ["TASK-1  📋 todo   A title long en…  #cli", "TASK-2  📋 todo   Short"]
 
 
 def test_list_width_defaults_to_one_hundred_columns(cli: CliRepo):
