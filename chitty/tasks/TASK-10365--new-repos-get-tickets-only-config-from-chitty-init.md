@@ -4,7 +4,6 @@ status: todo
 labels:
   - epic:TASK-331
   - needs-minor
-  - owner:plan-loop
 priority: high
 depends_on:
   - TASK-331
@@ -51,6 +50,12 @@ Tests:
 - [ ] New test `tests/test_init_workflow.py::test_init_writes_tickets_config` passes and fails before the change
 - [ ] `tests/test_cli.py::test_init` passes with `--workflow runner`, `tests/test_config_layout.py::test_init_restores_shuffled_fresh_config` passes with `workflow="runner"`, and `make check` passes
 
+## Notes
+
+### 2026-12-08T08:45:29Z daring-bronze-wren
+
+Cleared a stale `owner:plan-loop` label. The approval on 2026-12-07 removed the `owner:` field, but the owner-label migration (TASK-10388), rebased on top of it, added the label back, so the runner held this ticket for `plan-loop`.
+
 ## History
 
 - 2026-12-05T20:05:48Z plan-loop → cold-read
@@ -60,3 +65,4 @@ Tests:
 - 2026-12-05T23:38:31Z witty-fawn-gannet: renumbered from TASK-QRRYRG
 - 2026-12-07T21:51:13Z human: changed owner
 - 2026-12-07T21:51:13Z human to-approve → todo
+- 2026-12-08T08:45:29Z daring-bronze-wren: changed owner, notes

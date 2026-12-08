@@ -1,6 +1,6 @@
 ---
 title: 'Land with slow tests: set `landing_check`'
-status: todo
+status: dropped
 labels:
   - epic:TASK-10152
   - owner:human
@@ -20,6 +20,16 @@ Add `landing_check = "make check INCLUDE_SLOW_TESTS=1"` to `chitty.toml` on the 
 
 - [ ] `git show main:chitty.toml | uv run python -c "import sys, tomllib; print(tomllib.load(sys.stdin.buffer)[\"landing_check\"])"` prints `make check INCLUDE_SLOW_TESTS=1`
 
+## Notes
+
+### 2026-12-08T08:45:36Z daring-bronze-wren
+
+Dropped as superseded: `chitty.toml` already sets `landing_check = "sh scripts/check_linux.sh"` (HUMAN-13), which runs every test, as this ticket says it would. `TASK-10177` (slow marker) is still in backlog, so nothing is excluded from `check` either.
+
+## Summary
+
+Superseded: landing_check already runs the Linux check, which runs every test.
+
 ## History
 
 - 2026-12-01T14:40:20Z plan-loop → todo
@@ -29,3 +39,5 @@ Add `landing_check = "make check INCLUDE_SLOW_TESTS=1"` to `chitty.toml` on the 
 - 2026-12-01T14:42:20Z plan-loop: renumbered from HUMAN-AMJ8D5
 - 2026-12-01T20:10:47Z plan-loop: changed dependencies, description
 - 2026-12-01T20:10:53Z plan-loop: changed description
+- 2026-12-08T08:45:36Z daring-bronze-wren: changed notes, summary
+- 2026-12-08T08:45:36Z daring-bronze-wren todo → dropped
