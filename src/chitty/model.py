@@ -660,11 +660,10 @@ class Task:
         no newline or carriage return after trimming, or `TaskError` is raised.
 
         Walk the original items in order: skip removals, apply replacements,
-        and check or uncheck the flagged items. A replacement is one unchecked
-        `- [ ]` line, discarding the old marker (including `[X]`) and any
-        continuation lines. Append additions as unchecked items after the
-        retained items. Remove the section if all items are removed and none
-        are added.
+        and check or uncheck the flagged items. A replacement preserves the old
+        marker and discards continuation lines. Append additions as unchecked
+        items after the retained items. Remove the section if all items are
+        removed and none are added.
         """
         count = len(self.criteria)
         named = {
@@ -706,7 +705,8 @@ class Task:
             own = lines[item.start : item.end]
             replacement = next((text for index, text in set_criteria if index == number), None)
             if replacement is not None:
-                own = [f"- [ ] {_criterion_text(replacement)}\n"]
+                marker = own[0][BRACKET_COLUMN]
+                own = [f"- [{marker}] {_criterion_text(replacement)}\n"]
             if number in check or number in uncheck:
                 mark = "x" if number in check else " "
                 first = own[0]

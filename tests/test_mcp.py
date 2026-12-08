@@ -291,18 +291,16 @@ def test_edit_replaces_notes(cli: CliRepo):
     assert "replaced notes" in edited["history"]
 
 
-def test_edit_replaces_criterion_in_place_and_unticks_it(cli: CliRepo):
-    """`set_ac` rewrites one criterion in place and unticks it, so a changed criterion must be
-    checked again.
-    """
+def test_edit_replaces_criterion_in_place_and_keeps_tick(cli: CliRepo):
+    """`set_ac` rewrites one criterion in place without changing its tick."""
     call("add", title="Criteria", description="x", ac=["One", "Two", "Three"])
     call("edit", id="1", check=[2])
 
-    edited = call("edit", id="1", set_ac=[(2, "Reworded")])
+    call("edit", id="1", set_ac=[(2, "Reworded")])
 
-    assert [(c["checked"], c["text"]) for c in edited["acceptance_criteria"]] == [
+    assert [(c["checked"], c["text"]) for c in cli.json("show", "1")["acceptance_criteria"]] == [
         (False, "One"),
-        (False, "Reworded"),
+        (True, "Reworded"),
         (False, "Three"),
     ]
 

@@ -128,7 +128,8 @@ A patch over the original text, never parse-then-dump:
   ones go in the order above.
 - Criteria are patched per item, so wrapping survives: `--check`/`--uncheck`
   change the bracket, `--rm-ac` deletes the item, `--set-ac` replaces it in
-  place unticked (or ticked with `--check` in the same edit), `--ac` appends.
+  place preserving its marker (unless `--check` or `--uncheck` changes it in
+  the same edit), `--ac` appends.
   Checkbox prefixes in new criterion text are kept as text and produce a warning.
 - Lists are written block style. Flow style is read and left alone unless that
   key changes.
