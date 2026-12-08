@@ -209,7 +209,6 @@ class RepoConfig(BaseModel):
     check: str | None = None
     landing_check: str | None = None
     agent_command: str | None = None
-    untestable_agent: str | None = None
     cold_read_command: str | None = None
     error_reporter: str | None = None
     idle_command: str | None = None
@@ -502,6 +501,10 @@ def load_repo_config(root: Path) -> RepoConfig:
             data = data["tool"]["chitty"]
         except (KeyError, TypeError):
             raise ChittyError(f"{source}: [tool.chitty] is required") from None
+    if isinstance(cast(object, data), dict) and "untestable_agent" in data:
+        raise ChittyError(
+            f"{source}: untestable_agent is removed; set the ticket owner to the agent name instead"
+        )
     data = _remove_unknown_configuration_keys(data, source)
     machine_path = user_contexts_path().with_name("config.toml")
     machine = _load(machine_path, MachineConfig) if machine_path.exists() else MachineConfig()
@@ -517,11 +520,6 @@ def load_repo_config(root: Path) -> RepoConfig:
             settings.setdefault(name, value)
         data = settings
     config = _validate_data(data, source, RepoConfig)
-    if config.untestable_agent is not None and config.untestable_agent not in config.agent_commands:
-        raise ChittyError(
-            f"{source}: untestable_agent names missing agent_commands entry "
-            f"{config.untestable_agent!r}"
-        )
     for label, steps in config.label_owners.items():
         for step, owner in steps.items():
             entry = f"label_owners.{label}.{step}"

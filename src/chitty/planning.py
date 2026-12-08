@@ -208,15 +208,20 @@ def join_session(repo: Repo, task_id: str) -> int:
     if not task_id or Path(task_id).name != task_id or task_id in {".", ".."}:
         raise ChittyError(f"Invalid record path: {record}")
     if not record.exists():
+        from chitty.model import last_agent
+
         try:
-            task = repo.find(repo.resolve(task_id)).task.frontmatter
+            task = repo.find(repo.resolve(task_id)).task
         except (ChittyError, ValueError) as error:
             raise ChittyError(f"No planning record at {record}: {error}") from error
-        if "untestable" not in task.labels and task.owner != "untestable":
-            raise ChittyError(f"{task_id} is not untestable and has no planning record at {record}")
-        agent = repo.config.untestable_agent
-        if agent is None:
-            raise ChittyError("Missing untestable_agent")
+        setting = last_agent(task, "work")
+        if setting is None:
+            raise ChittyError(f"{task_id} has no recorded work agent")
+        if not setting.startswith("agent_commands."):
+            raise ChittyError(
+                f"{task_id} work used plain agent_command; no join command is available"
+            )
+        agent = setting.removeprefix("agent_commands.")
         command = repo.config.join_commands.get(agent)
         if command is None:
             raise ChittyError(f"Missing join_commands.{agent}")

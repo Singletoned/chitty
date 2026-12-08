@@ -116,8 +116,12 @@ def eventual_facts(draw):
 
 
 @settings(max_examples=examples(300))
-@given(eventual_facts(), st.permutations(PICK_ORDER), st.booleans())
-def test_eventual_queue_properties(facts, order, untestable_agent):
+@given(
+    eventual_facts(),
+    st.permutations(PICK_ORDER),
+    st.sets(st.sampled_from(("untestable", "alice"))).map(frozenset),
+)
+def test_eventual_queue_properties(facts, order, agent_owners):
     unlocked = tuple(replace(f, locked=False) for f in facts)
 
     def candidates(current):
@@ -125,13 +129,13 @@ def test_eventual_queue_properties(facts, order, untestable_agent):
             current,
             order=order,
             priorities=CONFIG_PRIORITIES,
-            untestable_agent=untestable_agent,
+            agent_owners=agent_owners,
             held=held_up(current),
             priority_of={f.id: f.priority for f in current},
         )
 
     result = eventual_queue(
-        facts, order=order, priorities=CONFIG_PRIORITIES, untestable_agent=untestable_agent
+        facts, order=order, priorities=CONFIG_PRIORITIES, agent_owners=agent_owners
     )
     initial = candidates(unlocked)
     assert (result[0].id if result else None) == (initial[0].id if initial else None)

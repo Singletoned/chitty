@@ -158,7 +158,7 @@ def _id_key(value: str) -> TaskId:
 
 
 def skip_reason(
-    fact: TicketFacts, *, include_owner: bool = True, untestable_agent: bool = False
+    fact: TicketFacts, *, include_owner: bool = True, agent_owners: frozenset[str] = frozenset()
 ) -> str | None:
     """Explain why an active ticket cannot be selected, if applicable."""
     if fact.conflict is not None:
@@ -172,9 +172,7 @@ def skip_reason(
     if (
         include_owner
         and (owner := selection_owner(fact)) is not None
-        and not (
-            untestable_agent and owner == UNTESTABLE_OWNER and fact.status in {"todo", "doing"}
-        )
+        and not (fact.owner == owner and owner in agent_owners and fact.status in {"todo", "doing"})
     ):
         return f"{HUMAN_GLYPH} {owner}"
     if fact.status != "todo":
@@ -207,7 +205,7 @@ def empty_queue_summary(
     modes: tuple[str, ...] = (),
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
-    untestable_agent: bool = False,
+    agent_owners: frozenset[str] = frozenset(),
 ) -> str | None:
     """Summarise skipped in-scope tickets and their dependency chain ends."""
     facts = tuple(facts)
@@ -235,7 +233,7 @@ def empty_queue_summary(
             fact.status in STATUS_RANK
             and owner is None
             and selection_owner(fact) == UNTESTABLE_OWNER
-            and not (untestable_agent and fact.status in {"todo", "doing"})
+            and not (fact.owner in agent_owners and fact.status in {"todo", "doing"})
         ):
             reason = "untestable"
         elif (
@@ -243,8 +241,8 @@ def empty_queue_summary(
             and owner is None
             and selection_owner(fact) is not None
             and not (
-                untestable_agent
-                and selection_owner(fact) == UNTESTABLE_OWNER
+                fact.owner in agent_owners
+                and selection_owner(fact) == fact.owner
                 and fact.status in {"todo", "doing"}
             )
         ):
@@ -337,7 +335,7 @@ def eventual_queue(
     *,
     order: tuple[str, ...],
     priorities: Sequence[str],
-    untestable_agent: bool,
+    agent_owners: frozenset[str],
 ) -> list[TicketFacts]:
     """Simulate successful runs until no more tickets can be selected."""
     current = tuple(replace(fact, locked=False) for fact in facts)
@@ -347,7 +345,7 @@ def eventual_queue(
             current,
             order=order,
             priorities=priorities,
-            untestable_agent=untestable_agent,
+            agent_owners=agent_owners,
             held=held_up(current),
             priority_of={fact.id: fact.priority for fact in current},
         )
@@ -380,7 +378,7 @@ def ranked(
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
     order: tuple[str, ...] = STATUSES,
-    untestable_agent: bool = False,
+    agent_owners: frozenset[str] = frozenset(),
 ) -> list[TicketFacts]:
     """Return eligible tickets by status, bug, priority, dependents, and ID."""
     statuses = mode_statuses(modes)
@@ -390,10 +388,7 @@ def ranked(
             continue
         if statuses is not None and fact.status not in statuses:
             continue
-        if (
-            skip_reason(fact, include_owner=owner is None, untestable_agent=untestable_agent)
-            is not None
-        ):
+        if skip_reason(fact, include_owner=owner is None, agent_owners=agent_owners) is not None:
             continue
         if owner is not None and selection_owner(fact) != owner:
             continue

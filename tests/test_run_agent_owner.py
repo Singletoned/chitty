@@ -6,14 +6,14 @@ import sys
 from tests.conftest import CliRepo
 
 
-def test_run_uses_untestable_agent(cli: CliRepo, monkeypatch):
+def test_run_uses_owner_agent(cli: CliRepo, monkeypatch):
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()
         .replace(
             'agent_command = "pi --chitty-{mode} {id}"',
             'agent_command = "fake-agent default {mode} {id}"\n'
-            'untestable_agent = "writer"\n\n[agent_commands]\n'
+            "\n[agent_commands]\n"
             'writer = "fake-agent writer {mode} {id}"\n'
             'other = "fake-agent other {mode} {id}"',
         )
@@ -45,6 +45,9 @@ def test_run_uses_untestable_agent(cli: CliRepo, monkeypatch):
     git("add", "--all")
     git("commit", "--quiet", "-m", "setup")
     for expected, extra in [("writer", ()), ("other", ("--agent", "other"))]:
-        ticket = cli.json("add", "Writing", "-d", "Description", "-l", "untestable")["id"]
-        cli.run("run", "--ticket", ticket, *extra)
+        ticket = cli.json("add", "Writing", "-d", "Description", "--owner", "writer")["id"]
+        cli.run("run", *extra)
         assert (cli.root / ".worktrees" / ticket.lower() / "invocation").read_text() == expected
+
+    result = cli.run("run", "--owner", "alice", exit_code=1)
+    assert "agent_commands" in result.stderr

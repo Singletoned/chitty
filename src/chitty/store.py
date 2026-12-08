@@ -3367,13 +3367,13 @@ def _skip_reason(
         and stored.context != "human"
         and fm.owner != "human"
         and (
-            (include_owner and fm.owner is None)
+            (include_owner and (fm.owner is None or fm.owner in repo.config.agent_commands))
             or (not include_owner and owner is not None and fm.owner == owner)
         )
     )
     fact = _selection_facts(repo, stored, locked=is_locked, dependencies=may_read_dependencies)
     return pure_skip_reason(
-        fact, include_owner=include_owner, untestable_agent=repo.config.untestable_agent is not None
+        fact, include_owner=include_owner, agent_owners=frozenset(repo.config.agent_commands)
     )
 
 
@@ -3480,7 +3480,7 @@ def next_action(
 
 def _queue_inputs(
     repo: Repo,
-) -> tuple[tuple[TicketFacts, ...], dict[str, StoredTask], tuple[str, ...], bool]:
+) -> tuple[tuple[TicketFacts, ...], dict[str, StoredTask], tuple[str, ...], frozenset[str]]:
     """Build the shared repository snapshot and plain-run selection settings."""
     locked = locks.locked_ids(repo.root)
     facts: list[TicketFacts] = []
@@ -3494,17 +3494,17 @@ def _queue_inputs(
         stored_by_id[str(stored.id)] = stored
     configured_order = STATUSES if repo.config.job_order is None else tuple(repo.config.job_order)
     order = tuple(status for status in configured_order if status != "error")
-    return tuple(facts), stored_by_id, order, repo.config.untestable_agent is not None
+    return tuple(facts), stored_by_id, order, frozenset(repo.config.agent_commands)
 
 
 def eventual_queue(repo: Repo) -> list[StoredTask]:
     """Return tickets a plain loop can eventually run, assuming success."""
-    facts, stored_by_id, order, untestable_agent = _queue_inputs(repo)
+    facts, stored_by_id, order, agent_owners = _queue_inputs(repo)
     selected = pure_eventual_queue(
         facts,
         order=order,
         priorities=repo.config.priority_names,
-        untestable_agent=untestable_agent,
+        agent_owners=agent_owners,
     )
     return [stored_by_id[fact.id] for fact in selected]
 
@@ -3519,7 +3519,7 @@ def next_queue(
     """Return up to count currently eligible tickets in runner order."""
     if owner in ("", "human"):
         raise ChittyError("--owner must name an agent, not human or empty")
-    facts, stored_by_id, order, untestable_agent = _queue_inputs(repo)
+    facts, stored_by_id, order, agent_owners = _queue_inputs(repo)
     if "errors" in modes:
         order = ("error",)
     selected = ranked(
@@ -3528,7 +3528,7 @@ def next_queue(
         owner=owner,
         order=order,
         priorities=repo.config.priority_names,
-        untestable_agent=untestable_agent,
+        agent_owners=agent_owners,
         held=held_up(facts),
         priority_of={fact.id: fact.priority for fact in facts},
     )
@@ -3545,7 +3545,7 @@ def next_queue(
             modes=modes,
             owner=owner,
             order=order,
-            untestable_agent=untestable_agent,
+            agent_owners=agent_owners,
         )
         raise NoNextTicket(f"{message}\n{summary}" if summary else message)
     result: list[QueuedTicket] = []
