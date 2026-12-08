@@ -334,6 +334,7 @@ class Edit:
     description: str | None = None
     replace_in_description: Sequence[tuple[str, str]] = ()
     add_criteria: Sequence[str] = ()
+    replace_criteria: Sequence[str] | None = None
     rm_criteria: Sequence[int] = ()
     set_criteria: Sequence[tuple[int, str]] = ()
     check: Sequence[int] = ()
@@ -397,8 +398,13 @@ class Edit:
                 ),
             )
         task = task.with_criteria(
-            add=[escape_literal_asterisks(text) for text in self.add_criteria],
-            remove=self.rm_criteria,
+            add=[
+                escape_literal_asterisks(text)
+                for text in (*self.add_criteria, *(self.replace_criteria or ()))
+            ],
+            remove=range(1, len(task.criteria) + 1)
+            if self.replace_criteria is not None
+            else self.rm_criteria,
             set_criteria=[(i, escape_literal_asterisks(text)) for i, text in self.set_criteria],
             check=self.check,
             uncheck=self.uncheck,
@@ -1465,7 +1471,11 @@ class Repo:
     ) -> Change:
         warnings += tuple(
             criterion_checkbox_warnings(
-                [*edit.add_criteria, *(text for _, text in edit.set_criteria)]
+                [
+                    *edit.add_criteria,
+                    *(edit.replace_criteria or ()),
+                    *(text for _, text in edit.set_criteria),
+                ]
             )
         )
         if edit.priority:
@@ -2302,6 +2312,21 @@ def check_edit(task: Task, edit: Edit, reviewer: str, task_id: str = "the task")
         raise ChittyError("--set-notes is not allowed while a task is in review")
     if previous_status == "review" and edit.rm_notes:
         raise ChittyError("--rm-note is not allowed while a task is in review")
+    if edit.replace_criteria is not None:
+        if previous_status == "review":
+            raise ChittyError(
+                "## Acceptance Criteria in --sections-file is not allowed while a task is in review"
+            )
+        for criteria, option in (
+            (edit.rm_criteria, "--rm-ac"),
+            (edit.set_criteria, "--set-ac"),
+            (edit.check, "--check"),
+            (edit.uncheck, "--uncheck"),
+        ):
+            if criteria:
+                raise ChittyError(
+                    f"## Acceptance Criteria in --sections-file cannot be combined with {option}"
+                )
     if previous_status == "review":
         for criteria, option in (
             (edit.add_criteria, "--ac"),
@@ -3622,7 +3647,13 @@ def _history_action(edit: Edit) -> str | None:
         changes.append("dependencies")
     if edit.description is not None or edit.replace_in_description:
         changes.append("description")
-    if edit.add_criteria or edit.rm_criteria or edit.set_criteria or edit.uncheck:
+    if (
+        edit.add_criteria
+        or edit.replace_criteria is not None
+        or edit.rm_criteria
+        or edit.set_criteria
+        or edit.uncheck
+    ):
         changes.append("acceptance criteria")
     if edit.add_questions or edit.answers:
         changes.append("questions")
