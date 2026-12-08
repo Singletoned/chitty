@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty.run import display_path
@@ -11,6 +11,7 @@ segment = st.text(
 segments = st.lists(segment, max_size=3)
 
 
+@example(root_parts=["z"], parts=[])
 @given(st.lists(segment, min_size=1, max_size=3), segments)
 def test_paths(root_parts, parts):
     """`display_path` shows paths under the main checkout relative to it and others in full, without
