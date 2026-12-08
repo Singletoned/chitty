@@ -15,7 +15,7 @@ from hypothesis import strategies as st
 
 from chitty.cli import _complete_task_id
 from chitty.cli import cli as command
-from chitty.config import CHITTY_VERSION, resolve_workflow
+from chitty.config import CHITTY_VERSION
 from chitty.markdown import escape_literal_asterisks
 from chitty.store import _add_missing_settings, guide, managed_guide
 from tests.conftest import CliRepo
@@ -287,7 +287,7 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     target.mkdir()
     (target / "AGENTS.md").write_text("# Agents\n\nBe nice.\n")
     monkeypatch.chdir(target)
-    cli.run("init")
+    cli.run("init", "--workflow", "runner")
     config = (target / "chitty.toml").read_text()
     assert 'prefix = "TASK"' in config
     assert '# autoformat = "taidy format" # run on every written task file' in config
@@ -314,19 +314,14 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
         "# Agents\n\nBe nice.\n\n<!-- chitty:begin - managed by `chitty init`; "
         "edits here are replaced -->\n\n## Chitty\n"
     )
-    if resolve_workflow(None, CHITTY_VERSION) == "runner":
-        assert "chitty guide work" in agents
-        assert "chitty guide review" in agents
-        assert "chitty guide plan" in agents
-    else:
-        assert "chitty guide work" not in agents
-        assert "chitty guide review" not in agents
-        assert "chitty guide plan" not in agents
+    assert "chitty guide work" in agents
+    assert "chitty guide review" in agents
+    assert "chitty guide plan" in agents
     assert "Run `chitty --help` for the command reference." in agents
     result = cli.run("init")
     assert result.stdout == "already up to date\n"
     (target / "chitty.toml").unlink()
-    cli.run("init")
+    cli.run("init", "--workflow", "runner")
     refreshed_agents = (target / "AGENTS.md").read_text()
     assert refreshed_agents == agents
     assert cli.json("add", "First", "-d", "x")["id"] == "TASK-1"
@@ -692,7 +687,7 @@ def test_init_refreshes_guide_after_default_prefix_changes(
     target = cli.tmp / "fresh"
     target.mkdir()
     monkeypatch.chdir(target)
-    cli.run("init")
+    cli.run("init", "--workflow", "runner")
     config = target / "chitty.toml"
     config.write_text(
         config.read_text()

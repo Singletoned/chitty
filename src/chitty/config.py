@@ -91,6 +91,12 @@ RUNNER_SETTING_LINES: dict[str, str] = {
     ),
 }
 AGENT_COMMANDS_COMMENT = "# named alternatives chosen with chitty run --agent <name>"
+TICKETS_CONFIG = (
+    'format = 1\nprefix = "TASK"\nproject = {project}\n'
+    'chitty_version = "{version}"\nworkflow = "tickets"\nautocommit = false\n\n'
+    '# autoformat = "taidy format" # run on every written task file\n\n'
+    'archive = "move" # or "delete"; retain completed files or delete them\n'
+)
 INITIAL_CONFIG = (
     "format = 1\n"
     'prefix = "TASK"\n'
