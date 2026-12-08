@@ -37,7 +37,7 @@ def test_replacement_round_trip(case):
     assert len(result.criteria) == len(task.criteria)
     for number, (before, after) in enumerate(zip(task.criteria, result.criteria), start=1):
         if number == index:
-            assert (after.text, after.checked) == (text.strip(), False)
+            assert (after.text, after.checked) == (text.strip(), before.checked)
         else:
             assert (after.text, after.checked) == (before.text, before.checked)
 

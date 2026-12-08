@@ -34,16 +34,44 @@ class TestCriteriaEdits:
     @given(criterion_edit_cases())
     def test_set_and_tick_same_criterion(self, case):
         task, index, text = case
-        for checked in (True, False):
+        for checked in (True, False, None):
             result = task.with_criteria(
-                [], [], [(index, text)], [index] if checked else [], [] if checked else [index]
+                [],
+                [],
+                [(index, text)],
+                [index] if checked is True else [],
+                [index] if checked is False else [],
             )
             for number, (before, after) in enumerate(
                 zip(task.criteria, result.criteria, strict=True), 1
             ):
                 assert (after.text, after.checked) == (
-                    (text.strip(), checked) if number == index else (before.text, before.checked)
+                    (text.strip(), before.checked if checked is None else checked)
+                    if number == index
+                    else (before.text, before.checked)
                 )
+
+    @pytest.mark.parametrize("marker", [" ", "x", "X"])
+    def test_replacement_preserves_marker(self, marker):
+        task = parse(
+            doc(f"""\
+            ---
+            title: Example
+            status: todo
+            created: 2024-01-01
+            ---
+
+            ## Description
+
+            Example
+
+            ## Acceptance Criteria
+
+            - [{marker}] Old
+        """)
+        )
+        result = task.with_criteria([], [], [(1, "New")], [], [])
+        assert f"- [{marker}] New\n" in result.render()
 
 
 class TestCriterionCheckboxWarnings:

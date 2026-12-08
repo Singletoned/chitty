@@ -2172,17 +2172,21 @@ def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_
     assert cli.run("show", "2").stdout == before
 
 
-def test_edit_sets_criterion_in_place_and_unticks_it(cli: CliRepo, edit_path: Path):
-    """`--set-ac` rewords a criterion in place and unticks it, so a changed criterion is checked
-    again.
-    """
+def test_edit_sets_criterion_in_place_and_keeps_tick(cli: CliRepo, edit_path: Path):
+    """Rewording keeps the tick unless explicitly unchecked."""
     cli.run("edit", "1", "--ac", "Three")
     cli.run("edit", "1", "--check", "2")
     cli.run("edit", "1", "--set-ac", "2", "Reworded")
 
     assert [(c["checked"], c["text"]) for c in cli.json("show", "1")["acceptance_criteria"]] == [
         (False, "One"),
-        (False, "Reworded"),
+        (True, "Reworded"),
+        (False, "Three"),
+    ]
+    cli.run("edit", "1", "--set-ac", "2", "Reworded again", "--uncheck", "2")
+    assert [(c["checked"], c["text"]) for c in cli.json("show", "1")["acceptance_criteria"]] == [
+        (False, "One"),
+        (False, "Reworded again"),
         (False, "Three"),
     ]
 
