@@ -64,6 +64,7 @@ from chitty.run import (
     create_worktree,
     land_branch,
     run_loop,
+    run_with_plan_fallback,
     write_idle_summary,
 )
 from chitty.run import run as run_next
@@ -1110,7 +1111,13 @@ def worktree(
         "Stop on errors."
     ),
 )
-@click.option("--mode", "modes", type=click.Choice(["work", "review", "plan"]), multiple=True)
+@click.option(
+    "--mode",
+    "modes",
+    type=click.Choice(["work", "review", "plan"]),
+    multiple=True,
+    help="Repeat to select modes; review comes before work, then plan when idle.",
+)
 @click.pass_context
 def run(
     ctx: click.Context,
@@ -1122,10 +1129,8 @@ def run(
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; arguments after -- go to the agent."""
-    if "plan" in modes and (len(modes) != 1 or owner is not None or errors or ticket is not None):
-        raise click.UsageError(
-            "--mode plan cannot be combined with another --mode, --owner, --errors or --ticket"
-        )
+    if "plan" in modes and (owner is not None or errors or ticket is not None):
+        raise click.UsageError("--mode plan cannot be combined with --owner, --errors or --ticket")
     if "plan" in modes and (agent is not None or ctx.args):
         raise click.UsageError("--mode plan cannot be combined with --agent or extra arguments")
     if errors and (ticket is not None or modes or owner is not None):
@@ -1146,8 +1151,17 @@ def run(
             if ctx.args:
                 options.extend(("--", *ctx.args))
             raise click.exceptions.Exit(run_loop(_repo(warn_setup_version=False), tuple(options)))
-        if modes == ("plan",):
-            run_plan(_repo(warn_setup_version=False))
+        if "plan" in modes:
+            work_modes = cast(
+                tuple[Literal["work", "review"], ...],
+                tuple(mode for mode in modes if mode != "plan"),
+            )
+            if not work_modes:
+                run_plan(_repo(warn_setup_version=False))
+                return
+            result = run_with_plan_fallback(_repo(warn_setup_version=False), work_modes)
+            if result is not None:
+                click.echo(f"{result.action.id}: {result.old_status} → {result.new_status}")
             return
         work_modes = cast(tuple[Literal["work", "review"], ...], modes)
         result = run_next(
