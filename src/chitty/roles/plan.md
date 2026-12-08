@@ -52,9 +52,10 @@ guide or prompt text says what it cuts to make room, or why they should grow.
 - Plan one ticket at a time. Check every claim about code, commands, tests, or
   other tickets against the source as you write it.
 - Run `chitty cold-read <ID> "<doubts>"`.
-- Cap cold reads at **1–2 rounds**: stop after one if it finds no blockers;
-  re-read only after substantive edits. If round two still finds serious
-  problems, simplify, narrow, or split.
+- Stop at the first cold read that finds no blockers. After fixing what a
+  read found, read again; there is no fixed limit. If a second read still finds
+  serious problems, the ticket is likely too big or vague: simplify, narrow, or
+  split it rather than patching, then read again.
 - Resolve reader findings by simplifying, narrowing the contract, or fixing
   real blockers — prefer changes that make the ticket shorter. Record outcomes
   in your reply rather than in a ticket note.

@@ -117,10 +117,12 @@ asking the first. And a human can read it quickly without wading through history
     directly for test-only changes, and mutation testing belongs in tools.
   - The separate sufficiency read (which duplicated the cold read with an
     adversarial bias toward defensive bloat).
-  - Unbounded re-reading. Cold reads are capped at 1–2 rounds: one read is
-    enough when it finds no real blockers; run a second only after substantive
-    edits, and if a second read still finds serious problems, simplify, narrow,
-    or split instead of patching again.
+  - Re-reading to patch the same ticket over and over. One read is enough
+    when it finds no real blockers; read again after fixing what a read found,
+    with no fixed limit. If a second read still finds serious problems,
+    simplify, narrow, or split instead of patching again, then read again.
+    (Changed 2026-12-08: agents treated "1–2 rounds" as a hard stop and
+    skipped needed reads.)
 - Before `todo`, resolve findings by simplifying, narrowing, rejecting
   speculative edge cases, or fixing real blockers — preferring changes that make
   the ticket shorter. Clear stale notes before `todo`.

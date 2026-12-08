@@ -454,8 +454,8 @@ def check(
                         problems.append(
                             Problem(
                                 path,
-                                f"{cold_reads} cold reads; simplify or split "
-                                "instead of another read",
+                                f"{cold_reads} cold reads; if reads keep finding "
+                                "blockers, simplify or split the ticket",
                                 "warning",
                             )
                         )
