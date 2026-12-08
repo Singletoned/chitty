@@ -585,9 +585,63 @@ def test_join_session_cli(runner):
 
 def test_run_plan_mode_refusals(cli):
     cli.run("run", "--mode", "plan", exit_code=1)
-    for options in (("--mode", "work"), ("--owner", "x"), ("--errors",), ("--ticket", "TASK-1")):
-        cli.run("run", "--mode", "plan", *options, exit_code=2)
+    for options in (
+        ("--owner", "x"),
+        ("--errors",),
+        ("--ticket", "TASK-1"),
+        ("--agent", "x"),
+        ("--", "extra"),
+    ):
+        for modes in ((), ("--mode", "work")):
+            cli.run("run", "--mode", "plan", *modes, *options, exit_code=2)
     cli.run("next", "--mode", "plan", exit_code=2)
+
+
+def configure_all_modes(runner):
+    script = runner.tmp / "plan-agent.py"
+    script.write_text("""import pathlib, re, sys, yaml
+session, prompt = sys.argv[1:]
+task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome="questions",
+    problem="Problem", solution="Solution", why="Why", changes="Changes",
+    cold_read="Passed", questions=["Why?"])))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+
+
+def test_run_all_modes_plans_when_queue_empty(runner):
+    configure_all_modes(runner)
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    modes = ("--mode", "review", "--mode", "work", "--mode", "plan")
+    runner.run("run", *modes)
+    assert (runner.root / ".git/chitty/plan/TASK-1.yaml").exists()
+    runner.run("run", *modes, exit_code=3)
+
+
+def test_run_all_modes_works_before_planning(runner):
+    configure_all_modes(runner)
+    runner.write_fake(
+        "subprocess.run(['chitty', 'edit', sys.argv[2], '-s', 'blocked', "
+        "'--note', 'Stopped'], check=True)"
+    )
+    runner.run("add", "Work this", "-s", "todo", "-d", "Work it")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("run", "--mode", "review", "--mode", "work", "--mode", "plan")
+    assert runner.invocations_seen()[0][1] == "TASK-1"
+    assert not list((runner.root / ".git/chitty/plan").glob("*.yaml"))
+    invocations = runner.invocations_seen()
+    runner.run("add", "More work", "-s", "todo", "-d", "Work it")
+    runner.run("run", "--mode", "review", "--mode", "plan")
+    assert runner.invocations_seen() == invocations
+    assert (runner.root / ".git/chitty/plan/TASK-2.yaml").exists()
 
 
 def test_run_plan_needs_plan_commands(cli):

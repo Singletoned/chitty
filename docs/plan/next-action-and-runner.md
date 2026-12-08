@@ -38,8 +38,10 @@
   planning session. Records and locks live in the Git common directory under
   `chitty/plan/`. It requires `[plan_commands]` start and resume, and does not
   perform work-run preflight, triage, landing, branch cleanup or log pruning.
-  Idle exits 3; `--loop` waits and tries again. It cannot be combined with
-  another mode, `--owner`, `--errors`, or `--ticket`.
+  Combined with review or work, those modes run first, including their preflight,
+  triage and pending landing; planning runs only when selection is idle. Idle
+  exits 3; `--loop` waits and tries again. Plan cannot be combined with
+  `--owner`, `--errors`, `--ticket`, `--agent` or extra arguments.
 
 - Before starting, preflight reports every missing required setting in one error;
   it does not run setup, select a ticket, or launch an agent until the error is

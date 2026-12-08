@@ -48,6 +48,7 @@ from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, N
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, IdError, TaskId
 from chitty.land import is_ticket_path, land
+from chitty.planning import run_plan
 from chitty.store import (
     AGENTS_FILE,
     Edit,
@@ -233,6 +234,17 @@ class RunResult:
     action: NextAction
     old_status: str
     new_status: str
+
+
+def run_with_plan_fallback(
+    repo: Repo, modes: tuple[Literal["work", "review"], ...]
+) -> RunResult | None:
+    """Run work or review first, planning only when selection is idle."""
+    try:
+        return run(repo, None, modes=modes)
+    except NoNextTicket:
+        run_plan(repo)
+        return None
 
 
 def run(
