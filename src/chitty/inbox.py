@@ -13,6 +13,7 @@ from uuid import uuid4
 
 import yaml
 
+from chitty import git
 from chitty.config import (
     check_project_owner,
     config_source,
@@ -156,6 +157,15 @@ def _project(repo: Repo) -> str:
 def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     """Turn claimed suggestions into backlog tasks in one repository."""
     require_writable("inbox --pull")
+    if (
+        repo.config.autocommit
+        and not git.is_linked_worktree(repo.root)
+        and git.current_branch(repo.root) == repo.config.main_branch
+    ):
+        raise ChittyError(
+            f"inbox --pull would commit on `{repo.config.main_branch}` in the main checkout; "
+            "run `chitty worktree plan inbox`, pull there, then `chitty land`"
+        )
     project = _project(repo)
     register_project(project, repo.root)
     cleanup_completed(project)
