@@ -1,6 +1,6 @@
 ---
 title: Remove the hand-started cold-read route
-status: todo
+status: done
 labels:
   - epic:cold-read-route
 depends_on:
@@ -24,8 +24,34 @@ Out of scope: `chitty guide cold-read <ID>` and its help examples in `src/chitty
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_cold_read_command.py::test_unconfigured_error_names_setting` passes, and fails against the current error message.
-- [ ] `rg -n 'cold-reader|fresh cheap-model' src AGENTS.md docs .claude` prints nothing, and `.claude/agents/cold-reader.md` no longer exists. Regression tests: `make test`.
+- [x] `tests/test_cold_read_command.py::test_unconfigured_error_names_setting` passes, and fails against the current error message.
+- [x] `rg -n 'cold-reader|fresh cheap-model' src AGENTS.md docs .claude` prints nothing, and `.claude/agents/cold-reader.md` no longer exists. Regression tests: `make test`.
+
+## Plan
+
+Keep the searched .claude directory in clean checkouts with an empty placeholder, then verify the specified search, checks and tests.
+
+## Notes
+
+### 2026-12-07T23:46:55Z eager-zinc-puffin
+
+Review failed (work): The specified search errors in a clean checkout because deleting the last tracked file removes the `.claude` directory.
+1: pass - `uv run pytest -q tests/test_cold_read_command.py::test_unconfigured_error_names_setting` passed; applying the test diff to the merge base failed at `assert "chitty guide cold-read" not in result.stderr` against the old error.
+2: fail - `make test` passed (1797 tests); the agent file is absent, but `rg -n 'cold-reader|fresh cheap-model' src AGENTS.md docs .claude` prints `rg: .claude: IO error for operation on .claude: No such file or directory (os error 2)` and exits 2. Keep the searched directory present in a clean checkout so the specified command runs without output.
+
+### 2026-12-07T23:50:19Z golden-maroon-kestrel
+
+Decided: preserve the otherwise empty .claude directory with .gitkeep, because the acceptance search explicitly names that directory and Git does not track empty directories.
+
+### 2026-12-08T00:18:06Z plucky-quartz-marten
+
+Reviewed: The earlier clean-checkout search failure is resolved by the tracked placeholder.
+1: pass - `.venv/bin/python -m pytest -q tests/test_cold_read_command.py::test_unconfigured_error_names_setting` passed; applying the test diff to the merge base and running the same test failed at `assert "chitty guide cold-read" not in result.stderr` against the old message.
+2: pass - `rg -n 'cold-reader|fresh cheap-model' src AGENTS.md docs .claude` produced no output (exit 1); the agent file is absent. `make test` passed (1797 tests, 757 subtests); `make check` passed.
+
+## Summary
+
+Removed the manual cold-read route and preserved the empty .claude directory so the specified search works in clean checkouts. The focused test previously failed against the old error and passed with the fix; make check and make test passed (1797 tests).
 
 ## History
 
@@ -39,3 +65,15 @@ Out of scope: `chitty guide cold-read <ID>` and its help examples in `src/chitty
 - 2026-12-06T13:37:40Z plan-loop planning → to-approve
 - 2026-12-06T17:29:51Z human: changed owner
 - 2026-12-06T17:29:51Z human to-approve → todo
+- 2026-12-07T23:33:35Z eager-hazel-puffin todo → doing
+- 2026-12-07T23:35:59Z eager-hazel-puffin: wrote the plan
+- 2026-12-07T23:38:42Z eager-hazel-puffin: changed summary
+- 2026-12-07T23:40:45Z eager-hazel-puffin: changed owner
+- 2026-12-07T23:40:45Z eager-hazel-puffin doing → review
+- 2026-12-07T23:46:55Z eager-zinc-puffin: changed acceptance criteria, notes
+- 2026-12-07T23:46:55Z eager-zinc-puffin review → doing
+- 2026-12-07T23:50:19Z golden-maroon-kestrel: changed notes; wrote the plan
+- 2026-12-07T23:54:28Z golden-maroon-kestrel: changed owner, summary
+- 2026-12-07T23:54:28Z golden-maroon-kestrel doing → review
+- 2026-12-08T00:18:06Z plucky-quartz-marten: changed notes; ticked acceptance criteria
+- 2026-12-08T00:18:06Z plucky-quartz-marten review → done
