@@ -274,6 +274,8 @@ def run(
         context["phase"] = "preflight"
         _preflight(main_repo, agent)
         main_repo.refresh_setup()
+        if owner is not None and owner not in main_repo.config.agent_commands:
+            raise ChittyError(f"--owner {owner!r} must name an agent_commands entry")
         project = main_repo.config.project
         if project is None:
             raise ChittyError("`chitty run` requires a project name after setup refresh")
@@ -303,9 +305,9 @@ def run(
             if (
                 agent is None
                 and action.mode == "work"
-                and ("untestable" in task.labels or task.owner == "untestable")
+                and task.owner in main_repo.config.agent_commands
             ):
-                agent = main_repo.config.untestable_agent
+                agent = task.owner
             return _run_ticket(main_repo, project, action, arguments, agent, context)
     except RunInterrupted as interrupted:
         report_error(

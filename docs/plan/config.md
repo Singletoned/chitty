@@ -31,7 +31,6 @@ review = true # done only through review → done; default follows workflow
 # check = "make check" # validates the worktree before the agent; also on landing unless landing_check is set
 # landing_check = "sh scripts/check_linux.sh" # replaces check on landing only
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
-# untestable_agent = "writer" # name from merged [agent_commands]
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
 # idle_command = "terminal-notifier -title Chitty -message {message}" # once per idle streak in run --loop
@@ -65,9 +64,8 @@ resume = "claude --model opus --permission-mode bypassPermissions --disallowedTo
 join = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session}"
 ```
 
-`untestable_agent` must name a merged `[agent_commands]` entry. It enables
-unowned selection of untestable work and chooses that agent for work sessions;
-`chitty run --agent` overrides it. Untestable review remains human-led.
+A `todo` or `doing` ticket owned by a merged `[agent_commands]` name runs
+with that agent; `chitty run --agent` overrides it. Other owners hold tickets.
 
 The optional repository-only `[label_owners.LABEL]` tables assign owners on status
 changes. Steps are `work` (todo or doing) and `review`; owners must be `human`
@@ -76,7 +74,7 @@ an explicit owner, including an empty owner, overrides the rule.
 
 The optional `[join_commands]` table maps names from the merged `[agent_commands]`
 to non-blank interactive continuation commands. `chitty join` uses the command
-for `untestable_agent` in the ticket worktree when there is no planning record.
+for the latest recorded work agent in the ticket worktree when there is no planning record.
 `agy --help` describes `agy -c` as continuing the most recent conversation; it
 does not say whether selection is restricted to the working directory, so verify
 which conversation opens before sharing information.

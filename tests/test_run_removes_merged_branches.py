@@ -92,6 +92,10 @@ def test_keeps_non_done_statuses(landing: LandingRepo):
     """Cleanup keeps merged branches of active tickets and says why, so a just-claimed ticket's
     branch is not deleted under its worker.
     """
+    config = landing.root / "chitty.toml"
+    config.write_text(config.read_text() + '\n[agent_commands]\nnobody = "fake-agent"\n')
+    landing.git("add", "chitty.toml")
+    landing.git("commit", "--quiet", "-m", "configure agent")
     tickets = {}
     for status in ("todo", "doing", "review", "error", "blocked"):
         ticket = landing.json("add", f"Ticket {status}", "-d", "Description.", "-s", status)["id"]

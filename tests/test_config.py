@@ -39,19 +39,16 @@ def test_loads(repo: RepoDirs):
     assert config.agent_timeout == 7200
 
 
-def test_untestable_agent_validates_merged_commands(repo: RepoDirs):
+def test_untestable_agent_refused(repo: RepoDirs):
     path = repo.root / "chitty.toml"
     path.write_text(
         path.read_text().replace(
             "autocommit = false", 'autocommit = false\nuntestable_agent = "writer"'
         )
     )
-    with pytest.raises(ChittyError, match="writer"):
+    path.write_text(path.read_text() + '\n[agent_commands]\nwriter = "fake"\n')
+    with pytest.raises(ChittyError, match="untestable_agent"):
         load_repo_config(repo.root)
-    machine = repo.config_home / "chitty" / "config.toml"
-    machine.parent.mkdir(parents=True, exist_ok=True)
-    machine.write_text('[agent_commands]\nwriter = "fake"\n')
-    assert load_repo_config(repo.root).untestable_agent == "writer"
 
 
 def test_label_owners_refuses_unknown_owner(repo: RepoDirs):

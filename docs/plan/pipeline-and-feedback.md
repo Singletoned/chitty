@@ -9,8 +9,8 @@
   their own work.
 - Tickets that can't be tested get the label and owner `untestable`
   (selection treats the label alone as that owner). Normally they skip automated
-  work and review; when `untestable_agent` is configured, the runner selects
-  `todo` and `doing` tickets and uses that agent unless `--agent` overrides it.
+  work and review; an explicit agent owner makes work selectable and chooses that
+  agent unless `--agent` overrides it.
   The person reviews these tickets at `/review` in `chitty serve`, approving or
   returning them to the worker. They skip cold reads. Wording in guides, docs and prompts, and content
   writing, are the usual case: quicker to make than to specify, and review only
