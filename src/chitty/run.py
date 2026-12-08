@@ -2024,6 +2024,13 @@ def land_branch(repo: Repo) -> str:
         with locks.landing_lock(main_repo.root):
             _land_code_locked(main_repo, root, branch, branch, None, setup, check)
         return branch
+    if branch and branch.startswith("plan/"):
+        main_root = git.main_checkout(root)
+        with locks.landing_lock(main_root):
+            result = land(repo)
+            if not branch.startswith("plan/loop-"):
+                _remove_landed_worktree(main_root, root, branch, branch)
+        return result
     if branch is None or not branch.startswith("task-"):
         return land(repo)
     task_id = TaskId.parse(branch)
@@ -2112,6 +2119,11 @@ def _land_code_locked(
     if ticket is None and git.is_ancestor(worktree, "HEAD", main_branch):
         raise ChittyError(f"cannot land {label}; branch has no commits ahead of {main_branch}")
     _land_code_attempts(main_repo, worktree, branch, label, ticket, setup, check)
+    _remove_landed_worktree(main_root, worktree, branch, label)
+    return True
+
+
+def _remove_landed_worktree(main_root: Path, worktree: Path, branch: str, label: str) -> None:
     try:
         git.remove_worktree(main_root, worktree)
         git.delete_branch(main_root, branch)
@@ -2123,7 +2135,6 @@ def _land_code_locked(
             f"kept {kept} after landing {label}: {' '.join(str(error).splitlines())}",
             file=sys.stderr,
         )
-    return True
 
 
 def _land_code_attempts(

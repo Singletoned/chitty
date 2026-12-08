@@ -83,6 +83,27 @@ def test_task_land_guards(
                 assert not case.git("status", "--porcelain", cwd=case.worktree)
 
 
+def test_land_plan_branch_removes_worktree(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
+):
+    # A fixed sequence covers ordinary plans and resumable plan loops.
+    for branch in ("plan/example", "plan/loop-task-1"):
+        with subtests.test(branch=branch):
+            case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
+            case.git("branch", "-m", branch, cwd=case.worktree)
+            ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+            ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+            case.git("add", "chitty/tasks", cwd=case.worktree)
+            case.git("commit", "--quiet", "-m", "plan change", cwd=case.worktree)
+            monkeypatch.chdir(case.worktree)
+            case.run("land")
+            monkeypatch.chdir(case.root)
+            assert "Plan change." in (case.root / ticket.relative_to(case.worktree)).read_text()
+            retained = branch.startswith("plan/loop-")
+            assert case.worktree.exists() == retained
+            assert bool(case.git("branch", "--list", branch).strip()) == retained
+
+
 def test_land_hotfix_branch(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
     landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
     (landing.worktree / "work.txt").write_text("work\n")
