@@ -1356,7 +1356,10 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 @click.option(
     "--sections-file",
     type=click.File(encoding="utf-8"),
-    help="Read sections from a file ('-' for stdin).",
+    help=(
+        "Read sections from a file ('-' for stdin). Acceptance Criteria replaces the list; "
+        "Notes and Questions append."
+    ),
 )
 @json_option
 def edit(
@@ -1463,7 +1466,8 @@ def edit(
         rm_depends_on=rm_depends_on,
         description=sections.description or _text(description, description_file, "description"),
         replace_in_description=replace_in_description,
-        add_criteria=(*_ordered_criteria(ac, ac_file), *sections.criteria),
+        add_criteria=_ordered_criteria(ac, ac_file),
+        replace_criteria=sections.criteria or None,
         rm_criteria=rm_ac,
         set_criteria=(*set_ac, *((n, file.read()) for n, file in set_ac_file)),
         check=check,

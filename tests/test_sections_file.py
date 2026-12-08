@@ -134,16 +134,59 @@ def test_sections_file_option_refusals(cli, section, args, problem):
     assert path.read_text() == before
 
 
-def test_sections_criteria_append_after_existing_edits(cli):
-    cli.run("add", "T", "-d", "text", "--ac", "one", "--ac", "two")
+@settings(max_examples=examples(5), deadline=None)
+@given(
+    existing=st.lists(st.tuples(line, st.booleans()), min_size=1, max_size=4),
+    new=st.lists(line, min_size=1, max_size=4),
+)
+def test_sections_criteria_replace_list(cli, existing, new):
+    args = ["add", "T", "-d", "original", "--json"]
+    for value, _ in existing:
+        args.extend(["--ac", value])
+    task_id = json.loads(cli.run(*args).output)["id"]
+    for index, (_, checked) in enumerate(existing, 1):
+        if checked:
+            cli.run("edit", task_id, "--check", str(index))
     result = invoke(
-        ["edit", "1", "--set-ac", "1", "changed", "--check", "2", "--sections-file", "-"],
-        "## Acceptance Criteria\n- appended\n",
+        ["edit", task_id, "--sections-file", "-"],
+        render_sections_file(SectionsInput(criteria=tuple(new))),
     )
     assert result.exit_code == 0, result.output
-    criteria = cli.json("show", "1")["acceptance_criteria"]
-    assert [(c["text"], c["checked"]) for c in criteria] == [
-        ("changed", False),
-        ("two", True),
-        ("appended", False),
+    task = cli.json("show", task_id)
+    assert task["description"] == "original"
+    assert [(c["text"], c["checked"]) for c in task["acceptance_criteria"]] == [
+        (value, False) for value in new
     ]
+
+
+@pytest.mark.parametrize(
+    ("args", "option"),
+    [
+        (["--rm-ac", "1"], "--rm-ac"),
+        (["--set-ac", "1", "x"], "--set-ac"),
+        (["--set-ac-file", "1", "FILE"], "--set-ac"),
+        (["--check", "1"], "--check"),
+        (["--uncheck", "1"], "--uncheck"),
+        ([], None),
+    ],
+)
+def test_sections_criteria_refusals(cli, args, option):
+    cli.run("add", "T", "-d", "text", "--ac", "one")
+    if option is None:
+        cli.run("edit", "1", "-s", "review")
+    path = next((cli.root / "chitty/tasks").glob("*.md"))
+    before = path.read_text()
+    file = cli.tmp / "criterion.txt"
+    file.write_text("x")
+    args = [str(file) if arg == "FILE" else arg for arg in args]
+    result = invoke(["edit", "1", "--sections-file", "-", *args], "## Acceptance Criteria\n- new\n")
+    assert result.exit_code != 0
+    if option is None:
+        assert (
+            "## Acceptance Criteria in --sections-file is not allowed while a task is in review"
+            in result.output
+        )
+    else:
+        assert "cannot be combined with" in result.output
+        assert option in result.output
+    assert path.read_text() == before
