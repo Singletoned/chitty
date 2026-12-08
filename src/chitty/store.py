@@ -35,6 +35,7 @@ from chitty.config import (
     config_source,
     find_root,
     load_repo_config,
+    read_inbox_owner,
     registered_projects,
     resolve_workflow,
     runner_required_message,
@@ -3181,7 +3182,7 @@ def init_repo(
         if config.project:
             inbox = inbox_path(config.project)
             owner = inbox / "repo"
-            changed = not owner.exists() or owner.read_text().strip() != str(directory.resolve())
+            changed = not owner.exists() or read_inbox_owner(owner) != str(directory.resolve())
             register_project(config.project, directory)
             if changed:
                 written.append(inbox)
