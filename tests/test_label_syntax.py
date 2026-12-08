@@ -13,12 +13,27 @@ from tests.support import call, ticket_file
 
 @st.composite
 def label_inputs(draw):
-    name = draw(
-        st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1).filter(
-            lambda text: text.strip() and not text.startswith(("#", "@", "owner:"))
-        )
+    names = st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1).filter(
+        lambda text: text.strip() and not text.startswith(("#", "@"))
     )
-    return draw(st.lists(st.sampled_from([name, "#" + name, "@human", "owner:human"])))
+    keywords = names.filter(lambda text: not text.startswith("owner:"))
+    owner = draw(names)
+    keyword_inputs = st.tuples(keywords, st.booleans()).map(
+        lambda pair: ("#" if pair[1] else "") + pair[0]
+    )
+    inputs = draw(
+        st.lists(st.one_of(keyword_inputs, st.sampled_from(["@" + owner, "owner:" + owner])))
+    )
+    if inputs:
+        aliases = [
+            ("owner:" + value[1:] if value.startswith("@") else "@" + value[6:])
+            if value.startswith(("@", "owner:"))
+            else (value[1:] if value.startswith("#") else "#" + value)
+            for value in inputs
+        ]
+        inputs += draw(st.lists(st.sampled_from(inputs + aliases)))
+        inputs = draw(st.permutations(inputs)).copy()
+    return inputs
 
 
 @given(st.text(), label_inputs())
