@@ -510,6 +510,7 @@ def _loop_rule(label: str) -> str:
 
 def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
     """Run each attempt in a fresh process so newly landed code is used."""
+    loop_actor = run_actor(str(uuid4()))
     executable = Path(sys.executable).parent / "chitty"
     if not executable.is_file():
         raise ChittyError(f"runner chitty executable not found: {executable}")
@@ -524,7 +525,7 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
                 repo,
                 f"chitty run --loop stopped: exit {exit_code}",
                 {
-                    "actor": actor(),
+                    "actor": loop_actor,
                     "phase": "loop",
                     "arguments": list(arguments),
                     "exit_code": exit_code,

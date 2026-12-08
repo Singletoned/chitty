@@ -12,6 +12,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty.actor import _SESSION_IDENTITIES
 from chitty.errors import NO_NEXT_TICKET_EXIT
 from chitty.run import RUN_LOOP_PAUSE_SECONDS, run_loop
 from chitty.store import Repo
@@ -161,6 +162,22 @@ def test_stop_reports_once(loop_repo: RunLoopRepo):
     assert context["exit_code"] == 2
     assert context["arguments"] == ["--mode", "work"]
     assert context["actor"]
+
+
+def test_stop_reports_without_actor_environment(loop_repo: RunLoopRepo, monkeypatch):
+    repo = Repo.open(loop_repo.root)
+    monkeypatch.delenv("CHITTY_ACTOR", raising=False)
+    for variable, _ in _SESSION_IDENTITIES:
+        monkeypatch.delenv(variable, raising=False)
+    with (
+        patch("chitty.run.report_error") as report,
+        patch("chitty.run.Path.is_file", return_value=True),
+        patch("chitty.run.subprocess.run", return_value=subprocess.CompletedProcess([], 2)),
+    ):
+        assert run_loop(repo, ()) == 2
+    report.assert_called_once()
+    assert isinstance(report.call_args.args[2]["actor"], str)
+    assert report.call_args.args[2]["actor"]
 
 
 def test_loop_marks_attempts_and_outcomes_on_stderr(loop_repo: RunLoopRepo):
