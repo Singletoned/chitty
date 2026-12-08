@@ -656,18 +656,24 @@ def registered_projects() -> list[str]:
     return sorted(path.name for path in base.iterdir() if path.is_dir() and not _dead_inbox(path))
 
 
+def read_inbox_owner(owner: Path) -> str:
+    """Read an inbox owner without discarding spaces in its path."""
+    text = owner.read_text()
+    return text.removesuffix("\n") if text.strip() else ""
+
+
 def _dead_inbox(directory: Path) -> bool:
     owner = directory / "repo"
     if not owner.is_file() or any(path.name != "repo" for path in directory.iterdir()):
         return False
-    current = owner.read_text().strip()
+    current = read_inbox_owner(owner)
     return bool(current) and not Path(current).is_dir()
 
 
 def check_project_owner(project: str, root: Path) -> None:
     """Refuse a live, unrelated owner without changing the registration."""
     owner = inbox_path(project) / "repo"
-    current = owner.read_text().strip() if owner.exists() else ""
+    current = read_inbox_owner(owner) if owner.exists() else ""
     if (
         current
         and Path(current).is_dir()
@@ -684,7 +690,7 @@ def register_project(project: str, root: Path | None) -> Path:
     directory = inbox_path(project)
     owner = directory / "repo"
     resolved = str(root.resolve()) if root is not None else ""
-    current = owner.read_text().strip() if owner.exists() else ""
+    current = read_inbox_owner(owner) if owner.exists() else ""
     if current and root is not None and not Path(current).is_dir():
         print(
             f"warning: project {project} was registered to {current}, which no longer exists; "

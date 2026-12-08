@@ -141,6 +141,7 @@ def test_resolve_and_list_project_names(store: Repo, name):
 
 
 @settings(max_examples=examples(EXAMPLES), deadline=None)
+@example(name="0 ")
 @given(
     st.text(
         alphabet=st.characters(min_codepoint=32, max_codepoint=126, blacklist_characters="/"),
@@ -162,7 +163,12 @@ def test_create_with_path_registers_init_name(store: Repo, name):
         expected = inbox_path(_default_project(directory.resolve().name))
         try:
             assert path.parent == expected
-            assert (expected / "repo").read_text().strip() == str(directory.resolve())
+            assert (expected / "repo").read_text().removesuffix("\n") == str(directory.resolve())
+            if name == "0 ":
+                (Path(tmp) / "0").mkdir()
+            second = suggest(str(directory), "Second", None, True, store.root)
+            assert second.parent == expected
+            second.unlink()
         finally:
             path.unlink()
             (expected / "repo").unlink()
