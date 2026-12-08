@@ -2333,6 +2333,8 @@ def _record_ticket_error(
 
 
 def display_path(path: Path, main_root: Path) -> str:
+    if ".." in path.parts:
+        return str(path)
     return str(path.relative_to(main_root)) if path.is_relative_to(main_root) else str(path)
 
 
