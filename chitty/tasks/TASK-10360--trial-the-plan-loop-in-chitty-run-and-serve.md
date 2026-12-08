@@ -1,9 +1,8 @@
 ---
 title: Trial the plan loop in `chitty run` and `serve`
-status: review
+status: done
 labels:
   - epic:plan-loop
-  - owner:human
 priority: first
 depends_on:
   - TASK-10354
@@ -30,6 +29,13 @@ File what goes wrong as `epic:plan-loop` tickets.
 
 - [ ] `chitty run --loop --mode plan` plans at least two tickets that reach the page; one approved ticket reaches `todo`, one sent-back ticket is re-planned, and one session is joined with `chitty join`.
 
+## Notes
+
+### 2026-12-08T09:36:00Z human
+
+Reviewed:
+1: pass - plan loop has run many tickets via chitty run and serve.
+
 ## History
 
 - 2026-12-05T08:48:32Z witty-silver-jay → planning
@@ -41,3 +47,5 @@ File what goes wrong as `epic:plan-loop` tickets.
 - 2026-12-05T09:58:55Z witty-silver-jay: changed priority
 - 2026-12-08T09:16:36Z daring-bronze-wren: changed owner
 - 2026-12-08T09:16:36Z daring-bronze-wren todo → review
+- 2026-12-08T09:36:00Z human: changed owner, notes
+- 2026-12-08T09:36:00Z human review → done
