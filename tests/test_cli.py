@@ -1227,6 +1227,33 @@ def test_inbox_lists_and_pulls_suggestions(cli: CliRepo, monkeypatch: pytest.Mon
     assert "no suggestions waiting" in empty.stderr
 
 
+def test_inbox_pull_refuses_main_checkout(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    cli.run("init")
+    for args in (
+        ("init", "--quiet", "-b", "main"),
+        ("config", "user.email", "test@example.com"),
+        ("config", "user.name", "Test"),
+    ):
+        subprocess.run(["git", *args], cwd=cli.root, check=True)
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
+    subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
+    cli.run("suggest", cli.root.name, "Waiting")
+    before = set((cli.root / "chitty/tasks").glob("*.md"))
+
+    result = cli.run("inbox", "--pull", exit_code=1)
+    assert "chitty worktree plan inbox" in result.stderr
+    assert set((cli.root / "chitty/tasks").glob("*.md")) == before
+    assert [item["title"] for item in cli.json("inbox")] == ["Waiting"]
+
+    cli.run("worktree", "plan", "inbox")
+    monkeypatch.chdir(cli.root / ".worktrees/plan-inbox")
+    assert "pulled TASK-" in cli.run("inbox", "--pull").stdout
+    assert [item["title"] for item in cli.json("list", "--all")] == ["Waiting"]
+    assert cli.json("inbox") == []
+
+
 def test_inbox_dismiss(cli: CliRepo):
     cli.run("init")
     for title in ("First", "Second", "Third"):

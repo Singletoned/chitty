@@ -524,7 +524,7 @@ def inbox(
         for item in items:
             click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
         if not observations and project is None:
-            click.echo("run `chitty inbox --pull` to import them", err=True)
+            click.echo("run `chitty inbox --pull` in a plan worktree to import them", err=True)
     else:
         click.echo("no observations" if observations else "no suggestions waiting", err=True)
 
@@ -799,7 +799,7 @@ def list_(
             err=True,
         )
     if repo.config.project and waiting(repo.config.project):
-        click.echo("suggestions waiting: run chitty inbox --pull", err=True)
+        click.echo("suggestions waiting: run chitty inbox --pull in a plan worktree", err=True)
     if blockers:
         if as_json:
             _print_json(

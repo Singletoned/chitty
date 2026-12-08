@@ -7,7 +7,6 @@ from unittest import mock
 import pytest
 
 from chitty import git as chitty_git
-from chitty import inbox
 from chitty.import_backlog import import_directory
 from chitty.store import Repo
 from tests.conftest import CliRepo
@@ -145,45 +144,6 @@ def lock_state(cli: CliRepo) -> str:
         capture_output=True,
         text=True,
     ).stdout.strip()
-
-
-@pytest.mark.usefixtures("main_checkout_lock_setup")
-def test_inbox_pull_holds_lock_until_commit(cli: CliRepo):
-    """`inbox.pull` holds the lock from the first add until the commit, so no other write can slip
-    in between.
-    """
-    repo = Repo.open(cli.root)
-    for title in ("First suggestion", "Second suggestion"):
-        inbox.suggest(str(cli.root), title, "Description", False, cli.root)
-    events = []
-    add, edit, commit = Repo.add, Repo.edit, chitty_git.commit
-
-    def add_spy(*args, **kwargs):
-        events.append(("add", lock_state(cli)))
-        return add(*args, **kwargs)
-
-    def edit_spy(*args, **kwargs):
-        events.append(("edit", lock_state(cli)))
-        return edit(*args, **kwargs)
-
-    def commit_spy(*args, **kwargs):
-        events.append(("commit", lock_state(cli)))
-        return commit(*args, **kwargs)
-
-    with (
-        mock.patch.object(Repo, "add", autospec=True, side_effect=add_spy),
-        mock.patch.object(Repo, "edit", autospec=True, side_effect=edit_spy),
-        mock.patch("chitty.git.commit", side_effect=commit_spy),
-    ):
-        assert len(inbox.pull(repo, [])) == 2
-    assert events == [
-        ("add", "held"),
-        ("edit", "held"),
-        ("add", "held"),
-        ("edit", "held"),
-        ("commit", "held"),
-    ]
-    assert lock_state(cli) == "free"
 
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
