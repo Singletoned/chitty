@@ -833,6 +833,20 @@ def claim_refusal(task_id: str, task: Task, actor: str, releasing: bool) -> str 
     return None
 
 
+def last_agent(task: Task, mode: str) -> str | None:
+    """Return the agent setting from the latest matching attempt event."""
+    prefix = f"ran {mode} with "
+    for line in reversed((task.section(HISTORY) or "").splitlines()):
+        event = HISTORY_EVENT_RE.fullmatch(line)
+        if event and event["action"].startswith(prefix):
+            agent = event["action"][len(prefix) :]
+            if agent == "agent_command" or (
+                agent.startswith("agent_commands.") and agent[len("agent_commands.") :].strip()
+            ):
+                return agent
+    return None
+
+
 def parse(text: str) -> Task:
     """Parse task text, preserving its layout and section order.
 

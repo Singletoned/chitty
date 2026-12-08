@@ -1060,6 +1060,7 @@ def _run_ticket_with_log(
             file=sys.stderr,
         )
         return RunResult(action, expected, old_status)
+    _record_agent_attempt(main_repo, worktree, action, agent)
     started = datetime.now(UTC)
     elapsed_start = time.monotonic()
     new_status: str | None = None
@@ -1541,6 +1542,18 @@ def _model_arguments(
     ):
         return ()
     return ("--model", model)
+
+
+def _record_agent_attempt(
+    repo: Repo, worktree: Path, action: NextAction, agent: str | None
+) -> None:
+    setting, _ = _agent_setting(repo, agent)
+    Repo(worktree, repo.config).edit(
+        action.id,
+        Edit(
+            event=f"ran {action.mode} with {setting}", skip_verdicts=True, skip_current_version=True
+        ),
+    )
 
 
 def _agent_setting(repo: Repo, agent: str | None) -> tuple[str, str]:
