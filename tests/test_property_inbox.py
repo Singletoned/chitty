@@ -214,12 +214,13 @@ def test_pull_selected_ids_imports_only_those(store: Repo, count, data):
     """
     paths = [suggest("target", f"Selected {i}", None, False, store.root) for i in range(count)]
     ids = [inbox.suggestion_id(path) for path in paths]
-    selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
-    before = set((store.root / "chitty").rglob("*.md"))
-    missing = "f" * 32
-    if missing in ids:
-        missing = "e" * 32
     try:
+        # Hypothesis can abort a draw, so it must be covered by cleanup too.
+        selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
+        before = set((store.root / "chitty").rglob("*.md"))
+        missing = "f" * 32
+        if missing in ids:
+            missing = "e" * 32
         with pytest.raises(ChittyError, match=missing):
             pull(store, [*selected, missing])
         assert set((store.root / "chitty").rglob("*.md")) == before
