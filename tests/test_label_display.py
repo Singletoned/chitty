@@ -2,7 +2,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty import model
@@ -20,11 +20,7 @@ def stored_labels(draw):
     label = text.filter(lambda value: value.strip() and not value.startswith(("#", "@", "owner:")))
     labels = draw(st.lists(label, unique=True, max_size=8))
     owner = text.filter(
-        lambda value: (
-            value.strip()
-            and not value.startswith(("#", "@"))
-            and not any(c in value for c in "\r\n\0")
-        )
+        lambda value: not value.startswith(("#", "@")) and not any(c in value for c in "\r\n\0")
     )
     if draw(st.booleans()):
         labels.append("owner:" + draw(owner))
@@ -32,6 +28,7 @@ def stored_labels(draw):
 
 
 @given(stored_labels())
+@example(["owner: "])
 def test_format_label_round_trip(labels):
     task = model.new_task("Example", date(2026, 1, 1), "Description", [], {"labels": labels})
     for label in task.frontmatter.labels:
