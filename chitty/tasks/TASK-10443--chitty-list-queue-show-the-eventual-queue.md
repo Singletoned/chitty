@@ -1,6 +1,6 @@
 ---
 title: '`chitty list --queue`: show the eventual queue'
-status: todo
+status: done
 depends_on:
   - TASK-10405
 created: 2026-12-07
@@ -23,7 +23,22 @@ Out of scope: a marker in plain `chitty list`; other filters with `--queue`.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cli.py::test_list_queue`: with ticket A `todo`, B `todo` depending on A, C `todo` depending on a `to-plan` ticket D, and E `todo` owned by `human`, `chitty list --queue` prints A's line then B's and no other ticket; `--json` gives the IDs of A and B in that order; with only D, it prints `nothing queued` to stderr and exits 0; `chitty list --queue --all` fails naming `--all`. Fails today because `--queue` does not exist. No property: the ordering property belongs to `TASK-10405`.
+- [x] New test `tests/test_cli.py::test_list_queue`: with ticket A `todo`, B `todo` depending on A, C `todo` depending on a `to-plan` ticket D, and E `todo` owned by `human`, `chitty list --queue` prints A's line then B's and no other ticket; `--json` gives the IDs of A and B in that order; with only D, it prints `nothing queued` to stderr and exits 0; `chitty list --queue --all` fails naming `--all`. Fails today because `--queue` does not exist. No property: the ordering property belongs to `TASK-10405`.
+
+## Plan
+
+Add a queue-specific list branch using eventual_queue, share JSON entry construction with normal listing, and test ordering, empty output and incompatible options.
+
+## Notes
+
+### 2026-12-08T06:05:45Z sunny-fawn-puffin
+
+Reviewed: Queue listing and shared JSON construction match the requested behavior.
+1: pass - `make check` and `make test` passed (1814 tests); `test_list_queue` failed on the merge base with `Error: No such option '--queue'` and passes with the change.
+
+## Summary
+
+Added list --queue with ordered text and JSON output, empty queue handling and incompatible-option errors. Verified make check and make test; the focused test failed before implementation because --queue did not exist.
 
 ## History
 
@@ -34,3 +49,10 @@ Out of scope: a marker in plain `chitty list`; other filters with `--queue`.
 - 2026-12-07T23:09:42Z kind-ochre-toad: changed description
 - 2026-12-07T23:10:26Z kind-ochre-toad planning → todo
 - 2026-12-07T23:10:31Z kind-ochre-toad: renumbered from TASK-N5P2G4
+- 2026-12-08T05:31:40Z upbeat-dusky-jay todo → doing
+- 2026-12-08T05:36:07Z upbeat-dusky-jay: wrote the plan
+- 2026-12-08T05:41:47Z upbeat-dusky-jay: changed summary; ticked acceptance criteria
+- 2026-12-08T05:53:32Z upbeat-dusky-jay: changed owner
+- 2026-12-08T05:53:32Z upbeat-dusky-jay doing → review
+- 2026-12-08T06:05:45Z sunny-fawn-puffin: changed notes
+- 2026-12-08T06:05:45Z sunny-fawn-puffin review → done
