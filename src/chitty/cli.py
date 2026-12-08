@@ -1362,7 +1362,16 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     type=click.File(encoding="utf-8"),
     help="Read --plan from a file ('-' for stdin).",
 )
-@click.option("--note", "notes", multiple=True, help="Append a paragraph to Notes (repeatable).")
+@click.option(
+    "--note",
+    "notes",
+    multiple=True,
+    help=(
+        "Append a paragraph to Notes (repeatable). Required in the same command "
+        "for -s blocked, doing or review -> to-plan, review -> doing or done, "
+        "and error -> done."
+    ),
+)
 @click.option(
     "--note-file",
     type=click.File(encoding="utf-8"),
