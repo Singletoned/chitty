@@ -1,6 +1,8 @@
 ---
 title: 'Dependencies: hold `doing` and `review` too'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-XRF3KS
 ---
@@ -27,3 +29,5 @@ A cold read on 2026-12-07 found a third gate: `src/chitty/store.py` (around line
 - 2026-12-07T23:27:34Z kind-ochre-toad cold-read → planning
 - 2026-12-07T23:27:45Z kind-ochre-toad: changed notes
 - 2026-12-07T23:27:45Z kind-ochre-toad planning → to-plan
+- 2026-12-08T00:20:04Z plan-loop: changed owner
+- 2026-12-08T00:20:04Z plan-loop to-plan → planning
