@@ -167,6 +167,22 @@ def test_replanning_refused_for_other_planner(status, actor_kind, history):
         assert not refused and status not in {"doing", "review"}
 
 
+def expected_owner_no_history(previous_status, new_status, current_owner, edit_owner):
+    clears = (previous_status in {"doing", "review"} and new_status == "to-plan") or (
+        edit_owner is None
+        and (
+            (
+                previous_status == "blocked"
+                and current_owner == "human"
+                and new_status in UNBLOCK_CLEAR_OWNER_STATUSES
+            )
+            or (new_status == "review" and previous_status != "review")
+        )
+    )
+    return "" if clears else edit_owner
+
+
+@example("backlog", "review", None, None)
 @example("blocked", "cold-read", "human", None)
 @example("blocked", "review", "human", None)
 @given(
@@ -181,16 +197,13 @@ def test_unblocking_clears_human_owner(previous_status, new_status, current_owne
     """
     task = make_task(previous_status, [], current_owner, [])
     result = check_edit(task, Edit(status=new_status, owner=edit_owner, note="Reason"), "reviewer")
-    clears = (
-        previous_status == "blocked"
-        and current_owner == "human"
-        and edit_owner is None
-        and new_status
-        in {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing", "review"}
+    assert result.owner == expected_owner_no_history(
+        previous_status, new_status, current_owner, edit_owner
     )
-    assert result.owner == ("" if clears else edit_owner)
 
 
+@example("doing", "to-plan", None, "agent")
+@example("doing", "to-plan", None, None)
 @example("doing", "review", "agent", None)
 @given(
     st.sampled_from(tuple(MODEL_STATUSES)),
@@ -206,15 +219,9 @@ def test_entering_review_clears_owner(previous_status, new_status, current_owner
             check_edit(task, edit, "reviewer")
         return
     result = check_edit(task, edit, "reviewer")
-    clears = edit_owner is None and (
-        (new_status == "review" and previous_status != "review")
-        or (
-            previous_status == "blocked"
-            and current_owner == "human"
-            and new_status in UNBLOCK_CLEAR_OWNER_STATUSES
-        )
+    assert result.owner == expected_owner_no_history(
+        previous_status, new_status, current_owner, edit_owner
     )
-    assert result.owner == ("" if clears else edit_owner)
 
 
 @given(
