@@ -1,6 +1,6 @@
 ---
 title: 'Run all modes: review, work, then plan'
-status: todo
+status: done
 labels:
   - epic:plan-loop
 created: 2026-12-08
@@ -24,9 +24,30 @@ Regression tests: the existing selection tests cover review before work. No prop
 
 ## Acceptance Criteria
 
-- [ ] New `tests/test_planning.py::test_run_all_modes_plans_when_queue_empty`: with `[plan_commands]` set to a fake script (as in `test_run_plan_starts_and_resumes`) and only a `to-plan` ticket, `chitty run --mode review --mode work --mode plan` plans it (a record appears under `.git/chitty/plan/`); run again while that record is still unanswered, it exits 3.
-- [ ] New `tests/test_planning.py::test_run_all_modes_works_before_planning`: with a fake `agent_command` (as in `tests/test_run_model_defaults.py`) and fake `[plan_commands]`, plus one `todo` and one `to-plan` ticket, `chitty run --mode review --mode work --mode plan` runs the agent on the `todo` ticket and starts no planning session; with `--mode review --mode plan` instead, the `todo` ticket is not worked and the `to-plan` ticket is planned.
-- [ ] `tests/test_planning.py::test_run_plan_mode_refusals` no longer refuses `--mode plan --mode work`, still refuses `--mode plan` with `--owner`, `--errors`, `--ticket` or `--agent` (also when `--mode work` is given too), and `make check` passes.
+- [x] New `tests/test_planning.py::test_run_all_modes_plans_when_queue_empty`: with `[plan_commands]` set to a fake script (as in `test_run_plan_starts_and_resumes`) and only a `to-plan` ticket, `chitty run --mode review --mode work --mode plan` plans it (a record appears under `.git/chitty/plan/`); run again while that record is still unanswered, it exits 3.
+- [x] New `tests/test_planning.py::test_run_all_modes_works_before_planning`: with a fake `agent_command` (as in `tests/test_run_model_defaults.py`) and fake `[plan_commands]`, plus one `todo` and one `to-plan` ticket, `chitty run --mode review --mode work --mode plan` runs the agent on the `todo` ticket and starts no planning session; with `--mode review --mode plan` instead, the `todo` ticket is not worked and the `to-plan` ticket is planned.
+- [x] `tests/test_planning.py::test_run_plan_mode_refusals` no longer refuses `--mode plan --mode work`, still refuses `--mode plan` with `--owner`, `--errors`, `--ticket` or `--agent` (also when `--mode work` is given too), and `make check` passes.
+
+## Plan
+
+Add a runner-level planning fallback only after an idle work/review attempt, preserve plan-only behavior and option refusals, and cover ordering and idle behavior with fake agents. Update runner help and design documentation, then run checks and tests.
+
+## Notes
+
+### 2026-12-08T12:14:39Z calm-khaki-wren
+
+Both new combined-mode tests failed before the fix because the CLI rejected mixed modes; they pass after the change. Decided: repeated plan-only modes run planning alone, because repeated mode flags select the same mode rather than adding another mode.
+
+### 2026-12-08T12:23:31Z kind-khaki-falcon
+
+Reviewed: Combined modes select work/review before planning and retain plan restrictions.
+1: pass - test_run_all_modes_plans_when_queue_empty passes; applied to merge base, pytest failed with exit 2 because mixed modes were refused.
+2: pass - test_run_all_modes_works_before_planning passes; applied to merge base, pytest failed with exit 2 because mixed modes were refused.
+3: pass - test_run_plan_mode_refusals and make check pass; the combined-mode tests prove acceptance of mixed modes. make test: 1827 passed, 759 subtests passed.
+
+## Summary
+
+Combined review/work/plan runs now fall back to planning only when work selection is idle; plan option restrictions remain. Updated help and runner design. Verified make check, make test, and the planning tests.
 
 ## History
 
@@ -43,3 +64,12 @@ Regression tests: the existing selection tests cover review before work. No prop
 - 2026-12-08T09:42:07Z daring-bronze-wren cold-read → planning
 - 2026-12-08T09:42:15Z daring-bronze-wren planning → todo
 - 2026-12-08T09:42:19Z daring-bronze-wren: renumbered from TASK-JMVFCJ
+- 2026-12-08T12:07:42Z calm-khaki-wren todo → doing
+- 2026-12-08T12:10:10Z calm-khaki-wren: ran work with agent_command
+- 2026-12-08T12:10:25Z calm-khaki-wren: wrote the plan
+- 2026-12-08T12:14:39Z calm-khaki-wren: changed notes, summary
+- 2026-12-08T12:16:45Z calm-khaki-wren: changed owner
+- 2026-12-08T12:16:45Z calm-khaki-wren doing → review
+- 2026-12-08T12:19:56Z kind-khaki-falcon: ran review with agent_command
+- 2026-12-08T12:23:31Z kind-khaki-falcon: changed notes; ticked acceptance criteria
+- 2026-12-08T12:23:31Z kind-khaki-falcon review → done
