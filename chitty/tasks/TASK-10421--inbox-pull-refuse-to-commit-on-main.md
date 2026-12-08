@@ -1,6 +1,6 @@
 ---
 title: '`inbox --pull`: refuse to commit on main'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-SVWCTV
 ---
@@ -19,14 +19,32 @@ Out of scope: pulling with autocommit off (Chitty commits nothing); having `--pu
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cli.py::test_inbox_pull_refuses_main_checkout`: in a Git repository with `autocommit = true` on its main branch and one waiting suggestion, `chitty inbox --pull` in the main checkout exits non-zero with `chitty worktree plan inbox` in its output, creates no ticket and leaves the suggestion waiting; in a linked worktree made by `chitty worktree plan inbox`, the same pull imports it. Fails today because the main-checkout pull succeeds. No property: three fixed conditions.
-- [ ] Regression tests: the existing pull tests in `tests/test_inbox.py`, `tests/test_cli.py` and `tests/test_mcp.py` (autocommit off) still pass.
+- [x] New test `tests/test_cli.py::test_inbox_pull_refuses_main_checkout`: in a Git repository with `autocommit = true` on its main branch and one waiting suggestion, `chitty inbox --pull` in the main checkout exits non-zero with `chitty worktree plan inbox` in its output, creates no ticket and leaves the suggestion waiting; in a linked worktree made by `chitty worktree plan inbox`, the same pull imports it. Fails today because the main-checkout pull succeeds. No property: three fixed conditions.
+- [x] Regression tests: the existing pull tests in `tests/test_inbox.py`, `tests/test_cli.py` and `tests/test_mcp.py` (autocommit off) still pass.
+
+## Plan
+
+Add a CLI regression test covering refusal and a successful linked-worktree pull, verify it fails before the fix, then guard inbox pull before claiming suggestions, update both hints, and remove the obsolete lock test. Run formatting, checks and relevant tests.
 
 ## Notes
 
 ### 2026-12-07T21:40:20Z kind-ochre-toad
 
 Suggestion origin: taidy
+
+### 2026-12-08T02:27:55Z brisk-ginger-eel
+
+Regression test failed before the fix: main-checkout pull exited 0 and imported TASK-1 instead of refusing.
+
+### 2026-12-08T02:34:32Z zesty-dusky-dormouse
+
+Reviewed: implementation and complete diff inspected; make check passed.
+1: pass - test_inbox_pull_refuses_main_checkout passed; applying the test to the merge base and running pytest failed because inbox --pull exited 0 and pulled TASK-1.
+2: pass - pytest tests/test_inbox.py tests/test_cli.py tests/test_mcp.py -q: 191 passed, 37 subtests passed.
+
+## Summary
+
+Guard autocommitted inbox pulls on the main checkout, point users to a plan worktree, and replace the obsolete lock test with an end-to-end regression test. Verified the test fails before the fix; make check and 196 relevant tests pass.
 
 ## History
 
@@ -42,3 +60,11 @@ Suggestion origin: taidy
 - 2026-12-07T22:32:54Z kind-ochre-toad: changed description
 - 2026-12-07T22:32:58Z kind-ochre-toad: changed acceptance criteria
 - 2026-12-07T22:33:02Z kind-ochre-toad planning → todo
+- 2026-12-08T02:25:12Z brisk-ginger-eel todo → doing
+- 2026-12-08T02:27:26Z brisk-ginger-eel: wrote the plan
+- 2026-12-08T02:27:55Z brisk-ginger-eel: changed notes
+- 2026-12-08T02:28:50Z brisk-ginger-eel: changed summary
+- 2026-12-08T02:30:40Z brisk-ginger-eel: changed owner
+- 2026-12-08T02:30:40Z brisk-ginger-eel doing → review
+- 2026-12-08T02:34:32Z zesty-dusky-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-08T02:34:32Z zesty-dusky-dormouse review → done
