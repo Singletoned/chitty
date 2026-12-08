@@ -1,6 +1,6 @@
 ---
 title: Trial the plan loop in `chitty run` and `serve`
-status: todo
+status: review
 labels:
   - epic:plan-loop
   - owner:human
@@ -39,3 +39,5 @@ File what goes wrong as `epic:plan-loop` tickets.
 - 2026-12-05T08:56:46Z witty-silver-jay: renumbered from TASK-WDSGRM
 - 2026-12-05T09:37:18Z witty-silver-jay: changed dependencies
 - 2026-12-05T09:58:55Z witty-silver-jay: changed priority
+- 2026-12-08T09:16:36Z daring-bronze-wren: changed owner
+- 2026-12-08T09:16:36Z daring-bronze-wren todo → review
