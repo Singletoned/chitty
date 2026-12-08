@@ -1414,6 +1414,33 @@ def test_dynamic_completion_outside_a_repo_is_silent(
     assert _complete_task_id(None, None, "") == []
 
 
+def test_list_queue(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    def add(title: str, *options: str) -> str:
+        return cli.json("add", title, "-d", "Description.", *options)["id"]
+
+    d = add("D", "-s", "to-plan")
+    empty = cli.run("list", "--queue")
+    assert empty.stdout == ""
+    assert empty.stderr.strip() == "nothing queued"
+    assert cli.run("list", "--queue", "--json").stdout == ""
+
+    a = add("A", "-s", "todo")
+    b = add("B", "-s", "todo", "--depends-on", a)
+    add("C", "-s", "todo", "--depends-on", d)
+    add("E", "-s", "todo", "--owner", "human")
+    for columns in (None, 100):
+        monkeypatch.setattr("chitty.cli._terminal_columns", lambda columns=columns: columns)
+        assert cli.run("list", "--queue").stdout.splitlines() == [f"{a} A", f"{b} B"]
+    entries = cli.json("list", "--queue")
+    assert [entry["id"] for entry in entries] == [a, b]
+    normal = {entry["id"]: entry for entry in cli.json("list")}
+    assert entries == [normal[a], normal[b]]
+    for option in ("--all", "--needs-human", "--blockers", "--by-epic", "--status"):
+        args = (option, "todo") if option == "--status" else (option,)
+        result = cli.run("list", "--queue", *args, exit_code=2)
+        assert option in result.stderr
+
+
 def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
     """`list` shows active tickets in every context by default, and `-s` narrows it."""
     cli.run("add", "Backlog", "-s", "backlog")

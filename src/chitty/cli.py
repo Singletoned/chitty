@@ -85,6 +85,7 @@ from chitty.store import (
     branch_worktree,
     dependency_reason,
     epic_groups,
+    eventual_queue,
     guide,
     init_from_cli,
     list_marker,
@@ -748,6 +749,11 @@ def _due_before_option(
 )
 @click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
 @click.option("--by-epic", is_flag=True, help="Group tickets by epic.")
+@click.option(
+    "--queue",
+    is_flag=True,
+    help="Tickets chitty run --loop will run, in order, with no more planning or fixes.",
+)
 @json_option
 def list_(
     statuses: tuple[str, ...],
@@ -759,9 +765,31 @@ def list_(
     needs_human: bool,
     blockers: bool,
     by_epic: bool,
+    queue: bool,
     as_json: bool,
 ) -> None:
     """List tasks from every context, one per line."""
+    if queue:
+        for option, enabled in (
+            ("--status", statuses),
+            ("--all", all_),
+            ("--needs-human", needs_human),
+            ("--blockers", blockers),
+            ("--by-epic", by_epic),
+        ):
+            if enabled:
+                raise click.UsageError(f"--queue cannot be combined with {option}")
+        repo = _repo()
+        tasks = eventual_queue(repo)
+        if not tasks:
+            click.echo("nothing queued", err=True)
+        elif as_json:
+            _print_json([_list_json_entry(repo, task) for task in tasks])
+        else:
+            today = date.today()
+            for task in tasks:
+                click.echo(_plain_row(task, None, None, today))
+        return
     if needs_human and (statuses or all_):
         raise click.UsageError("--needs-human cannot be combined with --status or --all")
     if by_epic and (as_json or blockers):
@@ -827,22 +855,13 @@ def list_(
         if by_epic
         else tasks
     )
+    if as_json:
+        _print_json([_list_json_entry(repo, task) for task in tasks])
+        return
     changes = [
         [change for change in repo.branch_changes(task.id) if change.branch != task.branch]
         for task in display_tasks
     ]
-    if as_json:
-        _print_json(
-            [
-                {
-                    **task.as_dict(),
-                    "skipped": skip_reason(repo, task),
-                    "changed_on": [{"branch": c.branch, "status": c.status} for c in task_changes],
-                }
-                for task, task_changes in zip(tasks, changes, strict=True)
-            ]
-        )
-        return
     width = max((len(str(t.id)) for t in display_tasks), default=0)
     show_priority = any(t.task.frontmatter.priority is not None for t in display_tasks)
     blocking = blocking_ids_for(repo)
@@ -930,6 +949,15 @@ def list_(
     for reason in reasons:
         if reason and reason.startswith((BROKEN_DEPENDENCY_GLYPH, CONFLICT_GLYPH)):
             click.echo(f"warning: {reason.split(' ', 1)[1]}", err=True)
+
+
+def _list_json_entry(repo: Repo, task: StoredTask) -> dict[str, Any]:
+    changes = (change for change in repo.branch_changes(task.id) if change.branch != task.branch)
+    return {
+        **task.as_dict(),
+        "skipped": skip_reason(repo, task),
+        "changed_on": [{"branch": c.branch, "status": c.status} for c in changes],
+    }
 
 
 def _due_text(due: date, today: date) -> str:
