@@ -1,6 +1,6 @@
 ---
 title: New repos get tickets-only config from `chitty init`
-status: todo
+status: done
 labels:
   - epic:TASK-331
   - needs-minor
@@ -50,11 +50,29 @@ Tests:
 - [ ] New test `tests/test_init_workflow.py::test_init_writes_tickets_config` passes and fails before the change
 - [ ] `tests/test_cli.py::test_init` passes with `--workflow runner`, `tests/test_config_layout.py::test_init_restores_shuffled_fresh_config` passes with `workflow="runner"`, and `make check` passes
 
+## Plan
+
+Add an explicit tickets template and select it for new tickets workflows; retain the runner template and existing branch insertion. First add the exact-output idempotence test and confirm it fails, then update existing runner-specific tests and run formatting, checks and tests.
+
 ## Notes
 
 ### 2026-12-08T08:45:29Z daring-bronze-wren
 
 Cleared a stale `owner:plan-loop` label. The approval on 2026-12-07 removed the `owner:` field, but the owner-label migration (TASK-10388), rebased on top of it, added the label back, so the runner held this ticket for `plan-loop`.
+
+### 2026-12-08T08:49:02Z youthful-lilac-gannet
+
+Before the fix, the new exact-config test failed for both default init and explicit tickets: runner settings remained in the output.
+
+### 2026-12-08T08:59:45Z youthful-ebony-falcon
+
+Reviewed:
+1: pass - test_init_writes_tickets_config passes for both workflows; on the merge base with the test applied, pytest reports 2 failures because runner settings remain in the config.
+2: pass - pytest passed test_init and test_init_restores_shuffled_fresh_config; make check passed.
+
+## Summary
+
+New repositories now receive the explicit tickets-only template by default or with --workflow tickets; runner init retains its existing template. Exact-output and idempotence tests failed before the change and pass afterward. make check and make test pass.
 
 ## History
 
@@ -66,3 +84,11 @@ Cleared a stale `owner:plan-loop` label. The approval on 2026-12-07 removed the 
 - 2026-12-07T21:51:13Z human: changed owner
 - 2026-12-07T21:51:13Z human to-approve → todo
 - 2026-12-08T08:45:29Z daring-bronze-wren: changed owner, notes
+- 2026-12-08T08:46:17Z youthful-lilac-gannet todo → doing
+- 2026-12-08T08:48:37Z youthful-lilac-gannet: wrote the plan
+- 2026-12-08T08:49:02Z youthful-lilac-gannet: changed notes
+- 2026-12-08T08:53:43Z youthful-lilac-gannet: changed summary
+- 2026-12-08T08:55:41Z youthful-lilac-gannet: changed owner
+- 2026-12-08T08:55:41Z youthful-lilac-gannet doing → review
+- 2026-12-08T08:59:45Z youthful-ebony-falcon: changed notes
+- 2026-12-08T08:59:45Z youthful-ebony-falcon review → done
