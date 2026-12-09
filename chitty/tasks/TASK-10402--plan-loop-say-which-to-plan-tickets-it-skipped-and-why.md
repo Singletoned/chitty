@@ -1,8 +1,6 @@
 ---
 title: 'Plan loop: say which to-plan tickets it skipped and why'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-FZ58HK
 ---
@@ -40,3 +38,5 @@ Out of scope: the existing `skipped <ID>: has branch <branch>` stderr lines, and
 - 2026-12-07T23:04:50Z plan-loop: changed acceptance criteria
 - 2026-12-07T23:04:50Z plan-loop cold-read → planning
 - 2026-12-07T23:04:57Z plan-loop planning → to-approve
+- 2026-12-09T08:11:35Z human: changed owner
+- 2026-12-09T08:11:35Z human to-approve → todo
