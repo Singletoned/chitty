@@ -20,7 +20,8 @@ import yaml
 
 from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
-from chitty.store import Repo
+from chitty.ids import TaskId
+from chitty.store import Repo, dependency_reason
 
 DETAIL_FIELDS = {"problem", "solution", "why"}
 REQUIRED = {"id", "session", "cwd", "outcome", "changes", "cold_read", "questions"} | DETAIL_FIELDS
@@ -296,7 +297,12 @@ def waiting_count(records):
 
 def choose_ticket(tickets):
     return next(
-        (item for item in tickets if not item.get("owner") and not item.get("branch")), None
+        (
+            item
+            for item in tickets
+            if not item.get("owner") and not item.get("branch") and not item.get("waits")
+        ),
+        None,
     )
 
 
@@ -348,7 +354,12 @@ def no_ticket_message(tickets):
         return "No unowned to-plan tickets."
     entries = []
     for ticket in tickets:
-        reason = f"owner {ticket['owner']}" if ticket.get("owner") else f"branch {ticket['branch']}"
+        if ticket.get("owner"):
+            reason = f"owner {ticket['owner']}"
+        elif ticket.get("branch"):
+            reason = f"branch {ticket['branch']}"
+        else:
+            reason = ticket["waits"]
         entries.append(f"{ticket['id']} ({reason})")
     return "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
 
@@ -465,7 +476,9 @@ def run_plan(repo: Repo) -> None:
         raise NoNextTicket(f"Waiting limit of {WAITING_LIMIT} records reached.")
 
     tickets = json.loads(command(chitty, "list", "-s", "to-plan", "--json", capture=True))
+    main_repo = Repo.open(main)
     for item in tickets:
+        item["waits"] = dependency_reason(main_repo, main_repo.find(TaskId.parse(item["id"])))
         if item.get("branch"):
             print(f"skipped {item['id']}: has branch {item['branch']}", file=sys.stderr)
     ticket = choose_ticket(tickets)
