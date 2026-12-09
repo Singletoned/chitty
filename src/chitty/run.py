@@ -2136,7 +2136,7 @@ def _land_code_locked(
     if uncommitted := git.uncommitted_paths(worktree):
         listed = ", ".join(f"`{path}`" for path in uncommitted)
         raise ChittyError(f"cannot land {label}; its worktree has uncommitted changes: {listed}")
-    if changed := _changed_config(worktree, main_branch):
+    if ticket is not None and (changed := _changed_config(worktree, main_branch)):
         raise ChittyError(
             f"cannot land {label}; the branch changes `{changed}`; "
             "only `chitty init` on the main checkout may change it"
@@ -2202,7 +2202,7 @@ def _land_code_attempts(
         if ticket is not None:
             git.add_task_trailers(worktree, main_branch, branch, ticket)
             git.squash_bookkeeping(worktree, main_branch, branch, ticket, ticket_directories)
-        if changed := _changed_config(worktree, main_branch):
+        if ticket is not None and (changed := _changed_config(worktree, main_branch)):
             raise ChittyError(
                 f"cannot land {label}; the merged branch changes `{changed}`; "
                 "only `chitty init` on the main checkout may change it"
