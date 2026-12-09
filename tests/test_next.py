@@ -260,18 +260,25 @@ def test_configured_job_order_and_omitted_status(next_repo: NextRepo):
         next_action(Repo.open(next_repo.root))
 
 
-def test_numeric_id_ordering_and_unmet_doing_dependency(next_repo: NextRepo):
-    """IDs sort by number, not text, and a `doing` ticket is continued even with unmet dependencies,
-    so started work is not abandoned.
-    """
+def test_numeric_id_ordering_and_unmet_active_dependency(next_repo: NextRepo):
+    """Active tickets wait for dependencies, then review takes precedence over ready work."""
     for number in range(1, 13):
         next_repo.add(f"Task {number}", status="blocked" if number < 9 else "todo")
-    first = next_action(Repo.open(next_repo.root))
-    assert str(first.id) == "TASK-9"
-    dependency = next_repo.add("Dependency")
+    assert str(next_action(Repo.open(next_repo.root)).id) == "TASK-9"
+    config = next_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
+    )
+    dependency = next_repo.add("Dependency", status="blocked")
     doing = next_repo.add("Started", status="doing", depends_on=[dependency])
-    assert str(next_action(Repo.open(next_repo.root)).id) == "TASK-14"
-    assert doing == "TASK-14"
+    review = next_repo.add("Reviewing", status="review", depends_on=[dependency])
+    listed = next_repo.json("list", "--json")
+    by_id = {task["id"]: task for task in listed}
+    assert by_id[doing]["skipped"].startswith("🔗")
+    assert by_id[review]["skipped"].startswith("🔗")
+    assert str(next_action(Repo.open(next_repo.root)).id) == "TASK-9"
+    next_repo.run("edit", dependency, "-s", "done")
+    assert str(next_action(Repo.open(next_repo.root)).id) == review
 
 
 def test_selection_excludes_each_ineligible_ticket(next_repo: NextRepo, subtests: pytest.Subtests):
@@ -481,9 +488,10 @@ def test_explicit_ticket_action_validates_status_and_dependencies(
     with pytest.raises(ChittyError, match="owner is human"):
         ticket_action(Repo.open(next_repo.root), Repo.open(next_repo.root).resolve(human_ticket))
     dependency = next_repo.add("Unfinished", status="blocked")
-    waiting = next_repo.add("Waiting", depends_on=[dependency])
-    with pytest.raises(ChittyError, match="unfinished dependencies"):
-        ticket_action(Repo.open(next_repo.root), Repo.open(next_repo.root).resolve(waiting))
+    for status in ("todo", "doing", "review"):
+        waiting = next_repo.add(f"Waiting {status}", status=status, depends_on=[dependency])
+        with pytest.raises(ChittyError, match="unfinished dependencies"):
+            ticket_action(Repo.open(next_repo.root), Repo.open(next_repo.root).resolve(waiting))
     repo = Repo.open(next_repo.root)
     archived = next_repo.add("Archived")
     repo.archive(repo.resolve(archived))
@@ -580,7 +588,7 @@ def test_next_mode_selects_only_its_own_tickets(next_repo: NextRepo):
     path.write_text(
         path.read_text().replace("status: review\n", "status: review\ndepends_on:\n  - TASK-99\n")
     )
-    assert next_repo.run("next").stdout == f"review {review}\n"
+    assert next_repo.run("next").stdout == f"work {doing}\n"
     assert next_repo.run("next", "--mode", "work").stdout == f"work {doing}\n"
     path.unlink()
 

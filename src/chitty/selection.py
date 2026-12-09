@@ -174,8 +174,6 @@ def skip_reason(
         and not (fact.owner == owner and owner in agent_owners and fact.status in {"todo", "doing"})
     ):
         return f"{HUMAN_GLYPH} {owner}"
-    if fact.status != "todo":
-        return None
     return dependency_marker(fact)
 
 
@@ -248,7 +246,7 @@ def empty_queue_summary(
             reason = "owned"
         elif owner is not None and selection_owner(fact) != owner:
             reason = f"not owned by {owner}"
-        elif fact.status == "todo":
+        elif fact.status in STATUS_RANK:
             if any(d.state == "broken" for d in fact.dependencies):
                 reason = "broken dependency"
             elif any(d.state == "unfinished" for d in fact.dependencies):

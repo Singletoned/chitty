@@ -3367,7 +3367,7 @@ def _skip_reason(
     is_locked = locks.is_locked(repo.root, str(stored.id))
     fm = stored.task.frontmatter
     may_read_dependencies = (
-        fm.status == "todo"
+        fm.status in {"review", "doing", "todo"}
         and not stored.archived
         and not is_locked
         and fm.owner != "human"
@@ -3425,7 +3425,7 @@ def _ticket_action(
                     raise ChittyError(f"{stored.id} depends on {reference}: {error}") from None
                 dependency = None
             dependencies.append((dependency_id, dependency))
-        if frontmatter.status == "todo" and any(
+        if any(
             not _dependency_is_done(repo, dependency_id, dependency)
             for dependency_id, dependency in dependencies
         ):

@@ -14,8 +14,7 @@
 - Skips:
   - human-context tickets and tickets owned by `human`;
   - `error` tickets, which require explicit repair selection;
-  - `todo` tickets with an unmet dependency (`doing` and `review` ignore
-    dependencies).
+  - `review`, `doing` and `todo` tickets with an unfinished or broken dependency.
 - `chitty list` marks skips: `👤` human or owned,
   `🔗` waiting on a dependency, `💔` a broken dependency. It marks `🚧` on
   active chain endpoints that have waiting dependents and no unfinished or
@@ -28,7 +27,7 @@
   Repeat to allow several; none allows all. Mode filtering comes before the
   dependency check, so a bad reference in the other mode cannot block this one.
 - Nothing to pick: `no next ticket` (or `no next ticket for --mode review or
-  work`) on stderr, exit 3, so idle differs from broken (exit 1). Every `todo`
+  work`) on stderr, exit 3, so idle differs from broken (exit 1). Every ticket
   waiting on a dependency counts as idle. `chitty run` exits 3 the same way.
 
 ## `chitty run`

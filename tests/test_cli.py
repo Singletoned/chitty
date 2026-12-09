@@ -1665,7 +1665,8 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
     assert entries["TASK-3"]["skipped"] == "🔗 waits on TASK-1"
     assert entries["TASK-4"]["skipped"].startswith("💔 TASK-4 depends on TASK-99")
     assert entries["TASK-11"]["skipped"] == "👤 agent"
-    for task_id in ("TASK-8", "TASK-9", "TASK-10", "TASK-12"):
+    assert entries["TASK-10"]["skipped"] == "🔗 waits on TASK-1"
+    for task_id in ("TASK-8", "TASK-9", "TASK-12"):
         assert entries[task_id]["skipped"] is None
 
 
