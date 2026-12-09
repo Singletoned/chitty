@@ -1,6 +1,6 @@
 ---
 title: 'Call log: no warning after `land` removes worktree'
-status: todo
+status: done
 created: 2026-12-09
 moved_from: TASK-MWZPBR
 ---
@@ -21,9 +21,30 @@ Regression tests: `tests/test_call_log.py`, `tests/test_cli_call_log.py`, `tests
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_cli_call_log.py::test_land_records_call_after_removing_worktree`: `chitty land` run from a plan worktree prints no `cannot write call log` warning, and the call log gains a `land` record whose `project` is the repository's project. The test restores the process's current directory afterwards.
-- [ ] `tests/test_mcp_call_log.py::test_mcp_records_project_from_call_start`: an MCP tool call during which the current directory is removed records the project of the directory the call started in, with no warning.
-- [ ] `tests/test_call_log.py::test_call_project_failure_warns`: when the project lookup raises an exception other than `ChittyError`, `call_project()` returns `None` and prints one `warning: cannot write call log: ` line.
+- [x] `tests/test_cli_call_log.py::test_land_records_call_after_removing_worktree`: `chitty land` run from a plan worktree prints no `cannot write call log` warning, and the call log gains a `land` record whose `project` is the repository's project. The test restores the process's current directory afterwards.
+- [x] `tests/test_mcp_call_log.py::test_mcp_records_project_from_call_start`: an MCP tool call during which the current directory is removed records the project of the directory the call started in, with no warning.
+- [x] `tests/test_call_log.py::test_call_project_failure_warns`: when the project lookup raises an exception other than `ChittyError`, `call_project()` returns `None` and prints one `warning: cannot write call log: ` line.
+
+## Plan
+
+Capture the project at CLI and MCP call start, pass it to the log writer, and cover removed-current-directory and lookup-error regressions before implementing the fix.
+
+## Notes
+
+### 2026-12-09T21:44:12Z friendly-silver-jay
+
+Regression tests failed before the fix: CLI and MCP both warned after cwd removal; call_project did not exist.
+
+### 2026-12-09T21:52:51Z plucky-jade-wren
+
+Reviewed: Implementation and complete diff inspected; make check and make test passed (1853 tests, 759 subtests).
+1: pass - test_land_records_call_after_removing_worktree passed in make test, including worktree removal, project and warning assertions.
+2: pass - test_mcp_records_project_from_call_start passed in make test, including removed cwd, project and warning assertions.
+3: pass - test_call_project_failure_warns passed in make test, asserting None and the single warning line.
+
+## Summary
+
+Captured the project at CLI and MCP call start, so logging survives removal of the current worktree. Added regressions for landing, MCP cwd removal and lookup failures; all three failed before the fix. make check and focused call-log tests pass.
 
 ## History
 
@@ -40,3 +61,13 @@ Regression tests: `tests/test_call_log.py`, `tests/test_cli_call_log.py`, `tests
 - 2026-12-09T21:26:41Z quick-white-gannet cold-read → planning
 - 2026-12-09T21:26:46Z quick-white-gannet: replaced notes
 - 2026-12-09T21:26:46Z quick-white-gannet planning → todo
+- 2026-12-09T21:40:49Z friendly-silver-jay todo → doing
+- 2026-12-09T21:43:09Z friendly-silver-jay: ran work with agent_command
+- 2026-12-09T21:43:23Z friendly-silver-jay: wrote the plan
+- 2026-12-09T21:44:12Z friendly-silver-jay: changed notes
+- 2026-12-09T21:45:18Z friendly-silver-jay: changed summary
+- 2026-12-09T21:47:13Z friendly-silver-jay: changed owner
+- 2026-12-09T21:47:13Z friendly-silver-jay doing → review
+- 2026-12-09T21:50:17Z plucky-jade-wren: ran review with agent_command
+- 2026-12-09T21:52:51Z plucky-jade-wren: changed notes; ticked acceptance criteria
+- 2026-12-09T21:52:51Z plucky-jade-wren review → done
