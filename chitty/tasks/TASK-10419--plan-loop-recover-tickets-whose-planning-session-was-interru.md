@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: recover tickets whose planning session was interrupted'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-S2MWJJ
 ---
@@ -30,6 +30,28 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - [ ] `tests/test_planning.py::test_run_plan_resumes_interrupted_session` passes: a fake start agent commits in its worktree and exits 1 without a record; the next `chitty run --mode plan` runs the resume command once, in that worktree, with the same session and a prompt naming the record path; the agent writes a valid record and the run exits 0.
 - [ ] `tests/test_planning.py::test_run_plan_reports_interrupted_without_session` passes: a `planning` ticket owned by `plan-loop` with no record and no `.session` file gives a stderr line naming it, starts no agent, and the run exits 3 when nothing is `to-plan`; with its session lock held instead, there is no such line.
 
+## Plan
+
+Save session metadata before starting the agent, then detect and resume unlocked interrupted sessions before selecting new work. Add property and external-process regression tests and update the runner design.
+
+## Notes
+
+### 2026-12-09T10:45:18Z daring-fawn-adder
+
+Before the fix, all three new tests failed: missing interrupted_ids, stale session metadata, and no interrupted-ticket warning. After the fix, all three and both named regression tests pass.
+
+### 2026-12-09T10:54:31Z tidy-yellow-raven
+
+Reviewed: Checks and named regression tests pass.
+1: pass - test_interrupted_ids passes; on the merge base it fails with missing interrupted_ids.
+2: pass - test_run_plan_resumes_interrupted_session passes; on the merge base it fails because stale session metadata remains.
+3: pass - test_run_plan_reports_interrupted_without_session passes; on the merge base it fails because no warning is emitted.
+Verification: make check and pytest for the three criteria and both named regression tests passed; the same three criterion tests failed against the merge base with the branch test changes applied.
+
+## Summary
+
+Saved planning session metadata and resume interrupted unlocked sessions before claiming new work; warn when metadata is missing. Added property and external-agent tests. make check and make test pass (1845 tests).
+
 ## History
 
 - 2026-12-07T21:40:16Z kind-ochre-toad → backlog
@@ -48,3 +70,13 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-07T23:43:14Z plan-loop planning → to-approve
 - 2026-12-09T09:22:21Z human: changed owner
 - 2026-12-09T09:22:21Z human to-approve → todo
+- 2026-12-09T10:41:32Z daring-fawn-adder todo → doing
+- 2026-12-09T10:44:06Z daring-fawn-adder: ran work with agent_command
+- 2026-12-09T10:44:19Z daring-fawn-adder: wrote the plan
+- 2026-12-09T10:45:18Z daring-fawn-adder: changed notes
+- 2026-12-09T10:47:58Z daring-fawn-adder: changed summary
+- 2026-12-09T10:50:07Z daring-fawn-adder: changed owner
+- 2026-12-09T10:50:07Z daring-fawn-adder doing → review
+- 2026-12-09T10:53:25Z tidy-yellow-raven: ran review with agent_command
+- 2026-12-09T10:54:31Z tidy-yellow-raven: changed notes
+- 2026-12-09T10:54:31Z tidy-yellow-raven review → done
