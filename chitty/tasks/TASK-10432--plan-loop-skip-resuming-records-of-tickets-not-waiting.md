@@ -1,8 +1,6 @@
 ---
 title: 'Plan loop: skip resuming records of tickets not waiting'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-YJXBST
 ---
@@ -45,3 +43,5 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-07T23:50:31Z plan-loop cold-read → planning
 - 2026-12-07T23:50:40Z plan-loop: changed acceptance criteria
 - 2026-12-07T23:50:40Z plan-loop planning → to-approve
+- 2026-12-09T10:03:38Z human: changed owner
+- 2026-12-09T10:03:38Z human to-approve → todo
