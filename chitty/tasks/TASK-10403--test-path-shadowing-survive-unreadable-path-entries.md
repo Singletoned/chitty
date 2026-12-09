@@ -1,8 +1,6 @@
 ---
 title: 'Test PATH shadowing: survive unreadable PATH entries'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-HXSYYD
 ---
@@ -47,3 +45,5 @@ Out of scope: other uses of `pathlib` in the tests.
 - 2026-12-07T23:09:44Z plan-loop: changed description, acceptance criteria
 - 2026-12-07T23:09:44Z plan-loop cold-read → planning
 - 2026-12-07T23:09:56Z plan-loop planning → to-approve
+- 2026-12-09T22:43:20Z human: changed owner
+- 2026-12-09T22:43:20Z human to-approve → todo
