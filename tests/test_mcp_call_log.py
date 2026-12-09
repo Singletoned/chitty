@@ -69,3 +69,26 @@ def test_outcome_logged(cli: CliRepo, name, arguments, error, patch):
     assert entry["exit"] is None
     assert entry["command"] == (None if name == "not-a-tool" else name)
     assert entry["error"] == error
+
+
+def test_mcp_records_project_from_call_start(cli, monkeypatch, capsys):
+    from mcp.server.mcpserver.server import MCPServer
+
+    config = cli.root / "chitty.toml"
+    config.write_text('project = "example-project"\n' + config.read_text())
+    project = "example-project"
+    directory = cli.root / "temporary-cwd"
+    directory.mkdir()
+    server = create_server(cli.root)
+
+    async def remove_cwd(*args, **kwargs):
+        directory.rmdir()
+
+    monkeypatch.setattr(MCPServer, "call_tool", remove_cwd)
+    monkeypatch.chdir(directory)
+    try:
+        asyncio.run(server.call_tool("whoami", {}))
+    finally:
+        monkeypatch.chdir(cli.root)
+    assert "cannot write call log" not in capsys.readouterr().err
+    assert records()[-1]["project"] == project

@@ -140,3 +140,28 @@ def test_outcome_logged(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, subtests)
     before = len(records())
     assert runner.invoke(command, ["--version"]).exit_code == 0
     assert len(records()) == before
+
+
+def test_land_records_call_after_removing_worktree(cli, monkeypatch):
+    from tests.conftest import make_landing
+
+    config = cli.root / "chitty.toml"
+    config.write_text('project = "example-project"\n' + config.read_text())
+    landing = make_landing(cli, "TASK")
+    project = "example-project"
+    landing.git("branch", "-m", "plan/example", cwd=landing.worktree)
+    ticket = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+    landing.git("add", "chitty/tasks", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "plan change", cwd=landing.worktree)
+    before = len(records())
+    monkeypatch.chdir(landing.worktree)
+    try:
+        result = CliRunner().invoke(command, ["land"])
+    finally:
+        monkeypatch.chdir(landing.root)
+    assert result.exit_code == 0, result.output
+    assert not landing.worktree.exists()
+    assert "cannot write call log" not in result.output
+    assert len(records()) == before + 1
+    assert (records()[-1]["command"], records()[-1]["project"]) == ("land", project)

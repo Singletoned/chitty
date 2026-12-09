@@ -23,8 +23,19 @@ def calls_path(started: datetime) -> Path:
     return chitty_data_path() / "calls" / f"{utc.year:04d}-{utc.month:02d}.jsonl"
 
 
+def call_project() -> str | None:
+    try:
+        return load_repo_config(find_root(Path.cwd())).project
+    except ChittyError:
+        return None
+    except Exception as exc:  # noqa: BLE001 - logging must not change the exit code
+        print(f"warning: cannot write call log: {exc}", file=sys.stderr)
+        return None
+
+
 def record_call(
     *,
+    project: str | None,
     front_end: Literal["cli", "mcp"],
     command: str | None,
     options: Iterable[str],
@@ -35,10 +46,6 @@ def record_call(
 ) -> None:
     try:
         path = calls_path(started)
-        try:
-            project = load_repo_config(find_root(Path.cwd())).project
-        except ChittyError:
-            project = None
         try:
             name = actor()
         except ChittyError:
