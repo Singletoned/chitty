@@ -1,8 +1,7 @@
 ---
 title: 'Dependencies: hold `doing` and `review` too'
-status: to-approve
+status: todo
 labels:
-  - owner:plan-loop
   - needs-minor
 created: 2026-12-07
 moved_from: TASK-XRF3KS
@@ -50,3 +49,5 @@ Out of scope: `error` tickets and `chitty run --errors`; marker or message wordi
 - 2026-12-08T00:23:14Z plan-loop cold-read → planning
 - 2026-12-08T00:23:27Z plan-loop: changed acceptance criteria
 - 2026-12-08T00:23:35Z plan-loop planning → to-approve
+- 2026-12-09T10:03:58Z human: changed owner
+- 2026-12-09T10:03:58Z human to-approve → todo
