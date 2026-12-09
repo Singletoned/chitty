@@ -175,20 +175,23 @@ def test_create_with_path_registers_init_name(store: Repo, name):
             expected.rmdir()
 
 
-@given(st.uuids(), st.booleans(), st.booleans())
-def test_parse_suggestion_id(value, prefix, suffix):
+@given(st.uuids(), st.booleans(), st.booleans(), st.sampled_from(["suggestion", "observation"]))
+def test_parse_suggestion_id(value, prefix, suffix, kind):
     """Suggestion IDs parse from the bare hex, the file stem or the file name, so whichever form
     people copy works.
     """
-    raw = ("suggestion-" if prefix else "") + value.hex + (".md" if suffix else "")
-    assert inbox.parse_suggestion_id(raw) == value.hex
+    raw = (f"{kind}-" if prefix else "") + value.hex + (".md" if suffix else "")
+    assert inbox.parse_suggestion_id(raw, kind) == value.hex
+    other = "observation" if kind == "suggestion" else "suggestion"
+    with pytest.raises(ChittyError):
+        inbox.parse_suggestion_id(f"{other}-{value.hex}", kind)
 
 
 @given(st.sampled_from(["", "../" + "a" * 32, "g" * 32, "A" * 32, "a" * 31]))
 def test_invalid_suggestion_id(raw):
     """Malformed suggestion IDs, including path traversal, are refused."""
     with pytest.raises(ChittyError):
-        inbox.parse_suggestion_id(raw)
+        inbox.parse_suggestion_id(raw, "suggestion")
 
 
 @settings(max_examples=examples(10), deadline=None)
@@ -244,11 +247,57 @@ def test_dismiss_selected_ids_keeps_rest(store: Repo, count, data):
     try:
         selected = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=8))
         with pytest.raises(ChittyError):
-            inbox.dismiss(store, [*selected, missing], "reason")
+            inbox.dismiss(store, [*selected, missing], "reason", observations=False)
         assert {item["id"] for item in inbox.list_waiting(store)} == set(ids)
         assert not list(dismissed_path("target").glob("*.md"))
-        assert inbox.dismiss(store, selected, "reason") == list(dict.fromkeys(selected))
+        assert inbox.dismiss(store, selected, "reason", observations=False) == list(
+            dict.fromkeys(selected)
+        )
         assert {item["id"] for item in inbox.list_waiting(store)} == set(ids) - set(selected)
+    finally:
+        for path in paths:
+            path.unlink(missing_ok=True)
+            (dismissed_path("target") / path.name).unlink(missing_ok=True)
+
+
+@settings(max_examples=examples(10), deadline=None)
+@given(suggestions=st.integers(0, 4), observations=st.integers(1, 5), data=st.data())
+def test_dismiss_observations_keeps_suggestions(store: Repo, suggestions, observations, data):
+    paths = [
+        suggest("target", f"Suggestion {i}", None, False, store.root) for i in range(suggestions)
+    ]
+    paths += [
+        suggest("target", f"Observation {i}", None, False, store.root, observation=True)
+        for i in range(observations)
+    ]
+    try:
+        waiting = inbox.list_waiting(store)
+        before = inbox.list_observations(store)
+        ids = [str(item["id"]) for item in before]
+        selections = data.draw(
+            st.lists(st.tuples(st.sampled_from(ids), st.booleans()), min_size=1, max_size=8)
+        )
+        selected = [
+            ident if prefixed else ident.removeprefix("observation-")
+            for ident, prefixed in selections
+        ]
+        expected = list(dict.fromkeys(ident for ident, _ in selections))
+        if waiting:
+            with pytest.raises(ChittyError):
+                inbox.dismiss(
+                    store, [*selected, str(waiting[0]["id"])], "reason", observations=True
+                )
+            assert inbox.list_observations(store) == before
+            assert inbox.list_waiting(store) == waiting
+            assert not list(dismissed_path("target").glob("*.md"))
+        assert inbox.dismiss(store, selected, "reason", observations=True) == expected
+        assert inbox.list_observations(store) == [
+            item for item in before if item["id"] not in expected
+        ]
+        assert inbox.list_waiting(store) == waiting
+        assert {p.name for p in dismissed_path("target").glob("*.md")} == {
+            f"{ident}.md" for ident in expected
+        }
     finally:
         for path in paths:
             path.unlink(missing_ok=True)
@@ -272,10 +321,10 @@ def test_dismiss_record_round_trip(store: Repo, title, description, reason):
         before = next(item for item in inbox.list_waiting(store) if item["id"] == ident)
         if not reason.strip() or "\n" in reason.strip():
             with pytest.raises(ChittyError):
-                inbox.dismiss(store, [ident], reason)
+                inbox.dismiss(store, [ident], reason, observations=False)
             assert path.exists()
         else:
-            assert inbox.dismiss(store, [ident], reason) == [ident]
+            assert inbox.dismiss(store, [ident], reason, observations=False) == [ident]
             after = inbox._read_suggestion(record)
             for field in ("title", "origin", "created", "description"):
                 assert after[field] == before[field]

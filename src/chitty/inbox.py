@@ -110,10 +110,10 @@ def suggestion_id(path: Path) -> str:
     return path.stem.removeprefix("suggestion-")
 
 
-def parse_suggestion_id(value: str) -> str:
-    parsed = value.removeprefix("suggestion-").removesuffix(".md")
+def parse_suggestion_id(value: str, kind: str) -> str:
+    parsed = value.removeprefix(f"{kind}-").removesuffix(".md")
     if not re.fullmatch(r"[0-9a-f]{32}", parsed):
-        raise ChittyError(f"invalid suggestion ID {value!r}")
+        raise ChittyError(f"invalid {kind} ID {value!r}")
     return parsed
 
 
@@ -134,7 +134,7 @@ def resolve_project(project: str) -> str:
 
 def withdraw(project: str, raw_id: str) -> Path:
     project = resolve_project(project)
-    parsed = parse_suggestion_id(raw_id)
+    parsed = parse_suggestion_id(raw_id, "suggestion")
     path = inbox_path(project) / f"suggestion-{parsed}.md"
     try:
         path.unlink()
@@ -177,7 +177,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     finalized = False
     with repo.write_lock():
         try:
-            claimed = claim_selected(project, ids) if ids else claim(project)
+            claimed = claim_selected(project, ids, "suggestion") if ids else claim(project)
             repo.config = configured.model_copy(update={"autocommit": False})
             for _, item in claimed:
                 created = repo.add(
@@ -214,8 +214,8 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
             repo.config = configured
 
 
-def dismiss(repo: Repo, ids: Sequence[str], reason: str) -> list[str]:
-    """Record and remove selected suggestions without creating tickets."""
+def dismiss(repo: Repo, ids: Sequence[str], reason: str, *, observations: bool) -> list[str]:
+    """Record and remove selected inbox items without creating tickets."""
     require_writable("inbox --dismiss")
     reason = reason.strip()
     if not ids:
@@ -224,13 +224,14 @@ def dismiss(repo: Repo, ids: Sequence[str], reason: str) -> list[str]:
         raise ChittyError("dismissal reason must be a non-empty single line")
     project = _project(repo)
     check_project_owner(project, repo.root)
-    claimed = claim_selected(project, ids)
+    kind = "observation" if observations else "suggestion"
+    claimed = claim_selected(project, ids, kind)
     written: list[Path] = []
     try:
         directory = dismissed_path(project)
         directory.mkdir(parents=True, exist_ok=True)
-        for path, item in claimed:
-            record = directory / f"suggestion-{item['id']}.md"
+        for path, _ in claimed:
+            record = directory / path.with_suffix(".md").name
             text = path.read_text()
             fields = (
                 f"reason: {render_scalar(reason)}\n"
@@ -305,16 +306,18 @@ def claim(project: str) -> list[tuple[Path, dict[str, object]]]:
     return _claim_paths(waiting(project))
 
 
-def claim_selected(project: str, ids: Sequence[str]) -> list[tuple[Path, dict[str, object]]]:
-    """Claim every requested suggestion or release all claims on failure."""
-    selected = list(dict.fromkeys(parse_suggestion_id(value) for value in ids))
-    paths = [inbox_path(project) / f"suggestion-{ident}.md" for ident in selected]
+def claim_selected(
+    project: str, ids: Sequence[str], kind: str
+) -> list[tuple[Path, dict[str, object]]]:
+    """Claim every requested item or release all claims on failure."""
+    selected = list(dict.fromkeys(parse_suggestion_id(value, kind) for value in ids))
+    paths = [inbox_path(project) / f"{kind}-{ident}.md" for ident in selected]
     claimed = _claim_paths(paths)
-    claimed_ids = {suggestion_id(path) for path, _ in claimed}
+    claimed_ids = {path.stem.removeprefix(f"{kind}-") for path, _ in claimed}
     for ident in selected:
         if ident not in claimed_ids:
             release(path for path, _ in claimed)
-            raise ChittyError(f"no waiting suggestion {ident!r} in project {project!r}")
+            raise ChittyError(f"no waiting {kind} {ident!r} in project {project!r}")
     return claimed
 
 

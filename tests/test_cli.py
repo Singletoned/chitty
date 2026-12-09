@@ -1280,7 +1280,6 @@ def test_inbox_dismiss(cli: CliRepo):
     for args in (
         ("--dismiss", "reason"),
         ("--dismiss", "reason", "--pull", "--id", ids[0]),
-        ("--dismiss", "reason", "--observations", "--id", ids[0]),
         (cli.root.name, "--dismiss", "reason", "--id", ids[0]),
     ):
         cli.run("inbox", *args, exit_code=2)
@@ -1291,6 +1290,18 @@ def test_inbox_dismiss(cli: CliRepo):
     assert all(f"dismissed {ident}" in result.stdout for ident in ids[:2])
     assert [item["id"] for item in cli.json("inbox")] == ids[2:]
     assert set((cli.root / "chitty").rglob("*.md")) == before
+
+
+def test_inbox_dismiss_observation(cli: CliRepo):
+    cli.run("init")
+    for title in ("First", "Second"):
+        cli.run("suggest", cli.root.name, title, "--observation")
+    ids = [item["id"] for item in cli.json("inbox", "--observations")]
+    result = cli.run("inbox", "--observations", "--id", ids[0], "--dismiss", "reason")
+    assert f"dismissed {ids[0]}" in result.stdout
+    assert [item["id"] for item in cli.json("inbox", "--observations")] == ids[1:]
+    result = cli.run("inbox", "--observations", "--pull", exit_code=2)
+    assert "--dismiss" in result.stderr
 
 
 def test_inbox_pull_with_ids(cli: CliRepo):

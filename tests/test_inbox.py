@@ -32,7 +32,7 @@ def test_dismiss_validates_before_creating_files(dirs: RepoDirs):
     repo = Repo(dirs.root, load_repo_config(dirs.root))
     for ids, reason in (([], "reason"), (["a" * 32], "  "), (["a" * 32], "a\nb")):
         with pytest.raises(ChittyError):
-            dismiss(repo, ids, reason)
+            dismiss(repo, ids, reason, observations=False)
     assert not dismissed_path("target").exists()
 
 
@@ -50,7 +50,7 @@ def test_dismiss_restores_inbox_when_record_fails(dirs: RepoDirs):
     destination.mkdir(parents=True)
     (destination / paths[1].name).mkdir()
     with pytest.raises(OSError):
-        dismiss(repo, [suggestion_id(p) for p in paths], "reason")
+        dismiss(repo, [suggestion_id(p) for p in paths], "reason", observations=False)
     assert all(p.exists() for p in paths)
     assert not (destination / paths[0].name).exists()
     assert not list(inbox_path("target").glob("*.processing"))
@@ -69,7 +69,12 @@ def test_dismiss_refuses_project_owned_elsewhere(dirs: RepoDirs):
     register_project("target", other)
     path = suggest("target", "Waiting", None, False, dirs.root)
     with pytest.raises(ChittyError, match="is registered to"):
-        dismiss(Repo(dirs.root, load_repo_config(dirs.root)), [suggestion_id(path)], "reason")
+        dismiss(
+            Repo(dirs.root, load_repo_config(dirs.root)),
+            [suggestion_id(path)],
+            "reason",
+            observations=False,
+        )
     assert path.exists()
 
 

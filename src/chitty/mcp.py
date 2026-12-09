@@ -160,7 +160,7 @@ def inbox(
     if dismiss is not None:
         if not ids or pull or project is not None:
             raise ChittyError("dismiss requires ids and cannot be combined with pull or project")
-        return dismiss_suggestions(_repo(), ids, dismiss)
+        return dismiss_suggestions(_repo(), ids, dismiss, observations=False)
     if pull and project is not None:
         raise ChittyError("pull cannot be combined with project")
     if pull:

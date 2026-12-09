@@ -473,7 +473,7 @@ def pull() -> None:
 @cli.command()
 @click.argument("project", required=False, shell_complete=_complete_project)
 @click.option("--pull", "import_suggestions", is_flag=True, help="Import waiting suggestions.")
-@click.option("--id", "ids", multiple=True, help="Select this suggestion ID (repeatable).")
+@click.option("--id", "ids", multiple=True, help="Select this inbox ID (repeatable).")
 @click.option("--dismiss", help="Dismiss selected suggestions with this reason.")
 @click.option("--observations", is_flag=True, help="List observations instead of suggestions.")
 @json_option
@@ -489,20 +489,22 @@ def inbox(
     if ids and not import_suggestions and dismiss is None:
         raise click.UsageError("--id requires --pull or --dismiss")
     if dismiss is not None:
-        if not ids or import_suggestions or observations or project is not None:
+        if not ids or import_suggestions or project is not None:
             raise click.UsageError(
-                "--dismiss requires --id and cannot be combined with --pull, "
-                "--observations or PROJECT"
+                "--dismiss requires --id and cannot be combined with --pull or PROJECT"
             )
         repo = _repo()
         click.echo(f"actor {actor()}")
-        for ident in dismiss_suggestions(repo, ids, dismiss):
+        for ident in dismiss_suggestions(repo, ids, dismiss, observations=observations):
             click.echo(f"dismissed {ident}")
         return
     if import_suggestions and project is not None:
         raise click.UsageError("--pull cannot be combined with PROJECT")
     if import_suggestions and observations:
-        raise click.UsageError("--observations cannot be combined with --pull")
+        raise click.UsageError(
+            "observations never become tickets; file one with chitty add if needed, then run "
+            "chitty inbox --observations --id ID --dismiss REASON"
+        )
     if import_suggestions:
         repo = _repo()
         click.echo(f"actor {actor()}")
