@@ -13,7 +13,7 @@ from typing import Any, Literal, TextIO, cast
 import click
 from click.shell_completion import CompletionItem
 
-from chitty import locks
+from chitty import git, locks
 from chitty.actor import actor, pi_session_environment_missing
 from chitty.call_log import record_call
 from chitty.check import check as check_repo
@@ -29,6 +29,7 @@ from chitty.config import (
     registered_projects,
     require_runner,
     search_root,
+    setup_version_warning,
     user_contexts_path,
     version_key,
 )
@@ -349,26 +350,18 @@ def _complete_task_id(
 def _repo(*, warn_setup_version: bool = True) -> Repo:
     repo = Repo.open(find_root(Path.cwd()))
     if warn_setup_version:
-        _warn_setup_version(repo.config.chitty_version)
+        recorded = repo.config.chitty_version
+        warning = setup_version_warning(recorded, CHITTY_VERSION)
+        if warning and git.is_linked_worktree(repo.root):
+            try:
+                stale = recorded is None or version_key(recorded) < version_key(CHITTY_VERSION)
+            except ChittyError:
+                stale = False
+            if stale:
+                warning = None
+        if warning:
+            click.echo(f"warning: {warning}", err=True)
     return repo
-
-
-def _warn_setup_version(recorded: str | None) -> None:
-    if recorded is None:
-        click.echo("warning: re-run `chitty init` to refresh repository setup", err=True)
-        return
-    try:
-        recorded_key = version_key(recorded)
-        current_key = version_key(CHITTY_VERSION)
-    except ChittyError:
-        click.echo("warning: recorded version cannot be read; run `chitty init`", err=True)
-        return
-    if recorded_key == current_key:
-        return
-    if recorded_key < current_key:
-        click.echo("warning: re-run `chitty init` to refresh repository setup", err=True)
-    else:
-        click.echo("warning: upgrade chitty to match this repository's setup", err=True)
 
 
 def _print_json(data: Any) -> None:

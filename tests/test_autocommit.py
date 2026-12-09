@@ -84,6 +84,26 @@ def test_stale_setup_is_upgraded_in_a_separate_commit_before_a_write(autocommit:
     assert CHITTY_VERSION in config.read_text()
 
 
+def test_linked_worktree_warns_only_for_newer_or_unreadable_setup(autocommit: AutocommitRepo):
+    worktree = autocommit.stale_linked_worktree()
+    config = worktree / "chitty.toml"
+    original = config.read_text()
+    line = 'chitty_version = "0.0.0"\n'
+    newer = f"{int(CHITTY_VERSION.split('.')[0]) + 1}.0.0"
+    for version in ("0.0.0", None, newer, "1.0rc1"):
+        replacement = "" if version is None else f'chitty_version = "{version}"\n'
+        config.write_text(original.replace(line, replacement))
+        stderr = autocommit.run("list").stderr
+        if version in ("0.0.0", None):
+            assert "warning:" not in stderr
+        else:
+            assert "warning:" in stderr and version in stderr
+    os.chdir(autocommit.root)
+    main_config = autocommit.root / "chitty.toml"
+    main_config.write_text(main_config.read_text().replace(CHITTY_VERSION, "0.0.0"))
+    assert "chitty init" in autocommit.run("list").stderr
+
+
 def test_linked_worktree_write_does_not_upgrade_setup(autocommit: AutocommitRepo):
     """A write in a linked worktree never upgrades setup files, so ticket branches don't change
     `chitty.toml` or `AGENTS.md`.
