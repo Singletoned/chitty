@@ -18,7 +18,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import planning
-from chitty.errors import ChittyError
+from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError
 from chitty.ids import TaskId
 from chitty.page import (
     answers_from_form,
@@ -288,6 +288,30 @@ def test_read_record_errors(tmp_path):
 def test_choose_ticket(tickets):
     eligible = [t for t in tickets if not t.get("owner") and not t.get("branch")]
     assert choose_ticket(tickets) == (eligible[0] if eligible else None)
+
+
+@given(
+    st.lists(
+        st.fixed_dictionaries(
+            {"id": st.text(min_size=1)},
+            optional={"owner": st.one_of(st.none(), st.text()), "branch": st.text()},
+        ).filter(lambda ticket: ticket.get("owner") or ticket.get("branch")),
+        unique_by=lambda ticket: ticket["id"],
+    )
+)
+def test_no_ticket_message(tickets):
+    entries = [
+        f"{ticket['id']} (owner {ticket['owner']})"
+        if ticket.get("owner")
+        else f"{ticket['id']} (branch {ticket['branch']})"
+        for ticket in tickets
+    ]
+    expected = (
+        "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
+        if entries
+        else "No unowned to-plan tickets."
+    )
+    assert planning.no_ticket_message(tickets) == expected
 
 
 @given(
@@ -695,6 +719,19 @@ def test_run_all_modes_works_before_planning(runner):
     runner.run("run", "--mode", "review", "--mode", "plan")
     assert runner.invocations_seen() == invocations
     assert (runner.root / ".git/chitty/plan/TASK-2.yaml").exists()
+
+
+def test_run_plan_reports_skipped_owned_tickets(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+        + 'resume = "true {session} {prompt}"\n'
+    )
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("edit", "TASK-1", "--owner", "human")
+    result = runner.run("run", "--mode", "plan", exit_code=NO_NEXT_TICKET_EXIT)
+    assert "TASK-1 (owner human)" in result.stderr
 
 
 def test_run_plan_needs_plan_commands(cli):
