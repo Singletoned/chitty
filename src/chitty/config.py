@@ -600,6 +600,25 @@ def version_key(value: str) -> tuple[int, ...]:
     return _version_key(value)
 
 
+def setup_version_warning(recorded: str | None, current: str) -> str | None:
+    """Describe a setup version mismatch and how to resolve it."""
+    current_key = version_key(current)
+    if recorded is not None:
+        try:
+            recorded_key = version_key(recorded)
+        except ChittyError:
+            return f"recorded version {recorded!r} cannot be read; run `chitty init`"
+        if recorded_key == current_key:
+            return None
+        if recorded_key > current_key:
+            return f"repository setup is from chitty {recorded}; upgrade chitty from {current}."
+    source = f"chitty {recorded}" if recorded is not None else "an unknown version"
+    return (
+        f"repository setup is from {source}; this is {current}. Run `chitty init` "
+        "on the main checkout to update the config and the AGENTS.md guide block."
+    )
+
+
 def check_setup_version(config: RepoConfig) -> None:
     recorded = config.chitty_version
     if recorded is not None and _version_key(recorded) > _version_key(CHITTY_VERSION):

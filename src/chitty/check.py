@@ -9,6 +9,7 @@ from typing import Literal
 from markdown_it import MarkdownIt
 
 from chitty import git, ids
+from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError, ManagedGuideError
 from chitty.ids import TaskId
 from chitty.model import (
@@ -329,7 +330,8 @@ def _guide_warnings(repo: Repo) -> list[Problem]:
         return [
             Problem(
                 agents,
-                f'the Chitty guide block does not match workflow = "{repo.config.workflow}"; '
+                f"the Chitty guide block differs from what chitty {CHITTY_VERSION} writes "
+                f'for workflow = "{repo.config.workflow}"; '
                 "re-run chitty init",
                 "warning",
             )

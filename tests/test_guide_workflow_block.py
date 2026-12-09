@@ -183,7 +183,12 @@ def test_check_warns_until_reinitialised(cli: CliRepo):
     set_workflow(cli.root, "runner")
     cli.run("init")
     set_workflow(cli.root, "tickets")
-    warning = 'the Chitty guide block does not match workflow = "tickets"; re-run chitty init'
+    from chitty.config import CHITTY_VERSION
+
+    warning = (
+        f"the Chitty guide block differs from what chitty {CHITTY_VERSION} writes "
+        'for workflow = "tickets"; re-run chitty init'
+    )
     assert warning in cli.run("check").output
     cli.run("init")
     assert warning not in cli.run("check").output

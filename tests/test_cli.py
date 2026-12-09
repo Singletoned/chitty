@@ -93,10 +93,10 @@ def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests
     # Derive "newer" from the running version: a fixed one goes stale on release.
     newer = f"{int(CHITTY_VERSION.split('.')[0]) + 1}.0.0"
     cases = (
-        (None, "re-run `chitty init`"),
-        ("0.1.9", "re-run `chitty init`"),
-        (newer, "upgrade chitty"),
-        ("1.0rc1", "recorded version cannot be read"),
+        (None, f"an unknown version; this is {CHITTY_VERSION}. Run `chitty init`"),
+        ("0.1.9", f"chitty 0.1.9; this is {CHITTY_VERSION}. Run `chitty init`"),
+        (newer, f"chitty {newer}; upgrade chitty from {CHITTY_VERSION}"),
+        ("1.0rc1", "recorded version '1.0rc1' cannot be read; run `chitty init`"),
     )
     line = f'chitty_version = "{CHITTY_VERSION}"\n'
     for recorded, warning in cases:
@@ -107,6 +107,29 @@ def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests
             assert warning in result.stderr
     config.write_text(original)
     assert "warning:" not in cli.run("list").stderr
+
+
+@given(
+    st.lists(st.integers(min_value=0), min_size=1).map(tuple),
+    st.lists(st.integers(min_value=0), min_size=1).map(tuple),
+)
+def test_setup_version_warning_names_both_versions(recorded, current):
+    from chitty.config import setup_version_warning
+
+    old = ".".join(map(str, recorded))
+    new = ".".join(map(str, current))
+    message = setup_version_warning(old, new)
+    if recorded == current:
+        assert message is None
+    else:
+        assert message is not None
+        assert old in message and new in message
+        if recorded < current:
+            assert "chitty init" in message
+        else:
+            assert "upgrade chitty" in message and "chitty init" not in message
+    missing = setup_version_warning(None, new)
+    assert missing is not None and "chitty init" in missing and new in missing
 
 
 def test_warns_for_agent_command_without_prompt(cli: CliRepo):
