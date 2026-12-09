@@ -1,6 +1,6 @@
 ---
 title: 'Land: no call log warning after removing worktree'
-status: to-plan
+status: planning
 created: 2026-12-09
 moved_from: TASK-MWZPBR
 ---
@@ -13,3 +13,4 @@ moved_from: TASK-MWZPBR
 
 - 2026-12-09T21:18:43Z quick-white-gannet → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-MWZPBR
+- 2026-12-09T21:25:00Z quick-white-gannet to-plan → planning
