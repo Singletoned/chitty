@@ -1,8 +1,6 @@
 ---
 title: 'Plan loop: `deferred` outcome for tickets that need others first'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 depends_on:
   - TASK-10454
 created: 2026-12-07
@@ -71,3 +69,5 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-09T22:51:46Z plan-loop: changed description
 - 2026-12-09T22:51:50Z plan-loop: changed acceptance criteria
 - 2026-12-09T22:52:03Z plan-loop planning → to-approve
+- 2026-12-09T22:56:33Z human: changed owner
+- 2026-12-09T22:56:33Z human to-approve → todo
