@@ -1,11 +1,10 @@
 ---
 title: '`human` context: stop holding tickets'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-262
   - epic:owner-labels
   - needs-minor
-  - owner:plan-loop
 
 created: 2026-12-07
 moved_from: TASK-C586RG
@@ -60,3 +59,5 @@ Add the failing property and migration tests, then remove the context-based hold
 - 2026-12-07T21:29:57Z plan-loop: changed description
 - 2026-12-07T21:29:57Z plan-loop cold-read → planning
 - 2026-12-07T21:29:59Z plan-loop planning → to-approve
+- 2026-12-09T08:09:50Z human: changed owner
+- 2026-12-09T08:09:50Z human to-approve → todo
