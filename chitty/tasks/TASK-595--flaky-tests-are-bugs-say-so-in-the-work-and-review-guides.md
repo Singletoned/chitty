@@ -1,6 +1,6 @@
 ---
 title: 'Flaky tests are bugs: say so in the work and review guides'
-status: to-approve
+status: todo
 labels:
   - untestable
   - guide
@@ -44,3 +44,5 @@ Out of scope: the runner's own handling of flaky failures on `main` (children of
 - 2026-12-07T21:41:51Z plan-loop to-plan → planning
 - 2026-12-07T21:42:37Z plan-loop: changed owner, description
 - 2026-12-07T21:42:37Z plan-loop planning → to-approve
+- 2026-12-09T22:42:40Z human: changed owner
+- 2026-12-09T22:42:40Z human to-approve → todo
