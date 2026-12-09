@@ -7,7 +7,7 @@ the main checkout stops the runner landing other tickets. Cold-read as the
 planning guide says. Stop and ask as soon as a decision belongs to the person.
 
 Finish with one outcome and one YAML record per ticket left for the person in
-`to-approve` or `planning`, including split-off tickets. Write this ticket's
+`to-approve` or `planning`, including split-off tickets, or deferred to `to-plan`. Write this ticket's
 record to {record}; put split-off records beside it, named <ID>.yaml. A ticket
 you file in `backlog` for later gets no record: name it in the `changes` of the
 ticket that found it. Each record must contain `id`, `session`, `cwd`,
@@ -27,6 +27,7 @@ question's options on their own list items.
 Outcomes:
 - `ready`: move the ticket to `to-approve` {land}.
 - `questions`: leave the ticket in `planning`, land nothing, and list questions.
-- `drop`: leave the ticket in `planning` for the person, with no questions.
+- `drop`: the ticket should not be built; leave it in `planning` for the person, with no questions.
+- `deferred`: the ticket cannot be planned until other tickets finish: set `depends_on` and move it to `to-plan` with no owner {land}.
 
 Planning guide:

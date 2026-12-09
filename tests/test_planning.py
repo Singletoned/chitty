@@ -243,7 +243,7 @@ def test_resume_propagates_other_restoration_errors(tmp_path):
         patch.object(planning, "create_worktree", return_value=tmp_path / "wrong"),
         pytest.raises(ValueError, match="expected .* created"),
     ):
-        planning.resume_answered(tmp_path, "unused", {}, {"TASK-1"})
+        planning.resume_answered(tmp_path, "unused", {}, {"TASK-1"}, tmp_path)
 
 
 def test_prompt_land_step():
@@ -849,6 +849,151 @@ def test_interrupted_ids(items, recorded):
         and t["id"] not in records
     ]
     assert planning.interrupted_ids(tickets, records) == expected
+
+
+@given(
+    status=st.sampled_from(["to-plan", "planning", "todo", "done"]),
+    owner=st.one_of(st.none(), st.text()),
+    reason=st.sampled_from([None, "waits on TASK-2", "missing TASK-2"]),
+)
+def test_check_deferred_ticket(status, owner, reason):
+    record = Path("records/TASK-1.yaml")
+    if status == "to-plan" and owner is None and reason is not None:
+        planning.check_deferred_ticket(record, status, owner, reason)
+    else:
+        with pytest.raises(ValueError, match="records/TASK-1.yaml"):
+            planning.check_deferred_ticket(record, status, owner, reason)
+
+
+def deferred_setup(runner, path, wrong):
+    runner.run("add", "Dependent", "-s", "to-plan" if path == "start" else "planning", "-d", "Plan")
+    runner.run("add", "Dependency", "-s", "todo", "-d", "Work")
+    if path == "interrupted":
+        runner.run("edit", "TASK-1", "--owner", "plan-loop")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True, exist_ok=True)
+    record = directory / "TASK-1.yaml"
+    if path == "answered":
+        record.write_text(
+            yaml.safe_dump(
+                dict(
+                    VALID,
+                    cwd=str(runner.root),
+                    outcome="questions",
+                    questions=["Why?"],
+                    answers=["Because"],
+                )
+            )
+        )
+    elif path == "interrupted":
+        record.with_suffix(".session").write_text(
+            yaml.safe_dump({"session": "session", "cwd": str(runner.root)})
+        )
+    script = runner.tmp / "defer.py"
+    calls = runner.tmp / "calls"
+    script.write_text(f"""import os, pathlib, re, subprocess, sys, yaml
+mode, session, prompt = sys.argv[1:]
+root = pathlib.Path({str(runner.root)!r})
+record = pathlib.Path({str(record)!r})
+calls = pathlib.Path({str(calls)!r})
+with calls.open("a") as out: out.write(mode + "\\n")
+if calls.read_text().count("\\n") > 1:
+    record.write_text(yaml.safe_dump(dict(id="TASK-1", session=session, cwd=os.getcwd(),
+        outcome="ready", problem="P", solution="S", why="W", changes="C",
+        cold_read="Passed", questions=[])))
+    sys.exit(0)
+task = next((root / "chitty/tasks").glob("TASK-1--*.md"))
+_, front, body = task.read_text().split("---", 2)
+fm = yaml.safe_load(front)
+fm["status"] = "planning" if {wrong!r} == "status" else "to-plan"
+fm["depends_on"] = ["TASK-2"]
+fm["labels"] = ["owner:person"] if {wrong!r} == "owner" else []
+task.write_text("---\\n" + yaml.safe_dump(fm, sort_keys=False) + "---" + body)
+if {wrong!r} == "dependency":
+    dep = next((root / "chitty/tasks").glob("TASK-2--*.md"))
+    dep.write_text(dep.read_text().replace("status: todo", "status: done"))
+subprocess.run(["git", "add", "chitty/tasks"], cwd=root, check=True)
+subprocess.run(["git", "commit", "-m", "land plan"], cwd=root, check=True)
+cwd = os.getcwd()
+record.write_text(yaml.safe_dump(dict(id="TASK-1", session=session, cwd=cwd,
+    outcome="deferred", problem="P", solution="S", why="W", changes="C",
+    cold_read="Passed", questions=[])))
+if mode == "start":
+    subprocess.run(["git", "worktree", "remove", "--force", cwd], cwd=root, check=True)
+    subprocess.run(["git", "branch", "-D", "plan/loop-task-1"], cwd=root, check=True)
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    return record, calls
+
+
+@pytest.mark.parametrize("path", ["start", "answered", "interrupted"])
+def test_run_plan_deferred_outcome(runner, path):
+    record, calls = deferred_setup(runner, path, None)
+    runner.run("run", "--mode", "plan")
+    assert not record.exists()
+    runner.run("run", "--mode", "plan", exit_code=3)
+    assert len(calls.read_text().splitlines()) == 1
+    dependency = next((runner.root / "chitty/tasks").glob("TASK-2--*.md"))
+    dependency.write_text(dependency.read_text().replace("status: todo", "status: done"))
+    runner.git("add", str(dependency))
+    runner.git("commit", "-m", "finish dependency")
+    runner.run("run", "--mode", "plan")
+    assert len(calls.read_text().splitlines()) == 2
+
+
+@pytest.mark.parametrize("path", ["start", "answered", "interrupted"])
+@pytest.mark.parametrize(
+    "wrong,problem", [("status", "to-plan"), ("owner", "owner"), ("dependency", "dependency")]
+)
+def test_run_plan_deferred_outcome_refuses_wrong_ticket(runner, path, wrong, problem):
+    record, _ = deferred_setup(runner, path, wrong)
+    result = subprocess.run(
+        [str(Path(sys.executable).parent / "chitty"), "run", "--mode", "plan"],
+        cwd=runner.root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert str(record) in result.stderr and problem in result.stderr
+    assert record.exists()
+
+
+def test_page_shows_deferred_record(runner):
+    runner.run("add", "Deferred", "-s", "planning", "-d", "Plan")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "TASK-1.yaml").write_text(yaml.safe_dump(dict(VALID, outcome="deferred")))
+    server = subprocess.Popen(
+        [str(Path(sys.executable).parent / "chitty"), "serve"],
+        cwd=runner.root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert server.stdout is not None
+        port = int(server.stdout.readline().strip().rsplit(":", 1)[1].rstrip("/"))
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        assert response.status == 200
+        page = response.read().decode()
+        connection.close()
+        assert 'title="Outcome: deferred">Deferred</span>' in page
+        assert 'data-filter="deferred"' in page
+        assert 'Deferred <span class="badge badge-xs badge-soft ml-0.5">1</span>' in page
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+        if server.stdout is not None:
+            server.stdout.close()
 
 
 def test_run_plan_resumes_interrupted_session(runner):
