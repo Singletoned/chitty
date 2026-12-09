@@ -1,6 +1,8 @@
 ---
 title: Concurrent reviewers race creating Git worktrees
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-09
 moved_from: TASK-D3QC69
 ---
@@ -21,3 +23,5 @@ Suggestion origin: chitty
 - 2026-12-09T21:08:20Z quick-white-gannet: changed notes
 - 2026-12-09T21:18:40Z quick-white-gannet backlog → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-D3QC69
+- 2026-12-09T21:27:37Z plan-loop: changed owner
+- 2026-12-09T21:27:37Z plan-loop to-plan → planning
