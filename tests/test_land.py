@@ -164,6 +164,40 @@ def test_land_hotfix_branch(landing: LandingRepo, monkeypatch: pytest.MonkeyPatc
     assert not landing.git("branch", "--list", "hotfix/example").strip()
 
 
+def test_land_hotfix_branch_changes_config(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
+    landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
+    config = landing.worktree / "chitty.toml"
+    change = '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+    config.write_text(config.read_text() + change)
+    landing.git("add", "chitty.toml", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "configure planning", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    landing.run("land")
+    monkeypatch.chdir(landing.root)
+    assert change in (landing.root / "chitty.toml").read_text()
+
+
+def test_land_hotfix_branch_refuses_invalid_config(
+    landing: LandingRepo, monkeypatch: pytest.MonkeyPatch
+):
+    landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
+    config = landing.worktree / "chitty.toml"
+    config.write_text(config.read_text() + "\n[invalid\n")
+    landing.git("add", "chitty.toml", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "invalid config", cwd=landing.worktree)
+    before = landing.git("rev-parse", "main")
+    tip = landing.git("rev-parse", "HEAD", cwd=landing.worktree)
+    content = config.read_text()
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land", exit_code=1)
+    assert "invalid TOML" in result.output
+    assert landing.git("rev-parse", "main") == before
+    assert landing.git("rev-parse", "hotfix/example") == tip
+    assert landing.git("rev-parse", "HEAD", cwd=landing.worktree) == tip
+    assert config.read_text() == content
+    assert not landing.git("status", "--porcelain", cwd=landing.worktree)
+
+
 def test_land_hotfix_branch_refuses(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):

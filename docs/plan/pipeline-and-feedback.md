@@ -69,7 +69,8 @@
   fast-forwards `main`; ticket branches normally land after review, as
   below. `chitty land` also lands a ticket branch without review when its only
   changes are to its own valid ticket. `chitty land` lands `hotfix/` branches
-  through the code landing checks, preserving their commits. Chitty's own
+  through the code landing checks, preserving their commits; they may change
+  the Chitty config. Chitty's own
   ticket writes on `main` are `TASK-340`'s concern.
 
 ## Ready ticket
