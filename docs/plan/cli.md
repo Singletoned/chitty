@@ -15,7 +15,7 @@ file holds the decisions behind them.
   rewrites them.
 - Other repositories get work through `chitty suggest`; `contexts.toml` is
   ignored with a warning.
-- `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it.
+- `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it and `inbox --observations --id ID --dismiss REASON` clears it.
 
 ## `add` and `edit`
 
