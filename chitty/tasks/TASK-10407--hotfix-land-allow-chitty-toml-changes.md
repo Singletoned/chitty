@@ -1,8 +1,6 @@
 ---
 title: 'Hotfix land: allow `chitty.toml` changes'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-KTP9X7
 ---
@@ -54,3 +52,5 @@ input is one fixed config change.
 - 2026-12-07T23:14:23Z plan-loop: changed description, acceptance criteria
 - 2026-12-07T23:14:23Z plan-loop cold-read → planning
 - 2026-12-07T23:14:30Z plan-loop planning → to-approve
+- 2026-12-09T22:43:35Z human: changed owner
+- 2026-12-09T22:43:35Z human to-approve → todo
