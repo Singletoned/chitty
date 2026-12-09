@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: skip `to-plan` tickets with unfinished dependencies'
-status: todo
+status: done
 created: 2026-12-09
 moved_from: TASK-VN79WF
 ---
@@ -23,8 +23,28 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_planning.py::test_choose_ticket` passes as a Hypothesis property over lists of tickets with optional `owner`, `branch` and `waits`: the result is the first ticket with none of the three set, or `None`.
-- [ ] `tests/test_planning.py::test_run_plan_skips_ticket_with_unfinished_dependencies` passes. `TASK-1` is `todo`, and `TASK-2` is `to-plan` and depends on `TASK-1`. `chitty run --mode plan` exits 3, starts no agent, and stderr names `TASK-2` and `waits on TASK-1`. After `TASK-1` is set to `done`, the next run starts the agent for `TASK-2`.
+- [x] `tests/test_planning.py::test_choose_ticket` passes as a Hypothesis property over lists of tickets with optional `owner`, `branch` and `waits`: the result is the first ticket with none of the three set, or `None`.
+- [x] `tests/test_planning.py::test_run_plan_skips_ticket_with_unfinished_dependencies` passes. `TASK-1` is `todo`, and `TASK-2` is `to-plan` and depends on `TASK-1`. `chitty run --mode plan` exits 3, starts no agent, and stderr names `TASK-2` and `waits on TASK-1`. After `TASK-1` is set to `done`, the next run starts the agent for `TASK-2`.
+
+## Plan
+
+Extend selection and skip messages with dependency reasons from the main checkout; add property and end-to-end tests, verify they fail before the fix, then run formatting and checks.
+
+## Notes
+
+### 2026-12-09T23:22:26Z able-indigo-urchin
+
+Before the fix, both extended properties failed on waits-only tickets and the end-to-end test started the agent instead of exiting 3. The fixture sets the dependency to done directly, as existing runner tests do, because the CLI requires review before done.
+
+### 2026-12-09T23:31:37Z upbeat-ochre-wren
+
+Reviewed: Passed; make check and make test (1860 passed, 759 subtests) succeeded.
+1: pass - test_choose_ticket passes; on the merge base with the changed tests, pytest failed on a waits-only ticket. test_no_ticket_message also failed on the base and passes now.
+2: pass - test_run_plan_skips_ticket_with_unfinished_dependencies passes; on the merge base with the changed tests, pytest failed because the first run exited 0 instead of 3. The specified regression tests pass in make test.
+
+## Summary
+
+Planning skips tickets with unfinished or broken dependencies and reports the dependency reason after owner and branch. Extended selection and message properties and added an end-to-end dependency test; all failed before the fix. make check and make test pass.
 
 ## History
 
@@ -37,3 +57,13 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-09T22:52:07Z plan-loop: renumbered from TASK-VN79WF
 - 2026-12-09T22:56:49Z human: changed owner
 - 2026-12-09T22:56:49Z human to-approve → todo
+- 2026-12-09T23:18:56Z able-indigo-urchin todo → doing
+- 2026-12-09T23:20:58Z able-indigo-urchin: ran work with agent_command
+- 2026-12-09T23:21:13Z able-indigo-urchin: wrote the plan
+- 2026-12-09T23:22:26Z able-indigo-urchin: changed notes
+- 2026-12-09T23:24:18Z able-indigo-urchin: changed summary
+- 2026-12-09T23:26:07Z able-indigo-urchin: changed owner
+- 2026-12-09T23:26:07Z able-indigo-urchin doing → review
+- 2026-12-09T23:29:02Z upbeat-ochre-wren: ran review with agent_command
+- 2026-12-09T23:31:37Z upbeat-ochre-wren: changed notes; ticked acceptance criteria
+- 2026-12-09T23:31:37Z upbeat-ochre-wren review → done
