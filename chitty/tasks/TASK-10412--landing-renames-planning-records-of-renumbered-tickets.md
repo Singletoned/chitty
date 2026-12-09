@@ -1,8 +1,6 @@
 ---
 title: Landing renames planning records of renumbered tickets
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-NW39T6
 ---
@@ -59,3 +57,5 @@ Suggestion origin: chitty
 - 2026-12-07T23:29:09Z plan-loop cold-read → planning
 - 2026-12-07T23:29:22Z plan-loop: changed description, acceptance criteria
 - 2026-12-07T23:29:34Z plan-loop planning → to-approve
+- 2026-12-09T08:28:06Z human: changed owner
+- 2026-12-09T08:28:06Z human to-approve → todo
