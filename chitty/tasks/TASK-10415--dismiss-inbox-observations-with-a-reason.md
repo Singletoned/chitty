@@ -1,8 +1,7 @@
 ---
 title: Dismiss inbox observations with a reason
-status: to-approve
+status: todo
 labels:
-  - owner:plan-loop
   - epic:TASK-635
 created: 2026-12-07
 moved_from: TASK-PNMX8B
@@ -46,3 +45,5 @@ Out of scope: pulling observations, MCP support for observations, listing or res
 - 2026-12-07T23:38:03Z plan-loop: changed acceptance criteria
 - 2026-12-07T23:38:07Z plan-loop planning → to-approve
 - 2026-12-07T23:38:18Z plan-loop: changed acceptance criteria
+- 2026-12-09T09:22:06Z human: changed owner
+- 2026-12-09T09:22:06Z human to-approve → todo
