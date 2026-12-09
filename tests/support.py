@@ -65,20 +65,23 @@ def _shadow_directory(source: Path, names: frozenset[str], shadow_root: Path) ->
     shadow.mkdir()
     for entry in source.iterdir():
         if entry.name not in names:
-            (shadow / entry.name).symlink_to(entry.absolute(), target_is_directory=entry.is_dir())
+            (shadow / entry.name).symlink_to(
+                entry.absolute(), target_is_directory=os.path.isdir(entry)
+            )
     return shadow
 
 
 def path_without_executables(path: str, names: frozenset[str], shadow_root: Path) -> str:
     entries = []
     for entry in path.split(os.pathsep):
-        source = Path(entry)
-        if (
-            entry
-            and source.is_dir()
-            and any((source / name).exists() or (source / name).is_symlink() for name in names)
-        ):
-            entry = str(_shadow_directory(source.absolute(), names, shadow_root))
+        if entry and os.path.isdir(entry):
+            try:
+                contents = os.listdir(entry)
+            except PermissionError:
+                # An unlistable directory cannot be shadowed and may contain agents.
+                continue
+            if names.intersection(contents):
+                entry = str(_shadow_directory(Path(entry).absolute(), names, shadow_root))
         entries.append(entry)
     return os.pathsep.join(entries)
 
