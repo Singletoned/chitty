@@ -333,12 +333,15 @@ def test_read_record_errors(tmp_path):
             optional={
                 "owner": st.one_of(st.none(), st.text()),
                 "branch": st.one_of(st.none(), st.text()),
+                "waits": st.one_of(st.none(), st.text()),
             },
         )
     )
 )
 def test_choose_ticket(tickets):
-    eligible = [t for t in tickets if not t.get("owner") and not t.get("branch")]
+    eligible = [
+        t for t in tickets if not t.get("owner") and not t.get("branch") and not t.get("waits")
+    ]
     assert choose_ticket(tickets) == (eligible[0] if eligible else None)
 
 
@@ -346,8 +349,12 @@ def test_choose_ticket(tickets):
     st.lists(
         st.fixed_dictionaries(
             {"id": st.text(min_size=1)},
-            optional={"owner": st.one_of(st.none(), st.text()), "branch": st.text()},
-        ).filter(lambda ticket: ticket.get("owner") or ticket.get("branch")),
+            optional={
+                "owner": st.one_of(st.none(), st.text()),
+                "branch": st.one_of(st.none(), st.text()),
+                "waits": st.one_of(st.none(), st.text()),
+            },
+        ).filter(lambda ticket: ticket.get("owner") or ticket.get("branch") or ticket.get("waits")),
         unique_by=lambda ticket: ticket["id"],
     )
 )
@@ -356,6 +363,8 @@ def test_no_ticket_message(tickets):
         f"{ticket['id']} (owner {ticket['owner']})"
         if ticket.get("owner")
         else f"{ticket['id']} (branch {ticket['branch']})"
+        if ticket.get("branch")
+        else f"{ticket['id']} ({ticket['waits']})"
         for ticket in tickets
     ]
     expected = (
@@ -784,6 +793,21 @@ def test_run_plan_reports_skipped_owned_tickets(runner):
     runner.run("edit", "TASK-1", "--owner", "human")
     result = runner.run("run", "--mode", "plan", exit_code=NO_NEXT_TICKET_EXIT)
     assert "TASK-1 (owner human)" in result.stderr
+
+
+def test_run_plan_skips_ticket_with_unfinished_dependencies(runner):
+    configure_all_modes(runner)
+    runner.run("add", "Dependency", "-s", "todo", "-d", "Work it")
+    runner.run("add", "Dependent", "-s", "to-plan", "-d", "Plan it", "--depends-on", "TASK-1")
+    result = runner.run("run", "--mode", "plan", exit_code=3)
+    assert "TASK-2" in result.stderr and "waits on TASK-1" in result.stderr
+    assert not list((runner.root / ".git/chitty/plan").glob("*.yaml"))
+    dependency = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
+    dependency.write_text(dependency.read_text().replace("status: todo", "status: done"))
+    runner.git("add", str(dependency))
+    runner.git("commit", "-m", "finish dependency")
+    runner.run("run", "--mode", "plan")
+    assert (runner.root / ".git/chitty/plan/TASK-2.yaml").exists()
 
 
 def test_run_plan_needs_plan_commands(cli):
