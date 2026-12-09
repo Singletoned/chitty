@@ -1,6 +1,6 @@
 ---
 title: "Land: accept any prefix's ticket branch, e.g. `circuit-1`"
-status: todo
+status: done
 created: 2026-12-09
 moved_from: TASK-CG8C53
 ---
@@ -22,9 +22,30 @@ Regression tests: `tests/test_land.py`, `tests/test_landing.py`.
 
 ## Acceptance Criteria
 
-- [ ] Property test `tests/test_land.py::test_ticket_branch_id` (Hypothesis): with varying prefix sets and IDs, `ticket_branch_id` returns the ID for `str(task_id).lower()` when the ID's prefix is in the set, and `None` for any other case of that name, for a prefix not in the set, for `plan/` names, and for names `ids.ID_RE` does not fully match.
-- [ ] `tests/test_land.py::test_land_ticket_branch_other_prefix`: in a landing repository with prefix `CIRCUIT`, `chitty land` on branch `circuit-1` after `chitty edit CIRCUIT-1 -s to-plan --note "..."` lands that edit as one commit on `main`. It fails today with `landing requires a plan/ or task- branch`.
-- [ ] `tests/test_land.py::test_land_done_ticket_branch_other_prefix`: in the same kind of repository, `chitty land` on `circuit-1` with a code change and the ticket `done` puts the code change on `main`, as `test_land_done_task_branch_with_code_change` does for `task-1`. It fails today.
+- [x] Property test `tests/test_land.py::test_ticket_branch_id` (Hypothesis): with varying prefix sets and IDs, `ticket_branch_id` returns the ID for `str(task_id).lower()` when the ID's prefix is in the set, and `None` for any other case of that name, for a prefix not in the set, for `plan/` names, and for names `ids.ID_RE` does not fully match.
+- [x] `tests/test_land.py::test_land_ticket_branch_other_prefix`: in a landing repository with prefix `CIRCUIT`, `chitty land` on branch `circuit-1` after `chitty edit CIRCUIT-1 -s to-plan --note "..."` lands that edit as one commit on `main`. It fails today with `landing requires a plan/ or task- branch`.
+- [x] `tests/test_land.py::test_land_done_ticket_branch_other_prefix`: in the same kind of repository, `chitty land` on `circuit-1` with a code change and the ticket `done` puts the code change on `main`, as `test_land_done_task_branch_with_code_change` does for `task-1`. It fails today.
+
+## Plan
+
+Add shared canonical ticket-branch recognition using configured context prefixes; extend landing fixtures and property and integration tests, verify regressions before the fix, then run checks and tests.
+
+## Notes
+
+### 2026-12-09T21:27:21Z calm-hazel-otter
+
+Both CIRCUIT integration tests failed before the fix with the expected landing requires a plan/ or task- branch error.
+
+### 2026-12-09T21:38:54Z tidy-khaki-vole
+
+Reviewed: Complete diff inspected; make check and make test passed (1850 tests, 759 subtests).
+1: pass - test_ticket_branch_id property test passes, covering configured prefixes, case, plan names and nonmatching IDs.
+2: pass - test_land_ticket_branch_other_prefix passes; confirms the planning edit lands in one commit.
+3: pass - test_land_done_ticket_branch_other_prefix passes; confirms the code change lands and the worktree and branch are removed.
+
+## Summary
+
+Landing recognizes canonical ticket branches for all configured prefixes, including code-changing done tickets. Added property and CIRCUIT integration coverage; both integration tests failed before the fix. make check and make test pass.
 
 ## History
 
@@ -43,3 +64,13 @@ Regression tests: `tests/test_land.py`, `tests/test_landing.py`.
 - 2026-12-09T21:22:48Z quick-white-gannet cold-read → planning
 - 2026-12-09T21:22:54Z quick-white-gannet: replaced notes
 - 2026-12-09T21:22:54Z quick-white-gannet planning → todo
+- 2026-12-09T21:23:54Z calm-hazel-otter todo → doing
+- 2026-12-09T21:26:15Z calm-hazel-otter: ran work with agent_command
+- 2026-12-09T21:26:27Z calm-hazel-otter: wrote the plan
+- 2026-12-09T21:27:21Z calm-hazel-otter: changed notes
+- 2026-12-09T21:31:13Z calm-hazel-otter: changed summary
+- 2026-12-09T21:33:22Z calm-hazel-otter: changed owner
+- 2026-12-09T21:33:22Z calm-hazel-otter doing → review
+- 2026-12-09T21:36:26Z tidy-khaki-vole: ran review with agent_command
+- 2026-12-09T21:38:54Z tidy-khaki-vole: changed notes; ticked acceptance criteria
+- 2026-12-09T21:38:54Z tidy-khaki-vole review → done
