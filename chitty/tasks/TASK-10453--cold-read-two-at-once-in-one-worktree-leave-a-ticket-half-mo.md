@@ -1,6 +1,6 @@
 ---
 title: 'cold-read: two at once in one worktree leave a ticket half-moved'
-status: to-plan
+status: planning
 created: 2026-12-09
 moved_from: TASK-T5RC4G
 ---
@@ -25,3 +25,4 @@ Suggestion origin: chitty
 - 2026-12-09T21:08:19Z quick-white-gannet: changed notes
 - 2026-12-09T21:18:38Z quick-white-gannet backlog → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-T5RC4G
+- 2026-12-09T21:26:56Z quick-white-gannet to-plan → planning
