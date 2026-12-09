@@ -1,6 +1,6 @@
 ---
 title: chitty land rejects ticket branches named after the ticket ID
-status: to-plan
+status: planning
 created: 2026-12-09
 moved_from: TASK-CG8C53
 ---
@@ -21,3 +21,4 @@ Suggestion origin: circuitry
 - 2026-12-09T21:08:17Z quick-white-gannet: changed notes
 - 2026-12-09T21:18:29Z quick-white-gannet backlog → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-CG8C53
+- 2026-12-09T21:21:13Z quick-white-gannet to-plan → planning
