@@ -37,6 +37,7 @@ OUTCOME_BADGES: dict[str, tuple[str, str]] = {
     "questions": ("Questions", "badge-warning"),
     "ready": ("Ready", "badge-success"),
     "drop": ("Recommend drop", "badge-error"),
+    "deferred": ("Deferred", "badge-neutral"),
 }
 
 THEME_INIT_SCRIPT = (
@@ -457,6 +458,7 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
         "questions": 0,
         "ready": 0,
         "drop": 0,
+        "deferred": 0,
         "waiting": 0,
         "invalid": invalid_count,
     }
@@ -469,6 +471,7 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
         ("questions", "Questions", counts["questions"]),
         ("ready", "Ready", counts["ready"]),
         ("drop", "Drop", counts["drop"]),
+        ("deferred", "Deferred", counts["deferred"]),
         ("waiting", "Waiting", counts["waiting"]),
         ("invalid", "Invalid", counts["invalid"]),
     ]

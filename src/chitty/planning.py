@@ -25,7 +25,7 @@ from chitty.store import Repo, dependency_reason
 
 DETAIL_FIELDS = {"problem", "solution", "why"}
 REQUIRED = {"id", "session", "cwd", "outcome", "changes", "cold_read", "questions"} | DETAIL_FIELDS
-OUTCOMES = {"ready", "questions", "drop"}
+OUTCOMES = {"ready", "questions", "drop", "deferred"}
 WAITING_LIMIT = 25
 # A record waits for the person only while its ticket has one of these statuses.
 WAITING_STATUSES = ("planning", "to-approve")
@@ -45,7 +45,7 @@ def validate_record(data) -> None:
         if not isinstance(data[field], str) or not data[field].strip():
             raise ValueError(f"record {field} must be a non-empty string")
     if data["outcome"] not in OUTCOMES:
-        raise ValueError("record outcome must be ready, questions or drop")
+        raise ValueError("record outcome must be ready, questions, drop or deferred")
     questions = data["questions"]
     if not isinstance(questions, list) or any(
         not isinstance(item, str) or not item.strip() for item in questions
@@ -118,6 +118,26 @@ def check_resumed_record(before, after, record) -> None:
         before["cwd"],
     ):
         raise ValueError(f"Invalid record for {task_id} at {record}: id, session or cwd changed")
+
+
+def check_deferred_ticket(record, status, owner, reason) -> None:
+    if status != "to-plan":
+        raise ValueError(f"Invalid deferred record {record}: ticket must be to-plan")
+    if owner is not None:
+        raise ValueError(f"Invalid deferred record {record}: ticket must have no owner")
+    if not reason:
+        raise ValueError(
+            f"Invalid deferred record {record}: ticket must have an unfinished or broken dependency"
+        )
+
+
+def finish_deferred(data, record, main) -> None:
+    if data["outcome"] == "deferred":
+        repo = Repo.open(main)
+        stored = repo.find(TaskId.parse(data["id"]))
+        fm = stored.task.frontmatter
+        check_deferred_ticket(record, fm.status, fm.owner, dependency_reason(repo, stored))
+        record.unlink()
 
 
 class UnrestorableWorktree(ValueError):
@@ -316,7 +336,7 @@ def interrupted_ids(tickets, record_ids):
     ]
 
 
-def resume_interrupted(directory, tickets, template, env):
+def resume_interrupted(directory, tickets, template, env, main):
     record_ids = {path.stem for path in directory.glob("*.yaml")}
     for task_id in interrupted_ids(tickets, record_ids):
         with hold_session_lock(directory, task_id) as acquired:
@@ -342,9 +362,9 @@ def resume_interrupted(directory, tickets, template, env):
                 stdin=subprocess.DEVNULL,
                 check=True,
             )
-            check_new_record(
-                read_record(record, task_id), task_id, data["session"], Path(data["cwd"]), record
-            )
+            finished = read_record(record, task_id)
+            check_new_record(finished, task_id, data["session"], Path(data["cwd"]), record)
+            finish_deferred(finished, record, main)
             return True
     return False
 
@@ -364,7 +384,7 @@ def no_ticket_message(tickets):
     return "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
 
 
-def resume_answered(directory, template, env, waiting_ids) -> bool:
+def resume_answered(directory, template, env, waiting_ids, main) -> bool:
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
         if record.stem not in waiting_ids:
             continue
@@ -399,6 +419,7 @@ def resume_answered(directory, template, env, waiting_ids) -> bool:
             )
             updated = read_record(record, task_id)
             check_resumed_record(data, updated, record)
+            finish_deferred(updated, record, main)
             return True
     return False
 
@@ -458,13 +479,13 @@ def run_plan(repo: Repo) -> None:
         )
     )
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
-    if resume_answered(directory, commands.resume, env, waiting_ids):
+    if resume_answered(directory, commands.resume, env, waiting_ids, main):
         return
 
     interrupted = json.loads(
         command(chitty, "list", "-s", "planning", "-s", "cold-read", "--json", capture=True)
     )
-    if resume_interrupted(directory, interrupted, commands.resume, env):
+    if resume_interrupted(directory, interrupted, commands.resume, env, main):
         return
 
     waiting = waiting_count(
@@ -552,6 +573,7 @@ def run_plan(repo: Repo) -> None:
             raise ChittyError(message)
         data = read_record(record, task_id)
         check_new_record(data, task_id, session, worktree, record)
+        finish_deferred(data, record, main)
         for other in record.parent.glob("*.yaml"):
             if other != record and other.stat().st_mtime >= started:
                 read_record(other, other.stem)
