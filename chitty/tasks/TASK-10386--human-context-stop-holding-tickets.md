@@ -1,6 +1,6 @@
 ---
 title: '`human` context: stop holding tickets'
-status: todo
+status: done
 labels:
   - epic:TASK-262
   - epic:owner-labels
@@ -25,13 +25,35 @@ Out of scope: selecting tickets from unconfigured directories, storing the owner
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_selection_context.py::test_selection_ignores_context`: a Hypothesis property over `TicketFacts` (vary status, owner, archived, locked and context, including `human`) that `selection.skip_reason` and `selection.empty_queue_summary` give the same result when only `context` changes; plus an example that `needs_human("todo", None)` is `False` (today `needs_human("todo", "human", None)` is `True`). Fails on current code.
-- [ ] `tests/test_fix_human_owner.py::test_fix_sets_human_owner`: `chitty fix` gives owner `human` to an active unowned ticket in the `human` context, and changes neither an archived one nor one owned by someone else.
-- [ ] Regression test: `chitty run --ticket` on a ticket owned by `human` is still refused with "owner is human".
+- [x] `tests/test_property_selection_context.py::test_selection_ignores_context`: a Hypothesis property over `TicketFacts` (vary status, owner, archived, locked and context, including `human`) that `selection.skip_reason` and `selection.empty_queue_summary` give the same result when only `context` changes; plus an example that `needs_human("todo", None)` is `False` (today `needs_human("todo", "human", None)` is `True`). Fails on current code.
+- [x] `tests/test_fix_human_owner.py::test_fix_sets_human_owner`: `chitty fix` gives owner `human` to an active unowned ticket in the `human` context, and changes neither an archived one nor one owned by someone else.
+- [x] Regression test: `chitty run --ticket` on a ticket owned by `human` is still refused with "owner is human".
 
 ## Plan
 
-Add the failing property and migration tests, then remove the context-based holds and migrate active unowned `human`-context tickets in `fix`. Update existing expectations, run `chitty fix` on this repository, then `make format`, `make check` and `make test`.
+Add failing selection and migration tests, remove context-based holds, migrate active unowned human-context tickets in fix, update existing tests and run checks.
+
+## Notes
+
+### 2026-12-09T08:14:27Z lively-khaki-toad
+
+The new selection property and migration test both fail on the original code: context changes the skip reason and fix leaves the owner unset.
+
+### 2026-12-09T08:19:29Z lively-khaki-toad
+
+Ran chitty fix in the ticket worktree; it skipped HUMAN-16 because its authoritative copy is on main. That copy already has owner human, so no repository migration was needed. Existing test_run_ticket exercises the owner-is-human refusal.
+
+### 2026-12-09T08:36:45Z zesty-hazel-toad
+
+Reviewed: Selection uses owner rather than context, and fix migrates unowned human-context tickets.
+1: pass - Selection property and needs_human example pass in make test; on the merge base, pytest tests/test_property_selection_context.py failed with human-context skip mismatch and the old function signature.
+2: pass - Migration test passes in make test; on the merge base, pytest tests/test_fix_human_owner.py failed because the active ticket owner remained None.
+3: pass - Existing run --ticket human-owner refusal regression in tests/test_next.py passes in make test.
+make check and make test passed (1830 tests, 759 subtests).
+
+## Summary
+
+Selection now holds tickets for a person by owner, not human context. Run chitty fix after upgrading to migrate active unowned tickets in the old human context. Verified make check and make test (1830 passed); selection and migration tests failed before the fix.
 
 ## History
 
@@ -61,3 +83,13 @@ Add the failing property and migration tests, then remove the context-based hold
 - 2026-12-07T21:29:59Z plan-loop planning → to-approve
 - 2026-12-09T08:09:50Z human: changed owner
 - 2026-12-09T08:09:50Z human to-approve → todo
+- 2026-12-09T08:10:48Z lively-khaki-toad todo → doing
+- 2026-12-09T08:13:27Z lively-khaki-toad: ran work with agent_command
+- 2026-12-09T08:13:42Z lively-khaki-toad: wrote the plan
+- 2026-12-09T08:14:27Z lively-khaki-toad: changed notes
+- 2026-12-09T08:19:29Z lively-khaki-toad: changed notes, summary
+- 2026-12-09T08:30:41Z lively-khaki-toad: changed owner
+- 2026-12-09T08:30:41Z lively-khaki-toad doing → review
+- 2026-12-09T08:33:55Z zesty-hazel-toad: ran review with agent_command
+- 2026-12-09T08:36:45Z zesty-hazel-toad: changed notes; ticked acceptance criteria
+- 2026-12-09T08:36:45Z zesty-hazel-toad review → done
