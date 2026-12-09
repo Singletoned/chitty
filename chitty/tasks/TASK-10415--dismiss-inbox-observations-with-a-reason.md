@@ -1,6 +1,6 @@
 ---
 title: Dismiss inbox observations with a reason
-status: todo
+status: done
 labels:
   - epic:TASK-635
 created: 2026-12-07
@@ -30,6 +30,27 @@ Out of scope: pulling observations, MCP support for observations, listing or res
 - [ ] `tests/test_cli.py::test_inbox_dismiss_observation`: after two `chitty suggest --observation` calls, `chitty inbox --observations --id <first listed ID> --dismiss reason` prints `dismissed <that ID>` and leaves only the other observation listed (listing order is by random file name, not creation); `chitty inbox --observations --pull` exits 2 and its message contains `--dismiss`. (Fixed CLI options, so an example.)
 - [ ] Regression tests: the rest of `tests/test_property_inbox.py`, `tests/test_inbox.py` and `tests/test_mcp.py::test_inbox_dismiss` pass, with direct calls updated for the new signatures; `tests/test_cli.py::test_inbox_dismiss` passes with its `--observations` refusal case removed; `make check` passes.
 
+## Plan
+
+Generalize selected inbox claims by kind, preserve listing IDs and source filenames on dismissal, wire the CLI and MCP, and cover atomicity and mixed ID forms with property and CLI tests.
+
+## Notes
+
+### 2026-12-09T10:33:07Z zesty-amber-eel
+
+The observation dismissal property test failed before the fix because dismiss did not accept observations; it now passes. make check and make test pass.
+
+### 2026-12-09T10:39:33Z calm-hazel-adder
+
+Reviewed: observation dismissal and CLI integration meet the criteria.
+1: pass - property tests pass; on the merge base with branch tests applied, test_dismiss_observations_keeps_suggestions and test_parse_suggestion_id fail with TypeError for the new signatures.
+2: pass - test_inbox_dismiss_observation passes; on the merge base it fails because --dismiss rejects --observations.
+3: pass - make check and pytest tests/test_property_inbox.py tests/test_inbox.py tests/test_mcp.py::test_inbox_dismiss tests/test_cli.py::test_inbox_dismiss tests/test_cli.py::test_inbox_dismiss_observation: 43 passed, 6 subtests passed.
+
+## Summary
+
+Observation dismissal accepts bare or listed IDs, records the reason under the source filename, and leaves suggestions untouched. CLI guidance explains how to clear observations; MCP remains suggestion-only.
+
 ## History
 
 - 2026-12-07T21:40:21Z kind-ochre-toad → backlog
@@ -47,3 +68,12 @@ Out of scope: pulling observations, MCP support for observations, listing or res
 - 2026-12-07T23:38:18Z plan-loop: changed acceptance criteria
 - 2026-12-09T09:22:06Z human: changed owner
 - 2026-12-09T09:22:06Z human to-approve → todo
+- 2026-12-09T10:26:43Z zesty-amber-eel todo → doing
+- 2026-12-09T10:28:58Z zesty-amber-eel: ran work with agent_command
+- 2026-12-09T10:29:12Z zesty-amber-eel: wrote the plan
+- 2026-12-09T10:33:07Z zesty-amber-eel: changed notes, summary
+- 2026-12-09T10:35:18Z zesty-amber-eel: changed owner
+- 2026-12-09T10:35:18Z zesty-amber-eel doing → review
+- 2026-12-09T10:38:34Z calm-hazel-adder: ran review with agent_command
+- 2026-12-09T10:39:33Z calm-hazel-adder: changed notes
+- 2026-12-09T10:39:33Z calm-hazel-adder review → done
