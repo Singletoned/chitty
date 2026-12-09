@@ -813,9 +813,7 @@ def list_(
         if matches(task, selected_statuses, labels, owner, search, due_before)
         and (
             not needs_human
-            or ticket_needs_human(
-                task.task.frontmatter.status, task.context, task.task.frontmatter.owner
-            )
+            or ticket_needs_human(task.task.frontmatter.status, task.task.frontmatter.owner)
         )
     ]
     rows = blocker_rows(repo, tasks) if blockers else []

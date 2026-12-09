@@ -286,7 +286,7 @@ def test_selection_excludes_each_ineligible_ticket(next_repo: NextRepo, subtests
         ("backlog", {"status": "backlog"}),
         ("blocked", {"status": "blocked"}),
         ("done", {"status": "done"}),
-        ("human context", {"context": "human"}),
+        ("human context", {"context": "human", "owner": "human"}),
         ("human owner", {"owner": "human"}),
     )
     for title, fields in cases:
@@ -477,8 +477,8 @@ def test_explicit_ticket_action_validates_status_and_dependencies(
             path = next_repo.root / "chitty/tasks" / f"{task_id}--{title.lower().replace(' ', '-')}"
             path = path.with_suffix(".md")
             path.unlink()
-    human_ticket = next_repo.add("Human ticket", context="human")
-    with pytest.raises(ChittyError, match="human ticket"):
+    human_ticket = next_repo.add("Human ticket", context="human", owner="human")
+    with pytest.raises(ChittyError, match="owner is human"):
         ticket_action(Repo.open(next_repo.root), Repo.open(next_repo.root).resolve(human_ticket))
     dependency = next_repo.add("Unfinished", status="blocked")
     waiting = next_repo.add("Waiting", depends_on=[dependency])

@@ -78,6 +78,10 @@ chitty guide plan                 # instructions for writing and refining ticket
 chitty guide rebase TASK-12       # instructions for finishing a stopped rebase
 ```
 
+After upgrading, run `chitty fix` to assign owner `human` to unowned tickets in
+the old `human` context. Only the owner, not the directory, holds a ticket for
+a person.
+
 `chitty serve` prints its local URL. Set `CHITTY_SERVE_PORT` to ASCII digits
 from 0 to 65535 to choose its port; unset or 0 selects a free port.
 

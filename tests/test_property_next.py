@@ -172,7 +172,6 @@ def independently_choosable(fact, mode=None, owner=None):
     return (
         not fact.archived
         and not fact.locked
-        and fact.context != "human"
         and fact.owner != "human"
         and fact.status in allowed
         and (model_owner(fact) == owner if owner is not None else model_owner(fact) is None)
@@ -313,7 +312,7 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
             reason = "conflict"
         elif f.status in TEST_STATUS_RANK and f.locked:
             reason = "running"
-        elif f.status in TEST_STATUS_RANK and (f.context == "human" or f.owner == "human"):
+        elif f.status in TEST_STATUS_RANK and f.owner == "human":
             reason = "human"
         elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) == "untestable":
             reason = "untestable"
@@ -474,7 +473,7 @@ def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
         if not fact.archived and fact.status in TEST_STATUS_RANK:
             if fact.locked:
                 expected = "🏃 running"
-            elif fact.context == "human" or fact.owner == "human":
+            elif fact.owner == "human":
                 expected = "👤 human"
             elif include_owner and model_owner(fact) is not None:
                 expected = f"👤 {model_owner(fact)}"

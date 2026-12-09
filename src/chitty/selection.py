@@ -75,11 +75,10 @@ def selection_owner(fact: TicketFacts) -> str | None:
     return fact.owner
 
 
-def needs_human(status: str, context: str, owner: str | None) -> bool:
+def needs_human(status: str, owner: str | None) -> bool:
     """Whether an active ticket waits on the person."""
     return status in {"error", "blocked", "to-approve"} or (
-        status in DEFAULT_LIST_STATUSES
-        and (context == "human" or owner in {"human", UNTESTABLE_OWNER})
+        status in DEFAULT_LIST_STATUSES and owner in {"human", UNTESTABLE_OWNER}
     )
 
 
@@ -167,7 +166,7 @@ def skip_reason(
         return None
     if fact.locked:
         return f"{RUNNING_GLYPH} running"
-    if fact.context == "human" or fact.owner == "human":
+    if fact.owner == "human":
         return f"{HUMAN_GLYPH} human"
     if (
         include_owner
@@ -227,7 +226,7 @@ def empty_queue_summary(
             reason = "conflict"
         elif fact.status in STATUS_RANK and fact.locked:
             reason = "running"
-        elif fact.status in STATUS_RANK and (fact.context == "human" or fact.owner == "human"):
+        elif fact.status in STATUS_RANK and (fact.owner == "human"):
             reason = "human"
         elif (
             fact.status in STATUS_RANK
