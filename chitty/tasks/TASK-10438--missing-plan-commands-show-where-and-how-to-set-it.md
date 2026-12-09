@@ -1,8 +1,6 @@
 ---
 title: '`Missing plan_commands`: show where and how to set it'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-JB3XMC
 ---
@@ -54,3 +52,5 @@ Out of scope:
 - 2026-12-08T00:18:32Z plan-loop: cold read
 - 2026-12-08T00:18:34Z plan-loop cold-read → planning
 - 2026-12-08T00:18:39Z plan-loop planning → to-approve
+- 2026-12-09T22:45:16Z human: changed owner
+- 2026-12-09T22:45:16Z human to-approve → todo
