@@ -58,6 +58,58 @@ VALID = {
 }
 
 
+@given(
+    present=st.sets(st.integers(0, 5)),
+    mapped=st.sets(st.integers(0, 5)),
+    locks=st.sets(st.integers(0, 5)),
+    text=st.text(max_size=30),
+    collision=st.booleans(),
+)
+def test_rename_records(present, mapped, locks, text, collision):
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        mapping = {f"TASK-{i}": f"TASK-{i + 10}" for i in sorted(mapped)}
+        for i in present:
+            (directory / f"TASK-{i}.yaml").write_text(
+                yaml.safe_dump({"id": f"TASK-{i}", "text": text, "nested": [i, None]})
+            )
+        for i in locks:
+            (directory / f"TASK-{i}.lock").write_bytes(b"lock")
+        movable = sorted(present & mapped)
+        if collision and movable:
+            (directory / f"TASK-{movable[-1] + 10}.yaml").write_text("existing: true\n")
+        before = {p.name: p.read_bytes() for p in directory.iterdir()}
+        if collision and movable:
+            with pytest.raises(ChittyError) as exc:
+                planning.rename_records(directory, mapping)
+            assert f"TASK-{movable[-1]}.yaml" in str(exc.value)
+            assert f"TASK-{movable[-1] + 10}.yaml" in str(exc.value)
+            assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
+        else:
+            planning.rename_records(directory, mapping)
+            after = {p.name: p.read_bytes() for p in directory.iterdir()}
+            assert len(after) == len(before)
+            for i in movable:
+                old, new = f"TASK-{i}.yaml", f"TASK-{i + 10}.yaml"
+                assert old not in after
+                assert yaml.safe_load(after.pop(new)) == {
+                    "id": f"TASK-{i + 10}",
+                    "text": text,
+                    "nested": [i, None],
+                }
+                del before[old]
+            assert after == before
+
+
+def test_rename_records_reads_all_before_writing(tmp_path):
+    (tmp_path / "TASK-A.yaml").write_text("id: TASK-A\n")
+    (tmp_path / "TASK-B.yaml").write_text("bad: [\n")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(yaml.YAMLError):
+        planning.rename_records(tmp_path, {"TASK-A": "TASK-1", "TASK-B": "TASK-2"})
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
 @given(task_id=st.from_regex(r"TASK-[1-9][0-9]{0,8}", fullmatch=True), error=st.text(min_size=1))
 def test_button_reply(task_id, error):
     expected = {
