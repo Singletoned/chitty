@@ -498,7 +498,7 @@ class LandingRepo(CliRepo):
         return result.stdout
 
     def finish_ticket(self) -> None:
-        task = next((self.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+        task = next((self.worktree / "chitty/tasks").glob(f"{self.ticket}--*.md"))
         task.write_text(task.read_text().replace("status: todo", "status: done"))
         self.git("add", str(task), cwd=self.worktree)
         self.git("commit", "--quiet", "-m", "finish", cwd=self.worktree)
@@ -508,7 +508,7 @@ class LandingRepo(CliRepo):
         return _land(self.main_repo, self.worktree, action, "true", "true")
 
 
-def make_landing(cli: CliRepo) -> LandingRepo:
+def make_landing(cli: CliRepo, prefix: str) -> LandingRepo:
     """Turn a fresh `cli` repository into a landing repository."""
 
     def run_git(*args: str) -> None:
@@ -517,8 +517,9 @@ def make_landing(cli: CliRepo) -> LandingRepo:
     run_git("init", "--quiet", "-b", "main")
     run_git("config", "user.email", "test@example.com")
     run_git("config", "user.name", "Test")
-    cli.run("add", "Landing", "-d", "Description.")
     config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('prefix = "TASK"', f'prefix = "{prefix}"'))
+    cli.run("add", "Landing", "-d", "Description.")
     config.write_text(
         config.read_text()
         .replace("autocommit = false", "autocommit = true")
@@ -527,7 +528,7 @@ def make_landing(cli: CliRepo) -> LandingRepo:
     (cli.root / ".gitignore").write_text(".worktrees/\n")
     run_git("add", "--all")
     run_git("commit", "--quiet", "-m", "base")
-    ticket = "TASK-1"
+    ticket = f"{prefix}-1"
     branch = ticket.lower()
     run_git("branch", branch)
     worktree = cli.root / ".worktrees" / branch
@@ -537,11 +538,13 @@ def make_landing(cli: CliRepo) -> LandingRepo:
     )
 
 
-def new_landing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> LandingRepo:
+def new_landing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prefix: str = "TASK"
+) -> LandingRepo:
     """Build a separate landing repository, with its own environment, under `tmp_path`."""
-    return make_landing(make_cli(make_repo(tmp_path, monkeypatch), monkeypatch))
+    return make_landing(make_cli(make_repo(tmp_path, monkeypatch), monkeypatch), prefix)
 
 
 @pytest.fixture
 def landing(cli: CliRepo) -> LandingRepo:
-    return make_landing(cli)
+    return make_landing(cli, "TASK")

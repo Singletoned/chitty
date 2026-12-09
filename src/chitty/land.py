@@ -1,6 +1,7 @@
 """Land ticket-only planning branches."""
 
 import subprocess
+from collections.abc import Collection
 from pathlib import PurePosixPath
 
 from chitty import git, ids, locks
@@ -9,6 +10,15 @@ from chitty.config import CONTEXT_NAME_RE, RESERVED_CONTEXT_NAMES
 from chitty.errors import ChittyError
 from chitty.planning import check_record_targets, plan_directory, rename_records
 from chitty.store import Repo
+
+
+def ticket_branch_id(prefixes: Collection[str], branch: str) -> ids.TaskId | None:
+    if not ids.ID_RE.fullmatch(branch):
+        return None
+    task_id = ids.TaskId.parse(branch)
+    if task_id.prefix in prefixes and branch == str(task_id).lower():
+        return task_id
+    return None
 
 
 def is_ticket_path(path: PurePosixPath) -> bool:
@@ -34,11 +44,10 @@ def _ticket_id(path: PurePosixPath) -> str:
 def land(repo: Repo) -> str:
     root = repo.root
     branch = git.current_branch(root)
-    task_id = None
-    if branch is not None and branch.startswith("task-"):
-        task_id = ids.TaskId.parse(branch)
-    elif branch is None or not branch.startswith("plan/"):
-        raise ChittyError("landing requires a plan/ or task- branch")
+    prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+    task_id = ticket_branch_id(prefixes, branch) if branch is not None else None
+    if branch is None or (task_id is None and not branch.startswith("plan/")):
+        raise ChittyError("landing requires a plan/ or ticket branch")
     if dirty := git.uncommitted_paths(root):
         raise ChittyError(f"uncommitted changes: {', '.join(dirty)}")
     tip = git.ref_commit(root, "HEAD")

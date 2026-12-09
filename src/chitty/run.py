@@ -47,7 +47,7 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, NoNextTicket
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, IdError, TaskId
-from chitty.land import is_ticket_path, land
+from chitty.land import is_ticket_path, land, ticket_branch_id
 from chitty.planning import run_plan
 from chitty.store import (
     AGENTS_FILE,
@@ -2059,9 +2059,10 @@ def land_branch(repo: Repo) -> str:
             if not branch.startswith("plan/loop-"):
                 _remove_landed_worktree(main_root, root, branch, branch)
         return result
-    if branch is None or not branch.startswith("task-"):
+    prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+    task_id = ticket_branch_id(prefixes, branch) if branch is not None else None
+    if task_id is None:
         return land(repo)
-    task_id = TaskId.parse(branch)
     paths = git.changed_paths(root, repo.config.main_branch, "HEAD")
     if all(is_ticket_path(path) for path in paths):
         return land(repo)
