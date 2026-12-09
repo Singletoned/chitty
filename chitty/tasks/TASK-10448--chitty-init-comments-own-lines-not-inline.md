@@ -1,8 +1,6 @@
 ---
 title: '`chitty init` comments: own lines, not inline'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-09
 moved_from: TASK-A55A5C
 ---
@@ -61,3 +59,5 @@ Out of scope:
 - 2026-12-09T21:26:07Z plan-loop: cold read
 - 2026-12-09T21:26:10Z plan-loop cold-read → planning
 - 2026-12-09T21:26:14Z plan-loop planning → to-approve
+- 2026-12-09T22:45:37Z human: changed owner
+- 2026-12-09T22:45:37Z human to-approve → todo
