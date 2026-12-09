@@ -20,6 +20,7 @@ from chitty.planning import (
     needs_resume,  # pyright: ignore[reportUnknownVariableType]
     plan_directory,  # pyright: ignore[reportUnknownVariableType]
     read_record,  # pyright: ignore[reportUnknownVariableType]
+    recovery_command,
 )
 from chitty.selection import BLOCKER_GLYPH, effective_rank, held_up
 from chitty.store import Edit, Repo
@@ -250,6 +251,19 @@ def _render_invalid_card(task_id: str, error: str) -> str:
 
 def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
     if needs_resume(record):
+        command = recovery_command(record)
+        if command:
+            escaped = html.escape(command, quote=True)
+            return (
+                '<div class="alert alert-soft alert-info text-sm"><span>'
+                "Can't be resumed automatically. Recover the worktree, "
+                "then the planner resumes it: "
+                f'<code data-copy="{escaped}" title="Click to copy" '
+                'class="cursor-pointer rounded bg-base-200 px-1.5 py-0.5 font-mono '
+                f'text-base-content hover:bg-base-300 transition-colors">{escaped}</code>'
+                '<span class="copy-hint ml-1.5 text-success font-medium hidden">Copied</span>'
+                "</span></div>"
+            )
         return (
             '<div class="alert alert-soft alert-info text-sm">'
             "<span>Waiting for the planner</span></div>"

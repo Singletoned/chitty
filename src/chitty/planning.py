@@ -123,6 +123,16 @@ class UnrestorableWorktree(ValueError):
     """A missing saved worktree is not a plan-loop worktree."""
 
 
+def recovery_command(record: dict[str, str]) -> str | None:
+    """Return a manual recovery command when the saved worktree cannot be restored."""
+    saved = Path(record["cwd"])
+    if saved.is_dir() or saved.name.startswith("plan-loop-"):
+        return None
+    return "git worktree prune && " + shlex.join(
+        ["git", "worktree", "add", "-b", f"plan/recover-{record['id']}", str(saved), "main"]
+    )
+
+
 def restore_cwd(data, create) -> None:
     """Recreate a session's missing worktree at its saved path.
 
@@ -133,8 +143,11 @@ def restore_cwd(data, create) -> None:
     saved = Path(data["cwd"])
     if saved.is_dir():
         return
-    if not saved.name.startswith("plan-loop-"):
-        raise UnrestorableWorktree(f"Cannot restore cwd: {saved} is not a plan-loop worktree")
+    command = recovery_command(data)
+    if command:
+        raise UnrestorableWorktree(
+            f"Cannot restore cwd: {saved} is not a plan-loop worktree. Recover it with:\n{command}"
+        )
     created = create(saved.name.removeprefix("plan-"))
     if created != saved or not created.is_dir():
         raise ValueError(f"Cannot restore cwd: expected {saved}, created {created}")

@@ -1,3 +1,4 @@
+import html
 import http.client
 import os
 import re
@@ -13,7 +14,7 @@ from urllib.parse import urlencode
 
 import pytest
 import yaml
-from hypothesis import example, given
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import planning
@@ -136,10 +137,48 @@ def test_restore_cwd(number, exists, result):
         assert calls == ([] if exists else [expected])
 
 
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@example(name="a 'quoted' path")
+@example(name='a "quoted" path')
+@given(
+    name=st.text(alphabet="abc XYZ'\"-", min_size=1, max_size=30).filter(
+        lambda name: not name.startswith("plan-loop-")
+    )
+)
+def test_recovery_command_round_trips(tmp_path, name):
+    saved = tmp_path / name
+    record = {"id": "TASK-1", "cwd": str(saved)}
+    command = planning.recovery_command(record)
+    assert command is not None
+    prune, add = command.split(" && ")
+    assert prune == "git worktree prune"
+    assert shlex.split(add) == [
+        "git",
+        "worktree",
+        "add",
+        "-b",
+        "plan/recover-TASK-1",
+        str(saved),
+        "main",
+    ]
+    saved.mkdir(exist_ok=True)
+    assert planning.recovery_command(record) is None
+    saved.rmdir()
+    assert (
+        planning.recovery_command(dict(record, cwd=str(tmp_path / ("plan-loop-" + name)))) is None
+    )
+
+
 def test_restore_cwd_refuses_task_worktree(tmp_path):
     calls = []
-    with pytest.raises(ValueError, match="is not a plan-loop worktree"):
-        planning.restore_cwd({"id": "TASK-1", "cwd": str(tmp_path / "task-1")}, calls.append)
+    record = {"id": "TASK-1", "cwd": str(tmp_path / "task-1")}
+    with pytest.raises(ValueError, match="is not a plan-loop worktree") as exc:
+        planning.restore_cwd(record, calls.append)
+    command = "git worktree prune && " + shlex.join(
+        ["git", "worktree", "add", "-b", "plan/recover-TASK-1", record["cwd"], "main"]
+    )
+    assert command == planning.recovery_command(record)
+    assert command in str(exc.value)
     assert not calls
 
 
@@ -306,7 +345,8 @@ def _card_html(page: str, task_id: str) -> str:
     return after_open.split("</article>", 1)[0]
 
 
-def test_legacy_record_waits_for_planner_unless_discussed(legacy_record):
+def test_legacy_record_waits_for_planner_unless_discussed(legacy_record, tmp_path):
+    legacy_record["cwd"] = str(tmp_path / "plan-loop-task-1")
     tickets = {"TASK-1": {"title": "T", "status": "planning"}}
     page = render_page(
         [legacy_record], tickets, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)}
@@ -411,12 +451,13 @@ def test_resume_prompt_names_record_path():
     assert f"`{record}`" in resume_prompt([], [], None, record)
 
 
-@given(st.text())
-def test_feedback_form_and_waiting_card(feedback):
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(feedback=st.text())
+def test_feedback_form_and_waiting_card(tmp_path, feedback):
     assert feedback_from_form(urlencode({"feedback": feedback})) == (feedback.strip() or None)
     assert feedback_from_form("") is None
     ticket = {"TASK-1": {"title": "T", "status": "to-approve"}}
-    record = dict(VALID, feedback="revise")
+    record = dict(VALID, feedback="revise", cwd=str(tmp_path / "plan-loop-task-1"))
     page = render_page([record], ticket, [], {f"TASK-{i}": (0, 0, False) for i in range(1, 101)})
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" in card and "<button" not in card
@@ -428,6 +469,18 @@ def test_feedback_form_and_waiting_card(feedback):
     )
     card = _card_html(page, "TASK-1")
     assert "Waiting for the planner" not in card and ">Send back</button>" in card
+
+
+def test_stranded_record_shows_recovery(tmp_path):
+    record = dict(VALID, feedback="revise", cwd=str(tmp_path / "task-1"))
+    tickets = {"TASK-1": {"title": "T", "status": "to-approve"}}
+    card = _card_html(render_page([record], tickets, [], {"TASK-1": (0, 0, False)}), "TASK-1")
+    command = "git worktree prune && " + shlex.join(
+        ["git", "worktree", "add", "-b", "plan/recover-TASK-1", record["cwd"], "main"]
+    )
+    assert html.escape(command, quote=True) in card
+    assert f'data-copy="{html.escape(command, quote=True)}"' in card
+    assert "Waiting for the planner" not in card
 
 
 @pytest.mark.parametrize(
