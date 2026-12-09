@@ -801,6 +801,91 @@ def test_run_plan_needs_plan_commands(cli):
     assert not marker.exists()
 
 
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["planning", "cold-read", "todo", "other"]),
+            st.one_of(st.none(), st.sampled_from(["plan-loop", "other"])),
+        ),
+        max_size=20,
+    ),
+    st.sets(st.integers(0, 19)),
+)
+def test_interrupted_ids(items, recorded):
+    tickets = [
+        {"id": f"TASK-{i}", "status": status, "owner": owner}
+        for i, (status, owner) in enumerate(items)
+    ]
+    records = {f"TASK-{i}" for i in recorded}
+    expected = [
+        t["id"]
+        for t in tickets
+        if t["status"] in ("planning", "cold-read")
+        and t["owner"] == "plan-loop"
+        and t["id"] not in records
+    ]
+    assert planning.interrupted_ids(tickets, records) == expected
+
+
+def test_run_plan_resumes_interrupted_session(runner):
+    directory = runner.root / ".git/chitty/plan"
+    record = directory / "TASK-1.yaml"
+    script = runner.tmp / "interrupted.py"
+    script.write_text(f"""import os, pathlib, subprocess, sys, yaml
+mode, session, prompt = sys.argv[1:]
+record = pathlib.Path({str(record)!r})
+if mode == 'start':
+    pathlib.Path('agent-change').write_text('work')
+    subprocess.run(['git', 'add', 'agent-change'], check=True)
+    subprocess.run(['git', 'commit', '-m', 'agent work'], check=True)
+    sys.exit(1)
+saved = yaml.safe_load(record.with_suffix('.session').read_text())
+assert session == saved['session'] and os.getcwd() == saved['cwd']
+assert str(record) in prompt
+assert not record.exists()
+record.write_text(yaml.safe_dump(dict(id='TASK-1', session=session, cwd=os.getcwd(),
+    outcome='ready', problem='P', solution='S', why='W', changes='C',
+    cold_read='Passed', questions=[])))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "TASK-1.session").write_text("stale")
+    runner.run("run", "--mode", "plan", exit_code=1)
+    saved = yaml.safe_load((directory / "TASK-1.session").read_text())
+    assert saved["session"] and Path(saved["cwd"]).is_dir()
+    runner.run("run", "--mode", "plan")
+    assert yaml.safe_load(record.read_text())["session"] == saved["session"]
+    runner.run("run", "--mode", "plan", exit_code=3)
+
+
+def test_run_plan_reports_interrupted_without_session(runner):
+    config = runner.root / "chitty.toml"
+    marker = runner.tmp / "agent-ran"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "touch {marker} {{session}} {{prompt}}"\n'
+        + f'resume = "touch {marker} {{session}} {{prompt}}"\n'
+    )
+    runner.run("add", "Plan this", "-s", "planning", "-d", "Plan it")
+    runner.run("edit", "TASK-1", "--owner", "plan-loop")
+    result = runner.run("run", "--mode", "plan", exit_code=3)
+    assert "TASK-1" in result.stderr and "no saved session" in result.stderr
+    assert not marker.exists()
+    directory = runner.root / ".git/chitty/plan"
+    with hold_session_lock(directory, "TASK-1"):
+        result = runner.run("run", "--mode", "plan", exit_code=3)
+    assert "no saved session" not in result.stderr
+    assert not marker.exists()
+
+
 def test_run_plan_starts_and_resumes(runner):
     script = runner.tmp / "agent.py"
     script.write_text("""import pathlib, re, sys, yaml
