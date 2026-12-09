@@ -1,8 +1,7 @@
 ---
 title: Serve shows recovery for a stranded plan session
-status: to-approve
+status: todo
 labels:
-  - owner:plan-loop
   - bug
   - epic:plan-loop
 difficulty: low
@@ -49,3 +48,5 @@ Regression tests: `tests/test_planning.py::test_legacy_record_waits_for_planner_
 - 2026-12-07T23:00:49Z plan-loop: changed description, acceptance criteria
 - 2026-12-07T23:00:49Z plan-loop cold-read → planning
 - 2026-12-07T23:00:57Z plan-loop planning → to-approve
+- 2026-12-09T08:10:51Z human: changed owner
+- 2026-12-09T08:10:51Z human to-approve → todo
