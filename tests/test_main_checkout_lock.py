@@ -2,6 +2,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -252,3 +253,114 @@ def test_different_threads_are_serialized(cli: CliRepo):
     assert not first_thread.is_alive()
     assert not second_thread.is_alive()
     assert second_entered.is_set()
+
+
+def make_worktree(cli: CliRepo, name: str) -> Path:
+    path = cli.root / name
+    git(cli, "worktree", "add", "-b", name, str(path))
+    return path
+
+
+def worktree_lock_path(worktree: Path) -> Path:
+    result = subprocess.run(
+        ["git", "rev-parse", "--absolute-git-dir"],
+        cwd=worktree,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return Path(result.stdout.strip()) / "chitty-write.lock"
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_linked_worktree_write_waits_for_its_lock(cli: CliRepo, request: pytest.FixtureRequest):
+    cli.run("add", "Two", "-d", "description")
+    worktree = make_worktree(cli, "worker")
+    held, release = cli.tmp / "worker-held", cli.tmp / "worker-release"
+    holder = subprocess.Popen(
+        [sys.executable, "-c", HOLDER, str(worktree_lock_path(worktree)), str(held), str(release)]
+    )
+    request.addfinalizer(lambda: (release.touch(), holder.wait(timeout=10)))
+    deadline = time.monotonic() + 10
+    while not held.exists() and holder.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert held.exists()
+    previous = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True)
+    command = [sys.executable, "-c", "from chitty.cli import main; main()", "edit"]
+    process = subprocess.Popen([*command, "TASK-1", "--note", "first"], cwd=worktree)
+    try:
+        time.sleep(1)
+        assert process.poll() is None
+        assert (
+            subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True)
+            == previous
+        )
+    finally:
+        release.touch()
+        process.wait(timeout=30)
+    assert process.returncode == 0
+    subprocess.run([*command, "TASK-2", "--note", "second"], cwd=worktree, check=True, timeout=30)
+    for revision, task, note in [("HEAD~1", "TASK-1", "first"), ("HEAD", "TASK-2", "second")]:
+        diff = subprocess.check_output(
+            ["git", "show", "--format=", revision], cwd=worktree, text=True
+        )
+        assert task in diff and note in diff
+        assert ("second" if note == "first" else "first") not in diff
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_worktree_locks_are_independent(cli: CliRepo):
+    first, second = make_worktree(cli, "first"), make_worktree(cli, "second")
+    entered = [threading.Event(), threading.Event()]
+    release = threading.Event()
+
+    def hold(path: Path, index: int):
+        with Repo.open(path).write_lock():
+            entered[index].set()
+            assert release.wait(timeout=10)
+
+    threads = [
+        threading.Thread(target=hold, args=(path, i)) for i, path in enumerate((first, second))
+    ]
+    try:
+        for thread in threads:
+            thread.start()
+        assert all(event.wait(timeout=5) for event in entered)
+    finally:
+        release.set()
+        for thread in threads:
+            thread.join(timeout=10)
+    assert all(not thread.is_alive() for thread in threads)
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_worktree_lock_nested_entry(cli: CliRepo):
+    worktree = make_worktree(cli, "nested")
+    repo = Repo.open(worktree)
+    entered = threading.Event()
+
+    def contender():
+        with Repo.open(worktree).write_lock():
+            entered.set()
+
+    thread = threading.Thread(target=contender)
+    script = (
+        "from pathlib import Path; import sys; from chitty.store import Repo; "
+        "exec('with Repo.open(Path(sys.argv[1])).write_lock():\\n"
+        ' print(\\"entered\\", flush=True)\')'
+    )
+    with repo.write_lock():
+        with repo.write_lock():
+            pass
+        thread.start()
+        process = subprocess.Popen(
+            [sys.executable, "-c", script, str(worktree)], stdout=subprocess.PIPE, text=True
+        )
+        assert not entered.wait(timeout=0.2)
+        time.sleep(0.5)
+        assert process.poll() is None
+    thread.join(timeout=10)
+    stdout, _ = process.communicate(timeout=10)
+    assert process.returncode == 0 and stdout.strip() == "entered"
+    assert not thread.is_alive()
+    assert entered.is_set()

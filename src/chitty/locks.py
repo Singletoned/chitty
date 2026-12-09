@@ -9,6 +9,7 @@ is never stale. Locks are machine-local: Chitty runs on one machine today.
 import fcntl
 import json
 import os
+import subprocess
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -115,6 +116,41 @@ def main_checkout_lock(root: Path) -> Generator[None]:
                 yield
             finally:
                 del _HELD_MAIN_CHECKOUT_LOCKS[path]
+        finally:
+            os.close(descriptor)
+
+
+# Each worktree needs its own guard: holding one must not stall another.
+_WORKTREE_GUARDS: dict[Path, threading.RLock] = {}
+_WORKTREE_GUARDS_LOCK = threading.Lock()
+_HELD_WORKTREE_LOCKS: set[Path] = set()
+
+
+@contextmanager
+def worktree_lock(root: Path) -> Generator[None]:
+    """Serialize writes in one linked worktree, re-entrantly in the same thread."""
+    result = subprocess.run(
+        ["git", "rev-parse", "--absolute-git-dir"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    path = Path(result.stdout.strip()).resolve() / "chitty-write.lock"
+    with _WORKTREE_GUARDS_LOCK:
+        guard = _WORKTREE_GUARDS.setdefault(path, threading.RLock())
+    with guard:
+        if path in _HELD_WORKTREE_LOCKS:
+            yield
+            return
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            _HELD_WORKTREE_LOCKS.add(path)
+            try:
+                yield
+            finally:
+                _HELD_WORKTREE_LOCKS.remove(path)
         finally:
             os.close(descriptor)
 

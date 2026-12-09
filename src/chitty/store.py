@@ -1195,9 +1195,13 @@ class Repo:
 
     @contextmanager
     def write_lock(self) -> Generator[None, None, None]:
-        """Serialize writes in the main checkout, leaving linked worktrees independent."""
-        main_checkout = self._is_repository() and not self._is_linked_worktree()
-        lock = locks.main_checkout_lock(self.root) if main_checkout else nullcontext()
+        """Serialize writes within each checkout without locking other worktrees."""
+        if not self._is_repository():
+            lock = nullcontext()
+        elif self._is_linked_worktree():
+            lock = locks.worktree_lock(self.root)
+        else:
+            lock = locks.main_checkout_lock(self.root)
         with lock:
             yield
 
