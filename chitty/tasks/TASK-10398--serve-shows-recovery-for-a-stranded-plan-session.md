@@ -1,6 +1,6 @@
 ---
 title: Serve shows recovery for a stranded plan session
-status: todo
+status: done
 labels:
   - bug
   - epic:plan-loop
@@ -30,6 +30,27 @@ Regression tests: `tests/test_planning.py::test_legacy_record_waits_for_planner_
 - [ ] `tests/test_planning.py::test_stranded_record_shows_recovery`: `render_page` with a resume-ready record (`feedback` set) whose `cwd` is a missing `tmp_path / "task-1"` gives a card containing the recovery command (HTML-escaped) and not "Waiting for the planner".
 - [ ] `tests/test_planning.py::test_restore_cwd_refuses_task_worktree` also asserts the raised message contains `recovery_command` of the record.
 
+## Plan
+
+Add regression tests for recovery command quoting, stranded cards, and refusal messages; verify they fail before implementing the shared command and rendering it. Run formatting, checks, and tests, then hand off for review.
+
+## Notes
+
+### 2026-12-09T08:42:09Z nimble-ebony-puffin
+
+Before the fix, all three acceptance tests failed: the recovery function was missing, the stranded card omitted the command, and the refusal message omitted it.
+
+### 2026-12-09T08:53:46Z honest-dusky-vole
+
+Reviewed: make check and make test pass (1832 tests). Applied the test diff to a detached merge-base worktree and ran the three acceptance tests; all failed before the implementation.
+1: pass - test_recovery_command_round_trips passes; on the base it failed with AttributeError for missing recovery_command.
+2: pass - test_stranded_record_shows_recovery passes; on the base it failed because the escaped command was absent.
+3: pass - test_restore_cwd_refuses_task_worktree passes; on the base it failed with AttributeError for missing recovery_command.
+
+## Summary
+
+Stranded planning sessions now show a copyable worktree recovery command in serve and in restoration errors. Added quoting, card and refusal regression coverage; make check and make test pass (1832 tests).
+
 ## History
 
 - 2026-12-07T21:40:22Z kind-ochre-toad → backlog
@@ -50,3 +71,13 @@ Regression tests: `tests/test_planning.py::test_legacy_record_waits_for_planner_
 - 2026-12-07T23:00:57Z plan-loop planning → to-approve
 - 2026-12-09T08:10:51Z human: changed owner
 - 2026-12-09T08:10:51Z human to-approve → todo
+- 2026-12-09T08:38:46Z nimble-ebony-puffin todo → doing
+- 2026-12-09T08:41:05Z nimble-ebony-puffin: ran work with agent_command
+- 2026-12-09T08:41:21Z nimble-ebony-puffin: wrote the plan
+- 2026-12-09T08:42:09Z nimble-ebony-puffin: changed notes
+- 2026-12-09T08:45:17Z nimble-ebony-puffin: changed summary
+- 2026-12-09T08:47:35Z nimble-ebony-puffin: changed owner
+- 2026-12-09T08:47:35Z nimble-ebony-puffin doing → review
+- 2026-12-09T08:50:50Z honest-dusky-vole: ran review with agent_command
+- 2026-12-09T08:53:46Z honest-dusky-vole: changed notes
+- 2026-12-09T08:53:46Z honest-dusky-vole review → done
