@@ -1,8 +1,6 @@
 ---
 title: 'Worktree add races prune: share one lock'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-09
 moved_from: TASK-D3QC69
 ---
@@ -57,3 +55,5 @@ Out of scope: Git commands run by hand or by other tools; the printed recovery c
 - 2026-12-09T21:33:42Z plan-loop: cold read
 - 2026-12-09T21:33:44Z plan-loop cold-read → planning
 - 2026-12-09T21:33:50Z plan-loop planning → to-approve
+- 2026-12-09T22:46:03Z human: changed owner
+- 2026-12-09T22:46:03Z human to-approve → todo
