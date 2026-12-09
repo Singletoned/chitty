@@ -1,6 +1,6 @@
 ---
 title: 'Worktree writes: lock per worktree'
-status: todo
+status: done
 created: 2026-12-09
 moved_from: TASK-T5RC4G
 ---
@@ -19,9 +19,30 @@ Regression tests: `tests/test_main_checkout_lock.py` (including `test_ticket_wor
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_main_checkout_lock.py::test_linked_worktree_write_waits_for_its_lock`: while another process holds a linked worktree's write lock, `chitty edit TASK-1 --note first` run in that worktree makes no commit. After the lock is released, it and a following `chitty edit TASK-2 --note second` both exit 0, and each edit's commit holds its own note.
-- [ ] `tests/test_main_checkout_lock.py::test_worktree_locks_are_independent`: two threads in one process each hold a different linked worktree's write lock at the same time (neither waits for the other).
-- [ ] `tests/test_main_checkout_lock.py::test_worktree_lock_nested_entry`: entering a linked worktree's write lock again inside itself in one process does not deadlock, while another thread in the same process and another process both wait for the lock until the outer entry exits (as `test_different_threads_are_serialized` checks for the main checkout).
+- [x] `tests/test_main_checkout_lock.py::test_linked_worktree_write_waits_for_its_lock`: while another process holds a linked worktree's write lock, `chitty edit TASK-1 --note first` run in that worktree makes no commit. After the lock is released, it and a following `chitty edit TASK-2 --note second` both exit 0, and each edit's commit holds its own note.
+- [x] `tests/test_main_checkout_lock.py::test_worktree_locks_are_independent`: two threads in one process each hold a different linked worktree's write lock at the same time (neither waits for the other).
+- [x] `tests/test_main_checkout_lock.py::test_worktree_lock_nested_entry`: entering a linked worktree's write lock again inside itself in one process does not deadlock, while another thread in the same process and another process both wait for the lock until the outer entry exits (as `test_different_threads_are_serialized` checks for the main checkout).
+
+## Plan
+
+Add a reentrant per-worktree flock with independent thread guards keyed by Git directory, use it for linked-worktree writes, and verify process/thread serialization and commit isolation with regression tests.
+
+## Notes
+
+### 2026-12-09T22:41:47Z daring-zinc-urchin
+
+Regression tests for concurrent process writes and nested thread locking both failed before the fix and pass afterward.
+
+### 2026-12-09T22:48:23Z mellow-teal-dormouse
+
+Reviewed: make check passed; pytest tests/test_main_checkout_lock.py tests/test_cold_read_command.py passed (19 tests, 13 subtests).
+1: pass - test_linked_worktree_write_waits_for_its_lock passes; on the merge base with the new test and absolute PYTHONPATH it fails because the edit exits while the lock is held.
+2: pass - test_worktree_locks_are_independent passes; fault-injecting a shared thread guard makes it fail waiting for the second entry.
+3: pass - test_worktree_lock_nested_entry passes; on the merge base with the new test it fails because the other thread enters during the outer lock.
+
+## Summary
+
+Linked worktree writes now use reentrant per-worktree Git-directory locks, independent of other worktrees and the main checkout. Added process, thread, nesting and commit-isolation tests. make check and make test pass.
 
 ## History
 
@@ -44,3 +65,12 @@ Regression tests: `tests/test_main_checkout_lock.py` (including `test_ticket_wor
 - 2026-12-09T21:29:35Z quick-white-gannet cold-read → planning
 - 2026-12-09T21:29:44Z quick-white-gannet: replaced notes; changed description, acceptance criteria
 - 2026-12-09T21:29:44Z quick-white-gannet planning → todo
+- 2026-12-09T22:13:44Z daring-zinc-urchin todo → doing
+- 2026-12-09T22:15:54Z daring-zinc-urchin: ran work with agent_command
+- 2026-12-09T22:16:09Z daring-zinc-urchin: wrote the plan
+- 2026-12-09T22:41:47Z daring-zinc-urchin: changed notes, summary
+- 2026-12-09T22:43:46Z daring-zinc-urchin: changed owner
+- 2026-12-09T22:43:46Z daring-zinc-urchin doing → review
+- 2026-12-09T22:46:45Z mellow-teal-dormouse: ran review with agent_command
+- 2026-12-09T22:48:23Z mellow-teal-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-09T22:48:23Z mellow-teal-dormouse review → done
