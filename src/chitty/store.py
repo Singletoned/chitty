@@ -2982,7 +2982,12 @@ def owner_to_label(text: str) -> str:
     assert isinstance(node, yaml.MappingNode)
     nodes = {key.value: (key, value) for key, value in node.value}
     owner_key, owner_value = nodes["owner"]
-    changes = [(owner_key.start_mark.index, owner_value.end_mark.index, "")]
+    start, end = owner_key.start_mark.index, owner_value.end_mark.index
+    line_start = frontmatter.rfind("\n", 0, start) + 1
+    line_end = frontmatter.find("\n", end)
+    if line_end >= 0 and not (frontmatter[line_start:start] + frontmatter[end:line_end]).strip():
+        start, end = line_start, line_end + 1
+    changes = [(start, end, "")]
     if owner:
         rendered = _render_field("labels", [f"owner:{owner}"])[1].strip()[2:]
         if "labels" not in nodes:

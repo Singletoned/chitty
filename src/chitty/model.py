@@ -1017,7 +1017,7 @@ def _load_frontmatter(fm_lines: list[str], fields: list[_FieldSpan]) -> Frontmat
             and details[0]["loc"] == ("owner",)
             and details[0]["type"] == "extra_forbidden"
         ):
-            raise LegacyOwnerError(_describe(error)) from None
+            raise LegacyOwnerError("legacy owner key: run `chitty fix`") from None
         if (
             len(details) == 1
             and details[0]["loc"] == ("parent",)
