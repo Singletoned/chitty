@@ -1,8 +1,6 @@
 ---
 title: 'Plan loop: recover tickets whose planning session was interrupted'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-S2MWJJ
 ---
@@ -48,3 +46,5 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-07T23:42:46Z plan-loop cold-read → planning
 - 2026-12-07T23:43:03Z plan-loop: changed description
 - 2026-12-07T23:43:14Z plan-loop planning → to-approve
+- 2026-12-09T09:22:21Z human: changed owner
+- 2026-12-09T09:22:21Z human to-approve → todo
