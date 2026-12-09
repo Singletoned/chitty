@@ -3370,7 +3370,6 @@ def _skip_reason(
         fm.status == "todo"
         and not stored.archived
         and not is_locked
-        and stored.context != "human"
         and fm.owner != "human"
         and (
             (include_owner and (fm.owner is None or fm.owner in repo.config.agent_commands))
@@ -3403,10 +3402,6 @@ def _ticket_action(
         return None
     if refuse and frontmatter.status == "error":
         raise ChittyError(f"cannot run {stored.id}: use `chitty run --errors` to repair it")
-    if stored.context == "human":
-        if refuse:
-            raise ChittyError(f"cannot run human ticket {stored.id}")
-        return None
     if frontmatter.owner == "human":
         if refuse:
             raise ChittyError(f"cannot run {stored.id}: owner is human")

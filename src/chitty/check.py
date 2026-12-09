@@ -231,6 +231,11 @@ def fix(
                         )
                     )
                     continue
+                if context.name == "human" and not archived and task.frontmatter.owner is None:
+                    task = task.with_owner("human")
+                    path.write_text(task.render())
+                    original = task.render()
+                    fixed.append(Problem(path, "set human owner"))
                 try:
                     target = path.with_name(
                         ids.filename(task_id, ids.slugify(task.frontmatter.title))

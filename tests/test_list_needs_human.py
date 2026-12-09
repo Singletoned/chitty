@@ -58,7 +58,7 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
             labels=["bug"] if bug else [],
             priority=priority,
         )
-        if needs_human(status, context, owner):
+        if needs_human(status, owner):
             expected.add(f"Ticket {i}")
     result = invoke("list", "--needs-human", "--json")
     assert result.exit_code == 0, result.output
@@ -78,25 +78,24 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
 
 
 def test_needs_human_rule():
-    """`needs_human` picks errors, blocks, approvals, human-context and human-owned
+    """`needs_human` picks errors, blocks, approvals, human-owned
     tickets, and skips plan-loop, review and finished ones.
     """
     for status in ("error", "blocked", "to-approve"):
-        for context in ("tasks", "human"):
-            for owner in (None, "human", "untestable", "plan-loop"):
-                assert needs_human(status, context, owner)
+        for owner in (None, "human", "untestable", "plan-loop"):
+            assert needs_human(status, owner)
     for case in [
-        ("todo", "human", None),
-        ("planning", "tasks", "human"),
-        ("todo", "tasks", "untestable"),
+        ("todo", "human"),
+        ("planning", "human"),
+        ("todo", "untestable"),
     ]:
         assert needs_human(*case), case
     for case in [
-        ("todo", "tasks", "plan-loop"),
-        ("planning", "tasks", "plan-loop"),
-        ("review", "tasks", None),
-        ("done", "human", None),
-        ("backlog", "human", None),
+        ("todo", "plan-loop"),
+        ("planning", "plan-loop"),
+        ("review", None),
+        ("done", None),
+        ("backlog", None),
     ]:
         assert not needs_human(*case), case
 
