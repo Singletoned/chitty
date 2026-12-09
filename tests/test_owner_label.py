@@ -4,6 +4,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty.model import parse
+from chitty.store import owner_to_label
 from tests import examples
 from tests.conftest import CliRepo
 from tests.support import SourceCopy, ticket_file
@@ -39,6 +41,47 @@ def test_owner_label_refusals(cli: CliRepo):
     path.write_text(path.read_text().replace("- owner:a", "- owner:a\n- owner:b"))
     result = cli.run("check", exit_code=1)
     assert "TASK-1" in result.output
+
+
+@given(
+    owner=st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789 -:_", min_size=1).filter(
+        lambda value: bool(value.strip())
+    ),
+    labels=st.lists(
+        st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=12),
+        max_size=4,
+        unique=True,
+    ),
+    layout=st.sampled_from(["absent", "block", "flow"]),
+    position=st.integers(min_value=0, max_value=4),
+)
+def test_owner_to_label_adds_no_blank_lines(
+    owner: str, labels: list[str], layout: str, position: int
+):
+    if layout == "absent":
+        labels = []
+    elif layout == "block" and not labels:
+        labels = ["existing"]
+    fields = ["title: example", "status: todo", "created: 2026-01-01"]
+    if layout == "block":
+        fields.append("labels:\n" + "\n".join(f"  - {json.dumps(label)}" for label in labels))
+    elif layout == "flow":
+        fields.append(f"labels: {json.dumps(labels)}")
+    fields.insert(position % (len(fields) + 1), f"owner: {json.dumps(owner)}")
+    text = "---\n" + "\n".join(fields) + "\n---\n\n## Description\n\nFixture.\n"
+
+    migrated = owner_to_label(text)
+    frontmatter = migrated.split("---\n", 2)[1]
+    assert all(line.strip() for line in frontmatter.splitlines())
+    assert not any(line.startswith("owner:") for line in frontmatter.splitlines())
+    assert parse(migrated).frontmatter.labels == [*labels, f"owner:{owner}"]
+
+
+def test_legacy_owner_check_names_fix(cli: CliRepo):
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    path.write_text(path.read_text().replace("status: todo\n", "status: todo\nowner: human\n"))
+    output = cli.run("check", exit_code=1).output
+    assert any("TASK-1" in line and "chitty fix" in line for line in output.splitlines())
 
 
 def test_legacy_owner_key_migrated(cli: CliRepo):
