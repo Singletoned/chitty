@@ -279,6 +279,16 @@ def choose_ticket(tickets):
     )
 
 
+def no_ticket_message(tickets):
+    if not tickets:
+        return "No unowned to-plan tickets."
+    entries = []
+    for ticket in tickets:
+        reason = f"owner {ticket['owner']}" if ticket.get("owner") else f"branch {ticket['branch']}"
+        entries.append(f"{ticket['id']} ({reason})")
+    return "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
+
+
 def resume_answered(directory, template, env) -> bool:
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
         with hold_session_lock(directory, record.stem) as acquired:
@@ -388,7 +398,7 @@ def run_plan(repo: Repo) -> None:
             print(f"skipped {item['id']}: has branch {item['branch']}", file=sys.stderr)
     ticket = choose_ticket(tickets)
     if ticket is None:
-        raise NoNextTicket("No unowned to-plan tickets.")
+        raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
     command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
     try:
