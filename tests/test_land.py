@@ -8,6 +8,7 @@ import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+import chitty.land as landing_module
 from chitty import git, ids
 from chitty.errors import ChittyError
 from chitty.land import land
@@ -16,6 +17,49 @@ from tests import examples
 from tests.conftest import LandingRepo, new_landing
 
 JOIN_TIMEOUT = 2
+
+
+@given(
+    prefix=st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1, max_size=8),
+    suffix=st.one_of(st.integers(min_value=1, max_value=99999), st.sampled_from(["ABC", "A1"])),
+    others=st.sets(st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1, max_size=8)),
+    invalid=st.text().filter(lambda name: ids.ID_RE.fullmatch(name) is None),
+)
+def test_ticket_branch_id(prefix, suffix, others, invalid):
+    task_id = ids.TaskId(prefix, suffix)
+    name = str(task_id).lower()
+    assert landing_module.ticket_branch_id(others | {prefix}, name) == task_id
+    assert landing_module.ticket_branch_id(others - {prefix}, name) is None
+    assert landing_module.ticket_branch_id(others | {prefix}, name.upper()) is None
+    assert landing_module.ticket_branch_id(others | {prefix}, name[0].upper() + name[1:]) is None
+    assert landing_module.ticket_branch_id(others | {prefix}, "plan/" + name) is None
+    assert landing_module.ticket_branch_id(others | {prefix}, invalid) is None
+
+
+def test_land_ticket_branch_other_prefix(tmp_path, monkeypatch):
+    case = new_landing(tmp_path, monkeypatch, "CIRCUIT")
+    monkeypatch.chdir(case.worktree)
+    case.run("edit", "CIRCUIT-1", "-s", "to-plan", "--note", "Needs planning.")
+    before = case.git("rev-parse", "main").strip()
+    case.run("land")
+    assert case.git("rev-parse", "main^").strip() == before
+    ticket = next((case.root / "chitty/tasks").glob("CIRCUIT-1--*.md"))
+    assert "Needs planning." in ticket.read_text()
+
+
+def test_land_done_ticket_branch_other_prefix(tmp_path, monkeypatch):
+    case = new_landing(tmp_path, monkeypatch, "CIRCUIT")
+    case.finish_ticket()
+    (case.worktree / "work.txt").write_text("work\n")
+    case.git("add", "work.txt", cwd=case.worktree)
+    case.git("commit", "--quiet", "-m", "work", cwd=case.worktree)
+    monkeypatch.chdir(case.worktree)
+    result = case.run("land")
+    monkeypatch.chdir(case.root)
+    assert "landed CIRCUIT-1" in result.output
+    assert (case.root / "work.txt").read_text() == "work\n"
+    assert not case.worktree.exists()
+    assert not case.git("branch", "--list", "circuit-1").strip()
 
 
 def test_land_ticket_branch(
