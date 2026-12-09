@@ -83,6 +83,10 @@ def path_without_executables(path: str, names: frozenset[str], shadow_root: Path
             if names.intersection(contents):
                 entry = str(_shadow_directory(Path(entry).absolute(), names, shadow_root))
         entries.append(entry)
+    if not entries:
+        empty = shadow_root.absolute() / "empty"
+        empty.mkdir(parents=True, exist_ok=True)
+        return str(empty)
     return os.pathsep.join(entries)
 
 

@@ -1,8 +1,10 @@
 import os
 import shutil
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -118,6 +120,25 @@ def test_path_without_executables(entries):
         finally:
             for directory in restricted:
                 directory.chmod(0o755)
+
+
+def test_dropped_path_does_not_search_current_directory(tmp_path, monkeypatch):
+    directory = tmp_path / "unlistable"
+    directory.mkdir()
+    agent = tmp_path / "pi"
+    agent.write_text("#!/bin/sh\nexit 0\n")
+    agent.chmod(0o755)
+    real_listdir = os.listdir
+
+    def listdir(path):
+        if path == str(directory):
+            raise PermissionError(path)
+        return real_listdir(path)
+
+    monkeypatch.setattr(os, "listdir", listdir)
+    filtered = path_without_executables(str(directory), AGENT_NAMES, tmp_path / "shadows")
+    with pytest.raises(FileNotFoundError):
+        subprocess.run(["pi"], cwd=tmp_path, env={"PATH": filtered}, check=True)
 
 
 def test_repo_fixture_hides_host_agents(tmp_path, monkeypatch):
