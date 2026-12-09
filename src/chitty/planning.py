@@ -300,6 +300,49 @@ def choose_ticket(tickets):
     )
 
 
+def interrupted_ids(tickets, record_ids):
+    return [
+        ticket["id"]
+        for ticket in tickets
+        if ticket["status"] in ("planning", "cold-read")
+        and ticket.get("owner") == "plan-loop"
+        and ticket["id"] not in record_ids
+    ]
+
+
+def resume_interrupted(directory, tickets, template, env):
+    record_ids = {path.stem for path in directory.glob("*.yaml")}
+    for task_id in interrupted_ids(tickets, record_ids):
+        with hold_session_lock(directory, task_id) as acquired:
+            if not acquired:
+                continue
+            record = directory / f"{task_id}.yaml"
+            if record.exists():
+                continue
+            session_file = directory / f"{task_id}.session"
+            if not session_file.exists():
+                print(f"{task_id}: no saved session; release it by hand.", file=sys.stderr)
+                continue
+            data = yaml.safe_load(session_file.read_text())
+            restore_cwd(data, lambda plan_name: create_worktree(plan_name, env))
+            prompt = (
+                "The session stopped before writing its record. Finish planning and write "
+                f"the record at `{record}`."
+            )
+            subprocess.run(
+                plan_command(template, data["session"], prompt),
+                cwd=data["cwd"],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                check=True,
+            )
+            check_new_record(
+                read_record(record, task_id), task_id, data["session"], Path(data["cwd"]), record
+            )
+            return True
+    return False
+
+
 def no_ticket_message(tickets):
     if not tickets:
         return "No unowned to-plan tickets."
@@ -395,6 +438,12 @@ def run_plan(repo: Repo) -> None:
     if resume_answered(directory, commands.resume, env):
         return
 
+    interrupted = json.loads(
+        command(chitty, "list", "-s", "planning", "-s", "cold-read", "--json", capture=True)
+    )
+    if resume_interrupted(directory, interrupted, commands.resume, env):
+        return
+
     waiting_tickets = json.loads(
         command(
             chitty,
@@ -421,6 +470,7 @@ def run_plan(repo: Repo) -> None:
     if ticket is None:
         raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
+    (directory / f"{task_id}.session").unlink(missing_ok=True)
     command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
     try:
         worktree = Path(
@@ -451,6 +501,9 @@ def run_plan(repo: Repo) -> None:
     with hold_session_lock(record.parent, task_id) as acquired:
         if not acquired:
             raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
+        (directory / f"{task_id}.session").write_text(
+            yaml.safe_dump({"session": session, "cwd": str(worktree)})
+        )
         started = time.time()
         result = subprocess.run(
             plan_command(commands.start, session, prompt),
