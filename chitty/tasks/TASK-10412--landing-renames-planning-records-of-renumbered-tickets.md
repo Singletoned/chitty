@@ -1,6 +1,6 @@
 ---
 title: Landing renames planning records of renumbered tickets
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-NW39T6
 ---
@@ -24,15 +24,34 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] New property test `tests/test_planning.py::test_rename_records` (Hypothesis): for a generated plan directory (some `<ID>.yaml` records, some `.lock` files) and a generated mapping meeting the contract above, with no `<new>.yaml` present for a mapped record, after `rename_records` every mapped record is at `<new>.yaml` with the same data except `id`, which is the new ID; no `<old>.yaml` remains for mapped IDs; every other file is byte-for-byte unchanged; the file count is unchanged. When a mapped record's `<new>.yaml` already exists (generate this alongside other movable records), it raises `ChittyError` and no file changes.
-- [ ] New test `tests/test_land.py::test_land_renames_planning_record`: a `plan/` branch adds provisional `TASK-ABCDEF` and the plan directory holds `TASK-ABCDEF.yaml` with `id: TASK-ABCDEF`; after `land`, the record is at `<final ID>.yaml` with `id` set to the final ID, and `TASK-ABCDEF.yaml` is gone. With a record already at the final ID's file name (the ID the success case assigns in the same fixture), `land` raises `ChittyError`, `main` does not move and both record files are unchanged.
-- [ ] `make check` passes.
+- [x] New property test `tests/test_planning.py::test_rename_records` (Hypothesis): for a generated plan directory (some `<ID>.yaml` records, some `.lock` files) and a generated mapping meeting the contract above, with no `<new>.yaml` present for a mapped record, after `rename_records` every mapped record is at `<new>.yaml` with the same data except `id`, which is the new ID; no `<old>.yaml` remains for mapped IDs; every other file is byte-for-byte unchanged; the file count is unchanged. When a mapped record's `<new>.yaml` already exists (generate this alongside other movable records), it raises `ChittyError` and no file changes.
+- [x] New test `tests/test_land.py::test_land_renames_planning_record`: a `plan/` branch adds provisional `TASK-ABCDEF` and the plan directory holds `TASK-ABCDEF.yaml` with `id: TASK-ABCDEF`; after `land`, the record is at `<final ID>.yaml` with `id` set to the final ID, and `TASK-ABCDEF.yaml` is gone. With a record already at the final ID's file name (the ID the success case assigns in the same fixture), `land` raises `ChittyError`, `main` does not move and both record files are unchanged.
+- [x] `make check` passes.
+
+## Plan
+
+Add generated record migration and landing collision tests, verify they fail, then implement preflight collision checks and post-fast-forward record migration. Run formatting, checks and tests before handoff.
 
 ## Notes
 
 ### 2026-12-07T21:40:20Z kind-ochre-toad
 
 Suggestion origin: chitty
+
+### 2026-12-09T09:32:10Z vivid-quartz-stoat
+
+Before the fix, the new migration tests failed because rename_records did not exist and landing left the final record missing. All three pass after the fix.
+
+### 2026-12-09T10:07:48Z eager-pearl-falcon
+
+Reviewed: Planning records migrate after landing, with collision preflight.
+1: pass - test_rename_records passes; on the merge base with branch tests and PYTHONPATH set to base/src, pytest fails with AttributeError for missing rename_records.
+2: pass - test_land_renames_planning_record passes; on the merge base the same test fails with FileNotFoundError for the final record.
+3: pass - make check reports all checks passed and zero pyright errors.
+
+## Summary
+
+Landing preflights record collisions and renames planning records after fast-forward; malformed YAML is read before any migration. Generated and landing tests cover preservation, collisions and failure behavior. make check and make test passed.
 
 ## History
 
@@ -59,3 +78,13 @@ Suggestion origin: chitty
 - 2026-12-07T23:29:34Z plan-loop planning → to-approve
 - 2026-12-09T08:28:06Z human: changed owner
 - 2026-12-09T08:28:06Z human to-approve → todo
+- 2026-12-09T09:28:28Z vivid-quartz-stoat todo → doing
+- 2026-12-09T09:30:51Z vivid-quartz-stoat: ran work with agent_command
+- 2026-12-09T09:31:06Z vivid-quartz-stoat: wrote the plan
+- 2026-12-09T09:32:10Z vivid-quartz-stoat: changed notes
+- 2026-12-09T09:48:41Z vivid-quartz-stoat: changed summary
+- 2026-12-09T10:03:17Z vivid-quartz-stoat: changed owner
+- 2026-12-09T10:03:17Z vivid-quartz-stoat doing → review
+- 2026-12-09T10:06:42Z eager-pearl-falcon: ran review with agent_command
+- 2026-12-09T10:07:48Z eager-pearl-falcon: changed notes; ticked acceptance criteria
+- 2026-12-09T10:07:48Z eager-pearl-falcon review → done
