@@ -15,7 +15,7 @@ from click.shell_completion import CompletionItem
 
 from chitty import git, locks
 from chitty.actor import actor, pi_session_environment_missing
-from chitty.call_log import record_call
+from chitty.call_log import call_project, record_call
 from chitty.check import check as check_repo
 from chitty.check import check_paths, errors
 from chitty.check import fix as fix_repo
@@ -211,6 +211,7 @@ class _Group(click.Group):
 
     def invoke(self, ctx: click.Context) -> Any:
         started = datetime.now(UTC)
+        project = call_project()
         clock = time.monotonic()
         exit_code = 0
         error_name = None
@@ -255,6 +256,7 @@ class _Group(click.Group):
             raise
         finally:
             record_call(
+                project=project,
                 front_end="cli",
                 command=ctx.meta.get("call_command"),
                 options=ctx.meta.get("call_options", []),

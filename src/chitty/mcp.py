@@ -15,7 +15,7 @@ from pydantic import Field
 
 from chitty import locks
 from chitty.actor import actor
-from chitty.call_log import record_call
+from chitty.call_log import call_project, record_call
 from chitty.check import check as check_repo
 from chitty.check import check_paths
 from chitty.check import fix as fix_repo
@@ -89,6 +89,7 @@ class LoggedMCPServer(MCPServer[Any]):
         self, name: str, arguments: dict[str, Any], context: Context[Any, Any] | None = None
     ) -> CallToolResult | InputRequiredResult:
         started = datetime.now(UTC)
+        project = call_project()
         clock = time.monotonic()
         tools = await self.list_tools()
         tool = next((item for item in tools if item.name == name), None)
@@ -105,6 +106,7 @@ class LoggedMCPServer(MCPServer[Any]):
             raise
         finally:
             record_call(
+                project=project,
                 front_end="mcp",
                 command=name if tool else None,
                 options=options,

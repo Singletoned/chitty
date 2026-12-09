@@ -5,7 +5,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from chitty.call_log import calls_path, record_call
+from chitty.call_log import call_project, calls_path, record_call
 from tests.conftest import RepoDirs
 
 
@@ -35,6 +35,7 @@ def test_records_round_trip(repo: RepoDirs, calls: list, monkeypatch: pytest.Mon
     project = load_repo_config(repo.root).project
     for command, options, error, front_end, exit_code, seconds in calls:
         record_call(
+            project=call_project(),
             front_end=front_end,
             command=command,
             options=options,
@@ -85,6 +86,7 @@ def test_project_and_actor(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> N
 
     def log() -> dict:
         record_call(
+            project=call_project(),
             front_end="cli",
             command=None,
             options=[],
@@ -114,6 +116,7 @@ def test_write_failure_warns(repo: RepoDirs, capsys: pytest.CaptureFixture[str])
     path.parent.parent.mkdir(parents=True, exist_ok=True)
     path.parent.write_text("not a directory")
     record_call(
+        project=None,
         front_end="cli",
         command=None,
         options=[],
@@ -127,6 +130,7 @@ def test_write_failure_warns(repo: RepoDirs, capsys: pytest.CaptureFixture[str])
     assert lines[0].startswith("warning: cannot write call log: ")
 
     record_call(
+        project=None,
         front_end="cli",
         command=None,
         options=[],
@@ -138,3 +142,12 @@ def test_write_failure_warns(repo: RepoDirs, capsys: pytest.CaptureFixture[str])
     assert capsys.readouterr().err == (
         "warning: cannot write call log: started must be timezone-aware\n"
     )
+
+
+def test_call_project_failure_warns(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    def fail(_path):
+        raise RuntimeError("lookup failed")
+
+    monkeypatch.setattr("chitty.call_log.find_root", fail)
+    assert call_project() is None
+    assert capsys.readouterr().err == "warning: cannot write call log: lookup failed\n"
