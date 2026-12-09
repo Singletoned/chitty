@@ -60,7 +60,10 @@ def test_isolated_environ(environ: dict[str, str], tmp_path: Path):
         st.one_of(
             st.none(),
             st.just("missing"),
-            st.sets(st.sampled_from(["pi", "claude", "codex", "tool", "other"])),
+            st.tuples(
+                st.sets(st.sampled_from(["pi", "claude", "codex", "tool", "other"])),
+                st.sampled_from([0o755, 0o000, 0o111, 0o444, "parent"]),
+            ),
         ),
         min_size=1,
         max_size=8,
@@ -71,30 +74,50 @@ def test_path_without_executables(entries):
         root = Path(tmp)
         paths = []
         names = set()
-        for index, entry in enumerate(entries):
-            if entry is None:
-                paths.append("")
-            elif entry == "missing":
-                paths.append(str(root / f"missing-{index}"))
-            else:
-                directory = root / str(index)
-                directory.mkdir()
-                for name in entry:
-                    executable = directory / name
-                    executable.touch(mode=0o755)
-                    names.add(name)
-                paths.append(str(directory))
-        original = os.pathsep.join(paths)
-        filtered = path_without_executables(original, AGENT_NAMES, root / "shadows")
-        for name in names | set(AGENT_NAMES):
-            before = shutil.which(name, path=original)
-            after = shutil.which(name, path=filtered)
-            if name in AGENT_NAMES:
-                assert after is None
-            else:
-                assert (Path(after).resolve() if after else None) == (
-                    Path(before).resolve() if before else None
-                )
+        restricted = []
+        try:
+            for index, entry in enumerate(entries):
+                if entry is None:
+                    paths.append("")
+                elif entry == "missing":
+                    paths.append(str(root / f"missing-{index}"))
+                else:
+                    filenames, mode = entry
+                    directory = root / str(index)
+                    directory.mkdir()
+                    parent = directory
+                    if mode == "parent":
+                        directory = parent / "bin"
+                        directory.mkdir()
+                    for name in filenames:
+                        (directory / name).touch(mode=0o755)
+                        names.add(name)
+                    if mode == "parent":
+                        restricted.append(parent)
+                        parent.chmod(0o000)
+                    else:
+                        restricted.append(directory)
+                        directory.chmod(mode)
+                    paths.append(str(directory))
+            original = os.pathsep.join(paths)
+            filtered = path_without_executables(original, AGENT_NAMES, root / "shadows")
+            for name in names | set(AGENT_NAMES):
+                before = shutil.which(name, path=original)
+                after = shutil.which(name, path=filtered)
+                if name in AGENT_NAMES:
+                    assert after is None
+                else:
+                    if before:
+                        try:
+                            os.listdir(Path(before).parent)
+                        except PermissionError:
+                            continue
+                    assert (Path(after).resolve() if after else None) == (
+                        Path(before).resolve() if before else None
+                    )
+        finally:
+            for directory in restricted:
+                directory.chmod(0o755)
 
 
 def test_repo_fixture_hides_host_agents(tmp_path, monkeypatch):
