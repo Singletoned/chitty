@@ -198,11 +198,32 @@ def agent_environment():
     return env
 
 
-def plan_directory(root):
+def plan_directory(root: Path) -> Path:
     common = git_common_dir(root)
     if common is None:
         raise ChittyError(f"Not a Git repository: {root}")
     return common / "chitty" / "plan"
+
+
+def check_record_targets(directory: Path, mapping: dict[str, str]) -> None:
+    for old, new in mapping.items():
+        source = directory / f"{old}.yaml"
+        target = directory / f"{new}.yaml"
+        if source.exists() and target.exists():
+            raise ChittyError(f"Cannot rename planning record {source}: {target} already exists")
+
+
+def rename_records(directory: Path, mapping: dict[str, str]) -> None:
+    check_record_targets(directory, mapping)
+    records = [
+        (source, directory / f"{new}.yaml", new, yaml.safe_load(source.read_text()))
+        for old, new in mapping.items()
+        if (source := directory / f"{old}.yaml").exists()
+    ]
+    for source, target, new, record in records:
+        record["id"] = new
+        target.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
+        source.unlink()
 
 
 def plan_command(template, session, prompt):

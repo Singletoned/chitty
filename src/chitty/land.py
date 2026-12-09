@@ -7,6 +7,7 @@ from chitty import git, ids, locks
 from chitty.check import check, errors
 from chitty.config import CONTEXT_NAME_RE, RESERVED_CONTEXT_NAMES
 from chitty.errors import ChittyError
+from chitty.planning import check_record_targets, plan_directory, rename_records
 from chitty.store import Repo
 
 
@@ -68,6 +69,13 @@ def land(repo: Repo) -> str:
                 git.abort_rebase(root)
                 raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
             result = repo.renumber_provisional()
+            mapping: dict[str, str] = {}
+            for change in result.changes:
+                old = change.task.task.frontmatter.moved_from
+                assert old is not None
+                mapping[old] = str(change.task.id)
+            directory = plan_directory(main_root)
+            check_record_targets(directory, mapping)
             if result.skipped:
                 raise ChittyError(
                     f"provisional tickets not renumbered: {', '.join(result.skipped)}"
@@ -116,6 +124,7 @@ def land(repo: Repo) -> str:
             git.require_clean(main_root)
             git.fast_forward(main_root, branch)
             landed = True
+            rename_records(directory, mapping)
         except BaseException:
             if not landed:
                 subprocess.run(

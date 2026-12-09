@@ -4,6 +4,7 @@ from datetime import date
 from unittest.mock import patch
 
 import pytest
+import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -233,6 +234,61 @@ def test_land_waits_for_main_checkout_lock(landing: LandingRepo):
     assert not thread.is_alive()
     assert "Plan change." in (landing.root / ticket.relative_to(landing.worktree)).read_text()
     assert list((landing.root / "chitty/tasks").glob("*--other-write.md"))
+
+
+def test_land_renames_planning_record(tmp_path_factory, monkeypatch):
+    final_id = None
+    for collision in (False, True):
+        case = new_landing(tmp_path_factory.mktemp("record-landing"), monkeypatch)
+        case.git("branch", "-m", "plan/example", cwd=case.worktree)
+        ticket = case.worktree / "chitty/tasks/TASK-ABCDEF--new.md"
+        ticket.write_text(
+            "---\ntitle: New\nstatus: todo\ncreated: 2026-01-01\n"
+            "provisional: true\n---\n\n## Description\n\nBody.\n"
+        )
+        case.git("add", "chitty/tasks", cwd=case.worktree)
+        case.git("commit", "--quiet", "-m", "new ticket", cwd=case.worktree)
+        directory = case.root / ".git/chitty/plan"
+        directory.mkdir(parents=True)
+        old = directory / "TASK-ABCDEF.yaml"
+        old.write_text("id: TASK-ABCDEF\nextra: preserved\n")
+        before_main = case.git("rev-parse", "main")
+        before_tip = case.git("rev-parse", "HEAD", cwd=case.worktree)
+        if collision:
+            target = directory / f"{final_id}.yaml"
+            target.write_text("id: existing\n")
+            before = {p.name: p.read_bytes() for p in directory.iterdir()}
+            with pytest.raises(ChittyError):
+                land(Repo.open(case.worktree))
+            assert case.git("rev-parse", "main") == before_main
+            assert case.git("rev-parse", "HEAD", cwd=case.worktree) == before_tip
+            assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
+        else:
+            land(Repo.open(case.worktree))
+            final_id = next((case.root / "chitty/tasks").glob("*--new.md")).name.split("--")[0]
+            assert yaml.safe_load((directory / f"{final_id}.yaml").read_text()) == {
+                "id": final_id,
+                "extra": "preserved",
+            }
+            assert not old.exists()
+
+
+def test_land_keeps_landed_branch_if_record_rename_fails(landing: LandingRepo):
+    landing.git("branch", "-m", "plan/example", cwd=landing.worktree)
+    ticket = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+    landing.git("add", "chitty/tasks", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "plan change", cwd=landing.worktree)
+    before = landing.git("rev-parse", "main")
+    with (
+        patch("chitty.land.rename_records", side_effect=OSError("write failed")),
+        pytest.raises(OSError, match="write failed"),
+    ):
+        land(Repo.open(landing.worktree))
+    assert landing.git("rev-parse", "main") != before
+    assert landing.git("rev-parse", "main") == landing.git(
+        "rev-parse", "HEAD", cwd=landing.worktree
+    )
 
 
 def test_land_edit(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):
