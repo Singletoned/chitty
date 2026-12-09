@@ -353,8 +353,10 @@ def no_ticket_message(tickets):
     return "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
 
 
-def resume_answered(directory, template, env) -> bool:
+def resume_answered(directory, template, env, waiting_ids) -> bool:
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
+        if record.stem not in waiting_ids:
+            continue
         with hold_session_lock(directory, record.stem) as acquired:
             if not acquired:
                 continue
@@ -435,15 +437,6 @@ def run_plan(repo: Repo) -> None:
             stderr=subprocess.PIPE if capture_error else None,
         ).stdout
 
-    if resume_answered(directory, commands.resume, env):
-        return
-
-    interrupted = json.loads(
-        command(chitty, "list", "-s", "planning", "-s", "cold-read", "--json", capture=True)
-    )
-    if resume_interrupted(directory, interrupted, commands.resume, env):
-        return
-
     waiting_tickets = json.loads(
         command(
             chitty,
@@ -454,6 +447,15 @@ def run_plan(repo: Repo) -> None:
         )
     )
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
+    if resume_answered(directory, commands.resume, env, waiting_ids):
+        return
+
+    interrupted = json.loads(
+        command(chitty, "list", "-s", "planning", "-s", "cold-read", "--json", capture=True)
+    )
+    if resume_interrupted(directory, interrupted, commands.resume, env):
+        return
+
     waiting = waiting_count(
         read_record(record, record.stem)
         for record in directory.glob("*.yaml")
