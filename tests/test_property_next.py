@@ -175,7 +175,7 @@ def independently_choosable(fact, mode=None, owner=None):
         and fact.owner != "human"
         and fact.status in allowed
         and (model_owner(fact) == owner if owner is not None else model_owner(fact) is None)
-        and not (fact.status == "todo" and any(d.state != "done" for d in fact.dependencies))
+        and not any(d.state != "done" for d in fact.dependencies)
     )
 
 
@@ -245,11 +245,20 @@ def test_ranked_matches_choose(facts, modes, owner, order):
 
 
 @settings(max_examples=examples(300))
+@example(
+    [TicketFacts("TASK-1", "work", "doing", None, None, False, False)],
+    [[(1, False)]],
+    [],
+    0,
+    (),
+    None,
+    PICK_ORDER,
+)
 @given(
     facts_strategy(),
     st.lists(st.lists(st.tuples(st.integers(1, 8), st.booleans()), max_size=10), max_size=20),
     st.lists(st.booleans(), max_size=20),
-    st.data(),
+    st.integers(),
     st.sampled_from(((), ("work",), ("review",), ("errors",))),
     st.sampled_from((None, "agent", "untestable")),
     st.sampled_from((PICK_ORDER, ("todo",), ("error",), ("todo", "error"))),
@@ -320,11 +329,11 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
             reason = "owned"
         elif owner is not None and model_owner(f) != owner:
             reason = f"not owned by {owner}"
-        elif f.status == "todo" and any(d.state == "broken" for d in f.dependencies):
+        elif f.status in TEST_STATUS_RANK and any(d.state == "broken" for d in f.dependencies):
             reason = "broken dependency"
         else:
             reason = "waiting"
-            assert f.status == "todo"
+            assert f.status in TEST_STATUS_RANK
             chain_ends = set()
             for d in f.dependencies:
                 if d.state == "unfinished":
@@ -359,7 +368,8 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
     actual = empty_queue_summary(facts, modes=modes, owner=owner, order=order)
     assert actual == expected
     assert (actual is None) == (not scope and not counts["to approve"])
-    shuffled = data.draw(st.permutations(facts))
+    shuffled = facts.copy()
+    random.Random(data).shuffle(shuffled)
     assert actual == empty_queue_summary(shuffled, modes=modes, owner=owner, order=order)
 
 
@@ -392,6 +402,23 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
 
 
 @settings(max_examples=examples(300))
+@example(
+    [
+        TicketFacts(
+            "TASK-1",
+            "work",
+            "review",
+            None,
+            None,
+            False,
+            False,
+            (DependencyFact("TASK-900", "broken", "missing"),),
+        )
+    ],
+    None,
+    None,
+    PICK_ORDER,
+)
 @given(
     facts_strategy(),
     st.sampled_from((None, "work", "review")),
@@ -477,7 +504,7 @@ def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
                 expected = "👤 human"
             elif include_owner and model_owner(fact) is not None:
                 expected = f"👤 {model_owner(fact)}"
-            elif fact.status == "todo":
+            else:
                 unfinished = [
                     d.reference + (" (dropped)" if d.status == "dropped" else "")
                     for d in fact.dependencies
