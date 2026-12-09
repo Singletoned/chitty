@@ -1,6 +1,6 @@
 ---
 title: Legacy owner migration leaves a blank line in frontmatter
-status: to-plan
+status: planning
 created: 2026-12-09
 moved_from: TASK-PWCBJB
 ---
@@ -23,3 +23,4 @@ Suggestion origin: echonomicon
 - 2026-12-09T21:08:22Z quick-white-gannet: changed notes
 - 2026-12-09T21:18:35Z quick-white-gannet backlog → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-PWCBJB
+- 2026-12-09T21:23:06Z quick-white-gannet to-plan → planning
