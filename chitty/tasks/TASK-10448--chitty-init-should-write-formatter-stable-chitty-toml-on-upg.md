@@ -1,6 +1,8 @@
 ---
 title: chitty init should write formatter-stable chitty.toml on upgrade
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-09
 moved_from: TASK-A55A5C
 ---
@@ -29,3 +31,5 @@ Suggestion origin: circuitry
 - 2026-12-09T21:08:23Z quick-white-gannet: changed notes
 - 2026-12-09T21:18:32Z quick-white-gannet backlog → to-plan
 - 2026-12-09T21:20:51Z quick-white-gannet: renumbered from TASK-A55A5C
+- 2026-12-09T21:20:57Z plan-loop: changed owner
+- 2026-12-09T21:20:57Z plan-loop to-plan → planning
