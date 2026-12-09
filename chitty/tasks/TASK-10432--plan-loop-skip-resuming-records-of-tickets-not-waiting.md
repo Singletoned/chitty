@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: skip resuming records of tickets not waiting'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-YJXBST
 ---
@@ -25,7 +25,26 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_planning.py::test_run_plan_skips_records_of_tickets_not_waiting`, parametrised over `planning` and `to-approve`, passes: ticket `TASK-1` in `done` and `TASK-2` in the given status each have a record with `feedback` and an existing `cwd`, `TASK-1`'s older. One `chitty run --mode plan` runs the resume command once, for `TASK-2`; `TASK-1`'s record is unchanged. A second run exits 3 with no `to-plan` tickets and starts no agent.
+- [x] `tests/test_planning.py::test_run_plan_skips_records_of_tickets_not_waiting`, parametrised over `planning` and `to-approve`, passes: ticket `TASK-1` in `done` and `TASK-2` in the given status each have a record with `feedback` and an existing `cwd`, `TASK-1`'s older. One `chitty run --mode plan` runs the resume command once, for `TASK-2`; `TASK-1`'s record is unchanged. A second run exits 3 with no `to-plan` tickets and starts no agent.
+
+## Plan
+
+Add an integration regression for stale and waiting records, verify it fails, then filter resumes by the existing waiting-ticket IDs, update existing tests and documentation, and run checks.
+
+## Notes
+
+### 2026-12-09T11:00:41Z eager-indigo-yellowhammer
+
+Regression test failed before the fix for both waiting statuses: the stale TASK-1 session ran instead of TASK-2.
+
+### 2026-12-09T11:09:45Z plucky-umber-toad
+
+Reviewed: Planning resumes only waiting tickets; stale records remain untouched.
+1: pass - `.venv/bin/pytest -q tests/test_planning.py` passed 70 tests, including both statuses and the listed regression tests. In a detached HEAD worktree with pre-fix `src/chitty/planning.py`, `.venv/bin/pytest -q tests/test_planning.py::test_run_plan_skips_records_of_tickets_not_waiting` failed for both statuses: TASK-1 resumed instead of TASK-2. `make check` passed.
+
+## Summary
+
+Planning resumes only records for tickets in planning or to-approve, leaving stale records untouched. Added parametrised integration coverage and updated the planning guide. Verified tests/test_planning.py and make check.
 
 ## History
 
@@ -45,3 +64,12 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-07T23:50:40Z plan-loop planning → to-approve
 - 2026-12-09T10:03:38Z human: changed owner
 - 2026-12-09T10:03:38Z human to-approve → todo
+- 2026-12-09T10:56:34Z eager-indigo-yellowhammer todo → doing
+- 2026-12-09T10:58:57Z eager-indigo-yellowhammer: ran work with agent_command
+- 2026-12-09T10:59:09Z eager-indigo-yellowhammer: wrote the plan
+- 2026-12-09T11:00:41Z eager-indigo-yellowhammer: changed notes, summary
+- 2026-12-09T11:04:59Z eager-indigo-yellowhammer: changed owner
+- 2026-12-09T11:04:59Z eager-indigo-yellowhammer doing → review
+- 2026-12-09T11:08:26Z plucky-umber-toad: ran review with agent_command
+- 2026-12-09T11:09:45Z plucky-umber-toad: changed notes; ticked acceptance criteria
+- 2026-12-09T11:09:45Z plucky-umber-toad review → done
