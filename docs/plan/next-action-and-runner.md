@@ -33,7 +33,8 @@
 
 ## `chitty run`
 
-- `--mode plan` resumes one answered planning session first, then recovers an
+- `--mode plan` resumes one answered planning session whose ticket is `planning`
+  or `to-approve` first, then recovers an
   unlocked interrupted session using its saved session and worktree. If there is
   no saved session, it reports the ticket for manual release. Otherwise it stops
   at the waiting limit or claims the first unowned `to-plan` ticket and runs one

@@ -243,7 +243,7 @@ def test_resume_propagates_other_restoration_errors(tmp_path):
         patch.object(planning, "create_worktree", return_value=tmp_path / "wrong"),
         pytest.raises(ValueError, match="expected .* created"),
     ):
-        planning.resume_answered(tmp_path, "unused", {})
+        planning.resume_answered(tmp_path, "unused", {}, {"TASK-1"})
 
 
 def test_prompt_land_step():
@@ -931,7 +931,52 @@ path.write_text(yaml.safe_dump(record))
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
+@pytest.mark.parametrize("status", ["planning", "to-approve"])
+def test_run_plan_skips_records_of_tickets_not_waiting(runner, status):
+    runner.run("add", "Finished", "-s", "todo", "-d", "Finished")
+    ticket = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("status: todo", "status: done"))
+    runner.run("add", "Waiting", "-s", status, "-d", "Waiting")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True, exist_ok=True)
+    old, new = directory / "TASK-1.yaml", directory / "TASK-2.yaml"
+    for task_id, path in (("TASK-1", old), ("TASK-2", new)):
+        path.write_text(
+            yaml.safe_dump(
+                dict(VALID, id=task_id, session=task_id, cwd=str(runner.root), feedback="Revise")
+            )
+        )
+    os.utime(old, (1, 1))
+    original = old.read_bytes()
+    calls = runner.tmp / "calls"
+    script = runner.tmp / "resume.py"
+    script.write_text(
+        "import pathlib, sys, yaml\n"
+        f"calls = pathlib.Path({str(calls)!r})\n"
+        "with calls.open('a') as out: out.write(sys.argv[1] + '\\n')\n"
+        f"path = pathlib.Path({str(directory)!r}) / (sys.argv[1] + '.yaml')\n"
+        "data = yaml.safe_load(path.read_text())\n"
+        "del data['feedback']\n"
+        "path.write_text(yaml.safe_dump(data))\n"
+    )
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + '\n[plan_commands]\nstart = "unused {session} {prompt}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.run("run", "--mode", "plan")
+    assert calls.read_text() == "TASK-2\n"
+    assert old.read_bytes() == original
+    assert "feedback" not in yaml.safe_load(new.read_text())
+    runner.run("run", "--mode", "plan", exit_code=3)
+    assert calls.read_text() == "TASK-2\n"
+    assert old.read_bytes() == original
+
+
 def test_run_plan_skips_missing_legacy_worktree(runner):
+    runner.run("add", "First", "-s", "planning", "-d", "Plan it")
+    runner.run("add", "Second", "-s", "planning", "-d", "Plan it")
     directory = runner.root / ".git" / "chitty" / "plan"
     directory.mkdir(parents=True)
     old = directory / "TASK-1.yaml"
