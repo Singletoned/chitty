@@ -1,8 +1,6 @@
 ---
 title: 'Plan loop: skip `to-plan` tickets with unfinished dependencies'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-09
 moved_from: TASK-VN79WF
 ---
@@ -37,3 +35,5 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-09T22:51:43Z plan-loop: changed description
 - 2026-12-09T22:52:00Z plan-loop planning → to-approve
 - 2026-12-09T22:52:07Z plan-loop: renumbered from TASK-VN79WF
+- 2026-12-09T22:56:49Z human: changed owner
+- 2026-12-09T22:56:49Z human to-approve → todo
