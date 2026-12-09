@@ -1,8 +1,6 @@
 ---
 title: 'Setup warnings: name the versions and the stale files'
-status: to-approve
-labels:
-  - owner:plan-loop
+status: todo
 created: 2026-12-07
 moved_from: TASK-PEQWG8
 ---
@@ -51,3 +49,5 @@ Regression tests: `tests/test_cli.py::test_warns_for_missing_older_and_newer_set
 - 2026-12-07T23:34:18Z plan-loop cold-read → planning
 - 2026-12-07T23:34:26Z plan-loop: changed acceptance criteria
 - 2026-12-07T23:34:26Z plan-loop planning → to-approve
+- 2026-12-09T08:29:06Z human: changed owner
+- 2026-12-09T08:29:06Z human to-approve → todo
