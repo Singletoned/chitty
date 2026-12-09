@@ -1,6 +1,6 @@
 ---
 title: 'Hotfix land: allow `chitty.toml` changes'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-KTP9X7
 ---
@@ -32,11 +32,38 @@ input is one fixed config change.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_land.py::test_land_hotfix_branch_changes_config`: a `hotfix/` branch adding a valid `[plan_commands]` table to `chitty.toml` lands and `main` has the change; it fails today with "only `chitty init`".
-- [ ] New test `tests/test_land.py::test_land_hotfix_branch_refuses_invalid_config`: a `hotfix/` branch making `chitty.toml` invalid TOML is refused with the `load_repo_config` error, leaving `main`, the worktree and the branch unchanged.
-- [ ] Regression tests: `tests/test_land.py::test_land_hotfix_branch_refuses` and the `tests/test_next.py` cases expecting "only `chitty init` on the main checkout may change it" still pass.
-- [ ] New test `tests/test_land.py::test_land_hotfix_branch_changes_config`: a `hotfix/` branch that commits (in its worktree, `cwd=landing.worktree`) a valid `[plan_commands]` table added to `chitty.toml` lands, and `main` then has the change; it fails today with "only `chitty init`".
-- [ ] Regression tests: `tests/test_land.py::test_land_hotfix_branch_refuses` and the `tests/test_next.py` cases expecting "only `chitty init` on the main checkout may change it" still pass.
+- [x] New test `tests/test_land.py::test_land_hotfix_branch_changes_config`: a `hotfix/` branch adding a valid `[plan_commands]` table to `chitty.toml` lands and `main` has the change; it fails today with "only `chitty init`".
+- [x] New test `tests/test_land.py::test_land_hotfix_branch_refuses_invalid_config`: a `hotfix/` branch making `chitty.toml` invalid TOML is refused with the `load_repo_config` error, leaving `main`, the worktree and the branch unchanged.
+- [x] Regression tests: `tests/test_land.py::test_land_hotfix_branch_refuses` and the `tests/test_next.py` cases expecting "only `chitty init` on the main checkout may change it" still pass.
+- [x] New test `tests/test_land.py::test_land_hotfix_branch_changes_config`: a `hotfix/` branch that commits (in its worktree, `cwd=landing.worktree`) a valid `[plan_commands]` table added to `chitty.toml` lands, and `main` then has the change; it fails today with "only `chitty init`".
+- [x] Regression tests: `tests/test_land.py::test_land_hotfix_branch_refuses` and the `tests/test_next.py` cases expecting "only `chitty init` on the main checkout may change it" still pass.
+
+## Plan
+
+Add landing tests for valid and invalid hotfix config changes, verify the valid case fails before the fix, then gate both config refusals on ticket branches and update the design note. Run formatting, checks and targeted regressions.
+
+## Notes
+
+### 2026-12-09T23:35:49Z calm-khaki-stoat
+
+Decided: duplicate acceptance criteria 4 and 5 -> cover them with the same tests as 1 and 3, because they repeat those requirements.
+
+### 2026-12-09T23:38:43Z calm-khaki-stoat
+
+The valid-config landing test failed before the fix with the expected only chitty init refusal; the invalid TOML test passed before the fix.
+
+### 2026-12-09T23:46:15Z daring-ebony-urchin
+
+Reviewed: implementation and complete diff; make check passed.
+1: pass - test_land_hotfix_branch_changes_config passes; on merge base it fails with only `chitty init` refusal.
+2: pass - test_land_hotfix_branch_refuses_invalid_config passes; fault-injecting the config loader to accept malformed TOML makes it fail with `landed hotfix/example` instead of exit 1.
+3: pass - pytest tests/test_land.py::test_land_hotfix_branch_refuses tests/test_next.py passed (with the two new tests: 75 passed, 32 subtests passed).
+4: pass - same test and pre-fix failure as criterion 1; commit uses cwd=landing.worktree.
+5: pass - same regression run as criterion 3.
+
+## Summary
+
+Hotfix branches can land valid Chitty config changes; ticket branch and managed-block protections remain. Invalid TOML is refused before landing. Verified landing and runner regression tests and make check.
 
 ## History
 
@@ -54,3 +81,12 @@ input is one fixed config change.
 - 2026-12-07T23:14:30Z plan-loop planning → to-approve
 - 2026-12-09T22:43:35Z human: changed owner
 - 2026-12-09T22:43:35Z human to-approve → todo
+- 2026-12-09T23:33:31Z calm-khaki-stoat todo → doing
+- 2026-12-09T23:35:33Z calm-khaki-stoat: ran work with agent_command
+- 2026-12-09T23:35:49Z calm-khaki-stoat: changed notes; wrote the plan
+- 2026-12-09T23:38:43Z calm-khaki-stoat: changed notes, summary
+- 2026-12-09T23:40:39Z calm-khaki-stoat: changed owner
+- 2026-12-09T23:40:39Z calm-khaki-stoat doing → review
+- 2026-12-09T23:43:39Z daring-ebony-urchin: ran review with agent_command
+- 2026-12-09T23:46:15Z daring-ebony-urchin: changed notes; ticked acceptance criteria
+- 2026-12-09T23:46:15Z daring-ebony-urchin review → done
