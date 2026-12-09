@@ -1,6 +1,6 @@
 ---
 title: 'Setup warnings: name the versions and the stale files'
-status: todo
+status: done
 created: 2026-12-07
 moved_from: TASK-PEQWG8
 ---
@@ -25,9 +25,30 @@ Regression tests: `tests/test_cli.py::test_warns_for_missing_older_and_newer_set
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_cli.py::test_setup_version_warning_names_both_versions`: for any two versions built from non-empty tuples of non-negative integers, `setup_version_warning` returns `None` exactly when the tuples are equal; otherwise the message contains both versions, and names `chitty init` when recorded is lower or upgrading chitty (without `chitty init`) when recorded is higher. For `recorded=None` it names `chitty init` and the current version.
-- [ ] New test `tests/test_autocommit.py::test_linked_worktree_warns_only_for_newer_or_unreadable_setup`: in `stale_linked_worktree()`, `chitty list` stderr has no `chitty init` warning when the worktree records `0.0.0` or no `chitty_version`, but still warns for a newer version and for `1.0rc1`; and with `0.0.0` written into the main checkout's `chitty.toml`, `chitty list` there still warns.
-- [ ] `tests/test_guide_workflow_block.py::test_check_warns_until_reinitialised` expects the new wording, including `differs from what chitty` and the workflow name.
+- [x] New Hypothesis property test `tests/test_cli.py::test_setup_version_warning_names_both_versions`: for any two versions built from non-empty tuples of non-negative integers, `setup_version_warning` returns `None` exactly when the tuples are equal; otherwise the message contains both versions, and names `chitty init` when recorded is lower or upgrading chitty (without `chitty init`) when recorded is higher. For `recorded=None` it names `chitty init` and the current version.
+- [x] New test `tests/test_autocommit.py::test_linked_worktree_warns_only_for_newer_or_unreadable_setup`: in `stale_linked_worktree()`, `chitty list` stderr has no `chitty init` warning when the worktree records `0.0.0` or no `chitty_version`, but still warns for a newer version and for `1.0rc1`; and with `0.0.0` written into the main checkout's `chitty.toml`, `chitty list` there still warns.
+- [x] `tests/test_guide_workflow_block.py::test_check_warns_until_reinitialised` expects the new wording, including `differs from what chitty` and the workflow name.
+
+## Plan
+
+Add version-aware warning selection in config, suppress only stale warnings in linked worktrees, and clarify guide mismatch diagnostics. Add property and integration coverage, verify failures before fixing, then format and run checks.
+
+## Notes
+
+### 2026-12-09T10:16:01Z daring-amber-quail
+
+Before the fix, the targeted warning and guide tests failed on the old messages, linked-worktree warning, and missing pure function. After the fix all targeted tests pass; make check and make test pass.
+
+### 2026-12-09T10:24:43Z calm-coral-heron
+
+Reviewed: make check and make test pass (1840 tests). Targeted tests pass on the branch; applied test diff to a detached merge-base worktree and ran PYTHONPATH=src pytest for the three criteria, confirming all fail before the change.
+1: pass - property test passes; merge-base fails importing setup_version_warning.
+2: pass - linked worktree test passes; merge-base emits the stale setup warning.
+3: pass - guide workflow test passes; merge-base emits the old wording.
+
+## Summary
+
+Setup warnings now name versions and fixes, suppress stale warnings in linked worktrees, and explain guide-block differences. Verified with make check and make test (1840 passed).
 
 ## History
 
@@ -51,3 +72,12 @@ Regression tests: `tests/test_cli.py::test_warns_for_missing_older_and_newer_set
 - 2026-12-07T23:34:26Z plan-loop planning → to-approve
 - 2026-12-09T08:29:06Z human: changed owner
 - 2026-12-09T08:29:06Z human to-approve → todo
+- 2026-12-09T10:09:45Z daring-amber-quail todo → doing
+- 2026-12-09T10:11:59Z daring-amber-quail: ran work with agent_command
+- 2026-12-09T10:12:13Z daring-amber-quail: wrote the plan
+- 2026-12-09T10:16:01Z daring-amber-quail: changed notes, summary; ticked acceptance criteria
+- 2026-12-09T10:18:13Z daring-amber-quail: changed owner
+- 2026-12-09T10:18:13Z daring-amber-quail doing → review
+- 2026-12-09T10:21:31Z calm-coral-heron: ran review with agent_command
+- 2026-12-09T10:24:43Z calm-coral-heron: changed notes
+- 2026-12-09T10:24:43Z calm-coral-heron review → done
