@@ -1199,7 +1199,7 @@ class Repo:
         if not self._is_repository():
             lock = nullcontext()
         elif self._is_linked_worktree():
-            lock = locks.worktree_lock(self.root)
+            lock = locks.worktree_write_lock(self.root)
         else:
             lock = locks.main_checkout_lock(self.root)
         with lock:

@@ -647,11 +647,17 @@ def _run_agent(
     return result
 
 
+def worktree_git(root: Path, *args: str) -> str:
+    """Run a Git worktree command under the clone-wide worktree lock."""
+    with locks.worktree_lock(root):
+        return run_git(root, "worktree", *args)
+
+
 def _remove_merged_branches(main_repo: Repo) -> None:
     """Remove eligible merged ticket and old plan branches and their clean worktrees."""
     root = main_repo.root
     # A missing worktree directory leaves stale metadata; prune before looking up branches.
-    git.prune_worktrees(root)
+    worktree_git(root, "prune")
     prefixes = tuple(
         f"{prefix.lower()}-" for context in main_repo.contexts() for prefix in context.prefixes
     )
@@ -1892,7 +1898,7 @@ def create_worktree(
             "will not be in the worktree",
             file=sys.stderr,
         )
-    git.prune_worktrees(main_repo.root)
+    worktree_git(main_repo.root, "prune")
     if kind == "detached":
         directory = worktree_directory(kind, name)
         ref = at if at is not None else main_repo.config.main_branch
@@ -1905,16 +1911,15 @@ def create_worktree(
         worktree = main_repo.root / ".worktrees" / directory
         if worktree.exists() or worktree.is_symlink():
             raise ChittyError(f"worktree directory already exists: {worktree}")
-        run_git(main_repo.root, "worktree", "add", "--detach", str(worktree), commit)
+        worktree_git(main_repo.root, "add", "--detach", str(worktree), commit)
         return _prepare_worktree(main_repo, worktree)
     if kind != "task":
         branch, directory = named_worktree(kind, name)
         if git.has_local_branch(main_repo.root, branch):
             raise ChittyError(f"branch {branch} already exists")
         worktree = main_repo.root / ".worktrees" / directory
-        run_git(
+        worktree_git(
             main_repo.root,
-            "worktree",
             "add",
             "-b",
             branch,
@@ -2034,11 +2039,11 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
             )
         return existing.resolve()
     if git.has_local_branch(main_root, branch):
-        run_git(main_root, "worktree", "add", str(destination), branch)
+        worktree_git(main_root, "add", str(destination), branch)
     elif action.mode == "review":
         raise ChittyError(f"review ticket {action.id} has no branch {branch}")
     else:
-        run_git(main_root, "worktree", "add", "-b", branch, str(destination), main_branch)
+        worktree_git(main_root, "add", "-b", branch, str(destination), main_branch)
     return destination
 
 
