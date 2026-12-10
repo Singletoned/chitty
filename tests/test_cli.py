@@ -325,9 +325,11 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
         " # start one agent session (e.g. claude -p {prompt});"
         " can come from ~/.config/chitty/config.toml"
     ) in config
-    assert "[agent_commands] # named alternatives chosen with chitty run --agent <name>" in config
-    assert 'archive = "move" # or "delete"; retain completed files or delete them' in config
-    assert "  #" not in config
+    assert "[agent_commands]\n# named alternatives chosen with chitty run --agent <name>" in config
+    assert (
+        '# "move" keeps completed task files in the archive; "delete" removes them\n'
+        'archive = "move"'
+    ) in config
     assert f'chitty_version = "{CHITTY_VERSION}"' in config
     assert "main_branch" not in config
     assert "review = true" in config
