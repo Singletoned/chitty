@@ -1,6 +1,6 @@
 ---
 title: 'Worktree add races prune: share one lock'
-status: todo
+status: done
 created: 2026-12-09
 moved_from: TASK-D3QC69
 ---
@@ -26,6 +26,31 @@ Out of scope: Git commands run by hand or by other tools; the printed recovery c
 - [ ] New test `tests/test_main_checkout_lock.py::test_worktree_git_waits_for_worktree_lock`: while another process holds `.git/chitty/run/worktree.lock` in the main checkout (the file's `hold_lock` pattern), `run.worktree_git(<linked worktree root>, "add", ...)` called in a thread is still running after 2 seconds and the new worktree does not exist; after release it finishes and the worktree exists.
 - [ ] `rg -n -U 'git\(\s*[^)]*"worktree",\s*"(add|prune)"' src/chitty/run.py src/chitty/git.py` finds nothing (today it finds the four adds in `run.py` and the prune in `git.py`), and `rg -n prune_worktrees src tests` finds nothing.
 - [ ] Regression tests: `tests/test_run_lock.py::test_concurrent_reviewers_take_different_tickets` and `make test` pass.
+
+## Plan
+
+Add a shared Git worktree operation lock, move add and prune commands through it, and verify cross-worktree process contention plus the regression suite.
+
+## Notes
+
+### 2026-12-10T04:27:35Z upbeat-ebony-marten
+
+Decided: existing worktree_lock name collision -> rename the existing per-worktree write lock to worktree_write_lock, because the requested shared lock needs the specified name and the two locks have different scopes.
+
+### 2026-12-10T04:32:38Z upbeat-ebony-marten
+
+Regression test fails without the lock: the worktree add finishes while the holder still owns worktree.lock; it passes with the lock restored.
+
+### 2026-12-10T04:49:44Z zesty-fawn-vole
+
+Reviewed: shared worktree locking meets the criteria.
+1: pass - make test passes the contention test; removing the lock in a detached HEAD worktree makes that test fail at assert not future.done() because the add finishes while the lock is held.
+2: pass - both specified rg searches return no matches; inspected all add and prune call sites.
+3: pass - make test: 1881 passed, 759 subtests passed; test_concurrent_reviewers_take_different_tickets: 1 passed. make check also passes.
+
+## Summary
+
+Serialized Git worktree add and prune commands using a clone-wide lock. Renamed the existing per-worktree write lock to distinguish its scope. Verified the contention test, concurrent reviewer regression, make check and make test.
 
 ## History
 
@@ -57,3 +82,12 @@ Out of scope: Git commands run by hand or by other tools; the printed recovery c
 - 2026-12-09T21:33:50Z plan-loop planning → to-approve
 - 2026-12-09T22:46:03Z human: changed owner
 - 2026-12-09T22:46:03Z human to-approve → todo
+- 2026-12-10T04:23:44Z upbeat-ebony-marten todo → doing
+- 2026-12-10T04:27:17Z upbeat-ebony-marten: ran work with agent_command
+- 2026-12-10T04:27:35Z upbeat-ebony-marten: changed notes; wrote the plan
+- 2026-12-10T04:32:38Z upbeat-ebony-marten: changed notes, summary
+- 2026-12-10T04:38:45Z upbeat-ebony-marten: changed owner
+- 2026-12-10T04:38:45Z upbeat-ebony-marten doing → review
+- 2026-12-10T04:44:03Z zesty-fawn-vole: ran review with agent_command
+- 2026-12-10T04:49:44Z zesty-fawn-vole: changed notes
+- 2026-12-10T04:49:44Z zesty-fawn-vole review → done
