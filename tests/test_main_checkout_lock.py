@@ -2,12 +2,14 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
 import pytest
 
 from chitty import git as chitty_git
+from chitty import run
 from chitty.import_backlog import import_directory
 from chitty.store import Repo
 from tests.conftest import CliRepo
@@ -44,10 +46,10 @@ def git(cli: CliRepo, *args):
     ).stdout
 
 
-def hold_lock(cli: CliRepo, request: pytest.FixtureRequest):
+def hold_lock(cli: CliRepo, request: pytest.FixtureRequest, name: str = "main-checkout.lock"):
     held = cli.tmp / "held"
     release = cli.tmp / "release"
-    lock = cli.root / ".git/chitty/run/main-checkout.lock"
+    lock = cli.root / ".git/chitty/run" / name
     process = subprocess.Popen([sys.executable, "-c", HOLDER, str(lock), str(held), str(release)])
     deadline = time.monotonic() + 10
     while not held.exists() and process.poll() is None and time.monotonic() < deadline:
@@ -60,6 +62,23 @@ def hold_lock(cli: CliRepo, request: pytest.FixtureRequest):
 
     request.addfinalizer(stop_holder)
     return release
+
+
+@pytest.mark.usefixtures("main_checkout_lock_setup")
+def test_worktree_git_waits_for_worktree_lock(cli: CliRepo, request: pytest.FixtureRequest):
+    linked = make_worktree(cli, "linked")
+    destination = cli.root / ".worktrees/new"
+    release = hold_lock(cli, request, "worktree.lock")
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(run.worktree_git, linked, "add", "--detach", str(destination))
+        try:
+            time.sleep(2)
+            assert not future.done()
+            assert not destination.exists()
+        finally:
+            release.touch()
+        future.result(timeout=30)
+    assert destination.is_dir()
 
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")

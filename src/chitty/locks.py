@@ -24,6 +24,7 @@ LOCK_SUFFIX = ".lock"
 LANDING_LOCK = "landing.lock"
 TRIAGE_LOCK = "triage.lock"
 MAIN_CHECKOUT_LOCK = "main-checkout.lock"
+WORKTREE_LOCK = "worktree.lock"
 
 
 class TicketLocked(ChittyError):
@@ -127,7 +128,7 @@ _HELD_WORKTREE_LOCKS: set[Path] = set()
 
 
 @contextmanager
-def worktree_lock(root: Path) -> Generator[None]:
+def worktree_write_lock(root: Path) -> Generator[None]:
     """Serialize writes in one linked worktree, re-entrantly in the same thread."""
     result = subprocess.run(
         ["git", "rev-parse", "--absolute-git-dir"],
@@ -163,6 +164,21 @@ def landing_lock(root: Path) -> Generator[None]:
         raise ChittyError(f"{root} is not in a Git repository")
     directory.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(directory / LANDING_LOCK, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
+
+
+@contextmanager
+def worktree_lock(root: Path) -> Generator[None]:
+    """Serialize Git worktree additions and pruning across the clone."""
+    directory = _directory(root)
+    if directory is None:
+        raise ChittyError(f"{root} is not in a Git repository")
+    directory.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(directory / WORKTREE_LOCK, os.O_RDWR | os.O_CREAT, 0o644)
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
         yield
