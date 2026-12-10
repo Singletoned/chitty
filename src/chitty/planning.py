@@ -31,6 +31,18 @@ WAITING_LIMIT = 25
 WAITING_STATUSES = ("planning", "to-approve")
 
 
+def plan_commands_error(missing: list[str]) -> str:
+    return (
+        "Missing plan_commands: " + ", ".join(missing) + "\n"
+        "Add a [plan_commands] table to chitty.toml "
+        "(or [tool.chitty.plan_commands] in pyproject.toml), for example:\n\n"
+        "[plan_commands]\n"
+        'start = "claude --session-id {session} -p {prompt}"\n'
+        'resume = "claude --resume {session} -p {prompt}"\n'
+        'join = "claude --resume {session}"\n'
+    )
+
+
 def validate_record(data) -> None:
     """Reject malformed planning records with an actionable error."""
     if not isinstance(data, dict):
@@ -284,7 +296,7 @@ def join_session(repo: Repo, task_id: str) -> int:
         return subprocess.run(shlex.split(command), cwd=worktree, check=False).returncode
     commands = repo.config.plan_commands
     if commands is None or commands.join is None:
-        raise ChittyError("Missing plan_commands.join")
+        raise ChittyError(plan_commands_error(["join"]))
     env = agent_environment()
     with hold_session_lock(directory, task_id) as acquired:
         if not acquired:
@@ -449,7 +461,7 @@ def run_plan(repo: Repo) -> None:
         name for name in ("start", "resume") if commands is None or getattr(commands, name) is None
     ]
     if missing:
-        raise ChittyError("Missing plan_commands: " + ", ".join(missing))
+        raise ChittyError(plan_commands_error(missing))
     assert commands is not None and commands.start is not None and commands.resume is not None
     directory = plan_directory(repo.root)
     env = agent_environment()
