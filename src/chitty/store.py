@@ -2731,7 +2731,7 @@ def _add_missing_agent_commands_table(
     if "agent_commands" in settings:
         return text
     prefix = "tool.chitty." if pyproject else ""
-    return text.rstrip() + f"\n\n[{prefix}agent_commands] {AGENT_COMMANDS_COMMENT}\n"
+    return text.rstrip() + f"\n\n[{prefix}agent_commands]\n{AGENT_COMMANDS_COMMENT}\n"
 
 
 def _provisional_draw(n: int) -> int:

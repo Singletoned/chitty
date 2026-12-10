@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+import tempfile
 import tomllib
 from collections import Counter
 from dataclasses import dataclass
@@ -16,7 +17,13 @@ from hypothesis import strategies as st
 from chitty import config as config_module
 from chitty import store as store_module
 from chitty.cli import cli as command
-from chitty.config import AGENT_COMMANDS_COMMENT, CHITTY_VERSION, INITIAL_CONFIG, resolve_workflow
+from chitty.config import (
+    AGENT_COMMANDS_COMMENT,
+    CHITTY_VERSION,
+    INITIAL_CONFIG,
+    TICKETS_CONFIG,
+    resolve_workflow,
+)
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.model import new_task, parse
@@ -115,7 +122,8 @@ def test_init_writes_tickets_config(cli: CliRepo, args: tuple[str, ...]):
         'format = 1\nprefix = "TASK"\nproject = "repo"\n'
         f'chitty_version = "{CHITTY_VERSION}"\nworkflow = "tickets"\n'
         'autocommit = false\n\n# autoformat = "taidy format" # run on every written task file\n'
-        '\narchive = "move" # or "delete"; retain completed files or delete them\n'
+        '\n# "move" keeps completed task files in the archive; "delete" removes them\n'
+        'archive = "move"\n'
     )
     assert store_module.managed_guide("tickets").strip() in agents.read_text()
     before = config.read_bytes(), agents.read_bytes()
@@ -157,7 +165,7 @@ def test_init_workflow_upgrade(cli: CliRepo, review_false: bool):
     subprocess.run(["git", "commit", "-m", "config"], cwd=cli.root, check=True, capture_output=True)
     result = cli.run("init", "--workflow", "runner")
     expected = text.replace('workflow = "tickets"', 'workflow = "runner"').splitlines()
-    expected += list(RUNNER_LINES.values()) + [f"[agent_commands] {AGENT_COMMANDS_COMMENT}"]
+    expected += list(RUNNER_LINES.values()) + ["[agent_commands]", AGENT_COMMANDS_COMMENT]
     if not review_false:
         expected.append("# review = true")
     assert Counter(line for line in config.read_text().splitlines() if line.strip()) == Counter(
@@ -235,6 +243,31 @@ def upgrade_cases(draw):
     return upgrade_case(
         pyproject, workflow, review, states, project, archive, draw(st.permutations(lines))
     )
+
+
+@pytest.mark.parametrize("workflow", ["runner", "tickets"])
+@example(upgrade_case(False, "runner", "", ("absent",) * 6, False, False))
+@settings(max_examples=examples(50))
+@given(upgrade_cases())
+def test_generated_config_has_no_inline_comments(workflow, case):
+    text, pyproject, *_ = case
+    required = 'format = 1\nautocommit = false\nprefix = "TASK"\n'
+    if pyproject:
+        text = text.replace("[tool.chitty]\n", "[tool.chitty]\n" + required)
+    else:
+        text = required + text
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        path = root / ("pyproject.toml" if pyproject else "chitty.toml")
+        path.write_text(text)
+        config = config_module.load_repo_config(root)
+        updated = store_module.upgrade_config(text, pyproject, "example", config, workflow=workflow)
+    added = Counter(updated.splitlines()) - Counter(text.splitlines())
+    for line in added:
+        assert line.lstrip().startswith("#") or "#" not in line
+    for template in (INITIAL_CONFIG, TICKETS_CONFIG):
+        for line in template.splitlines():
+            assert line.lstrip().startswith("#") or "#" not in line
 
 
 def unconfigured_worktree(cli: CliRepo, request: pytest.FixtureRequest):
@@ -648,9 +681,7 @@ def test_init_migration_is_stable(upgrade: UpgradeRepo):
         "# rebase_model",
     ):
         assert line in text
-    assert text.rstrip().endswith(
-        "[agent_commands] # named alternatives chosen with chitty run --agent <name>"
-    )
+    assert text.rstrip().endswith(f"[agent_commands]\n{AGENT_COMMANDS_COMMENT}")
     assert "review" not in tomllib.loads(text)
     before = config.read_bytes(), agents.read_bytes()
     upgrade.invoke("init")

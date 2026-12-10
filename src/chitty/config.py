@@ -95,7 +95,8 @@ TICKETS_CONFIG = (
     'format = 1\nprefix = "TASK"\nproject = {project}\n'
     'chitty_version = "{version}"\nworkflow = "tickets"\nautocommit = false\n\n'
     '# autoformat = "taidy format" # run on every written task file\n\n'
-    'archive = "move" # or "delete"; retain completed files or delete them\n'
+    '# "move" keeps completed task files in the archive; "delete" removes them\n'
+    'archive = "move"\n'
 )
 INITIAL_CONFIG = (
     "format = 1\n"
@@ -115,9 +116,10 @@ INITIAL_CONFIG = (
     f"{RUNNER_SETTING_LINES['review_model']}\n"
     f"{RUNNER_SETTING_LINES['rebase_model']}\n"
     "\n"
-    'archive = "move" # or "delete"; retain completed files or delete them\n'
+    '# "move" keeps completed task files in the archive; "delete" removes them\n'
+    'archive = "move"\n'
     "\n"
-    f"[agent_commands] {AGENT_COMMANDS_COMMENT}\n"
+    f"[agent_commands]\n{AGENT_COMMANDS_COMMENT}\n"
 )
 
 
