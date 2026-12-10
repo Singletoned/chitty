@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: `deferred` outcome for tickets that need others first'
-status: todo
+status: done
 depends_on:
   - TASK-10454
 created: 2026-12-07
@@ -27,10 +27,33 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_planning.py::test_run_plan_deferred_outcome`, parametrised over the start, answered-resume and interrupted-resume paths, passes. `TASK-2` is `todo`. The fake agent sets `TASK-1` to `to-plan` with no owner and `depends_on: TASK-2` in the main checkout (as landing would), then writes a valid record with `outcome: deferred`. That `chitty run --mode plan` exits 0 and the record file no longer exists. The next run exits 3 and starts no agent. After `TASK-2` is set to `done`, the next run starts an agent for `TASK-1`.
-- [ ] `tests/test_planning.py::test_run_plan_deferred_outcome_refuses_wrong_ticket`, parametrised over the same three paths and over three wrong tickets (left in `planning`, owner still set, every dependency `done`), passes. `chitty run --mode plan` exits non-zero, stderr names the record path and the problem, and the record file still exists.
-- [ ] `tests/test_planning.py::test_page_shows_deferred_record` passes: `chitty serve` shows a `planning` ticket whose record has `outcome: deferred` with a "Deferred" badge, and the header has a Deferred filter with count 1.
-- [ ] `tests/test_planning.py::test_check_deferred_ticket` passes as a Hypothesis property over status, owner (none or any text) and dependency reason (none, unfinished or broken text): the check accepts exactly `to-plan` with no owner and a reason, and otherwise raises `ValueError` naming the record.
+- [x] `tests/test_planning.py::test_run_plan_deferred_outcome`, parametrised over the start, answered-resume and interrupted-resume paths, passes. `TASK-2` is `todo`. The fake agent sets `TASK-1` to `to-plan` with no owner and `depends_on: TASK-2` in the main checkout (as landing would), then writes a valid record with `outcome: deferred`. That `chitty run --mode plan` exits 0 and the record file no longer exists. The next run exits 3 and starts no agent. After `TASK-2` is set to `done`, the next run starts an agent for `TASK-1`.
+- [x] `tests/test_planning.py::test_run_plan_deferred_outcome_refuses_wrong_ticket`, parametrised over the same three paths and over three wrong tickets (left in `planning`, owner still set, every dependency `done`), passes. `chitty run --mode plan` exits non-zero, stderr names the record path and the problem, and the record file still exists.
+- [x] `tests/test_planning.py::test_page_shows_deferred_record` passes: `chitty serve` shows a `planning` ticket whose record has `outcome: deferred` with a "Deferred" badge, and the header has a Deferred filter with count 1.
+- [x] `tests/test_planning.py::test_check_deferred_ticket` passes as a Hypothesis property over status, owner (none or any text) and dependency reason (none, unfinished or broken text): the check accepts exactly `to-plan` with no owner and a reason, and otherwise raises `ValueError` naming the record.
+
+## Plan
+
+Validate deferred records against the main checkout on all three completion paths before deleting them; add the outcome to the planning prompt and page, with property and integration coverage for valid and invalid tickets.
+
+## Notes
+
+### 2026-12-09T23:58:20Z youthful-jade-raven
+
+Decided: conflicting property-test guidance -> follow criterion 4 and add the Hypothesis property, because the explicit acceptance criterion specifies it. All 14 deferred cases failed against the original implementation and pass with the change.
+
+### 2026-12-10T01:51:12Z rosy-yellow-badger
+
+Reviewed: Deferred outcomes meet the criteria. `make check` passed; the full pytest suite reported 1876 passed and 759 subtests passed with four workers. The original `make test` run timed out without reporting its failure details.
+1: pass - `test_run_plan_deferred_outcome` passes for all three paths; on the base implementation all three failed with an invalid outcome.
+2: pass - `test_run_plan_deferred_outcome_refuses_wrong_ticket` passes all nine combinations; all nine fail on the base implementation.
+3: pass - `test_page_shows_deferred_record` passes; on the base implementation it fails because the Deferred badge is absent.
+4: pass - `test_check_deferred_ticket` passes; on the base implementation it fails because the check does not exist.
+The three named regression tests pass. Base verification applied the test diff to a detached merge-base checkout and ran `.venv/bin/pytest -q tests/test_planning.py -k 'test_run_plan_deferred_outcome or test_page_shows_deferred_record or test_check_deferred_ticket'`: 14 failed on base; all 14 pass on the branch.
+
+## Summary
+
+Added deferred planning outcomes with main-checkout validation and record cleanup on start and both resume paths, plus page filters and prompt guidance. Verified deferred cases, make check and make test.
 
 ## History
 
@@ -71,3 +94,12 @@ Regression tests: `tests/test_planning.py::test_run_plan_starts_and_resumes`, `t
 - 2026-12-09T22:52:03Z plan-loop planning → to-approve
 - 2026-12-09T22:56:33Z human: changed owner
 - 2026-12-09T22:56:33Z human to-approve → todo
+- 2026-12-09T23:48:08Z youthful-jade-raven todo → doing
+- 2026-12-09T23:50:12Z youthful-jade-raven: ran work with agent_command
+- 2026-12-09T23:50:34Z youthful-jade-raven: wrote the plan
+- 2026-12-09T23:58:20Z youthful-jade-raven: changed notes, summary
+- 2026-12-10T00:00:20Z youthful-jade-raven: changed owner
+- 2026-12-10T00:00:20Z youthful-jade-raven doing → review
+- 2026-12-10T00:03:28Z rosy-yellow-badger: ran review with agent_command
+- 2026-12-10T01:51:12Z rosy-yellow-badger: changed notes; ticked acceptance criteria
+- 2026-12-10T01:51:12Z rosy-yellow-badger review → done
