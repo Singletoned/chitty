@@ -6,6 +6,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -18,6 +19,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import planning
+from chitty.config import PlanCommands
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError
 from chitty.ids import TaskId
 from chitty.page import (
@@ -698,6 +700,37 @@ def test_join_command(words, session):
         assert run.call_args.args[0] == [*words, "--session=" + session, session]
 
 
+@given(st.lists(st.sampled_from(["start", "resume", "join"]), min_size=1, unique=True))
+def test_plan_commands_error(missing):
+    message = planning.plan_commands_error(missing)
+    before, example = message.split("\n[plan_commands]\n", 1)
+    assert "chitty.toml" in before
+    assert f"Missing plan_commands: {', '.join(missing)}" in before
+    match = re.search(r"Missing plan_commands: ([^\n]+)", before)
+    assert match is not None
+    assert match.group(1).split(", ") == missing
+    commands = PlanCommands.model_validate(
+        tomllib.loads("[plan_commands]\n" + example)["plan_commands"]
+    )
+    assert commands.start and commands.resume and commands.join
+
+
+def test_join_session_needs_join_command(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+        + 'resume = "true {session} {prompt}"\n'
+    )
+    directory = runner.root / ".git" / "chitty" / "plan"
+    directory.mkdir(parents=True)
+    (directory / "TASK-1.yaml").write_text(yaml.safe_dump(dict(VALID, cwd=str(runner.root))))
+    result = runner.run("join", "TASK-1", exit_code=1)
+    assert "plan_commands: join" in result.stderr
+    assert "[plan_commands]" in result.stderr
+    assert "chitty.toml" in result.stderr
+
+
 def test_join_session_cli(runner):
     cli = runner
     config = cli.root / "chitty.toml"
@@ -813,6 +846,8 @@ def test_run_plan_skips_ticket_with_unfinished_dependencies(runner):
 def test_run_plan_needs_plan_commands(cli):
     result = cli.run("run", "--mode", "plan", exit_code=1)
     assert "plan_commands" in result.stderr
+    assert "[plan_commands]" in result.stderr
+    assert "chitty.toml" in result.stderr
     marker = cli.root / "marker"
     config = cli.root / "chitty.toml"
     config.write_text(
