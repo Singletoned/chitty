@@ -1,6 +1,6 @@
 ---
 title: Map ticket prefixes to registered projects
-status: todo
+status: done
 labels:
   - epic:cross-project
 priority: high
@@ -19,8 +19,28 @@ Change:
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_config.py::test_project_prefixes`: with a temporary `XDG_DATA_HOME`, registered checkouts using `PLTH`, `ECHO` and `ECHO` (one configured only through `default_context`, with no top-level `prefix`, and one with `TASK` in `old_prefixes`), plus one registration whose checkout was deleted, one with no owner file, one with an empty owner path and one whose checkout has no Chitty configuration, `project_prefixes()` returns `{"PLTH": ["plinth"], "ECHO": ["echo-a", "echo-b"]}` whatever order the registrations were made in; with a registered checkout whose `chitty.toml` is invalid it raises that configuration's error.
-- [ ] `tests/test_check.py::test_check_warns_about_shared_prefix`: in registered checkout `echo-a`, whole-repository `chitty check` prints `prefix ECHO is also used by echo-b; choose a unique prefix (see chitty init)` as a warning and exits 0, and `chitty check --json` includes it with severity `warning`; `chitty check` given one ticket path omits it; with distinct prefixes there is no prefix warning.
+- [x] `tests/test_config.py::test_project_prefixes`: with a temporary `XDG_DATA_HOME`, registered checkouts using `PLTH`, `ECHO` and `ECHO` (one configured only through `default_context`, with no top-level `prefix`, and one with `TASK` in `old_prefixes`), plus one registration whose checkout was deleted, one with no owner file, one with an empty owner path and one whose checkout has no Chitty configuration, `project_prefixes()` returns `{"PLTH": ["plinth"], "ECHO": ["echo-a", "echo-b"]}` whatever order the registrations were made in; with a registered checkout whose `chitty.toml` is invalid it raises that configuration's error.
+- [x] `tests/test_check.py::test_check_warns_about_shared_prefix`: in registered checkout `echo-a`, whole-repository `chitty check` prints `prefix ECHO is also used by echo-b; choose a unique prefix (see chitty init)` as a warning and exits 0, and `chitty check --json` includes it with severity `warning`; `chitty check` given one ticket path omits it; with distinct prefixes there is no prefix warning.
+
+## Plan
+
+Build the prefix index from valid registered owner checkouts, then add a whole-repository check warning for other registered names sharing the default context prefix. Cover registry edge cases and CLI text, JSON, and path-limited behavior with isolated tests.
+
+## Notes
+
+### 2026-12-11T23:28:59Z friendly-lilac-newt
+
+The two focused tests failed before implementation: project_prefixes was absent and check emitted no shared-prefix warning. After implementation, fixture configs initially lacked required format; corrected fixtures and both tests pass.
+
+### 2026-12-11T23:35:23Z intrepid-hazel-heron
+
+Reviewed: make check and both focused tests pass.
+1: pass - test_project_prefixes covers registry cases and invalid TOML; on the merge base with branch tests and PYTHONPATH=src, pytest fails with AttributeError: project_prefixes absent.
+2: pass - test_check_warns_about_shared_prefix covers text, JSON, path and distinct prefixes; on the merge base with branch tests and PYTHONPATH=src, pytest fails because the warning is absent.
+
+## Summary
+
+Indexed current prefixes from registered, configured owner checkouts and warn on shared prefixes during whole-repository checks. Added registry edge-case and CLI coverage; make check and make test pass (1931 tests).
 
 ## History
 
@@ -39,3 +59,12 @@ Change:
 - 2026-12-11T23:20:32Z youthful-russet-wren cold-read → planning
 - 2026-12-11T23:22:55Z youthful-russet-wren planning → todo
 - 2026-12-11T23:23:02Z youthful-russet-wren: renumbered from TASK-YTBM9Y
+- 2026-12-11T23:23:18Z friendly-lilac-newt todo → doing
+- 2026-12-11T23:25:26Z friendly-lilac-newt: ran work with agent_command
+- 2026-12-11T23:25:38Z friendly-lilac-newt: wrote the plan
+- 2026-12-11T23:28:59Z friendly-lilac-newt: changed notes, summary
+- 2026-12-11T23:31:10Z friendly-lilac-newt: changed owner
+- 2026-12-11T23:31:10Z friendly-lilac-newt doing → review
+- 2026-12-11T23:34:23Z intrepid-hazel-heron: ran review with agent_command
+- 2026-12-11T23:35:23Z intrepid-hazel-heron: changed notes; ticked acceptance criteria
+- 2026-12-11T23:35:23Z intrepid-hazel-heron review → done
