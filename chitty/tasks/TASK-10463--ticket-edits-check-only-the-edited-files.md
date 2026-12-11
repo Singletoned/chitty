@@ -1,6 +1,6 @@
 ---
 title: 'Ticket edits: check only the edited files'
-status: todo
+status: done
 priority: high
 difficulty: medium
 created: 2026-12-11
@@ -17,8 +17,28 @@ Out of scope: speeding up `chitty check` with no paths; Git and subprocess time.
 
 ## Acceptance Criteria
 
-- [ ] Regression test (passes before and after the change): new Hypothesis property test `tests/test_check.py::test_check_paths_matches_filtered_full_check`: for generated repositories with all contexts selected (tickets with and without single-ticket problems, duplicate IDs, references to missing tickets, dependency cycles) and any non-empty subset of their ticket paths, `check(repo, contexts, paths)` returns exactly the problems of `check(repo, contexts, [])` whose path is in that subset, compared as multisets.
-- [ ] New test `tests/test_check.py::test_check_paths_parses_markdown_only_for_given_paths`: in a repository with 20 tickets, `check()` given one path calls `_markdown_warnings` once (count the calls with `monkeypatch`).
+- [x] Regression test (passes before and after the change): new Hypothesis property test `tests/test_check.py::test_check_paths_matches_filtered_full_check`: for generated repositories with all contexts selected (tickets with and without single-ticket problems, duplicate IDs, references to missing tickets, dependency cycles) and any non-empty subset of their ticket paths, `check(repo, contexts, paths)` returns exactly the problems of `check(repo, contexts, [])` whose path is in that subset, compared as multisets.
+- [x] New test `tests/test_check.py::test_check_paths_parses_markdown_only_for_given_paths`: in a repository with 20 tickets, `check()` given one path calls `_markdown_warnings` once (count the calls with `monkeypatch`).
+
+## Plan
+
+Add a generated multiset equivalence regression and a Markdown call-count test; verify both against existing behaviour. Restrict per-ticket checks to requested paths while retaining whole-repository parsing and cross-ticket checks, then run formatting and checks.
+
+## Notes
+
+### 2026-12-11T11:44:43Z calm-russet-adder
+
+Before the fix, the multiset regression passed and the call-count test failed with 20 Markdown calls instead of one. Both pass after the fix; make check and make test pass.
+
+### 2026-12-11T11:52:48Z witty-ginger-raven
+
+Reviewed: Checks and tests pass.
+1: pass - make test runs the generated multiset equivalence regression.
+2: pass - make test passes the call-count test; on the merge base with the test applied, pytest reported 19 extra calls instead of one. make check passes.
+
+## Summary
+
+Single-ticket checks now run only for selected paths; repository-wide dependency and duplicate checks still see every ticket. Added generated equivalence and Markdown call-count tests. Verified make check and make test.
 
 ## History
 
@@ -37,3 +57,12 @@ Out of scope: speeding up `chitty check` with no paths; Git and subprocess time.
 - 2026-12-11T10:17:27Z youthful-russet-wren cold-read → planning
 - 2026-12-11T10:18:03Z youthful-russet-wren planning → todo
 - 2026-12-11T10:18:12Z youthful-russet-wren: renumbered from TASK-R7K3NQ
+- 2026-12-11T11:39:00Z calm-russet-adder todo → doing
+- 2026-12-11T11:41:20Z calm-russet-adder: ran work with agent_command
+- 2026-12-11T11:41:37Z calm-russet-adder: wrote the plan
+- 2026-12-11T11:44:43Z calm-russet-adder: changed notes, summary
+- 2026-12-11T11:46:48Z calm-russet-adder: changed owner
+- 2026-12-11T11:46:48Z calm-russet-adder doing → review
+- 2026-12-11T11:50:00Z witty-ginger-raven: ran review with agent_command
+- 2026-12-11T11:52:48Z witty-ginger-raven: changed notes; ticked acceptance criteria
+- 2026-12-11T11:52:48Z witty-ginger-raven review → done
