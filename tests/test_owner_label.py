@@ -5,7 +5,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
-from chitty.model import parse
+from chitty.model import TaskError, parse
 from chitty.store import owner_to_label
 from tests import examples
 from tests.conftest import CliRepo
@@ -78,6 +78,62 @@ def test_owner_to_label_adds_no_blank_lines(
     assert all(line.strip() for line in frontmatter.splitlines())
     assert not any(line.startswith("owner:") for line in frontmatter.splitlines())
     assert parse(migrated).frontmatter.labels == [*labels, f"owner:{owner}"]
+
+
+@given(
+    owner=st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789 -:_", min_size=1).filter(
+        lambda value: bool(value.strip())
+    ),
+    labels=st.lists(
+        st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=12),
+        max_size=4,
+        unique=True,
+    ),
+    layout=st.sampled_from(["block", "flow"]),
+    position=st.integers(min_value=0, max_value=4),
+    at_prefix=st.booleans(),
+)
+def test_owner_to_label_drops_key_with_matching_label(
+    owner: str, labels: list[str], layout: str, position: int, at_prefix: bool
+):
+    labels.insert(position % (len(labels) + 1), f"owner:{owner}")
+    label_field = (
+        "labels:\n" + "\n".join(f"  - {json.dumps(label)}" for label in labels)
+        if layout == "block"
+        else f"labels: {json.dumps(labels)}"
+    )
+    legacy_owner = f"@{owner}" if at_prefix else owner
+    text = (
+        "---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n"
+        f"owner: {json.dumps(legacy_owner)}\n{label_field}\n---\n\n## Description\n\nFixture.\n"
+    )
+    migrated = owner_to_label(text)
+    assert not any(line.startswith("owner:") for line in migrated.splitlines())
+    assert parse(migrated).frontmatter.labels == labels
+
+
+@pytest.mark.parametrize("owner", ["alice", "@alice"])
+def test_owner_to_label_refuses_conflicting_label(owner: str):
+    text = (
+        "---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n"
+        f'owner: {json.dumps(owner)}\nlabels: ["owner:bob"]\n---\n'
+    )
+    with pytest.raises(TaskError) as error:
+        owner_to_label(text)
+    assert "alice" in str(error.value)
+    assert "bob" in str(error.value)
+
+
+def test_legacy_owner_with_matching_label_fix(cli: CliRepo):
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    path.write_text(
+        path.read_text().replace(
+            "status: todo\n", "status: todo\nowner: human\nlabels: [owner:human]\n"
+        )
+    )
+    cli.run("fix")
+    cli.run("check")
+    assert cli.json("show", "TASK-1")["labels"] == ["owner:human"]
 
 
 def test_owner_to_label_refuses_bare_at():
