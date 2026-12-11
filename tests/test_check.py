@@ -1,5 +1,8 @@
+import shutil
+from collections import Counter
+
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.check import check, code_span_problems, fix
@@ -19,6 +22,55 @@ def store(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Store:
 def check_problems(store: Store, contexts=None, paths=()):
     contexts = store.repo.contexts() if contexts is None else contexts
     return [str(p) for p in check(store.repo, contexts, list(paths))]
+
+
+@settings(deadline=None)
+@given(
+    st.data(),
+    st.lists(st.booleans(), min_size=4, max_size=4),
+    st.lists(st.sampled_from([[], ["TASK-1"], ["TASK-2"], ["TASK-99"]]), min_size=4, max_size=4),
+    st.booleans(),
+)
+def test_check_paths_matches_filtered_full_check(
+    repo: RepoDirs, data, broken, dependencies, duplicate
+):
+    shutil.rmtree(repo.root / "chitty", ignore_errors=True)
+    paths = [
+        ticket_file(
+            repo.root,
+            "tasks",
+            f"TASK-{i + 1}",
+            title=f"Ticket {i + 1}",
+            text="Unpaired `" if broken[i] else "Valid.",
+            depends_on=dependencies[i],
+        )
+        for i in range(4)
+    ]
+    if duplicate:
+        paths.append(ticket_file(repo.root, "tasks", "TASK-1", title="Duplicate"))
+    selected = data.draw(st.sets(st.sampled_from(paths), min_size=1))
+    store = Repo.open(repo.root)
+    contexts = store.contexts()
+    full = check(store, contexts, [], include_worktree_state=False)
+    partial = check(store, contexts, list(selected), include_worktree_state=False)
+    assert Counter(partial) == Counter(problem for problem in full if problem.path in selected)
+
+
+def test_check_paths_parses_markdown_only_for_given_paths(repo: RepoDirs, monkeypatch):
+    import chitty.check as check_module
+
+    paths = [ticket_file(repo.root, "tasks", f"TASK-{i}") for i in range(1, 21)]
+    store = Repo.open(repo.root)
+    original = check_module._markdown_warnings
+    calls = []
+
+    def counted(path, task):
+        calls.append(path)
+        return original(path, task)
+
+    monkeypatch.setattr(check_module, "_markdown_warnings", counted)
+    check(store, store.contexts(), [paths[0]], include_worktree_state=False)
+    assert calls == [paths[0]]
 
 
 def test_fix_reports_unresolved_problems_without_writing(store: Store):

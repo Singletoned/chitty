@@ -376,6 +376,7 @@ def check(
     References are always resolved against the whole repo.
     """
     problems: list[Problem] = _guide_warnings(repo) if not paths else []
+    wanted = {path.resolve() for path in paths}
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}
     in_context: dict[Path, Context] = {}
@@ -390,6 +391,8 @@ def check(
                 try:
                     task = parse(path.read_text())
                     tasks[path] = task
+                    if wanted and path.resolve() not in wanted:
+                        continue
                     priority = task.frontmatter.priority
                     if priority is not None and priority not in repo.config.priority_names:
                         problems.append(Problem(path, f"priority {priority!r} is not configured"))
@@ -535,7 +538,6 @@ def check(
             problems.append(Problem(by_id[task_id][0], f"depends_on cycle: {names}"))
 
     if paths:
-        wanted = {p.resolve() for p in paths}
         problems += [
             Problem(p, "not a task file in any chitty context")
             for p in sorted(wanted - set(in_context))
