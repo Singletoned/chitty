@@ -1,49 +1,37 @@
 ---
 title: Duplicate hints in `chitty inbox` for each suggestion
-status: backlog
+status: todo
 labels:
   - epic:TASK-635
+priority: high
 created: 2026-11-23
 ---
 
 ## Description
 
-Triaging pulled suggestions is mostly checking each one against existing tickets by hand (TASK-635: 7 of 20 were already done or ticketed). Show likely duplicates next to each suggestion so the triager does not have to search.
+Triaging pulled suggestions is mostly checking each one against existing tickets by hand (`TASK-635`: 7 of 20 were already done or ticketed). Show likely related tickets next to each suggestion.
+
+Matching weights shared words by rarity across title and Description. On the 2026-12-11 inbox it found a relevant ticket for 4 of 6 suggestions; title overlap alone found 1.
 
 Behaviour:
-
 - `chitty inbox` with no `PROJECT` prints, under each waiting suggestion, one indented line per similar ticket: `  similar: <ID> (<status>) <title>`.
-- `chitty inbox --json` and the MCP `inbox` tool (both read `list_waiting` in `src/chitty/inbox.py`) give each suggestion a `similar` list of `{"id", "status", "title"}` objects (status as in `chitty list --json`), empty when nothing matches. When the inbox is read by `PROJECT` name or path, `list_waiting` has no repository, so the `similar` key is left out rather than given as a misleading `[]`.
-- `chitty inbox --pull` prints `similar:` lines under each `pulled <ID>` line. `pull()` keeps its return value; the CLI reads each new ticket's title and compares it with every ticket except the ones created by this pull.
-- Candidates are every ticket from `Repo.all_tasks()` in `src/chitty/store.py`: active and archived, any status.
+- `chitty inbox --json` and the MCP `inbox` tool (both read `list_waiting` in `src/chitty/inbox.py`) give each suggestion a `similar` list of `{"id", "status", "title"}` objects, empty when nothing matches. Read by `PROJECT` name or path, `list_waiting` has no repository, so the key is left out.
+- `chitty inbox --pull` prints `similar:` lines under each `pulled <ID>` line, matching each new ticket against every ticket except the ones this pull created. `pull()` keeps its return value.
+- Candidates: every ticket from `Repo.all_tasks()` in `src/chitty/store.py`, active and archived, any status; each candidate's text is its title plus its Description. A suggestion's text is its title plus description.
 
-Internal surface, all in `src/chitty/inbox.py`:
+Internal surface, in `src/chitty/inbox.py`:
+- `significant_words(text) -> frozenset[str]`: distinct tokens of `re.findall(r"[^\W_]+", text.lower())`, at least 3 characters, not in `STOP_WORDS` (start with: `the and for with from into that this not are was when its but all any each can does should add make use`).
+- `similar_tickets(text, candidates) -> list[str]`: `candidates` is a sequence of `(id, text)` pairs with unique IDs. A word's weight is `log(1 + N / n)`: `N` candidates, `n` of them containing the word. A candidate's score is the sum of the weights of the significant words it shares with `text`. Return IDs with a positive score, highest first, ties in input order, at most `MAX_SIMILAR` (3).
+- One helper, used by `list_waiting` and the pull path, that builds the `similar` list from a `Repo`, a text and IDs to exclude.
 
-- `significant_words(title) -> frozenset[str]`: the distinct tokens of `re.findall(r"[^\W_]+", title.lower())` that are at least 3 characters long and not in `STOP_WORDS`. Start `STOP_WORDS` as: `the and for with from into that this not are was when its but all any each can does should add make use`.
-- `similar_titles(title, candidates) -> list[str]`: `candidates` is a sequence of `(id, title)` pairs. A candidate matches when the two titles share at least `MIN_SHARED_WORDS` (2) significant words. Return matching IDs, most shared words first, ties in input order, at most `MAX_SIMILAR` (3).
-- One helper that both `list_waiting` and the CLI pull path call to build the `{"id", "status", "title"}` list from a `Repo`, a title and IDs to exclude.
-
-Keep `STOP_WORDS`, `MIN_SHARED_WORDS` and `MAX_SIMILAR` as module constants.
-
-Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=true`, fuzzy or stemmed matching, new options, and the observations listing.
+Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=true`, stemming, new options, the observations listing.
 
 ## Acceptance Criteria
 
-- [ ] Property tests in `tests/test_inbox_similar.py` (Hypothesis) call `similar_titles` with generated titles and show: with one candidate, matching is symmetric (`b` matches `a` exactly when `a` matches `b`); the result never exceeds `MAX_SIMILAR`, only contains candidate IDs; for ASCII titles, upper-casing either title or putting spaces or punctuation between its words, does not change the result; with one candidate of the same title, it matches exactly when `significant_words(title)` has at least `MIN_SHARED_WORDS` words; and titles made only of stop words and words under 3 characters never match.
-- [ ] `tests/test_cli.py::test_inbox_shows_similar_tickets`: in a repository with an active ticket and an archived `done` ticket (reach `done` through `review`, as other tests in `tests/test_cli.py` do, then `chitty archive`) that each share two significant title words with a waiting suggestion, and one unrelated ticket, `chitty inbox` prints a `similar:` line for each of the two and none for the unrelated ticket; `chitty inbox --json` lists the same two IDs in the suggestion's `similar`; `chitty inbox <name>` prints no `similar:` line and its `--json` has no `similar` key.
-- [ ] `tests/test_cli.py::test_inbox_pull_shows_similar_tickets`: pulling two suggestions with near-identical titles, both similar to an existing ticket, prints a `similar:` line naming the existing ticket under each `pulled <ID>` line, and no `similar:` line naming either new ticket.
-
-## Notes
-
-### 2026-12-03T10:42:20Z human
-
-Sent back to backlog from planning. Planner's summary:
-
-`chitty inbox` will show up to three existing tickets with similar titles under each waiting suggestion, so a triager can spot duplicates without searching. The same hints go in `--json`, in the MCP `inbox` tool, and under each `pulled <ID>` line from `--pull`. Two titles count as similar when they share at least two significant words (lower-cased, 3 or more characters, not stop words). Candidates are all tickets, active and archived, of any status. `Repo.all_tasks()` loads them in about 0.7 s here, so the listing stays quick.
-
-### 2026-12-07T22:20:41Z kind-ochre-toad
-
-Example from TASK-10418 (taidy, 2026-12-04): one pull brought 7 suggestions, 4 distinct; four reports of one taplo panic shared the words `taplo`, `panic` and `comment`. In chitty on 2026-12-07, 47 pulled suggestions held about 25 distinct issues.
+- [ ] Hypothesis property tests in `tests/test_inbox_similar.py`: for generated queries and candidate lists (unique IDs; empty lists and empty texts included), `similar_tickets` equals a straightforward reference implementation of the scoring above written in the test; and for texts built from generated ASCII words, changing case or the separators between those words (runs of spaces or punctuation) does not change the result. Fixed example: query `alpha beta gamma` with candidates `A: alpha` and `B` to `F`, each `beta gamma`, returns `A` first.
+- [ ] `tests/test_cli.py::test_inbox_shows_similar_tickets`: with an active ticket sharing two rare title words with a waiting suggestion, an archived `done` ticket matching it only through words in its Description, and one unrelated ticket, `chitty inbox` prints the full `  similar: <ID> (<status>) <title>` line for each of the first two and none for the third; `--json` gives the same two as `{"id", "status", "title"}` objects; `chitty inbox <name>` prints no `similar:` line and its `--json` has no `similar` key.
+- [ ] `tests/test_cli.py::test_inbox_pull_shows_similar_tickets`: pulling two suggestions with near-identical titles, both similar to an existing ticket, prints a `similar:` line naming the existing ticket under each `pulled <ID>` line, and none naming either new ticket.
+- [ ] `tests/test_mcp.py::test_inbox_similar`: the MCP `inbox` tool on a repository gives a waiting suggestion a `similar` list naming a matching ticket; given a project name instead, its suggestions have no `similar` key.
 
 ## History
 
@@ -63,3 +51,22 @@ Example from TASK-10418 (taidy, 2026-12-04): one pull brought 7 suggestions, 4 d
 - 2026-12-03T10:42:20Z human: changed owner, notes
 - 2026-12-03T10:42:20Z human to-approve → backlog
 - 2026-12-07T22:20:41Z kind-ochre-toad: changed notes
+- 2026-12-11T10:30:35Z youthful-russet-wren backlog → planning
+- 2026-12-11T10:30:38Z youthful-russet-wren: replaced notes; changed priority, description
+- 2026-12-11T10:30:40Z youthful-russet-wren: changed acceptance criteria
+- 2026-12-11T10:30:50Z youthful-russet-wren: changed description
+- 2026-12-11T10:30:53Z youthful-russet-wren planning → cold-read
+- 2026-12-11T10:31:17Z youthful-russet-wren: cold read
+- 2026-12-11T10:31:20Z youthful-russet-wren cold-read → planning
+- 2026-12-11T10:31:37Z youthful-russet-wren: changed description, acceptance criteria
+- 2026-12-11T10:31:39Z youthful-russet-wren planning → cold-read
+- 2026-12-11T10:32:01Z youthful-russet-wren: cold read
+- 2026-12-11T10:32:04Z youthful-russet-wren cold-read → planning
+- 2026-12-11T10:32:15Z youthful-russet-wren: changed acceptance criteria
+- 2026-12-11T10:32:18Z youthful-russet-wren: changed acceptance criteria
+- 2026-12-11T10:32:20Z youthful-russet-wren planning → cold-read
+- 2026-12-11T10:32:50Z youthful-russet-wren: cold read
+- 2026-12-11T10:32:52Z youthful-russet-wren cold-read → planning
+- 2026-12-11T10:33:01Z youthful-russet-wren: changed acceptance criteria
+- 2026-12-11T10:33:05Z youthful-russet-wren: changed description
+- 2026-12-11T10:33:05Z youthful-russet-wren planning → todo
