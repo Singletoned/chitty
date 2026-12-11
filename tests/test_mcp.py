@@ -458,3 +458,13 @@ def test_mcp_module_uses_no_underscore_names_from_the_library():
                 assert not alias.name.startswith("_"), alias.name
         if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
             assert node.attr in {"__cause__", "__name__"}, node.attr
+
+
+def test_inbox_similar(cli: CliRepo):
+    cli.run("init")
+    cli.run("add", "quartz zephyr", "-d", "x")
+    cli.run("suggest", cli.root.name, "quartz zephyr", "-d", "x")
+    assert call("inbox")[0]["similar"] == [
+        {"id": "TASK-1", "status": "todo", "title": "quartz zephyr"}
+    ]
+    assert "similar" not in call("inbox", project=cli.root.name)[0]

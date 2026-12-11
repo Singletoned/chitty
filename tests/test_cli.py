@@ -2889,3 +2889,38 @@ def test_role_guides_omit_the_pi_session_diagnostic(
     for role in ("work", "review", "plan"):
         with subtests.test(role=role):
             assert "set `CHITTY_ACTOR`" not in cli.run("guide", role).stdout
+
+
+def test_inbox_shows_similar_tickets(cli: CliRepo):
+    cli.run("init")
+    cli.run("add", "quartz zephyr", "-d", "x")
+    cli.run("add", "Old record", "-d", "quartz zephyr")
+    cli.run("edit", "2", "-s", "review")
+    cli.run(
+        "edit", "2", "-s", "done", "--note", "Reviewed: ready.", "--override-review-independence"
+    )
+    cli.run("archive", "2")
+    cli.run("add", "Unrelated", "-d", "nothing")
+    cli.run("suggest", cli.root.name, "quartz zephyr", "-d", "x")
+    output = cli.run("inbox").stdout
+    assert "  similar: TASK-1 (todo) quartz zephyr" in output
+    assert "  similar: TASK-2 (done) Old record" in output
+    assert "similar: TASK-3" not in output
+    assert cli.json("inbox")[0]["similar"] == [
+        {"id": "TASK-1", "status": "todo", "title": "quartz zephyr"},
+        {"id": "TASK-2", "status": "done", "title": "Old record"},
+    ]
+    assert "similar:" not in cli.run("inbox", cli.root.name).stdout
+    assert "similar" not in cli.json("inbox", cli.root.name)[0]
+
+
+def test_inbox_pull_shows_similar_tickets(cli: CliRepo):
+    cli.run("init")
+    cli.run("add", "quartz zephyr", "-d", "x")
+    cli.run("suggest", cli.root.name, "quartz zephyr first", "-d", "x")
+    cli.run("suggest", cli.root.name, "quartz zephyr second", "-d", "x")
+    output = cli.run("inbox", "--pull").stdout
+    for ident in ("TASK-2", "TASK-3"):
+        assert f"pulled {ident}\n  similar: TASK-1 (todo) quartz zephyr" in output
+    assert "similar: TASK-2" not in output
+    assert "similar: TASK-3" not in output
