@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
@@ -393,7 +393,12 @@ def check(
                     priority = task.frontmatter.priority
                     if priority is not None and priority not in repo.config.priority_names:
                         problems.append(Problem(path, f"priority {priority!r} is not configured"))
-                    problems += _markdown_warnings(path, task)
+                    markdown_problems = _markdown_warnings(path, task)
+                    if archived:
+                        markdown_problems = [
+                            replace(p, severity="warning") for p in markdown_problems
+                        ]
+                    problems += markdown_problems
                     for reference, count in Counter(task.note_references()).items():
                         if count > 1:
                             problems.append(Problem(path, f"duplicate note reference: {reference}"))
