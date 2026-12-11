@@ -777,7 +777,8 @@ def test_a_manual_review_failure_still_requires_verdict_lines(
         exit_code=1,
     )
 
-    assert "review verdict lines must match" in result.stderr
+    assert "Review verdicts: missing 1" in result.stderr
+    assert "1: pass - <evidence>" in result.stderr
 
 
 def test_an_unfinished_merge_fails_loudly_without_a_status_change(review_repo: ReviewMergeRepo):

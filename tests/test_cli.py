@@ -1889,9 +1889,7 @@ def test_review_verdict_requires_complete_matching_lines(
     )
     for note in invalid:
         refused = cli.run("edit", "1", "-s", "done", "--note", note, exit_code=1)
-        assert (
-            "review verdict lines" in refused.stderr or "every verdict to be pass" in refused.stderr
-        )
+        assert "Review verdicts:" in refused.stderr or "every verdict to be pass" in refused.stderr
         assert cli.json("show", "1") == before
     cli.run(
         "edit",
