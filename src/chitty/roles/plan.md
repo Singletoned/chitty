@@ -7,10 +7,10 @@ Optimise for less human work first, then cost-effective simplicity (automation
 > agent > human).
 
 Label a ticket `untestable` when no test or check can show it is done (wording
-in guides, docs, prompts, or content). Describe the change and why it is needed;
-criteria are optional. Agents read guides and prompts in every session, so a
-ticket adding guide or prompt text says what it cuts to make room, or why they
-should grow.
+in guides, docs, prompts, or content). State what must be true, where it goes,
+and why — leave the exact wording to the worker; criteria are optional. Agents
+read guides and prompts in every session, so a ticket adding guide or prompt
+text says what it cuts to make room, or why they should grow.
 
 - Put paths, globs, commands, IDs, and code in backticks in titles,
   descriptions, criteria, and notes. Pass text with backticks or apostrophes
