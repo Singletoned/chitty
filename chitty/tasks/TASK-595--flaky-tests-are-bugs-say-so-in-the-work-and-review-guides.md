@@ -5,7 +5,7 @@ labels:
   - untestable
   - guide
   - epic:TASK-10152
-  - owner:untestable
+  - owner:agy
 created: 2026-11-22
 ---
 
@@ -46,3 +46,4 @@ Out of scope: the runner's own handling of flaky failures on `main` (children of
 - 2026-12-07T21:42:37Z plan-loop planning → to-approve
 - 2026-12-09T22:42:40Z human: changed owner
 - 2026-12-09T22:42:40Z human to-approve → todo
+- 2026-12-11T09:21:46Z brisk-ochre-falcon: changed owner
