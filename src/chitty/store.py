@@ -2309,6 +2309,7 @@ class Repo:
 
 
 VERDICT_LINE_RE = re.compile(r"^(\d+): (pass|fail) - (\S.*)$")
+VERDICT_NEAR_MISS_RE = re.compile(r"^\s*([-*] )?\d+\b")
 DEFECT_LINE_RE = re.compile(r"^defect: fail - (\S.*)$")
 UNBLOCK_CLEAR_OWNER_STATUSES = frozenset(
     {"backlog", "to-plan", "planning", "cold-read", "to-approve", "todo", "doing", "review"}
@@ -2460,11 +2461,20 @@ def _validate_review_verdict(task: Task, edit: Edit) -> None:
     if out_of_range:
         problems.append(f"out-of-range {', '.join(map(str, out_of_range))}")
     if problems:
-        raise ChittyError(
-            "review verdict lines must match ^(\\d+): (pass|fail) - (\\S.*)$; "
+        near_misses = [
+            line
+            for line in lines
+            if VERDICT_NEAR_MISS_RE.match(line) and not VERDICT_LINE_RE.fullmatch(line)
+        ]
+        message = (
+            "Review verdicts: "
             + "; ".join(problems)
-            + ". Give each criterion one such line in the note"
+            + f". Write one line per criterion, numbered 1 to {criterion_count}, "
+            "for example: 1: pass - <evidence>"
         )
+        if near_misses:
+            message += ". Lines not recognised as verdicts: " + ", ".join(map(repr, near_misses))
+        raise ChittyError(message)
 
     has_failure = any(verdict == "fail" for _, verdict in verdicts) or any(
         DEFECT_LINE_RE.fullmatch(line) for line in lines

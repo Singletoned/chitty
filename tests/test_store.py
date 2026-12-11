@@ -6,6 +6,8 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
@@ -380,6 +382,63 @@ def test_edit_that_changes_nothing_records_no_history(store: Store):
 
     assert change.paths == ()
     assert stored.path.read_text() == before
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(
+    count=st.integers(min_value=1, max_value=5),
+    data=st.data(),
+    near_misses=st.lists(
+        st.sampled_from(["- 1. pass", "  2 pass", "* 3: pass", "4. pass"]), max_size=5
+    ),
+)
+def test_verdict_error_reports_numbers_and_near_misses(
+    store: Store,
+    monkeypatch: pytest.MonkeyPatch,
+    count: int,
+    data,
+    near_misses: list[str],
+):
+    numbers = data.draw(
+        st.one_of(
+            st.permutations(list(range(1, count + 1))),
+            st.lists(st.integers(min_value=0, max_value=8), max_size=10),
+        )
+    )
+    monkeypatch.setenv("CHITTY_ACTOR", "author")
+    stored = store.add("Verdict diagnostics")
+    store.repo.edit(stored.id, Edit(add_criteria=[f"Criterion {i}" for i in range(count)]))
+    store.repo.edit(stored.id, Edit(status="review"))
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    note = "\n".join(
+        ["Reviewed: evidence", "123abc", "Ran 3 tests"]
+        + [f"{n}: pass - evidence" for n in numbers]
+        + near_misses
+    )
+    expected = set(range(1, count + 1))
+    problems = {
+        "missing": sorted(expected - set(numbers)),
+        "duplicated": sorted(n for n in set(numbers) if numbers.count(n) > 1),
+        "out-of-range": sorted(set(numbers) - expected),
+    }
+    if any(problems.values()):
+        with pytest.raises(ChittyError) as error:
+            store.repo.edit(stored.id, Edit(status="done", note=note))
+        message = str(error.value)
+        for label, values in problems.items():
+            if values:
+                assert f"{label} {', '.join(map(str, values))}" in message
+            else:
+                assert label not in message
+        for line in near_misses:
+            assert repr(line) in message
+        assert "123abc" not in message
+        assert "Ran 3 tests" not in message
+        assert "1: pass -" in message
+        assert "^(" not in message
+    else:
+        changed = store.repo.edit(stored.id, Edit(status="done", note=note))
+        assert changed.task.task.frontmatter.status == "done"
 
 
 def test_review_completion_requires_a_review_note(store: Store, monkeypatch: pytest.MonkeyPatch):
