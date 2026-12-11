@@ -2982,8 +2982,19 @@ def owner_to_label(text: str) -> str:
         if not owner:
             raise ChittyError("legacy owner cannot be a bare @")
     labels = data.setdefault("labels", [])
+    Frontmatter.model_validate(data)
+    add_owner = bool(owner)
     if owner:
-        labels.append(f"owner:{owner}")
+        for label in labels:
+            if label.startswith("owner:"):
+                existing_owner = label.removeprefix("owner:")
+                if existing_owner != owner:
+                    raise TaskError(
+                        f"legacy owner {owner!r} conflicts with owner label {existing_owner!r}"
+                    )
+                add_owner = False
+        if add_owner:
+            labels.append(f"owner:{owner}")
     Frontmatter.model_validate(data)
     frontmatter = "".join(lines[1:close])
     node: yaml.Node = yaml.compose(frontmatter, Loader=_StringLoader)  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType]
@@ -2996,7 +3007,7 @@ def owner_to_label(text: str) -> str:
     if line_end >= 0 and not (frontmatter[line_start:start] + frontmatter[end:line_end]).strip():
         start, end = line_start, line_end + 1
     changes = [(start, end, "")]
-    if owner:
+    if add_owner:
         rendered = _render_field("labels", [f"owner:{owner}"])[1].strip()[2:]
         if "labels" not in nodes:
             changes.append(
