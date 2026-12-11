@@ -35,17 +35,6 @@ archive = "move"
 priorities = ["🔥first", "⏩next", "⏫high", "➖medium", "", "⏬low"]
 list_width = 80
 
-[contexts.tasks]
-prefix = "TASK"
-
-[contexts.human]
-prefix = "HUMAN"
-review = false
-
-[contexts.backlog]
-prefix = "BACKLOG"
-random_ids = true
-
 [agent_commands]
 # Unrestricted inside the worktree (the human decided, 2026-11-10); `git push` stays denied.
 claude = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync claude -p {prompt} --model haiku --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)'"
