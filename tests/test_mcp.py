@@ -309,6 +309,8 @@ def test_same_json_as_cli(cli: CliRepo):
     """MCP tools return the same JSON as the CLI for add, edit, show, note, list, path, check
     and archive, so the front ends cannot diverge.
     """
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
     added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
     shown = cli.json("show", "1")
     shown.pop("running")

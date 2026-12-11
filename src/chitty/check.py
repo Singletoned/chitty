@@ -4,12 +4,12 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Literal, cast
 
 from markdown_it import MarkdownIt
 
 from chitty import git, ids
-from chitty.config import CHITTY_VERSION
+from chitty.config import CHITTY_VERSION, ignored_context_keys, read_repo_settings
 from chitty.errors import ChittyError, ManagedGuideError
 from chitty.ids import TaskId
 from chitty.model import (
@@ -339,6 +339,21 @@ def _guide_warnings(repo: Repo) -> list[Problem]:
     return []
 
 
+def _context_warnings(repo: Repo) -> list[Problem]:
+    source, settings = read_repo_settings(repo.root)
+    if not isinstance(settings, Mapping):
+        return []
+    return [
+        Problem(
+            source,
+            f"contexts.{name}: ignored keys {', '.join(repr(key) for key in keys)}; "
+            "delete them because contexts were removed",
+            "warning",
+        )
+        for name, keys in ignored_context_keys(cast(Mapping[str, object], settings)).items()
+    ]
+
+
 def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
     """Expand IDs to their checkout files, leaving paths unchanged."""
     result: list[Path] = []
@@ -375,7 +390,7 @@ def check(
 
     References are always resolved against the whole repo.
     """
-    problems: list[Problem] = _guide_warnings(repo) if not paths else []
+    problems: list[Problem] = _guide_warnings(repo) + _context_warnings(repo) if not paths else []
     wanted = {path.resolve() for path in paths}
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}

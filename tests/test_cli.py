@@ -2767,6 +2767,8 @@ def test_check(cli: CliRepo):
     """`check` reports problems with paths, a count and non-zero exit, supports `--json` and paths,
     and validates history lines.
     """
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
     cli.run("add", "One", "-d", "x")
     assert cli.run("check").stdout == ""
     path = cli.root / "chitty/tasks/TASK-1--one.md"
