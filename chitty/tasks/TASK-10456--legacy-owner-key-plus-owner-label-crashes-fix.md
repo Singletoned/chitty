@@ -1,6 +1,6 @@
 ---
 title: Legacy owner key plus owner label crashes fix
-status: todo
+status: done
 priority: next
 difficulty: low
 depends_on:
@@ -23,9 +23,30 @@ Out of scope: making `chitty fix` report files it skips because of an error.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_owner_label.py::test_owner_to_label_drops_key_with_matching_label`: for generated owners, other labels and block or flow label layouts (as in `test_owner_to_label_adds_no_blank_lines`), with the legacy key written as `<owner>` or `"@<owner>"` and an `owner:<owner>` label among the labels, `owner_to_label` leaves no `owner:` key, keeps the other labels in order, and leaves exactly one `owner:<owner>` label.
-- [ ] New test `tests/test_owner_label.py::test_owner_to_label_refuses_conflicting_label`: `owner_to_label` on a file with legacy owner `alice` (and again with `"@alice"`) and label `owner:bob` raises `TaskError` whose message contains `alice` and `bob`.
-- [ ] New test `tests/test_owner_label.py::test_legacy_owner_with_matching_label_fix`: with a working-tree ticket holding `owner: human` and label `owner:human`, `chitty fix` exits 0 and `chitty check` then reports no problem for that ticket.
+- [x] New Hypothesis property test `tests/test_owner_label.py::test_owner_to_label_drops_key_with_matching_label`: for generated owners, other labels and block or flow label layouts (as in `test_owner_to_label_adds_no_blank_lines`), with the legacy key written as `<owner>` or `"@<owner>"` and an `owner:<owner>` label among the labels, `owner_to_label` leaves no `owner:` key, keeps the other labels in order, and leaves exactly one `owner:<owner>` label.
+- [x] New test `tests/test_owner_label.py::test_owner_to_label_refuses_conflicting_label`: `owner_to_label` on a file with legacy owner `alice` (and again with `"@alice"`) and label `owner:bob` raises `TaskError` whose message contains `alice` and `bob`.
+- [x] New test `tests/test_owner_label.py::test_legacy_owner_with_matching_label_fix`: with a working-tree ticket holding `owner: human` and label `owner:human`, `chitty fix` exits 0 and `chitty check` then reports no problem for that ticket.
+
+## Plan
+
+Add property, conflict and CLI regression tests; verify they fail before fixing migration. Compare the normalized legacy owner with existing owner labels, preserve matching labels and reject conflicts, then run formatting and checks.
+
+## Notes
+
+### 2026-12-11T09:58:52Z tidy-ebony-puffin
+
+Before the fix, all four new test cases failed with multiple owner labels validation errors. After the fix, the focused tests, make check and make test pass.
+
+### 2026-12-11T10:06:50Z friendly-quartz-toad
+
+Reviewed: complete diff inspected; make check and make test pass (1888 tests).
+1: pass - property test passes on branch; on merge base with branch tests and PYTHONPATH=src it fails with multiple owner labels.
+2: pass - both conflict cases pass on branch; on merge base they fail with multiple owner labels ValidationError.
+3: pass - CLI fix and check test passes on branch; on merge base fix fails with multiple owner labels ValidationError.
+
+## Summary
+
+Legacy owner migration preserves a matching owner label and rejects conflicting owners with a TaskError. Added property, conflict and CLI regression coverage; make check and make test pass.
 
 ## History
 
@@ -43,3 +64,12 @@ Out of scope: making `chitty fix` report files it skips because of an error.
 - 2026-12-11T09:37:54Z youthful-russet-wren: changed description
 - 2026-12-11T09:37:54Z youthful-russet-wren planning → todo
 - 2026-12-11T09:37:58Z youthful-russet-wren: renumbered from TASK-P83KS3
+- 2026-12-11T09:53:23Z tidy-ebony-puffin todo → doing
+- 2026-12-11T09:55:30Z tidy-ebony-puffin: ran work with agent_command
+- 2026-12-11T09:55:48Z tidy-ebony-puffin: wrote the plan
+- 2026-12-11T09:58:52Z tidy-ebony-puffin: changed notes, summary
+- 2026-12-11T10:00:51Z tidy-ebony-puffin: changed owner
+- 2026-12-11T10:00:51Z tidy-ebony-puffin doing → review
+- 2026-12-11T10:03:54Z friendly-quartz-toad: ran review with agent_command
+- 2026-12-11T10:06:50Z friendly-quartz-toad: changed notes; ticked acceptance criteria
+- 2026-12-11T10:06:50Z friendly-quartz-toad review → done
