@@ -2977,6 +2977,10 @@ def owner_to_label(text: str) -> str:
     owner = data.pop("owner")
     if owner is not None and not isinstance(owner, str):
         raise ChittyError("legacy owner must be a string")
+    if owner and owner.startswith("@"):
+        owner = owner[1:]
+        if not owner:
+            raise ChittyError("legacy owner cannot be a bare @")
     labels = data.setdefault("labels", [])
     if owner:
         labels.append(f"owner:{owner}")
