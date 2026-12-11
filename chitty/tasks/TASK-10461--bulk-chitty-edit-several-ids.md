@@ -1,6 +1,6 @@
 ---
 title: 'Bulk `chitty edit`: several IDs'
-status: todo
+status: done
 priority: high
 difficulty: low
 created: 2026-12-11
@@ -19,8 +19,28 @@ Out of scope: a single combined commit; rollback; the MCP `edit` tool; selecting
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_cli.py::test_edit_several_ids_matches_single_edits`: for generated tickets, ID orders (repeats allowed) and allowed edits (including `--note -`, `--note-file -` and `--summary-file -` on stdin, given fresh to each single-ID run), with autocommit on, and for sequences that succeed and sequences where a ticket after at least one success and before the last refuses the edit: `chitty edit <IDs> <options>` gives the same ticket files (apart from timestamps), commit count, exit status, and per-ticket stdout and stderr lines as running `chitty edit <ID> <options>` for each ID in turn, stopping at the first failure.
-- [ ] New parametrized test `tests/test_cli.py::test_edit_several_ids_refuses_options`: every declared `chitty edit` option outside the allowed list (taken from the command's own parameters, so a new option is covered; `--help` excepted) is refused with two IDs, naming the option, and neither ticket changes.
+- [x] New Hypothesis property test `tests/test_cli.py::test_edit_several_ids_matches_single_edits`: for generated tickets, ID orders (repeats allowed) and allowed edits (including `--note -`, `--note-file -` and `--summary-file -` on stdin, given fresh to each single-ID run), with autocommit on, and for sequences that succeed and sequences where a ticket after at least one success and before the last refuses the edit: `chitty edit <IDs> <options>` gives the same ticket files (apart from timestamps), commit count, exit status, and per-ticket stdout and stderr lines as running `chitty edit <ID> <options>` for each ID in turn, stopping at the first failure.
+- [x] New parametrized test `tests/test_cli.py::test_edit_several_ids_refuses_options`: every declared `chitty edit` option outside the allowed list (taken from the command's own parameters, so a new option is covered; `--help` excepted) is refused with two IDs, naming the option, and neither ticket changes.
+
+## Plan
+
+Validate multi-ID options before reading input, build one Edit, then apply it sequentially with per-ticket reporting. Add generated equivalence and option-refusal tests, document and run checks.
+
+## Notes
+
+### 2026-12-11T11:19:51Z friendly-indigo-marten
+
+Both new acceptance tests failed against the original CLI: the property found unchanged files, and the option test reported an unexpected extra argument instead of naming the option. Both pass with the implementation. Fixed-time test runs avoid note grouping differences at second boundaries.
+
+### 2026-12-11T11:28:27Z brisk-yellow-zander
+
+Reviewed: Bulk edits and their complete diff meet the criteria; `make check` passed and `make test` passed (1924 tests).
+1: pass - `pytest tests/test_cli.py::test_edit_several_ids_matches_single_edits -q` passed; applying the test diff to merge base `14899b8aecfdf15f8061fa5cbd62ddec9e99fef1` and running it with `PYTHONPATH="$PWD/src:$PWD"` failed on the ticket-file comparison.
+2: pass - `pytest tests/test_cli.py::test_edit_several_ids_refuses_options -q` passed; the same test on the merge base failed for all 26 options, reporting `Got unexpected extra argument (2)` rather than naming each option.
+
+## Summary
+
+Bulk edits apply allowed options sequentially with one input read and stop on the first error. Verified make check, make test (1924 passed), and the focused acceptance tests; both acceptance tests were also run against the original CLI and failed as expected.
 
 ## History
 
@@ -99,3 +119,12 @@ Out of scope: a single combined commit; rollback; the MCP `edit` tool; selecting
 - 2026-12-11T10:16:53Z youthful-russet-wren: changed description
 - 2026-12-11T10:17:34Z youthful-russet-wren: changed acceptance criteria
 - 2026-12-11T10:18:06Z youthful-russet-wren planning → todo
+- 2026-12-11T11:05:59Z friendly-indigo-marten todo → doing
+- 2026-12-11T11:08:07Z friendly-indigo-marten: ran work with agent_command
+- 2026-12-11T11:08:32Z friendly-indigo-marten: wrote the plan
+- 2026-12-11T11:19:51Z friendly-indigo-marten: changed notes, summary; ticked acceptance criteria
+- 2026-12-11T11:21:58Z friendly-indigo-marten: changed owner
+- 2026-12-11T11:21:58Z friendly-indigo-marten doing → review
+- 2026-12-11T11:25:05Z brisk-yellow-zander: ran review with agent_command
+- 2026-12-11T11:28:27Z brisk-yellow-zander: changed notes
+- 2026-12-11T11:28:27Z brisk-yellow-zander review → done
