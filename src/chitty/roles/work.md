@@ -25,6 +25,10 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - Commit code and tests in small logical commits (`autocommit = true` commits
   ticket edits only). Chitty adds a `Task: <ID>` trailer on landing.
 - For a bug-fix test, confirm it fails without the fix and note the result.
+- A test that passes and fails on the same code is a bug, in the code or in the
+  test: never rerun it to get a pass. Note the test, its input and its output
+  with `--note`. Fix it if your change caused it; otherwise `chitty suggest` a
+  bug, and if it stops `-s review`, set `-s blocked`.
 - If `chitty show <ID>` has a `running:` line not starting `you (`, another run
   holds the ticket: change no files or status (including `blocked`); stop and
   report it for retry after the run ends. An empty, untracked lock file

@@ -33,6 +33,10 @@ weak tests, and accept sensible choices.
   prompt text, if you can give a shorter wording that keeps every requirement,
   fail with cause `work`, set `-s doing`, and give that wording in the note;
   once a review has asked for shorter wording, do not fail for wording again.
+- A test that passes and fails on the same code is a bug, in the code or in the
+  test: never rerun it to get a pass. Put the test, its input and its output in
+  the note. Fail the review if the ticket's change caused it; otherwise file a
+  bug with `chitty add` and judge the ticket on the rest.
 - Accept a worker's `Decided:` choice when it is sensible, fits the intent and
   criteria, and has no clear defect.
 - Set `-s to-plan` with cause `design` (not `doing`) only when the ticket
