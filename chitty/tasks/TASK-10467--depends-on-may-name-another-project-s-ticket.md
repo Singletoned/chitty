@@ -1,6 +1,6 @@
 ---
 title: "`depends_on` may name another project's ticket"
-status: todo
+status: to-plan
 labels:
   - epic:cross-project
 priority: high
@@ -34,6 +34,21 @@ Foreign IDs are left out of cycle detection and renumbering. The blocked-ticket 
 - [ ] `tests/test_cross_project_dependencies.py::test_dropped_foreign_ticket`: with `PLTH-1` dropped on `trunk`, `chitty list` in `APP` shows `waits on PLTH-1 (dropped)`; with it archived as done, there is no waiting line.
 - [ ] `tests/test_cross_project_dependencies.py::test_bad_foreign_ids`: for each of the three errors above, `chitty add --depends-on` refuses with it; and for an existing ticket already naming the ID, `chitty check` reports `depends_on <ID>: <error>`, `chitty list` shows it broken, and neither `chitty next` nor `chitty run <ID>` runs it.
 
+## Plan
+
+Resolve foreign prefixes via the registry and read ticket state from the configured Git main branch; integrate resolution into validation, checking and selection, with isolated cross-project CLI tests and updated dependency docs.
+
+## Notes
+
+### 2026-12-11T23:48:49Z sunny-ochre-zander
+
+Implementation is committed as a5ef110eb, but the definition of foreign conflicts with preserving local dependency behavior. Existing tests (for example `tests/test_unconfigured_directories.py::test_dependency_check_and_next` and `tests/test_reference_isolation.py::test_unconfigured_context_reference`) require resolving tickets in discovered, unconfigured local contexts; their prefixes are absent from `repo.contexts()`, so the specified rule classifies them as foreign and rejects them. `make test` found 9 failures, 1925 passes; other failures include missing local HUMAN IDs whose prefix is not configured. Decide whether existing local tickets and legacy missing-ID errors take precedence, or whether to deliberately change those behaviors and update their tests. The focused foreign tests pass and the original implementation failed the first focused test with missing `foreign_dependency`; coverage still needs expanding for all three error cases. `make check` passed.
+
+### 2026-12-11T23:48:57Z sunny-ochre-zander
+
+Branch removed on return to planning. Earlier work, oldest first (git cherry-pick if useful):
+a5ef110eba11ad0510e221f60a61950d31587aff
+
 ## History
 
 - 2026-12-11T23:13:02Z youthful-russet-wren → planning
@@ -51,3 +66,9 @@ Foreign IDs are left out of cycle detection and renumbering. The blocked-ticket 
 - 2026-12-11T23:21:29Z youthful-russet-wren cold-read → planning
 - 2026-12-11T23:22:56Z youthful-russet-wren planning → todo
 - 2026-12-11T23:23:02Z youthful-russet-wren: renumbered from TASK-KCBY74
+- 2026-12-11T23:37:18Z sunny-ochre-zander todo → doing
+- 2026-12-11T23:40:55Z sunny-ochre-zander: ran work with agent_command
+- 2026-12-11T23:41:09Z sunny-ochre-zander: wrote the plan
+- 2026-12-11T23:48:49Z sunny-ochre-zander: changed owner, notes
+- 2026-12-11T23:48:49Z sunny-ochre-zander doing → to-plan
+- 2026-12-11T23:48:57Z sunny-ochre-zander: changed notes
