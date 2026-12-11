@@ -6,7 +6,7 @@ from chitty.check import check, code_span_problems, fix
 from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
 from chitty.store import Repo
-from tests.conftest import RepoDirs
+from tests.conftest import CliRepo, RepoDirs
 from tests.support import ticket_file
 from tests.test_store import Store, open_store
 
@@ -263,6 +263,23 @@ def test_errors_for_broken_code_spans(store: Store, subtests):
                 assert problems[0].severity == "error"
                 assert problems[0].message.startswith("Description has broken backticks: ")
                 assert problems[0].message.endswith("; check the pairs")
+
+
+def test_archived_broken_code_spans_warn(cli: CliRepo):
+    archived = ticket_file(
+        cli.root, "tasks/archive", "TASK-1", text="Unpaired ` backtick", status="done"
+    )
+    repo = Repo.open(cli.root)
+    problems = check(repo, repo.contexts(), [])
+    assert [(p.path, p.severity) for p in problems] == [(archived, "warning")]
+    assert "broken backticks" in problems[0].message
+    assert "warning:" in cli.run("check").output
+
+    invalid = ticket_file(cli.root, "tasks/archive", "TASK-2", status="done")
+    invalid.write_text("---\ntitle: [invalid\n---\n\n## Description\n\nText.\n")
+    problems = check(repo, repo.contexts(), [])
+    assert any(p.path == invalid and p.severity == "error" for p in problems)
+    cli.run("check", exit_code=1)
 
 
 def test_fix_leaves_markdown_warnings(store: Store):
