@@ -6,7 +6,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.check import check, code_span_problems, fix
-from chitty.config import CHITTY_VERSION
+from chitty.config import CHITTY_VERSION, register_project
 from chitty.errors import ChittyError
 from chitty.store import Repo
 from tests.conftest import CliRepo, RepoDirs
@@ -18,6 +18,24 @@ from tests.test_store import Store, open_store
 def clean_config(repo: RepoDirs):
     source = repo.root / "chitty.toml"
     source.write_text(source.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
+
+
+def test_check_warns_about_shared_prefix(cli: CliRepo):
+    source = cli.root / "chitty.toml"
+    source.write_text('format = 1\nprefix = "ECHO"\nproject = "echo-a"\nautocommit = false\n')
+    register_project("echo-a", cli.root)
+    other = cli.tmp / "other"
+    other.mkdir()
+    other_config = other / "chitty.toml"
+    other_config.write_text('format = 1\nprefix = "ECHO"\nautocommit = false\n')
+    register_project("echo-b", other)
+    ticket = ticket_file(cli.root, "tasks", "ECHO-1")
+    message = "prefix ECHO is also used by echo-b; choose a unique prefix (see chitty init)"
+    assert f"warning: {message}" in cli.run("check").output
+    assert {"path": str(source), "message": message, "severity": "warning"} in cli.json("check")
+    assert message not in cli.run("check", str(ticket)).output
+    other_config.write_text('format = 1\nprefix = "OTHER"\nautocommit = false\n')
+    assert "prefix ECHO is also used" not in cli.run("check").output
 
 
 @pytest.mark.parametrize("pyproject", [False, True])

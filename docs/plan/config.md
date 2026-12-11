@@ -124,6 +124,9 @@ validates and writes repository configuration without copying machine defaults.
 - `chitty init` creates only `chitty/tasks/`. For existing configurations it
   copies the default context's prefix and old prefixes to the top level when
   `prefix` is missing.
+- Whole-repository `chitty check` warns when another registered project uses the
+  same current prefix. Registrations without a live configured checkout are ignored;
+  invalid configurations are reported as errors. Old prefixes do not count.
 - Tickets are local to a repository. Send work elsewhere with
   `chitty suggest PROJECT TITLE`; the receiver runs `chitty inbox --pull`.
   `PROJECT` is a registered name; it is a path only if it contains `/`, is `.`,

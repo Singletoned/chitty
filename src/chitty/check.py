@@ -9,7 +9,7 @@ from typing import Literal, cast
 from markdown_it import MarkdownIt
 
 from chitty import git, ids
-from chitty.config import CHITTY_VERSION, ignored_context_keys, read_repo_settings
+from chitty.config import CHITTY_VERSION, ignored_context_keys, project_prefixes, read_repo_settings
 from chitty.errors import ChittyError, ManagedGuideError
 from chitty.ids import TaskId
 from chitty.model import (
@@ -354,6 +354,22 @@ def _context_warnings(repo: Repo) -> list[Problem]:
     ]
 
 
+def _prefix_warnings(repo: Repo) -> list[Problem]:
+    prefix = repo.config.contexts[repo.config.default_context].prefix
+    others = [name for name in project_prefixes().get(prefix, []) if name != repo.config.project]
+    if not others:
+        return []
+    source, _ = read_repo_settings(repo.root)
+    return [
+        Problem(
+            source,
+            f"prefix {prefix} is also used by {', '.join(others)}; "
+            "choose a unique prefix (see chitty init)",
+            "warning",
+        )
+    ]
+
+
 def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
     """Expand IDs to their checkout files, leaving paths unchanged."""
     result: list[Path] = []
@@ -390,7 +406,11 @@ def check(
 
     References are always resolved against the whole repo.
     """
-    problems: list[Problem] = _guide_warnings(repo) + _context_warnings(repo) if not paths else []
+    problems: list[Problem] = (
+        _guide_warnings(repo) + _context_warnings(repo) + _prefix_warnings(repo)
+        if not paths
+        else []
+    )
     wanted = {path.resolve() for path in paths}
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}

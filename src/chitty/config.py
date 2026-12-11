@@ -705,6 +705,25 @@ def registered_projects() -> list[str]:
     return sorted(path.name for path in base.iterdir() if path.is_dir() and not _dead_inbox(path))
 
 
+def project_prefixes() -> dict[str, list[str]]:
+    """Index registered projects by their current default context prefix."""
+    prefixes: dict[str, list[str]] = {}
+    for name in registered_projects():
+        owner = inbox_path(name) / "repo"
+        if not owner.is_file():
+            continue
+        path = read_inbox_owner(owner)
+        if not path:
+            continue
+        checkout = Path(path)
+        if not checkout.is_dir() or config_source(checkout) is None:
+            continue
+        config = load_repo_config(checkout)
+        prefix = config.contexts[config.default_context].prefix
+        prefixes.setdefault(prefix, []).append(name)
+    return prefixes
+
+
 def read_inbox_owner(owner: Path) -> str:
     """Read an inbox owner without discarding spaces in its path."""
     text = owner.read_text()
