@@ -36,7 +36,14 @@ from chitty.config import (
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
 from chitty.import_backlog import import_directory
 from chitty.inbox import dismiss as dismiss_suggestions
-from chitty.inbox import list_observations, list_waiting, suggestion_id, waiting, withdraw
+from chitty.inbox import (
+    list_observations,
+    list_waiting,
+    similar_for_repo,
+    suggestion_id,
+    waiting,
+    withdraw,
+)
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.model import (
@@ -472,6 +479,11 @@ def pull() -> None:
     )
 
 
+def _print_similar(items: list[dict[str, str]]) -> None:
+    for item in items:
+        click.echo(f"  similar: {item['id']} ({item['status']}) {item['title']}")
+
+
 @cli.command()
 @click.argument("project", required=False, shell_complete=_complete_project)
 @click.option("--pull", "import_suggestions", is_flag=True, help="Import waiting suggestions.")
@@ -514,6 +526,9 @@ def inbox(
         if task_ids:
             for task_id in task_ids:
                 click.echo(f"pulled {task_id}")
+                task = repo.find(repo.resolve(task_id)).task
+                text = f"{task.frontmatter.title}\n{task.section('Description') or ''}"
+                _print_similar(similar_for_repo(repo, text, task_ids))
         else:
             click.echo("no suggestions waiting", err=True)
         return
@@ -524,6 +539,8 @@ def inbox(
     elif items:
         for item in items:
             click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
+            if "similar" in item:
+                _print_similar(cast(list[dict[str, str]], item["similar"]))
         if not observations and project is None:
             click.echo("run `chitty inbox --pull` in a plan worktree to import them", err=True)
     else:

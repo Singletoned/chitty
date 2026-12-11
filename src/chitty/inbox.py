@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import tempfile
@@ -34,6 +35,76 @@ from chitty.store import (
     _default_project,  # pyright: ignore[reportPrivateUsage]
     require_writable,
 )
+
+STOP_WORDS = frozenset(
+    [
+        "the",
+        "and",
+        "for",
+        "with",
+        "from",
+        "into",
+        "that",
+        "this",
+        "not",
+        "are",
+        "was",
+        "when",
+        "its",
+        "but",
+        "all",
+        "any",
+        "each",
+        "can",
+        "does",
+        "should",
+        "add",
+        "make",
+        "use",
+    ]
+)
+MAX_SIMILAR = 3
+
+
+def significant_words(text: str) -> frozenset[str]:
+    return frozenset(
+        word
+        for word in re.findall(r"[^\W_]+", text.lower())
+        if len(word) >= 3 and word not in STOP_WORDS
+    )
+
+
+def similar_tickets(text: str, candidates: Sequence[tuple[str, str]]) -> list[str]:
+    query = significant_words(text)
+    documents = [(ident, significant_words(candidate)) for ident, candidate in candidates]
+    weights = {
+        word: math.log(1 + len(documents) / count)
+        for word in query
+        if (count := sum(word in words for _, words in documents))
+    }
+    scored = [
+        (ident, sum(weights[word] for word in sorted(query & words))) for ident, words in documents
+    ]
+    return [ident for ident, score in sorted(scored, key=lambda item: -item[1]) if score > 0][
+        :MAX_SIMILAR
+    ]
+
+
+def similar_for_repo(repo: Repo, text: str, exclude: Sequence[str]) -> list[dict[str, str]]:
+    tasks = [task for task in repo.all_tasks() if str(task.id) not in exclude]
+    candidates = [
+        (str(task.id), f"{task.task.frontmatter.title}\n{task.task.section('Description') or ''}")
+        for task in tasks
+    ]
+    by_id = {str(task.id): task for task in tasks}
+    return [
+        {
+            "id": ident,
+            "status": by_id[ident].task.frontmatter.status,
+            "title": by_id[ident].task.frontmatter.title,
+        }
+        for ident in similar_tickets(text, candidates)
+    ]
 
 
 def suggest(
@@ -264,7 +335,13 @@ def waiting(project: str) -> list[Path]:
 def list_waiting(target: Repo | str) -> list[dict[str, object]]:
     """Read suggestion metadata without claiming or modifying inbox files."""
     project = resolve_project(target) if isinstance(target, str) else _project(target)
-    return [_read_suggestion(path) for path in waiting(project)]
+    items = [_read_suggestion(path) for path in waiting(project)]
+    if isinstance(target, Repo):
+        for item in items:
+            item["similar"] = similar_for_repo(
+                target, f"{item['title']}\n{item['description']}", ()
+            )
+    return items
 
 
 def list_observations(target: Repo | str) -> list[dict[str, object]]:
