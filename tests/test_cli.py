@@ -1,13 +1,15 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import tomllib
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
+import click
 import pytest
 from click.testing import CliRunner
 from hypothesis import HealthCheck, example, given, settings
@@ -18,6 +20,7 @@ from chitty.cli import cli as command
 from chitty.config import CHITTY_VERSION
 from chitty.markdown import escape_literal_asterisks
 from chitty.store import _add_missing_settings, guide, managed_guide
+from tests import examples
 from tests.conftest import CliRepo
 from tests.support import CrossBranch, ticket_file
 
@@ -2110,6 +2113,148 @@ def test_replace_in_description_checks_each_result_before_writing(cli: CliRepo, 
     )
     assert "'b'" in result.output
     assert edit_path.read_text() == snapshot
+
+
+_ALLOWED_BULK_OPTIONS = {
+    "status",
+    "priority",
+    "add_label",
+    "rm_label",
+    "owner",
+    "due",
+    "difficulty",
+    "summary",
+    "summary_file",
+    "notes",
+    "note_file",
+}
+
+
+def _disallowed_edit_options():
+    edit_command = command.commands["edit"]
+    return [
+        p
+        for p in edit_command.params
+        if isinstance(p, click.Option) and p.name not in _ALLOWED_BULK_OPTIONS
+    ]
+
+
+@pytest.mark.parametrize("option", _disallowed_edit_options(), ids=lambda p: p.opts[-1])
+def test_edit_several_ids_refuses_options(cli: CliRepo, option: click.Option):
+    cli.run("add", "First", "-d", "x")
+    cli.run("add", "Second", "-d", "x")
+    paths = sorted((cli.root / "chitty/tasks").glob("*.md"))
+    before = [p.read_bytes() for p in paths]
+
+    def value(kind):
+        if isinstance(kind, click.types.File):
+            return "-"
+        if isinstance(kind, click.Choice):
+            return str(kind.choices[0])
+        if isinstance(kind, click.types.IntParamType):
+            return "1"
+        return "text"
+
+    kinds = (
+        option.type.types if isinstance(option.type, click.Tuple) else [option.type] * option.nargs
+    )
+    args = [] if option.is_flag else [value(kind) for kind in kinds]
+    result = CliRunner().invoke(command, ["edit", "1", "2", option.opts[-1], *args], input="text")
+    assert result.exit_code != 0
+    assert option.opts[-1] in result.output
+    assert [p.read_bytes() for p in paths] == before
+
+
+@settings(
+    max_examples=examples(25),
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@example(order=["1", "2"], option=("--note", "-"), failure=False, labels=[False] * 3)
+@example(order=["1", "1"], option=("--note-file", "-"), failure=False, labels=[True] * 3)
+@example(order=["3", "1"], option=("--summary-file", "-"), failure=False, labels=[False] * 3)
+@example(order=["1", "2", "3"], option=("--rm-label", "triaged"), failure=True, labels=[True] * 3)
+@given(
+    order=st.lists(st.sampled_from(["1", "2", "3"]), min_size=2, max_size=5),
+    option=st.sampled_from(
+        [
+            ("--status", "dropped"),
+            ("--priority", "low"),
+            ("--add-label", "triaged"),
+            ("--owner", "someone"),
+            ("--due", "2030-01-01"),
+            ("--difficulty", "low"),
+            ("--summary", "summary"),
+            ("--summary-file", "-"),
+            ("--note", "-"),
+            ("--note-file", "-"),
+            ("--rm-label", "triaged"),
+        ]
+    ),
+    failure=st.booleans(),
+    labels=st.lists(st.booleans(), min_size=3, max_size=3),
+)
+def test_edit_several_ids_matches_single_edits(cli: CliRepo, order, option, failure, labels):
+    # Reset the fixture for every generated example.
+    for path in cli.root.iterdir():
+        if path.name != "chitty.toml":
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    git_output(cli, "init", "--quiet")
+    git_output(cli, "config", "user.email", "test@example.com")
+    git_output(cli, "config", "user.name", "Test")
+    for name, extra_label in zip(("First", "Second", "Third"), labels, strict=True):
+        extra = ("-l", "extra") if extra_label else ()
+        cli.run("add", name, "-d", "x", "-l", "triaged", *extra)
+    if failure:
+        cli.run("edit", "2", "--rm-label", "triaged")
+        order = ["1", "2", "3"]
+        option = ("--rm-label", "triaged")
+    git_output(cli, "add", "chitty.toml")
+    git_output(cli, "commit", "-m", "baseline")
+    base = git_output(cli, "rev-parse", "HEAD").strip()
+    runner = CliRunner()
+    fixed_time = datetime.now(UTC)
+
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed_time.astimezone(tz)
+
+    def invoke(args):
+        with patch("chitty.store.datetime", FixedDateTime):
+            return runner.invoke(command, args, input="input text")
+
+    bulk = invoke(["edit", *order, *option])
+    files = {p.name: p.read_text() for p in (cli.root / "chitty/tasks").glob("*.md")}
+    commits = git_output(cli, "rev-list", "--count", f"{base}..HEAD")
+    git_output(cli, "reset", "--hard", base)
+    results = []
+    for task_id in order:
+        result = invoke(["edit", task_id, *option])
+        results.append(result)
+        if result.exit_code:
+            break
+
+    def normalise(text):
+        return re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", "TIMESTAMP", text)
+
+    assert {p.name: normalise(p.read_text()) for p in (cli.root / "chitty/tasks").glob("*.md")} == {
+        k: normalise(v) for k, v in files.items()
+    }
+    assert git_output(cli, "rev-list", "--count", f"{base}..HEAD") == commits
+    assert bulk.exit_code == results[-1].exit_code
+    assert bulk.stdout == "".join(r.stdout for r in results)
+    assert bulk.stderr == "".join(r.stderr for r in results)
+
+
+def test_edit_several_ids_warns_about_setup_once(cli: CliRepo):
+    cli.run("add", "First", "-d", "x")
+    cli.run("add", "Second", "-d", "x")
+    with patch("chitty.cli.setup_version_warning", return_value="test warning"):
+        result = cli.run("edit", "1", "2", "--summary", "Updated")
+    assert result.stderr.count("warning:") == 1
 
 
 def test_edit_refuses_broken_code_spans(cli: CliRepo, edit_path: Path):

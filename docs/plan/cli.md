@@ -19,6 +19,9 @@ file holds the decisions behind them.
 
 ## `add` and `edit`
 
+- `edit` accepts several IDs for status, priority, label, owner, due, difficulty,
+  summary and note changes. It applies them in order, stopping at the first error;
+  earlier edits remain. File and stdin input is read once.
 - `-d` is required, except with `-s backlog`, which writes
   `This ticket needs refining.`
 - Notes: append with `--note`/`--note-file`, or replace with

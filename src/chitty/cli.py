@@ -34,6 +34,7 @@ from chitty.config import (
     version_key,
 )
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, NoNextTicket, ProvisionalOffMain
+from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
 from chitty.inbox import dismiss as dismiss_suggestions
 from chitty.inbox import (
@@ -1308,7 +1309,9 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 
 
 @cli.command(cls=CriteriaOrderCommand)
-@click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
+@click.argument(
+    "task_ids", nargs=-1, required=True, metavar="ID...", shell_complete=_complete_task_id
+)
 @click.option("-t", "--title")
 @click.option("-s", "--status", type=click.Choice(STATUSES))
 @click.option("--add-label", multiple=True)
@@ -1430,7 +1433,7 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
 )
 @json_option
 def edit(
-    task_id: str,
+    task_ids: tuple[str, ...],
     title: str | None,
     status: str | None,
     add_label: tuple[str, ...],
@@ -1469,7 +1472,29 @@ def edit(
     human_edit: bool,
     as_json: bool,
 ) -> None:
-    """Change a task. Criterion and question numbers refer to the list before this edit."""
+    """Change tasks. Criterion and question numbers refer to the list before this edit."""
+    if len(task_ids) > 1:
+        allowed = {
+            "status",
+            "priority",
+            "add_label",
+            "rm_label",
+            "owner",
+            "due",
+            "difficulty",
+            "summary",
+            "summary_file",
+            "notes",
+            "note_file",
+        }
+        ctx = click.get_current_context()
+        for param in ctx.command.params:
+            if (
+                isinstance(param, click.Option)
+                and param.name not in allowed
+                and ctx.get_parameter_source(param.name) == click.core.ParameterSource.COMMANDLINE
+            ):
+                raise click.UsageError(f"{param.opts[-1]} cannot be used with multiple IDs")
     description, description_file = _stdin_text(description, description_file, "description")
     plan, plan_file = _stdin_text(plan, plan_file, "plan")
     set_notes, set_notes_file = _stdin_text(set_notes, set_notes_file, "set-notes")
@@ -1515,11 +1540,13 @@ def edit(
     if sections.note is not None:
         notes = (*notes, sections.note)
     repo = _repo()
-    resolved_id = repo.resolve(task_id)
-    if warning := repo.run_warning(resolved_id):
-        click.echo(warning, err=True)
-    if human_edit:
-        repo = repo.for_human_edit(resolved_id)
+    prepared: TaskId | None = None
+    if len(task_ids) == 1:
+        prepared = repo.resolve(task_ids[0])
+        if warning := repo.run_warning(prepared):
+            click.echo(warning, err=True)
+        if human_edit:
+            repo = repo.for_human_edit(prepared)
     changes = Edit(
         title=title,
         status=status,
@@ -1549,11 +1576,31 @@ def edit(
         override_review_independence=override_review_independence,
         human=human_edit,
     )
+    for task_id in task_ids:
+        _edit_one(repo, task_id, changes, human_edit, as_json, prepared)
+
+
+def _edit_one(
+    repo: Repo,
+    task_id: str,
+    changes: Edit,
+    human_edit: bool,
+    as_json: bool,
+    prepared: TaskId | None,
+) -> None:
+    if prepared is None:
+        resolved_id = repo.resolve(task_id)
+        if warning := repo.run_warning(resolved_id):
+            click.echo(warning, err=True)
+    else:
+        resolved_id = prepared
     if human_edit:
         change = repo.edit(resolved_id, changes)
     else:
         change = repo.edit_current(resolved_id, changes)
-    escalated = status in {"doing", "to-plan"} and change.task.task.frontmatter.status == "blocked"
+    escalated = (
+        changes.status in {"doing", "to-plan"} and change.task.task.frontmatter.status == "blocked"
+    )
     _report(change, as_json, "escalated to human review" if escalated else "updated")
     if not as_json:
         for warning in change.warnings:
