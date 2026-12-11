@@ -1,6 +1,6 @@
 ---
 title: Duplicate hints in `chitty inbox` for each suggestion
-status: todo
+status: done
 labels:
   - epic:TASK-635
 priority: high
@@ -28,10 +28,32 @@ Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property tests in `tests/test_inbox_similar.py`: for generated queries and candidate lists (unique IDs; empty lists and empty texts included), `similar_tickets` equals a straightforward reference implementation of the scoring above written in the test; and for texts built from generated ASCII words, changing case or the separators between those words (runs of spaces or punctuation) does not change the result. Fixed example: query `alpha beta gamma` with candidates `A: alpha` and `B` to `F`, each `beta gamma`, returns `A` first.
-- [ ] `tests/test_cli.py::test_inbox_shows_similar_tickets`: with an active ticket sharing two rare title words with a waiting suggestion, an archived `done` ticket matching it only through words in its Description, and one unrelated ticket, `chitty inbox` prints the full `  similar: <ID> (<status>) <title>` line for each of the first two and none for the third; `--json` gives the same two as `{"id", "status", "title"}` objects; `chitty inbox <name>` prints no `similar:` line and its `--json` has no `similar` key.
-- [ ] `tests/test_cli.py::test_inbox_pull_shows_similar_tickets`: pulling two suggestions with near-identical titles, both similar to an existing ticket, prints a `similar:` line naming the existing ticket under each `pulled <ID>` line, and none naming either new ticket.
-- [ ] `tests/test_mcp.py::test_inbox_similar`: the MCP `inbox` tool on a repository gives a waiting suggestion a `similar` list naming a matching ticket; given a project name instead, its suggestions have no `similar` key.
+- [x] Hypothesis property tests in `tests/test_inbox_similar.py`: for generated queries and candidate lists (unique IDs; empty lists and empty texts included), `similar_tickets` equals a straightforward reference implementation of the scoring above written in the test; and for texts built from generated ASCII words, changing case or the separators between those words (runs of spaces or punctuation) does not change the result. Fixed example: query `alpha beta gamma` with candidates `A: alpha` and `B` to `F`, each `beta gamma`, returns `A` first.
+- [x] `tests/test_cli.py::test_inbox_shows_similar_tickets`: with an active ticket sharing two rare title words with a waiting suggestion, an archived `done` ticket matching it only through words in its Description, and one unrelated ticket, `chitty inbox` prints the full `  similar: <ID> (<status>) <title>` line for each of the first two and none for the third; `--json` gives the same two as `{"id", "status", "title"}` objects; `chitty inbox <name>` prints no `similar:` line and its `--json` has no `similar` key.
+- [x] `tests/test_cli.py::test_inbox_pull_shows_similar_tickets`: pulling two suggestions with near-identical titles, both similar to an existing ticket, prints a `similar:` line naming the existing ticket under each `pulled <ID>` line, and none naming either new ticket.
+- [x] `tests/test_mcp.py::test_inbox_similar`: the MCP `inbox` tool on a repository gives a waiting suggestion a `similar` list naming a matching ticket; given a project name instead, its suggestions have no `similar` key.
+
+## Plan
+
+Implement rarity-weighted matching in inbox, enrich repository waiting items and CLI pull output while excluding newly pulled IDs, and cover scoring and CLI/MCP behavior with property and integration tests.
+
+## Notes
+
+### 2026-12-11T10:42:39Z vivid-silver-otter
+
+Before implementation, the new scoring tests failed to import the missing API and each CLI/MCP integration test failed on missing hints. After implementation, all pass; make check and make test passed (1895 tests).
+
+### 2026-12-11T10:50:21Z kind-jade-yellowhammer
+
+Reviewed: make check and make test passed (1895 tests).
+1: pass - tests/test_inbox_similar.py passes; on merge base with test changes, pytest fails importing STOP_WORDS and similar_tickets.
+2: pass - test_inbox_shows_similar_tickets passes; on merge base it fails on the missing similar line.
+3: pass - test_inbox_pull_shows_similar_tickets passes; on merge base it fails on the missing similar line.
+4: pass - test_inbox_similar passes; on merge base it fails with KeyError: similar.
+
+## Summary
+
+Added rarity-weighted similar-ticket hints to repository inbox listings and CLI pulls, including archived tickets and excluding tickets created by the current pull. Added property and CLI/MCP integration tests.
 
 ## History
 
@@ -70,3 +92,12 @@ Out of scope: hints for `chitty inbox PROJECT`, the MCP `inbox` tool with `pull=
 - 2026-12-11T10:33:01Z youthful-russet-wren: changed acceptance criteria
 - 2026-12-11T10:33:05Z youthful-russet-wren: changed description
 - 2026-12-11T10:33:05Z youthful-russet-wren planning → todo
+- 2026-12-11T10:36:03Z vivid-silver-otter todo → doing
+- 2026-12-11T10:38:09Z vivid-silver-otter: ran work with agent_command
+- 2026-12-11T10:38:26Z vivid-silver-otter: wrote the plan
+- 2026-12-11T10:42:39Z vivid-silver-otter: changed notes, summary
+- 2026-12-11T10:44:39Z vivid-silver-otter: changed owner
+- 2026-12-11T10:44:39Z vivid-silver-otter doing → review
+- 2026-12-11T10:47:40Z kind-jade-yellowhammer: ran review with agent_command
+- 2026-12-11T10:50:21Z kind-jade-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-11T10:50:21Z kind-jade-yellowhammer review → done
