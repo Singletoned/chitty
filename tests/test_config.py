@@ -27,6 +27,43 @@ from tests.support import CONFIG
 PYPROJECT_CONFIG = CONFIG.replace("[contexts.", "[tool.chitty.contexts.")
 
 
+@given(
+    st.booleans(),
+    st.sampled_from(["human", "backlog", "missing"]),
+    st.one_of(
+        st.integers(),
+        st.dictionaries(
+            st.sampled_from(["human", "backlog"]),
+            st.one_of(
+                st.integers(),
+                st.dictionaries(
+                    st.sampled_from(["prefix", "old_prefixes", "review", "random_ids"]),
+                    st.integers(),
+                ),
+            ),
+        ),
+    ),
+)
+def test_ignored_context_keys_partition(has_prefix, selected, contexts):
+    settings = {"default_context": selected, "contexts": contexts}
+    if has_prefix:
+        settings["prefix"] = "TASK"
+    result = config_module.ignored_context_keys(settings)
+    expected = {}
+    if isinstance(contexts, dict):
+        for name, table in contexts.items():
+            if not isinstance(table, dict):
+                continue
+            keys = [
+                key
+                for key in table
+                if has_prefix or name != selected or key not in ("prefix", "old_prefixes")
+            ]
+            if keys:
+                expected[name] = keys
+    assert result == expected
+
+
 def test_loads(repo: RepoDirs):
     """`chitty.toml` loads with its contexts and documented defaults, so a minimal config works."""
     config = load_repo_config(repo.root)

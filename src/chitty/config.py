@@ -490,7 +490,26 @@ def search_root(start: Path) -> Path | None:
     return None
 
 
-def load_repo_config(root: Path) -> RepoConfig:
+def ignored_context_keys(settings: Mapping[str, object]) -> dict[str, list[str]]:
+    contexts = settings.get("contexts")
+    if not isinstance(contexts, Mapping):
+        return {}
+    result: dict[str, list[str]] = {}
+    for name, table in cast(Mapping[str, object], contexts).items():
+        if not isinstance(table, Mapping):
+            continue
+        effective: set[str] = (
+            {"prefix", "old_prefixes"}
+            if "prefix" not in settings and name == settings.get("default_context")
+            else set()
+        )
+        keys = [key for key in cast(Mapping[str, object], table) if key not in effective]
+        if keys:
+            result[name] = keys
+    return result
+
+
+def read_repo_settings(root: Path) -> tuple[Path, object]:
     source = config_source(root)
     if source is None:
         raise ChittyError(f"no Chitty configuration in {root}")
@@ -503,11 +522,16 @@ def load_repo_config(root: Path) -> RepoConfig:
             data = data["tool"]["chitty"]
         except (KeyError, TypeError):
             raise ChittyError(f"{source}: [tool.chitty] is required") from None
-    if isinstance(cast(object, data), dict) and "untestable_agent" in data:
+    return source, data
+
+
+def load_repo_config(root: Path) -> RepoConfig:
+    source, data = read_repo_settings(root)
+    if isinstance(data, dict) and "untestable_agent" in cast(dict[str, object], data):
         raise ChittyError(
             f"{source}: untestable_agent is removed; set the ticket owner to the agent name instead"
         )
-    data = _remove_unknown_configuration_keys(data, source)
+    data = _remove_unknown_configuration_keys(cast(object, data), source)
     machine_path = user_contexts_path().with_name("config.toml")
     machine = _load(machine_path, MachineConfig) if machine_path.exists() else MachineConfig()
     if isinstance(data, Mapping):

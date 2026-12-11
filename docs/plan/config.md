@@ -113,7 +113,8 @@ validates and writes repository configuration without copying machine defaults.
   When top-level `prefix` is set, its `prefix` and `old_prefixes` are used;
   otherwise those from the `default_context` table are used. Every other
   `[contexts.*]` setting (including `random_ids` and per-context `review`) is
-  ignored.
+  ignored. Whole-repository `chitty check` warns about ignored keys per table;
+  loading configuration and checking individual tickets remain silent.
 - To restart numbering under a new prefix, on `main` set the top-level `prefix`
   to the new prefix and add the old prefix to top-level `old_prefixes` (a list
   of strings). Old IDs remain resolvable, and all prefixes must be unique.

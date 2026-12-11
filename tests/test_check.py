@@ -14,6 +14,39 @@ from tests.support import ticket_file
 from tests.test_store import Store, open_store
 
 
+@pytest.fixture(autouse=True)
+def clean_config(repo: RepoDirs):
+    source = repo.root / "chitty.toml"
+    source.write_text(source.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
+
+
+@pytest.mark.parametrize("pyproject", [False, True])
+def test_warns_about_ignored_context_keys(cli: CliRepo, pyproject):
+    cli.run("add", "Example", "-d", "Description.")
+    source = cli.root / "chitty.toml"
+    text = (
+        'format = 1\nprefix = "TASK"\nautocommit = false\n'
+        '[contexts.human]\nprefix = "HUMAN"\nreview = false\n'
+        "[contexts.backlog]\nrandom_ids = true\n"
+    )
+    text = f'chitty_version = "{CHITTY_VERSION}"\n' + text
+    if pyproject:
+        source.unlink()
+        source = cli.root / "pyproject.toml"
+        text = "[tool.chitty]\n" + text.replace("[contexts.", "[tool.chitty.contexts.")
+    source.write_text(text)
+    output = cli.run("check").output
+    warnings = [line for line in output.splitlines() if "warning:" in line]
+    human = [line for line in warnings if "contexts.human" in line]
+    backlog = [line for line in warnings if "contexts.backlog" in line]
+    assert len(warnings) == 2
+    assert len(human) == len(backlog) == 1
+    assert "prefix" in human[0] and "review" in human[0]
+    assert "random_ids" in backlog[0]
+    assert "contexts.human" not in cli.run("check", "TASK-1").output
+    assert "contexts.backlog" not in cli.run("check", "TASK-1").output
+
+
 @pytest.fixture
 def store(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Store:
     return open_store(repo, monkeypatch)
