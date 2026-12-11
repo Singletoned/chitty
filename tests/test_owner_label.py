@@ -4,6 +4,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty.errors import ChittyError
 from chitty.model import parse
 from chitty.store import owner_to_label
 from tests import examples
@@ -54,9 +55,10 @@ def test_owner_label_refusals(cli: CliRepo):
     ),
     layout=st.sampled_from(["absent", "block", "flow"]),
     position=st.integers(min_value=0, max_value=4),
+    at_prefix=st.booleans(),
 )
 def test_owner_to_label_adds_no_blank_lines(
-    owner: str, labels: list[str], layout: str, position: int
+    owner: str, labels: list[str], layout: str, position: int, at_prefix: bool
 ):
     if layout == "absent":
         labels = []
@@ -67,7 +69,8 @@ def test_owner_to_label_adds_no_blank_lines(
         fields.append("labels:\n" + "\n".join(f"  - {json.dumps(label)}" for label in labels))
     elif layout == "flow":
         fields.append(f"labels: {json.dumps(labels)}")
-    fields.insert(position % (len(fields) + 1), f"owner: {json.dumps(owner)}")
+    legacy_owner = f"@{owner}" if at_prefix else owner
+    fields.insert(position % (len(fields) + 1), f"owner: {json.dumps(legacy_owner)}")
     text = "---\n" + "\n".join(fields) + "\n---\n\n## Description\n\nFixture.\n"
 
     migrated = owner_to_label(text)
@@ -75,6 +78,20 @@ def test_owner_to_label_adds_no_blank_lines(
     assert all(line.strip() for line in frontmatter.splitlines())
     assert not any(line.startswith("owner:") for line in frontmatter.splitlines())
     assert parse(migrated).frontmatter.labels == [*labels, f"owner:{owner}"]
+
+
+def test_owner_to_label_refuses_bare_at():
+    text = '---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\nowner: "@"\n---\n'
+    with pytest.raises(ChittyError):
+        owner_to_label(text)
+
+
+def test_legacy_at_owner_fix(cli: CliRepo):
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    path.write_text(path.read_text().replace("status: todo\n", 'status: todo\nowner: "@agent"\n'))
+    cli.run("fix")
+    assert "\nowner:" not in path.read_text()
+    assert "owner:agent" in cli.json("show", "TASK-1")["labels"]
 
 
 def test_legacy_owner_check_names_fix(cli: CliRepo):
@@ -124,6 +141,17 @@ def test_legacy_owner_migration_label_layouts(cli: CliRepo, labels: str):
     )
     cli.run("fix")
     assert cli.json("show", "TASK-1")["owner"] == "human"
+
+
+def test_legacy_at_owner_on_another_branch(cli: CliRepo, source: SourceCopy):
+    source.setup_base()
+    source.git("checkout", "-b", "task-1")
+    path = source.file(1, "branch")
+    path.write_text(path.read_text().replace("status: todo\n", 'status: todo\nowner: "@agent"\n'))
+    source.commit()
+    source.git("checkout", "main")
+    cli.run("list", "--all")
+    assert cli.json("show", "TASK-1")["owner"] == "agent"
 
 
 def test_legacy_owner_on_another_branch(cli: CliRepo, source: SourceCopy):
