@@ -49,6 +49,18 @@ random_ids = true
 [agent_commands]
 # Unrestricted inside the worktree (the human decided, 2026-11-10); `git push` stays denied.
 claude = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync claude -p {prompt} --model haiku --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)'"
+# Antigravity runs `untestable` work (TASK-10435). It names its own model, since
+# the runner otherwise appends `work_model`, which agy does not know. agy has no
+# per-tool deny list, so unlike claude it is not stopped from `git push`.
+agy = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync agy -p {prompt} --model gemini-4-neon-high --dangerously-skip-permissions"
+
+[join_commands]
+agy = "agy -c"
+
+# Untestable tickets: agy writes them, the person reviews them (TASK-10435).
+[label_owners.untestable]
+work = "agy"
+review = "human"
 
 [plan_commands]
 start = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --session-id {session} -p {prompt}"
