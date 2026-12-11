@@ -1,6 +1,6 @@
 ---
 title: 'Review verdict error: plain words, example line'
-status: todo
+status: done
 priority: high
 difficulty: low
 created: 2026-12-11
@@ -22,7 +22,26 @@ Out of scope: accepting other verdict formats.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_store.py::test_verdict_error_reports_numbers_and_near_misses`, moving a ticket from `review` to `done` with `pass` verdicts only: for generated criterion counts (1 to 5) and notes made of valid `pass` verdict lines (any numbers, including duplicates and out-of-range) plus near-miss lines (each form above), a note whose valid lines are not exactly one per criterion is refused with a message that names exactly the missing, duplicated and out-of-range numbers, quotes every near-miss line, contains `1: pass -`, and does not contain `^(`. A note whose valid lines are exactly one per criterion is accepted, whatever near misses it also holds.
+- [x] New Hypothesis property test `tests/test_store.py::test_verdict_error_reports_numbers_and_near_misses`, moving a ticket from `review` to `done` with `pass` verdicts only: for generated criterion counts (1 to 5) and notes made of valid `pass` verdict lines (any numbers, including duplicates and out-of-range) plus near-miss lines (each form above), a note whose valid lines are not exactly one per criterion is refused with a message that names exactly the missing, duplicated and out-of-range numbers, quotes every near-miss line, contains `1: pass -`, and does not contain `^(`. A note whose valid lines are exactly one per criterion is accepted, whatever near misses it also holds.
+
+## Plan
+
+Add a property test covering verdict number diagnostics and near misses, confirm it fails against the current message, then improve only the error text and update the existing CLI assertion. Run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-11T10:12:05Z open-bronze-marten
+
+The new property test fails against the original implementation: near misses are absent and the example line is missing.
+
+### 2026-12-11T10:24:57Z vivid-ochre-adder
+
+Reviewed: Verdict diagnostics meet the requested format.
+1: pass - make check and make test passed; the property test failed against the merge base on missing example and unquoted near miss.
+
+## Summary
+
+Review verdict errors now identify number problems, give an example and quote malformed verdict-like lines without changing accepted formats. Added a property test and updated CLI assertions; make check and make test pass.
 
 ## History
 
@@ -46,3 +65,13 @@ Out of scope: accepting other verdict formats.
 - 2026-12-11T09:49:15Z youthful-russet-wren cold-read → planning
 - 2026-12-11T09:49:32Z youthful-russet-wren planning → todo
 - 2026-12-11T09:49:36Z youthful-russet-wren: renumbered from TASK-DTE83Z
+- 2026-12-11T10:08:46Z open-bronze-marten todo → doing
+- 2026-12-11T10:11:02Z open-bronze-marten: ran work with agent_command
+- 2026-12-11T10:11:16Z open-bronze-marten: wrote the plan
+- 2026-12-11T10:12:05Z open-bronze-marten: changed notes
+- 2026-12-11T10:16:46Z open-bronze-marten: changed summary
+- 2026-12-11T10:18:46Z open-bronze-marten: changed owner
+- 2026-12-11T10:18:46Z open-bronze-marten doing → review
+- 2026-12-11T10:21:59Z vivid-ochre-adder: ran review with agent_command
+- 2026-12-11T10:24:57Z vivid-ochre-adder: changed notes; ticked acceptance criteria
+- 2026-12-11T10:24:57Z vivid-ochre-adder review → done
