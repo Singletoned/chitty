@@ -1,6 +1,6 @@
 ---
 title: '`chitty run`: keep the machine awake during work'
-status: todo
+status: done
 labels:
   - epic:TASK-10153
 priority: high
@@ -31,6 +31,27 @@ Out of scope: pending landings, triage and preflight before selection; `--mode p
 - [ ] Property test `tests/test_run_keep_awake.py::test_inhibitor_command` (Hypothesis): for any positive pid and any combination of `caffeinate` and `systemd-inhibit` being found, `inhibitor_command` returns the `caffeinate` command when it is found, else the `systemd-inhibit` command when that is found, else `None`; each command includes the pid.
 - [ ] Test `tests/test_run_keep_awake.py::test_keep_awake_starts_and_stops`, on any platform, with `inhibitor_command` replaced: returning a long-running command (for example `sleep 60`), the process runs inside `keep_awake()` and has exited after it; returning a command that exits at once with an error (`false`), the block still completes without error; returning a missing executable, entering `keep_awake()` raises; returning `None`, nothing starts.
 - [ ] Test `tests/test_run_keep_awake.py::test_run_keeps_awake_only_with_work` replaces `keep_awake` as used by `chitty.run` with a recorder: `run` in a repository with no tickets enters it zero times; `run` with one `todo` ticket and a fake agent enters it once, and the recorded entry spans the agent session.
+
+## Plan
+
+Implement PATH-based inhibitor selection and a subprocess context manager; enter it in the selected-ticket ExitStack, then cover selection, lifecycle, and real runner integration with focused tests.
+
+## Notes
+
+### 2026-12-12T17:42:57Z able-jade-stoat
+
+Before implementation, .venv/bin/pytest -q tests/test_run_keep_awake.py failed all three tests because the inhibitor functions did not exist.
+
+### 2026-12-12T17:52:50Z rosy-zinc-heron
+
+Reviewed: Focused tests and make check pass. Copied the tests to a detached merge-base worktree and ran pytest with PYTHONPATH pointing to its src; all three failed there, then passed on the branch.
+1: pass - test_inhibitor_command passes; at merge base it failed with missing inhibitor_command.
+2: pass - test_keep_awake_starts_and_stops passes; at merge base it failed with missing inhibitor_command.
+3: pass - test_run_keeps_awake_only_with_work passes; at merge base it failed with missing keep_awake.
+
+## Summary
+
+Ticket attempts inhibit idle sleep after selection using caffeinate or systemd-inhibit when available; the inhibitor is stopped and reaped afterward. Added property, process lifecycle, and real runner integration tests. Focused tests and make check pass; tests failed before implementation.
 
 ## History
 
@@ -78,3 +99,13 @@ Out of scope: pending landings, triage and preflight before selection; `--mode p
 - 2026-12-12T11:59:04Z plucky-zinc-wren: changed acceptance criteria
 - 2026-12-12T11:59:05Z plucky-zinc-wren planning → todo
 - 2026-12-12T17:05:47Z lively-bronze-quail: changed owner
+- 2026-12-12T17:39:48Z able-jade-stoat todo → doing
+- 2026-12-12T17:42:11Z able-jade-stoat: ran work with agent_command
+- 2026-12-12T17:42:22Z able-jade-stoat: wrote the plan
+- 2026-12-12T17:42:57Z able-jade-stoat: changed notes
+- 2026-12-12T17:44:04Z able-jade-stoat: changed summary
+- 2026-12-12T17:48:19Z able-jade-stoat: changed owner
+- 2026-12-12T17:48:19Z able-jade-stoat doing → review
+- 2026-12-12T17:51:34Z rosy-zinc-heron: ran review with agent_command
+- 2026-12-12T17:52:50Z rosy-zinc-heron: changed notes
+- 2026-12-12T17:52:50Z rosy-zinc-heron review → done
