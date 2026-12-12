@@ -1,6 +1,6 @@
 ---
 title: Remove contexts (parent)
-status: backlog
+status: done
 labels:
   - needs-minor
   - parent
@@ -22,6 +22,10 @@ created: 2026-11-11
 
 Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
 
+## Summary
+
+close as done
+
 ## History
 
 - 2026-11-11T11:24:46Z vivid-yellowhammer → backlog
@@ -39,3 +43,5 @@ Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipp
 - 2026-12-11T23:41:22Z witty-amber-marten backlog → review
 - 2026-12-12T00:20:21Z witty-amber-marten: changed labels, notes
 - 2026-12-12T00:20:21Z witty-amber-marten review → backlog
+- 2026-12-12T11:45:42Z human: changed summary
+- 2026-12-12T11:45:42Z human backlog → done
