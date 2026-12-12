@@ -1,5 +1,5 @@
 ---
-title: 'Recall: `chitty run` takes the ticket back'
+title: 'Recall: apply pending recalls automatically'
 status: to-approve
 labels:
   - epic:recall
@@ -11,17 +11,23 @@ moved_from: TASK-P5ZXRR
 
 ## Description
 
-`chitty edit --recall` (TASK-10502) marks a running ticket recalled and stops it moving on, but nothing yet takes it back. This makes `chitty run` do it automatically, so no agent or person has to.
+`chitty edit --recall` (TASK-10502) writes a recall mark when it cannot take a ticket back at once (a run or planning session holds it, or its newest copy is on a branch). This applies marks automatically, so neither agents nor the person have to.
 
-Change: `chitty run` (`src/chitty/run.py`) looks in the `recalls/` folder at the start of each run and before and after every work or review session, successful or failed (before any failure handling), including between continuation sessions inside the session loop. Triage and rebase sessions are not included. For a recalled ticket with a branch, whatever the branch copy's status (an agent may have set it `blocked` or `to-plan` meanwhile), whose run lock it holds or can take (it leaves alone a ticket another run holds), it starts no further session and returns the ticket to `to-plan` through the existing return-to-planning path (`_return_to_planning`, as when a worker returns a ticket): the recall's note joins the ticket's notes, any code commits are listed in a note, the ticket file lands on `main`, and the branch and worktree are removed, so branch code never reaches `main`. This is not a failure: it never escalates to a human as repeated returns do. The runner deletes the mark only once the branch and worktree are gone; if removing them failed after the ticket reached `main`, a later run removes them (the code commits are already listed in the note) and then deletes the mark. Applying holds the same lock as recording a recall (TASK-10502), so a recall made meanwhile waits and is then refused, never silently lost.
+Change: Chitty applies every pending mark whose ticket no run or planning session holds (taking the lock while it works). `chitty run` does this at the start of every run in every mode, before pending landings and ticket selection, and the runner and planning loop (`src/chitty/planning.py`) do it for their own ticket as soon as each agent session exits, before handling the result, after releasing that ticket's hold. Applying a mark, from whatever status:
 
-If the worktree has uncommitted changes, applying the recall changes no ticket, branch or worktree, reports them as a run failure and keeps the mark, so a later run retries. Applying is safe to repeat: after an interruption between its committed steps, a later run reaches the same final state with exactly one recall note. A mark whose ticket has no branch is already applied, and is deleted. The planner drops the ticket from `to-plan` if needed, as usual. Landing needs no recall check: a recalled ticket cannot reach `done`.
+- **Ticket branch exists:** take the ticket back through the existing return-to-planning path (`_return_to_planning`): code commits are listed in a note, the ticket file lands on `main`, and the branch and worktree are removed, so branch code never reaches `main`. Uncommitted changes there stop it: report them as a run failure, change nothing, keep the mark.
+- **Plan worktree exists** (a planning session's): keep it, and note its path on the ticket so the person can look at, land or discard the plan; remove the ticket's planning record.
+- Then, on `main`: the ticket becomes `planning`, claimed by the actor in the mark's note, with the note. It never escalates to a human as repeated returns do. The mark is deleted last. (TASK-10502 never replaces a pending mark, so no newer recall can be lost.)
+- **Ticket already `done` on `main`:** it was not recalled. Report a run failure (through `error_reporter`) naming the ticket, who recalled it and why, and saying to revert the landed commit or add a ticket that replaces it; then delete the mark.
+
+Applying is safe to repeat: after an interruption at any committed step, for a branch with code or a ticket-only branch, a later run reaches the same final state with exactly one recall note.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_recall.py::test_runner_applies_recall`: with a fake agent, for a recall made before a work session, after a successful and after a failed work session, between continuation sessions, and after a review session, `chitty run` leaves the ticket `to-plan` on `main` with the recall note, keeps branch code off `main`, removes the branch, worktree and mark, and starts no further session; the same holds when the agent set the ticket `blocked` first, and after earlier returns it does not escalate. Example-based: one case per runner path.
-- [ ] `tests/test_recall.py::test_runner_recall_retries`: interrupted after each committed step of applying a recall (note committed on the branch, ticket file committed on `main`, worktree removed, branch removed), a fresh run reaches the same final state as an uninterrupted one, with exactly one recall note; with uncommitted changes in the worktree, applying reports them and changes no ticket, branch or worktree, and after they are committed a fresh run applies the recall.
-- [ ] `tests/test_recall.py::test_runner_recall_locks`: a recalled ticket another run holds is left alone; a recall made while one is being applied waits and is then refused, and the first note is applied.
+- [ ] `tests/test_recall.py::test_apply_recalls_runner`: with a fake agent, a recall recorded during a work session, a failed work session, a continuation, or a review session ends with the ticket `planning` on `main`, claimed by the recaller, with the note; branch code off `main`; branch, worktree and mark removed; no further session started. A ticket the agent set `blocked` first is taken back the same way.
+- [ ] `tests/test_recall.py::test_apply_recalls_planning`: with a fake planning agent, a recall recorded during a new, an interrupted-and-resumed, or an answered-and-resumed session (succeeding or exiting non-zero) ends with the ticket `planning` on `main`, claimed by the recaller, with the note and the plan worktree's path; its record and the mark removed; a split-off ticket's record kept.
+- [ ] `tests/test_recall.py::test_apply_recalls_at_start`: with no session running, `chitty run` first applies pending marks for tickets in `doing`, `review`, `blocked` and `planning` (with a plan worktree), skips a ticket another run holds, and applies a mark before landing a `done`-on-branch ticket or selecting work.
+- [ ] `tests/test_recall.py::test_apply_recalls_recovery`: interrupted after each committed step, for a branch with code and a ticket-only branch, a fresh `chitty run` completes the recall with one note; uncommitted changes in the ticket worktree are reported and kept, with the mark; a mark for a ticket `done` on `main` is reported as a failure naming revert or replace, then deleted.
 
 ## History
 
@@ -111,3 +117,19 @@ If the worktree has uncommitted changes, applying the recall changes no ticket, 
 - 2026-12-12T22:37:07Z plan-loop: replaced notes
 - 2026-12-12T22:37:07Z plan-loop planning → to-approve
 - 2026-12-12T22:37:17Z plan-loop: renumbered from TASK-P5ZXRR
+- 2026-12-12T23:39:56Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:40:54Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:40:54Z plan-loop to-approve → planning
+- 2026-12-12T23:41:16Z plan-loop planning → cold-read
+- 2026-12-12T23:41:48Z plan-loop: cold read
+- 2026-12-12T23:41:49Z plan-loop cold-read → planning
+- 2026-12-12T23:42:32Z plan-loop: changed title, description, acceptance criteria
+- 2026-12-12T23:42:35Z plan-loop planning → cold-read
+- 2026-12-12T23:43:04Z plan-loop: cold read
+- 2026-12-12T23:43:05Z plan-loop cold-read → planning
+- 2026-12-12T23:43:25Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:43:27Z plan-loop planning → cold-read
+- 2026-12-12T23:44:02Z plan-loop: cold read
+- 2026-12-12T23:44:03Z plan-loop cold-read → planning
+- 2026-12-12T23:45:50Z plan-loop: replaced notes
+- 2026-12-12T23:45:50Z plan-loop planning → to-approve

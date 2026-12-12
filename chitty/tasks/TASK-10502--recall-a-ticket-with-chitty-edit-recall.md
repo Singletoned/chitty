@@ -1,5 +1,5 @@
 ---
-title: Recall a running ticket with `chitty edit --recall`
+title: Recall a ticket with `chitty edit --recall`
 status: to-approve
 labels:
   - epic:recall
@@ -9,21 +9,24 @@ moved_from: TASK-WMNHQ6
 
 ## Description
 
-A planner needs to take back a ticket that an agent is working on or reviewing, without stopping that agent (the person's rule, 2026-12-12: one agent must not kill a sibling agent's process except in an emergency). Today `chitty edit` refuses: the newest copy is on the ticket's branch (`_require_current_version`, `src/chitty/store.py`).
+The person needs one explicit way to take any ticket back into planning, mostly during interactive planning. Today it takes different commands per status, some are refused, and a ticket left in `to-plan` is picked up again by the planning loop.
 
-Change:
+Change: `chitty edit <ID> --recall --note <why>` (or `--note-file`), in the main checkout, for any ticket not `dropped` and not `done` on `main` (a ticket `done` only on its branch, awaiting landing, can be recalled). A recall has worked only once the ticket is `planning`, owned and claimed by whoever recalled it (owner set to them, and a History transition into `planning` by them, even if it was already `planning`, so the claim rules in `src/chitty/model.py` treat them as the planner), with the note.
 
-- `chitty edit <ID> --recall --note <why>` (or `--note-file`), in the main checkout, marks a ticket recalled when its newest copy is on its own branch in `doing` or `review`. The mark is a file named after the ticket ID in a `recalls/` folder under the Git common directory (beside the run locks, `src/chitty/locks.py`), so every worktree sees it; it holds only the note, in the usual note format. Everything else stays in the ticket. A second recall replaces the first.
-- `--recall` needs exactly one note, valid under the usual note rules, and no other option. On a ticket in any other status it is refused; for a `done` ticket the error says it is too late and to add a new ticket that replaces its code.
-- Without `--recall`, the existing refusal for a running ticket names `--recall`.
-- Moving a recalled ticket into `review` or `done` is refused in the shared edit code in `src/chitty/store.py` that every route (CLI, MCP, runner) reaches, including `Repo.edit_current`. The message is written for the agent that hits it: who recalled the ticket, when and why, that its work is kept, and that it should commit and stop because the ticket is being taken back for planning. Recalls and moves into `review` or `done` take a per-ticket write lock (not the run lock, which the runner holds all session), held from loading the ticket through writing the mark or committing the edit. A recall may wait while a move to `review` runs its check; that is acceptable. The runner lands only tickets that reached `done`, so it needs no gate of its own; Manual `chitty land` of a branch with code already requires `done` (`land_branch` in `src/chitty/run.py`), so it needs no gate either. Landing a ticket-only branch stays allowed: it carries no code, and the runner's return to planning (TASK-10501) uses it. Take the ticket lock before any checkout lock, so the two cannot deadlock. Recall requires `autocommit = true` (otherwise refused, naming it), so the branch holds the latest status. Returning the ticket is TASK-10501; this ticket supplies the mark, the refusals and the message.
-- Plain `chitty show` says the ticket is recalled, by whom and why.
+- **Not held:** if no run or planning session holds the ticket (run locks in `src/chitty/locks.py`, planning session locks in `src/chitty/planning.py`) and its newest copy is on `main`, it moves there at once and the command says so.
+- **Held:** otherwise it writes a recall mark, a file named after the ticket ID in a `recalls/` folder under the Git common directory holding only the note in the usual note format (actor, time, text), and says the recall is requested and when it will apply. The mark is created only if none exists: while one is pending, any further recall of that ticket is refused, naming who recalled it and when. TASK-10501 applies it automatically.
+- While a mark exists, moving the ticket into `review`, `done`, `to-approve` or `todo` is refused in the shared edit code every route reaches (CLI, MCP, runner). The message is written for the agent that hits it: who recalled the ticket, when and why, that its work is kept, and to commit and stop.
+- `chitty list` and `chitty show` mark a ticket with a pending recall (`recalled by <actor>`), as they show `waits on`.
+- `--recall` needs exactly one note and no other option. On a ticket `done` on `main` it is refused with an error saying the ticket has landed: revert its commit or add a ticket that replaces it.
+
+Races are accepted, without new locks (the person's decision, 2026-12-12: a planner can revert a landed commit): a guarded move or session start that beats a recall goes ahead, and the mark is then applied by TASK-10501 or, if the ticket landed, reported loudly there. The mark is published atomically and never replaces another (write a temporary file, then link it into place), so readers see no mark or a complete one, and concurrent recalls leave one.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_recall.py::test_recall_marks_ticket`: a Hypothesis property: for any two distinct reasons valid as notes, passed by `--note` or `--note-file`, recalling a ticket in `doing` or `review` twice exits 0 each time, leaves `main` unchanged, and `chitty show` in both the main checkout and the ticket worktree reports exactly one recall, whose actor and reason are the second's.
-- [ ] `tests/test_recall.py::test_recall_refusals`: `--recall` without a note, with two notes, with another option, or on a `todo` ticket, or with autocommit off, is refused naming the problem; on a `done` ticket the error says to add a replacement ticket; a plain `--title` edit of a running ticket is refused with an error naming `--recall`.
-- [ ] `tests/test_recall.py::test_gates_refuse_recalled_ticket`: with the ticket recalled and every other precondition met, moving the ticket into `review`, from `review` to `done`, and directly from `doing` to `done`, through both the CLI and MCP, each fail with the explanation above and change nothing; without the recall each succeeds. With two processes overlapping (one held inside the locked section while the other starts): recall then move (to `review` or `done`) refuses the move and keeps the mark; `done` then recall refuses the recall and writes no mark; `review` then recall succeeds both.
+- [ ] `tests/test_recall.py::test_recall_unheld_ticket`: a Hypothesis property: for any status except `done` and `dropped`, and any reason valid as a note, recalling an unheld ticket whose newest copy is on `main` leaves it `planning`, owned and claimed by the actor, with the note, and writes no mark. After recalling a ticket another (non-human) planner claimed, the recaller can edit it and that planner is refused.
+- [ ] `tests/test_recall.py::test_recall_held_ticket`: for a ticket held by a run lock, by a planning-session lock, or with its newest copy on a branch and no live hold (including `done` on its branch), recalling writes one mark holding the note, leaves `main` unchanged, and `chitty list` and `chitty show` mark it recalled; a second recall is refused naming the first; two recalls started together leave exactly one mark with one complete note, and the other is refused.
+- [ ] `tests/test_recall.py::test_recalled_ticket_cannot_move_on`: for each guarded move (into `review` by CLI, `review` to `done` by MCP, `planning` to `to-approve`, `planning` to `todo`), set up so the move is otherwise valid: with a mark it fails with the explanation and leaves the ticket unchanged; without one it succeeds.
+- [ ] `tests/test_recall.py::test_recall_refusals`: `--recall` without a note, with two notes, with another option, or on a `dropped` ticket is refused naming the problem; on a ticket `done` on `main` the error says to revert or replace it; a plain edit of a held ticket is refused with an error naming `--recall`.
 
 ## History
 
@@ -133,3 +136,29 @@ Change:
 - 2026-12-12T22:37:06Z plan-loop: replaced notes
 - 2026-12-12T22:37:06Z plan-loop planning → to-approve
 - 2026-12-12T22:37:17Z plan-loop: renumbered from TASK-WMNHQ6
+- 2026-12-12T23:39:39Z plan-loop: changed title, description, acceptance criteria
+- 2026-12-12T23:39:54Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:40:44Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:40:44Z plan-loop to-approve → planning
+- 2026-12-12T23:41:16Z plan-loop planning → cold-read
+- 2026-12-12T23:42:03Z plan-loop: cold read
+- 2026-12-12T23:42:04Z plan-loop cold-read → planning
+- 2026-12-12T23:42:31Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:42:35Z plan-loop planning → cold-read
+- 2026-12-12T23:43:03Z plan-loop: cold read
+- 2026-12-12T23:43:04Z plan-loop cold-read → planning
+- 2026-12-12T23:43:24Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:43:27Z plan-loop planning → cold-read
+- 2026-12-12T23:44:08Z plan-loop: cold read
+- 2026-12-12T23:44:09Z plan-loop cold-read → planning
+- 2026-12-12T23:44:22Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:44:23Z plan-loop planning → cold-read
+- 2026-12-12T23:44:53Z plan-loop: cold read
+- 2026-12-12T23:44:54Z plan-loop cold-read → planning
+- 2026-12-12T23:45:02Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:45:04Z plan-loop planning → cold-read
+- 2026-12-12T23:45:36Z plan-loop: cold read
+- 2026-12-12T23:45:37Z plan-loop cold-read → planning
+- 2026-12-12T23:45:43Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T23:45:48Z plan-loop: replaced notes
+- 2026-12-12T23:45:48Z plan-loop planning → to-approve
