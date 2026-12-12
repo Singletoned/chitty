@@ -555,6 +555,30 @@ def inbox(
 
 
 @cli.command()
+@click.argument("ids", nargs=-1)
+@click.option("--json", "as_json", is_flag=True)
+def requests(ids: tuple[str, ...], as_json: bool) -> None:
+    """Show the status of sent requests."""
+    from chitty.shared_state import request_status, sent_requests
+
+    repo = _repo()
+    if not repo.config.project:
+        raise ChittyError("this repository has no project name")
+    records = (
+        [request_status(ident) for ident in ids] if ids else sent_requests(repo.config.project)
+    )
+    if as_json:
+        _print_json(records)
+        return
+    for record in records:
+        ticket = record["ticket"]
+        status = f"{ticket['id']} {ticket['status']}" if ticket else record["state"]
+        click.echo(f"{record['id']} {record['to']} {status} {record['title']}")
+        if ticket and ticket["summary"]:
+            click.echo(f"  summary: {ticket['summary']}")
+
+
+@cli.command()
 @click.argument("project", shell_complete=_complete_project)
 @click.argument("title")
 @click.option("-d", "--description")

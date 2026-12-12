@@ -6,12 +6,25 @@ import json
 import os
 import re
 import tempfile
+import threading
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import TypedDict
 
 from chitty.config import PROJECT_NAME_RE, chitty_data_path
 from chitty.errors import ChittyError
+
+
+class TrackedTicket(TypedDict):
+    id: str
+    status: str
+    summary: str | None
+
+
+RequestStatus = TypedDict(
+    "RequestStatus",
+    {"id": str, "from": str, "to": str, "title": str, "state": str, "ticket": TrackedTicket | None},
+)
 
 
 class Request(TypedDict):
@@ -23,13 +36,30 @@ class Request(TypedDict):
     ticket: str | None
 
 
+_request_mutex = threading.RLock()
+_request_lock_depth = threading.local()
+
+
 @contextmanager
 def request_lock() -> Generator[None]:
-    directory = chitty_data_path() / "shared"
-    directory.mkdir(parents=True, exist_ok=True)
-    with (directory / "requests.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
+    with _request_mutex:
+        depth = getattr(_request_lock_depth, "value", 0)
+        if depth:
+            _request_lock_depth.value = depth + 1
+            try:
+                yield
+            finally:
+                _request_lock_depth.value = depth
+            return
+        directory = chitty_data_path() / "shared"
+        directory.mkdir(parents=True, exist_ok=True)
+        with (directory / "requests.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            _request_lock_depth.value = 1
+            try:
+                yield
+            finally:
+                _request_lock_depth.value = 0
 
 
 def waiting_requests(project: str) -> list[Request]:
@@ -56,6 +86,53 @@ def mark_request_pulled(ident: str, ticket: str) -> None:
     finally:
         if name is not None and os.path.exists(name):
             os.unlink(name)
+
+
+def request_status(ident: str) -> RequestStatus:
+    if not re.fullmatch(r"REQ-[1-9][0-9]*", ident):
+        raise ChittyError(f"no request {ident}")
+    path = chitty_data_path() / "shared" / "requests" / f"{ident}.json"
+    if not path.is_file():
+        raise ChittyError(f"no request {ident}")
+    record = json.loads(path.read_text())
+    ticket = record.get("tracked_ticket")
+    state = "tracked" if ticket else "pulled" if record["ticket"] else "waiting"
+    return {
+        "id": ident,
+        "from": record["sender"],
+        "to": record["to"],
+        "title": record["title"],
+        "state": state,
+        "ticket": ticket,
+    }
+
+
+def sent_requests(project: str) -> list[RequestStatus]:
+    directory = chitty_data_path() / "shared" / "requests"
+    records = [request_status(path.stem) for path in directory.glob("REQ-*.json")]
+    return sorted(
+        (r for r in records if r["from"] == project), key=lambda r: int(r["id"][4:]), reverse=True
+    )
+
+
+def record_request_ticket(
+    request_id: str, ticket_id: str, status: str, summary: str | None
+) -> None:
+    with request_lock():
+        request_status(request_id)
+        directory = chitty_data_path() / "shared" / "requests"
+        path = directory / f"{request_id}.json"
+        record = json.loads(path.read_text())
+        record["tracked_ticket"] = {"id": ticket_id, "status": status, "summary": summary}
+        name = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as stream:
+                name = stream.name
+                json.dump(record, stream)
+            os.replace(name, path)
+        finally:
+            if name is not None and os.path.exists(name):
+                os.unlink(name)
 
 
 def send_request(to: str, sender: str, title: str, description: str) -> str:

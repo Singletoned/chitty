@@ -167,3 +167,138 @@ def test_insist_refusals(cli: CliRepo):
     )
     assert not waiting_requests("plinth")
     assert not waiting_requests("app")
+
+
+def test_requests_unknown_id(cli: CliRepo):
+    setup_projects(cli)
+    assert "no request REQ-99" in cli.run("requests", "REQ-99", exit_code=1).output
+
+
+def test_request_status_follows_main(cli: CliRepo):
+    setup_projects(cli)
+    cli.run("insist", "plinth", "Request", "-d", "Description")
+    assert cli.run("requests").stdout.strip() == "REQ-1 plinth waiting Request"
+    assert json.loads(cli.run("requests", "REQ-1", "--json").stdout) == [
+        {
+            "id": "REQ-1",
+            "from": "app",
+            "to": "plinth",
+            "title": "Request",
+            "state": "waiting",
+            "ticket": None,
+        }
+    ]
+    switch_to_plinth(cli)
+    cli.run("inbox", "--pull")
+    switch_to_plinth_text = cli.root / "chitty.toml"
+    switch_to_plinth_text.write_text(
+        switch_to_plinth_text.read_text().replace('project = "plinth"', 'project = "app"')
+    )
+    assert cli.run("requests").stdout.strip() == "REQ-1 plinth pulled Request"
+
+
+def tracked_status(ident: str) -> str:
+    from chitty.shared_state import request_status
+
+    ticket = request_status(ident)["ticket"]
+    assert ticket is not None
+    return ticket["status"]
+
+
+def test_landing_records_every_requested_ticket(runner, monkeypatch):
+    from chitty.shared_state import request_status
+
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "plinth"'
+        )
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "set project")
+    send_request("plinth", "app", "One", "Description")
+    send_request("plinth", "app", "Two", "Description")
+    worktree = runner.tmp / "plan"
+    runner.git("worktree", "add", "-qb", "plan/test", str(worktree))
+    monkeypatch.chdir(worktree)
+    runner.run("inbox", "--pull")
+    assert request_status("REQ-1")["state"] == "pulled"
+    runner.run("land")
+    first = request_status("REQ-1")["ticket"]
+    second = request_status("REQ-2")["ticket"]
+    assert first is not None and second is not None
+    assert first["id"] != second["id"]
+    assert first["status"] == second["status"] == "to-plan"
+    assert "-" in first["id"] and len(first["id"].split("-")[-1]) < 6
+    monkeypatch.chdir(runner.root)
+    runner.git("worktree", "add", "-qb", "plan/edit", str(worktree))
+    monkeypatch.chdir(worktree)
+    runner.run("edit", first["id"], "-s", "todo")
+    assert tracked_status("REQ-1") == "to-plan"
+    runner.run("land")
+    assert tracked_status("REQ-1") == "todo"
+    monkeypatch.chdir(runner.root)
+    runner.git("worktree", "add", "-qb", "plan/drop", str(worktree))
+    monkeypatch.chdir(worktree)
+    runner.run("edit", first["id"], "-s", "dropped", "--summary", "Not ours")
+    runner.run("land")
+    assert request_status("REQ-1")["ticket"] == {
+        "id": first["id"],
+        "status": "dropped",
+        "summary": "Not ours",
+    }
+    monkeypatch.chdir(runner.root)
+    assert runner.run("requests", "REQ-1").stdout == (
+        f"REQ-1 plinth {first['id']} dropped One\n  summary: Not ours\n"
+    )
+    assert json.loads(runner.run("requests", "REQ-1", "--json").stdout) == [
+        {
+            "id": "REQ-1",
+            "from": "app",
+            "to": "plinth",
+            "title": "One",
+            "state": "tracked",
+            "ticket": {"id": first["id"], "status": "dropped", "summary": "Not ours"},
+        }
+    ]
+
+
+def test_main_commit_records_status(runner):
+
+    send_request("plinth", "app", "Request", "Description")
+    ticket = runner.json(
+        "add", "Request", "-d", "Description", "-s", "to-plan", "--label", "request:REQ-1"
+    )["id"]
+    assert tracked_status("REQ-1") == "to-plan"
+    runner.run("edit", ticket, "-s", "todo")
+    assert tracked_status("REQ-1") == "todo"
+    config = runner.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
+    runner.run("edit", ticket, "-s", "dropped", "--summary", "Not ours")
+    assert tracked_status("REQ-1") == "todo"
+
+
+def test_runner_landing_records_status(review_repo):
+    send_request("plinth", "app", "Request", "Description")
+    review_repo.run("edit", "1", "--add-label", "request:REQ-1")
+    review_repo.branch_for_review()
+    review_repo.run("run", "--mode", "review")
+    assert tracked_status("REQ-1") == "done"
+
+
+def test_request_lock_is_reentrant(monkeypatch, tmp_path):
+    import sys
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "from chitty.shared_state import request_lock; "
+                "exec('with request_lock():\\n with request_lock(): pass')"
+            ),
+        ],
+        check=True,
+        timeout=5,
+    )

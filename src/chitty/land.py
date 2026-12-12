@@ -9,6 +9,7 @@ from chitty.check import check, errors
 from chitty.config import CONTEXT_NAME_RE, RESERVED_CONTEXT_NAMES
 from chitty.errors import ChittyError
 from chitty.planning import check_record_targets, plan_directory, rename_records
+from chitty.request_tracking import record_changed_tickets
 from chitty.store import Repo
 
 
@@ -133,6 +134,7 @@ def land(repo: Repo) -> str:
             git.require_clean(main_root)
             git.fast_forward(main_root, branch)
             landed = True
+            record_changed_tickets(main_root, changed)
             rename_records(directory, mapping)
         except BaseException:
             if not landed:

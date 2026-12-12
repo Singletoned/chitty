@@ -2101,7 +2101,11 @@ def _renumber_and_fast_forward(main_repo: Repo, worktree: Path, branch: str) -> 
     result = Repo(worktree, main_repo.config).renumber_provisional()
     for message in result.skipped:
         print(f"not renumbered {message}", file=sys.stderr)
+    paths = git.changed_paths(main_repo.root, "HEAD", branch)
     git.fast_forward(main_repo.root, branch)
+    from chitty.request_tracking import record_changed_tickets
+
+    record_changed_tickets(main_repo.root, paths)
 
 
 def _land_locked(

@@ -14,7 +14,7 @@ from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from importlib.resources import files
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 import yaml
@@ -2224,6 +2224,12 @@ class Repo:
             message = f"chitty: {verb} {change.task.id} {title}"
             trailers = "\n".join(f"Task: {task.id}" for task in change.tasks)
             git.commit(self.root, change.paths, f"{message}\n\n{trailers}")
+            if self._current_branch() == self._main_branch():
+                from chitty.request_tracking import record_changed_tickets
+
+                record_changed_tickets(
+                    self.root, (PurePosixPath(path.relative_to(self.root)) for path in change.paths)
+                )
         self._invalidate()
         return change
 
