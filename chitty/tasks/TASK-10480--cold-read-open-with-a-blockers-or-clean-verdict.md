@@ -1,6 +1,8 @@
 ---
 title: 'Cold read: open with a blockers or clean verdict'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-MMYDQS
@@ -32,3 +34,5 @@ Suggestion (3), requiring a cut or split after two reads with blockers, is now T
 - 2026-12-12T11:20:08Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-MMYDQS
 - 2026-12-12T11:43:02Z plan-loop: changed notes
+- 2026-12-12T11:48:15Z plan-loop: changed owner
+- 2026-12-12T11:48:15Z plan-loop to-plan → planning
