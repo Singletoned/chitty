@@ -168,11 +168,11 @@ def test_task_stops_on_rebase_conflict(runner: RunnerRepo) -> None:
     assert "unfinished rebase" in runner.run("worktree", "task", "1", exit_code=1).stderr
 
 
-@pytest.mark.parametrize("case", ["done", "dropped", "archived", "unknown", "review", "locked"])
+@pytest.mark.parametrize("case", ["done", "dropped", "archived", "unknown", "locked"])
 def test_task_refuses(runner: RunnerRepo, case: str) -> None:
     runner.ticket()
     ticket = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
-    if case in ("done", "dropped", "review"):
+    if case in ("done", "dropped"):
         ticket.write_text(ticket.read_text().replace("status: todo", f"status: {case}"))
     elif case == "archived":
         archive = runner.root / "chitty/tasks/archive"
@@ -188,11 +188,25 @@ def test_task_refuses(runner: RunnerRepo, case: str) -> None:
             result = runner.run("worktree", "task", name, exit_code=1)
     else:
         result = runner.run("worktree", "task", name, exit_code=1)
-    expected = {"unknown": "no task", "review": "no branch", "locked": "being run"}.get(case, case)
+    expected = {"unknown": "no task", "locked": "being run"}.get(case, case)
     assert expected in result.stderr
     assert not result.stdout
     assert runner.git("branch", "--list") == branches
     assert runner.git("worktree", "list", "--porcelain") == worktrees
+
+
+def test_task_creates_branch_for_review(runner: RunnerRepo) -> None:
+    runner.ticket()
+    ticket = next((runner.root / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("status: todo", "status: review"))
+    runner.git("add", str(ticket))
+    runner.git("commit", "--quiet", "-m", "ticket in review")
+
+    result = runner.run("worktree", "task", "1")
+
+    path = runner.root / ".worktrees/task-1"
+    assert result.stdout.strip() == str(path)
+    assert runner.git("-C", str(path), "branch", "--show-current").strip() == "task-1"
 
 
 def test_setup_interrupt_exits_130(runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch) -> None:

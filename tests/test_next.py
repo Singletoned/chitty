@@ -1924,10 +1924,8 @@ def test_run_check_command_not_found_on_doing_ticket_errors_without_agent(next_r
     assert "check command not found" in (task.section("Notes") or "")
 
 
-def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(next_repo: NextRepo):
-    """`chitty run` adds a worktree for an existing ticket branch, and marks a `review` ticket with
-    no branch `error`, as there is nothing to review.
-    """
+def test_run_adds_worktree_for_existing_branch(next_repo: NextRepo):
+    """`chitty run` adds a worktree for an existing ticket branch."""
     config = next_repo.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("autocommit = false", 'autocommit = true\nsetup = "true"')
@@ -1960,22 +1958,6 @@ def test_run_adds_worktree_for_existing_branch_and_refuses_unbranched_review(nex
     assert next_repo.git("-C", str(worktree), "branch", "--show-current").strip() == "task-1"
     branch_ticket = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
     assert "status: todo" in next_repo.git("show", f"task-1:{branch_ticket.relative_to(worktree)}")
-
-    next_repo.git("worktree", "remove", "--force", str(worktree))
-    next_repo.git("branch", "-D", "task-1")
-    next_repo.git("add", "bin/pi")
-    next_repo.git("commit", "--quiet", "-m", "install test agent")
-    next_repo.run("edit", "TASK-1", "--status", "review")
-    os.environ["PATH"] = f"{fake.parent}:{previous}"
-    try:
-        result = next_repo.run("run")
-    finally:
-        os.environ["PATH"] = previous
-    assert result.stdout == "TASK-1: review → error\n"
-    ticket = Repo.open(next_repo.root).find(Repo.open(next_repo.root).resolve("TASK-1")).task
-    assert "TASK-1" in (ticket.section("Notes") or "")
-    assert "task-1" in (ticket.section("Notes") or "")
-    assert not worktree.exists()
 
 
 def test_run_reviews_branch_with_changed_config(next_repo: NextRepo):

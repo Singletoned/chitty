@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from chitty.git import rebase_in_progress
-from chitty.run import ERROR_RETRY, _changed_agents_block
+from chitty.run import _changed_agents_block
 from chitty.store import Repo
 from tests.conftest import ReviewMergeRepo
 
@@ -130,10 +130,8 @@ def test_change_outside_managed_block_passes_review(review_repo: ReviewMergeRepo
     assert (review_repo.logs / "agent").exists()
 
 
-def test_missing_review_branch_errors_and_is_selected_for_repair(review_repo: ReviewMergeRepo):
-    """A review ticket with no branch goes to `error` with a note, is skipped by work and review
-    runs and is picked by `run --errors` for repair.
-    """
+def test_branchless_review_ticket_is_reviewed_and_landed(review_repo: ReviewMergeRepo):
+    """A branchless review creates a branch, runs the reviewer and lands the verdict."""
     review_repo.branch_for_review()
     review_repo.git("worktree", "add", "--quiet", str(review_repo.worktree), "task-1")
     review_repo.git("worktree", "remove", "--force", str(review_repo.worktree))
@@ -146,23 +144,17 @@ def test_missing_review_branch_errors_and_is_selected_for_repair(review_repo: Re
         == "review"
     )
 
+    assert not review_repo.git("branch", "--list", "task-1").strip()
+    assert not review_repo.worktree.exists()
+
     result = review_repo.run("run", "--mode", "review")
 
-    assert result.stdout == "TASK-1: review → error\n"
-    assert not (review_repo.logs / "agent").exists()
+    assert result.stdout == "TASK-1: review → done\n"
+    assert (review_repo.logs / "agent").exists()
     ticket = Repo.open(review_repo.root).find(Repo.open(review_repo.root).resolve("1")).task
-    assert ticket.frontmatter.owner is None
-    notes = ticket.section("Notes") or ""
-    assert "Runner error (review)" in notes
-    assert "TASK-1" in notes
-    assert "task-1" in notes
-    assert ERROR_RETRY in notes
-    for mode in ("review", "work"):
-        idle = review_repo.run("run", "--mode", mode, exit_code=3)
-        assert "no next ticket" in idle.stderr
-    review_repo.run("next", exit_code=3)
-    repair = review_repo.run("run", "--errors")
-    assert repair.stdout == "TASK-1: error → error\n"
+    assert ticket.frontmatter.status == "done"
+    assert not review_repo.git("branch", "--list", "task-1").strip()
+    assert not review_repo.worktree.exists()
 
 
 def test_review_lands_directly_without_an_extra_review(review_repo: ReviewMergeRepo):

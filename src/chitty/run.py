@@ -965,28 +965,6 @@ def _run_ticket_with_log(
     agent_command = _agent_command(
         main_repo, action, agent, worktree=planned_worktree, mode=action.mode
     )
-    if action.mode == "review":
-        branch = str(action.id).lower()
-        existing_worktree = git.worktree_for_branch(main_root, branch)
-        if existing_worktree is None and not git.has_local_branch(main_root, branch):
-            note = (
-                f"Runner error (review): {action.id} has no branch `{branch}` and no worktree."
-                f"\n\n{ERROR_RETRY}"
-            )
-            change = main_repo.edit(
-                action.id,
-                Edit(
-                    status="error",
-                    note=note,
-                    skip_verdicts=True,
-                    skip_current_version=True,
-                ),
-            )
-            context["phase"] = "review"
-            report_error(
-                main_repo, f"{action.id} moved to error (review): {note.splitlines()[0]}", context
-            )
-            return RunResult(action, "review", change.task.task.frontmatter.status)
     existing_worktree = git.worktree_for_branch(main_root, str(action.id).lower())
     relative_ticket = stored.path.relative_to(main_root)
     if existing_worktree is not None and git.dirty_paths(existing_worktree, relative_ticket):
@@ -2100,8 +2078,6 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
         return existing.resolve()
     if git.has_local_branch(main_root, branch):
         worktree_git(main_root, "add", str(destination), branch)
-    elif action.mode == "review":
-        raise ChittyError(f"review ticket {action.id} has no branch {branch}")
     else:
         worktree_git(main_root, "add", "-b", branch, str(destination), main_branch)
     return destination

@@ -161,7 +161,7 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
 
 `chitty run` prepares the worktree so the reviewer sees what would land:
 
-1. A missing ticket branch and worktree is a runner error: set `error` with a `Runner error (review)` note naming the missing branch and saying no worktree exists; do not change the owner or start an agent.
+1. If the ticket branch and worktree are missing, create them from `main`.
 2. An unfinished merge or rebase is an error for the human; no status change.
 3. Uncommitted files (untracked and not ignored included): block for `human`
    with `Review blocked (work): ...`. No reviewer starts.
