@@ -1,6 +1,6 @@
 ---
 title: '`make thorough`: fix two failing property tests'
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-10152
@@ -48,3 +48,4 @@ Out of scope: other generators, and `untestable` as a label (kept by `tests/test
 - 2026-12-12T11:25:17Z plan-loop: cold read
 - 2026-12-12T11:25:18Z plan-loop cold-read → planning
 - 2026-12-12T11:25:21Z plan-loop planning → to-approve
+- 2026-12-12T12:50:29Z human to-approve → todo
