@@ -6,8 +6,6 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "scripts" / "retro.py"
-
 COLD_READ_PASSED = """---
 title: First
 status: done
@@ -79,7 +77,7 @@ class RetroRepo:
 
     def run_retro(self) -> str:
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.root)],
+            [sys.executable, "-m", "chitty_dev.retro", str(self.root)],
             env={**os.environ, "XDG_DATA_HOME": str(self.data)},
             check=True,
             capture_output=True,
@@ -110,7 +108,7 @@ def test_letter_id_ticket_is_read(retro_repo: RetroRepo):
         "---\ntitle: x\n---\n"
     )
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), str(retro_repo.root)],
+        [sys.executable, "-m", "chitty_dev.retro", str(retro_repo.root)],
         env={**os.environ, "XDG_DATA_HOME": str(retro_repo.data)},
         check=False,
         capture_output=True,
@@ -126,7 +124,7 @@ def test_ticket_without_created_date_fails_loudly(retro_repo: RetroRepo):
     """
     (retro_repo.root / "chitty" / "tasks" / "TASK-3--broken.md").write_text("---\ntitle: x\n---\n")
     result = subprocess.run(
-        [sys.executable, str(SCRIPT), str(retro_repo.root)],
+        [sys.executable, "-m", "chitty_dev.retro", str(retro_repo.root)],
         env={**os.environ, "XDG_DATA_HOME": str(retro_repo.data)},
         check=False,
         capture_output=True,

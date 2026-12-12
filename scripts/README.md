@@ -39,7 +39,7 @@ as observational memory's, are not counted.
 
 # Retro numbers
 
-`python3 scripts/retro.py REPO [REPO ...]` prints, per ISO week, reviews passed
+`.venv/bin/python -m chitty_dev.retro REPO [REPO ...]` prints, per ISO week, reviews passed
 and failed, first-review pass rates with and without a cold read, `chitty run`
 sessions and hours, and the share of Chitty autocommits; then failure causes
 and the tickets that failed review most often. It reads ticket files, `git log`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Retro numbers for repositories that use Chitty, with no LLM involved.
 
-    python3 scripts/retro.py REPO [REPO ...]
+    python -m chitty_dev.retro REPO [REPO ...]
 
 For each repository, by ISO week: reviews passed and failed (from ticket
 history), how often tickets pass their first review with and without a cold
@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass
+from typing import NotRequired, TypedDict, cast
 
 TOP_FAILING_TICKETS = 5
 
@@ -70,8 +71,14 @@ def parse_ticket(name: str, text: str) -> Ticket:
     )
 
 
-def ticket_weeks(tickets: list[Ticket]) -> dict[str, collections.Counter]:
-    weeks: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+class UsageRecord(TypedDict):
+    started: str
+    seconds: float
+    status_after: NotRequired[str]
+
+
+def ticket_weeks(tickets: list[Ticket]) -> dict[str, collections.Counter[str]]:
+    weeks: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for ticket in tickets:
         for date, passed in ticket.reviews:
             weeks[week(date)]["review pass" if passed else "review fail"] += 1
@@ -83,18 +90,19 @@ def ticket_weeks(tickets: list[Ticket]) -> dict[str, collections.Counter]:
     return weeks
 
 
-def usage_weeks(records: list[dict]) -> dict[str, collections.Counter]:
-    weeks: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+def usage_weeks(records: list[UsageRecord]) -> dict[str, collections.Counter[str]]:
+    weeks: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for record in records:
         counts = weeks[week(record["started"])]
         counts["sessions"] += 1
-        counts["seconds"] += record["seconds"]
+        # Counter supports floats at runtime, though its type stubs require integers.
+        counts["seconds"] += cast(int, record["seconds"])
         counts["errors"] += record.get("status_after") == "error"
     return weeks
 
 
-def commit_weeks(log_lines: list[str]) -> dict[str, collections.Counter]:
-    weeks: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+def commit_weeks(log_lines: list[str]) -> dict[str, collections.Counter[str]]:
+    weeks: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     for line in log_lines:
         date, _, subject = line.partition(" ")
         weeks[week(date)]["commits"] += 1
@@ -106,7 +114,11 @@ def percent(part: int, whole: int) -> str:
     return f"{part / whole:.0%}" if whole else "-"
 
 
-def week_table(tickets: dict, usage: dict, commits: dict) -> list[str]:
+def week_table(
+    tickets: dict[str, collections.Counter[str]],
+    usage: dict[str, collections.Counter[str]],
+    commits: dict[str, collections.Counter[str]],
+) -> list[str]:
     rows = [
         (
             "| Week | Reviews pass/fail | First pass: cold | First pass: none "
@@ -116,7 +128,8 @@ def week_table(tickets: dict, usage: dict, commits: dict) -> list[str]:
     ]
     active = {key for key, counts in commits.items() if counts["chitty commits"]}
     for key in sorted(set(tickets) | set(usage) | active):
-        t, u, c = tickets.get(key, {}), usage.get(key, {}), commits.get(key, {})
+        empty: dict[str, int] = {}
+        t, u, c = tickets.get(key, empty), usage.get(key, empty), commits.get(key, empty)
         rows.append(
             f"| {key} | {t.get('review pass', 0)}/{t.get('review fail', 0)} "
             f"| {percent(t.get('cold first pass', 0), t.get('cold tickets', 0))}"
@@ -143,7 +156,7 @@ def failure_lines(tickets: list[Ticket]) -> list[str]:
     return lines
 
 
-def usage_records(project: str) -> list[dict]:
+def usage_records(project: str) -> list[UsageRecord]:
     base = pathlib.Path(os.environ.get("XDG_DATA_HOME", "~/.local/share")).expanduser()
     path = base / "chitty" / "usage" / f"{project}.jsonl"
     if not path.exists():
@@ -175,7 +188,7 @@ def report(repo: pathlib.Path) -> list[str]:
 
 def main(arguments: list[str]) -> None:
     if not arguments:
-        sys.exit("usage: retro.py REPO [REPO ...]")
+        sys.exit("usage: python -m chitty_dev.retro REPO [REPO ...]")
     for repo in arguments:
         print("\n".join(report(pathlib.Path(repo))), end="\n\n")
 
