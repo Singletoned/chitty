@@ -4,6 +4,7 @@ status: backlog
 labels:
   - epic:plan-loop
   - parent
+  - close-as-done
 created: 2026-11-30
 moved_from: TASK-F4W8G2
 ---
@@ -21,9 +22,19 @@ Records live in `<git common dir>/chitty/plan/`. Code lives in `src/chitty/plann
 
 Children: the `epic:plan-loop` tickets, ending with the person's trial ticket.
 
+## Notes
+
+### 2026-12-12T00:20:29Z witty-amber-marten
+
+Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
+
 ## History
 
 - 2026-11-30T21:38:44Z vivid-khaki-otter → backlog
 - 2026-11-30T21:42:52Z vivid-khaki-otter: renumbered from TASK-F4W8G2
 - 2026-12-05T08:49:30Z witty-silver-jay: changed description
 - 2026-12-05T08:52:56Z witty-silver-jay: changed description
+- 2026-12-12T00:09:00Z witty-amber-marten: changed owner
+- 2026-12-12T00:09:00Z witty-amber-marten backlog → review
+- 2026-12-12T00:20:29Z witty-amber-marten: changed labels, notes
+- 2026-12-12T00:20:29Z witty-amber-marten review → backlog

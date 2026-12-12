@@ -1,6 +1,8 @@
 ---
 title: Make triaging pulled suggestions easier (parent)
 status: backlog
+labels:
+  - close-as-done
 created: 2026-11-23
 ---
 
@@ -15,6 +17,16 @@ The person asked (2026-11-23) for pulling from the inbox to be made easier. Tria
 
 Children: show possible duplicates for each suggestion; (later, after TASK-599) let triage drop a duplicate in one command. Keep the command surface small: improve `chitty inbox` and `--pull` output rather than adding commands.
 
+## Notes
+
+### 2026-12-12T00:20:26Z witty-amber-marten
+
+Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
+
 ## History
 
 - 2026-11-23T10:41:17Z witty-russet-gannet → backlog
+- 2026-12-11T23:55:29Z witty-amber-marten: changed owner
+- 2026-12-11T23:55:29Z witty-amber-marten backlog → review
+- 2026-12-12T00:20:26Z witty-amber-marten: changed labels, notes
+- 2026-12-12T00:20:26Z witty-amber-marten review → backlog

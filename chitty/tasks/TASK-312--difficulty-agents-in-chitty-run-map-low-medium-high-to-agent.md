@@ -1,6 +1,6 @@
 ---
 title: 'Difficulty agents in `chitty run`: map `low`/`medium`/`high` to `[agent_commands]`'
-status: backlog
+status: dropped
 labels:
   - epic:TASK-308
 difficulty: medium
@@ -43,6 +43,10 @@ A new `[difficulty]` table in the repository config maps `low`, `medium` and `hi
 `--agent NAME` still overrides it, and a level with no entry falls back to `agent_command`.
 A pure function, `session_agent`, holds the rule and gets a property test. `chitty run` refuses to start if a level names a command that does not exist.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: the person chose not to pick agents by `difficulty`; owner labels and model defaults cover agent choice.
+
 ## History
 
 - 2026-11-12T21:44:05Z kind-yellow-vole → backlog
@@ -63,3 +67,5 @@ A pure function, `session_agent`, holds the rule and gets a property test. `chit
 - 2026-12-01T23:08:53Z plan-loop cold-read → to-approve
 - 2026-12-02T22:45:02Z human: changed owner, notes
 - 2026-12-02T22:45:02Z human to-approve → backlog
+- 2026-12-12T00:09:04Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:04Z witty-amber-marten backlog → dropped

@@ -1,6 +1,6 @@
 ---
 title: 'Cold reads here: decide `cold_read_command`'
-status: backlog
+status: dropped
 labels:
   - epic:TASK-10260
 created: 2026-12-03
@@ -16,7 +16,13 @@ For the person. Found in the `TASK-10260` review (2026-12-03).
 - A (preferred): set `cold_read_command` on `main` to the Pi command and delete the trial note. `chitty cold-read` supplies the guide; the timeout must be part of the command.
 - B: keep the Haiku agent as the only way and delete the trial note.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: `chitty.toml` already sets `cold_read_command` (option A).
+
 ## History
 
 - 2026-12-03T20:26:28Z plan-loop → backlog
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-FPQA9H
+- 2026-12-12T00:09:02Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:02Z witty-amber-marten backlog → dropped

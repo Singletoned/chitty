@@ -1,6 +1,6 @@
 ---
 title: Mark slow tests to leave `make check`
-status: backlog
+status: to-plan
 labels:
   - epic:TASK-10152
 priority: next
@@ -38,6 +38,10 @@ Out of scope: the mechanism (`TASK-10177`), speeding up or deleting tests (`TASK
 
 Moved to backlog 2026-12-05 with the person's agreement: planned as far as it can go, waiting on `TASK-10167`, `TASK-10177` and `HUMAN-16`. Its plan-loop record's `drop` outcome was wrong; the ticket is not dropped.
 
+### 2026-12-11T23:37:49Z witty-amber-marten
+
+Backlog triage 2026-12-11, agreed with the person: `TASK-10167` is done; `HUMAN-16` was dropped, so revisit the landing assumption. Plan with `TASK-10274`; next step is agreeing the selection with the person. `make check` took 112–152 s over the last three runs.
+
 ## History
 
 - 2026-11-22T17:16:36Z plucky-umber-wren → backlog
@@ -63,3 +67,5 @@ Moved to backlog 2026-12-05 with the person's agreement: planned as far as it ca
 - 2026-12-05T10:02:44Z mellow-ginger-raven: changed owner, notes
 - 2026-12-05T10:02:44Z mellow-ginger-raven planning → to-plan
 - 2026-12-05T10:02:51Z mellow-ginger-raven to-plan → backlog
+- 2026-12-11T23:37:49Z witty-amber-marten: changed notes
+- 2026-12-11T23:37:49Z witty-amber-marten backlog → to-plan

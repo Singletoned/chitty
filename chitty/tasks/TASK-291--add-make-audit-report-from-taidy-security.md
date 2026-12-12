@@ -1,6 +1,6 @@
 ---
 title: Add `make audit` report from `taidy security`
-status: backlog
+status: dropped
 labels:
   - epic:TASK-290
 created: 2026-11-11
@@ -40,6 +40,10 @@ Out of scope: turning findings into tickets, changes to taidy, and mutation test
 - [ ] Subprocess test in `tests/test_audit.py::AuditScriptTest`: a fake `taidy` prints a report with one bandit finding. The script exits 0, the fake was called with `security --json .`, and exactly one file in `tmp/audit/` was written. Its path is printed, and it lists the finding under `## bandit` and the file's `###` heading. It fails without `scripts/audit.py`.
 - [ ] Subprocess test in `tests/test_audit.py::AuditScriptTest`: a fake `taidy` that prints `boom` to stderr and exits 1 makes the script exit 1 with `boom` on stderr, and `tmp/audit/` does not exist. It fails without `scripts/audit.py`.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: its parent `TASK-290` (occasional audits) was dropped, and it waits on an unreleased taidy change.
+
 ## History
 
 - 2026-11-11T16:18:23Z vivid-yellowhammer → backlog
@@ -64,3 +68,5 @@ Out of scope: turning findings into tickets, changes to taidy, and mutation test
 - 2026-12-01T22:44:49Z plan-loop planning → to-approve
 - 2026-12-01T22:46:41Z plan-loop: changed owner
 - 2026-12-01T22:46:41Z plan-loop to-approve → backlog
+- 2026-12-12T00:09:07Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:07Z witty-amber-marten backlog → dropped

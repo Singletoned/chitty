@@ -1,6 +1,8 @@
 ---
 title: A `## Questions` section for open questions to a person (parent)
 status: backlog
+labels:
+  - close-as-done
 created: 2026-11-23
 ---
 
@@ -14,8 +16,16 @@ Design (option 1 of the suggestion, which fits the strict schema): a `## Questio
 
 Suggestion origin: /Users/singletoned/src/singletoned/todo
 
+### 2026-12-12T00:20:25Z witty-amber-marten
+
+Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
+
 ## History
 
 - 2026-11-23T10:24:20Z witty-russet-gannet → backlog
 - 2026-11-23T10:24:21Z witty-russet-gannet: changed notes
 - 2026-11-23T10:40:11Z witty-russet-gannet: changed title, description
+- 2026-12-11T23:52:57Z witty-amber-marten: changed owner
+- 2026-12-11T23:52:57Z witty-amber-marten backlog → review
+- 2026-12-12T00:20:25Z witty-amber-marten: changed labels, notes
+- 2026-12-12T00:20:25Z witty-amber-marten review → backlog

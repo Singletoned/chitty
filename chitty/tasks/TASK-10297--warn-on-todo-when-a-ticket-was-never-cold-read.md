@@ -1,6 +1,6 @@
 ---
 title: Warn on `todo` when a ticket was never cold-read
-status: backlog
+status: dropped
 labels:
   - bug
 created: 2026-12-03
@@ -15,7 +15,13 @@ Suggested: print a warning when an edit moves a ticket to `todo`, its History ha
 
 Open: seen once so far; check for more cases before building it.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: seen once; raise again if it recurs.
+
 ## History
 
 - 2026-12-03T19:52:57Z plan-loop → backlog
 - 2026-12-03T19:54:17Z plan-loop: renumbered from TASK-GQD3QZ
+- 2026-12-12T00:09:12Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:12Z witty-amber-marten backlog → dropped

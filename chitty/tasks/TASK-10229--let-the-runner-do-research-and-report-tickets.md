@@ -1,6 +1,6 @@
 ---
 title: Let the runner do research and report tickets
-status: backlog
+status: dropped
 created: 2026-12-02
 ---
 
@@ -16,7 +16,13 @@ Suggestion: distinguish "untestable wording change needing human judgement" from
 
 Suggestion origin: tiro
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: covered by the owner-labels work (`TASK-10390`, `TASK-10435`, `TASK-10437`): configured owners let the runner work and review `untestable` tickets.
+
 ## History
 
 - 2026-12-02T15:48:24Z kind-ebony-gannet → backlog
 - 2026-12-02T15:48:24Z kind-ebony-gannet: changed notes
+- 2026-12-12T00:09:08Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:08Z witty-amber-marten backlog → dropped

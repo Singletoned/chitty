@@ -1,6 +1,6 @@
 ---
 title: "Planning guide: set each ticket's `difficulty`"
-status: backlog
+status: dropped
 labels:
   - epic:TASK-308
   - untestable
@@ -36,6 +36,10 @@ Unset means `low`, the usual level; `medium` is for a clear spec that still leav
 The wording names no models, because models change and the guide reaches every repository.
 The ticket gives the draft text, so the worker only has to place it.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: `TASK-312` is dropped, so the guide advice is not needed.
+
 ## History
 
 - 2026-11-12T21:44:07Z kind-yellow-vole → backlog
@@ -47,3 +51,5 @@ The ticket gives the draft text, so the worker only has to place it.
 - 2026-12-01T23:09:48Z plan-loop planning → to-approve
 - 2026-12-03T19:33:51Z human: changed owner, notes
 - 2026-12-03T19:33:51Z human to-approve → backlog
+- 2026-12-12T00:09:05Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:05Z witty-amber-marten backlog → dropped

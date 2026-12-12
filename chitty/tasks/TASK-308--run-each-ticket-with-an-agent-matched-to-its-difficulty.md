@@ -1,6 +1,6 @@
 ---
 title: Run each ticket with an agent matched to its difficulty
-status: backlog
+status: dropped
 created: 2026-11-12
 ---
 
@@ -25,6 +25,10 @@ The field is done (TASK-311, plus TASK-10041 for MCP). The config map used by `c
 
 I recommend dropping this ticket. If it went to `todo`, the runner would pick up a ticket with no criteria.
 
+## Summary
+
+Backlog triage 2026-12-11, agreed with the person: grouping ticket only; its children are done or dropped.
+
 ## History
 
 - 2026-11-12T21:43:32Z kind-yellow-vole → backlog
@@ -36,3 +40,5 @@ I recommend dropping this ticket. If it went to `todo`, the runner would pick up
 - 2026-12-01T23:01:27Z plan-loop to-plan → planning
 - 2026-12-02T22:49:47Z human: changed owner, notes
 - 2026-12-02T22:49:47Z human planning → backlog
+- 2026-12-12T00:09:03Z witty-amber-marten: changed summary
+- 2026-12-12T00:09:03Z witty-amber-marten backlog → dropped
