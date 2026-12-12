@@ -1,6 +1,8 @@
 ---
 title: 'Review of a branchless ticket: do not error'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-M58K7B
@@ -31,3 +33,5 @@ Triage: TASK-314 blocks a review ticket whose branch was deleted; this is a tick
 - 2026-12-12T11:20:16Z plucky-zinc-wren: changed title, priority, notes
 - 2026-12-12T11:20:16Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-M58K7B
+- 2026-12-12T11:44:30Z plan-loop: changed owner
+- 2026-12-12T11:44:30Z plan-loop to-plan → planning
