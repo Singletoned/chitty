@@ -1,6 +1,6 @@
 ---
 title: '`chitty add` refuses on a ticket branch'
-status: to-approve
+status: todo
 labels:
   - bug
   - owner:plan-loop
@@ -63,3 +63,4 @@ Triage correction: the suggestion said the two tickets wait on each other for ev
 - 2026-12-12T11:30:38Z plan-loop cold-read → planning
 - 2026-12-12T11:30:41Z plan-loop planning → to-approve
 - 2026-12-12T11:39:01Z plucky-zinc-wren: changed notes
+- 2026-12-12T18:29:33Z human to-approve → todo
