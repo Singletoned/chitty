@@ -6,10 +6,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests import examples
 from tests.conftest import CliRepo, make_cli, make_repo
 
 
-@settings(max_examples=30, deadline=None)
+@settings(max_examples=examples(30), deadline=None)
 @given(
     titles=st.lists(
         st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=12),
