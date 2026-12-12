@@ -1,6 +1,8 @@
 ---
 title: Formatter rewrites of managed files block workers
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-K6XD2H
@@ -27,3 +29,5 @@ Suggestion origin: taidy
 - 2026-12-12T21:50:46Z golden-jade-jay: changed title, priority, description
 - 2026-12-12T21:50:46Z golden-jade-jay backlog → to-plan
 - 2026-12-12T21:50:57Z golden-jade-jay: renumbered from TASK-K6XD2H
+- 2026-12-12T23:12:45Z plan-loop: changed owner
+- 2026-12-12T23:12:45Z plan-loop to-plan → planning
