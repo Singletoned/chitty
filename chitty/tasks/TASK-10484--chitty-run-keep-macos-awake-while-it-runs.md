@@ -1,6 +1,6 @@
 ---
 title: '`chitty run`: keep macOS awake while it runs'
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10153
   - owner:plan-loop
@@ -11,11 +11,23 @@ moved_from: TASK-YBPRNP
 
 ## Description
 
-Evidence (circuitry, night of 2026-12-11): `uv run chitty run --loop` was started without `caffeinate`. An unrelated 5-hour `caffeinate` (PID 22928) ended at 01:27:19 UTC; the Mac went into idle sleep at 01:28:44 (`pmset -g log`). OrbStack logged `msg=sleep` at 01:28:39 and `msg=wake` only at 09:08:40, so Docker was frozen all night.
+On macOS, `chitty run` lets the Mac go to idle sleep. On 2026-12-11 a `chitty run --loop` started without `caffeinate` slept at 01:28; Docker froze until morning. The agent ran in short wake windows, saw checks time out, blocked a ticket for a false Docker fault and filed a false suggestion, and a second ticket was left in `doing`.
 
-Cost: the agent on CIRCUIT-N3PJK9 kept running in short DarkWake windows (notes at 01:54, 02:25, 02:46). It saw `mate check` "time out after 20 minutes during unittest discovery" and `docker version` time out, blocked the ticket for a Docker fault, and filed a false suggestion about an intermittent unittest hang. At 03:03 the runner then moved CIRCUIT-PTSK3W to `doing` and created its worktree, but the agent log is empty; by morning no runner was alive and the ticket was stranded in `doing`.
+Change: on macOS, every `chitty run` process keeps the machine awake for its whole life by starting `caffeinate -i -w <own pid>`, which exits by itself when that process ends. Elsewhere, do nothing.
 
-Proposed: on macOS, `chitty run` holds a sleep-prevention assertion for its whole lifetime (spawn `caffeinate -i -w <own pid>`, or IOPMAssertion). Optionally, when check output shows wall-clock gaps far longer than the timeout, report "machine slept" rather than blaming the ticket.
+- Add to `src/chitty/run.py`:
+  - pure `keep_awake_command(platform: str, pid: int) -> list[str] | None`: `["caffeinate", "-i", "-w", str(pid)]` when `platform == "darwin"`, else `None`.
+  - `keep_awake() -> subprocess.Popen[bytes] | None`: starts that command for `sys.platform` and `os.getpid()` with standard streams set to `subprocess.DEVNULL` (so it never holds a caller's pipes open), at most once per process: later calls return the same process. Returns `None` off macOS.
+- Call `keep_awake()` once at the top of the `run` command in `src/chitty/cli.py`, so `--loop`, `--mode plan` and single runs are all covered. Under `--loop` each child `chitty run` also holds its own; that is fine.
+- A missing `caffeinate` on macOS should raise loudly (it ships at `/usr/bin/caffeinate`); do not catch it.
+
+Out of scope: spotting "machine slept" in check output; recovering tickets stranded in `doing` after a runner dies; lid-close sleep (`-i` covers idle sleep only).
+
+## Acceptance Criteria
+
+- [ ] Property test `tests/test_run_keep_awake.py::test_keep_awake_command` (Hypothesis): for any positive pid and any platform string (the strategy must include `"darwin"` itself), `keep_awake_command` returns `["caffeinate", "-i", "-w", str(pid)]` exactly when the platform is `darwin`, else `None`.
+- [ ] Test `tests/test_run_keep_awake.py::test_keep_awake_starts_once` runs a fresh Python subprocess (`sys.executable -c ...`, for an unused once-guard) that calls `keep_awake()` twice and reports the results. On macOS the first call returns a running process with args `["caffeinate", "-i", "-w", <that subprocess pid>]` and the second returns the same process; on other platforms both return `None`.
+- [ ] Test `tests/test_run_keep_awake.py::test_run_command_keeps_awake` replaces `keep_awake` as used by `chitty.cli` with a recorder (pytest `monkeypatch`), invokes `run` through the CLI test runner in a repository with no tickets, and asserts it was called exactly once.
 
 ## Notes
 
@@ -32,3 +44,13 @@ Suggestion origin: circuitry
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-YBPRNP
 - 2026-12-12T11:37:55Z plan-loop: changed owner
 - 2026-12-12T11:37:55Z plan-loop to-plan → planning
+- 2026-12-12T11:38:41Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T11:38:47Z plan-loop planning → cold-read
+- 2026-12-12T11:39:09Z plan-loop: cold read
+- 2026-12-12T11:39:10Z plan-loop cold-read → planning
+- 2026-12-12T11:39:26Z plan-loop: changed description, acceptance criteria
+- 2026-12-12T11:39:28Z plan-loop planning → cold-read
+- 2026-12-12T11:39:47Z plan-loop: cold read
+- 2026-12-12T11:39:48Z plan-loop cold-read → planning
+- 2026-12-12T11:39:54Z plan-loop: changed acceptance criteria
+- 2026-12-12T11:39:54Z plan-loop planning → to-approve
