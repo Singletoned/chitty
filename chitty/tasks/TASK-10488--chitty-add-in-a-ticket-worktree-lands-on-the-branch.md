@@ -1,8 +1,9 @@
 ---
 title: '`chitty add` in a ticket worktree lands on the branch'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-ZZHF3X
@@ -27,3 +28,5 @@ Suggestion origin: circuitry
 - 2026-12-12T11:20:07Z plucky-zinc-wren: changed title, labels, priority
 - 2026-12-12T11:20:07Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-ZZHF3X
+- 2026-12-12T11:26:40Z plan-loop: changed owner
+- 2026-12-12T11:26:40Z plan-loop to-plan → planning
