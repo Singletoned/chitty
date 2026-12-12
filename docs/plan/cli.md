@@ -82,6 +82,8 @@ main checkout, which will not be included in the worktree.
 
 ## `show`
 
+- Accepts one or more IDs, resolves them all before output, and prints them in
+  order separated by a blank line. JSON returns an array for multiple IDs.
 - Text puts branch changes before the ticket, naming the worktree when a local
   branch is checked out. JSON keeps its existing `changed_on` data.
 - Piped text summarises History; `--history` or terminal output shows it in full.

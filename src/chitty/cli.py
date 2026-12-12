@@ -1247,7 +1247,9 @@ def run(
 
 
 @cli.command()
-@click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
+@click.argument(
+    "task_ids", metavar="ID...", nargs=-1, required=True, shell_complete=_complete_task_id
+)
 @click.option("--history", is_flag=True, help="Show full history even when piped.")
 @click.option(
     "--section",
@@ -1255,18 +1257,30 @@ def run(
     help="Show one section body.",
 )
 @json_option
-def show(task_id: str, as_json: bool, history: bool, section: SectionName | None) -> None:
-    """Show a task, with acceptance criteria numbered."""
+def show(
+    task_ids: tuple[str, ...], as_json: bool, history: bool, section: SectionName | None
+) -> None:
+    """Show tasks, with acceptance criteria numbered."""
     if section is not None and as_json:
         raise click.UsageError("--section cannot be combined with --json")
     repo = _repo()
-    stored = repo.find_for_show(repo.resolve(task_id))
+    stored_tasks = [repo.find_for_show(repo.resolve(task_id)) for task_id in task_ids]
     if section is not None:
-        content = _format_section(stored, section)
-        if not content or not content.strip():
+        contents = [_format_section(stored, section) for stored in stored_tasks]
+        if any(not content or not content.strip() for content in contents):
             raise click.ClickException(f"Section {section} is absent or empty")
-        click.echo(content)
-        return
+        click.echo("\n\n".join(cast(list[str], contents)))
+    else:
+        results = [_show_task(repo, stored, as_json, history) for stored in stored_tasks]
+        if as_json:
+            _print_json(results[0] if len(results) == 1 else results)
+        else:
+            click.echo("\n\n".join(cast(list[str], results)))
+
+
+def _show_task(
+    repo: Repo, stored: StoredTask, as_json: bool, history: bool
+) -> str | dict[str, Any]:
     try:
         worked_on = stored.task.review_work(actor())
     except ChittyError:
@@ -1286,15 +1300,13 @@ def show(task_id: str, as_json: bool, history: bool, section: SectionName | None
         }
     )
     if as_json:
-        _print_json(
-            {
-                **stored.as_dict(),
-                **details,
-                "running": running,
-                "dependency_marker": dependencies,
-                "changed_on": [{"branch": c.branch, "status": c.status} for c in changes],
-            }
-        )
+        return {
+            **stored.as_dict(),
+            **details,
+            "running": running,
+            "dependency_marker": dependencies,
+            "changed_on": [{"branch": c.branch, "status": c.status} for c in changes],
+        }
     else:
         lines: list[str] = []
         for change in changes:
@@ -1314,7 +1326,7 @@ def show(task_id: str, as_json: bool, history: bool, section: SectionName | None
             output += f"\nconflict: {conflict[0]}"
             for ref, diff in conflict[1]:
                 output += f"\nchanges on {ref}:\n{diff.rstrip()}"
-        click.echo(output)
+        return output
 
 
 def _running_line(record: dict[str, Any]) -> str:
