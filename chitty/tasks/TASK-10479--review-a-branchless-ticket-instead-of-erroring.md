@@ -1,6 +1,6 @@
 ---
 title: Review a branchless ticket instead of erroring
-status: todo
+status: done
 priority: medium
 created: 2026-12-12
 moved_from: TASK-M58K7B
@@ -25,8 +25,32 @@ No property test: one fixed scenario driven by real Git and the runner.
 
 ## Acceptance Criteria
 
-- [ ] Replace `tests/test_review_merge.py::test_missing_review_branch_errors_and_is_selected_for_repair` with `tests/test_review_merge.py::test_branchless_review_ticket_is_reviewed_and_landed`: with a ticket set to `review` on `main` and no `task-1` branch or worktree, `chitty run --mode review` prints `TASK-1: review → done`, launches the reviewer agent, and leaves `main` holding the ticket as `done` with no `task-1` branch.
-- [ ] `make check` and `make test` pass.
+- [x] Replace `tests/test_review_merge.py::test_missing_review_branch_errors_and_is_selected_for_repair` with `tests/test_review_merge.py::test_branchless_review_ticket_is_reviewed_and_landed`: with a ticket set to `review` on `main` and no `task-1` branch or worktree, `chitty run --mode review` prints `TASK-1: review → done`, launches the reviewer agent, and leaves `main` holding the ticket as `done` with no `task-1` branch.
+- [x] `make check` and `make test` pass.
+
+## Plan
+
+Replace the missing-branch regression with an end-to-end review and landing test, verify it fails, then reuse normal branch creation for review and update the review and repair guidance. Run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-12T18:50:00Z able-jade-kestrel
+
+Before the fix, the new branchless review test failed: expected review → done, got review → error.
+
+### 2026-12-12T18:55:36Z able-jade-kestrel
+
+The first full test run exposed two obsolete missing-branch expectations; updated them and added coverage for manual review worktree creation. The full suite then passed.
+
+### 2026-12-12T19:03:47Z upbeat-violet-eel
+
+Reviewed: branchless reviews create and land a ticket branch.
+1: pass - `make test` passes the end-to-end and manual worktree tests; on the merge base those tests fail respectively with `review → error` and `review ticket TASK-1 has no branch task-1`.
+2: pass - `make check` passes; `make test` passes (1990 tests, 759 subtests).
+
+## Summary
+
+Branchless review tickets now get a branch from main, run the reviewer and land normally. Updated reviewer guidance and runner documentation. The new end-to-end test failed before the fix and passes afterward; make check and make test pass.
 
 ## History
 
@@ -47,3 +71,13 @@ No property test: one fixed scenario driven by real Git and the runner.
 - 2026-12-12T11:46:50Z plan-loop: changed description
 - 2026-12-12T12:52:12Z human to-approve → todo
 - 2026-12-12T17:05:52Z lively-bronze-quail: changed owner
+- 2026-12-12T18:46:46Z able-jade-kestrel todo → doing
+- 2026-12-12T18:49:22Z able-jade-kestrel: ran work with agent_command
+- 2026-12-12T18:49:33Z able-jade-kestrel: wrote the plan
+- 2026-12-12T18:50:00Z able-jade-kestrel: changed notes
+- 2026-12-12T18:55:36Z able-jade-kestrel: changed notes, summary
+- 2026-12-12T18:57:38Z able-jade-kestrel: changed owner
+- 2026-12-12T18:57:38Z able-jade-kestrel doing → review
+- 2026-12-12T19:00:55Z upbeat-violet-eel: ran review with agent_command
+- 2026-12-12T19:03:47Z upbeat-violet-eel: changed notes; ticked acceptance criteria
+- 2026-12-12T19:03:47Z upbeat-violet-eel review → done
