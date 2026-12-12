@@ -1,6 +1,6 @@
 ---
 title: '`chitty land` message: cap IDs, keep commit subjects'
-status: todo
+status: done
 priority: low
 created: 2026-12-12
 moved_from: TASK-T38SDC
@@ -25,8 +25,28 @@ Regression tests: `tests/test_land.py::test_land_tickets` (subject for 1–3 IDs
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property test `tests/test_land.py::test_land_message` varies unique IDs (1–20) and subjects (0–10, with repeats): subject names the first `min(5, n)` sorted IDs, adds `and <n-5> more` only when n > 5, body lists distinct subjects once in first-seen order.
-- [ ] `tests/test_land.py::test_land_tickets` also asserts the landed commit body (`git log -1 --format=%b`, stripped) equals `tickets`, the branch commit's subject.
+- [x] Hypothesis property test `tests/test_land.py::test_land_message` varies unique IDs (1–20) and subjects (0–10, with repeats): subject names the first `min(5, n)` sorted IDs, adds `and <n-5> more` only when n > 5, body lists distinct subjects once in first-seen order.
+- [x] `tests/test_land.py::test_land_tickets` also asserts the landed commit body (`git log -1 --format=%b`, stripped) equals `tickets`, the branch commit's subject.
+
+## Plan
+
+Add property and landing regression tests, verify they fail, then build capped squash messages from post-rebase branch subjects captured before renumbering. Format, check, and run tests.
+
+## Notes
+
+### 2026-12-12T20:14:09Z brisk-fawn-badger
+
+Before the fix, both targeted tests failed: land_message was absent, and the landed body was empty instead of tickets.
+
+### 2026-12-12T20:25:36Z brisk-hazel-wren
+
+Reviewed: implementation and complete diff match the requested landing message; make check and make test passed (1994 tests).
+1: pass - test_land_message passed; on the merge base with the test applied, .venv/bin/pytest -q tests/test_land.py::test_land_message failed with AttributeError: land_message missing.
+2: pass - test_land_tickets passed; on the merge base with the test applied, .venv/bin/pytest -q tests/test_land.py::test_land_tickets failed because the body was empty rather than tickets.
+
+## Summary
+
+Capped landing subjects at five sorted IDs and preserved distinct post-rebase branch commit subjects in the body, excluding renumbering commits. Property and landing regression tests pass; make check and make test pass.
 
 ## History
 
@@ -55,3 +75,13 @@ Regression tests: `tests/test_land.py::test_land_tickets` (subject for 1–3 IDs
 - 2026-12-12T12:16:38Z plan-loop planning → to-approve
 - 2026-12-12T15:04:32Z human to-approve → todo
 - 2026-12-12T17:05:58Z lively-bronze-quail: changed owner
+- 2026-12-12T20:11:12Z brisk-fawn-badger todo → doing
+- 2026-12-12T20:13:26Z brisk-fawn-badger: ran work with agent_command
+- 2026-12-12T20:13:39Z brisk-fawn-badger: wrote the plan
+- 2026-12-12T20:14:09Z brisk-fawn-badger: changed notes
+- 2026-12-12T20:16:59Z brisk-fawn-badger: changed summary
+- 2026-12-12T20:19:06Z brisk-fawn-badger: changed owner
+- 2026-12-12T20:19:06Z brisk-fawn-badger doing → review
+- 2026-12-12T20:22:14Z brisk-hazel-wren: ran review with agent_command
+- 2026-12-12T20:25:36Z brisk-hazel-wren: changed notes; ticked acceptance criteria
+- 2026-12-12T20:25:36Z brisk-hazel-wren review → done
