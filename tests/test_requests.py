@@ -16,6 +16,7 @@ from chitty.config import register_project
 from chitty.inbox import suggest
 from chitty.model import parse
 from chitty.shared_state import record_project, send_request, waiting_requests
+from chitty.store import Repo
 from tests.conftest import CliRepo, make_cli, make_repo
 
 
@@ -51,11 +52,20 @@ def test_claim_is_exclusive(monkeypatch, tmp_path):
     assert sorted(len(result) for result in results) == [0, 1]
 
 
-def test_failed_pull_releases_claim(cli: CliRepo):
+def test_failed_pull_releases_claim(cli: CliRepo, monkeypatch):
     setup_projects(cli)
     send_request("plinth", "app", "", "Description")
     switch_to_plinth(cli)
+    states_at_creation = []
+    original_add = Repo.add
+
+    def observe_add(self, *args, **kwargs):
+        states_at_creation.append(shared_state.request_status("REQ-1")["state"])
+        return original_add(self, *args, **kwargs)
+
+    monkeypatch.setattr(Repo, "add", observe_add)
     cli.run("inbox", "--pull", exit_code=1)
+    assert states_at_creation == ["claimed"]
     assert [item["id"] for item in waiting_requests("plinth")] == ["REQ-1"]
 
 
