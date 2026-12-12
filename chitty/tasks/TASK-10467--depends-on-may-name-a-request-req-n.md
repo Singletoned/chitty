@@ -1,6 +1,6 @@
 ---
 title: '`depends_on` may name a request (`REQ-<n>`)'
-status: todo
+status: done
 labels:
   - epic:cross-project
 priority: high
@@ -44,7 +44,40 @@ Now that waiting works, `chitty insist` also prints `add it with: chitty edit <y
 
 ## Plan
 
-Resolve foreign prefixes via the registry and read ticket state from the configured Git main branch; integrate resolution into validation, checking and selection, with isolated cross-project CLI tests and updated dependency docs.
+Address review by combining the real pull and landing workflow with all waiting-stage assertions in the named acceptance test, and parametrize request-only states alongside ticket statuses.
+
+## Notes
+
+### 2026-12-12T09:11:25Z youthful-hazel-wren
+
+Before the fix, test_unknown_request fails: add reports no context with prefix REQ instead of no request REQ-9.
+
+### 2026-12-12T09:13:51Z youthful-hazel-wren
+
+Decided: explicit runner invocation uses --ticket TASK-1, because run accepts no positional ticket argument; the ticket examples omit the required option.
+
+### 2026-12-12T09:24:24Z mellow-ochre-ibis
+
+Review failed (tests): The specified tests do not exercise the complete required workflows.
+1: fail - test_waits_until_request_done directly calls mark_request_pulled and record_request_ticket instead of pulling and landing in plinth. The separate test_request_landing_releases_dependent lands real changes but does not check next and explicit run at both required waiting and to-plan stages. Exercise all assertions through real pull and land in the named test. Focused tests pass; on the base, the named test fails at the missing insist output.
+2: pass - test_unknown_request passes; on the base it fails with no context has prefix REQ rather than no request REQ-9.
+3: pass - test_req_prefix_reserved passes both cases; on the base both fail with DID NOT RAISE ChittyError.
+4: fail - test_request_status_mapping parametrizes ticket statuses only, not waiting and pulled as required. Add both request states to that parametrized test and check their waiting behavior and check output. On the base all existing parameters fail at add with no context has prefix REQ.
+5: pass - test_blocked_warning_ignores_requests passes; on the base it fails at add with no context has prefix REQ.
+Verification: make check passed; .venv/bin/pytest -q tests/test_cross_project_dependencies.py tests/test_config.py::test_req_prefix_reserved passed (18 tests). The five specified tests were applied to a detached merge-base worktree and run with pytest; all 17 cases failed before the implementation. Detached worktree removed.
+
+### 2026-12-12T09:51:42Z calm-navy-crane
+
+Reviewed: The earlier test coverage findings are resolved. make check and make test passed (1966 tests, 759 subtests). The five specified tests were applied to a detached merge-base worktree and run with PYTHONPATH=src:.; all 19 cases failed before the implementation. Detached worktree removed.
+1: pass - test_waits_until_request_done exercises insist, edit, real pull and both landings, and waiting and selection at each stage; passes on branch and fails on base at missing insist output.
+2: pass - test_unknown_request checks add, check, list, next and explicit run; passes on branch and fails on base with no context has prefix REQ.
+3: pass - test_req_prefix_reserved covers both settings; passes on branch and fails on base with DID NOT RAISE.
+4: pass - test_request_status_mapping covers waiting, pulled and all ticket statuses; passes on branch and fails on base when adding the request dependency.
+5: pass - test_blocked_warning_ignores_requests passes on branch and fails on base when adding the request dependency.
+
+## Summary
+
+Addressed review: the named end-to-end test now pulls and lands the request and checks selection, explicit runs and waiting output at each stage; status mapping includes waiting and pulled. Focused tests: 19 passed. make check passed.
 
 ## History
 
@@ -80,3 +113,22 @@ Resolve foreign prefixes via the registry and read ticket state from the configu
 - 2026-12-11T23:59:19Z youthful-russet-wren cold-read → planning
 - 2026-12-11T23:59:38Z youthful-russet-wren: changed description, acceptance criteria
 - 2026-12-12T00:02:19Z youthful-russet-wren planning → todo
+- 2026-12-12T09:08:09Z youthful-hazel-wren todo → doing
+- 2026-12-12T09:10:44Z youthful-hazel-wren: ran work with agent_command
+- 2026-12-12T09:11:03Z youthful-hazel-wren: wrote the plan
+- 2026-12-12T09:11:25Z youthful-hazel-wren: changed notes
+- 2026-12-12T09:13:51Z youthful-hazel-wren: changed notes
+- 2026-12-12T09:18:04Z youthful-hazel-wren: changed summary
+- 2026-12-12T09:20:01Z youthful-hazel-wren: changed owner
+- 2026-12-12T09:20:01Z youthful-hazel-wren doing → review
+- 2026-12-12T09:23:08Z mellow-ochre-ibis: ran review with agent_command
+- 2026-12-12T09:24:24Z mellow-ochre-ibis: changed acceptance criteria, notes
+- 2026-12-12T09:24:24Z mellow-ochre-ibis review → doing
+- 2026-12-12T09:39:39Z nimble-dusky-ibis: ran work with agent_command
+- 2026-12-12T09:39:54Z nimble-dusky-ibis: wrote the plan
+- 2026-12-12T09:40:37Z nimble-dusky-ibis: changed summary
+- 2026-12-12T09:45:01Z nimble-dusky-ibis: changed owner
+- 2026-12-12T09:45:01Z nimble-dusky-ibis doing → review
+- 2026-12-12T09:48:09Z calm-navy-crane: ran review with agent_command
+- 2026-12-12T09:51:42Z calm-navy-crane: changed notes
+- 2026-12-12T09:51:42Z calm-navy-crane review → done
