@@ -1,6 +1,6 @@
 ---
 title: Same work process for humans and agents (parent)
-status: blocked
+status: backlog
 labels:
   - parent
   - untestable
@@ -56,3 +56,4 @@ This parent tracks making human and agent work processes alike. It has no implem
 - 2026-12-12T12:20:17Z zesty-khaki-lapwing: changed notes, summary
 - 2026-12-12T12:20:17Z zesty-khaki-lapwing doing → blocked
 - 2026-12-12T21:38:35Z golden-jade-jay: changed notes
+- 2026-12-12T21:38:36Z golden-jade-jay blocked → backlog
