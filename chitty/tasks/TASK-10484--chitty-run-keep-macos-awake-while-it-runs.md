@@ -1,6 +1,6 @@
 ---
 title: '`chitty run`: keep macOS awake while it runs'
-status: to-approve
+status: to-plan
 labels:
   - epic:TASK-10153
   - owner:plan-loop
@@ -35,6 +35,10 @@ Out of scope: spotting "machine slept" in check output; recovering tickets stran
 
 Suggestion origin: circuitry
 
+### 2026-12-12T11:50:05Z plucky-zinc-wren
+
+Re-planned on the person's request (2026-12-12): `--loop` never ends, so keeping the Mac awake for the whole run would stop it ever sleeping. Keep it awake only during each attempt.
+
 ## History
 
 - 2026-12-12T11:17:55Z plucky-zinc-wren → backlog
@@ -54,3 +58,5 @@ Suggestion origin: circuitry
 - 2026-12-12T11:39:48Z plan-loop cold-read → planning
 - 2026-12-12T11:39:54Z plan-loop: changed acceptance criteria
 - 2026-12-12T11:39:54Z plan-loop planning → to-approve
+- 2026-12-12T11:50:05Z plucky-zinc-wren: changed notes
+- 2026-12-12T11:50:05Z plucky-zinc-wren to-approve → to-plan
