@@ -1,9 +1,10 @@
 ---
 title: '`make thorough`: two property test generators fail'
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:TASK-10152
+  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-MZRRKH
@@ -31,3 +32,5 @@ Suggestion origin: chitty
 - 2026-12-12T11:20:17Z plucky-zinc-wren: changed title, labels, priority
 - 2026-12-12T11:20:17Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-MZRRKH
+- 2026-12-12T11:22:53Z plan-loop: changed owner
+- 2026-12-12T11:22:53Z plan-loop to-plan → planning
