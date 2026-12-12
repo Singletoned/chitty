@@ -12,6 +12,7 @@ from hypothesis import strategies as st
 from chitty.cli import cli as command
 from chitty.config import register_project
 from chitty.inbox import suggest
+from chitty.model import parse
 from chitty.shared_state import record_project, send_request, waiting_requests
 from tests.conftest import CliRepo, make_cli, make_repo
 
@@ -90,7 +91,15 @@ def test_insist_and_pull(monkeypatch: pytest.MonkeyPatch, title: str, first: str
             assert not subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"])
         mp.chdir(plinth)
         assert f"request REQ-1 from app  {title}" in cli.run("inbox").stdout
-        assert json.loads(cli.run("inbox", "--json").stdout)[0]["title"] == title
+        assert json.loads(cli.run("inbox", "--json").stdout) == [
+            {
+                "kind": "request",
+                "id": "REQ-1",
+                "from": "app",
+                "title": title,
+                "description": description,
+            }
+        ]
         worktree = Path(directory) / "plan-inbox"
         subprocess.run(
             ["git", "-C", str(plinth), "worktree", "add", "-qb", "plan/inbox", str(worktree)],
@@ -98,11 +107,14 @@ def test_insist_and_pull(monkeypatch: pytest.MonkeyPatch, title: str, first: str
         )
         mp.chdir(worktree)
         cli.run("inbox", "--pull")
-        text = next((worktree / "chitty/tasks").glob("*.md")).read_text()
-        assert "to-plan" in text
-        assert "request:REQ-1" in text
-        assert description in text
-        assert "Requested by app as REQ-1." in text
+        paths = list((worktree / "chitty/tasks").glob("*.md"))
+        assert len(paths) == 1
+        task = parse(paths[0].read_text()).as_dict()
+        assert task["title"] == title
+        assert task["status"] == "to-plan"
+        assert "request:REQ-1" in task["labels"]
+        assert task["description"] == description
+        assert "Requested by app as REQ-1." in task["notes"]
         assert not waiting_requests("plinth")
         assert cli.run("insist", "app", "Back", "-d", "Description").stdout.strip() == "REQ-2"
 
@@ -141,6 +153,12 @@ def test_insist_refusals(cli: CliRepo):
         (("plinth", "Title"), "description is required"),
     ]:
         assert error in cli.run("insist", *arguments, exit_code=1).output
+    for description in ("text\n---", "\u2028"):
+        add = cli.run("add", "Title", "-d", description, exit_code=1)
+        insist = cli.run("insist", "plinth", "Title", "-d", description, exit_code=1)
+        assert insist.output == add.output
+        assert not waiting_requests("plinth")
+        assert not waiting_requests("app")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('project = "app"\n', ""))
     assert (
