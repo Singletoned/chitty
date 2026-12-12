@@ -20,6 +20,10 @@ Suggestion origin: circuitry
 
 Triage: absorbs TASK-HR2D76 (agents do not always read again after a read found real issues; a clear verdict gives the rule: read again until clean). The `guide cold-read` refusal is TASK-10486. `cold_read_command` unset is out of scope: `chitty cold-read` already says what to add.
 
+### 2026-12-12T11:43:02Z plan-loop
+
+Suggestion (3), requiring a cut or split after two reads with blockers, is now TASK-10476 (plan guide). Keep this ticket to `src/chitty/roles/cold-read.md`.
+
 ## History
 
 - 2026-12-12T11:17:59Z plucky-zinc-wren → backlog
@@ -27,3 +31,4 @@ Triage: absorbs TASK-HR2D76 (agents do not always read again after a read found 
 - 2026-12-12T11:20:08Z plucky-zinc-wren: changed title, priority, notes
 - 2026-12-12T11:20:08Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-MMYDQS
+- 2026-12-12T11:43:02Z plan-loop: changed notes
