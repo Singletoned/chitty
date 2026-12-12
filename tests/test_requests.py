@@ -1,6 +1,19 @@
+import json
+import subprocess
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
-from chitty.shared_state import send_request
+import pytest
+from click.testing import CliRunner
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from chitty.cli import cli as command
+from chitty.config import register_project
+from chitty.inbox import suggest
+from chitty.shared_state import record_project, send_request, waiting_requests
+from tests.conftest import CliRepo, make_cli, make_repo
 
 
 def _send(_: int) -> str:
@@ -11,4 +24,128 @@ def test_concurrent_sends_get_distinct_ids(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     with ProcessPoolExecutor(max_workers=20) as pool:
         ids = list(pool.map(_send, range(20)))
-    assert set(ids) == {f"REQ-{number}" for number in range((1), 21)}
+    assert set(ids) == {f"REQ-{number}" for number in range(1, 21)}
+
+
+def setup_projects(cli: CliRepo) -> None:
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "app"'
+        )
+    )
+    record_project("app", "APP")
+    record_project("plinth", "PLINTH")
+    register_project("plinth", None)
+
+
+def switch_to_plinth(cli: CliRepo) -> None:
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('project = "app"', 'project = "plinth"'))
+
+
+@given(
+    title=st.text(alphabet="abcXYZ012 !?`:-", min_size=1, max_size=30).filter(str.strip),
+    first=st.text(alphabet="abcXYZ012 !?`", min_size=1, max_size=30).filter(str.strip),
+    second=st.text(alphabet="abcXYZ012 !?`", min_size=1, max_size=30).filter(str.strip),
+)
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+def test_insist_and_pull(monkeypatch: pytest.MonkeyPatch, title: str, first: str, second: str):
+    title, first, second = title.strip(), first.strip(), second.strip()
+    description = first + "\n" + second
+    with tempfile.TemporaryDirectory() as directory, monkeypatch.context() as mp:
+        cli = make_cli(make_repo(Path(directory), mp), mp)
+        setup_projects(cli)
+        plinth = Path(directory) / "plinth"
+        plinth.mkdir()
+        (plinth / "chitty.toml").write_text(
+            (cli.root / "chitty.toml").read_text().replace('project = "app"', 'project = "plinth"')
+        )
+        for root in (cli.root, plinth):
+            subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "chitty.toml"], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.com",
+                    "commit",
+                    "-qm",
+                    "init",
+                ],
+                check=True,
+            )
+        result = CliRunner().invoke(
+            command, ["insist", "--description-file", "-", "--", "plinth", title], input=description
+        )
+        assert result.exit_code == 0, result.output
+        assert result.stdout.strip() == "REQ-1"
+        assert json.loads(cli.run("inbox", "plinth", "--json").stdout)[0]["title"] == title
+        assert not json.loads(cli.run("inbox", "plinth", "--observations", "--json").stdout)
+        for root in (cli.root, plinth):
+            assert not subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"])
+        mp.chdir(plinth)
+        assert f"request REQ-1 from app  {title}" in cli.run("inbox").stdout
+        assert json.loads(cli.run("inbox", "--json").stdout)[0]["title"] == title
+        worktree = Path(directory) / "plan-inbox"
+        subprocess.run(
+            ["git", "-C", str(plinth), "worktree", "add", "-qb", "plan/inbox", str(worktree)],
+            check=True,
+        )
+        mp.chdir(worktree)
+        cli.run("inbox", "--pull")
+        text = next((worktree / "chitty/tasks").glob("*.md")).read_text()
+        assert "to-plan" in text
+        assert "request:REQ-1" in text
+        assert description in text
+        assert "Requested by app as REQ-1." in text
+        assert not waiting_requests("plinth")
+        assert cli.run("insist", "app", "Back", "-d", "Description").stdout.strip() == "REQ-2"
+
+
+def test_inbox_lists_requests_first(cli: CliRepo):
+    setup_projects(cli)
+    cli.run("insist", "plinth", "Request", "-d", "Description")
+    suggest("plinth", "Suggestion", "Description", False, cli.root)
+    switch_to_plinth(cli)
+    assert cli.run("inbox").stdout.splitlines()[0] == "request REQ-1 from app  Request"
+    assert json.loads(cli.run("inbox", "--json").stdout)[0]["kind"] == "request"
+    cli.run("inbox", "--pull", "--id", "REQ-1")
+    assert json.loads(cli.run("inbox", "--json").stdout)[0]["title"] == "Suggestion"
+
+
+def test_requests_cannot_be_dismissed(cli: CliRepo):
+    setup_projects(cli)
+    cli.run("insist", "plinth", "Request", "-d", "Description")
+    switch_to_plinth(cli)
+    result = cli.run("inbox", "--id", "REQ-1", "--dismiss", "no", exit_code=1)
+    assert (
+        "requests cannot be dismissed; pull it and drop the ticket with a summary" in result.output
+    )
+    assert len(waiting_requests("plinth")) == 1
+
+
+def test_insist_refusals(cli: CliRepo):
+    setup_projects(cli)
+    for arguments, error in [
+        (("app", "Title", "-d", "Description"), "current project"),
+        (
+            ("unknown", "Title", "-d", "Description"),
+            "unknown project 'unknown'; known projects: app, plinth",
+        ),
+        (("plinth", "", "-d", "Description"), "title"),
+        (("plinth", "Title"), "description is required"),
+    ]:
+        assert error in cli.run("insist", *arguments, exit_code=1).output
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace('project = "app"\n', ""))
+    assert (
+        "no project name"
+        in cli.run("insist", "plinth", "Title", "-d", "Description", exit_code=1).output
+    )
+    assert not waiting_requests("plinth")
+    assert not waiting_requests("app")

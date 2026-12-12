@@ -38,6 +38,9 @@ from chitty.ids import TaskId
 from chitty.import_backlog import import_directory
 from chitty.inbox import dismiss as dismiss_suggestions
 from chitty.inbox import (
+    insist as send_request,
+)
+from chitty.inbox import (
     list_observations,
     list_waiting,
     similar_for_repo,
@@ -539,6 +542,9 @@ def inbox(
         _print_json(items)
     elif items:
         for item in items:
+            if item.get("kind") == "request":
+                click.echo(f"request {item['id']} from {item['from']}  {item['title']}")
+                continue
             click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
             if "similar" in item:
                 _print_similar(cast(list[dict[str, str]], item["similar"]))
@@ -546,6 +552,21 @@ def inbox(
             click.echo("run `chitty inbox --pull` in a plan worktree to import them", err=True)
     else:
         click.echo("no observations" if observations else "no suggestions waiting", err=True)
+
+
+@cli.command()
+@click.argument("project", shell_complete=_complete_project)
+@click.argument("title")
+@click.option("-d", "--description")
+@click.option("--description-file", type=click.File(encoding="utf-8"))
+def insist(
+    project: str, title: str, description: str | None, description_file: TextIO | None
+) -> None:
+    """Send a request to another project."""
+    description, description_file = _stdin_text(description, description_file, "description")
+    _check_stdin_files(description_file=description_file)
+    description = _text(description, description_file, "description")
+    click.echo(send_request(_repo(), project, title, description))
 
 
 @cli.command()

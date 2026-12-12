@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import yaml
 
-from chitty import git
+from chitty import git, shared_state
 from chitty.config import (
     check_project_owner,
     config_source,
@@ -198,8 +198,10 @@ def resolve_project(project: str) -> str:
         project = config.project
         check_project_owner(project, target)
     elif not inbox_path(project).is_dir():
-        known = ", ".join(registered_projects()) or "none"
-        raise ChittyError(f"unknown project {project!r}; known projects: {known}")
+        recorded = {slug for slugs in shared_state.project_prefixes().values() for slug in slugs}
+        if project not in recorded:
+            known = ", ".join(registered_projects()) or "none"
+            raise ChittyError(f"unknown project {project!r}; known projects: {known}")
     return project
 
 
@@ -225,6 +227,21 @@ def _project(repo: Repo) -> str:
     return repo.config.project
 
 
+def insist(repo: Repo, project: str, title: str, description: str | None) -> str:
+    sender = _project(repo)
+    if description is None:
+        raise ChittyError("description is required unless status is backlog")
+    new_task(title, date.today(), description, (), {})
+    projects = sorted(slug for slugs in shared_state.project_prefixes().values() for slug in slugs)
+    if project == sender:
+        raise ChittyError("cannot send a request to the current project")
+    if project not in projects:
+        raise ChittyError(
+            f"unknown project {project!r}; known projects: {', '.join(projects) or 'none'}"
+        )
+    return shared_state.send_request(project, sender, title, description)
+
+
 def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     """Turn claimed suggestions into backlog tasks in one repository."""
     require_writable("inbox --pull")
@@ -246,10 +263,38 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     configured = repo.config
     claimed: list[tuple[Path, dict[str, object]]] = []
     finalized = False
-    with repo.write_lock():
+    with repo.write_lock(), shared_state.request_lock():
         try:
-            claimed = claim_selected(project, ids, "suggestion") if ids else claim(project)
+            requests = shared_state.waiting_requests(project)
+            request_ids = [ident for ident in ids if ident.startswith("REQ-")]
+            suggestion_ids = [ident for ident in ids if not ident.startswith("REQ-")]
+            if ids:
+                by_id = {item["id"]: item for item in requests}
+                for ident in request_ids:
+                    if ident not in by_id:
+                        raise ChittyError(f"no waiting request {ident!r} in project {project!r}")
+                requests = [by_id[ident] for ident in dict.fromkeys(request_ids)]
+            claimed = (
+                claim_selected(project, suggestion_ids, "suggestion")
+                if suggestion_ids
+                else ([] if ids else claim(project))
+            )
             repo.config = configured.model_copy(update={"autocommit": False})
+            request_tickets: list[tuple[str, str]] = []
+            for item in requests:
+                created = repo.add(
+                    repo.default_context,
+                    item["title"],
+                    item["description"],
+                    [],
+                    {"status": "to-plan", "labels": [f"request:{item['id']}"]},
+                    date.today(),
+                    notes=[f"Requested by {item['sender']} as {item['id']}."],
+                )
+                created_paths.extend(created.paths)
+                changes.append(created)
+                task_ids.append(str(created.task.id))
+                request_tickets.append((item["id"], str(created.task.id)))
             for _, item in claimed:
                 created = repo.add(
                     repo.default_context,
@@ -271,6 +316,8 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                 repo.config = configured
                 repo.finalize(Change(changes[-1].task, paths, tasks), "pull")
             finalized = True
+            for ident, ticket in request_tickets:
+                shared_state.mark_request_pulled(ident, ticket)
             for path, _ in claimed:
                 path.replace(path.with_suffix(".done"))
             cleanup_completed(project)
@@ -289,6 +336,10 @@ def dismiss(repo: Repo, ids: Sequence[str], reason: str, *, observations: bool) 
     """Record and remove selected inbox items without creating tickets."""
     require_writable("inbox --dismiss")
     reason = reason.strip()
+    if any(ident.startswith("REQ-") for ident in ids):
+        raise ChittyError(
+            "requests cannot be dismissed; pull it and drop the ticket with a summary"
+        )
     if not ids:
         raise ChittyError("dismiss requires at least one suggestion ID")
     if not reason or "\n" in reason:
@@ -335,13 +386,23 @@ def waiting(project: str) -> list[Path]:
 def list_waiting(target: Repo | str) -> list[dict[str, object]]:
     """Read suggestion metadata without claiming or modifying inbox files."""
     project = resolve_project(target) if isinstance(target, str) else _project(target)
+    requests: list[dict[str, object]] = [
+        {
+            "kind": "request",
+            "id": item["id"],
+            "from": item["sender"],
+            "title": item["title"],
+            "description": item["description"],
+        }
+        for item in shared_state.waiting_requests(project)
+    ]
     items = [_read_suggestion(path) for path in waiting(project)]
     if isinstance(target, Repo):
         for item in items:
             item["similar"] = similar_for_repo(
                 target, f"{item['title']}\n{item['description']}", ()
             )
-    return items
+    return requests + items
 
 
 def list_observations(target: Repo | str) -> list[dict[str, object]]:

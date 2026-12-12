@@ -43,13 +43,14 @@ chitty init                       # create/upgrade config and register its machi
 chitty init --autocommit          # enable autocommit and commit the clean setup change
 chitty init --workflow runner     # choose runner (or tickets) workflow
 chitty import backlog-md          # convert a reviewed legacy backlog/ directory
-chitty suggest other "Improve docs" -d "Explain setup."  # machine-local inbox
-chitty inbox                      # list this repo's waiting inbox suggestions
-chitty inbox --pull               # collect all as backlog tasks; add --id ID to select
+chitty suggest other "Improve docs" -d "Explain setup."  # optional feedback
+chitty insist other "Fix API" -d "Please support X."    # request a ticket
+chitty inbox                      # list waiting requests and suggestions
+chitty inbox --pull               # import requests and suggestions; --id ID selects
 chitty inbox --id ID --dismiss REASON  # record why a suggestion was refused
 chitty inbox --observations --id ID --dismiss REASON  # clear an observation
 chitty whoami                     # print your stable actor name
-# `add` uses the default context; use `suggest` across projects.
+# `add` uses the default context; use `suggest` or `insist` across projects.
 chitty add "Add search" -d "Search titles and bodies." \
     --ac "Matches title" --ac "Case-insensitive" -l cli \
     --note "Useful context, repeatable."
@@ -369,11 +370,12 @@ both), with one configured context, `tasks`, in `chitty/tasks/`; other
 ignored. Tickets in other `chitty/` directories, such as `HUMAN-` and
 `BACKLOG-` tickets, keep their IDs and can be shown, listed, edited and
 archived, but `chitty next` and `chitty run` never select them. Unknown
-configuration keys are ignored with a warning. To send work
-to another repository, use `chitty suggest PROJECT`;
-the receiving repository imports it with `chitty inbox --pull`. `PROJECT` is a
-registered name unless it contains `/`, is `.`, or starts with `~` or `.`; those
-path-shaped values resolve a local Chitty repository.
+configuration keys are ignored with a warning. Use `chitty suggest PROJECT` for
+optional feedback, or `chitty insist PROJECT TITLE -d DESCRIPTION` to request
+work from a recorded project. The receiving repository imports both with
+`chitty inbox --pull`; requests become `to-plan` tickets and cannot be dismissed.
+For suggestions, `PROJECT` is a registered name unless it contains `/`, is `.`,
+or starts with `~` or `.`; those path-shaped values resolve a local repository.
 
 ## Migrating from Backlog.md
 

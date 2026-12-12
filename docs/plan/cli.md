@@ -13,8 +13,10 @@ file holds the decisions behind them.
 - IDs: `TASK-13` in any case, or bare `13` for the default context. Output and
   writes use upper case. `check` reports lower-case `depends_on` entries; `fix`
   rewrites them.
-- Other repositories get work through `chitty suggest`; `contexts.toml` is
-  ignored with a warning.
+- `chitty suggest` sends optional feedback; `chitty insist` sends a request
+  that the receiving project must pull into a ticket. Both appear in `inbox`,
+  requests first. Requests cannot be dismissed.
+- `contexts.toml` is ignored with a warning.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it and `inbox --observations --id ID --dismiss REASON` clears it.
 
 ## `add` and `edit`
@@ -27,7 +29,7 @@ file holds the decisions behind them.
 - Notes: append with `--note`/`--note-file`, or replace with
   `--set-notes`/`--set-notes-file` (empty removes the section). Replacing
   cannot be combined with appending and is refused in review.
-- Description: `--description-file` is available on `add`, `edit` and `suggest`.
+- Description: `--description-file` is available on `add`, `edit`, `suggest` and `insist`.
 - `--plan-file` and `--summary-file` are available on `edit`; `--summary`
   writes the optional final handoff section, after Notes.
 - File options read UTF-8 and accept `-` for stdin; their text-option twins

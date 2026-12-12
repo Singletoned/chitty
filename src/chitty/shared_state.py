@@ -6,9 +6,56 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Generator
+from contextlib import contextmanager
+from typing import TypedDict
 
 from chitty.config import PROJECT_NAME_RE, chitty_data_path
 from chitty.errors import ChittyError
+
+
+class Request(TypedDict):
+    id: str
+    to: str
+    sender: str
+    title: str
+    description: str
+    ticket: str | None
+
+
+@contextmanager
+def request_lock() -> Generator[None]:
+    directory = chitty_data_path() / "shared"
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / "requests.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def waiting_requests(project: str) -> list[Request]:
+    directory = chitty_data_path() / "shared" / "requests"
+    requests: list[Request] = []
+    for path in directory.glob("REQ-*.json"):
+        record: Request = json.loads(path.read_text())
+        if record["to"] == project and record["ticket"] is None:
+            requests.append(record)
+    return sorted(requests, key=lambda item: int(item["id"][4:]))
+
+
+def mark_request_pulled(ident: str, ticket: str) -> None:
+    directory = chitty_data_path() / "shared" / "requests"
+    path = directory / f"{ident}.json"
+    record = json.loads(path.read_text())
+    record["ticket"] = ticket
+    name = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as stream:
+            name = stream.name
+            json.dump(record, stream)
+        os.replace(name, path)
+    finally:
+        if name is not None and os.path.exists(name):
+            os.unlink(name)
 
 
 def send_request(to: str, sender: str, title: str, description: str) -> str:
@@ -17,8 +64,7 @@ def send_request(to: str, sender: str, title: str, description: str) -> str:
     directory.mkdir(parents=True, exist_ok=True)
     requests = directory / "requests"
     requests.mkdir(exist_ok=True)
-    with (directory / "requests.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with request_lock():
         number = max((int(path.stem[4:]) for path in requests.glob("REQ-*.json")), default=0) + 1
         ident = f"REQ-{number}"
         path = requests / f"{ident}.json"
@@ -30,7 +76,7 @@ def send_request(to: str, sender: str, title: str, description: str) -> str:
                     {
                         "id": ident,
                         "to": to,
-                        "from": sender,
+                        "sender": sender,
                         "title": title,
                         "description": description,
                         "ticket": None,
