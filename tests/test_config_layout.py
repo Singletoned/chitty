@@ -64,7 +64,7 @@ def test_comments_and_unknown_keys_keep_their_order():
     )
     expected = (
         '# format = 1\n\n# archive = "move"\n\n'
-        '# ordinary\n"format" = 1\nz.part = 2\n# trailing\n\n[table]\nx = 1\n'
+        '# ordinary\n"format" = 1\nz.part = 2\n\n# trailing\n[table]\nx = 1\n'
     )
     assert standard_layout(text, False) == expected
     assert standard_layout(expected, False) == expected

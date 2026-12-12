@@ -19,6 +19,7 @@ from typing import Any, Literal, cast
 
 import tomlkit
 import yaml
+from tomlkit.container import OutOfOrderTableProxy
 from tomlkit.items import Comment, Table
 
 from chitty import commands, formatter, git, ids, locks
@@ -2834,11 +2835,15 @@ def standard_layout(text: str, pyproject: bool) -> str:
             groups.append("")
             previous = group
         groups[-1] += block.rstrip("\r\n") + newline
-    result = newline.join(groups) + "".join(pending)
-    if result and end < len(text):
+    result = newline.join(groups)
+    if pending and end < len(text):
+        result = result.rstrip("\r\n") + newline * 2 + "".join(pending)
+    elif result and end < len(text):
         result = result.rstrip("\r\n") + newline * 2
-    elif result:
-        result = result.rstrip("\r\n") + newline
+    else:
+        result += "".join(pending)
+        if result:
+            result = result.rstrip("\r\n") + newline
     return text[:start] + result + text[end:]
 
 
@@ -2856,30 +2861,6 @@ def upgrade_config(
         if context.old_prefixes:
             additions += f"old_prefixes = {json.dumps(context.old_prefixes)}\n"
         text = text[:position] + separator + additions + text[position:]
-    document = tomlkit.parse(text)
-    target = document["tool"]["chitty"] if pyproject else document
-    from chitty.config import ignored_context_keys
-
-    comments: list[str] = []
-    for name, keys in ignored_context_keys(target.unwrap()).items():
-        table = target["contexts"][name]
-        if isinstance(table, Table):
-            if table.trivia.comment:
-                comments.append(table.trivia.comment)
-            for key, item in table.value.body:
-                if key is None and isinstance(item, Comment):
-                    comments.append(item.as_string().strip())
-                elif key is not None and item.trivia.comment:
-                    comments.append(item.trivia.comment)
-        for key in keys:
-            del table[key]
-        if not table:
-            del target["contexts"][name]
-    if "contexts" in target and not target["contexts"]:
-        del target["contexts"]
-    text = tomlkit.dumps(document)
-    if comments:
-        text = "\n".join(comments) + "\n" + text
     updated = _add_missing_settings(text, settings, pyproject, project, workflow=workflow)
     recorded_version = settings.get("chitty_version")
     if recorded_version != CHITTY_VERSION:
@@ -2894,7 +2875,66 @@ def upgrade_config(
         rf'\g<1>"{CHITTY_VERSION}"',
         updated[start:end],
     )
-    return standard_layout(updated[:start] + section + updated[end:], pyproject)
+    cleaned = _remove_context_settings(updated[:start] + section + updated[end:], pyproject)
+    return standard_layout(cleaned, pyproject)
+
+
+def _remove_context_settings(text: str, pyproject: bool) -> str:
+    from chitty.config import ignored_context_keys
+
+    document = tomlkit.parse(text)
+    target = document["tool"]["chitty"] if pyproject else document
+
+    comments: list[str] = []
+    trailing_comments = []
+    ignored = ignored_context_keys(target.unwrap())
+    if "contexts" in target:
+        contexts = target["contexts"]
+        if isinstance(target, Table):
+            body = target.value.body
+        elif isinstance(target, OutOfOrderTableProxy):
+            # The proxy combines separate tables; insert comments in the original one.
+            body = next(
+                table.value.body
+                for table in target._tables  # pyright: ignore[reportPrivateUsage]
+                if "contexts" in table
+            )
+        else:
+            body = target.body
+        context_index = next(i for i, (key, _) in enumerate(body) if key and key.key == "contexts")
+        names = list(contexts)
+        for name in names:
+            table = contexts[name]
+            keys = ignored.get(name, [])
+            if isinstance(table, Table):
+                if table.trivia.comment:
+                    comments.append(table.trivia.comment)
+                entries = table.value.body
+                # TOML parsers attach comments before the next header to this table.
+                trailing_start = len(entries)
+                if name == names[-1]:
+                    while trailing_start and entries[trailing_start - 1][0] is None:
+                        trailing_start -= 1
+                    trailing_comments = entries[trailing_start:]
+                for key, item in entries[:trailing_start]:
+                    if key is None and isinstance(item, Comment):
+                        comments.append(item.as_string().strip())
+                    elif key is not None and item.trivia.comment:
+                        comments.append(item.trivia.comment)
+            for key in keys:
+                del table[key]
+            if not table:
+                del contexts[name]
+        if not contexts:
+            del target["contexts"]
+        else:
+            context_index += 1
+        if trailing_comments:
+            body[context_index:context_index] = trailing_comments
+    text = tomlkit.dumps(document)
+    if comments:
+        text = "\n".join(comments) + "\n" + text
+    return text
 
 
 def _set_autocommit(text: str, pyproject: bool) -> str:

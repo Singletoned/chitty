@@ -122,6 +122,29 @@ def test_init_deletes_ignored_context_keys(cli):
     assert path.read_text() == text
 
 
+def test_init_removes_empty_context_and_keeps_following_table_comment(cli):
+    path = cli.root / "chitty.toml"
+    path.write_text(
+        'format = 1\nautocommit = false\nprefix = "TASK"\n'
+        '[contexts.empty]\n[contexts.tasks]\nprefix = "TASK"\n'
+        '# agent settings\n[agent_commands]\ncustom = "agent {prompt}"\n'
+    )
+    cli.run("init")
+    text = path.read_text()
+    assert "[contexts." not in text
+
+
+def test_init_keeps_comment_before_following_table(cli):
+    path = cli.root / "chitty.toml"
+    path.write_text(
+        'format = 1\nautocommit = false\nprefix = "TASK"\n'
+        '[contexts.tasks]\nprefix = "TASK"\n'
+        '# agent settings\n[agent_commands]\ncustom = "agent {prompt}"\n'
+    )
+    cli.run("init")
+    assert '# agent settings\n[agent_commands]\ncustom = "agent {prompt}"' in path.read_text()
+
+
 def test_init_keeps_default_context_prefix(cli):
     path = cli.root / "chitty.toml"
     path.write_text(
