@@ -1,6 +1,6 @@
 ---
 title: '`chitty insist`: send a request to another project'
-status: todo
+status: done
 labels:
   - epic:cross-project
 priority: high
@@ -34,6 +34,42 @@ Keep `cli.py` thin.
 - [ ] `tests/test_requests.py::test_concurrent_sends_get_distinct_ids`: 20 `send_request` calls from separate processes at once return 20 distinct IDs.
 - [ ] `tests/test_requests.py::test_insist_refusals`: each refusal above prints its error and stores no request.
 - [ ] `tests/test_requests.py::test_requests_cannot_be_dismissed`: `chitty inbox --id REQ-1 --dismiss "no"` is refused with the error above and the request stays waiting.
+
+## Plan
+
+Strengthen the property test to verify the complete request and exactly one imported ticket with its title; compare invalid description errors with add and verify queues remain empty. Run checks and tests, then return for review.
+
+## Notes
+
+### 2026-12-12T00:44:47Z upbeat-bronze-vole
+
+The first full test run exposed a property-test CLI invocation bug: title -0 was parsed as an option. Put options before the -- delimiter so arbitrary valid titles are passed as positional arguments.
+
+### 2026-12-12T00:50:56Z upbeat-bronze-vole
+
+Decided: retain pulled request records and serialize allocation and pulls with the shared request lock, because retained IDs establish the high-water mark and concurrent pulls must not import the same request twice. Baseline: the new concurrency test failed to collect on the original tree because send_request was absent; the integration tests failed to collect on the allocation-only commit because waiting_requests was absent. make check and make test pass (1940 tests, 759 subtests).
+
+### 2026-12-12T01:01:33Z able-khaki-badger
+
+Review failed (tests): The required property and refusal tests omit specified assertions.
+1: fail - `test_insist_and_pull` never checks the imported ticket's title or that exactly one ticket was created, and checks only the JSON title rather than the specified request object. Assert these properties for every generated example. `make test` passes; on allocation-only commit ea3d1de64 with a waiting_requests stub, this test fails because `insist` does not exist.
+2: pass - `make test` passes; on ea3d1de64 with a waiting_requests stub the test fails because `insist` does not exist.
+3: pass - `make test` passes; on the merge base `pytest -q tests/test_requests.py` fails to collect because `send_request` does not exist.
+4: fail - `test_insist_refusals` checks a missing description but no invalid description that `chitty add` rejects, despite the criterion requiring every refusal above. Add invalid-description cases and compare their errors to `chitty add`, verifying no request is stored. `make test` passes; on ea3d1de64 with a waiting_requests stub the test fails because `insist` does not exist.
+5: pass - `make test` passes; on ea3d1de64 with a waiting_requests stub the test fails because `insist` does not exist.
+
+### 2026-12-12T01:17:02Z friendly-teal-lapwing
+
+Reviewed: make check and make test pass (1940 tests, 759 subtests). Rechecked the earlier review findings: the property now checks the full request and imported ticket, and invalid descriptions are compared with add.
+1: pass - test_insist_and_pull passes; on ea3d1de64 with a waiting_requests stub, PYTHONPATH=src:. pytest -q tests/test_requests.py fails with No such command 'insist'.
+2: pass - test_inbox_lists_requests_first passes; the same baseline command fails with No such command 'insist'.
+3: pass - test_concurrent_sends_get_distinct_ids passes; on the merge base, PYTHONPATH=src:. pytest -q tests/test_requests.py::test_concurrent_sends_get_distinct_ids fails to collect: cannot import send_request.
+4: pass - test_insist_refusals passes; on ea3d1de64 with a waiting_requests stub, the baseline command fails with No such command 'insist'.
+5: pass - test_requests_cannot_be_dismissed passes; on ea3d1de64 with a waiting_requests stub, the baseline command fails with No such command 'insist'.
+
+## Summary
+
+Implemented request sending and selective inbox import. Review follow-up verifies the complete request JSON, exactly one imported ticket and its fields, and invalid description errors against add. make check and make test pass (1940 tests, 759 subtests); earlier baseline failures are recorded in notes.
 
 ## History
 
@@ -77,3 +113,22 @@ Keep `cli.py` thin.
 - 2026-12-11T23:58:19Z youthful-russet-wren cold-read → planning
 - 2026-12-11T23:59:45Z youthful-russet-wren: changed description, acceptance criteria
 - 2026-12-12T00:02:13Z youthful-russet-wren planning → todo
+- 2026-12-12T00:35:00Z upbeat-bronze-vole todo → doing
+- 2026-12-12T00:37:24Z upbeat-bronze-vole: ran work with agent_command
+- 2026-12-12T00:37:41Z upbeat-bronze-vole: wrote the plan
+- 2026-12-12T00:44:47Z upbeat-bronze-vole: changed notes
+- 2026-12-12T00:50:56Z upbeat-bronze-vole: changed notes
+- 2026-12-12T00:51:56Z upbeat-bronze-vole: changed summary
+- 2026-12-12T00:54:08Z upbeat-bronze-vole: changed owner
+- 2026-12-12T00:54:08Z upbeat-bronze-vole doing → review
+- 2026-12-12T00:57:35Z able-khaki-badger: ran review with agent_command
+- 2026-12-12T01:01:33Z able-khaki-badger: changed acceptance criteria, notes
+- 2026-12-12T01:01:33Z able-khaki-badger review → doing
+- 2026-12-12T01:04:54Z eager-russet-urchin: ran work with agent_command
+- 2026-12-12T01:05:04Z eager-russet-urchin: wrote the plan
+- 2026-12-12T01:07:51Z eager-russet-urchin: changed summary
+- 2026-12-12T01:10:09Z eager-russet-urchin: changed owner
+- 2026-12-12T01:10:09Z eager-russet-urchin doing → review
+- 2026-12-12T01:13:22Z friendly-teal-lapwing: ran review with agent_command
+- 2026-12-12T01:17:02Z friendly-teal-lapwing: changed notes
+- 2026-12-12T01:17:02Z friendly-teal-lapwing review → done
