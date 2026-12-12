@@ -1,6 +1,6 @@
 ---
 title: '`chitty run`: keep macOS awake during each attempt'
-status: todo
+status: planning
 labels:
   - epic:TASK-10153
   - owner:plan-loop
@@ -64,3 +64,4 @@ Out of scope: spotting "machine slept" in check output; lid-close sleep (`-i` co
 - 2026-12-12T11:51:57Z plucky-zinc-wren: cold read
 - 2026-12-12T11:51:58Z plucky-zinc-wren cold-read → planning
 - 2026-12-12T11:52:22Z plucky-zinc-wren planning → todo
+- 2026-12-12T11:57:45Z plucky-zinc-wren todo → planning
