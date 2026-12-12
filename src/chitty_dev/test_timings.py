@@ -51,7 +51,7 @@ def read_run(path: pathlib.Path) -> Run:
         root = ET.parse(path).getroot()
     except ET.ParseError as error:
         raise ValueError(f"{path}: invalid XML: {error}") from error
-    results = {}
+    results: dict[str, Result] = {}
     for case in root.iter("testcase"):
         test = f"{case.get('classname')}.{case.get('name')}"
         if test in results:
@@ -81,7 +81,7 @@ def summarise(runs: list[Run]) -> Summary:
         tiers[run.tier].append(run)
         for test, result in run.results.items():
             outcomes[test, run.commit].add(result.outcome)
-    slowest = {}
+    slowest: dict[str, list[SlowTest]] = {}
     for tier, tier_runs in sorted(tiers.items()):
         # Identical timestamp/commit reports need a stable tie-break at the cutoff.
         ordered = sorted(

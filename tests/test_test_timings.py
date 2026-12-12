@@ -1,4 +1,3 @@
-import importlib.util
 import statistics
 import subprocess
 import sys
@@ -9,12 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-SCRIPT = Path(__file__).parents[1] / "scripts" / "test_timings.py"
-_spec = importlib.util.spec_from_file_location("test_timings_script", SCRIPT)
-assert _spec is not None and _spec.loader is not None
-module = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = module
-_spec.loader.exec_module(module)
+from chitty_dev import test_timings as module
 
 
 @st.composite
@@ -105,7 +99,7 @@ class Script:
 
     def run(self):
         return subprocess.run(
-            [sys.executable, str(SCRIPT)],
+            [sys.executable, "-m", "chitty_dev.test_timings"],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -137,7 +131,7 @@ def script(tmp_path):
 
 
 def test_reports_and_bad_filename(script):
-    """`scripts/test_timings.py` reports slow and flaky tests and fails on a report with an
+    """`chitty_dev.test_timings` reports slow and flaky tests and fails on a report with an
     unexpected name, so stray files are not misread.
     """
     script.report(

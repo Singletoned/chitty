@@ -12,7 +12,8 @@ from fractions import Fraction
 from typing import Protocol
 
 from coverage import CoverageData
-from test_timings import read_run
+
+from chitty_dev.test_timings import read_run
 
 MIN_SECONDS = 0.001
 
@@ -70,7 +71,7 @@ def plot(points: list[Point], score: str, label: str) -> str:
     min_x = math.log10(MIN_SECONDS)
     x_range = max(max_x - min_x, 1)
     max_y = max((float(getattr(p, score)) for p in points), default=0) or 1
-    circles = []
+    circles: list[str] = []
     for p in points:
         x = margin + (math.log10(max(p.median, MIN_SECONDS)) - min_x) / x_range * (
             width - 2 * margin
@@ -94,7 +95,7 @@ def plot(points: list[Point], score: str, label: str) -> str:
 
 
 def render(points: list[Point]) -> str:
-    rows = []
+    rows: list[str] = []
     for p in sorted(points, key=lambda p: (-p.median, p.test)):
         cells = (p.test, str(p.median), str(p.caught), str(p.unique))
         rows.append("<tr>" + "".join(f"<td>{html.escape(cell)}</td>" for cell in cells) + "</tr>")

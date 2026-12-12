@@ -1,29 +1,15 @@
-import importlib.util
 import math
 import subprocess
 import sys
 from fractions import Fraction
 from html.parser import HTMLParser
-from pathlib import Path
 
 from coverage import CoverageData
 from hypothesis import given
 from hypothesis import strategies as st
 
-
-def load_script(name):
-    path = Path(__file__).parents[1] / "scripts" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(f"utility_test_{name}", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-timings = load_script("test_timings")
-utility = load_script("test_utility")
+from chitty_dev import test_timings as timings
+from chitty_dev import test_utility as utility
 
 TEST_IDS = ["suite.test_a", "suite.test_b", "other.test_c"]
 result_strategy = st.builds(
@@ -205,11 +191,14 @@ def test_writes_page(tmp_path):
         data.set_context(test)
         data.add_lines({str(tmp_path / "source.py"): {index + 1}})
     data.write()
-    script = Path(__file__).parents[1] / "scripts/test_utility.py"
 
     def run():
         return subprocess.run(
-            [sys.executable, str(script)], cwd=tmp_path, text=True, capture_output=True, check=False
+            [sys.executable, "-m", "chitty_dev.test_utility"],
+            cwd=tmp_path,
+            text=True,
+            capture_output=True,
+            check=False,
         )
 
     result = run()

@@ -47,13 +47,13 @@ and the machine-local usage log, and changes nothing.
 
 # Test utility
 
-Run `make thorough`, then `.venv/bin/python scripts/test_utility.py` from the
+Run `make thorough`, then `.venv/bin/python -m chitty_dev.test_utility` from the
 repository root. Open `tmp/test-utility.html` to compare each check-tier test's
 median time with caught failures and unique covered lines. The script reads saved
 reports and the current `.coverage` file.
 
 # Test timings
 
-Run `python3 scripts/test_timings.py` from the repository to summarise saved
+Run `.venv/bin/python -m chitty_dev.test_timings` from the repository to summarise saved
 reports by tier and find tests that both passed and failed at one commit. The
 script reads the shared Git report directory and changes nothing.
