@@ -1,5 +1,6 @@
 """Cross-file validation: every file parses, IDs are unique, references resolve."""
 
+import os
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -9,7 +10,7 @@ from typing import Literal, cast
 from markdown_it import MarkdownIt
 
 from chitty import git, ids
-from chitty.config import CHITTY_VERSION, ignored_context_keys, project_prefixes, read_repo_settings
+from chitty.config import CHITTY_VERSION, ignored_context_keys, read_repo_settings
 from chitty.errors import ChittyError, ManagedGuideError
 from chitty.ids import TaskId
 from chitty.model import (
@@ -22,6 +23,7 @@ from chitty.model import (
     Task,
     parse,
 )
+from chitty.shared_state import project_prefixes, record_project
 from chitty.store import (
     ARCHIVE_DIR,
     Context,
@@ -406,6 +408,15 @@ def check(
 
     References are always resolved against the whole repo.
     """
+    if (
+        not paths
+        and repo.config.project
+        and os.environ.get("CHITTY_READ_ONLY") != "1"
+        and not git.is_linked_worktree(repo.root)
+    ):
+        record_project(
+            repo.config.project, repo.config.contexts[repo.config.default_context].prefix
+        )
     problems: list[Problem] = (
         _guide_warnings(repo) + _context_warnings(repo) + _prefix_warnings(repo)
         if not paths

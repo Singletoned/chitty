@@ -89,6 +89,7 @@ from chitty.selection import (
 )
 from chitty.selection import eventual_queue as pure_eventual_queue
 from chitty.selection import skip_reason as pure_skip_reason
+from chitty.shared_state import record_project
 from chitty.ticket_source import WORKING_TREE, SourceConflict, ticket_source
 
 READ_COMMANDS = frozenset(
@@ -3246,6 +3247,12 @@ def init_repo(
         ]
         if commit_message is not None and committed:
             git.commit(directory, committed, commit_message)
+        if (
+            config.project
+            and not git.is_linked_worktree(directory)
+            and os.environ.get("CHITTY_READ_ONLY") != "1"
+        ):
+            record_project(config.project, config.contexts[config.default_context].prefix)
         return written
     except BaseException:
         for path, state in originals.items():

@@ -6,11 +6,12 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.check import check, code_span_problems, fix
-from chitty.config import CHITTY_VERSION, register_project
+from chitty.config import CHITTY_VERSION
 from chitty.errors import ChittyError
+from chitty.shared_state import project_prefixes, record_project
 from chitty.store import Repo
 from tests.conftest import CliRepo, RepoDirs
-from tests.support import ticket_file
+from tests.support import commit_all, git, init_git, ticket_file
 from tests.test_store import Store, open_store
 
 
@@ -23,19 +24,59 @@ def clean_config(repo: RepoDirs):
 def test_check_warns_about_shared_prefix(cli: CliRepo):
     source = cli.root / "chitty.toml"
     source.write_text('format = 1\nprefix = "ECHO"\nproject = "echo-a"\nautocommit = false\n')
-    register_project("echo-a", cli.root)
-    other = cli.tmp / "other"
-    other.mkdir()
-    other_config = other / "chitty.toml"
-    other_config.write_text('format = 1\nprefix = "ECHO"\nautocommit = false\n')
-    register_project("echo-b", other)
+    record_project("echo-b", "ECHO")
     ticket = ticket_file(cli.root, "tasks", "ECHO-1")
     message = "prefix ECHO is also used by echo-b; choose a unique prefix (see chitty init)"
     assert f"warning: {message}" in cli.run("check").output
     assert {"path": str(source), "message": message, "severity": "warning"} in cli.json("check")
     assert message not in cli.run("check", str(ticket)).output
-    other_config.write_text('format = 1\nprefix = "OTHER"\nautocommit = false\n')
+    record_project("echo-b", "OTHER")
     assert "prefix ECHO is also used" not in cli.run("check").output
+
+
+def test_check_warns_from_recorded_projects(cli: CliRepo, monkeypatch):
+    source = cli.root / "chitty.toml"
+    source.write_text('format = 1\nprefix = "ECHO"\nproject = "echo-a"\nautocommit = false\n')
+    cli.run("check")
+    other = cli.tmp / "echo-b"
+    other.mkdir()
+    (other / "chitty.toml").write_text(
+        'format = 1\nprefix = "ECHO"\nproject = "echo-b"\nautocommit = false\n'
+    )
+    monkeypatch.chdir(other)
+    shutil.rmtree(cli.root)
+    assert (
+        "warning: prefix ECHO is also used by echo-a; choose a unique prefix (see chitty init)"
+        in cli.run("check").output
+    )
+
+
+def test_check_records_only_from_main_checkout(cli: CliRepo, monkeypatch):
+    source = cli.root / "chitty.toml"
+    source.write_text('format = 1\nprefix = "OLD"\nproject = "echo-a"\nautocommit = false\n')
+    init_git(cli.root)
+    cli.run("init")
+    assert project_prefixes() == {"OLD": ["echo-a"]}
+    commit_all(cli.root)
+    worktree = cli.tmp / "worktree"
+    git(cli.root, "worktree", "add", "-b", "work", str(worktree))
+    source.write_text(source.read_text().replace('prefix = "OLD"', 'prefix = "NEW"'))
+    work_source = worktree / "chitty.toml"
+    work_source.write_text(work_source.read_text().replace('prefix = "OLD"', 'prefix = "NEW"'))
+    record_project("echo-b", "NEW")
+    monkeypatch.chdir(worktree)
+    assert "prefix NEW is also used by echo-b" in cli.run("check").output
+    assert project_prefixes() == {"OLD": ["echo-a"], "NEW": ["echo-b"]}
+    monkeypatch.chdir(cli.root)
+    ticket = ticket_file(cli.root, "tasks", "NEW-1")
+    cli.run("check", str(ticket))
+    assert project_prefixes() == {"OLD": ["echo-a"], "NEW": ["echo-b"]}
+    monkeypatch.setenv("CHITTY_READ_ONLY", "1")
+    assert "prefix NEW is also used by echo-b" in cli.run("check").output
+    assert project_prefixes() == {"OLD": ["echo-a"], "NEW": ["echo-b"]}
+    monkeypatch.delenv("CHITTY_READ_ONLY")
+    cli.run("check")
+    assert project_prefixes() == {"NEW": ["echo-a", "echo-b"]}
 
 
 @pytest.mark.parametrize("pyproject", [False, True])

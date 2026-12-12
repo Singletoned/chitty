@@ -64,29 +64,6 @@ def test_ignored_context_keys_partition(has_prefix, selected, contexts):
     assert result == expected
 
 
-def test_project_prefixes(repo: RepoDirs):
-    for name, text in (
-        ("echo-b", 'prefix = "ECHO"\nold_prefixes = ["TASK"]\n'),
-        ("plinth", 'prefix = "PLTH"\n'),
-        ("echo-a", 'default_context = "legacy"\n[contexts.legacy]\nprefix = "ECHO"\n'),
-    ):
-        checkout = repo.tmp / name
-        checkout.mkdir()
-        (checkout / "chitty.toml").write_text("format = 1\nautocommit = false\n" + text)
-        config_module.register_project(name, checkout)
-    config_module.register_project("deleted", repo.tmp / "deleted")
-    config_module.inbox_path("no-owner").mkdir(parents=True)
-    config_module.register_project("empty", None)
-    no_config = repo.tmp / "no-config"
-    no_config.mkdir()
-    config_module.register_project("no-config", no_config)
-
-    assert config_module.project_prefixes() == {"PLTH": ["plinth"], "ECHO": ["echo-a", "echo-b"]}
-    (no_config / "chitty.toml").write_text("invalid = [\n")
-    with pytest.raises(ChittyError, match="invalid TOML"):
-        config_module.project_prefixes()
-
-
 def test_loads(repo: RepoDirs):
     """`chitty.toml` loads with its contexts and documented defaults, so a minimal config works."""
     config = load_repo_config(repo.root)
