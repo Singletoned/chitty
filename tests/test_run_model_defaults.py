@@ -3,8 +3,11 @@ import stat
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from chitty.config import INITIAL_CONFIG
 from chitty.errors import ChittyError
@@ -100,13 +103,15 @@ def models(cli: CliRepo):
 def test_unqualified_work_and_review_select_independent_models(
     models: RunModelDefaultsRepo,
 ):
-    """Work and review sessions get `work_model` and `review_model` respectively, whichever agent
-    command is chosen.
-    """
+    """Defaults apply to the top-level command, not a selected named agent."""
     assert models.run_ticket(unqualified=True) == "default work TASK-1 --model work-model"
     assert (
+        models.run_ticket(status="review", unqualified=True)
+        == "default review TASK-2 --model review-model"
+    )
+    assert (
         models.run_ticket(status="review", agent="chosen", unqualified=True)
-        == "chosen review TASK-2 --model review-model"
+        == "chosen review TASK-3"
     )
 
 
@@ -173,12 +178,12 @@ def test_pyproject_models_and_init_comments_use_chitty_table(
         text.splitlines()[
             text.splitlines().index(
                 '# review_model = "provider/model"'
-                " # review model; used only when agent_command names no model"
+                " # review model; only for agent_command when no model is given"
             )
             + 1
         ]
         == '# rebase_model = "provider/model"'
-        " # rebase model; used only when agent_command names no model"
+        " # rebase model; only for agent_command when no model is given"
     )
     models.run("init")
     assert config.read_text().count("# rebase_model =") == 1
@@ -216,7 +221,7 @@ def test_init_does_not_find_review_model_in_another_pyproject_table(
     assert parsed["tool"]["other"]["review_model"] == "other/model"
     assert (
         '# rebase_model = "provider/model"'
-        " # rebase model; used only when agent_command names no model"
+        " # rebase model; only for agent_command when no model is given"
     ) in config.read_text()
 
 
@@ -251,16 +256,43 @@ def test_model_arguments_select_each_mode_and_reject_unknown_modes(
         ("rebase", ("--model", "rebase-model")),
     ):
         with subtests.test(mode=mode):
-            assert _model_arguments(repo, mode, (), ()) == expected
-            assert _model_arguments(repo, mode, (), ("--model", "manual")) == ()
+            assert _model_arguments(repo, mode, (), (), "agent_command") == expected
+            assert _model_arguments(repo, mode, (), ("--model", "manual"), "agent_command") == ()
 
     with pytest.raises(ChittyError, match="other"):
-        _model_arguments(repo, "other", (), ())
+        _model_arguments(repo, "other", (), (), "agent_command")
 
     config = models.root / "chitty.toml"
     config.write_text(config.read_text().replace('rebase_model = "rebase-model"\n', ""))
     repo = Repo.open(models.root)
-    assert _model_arguments(repo, "rebase", (), ()) == ()
+    assert _model_arguments(repo, "rebase", (), (), "agent_command") == ()
+
+
+@given(
+    mode=st.sampled_from(("work", "review", "rebase", "triage")),
+    setting=st.sampled_from(("agent_command", "agent_commands.chosen")),
+    location=st.sampled_from(("none", "command", "arguments")),
+    equals=st.booleans(),
+)
+def test_model_defaults_follow_selected_setting(mode, setting, location, equals):
+    from chitty.config import RepoConfig
+
+    config = RepoConfig.model_validate(
+        {
+            "prefix": "TASK",
+            "format": 1,
+            "autocommit": False,
+            **{f"{name}_model": f"{name}-model" for name in ("work", "review", "rebase", "triage")},
+        }
+    )
+    repo = Repo(Path.cwd(), config)
+    supplied = ("--model=manual",) if equals else ("--model", "manual")
+    command = supplied if location == "command" else ()
+    arguments = supplied if location == "arguments" else ()
+    expected = (
+        ("--model", f"{mode}-model") if setting == "agent_command" and location == "none" else ()
+    )
+    assert _model_arguments(repo, mode, command, arguments, setting) == expected
 
 
 def test_blank_models_are_rejected(models: RunModelDefaultsRepo, subtests: pytest.Subtests):

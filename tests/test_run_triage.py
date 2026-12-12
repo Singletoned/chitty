@@ -103,6 +103,18 @@ def test_source_output_starts_one_triage_session_before_selection(triage: RunTri
     assert "bug" in triage.json("show", "TASK-1")["labels"]
 
 
+def test_named_agent_triage_does_not_receive_default_model(triage: RunTriageRepo):
+    triage.setup_runner()
+    config = triage.root / "chitty.toml"
+    text = config.read_text()
+    command = next(line for line in text.splitlines() if line.startswith("agent_command = "))
+    config.write_text(text + f"\n[agent_commands]\nchosen = {command.split(' = ', 1)[1]}\n")
+    subprocess.run(["git", "add", "chitty.toml"], cwd=triage.root, check=True)
+    subprocess.run(["git", "commit", "--quiet", "-m", "named agent"], cwd=triage.root, check=True)
+    triage.run("run", "--agent", "chosen")
+    assert triage.calls_read()[0][1][2:] == []
+
+
 def test_failing_source_or_triage_session_stops_the_run(
     triage: RunTriageRepo, subtests: pytest.Subtests
 ):

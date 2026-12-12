@@ -38,10 +38,10 @@ review = true # done only through review → done; default follows workflow
 # agent_timeout = 7200 # seconds; 0 is no limit
 # agent_idle_timeout = 1800 # seconds without activity; 0 disables
 # command_timeout = 3600 # seconds per setup or check invocation; 0 is no limit
-# work_model = "provider/model" # when the agent command names no model
+# work_model = "provider/model" # only for agent_command when no model is given
 # review_model = "provider/model"
-# rebase_model = "provider/model" # default for rebase sessions when the command has no model
-# triage_model = "provider/model" # triage sessions
+# rebase_model = "provider/model"
+# triage_model = "provider/model"
 # job_order = ["review", "doing", "todo"] # statuses `next`/`run` pick, in order
 # priorities = ["⏫high", "➖medium", "", "⏬low"] # highest first; "" places tickets with no priority
 archive = "move" # or "delete"
@@ -84,14 +84,15 @@ optional; `start` and `resume` require `{session}` and `{prompt}`, while `join`
 requires `{session}`. Values must be non-blank strings and unknown keys are errors.
 
 Commands are split like a shell (no shell runs them) and placeholders are
-substituted per word. `rebase_model` optionally supplies `--model` for rebase
-sessions; when unset, the agent command's model is left unchanged.
+substituted per word. `work_model`, `review_model`, `rebase_model`, and
+`triage_model` supply mode defaults only for `agent_command`, when neither the
+command nor forwarded arguments give a model. Named agents use their own model.
 `command_timeout` applies separately to setup, pre-agent check and landing
 validation commands. Timeouts follow the existing setup, check and landing
 failure routing; a check failure may still allow an unfinished work session.
 Before landing or selecting a ticket, `error_source` runs without a shell and
 prints new errors on stdout; nonblank output starts one triage session using
-`triage_model` if set. Named tickets skip triage, as do runners that cannot
+`triage_model` if set and the default command is selected. Named tickets skip triage, as do runners that cannot
 acquire the triage lock. With a source configured, the selected agent command
 must include `{prompt}`. Both settings must be non-blank. The optional non-blank
 `idle_command` runs once on the first empty attempt of each `chitty run --loop`

@@ -103,9 +103,10 @@
   copied by hand have no marker. Without `{prompt}` the command must have
   `{mode}` and `{id}`.
 - Arguments after `--` go to the agent.
-- `work_model`/`review_model`/`rebase_model` add `--model MODEL` for that mode, unless the
-  command or forwarded arguments already give `--model`. Chitty has no
-  `--model` option of its own.
+- `work_model`/`review_model`/`rebase_model`/`triage_model` add `--model MODEL`
+  for that mode only when using `agent_command`, unless the command or forwarded
+  arguments already give `--model`. Named agents use their own model. Triage
+  forwards no arguments. Chitty has no `--model` option of its own.
 - Success means the ticket's committed status changed. An error repair must
   finish in `review` with committed work outside ticket directories, or `blocked`.
   Otherwise the runner blocks it on its branch, records the error, worktree,

@@ -377,7 +377,7 @@ def _triage(repo: Repo, agent: str | None) -> None:
         prompt = guide("triage", None, directory=repo.root, workflow=repo.config.workflow)
         rendered = render_command(words, "triage", "", f"{prompt}\n\n{output}", repo.config.project)
         argv = _resolve_argv(repo, setting, rendered)
-        session = (*argv, *_model_arguments(repo, "triage", argv, ()))
+        session = (*argv, *_model_arguments(repo, "triage", argv, (), setting))
         try:
             result = subprocess.run(
                 session,
@@ -1101,7 +1101,13 @@ def _run_ticket_with_log(
             session = (
                 *agent_command,
                 *arguments,
-                *_model_arguments(main_repo, action.mode, agent_command, arguments),
+                *_model_arguments(
+                    main_repo,
+                    action.mode,
+                    agent_command,
+                    arguments,
+                    _agent_setting(main_repo, agent)[0],
+                ),
             )
             context["model"] = session_model(session) or "agent default"
             new_status = _agent_sessions(
@@ -1300,6 +1306,7 @@ def _agent_sessions(
         completed, seconds = _run_session(
             main_repo,
             action,
+            agent,
             command,
             arguments,
             worktree,
@@ -1341,6 +1348,7 @@ def _agent_sessions(
             completed, seconds = _run_session(
                 main_repo,
                 action,
+                agent,
                 command,
                 arguments,
                 worktree,
@@ -1378,6 +1386,7 @@ def _agent_sessions(
 def _run_session(
     repo: Repo,
     action: NextAction,
+    agent: str | None,
     command: tuple[str, ...],
     arguments: tuple[str, ...],
     worktree: Path,
@@ -1388,7 +1397,8 @@ def _run_session(
     session_number: int,
 ) -> tuple[subprocess.CompletedProcess[bytes], int]:
     """Run one agent session; raise unless it exits 0 within `agent_timeout`."""
-    session = [*command, *arguments, *_model_arguments(repo, mode, command, arguments)]
+    setting, _ = _agent_setting(repo, agent)
+    session = [*command, *arguments, *_model_arguments(repo, mode, command, arguments, setting)]
     if continuing:
         session.append(CONTINUE_ARGUMENT)
     model = session_model(session) or "agent default"
@@ -1550,9 +1560,9 @@ def session_model(session: Sequence[str]) -> str | None:
 
 
 def _model_arguments(
-    repo: Repo, mode: str, command: tuple[str, ...], arguments: tuple[str, ...]
+    repo: Repo, mode: str, command: tuple[str, ...], arguments: tuple[str, ...], setting: str
 ) -> tuple[str, ...]:
-    """Supply the mode default only when the command has no explicit model."""
+    """Supply the mode default only for the default command without an explicit model."""
     model_settings = {
         "work": repo.config.work_model,
         "review": repo.config.review_model,
@@ -1562,8 +1572,10 @@ def _model_arguments(
     if mode not in model_settings:
         raise ChittyError(f"unknown session mode {mode!r}")
     model = model_settings[mode]
-    if model is None or any(
-        word == "--model" or word.startswith("--model=") for word in (*command, *arguments)
+    if (
+        setting != "agent_command"
+        or model is None
+        or any(word == "--model" or word.startswith("--model=") for word in (*command, *arguments))
     ):
         return ()
     return ("--model", model)
@@ -1705,7 +1717,17 @@ def _prepare_review(
         try:
             command = _agent_command(work_repo, action, agent, worktree=worktree, mode="rebase")
             _run_session(
-                work_repo, action, command, (), worktree, environment, False, "rebase", log, 1
+                work_repo,
+                action,
+                agent,
+                command,
+                (),
+                worktree,
+                environment,
+                False,
+                "rebase",
+                log,
+                1,
             )
             if git.rebase_in_progress(worktree):
                 raise ChittyError("rebase still in progress")

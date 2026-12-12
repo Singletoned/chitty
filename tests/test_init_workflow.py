@@ -189,15 +189,16 @@ RUNNER_LINES = {
         " can come from ~/.config/chitty/config.toml"
     ),
     "work_model": (
-        '# work_model = "provider/model" # work model; used only when agent_command names no model'
+        '# work_model = "provider/model"'
+        " # work model; only for agent_command when no model is given"
     ),
     "review_model": (
         '# review_model = "provider/model"'
-        " # review model; used only when agent_command names no model"
+        " # review model; only for agent_command when no model is given"
     ),
     "rebase_model": (
         '# rebase_model = "provider/model"'
-        " # rebase model; used only when agent_command names no model"
+        " # rebase model; only for agent_command when no model is given"
     ),
 }
 
