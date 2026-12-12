@@ -1,6 +1,6 @@
 ---
 title: '`chitty show --section`: print one section'
-status: to-approve
+status: todo
 labels:
   - owner:plan-loop
   - epic:ticket-reading
@@ -47,3 +47,4 @@ Out of scope: frontmatter fields (`chitty show --json` has them), several `--sec
 - 2026-12-12T10:56:56Z plan-loop: cold read
 - 2026-12-12T10:56:57Z plan-loop cold-read → planning
 - 2026-12-12T10:57:02Z plan-loop planning → to-approve
+- 2026-12-12T11:14:08Z human to-approve → todo
