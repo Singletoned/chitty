@@ -1,6 +1,8 @@
 ---
 title: 'Provisional IDs: no vowels, so no words'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-N9W9W5
@@ -27,3 +29,5 @@ Suggestion origin: circuitry
 - 2026-12-12T21:50:20Z golden-jade-jay: changed title, priority, description
 - 2026-12-12T21:50:20Z golden-jade-jay backlog → to-plan
 - 2026-12-12T21:50:57Z golden-jade-jay: renumbered from TASK-N9W9W5
+- 2026-12-12T23:09:36Z plan-loop: changed owner
+- 2026-12-12T23:09:36Z plan-loop to-plan → planning
