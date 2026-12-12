@@ -1,8 +1,9 @@
 ---
 title: Delete slow, low-value tests
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+  - owner:plan-loop
 depends_on:
   - TASK-10167
 created: 2026-12-03
@@ -25,3 +26,5 @@ Backlog triage 2026-12-11, agreed with the person: `TASK-10167` is done. Plan wi
 - 2026-12-03T12:43:26Z plan-loop: renumbered from TASK-XFWDGK
 - 2026-12-11T23:37:50Z witty-amber-marten: changed notes
 - 2026-12-11T23:37:50Z witty-amber-marten backlog → to-plan
+- 2026-12-12T11:01:58Z plan-loop: changed owner
+- 2026-12-12T11:01:58Z plan-loop to-plan → planning
