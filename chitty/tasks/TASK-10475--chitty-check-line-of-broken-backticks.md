@@ -1,6 +1,6 @@
 ---
 title: '`chitty check`: line of broken backticks'
-status: to-approve
+status: todo
 labels:
   - epic:ticket-reading
   - owner:plan-loop
@@ -38,3 +38,4 @@ Out of scope: line numbers for other `chitty check` problems, and lines within t
 - 2026-12-12T10:56:09Z plan-loop cold-read → planning
 - 2026-12-12T10:57:05Z plan-loop planning → to-approve
 - 2026-12-12T10:57:09Z plan-loop: renumbered from TASK-ZSDBA9
+- 2026-12-12T11:15:14Z human to-approve → todo
