@@ -1,6 +1,6 @@
 ---
 title: '`untestable` label: stop holding tickets'
-status: todo
+status: done
 labels:
   - epic:owner-labels
   - needs-minor
@@ -27,9 +27,34 @@ Regression tests: `make test` passes once `tests/test_next.py::test_untestable_l
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_next.py::test_untestable_label_does_not_hold_review`: `chitty next` selects an unowned `review` ticket labelled `untestable` (fails on current code).
-- [ ] `tests/test_review_page.py::test_review_page_lists_human_owned_review`: `GET /review` lists a `review` ticket owned by `human` (set with `chitty edit -s review --owner human`) and not an unowned `review` ticket labelled `untestable`.
-- [ ] `tests/test_review_page.py::test_suggest_changes_clears_owner`: `POST /review/<ID>/changes` on a `review` ticket owned by `human` leaves it `doing` with no owner when no `[label_owners]` entry applies, and with owner `writer` when `writer` is in `[agent_commands]` and `[label_owners.untestable] work = "writer"` is set.
+- [x] `tests/test_next.py::test_untestable_label_does_not_hold_review`: `chitty next` selects an unowned `review` ticket labelled `untestable` (fails on current code).
+- [x] `tests/test_review_page.py::test_review_page_lists_human_owned_review`: `GET /review` lists a `review` ticket owned by `human` (set with `chitty edit -s review --owner human`) and not an unowned `review` ticket labelled `untestable`.
+- [x] `tests/test_review_page.py::test_suggest_changes_clears_owner`: `POST /review/<ID>/changes` on a `review` ticket owned by `human` leaves it `doing` with no owner when no `[label_owners]` entry applies, and with owner `writer` when `writer` is in `[agent_commands]` and `[label_owners.untestable] work = "writer"` is set.
+
+## Plan
+
+Replace synthetic label ownership with explicit ticket ownership; update review and planning page transitions, documentation, and focused regression tests. Run failing tests before the fix, then format, check, and test.
+
+## Notes
+
+### 2026-12-11T23:55:01Z vivid-pearl-puffin
+
+Before the fix, the focused next and review-page tests failed: selection reported 1 untestable, and human-owned reviews were absent or rejected with HTTP 409 (7 failures).
+
+### 2026-12-12T00:00:13Z vivid-pearl-puffin
+
+The first full test run exposed five existing assertions and property models for the removed synthetic owner and planning-page behavior; updated them to model explicit ownership.
+
+### 2026-12-12T00:15:09Z youthful-amber-puffin
+
+Reviewed: make check and make test passed (1932 tests, 759 subtests).
+1: pass - test_untestable_label_does_not_hold_review passed; on the merge base with branch tests applied, pytest failed with "no next ticket for --mode review; 1 untestable".
+2: pass - test_review_page_lists_human_owned_review passed; on the merge base it failed because the human-owned review was absent.
+3: pass - test_suggest_changes_clears_owner passed for both configurations; on the merge base both cases failed with HTTP 409 rather than 303.
+
+## Summary
+
+Removed implicit untestable ownership; human-owned reviews now appear on the review page, with approval clearing ownership and changes returning to the configured work owner. Planning approval preserves its owner. Updated regression and property tests; make check and make test pass.
 
 ## History
 
@@ -54,3 +79,14 @@ Regression tests: `make test` passes once `tests/test_next.py::test_untestable_l
 - 2026-12-07T21:40:59Z plucky-ebony-falcon planning → todo
 - 2026-12-07T21:55:19Z plucky-ebony-falcon: changed description
 - 2026-12-07T21:55:21Z plucky-ebony-falcon: changed acceptance criteria
+- 2026-12-11T23:50:04Z vivid-pearl-puffin todo → doing
+- 2026-12-11T23:54:01Z vivid-pearl-puffin: ran work with agent_command
+- 2026-12-11T23:54:12Z vivid-pearl-puffin: wrote the plan
+- 2026-12-11T23:55:01Z vivid-pearl-puffin: changed notes
+- 2026-12-12T00:00:13Z vivid-pearl-puffin: changed notes
+- 2026-12-12T00:05:28Z vivid-pearl-puffin: changed summary
+- 2026-12-12T00:09:10Z vivid-pearl-puffin: changed owner
+- 2026-12-12T00:09:10Z vivid-pearl-puffin doing → review
+- 2026-12-12T00:12:21Z youthful-amber-puffin: ran review with agent_command
+- 2026-12-12T00:15:09Z youthful-amber-puffin: changed notes; ticked acceptance criteria
+- 2026-12-12T00:15:09Z youthful-amber-puffin review → done
