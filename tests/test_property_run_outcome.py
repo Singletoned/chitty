@@ -3,6 +3,7 @@ import signal
 from hypothesis import example, given
 from hypothesis import strategies as st
 
+from chitty.errors import NO_NEXT_TICKET_EXIT
 from chitty.run import agent_exit, loop_step, status_outcome
 
 
@@ -33,17 +34,16 @@ def test_status_outcome(old: str, new: str):
     assert status_outcome(old, new) == expected
 
 
-@given(returncode=st.integers())
-@example(returncode=0)
-@example(returncode=3)
-@example(returncode=-signal.SIGINT)
-def test_loop_step(returncode: int):
-    """`chitty run --loop` keeps going on success or no next ticket and otherwise stops with a
-    shell-style exit code, so a signal shows as `128 + n`.
-    """
-    expected = (
-        (True, 0)
-        if returncode in (0, 3)
-        else (False, returncode if returncode > 0 else 128 - returncode)
-    )
-    assert loop_step(returncode) == expected
+@given(returncode=st.integers(), forever=st.booleans())
+@example(returncode=0, forever=False)
+@example(returncode=NO_NEXT_TICKET_EXIT, forever=False)
+@example(returncode=NO_NEXT_TICKET_EXIT, forever=True)
+@example(returncode=-signal.SIGINT, forever=True)
+def test_loop_step(returncode: int, forever: bool):
+    if returncode == 0:
+        expected = (True, 0)
+    elif returncode == NO_NEXT_TICKET_EXIT:
+        expected = (forever, 0)
+    else:
+        expected = (False, returncode if returncode > 0 else 128 - returncode)
+    assert loop_step(returncode, forever) == expected

@@ -204,9 +204,11 @@ def status_outcome(old_status: str, new_status: str) -> Literal["unchanged", "la
     return "changed"
 
 
-def loop_step(returncode: int) -> tuple[bool, int]:
-    if returncode in (0, NO_NEXT_TICKET_EXIT):
+def loop_step(returncode: int, forever: bool) -> tuple[bool, int]:
+    if returncode == 0:
         return True, 0
+    if returncode == NO_NEXT_TICKET_EXIT:
+        return forever, 0
     return False, returncode if returncode > 0 else 128 - returncode
 
 
@@ -522,7 +524,7 @@ def _loop_rule(label: str) -> str:
     return title + "━" * max(0, shutil.get_terminal_size().columns - len(title))
 
 
-def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
+def run_loop(repo: Repo, arguments: tuple[str, ...], *, forever: bool = False) -> int:
     """Run each attempt in a fresh process so newly landed code is used."""
     loop_actor = run_actor(str(uuid4()))
     executable = Path(sys.executable).parent / "chitty"
@@ -532,8 +534,15 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
     while True:
         print(_loop_rule(f"chitty run · {datetime.now():%H:%M:%S}"), file=sys.stderr)
         completed = subprocess.run([str(executable), "run", *arguments], check=False)
-        keep_running, exit_code = loop_step(completed.returncode)
+        is_idle = completed.returncode == NO_NEXT_TICKET_EXIT
+        if is_idle and not idle and repo.config.idle_command is not None:
+            message = idle_summary_path(repo.root).read_text()
+            _run_notification(repo.config.idle_command, "idle_command", {"message": message})
+        keep_running, exit_code = loop_step(completed.returncode, forever)
         if not keep_running:
+            if is_idle:
+                print(_loop_rule("no ticket · stopped"), file=sys.stderr)
+                return 0
             print(_loop_rule(f"stopped · exit {exit_code}"), file=sys.stderr)
             report_error(
                 repo,
@@ -546,10 +555,6 @@ def run_loop(repo: Repo, arguments: tuple[str, ...]) -> int:
                 },
             )
             return exit_code
-        is_idle = completed.returncode == NO_NEXT_TICKET_EXIT
-        if is_idle and not idle and repo.config.idle_command is not None:
-            message = idle_summary_path(repo.root).read_text()
-            _run_notification(repo.config.idle_command, "idle_command", {"message": message})
         idle = is_idle
         # Schedule from completion, so attempt duration does not shorten the wait.
         next_run = datetime.now() + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)

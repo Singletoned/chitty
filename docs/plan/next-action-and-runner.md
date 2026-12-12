@@ -42,8 +42,8 @@
   perform work-run preflight, triage, landing, branch cleanup or log pruning.
   Combined with review or work, those modes run first, including their preflight,
   triage and pending landing; planning runs only when selection is idle. Idle
-  exits 3; `--loop` waits and tries again. Plan cannot be combined with
-  `--owner`, `--errors`, `--ticket`, `--agent` or extra arguments.
+  exits 3; `--loop` stops and `--forever` waits and tries again. Plan cannot be
+  combined with `--owner`, `--errors`, `--ticket`, `--agent` or extra arguments.
 
 - Before starting, preflight reports every missing required setting in one error;
   it does not run setup, select a ticket, or launch an agent until the error is
@@ -137,16 +137,17 @@
 
 ### `--loop`
 
-- Repeats, waiting `RUN_LOOP_PAUSE_SECONDS` (60) after each success or idle
-  queue. Each attempt is a fresh `chitty run` process, so code changed by a
-  landing is reloaded.
+- Repeats, waiting `RUN_LOOP_PAUSE_SECONDS` (60) after each success, until an
+  idle queue exits the loop with 0. `--forever` implies `--loop` and also waits
+  after an idle queue. Each attempt is a fresh `chitty run` process, so code
+  changed by a landing is reloaded.
 - Takes `--mode`, `--owner`, `--agent` and forwarded arguments; not
   `--ticket`.
 - Each attempt checks config and refreshes setup first. Config, setup or agent
   failure stops the loop with exit 1; Ctrl-C with exit 130, no traceback.
 - Prints rules to stderr: `chitty run · HH:MM:SS` before each attempt, then
-  `finished · next run at …`, `no ticket · next run at …`, or
-  `stopped · exit N`.
+  `finished · next run at …`, `no ticket · next run at …`,
+  `no ticket · stopped`, or `stopped · exit N`.
 
 ## Before a review
 

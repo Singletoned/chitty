@@ -1166,11 +1166,11 @@ def worktree(
     "--loop",
     is_flag=True,
     help=(
-        f"Keep running; wait {RUN_LOOP_PAUSE_SECONDS} seconds between attempts, "
-        "including when idle. "
+        f"Run until idle; wait {RUN_LOOP_PAUSE_SECONDS} seconds between successful attempts. "
         "Stop on errors."
     ),
 )
+@click.option("--forever", is_flag=True, help="Loop even when idle, waiting between attempts.")
 @click.option(
     "--mode",
     "modes",
@@ -1186,6 +1186,7 @@ def run(
     agent: str | None,
     errors: bool,
     loop: bool,
+    forever: bool,
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; arguments after -- go to the agent."""
@@ -1195,10 +1196,11 @@ def run(
         raise click.UsageError("--mode plan cannot be combined with --agent or extra arguments")
     if errors and (ticket is not None or modes or owner is not None):
         raise click.UsageError("--errors cannot be combined with --ticket, --mode, or --owner")
-    if loop and ticket is not None:
-        raise click.UsageError("--loop cannot be used with --ticket")
+    if (loop or forever) and ticket is not None:
+        flag = "--forever" if forever else "--loop"
+        raise click.UsageError(f"{flag} cannot be used with --ticket")
     try:
-        if loop:
+        if loop or forever:
             options: list[str] = []
             if owner is not None:
                 options.extend(("--owner", owner))
@@ -1210,7 +1212,9 @@ def run(
                 options.extend(("--mode", mode))
             if ctx.args:
                 options.extend(("--", *ctx.args))
-            raise click.exceptions.Exit(run_loop(_repo(warn_setup_version=False), tuple(options)))
+            raise click.exceptions.Exit(
+                run_loop(_repo(warn_setup_version=False), tuple(options), forever=forever)
+            )
         if "plan" in modes:
             work_modes = cast(
                 tuple[Literal["work", "review"], ...],

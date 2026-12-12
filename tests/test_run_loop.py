@@ -83,7 +83,7 @@ def test_idle_command_runs_once_per_idle_streak(loop_repo: RunLoopRepo, codes: l
         patch("chitty.run.subprocess.run", side_effect=run),
         patch("chitty.run.time.sleep"),
     ):
-        assert run_loop(repo, ()) == 2
+        assert run_loop(repo, (), forever=True) == 2
     assert notifications == expected
 
 
@@ -111,7 +111,7 @@ def test_failing_idle_command_warns_and_continues(loop_repo: RunLoopRepo, capsys
         patch("chitty.run.subprocess.run", side_effect=run),
         patch("chitty.run.time.sleep"),
     ):
-        assert run_loop(repo, ()) == 2
+        assert run_loop(repo, (), forever=True) == 2
     assert "warning: idle_command exited with status 7" in capsys.readouterr().err
 
 
@@ -153,7 +153,7 @@ def test_stop_reports_once(loop_repo: RunLoopRepo):
         ),
         patch("chitty.run.time.sleep"),
     ):
-        assert run_loop(repo, ("--mode", "work")) == 2
+        assert run_loop(repo, ("--mode", "work"), forever=True) == 2
     report.assert_called_once()
     actual_repo, message, context = report.call_args.args
     assert actual_repo is repo
@@ -234,7 +234,7 @@ def test_loop_marks_idle_queue_and_schedules_from_attempt_end(loop_repo: RunLoop
             attempt_end,
         ]
         clock.side_effect = datetime
-        assert run_loop(repo, ()) == 2
+        assert run_loop(repo, (), forever=True) == 2
     next_run = attempt_end + timedelta(seconds=RUN_LOOP_PAUSE_SECONDS)
     assert f"no ticket · next run at {next_run:%H:%M:%S}" in output.getvalue()
     sleep.assert_called_once_with(RUN_LOOP_PAUSE_SECONDS)
@@ -265,7 +265,7 @@ def test_loop_runs_agent_then_waits_for_idle_work(loop_repo: RunLoopRepo):
     ):
         result = loop_repo.run(
             "run",
-            "--loop",
+            "--forever",
             "--mode",
             "work",
             "--",
@@ -298,3 +298,60 @@ def test_loop_rejects_ticket_and_stops_on_errors(loop_repo: RunLoopRepo):
         result = loop_repo.run("run", "--loop", exit_code=1)
     assert result.exit_code == 1
     sleep.assert_not_called()
+
+
+@pytest.mark.parametrize("forever", [False, True])
+def test_loop_stops_when_idle(loop_repo: RunLoopRepo, forever: bool):
+    config = loop_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "autocommit = false", 'autocommit = false\nidle_command = "notify {message}"'
+        )
+    )
+    repo = Repo.open(loop_repo.root)
+    summary = loop_repo.root / ".git/chitty/idle-summary.txt"
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text("empty")
+    codes = iter([0, 0, NO_NEXT_TICKET_EXIT, 2])
+    attempts = []
+    notifications = []
+
+    def run(argv, **kwargs):
+        if argv[0] == "notify":
+            notifications.append(argv[1])
+            return subprocess.CompletedProcess(argv, 0)
+        attempts.append(argv)
+        return subprocess.CompletedProcess(argv, next(codes))
+
+    with (
+        patch("chitty.run.Path.is_file", return_value=True),
+        patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.subprocess.run", side_effect=run),
+        patch("chitty.run.time.sleep") as sleep,
+        patch("chitty.run.report_error") as report,
+    ):
+        assert run_loop(repo, (), forever=forever) == (2 if forever else 0)
+    assert len(attempts) == (4 if forever else 3)
+    assert notifications == ["empty"]
+    assert sleep.call_count == (3 if forever else 2)
+    assert report.call_count == (1 if forever else 0)
+
+
+@pytest.mark.parametrize(
+    "options, expected",
+    [
+        (("--forever",), True),
+        (("--loop", "--forever"), True),
+        (("--loop",), False),
+    ],
+)
+def test_loop_cli_modes(loop_repo: RunLoopRepo, options: tuple[str, ...], expected: bool):
+    with patch("chitty.cli.run_loop", return_value=0) as loop:
+        loop_repo.run("run", *options)
+    assert loop.call_args.kwargs["forever"] is expected
+
+
+def test_forever_rejects_ticket(loop_repo: RunLoopRepo):
+    with patch("chitty.cli.run_loop") as loop:
+        loop_repo.run("run", "--forever", "--ticket", "1", exit_code=2)
+    loop.assert_not_called()
