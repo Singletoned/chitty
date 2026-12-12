@@ -1,6 +1,6 @@
 ---
 title: Review a branchless ticket instead of erroring
-status: to-approve
+status: todo
 labels:
   - owner:plan-loop
 priority: medium
@@ -47,3 +47,4 @@ No property test: one fixed scenario driven by real Git and the runner.
 - 2026-12-12T11:46:30Z plan-loop: changed description
 - 2026-12-12T11:46:34Z plan-loop planning → to-approve
 - 2026-12-12T11:46:50Z plan-loop: changed description
+- 2026-12-12T12:52:12Z human to-approve → todo
