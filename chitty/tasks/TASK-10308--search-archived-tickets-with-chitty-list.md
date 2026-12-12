@@ -1,8 +1,9 @@
 ---
 title: Search archived tickets with `chitty list`
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+  - owner:plan-loop
 created: 2026-12-03
 moved_from: TASK-RSTMD8
 ---
@@ -25,3 +26,5 @@ Backlog triage 2026-12-11, agreed with the person: still valid: `src/chitty/role
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-RSTMD8
 - 2026-12-11T23:37:45Z witty-amber-marten: changed notes
 - 2026-12-11T23:37:45Z witty-amber-marten backlog → to-plan
+- 2026-12-12T11:18:35Z plan-loop: changed owner
+- 2026-12-12T11:18:35Z plan-loop to-plan → planning
