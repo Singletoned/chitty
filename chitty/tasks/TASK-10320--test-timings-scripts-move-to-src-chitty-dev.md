@@ -3,7 +3,6 @@ title: 'Test timings scripts: move to `src/chitty_dev/`'
 status: todo
 labels:
   - epic:TASK-10152
-  - owner:plan-loop
 depends_on:
   - TASK-10287
   - TASK-10167
@@ -48,3 +47,4 @@ Out of scope: renaming the modules, changing any report output, and new tests.
 - 2026-12-12T12:08:22Z plan-loop: changed description
 - 2026-12-12T12:08:22Z plan-loop planning → to-approve
 - 2026-12-12T15:05:04Z human to-approve → todo
+- 2026-12-12T17:05:57Z lively-bronze-quail: changed owner

@@ -3,7 +3,6 @@ title: '`chitty run`: keep the machine awake during work'
 status: todo
 labels:
   - epic:TASK-10153
-  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-YBPRNP
@@ -78,3 +77,4 @@ Out of scope: pending landings, triage and preflight before selection; `--mode p
 - 2026-12-12T11:58:59Z plucky-zinc-wren cold-read → planning
 - 2026-12-12T11:59:04Z plucky-zinc-wren: changed acceptance criteria
 - 2026-12-12T11:59:05Z plucky-zinc-wren planning → todo
+- 2026-12-12T17:05:47Z lively-bronze-quail: changed owner

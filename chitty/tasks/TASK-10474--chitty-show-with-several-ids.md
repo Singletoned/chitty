@@ -3,7 +3,6 @@ title: '`chitty show` with several IDs'
 status: todo
 labels:
   - epic:ticket-reading
-  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-JTDXAF
@@ -41,3 +40,4 @@ Out of scope: the MCP `show` tool.
 - 2026-12-12T10:57:03Z plan-loop planning → to-approve
 - 2026-12-12T10:57:09Z plan-loop: renumbered from TASK-JTDXAF
 - 2026-12-12T11:14:37Z human to-approve → todo
+- 2026-12-12T17:05:50Z lively-bronze-quail: changed owner

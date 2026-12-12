@@ -1,8 +1,6 @@
 ---
 title: '`chitty land` message: cap IDs, keep commit subjects'
 status: todo
-labels:
-  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-T38SDC
@@ -56,3 +54,4 @@ Regression tests: `tests/test_land.py::test_land_tickets` (subject for 1–3 IDs
 - 2026-12-12T12:16:34Z plan-loop cold-read → planning
 - 2026-12-12T12:16:38Z plan-loop planning → to-approve
 - 2026-12-12T15:04:32Z human to-approve → todo
+- 2026-12-12T17:05:58Z lively-bronze-quail: changed owner

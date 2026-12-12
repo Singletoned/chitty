@@ -4,7 +4,6 @@ status: todo
 labels:
   - bug
   - epic:TASK-10152
-  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-MZRRKH
@@ -49,3 +48,4 @@ Out of scope: other generators, and `untestable` as a label (kept by `tests/test
 - 2026-12-12T11:25:18Z plan-loop cold-read → planning
 - 2026-12-12T11:25:21Z plan-loop planning → to-approve
 - 2026-12-12T12:50:29Z human to-approve → todo
+- 2026-12-12T17:05:46Z lively-bronze-quail: changed owner

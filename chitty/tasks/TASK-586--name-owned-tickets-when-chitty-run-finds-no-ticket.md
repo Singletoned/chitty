@@ -3,7 +3,6 @@ title: Name owned tickets when `chitty run` finds no ticket
 status: todo
 labels:
   - epic:TASK-10153
-  - owner:plan-loop
 created: 2026-11-22
 ---
 
@@ -59,3 +58,4 @@ Out of scope: clearing an owner automatically when an agent returns a ticket to 
 - 2026-12-12T11:00:36Z plan-loop: replaced notes; changed acceptance criteria
 - 2026-12-12T11:00:36Z plan-loop planning → to-approve
 - 2026-12-12T11:15:40Z human to-approve → todo
+- 2026-12-12T17:05:53Z lively-bronze-quail: changed owner

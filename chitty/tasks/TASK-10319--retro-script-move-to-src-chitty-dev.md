@@ -3,7 +3,6 @@ title: 'Retro script: move to `src/chitty_dev/`'
 status: todo
 labels:
   - epic:TASK-10152
-  - owner:plan-loop
 depends_on:
   - TASK-10287
   - TASK-10310
@@ -45,3 +44,4 @@ Out of scope: changing any retro figures, and new unit tests for the parsing fun
 - 2026-12-12T12:05:41Z plan-loop: replaced notes
 - 2026-12-12T12:05:41Z plan-loop planning → to-approve
 - 2026-12-12T15:05:09Z human to-approve → todo
+- 2026-12-12T17:05:56Z lively-bronze-quail: changed owner
