@@ -1,8 +1,9 @@
 ---
 title: 'Cold read: open with a blockers or clean verdict'
-status: planning
+status: to-approve
 labels:
   - owner:plan-loop
+  - untestable
 priority: medium
 created: 2026-12-12
 moved_from: TASK-MMYDQS
@@ -10,21 +11,23 @@ moved_from: TASK-MMYDQS
 
 ## Description
 
-In circuitry on 2026-12-11, ticket CIRCUIT-158 took 8 cold reads (haiku readers via `chitty guide cold-read`). Reads 1-4 found real gaps; read 5 found minor test details; reads 6-7 found bugs introduced by the planner's own fixes (over-specified test recipes); read 8 misread the ticket. The guide asks readers for blockers AND simplifications AND properties in one report, and a cheap reader almost always says something, so every round looks like it needs another. Suggestions: (1) make the report start with a one-word verdict, 'blockers' or 'clean', with simplifications clearly optional; (2) tell readers to flag anything that looks introduced by a recent edit (diff since last read); (3) in the planning guide, after two reads with blockers, require a split or simplification before a third read, rather than only suggesting it. Also seen: `chitty guide cold-read <ID>` refuses for tickets at todo/planning in the checkout ('run this in the checkout where it is being planned') even when run there, and `cold_read_command` is unset after the 0.14 upgrade so `chitty cold-read` errors.
+### Problem
 
-## Notes
+Cold reads rarely settle. The cold-read guide (`src/chitty/roles/cold-read.md`) gives readers "two equal jobs", finding blockers and finding simplifications, and asks for blockers, simplifications and properties in one report. A cheap reader almost always says something, so a planner cannot tell whether a read found anything that must be fixed, and reads again. The plan guide already says to stop at the first read with no blockers, but the report does not say clearly whether there were any.
 
-### 2026-12-12T11:18:00Z plucky-zinc-wren
+Evidence: circuitry CIRCUIT-158 (2026-12-11) took 8 cold reads; reads 5 to 8 found only minor test details, bugs from the planner's own fixes, or a misreading.
 
-Suggestion origin: circuitry
+### Change
 
-### 2026-12-12T11:20:08Z plucky-zinc-wren
+Guide text only, in `src/chitty/roles/cold-read.md`. Make these true:
 
-Triage: absorbs TASK-HR2D76 (agents do not always read again after a read found real issues; a clear verdict gives the rule: read again until clean). The `guide cold-read` refusal is TASK-10486. `cold_read_command` unset is out of scope: `chitty cold-read` already says what to add.
+1. The report's first line is a verdict: `blockers` or `clean`. `clean` means the read found no blocker, as the guide already defines blockers; this ticket does not change that definition.
+2. Simplifications and extra property ideas are suggestions: alone they do not make the verdict `blockers`, and the planner may ignore them. A weak criterion is still a blocker.
+3. Finding simplifications is no longer an equal job with finding blockers; keep it as a secondary job.
 
-### 2026-12-12T11:43:02Z plan-loop
+Agents read this guide on every cold read, so keep it about the same length: the verdict replaces the closing "Say plainly if you found nothing serious".
 
-Suggestion (3), requiring a cut or split after two reads with blockers, is now TASK-10476 (plan guide). Keep this ticket to `src/chitty/roles/cold-read.md`.
+Out of scope: the plan guide (`src/chitty/roles/plan.md`, TASK-10476 changes it); code that runs the read (`chitty cold-read` does not parse the report); telling readers to compare the ticket with its last read (TASK-10476 makes planners cut detail instead of adding it, which is where the new bugs came from).
 
 ## History
 
@@ -36,3 +39,16 @@ Suggestion (3), requiring a cut or split after two reads with blockers, is now T
 - 2026-12-12T11:43:02Z plan-loop: changed notes
 - 2026-12-12T11:48:15Z plan-loop: changed owner
 - 2026-12-12T11:48:15Z plan-loop to-plan → planning
+- 2026-12-12T11:49:05Z plan-loop: replaced notes; changed labels, description
+- 2026-12-12T11:49:10Z plan-loop planning → cold-read
+- 2026-12-12T11:49:34Z plan-loop: cold read
+- 2026-12-12T11:49:35Z plan-loop cold-read → planning
+- 2026-12-12T11:49:41Z plan-loop: changed description
+- 2026-12-12T11:49:43Z plan-loop planning → cold-read
+- 2026-12-12T11:50:01Z plan-loop: cold read
+- 2026-12-12T11:50:03Z plan-loop cold-read → planning
+- 2026-12-12T11:50:09Z plan-loop: changed description
+- 2026-12-12T11:50:11Z plan-loop planning → cold-read
+- 2026-12-12T11:50:29Z plan-loop: cold read
+- 2026-12-12T11:50:31Z plan-loop cold-read → planning
+- 2026-12-12T11:50:35Z plan-loop planning → to-approve
