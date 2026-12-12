@@ -1,6 +1,6 @@
 ---
 title: Move parent tickets out of `backlog` when they get a proper home
-status: backlog
+status: dropped
 created: 2026-12-12
 moved_from: TASK-KDZSMK
 ---
@@ -15,8 +15,14 @@ Follow-up to the suggestion "Parent tickets need a home other than `backlog`". W
 
 Suggestion origin: chitty
 
+## Summary
+
+No change needed (decided with the person, 2026-12-12): a ticket that really waits for others says so with `depends_on`, set when the tickets are planned, which `chitty next` already honours. A `#parent` ticket with no work of its own is only a heading for its `epic:` label; it is harmless in `backlog` and needs no special handling.
+
 ## History
 
 - 2026-12-12T21:48:26Z golden-jade-jay → backlog
 - 2026-12-12T21:48:27Z golden-jade-jay: changed notes
 - 2026-12-12T21:50:57Z golden-jade-jay: renumbered from TASK-KDZSMK
+- 2026-12-12T22:27:18Z golden-jade-jay: changed summary
+- 2026-12-12T22:27:18Z golden-jade-jay backlog → dropped
