@@ -262,6 +262,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     created_paths: list[Path] = []
     configured = repo.config
     claimed: list[tuple[Path, dict[str, object]]] = []
+    request_claims: list[shared_state.Request] = []
     finalized = False
     with repo.write_lock(), shared_state.request_lock():
         try:
@@ -274,6 +275,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                     if ident not in by_id:
                         raise ChittyError(f"no waiting request {ident!r} in project {project!r}")
                 requests = [by_id[ident] for ident in dict.fromkeys(request_ids)]
+            request_claims = shared_state.claim_requests(project, [item["id"] for item in requests])
             claimed = (
                 claim_selected(project, suggestion_ids, "suggestion")
                 if suggestion_ids
@@ -281,7 +283,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
             )
             repo.config = configured.model_copy(update={"autocommit": False})
             request_tickets: list[tuple[str, str]] = []
-            for item in requests:
+            for item in request_claims:
                 created = repo.add(
                     repo.default_context,
                     item["title"],
@@ -317,7 +319,13 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                 repo.finalize(Change(changes[-1].task, paths, tasks), "pull")
             finalized = True
             for ident, ticket in request_tickets:
-                shared_state.mark_request_pulled(ident, ticket)
+                try:
+                    shared_state.mark_request_pulled(ident, ticket)
+                except Exception as error:
+                    raise ChittyError(
+                        f"could not mark request {ident} pulled after "
+                        f"creating ticket {ticket}: {error}"
+                    ) from error
             for path, _ in claimed:
                 path.replace(path.with_suffix(".done"))
             cleanup_completed(project)
@@ -327,6 +335,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                 for path in created_paths:
                     path.unlink(missing_ok=True)
                 release(path for path, _ in claimed)
+                shared_state.release_requests([item["id"] for item in request_claims])
             raise
         finally:
             repo.config = configured
@@ -396,6 +405,16 @@ def list_waiting(target: Repo | str) -> list[dict[str, object]]:
         }
         for item in shared_state.waiting_requests(project)
     ]
+    requests.extend(
+        {
+            "kind": "claimed",
+            "id": item["id"],
+            "from": item["sender"],
+            "title": item["title"],
+            "description": item["description"],
+        }
+        for item in shared_state.claimed_requests(project)
+    )
     items = [_read_suggestion(path) for path in waiting(project)]
     if isinstance(target, Repo):
         for item in items:

@@ -542,8 +542,8 @@ def inbox(
         _print_json(items)
     elif items:
         for item in items:
-            if item.get("kind") == "request":
-                click.echo(f"request {item['id']} from {item['from']}  {item['title']}")
+            if item.get("kind") in ("request", "claimed"):
+                click.echo(f"{item['kind']} {item['id']} from {item['from']}  {item['title']}")
                 continue
             click.echo(f"{item['id']}  {item['origin']}  {item['created']}  {item['title']}")
             if "similar" in item:

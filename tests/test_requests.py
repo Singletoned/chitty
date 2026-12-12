@@ -1,4 +1,5 @@
 import json
+import multiprocessing
 import subprocess
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -9,6 +10,7 @@ from click.testing import CliRunner
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty import shared_state
 from chitty.cli import cli as command
 from chitty.config import register_project
 from chitty.inbox import suggest
@@ -26,6 +28,86 @@ def test_concurrent_sends_get_distinct_ids(monkeypatch, tmp_path):
     with ProcessPoolExecutor(max_workers=20) as pool:
         ids = list(pool.map(_send, range(20)))
     assert set(ids) == {f"REQ-{number}" for number in range(1, 21)}
+
+
+def _claim(barrier, queue):
+    barrier.wait()
+    queue.put(shared_state.claim_requests("plinth", ["REQ-1"]))
+
+
+def test_claim_is_exclusive(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    send_request("plinth", "app", "Title", "Description")
+    context = multiprocessing.get_context("spawn")
+    barrier = context.Barrier(2)
+    queue = context.Queue()
+    processes = [context.Process(target=_claim, args=(barrier, queue)) for _ in range(2)]
+    for process in processes:
+        process.start()
+    results = [queue.get(timeout=10) for _ in processes]
+    for process in processes:
+        process.join(timeout=10)
+        assert process.exitcode == 0
+    assert sorted(len(result) for result in results) == [0, 1]
+
+
+def test_failed_pull_releases_claim(cli: CliRepo):
+    setup_projects(cli)
+    send_request("plinth", "app", "", "Description")
+    switch_to_plinth(cli)
+    cli.run("inbox", "--pull", exit_code=1)
+    assert [item["id"] for item in waiting_requests("plinth")] == ["REQ-1"]
+
+
+def test_claimed_request_is_skipped_and_listed(cli: CliRepo, monkeypatch):
+    setup_projects(cli)
+    send_request("plinth", "app", "Request", "Description")
+    switch_to_plinth(cli)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(cli.root)], check=True)
+    subprocess.run(["git", "-C", str(cli.root), "add", "chitty.toml"], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(cli.root),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-qm",
+            "init",
+        ],
+        check=True,
+    )
+    worktree = cli.tmp / "plan-inbox"
+    subprocess.run(
+        ["git", "-C", str(cli.root), "worktree", "add", "-qb", "plan/inbox", str(worktree)],
+        check=True,
+    )
+    monkeypatch.chdir(worktree)
+    shared_state.claim_requests("plinth", ["REQ-1"])
+    cli.run("inbox", "--pull")
+    assert not list((worktree / "chitty/tasks").glob("*.md"))
+    assert "claimed REQ-1 from app  Request" in cli.run("inbox").stdout
+    assert send_request("plinth", "app", "Another", "Description") == "REQ-2"
+    assert shared_state.request_status("REQ-1")["state"] == "claimed"
+
+
+def test_mark_failure_keeps_claim_and_names_ticket(cli: CliRepo, monkeypatch):
+    setup_projects(cli)
+    send_request("plinth", "app", "Request", "Description")
+    switch_to_plinth(cli)
+
+    def fail_mark(ident, ticket):
+        raise OSError("disk failure")
+
+    monkeypatch.setattr(shared_state, "mark_request_pulled", fail_mark)
+    result = cli.run("inbox", "--pull", exit_code=1)
+    assert "REQ-1" in result.output and "TASK-1" in result.output
+    assert "disk failure" in result.output
+    assert shared_state.request_status("REQ-1")["state"] == "claimed"
+    assert len(list((cli.root / "chitty/tasks").glob("*.md"))) == 1
 
 
 def setup_projects(cli: CliRepo) -> None:

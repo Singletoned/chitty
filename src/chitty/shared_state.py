@@ -72,9 +72,40 @@ def waiting_requests(project: str) -> list[Request]:
     return sorted(requests, key=lambda item: int(item["id"][4:]))
 
 
+def claimed_requests(project: str) -> list[Request]:
+    directory = chitty_data_path() / "shared" / "requests"
+    records: list[Request] = [
+        json.loads(path.read_text()) for path in directory.glob("REQ-*.claim")
+    ]
+    return sorted((r for r in records if r["to"] == project), key=lambda r: int(r["id"][4:]))
+
+
+def claim_requests(project: str, ids: list[str]) -> list[Request]:
+    directory = chitty_data_path() / "shared" / "requests"
+    with request_lock():
+        waiting = {item["id"]: item for item in waiting_requests(project)}
+        claimed: list[Request] = []
+        try:
+            for ident in dict.fromkeys(ids):
+                if ident in waiting:
+                    (directory / f"{ident}.json").rename(directory / f"{ident}.claim")
+                    claimed.append(waiting[ident])
+        except BaseException:
+            release_requests([item["id"] for item in claimed])
+            raise
+        return claimed
+
+
+def release_requests(ids: list[str]) -> None:
+    directory = chitty_data_path() / "shared" / "requests"
+    with request_lock():
+        for ident in ids:
+            (directory / f"{ident}.claim").rename(directory / f"{ident}.json")
+
+
 def mark_request_pulled(ident: str, ticket: str) -> None:
     directory = chitty_data_path() / "shared" / "requests"
-    path = directory / f"{ident}.json"
+    path = directory / f"{ident}.claim"
     record = json.loads(path.read_text())
     record["ticket"] = ticket
     name = None
@@ -83,6 +114,7 @@ def mark_request_pulled(ident: str, ticket: str) -> None:
             name = stream.name
             json.dump(record, stream)
         os.replace(name, path)
+        path.rename(directory / f"{ident}.json")
     finally:
         if name is not None and os.path.exists(name):
             os.unlink(name)
@@ -93,10 +125,20 @@ def request_status(ident: str) -> RequestStatus:
         raise ChittyError(f"no request {ident}")
     path = chitty_data_path() / "shared" / "requests" / f"{ident}.json"
     if not path.is_file():
-        raise ChittyError(f"no request {ident}")
+        path = path.with_suffix(".claim")
+        if not path.is_file():
+            raise ChittyError(f"no request {ident}")
     record = json.loads(path.read_text())
     ticket = record.get("tracked_ticket")
-    state = "tracked" if ticket else "pulled" if record["ticket"] else "waiting"
+    state = (
+        "tracked"
+        if ticket
+        else "claimed"
+        if path.suffix == ".claim"
+        else "pulled"
+        if record["ticket"]
+        else "waiting"
+    )
     return {
         "id": ident,
         "from": record["sender"],
@@ -109,7 +151,11 @@ def request_status(ident: str) -> RequestStatus:
 
 def sent_requests(project: str) -> list[RequestStatus]:
     directory = chitty_data_path() / "shared" / "requests"
-    records = [request_status(path.stem) for path in directory.glob("REQ-*.json")]
+    records = [
+        request_status(path.stem)
+        for path in directory.glob("REQ-*")
+        if path.suffix in (".json", ".claim")
+    ]
     return sorted(
         (r for r in records if r["from"] == project), key=lambda r: int(r["id"][4:]), reverse=True
     )
@@ -142,7 +188,17 @@ def send_request(to: str, sender: str, title: str, description: str) -> str:
     requests = directory / "requests"
     requests.mkdir(exist_ok=True)
     with request_lock():
-        number = max((int(path.stem[4:]) for path in requests.glob("REQ-*.json")), default=0) + 1
+        number = (
+            max(
+                (
+                    int(path.stem[4:])
+                    for path in requests.glob("REQ-*")
+                    if path.suffix in (".json", ".claim")
+                ),
+                default=0,
+            )
+            + 1
+        )
         ident = f"REQ-{number}"
         path = requests / f"{ident}.json"
         name = None

@@ -15,7 +15,8 @@ file holds the decisions behind them.
   rewrites them.
 - `chitty suggest` sends optional feedback; `chitty insist` sends a request
   that the receiving project must pull into a ticket. Both appear in `inbox`,
-  requests first. Requests cannot be dismissed.
+  requests first. Requests cannot be dismissed. Pulling claims requests before
+  creating tickets; interrupted claims remain visible in the inbox.
 - `contexts.toml` is ignored with a warning.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it and `inbox --observations --id ID --dismiss REASON` clears it.
 

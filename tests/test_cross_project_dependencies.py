@@ -2,7 +2,12 @@ import subprocess
 
 import pytest
 
-from chitty.shared_state import mark_request_pulled, record_request_ticket, send_request
+from chitty.shared_state import (
+    claim_requests,
+    mark_request_pulled,
+    record_request_ticket,
+    send_request,
+)
 from tests.conftest import CliRepo
 
 
@@ -69,6 +74,7 @@ def test_unknown_request(cli: CliRepo):
 def test_request_status_mapping(cli: CliRepo, status: str):
     send_request("plinth", "app", "Request", "Description")
     if status == "pulled":
+        claim_requests("plinth", ["REQ-1"])
         mark_request_pulled("REQ-1", "PLINTH-1")
     elif status != "waiting":
         record_request_ticket("REQ-1", "PLINTH-1", status, None)
