@@ -1,6 +1,6 @@
 ---
 title: '`chitty show` with several IDs'
-status: to-approve
+status: todo
 labels:
   - epic:ticket-reading
   - owner:plan-loop
@@ -40,3 +40,4 @@ Out of scope: the MCP `show` tool.
 - 2026-12-12T10:56:33Z plan-loop: changed description, acceptance criteria
 - 2026-12-12T10:57:03Z plan-loop planning → to-approve
 - 2026-12-12T10:57:09Z plan-loop: renumbered from TASK-JTDXAF
+- 2026-12-12T11:14:37Z human to-approve → todo
