@@ -1,6 +1,8 @@
 ---
 title: '`worktree detached` reuse: print the path'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-D6WJJE
@@ -23,3 +25,5 @@ Suggestion origin: circuitry
 - 2026-12-12T11:20:15Z plucky-zinc-wren: changed title, priority
 - 2026-12-12T11:20:15Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-D6WJJE
+- 2026-12-12T12:09:42Z plan-loop: changed owner
+- 2026-12-12T12:09:42Z plan-loop to-plan → planning
