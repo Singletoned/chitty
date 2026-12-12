@@ -1,6 +1,8 @@
 ---
 title: Close a branchless ticket as `done` with `--summary`
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-FQCGB6
@@ -31,3 +33,5 @@ Triage: absorbs TASK-CCQFD8 (moving a code-less ticket to `review` runs the full
 - 2026-12-12T11:20:11Z plucky-zinc-wren: changed title, priority, notes
 - 2026-12-12T11:20:11Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-FQCGB6
+- 2026-12-12T11:35:53Z plan-loop: changed owner
+- 2026-12-12T11:35:53Z plan-loop to-plan → planning
