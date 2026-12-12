@@ -1,6 +1,6 @@
 ---
 title: 'Test timings scripts: move to `src/chitty_dev/`'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
   - owner:plan-loop
@@ -47,3 +47,4 @@ Out of scope: renaming the modules, changing any report output, and new tests.
 - 2026-12-12T12:08:15Z plan-loop cold-read → planning
 - 2026-12-12T12:08:22Z plan-loop: changed description
 - 2026-12-12T12:08:22Z plan-loop planning → to-approve
+- 2026-12-12T15:05:04Z human to-approve → todo
