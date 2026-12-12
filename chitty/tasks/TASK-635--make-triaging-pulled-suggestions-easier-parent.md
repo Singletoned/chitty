@@ -1,6 +1,6 @@
 ---
 title: Make triaging pulled suggestions easier (parent)
-status: backlog
+status: done
 labels:
   - close-as-done
 created: 2026-11-23
@@ -23,6 +23,10 @@ Children: show possible duplicates for each suggestion; (later, after TASK-599) 
 
 Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
 
+## Summary
+
+All child tickets done; the work shipped.
+
 ## History
 
 - 2026-11-23T10:41:17Z witty-russet-gannet → backlog
@@ -30,3 +34,5 @@ Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipp
 - 2026-12-11T23:55:29Z witty-amber-marten backlog → review
 - 2026-12-12T00:20:26Z witty-amber-marten: changed labels, notes
 - 2026-12-12T00:20:26Z witty-amber-marten review → backlog
+- 2026-12-12T11:55:00Z human: changed summary
+- 2026-12-12T11:55:00Z human backlog → done
