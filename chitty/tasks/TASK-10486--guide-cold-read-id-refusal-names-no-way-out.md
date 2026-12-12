@@ -1,6 +1,6 @@
 ---
 title: '`guide cold-read <ID>`: refusal names no way out'
-status: to-approve
+status: todo
 labels:
   - bug
   - owner:plan-loop
@@ -49,3 +49,4 @@ Out of scope: letting `guide cold-read <ID>` run on a `planning` ticket. That wo
 - 2026-12-12T11:34:27Z plan-loop cold-read → planning
 - 2026-12-12T11:34:31Z plan-loop: changed acceptance criteria
 - 2026-12-12T11:34:31Z plan-loop planning → to-approve
+- 2026-12-12T19:56:50Z human to-approve → todo
