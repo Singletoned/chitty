@@ -1,8 +1,9 @@
 ---
 title: '`chitty run`: keep macOS awake while it runs'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10153
+  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-YBPRNP
@@ -29,3 +30,5 @@ Suggestion origin: circuitry
 - 2026-12-12T11:20:13Z plucky-zinc-wren: changed title, labels, priority
 - 2026-12-12T11:20:13Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-YBPRNP
+- 2026-12-12T11:37:55Z plan-loop: changed owner
+- 2026-12-12T11:37:55Z plan-loop to-plan → planning
