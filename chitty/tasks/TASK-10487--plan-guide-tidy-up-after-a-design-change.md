@@ -1,8 +1,9 @@
 ---
 title: 'Plan guide: tidy up after a design change'
-status: to-plan
+status: planning
 labels:
   - untestable
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-ZXC64Y
@@ -35,3 +36,5 @@ Suggestion origin: chitty
 - 2026-12-12T11:20:18Z plucky-zinc-wren: changed title, labels, priority
 - 2026-12-12T11:20:18Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-ZXC64Y
+- 2026-12-12T11:56:55Z plan-loop: changed owner
+- 2026-12-12T11:56:55Z plan-loop to-plan → planning
