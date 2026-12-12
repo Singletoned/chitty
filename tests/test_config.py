@@ -644,3 +644,11 @@ def test_agent_idle_timeout_defaults_to_1800_and_requires_nonnegative_integer(re
         else:
             with pytest.raises(ChittyError, match="agent_idle_timeout"):
                 load_repo_config(repo.root)
+
+
+@pytest.mark.parametrize("setting", ['prefix = "REQ"', 'prefix = "TASK"\nold_prefixes = ["REQ"]'])
+def test_req_prefix_reserved(repo: RepoDirs, setting: str):
+    path = repo.root / "chitty.toml"
+    path.write_text(path.read_text().replace('prefix = "TASK"', setting))
+    with pytest.raises(ChittyError, match="REQ is reserved"):
+        load_repo_config(repo.root)

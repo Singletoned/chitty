@@ -163,6 +163,8 @@ class ContextConfig(BaseModel):
     def _prefix(cls, value: str) -> str:
         if not PREFIX_RE.fullmatch(value):
             raise ValueError(f"{value!r} must be upper-case letters only, e.g. TASK")
+        if value == "REQ":
+            raise ValueError("REQ is reserved for cross-project requests")
         return value
 
     @field_validator("old_prefixes")
@@ -291,6 +293,8 @@ class RepoConfig(BaseModel):
     def _prefix(cls, value: str | None) -> str | None:
         if value is not None and not PREFIX_RE.fullmatch(value):
             raise ValueError(f"{value!r} must be upper-case letters only, e.g. TASK")
+        if value == "REQ":
+            raise ValueError("REQ is reserved for cross-project requests")
         return value
 
     @field_validator("old_prefixes")

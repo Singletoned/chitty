@@ -84,7 +84,10 @@ def test_insist_and_pull(monkeypatch: pytest.MonkeyPatch, title: str, first: str
             command, ["insist", "--description-file", "-", "--", "plinth", title], input=description
         )
         assert result.exit_code == 0, result.output
-        assert result.stdout.strip() == "REQ-1"
+        assert result.stdout.strip().splitlines() == [
+            "REQ-1",
+            "add it with: chitty edit <your ticket> --depends-on REQ-1",
+        ]
         assert json.loads(cli.run("inbox", "plinth", "--json").stdout)[0]["title"] == title
         assert not json.loads(cli.run("inbox", "plinth", "--observations", "--json").stdout)
         for root in (cli.root, plinth):
@@ -116,7 +119,9 @@ def test_insist_and_pull(monkeypatch: pytest.MonkeyPatch, title: str, first: str
         assert task["description"] == description
         assert "Requested by app as REQ-1." in task["notes"]
         assert not waiting_requests("plinth")
-        assert cli.run("insist", "app", "Back", "-d", "Description").stdout.strip() == "REQ-2"
+        assert (
+            cli.run("insist", "app", "Back", "-d", "Description").stdout.splitlines()[0] == "REQ-2"
+        )
 
 
 def test_inbox_lists_requests_first(cli: CliRepo):

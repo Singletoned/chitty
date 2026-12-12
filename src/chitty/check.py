@@ -570,6 +570,14 @@ def check(
             dependency = TaskId.parse(reference)
             if reference != str(dependency):
                 problems.append(Problem(path, f"depends_on {reference!r} must be upper-case"))
+            if dependency.prefix == "REQ":
+                from chitty.shared_state import request_status
+
+                try:
+                    request_status(str(dependency))
+                except ChittyError as error:
+                    problems.append(Problem(path, f"depends_on {reference}: {error}"))
+                continue
             if dependency == own_id:
                 problems.append(Problem(path, "depends_on lists the task itself"))
             elif len(by_id.get(dependency, [])) > 1:

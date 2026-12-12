@@ -590,7 +590,9 @@ def insist(
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(description_file=description_file)
     description = _text(description, description_file, "description")
-    click.echo(send_request(_repo(), project, title, description))
+    ident = send_request(_repo(), project, title, description)
+    click.echo(ident)
+    click.echo(f"add it with: chitty edit <your ticket> --depends-on {ident}")
 
 
 @cli.command()

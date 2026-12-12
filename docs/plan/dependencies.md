@@ -6,4 +6,6 @@
 - `check` warns when a blocked ticket has dependencies and all are done or archived.
 - `move` gives the ticket a new ID and rewrites every reference to the old one,
   reporting the files it touched.
-- Nothing depends on another repository's ticket. Name it in Notes instead.
+- For work in another repository, send a request with `chitty insist` and add its
+  `REQ-<n>` ID to `depends_on`. Only a request whose tracked ticket is done
+  releases the dependency. Request state comes from local shared records.

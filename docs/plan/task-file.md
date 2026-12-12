@@ -51,7 +51,7 @@ Strict: unknown keys are an error.
 | `labels`     | list[string]        | no       | absent means `[]`; input `#name` stores `name`, `@name` stores `owner:name`; stored labels cannot start with `#` or `@` |
 | `priority`   | any non-empty name | no       | absent means unset; configured names are checked on write and by `chitty check` (TASK-10038) |
 | `difficulty` | `low\|medium\|high` | no       | absent means unset |
-| `depends_on` | list[ID]            | no       | any context in the same repo            |
+| `depends_on` | list[ID]            | no       | local ticket IDs or cross-project request IDs |
 | `created`    | date                | yes      | ISO 8601, set once                      |
 | `moved_from` | ID                  | no       | set by `move`: the ID in the old context |
 | `provisional` | `true`              | no       | marks a provisional ID for renumbering |

@@ -1114,6 +1114,9 @@ class Repo:
     def check_dependencies(self, references: Sequence[str]) -> None:
         for reference in references:
             task_id = TaskId.parse(reference)
+            if task_id.prefix == "REQ":
+                request_dependency_status(str(task_id))
+                continue
             if not self.exists(task_id):
                 raise ChittyError(f"no task {task_id} in {self.context_of(task_id).directory}")
 
@@ -2234,7 +2237,12 @@ class Repo:
         return change
 
     def _references(self, references: Sequence[str]) -> list[str]:
-        return [str(self.resolve(reference)) for reference in dict.fromkeys(references)]
+        return [
+            str(TaskId.parse(reference))
+            if reference.upper().startswith("REQ-")
+            else str(self.resolve(reference))
+            for reference in dict.fromkeys(references)
+        ]
 
     @staticmethod
     def _refuse_archiving_dropped(stored: StoredTask) -> None:
@@ -3315,6 +3323,14 @@ def epic_groups(
     return result
 
 
+def request_dependency_status(reference: str) -> str:
+    """Resolve request state exclusively from the machine-local shared record."""
+    from chitty.shared_state import request_status
+
+    ticket = request_status(reference)["ticket"]
+    return ticket["status"] if ticket is not None else "waiting"
+
+
 def _selection_facts(
     repo: Repo, stored: StoredTask, *, locked: bool, dependencies: bool
 ) -> TicketFacts:
@@ -3324,8 +3340,13 @@ def _selection_facts(
         for reference in fm.depends_on:
             dependency_id = TaskId.parse(reference)
             try:
-                dependency = repo.find(dependency_id)
-                complete = _dependency_is_done(repo, dependency_id, dependency)
+                if dependency_id.prefix == "REQ":
+                    status = request_dependency_status(str(dependency_id))
+                    complete = status == "done"
+                else:
+                    dependency = repo.find(dependency_id)
+                    complete = _dependency_is_done(repo, dependency_id, dependency)
+                    status = dependency.task.frontmatter.status
             except ChittyError as error:
                 dependency_facts.append(DependencyFact(reference, "broken", str(error)))
                 break
@@ -3333,7 +3354,7 @@ def _selection_facts(
                 DependencyFact(
                     reference,
                     "done" if complete else "unfinished",
-                    status=None if complete else dependency.task.frontmatter.status,
+                    status=None if complete else status,
                 )
             )
     return TicketFacts(
@@ -3461,8 +3482,15 @@ def _ticket_action(
             return None
     else:
         dependencies: list[tuple[TaskId, StoredTask | None]] = []
+        unfinished_request = False
         for reference in frontmatter.depends_on:
             dependency_id = TaskId.parse(reference)
+            if dependency_id.prefix == "REQ":
+                try:
+                    unfinished_request |= request_dependency_status(str(dependency_id)) != "done"
+                except ChittyError as error:
+                    raise ChittyError(f"{stored.id} depends on {reference}: {error}") from None
+                continue
             try:
                 dependency = repo.find(dependency_id)
             except ChittyError as error:
@@ -3473,7 +3501,7 @@ def _ticket_action(
                     raise ChittyError(f"{stored.id} depends on {reference}: {error}") from None
                 dependency = None
             dependencies.append((dependency_id, dependency))
-        if any(
+        if unfinished_request or any(
             not _dependency_is_done(repo, dependency_id, dependency)
             for dependency_id, dependency in dependencies
         ):
