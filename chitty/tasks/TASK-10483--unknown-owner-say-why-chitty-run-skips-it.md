@@ -1,6 +1,8 @@
 ---
 title: 'Unknown owner: say why `chitty run` skips it'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-VKEYNW
@@ -40,3 +42,5 @@ Triage: TASK-10387 made an owner naming a configured agent run with that agent. 
 - 2026-12-12T11:20:05Z plucky-zinc-wren: changed title, priority, notes
 - 2026-12-12T11:20:05Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-VKEYNW
+- 2026-12-12T11:51:56Z plan-loop: changed owner
+- 2026-12-12T11:51:56Z plan-loop to-plan → planning
