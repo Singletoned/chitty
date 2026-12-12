@@ -1,8 +1,9 @@
 ---
 title: Fix note removal property test with unclosed code fence
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-12
 moved_from: TASK-DDKC5X
 ---
@@ -15,3 +16,5 @@ During review of TASK-10481, `make thorough` failed in `tests/test_property_sect
 
 - 2026-12-12T17:37:42Z plucky-white-heron → to-plan
 - 2026-12-12T17:38:44Z plucky-white-heron: renumbered from TASK-DDKC5X
+- 2026-12-12T20:00:11Z plan-loop: changed owner
+- 2026-12-12T20:00:11Z plan-loop to-plan → planning
