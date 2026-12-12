@@ -13,9 +13,9 @@ import tempfile
 import time
 import tomllib
 import traceback
-from collections.abc import Sequence
+from collections.abc import Callable, Generator, Sequence
 from collections.abc import Set as AbstractSet
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
@@ -80,6 +80,38 @@ MAX_CONTINUATIONS = 1
 AGENT_OUTPUT_TAIL_LINES = 40
 AGENT_POLL_SECONDS = 5
 CONTINUE_ARGUMENT = "-c"  # Each agent CLI's flag for resuming its latest session.
+
+
+def inhibitor_command(found: Callable[[str], bool], pid: int) -> list[str] | None:
+    """Choose an available inhibitor that follows the runner process."""
+    if found("caffeinate"):
+        return ["caffeinate", "-i", "-w", str(pid)]
+    if found("systemd-inhibit"):
+        return [
+            "systemd-inhibit",
+            "--what=idle:sleep",
+            "--who=chitty",
+            "--why=chitty run",
+            "tail",
+            f"--pid={pid}",
+            "-f",
+            "/dev/null",
+        ]
+    return None
+
+
+@contextmanager
+def keep_awake() -> Generator[None]:
+    command = inhibitor_command(lambda name: shutil.which(name) is not None, os.getpid())
+    if command is None:
+        yield
+        return
+    process = subprocess.Popen(command)
+    try:
+        yield
+    finally:
+        process.terminate()
+        process.wait()
 
 
 class LandingCheckFailed(ChittyError):
@@ -314,6 +346,7 @@ def run(
         with ExitStack() as held:
             context["phase"] = "selection"
             action = _lock_ticket(held, main_repo, ticket, modes, owner)
+            held.enter_context(keep_awake())
             context.update(ticket=str(action.id), mode=action.mode, phase="ticket")
             task = main_repo.find(action.id).task.frontmatter
             if (

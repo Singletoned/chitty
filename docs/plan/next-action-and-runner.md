@@ -80,6 +80,9 @@
   `--ticket`, `--mode`, or `--owner`.
 - Refused: `--mode` or `--owner` with `--ticket`, `--owner human`, empty
   `--owner`, and the `--errors` combinations described above.
+- After selecting a ticket and until its attempt ends, inhibit idle sleep using
+  `caffeinate` or, if unavailable, `systemd-inhibit`; without either, proceed
+  silently. The inhibitor follows the runner PID and its errors do not stop work.
 - Works from any worktree: finds the main checkout, makes or reuses a ticket's
   worktree, claims a `todo` ticket on its branch, then runs `setup` there before
   starting the agent.
