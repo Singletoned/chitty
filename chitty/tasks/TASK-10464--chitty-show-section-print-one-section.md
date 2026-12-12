@@ -1,6 +1,6 @@
 ---
 title: '`chitty show --section`: print one section'
-status: todo
+status: done
 labels:
   - epic:ticket-reading
 priority: medium
@@ -20,8 +20,28 @@ Out of scope: frontmatter fields (`chitty show --json` has them), several `--sec
 
 ## Acceptance Criteria
 
-- [ ] Property test in `tests/test_show_section.py` (Hypothesis): for generated tickets with any mix of sections, and every non-empty section, `chitty show <ID> --section <name>` prints the same text as that section's body in `chitty show <ID> --history`, and the name matches in any letter case. One example has a newer copy on another branch: the output is that copy's body, with no `changed on` line.
-- [ ] Test `tests/test_show_section.py::test_section_errors`: for every section name, on a ticket where that section is absent or holds only whitespace, `--section <name>` exits non-zero and the error names the section; `--section Description --json` exits non-zero as a usage error.
+- [x] Property test in `tests/test_show_section.py` (Hypothesis): for generated tickets with any mix of sections, and every non-empty section, `chitty show <ID> --section <name>` prints the same text as that section's body in `chitty show <ID> --history`, and the name matches in any letter case. One example has a newer copy on another branch: the output is that copy's body, with no `changed on` line.
+- [x] Test `tests/test_show_section.py::test_section_errors`: for every section name, on a ticket where that section is absent or holds only whitespace, `--section <name>` exits non-zero and the error names the section; `--section Description --json` exits non-zero as a usage error.
+
+## Plan
+
+Extract shared section rendering, add a case-insensitive show option with early validation and authoritative ticket lookup, and exercise section equivalence, missing sections and branch selection with property and focused tests. Update CLI design notes and run checks.
+
+## Notes
+
+### 2026-12-12T17:58:19Z open-lilac-marten
+
+Decided: absent or blank Description -> preserve the parser error, which already names Description, because valid tickets require a non-empty Description. Initial tests revealed this requirement; fixtures now include a valid Description when testing other sections.
+
+### 2026-12-12T18:09:36Z sunny-dusky-puffin
+
+Reviewed: shared rendering and authoritative lookup meet the requirements; make check and make test passed (1985 tests).
+1: pass - tests/test_show_section.py property and branch tests pass; on the merge base with PYTHONPATH set to its src, both fail with No such option --section.
+2: pass - test_section_errors passes for all sections and JSON; on the merge base it fails because --section is not recognized.
+
+## Summary
+
+Added case-insensitive section output using shared rendering and authoritative ticket lookup, with errors for empty sections and incompatible JSON. Property and branch tests pass; make check and make test pass.
 
 ## History
 
@@ -48,3 +68,13 @@ Out of scope: frontmatter fields (`chitty show --json` has them), several `--sec
 - 2026-12-12T10:57:02Z plan-loop planning → to-approve
 - 2026-12-12T11:14:08Z human to-approve → todo
 - 2026-12-12T17:05:48Z lively-bronze-quail: changed owner
+- 2026-12-12T17:54:40Z open-lilac-marten todo → doing
+- 2026-12-12T17:56:47Z open-lilac-marten: ran work with agent_command
+- 2026-12-12T17:57:05Z open-lilac-marten: wrote the plan
+- 2026-12-12T17:58:19Z open-lilac-marten: changed notes
+- 2026-12-12T18:01:12Z open-lilac-marten: changed summary
+- 2026-12-12T18:03:17Z open-lilac-marten: changed owner
+- 2026-12-12T18:03:17Z open-lilac-marten doing → review
+- 2026-12-12T18:06:26Z sunny-dusky-puffin: ran review with agent_command
+- 2026-12-12T18:09:36Z sunny-dusky-puffin: changed notes; ticked acceptance criteria
+- 2026-12-12T18:09:36Z sunny-dusky-puffin review → done
