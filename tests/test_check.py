@@ -386,6 +386,21 @@ def test_code_span_problems_property(data):
     span = data.draw(content)
     assert code_span_problems(" ".join([*parts, f"{prefix}`{span}`"]))
 
+    paragraphs = data.draw(st.lists(content, min_size=2, max_size=5))
+    index = data.draw(st.integers(min_value=0, max_value=len(paragraphs) - 1))
+    line = 2 * index + 1
+    for broken in (f"{prefix} `", f"{prefix}`{span}`"):
+        field = "\n\n".join([*paragraphs[:index], broken, *paragraphs[index + 1 :]])
+        problems = code_span_problems(field)
+        assert problems
+        assert all(problem.endswith(f"on line {line}") for problem in problems)
+
+
+def test_code_span_problem_in_list_second_paragraph():
+    assert code_span_problems("- first paragraph\n\n  second ` paragraph") == [
+        "unpaired backtick on line 3"
+    ]
+
 
 def test_errors_for_broken_code_spans(store: Store, subtests):
     cases = [

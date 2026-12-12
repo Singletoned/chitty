@@ -109,10 +109,12 @@ def code_span_problems(text: str) -> list[str]:
     for token in MARKDOWN_DELIMITERS.parse(text):
         if token.type != "inline":
             continue
+        assert token.map is not None
+        line = token.map[0] + 1
         previous = None
         for child in token.children or []:
             if child.type == "text" and "`" in child.content:
-                problems.append("unpaired backtick")
+                problems.append(f"unpaired backtick on line {line}")
             if (
                 child.type == "code_inline"
                 and previous is not None
@@ -120,7 +122,7 @@ def code_span_problems(text: str) -> list[str]:
                 and previous.content
                 and previous.content[-1].isalnum()
             ):
-                problems.append("code span starts inside a word")
+                problems.append(f"code span starts inside a word on line {line}")
             previous = child
     return problems
 
