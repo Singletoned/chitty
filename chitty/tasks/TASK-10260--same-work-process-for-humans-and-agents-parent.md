@@ -32,6 +32,10 @@ Out of scope: building the commands here.
 
 Blocked: the parent explicitly waits for all its work to be done or dropped; TASK-10302 and TASK-10308 are both to-approve.
 
+### 2026-12-12T21:38:35Z golden-jade-jay
+
+Moved to backlog like the other parent tickets (TASK-10151, TASK-10152, TASK-10153): a parent has no work of its own, and in `todo` the runner picked it up because its children are tied to it only by `epic:` labels, not `depends_on`.
+
 ## Summary
 
 This parent tracks making human and agent work processes alike. It has no implementation of its own and cannot close until its child work is done or dropped. Lost review branch notes (TASK-10302) and archived ticket search (TASK-10308) are still awaiting approval. Resume this parent after its outstanding work finishes.
@@ -51,3 +55,4 @@ This parent tracks making human and agent work processes alike. It has no implem
 - 2026-12-12T12:20:00Z zesty-khaki-lapwing: ran work with agent_command
 - 2026-12-12T12:20:17Z zesty-khaki-lapwing: changed notes, summary
 - 2026-12-12T12:20:17Z zesty-khaki-lapwing doing → blocked
+- 2026-12-12T21:38:35Z golden-jade-jay: changed notes
