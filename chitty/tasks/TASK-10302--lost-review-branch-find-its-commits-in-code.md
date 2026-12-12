@@ -1,8 +1,9 @@
 ---
 title: 'Lost review branch: find its commits in code'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10260
+  - owner:plan-loop
 created: 2026-12-03
 moved_from: TASK-AGY87G
 ---
@@ -25,3 +26,5 @@ Backlog triage 2026-12-11, agreed with the person: still valid: `src/chitty/role
 - 2026-12-03T20:26:45Z plan-loop: renumbered from TASK-AGY87G
 - 2026-12-11T23:37:43Z witty-amber-marten: changed notes
 - 2026-12-11T23:37:43Z witty-amber-marten backlog → to-plan
+- 2026-12-12T11:13:41Z plan-loop: changed owner
+- 2026-12-12T11:13:41Z plan-loop to-plan → planning
