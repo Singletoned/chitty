@@ -1,8 +1,9 @@
 ---
 title: Name owned tickets when `chitty run` finds no ticket
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10153
+  - owner:plan-loop
 created: 2026-11-22
 ---
 
@@ -58,3 +59,5 @@ Backlog triage 2026-12-11, agreed with the person: still not done (`empty_queue_
 - 2026-12-02T22:42:09Z human to-approve → backlog
 - 2026-12-11T23:45:52Z witty-amber-marten: changed notes
 - 2026-12-11T23:45:52Z witty-amber-marten backlog → to-plan
+- 2026-12-12T10:58:39Z plan-loop: changed owner
+- 2026-12-12T10:58:39Z plan-loop to-plan → planning
