@@ -1,6 +1,6 @@
 ---
 title: Migrate to one authoritative copy of each ticket
-status: backlog
+status: done
 labels:
   - epic
   - close-as-done
@@ -25,6 +25,10 @@ Edge cases from the inbox (2026-12-02), kept for whoever plans the remaining chi
 
 Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
 
+## Summary
+
+All child tickets done; the work shipped.
+
 ## History
 
 - 2026-11-18T16:20:00Z lively-quartz-crane → backlog
@@ -34,3 +38,5 @@ Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipp
 - 2026-12-11T23:43:32Z witty-amber-marten backlog → review
 - 2026-12-12T00:20:22Z witty-amber-marten: changed labels, notes
 - 2026-12-12T00:20:22Z witty-amber-marten review → backlog
+- 2026-12-12T11:54:56Z human: changed summary
+- 2026-12-12T11:54:56Z human backlog → done
