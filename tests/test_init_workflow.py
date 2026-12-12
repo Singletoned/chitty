@@ -719,7 +719,7 @@ def assert_tickets_upgrade(upgrade: UpgradeRepo, explicit: bool) -> None:
         .replace('check = "true"', '\ncheck = "true"')
         + 'archive = "move"\n\n'
     )
-    assert result.split("[", 1)[0] == expected_top
+    assert result.split("[", 1)[0].rstrip() == expected_top.rstrip()
     assert "[agent_commands]" not in result
     upgrade.invoke("init")
     assert config.read_text() == result

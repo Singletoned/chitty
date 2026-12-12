@@ -66,9 +66,9 @@ def configure_rebase_agent(
         + text[end:]
     )
     text = text.replace(
-        "[contexts.tasks]",
+        "format = 1\n",
         'rebase_model = "cheap/model"\nreview_model = "review-model"\n'
-        f"agent_timeout = {timeout}\n\n[contexts.tasks]",
+        f"agent_timeout = {timeout}\nformat = 1\n",
     )
     config.write_text(text)
 

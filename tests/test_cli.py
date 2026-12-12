@@ -464,7 +464,7 @@ def test_init_adds_missing_runner_settings(cli: CliRepo):
 
     cli.run("init")
     settings = tomllib.loads(config.read_text())
-    assert "review" not in settings["contexts"]["human"]
+    assert not settings.get("contexts")
     assert '# setup = "make install"' in config.read_text()
     assert '# check = "make check"' in config.read_text()
     assert '# agent_command = "pi -p {prompt}"' in config.read_text()
@@ -836,7 +836,7 @@ def test_init_preserves_custom_context_prefixes(cli: CliRepo):
 
     assert 'prefix = "CIRCUIT"' in config.read_text()
     assert cli.json("add", "Default", "-d", "x")["id"] == "CIRCUIT-1"
-    assert 'prefix = "HUMAN"' in config.read_text()
+    assert 'prefix = "HUMAN"' not in config.read_text()
 
 
 @pytest.fixture

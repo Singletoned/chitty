@@ -104,6 +104,7 @@ from chitty.store import (
     eventual_queue,
     guide,
     init_from_cli,
+    init_removed_context_keys,
     list_marker,
     matches,
     next_action,
@@ -458,6 +459,7 @@ def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) ->
 @click.option("--workflow", type=click.Choice(["tickets", "runner"]))
 def init(enable_autocommit: bool, workflow: str | None) -> None:
     """Create or upgrade Chitty configuration and agent instructions."""
+    removed = init_removed_context_keys(Path.cwd())
     paths = init_from_cli(Path.cwd(), enable_autocommit, workflow=workflow)
     config = load_repo_config(Path.cwd())
     if workflow == "runner" and not config.review:
@@ -468,6 +470,8 @@ def init(enable_autocommit: bool, workflow: str | None) -> None:
         click.echo("already up to date")
     for path in paths:
         click.echo(f"updated {path}")
+    for key in removed:
+        click.echo(f"removed {key} (ignored since contexts were removed)")
 
 
 @cli.command()

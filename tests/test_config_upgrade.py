@@ -2,7 +2,7 @@ import tomllib
 
 from hypothesis import example, given
 
-from chitty.config import CHITTY_VERSION, load_repo_config
+from chitty.config import CHITTY_VERSION, ignored_context_keys, load_repo_config
 from chitty.store import upgrade_config
 from tests.config_strategies import valid_configs
 from tests.conftest import RepoDirs
@@ -10,9 +10,7 @@ from tests.conftest import RepoDirs
 
 @given(valid_configs())
 def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
-    """`upgrade_config` adds the default context's prefix at top level, keeps the context tables,
-    and is idempotent, so upgrades never change ticket IDs.
-    """
+    """Upgrading preserves effective prefixes, removes ignored keys and is idempotent."""
     text, pyproject = case
     path = repo.root / ("pyproject.toml" if pyproject else "chitty.toml")
     (repo.root / ("chitty.toml" if pyproject else "pyproject.toml")).unlink(missing_ok=True)
@@ -22,13 +20,12 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
     updated = upgrade_config(text, pyproject, "example", config, workflow=config.workflow)
     path.write_text(updated)
     result = load_repo_config(repo.root)
-    data = tomllib.loads(text)
     new_data = tomllib.loads(updated)
-    old = data["tool"]["chitty"] if pyproject else data
     new = new_data["tool"]["chitty"] if pyproject else new_data
     assert new["prefix"] == selected.prefix
     assert result.contexts[result.default_context].old_prefixes == selected.old_prefixes
-    assert new.get("contexts") == old.get("contexts")
+    assert not ignored_context_keys(new)
+    assert result.contexts[result.default_context].prefix == selected.prefix
     assert (
         upgrade_config(updated, pyproject, "example", result, workflow=result.workflow) == updated
     )
@@ -63,9 +60,7 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
 )
 @given(valid_configs())
 def test_upgrade_keeps_old_config(repo: RepoDirs, case):
-    """`upgrade_config` keeps every existing setting and stamps the current `chitty_version`, so
-    upgrading never loses a user's config.
-    """
+    """Upgrading keeps non-context settings and stamps the current version."""
     text, pyproject = case
     for name in ("chitty.toml", "pyproject.toml"):
         (repo.root / name).unlink(missing_ok=True)
@@ -80,6 +75,8 @@ def test_upgrade_keeps_old_config(repo: RepoDirs, case):
     old_settings = old_data["tool"]["chitty"] if pyproject else old_data
     new_settings = new_data["tool"]["chitty"] if pyproject else new_data
     old_settings.pop("chitty_version", None)
+    old_settings.pop("contexts", None)
+    assert not ignored_context_keys(new_settings)
     assert new_settings["chitty_version"] == CHITTY_VERSION
 
     def contains(old, new):
@@ -95,3 +92,52 @@ def test_upgrade_keeps_old_config(repo: RepoDirs, case):
         upgrade_config(updated, pyproject, "example", new_config, workflow=new_config.workflow)
         == updated
     )
+
+
+def test_init_deletes_ignored_context_keys(cli):
+    path = cli.root / "chitty.toml"
+    path.write_text(
+        'format = 1\nautocommit = false\nprefix = "TASK"\n'
+        '[contexts.tasks]\nprefix = "TASK"\n'
+        '[contexts.human] # human table\n# human note\nprefix = "HUMAN" # human prefix\n'
+        "review = false\n"
+        '[contexts.backlog]\nprefix = "BACKLOG"\nrandom_ids = true\n'
+        '[agent_commands]\n# keep this comment\ncustom = "agent {prompt}"\n'
+    )
+    output = cli.run("init").stdout
+    text = path.read_text()
+    assert "[contexts." not in text
+    assert all(comment in text for comment in ("# human table", "# human note", "# human prefix"))
+    assert '[agent_commands]\n# keep this comment\ncustom = "agent {prompt}"' in text
+    for name in (
+        "tasks.prefix",
+        "human.prefix",
+        "human.review",
+        "backlog.prefix",
+        "backlog.random_ids",
+    ):
+        assert f"removed contexts.{name} (ignored since contexts were removed)" in output
+    assert "ignored" not in cli.run("check").output
+    cli.run("init")
+    assert path.read_text() == text
+
+
+def test_init_keeps_default_context_prefix(cli):
+    path = cli.root / "chitty.toml"
+    path.write_text(
+        'format = 1\nautocommit = false\ndefault_context = "tasks"\n'
+        '[contexts.tasks]\nprefix = "NEW"\nold_prefixes = ["OLD"]\n'
+    )
+    cli.run("init")
+    data = tomllib.loads(path.read_text())
+    assert data["prefix"] == "NEW"
+    assert data["old_prefixes"] == ["OLD"]
+    assert not data.get("contexts")
+    for prefix in ("NEW", "OLD"):
+        folder = cli.root / "chitty" / "tasks"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{prefix}-1--example.md").write_text(
+            "---\ntitle: Example\nstatus: backlog\ncreated: 2026-01-01\n---\n"
+            "\n## Description\n\nExample\n"
+        )
+        assert prefix + "-1" in cli.run("show", prefix + "-1").stdout

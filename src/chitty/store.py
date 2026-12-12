@@ -15,9 +15,11 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from importlib.resources import files
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
+import tomlkit
 import yaml
+from tomlkit.items import Comment, Table
 
 from chitty import commands, formatter, git, ids, locks
 from chitty.actor import actor
@@ -2854,6 +2856,30 @@ def upgrade_config(
         if context.old_prefixes:
             additions += f"old_prefixes = {json.dumps(context.old_prefixes)}\n"
         text = text[:position] + separator + additions + text[position:]
+    document = tomlkit.parse(text)
+    target = document["tool"]["chitty"] if pyproject else document
+    from chitty.config import ignored_context_keys
+
+    comments: list[str] = []
+    for name, keys in ignored_context_keys(target.unwrap()).items():
+        table = target["contexts"][name]
+        if isinstance(table, Table):
+            if table.trivia.comment:
+                comments.append(table.trivia.comment)
+            for key, item in table.value.body:
+                if key is None and isinstance(item, Comment):
+                    comments.append(item.as_string().strip())
+                elif key is not None and item.trivia.comment:
+                    comments.append(item.trivia.comment)
+        for key in keys:
+            del table[key]
+        if not table:
+            del target["contexts"][name]
+    if "contexts" in target and not target["contexts"]:
+        del target["contexts"]
+    text = tomlkit.dumps(document)
+    if comments:
+        text = "\n".join(comments) + "\n" + text
     updated = _add_missing_settings(text, settings, pyproject, project, workflow=workflow)
     recorded_version = settings.get("chitty_version")
     if recorded_version != CHITTY_VERSION:
@@ -3088,6 +3114,22 @@ def parent_to_label(text: str) -> str:
         for line in _render_field(key, value)
     )
     return f"---\n{fields}---\n{body}"
+
+
+def init_removed_context_keys(directory: Path) -> list[str]:
+    from chitty.config import config_source, ignored_context_keys, read_repo_settings
+
+    if config_source(directory) is None:
+        return []
+    _, settings = read_repo_settings(directory)
+    assert isinstance(settings, dict)
+    values = cast(dict[str, object], settings)
+    values["prefix"] = ""
+    return [
+        f"contexts.{name}.{key}"
+        for name, keys in ignored_context_keys(values).items()
+        for key in keys
+    ]
 
 
 def init_from_cli(directory: Path, enable_autocommit: bool, *, workflow: str | None) -> list[Path]:

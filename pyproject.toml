@@ -26,6 +26,7 @@ dependencies = [
     "markdown-it-py>=3.0.0",
     "pydantic",
     "pyyaml",
+    "tomlkit>=0.15.3",
 ]
 
 [tool.hatch.version]

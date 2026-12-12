@@ -124,7 +124,8 @@ validates and writes repository configuration without copying machine defaults.
   `chitty next` and `chitty run` never select them.
 - `chitty init` creates only `chitty/tasks/`. For existing configurations it
   copies the default context's prefix and old prefixes to the top level when
-  `prefix` is missing.
+  `prefix` is missing, then removes ignored context keys and empty context tables.
+  It reports each removed key.
 - Whole-repository `chitty check` warns when another recorded project uses the
   same prefix. Main-checkout `chitty init` and whole-repository checks record the
   current prefix in machine-local shared state; checks in worktrees and read-only
