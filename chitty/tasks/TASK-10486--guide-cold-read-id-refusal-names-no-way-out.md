@@ -1,8 +1,9 @@
 ---
 title: '`guide cold-read <ID>`: refusal names no way out'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-ZJA4N4
@@ -29,3 +30,5 @@ Triage: the refusal comes from `store.py` (about line 2624): `guide cold-read <I
 - 2026-12-12T11:20:10Z plucky-zinc-wren: changed title, labels, priority, notes
 - 2026-12-12T11:20:10Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-ZJA4N4
+- 2026-12-12T11:32:02Z plan-loop: changed owner
+- 2026-12-12T11:32:02Z plan-loop to-plan → planning
