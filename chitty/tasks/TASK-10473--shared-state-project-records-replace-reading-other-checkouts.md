@@ -1,6 +1,6 @@
 ---
 title: 'Shared state: project records replace reading other checkouts'
-status: todo
+status: done
 labels:
   - epic:cross-project
 priority: high
@@ -25,6 +25,31 @@ Whole-repository `chitty check` and `chitty init`, in a main checkout with a con
 - [ ] `tests/test_check.py::test_check_warns_from_recorded_projects`: repositories `echo-a` and `echo-b` with prefix `ECHO`; after whole-repository `chitty check` in `echo-a`, its checkout is deleted; `chitty check` in `echo-b` still prints `prefix ECHO is also used by echo-a; choose a unique prefix (see chitty init)` as a warning and exits 0.
 - [ ] `tests/test_check.py::test_check_records_only_from_main_checkout`: `chitty init` records the project; after its prefix changes, a whole-repository `chitty check` in a linked worktree, `chitty check <ticket path>` in the main checkout and `CHITTY_READ_ONLY=1 chitty check` each leave the old prefix in `project_prefixes()`; a whole-repository `chitty check` in the main checkout then records the new one.
 
+## Plan
+
+Store atomic per-project records in shared state, register eligible whole-repository checks and init, and cover last-write semantics and checkout-independent warnings with isolated tests.
+
+## Notes
+
+### 2026-12-12T00:20:36Z eager-pearl-urchin
+
+Decided: record filenames use SHA-256 of the slug -> fixed-length names, because valid project slugs have no length limit and can exceed filesystem filename limits.
+
+### 2026-12-12T00:24:04Z eager-pearl-urchin
+
+Against archived original code with the new shared-state module supplied solely for imports, both integration tests failed: no warning after checkout deletion and no init record. The property test passed because its new module was supplied; without that module it cannot import. The first baseline attempt accidentally imported the editable current checkout; corrected PYTHONPATH to use the archive.
+
+### 2026-12-12T00:33:05Z eager-bronze-crane
+
+Reviewed: complete diff inspected; `make check` and `make test` passed (1934 tests, 759 subtests).
+1: pass - property test passes; on the merge base with the test copied in, `pytest -q tests/test_shared_state.py::test_project_prefixes` fails collection with `ModuleNotFoundError: No module named 'chitty.shared_state'`.
+2: pass - integration test passes; on the merge base with tests and the shared-state module copied in, `pytest -q tests/test_check.py::test_check_warns_from_recorded_projects` fails because the expected warning is absent.
+3: pass - integration test passes; the same baseline setup running `pytest -q tests/test_check.py::test_check_records_only_from_main_checkout` fails because the initial prefix mapping is empty.
+
+## Summary
+
+Implemented atomic per-project shared prefix records; init and eligible whole-repository checks update them, while worktree, read-only and path-limited checks do not. Added property and integration coverage; make check and make test pass. Integration tests fail against original code as noted.
+
 ## History
 
 - 2026-12-11T23:50:57Z youthful-russet-wren → planning
@@ -39,3 +64,13 @@ Whole-repository `chitty check` and `chitty init`, in a main checkout with a con
 - 2026-12-11T23:57:44Z youthful-russet-wren cold-read → planning
 - 2026-12-12T00:02:11Z youthful-russet-wren planning → todo
 - 2026-12-12T00:02:21Z youthful-russet-wren: renumbered from TASK-WVEHDG
+- 2026-12-12T00:16:59Z eager-pearl-urchin todo → doing
+- 2026-12-12T00:19:13Z eager-pearl-urchin: ran work with agent_command
+- 2026-12-12T00:19:25Z eager-pearl-urchin: wrote the plan
+- 2026-12-12T00:20:36Z eager-pearl-urchin: changed notes
+- 2026-12-12T00:24:04Z eager-pearl-urchin: changed notes
+- 2026-12-12T00:26:54Z eager-pearl-urchin: changed owner, summary
+- 2026-12-12T00:26:54Z eager-pearl-urchin doing → review
+- 2026-12-12T00:30:04Z eager-bronze-crane: ran review with agent_command
+- 2026-12-12T00:33:05Z eager-bronze-crane: changed notes
+- 2026-12-12T00:33:05Z eager-bronze-crane review → done
