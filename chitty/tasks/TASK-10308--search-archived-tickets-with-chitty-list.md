@@ -1,6 +1,6 @@
 ---
 title: Search archived tickets with `chitty list`
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10260
   - owner:plan-loop
@@ -52,3 +52,4 @@ Out of scope: `--queue`, which ignores `--search` today and stays as it is; a fl
 - 2026-12-12T11:21:28Z plan-loop cold-read → planning
 - 2026-12-12T11:21:33Z plan-loop: changed acceptance criteria
 - 2026-12-12T11:21:33Z plan-loop planning → to-approve
+- 2026-12-12T15:01:44Z human to-approve → todo
