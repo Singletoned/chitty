@@ -86,6 +86,8 @@ main checkout, which will not be included in the worktree.
   branch is checked out. JSON keeps its existing `changed_on` data.
 - Piped text summarises History; `--history` or terminal output shows it in full.
   JSON and all other sections remain unchanged.
+- `--section NAME` prints only the named section body, case-insensitively;
+  History is always full. Empty sections error, and it cannot be used with `--json`.
 
 ## `list`
 

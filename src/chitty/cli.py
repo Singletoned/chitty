@@ -61,6 +61,7 @@ from chitty.model import (
     STATUS_GLYPHS,
     STATUS_LABELS,
     STATUSES,
+    SectionName,
     SectionsInput,
     format_label,
     label_summary,
@@ -1248,11 +1249,24 @@ def run(
 @cli.command()
 @click.argument("task_id", metavar="ID", shell_complete=_complete_task_id)
 @click.option("--history", is_flag=True, help="Show full history even when piped.")
+@click.option(
+    "--section",
+    type=click.Choice(SECTION_ORDER, case_sensitive=False),
+    help="Show one section body.",
+)
 @json_option
-def show(task_id: str, as_json: bool, history: bool) -> None:
+def show(task_id: str, as_json: bool, history: bool, section: SectionName | None) -> None:
     """Show a task, with acceptance criteria numbered."""
+    if section is not None and as_json:
+        raise click.UsageError("--section cannot be combined with --json")
     repo = _repo()
     stored = repo.find_for_show(repo.resolve(task_id))
+    if section is not None:
+        content = _format_section(stored, section)
+        if not content or not content.strip():
+            raise click.ClickException(f"Section {section} is absent or empty")
+        click.echo(content)
+        return
     try:
         worked_on = stored.task.review_work(actor())
     except ChittyError:
@@ -1333,21 +1347,7 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
     if stored.branch:
         lines.append(f"branch: {stored.branch}")
     for name in SECTION_ORDER:
-        if name == ACCEPTANCE_CRITERIA:
-            criteria = stored.task.criteria
-            content = "\n".join(
-                f"{n}. [{'x' if c.checked else ' '}] {c.text}"
-                for n, c in enumerate(criteria, start=1)
-            )
-        elif name == QUESTIONS:
-            question_lines: list[str] = []
-            for n, question in enumerate(stored.task.questions, start=1):
-                question_lines.append(f"{n}. [{'x' if question.checked else ' '}] {question.text}")
-                if question.answer is not None:
-                    question_lines.append(f"   {question.answer}")
-            content = "\n".join(question_lines)
-        else:
-            content = stored.task.section(name)
+        content = _format_section(stored, name)
         if content:
             if name == HISTORY and not full_history:
                 entries = [line[2:] for line in content.splitlines() if line.startswith("- ")]
@@ -1357,6 +1357,22 @@ def _format(stored: StoredTask, *, full_history: bool) -> str:
                 )
             lines += ["", f"## {name}", "", content]
     return "\n".join(lines)
+
+
+def _format_section(stored: StoredTask, name: SectionName) -> str | None:
+    if name == ACCEPTANCE_CRITERIA:
+        return "\n".join(
+            f"{n}. [{'x' if c.checked else ' '}] {c.text}"
+            for n, c in enumerate(stored.task.criteria, start=1)
+        )
+    if name == QUESTIONS:
+        lines: list[str] = []
+        for n, question in enumerate(stored.task.questions, start=1):
+            lines.append(f"{n}. [{'x' if question.checked else ' '}] {question.text}")
+            if question.answer is not None:
+                lines.append(f"   {question.answer}")
+        return "\n".join(lines)
+    return stored.task.section(name)
 
 
 @cli.command(cls=CriteriaOrderCommand)
