@@ -1,8 +1,9 @@
 ---
 title: 'Plan guide: specify outcomes, not implementation'
-status: to-plan
+status: planning
 labels:
   - untestable
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-B6GTAJ
@@ -68,3 +69,5 @@ Triage: points 6-7 (cold-read guide) belong with TASK-10480; keep this one to th
 - 2026-12-12T11:20:19Z plucky-zinc-wren: changed title, labels, priority, notes
 - 2026-12-12T11:20:19Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-B6GTAJ
+- 2026-12-12T11:41:15Z plan-loop: changed owner
+- 2026-12-12T11:41:15Z plan-loop to-plan → planning
