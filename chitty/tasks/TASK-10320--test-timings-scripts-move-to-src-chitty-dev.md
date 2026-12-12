@@ -1,8 +1,9 @@
 ---
 title: 'Test timings scripts: move to `src/chitty_dev/`'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+  - owner:plan-loop
 depends_on:
   - TASK-10287
   - TASK-10167
@@ -26,3 +27,5 @@ Backlog triage 2026-12-11, agreed with the person: `TASK-10287` and `TASK-10167`
 - 2026-12-03T23:23:18Z plan-loop: renumbered from TASK-FNAC7Z
 - 2026-12-11T23:37:47Z witty-amber-marten: changed notes
 - 2026-12-11T23:37:47Z witty-amber-marten backlog → to-plan
+- 2026-12-12T12:06:59Z plan-loop: changed owner
+- 2026-12-12T12:06:59Z plan-loop to-plan → planning
