@@ -1,6 +1,6 @@
 ---
 title: 'Retro script: move to `src/chitty_dev/`'
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 depends_on:
@@ -29,6 +29,23 @@ Out of scope: changing any retro figures, and new unit tests for the parsing fun
 - [ ] `.venv/bin/python -m chitty_dev.retro .` exits 0 and prints a `## chitty` heading.
 - [ ] Regression tests: `.venv/bin/pytest tests/test_retro.py` passes, and `make check` passes.
 
+## Plan
+
+Move the retro module into chitty_dev, annotate its existing data structures for strict pyright without changing calculations, update module invocations and documentation, then run the requested regression tests and checks.
+
+## Notes
+
+### 2026-12-12T20:02:14Z upbeat-indigo-wren
+
+Reviewed: Move preserves report calculations and updates module invocations.
+1: pass - git ls-files scripts/retro.py and git grep -n 'scripts/retro' -- tests scripts src returned no matches.
+2: pass - .venv/bin/python -m chitty_dev.retro . exited 0 and printed ## chitty.
+3: pass - .venv/bin/pytest tests/test_retro.py: 3 passed; make check: formatting, lint and pyright passed.
+
+## Summary
+
+Moved the retro report to chitty_dev with strict type annotations and updated module invocations and documentation. Existing retro tests, module smoke test, and make check pass.
+
 ## History
 
 - 2026-12-03T23:21:26Z plan-loop → backlog
@@ -45,3 +62,11 @@ Out of scope: changing any retro figures, and new unit tests for the parsing fun
 - 2026-12-12T12:05:41Z plan-loop planning → to-approve
 - 2026-12-12T15:05:09Z human to-approve → todo
 - 2026-12-12T17:05:56Z lively-bronze-quail: changed owner
+- 2026-12-12T19:50:12Z nimble-white-vole todo → doing
+- 2026-12-12T19:52:18Z nimble-white-vole: ran work with agent_command
+- 2026-12-12T19:52:29Z nimble-white-vole: wrote the plan
+- 2026-12-12T19:58:07Z nimble-white-vole: changed owner, summary
+- 2026-12-12T19:58:07Z nimble-white-vole doing → review
+- 2026-12-12T20:01:32Z upbeat-indigo-wren: ran review with agent_command
+- 2026-12-12T20:02:14Z upbeat-indigo-wren: changed notes
+- 2026-12-12T20:02:14Z upbeat-indigo-wren review → done
