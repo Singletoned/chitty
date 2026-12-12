@@ -203,6 +203,7 @@ def empty_queue_summary(
     counts: Counter[str] = Counter()
     blockers: Counter[TaskId] = Counter()
     blocker_status: dict[TaskId, str | None] = {}
+    named: dict[str, list[TicketFacts]] = {"human": [], "owned": []}
     for fact in facts:
         if not fact.archived and fact.status == "to-approve":
             counts["to approve"] += 1
@@ -255,6 +256,8 @@ def empty_queue_summary(
                 blockers.update(per_ticket)
         if reason:
             counts[reason] += 1
+            if reason in named:
+                named[reason].append(fact)
     lines: list[str] = []
     if counts["waiting"]:
         ranked = sorted(blockers, key=lambda task_id: (-blockers[task_id], task_id))
@@ -270,11 +273,22 @@ def empty_queue_summary(
         if extra > 0:
             text += f", and {extra} more"
         lines.append(f"{counts['waiting']} waiting: {text}")
+    for reason in ("human", "owned"):
+        tickets = sorted(named[reason], key=lambda fact: TaskId.parse(fact.id))
+        if tickets:
+            details = [
+                f"{fact.id} ({fact.owner})" if reason == "owned" else fact.id
+                for fact in tickets[:MAX_EMPTY_QUEUE_BLOCKERS]
+            ]
+            text = ", ".join(details)
+            extra = len(tickets) - MAX_EMPTY_QUEUE_BLOCKERS
+            if extra > 0:
+                text += f", and {extra} more"
+            lines.append(f"{len(tickets)} {reason}: {text}")
     labels = (
         "to approve",
         "running",
-        "human",
-        "owned" if owner is None else f"not owned by {owner}",
+        f"not owned by {owner}",
         "broken dependency",
         "conflict",
     )

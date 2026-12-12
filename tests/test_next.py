@@ -514,12 +514,13 @@ def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
     second = next_repo.add("Second blocker", status="planning")
     next_repo.add("Waiting one", depends_on=[first, second])
     next_repo.add("Waiting two", depends_on=[first])
-    next_repo.add("Human", owner="human")
-    next_repo.add("Untestable", owner="untestable")
+    human = next_repo.add("Human", owner="human")
+    owned = next_repo.add("Owned", owner="claude")
     expected = (
         "no next ticket for --mode work\n"
         f"2 waiting: {first} (blocked) blocks 2, {second} (planning) blocks 1\n"
-        "1 human, 1 owned\n"
+        f"1 human: {human}\n"
+        f"1 owned: {owned} (claude)\n"
     )
     for extra in ((), ("--json",)):
         result = next_repo.run("next", "--mode", "work", *extra, exit_code=3)

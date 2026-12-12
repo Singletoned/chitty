@@ -243,6 +243,18 @@ def test_ranked_matches_choose(facts, modes, owner, order):
 
 @settings(max_examples=examples(300))
 @example(
+    [
+        TicketFacts(f"TASK-{i}", "work", "todo", None, "human" if i % 2 else "agent", False, False)
+        for i in range(1, 2 * (MAX_EMPTY_QUEUE_BLOCKERS + 2) + 1)
+    ],
+    [],
+    [],
+    0,
+    (),
+    None,
+    PICK_ORDER,
+)
+@example(
     [TicketFacts("TASK-1", "work", "review", None, "untestable", False, False)],
     [],
     [],
@@ -304,6 +316,7 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
     counts = Counter()
     counts["to approve"] = sum(not f.archived and f.status == "to-approve" for f in facts)
     blockers = Counter()
+    named = {"human": [], "owned": []}
     by_id = {TaskId.parse(f.id): f for f in facts}
     blocker_status = {}
 
@@ -344,6 +357,8 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
                     chain_ends |= ends(TaskId.parse(d.reference), d.status, {TaskId.parse(f.id)})
             blockers.update(chain_ends)
         counts[reason] += 1
+        if reason in named:
+            named[reason].append(f)
     assert sum(counts.values()) == len(scope) + counts["to approve"]
     lines = []
     if counts["waiting"]:
@@ -356,11 +371,20 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
         if len(ranked) > MAX_EMPTY_QUEUE_BLOCKERS:
             text += f", and {len(ranked) - MAX_EMPTY_QUEUE_BLOCKERS} more"
         lines.append(f"{counts['waiting']} waiting: {text}")
+    for reason in ("human", "owned"):
+        tickets = sorted(named[reason], key=lambda f: TaskId.parse(f.id))
+        if tickets:
+            text = ", ".join(
+                f"{f.id} ({f.owner})" if reason == "owned" else f.id
+                for f in tickets[:MAX_EMPTY_QUEUE_BLOCKERS]
+            )
+            if len(tickets) > MAX_EMPTY_QUEUE_BLOCKERS:
+                text += f", and {len(tickets) - MAX_EMPTY_QUEUE_BLOCKERS} more"
+            lines.append(f"{len(tickets)} {reason}: {text}")
     labels = (
         "to approve",
         "running",
-        "human",
-        "owned" if owner is None else f"not owned by {owner}",
+        f"not owned by {owner}",
         "broken dependency",
         "conflict",
     )

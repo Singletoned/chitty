@@ -13,6 +13,8 @@
   - ID.
 - Skips:
   - human-context tickets and tickets owned by `human`;
+  - on plain runs, owned tickets, except `todo` and `doing` tickets owned by
+    an agent in `[agent_commands]`;
   - `error` tickets, which require explicit repair selection;
   - `review`, `doing` and `todo` tickets with an unfinished or broken dependency.
 - `chitty list` marks skips: `👤` human or owned,
@@ -28,7 +30,12 @@
   dependency check, so a bad reference in the other mode cannot block this one.
 - Nothing to pick: `no next ticket` (or `no next ticket for --mode review or
   work`) on stderr, exit 3, so idle differs from broken (exit 1). Every ticket
-  waiting on a dependency counts as idle. `chitty run` exits 3 the same way.
+  waiting on a dependency counts as idle. The summary lists waiting blockers,
+  then human-owned tickets, then other owned tickets with their owners, each on
+  its own line when present. Each list is capped, with a count of remaining
+  entries. Other skip counts appear on a final comma-separated line. With
+  `--owner`, other owners count as `not owned by X` instead. `chitty run` exits
+  3 the same way.
 
 ## `chitty run`
 
