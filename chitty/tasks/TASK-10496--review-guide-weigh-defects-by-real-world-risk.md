@@ -1,8 +1,9 @@
 ---
 title: 'Review guide: weigh defects by real-world risk'
-status: to-plan
+status: planning
 labels:
   - untestable
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-F6896G
@@ -31,3 +32,5 @@ Suggestion origin: chitty
 - 2026-12-12T21:50:53Z golden-jade-jay: changed title, labels, priority, description
 - 2026-12-12T21:50:53Z golden-jade-jay backlog → to-plan
 - 2026-12-12T21:50:57Z golden-jade-jay: renumbered from TASK-F6896G
+- 2026-12-12T23:06:52Z plan-loop: changed owner
+- 2026-12-12T23:06:52Z plan-loop to-plan → planning
