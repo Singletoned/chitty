@@ -1,8 +1,9 @@
 ---
 title: 'Test utility script: skip an unreadable report loudly'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-ZFWJH6
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-12-12T11:20:14Z plucky-zinc-wren: changed title, labels, priority
 - 2026-12-12T11:20:14Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-ZFWJH6
+- 2026-12-12T12:17:59Z plan-loop: changed owner
+- 2026-12-12T12:17:59Z plan-loop to-plan → planning
