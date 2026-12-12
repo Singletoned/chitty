@@ -1,6 +1,6 @@
 ---
 title: Move the planning loop into `chitty run --mode plan` (parent)
-status: backlog
+status: done
 labels:
   - epic:plan-loop
   - parent
@@ -28,6 +28,10 @@ Children: the `epic:plan-loop` tickets, ending with the person's trial ticket.
 
 Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipped, no open children), but a planner cannot close it (review needs a different session). Labelled `close-as-done` until Chitty offers a direct close; see the inbox suggestion about closing grouping tickets.
 
+## Summary
+
+All child tickets done; the work shipped.
+
 ## History
 
 - 2026-11-30T21:38:44Z vivid-khaki-otter → backlog
@@ -38,3 +42,5 @@ Backlog triage 2026-12-11: agreed with the person to close as `done` (work shipp
 - 2026-12-12T00:09:00Z witty-amber-marten backlog → review
 - 2026-12-12T00:20:29Z witty-amber-marten: changed labels, notes
 - 2026-12-12T00:20:29Z witty-amber-marten review → backlog
+- 2026-12-12T11:55:03Z human: changed summary
+- 2026-12-12T11:55:03Z human backlog → done
