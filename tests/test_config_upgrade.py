@@ -145,6 +145,22 @@ def test_init_keeps_comment_before_following_table(cli):
     assert '# agent settings\n[agent_commands]\ncustom = "agent {prompt}"' in path.read_text()
 
 
+def test_upgrade_removes_interleaved_pyproject_contexts(repo: RepoDirs):
+    text = (
+        '[tool.chitty]\nformat = 1\nprefix = "TASK"\nautocommit = false\n'
+        '[tool.chitty.contexts.tasks]\nprefix = "TASK"\n'
+        "[tool.other]\na = 1\n"
+        '[tool.chitty.contexts.human]\nprefix = "HUMAN"\n'
+    )
+    (repo.root / "chitty.toml").unlink(missing_ok=True)
+    (repo.root / "pyproject.toml").write_text(text)
+    config = load_repo_config(repo.root)
+    updated = upgrade_config(text, True, "example", config, workflow=config.workflow)
+    data = tomllib.loads(updated)
+    assert not data["tool"]["chitty"].get("contexts")
+    assert "[tool.other]\na = 1\n" in updated
+
+
 def test_init_keeps_default_context_prefix(cli):
     path = cli.root / "chitty.toml"
     path.write_text(

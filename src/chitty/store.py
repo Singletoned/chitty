@@ -2904,6 +2904,12 @@ def _remove_context_settings(text: str, pyproject: bool) -> str:
         context_index = next(i for i, (key, _) in enumerate(body) if key and key.key == "contexts")
         names = list(contexts)
         for name in names:
+            if isinstance(contexts, OutOfOrderTableProxy):
+                # Deleting an out-of-order table changes its proxy's indices.
+                contexts = cast(
+                    Any,
+                    contexts._container.item("contexts"),  # pyright: ignore[reportPrivateUsage]
+                )
             table = contexts[name]
             keys = ignored.get(name, [])
             if isinstance(table, Table):
