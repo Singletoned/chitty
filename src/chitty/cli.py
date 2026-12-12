@@ -807,9 +807,9 @@ def _due_before_option(
 )
 @click.option("-l", "--label", "labels", multiple=True, help="Only tasks with every label.")
 @click.option("--owner")
-@click.option("--search", help="Case-insensitive match on title and body.")
+@click.option("--search", help="Case-insensitive match on title and body, including archives.")
 @click.option("--due-before", callback=_due_before_option, help="Due strictly before YYYY-MM-DD.")
-@click.option("--all", "all_", is_flag=True, help="Every status (never archived tasks).")
+@click.option("--all", "all_", is_flag=True, help="Every status (archives only with search).")
 @click.option(
     "--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first."
 )
@@ -869,10 +869,11 @@ def list_(
         selected_statuses = NEEDS_HUMAN_ORDER
     else:
         selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
-    active = [task for context in selected for task in repo.tasks(context, "active")]
+    scope = "all" if search is not None and not blockers else "active"
+    candidates = [task for context in selected for task in repo.tasks(context, scope)]
     tasks = [
         task
-        for task in active
+        for task in candidates
         if matches(task, selected_statuses, labels, owner, search, due_before)
         and (
             not needs_human
@@ -914,7 +915,11 @@ def list_(
                     f"{task.id} [{fm.status}] {fm.title} | holds up {len(held)}: {', '.join(held)}"
                 )
         return
-    groups = epic_groups(tasks, {str(task.id): task for task in active}) if by_epic else []
+    groups = (
+        epic_groups(tasks, {str(task.id): task for task in candidates if not task.archived})
+        if by_epic
+        else []
+    )
     display_tasks = (
         [task for _, head, members in groups for task in ([head] if head else []) + members]
         if by_epic

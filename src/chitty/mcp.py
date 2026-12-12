@@ -228,8 +228,8 @@ def add(
     "list",
     "List tasks in every context. `status` is repeatable; it defaults to "
     "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. "
-    "`label`: all of; `search`: "
-    "title and body.",
+    "`label`: all of; `search`: title and body, including archived tasks. "
+    "`all` includes every status; archives require a search.",
 )
 def list_(
     status: list[Status] | None = None,
@@ -252,7 +252,8 @@ def list_(
     repo = _repo()
     contexts = repo.discovered_contexts()
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
-    tasks = [task for selected in contexts for task in repo.tasks(selected, "active")]
+    scope = "all" if search is not None else "active"
+    tasks = [task for selected in contexts for task in repo.tasks(selected, scope)]
     found = [t for t in tasks if matches(t, statuses, label or [], owner, search, parsed_due)]
     return [{**task.as_dict(), "skipped": skip_reason(repo, task)} for task in found]
 

@@ -1746,7 +1746,7 @@ def test_list(cli: CliRepo):
     assert cli.json("list", "-s", "blocked") == []
     help_text = cli.run("list", "--help").stdout
     assert "--archived" not in help_text
-    assert "Every status (never archived tasks)." in help_text
+    assert "Every status (archives only with search)." in help_text
     assert "cold-read" in help_text
 
 

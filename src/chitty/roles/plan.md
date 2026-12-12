@@ -19,8 +19,8 @@ text says what it cuts to make room, or why they should grow.
   ticket with its name first, for example `other TASK-4`.
 - Put the words that identify a ticket in the first 25 characters of its
   title: `chitty list` cuts titles short at common terminal widths.
-- Search tickets with `chitty list --all --search <text>`, which reads each
-  ticket's newest copy on any branch; search archived tickets with `rg`.
+- Search tickets, including archives, with `chitty list --all --search <text>`,
+  which reads each ticket's newest copy on any branch.
 - `chitty show` says when a run holds a ticket. Lock files under the Git
   directory stay after a run ends, so do not read them as held.
 - Write the ticket you would want to receive, in plain English (GOV.UK style

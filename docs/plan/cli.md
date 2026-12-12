@@ -93,10 +93,11 @@ main checkout, which will not be included in the worktree.
 
 ## `list`
 
-- Non-archived tickets only. Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
+- Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
   `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-s`
   narrows and repeats; it can add `backlog` and `done`. `--all` is every
-  status, still without archives.
+  status. A search includes archived tickets; otherwise they are excluded.
+  `--blockers` and `--queue` always exclude archives.
 - `--queue` shows the eventual `run --loop` queue in order, without headings or
   markers, on terminals and pipes alike. JSON uses the normal list entries.
   It cannot be combined with `--status`, `--all`, `--needs-human`, `--blockers`
