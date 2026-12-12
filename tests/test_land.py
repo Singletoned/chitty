@@ -20,6 +20,21 @@ JOIN_TIMEOUT = 2
 
 
 @given(
+    numbers=st.lists(st.integers(1, 99999), min_size=1, max_size=20, unique=True),
+    subjects=st.lists(st.sampled_from(["first", "second", "third"]), max_size=10),
+)
+def test_land_message(numbers, subjects):
+    ticket_ids = [f"TASK-{number}" for number in numbers]
+    ordered = sorted(ticket_ids)
+    subject = "chitty: plan " + ", ".join(ordered[:5])
+    if len(ordered) > 5:
+        subject += f" and {len(ordered) - 5} more"
+    distinct = list(dict.fromkeys(subjects))
+    expected = subject + ("\n\n" + "\n".join(distinct) if distinct else "")
+    assert landing_module.land_message(ticket_ids, subjects) == expected
+
+
+@given(
     prefix=st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1, max_size=8),
     suffix=st.one_of(st.integers(min_value=1, max_value=99999), st.sampled_from(["ABC", "A1"])),
     others=st.sets(st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", min_size=1, max_size=8)),
@@ -481,6 +496,7 @@ def test_land_tickets(
             changed_ids.append(ticket.name.split("--")[0])
     changed_ids.sort()
     assert case.git("log", "-1", "--format=%s").strip() == "chitty: plan " + ", ".join(changed_ids)
+    assert case.git("log", "-1", "--format=%b").strip() == "tickets"
     for index in range(count):
         if edited and index == count - 1:
             assert "Edited body." in (case.root / existing.relative_to(case.worktree)).read_text()

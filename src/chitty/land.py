@@ -1,7 +1,7 @@
 """Land ticket-only planning branches."""
 
 import subprocess
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from pathlib import PurePosixPath
 
 from chitty import git, ids, locks
@@ -11,6 +11,17 @@ from chitty.errors import ChittyError
 from chitty.planning import check_record_targets, plan_directory, rename_records
 from chitty.request_tracking import record_changed_tickets
 from chitty.store import Repo
+
+LAND_SUBJECT_ID_LIMIT = 5
+
+
+def land_message(ticket_ids: Sequence[str], subjects: Sequence[str]) -> str:
+    ordered = sorted(ticket_ids)
+    subject = "chitty: plan " + ", ".join(ordered[:LAND_SUBJECT_ID_LIMIT])
+    if len(ordered) > LAND_SUBJECT_ID_LIMIT:
+        subject += f" and {len(ordered) - LAND_SUBJECT_ID_LIMIT} more"
+    body = "\n".join(dict.fromkeys(subjects))
+    return subject + "\n\n" + body if body else subject
 
 
 def ticket_branch_id(prefixes: Collection[str], branch: str) -> ids.TaskId | None:
@@ -78,6 +89,9 @@ def land(repo: Repo) -> str:
             if conflicts:
                 git.abort_rebase(root)
                 raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
+            subjects = [
+                commit.message.split("\n", 1)[0] for commit in git.branch_commits(root, base)
+            ]
             result = repo.renumber_provisional()
             mapping: dict[str, str] = {}
             for change in result.changes:
@@ -124,7 +138,7 @@ def land(repo: Repo) -> str:
                     raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
             ticket_ids = sorted({_ticket_id(path) for path in changed})
             subprocess.run(
-                ["git", "commit", "--quiet", "-m", f"chitty: plan {', '.join(ticket_ids)}"],
+                ["git", "commit", "--quiet", "-m", land_message(ticket_ids, subjects)],
                 cwd=root,
                 check=True,
                 capture_output=True,
