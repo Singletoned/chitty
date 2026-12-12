@@ -37,7 +37,7 @@ Before the fixes, the two focused tests failed as intended: formatter value ##x 
 
 ### 2026-12-12T17:37:50Z plucky-white-heron
 
-Reviewed: The requested fixes are sound; `make check` passed. `make thorough` failed in unrelated `tests/test_property_sections.py::test_without_note` for `writes=[('0', ' ```')]` with `TaskError: Notes text changed section boundaries; use ### for headings and close code fences` (1978 passed, 759 subtests passed). Filed TASK-DDKC5X.
+Reviewed: The requested fixes are sound; `make check` passed. `make thorough` failed in unrelated `tests/test_property_sections.py::test_without_note` for `writes=[('0', ' ```')]` with `TaskError: Notes text changed section boundaries; use ### for headings and close code fences` (1978 passed, 759 subtests passed). Filed TASK-10493.
 1: pass - `TEST_TIER=check uv run pytest -q tests/test_formatters.py::test_formatter_values_are_valid_labels` passes; in a detached base with the new test and old strategy it fails with `invalid label '##x'`.
 2: pass - `TEST_TIER=check uv run pytest -q tests/test_property_next.py::test_empty_queue_summary_properties` passes; in a detached base with the new example and old oracle it fails with `1 owned` != `1 untestable`.
 

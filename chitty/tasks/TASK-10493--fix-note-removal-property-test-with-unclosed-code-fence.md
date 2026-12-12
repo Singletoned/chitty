@@ -4,7 +4,7 @@ status: to-plan
 labels:
   - bug
 created: 2026-12-12
-provisional: true
+moved_from: TASK-DDKC5X
 ---
 
 ## Description
@@ -14,3 +14,4 @@ During review of TASK-10481, `make thorough` failed in `tests/test_property_sect
 ## History
 
 - 2026-12-12T17:37:42Z plucky-white-heron → to-plan
+- 2026-12-12T17:38:44Z plucky-white-heron: renumbered from TASK-DDKC5X
