@@ -1,6 +1,8 @@
 ---
 title: 'Landing: ignore untracked files in the main checkout'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-EQHDZW
@@ -29,3 +31,5 @@ Suggestion origin: tiro
 - 2026-12-12T21:50:31Z golden-jade-jay: changed title, priority, description
 - 2026-12-12T21:50:31Z golden-jade-jay backlog → to-plan
 - 2026-12-12T21:50:57Z golden-jade-jay: renumbered from TASK-EQHDZW
+- 2026-12-12T23:02:38Z plan-loop: changed owner
+- 2026-12-12T23:02:38Z plan-loop to-plan → planning
