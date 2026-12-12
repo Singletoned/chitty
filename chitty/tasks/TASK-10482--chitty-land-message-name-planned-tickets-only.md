@@ -1,6 +1,8 @@
 ---
 title: '`chitty land` message: name planned tickets only'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-T38SDC
@@ -23,3 +25,5 @@ Suggestion origin: circuitry
 - 2026-12-12T11:20:20Z plucky-zinc-wren: changed title, priority
 - 2026-12-12T11:20:20Z plucky-zinc-wren backlog → to-plan
 - 2026-12-12T11:20:24Z plucky-zinc-wren: renumbered from TASK-T38SDC
+- 2026-12-12T12:13:25Z plan-loop: changed owner
+- 2026-12-12T12:13:25Z plan-loop to-plan → planning
