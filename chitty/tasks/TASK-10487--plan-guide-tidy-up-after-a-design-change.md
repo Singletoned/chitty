@@ -1,24 +1,26 @@
 ---
 title: 'Plan guide: tidy up after a design change'
-status: to-approve
+status: planning
 labels:
   - untestable
   - owner:plan-loop
 priority: medium
+depends_on:
+  - TASK-10502
 created: 2026-12-12
 moved_from: TASK-ZXC64Y
 ---
 
 ## Description
 
-When a design changes after its tickets reached `todo`, runners may already be working to the old design. The person decided (2026-12-12) that a wasted worker run is acceptable and that nothing should stop or cancel a claimed ticket, but that planners need a clear way to tidy up afterwards. `src/chitty/roles/plan.md` says nothing about this today, so planners improvise.
+When a design changes after its tickets reached `todo`, runners may already be working to the old design. The person decided (2026-12-12) that a wasted worker run is acceptable and that one agent must not kill a sibling agent's process except in an emergency, but that planners need a clear way to tidy up. TASK-10502 and TASK-10501 add recalls: from the main checkout, `chitty edit <ID> -s to-plan --note <why>` (or `-s dropped --summary <why>`) on a running ticket records a recall, the status gates refuse it, and the runner applies it at its next gate. `src/chitty/roles/plan.md` says nothing about this today, so planners improvise.
 
 ### Change
 
 Guide text only, in `src/chitty/roles/plan.md`, as one bullet next to the "Close a ticket" bullet. Make this true: when a design changes, the planner checks each affected ticket with `chitty show` and handles it by what it shows:
 
 - `todo` and no run holds it: take it back for planning before rewriting it, and bring the plan worktree up to date with that change before editing there.
-- A run holds it (even if found only after taking it back: nothing prevents that race, and the person accepted the wasted run), or it is `doing` or `review`: leave it alone and tidy up once the run ends.
+- A run holds it, or it is `doing` or `review`: recall it; never stop the agent's process.
 - `done` with code the new design replaces: never reopen it; add a new ticket that replaces the code, naming the landed commit, and point dependents at the new ticket.
 
 The worker chooses the exact commands, checked against the code (for example, Chitty refuses `todo` → `planning` when another planner planned the ticket). A ticket returned to `to-plan` needs nothing new: the existing bullets cover it.
@@ -70,3 +72,5 @@ Out of scope: any new command or runner change; the over-specification rules in 
 - 2026-12-12T12:03:05Z plan-loop cold-read → planning
 - 2026-12-12T12:03:08Z plan-loop: replaced notes
 - 2026-12-12T12:03:08Z plan-loop planning → to-approve
+- 2026-12-12T21:46:27Z plan-loop: changed dependencies, description
+- 2026-12-12T22:37:09Z plan-loop to-approve → planning
