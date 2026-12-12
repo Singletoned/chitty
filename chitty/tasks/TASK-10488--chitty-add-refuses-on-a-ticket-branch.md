@@ -29,6 +29,12 @@ No property test: branch classification is `land.ticket_branch_id`, already prop
 - [ ] Regression tests: `tests/test_provisional_ids.py::test_add_on_main_is_sequential_and_feature_is_provisional`, `tests/test_provisional_ids.py::test_main_checkout_switched_to_feature_and_detached_head_are_provisional`, `tests/test_provisional_ids.py::test_linked_worktree_uses_default_context_with_provisional_id` and `tests/test_land.py::test_ticket_branch_id` pass (update that test's import if the function moves).
 - [ ] `src/chitty/roles/review.md` still tells reviewers to file unrelated work and bugs, now with `chitty suggest`, and no longer mentions `chitty add`.
 
+## Notes
+
+### 2026-12-12T11:39:01Z plucky-zinc-wren
+
+Triage correction: the suggestion said the two tickets wait on each other for ever; that was not checked. In circuitry, `CIRCUIT-JJDSX5` was unblocked by hand and landed, and `CIRCUIT-NADZ65` was then dropped ("created on a scraper branch by mistake"). The real cost: while the reviewed ticket is blocked, the follow-up exists only on its branch, so `chitty show` on `main` says `no task` and the blocking note points at nothing until a person untangles it.
+
 ## History
 
 - 2026-12-12T11:17:52Z plucky-zinc-wren → backlog
@@ -56,3 +62,4 @@ No property test: branch classification is `land.ticket_branch_id`, already prop
 - 2026-12-12T11:30:36Z plan-loop: cold read
 - 2026-12-12T11:30:38Z plan-loop cold-read → planning
 - 2026-12-12T11:30:41Z plan-loop planning → to-approve
+- 2026-12-12T11:39:01Z plucky-zinc-wren: changed notes
