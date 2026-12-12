@@ -1,6 +1,6 @@
 ---
 title: Name owned tickets when `chitty run` finds no ticket
-status: todo
+status: done
 labels:
   - epic:TASK-10153
 created: 2026-11-22
@@ -27,8 +27,28 @@ Out of scope: clearing an owner automatically when an agent returns a ticket to 
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_property_next.py::test_empty_queue_summary_properties` builds its expected text in the line order above, naming `human` and `owned` tickets in `TaskId` order with the per-line cap and the owner in parentheses for `owned`, and with no `untestable` reason. Hypothesis varies ticket facts, modes and `--owner`, and an `@example` has both the `human` and `owned` lines over the cap; the test fails on the current code.
-- [ ] `tests/test_next.py::test_next_explains_empty_queue_on_stderr` adds a `todo` ticket owned by `claude` (not in the fixture's `[agent_commands]`) in place of the one owned by `untestable`, and expects `1 human: <ID>` and then `1 owned: <ID> (claude)` on separate lines in `chitty next --mode work` stderr, with and without `--json`; it fails on the current code.
+- [x] `tests/test_property_next.py::test_empty_queue_summary_properties` builds its expected text in the line order above, naming `human` and `owned` tickets in `TaskId` order with the per-line cap and the owner in parentheses for `owned`, and with no `untestable` reason. Hypothesis varies ticket facts, modes and `--owner`, and an `@example` has both the `human` and `owned` lines over the cap; the test fails on the current code.
+- [x] `tests/test_next.py::test_next_explains_empty_queue_on_stderr` adds a `todo` ticket owned by `claude` (not in the fixture's `[agent_commands]`) in place of the one owned by `untestable`, and expects `1 human: <ID>` and then `1 owned: <ID> (claude)` on separate lines in `chitty next --mode work` stderr, with and without `--json`; it fails on the current code.
+
+## Plan
+
+Update property and CLI tests first and verify they fail, then render capped sorted human and owned ticket lines, update the selection guide, run formatting and checks, and commit.
+
+## Notes
+
+### 2026-12-12T19:08:53Z golden-umber-newt
+
+Before the fix both targeted tests fail: property expected 1 owned: TASK-1 (untestable) but got 1 owned; CLI expected separate named lines but got 1 human, 1 owned. The current label list and property already omit a separate untestable reason.
+
+### 2026-12-12T19:27:11Z sunny-teal-otter
+
+Reviewed: Complete diff inspected; make check and make test passed (1990 tests, 759 subtests).
+1: pass - Property covers capped human and owned lists, ordering and varying facts, modes and owner. Applying the test diff to the merge base and running pytest failed: expected 1 owned: TASK-1 (untestable), got 1 owned; it passes on the branch.
+2: pass - CLI test checks plain and JSON stderr. The same base pytest run failed: expected separate named human and owned lines, got 1 human, 1 owned; it passes on the branch.
+
+## Summary
+
+Idle summaries now list sorted, capped human and owned tickets, including owners; documentation and property and CLI tests updated. Both tests failed before the fix. make check, make test and make thorough passed.
 
 ## History
 
@@ -59,3 +79,13 @@ Out of scope: clearing an owner automatically when an agent returns a ticket to 
 - 2026-12-12T11:00:36Z plan-loop planning → to-approve
 - 2026-12-12T11:15:40Z human to-approve → todo
 - 2026-12-12T17:05:53Z lively-bronze-quail: changed owner
+- 2026-12-12T19:05:45Z golden-umber-newt todo → doing
+- 2026-12-12T19:08:03Z golden-umber-newt: ran work with agent_command
+- 2026-12-12T19:08:14Z golden-umber-newt: wrote the plan
+- 2026-12-12T19:08:53Z golden-umber-newt: changed notes
+- 2026-12-12T19:19:01Z golden-umber-newt: changed summary
+- 2026-12-12T19:21:05Z golden-umber-newt: changed owner
+- 2026-12-12T19:21:05Z golden-umber-newt doing → review
+- 2026-12-12T19:24:22Z sunny-teal-otter: ran review with agent_command
+- 2026-12-12T19:27:11Z sunny-teal-otter: changed notes; ticked acceptance criteria
+- 2026-12-12T19:27:11Z sunny-teal-otter review → done
