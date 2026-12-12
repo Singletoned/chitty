@@ -1,8 +1,9 @@
 ---
 title: 'Retro script: move to `src/chitty_dev/`'
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+  - owner:plan-loop
 depends_on:
   - TASK-10287
   - TASK-10310
@@ -26,3 +27,5 @@ Backlog triage 2026-12-11, agreed with the person: `TASK-10287` and `TASK-10310`
 - 2026-12-03T23:23:18Z plan-loop: renumbered from TASK-AJDYQQ
 - 2026-12-11T23:37:46Z witty-amber-marten: changed notes
 - 2026-12-11T23:37:46Z witty-amber-marten backlog → to-plan
+- 2026-12-12T12:04:32Z plan-loop: changed owner
+- 2026-12-12T12:04:32Z plan-loop to-plan → planning
