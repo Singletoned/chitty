@@ -1,9 +1,9 @@
 ---
 title: 'Cold read: open with a blockers or clean verdict'
-status: to-approve
+status: todo
 labels:
-  - owner:plan-loop
   - untestable
+  - owner:agy
 priority: medium
 created: 2026-12-12
 moved_from: TASK-MMYDQS
@@ -52,3 +52,5 @@ Out of scope: the plan guide (`src/chitty/roles/plan.md`, TASK-10476 changes it)
 - 2026-12-12T11:50:29Z plan-loop: cold read
 - 2026-12-12T11:50:31Z plan-loop cold-read → planning
 - 2026-12-12T11:50:35Z plan-loop planning → to-approve
+- 2026-12-12T12:52:39Z human: changed owner
+- 2026-12-12T12:52:39Z human to-approve → todo
