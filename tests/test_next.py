@@ -501,15 +501,9 @@ def test_explicit_ticket_action_validates_status_and_dependencies(
         ticket_action(repo, repo.resolve("99"))
 
 
-def test_untestable_label_without_owner_is_not_selected(next_repo: NextRepo):
-    """An unowned `untestable` ticket counts as owned by `untestable`, so runners skip it unless
-    asked. Approving once cleared the owner and a runner took the ticket.
-    """
-    ticket = next_repo.add("Labelled untestable", labels=["untestable"])
-    result = next_repo.run("next", "--mode", "work", exit_code=3)
-    assert result.stderr == "no next ticket for --mode work\n1 untestable\n"
-    result = next_repo.run("next", "--mode", "work", "--owner", "untestable")
-    assert ticket in result.stdout
+def test_untestable_label_does_not_hold_review(next_repo: NextRepo):
+    ticket = next_repo.add("Labelled untestable", status="review", labels=["untestable"])
+    assert ticket in next_repo.run("next", "--mode", "review").stdout
 
 
 def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
@@ -525,7 +519,7 @@ def test_next_explains_empty_queue_on_stderr(next_repo: NextRepo):
     expected = (
         "no next ticket for --mode work\n"
         f"2 waiting: {first} (blocked) blocks 2, {second} (planning) blocks 1\n"
-        "1 human, 1 untestable\n"
+        "1 human, 1 owned\n"
     )
     for extra in ((), ("--json",)):
         result = next_repo.run("next", "--mode", "work", *extra, exit_code=3)

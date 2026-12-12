@@ -18,6 +18,6 @@ def test_agent_owner_is_selectable(status, owner, is_agent):
         assert owner in reason
 
 
-def test_implicit_untestable_owner_is_still_held():
+def test_untestable_label_does_not_hold_ticket():
     fact = TicketFacts("TASK-1", "tasks", "todo", None, None, False, False, labels=("untestable",))
-    assert skip_reason(fact, agent_owners=frozenset({"untestable"})) is not None
+    assert skip_reason(fact, agent_owners=frozenset({"untestable"})) is None

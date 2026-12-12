@@ -7,12 +7,10 @@
   explicit repair run before returning to `review` or `blocked`.
 - Planning, cold reading, work and review use different sessions; nobody reviews
   their own work.
-- Tickets that can't be tested get the label `untestable`
-  (selection treats the label alone as that owner). Normally they skip automated
-  work and review; an explicit agent owner makes work selectable and chooses that
-  agent unless `--agent` overrides it.
-  The person reviews these tickets at `/review` in `chitty serve`, approving or
-  returning them to the worker. Wording in guides, docs and prompts, and content
+- Tickets that can't be tested get the label `untestable`. Labels do not hold
+  tickets; `[label_owners]` can assign work and review owners for each label.
+  The person reviews human-owned tickets at `/review` in `chitty serve`, approving
+  or returning them to the configured worker. Wording in guides, docs and prompts, and content
   writing, are the usual case: quicker to make than to specify, and review only
   checks them against their criteria (`TASK-336`, a guide rewrite, passed review
   while deleting unrelated advice).

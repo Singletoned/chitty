@@ -4,8 +4,10 @@ import sys
 from contextlib import contextmanager
 from urllib.parse import urlencode
 
+import pytest
 
-def seed(runner, number, title, status, owner="untestable"):
+
+def seed(runner, number, title, status, owner="human"):
     slug = title.lower().replace(" ", "-")
     path = runner.root / f"chitty/tasks/TASK-{number}--{slug}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -40,9 +42,16 @@ def server(runner):
             process.stdout.close()
 
 
-def test_review_page_lists_untestable_review_tickets(runner):
-    seed(runner, 1, "Review me", "review")
+def test_review_page_lists_human_owned_review(runner):
+    seed(runner, 1, "Review me", "doing", "")
+    runner.git("add", "chitty")
+    runner.git("commit", "-m", "seed work ticket")
+    runner.run("edit", "TASK-1", "-s", "review", "--owner", "human")
     seed(runner, 2, "Unowned", "review", "")
+    path = runner.root / "chitty/tasks/TASK-2--unowned.md"
+    path.write_text(
+        path.read_text().replace("status: review\n", "status: review\nlabels: [untestable]\n")
+    )
     seed(runner, 3, "Not ready", "todo")
     runner.git("add", "chitty")
     runner.git("commit", "-m", "seed tickets")
@@ -62,12 +71,8 @@ def test_review_page_lists_untestable_review_tickets(runner):
         assert "chitty join TASK-1" in page
 
 
-def test_review_page_missing_branch_and_label_owner(runner):
-    seed(runner, 1, "Labelled", "review", "")
-    path = runner.root / "chitty/tasks/TASK-1--labelled.md"
-    path.write_text(
-        path.read_text().replace("status: review\n", "status: review\nlabels: [untestable]\n")
-    )
+def test_review_page_missing_branch(runner):
+    seed(runner, 1, "Labelled", "review")
     with server(runner) as conn:
         conn.request("GET", "/review")
         response = conn.getresponse()
@@ -87,7 +92,7 @@ def test_approve_sets_done(runner):
         assert response.getheader("Location") == "/review"
         response.read()
     ticket = runner.json("show", "TASK-1")
-    assert ticket["status"] == "done" and ticket["owner"] == "untestable"
+    assert ticket["status"] == "done" and ticket["owner"] is None
     assert "Reviewed: approved by the person" in ticket["notes"]
 
 
@@ -113,8 +118,19 @@ def test_approve_ticket_on_worktree(runner):
     assert "Reviewed:" in ticket_path.read_text()
 
 
-def test_suggest_changes_returns_to_doing(runner):
+@pytest.mark.parametrize("configured", [False, True])
+def test_suggest_changes_clears_owner(runner, configured):
     seed(runner, 1, "Review me", "review")
+    path = runner.root / "chitty/tasks/TASK-1--review-me.md"
+    path.write_text(
+        path.read_text().replace("status: review\n", "status: review\nlabels: [untestable]\n")
+    )
+    if configured:
+        config = runner.root / "chitty.toml"
+        config.write_text(
+            config.read_text() + '\n[agent_commands]\nwriter = "fake"\n'
+            '\n[label_owners.untestable]\nwork = "writer"\n'
+        )
     runner.git("add", "chitty")
     runner.git("commit", "-m", "seed ticket")
     with server(runner) as conn:
@@ -128,4 +144,5 @@ def test_suggest_changes_returns_to_doing(runner):
         response.read()
     ticket = runner.json("show", "TASK-1")
     assert ticket["status"] == "doing"
+    assert ticket["owner"] == ("writer" if configured else None)
     assert "Review failed (person): Fix this" in ticket["notes"]

@@ -54,7 +54,6 @@ def priority_rank(priority: str | None, priorities: Sequence[str]) -> int:
     return priorities.index(name) if name in priorities else len(priorities)
 
 
-UNTESTABLE_OWNER = "untestable"
 NEEDS_HUMAN_ORDER = (
     "error",
     "blocked",
@@ -68,17 +67,10 @@ NEEDS_HUMAN_ORDER = (
 )
 
 
-def selection_owner(fact: TicketFacts) -> str | None:
-    """Return the owner selection uses: an unowned `untestable` label counts as that owner."""
-    if fact.owner is None and UNTESTABLE_OWNER in fact.labels:
-        return UNTESTABLE_OWNER
-    return fact.owner
-
-
 def needs_human(status: str, owner: str | None) -> bool:
     """Whether an active ticket waits on the person."""
     return status in {"error", "blocked", "to-approve"} or (
-        status in DEFAULT_LIST_STATUSES and owner in {"human", UNTESTABLE_OWNER}
+        status in DEFAULT_LIST_STATUSES and owner == "human"
     )
 
 
@@ -170,8 +162,8 @@ def skip_reason(
         return f"{HUMAN_GLYPH} human"
     if (
         include_owner
-        and (owner := selection_owner(fact)) is not None
-        and not (fact.owner == owner and owner in agent_owners and fact.status in {"todo", "doing"})
+        and (owner := fact.owner) is not None
+        and not (owner in agent_owners and fact.status in {"todo", "doing"})
     ):
         return f"{HUMAN_GLYPH} {owner}"
     return dependency_marker(fact)
@@ -229,22 +221,11 @@ def empty_queue_summary(
         elif (
             fact.status in STATUS_RANK
             and owner is None
-            and selection_owner(fact) == UNTESTABLE_OWNER
+            and fact.owner is not None
             and not (fact.owner in agent_owners and fact.status in {"todo", "doing"})
         ):
-            reason = "untestable"
-        elif (
-            fact.status in STATUS_RANK
-            and owner is None
-            and selection_owner(fact) is not None
-            and not (
-                fact.owner in agent_owners
-                and selection_owner(fact) == fact.owner
-                and fact.status in {"todo", "doing"}
-            )
-        ):
             reason = "owned"
-        elif owner is not None and selection_owner(fact) != owner:
+        elif owner is not None and fact.owner != owner:
             reason = f"not owned by {owner}"
         elif fact.status in STATUS_RANK:
             if any(d.state == "broken" for d in fact.dependencies):
@@ -387,7 +368,7 @@ def ranked(
             continue
         if skip_reason(fact, include_owner=owner is None, agent_owners=agent_owners) is not None:
             continue
-        if owner is not None and selection_owner(fact) != owner:
+        if owner is not None and fact.owner != owner:
             continue
         candidates.append(fact)
     return sorted(

@@ -87,10 +87,10 @@ def test_needs_human_rule():
     for case in [
         ("todo", "human"),
         ("planning", "human"),
-        ("todo", "untestable"),
     ]:
         assert needs_human(*case), case
     for case in [
+        ("todo", "untestable"),
         ("todo", "plan-loop"),
         ("planning", "plan-loop"),
         ("review", None),

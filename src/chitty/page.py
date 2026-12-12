@@ -618,7 +618,7 @@ def button_reply(action: str, task_id: str, error: str | None) -> tuple[int, str
 
 def page_edit(action: str, record: dict[str, Any], owner: str | None) -> Edit:
     if action == "approve":
-        return Edit(status="todo", owner="untestable" if owner == "untestable" else "", human=True)
+        return Edit(status="todo", owner=None, human=True)
     if action not in {"drop", "backlog"}:
         raise ValueError(f"Unknown edit action: {action}")
     summary = (

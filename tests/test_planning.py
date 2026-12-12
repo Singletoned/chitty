@@ -1490,13 +1490,7 @@ def test_page_edit(problem, solution, why, owner):
         edit = page_edit(action, record, owner)
         assert edit.status == status
         assert edit.human is True
-        assert edit.owner == (
-            ("untestable" if owner == "untestable" else "")
-            if action == "approve"
-            else ""
-            if action == "backlog"
-            else None
-        )
+        assert edit.owner == ("" if action == "backlog" else None)
         assert edit.summary == (summary if action == "drop" else None)
         assert edit.note == (
             "Sent back to backlog from planning. Planner's summary:\n\n" + summary

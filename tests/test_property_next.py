@@ -47,9 +47,6 @@ LABELS = ((), ("bug",), ("cli",), ("cli", "bug"), ("bugs",), ("untestable",), ("
 
 
 def model_owner(fact):
-    """An unowned ticket labelled `untestable` is selected as if owned by `untestable`."""
-    if fact.owner is None and "untestable" in fact.labels:
-        return "untestable"
     return fact.owner
 
 
@@ -491,10 +488,8 @@ def test_dependency_marker_matches_independent_expectation(facts):
     False,
 )
 @given(facts_strategy(), st.booleans())
-def test_untestable_owner_is_owned_skip_reason(facts, include_owner):
-    """`skip_reason` says why an active ticket is skipped (running, human, owner or dependency),
-    treating an `untestable` label as an owner.
-    """
+def test_explicit_owner_is_skip_reason(facts, include_owner):
+    """`skip_reason` says why an active ticket is skipped (running, human, owner or dependency)."""
     for fact in facts:
         expected = None
         if not fact.archived and fact.status in TEST_STATUS_RANK:

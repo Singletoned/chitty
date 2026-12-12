@@ -86,7 +86,6 @@ from chitty.selection import (
     held_up,
     priority_rank,
     ranked,
-    selection_owner,
 )
 from chitty.selection import eventual_queue as pure_eventual_queue
 from chitty.selection import skip_reason as pure_skip_reason
@@ -479,11 +478,11 @@ class Repo:
         ]
 
     def review_tickets(self) -> list[dict[str, Any]]:
-        """Return untestable review tickets and their branch diffs, oldest first."""
+        """Return human-owned review tickets and their branch diffs, oldest first."""
         eligible = {
             fact.id
             for fact in self.selection_facts()
-            if fact.status == "review" and selection_owner(fact) == "untestable"
+            if fact.status == "review" and fact.owner == "human"
         }
         tickets: list[dict[str, Any]] = []
         for context in self.discovered_contexts():
@@ -512,11 +511,12 @@ class Repo:
 
     def review_page_edit(self, task_id: TaskId, action: str, feedback: str | None) -> Change:
         fact = next((f for f in self.selection_facts() if f.id == str(task_id)), None)
-        if fact is None or fact.status != "review" or selection_owner(fact) != "untestable":
-            raise ChittyError(f"{task_id}: not an untestable review ticket")
+        if fact is None or fact.status != "review" or fact.owner != "human":
+            raise ChittyError(f"{task_id}: not a human-owned review ticket")
         if action == "approve":
             edit = Edit(
                 status="done",
+                owner="",
                 note="Reviewed: approved by the person on the review page.",
                 human=True,
                 skip_verdicts=True,
@@ -524,6 +524,7 @@ class Repo:
         elif action == "changes" and feedback and feedback.strip():
             edit = Edit(
                 status="doing",
+                owner=label_owner(fact.labels, "doing", self.config.label_owners) or "",
                 note=f"Review failed (person): {feedback.strip()}",
                 human=True,
                 skip_verdicts=True,
