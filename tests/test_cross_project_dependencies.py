@@ -50,6 +50,8 @@ def test_unknown_request(cli: CliRepo):
 @pytest.mark.parametrize(
     "status",
     [
+        "waiting",
+        "pulled",
         "backlog",
         "to-plan",
         "planning",
@@ -66,7 +68,10 @@ def test_unknown_request(cli: CliRepo):
 )
 def test_request_status_mapping(cli: CliRepo, status: str):
     send_request("plinth", "app", "Request", "Description")
-    record_request_ticket("REQ-1", "PLINTH-1", status, None)
+    if status == "pulled":
+        mark_request_pulled("REQ-1", "PLINTH-1")
+    elif status != "waiting":
+        record_request_ticket("REQ-1", "PLINTH-1", status, None)
     cli.run("add", "Dependent", "-d", "Description", "--depends-on", "REQ-1")
     output = cli.run("list", "--json").output
     if status == "done":
@@ -78,30 +83,6 @@ def test_request_status_mapping(cli: CliRepo, status: str):
     cli.run("check")
 
 
-def test_waits_until_request_done(cli: CliRepo):
-    from tests.test_requests import setup_projects
-
-    setup_projects(cli)
-    init_git(cli)
-    output = cli.run("insist", "plinth", "Request", "-d", "Description").output
-    assert "REQ-1" in output
-    assert "add it with: chitty edit <your ticket> --depends-on REQ-1" in output
-    cli.run("add", "Dependent", "-d", "Description")
-    cli.run("edit", "TASK-1", "--depends-on", "REQ-1")
-    for state in ("waiting", "pulled", "to-plan"):
-        if state == "pulled":
-            mark_request_pulled("REQ-1", "PLINTH-1")
-        elif state == "to-plan":
-            record_request_ticket("REQ-1", "PLINTH-1", state, None)
-        assert "waits on REQ-1" in cli.run("list", "--json").output
-        assert "TASK-1" not in cli.run("next", exit_code=3).output
-        assert "unfinished dependencies" in cli.run("run", "--ticket", "TASK-1", exit_code=1).output
-        cli.run("check")
-    record_request_ticket("REQ-1", "PLINTH-1", "done", None)
-    assert "TASK-1" in cli.run("next").output
-    assert "waits on REQ-1" not in cli.run("list", "--json").output
-
-
 def test_blocked_warning_ignores_requests(cli: CliRepo):
     send_request("plinth", "app", "Request", "Description")
     record_request_ticket("REQ-1", "PLINTH-1", "done", None)
@@ -109,7 +90,7 @@ def test_blocked_warning_ignores_requests(cli: CliRepo):
     assert "every depends_on ticket is done" not in cli.run("check").output
 
 
-def test_request_landing_releases_dependent(runner, monkeypatch):
+def test_waits_until_request_done(runner, monkeypatch):
     from tests.test_requests import setup_runner_projects
 
     app = setup_runner_projects(runner)
@@ -119,20 +100,32 @@ def test_request_landing_releases_dependent(runner, monkeypatch):
     subprocess.run(["git", "-C", str(app), "add", "."], check=True)
     subprocess.run(["git", "-C", str(app), "commit", "-qm", "init"], check=True)
     monkeypatch.chdir(app)
-    runner.run("insist", "plinth", "Request", "-d", "Description")
-    runner.run("add", "Dependent", "-d", "Description", "--depends-on", "REQ-1")
+    output = runner.run("insist", "plinth", "Request", "-d", "Description").output
+    assert "REQ-1" in output
+    assert "add it with: chitty edit <your ticket> --depends-on REQ-1" in output
+    runner.run("add", "Dependent", "-d", "Description")
+    runner.run("edit", "TASK-1", "--depends-on", "REQ-1")
+
+    def assert_waiting():
+        assert "waits on REQ-1" in runner.run("list", "--json").output
+        assert "TASK-1" not in runner.run("next", exit_code=3).output
+        assert (
+            "unfinished dependencies" in runner.run("run", "--ticket", "TASK-1", exit_code=1).output
+        )
+        runner.run("check")
+
+    assert_waiting()
     worktree = runner.tmp / "plan"
     runner.git("worktree", "add", "-qb", "plan/pull", str(worktree))
     monkeypatch.chdir(worktree)
     runner.run("inbox", "--pull")
     monkeypatch.chdir(app)
-    assert "waits on REQ-1" in runner.run("list", "--json").output
+    assert_waiting()
     monkeypatch.chdir(worktree)
     runner.run("land")
     ticket = next((runner.root / "chitty/tasks").glob("*.md")).name.split("--")[0]
     monkeypatch.chdir(app)
-    assert "waits on REQ-1" in runner.run("list", "--json").output
-    runner.run("run", "--ticket", "TASK-1", exit_code=1)
+    assert_waiting()
     runner.git("worktree", "add", "-qb", "plan/finish", str(worktree))
     monkeypatch.chdir(worktree)
     runner.run("edit", ticket, "-s", "review")
