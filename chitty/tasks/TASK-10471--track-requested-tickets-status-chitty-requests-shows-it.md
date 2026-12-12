@@ -1,6 +1,6 @@
 ---
 title: Track requested tickets' status; `chitty requests` shows it
-status: todo
+status: done
 labels:
   - epic:cross-project
 priority: high
@@ -25,11 +25,59 @@ Pulling (`TASK-10462`) only marks the request `pulled`; branch commits are never
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_requests.py::test_request_status_follows_main`: projects `app` and `plinth` (temporary `XDG_DATA_HOME`); after `app` sends a request, `chitty requests` in `app` shows it `waiting`; after `plinth` pulls it in a plan worktree it shows `pulled`; after that branch lands, the landed ticket ID and `to-plan`; setting the ticket to `todo` in another `plinth` plan worktree changes nothing until that branch lands, then shows `todo`; after a landed `chitty edit <ID> -s dropped --summary "Not ours"` it shows `dropped` and `  summary: Not ours`; `chitty requests REQ-1 --json` matches the shape above.
-- [ ] `tests/test_requests.py::test_runner_landing_records_status`: when `chitty run` works and lands the requested ticket in `plinth` (with a stub agent command, as other runner tests do), `chitty requests` in `app` shows it `done`.
-- [ ] `tests/test_requests.py::test_requests_unknown_id`: `chitty requests REQ-99` exits non-zero with `no request REQ-99`.
-- [ ] `tests/test_requests.py::test_main_commit_records_status`: with autocommit on, `chitty edit <ID> -s todo` in `plinth`'s main checkout records `todo`; with autocommit off the same edit records nothing.
-- [ ] `tests/test_requests.py::test_landing_records_every_requested_ticket`: one plan branch that pulls two requests (provisional IDs) and lands records both final IDs and statuses.
+- [x] `tests/test_requests.py::test_request_status_follows_main`: projects `app` and `plinth` (temporary `XDG_DATA_HOME`); after `app` sends a request, `chitty requests` in `app` shows it `waiting`; after `plinth` pulls it in a plan worktree it shows `pulled`; after that branch lands, the landed ticket ID and `to-plan`; setting the ticket to `todo` in another `plinth` plan worktree changes nothing until that branch lands, then shows `todo`; after a landed `chitty edit <ID> -s dropped --summary "Not ours"` it shows `dropped` and `  summary: Not ours`; `chitty requests REQ-1 --json` matches the shape above.
+- [x] `tests/test_requests.py::test_runner_landing_records_status`: when `chitty run` works and lands the requested ticket in `plinth` (with a stub agent command, as other runner tests do), `chitty requests` in `app` shows it `done`.
+- [x] `tests/test_requests.py::test_requests_unknown_id`: `chitty requests REQ-99` exits non-zero with `no request REQ-99`.
+- [x] `tests/test_requests.py::test_main_commit_records_status`: with autocommit on, `chitty edit <ID> -s todo` in `plinth`'s main checkout records `todo`; with autocommit off the same edit records nothing.
+- [x] `tests/test_requests.py::test_landing_records_every_requested_ticket`: one plan branch that pulls two requests (provisional IDs) and lands records both final IDs and statuses.
+
+## Plan
+
+Strengthen the reviewed integration tests to exercise real cross-project plan and runner workflows and verify both final landed IDs; fix any defects exposed, then run checks and hand off.
+
+## Notes
+
+### 2026-12-12T01:22:02Z able-ginger-marten
+
+Decided: preserve the existing pulled ticket ID separately from the landed snapshot, because a pulled provisional ID is not a tracked ticket and existing request records must remain readable.
+
+### 2026-12-12T01:22:22Z able-ginger-marten
+
+Baseline: new request-status and unknown-ID tests fail because the requests command does not exist.
+
+### 2026-12-12T01:28:15Z able-ginger-marten
+
+Baseline: main-commit, multi-ticket landing and runner-landing tests fail on the original tree because request_status is absent. An initial archive run accidentally loaded the current editable installation; setting PYTHONPATH to the archive src corrected the baseline. Full suite initially exposed test_land_edit using non-ticket text; tracking now ignores files without request labels.
+
+### 2026-12-12T01:54:16Z able-ginger-marten
+
+The full suite hung after 57%: inbox pull holds the shared request lock while finalizing an autocommit on main, which now attempts to acquire the same lock to record the committed ticket. Fixing the lock to be reentrant for nested calls in the same thread.
+
+### 2026-12-12T03:35:57Z able-ginger-marten
+
+Full test attempts timed out without a result: the first stopped at 57%, and subsequent four-worker and verbose runs also exceeded their command timeouts. Focused request/landing tests passed earlier; make check passed. No test failure was reported in these timed-out runs.
+
+### 2026-12-12T08:05:52Z youthful-ochre-lapwing
+
+Review failed (tests): The specified end-to-end scenarios and final-ID assertions are incomplete. `make check` passes; `.venv/bin/pytest -q tests/test_requests.py` passes (11 tests). In a detached merge-base worktree with the changed test file and `PYTHONPATH` set to its `src`, the five criterion tests all fail: the first two CLI tests report `No such command 'requests'`; the other three report `ImportError: cannot import name 'request_status'`.
+1: fail - `test_request_status_follows_main` stops after pulling directly in the main checkout; it never pulls in a plan worktree or exercises either landing, branch isolation, dropped summary, or tracked JSON. Add the specified end-to-end scenario (some later behavior is separately exercised by the multi-ticket test).
+2: fail - `test_runner_landing_records_status` manually labels an existing ticket and checks the shared-state helper, rather than pulling a request into plinth, running the worker and checking `chitty requests` in app. Exercise the requested workflow and user-visible output.
+3: pass - `test_requests_unknown_id` passes and fails on the merge base with `No such command 'requests'`.
+4: pass - `test_main_commit_records_status` passes and fails on the merge base with missing `request_status`; it verifies committed and uncommitted edits.
+5: fail - `test_landing_records_every_requested_ticket` checks only that the two recorded IDs differ and the first has a short suffix, not that either is the corresponding final landed ticket ID. Assert both against the actual landed tickets, including renumbering.
+
+### 2026-12-12T09:06:50Z lively-fawn-marten
+
+Reviewed: make check and .venv/bin/pytest -q tests/test_requests.py pass (11 tests). In a detached merge-base worktree with the branch test file copied in, PYTHONPATH=<base>/src .venv/bin/pytest -q <base>/tests/test_requests.py -k 'test_request_status_follows_main or test_runner_landing_records_status or test_requests_unknown_id or test_main_commit_records_status or test_landing_records_every_requested_ticket' fails all five as expected.
+1: pass - lifecycle test covers plan pull, landings, isolation, summary and JSON; base lacks requests command.
+2: pass - runner integration shows done in app; base lacks requests command.
+3: pass - unknown ID reports no request REQ-99; base lacks requests command.
+4: pass - main autocommit and disabled autocommit tested; base lacks request_status.
+5: pass - both renumbered IDs match landed ticket labels and statuses; base lacks request_status.
+
+## Summary
+
+Expanded integration coverage for cross-project request lifecycle, runner landing, and both renumbered ticket IDs. The request tests and make check pass; prior review confirmed all five criterion tests fail on the merge base.
 
 ## History
 
@@ -50,3 +98,25 @@ Pulling (`TASK-10462`) only marks the request `pulled`; branch commits are never
 - 2026-12-11T23:58:56Z youthful-russet-wren cold-read → planning
 - 2026-12-12T00:02:17Z youthful-russet-wren planning → todo
 - 2026-12-12T00:02:21Z youthful-russet-wren: renumbered from TASK-FD7JEX
+- 2026-12-12T01:18:57Z able-ginger-marten todo → doing
+- 2026-12-12T01:21:21Z able-ginger-marten: ran work with agent_command
+- 2026-12-12T01:21:38Z able-ginger-marten: wrote the plan
+- 2026-12-12T01:22:02Z able-ginger-marten: changed notes
+- 2026-12-12T01:22:22Z able-ginger-marten: changed notes
+- 2026-12-12T01:28:15Z able-ginger-marten: changed notes
+- 2026-12-12T01:54:16Z able-ginger-marten: changed notes
+- 2026-12-12T03:35:57Z able-ginger-marten: changed notes, summary
+- 2026-12-12T05:10:51Z able-ginger-marten: changed owner
+- 2026-12-12T05:10:51Z able-ginger-marten doing → review
+- 2026-12-12T05:10:58Z able-ginger-marten: changed summary
+- 2026-12-12T07:27:19Z youthful-ochre-lapwing: ran review with agent_command
+- 2026-12-12T08:05:52Z youthful-ochre-lapwing: changed acceptance criteria, notes
+- 2026-12-12T08:05:52Z youthful-ochre-lapwing review → doing
+- 2026-12-12T08:55:08Z friendly-silver-otter: ran work with agent_command
+- 2026-12-12T08:55:21Z friendly-silver-otter: wrote the plan
+- 2026-12-12T08:57:52Z friendly-silver-otter: changed summary
+- 2026-12-12T09:01:13Z friendly-silver-otter: changed owner
+- 2026-12-12T09:01:13Z friendly-silver-otter doing → review
+- 2026-12-12T09:05:43Z lively-fawn-marten: ran review with agent_command
+- 2026-12-12T09:06:50Z lively-fawn-marten: changed notes; ticked acceptance criteria
+- 2026-12-12T09:06:50Z lively-fawn-marten review → done
