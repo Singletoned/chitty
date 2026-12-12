@@ -11,13 +11,24 @@ from datetime import date
 from pathlib import Path
 
 import mdformat
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-from chitty.model import QUESTIONS, Task, new_task, parse
+from chitty.model import QUESTIONS, Task, new_task, parse, parse_label
+from tests import examples
 
 PRETTIER = Path(__file__).resolve().parent.parent / "node_modules" / ".bin" / "prettier"
 LONG = "a criterion long enough that prettier with proseWrap always has to wrap it " * 2
+
+VALUE = (
+    st.sampled_from([": ", "#", '"', "'", "- "])
+    .flatmap(
+        lambda prefix: st.text(alphabet="abc :#'\"-\\", max_size=12).map(
+            lambda suffix: prefix + suffix + "x"
+        )
+    )
+    .filter(lambda value: not value.startswith("##"))
+)
 
 FORMATTERS = {
     "prettier": [str(PRETTIER), "--no-config", "--write"],
@@ -76,13 +87,15 @@ def test_tool_output_is_unchanged(subtests):
             assert run_formatter(name, text) == text
 
 
+@settings(max_examples=examples(5000))
+@given(VALUE)
+def test_formatter_values_are_valid_labels(value):
+    parse_label(value)
+
+
 @example(value="a: \"both' quotes", label="#tag", owner="- dash")
 @given(
-    value=st.sampled_from([": ", "#", '"', "'", "- "]).flatmap(
-        lambda prefix: st.text(alphabet="abc :#'\"-\\", max_size=12).map(
-            lambda suffix: prefix + suffix + "x"
-        )
-    ),
+    value=VALUE,
     label=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
     owner=st.sampled_from(["a: b", "tag", "- dash", '"quoted"', "it's: quoted"]),
 )

@@ -243,6 +243,15 @@ def test_ranked_matches_choose(facts, modes, owner, order):
 
 @settings(max_examples=examples(300))
 @example(
+    [TicketFacts("TASK-1", "work", "review", None, "untestable", False, False)],
+    [],
+    [],
+    0,
+    (),
+    None,
+    PICK_ORDER,
+)
+@example(
     [TicketFacts("TASK-1", "work", "doing", None, None, False, False)],
     [[(1, False)]],
     [],
@@ -320,8 +329,6 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
             reason = "running"
         elif f.status in TEST_STATUS_RANK and f.owner == "human":
             reason = "human"
-        elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) == "untestable":
-            reason = "untestable"
         elif f.status in TEST_STATUS_RANK and owner is None and model_owner(f) is not None:
             reason = "owned"
         elif owner is not None and model_owner(f) != owner:
@@ -353,7 +360,6 @@ def test_empty_queue_summary_properties(facts, dependencies, conflicts, data, mo
         "to approve",
         "running",
         "human",
-        "untestable",
         "owned" if owner is None else f"not owned by {owner}",
         "broken dependency",
         "conflict",

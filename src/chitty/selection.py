@@ -274,7 +274,6 @@ def empty_queue_summary(
         "to approve",
         "running",
         "human",
-        "untestable",
         "owned" if owner is None else f"not owned by {owner}",
         "broken dependency",
         "conflict",
