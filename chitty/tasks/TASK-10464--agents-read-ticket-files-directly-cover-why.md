@@ -1,6 +1,8 @@
 ---
 title: 'Agents read ticket files directly: cover why'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-11
 moved_from: TASK-VJ34P7
@@ -24,3 +26,5 @@ Next step: one small ticket each, likely `chitty show` taking several IDs, `chit
 
 - 2026-12-11T10:17:53Z youthful-russet-wren → to-plan
 - 2026-12-11T10:18:12Z youthful-russet-wren: renumbered from TASK-VJ34P7
+- 2026-12-12T10:52:23Z plan-loop: changed owner
+- 2026-12-12T10:52:23Z plan-loop to-plan → planning
