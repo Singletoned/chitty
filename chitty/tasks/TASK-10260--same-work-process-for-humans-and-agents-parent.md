@@ -1,9 +1,10 @@
 ---
 title: Same work process for humans and agents (parent)
-status: todo
+status: blocked
 labels:
   - parent
   - untestable
+  - owner:agy
 created: 2026-12-02
 moved_from: TASK-VQAEEE
 ---
@@ -25,6 +26,16 @@ This is a parent with no work of its own. The review it asked for was done on 20
 
 Out of scope: building the commands here.
 
+## Notes
+
+### 2026-12-12T12:20:17Z zesty-khaki-lapwing
+
+Blocked: the parent explicitly waits for all its work to be done or dropped; TASK-10302 and TASK-10308 are both to-approve.
+
+## Summary
+
+This parent tracks making human and agent work processes alike. It has no implementation of its own and cannot close until its child work is done or dropped. Lost review branch notes (TASK-10302) and archived ticket search (TASK-10308) are still awaiting approval. Resume this parent after its outstanding work finishes.
+
 ## History
 
 - 2026-12-02T17:14:09Z kind-ebony-gannet → to-plan
@@ -35,3 +46,8 @@ Out of scope: building the commands here.
 - 2026-12-03T20:26:42Z plan-loop planning → to-approve
 - 2026-12-03T22:50:09Z human: changed owner
 - 2026-12-03T22:50:09Z human to-approve → todo
+- 2026-12-12T12:17:36Z zesty-khaki-lapwing: changed owner
+- 2026-12-12T12:17:36Z zesty-khaki-lapwing todo → doing
+- 2026-12-12T12:20:00Z zesty-khaki-lapwing: ran work with agent_command
+- 2026-12-12T12:20:17Z zesty-khaki-lapwing: changed notes, summary
+- 2026-12-12T12:20:17Z zesty-khaki-lapwing doing → blocked
