@@ -174,8 +174,10 @@ def test_requests_unknown_id(cli: CliRepo):
     assert "no request REQ-99" in cli.run("requests", "REQ-99", exit_code=1).output
 
 
-def test_request_status_follows_main(cli: CliRepo):
-    setup_projects(cli)
+def test_request_status_follows_main(runner, monkeypatch):
+    cli = runner
+    app = setup_runner_projects(runner)
+    monkeypatch.chdir(app)
     cli.run("insist", "plinth", "Request", "-d", "Description")
     assert cli.run("requests").stdout.strip() == "REQ-1 plinth waiting Request"
     assert json.loads(cli.run("requests", "REQ-1", "--json").stdout) == [
@@ -188,13 +190,65 @@ def test_request_status_follows_main(cli: CliRepo):
             "ticket": None,
         }
     ]
-    switch_to_plinth(cli)
+    worktree = runner.tmp / "plan"
+    runner.git("worktree", "add", "-qb", "plan/pull", str(worktree))
+    monkeypatch.chdir(worktree)
     cli.run("inbox", "--pull")
-    switch_to_plinth_text = cli.root / "chitty.toml"
-    switch_to_plinth_text.write_text(
-        switch_to_plinth_text.read_text().replace('project = "plinth"', 'project = "app"')
-    )
+    monkeypatch.chdir(app)
     assert cli.run("requests").stdout.strip() == "REQ-1 plinth pulled Request"
+    monkeypatch.chdir(worktree)
+    cli.run("land")
+    ticket = next((runner.root / "chitty/tasks").glob("*.md"))
+    ident = ticket.name.split("--")[0]
+    monkeypatch.chdir(app)
+    assert cli.run("requests").stdout.strip() == f"REQ-1 plinth {ident} to-plan Request"
+    runner.git("worktree", "add", "-qb", "plan/edit", str(worktree))
+    monkeypatch.chdir(worktree)
+    cli.run("edit", ident, "-s", "todo")
+    monkeypatch.chdir(app)
+    assert cli.run("requests").stdout.strip() == f"REQ-1 plinth {ident} to-plan Request"
+    monkeypatch.chdir(worktree)
+    cli.run("land")
+    monkeypatch.chdir(app)
+    assert cli.run("requests").stdout.strip() == f"REQ-1 plinth {ident} todo Request"
+    runner.git("worktree", "add", "-qb", "plan/drop", str(worktree))
+    monkeypatch.chdir(worktree)
+    cli.run("edit", ident, "-s", "dropped", "--summary", "Not ours")
+    cli.run("land")
+    monkeypatch.chdir(app)
+    assert cli.run("requests").stdout == (
+        f"REQ-1 plinth {ident} dropped Request\n  summary: Not ours\n"
+    )
+    assert json.loads(cli.run("requests", "REQ-1", "--json").stdout) == [
+        {
+            "id": "REQ-1",
+            "from": "app",
+            "to": "plinth",
+            "title": "Request",
+            "state": "tracked",
+            "ticket": {"id": ident, "status": "dropped", "summary": "Not ours"},
+        }
+    ]
+
+
+def setup_runner_projects(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "plinth"'
+        )
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "set project")
+    record_project("app", "APP")
+    record_project("plinth", "PLINTH")
+    register_project("plinth", None)
+    app = runner.tmp / "app"
+    app.mkdir()
+    (app / "chitty.toml").write_text(
+        config.read_text().replace('project = "plinth"', 'project = "app"')
+    )
+    return app
 
 
 def tracked_status(ident: str) -> str:
@@ -222,14 +276,28 @@ def test_landing_records_every_requested_ticket(runner, monkeypatch):
     runner.git("worktree", "add", "-qb", "plan/test", str(worktree))
     monkeypatch.chdir(worktree)
     runner.run("inbox", "--pull")
+    provisional = {
+        label: path.name.split("--")[0]
+        for path in (worktree / "chitty/tasks").glob("*.md")
+        for label in parse(path.read_text()).as_dict()["labels"]
+    }
     assert request_status("REQ-1")["state"] == "pulled"
     runner.run("land")
     first = request_status("REQ-1")["ticket"]
     second = request_status("REQ-2")["ticket"]
     assert first is not None and second is not None
+    landed = list((runner.root / "chitty/tasks").glob("*.md"))
+    by_request = {
+        label: path.name.split("--")[0]
+        for path in landed
+        for label in parse(path.read_text()).as_dict()["labels"]
+    }
+    assert first["id"] == by_request["request:REQ-1"]
+    assert second["id"] == by_request["request:REQ-2"]
+    assert provisional["request:REQ-1"] != first["id"]
+    assert provisional["request:REQ-2"] != second["id"]
     assert first["id"] != second["id"]
     assert first["status"] == second["status"] == "to-plan"
-    assert "-" in first["id"] and len(first["id"].split("-")[-1]) < 6
     monkeypatch.chdir(runner.root)
     runner.git("worktree", "add", "-qb", "plan/edit", str(worktree))
     monkeypatch.chdir(worktree)
@@ -278,12 +346,27 @@ def test_main_commit_records_status(runner):
     assert tracked_status("REQ-1") == "todo"
 
 
-def test_runner_landing_records_status(review_repo):
-    send_request("plinth", "app", "Request", "Description")
-    review_repo.run("edit", "1", "--add-label", "request:REQ-1")
-    review_repo.branch_for_review()
-    review_repo.run("run", "--mode", "review")
-    assert tracked_status("REQ-1") == "done"
+def test_runner_landing_records_status(runner, monkeypatch):
+    app = setup_runner_projects(runner)
+    monkeypatch.chdir(app)
+    runner.run("insist", "plinth", "Request", "-d", "Description")
+    worktree = runner.tmp / "plan"
+    runner.git("worktree", "add", "-qb", "plan/pull", str(worktree))
+    monkeypatch.chdir(worktree)
+    runner.run("inbox", "--pull")
+    runner.run("land")
+    monkeypatch.chdir(runner.root)
+    ident = next((runner.root / "chitty/tasks").glob("*.md")).name.split("--")[0]
+    runner.run("edit", ident, "-s", "todo")
+    runner.write_fake(
+        'text = text.replace("status: doing", "status: review")\n'
+        'if sys.argv[1] == "review":\n'
+        '    text = text.replace("status: review", "status: done")'
+    )
+    runner.run("run", "--ticket", ident)
+    runner.run("run", "--mode", "review")
+    monkeypatch.chdir(app)
+    assert runner.run("requests").stdout.strip() == f"REQ-1 plinth {ident} done Request"
 
 
 def test_request_lock_is_reentrant(monkeypatch, tmp_path):
