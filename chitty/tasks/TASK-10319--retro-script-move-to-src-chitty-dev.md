@@ -1,6 +1,6 @@
 ---
 title: 'Retro script: move to `src/chitty_dev/`'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
   - owner:plan-loop
@@ -44,3 +44,4 @@ Out of scope: changing any retro figures, and new unit tests for the parsing fun
 - 2026-12-12T12:05:36Z plan-loop cold-read → planning
 - 2026-12-12T12:05:41Z plan-loop: replaced notes
 - 2026-12-12T12:05:41Z plan-loop planning → to-approve
+- 2026-12-12T15:05:09Z human to-approve → todo
