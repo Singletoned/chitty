@@ -1,6 +1,6 @@
 ---
 title: 'Landing: ignore untracked files in the main checkout'
-status: todo
+status: done
 priority: medium
 created: 2026-12-12
 moved_from: TASK-EQHDZW
@@ -22,9 +22,34 @@ No property test: each case drives real Git repositories with no pure core, and 
 
 ## Acceptance Criteria
 
-- [ ] New tests in `tests/test_land.py`: with an untracked, not ignored file in the main checkout that the branch does not touch, `chitty land` on a `hotfix/` branch and on a `plan/` branch both advance `main`, and the file keeps its content.
-- [ ] New test in `tests/test_landing.py`: when the branch adds a path that exists untracked in the main checkout, `LandingRepo.land()` raises Git's error (`would be overwritten`, naming the path), not `DirtyWorkingTree`; `main` does not move, and the untracked file keeps its content.
-- [ ] `tests/test_landing.py::test_dirty_main_checkout_refuses_without_changing_history`, `tests/test_landing.py::test_pending_landing_skips_dirty_main_then_lands` and the `main-dirty` case of `tests/test_land.py::test_task_land_guards` make main dirty with a modified tracked file instead of an untracked one; `test_dirty_main_checkout_refuses_without_changing_history` gets a second, separate case with only a staged new file. All refuse and pass.
+- [x] New tests in `tests/test_land.py`: with an untracked, not ignored file in the main checkout that the branch does not touch, `chitty land` on a `hotfix/` branch and on a `plan/` branch both advance `main`, and the file keeps its content.
+- [x] New test in `tests/test_landing.py`: when the branch adds a path that exists untracked in the main checkout, `LandingRepo.land()` raises Git's error (`would be overwritten`, naming the path), not `DirtyWorkingTree`; `main` does not move, and the untracked file keeps its content.
+- [x] `tests/test_landing.py::test_dirty_main_checkout_refuses_without_changing_history`, `tests/test_landing.py::test_pending_landing_skips_dirty_main_then_lands` and the `main-dirty` case of `tests/test_land.py::test_task_land_guards` make main dirty with a modified tracked file instead of an untracked one; `test_dirty_main_checkout_refuses_without_changing_history` gets a second, separate case with only a staged new file. All refuse and pass.
+
+## Plan
+
+Add real Git regression cases for harmless and conflicting untracked files and tracked dirty states; verify failures before implementing a tracked-only cleanliness check at landing boundaries, then run formatting and checks.
+
+## Notes
+
+### 2026-12-14T19:50:47Z mellow-russet-heron
+
+Before the fix, both harmless-untracked branch cases and the conflict case failed: landing raised DirtyWorkingTree for the untracked path instead of landing or reporting the Git overwrite error.
+
+### 2026-12-14T19:53:42Z mellow-russet-heron
+
+Full suite exposed three existing tests relying on untracked files blocking landing; updated them to assert the new behavior or use tracked modifications. The first targeted run also exposed invalid TOML in my dirty fixture, corrected to a valid comment.
+
+### 2026-12-14T20:04:23Z friendly-hazel-kestrel
+
+Reviewed: make check and make test pass (2018 tests, 767 subtests).
+1: pass - test_land_preserves_untracked_main_file passes for plan and hotfix; both fail against the merge base with DirtyWorkingTree for personal.txt.
+2: pass - test_landing_refuses_untracked_file_conflict passes; against the merge base it fails because DirtyWorkingTree replaces Git's overwrite error.
+3: pass - specified tracked modification and staged addition cases pass in make test; removing runner cleanliness checks in a detached baseline makes both modified and staged cases fail with DID NOT RAISE.
+
+## Summary
+
+Landing ignores untracked files in main while still refusing tracked changes; Git reports untracked overwrite conflicts. Added real Git coverage and updated affected runner tests. make check and make test pass.
 
 ## History
 
@@ -54,3 +79,14 @@ No property test: each case drives real Git repositories with no pure core, and 
 - 2026-12-12T23:05:33Z plan-loop planning → to-approve
 - 2026-12-14T11:59:00Z human to-approve → todo
 - 2026-12-14T18:24:09Z zesty-ochre-toad: changed owner
+- 2026-12-14T19:47:51Z mellow-russet-heron todo → doing
+- 2026-12-14T19:50:05Z mellow-russet-heron: ran work with agent_command
+- 2026-12-14T19:50:16Z mellow-russet-heron: wrote the plan
+- 2026-12-14T19:50:47Z mellow-russet-heron: changed notes
+- 2026-12-14T19:53:42Z mellow-russet-heron: changed notes
+- 2026-12-14T19:55:47Z mellow-russet-heron: changed summary
+- 2026-12-14T19:57:53Z mellow-russet-heron: changed owner
+- 2026-12-14T19:57:53Z mellow-russet-heron doing → review
+- 2026-12-14T20:01:13Z friendly-hazel-kestrel: ran review with agent_command
+- 2026-12-14T20:04:23Z friendly-hazel-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-14T20:04:23Z friendly-hazel-kestrel review → done
