@@ -1,9 +1,9 @@
 ---
 title: 'Review guide: fail only for defects users will hit'
-status: to-approve
+status: todo
 labels:
   - untestable
-  - owner:plan-loop
+  - owner:agy
 priority: medium
 created: 2026-12-12
 moved_from: TASK-F6896G
@@ -48,3 +48,5 @@ Related: TASK-411 (retro on tickets reaching a third failed review).
 - 2026-12-12T23:08:12Z plan-loop: cold read
 - 2026-12-12T23:08:13Z plan-loop cold-read → planning
 - 2026-12-12T23:08:16Z plan-loop planning → to-approve
+- 2026-12-14T12:01:01Z human: changed owner
+- 2026-12-14T12:01:01Z human to-approve → todo
