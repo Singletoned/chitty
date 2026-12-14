@@ -1,6 +1,6 @@
 ---
 title: '`chitty add` refuses on a ticket branch'
-status: todo
+status: to-plan
 labels:
   - bug
 priority: high
@@ -28,11 +28,23 @@ No property test: branch classification is `land.ticket_branch_id`, already prop
 - [ ] Regression tests: `tests/test_provisional_ids.py::test_add_on_main_is_sequential_and_feature_is_provisional`, `tests/test_provisional_ids.py::test_main_checkout_switched_to_feature_and_detached_head_are_provisional`, `tests/test_provisional_ids.py::test_linked_worktree_uses_default_context_with_provisional_id` and `tests/test_land.py::test_ticket_branch_id` pass (update that test's import if the function moves).
 - [ ] `src/chitty/roles/review.md` still tells reviewers to file unrelated work and bugs, now with `chitty suggest`, and no longer mentions `chitty add`.
 
+## Plan
+
+Move branch classification to the shared IDs module, add an early Repo.add guard and CLI regression test, and update reviewer guidance. Verify the new test fails before the fix, then run the requested regressions and project checks.
+
 ## Notes
 
 ### 2026-12-12T11:39:01Z plucky-zinc-wren
 
 Triage correction: the suggestion said the two tickets wait on each other for ever; that was not checked. In circuitry, `CIRCUIT-JJDSX5` was unblocked by hand and landed, and `CIRCUIT-NADZ65` was then dropped ("created on a scraper branch by mistake"). The real cost: while the reviewed ticket is blocked, the follow-up exists only on its branch, so `chitty show` on `main` says `no task` and the blocking note points at nothing until a person untangles it.
+
+### 2026-12-14T19:02:57Z able-zinc-adder
+
+Before the fix, .venv/bin/pytest -q tests/test_provisional_ids.py::test_add_on_ticket_branch_is_refused failed for both branches: add succeeded and created a provisional ticket instead of refusing.
+
+### 2026-12-14T19:04:28Z able-zinc-adder
+
+Design blocker: the BACKLOG fixture context is not configured at runtime. src/chitty/config.py RepoConfig._resolve_prefixes replaces contexts with the single tasks context and ignores contexts.backlog; docs/plan/config.md explicitly documents this. The requested guard using the configured prefixes therefore cannot refuse backlog-k7q2my in this fixture. The new test failed on both branches before the fix; with the specified guard task-1 passed but backlog-k7q2my still added a ticket. Decide whether to change the criterion to use a configured old_prefix such as BACKLOG, or expand branch classification to legacy unconfigured prefixes (and define how to discover them). Recommend the old_prefix fixture: it tests multiple configured prefixes without changing the classification rule.
 
 ## History
 
@@ -64,3 +76,9 @@ Triage correction: the suggestion said the two tickets wait on each other for ev
 - 2026-12-12T11:39:01Z plucky-zinc-wren: changed notes
 - 2026-12-12T18:29:33Z human to-approve → todo
 - 2026-12-14T18:24:05Z zesty-ochre-toad: changed owner
+- 2026-12-14T18:59:59Z able-zinc-adder todo → doing
+- 2026-12-14T19:02:16Z able-zinc-adder: ran work with agent_command
+- 2026-12-14T19:02:33Z able-zinc-adder: wrote the plan
+- 2026-12-14T19:02:57Z able-zinc-adder: changed notes
+- 2026-12-14T19:04:28Z able-zinc-adder: changed owner, notes
+- 2026-12-14T19:04:28Z able-zinc-adder doing → to-plan
