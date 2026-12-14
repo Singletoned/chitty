@@ -1,13 +1,17 @@
+import os
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from pathlib import Path
+from threading import Barrier
 
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import locks, mcp, planning, recall
 from chitty.errors import ChittyError
-from chitty.markdown import escape_literal_asterisks
 from chitty.model import STATUSES, parse
 from tests import examples
 from tests.conftest import CliRepo
@@ -28,8 +32,9 @@ def setup_ticket(cli: CliRepo) -> None:
 @settings(max_examples=examples(25), suppress_health_check=[HealthCheck.function_scoped_fixture])
 @given(
     status=st.sampled_from([status for status in STATUSES if status not in {"done", "dropped"}]),
-    reason=st.text(alphabet="ab1 \n'\"$\\*é", max_size=30).map(lambda text: f"a{text}b"),
+    reason=st.text(max_size=100),
 )
+@example(status="planning", reason="**Bold** and `code`\n\n- café 🐙")
 def test_recall_unheld_ticket(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch, status: str, reason: str
 ) -> None:
@@ -40,6 +45,12 @@ def test_recall_unheld_ticket(
     git(cli.root, "reset", "--hard", base.read_text())
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     task = parse(path.read_text()).with_field("status", status)
+    try:
+        expected_notes = task.with_stamped_note([reason], datetime.now(UTC), "test-agent").section(
+            "Notes"
+        )
+    except ChittyError:
+        assume(False)
     task = task.with_history(datetime.now(UTC), "previous-planner", "to-plan", "planning")
     path.write_text(task.render())
     git(cli.root, "add", "--all")
@@ -48,7 +59,8 @@ def test_recall_unheld_ticket(
     data = cli.json("show", "TASK-1")
     assert data["status"] == "planning"
     assert data["owner"] == "test-agent"
-    assert escape_literal_asterisks(reason) in data["notes"]
+    assert expected_notes is not None
+    assert data["notes"].split("\n", 1)[1] == expected_notes.split("\n", 1)[1]
     assert recall.read_mark(cli.root, "TASK-1") is None
     cli.run("edit", "TASK-1", "--note", "Allowed")
     monkeypatch.setenv("CHITTY_ACTOR", "previous-planner")
@@ -130,18 +142,39 @@ def test_recalled_ticket_cannot_move_on(
 
 def test_atomic_recall_mark(cli: CliRepo) -> None:
     setup_ticket(cli)
+    barrier = Barrier(2)
 
-    def write(actor: str) -> bool:
-        try:
-            recall.write_mark(cli.root, "TASK-1", actor, actor, datetime.now(UTC))
-            return True
-        except ChittyError:
-            return False
+    def request(actor: str) -> subprocess.CompletedProcess[str]:
+        barrier.wait()
+        return subprocess.run(
+            [
+                str(Path(sys.executable).parent / "chitty"),
+                "edit",
+                "TASK-1",
+                "--recall",
+                "--note",
+                actor,
+            ],
+            cwd=cli.root,
+            env={**os.environ, "CHITTY_ACTOR": actor},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        assert sorted(executor.map(write, ("first", "second"))) == [False, True]
+    with (
+        locks.run_lock(cli.root, "TASK-1", actor="worker", mode="work"),
+        ThreadPoolExecutor(max_workers=2) as executor,
+    ):
+        results = dict(zip(("first", "second"), executor.map(request, ("first", "second"))))
+    winners = [actor for actor, result in results.items() if result.returncode == 0]
+    assert len(winners) == 1, results
+    winner = winners[0]
+    loser = "second" if winner == "first" else "first"
+    assert results[loser].returncode == 1
     mark = recall.read_mark(cli.root, "TASK-1") or ""
-    assert mark.endswith(("\n\nfirst\n", "\n\nsecond\n"))
+    assert mark.endswith(f" {winner}\n\n{winner}\n")
+    assert mark.strip() in results[loser].stdout + results[loser].stderr
 
 
 def test_recall_refusals(cli: CliRepo) -> None:
