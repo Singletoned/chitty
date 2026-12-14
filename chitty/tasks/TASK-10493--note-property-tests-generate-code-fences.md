@@ -1,6 +1,6 @@
 ---
 title: 'Note property tests: generate code fences'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-12
@@ -53,3 +53,4 @@ Out of scope: changing how `src/chitty/model.py` treats fences.
 - 2026-12-14T21:10:09Z plan-loop: cold read
 - 2026-12-14T21:10:10Z plan-loop cold-read → planning
 - 2026-12-14T21:10:19Z plan-loop planning → to-approve
+- 2026-12-14T21:25:35Z human to-approve → todo
