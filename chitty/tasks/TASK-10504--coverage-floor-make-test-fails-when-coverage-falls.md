@@ -1,6 +1,6 @@
 ---
 title: 'Coverage floor: `make test` fails when coverage falls'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
 created: 2026-12-12
@@ -71,3 +71,4 @@ Add a short "Coverage floor" section to `scripts/README.md`. Out of scope: `make
 - 2026-12-12T23:01:00Z plan-loop planning → to-approve
 - 2026-12-12T23:01:08Z plan-loop: renumbered from TASK-TW7YST
 - 2026-12-14T18:24:14Z zesty-ochre-toad: changed owner
+- 2026-12-14T20:47:47Z human to-approve → todo
