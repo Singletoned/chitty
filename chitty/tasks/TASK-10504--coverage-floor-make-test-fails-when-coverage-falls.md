@@ -1,6 +1,6 @@
 ---
 title: 'Coverage floor: `make test` fails when coverage falls'
-status: todo
+status: done
 labels:
   - epic:TASK-10152
 created: 2026-12-12
@@ -26,9 +26,34 @@ Add a short "Coverage floor" section to `scripts/README.md`. Out of scope: `make
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_coverage_floor.py::test_baseline_properties` (new, Hypothesis): for any list of keys and any subset with records holding any `percent_covered`, `baseline` returns the first listed key with a record and its percentage, or `None`. For any finite totals, `passes` is true exactly when there is no baseline or the current total is at least the baseline's.
-- [ ] `tests/test_coverage_floor.py::test_floor` (new), in a temporary Git repository with `src/` and `tests/`, running the module with `sys.executable`: with no `main` branch, a tree at 90.0 passes and prints "no baseline". Commit it as `main`, then a recorded `src/` change at 92.0, then a ticket-file change. A new `src/` tree at 91.995 then exits non-zero, prints `91.995` and `92.0`, and writes no record; at 92.0 it passes.
-- [ ] `make test` in this worktree prints the coverage line and writes a record under the Git common dir's `chitty/coverage/`. This checks only the wiring; do not write records into the shared directory to force a failure.
+- [x] `tests/test_coverage_floor.py::test_baseline_properties` (new, Hypothesis): for any list of keys and any subset with records holding any `percent_covered`, `baseline` returns the first listed key with a record and its percentage, or `None`. For any finite totals, `passes` is true exactly when there is no baseline or the current total is at least the baseline's.
+- [x] `tests/test_coverage_floor.py::test_floor` (new), in a temporary Git repository with `src/` and `tests/`, running the module with `sys.executable`: with no `main` branch, a tree at 90.0 passes and prints "no baseline". Commit it as `main`, then a recorded `src/` change at 92.0, then a ticket-file change. A new `src/` tree at 91.995 then exits non-zero, prints `91.995` and `92.0`, and writes no record; at 92.0 it passes.
+- [x] `make test` in this worktree prints the coverage line and writes a record under the Git common dir's `chitty/coverage/`. This checks only the wiring; do not write records into the shared directory to force a failure.
+
+## Plan
+
+Implement subtree-keyed coverage records and first-parent baseline lookup, test properties and a real temporary Git repository, then wire and document make test; run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-14T22:08:13Z honest-zinc-puffin
+
+Decided: first-parent trees predating src or tests -> skip them, because they cannot have a valid subtree-keyed record. The first make test exposed such an old tree after 2021 tests passed.
+
+### 2026-12-14T22:12:56Z honest-zinc-puffin
+
+Regression test for old main trees without src and tests failed before the fix and passed afterward. Full make test passed: 2021 tests, 767 subtests; coverage 93.36% with no baseline.
+
+### 2026-12-14T22:25:59Z quick-bronze-toad
+
+Reviewed: checks and complete diff reviewed.
+1: pass - `make test` passed the property test; applying the new test to the merge base and running `python -m pytest -q tests/test_coverage_floor.py` failed collection with `ModuleNotFoundError: No module named 'chitty_dev.coverage_floor'`.
+2: pass - `make test` passed the temporary Git repository test; the same base test command failed as above without the implementation.
+3: pass - `make test` passed 2021 tests and printed `Coverage: 93.38% (baseline: no baseline)`; verified the matching subtree-keyed record exists in the Git common directory. `make check` passed.
+
+## Summary
+
+Added subtree-keyed local coverage baselines, enforced and reported by make test; documented the floor and covered baseline selection and real Git history.
 
 ## History
 
@@ -72,3 +97,13 @@ Add a short "Coverage floor" section to `scripts/README.md`. Out of scope: `make
 - 2026-12-12T23:01:08Z plan-loop: renumbered from TASK-TW7YST
 - 2026-12-14T18:24:14Z zesty-ochre-toad: changed owner
 - 2026-12-14T20:47:47Z human to-approve → todo
+- 2026-12-14T22:01:41Z honest-zinc-puffin todo → doing
+- 2026-12-14T22:03:43Z honest-zinc-puffin: ran work with agent_command
+- 2026-12-14T22:04:00Z honest-zinc-puffin: wrote the plan
+- 2026-12-14T22:08:13Z honest-zinc-puffin: changed notes
+- 2026-12-14T22:12:56Z honest-zinc-puffin: changed notes, summary
+- 2026-12-14T22:16:42Z honest-zinc-puffin: changed owner
+- 2026-12-14T22:16:42Z honest-zinc-puffin doing → review
+- 2026-12-14T22:21:39Z quick-bronze-toad: ran review with agent_command
+- 2026-12-14T22:25:59Z quick-bronze-toad: changed notes; ticked acceptance criteria
+- 2026-12-14T22:25:59Z quick-bronze-toad review → done
