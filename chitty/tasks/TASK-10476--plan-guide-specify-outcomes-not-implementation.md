@@ -1,9 +1,9 @@
 ---
 title: 'Plan guide: specify outcomes, not implementation'
-status: todo
+status: done
 labels:
   - untestable
-  - owner:agy
+  - owner:human
 priority: medium
 created: 2026-12-12
 moved_from: TASK-B6GTAJ
@@ -34,7 +34,38 @@ Out of scope: `src/chitty/roles/cold-read.md` (reader verdicts and flagging over
 
 ## Acceptance Criteria
 
-- [ ] `make check` and `make test` pass.
+- [x] `make check` and `make test` pass.
+
+## Plan
+
+Update `src/chitty/roles/plan.md` by folding the four rules and pure-function adjustment into existing bullets, keeping the guide roughly the same length:
+
+1. Fold rule 1 (what a ticket specifies vs leaves to the worker) into the "One outcome, 1–3 executable criteria..." sub-bullet, absorb "leaving generator recipes and fixture wiring to the worker" from the property-test bullet, and update the criterion bullet so criteria state what each test must show and name it for workers and review.
+2. Replace the "Resolve reader findings..." sentence with rule 2 (first try removing or loosening detail; add detail only for a real gap).
+3. Replace the "likely too big" sentence with rule 3 (after two reads in a row that found blockers, cut or split the ticket before a third read).
+4. Extend the "Check every claim..." bullet with rule 4 (check named commands and their required options against their help).
+5. Update the pure-function bullet to ask for a pure function tests can call directly while leaving its name to the worker.
+
+Verify with `make check` and `make test`.
+
+## Notes
+
+### 2026-12-14T20:59:02Z open-jade-vole
+
+Reviewed: all four rules and the pure-function change are folded into existing bullets in `src/chitty/roles/plan.md` (rule 1 in the "One outcome" sub-bullet and the criterion bullet, with the generator clause taken out of the property-test bullet; rule 2 replaces "Resolve reader findings"; rule 3 replaces "likely too big"; rule 4 joins the claim-checking bullet). The guide stays roughly the same length (855 to 895 words).
+1: pass - `make check` (ruff, pyright: 0 errors) and `make test` (2018 passed, 767 subtests) in the rebased worktree.
+
+## Summary
+
+Updated `src/chitty/roles/plan.md` (82 lines / 855 words -> 85 lines / 895 words) by folding all four rules and the pure-function adjustment into existing bullets:
+
+- Rule 1: specified external/person-facing contracts and decisions with real alternatives while leaving new function names/placement, internal data flow, test recipes, and steps taught by other Chitty guides to the worker; absorbed the generator/fixture clause from the property-test bullet; updated the criterion bullet so criteria state what each test must show and name it for workers and review.
+- Rule 2: replaced the reader-findings resolution sentence so planners first try removing or loosening detail and add detail only for a real gap.
+- Rule 3: replaced the "likely too big" sentence with cutting or splitting the ticket before a third read after two reads in a row find blockers.
+- Rule 4: extended the claim-checking bullet to check named commands and their required options against their help.
+- Pure-function bullet: kept requiring a pure function tests can call directly, leaving its name to the worker.
+
+Verified with `make check` (ruff format, ruff check, pyright passed) and `make test` (1999 passed, 759 subtests passed).
 
 ## History
 
@@ -56,3 +87,10 @@ Out of scope: `src/chitty/roles/cold-read.md` (reader verdicts and flagging over
 - 2026-12-12T11:43:04Z plan-loop planning → to-approve
 - 2026-12-14T11:57:46Z human: changed owner
 - 2026-12-14T11:57:46Z human to-approve → todo
+- 2026-12-14T12:05:37Z youthful-fawn-toad: changed owner
+- 2026-12-14T12:05:37Z youthful-fawn-toad todo → doing
+- 2026-12-14T12:06:52Z youthful-fawn-toad: wrote the plan
+- 2026-12-14T12:13:48Z youthful-fawn-toad: changed owner, summary
+- 2026-12-14T12:13:48Z youthful-fawn-toad doing → review
+- 2026-12-14T20:59:02Z open-jade-vole: changed notes; ticked acceptance criteria
+- 2026-12-14T20:59:02Z open-jade-vole review → done
