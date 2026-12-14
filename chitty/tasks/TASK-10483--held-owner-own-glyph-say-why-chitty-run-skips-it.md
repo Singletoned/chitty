@@ -1,6 +1,6 @@
 ---
 title: 'Held owner: own glyph, say why `chitty run` skips it'
-status: to-approve
+status: todo
 labels:
   - owner:plan-loop
 priority: medium
@@ -53,3 +53,4 @@ Out of scope:
 - 2026-12-12T11:55:17Z plan-loop: cold read
 - 2026-12-12T11:55:18Z plan-loop cold-read → planning
 - 2026-12-12T11:55:28Z plan-loop planning → to-approve
+- 2026-12-14T11:58:06Z human to-approve → todo
