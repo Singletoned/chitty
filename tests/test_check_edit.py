@@ -78,24 +78,30 @@ def test_review_refusal_lists_each_work_once():
 
 
 def test_direct_done_refusal_matrix():
-    """Check all direct-done decisions, including every combination of the three flags."""
+    """Check every direct-done decision and combination of ticket properties."""
     from chitty.store import direct_done_refusal
 
     for previous_status in MODEL_STATUSES:
         if previous_status in {"review", "done"}:
             continue
-        for human, has_note, has_summary in product((False, True), repeat=3):
+        for human, has_note, has_summary, has_criteria, has_branch in product(
+            (False, True), repeat=5
+        ):
             refusal = direct_done_refusal(
                 previous_status,
                 human=human,
                 has_note=has_note,
                 has_summary=has_summary,
+                has_criteria=has_criteria,
+                has_branch=has_branch,
             )
             retry_refusal = direct_done_refusal(
                 previous_status,
                 human=human,
                 has_note=has_note,
                 has_summary=has_summary,
+                has_criteria=has_criteria,
+                has_branch=has_branch,
                 retry_landing=True,
             )
             if previous_status == "error" and has_note:
@@ -115,6 +121,15 @@ def test_direct_done_refusal_matrix():
                 assert refusal is not None
                 assert "--summary" in refusal
                 assert previous_status in refusal
+            elif not human and previous_status == "backlog":
+                if not has_summary:
+                    assert refusal is not None and "--summary" in refusal
+                elif has_criteria:
+                    assert refusal is not None and "criteria" in refusal
+                elif has_branch:
+                    assert refusal is not None and "branch" in refusal
+                else:
+                    assert refusal is None
             else:
                 assert refusal == "setting status done requires -s review first"
 

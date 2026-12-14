@@ -134,6 +134,35 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
     assert "status: todo" in edits.ticket_path(edits.root, task).read_text()
 
 
+def test_agent_closes_backlog_ticket_as_done(edits: HumanRepo, subtests: pytest.Subtests):
+    cases = (
+        ("backlog", [], ["--summary", "Shipped in TASK-1."], None),
+        ("backlog", ["--ac", "Existing criterion"], ["--summary", "Shipped."], "criteria"),
+        ("backlog", [], ["--summary", "Shipped.", "--ac", "New criterion"], "criteria"),
+        ("branch", [], ["--summary", "Shipped."], "branch"),
+        ("backlog", [], [], "--summary"),
+        ("backlog", [], ["--summary", "   "], "--summary"),
+        ("planning", [], ["--summary", "Shipped."], "requires -s review first"),
+    )
+    for number, (status, add_args, edit_args, refusal) in enumerate(cases, 4):
+        with subtests.test(status=status, edit_args=edit_args):
+            task = f"TASK-{number}"
+            edits.run("add", f"Ticket {number}", "-d", "Description.", *add_args)
+            edits.run("edit", task, "-s", "backlog" if status == "branch" else status)
+            if status == "branch":
+                edits.git("branch", task.lower(), "main")
+            result = edits.run(
+                "edit", task, "-s", "done", *edit_args, exit_code=1 if refusal else 0
+            )
+            content = edits.ticket_path(edits.root, task).read_text()
+            if refusal:
+                assert refusal in result.output
+                assert f"status: {status if status != 'branch' else 'backlog'}" in content
+            else:
+                assert "status: done" in content
+                assert "Shipped in TASK-1." in content
+
+
 def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
     """A blank `--note` does not count as the reason for closing an `error` ticket."""
     edits.run("add", "Ticket 4", "-d", "Description.")

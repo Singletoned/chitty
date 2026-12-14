@@ -168,11 +168,21 @@ def direct_done_refusal(
     human: bool,
     has_note: bool,
     has_summary: bool,
+    has_criteria: bool,
+    has_branch: bool,
     retry_landing: bool = False,
 ) -> str | None:
     if retry_landing and previous_status == "error" and has_note:
         return None
     if not human:
+        if previous_status == "backlog":
+            if not has_summary:
+                return "moving backlog → done requires --summary in the same command"
+            if has_criteria:
+                return "acceptance criteria require review before moving backlog → done"
+            if has_branch:
+                return "the ticket branch requires review and landing before moving backlog → done"
+            return None
         return "setting status done requires -s review first"
     if previous_status == "error":
         return (
@@ -1574,6 +1584,14 @@ class Repo:
                 human=edit.human,
                 has_note=any(note and note.strip() for note in (edit.note, *edit.notes)),
                 has_summary=bool(edit.summary and edit.summary.strip()),
+                has_criteria=bool(
+                    stored.task.criteria or edit.add_criteria or edit.replace_criteria
+                ),
+                has_branch=(
+                    not edit.human
+                    and previous_status == "backlog"
+                    and git.has_branch_ref(self.root, str(task_id).lower())
+                ),
                 retry_landing=edit.retry_landing,
             )
             if refusal is not None:
