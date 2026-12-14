@@ -1,6 +1,6 @@
 ---
 title: 'Test report scripts: skip rejected reports loudly'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10152
 priority: low
@@ -48,3 +48,4 @@ Out of scope: stopping pytest writing such reports (its JUnit writer is not ours
 - 2026-12-12T12:20:15Z plan-loop: changed title
 - 2026-12-12T12:20:15Z plan-loop planning → to-approve
 - 2026-12-14T18:24:16Z zesty-ochre-toad: changed owner
+- 2026-12-14T21:10:18Z human to-approve → todo
