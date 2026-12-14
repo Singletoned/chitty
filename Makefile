@@ -30,7 +30,7 @@ check: own-venv ## lint and type-check; cheap enough for every commit
 
 test: own-venv node_modules/.bin/prettier ## run the tests with fixed property-test examples
 	uv sync --all-extras --quiet
-	tree=$$(sh scripts/tree_hash.sh) && TEST_TIER=check uv run pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-check-$$(git rev-parse --short HEAD)-$$tree.xml"
+	tree=$$(sh scripts/tree_hash.sh) && uv run coverage erase && COVERAGE_ROOT=$(CURDIR) TEST_TIER=check uv run coverage run -m pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-check-$$(git rev-parse --short HEAD)-$$tree.xml" && uv run coverage combine -q && uv run coverage json -q -o tmp/coverage.json && uv run python -m chitty_dev.coverage_floor "$$tree" tmp/coverage.json
 
 thorough: own-venv node_modules/.bin/prettier ## run every test, drawing new random property-test examples, with coverage
 	tree=$$(sh scripts/tree_hash.sh) && COVERAGE_ROOT=$(CURDIR) TEST_TIER=thorough uv run coverage run -m pytest -q -n auto tests --junitxml="$$(git rev-parse --path-format=absolute --git-common-dir)/chitty/test-runs/$$(date -u +%Y%m%dT%H%M%SZ)-thorough-$$(git rev-parse --short HEAD)-$$tree.xml"
