@@ -1,6 +1,6 @@
 ---
 title: 'Plan guide: tidy up after a design change'
-status: planning
+status: dropped
 labels:
   - untestable
   - owner:plan-loop
@@ -28,6 +28,16 @@ The worker chooses the exact commands, checked against the code (for example, Ch
 Length: one short bullet, no examples. The guide should grow for this because the case is rare but costly, and planners otherwise work it out by hand.
 
 Out of scope: any new command or runner change; the over-specification rules in the same file (TASK-10476).
+
+## Summary
+
+When a design changes after its tickets reach `todo`, planners have no written way to tidy up tickets that are already running or done, so they work it out by hand.
+
+
+None needed now. The recall tickets make taking back a running ticket automatic: Chitty's own error messages name `--recall`, and tell the planner to add a replacement ticket when the ticket is already `done`.
+
+
+You said you see little need for guide changes, and I agree: once the tool explains itself at the moment it refuses, a guide bullet that every planning session reads costs more than it gives. The alternative was one bullet in `src/chitty/roles/plan.md`.
 
 ## History
 
@@ -74,3 +84,5 @@ Out of scope: any new command or runner change; the over-specification rules in 
 - 2026-12-12T12:03:08Z plan-loop planning → to-approve
 - 2026-12-12T21:46:27Z plan-loop: changed dependencies, description
 - 2026-12-12T22:37:09Z plan-loop to-approve → planning
+- 2026-12-14T11:58:24Z human: changed summary
+- 2026-12-14T11:58:24Z human planning → dropped
