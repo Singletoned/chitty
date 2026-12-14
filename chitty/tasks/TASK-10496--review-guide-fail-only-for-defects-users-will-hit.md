@@ -1,9 +1,9 @@
 ---
 title: 'Review guide: fail only for defects users will hit'
-status: todo
+status: done
 labels:
   - untestable
-  - owner:agy
+  - owner:human
 priority: medium
 created: 2026-12-12
 moved_from: TASK-F6896G
@@ -30,6 +30,26 @@ Out of scope: the `defect: fail` note format at line 58, other guides, and the r
 
 Related: TASK-411 (retro on tickets reaching a third failed review).
 
+## Plan
+
+1. Fold the defect-severity threshold into the existing failure bullet at `src/chitty/roles/review.md` (line 31): fail for an unmet criterion, or for a demonstrated defect outside the criteria that users will likely hit or that costs a lot (e.g. losing wanted data or crashing in common use); otherwise note it and file a ticket with `chitty add` if worth fixing, as for non-blocking improvements.
+2. Update the matching rule in `docs/plan/pipeline-and-feedback.md` (around line 154) so the design doc agrees.
+3. Verify with `make check` and `make test`.
+
+## Notes
+
+### 2026-12-14T20:59:04Z open-jade-vole
+
+Reviewed: the severity threshold is folded into the existing bullet in `src/chitty/roles/review.md`. It fails a defect outside the criteria only when users will likely hit it or it costs a lot; otherwise the reviewer notes it and files a ticket if it is worth fixing. An unmet criterion still fails. The wording stays general, with no new bullet. `docs/plan/pipeline-and-feedback.md` (around line 154) now agrees. `make check` passes, and `make test` gives 2018 passed and 767 subtests in the rebased worktree.
+
+## Summary
+
+Updated `src/chitty/roles/review.md` and `docs/plan/pipeline-and-feedback.md`:
+
+- Folded the defect-severity threshold into the existing failure bullet in `src/chitty/roles/review.md`: fail for an unmet criterion, or for a demonstrated defect outside the criteria that users will likely hit or that costs a lot (e.g. losing wanted data or crashing in common use); otherwise note it and file a ticket with `chitty add` if worth fixing, as for non-blocking improvements.
+- Updated the matching review-notes rule in `docs/plan/pipeline-and-feedback.md` to agree.
+- Verified with `make check` and `chitty edit -s review` (`make check test`).
+
 ## History
 
 - 2026-12-12T21:48:22Z golden-jade-jay → backlog
@@ -50,3 +70,10 @@ Related: TASK-411 (retro on tickets reaching a third failed review).
 - 2026-12-12T23:08:16Z plan-loop planning → to-approve
 - 2026-12-14T12:01:01Z human: changed owner
 - 2026-12-14T12:01:01Z human to-approve → todo
+- 2026-12-14T12:22:07Z youthful-fawn-toad: changed owner
+- 2026-12-14T12:22:07Z youthful-fawn-toad todo → doing
+- 2026-12-14T12:23:08Z youthful-fawn-toad: wrote the plan
+- 2026-12-14T12:26:58Z youthful-fawn-toad: changed owner, summary
+- 2026-12-14T12:26:58Z youthful-fawn-toad doing → review
+- 2026-12-14T20:59:04Z open-jade-vole: changed notes
+- 2026-12-14T20:59:04Z open-jade-vole review → done
