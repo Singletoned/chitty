@@ -1,9 +1,9 @@
 ---
 title: 'Plan guide: specify outcomes, not implementation'
-status: to-approve
+status: todo
 labels:
   - untestable
-  - owner:plan-loop
+  - owner:agy
 priority: medium
 created: 2026-12-12
 moved_from: TASK-B6GTAJ
@@ -54,3 +54,5 @@ Out of scope: `src/chitty/roles/cold-read.md` (reader verdicts and flagging over
 - 2026-12-12T11:42:54Z plan-loop: cold read
 - 2026-12-12T11:42:56Z plan-loop cold-read → planning
 - 2026-12-12T11:43:04Z plan-loop planning → to-approve
+- 2026-12-14T11:57:46Z human: changed owner
+- 2026-12-14T11:57:46Z human to-approve → todo
