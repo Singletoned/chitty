@@ -1,6 +1,6 @@
 ---
 title: 'Lost review branch: name landed work in the note'
-status: to-approve
+status: dropped
 labels:
   - epic:TASK-10260
 created: 2026-12-03
@@ -29,6 +29,10 @@ No property test: one fixed Git state that needs the runner; the commit choice r
 - [ ] `test_missing_review_branch_errors_and_is_selected_for_repair` also asserts the note contains the first 10 characters of no commit on `main` (its `edit 1 -s review` made a Chitty commit with a `Task: TASK-1` trailer there).
 - [ ] Regression tests: `tests/test_unfinished_landed.py` passes; `make check` passes.
 
+## Summary
+
+Replaced by a one-line fix to `src/chitty/roles/repair.md` on a `hotfix/` branch: `chitty check` already warns when landed work exists for an unfinished ticket, so the runner note would duplicate it.
+
 ## History
 
 - 2026-12-03T20:26:26Z plan-loop → backlog
@@ -52,3 +56,5 @@ No property test: one fixed Git state that needs the runner; the commit choice r
 - 2026-12-12T11:17:15Z plan-loop planning → to-approve
 - 2026-12-14T18:24:12Z zesty-ochre-toad: changed owner
 - 2026-12-14T21:30:11Z plan-loop: changed description
+- 2026-12-14T21:39:04Z plan-loop: changed summary
+- 2026-12-14T21:39:04Z plan-loop to-approve → dropped
