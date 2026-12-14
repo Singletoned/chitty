@@ -1930,7 +1930,7 @@ TICKETS_GUIDE_HELP = """Print general or role-specific instructions for coding a
 Examples:
   chitty guide                    General agent instructions
   chitty guide plan               Write or refine tickets
-  chitty guide cold-read TASK-12  Cold-read a proposed ticket
+  chitty guide cold-read TASK-12  Reader's guide passed by chitty cold-read
   chitty guide setup              Configure chitty run in a repository
 """
 
@@ -1965,7 +1965,7 @@ def guide_(role: str | None, task_id: str | None) -> None:
       chitty guide work TASK-12       Work on a ticket
       chitty guide review TASK-12     Review a ticket
       chitty guide plan               Write or refine tickets
-      chitty guide cold-read TASK-12  Cold-read a proposed ticket
+      chitty guide cold-read TASK-12  Reader's guide passed by chitty cold-read
       chitty guide rebase TASK-12   Finish a stopped rebase
 
     Work, review, cold-read and rebase accept an optional ticket ID. Setup and plan do not.

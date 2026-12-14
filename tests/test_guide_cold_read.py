@@ -81,6 +81,8 @@ def test_ticket_status(repo: RepoDirs, ticket: Path, status):
         assert result.exit_code == 1, result.output
         assert result.stdout == ""
         assert f"TASK-1 is {status} in this checkout, not cold-read" in result.stderr
+        assert "chitty cold-read TASK-1" in result.stderr
+        assert "planning" in result.stderr
 
 
 @given(statuses=st.lists(st.sampled_from(STATUSES), max_size=3), main_has_ticket=st.booleans())
@@ -140,5 +142,7 @@ def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses, main_has
                     assert "TASK-1 is planning in this checkout, not cold-read;" in result.stderr
                 else:
                     assert "TASK-1 has no copy in this checkout" in result.stderr
+                assert "chitty cold-read TASK-1" in result.stderr
+                assert "planning" in result.stderr
             else:
                 assert all(str(path) in result.stderr for path in matches)

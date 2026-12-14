@@ -2673,11 +2673,11 @@ def cold_read_checkout(repo: Repo, task_id: TaskId) -> Path:
     if status is None:
         raise ChittyError(
             f"{task_id} has no copy in this checkout and is not cold-read in any worktree; "
-            "run this in the main checkout or where it is cold-read"
+            f"to cold-read it, run chitty cold-read {task_id} in a checkout where it is planning"
         )
     raise ChittyError(
         f"{task_id} is {status} in this checkout, not cold-read; "
-        "run this in the checkout where it is being planned (see git worktree list)"
+        f"to cold-read it, run chitty cold-read {task_id} in a checkout where it is planning"
     )
 
 
