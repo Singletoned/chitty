@@ -1,6 +1,6 @@
 ---
 title: '`chitty serve` empty page: name the record folder'
-status: to-approve
+status: dropped
 created: 2026-12-07
 moved_from: TASK-V9MJ7Q
 ---
@@ -17,6 +17,22 @@ Out of scope: any mention of the old `var/plan-loop/` folder (no records are lef
 
 - [ ] `tests/test_planning.py::test_page_empty_state` is a Hypothesis property test: for a directory built from generated path components (with explicit examples containing `<`, `&` and quotes), `render_page` with no records gives an empty-state card that contains `html.escape(str(directory))` and "Nothing waiting for review".
 - [ ] New `tests/test_planning.py::test_serve_empty_page_names_record_folder` starts `serve` as `test_page_ticket_actions` does, with no records, and checks that `GET /` shows the escaped path of `<repo>/.git/chitty/plan`.
+
+## Summary
+
+When no planning records are waiting, the `chitty serve` planning page says
+"Nothing waiting for review" but not which folder it read. Someone who
+expects records cannot tell whether the page is looking in the right place.
+
+
+The empty-state card names the folder it reads
+(`<git common dir>/chitty/plan/`). `serve` passes that folder into
+`render_page`, and a test starts `serve` to check that the right path is shown.
+
+
+Showing the path answers "where did it look?" with a one-line change and no
+guessing. I left out a check for the old `var/plan-loop/` folder: it has no
+records left, so the hint would never appear and would only add code.
 
 ## History
 
@@ -39,3 +55,5 @@ Out of scope: any mention of the old `var/plan-loop/` folder (no records are lef
 - 2026-12-07T23:47:12Z plan-loop cold-read → planning
 - 2026-12-07T23:47:16Z plan-loop planning → to-approve
 - 2026-12-14T18:24:13Z zesty-ochre-toad: changed owner
+- 2026-12-14T20:48:06Z human: changed summary
+- 2026-12-14T20:48:06Z human to-approve → dropped
