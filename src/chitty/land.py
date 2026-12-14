@@ -145,7 +145,7 @@ def land(repo: Repo) -> str:
             )
             if git.current_branch(main_root) != main:
                 raise ChittyError(f"the main checkout must be on branch {main}")
-            git.require_clean(main_root)
+            git.require_clean_tracked(main_root)
             git.fast_forward(main_root, branch)
             landed = True
             record_changed_tickets(main_root, changed)

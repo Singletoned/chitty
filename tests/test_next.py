@@ -941,8 +941,8 @@ def test_run_uses_committed_change_from_ticket_worktree(next_repo: NextRepo):
         os.environ.pop("WORKER", None)
     assert result.stdout == "TASK-1: doing → blocked\n"
     assert next_repo.git("-C", str(worker), "branch", "--show-current").strip() == "task-1"
-    assert "status: todo" in (next_repo.root / "chitty/tasks/TASK-1--todo.md").read_text()
-    assert "not landed TASK-1:" in result.stderr
+    assert "status: blocked" in (next_repo.root / "chitty/tasks/TASK-1--todo.md").read_text()
+    assert "not landed TASK-1:" not in result.stderr
     assert "status: blocked" in next_repo.git("show", "task-1:chitty/tasks/TASK-1--todo.md")
 
 

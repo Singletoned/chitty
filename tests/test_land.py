@@ -126,7 +126,8 @@ def test_task_land_guards(
                 ticket.write_text(ticket.read_text().replace("title: Landing", "title: Wrong"))
                 expected = "filename slug is stale"
             if reason == "main-dirty":
-                (case.root / "untracked.txt").write_text("dirty")
+                config = case.root / "chitty.toml"
+                config.write_text(config.read_text() + "\n# local change\n")
                 expected = "working tree is dirty"
             elif reason != "pass":
                 case.git("add", "--all", cwd=case.worktree)
@@ -162,6 +163,22 @@ def test_land_plan_branch_removes_worktree(
             retained = branch.startswith("plan/loop-")
             assert case.worktree.exists() == retained
             assert bool(case.git("branch", "--list", branch).strip()) == retained
+
+
+@pytest.mark.parametrize("branch", ["plan/example", "hotfix/example"])
+def test_land_preserves_untracked_main_file(landing: LandingRepo, monkeypatch, branch):
+    landing.git("branch", "-m", branch, cwd=landing.worktree)
+    ticket = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+    landing.git("add", str(ticket), cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "change", cwd=landing.worktree)
+    untracked = landing.root / "personal.txt"
+    untracked.write_text("keep me")
+    before = landing.git("rev-parse", "main")
+    monkeypatch.chdir(landing.worktree)
+    landing.run("land")
+    assert landing.git("rev-parse", "main") != before
+    assert untracked.read_text() == "keep me"
 
 
 def test_land_hotfix_branch(landing: LandingRepo, monkeypatch: pytest.MonkeyPatch):

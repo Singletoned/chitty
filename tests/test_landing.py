@@ -229,8 +229,9 @@ def test_merge_conflict_keeps_main_unchanged_and_worktree_present(landing: Landi
 
 def test_pending_landing_skips_dirty_main_then_lands(landing: LandingRepo, capsys):
     landing.finish_ticket()
-    dirty = landing.root / "untracked"
-    dirty.write_text("local change")
+    dirty = landing.root / "chitty.toml"
+    original = dirty.read_text()
+    dirty.write_text(original + "\n# local change\n")
     head = landing.git("rev-parse", "main")
 
     assert _land_pending(landing.main_repo) is None
@@ -242,23 +243,43 @@ def test_pending_landing_skips_dirty_main_then_lands(landing: LandingRepo, capsy
     assert landing.worktree.exists()
     assert landing.git("branch", "--list", landing.branch).strip()
 
-    dirty.unlink()
+    dirty.write_text(original)
     assert _land_pending(landing.main_repo) is not None
     assert landing.git("rev-parse", "main") != head
     assert not landing.worktree.exists()
 
 
-def test_dirty_main_checkout_refuses_without_changing_history(landing: LandingRepo):
+@pytest.mark.parametrize("change", ["modified", "staged"])
+def test_dirty_main_checkout_refuses_without_changing_history(landing: LandingRepo, change):
     """Landing refuses a dirty main checkout, so uncommitted work is never swept into
     a landing commit.
     """
     landing.finish_ticket()
-    (landing.root / "untracked").write_text("local change")
+    if change == "modified":
+        config = landing.root / "chitty.toml"
+        config.write_text(config.read_text() + "\n# local change\n")
+    else:
+        (landing.root / "staged").write_text("local change")
+        landing.git("add", "staged")
     main_head = landing.git("rev-parse", "HEAD")
     with pytest.raises(ChittyError, match="working tree is dirty"):
         landing.land()
     assert landing.git("rev-parse", "HEAD") == main_head
     assert landing.worktree.exists()
+
+
+def test_landing_refuses_untracked_file_conflict(landing: LandingRepo):
+    landing.finish_ticket()
+    (landing.worktree / "conflict.txt").write_text("incoming")
+    landing.git("add", "conflict.txt", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "add conflict", cwd=landing.worktree)
+    untracked = landing.root / "conflict.txt"
+    untracked.write_text("personal")
+    head = landing.git("rev-parse", "main")
+    with pytest.raises(ChittyError, match="(?s)would be overwritten.*conflict.txt"):
+        landing.land()
+    assert landing.git("rev-parse", "main") == head
+    assert untracked.read_text() == "personal"
 
 
 def test_wrong_main_branch_refuses_without_changing_history(landing: LandingRepo):

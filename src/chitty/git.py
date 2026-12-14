@@ -397,8 +397,17 @@ def move(root: Path, old: Path, new: Path) -> None:
 
 def require_clean(root: Path) -> None:
     """Refuse to continue unless the worktree has no changes or untracked files."""
+    _require_clean(root, [])
+
+
+def require_clean_tracked(root: Path) -> None:
+    """Refuse tracked changes, including staged additions, but allow untracked files."""
+    _require_clean(root, ["--untracked-files=no"])
+
+
+def _require_clean(root: Path, options: list[str]) -> None:
     try:
-        status = _git(root, "status", "--porcelain", "--no-renames")
+        status = _git(root, "status", "--porcelain", "--no-renames", *options)
     except FileNotFoundError as error:
         if not root.is_dir():
             raise

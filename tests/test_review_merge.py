@@ -181,7 +181,8 @@ def test_dirty_main_at_landing_keeps_ticket_done(review_repo: ReviewMergeRepo):
     review_repo.branch_for_review()
     hook = review_repo.tmp / "dirty_main.py"
     hook.write_text(
-        f"from pathlib import Path\nPath({str(review_repo.root / 'stray')!r}).write_text('dirty')\n"
+        f"from pathlib import Path\np = Path({str(review_repo.root / 'chitty.toml')!r})\n"
+        "p.write_text(p.read_text() + '\\n# dirty\\n')\n"
     )
     (review_repo.logs / "review_hook").write_text(str(hook))
     head = review_repo.git("rev-parse", "main")

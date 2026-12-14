@@ -2174,7 +2174,7 @@ def _land_code_locked(
     if git.current_branch(main_root) != main_branch:
         raise ChittyError(f"the main checkout must be on branch {main_branch} to land {label}")
     with locks.main_checkout_lock(main_root):
-        git.require_clean(main_root)
+        git.require_clean_tracked(main_root)
     # A session may have landed its own ticket before returning.
     if ticket is not None and not worktree.exists():
         return True
@@ -2259,7 +2259,7 @@ def _land_code_attempts(
         _landing_check(check, worktree, main_repo.config.command_timeout)
         try:
             with locks.main_checkout_lock(main_root):
-                git.require_clean(main_root)
+                git.require_clean_tracked(main_root)
                 _renumber_and_fast_forward(main_repo, worktree, branch)
         except ChittyError:
             if not git.is_ancestor(main_root, main_branch, branch):
@@ -2284,7 +2284,7 @@ def _land_code_attempts(
                         )
                     try:
                         with locks.main_checkout_lock(main_root):
-                            git.require_clean(main_root)
+                            git.require_clean_tracked(main_root)
                             _renumber_and_fast_forward(main_repo, worktree, branch)
                     except ChittyError:
                         if not git.is_ancestor(main_root, main_branch, branch):
