@@ -1,6 +1,6 @@
 ---
 title: 'Note property tests: generate code fences'
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-12
@@ -23,9 +23,34 @@ Out of scope: changing how `src/chitty/model.py` treats fences.
 
 ## Acceptance Criteria
 
-- [ ] `test_without_note` and `test_stamped_writes` each get an `@example` whose only write is `" ```"`. Both fail before the change (unhandled `TaskError`) and pass after.
-- [ ] New test `tests/test_property_sections.py::test_without_note_keeps_fenced_neighbour` (regression test): a note `"```\nabc\n```"` is accepted next to another note, and removing the other note leaves the fenced note's text unchanged.
-- [ ] Regression tests: `tests/test_property_sections.py` passes under `make test` and `make thorough`.
+- [x] `test_without_note` and `test_stamped_writes` each get an `@example` whose only write is `" ```"`. Both fail before the change (unhandled `TaskError`) and pass after.
+- [x] New test `tests/test_property_sections.py::test_without_note_keeps_fenced_neighbour` (regression test): a note `"```\nabc\n```"` is accepted next to another note, and removing the other note leaves the fenced note's text unchanged.
+- [x] Regression tests: `tests/test_property_sections.py` passes under `make test` and `make thorough`.
+
+## Plan
+
+Add explicit failing fence examples, then generate fence lines and handle only fence-related refusals while preserving existing invariants. Replace dynamic removal draws with generated selectors, add a fenced-neighbour regression, and run formatting and checks plus both test profiles.
+
+## Notes
+
+### 2026-12-14T21:42:34Z nimble-khaki-kestrel
+
+Both explicit indented-fence examples failed before the refusal handling with the expected unhandled TaskError; targeted pytest reported 2 failures.
+
+### 2026-12-14T21:53:05Z nimble-khaki-kestrel
+
+make thorough passed tests/test_property_sections.py but failed unrelated tests/test_recall.py::test_recall_unheld_ticket for status backlog and reason 0\*: expected 0\* but CLI returned 0\*. Reported separately; did not rerun the failing property.
+
+### 2026-12-14T21:59:45Z quick-bronze-adder
+
+Reviewed: Property tests exercise fenced notes and preserve the existing invariants.
+1: pass - Both explicit examples pass in `TEST_TIER=check .venv/bin/pytest -q tests/test_property_sections.py`; removing the two refusal handlers in a detached HEAD worktree made both targeted tests fail with `TaskError: Notes text changed section boundaries` on the explicit indented fence.
+2: pass - `test_without_note_keeps_fenced_neighbour` passes in the targeted run and checks the preserved fenced text.
+3: pass - The section tests passed under both `TEST_TIER=check` and `TEST_TIER=thorough` targeted pytest runs (6 passed each); worker reports `make test` passed and section tests passed in `make thorough`, whose unrelated recall failure was reported separately. `make check` passes.
+
+## Summary
+
+Expanded note property generators with fence lines, verified indented unclosed fence examples fail before the change, and added a closed-fence neighbour regression. make check and make test pass; the relevant tests passed in make thorough, but that full run failed an unrelated recall property (reported separately).
 
 ## History
 
@@ -54,3 +79,14 @@ Out of scope: changing how `src/chitty/model.py` treats fences.
 - 2026-12-14T21:10:10Z plan-loop cold-read → planning
 - 2026-12-14T21:10:19Z plan-loop planning → to-approve
 - 2026-12-14T21:25:35Z human to-approve → todo
+- 2026-12-14T21:39:34Z nimble-khaki-kestrel todo → doing
+- 2026-12-14T21:41:54Z nimble-khaki-kestrel: ran work with agent_command
+- 2026-12-14T21:42:08Z nimble-khaki-kestrel: wrote the plan
+- 2026-12-14T21:42:34Z nimble-khaki-kestrel: changed notes
+- 2026-12-14T21:53:05Z nimble-khaki-kestrel: changed notes
+- 2026-12-14T21:53:10Z nimble-khaki-kestrel: changed summary
+- 2026-12-14T21:55:11Z nimble-khaki-kestrel: changed owner
+- 2026-12-14T21:55:11Z nimble-khaki-kestrel doing → review
+- 2026-12-14T21:58:26Z quick-bronze-adder: ran review with agent_command
+- 2026-12-14T21:59:45Z quick-bronze-adder: changed notes; ticked acceptance criteria
+- 2026-12-14T21:59:45Z quick-bronze-adder review → done
