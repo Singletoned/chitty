@@ -26,9 +26,13 @@ text says what it cuts to make room, or why they should grow.
 - Write the ticket you would want to receive, in plain English (GOV.UK style
   guide: active voice, short sentences, everyday words, no corporate filler or
   jargon):
-  - One outcome, 1–3 executable criteria, stated scope and out-of-scope, files
-    and callers named. Split above 5 criteria (`chitty check` warns) or when a
-    ticket is getting long.
+  - One outcome, 1–3 executable criteria, stated scope and out-of-scope.
+    Specify what other code or people depend on (interfaces, file formats,
+    command output, the person's experience, existing files and callers
+    affected) and decisions with real alternatives; leave new function names
+    and placement, internal data flow, test recipes (data generation,
+    fixtures, patches), and steps other Chitty guides teach to the worker.
+    Split above 5 criteria (`chitty check` warns) or when a ticket grows long.
   - Keep the design simple and easy to extend. Ground input contracts in the
     real source (schema, callers, sample data) and validate at the boundary
     instead of adding defensive handling — loud early failures are cheap to
@@ -49,29 +53,28 @@ text says what it cuts to make room, or why they should grow.
   with an `epic:<name>` label.
 - Cold-read every ticket. If a change is too small to justify a ticket and cold
   read, do it directly (e.g. on a `hotfix/` branch) rather than ticketing it.
-- Plan one ticket at a time. Check every claim about code, commands, tests, or
-  other tickets against the source as you write it.
+- Plan one ticket at a time. As you write, check claims about code, tests, or
+  other tickets against the source, and check named commands (including
+  required options) against their help.
 - Run `chitty cold-read <ID> "<doubts>"`.
 - Stop at the first cold read that finds no blockers. After fixing what a
-  read found, read again; there is no fixed limit. If a second read still finds
-  serious problems, the ticket is likely too big or vague: simplify, narrow, or
-  split it rather than patching, then read again.
-- Resolve reader findings by simplifying, narrowing the contract, or fixing
-  real blockers — prefer changes that make the ticket shorter. Record outcomes
-  in your reply rather than in a ticket note.
-- Make each criterion fail without the change. Name tests by full test ID
-  (including file and enclosing suite or class) so workers can run them
-  directly. Mark tests of kept behaviour after `Regression tests:` (they must
-  pass, and need not fail without the change). For a new module, have the
+  read found, read again; there is no fixed limit. After two reads in a row
+  that found blockers, cut or split the ticket before a third read.
+- To fix a reader finding, first try removing or loosening detail; add detail
+  only for a real gap. Record outcomes in your reply rather than in a ticket
+  note.
+- Make each criterion fail without the change. Say what each test must show and
+  name it by full test ID (file and enclosing suite or class) so workers and
+  review can run it. Mark kept-behaviour tests after `Regression tests:` (they
+  must pass, and need not fail without the change). For a new module, have the
   worker stub exported names so tests fail independently, not at import.
 - Specify property tests by default: state the property, what inputs or state
-  vary, and the repository's property-testing tool, leaving generator recipes
-  and fixture wiring to the worker. Give a one-line reason when no property
-  suits (fixed text, small fixed set listed and tested, external processes with
-  no pure core, or code removal covered by existing tests).
+  vary, and the repository's property-testing tool. Give a one-line reason when
+  no property suits (fixed text, small fixed set listed and tested, external
+  processes with no pure core, or code removal covered by existing tests).
 <!-- property-signals -->
-- Where logic can be a pure function, name it as an internal surface so tests
-  can call it directly.
+- Where logic can be a pure function, require a pure function that tests can
+  call directly, leaving its name to the worker.
 - A worker cannot verify a criterion needing a real `chitty run` or agent
   session; make that a separate `--owner human` ticket that depends on this one.
 - Check tickets mentioned by `chitty edit -s todo`. A ticket may go to `todo`
