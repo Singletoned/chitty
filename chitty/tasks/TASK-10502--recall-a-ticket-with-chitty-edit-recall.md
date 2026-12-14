@@ -1,6 +1,6 @@
 ---
 title: Recall a ticket with `chitty edit --recall`
-status: to-approve
+status: todo
 labels:
   - epic:recall
 created: 2026-12-12
@@ -162,3 +162,4 @@ Races are accepted, without new locks (the person's decision, 2026-12-12: a plan
 - 2026-12-12T23:45:43Z plan-loop: changed description, acceptance criteria
 - 2026-12-12T23:45:48Z plan-loop: replaced notes
 - 2026-12-12T23:45:48Z plan-loop planning → to-approve
+- 2026-12-14T11:49:45Z human to-approve → todo
