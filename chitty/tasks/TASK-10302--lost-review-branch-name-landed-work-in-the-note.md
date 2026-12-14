@@ -11,7 +11,7 @@ moved_from: TASK-AGY87G
 
 When `chitty run` reviews a ticket whose branch and worktree are gone, `_run_ticket_with_log` in `src/chitty/run.py` sets it to `error` with a `Runner error (review)` note. `src/chitty/roles/repair.md` (second bullet) then tells the repair agent to search reflogs, other worktrees and `git log --all` for commits whose `Task:` trailer is this ID and that change more than the ticket file.
 
-That search rarely finds anything unlanded. Before landing, only Chitty's own ticket-file commits carry the trailer; `git.add_task_trailers` adds it to work commits on landing. A deleted branch's reflog goes with it. In the two cases seen (`TASK-318`, `TASK-540`) the work had already landed on the main branch.
+That search can only find landed work. Deleting a branch and its worktree also deletes their reflogs, so unlanded commits are reachable from no ref and `git log --all` cannot see them, whatever their messages say. In the two cases seen (`TASK-318`, `TASK-540`) the work had already landed on the main branch, where trailers do find it.
 
 Change:
 
@@ -51,3 +51,4 @@ No property test: one fixed Git state that needs the runner; the commit choice r
 - 2026-12-12T11:17:10Z plan-loop cold-read → planning
 - 2026-12-12T11:17:15Z plan-loop planning → to-approve
 - 2026-12-14T18:24:12Z zesty-ochre-toad: changed owner
+- 2026-12-14T21:30:11Z plan-loop: changed description
