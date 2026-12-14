@@ -1,7 +1,10 @@
 import functools
 import operator
 
+import pytest
+
 from chitty import locks, mcp
+from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.model import parse
 from chitty.store import Repo
@@ -84,10 +87,12 @@ def test_run_warning_on_main_before_saving(runner: RunnerRepo, monkeypatch):
             )
         ):
             monkeypatch.setenv("CHITTY_ACTOR", f"test-agent-{index}")
-            result = runner.run(*args, exit_code=1 if len(args) == 2 else 0)
+            result = runner.run(*args, exit_code=1)
             assert all(s in result.stderr for s in ("TASK-1", "task-1", "other", "work"))
             if len(args) == 2:
                 assert result.stderr.index("task-1") < result.stderr.index("nothing to change")
+            else:
+                assert "--recall" in result.stderr
 
 
 def test_no_run_warning_for_own_run_or_no_run(runner: RunnerRepo):
@@ -116,8 +121,8 @@ def test_warning_names_worktree_and_pid(runner: RunnerRepo):
 def test_run_warning_on_mcp(runner: RunnerRepo, monkeypatch):
     runner.ticket()
     with locks.run_lock(runner.root, "TASK-1", actor="other", mode="review"):
-        edit = mcp.edit("TASK-1", note="edit")
+        with pytest.raises(ChittyError, match="--recall"):
+            mcp.edit("TASK-1", note="edit")
         monkeypatch.setenv("CHITTY_ACTOR", "another-agent")
-        note = mcp.note("TASK-1", "note")
-    assert edit["warnings"] == note["warnings"]
-    assert all(s in edit["warnings"][0] for s in ("TASK-1", "task-1", "other", "review"))
+        with pytest.raises(ChittyError, match="--recall"):
+            mcp.note("TASK-1", "note")

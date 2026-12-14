@@ -261,6 +261,11 @@ def _record(root: Path, task_id: str) -> dict[str, Any] | None:
     return {"pid": content}
 
 
+def file_is_locked(path: Path) -> bool:
+    """Probe whether a lock file is held by another descriptor."""
+    return _held(path)
+
+
 def _held(path: Path) -> bool:
     try:
         descriptor = os.open(path, os.O_RDONLY)

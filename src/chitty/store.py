@@ -22,7 +22,7 @@ import yaml
 from tomlkit.container import OutOfOrderTableProxy
 from tomlkit.items import Comment, Table
 
-from chitty import commands, formatter, git, ids, locks
+from chitty import commands, formatter, git, ids, locks, recall
 from chitty.actor import actor
 from chitty.config import (
     AGENT_COMMANDS_COMMENT,
@@ -1454,6 +1454,43 @@ class Repo:
             f"by {actor} on branch {branch}{location}"
         )
 
+    def recall(self, task_id: TaskId, reason: str) -> bool:
+        """Recall immediately or publish a request for the holder to apply."""
+        if self._current_branch() != self._main_branch() or self.root != self._main_checkout():
+            raise ChittyError("--recall must be run in the main checkout")
+        if not reason.strip():
+            raise ChittyError("--recall requires exactly one non-empty note")
+        self._prepare_write()
+        stored = self._working_task(task_id)
+        if stored is None:
+            raise ChittyError(f"{task_id} has no copy on main")
+        if mark := recall.read_mark(self.root, str(task_id)):
+            raise ChittyError(f"{task_id} already has a pending recall:\n{mark}")
+        status = stored.task.frontmatter.status
+        if status == "done":
+            raise ChittyError(
+                f"{task_id} has landed; revert its commit or add a ticket that replaces it"
+            )
+        if status == "dropped":
+            raise ChittyError(f"cannot recall dropped ticket {task_id}")
+        now = datetime.now(UTC)
+        name = actor()
+        # Validate the reason using the same rules as an ordinary note.
+        stored.task.with_stamped_note([escape_literal_asterisks(reason)], now, name)
+        common = recall.mark_path(self.root, str(task_id)).parent.parent
+        held = locks.is_locked(self.root, str(task_id)) or locks.file_is_locked(
+            common / "plan" / f"{task_id}.lock"
+        )
+        if held or self.source_of(task_id) not in (None, self._main_branch()):
+            recall.write_mark(self.root, str(task_id), reason, name, now)
+            return False
+        task = Edit(status="planning", owner=name, notes=(reason,)).apply(stored.task, now, name)
+        task = task.with_history(now, name, status, "planning")
+        with self._all_or_nothing():
+            change = self._save(stored, task)
+            self._commit(replace(change, actor=name, previous_status=status), "edit")
+        return True
+
     def edit_current(self, task_id: TaskId, edit: Edit) -> Change:
         if branch := self.planning_branch() or self.own_ticket_branch(task_id):
             return self.edit_planning(task_id, edit, branch)
@@ -1473,6 +1510,16 @@ class Repo:
         self._prepare_write()
         if edit.is_empty():
             raise ChittyError("nothing to change")
+        holder = locks.holder(self.root, str(task_id))
+        if self._current_branch() == self._main_branch():
+            if holder and not holder["you"]:
+                raise ChittyError(f"{task_id} is held by a run; use --recall to take it back")
+            if self._is_repository():
+                common = recall.mark_path(self.root, str(task_id)).parent.parent
+                if locks.file_is_locked(common / "plan" / f"{task_id}.lock"):
+                    raise ChittyError(
+                        f"{task_id} is held by a planning session; use --recall to take it back"
+                    )
         return self._edit_stored(self.find(task_id), edit)
 
     def record_cold_read(self, task_id: TaskId) -> Change:
@@ -1503,6 +1550,12 @@ class Repo:
         if edit.priority:
             self._validate_priority(edit.priority)
         task_id = stored.id
+        if edit.status in {"review", "done", "to-approve", "todo"} and (
+            mark := recall.read_mark(self.root, str(task_id))
+        ):
+            raise ChittyError(
+                f"{task_id} was recalled:\n{mark}\nYour work is kept; commit and stop."
+            )
         releasing = edit.status == "to-plan" and any(
             note and note.strip() for note in (edit.note, *edit.notes)
         )
@@ -3498,6 +3551,8 @@ def dependency_reason(repo: Repo, stored: StoredTask) -> str | None:
 
 def list_marker(repo: Repo, stored: StoredTask) -> str | None:
     """Return the skip or dependency marker for a listed ticket."""
+    if mark := recall.read_mark(repo.root, str(stored.id)):
+        return f"↩ recalled by {mark.splitlines()[0].split(maxsplit=2)[-1]}"
     reason = skip_reason(repo, stored)
     if reason is not None:
         return reason

@@ -64,6 +64,7 @@ chitty edit 1 -s review
 chitty edit 1 -s done --note $'Reviewed: ready to merge.\n1: pass - tests/test_store.py'
 chitty edit 1 -s done --note "Reviewed: ok." --human  # a person, from the main checkout
 chitty edit 1 --note "Safari needs a polyfill."
+chitty edit 1 --recall --note "Reconsider the approach."  # from main
 chitty edit 1 -s blocked --note "Awaiting a product decision."
 chitty add "Refine sync idea" -s backlog  # stores a default refinement note
 chitty add "Rotate prod password" --owner human -d "Needs a person."

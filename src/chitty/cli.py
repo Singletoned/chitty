@@ -13,7 +13,7 @@ from typing import Any, Literal, TextIO, cast
 import click
 from click.shell_completion import CompletionItem
 
-from chitty import git, locks
+from chitty import git, locks, recall
 from chitty.actor import actor, pi_session_environment_missing
 from chitty.call_log import call_project, record_call
 from chitty.check import check as check_repo
@@ -993,6 +993,7 @@ def list_(
         )
         due_text = f"  {_due_text(fm.due, today)}" if fm.due else ""
         branch_text = f" {BRANCH_CHANGE_GLYPH}" if task_changes else ""
+        recall_text = f"  {reason.split(' ', 1)[1]}" if reason and reason.startswith("↩ ") else ""
         room = (
             _list_width(repo.config.list_width, terminal)
             - indent
@@ -1001,8 +1002,9 @@ def list_(
             - _columns(label_text)
             - _columns(due_text)
             - _columns(branch_text)
+            - _columns(recall_text)
         )
-        return f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}"
+        return f"{line}  {_shorten(fm.title, room)}{label_text}{due_text}{branch_text}{recall_text}"
 
     details = {
         str(t.id): (r, b, c)
@@ -1296,6 +1298,7 @@ def _show_task(
         worked_on = []
     running = locks.holder(repo.root, str(stored.id))
     dependencies = dependency_reason(repo, stored)
+    mark = recall.read_mark(repo.root, str(stored.id))
     changes = [
         change for change in repo.branch_changes(stored.id) if change.branch != stored.branch
     ]
@@ -1314,6 +1317,7 @@ def _show_task(
             **details,
             "running": running,
             "dependency_marker": dependencies,
+            **({"recall": mark} if mark else {}),
             "changed_on": [{"branch": c.branch, "status": c.status} for c in changes],
         }
     else:
@@ -1331,6 +1335,8 @@ def _show_task(
             output += "\nrunning: " + _running_line(running)
         if dependencies is not None:
             output += "\ndependencies: " + dependencies
+        if mark:
+            output += "\nrecalled by " + mark.splitlines()[0].split(maxsplit=2)[-1]
         if conflict is not None:
             output += f"\nconflict: {conflict[0]}"
             for ref, diff in conflict[1]:
@@ -1466,6 +1472,7 @@ def _format_section(stored: StoredTask, name: SectionName) -> str | None:
     metavar="N FILE",
     help="Read answer N from a file ('-' for stdin; repeatable).",
 )
+@click.option("--recall", is_flag=True, help="Take a ticket back into planning with a note.")
 @click.option("--plan", help="Replace the Plan section; '' removes it.")
 @click.option(
     "--plan-file",
@@ -1548,6 +1555,7 @@ def edit(
     answer_file: tuple[tuple[int, TextIO], ...],
     plan: str | None,
     plan_file: TextIO | None,
+    recall: bool,
     notes: tuple[str, ...],
     note_file: TextIO | None,
     rm_note: tuple[str, ...],
@@ -1561,6 +1569,29 @@ def edit(
     as_json: bool,
 ) -> None:
     """Change tasks. Criterion and question numbers refer to the list before this edit."""
+    if recall:
+        ctx = click.get_current_context()
+        for param in ctx.command.params:
+            if (
+                isinstance(param, click.Option)
+                and param.name not in {"recall", "notes", "note_file"}
+                and ctx.get_parameter_source(param.name) == click.core.ParameterSource.COMMANDLINE
+            ):
+                raise click.UsageError("--recall cannot be combined with other options")
+        if len(task_ids) != 1:
+            raise click.UsageError("--recall requires exactly one ticket")
+        if len(notes) + (note_file is not None) != 1:
+            raise click.UsageError("--recall requires exactly one note")
+        reason = note_file.read() if note_file is not None else notes[0]
+        if reason == "-" and note_file is None:
+            reason = sys.stdin.read()
+        repo = _repo()
+        task_id = repo.resolve(task_ids[0])
+        if repo.recall(task_id, reason):
+            click.echo(f"{task_id} recalled into planning")
+        else:
+            click.echo(f"{task_id} recall requested; it will apply when the current work returns")
+        return
     if len(task_ids) > 1:
         allowed = {
             "status",
