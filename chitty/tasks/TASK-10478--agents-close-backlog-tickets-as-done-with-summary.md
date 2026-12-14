@@ -1,6 +1,6 @@
 ---
 title: Agents close `backlog` tickets as `done` with `--summary`
-status: todo
+status: done
 priority: high
 created: 2026-12-12
 moved_from: TASK-FQCGB6
@@ -33,6 +33,35 @@ The slow check when a code-less ticket moves to `review` (absorbed TASK-CCQFD8);
 - [ ] In `tests/test_edit_human.py::test_agent_closes_backlog_ticket_as_done`, without `--human`: `chitty edit <ID> -s done --summary "Shipped in TASK-1."` on a `backlog` ticket with no criteria and no `task-<n>` branch exits 0 and writes `status: done` and the summary. The same command exits 1 without changing status, with the matching refusal, when the ticket has a criterion, when the same command adds one with `--ac`, when a local `task-<n>` branch exists at `main`'s tip (made with `git branch`), when `--summary` is missing or blank, or when the ticket is in `planning`. Fails without the change.
 - [ ] Regression tests: `tests/test_edit_human.py::test_direct_done_cases`, `tests/test_edit_human.py::test_edit_without_human_still_refuses` and `tests/test_cli.py::test_review_can_be_disabled` pass unchanged. `make check` passes.
 
+## Plan
+
+Add matrix and CLI regression tests first and verify they fail; then implement backlog-only direct completion with ordered checks and conditional branch lookup, run formatting and checks, and hand off for review.
+
+## Notes
+
+### 2026-12-14T19:24:11Z able-ochre-vole
+
+Before the fix, the direct-done matrix fails on the missing new arguments and the CLI test fails on the backlog refusal, including the expected successful close.
+
+### 2026-12-14T19:24:50Z able-ochre-vole
+
+The first CLI test run after implementation exposed a test setup mistake: add creates a non-backlog ticket by default, so the supposedly backlog cases still returned the existing review-first refusal. Set the status explicitly in the test.
+
+### 2026-12-14T19:25:29Z able-ochre-vole
+
+With the corrected explicit backlog setup, both new tests also fail against the original store.py: the matrix rejects the new arguments and six CLI subcases get the old review-first refusal.
+
+### 2026-12-14T19:32:03Z mellow-lilac-adder
+
+Reviewed: implementation and complete diff meet the criteria.
+1: pass - test_direct_done_refusal_matrix passes; on the merge base with branch tests applied it fails with unexpected keyword argument has_criteria.
+2: pass - test_agent_closes_backlog_ticket_as_done passes all seven cases; on the merge base six subcases fail with the old review-first refusal.
+3: pass - the three unchanged regression tests pass; make check passes.
+
+## Summary
+
+Agents can close backlog tickets directly with a nonblank summary when no criteria or ticket branch exist; ordered refusals preserve review for work needing it. Added matrix and CLI coverage, confirmed both fail before the fix, and passed the requested regressions and make check.
+
 ## History
 
 - 2026-12-12T11:17:57Z plucky-zinc-wren → backlog
@@ -56,3 +85,15 @@ The slow check when a code-less ticket moves to `review` (absorbed TASK-CCQFD8);
 - 2026-12-12T19:58:46Z plan-loop planning → to-approve
 - 2026-12-14T11:48:44Z human to-approve → todo
 - 2026-12-14T18:24:07Z zesty-ochre-toad: changed owner
+- 2026-12-14T19:21:06Z able-ochre-vole todo → doing
+- 2026-12-14T19:23:18Z able-ochre-vole: ran work with agent_command
+- 2026-12-14T19:23:30Z able-ochre-vole: wrote the plan
+- 2026-12-14T19:24:11Z able-ochre-vole: changed notes
+- 2026-12-14T19:24:50Z able-ochre-vole: changed notes
+- 2026-12-14T19:25:29Z able-ochre-vole: changed notes
+- 2026-12-14T19:25:45Z able-ochre-vole: changed summary
+- 2026-12-14T19:27:54Z able-ochre-vole: changed owner
+- 2026-12-14T19:27:54Z able-ochre-vole doing → review
+- 2026-12-14T19:31:04Z mellow-lilac-adder: ran review with agent_command
+- 2026-12-14T19:32:03Z mellow-lilac-adder: changed notes
+- 2026-12-14T19:32:03Z mellow-lilac-adder review → done
