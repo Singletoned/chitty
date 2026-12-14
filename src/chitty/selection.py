@@ -79,6 +79,7 @@ DEPENDENCY_GLYPH = "🔗"
 BLOCKER_GLYPH = "🚧"
 BROKEN_DEPENDENCY_GLYPH = "💔"
 HUMAN_GLYPH = "👤"
+HELD_GLYPH = "🔒"
 RUNNING_GLYPH = "🏃"
 BRANCH_CHANGE_GLYPH = "🌿"
 
@@ -165,7 +166,8 @@ def skip_reason(
         and (owner := fact.owner) is not None
         and not (owner in agent_owners and fact.status in {"todo", "doing"})
     ):
-        return f"{HUMAN_GLYPH} {owner}"
+        suffix = ": not in agent_commands" if owner not in agent_owners else ""
+        return f"{HELD_GLYPH} held by {owner}{suffix}"
     return dependency_marker(fact)
 
 

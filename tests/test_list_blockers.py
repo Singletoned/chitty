@@ -143,7 +143,7 @@ def test_blockers_are_visible_across_list_filters(cli: CliRepo):
         "TASK-5  📝 plnng          No dependent five",
         "TASK-2  📋 todo   🔗      Dependent two",
         "TASK-7  📋 todo   🔗      Dependent seven",
-        "TASK-6  🔨 doing  👤  🚧  Owned six",
+        "TASK-6  🔨 doing  🔒  🚧  Owned six",
         "TASK-9  ⛔ blckd      🚧  Blocked nine",
         "TASK-4  ✅ done           Done four",
     ]
@@ -179,7 +179,10 @@ def test_plain_output_shows_blocking_field(cli: CliRepo):
     seed_list_blocker_fixture(cli)
     with patch("chitty.cli._terminal_columns", return_value=None):
         lines = cli.run("list", "--all").stdout.splitlines()
-    assert "TASK-6 Owned six | agent | blocking | labels: @agent" in lines
+    assert (
+        "TASK-6 Owned six | held by agent: not in agent_commands | blocking | labels: @agent"
+        in lines
+    )
     assert "TASK-1 Blocker one | blocking" in lines
 
 

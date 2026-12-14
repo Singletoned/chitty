@@ -1660,7 +1660,7 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
         "TASK-5   📋 todo   👤      Human",
         "TASK-6   🔨 doing  🔗      Doing",
         "TASK-10  🔨 doing  🔗      Doing waiting",
-        "TASK-11  🔨 doing  👤      Owned doing",
+        "TASK-11  🔨 doing  🔒      Owned doing",
         "TASK-7   👀 revw           Review",
         "TASK-2   ✅ done           Done",
     ]
@@ -1669,7 +1669,7 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
     entries = {entry["id"]: entry for entry in cli.json("list", "--all")}
     assert entries["TASK-3"]["skipped"] == "🔗 waits on TASK-1"
     assert entries["TASK-4"]["skipped"].startswith("💔 TASK-4 depends on TASK-99")
-    assert entries["TASK-11"]["skipped"] == "👤 agent"
+    assert entries["TASK-11"]["skipped"] == "🔒 held by agent: not in agent_commands"
     assert entries["TASK-10"]["skipped"] == "🔗 waits on TASK-1"
     for task_id in ("TASK-8", "TASK-9", "TASK-12"):
         assert entries[task_id]["skipped"] is None
@@ -1686,7 +1686,7 @@ def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
     cli.run("add", "Ready", "-d", "x")
 
     lines = cli.run("list").stdout.splitlines()
-    assert sum("👤  Agent" in line for line in lines) == 3
+    assert sum("🔒  Agent" in line for line in lines) == 3
     assert "agent" not in cli.run("list").stdout
     assert cli.run("next").stdout == "work TASK-4\n"
 

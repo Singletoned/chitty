@@ -17,7 +17,7 @@
     an agent in `[agent_commands]`;
   - `error` tickets, which require explicit repair selection;
   - `review`, `doing` and `todo` tickets with an unfinished or broken dependency.
-- `chitty list` marks skips: `👤` human or owned,
+- `chitty list` marks skips: `👤` human, `🔒` held by another owner,
   `🔗` waiting on a dependency, `💔` a broken dependency. It marks `🚧` on
   active chain endpoints that have waiting dependents and no unfinished or
   broken dependency of their own, independently of skip and dependency markers.

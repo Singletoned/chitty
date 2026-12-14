@@ -14,6 +14,7 @@ from chitty.selection import (
     BLOCKER_GLYPH,
     BROKEN_DEPENDENCY_GLYPH,
     DEPENDENCY_GLYPH,
+    HELD_GLYPH,
     HUMAN_GLYPH,
     RUNNING_GLYPH,
 )
@@ -30,6 +31,7 @@ def test_glyphs_are_single_wide_characters(subtests: pytest.Subtests):
         BLOCKER_GLYPH,
         BROKEN_DEPENDENCY_GLYPH,
         DEPENDENCY_GLYPH,
+        HELD_GLYPH,
         HUMAN_GLYPH,
         RUNNING_GLYPH,
         *LABEL_GLYPHS.values(),

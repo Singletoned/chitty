@@ -528,7 +528,7 @@ def test_explicit_owner_is_skip_reason(facts, include_owner):
             elif fact.owner == "human":
                 expected = "👤 human"
             elif include_owner and model_owner(fact) is not None:
-                expected = f"👤 {model_owner(fact)}"
+                expected = f"🔒 held by {model_owner(fact)}: not in agent_commands"
             else:
                 unfinished = [
                     d.reference + (" (dropped)" if d.status == "dropped" else "")

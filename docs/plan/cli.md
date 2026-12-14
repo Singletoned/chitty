@@ -129,7 +129,7 @@ main checkout, which will not be included in the worktree.
     `⛔ blckd`, `💥 error`, `👀 revw`, `✅ done`.
   - Priority column only when a listed ticket has one: the configured priority
     glyph, or blank for unset, unconfigured, or glyphless priorities.
-  - Skip column, only when needed: `👤` human or owned,
+  - Skip column, only when needed: `👤` human, `🔒` held by another owner,
     `🔗` waiting, `🏃` running, or `💔` broken (message on stderr).
     Every unfinished ticket that is not running, human or owned shows `🔗` or
     `💔` for its dependencies, whatever its status.
@@ -140,7 +140,9 @@ main checkout, which will not be included in the worktree.
   - Labels in `LABEL_GLYPHS` and `epic:` labels show as glyphs. Open questions also show `❓`, once even with the `question` label.
   - Titles are cut with `…` to fit the smaller of `list_width` and the terminal width when stdout is a terminal, counting emoji as two
     columns; labels stay whole. No branch.
-- JSON keeps status words and adds `skipped`: `👤 human` or owned,
+- JSON and MCP keep status words and add `skipped`: `👤 human`,
+  `🔒 held by <owner>: not in agent_commands` for an unconfigured owner,
+  `🔒 held by <owner>` for a configured agent's review ticket,
   `🔗 waits on ID[, ID...]` (with ` (dropped)` after each dropped dependency),
   or `💔 <message>`.
 - An empty result reports its filters on stderr; stdout (JSON too) stays empty.
