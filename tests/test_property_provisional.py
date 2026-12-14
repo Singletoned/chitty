@@ -33,14 +33,16 @@ def test_suffix_round_trips(prefix, seed):
     assert len(suffix) == PROVISIONAL_LENGTH
     assert suffix[0] in PROVISIONAL_LETTERS
     assert set(suffix) <= set(PROVISIONAL_LETTERS + PROVISIONAL_DIGITS)
+    assert not set(suffix) & set("AEIOUY")
+    assert not set(PROVISIONAL_LETTERS) & set("AEIOUY")
     assert TaskId.parse(f"{prefix}-{suffix}").number == suffix
 
 
 def test_suffix_uses_boundary_draws():
-    """The lowest and highest draws give `AAAAAA` and `Z99999`, so the alphabet has no
+    """The lowest and highest draws give `BBBBBB` and `Z99999`, so the alphabet has no
     off-by-one at either end.
     """
-    assert provisional_suffix(lambda _n: 0) == "AAAAAA"
+    assert provisional_suffix(lambda _n: 0) == "BBBBBB"
     assert provisional_suffix(lambda n: n - 1) == "Z99999"
 
 

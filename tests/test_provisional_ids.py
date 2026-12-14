@@ -126,10 +126,10 @@ def test_renumber_provisional_duplicate_on_main_clears_marker(cli: CliRepo):
     git(cli, "commit", "--quiet", "-m", "provisional")
     git(cli, "switch", "main")
     git(cli, "merge", "--quiet", "feature")
-    original = cli.root / "chitty/tasks/TASK-AAAAAA--provisional.md"
-    duplicate = cli.root / "chitty/tasks/TASK-AAAAAA--duplicate.md"
+    original = cli.root / "chitty/tasks/TASK-BBBBBB--provisional.md"
+    duplicate = cli.root / "chitty/tasks/TASK-BBBBBB--duplicate.md"
     duplicate.write_text(original.read_text())
-    result = cli.run("renumber", "chitty/tasks/TASK-AAAAAA--duplicate.md")
+    result = cli.run("renumber", "chitty/tasks/TASK-BBBBBB--duplicate.md")
     assert "TASK-1" in result.stdout
     assert "provisional:" not in (cli.root / "chitty/tasks/TASK-1--duplicate.md").read_text()
 
@@ -154,10 +154,10 @@ def test_collision_retries_and_exhaustion(cli: CliRepo):
     git(cli, "switch", "-c", "feature")
     with mock.patch("chitty.store._provisional_draw", return_value=0):
         first = cli.json("add", "Existing", "-d", "Description.")
-    assert first["id"] == "TASK-AAAAAA"
+    assert first["id"] == "TASK-BBBBBB"
     with mock.patch("chitty.store._provisional_draw", side_effect=[0] * 6 + [1] * 6):
         second = cli.json("add", "Next", "-d", "Description.")
-    assert second["id"] == "TASK-BBBBBB"
+    assert second["id"] == "TASK-CCCCCC"
     with mock.patch("chitty.store._provisional_draw", return_value=0):
         failed = cli.run("add", "Exhausted", "-d", "Description.", exit_code=1)
     assert "no unused provisional ID" in failed.stderr

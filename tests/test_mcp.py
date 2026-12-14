@@ -173,7 +173,7 @@ def test_plain_add_in_a_linked_worktree_uses_default_context(
     with mock.patch("chitty.store._provisional_draw", return_value=0):
         task = call("add", title="Idea", description="Description.")
 
-    assert task["id"] == "TASK-AAAAAA"
+    assert task["id"] == "TASK-BBBBBB"
     assert task["provisional"]
 
 

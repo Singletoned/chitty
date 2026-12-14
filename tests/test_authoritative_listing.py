@@ -130,12 +130,12 @@ def test_conflict_and_isolated_allocation(cli: CliRepo, source: SourceCopy):
         assert before == {p: p.read_bytes() for p in (source.root / "chitty").rglob("*.md")}
         assert head == source.git("rev-parse", "HEAD")
         assert index == source.git("ls-files", "--stage")
-    occupied = source.file("AAAAAA")
+    occupied = source.file("BBBBBB")
     source.commit()
     original = occupied.read_bytes()
     source.git("checkout", "-b", "feature")
     source.file(4).write_text("not frontmatter")
     with patch("chitty.store._provisional_draw", side_effect=[0] * 6 + [1] + [0] * 5):
         added = cli.json("add", "new ticket", "-d", "description")
-    assert added["id"] == "TASK-BAAAAA"
+    assert added["id"] == "TASK-CBBBBB"
     assert occupied.read_bytes() == original
