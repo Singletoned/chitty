@@ -1,9 +1,9 @@
 ---
 title: 'Cold read: open with a blockers or clean verdict'
-status: todo
+status: done
 labels:
   - untestable
-  - owner:agy
+  - owner:human
 priority: medium
 created: 2026-12-12
 moved_from: TASK-MMYDQS
@@ -28,6 +28,31 @@ Guide text only, in `src/chitty/roles/cold-read.md`. Make these true:
 Agents read this guide on every cold read, so keep it about the same length: the verdict replaces the closing "Say plainly if you found nothing serious".
 
 Out of scope: the plan guide (`src/chitty/roles/plan.md`, TASK-10476 changes it); code that runs the read (`chitty cold-read` does not parse the report); telling readers to compare the ticket with its last read (TASK-10476 makes planners cut detail instead of adding it, which is where the new bugs came from).
+
+## Plan
+
+Update `src/chitty/roles/cold-read.md` only:
+
+1. Reframe the two jobs from "two equal jobs" to main job (find real blockers, keeping the existing definition unchanged) and secondary job (find ways to simplify).
+2. Open the report format with a first-line verdict (`blockers` or `clean`, where `clean` means no blockers) and allow `none` under `Blockers`.
+3. Replace the closing "Say plainly if you found nothing serious." with a concise note that simplifications and extra property ideas are suggestions the planner may ignore and alone do not make the verdict `blockers`, while a weak criterion is still a blocker.
+4. Keep the guide roughly the same length and run `make check` and `make test`.
+
+## Notes
+
+### 2026-12-14T20:59:03Z open-jade-vole
+
+Reviewed: `src/chitty/roles/cold-read.md` now opens the report with a `blockers` or `clean` verdict, with the blocker definition unchanged (rule 1). It says simplifications and property ideas alone leave the verdict `clean`, while a weak criterion is still a blocker (rule 2), and it makes simplifying the secondary job (rule 3). The verdict replaces "Say plainly if you found nothing serious". `make check` passes, and `make test` gives 2018 passed and 767 subtests in the rebased worktree. Not blocking: `docs/plan/pipeline-and-feedback.md:101` still describes the cold read as "two equal jobs"; I sent a suggestion to update it.
+
+## Summary
+
+Updated `src/chitty/roles/cold-read.md` only (43 -> 45 lines, 340 -> 367 words):
+
+- Reframed the two jobs from equal jobs to main job (find real blockers, definition unchanged) and secondary (find ways to simplify).
+- Required a first-line verdict of `blockers` or `clean` (`clean` means no blockers) and allowed `none` under `Blockers`.
+- Replaced the closing "Say plainly if you found nothing serious." with a note that simplifications and extra property ideas are suggestions the planner may ignore and alone leave the verdict `clean`, while a weak criterion is still a blocker.
+
+Verified with `make check` and `make test` (1978 passed, 759 subtests passed).
 
 ## History
 
@@ -54,3 +79,11 @@ Out of scope: the plan guide (`src/chitty/roles/plan.md`, TASK-10476 changes it)
 - 2026-12-12T11:50:35Z plan-loop planning → to-approve
 - 2026-12-12T12:52:39Z human: changed owner
 - 2026-12-12T12:52:39Z human to-approve → todo
+- 2026-12-12T12:53:22Z honest-coral-eel: changed owner
+- 2026-12-12T12:53:22Z honest-coral-eel todo → doing
+- 2026-12-12T12:55:47Z honest-coral-eel: ran work with agent_commands.agy
+- 2026-12-12T12:57:37Z honest-coral-eel: wrote the plan
+- 2026-12-12T13:03:31Z honest-coral-eel: changed owner, summary
+- 2026-12-12T13:03:31Z honest-coral-eel doing → review
+- 2026-12-14T20:59:03Z open-jade-vole: changed notes
+- 2026-12-14T20:59:03Z open-jade-vole review → done
