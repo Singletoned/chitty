@@ -1,5 +1,6 @@
 import html
 import http.client
+import json
 import os
 import re
 import shlex
@@ -1133,6 +1134,34 @@ path.write_text(yaml.safe_dump(record))
     runner.run("run", "--mode", "plan")
     assert "feedback" not in yaml.safe_load(record.read_text())
     runner.run("run", "--mode", "plan", exit_code=3)
+
+
+def test_run_plan_releases_ticket_it_planned(runner):
+    """Regression test: a planned ticket must not stay owned by the plan loop."""
+    script = runner.tmp / "ready.py"
+    script.write_text(f"""import pathlib, re, subprocess, sys, yaml
+mode, session, prompt = sys.argv[1:]
+task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+root = pathlib.Path({str(runner.root)!r})
+ticket = next((root / 'chitty/tasks').glob(task + '--*.md'))
+ticket.write_text(ticket.read_text().replace('status: planning', 'status: to-approve'))
+subprocess.run(['git', 'commit', '-qam', 'land plan'], cwd=root, check=True)
+path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome='ready',
+    problem='P', solution='S', why='W', changes='C', cold_read='Passed', questions=[])))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("run", "--mode", "plan")
+    ticket = json.loads(runner.run("show", "TASK-1", "--json").stdout)
+    assert (ticket["status"], ticket.get("owner")) == ("to-approve", None)
 
 
 @pytest.mark.parametrize("status", ["planning", "to-approve"])

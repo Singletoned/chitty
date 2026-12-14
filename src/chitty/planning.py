@@ -29,6 +29,8 @@ OUTCOMES = {"ready", "questions", "drop", "deferred"}
 WAITING_LIMIT = 25
 # A record waits for the person only while its ticket has one of these statuses.
 WAITING_STATUSES = ("planning", "to-approve")
+ACTIVE_STATUSES = ("planning", "cold-read")
+PLAN_OWNER = "plan-loop"
 
 
 def plan_commands_error(missing: list[str]) -> str:
@@ -152,6 +154,19 @@ def finish_deferred(data, record, main) -> None:
         record.unlink()
 
 
+def release_claim(task_id, env, main) -> None:
+    """End the plan loop's hold once its session has moved the ticket out of planning.
+
+    The loop claims a ticket with owner `plan-loop` while a session plans it. Left in
+    place after `to-approve`, that owner would follow the ticket to `todo`, where
+    selection skips owned tickets.
+    """
+    fm = Repo.open(main).find(TaskId.parse(task_id)).task.frontmatter
+    if fm.owner == PLAN_OWNER and fm.status not in ACTIVE_STATUSES:
+        chitty = str(Path(sys.executable).parent / "chitty")
+        subprocess.run([chitty, "edit", task_id, "--owner", ""], cwd=main, env=env, check=True)
+
+
 class UnrestorableWorktree(ValueError):
     """A missing saved worktree is not a plan-loop worktree."""
 
@@ -227,7 +242,7 @@ def agent_environment():
     env = os.environ.copy()
     bin_dir = str(Path(sys.executable).parent)
     env["PATH"] = bin_dir + os.pathsep + env.get("PATH", "")
-    env["CHITTY_ACTOR"] = "plan-loop"
+    env["CHITTY_ACTOR"] = PLAN_OWNER
     return env
 
 
@@ -342,13 +357,14 @@ def interrupted_ids(tickets, record_ids):
     return [
         ticket["id"]
         for ticket in tickets
-        if ticket["status"] in ("planning", "cold-read")
-        and ticket.get("owner") == "plan-loop"
+        if ticket["status"] in ACTIVE_STATUSES
+        and ticket.get("owner") == PLAN_OWNER
         and ticket["id"] not in record_ids
     ]
 
 
-def resume_interrupted(directory, tickets, template, env, main):
+def resume_interrupted(directory, tickets, template, env, main) -> str | None:
+    """Finish one session that stopped before writing its record; return its ticket."""
     record_ids = {path.stem for path in directory.glob("*.yaml")}
     for task_id in interrupted_ids(tickets, record_ids):
         with hold_session_lock(directory, task_id) as acquired:
@@ -377,8 +393,8 @@ def resume_interrupted(directory, tickets, template, env, main):
             finished = read_record(record, task_id)
             check_new_record(finished, task_id, data["session"], Path(data["cwd"]), record)
             finish_deferred(finished, record, main)
-            return True
-    return False
+            return task_id
+    return None
 
 
 def no_ticket_message(tickets):
@@ -396,7 +412,8 @@ def no_ticket_message(tickets):
     return "No unowned to-plan tickets; skipped: " + ", ".join(entries) + "."
 
 
-def resume_answered(directory, template, env, waiting_ids, main) -> bool:
+def resume_answered(directory, template, env, waiting_ids, main) -> str | None:
+    """Resume one session the person answered; return its ticket."""
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
         if record.stem not in waiting_ids:
             continue
@@ -432,8 +449,8 @@ def resume_answered(directory, template, env, waiting_ids, main) -> bool:
             updated = read_record(record, task_id)
             check_resumed_record(data, updated, record)
             finish_deferred(updated, record, main)
-            return True
-    return False
+            return task_id
+    return None
 
 
 def main_checkout(env):
@@ -491,13 +508,17 @@ def run_plan(repo: Repo) -> None:
         )
     )
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
-    if resume_answered(directory, commands.resume, env, waiting_ids, main):
+    resumed = resume_answered(directory, commands.resume, env, waiting_ids, main)
+    if resumed is not None:
+        release_claim(resumed, env, main)
         return
 
     interrupted = json.loads(
         command(chitty, "list", "-s", "planning", "-s", "cold-read", "--json", capture=True)
     )
-    if resume_interrupted(directory, interrupted, commands.resume, env, main):
+    resumed = resume_interrupted(directory, interrupted, commands.resume, env, main)
+    if resumed is not None:
+        release_claim(resumed, env, main)
         return
 
     waiting = waiting_count(
@@ -519,7 +540,7 @@ def run_plan(repo: Repo) -> None:
         raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
     (directory / f"{task_id}.session").unlink(missing_ok=True)
-    command(chitty, "edit", task_id, "-s", "planning", "--owner", "plan-loop")
+    command(chitty, "edit", task_id, "-s", "planning", "--owner", PLAN_OWNER)
     try:
         worktree = Path(
             command(
@@ -589,3 +610,4 @@ def run_plan(repo: Repo) -> None:
         for other in record.parent.glob("*.yaml"):
             if other != record and other.stat().st_mtime >= started:
                 read_record(other, other.stem)
+    release_claim(task_id, env, main)
