@@ -1,8 +1,9 @@
 ---
 title: '`chitty add` refuses on a ticket branch'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: high
 created: 2026-12-12
 moved_from: TASK-ZZHF3X
@@ -82,3 +83,5 @@ Design blocker: the BACKLOG fixture context is not configured at runtime. src/ch
 - 2026-12-14T19:02:57Z able-zinc-adder: changed notes
 - 2026-12-14T19:04:28Z able-zinc-adder: changed owner, notes
 - 2026-12-14T19:04:28Z able-zinc-adder doing → to-plan
+- 2026-12-14T22:38:59Z plan-loop: changed owner
+- 2026-12-14T22:38:59Z plan-loop to-plan → planning
