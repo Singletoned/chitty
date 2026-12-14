@@ -283,26 +283,55 @@ def test_detached_creates_and_sets_up(
     assert runner.git("branch", "--list") == branches
 
 
+def test_detached_reuses_matching_worktree(runner: RunnerRepo) -> None:
+    configure(runner, "touch prepared")
+    path = runner.root / ".worktrees/detached-x"
+    first = runner.run("worktree", "detached", "x", "--at", "main~1")
+    worktrees = runner.git("worktree", "list", "--porcelain")
+    (path / "prepared").unlink()
+    (path / "uncommitted").write_text("keep me")
+    second = runner.run("worktree", "detached", "x", "--at", "main~1")
+    assert first.stdout == second.stdout == f"{path}\n"
+    assert (path / "prepared").exists()
+    assert (path / "uncommitted").read_text() == "keep me"
+    assert runner.git("worktree", "list", "--porcelain") == worktrees
+
+
+@pytest.mark.parametrize("state", ["older", "branch"])
+def test_detached_refuses_mismatched_worktree(runner: RunnerRepo, state: str) -> None:
+    runner.git("commit", "--allow-empty", "-m", "advance main")
+    path = runner.root / ".worktrees/detached-x"
+    args = ("--at", "main~1") if state == "older" else ()
+    runner.run("worktree", "detached", "x", *args)
+    if state == "branch":
+        git(path, "switch", "-c", "side")
+    head = git(path, "rev-parse", "HEAD")
+    branch = git(path, "branch", "--show-current")
+    result = runner.run("worktree", "detached", "x", exit_code=1)
+    assert not result.stdout
+    assert str(path) in result.stderr
+    assert "git worktree remove --force" in result.stderr
+    assert git(path, "rev-parse", "HEAD") == head
+    assert git(path, "branch", "--show-current") == branch
+
+
 @pytest.mark.parametrize(
     ("args", "message", "exit_code"),
     [
         (("detached", "a/b"), "a/b", 1),
         (("detached", "x", "--at", "nope"), "nope", 1),
         (("detached", "x", "--at=-x"), "-x", 1),
-        (("detached", "existing"), "directory", 1),
         *(((kind, "x", "--at", "main"), "--at", 2) for kind in ("task", "plan", "hotfix")),
     ],
 )
 def test_detached_refuses(
     runner: RunnerRepo, args: tuple[str, ...], message: str, exit_code: int
 ) -> None:
-    path = runner.root / ".worktrees/detached-existing"
-    runner.run("worktree", "detached", "existing")
     branches = runner.git("branch", "--list")
     worktrees = runner.git("worktree", "list", "--porcelain")
     result = runner.run("worktree", *args, exit_code=exit_code)
     assert not result.stdout
-    assert (str(path) if message == "directory" else message) in result.stderr
+    assert message in result.stderr
     assert runner.git("branch", "--list") == branches
     assert runner.git("worktree", "list", "--porcelain") == worktrees
 

@@ -1150,13 +1150,14 @@ def next_(
 def worktree(
     kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None
 ) -> None:
-    """Create a worktree and run setup; reuse ticket worktrees.
+    """Create a worktree and run setup; reuse ticket and matching detached worktrees.
 
     Use plan for ticket edits only and hotfix for any other change.
 
     Review tickets are checked for uncommitted files, rebased onto main and
     checked for forbidden changes before setup, then run the configured check.
-    Refusals leave the worktree. Detached worktrees can be removed with
+    Refusals leave the worktree. Detached worktrees are reused only at the
+    requested commit, without cleaning; remove mismatches with
     git worktree remove --force PATH.
     """
     if at is not None and kind != "detached":

@@ -1927,7 +1927,7 @@ def _prepare_worktree(repo: Repo, worktree: Path) -> Path:
 def create_worktree(
     repo: Repo, kind: Literal["task", "plan", "hotfix", "detached"], name: str, at: str | None
 ) -> Path:
-    """Create a worktree and run setup, reusing ticket worktrees under their lock."""
+    """Create or reuse a suitable worktree and run setup."""
     main_repo = Repo.open(git.main_checkout(repo.root))
     if kind != "detached" and (paths := git.uncommitted_paths(main_repo.root)):
         listed = ", ".join(f"`{path}`" for path in paths)
@@ -1948,6 +1948,16 @@ def create_worktree(
             raise ChittyError(f"cannot resolve commit {ref!r}: {error}") from error
         worktree = main_repo.root / ".worktrees" / directory
         if worktree.exists() or worktree.is_symlink():
+            listing = run_git(main_repo.root, "worktree", "list", "--porcelain", "-z")
+            for record in listing.split("\0\0"):
+                fields = record.split("\0")
+                if f"worktree {worktree}" in fields:
+                    if "detached" in fields and f"HEAD {commit}" in fields:
+                        return _prepare_worktree(main_repo, worktree)
+                    raise ChittyError(
+                        f"worktree at {worktree} is not detached at {commit}; "
+                        f"remove it with `git worktree remove --force {worktree}`"
+                    )
             raise ChittyError(f"worktree directory already exists: {worktree}")
         worktree_git(main_repo.root, "add", "--detach", str(worktree), commit)
         return _prepare_worktree(main_repo, worktree)

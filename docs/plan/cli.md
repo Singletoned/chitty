@@ -77,8 +77,10 @@ main checkout, which will not be included in the worktree.
 - `worktree detached NAME [--at COMMIT]` creates `.worktrees/detached-NAME`
   with detached HEAD, using the same name rule and setup. The commit defaults to
   the configured main branch; explicit commits resolve in the caller's checkout.
-  Remove it with `git worktree remove --force PATH`. Failures retain and report
-  the worktree when setup fails. Existing worktree directories are not reused.
+  An existing registered worktree is reused and setup rerun only when its HEAD
+  is detached at the resolved commit; files are not reset or cleaned. Other
+  existing directories are refused. Remove a mismatched worktree with
+  `git worktree remove --force PATH`. Setup failures retain and report its path.
 
 ## `show`
 
