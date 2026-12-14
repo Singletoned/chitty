@@ -31,7 +31,7 @@ No property test: one fixed Git state that needs the runner; the commit choice r
 
 ## Summary
 
-Replaced by a one-line fix to `src/chitty/roles/repair.md` on a `hotfix/` branch: `chitty check` already warns when landed work exists for an unfinished ticket, so the runner note would duplicate it.
+Superseded by `TASK-10479` (Review tickets without an existing branch), landed 2026-12-12: a review ticket with no branch is now reviewed from a fresh branch at `main`, so the missing-branch error and the repair guide search are gone.
 
 ## History
 
@@ -58,3 +58,4 @@ Replaced by a one-line fix to `src/chitty/roles/repair.md` on a `hotfix/` branch
 - 2026-12-14T21:30:11Z plan-loop: changed description
 - 2026-12-14T21:39:04Z plan-loop: changed summary
 - 2026-12-14T21:39:04Z plan-loop to-approve → dropped
+- 2026-12-14T21:39:43Z plan-loop: changed summary
