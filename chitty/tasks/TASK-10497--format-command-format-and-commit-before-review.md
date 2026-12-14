@@ -1,6 +1,6 @@
 ---
 title: '`format_command`: format and commit before review'
-status: to-approve
+status: todo
 priority: low
 created: 2026-12-12
 moved_from: TASK-K6XD2H
@@ -82,3 +82,4 @@ Suggestion origin: taidy
 - 2026-12-14T21:19:35Z plan-loop: cold read
 - 2026-12-14T21:19:36Z plan-loop cold-read → planning
 - 2026-12-14T21:19:48Z plan-loop planning → to-approve
+- 2026-12-14T21:39:25Z human to-approve → todo
