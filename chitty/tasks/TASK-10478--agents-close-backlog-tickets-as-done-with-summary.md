@@ -1,6 +1,6 @@
 ---
 title: Agents close `backlog` tickets as `done` with `--summary`
-status: to-approve
+status: todo
 labels:
   - owner:plan-loop
 priority: high
@@ -56,3 +56,4 @@ The slow check when a code-less ticket moves to `review` (absorbed TASK-CCQFD8);
 - 2026-12-12T19:58:41Z plan-loop: cold read
 - 2026-12-12T19:58:43Z plan-loop cold-read → planning
 - 2026-12-12T19:58:46Z plan-loop planning → to-approve
+- 2026-12-14T11:48:44Z human to-approve → todo
