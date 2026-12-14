@@ -28,12 +28,15 @@ If the branch changes only the ticket file, judge it against its notes and avail
   finishing is never a fail or `blocked`. If you cannot go on, leave the ticket
   in `review`, change nothing, and say why in your reply.
 - With `autocommit = true`, Chitty commits ticket edits, not code or tests.
-- Fail only for an unmet criterion or demonstrated defect. Run code to prove a
-  runtime claim; reasoning alone demonstrates nothing. File a ticket for
-  non-blocking improvements. For an `untestable` ticket changing guide or
-  prompt text, if you can give a shorter wording that keeps every requirement,
-  fail with cause `work`, set `-s doing`, and give that wording in the note;
-  once a review has asked for shorter wording, do not fail for wording again.
+- Fail only for an unmet criterion, or a demonstrated defect outside the
+  criteria that users will likely hit or that costs a lot (e.g. losing wanted
+  data or crashing in common use); otherwise note it and file a ticket with
+  `chitty add` if worth fixing, as for non-blocking improvements. Run code to
+  prove a runtime claim; reasoning alone demonstrates nothing. For an
+  `untestable` ticket changing guide or prompt text, if you can give a shorter
+  wording that keeps every requirement, fail with cause `work`, set `-s doing`,
+  and give that wording in the note; once a review has asked for shorter
+  wording, do not fail for wording again.
 - A test that passes and fails on the same code is a bug (code or test): don't
   rerun it just to get a pass. Put the test, input and output in the note. Fail
   if the ticket caused it; else file a bug with `chitty add` and judge the rest.

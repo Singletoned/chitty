@@ -151,7 +151,9 @@ asking the first. And a human can read it quickly without wading through history
 - Report all findings from the pass together in one note. Group actionable
   findings under the relevant criterion, allowing multiple findings per
   criterion, each stating what must change. Existing failure rules still apply:
-  fail for unmet criteria or demonstrated defects, not unrelated improvements.
+  fail for unmet criteria, or for demonstrated defects outside the criteria
+  that users will likely hit or that cost a lot (note minor defects and file a
+  ticket if worth fixing), not unrelated improvements.
 - Distinguish newly discovered findings from previously reported findings that
   remain unresolved, citing the earlier note for unresolved findings. Later
   passes are expected to discover additional bugs; a new discovery is not
