@@ -44,10 +44,11 @@ LINE = st.one_of(
 )
 BODY = st.lists(LINE, max_size=8).map("\n".join)
 NOTE_ACTOR = st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-", min_size=1, max_size=12)
-NOTE_LINE = st.text(alphabet="abcXYZ0123 é:-*`~|", min_size=1, max_size=30).filter(
-    lambda text: (
-        bool(text.strip()) and not text.startswith(("```", "~~~")) and bool(text.strip(" -"))
-    )
+NOTE_LINE = st.one_of(
+    st.text(alphabet="abcXYZ0123 é:-*`~|", min_size=1, max_size=30).filter(
+        lambda text: bool(text.strip()) and bool(text.strip(" -"))
+    ),
+    st.sampled_from(["```", "~~~", "  ```", "   ~~~", "```python", "    ```"]),
 )
 NOTE_TEXT = st.lists(NOTE_LINE, min_size=1, max_size=4).map("\n".join)
 REFERENCE_LINE = st.builds(
@@ -90,6 +91,7 @@ def snapshot(task: Task, skip: str) -> dict[str, object]:
     )
 )
 @example(writes=[(0, "alice", ["0 "])])
+@example(writes=[(0, "alice", [" ```"])])
 def test_stamped_writes(writes):
     """Stamped notes join a repeated last reference, refuse an earlier one or embedded headings,
     and keep each entry's text, so every note reference names exactly one entry.
@@ -110,7 +112,12 @@ def test_stamped_writes(writes):
                 task.with_stamped_note(texts, when, actor)
             assert task.render() == before
             continue
-        task = task.with_stamped_note(texts, when, actor)
+        try:
+            task = task.with_stamped_note(texts, when, actor)
+        except TaskError:
+            assert any("```" in text or "~~~" in text for text in texts)
+            assert task.render() == before
+            continue
         if not refs or ref != refs[-1]:
             refs.append(ref)
             entries[ref] = []
@@ -126,28 +133,33 @@ def test_stamped_writes(writes):
 
 
 @given(
-    st.data(),
+    st.lists(st.integers(min_value=0, max_value=7), unique=True),
     st.lists(st.tuples(NOTE_ACTOR, st.one_of(NOTE_TEXT, st.just("### Plan\nbody"))), max_size=8),
 )
-def test_without_note(data, writes):
+@example(removals=[], writes=[("0", " ```")])
+def test_without_note(removals, writes):
     """Removing a note by reference drops only that entry and refuses unknown ones, so deleting
     a note never damages its neighbours.
     """
     task = base_task()
     base = datetime(2026, 1, 1, tzinfo=UTC)
     for i, (actor, text) in enumerate(writes):
-        task = task.with_stamped_note([text], base + timedelta(seconds=i), actor)
+        before = task.render()
+        try:
+            task = task.with_stamped_note([text], base + timedelta(seconds=i), actor)
+        except TaskError:
+            assert "```" in text or "~~~" in text
+            assert task.render() == before
     refs = task.note_references()
     original = task.section(NOTES) or ""
     entries = {
         ref: original.split("### " + ref, 1)[1].split("\n\n### 2026-01-01T", 1)[0].rstrip("\n")
         for ref in refs
     }
-    remove = data.draw(st.permutations(refs)) if refs else []
-    count = data.draw(st.integers(min_value=0, max_value=len(refs)))
-    for ref in remove[:count]:
+    remove = [refs[index] for index in removals if index < len(refs)]
+    for ref in remove:
         task = task.without_note(ref)
-    kept = [ref for ref in refs if ref not in remove[:count]]
+    kept = [ref for ref in refs if ref not in remove]
     assert task.note_references() == kept
     notes = task.section(NOTES) or ""
     for ref in kept:
@@ -159,6 +171,17 @@ def test_without_note(data, writes):
     with pytest.raises(TaskError):
         task.without_note("unknown")
     assert task.render() == before
+
+
+def test_without_note_keeps_fenced_neighbour():
+    base = datetime(2026, 1, 1, tzinfo=UTC)
+    fenced = "```\nabc\n```"
+    task = base_task().with_stamped_note([fenced], base, "alice")
+    task = task.with_stamped_note(["other"], base + timedelta(seconds=1), "bob")
+    fenced_ref, other_ref = task.note_references()
+    task = task.without_note(other_ref)
+    assert task.note_references() == [fenced_ref]
+    assert (task.section(NOTES) or "").endswith(f"### {fenced_ref}\n\n{fenced}")
 
 
 def test_without_note_removes_duplicates_and_empty_section():
