@@ -1,6 +1,6 @@
 ---
 title: 'Held owner: own glyph, say why `chitty run` skips it'
-status: todo
+status: done
 priority: medium
 created: 2026-12-12
 moved_from: TASK-VKEYNW
@@ -32,6 +32,27 @@ Out of scope:
 - [ ] `tests/test_cli.py::test_list_shows_status_glyphs_and_skip_reasons` expects `🔒` in the `Owned doing` row and `skipped` equal to `🔒 held by agent: not in agent_commands`; it fails on the current code.
 - [ ] Regression tests: `tests/test_list_needs_human.py`, `tests/test_property_next.py`, `tests/test_list_glyphs.py` pass.
 
+## Plan
+
+Add property and CLI expectations first and verify they fail; distinguish human and held-owner reasons in selection, update existing tests and design documentation, then format and run checks and tests.
+
+## Notes
+
+### 2026-12-14T19:36:54Z brisk-white-crane
+
+Before the fix, both requested tests failed: the property produced 👤 0 instead of the held-owner reason, and the CLI showed 👤 instead of 🔒 for Owned doing.
+
+### 2026-12-14T19:46:01Z able-ginger-gannet
+
+Reviewed: implementation and complete diff meet the requirements; make check passed.
+1: pass - test_held_owner_reason passes on HEAD; on the merge base with the test applied, pytest failed for todo owner 0: 👤 0 versus 🔒 held by 0: not in agent_commands.
+2: pass - test_list_shows_status_glyphs_and_skip_reasons passes on HEAD; on the merge base with the test applied, pytest failed on the Owned doing row: 👤 versus 🔒.
+3: pass - pytest -q tests/test_list_needs_human.py tests/test_property_next.py tests/test_list_glyphs.py passed (run together with criteria 1 and 2: 18 passed, 33 subtests passed).
+
+## Summary
+
+Held non-human owners now show 🔒 with an explanatory skip reason; human ownership retains 👤. Added property and CLI coverage and updated documentation. Both new expectations failed before the fix; make check and make test pass (2014 tests).
+
 ## History
 
 - 2026-12-12T11:17:52Z plucky-zinc-wren → backlog
@@ -53,3 +74,13 @@ Out of scope:
 - 2026-12-12T11:55:28Z plan-loop planning → to-approve
 - 2026-12-14T11:58:06Z human to-approve → todo
 - 2026-12-14T18:24:08Z zesty-ochre-toad: changed owner
+- 2026-12-14T19:34:00Z brisk-white-crane todo → doing
+- 2026-12-14T19:36:18Z brisk-white-crane: ran work with agent_command
+- 2026-12-14T19:36:34Z brisk-white-crane: wrote the plan
+- 2026-12-14T19:36:54Z brisk-white-crane: changed notes
+- 2026-12-14T19:39:57Z brisk-white-crane: changed summary
+- 2026-12-14T19:41:58Z brisk-white-crane: changed owner
+- 2026-12-14T19:41:58Z brisk-white-crane doing → review
+- 2026-12-14T19:45:05Z able-ginger-gannet: ran review with agent_command
+- 2026-12-14T19:46:01Z able-ginger-gannet: changed notes
+- 2026-12-14T19:46:01Z able-ginger-gannet review → done
