@@ -1,8 +1,6 @@
 ---
 title: 'Held owner: own glyph, say why `chitty run` skips it'
 status: todo
-labels:
-  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-VKEYNW
@@ -54,3 +52,4 @@ Out of scope:
 - 2026-12-12T11:55:18Z plan-loop cold-read → planning
 - 2026-12-12T11:55:28Z plan-loop planning → to-approve
 - 2026-12-14T11:58:06Z human to-approve → todo
+- 2026-12-14T18:24:08Z zesty-ochre-toad: changed owner

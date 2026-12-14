@@ -3,7 +3,6 @@ title: 'Lost review branch: name landed work in the note'
 status: to-approve
 labels:
   - epic:TASK-10260
-  - owner:plan-loop
 created: 2026-12-03
 moved_from: TASK-AGY87G
 ---
@@ -51,3 +50,4 @@ No property test: one fixed Git state that needs the runner; the commit choice r
 - 2026-12-12T11:17:09Z plan-loop: cold read
 - 2026-12-12T11:17:10Z plan-loop cold-read → planning
 - 2026-12-12T11:17:15Z plan-loop planning → to-approve
+- 2026-12-14T18:24:12Z zesty-ochre-toad: changed owner

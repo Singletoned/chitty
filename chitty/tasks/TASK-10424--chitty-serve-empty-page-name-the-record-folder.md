@@ -1,8 +1,6 @@
 ---
 title: '`chitty serve` empty page: name the record folder'
 status: to-approve
-labels:
-  - owner:plan-loop
 created: 2026-12-07
 moved_from: TASK-V9MJ7Q
 ---
@@ -40,3 +38,4 @@ Out of scope: any mention of the old `var/plan-loop/` folder (no records are lef
 - 2026-12-07T23:47:10Z plan-loop: cold read
 - 2026-12-07T23:47:12Z plan-loop cold-read → planning
 - 2026-12-07T23:47:16Z plan-loop planning → to-approve
+- 2026-12-14T18:24:13Z zesty-ochre-toad: changed owner

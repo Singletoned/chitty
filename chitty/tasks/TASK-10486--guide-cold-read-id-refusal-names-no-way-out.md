@@ -3,7 +3,6 @@ title: '`guide cold-read <ID>`: refusal names no way out'
 status: todo
 labels:
   - bug
-  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-ZJA4N4
@@ -50,3 +49,4 @@ Out of scope: letting `guide cold-read <ID>` run on a `planning` ticket. That wo
 - 2026-12-12T11:34:31Z plan-loop: changed acceptance criteria
 - 2026-12-12T11:34:31Z plan-loop planning → to-approve
 - 2026-12-12T19:56:50Z human to-approve → todo
+- 2026-12-14T18:24:06Z zesty-ochre-toad: changed owner

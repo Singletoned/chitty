@@ -3,7 +3,6 @@ title: 'Test report scripts: skip rejected reports loudly'
 status: to-approve
 labels:
   - epic:TASK-10152
-  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-ZFWJH6
@@ -48,3 +47,4 @@ Out of scope: stopping pytest writing such reports (its JUnit writer is not ours
 - 2026-12-12T12:20:12Z plan-loop cold-read → planning
 - 2026-12-12T12:20:15Z plan-loop: changed title
 - 2026-12-12T12:20:15Z plan-loop planning → to-approve
+- 2026-12-14T18:24:16Z zesty-ochre-toad: changed owner

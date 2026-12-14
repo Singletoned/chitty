@@ -1,8 +1,6 @@
 ---
 title: '`worktree detached` reuse: print the path'
 status: to-approve
-labels:
-  - owner:plan-loop
 priority: low
 created: 2026-12-12
 moved_from: TASK-D6WJJE
@@ -68,3 +66,4 @@ calling Chitty), `worktree plan` and `worktree hotfix`.
 - 2026-12-12T12:11:55Z plan-loop cold-read → planning
 - 2026-12-12T12:12:03Z plan-loop: changed acceptance criteria
 - 2026-12-12T12:12:03Z plan-loop planning → to-approve
+- 2026-12-14T18:24:15Z zesty-ochre-toad: changed owner

@@ -2,7 +2,6 @@
 title: 'Work guide: commit formatter output on Chitty files'
 status: to-approve
 labels:
-  - owner:plan-loop
   - untestable
 priority: low
 created: 2026-12-12
@@ -56,3 +55,4 @@ Suggestion origin: taidy
 - 2026-12-12T23:15:58Z plan-loop: cold read
 - 2026-12-12T23:15:59Z plan-loop cold-read → planning
 - 2026-12-12T23:16:04Z plan-loop planning → to-approve
+- 2026-12-14T18:24:17Z zesty-ochre-toad: changed owner

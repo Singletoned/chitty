@@ -3,7 +3,6 @@ title: 'Note text generator: skip indented code fences'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-12
 moved_from: TASK-DDKC5X
 ---
@@ -38,3 +37,4 @@ Out of scope: changing how `src/chitty/model.py` treats fences; `LINE`/`BODY`, w
 - 2026-12-12T20:02:01Z plan-loop: cold read
 - 2026-12-12T20:02:02Z plan-loop cold-read → planning
 - 2026-12-12T20:02:10Z plan-loop planning → to-approve
+- 2026-12-14T18:24:11Z zesty-ochre-toad: changed owner

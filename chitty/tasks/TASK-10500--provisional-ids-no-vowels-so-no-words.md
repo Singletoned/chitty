@@ -1,8 +1,6 @@
 ---
 title: 'Provisional IDs: no vowels, so no words'
 status: todo
-labels:
-  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-N9W9W5
@@ -53,3 +51,4 @@ Suggestion origin: circuitry
 - 2026-12-12T23:11:24Z plan-loop cold-read → planning
 - 2026-12-12T23:11:28Z plan-loop planning → to-approve
 - 2026-12-14T12:01:28Z human to-approve → todo
+- 2026-12-14T18:24:10Z zesty-ochre-toad: changed owner

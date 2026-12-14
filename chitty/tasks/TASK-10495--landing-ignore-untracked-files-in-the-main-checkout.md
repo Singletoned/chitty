@@ -1,8 +1,6 @@
 ---
 title: 'Landing: ignore untracked files in the main checkout'
 status: todo
-labels:
-  - owner:plan-loop
 priority: medium
 created: 2026-12-12
 moved_from: TASK-EQHDZW
@@ -55,3 +53,4 @@ No property test: each case drives real Git repositories with no pure core, and 
 - 2026-12-12T23:05:30Z plan-loop cold-read → planning
 - 2026-12-12T23:05:33Z plan-loop planning → to-approve
 - 2026-12-14T11:59:00Z human to-approve → todo
+- 2026-12-14T18:24:09Z zesty-ochre-toad: changed owner
