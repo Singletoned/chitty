@@ -1,8 +1,9 @@
 ---
 title: Delete slow, low-value tests
-status: to-plan
+status: planning
 labels:
   - epic:TASK-10152
+  - owner:plan-loop
 depends_on:
   - TASK-10504
 created: 2026-12-03
@@ -25,3 +26,5 @@ Evidence from 2026-12-12 (`make thorough` at `27a30c5b4`, last 60 `check` report
 - 2026-12-12T11:01:58Z plan-loop to-plan → planning
 - 2026-12-12T23:01:01Z plan-loop: replaced notes; changed labels, owner, dependencies, description
 - 2026-12-12T23:01:01Z plan-loop planning → to-plan
+- 2026-12-14T22:42:18Z plan-loop: changed owner
+- 2026-12-14T22:42:18Z plan-loop to-plan → planning
