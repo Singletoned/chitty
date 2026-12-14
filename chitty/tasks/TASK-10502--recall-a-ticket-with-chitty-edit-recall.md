@@ -1,6 +1,6 @@
 ---
 title: Recall a ticket with `chitty edit --recall`
-status: todo
+status: done
 labels:
   - epic:recall
 created: 2026-12-12
@@ -27,6 +27,44 @@ Races are accepted, without new locks (the person's decision, 2026-12-12: a plan
 - [ ] `tests/test_recall.py::test_recall_held_ticket`: for a ticket held by a run lock, by a planning-session lock, or with its newest copy on a branch and no live hold (including `done` on its branch), recalling writes one mark holding the note, leaves `main` unchanged, and `chitty list` and `chitty show` mark it recalled; a second recall is refused naming the first; two recalls started together leave exactly one mark with one complete note, and the other is refused.
 - [ ] `tests/test_recall.py::test_recalled_ticket_cannot_move_on`: for each guarded move (into `review` by CLI, `review` to `done` by MCP, `planning` to `to-approve`, `planning` to `todo`), set up so the move is otherwise valid: with a mark it fails with the explanation and leaves the ticket unchanged; without one it succeeds.
 - [ ] `tests/test_recall.py::test_recall_refusals`: `--recall` without a note, with two notes, with another option, or on a `dropped` ticket is refused naming the problem; on a ticket `done` on `main` the error says to revert or replace it; a plain edit of a held ticket is refused with an error naming `--recall`.
+
+## Plan
+
+Broaden the recall property to valid Unicode and Markdown notes, and race two real CLI recalls against a held ticket; run focused and project checks, then commit.
+
+## Notes
+
+### 2026-12-14T12:22:14Z youthful-quartz-ibis
+
+Baseline evidence: with the CLI recall changes reversed, test_recall_held_ticket failed because --recall did not exist. With the store changes reversed, the planning-to-todo guarded-move case failed because the move succeeded despite a mark. Both pass with the changes restored.
+
+### 2026-12-14T12:28:49Z youthful-quartz-ibis
+
+Property generator initially produced a reason with an unpaired backtick, which ordinary note validation rejects; constrained generated reasons to valid note text. The full suite passes after updating existing held-edit expectations.
+
+### 2026-12-14T12:38:01Z jolly-ebony-crane
+
+Review failed (tests): The required property and concurrent-recall tests do not exercise the specified input space and public operation.
+1: fail - `test_recall_unheld_ticket` generates only strings surrounded by `a` and `b` from a small alphabet, not arbitrary valid note text; generate valid notes broadly, including Markdown and Unicode, and verify the property. The test passes on this branch; on the merge base with the new test and recall module copied in, it fails with `No such option '--recall'`.
+2: fail - `test_atomic_recall_mark` races `write_mark` directly, not two recall commands, so it cannot catch a race in the command's hold detection or refusal path. Race two actual recalls of a held ticket and assert one complete mark and one refused command naming the first recall. The held-ticket tests pass on this branch and fail on the merge base with `No such option '--recall'`.
+3: pass - `pytest tests/test_recall.py -q` passes all four guarded transitions; with the new test and recall module copied to the merge base, each fails because the marked move succeeds or MCP does not raise.
+4: pass - `pytest tests/test_recall.py tests/test_edit_warnings.py` coverage includes recall refusals and held plain edits; the recall-refusal test fails on the merge base because `--recall` does not exist. `make check` and `make test` pass (2011 tests, 759 subtests).
+
+### 2026-12-14T12:45:16Z plucky-khaki-falcon
+
+Expanded the property to arbitrary generated text accepted by stamped-note validation, including an explicit Markdown and Unicode example. Concurrent subprocesses now race the public recall command while a run lock is held; the loser must report the complete winning mark. The previous review recorded failures against the merge base for both recall criteria.
+
+### 2026-12-14T12:53:59Z golden-white-gannet
+
+Reviewed: Recall behavior and the fixes to the previous review findings are verified. `make check` and `make test` pass (2011 tests, 759 subtests).
+1: pass - `test_recall_unheld_ticket` exercises generated valid notes, Markdown and Unicode, statuses and planner claims; on the merge base it fails with `No such option '--recall'`.
+2: pass - held, planning-session and branch cases plus concurrent CLI recalls pass; the same tests on the merge base fail with `No such option '--recall'`.
+3: pass - all four guarded transitions pass with and without marks; on the merge base all four fail because the guarded moves succeed.
+4: pass - recall refusals and held-edit tests pass; `test_recall_refusals` on the merge base fails with `No such option '--recall'`.
+
+## Summary
+
+Implemented explicit ticket recall and addressed review by broadening valid-note property coverage and racing two public recall commands. make check and make test pass (2011 tests, 759 subtests).
 
 ## History
 
@@ -163,3 +201,21 @@ Races are accepted, without new locks (the person's decision, 2026-12-12: a plan
 - 2026-12-12T23:45:48Z plan-loop: replaced notes
 - 2026-12-12T23:45:48Z plan-loop planning → to-approve
 - 2026-12-14T11:49:45Z human to-approve → todo
+- 2026-12-14T12:01:55Z youthful-quartz-ibis todo → doing
+- 2026-12-14T12:04:00Z youthful-quartz-ibis: ran work with agent_command
+- 2026-12-14T12:04:23Z youthful-quartz-ibis: wrote the plan
+- 2026-12-14T12:22:14Z youthful-quartz-ibis: changed notes
+- 2026-12-14T12:28:49Z youthful-quartz-ibis: changed notes
+- 2026-12-14T12:30:57Z youthful-quartz-ibis: changed owner, summary
+- 2026-12-14T12:30:57Z youthful-quartz-ibis doing → review
+- 2026-12-14T12:34:14Z jolly-ebony-crane: ran review with agent_command
+- 2026-12-14T12:38:01Z jolly-ebony-crane: changed acceptance criteria, notes
+- 2026-12-14T12:38:01Z jolly-ebony-crane review → doing
+- 2026-12-14T12:41:13Z plucky-khaki-falcon: ran work with agent_command
+- 2026-12-14T12:41:25Z plucky-khaki-falcon: wrote the plan
+- 2026-12-14T12:45:16Z plucky-khaki-falcon: changed notes, summary
+- 2026-12-14T12:47:19Z plucky-khaki-falcon: changed owner
+- 2026-12-14T12:47:19Z plucky-khaki-falcon doing → review
+- 2026-12-14T12:50:29Z golden-white-gannet: ran review with agent_command
+- 2026-12-14T12:53:59Z golden-white-gannet: changed notes
+- 2026-12-14T12:53:59Z golden-white-gannet review → done
