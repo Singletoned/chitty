@@ -177,6 +177,22 @@ def test_atomic_recall_mark(cli: CliRepo) -> None:
     assert mark.strip() in results[loser].stdout + results[loser].stderr
 
 
+def test_write_mark_refuses_existing_mark(cli: CliRepo) -> None:
+    """A second mark fails at the atomic link and keeps the first, whatever the timing.
+
+    `test_atomic_recall_mark` reaches this path only when both writers pass the
+    earlier check together, so it covers it only some of the time.
+    """
+    setup_ticket(cli)
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    recall.write_mark(cli.root, "TASK-1", "First", "first", when)
+    with pytest.raises(ChittyError, match="already has a pending recall") as error:
+        recall.write_mark(cli.root, "TASK-1", "Second", "second", when)
+    assert "First" in str(error.value)
+    assert recall.read_mark(cli.root, "TASK-1") == "### 2026-01-01T00:00:00Z first\n\nFirst\n"
+    assert [p.name for p in recall.mark_path(cli.root, "TASK-1").parent.iterdir()] == ["TASK-1"]
+
+
 def test_recall_refusals(cli: CliRepo) -> None:
     setup_ticket(cli)
     assert "one note" in cli.run("edit", "TASK-1", "--recall", exit_code=2).output
