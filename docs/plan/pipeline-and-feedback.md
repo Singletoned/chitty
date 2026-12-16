@@ -98,9 +98,10 @@ asking the first. And a human can read it quickly without wading through history
 - Every ticket gets a cold read (if a change is too small to justify a ticket
   and cold read, do it directly on a `hotfix/` branch instead). A fresh,
   cheap-model agent reads the ticket and the code and documents it names, with
-  two equal jobs: find real blockers (what would make a reasonable worker build
-  the wrong thing or write a weak test) and find ways to **simplify** (cut
-  defensive bloat, narrow contracts, drop over-specified test mechanics). It
+  finds real blockers as its main job (what would make a reasonable worker
+  build the wrong thing or write a weak test) and, second, ways to **simplify**
+  (cut defensive bloat, narrow contracts, drop over-specified test mechanics).
+  Its report opens with a one-word verdict, `blockers` or `clean`. It
   makes no branch, ref or commit and leaves `git status` unchanged, but may
   write throwaway probes outside the checkout when faster than reading.
 - The planner checks each claim about code, commands and tests against the
