@@ -1,0 +1,68 @@
+---
+title: Stop commits being made as the throwaway identity T <t@e.x>
+status: to-plan
+labels:
+  - bug
+priority: high
+created: 2026-12-16
+moved_from: TASK-Z2NBXJ
+---
+
+## Description
+
+### What happened
+
+The chitty checkout's own `.git/config` sets `user.name = T` and
+`user.email = t@e.x`, overriding the owner's global identity
+(`~/.config/git/config`). Since the first such commit (`3f79e0353`,
+2026-11-21 09:12 UTC, "chitty: add TASK-503 ...") every commit in the repo,
+5,696 of them including runner commits such as "chitty: edit" and "chitty: land",
+is attributed to "T <t@e.x>". The last commit as the owner was `cbc9fedd6`
+(2026-11-20).
+
+`t@e.x` appears nowhere in the current source or its history (`git log -S`),
+so the setting most likely came from a test or ad hoc command that ran
+`git config user.email ...` without `--global`, against the real repository
+instead of a temporary one. Typical causes: an exported `GIT_DIR` /
+`GIT_WORK_TREE` (as inside a git hook or some worktree setups) that makes
+`git -C <tmp> config` write to the outer repository, or a fixture whose
+repository path fell back to the current directory.
+Current tests do write identity with plain `git config` in temp repos
+(e.g. `tests/test_cross_project_dependencies.py:20`,
+`tests/test_ticket_reads.py:15`, `tests/test_git_saved_work.py:23`).
+
+### Fix
+
+1. Remove the override: `git config --unset user.name` and
+   `git config --unset user.email` in the main checkout. Do not rewrite
+   history.
+2. In tests, set identity through the environment instead of
+   `git config`: `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`,
+   `GIT_COMMITTER_EMAIL`, and clear `GIT_DIR`, `GIT_WORK_TREE` and
+   `GIT_INDEX_FILE` for every git subprocess the tests run (one shared
+   helper or conftest fixture). Then a test cannot write any config to a
+   real repository.
+
+### Prevent
+
+- A test-session guard (conftest) that records the real repository's
+  `.git/config` before the run and fails the session if it changed.
+- Chitty itself (for example in `chitty worktree`, `land` or the runner)
+  refuses to commit, or warns loudly, when the repository's local config
+  sets an identity different from the global one and the address is not a
+  real one, so a leaked fixture identity is caught on the next commit
+  rather than after thousands.
+
+## Notes
+
+### 2026-12-16T20:54:58Z golden-white-urchin
+
+Suggestion origin: echonomicon
+
+## History
+
+- 2026-12-16T20:54:57Z golden-white-urchin → backlog
+- 2026-12-16T20:54:58Z golden-white-urchin: changed notes
+- 2026-12-16T20:58:34Z golden-white-urchin: changed labels, priority
+- 2026-12-16T20:58:34Z golden-white-urchin backlog → to-plan
+- 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-Z2NBXJ
