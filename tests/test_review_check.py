@@ -2,8 +2,13 @@ import re
 import sys
 import tomllib
 
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
 from chitty.ids import TaskId
 from chitty.store import Edit, Repo
+from tests import examples
 from tests.conftest import ReviewMergeRepo
 
 
@@ -21,6 +26,142 @@ def prepare(review_repo: ReviewMergeRepo, command):
     review_repo.git("switch", "--quiet", "-c", "task-1")
     review_repo.run("edit", "1", "-s", "doing")
     review_repo.git("commit", "--allow-empty", "--quiet", "-m", "work")
+
+
+def configure_format(review_repo: ReviewMergeRepo, body: str) -> str:
+    path = review_repo.tmp / "format.py"
+    path.write_text(body)
+    command = f"{sys.executable} {path}"
+    config = review_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace("check = ", f'format_command = "{command}"\ncheck = ', 1)
+    )
+    review_repo.git("add", "chitty.toml")
+    review_repo.git("commit", "--quiet", "-m", "configure format")
+    return command
+
+
+@settings(
+    max_examples=examples(8),
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(autocommit=st.booleans(), subset=st.sets(st.integers(min_value=0, max_value=2)))
+def test_format_command_commits_exactly_what_it_changed(review_repo, autocommit, subset):
+    if not review_repo.git("tag", "--list", "test-base").strip():
+        review_repo.git("tag", "test-base")
+    base = review_repo.git("rev-parse", "test-base").strip()
+    review_repo.git("reset", "--hard")
+    review_repo.git("checkout", "--quiet", "main")
+    review_repo.git("reset", "--hard", base)
+    if review_repo.git("branch", "--list", "task-1").strip():
+        review_repo.git("branch", "-D", "task-1")
+    ticket = next((review_repo.root / "chitty/tasks").glob("TASK-1--*.md"))
+    paths = ["one.txt", "two.txt", str(ticket.relative_to(review_repo.root))]
+    for name in paths[:2]:
+        (review_repo.root / name).write_text("original\n")
+    config = review_repo.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace("autocommit = true", f"autocommit = {str(autocommit).lower()}")
+    )
+    review_repo.git("add", "-u")
+    review_repo.git("add", *paths[:2])
+    review_repo.git("commit", "--quiet", "-m", "files")
+    selected = [paths[i] for i in sorted(subset)]
+    body = (
+        f"from pathlib import Path\nfor name in {selected!r}:\n p = Path(name)\n"
+        " text = p.read_text().replace('Description.', 'Formatted description.')\n"
+        " p.write_text(text if name.endswith('.md') else 'formatted\\n')\n"
+    )
+    command = configure_format(review_repo, body)
+    check = review_repo.tmp / "verify.py"
+    check.write_text(
+        f"from pathlib import Path\nfor name in {selected!r}:\n"
+        " assert 'formatted' in Path(name).read_text().lower()\n"
+    )
+    prepare(review_repo, f"{sys.executable} {check}")
+    if not autocommit:
+        review_repo.git("add", "-u")
+        review_repo.git("commit", "--quiet", "-m", "doing")
+    before = review_repo.git("rev-parse", "HEAD").strip()
+    review_repo.run("edit", "1", "-s", "review")
+    commits = review_repo.git("log", "--format=%s", f"{before}..HEAD").splitlines()
+    message = f"Format with `{command}`"
+    assert commits.count(message) == bool(subset)
+    if subset:
+        changed = review_repo.git(
+            "diff-tree", "--no-commit-id", "--name-only", "-r", f":/{message}"
+        ).splitlines()
+        assert set(changed) == set(selected)
+    if 2 in subset:
+        assert "Formatted description." in ticket.read_text()
+
+
+def test_format_command_failures(review_repo: ReviewMergeRepo):
+    marker = review_repo.tmp / "marker"
+    command = configure_format(
+        review_repo,
+        "from pathlib import Path\nPath('shared.txt').write_text('formatted')\n"
+        "raise SystemExit(3)\n",
+    )
+    check = review_repo.tmp / "verify.py"
+    check.write_text(f"from pathlib import Path\nPath({str(marker)!r}).write_text('checked')\n")
+    prepare(review_repo, f"{sys.executable} {check}")
+    before = review_repo.git("rev-parse", "HEAD")
+    result = review_repo.run("edit", "1", "-s", "review", exit_code=1)
+    assert command in result.output
+    assert (review_repo.root / "shared.txt").read_text() == "formatted"
+    assert review_repo.git("rev-parse", "HEAD") == before
+    assert not marker.exists()
+    assert_doing(review_repo)
+    review_repo.git("checkout", "--", "shared.txt")
+    (review_repo.tmp / "format.py").write_text(
+        "from pathlib import Path\nPath('shared.txt').write_text('formatted')\n"
+    )
+    check.write_text("raise SystemExit(4)\n")
+    review_repo.run("edit", "1", "-s", "review", exit_code=1)
+    assert_doing(review_repo)
+    assert review_repo.git("log", "-1", "--format=%s").strip() == f"Format with `{command}`"
+    assert review_repo.git("status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_format_command_cannot_start_or_times_out(review_repo: ReviewMergeRepo, missing: bool):
+    command = configure_format(review_repo, "import time\ntime.sleep(5)\n")
+    config = review_repo.root / "chitty.toml"
+    if missing:
+        command = "missing-format-command"
+        config.write_text(
+            re.sub(
+                r"^format_command = .*$",
+                f'format_command = "{command}"',
+                config.read_text(),
+                flags=re.MULTILINE,
+            )
+        )
+    else:
+        config.write_text(
+            config.read_text().replace(
+                "autocommit = true", "autocommit = true\ncommand_timeout = 1"
+            )
+        )
+    review_repo.git("add", "chitty.toml")
+    review_repo.git("commit", "--quiet", "-m", "configure failure")
+    prepare(review_repo, "true")
+    result = review_repo.run("edit", "1", "-s", "review", exit_code=1)
+    assert command in result.output
+    assert ("not found" if missing else "timed out") in result.output
+    assert_doing(review_repo)
+
+
+def test_format_command_skipped_with_check(review_repo: ReviewMergeRepo):
+    marker = review_repo.tmp / "marker"
+    configure_format(
+        review_repo, f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n"
+    )
+    review_repo.run("edit", "1", "-s", "doing")
+    review_repo.run("edit", "1", "-s", "review")
+    assert not marker.exists()
 
 
 def test_runner_main_skips_check(review_repo: ReviewMergeRepo):

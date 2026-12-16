@@ -57,6 +57,7 @@ CONFIG_LAYOUT = (
         "autoformat",
         "setup",
         "check",
+        "format_command",
         "landing_check",
         "agent_command",
         "cold_read_command",
@@ -212,6 +213,7 @@ class RepoConfig(BaseModel):
     autoformat: str | None = None
     setup: str | None = None
     check: str | None = None
+    format_command: str | None = None
     landing_check: str | None = None
     agent_command: str | None = None
     cold_read_command: str | None = None
@@ -336,7 +338,13 @@ class RepoConfig(BaseModel):
         return value
 
     @field_validator(
-        "setup", "check", "landing_check", "error_reporter", "error_source", "idle_command"
+        "setup",
+        "check",
+        "format_command",
+        "landing_check",
+        "error_reporter",
+        "error_source",
+        "idle_command",
     )
     @classmethod
     def _command(cls, value: str | None) -> str | None:

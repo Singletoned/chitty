@@ -35,8 +35,9 @@ Optimise for less human work first, then cost-effective simplicity (automation
   you did not create, which no process has open, is a tool leftover: delete it
   rather than blocking the ticket.
 - Format and commit your changes, write a concise handoff in `--summary`, and
-  move to `chitty edit -s review` (which runs the configured check and refuses
-  if it fails or the worktree is dirty). Record surprises with `--note`.
+  move to `chitty edit -s review` (which, when `format_command` is set, formats
+  and commits before the configured check; it refuses if the check fails or the
+  worktree is dirty). Record surprises with `--note`.
 - **Make decisions loudly:** when a small detail is open, the ticket has a
   minor typo or miscount, or there is one sensible default with no obvious
   competing alternative (e.g. a miscounted list or obvious fallback), choose

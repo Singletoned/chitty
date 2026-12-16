@@ -1665,6 +1665,32 @@ class Repo:
                         f"skipped check: HEAD is already on {self._main_branch()}", file=sys.stderr
                     )
                 if entering_review and self.config.check and not skip_check:
+                    if format_command := self.config.format_command:
+                        try:
+                            status = commands.run_logged(
+                                "format", format_command, self.root, self.config.command_timeout
+                            )
+                        except commands.CommandTimedOut as error:
+                            raise ChittyError(
+                                f"cannot move {task_id} to review; format command "
+                                f"{format_command}: {error}"
+                            ) from error
+                        except FileNotFoundError as error:
+                            raise ChittyError(
+                                f"cannot move {task_id} to review; format command not found: "
+                                f"{format_command}"
+                            ) from error
+                        if status:
+                            raise ChittyError(
+                                f"cannot move {task_id} to review; format command {format_command} "
+                                f"failed with status {status}; output in `.chitty/check.log`"
+                            )
+                        commands.run_git(self.root, "add", "-u")
+                        if commands.run_git(self.root, "diff", "--cached", "--name-only"):
+                            commands.run_git(
+                                self.root, "commit", "-m", f"Format with `{format_command}`"
+                            )
+                            stored = self.find(task_id)
                     command = self.config.check
                     print(
                         f"running check {command} before review (output in .chitty/check.log)",

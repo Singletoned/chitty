@@ -29,6 +29,7 @@ review = true # done only through review → done; default follows workflow
 # autoformat = "taidy format" # run on each written task file
 # setup = "make install" # run in each ticket worktree before the agent
 # check = "make check" # validates the worktree before the agent; also on landing unless landing_check is set
+# format_command = "make format" # format and commit tracked changes before the review check
 # landing_check = "sh scripts/check_linux.sh" # replaces check on landing only
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
@@ -87,7 +88,10 @@ Commands are split like a shell (no shell runs them) and placeholders are
 substituted per word. `work_model`, `review_model`, `rebase_model`, and
 `triage_model` supply mode defaults only for `agent_command`, when neither the
 command nor forwarded arguments give a model. Named agents use their own model.
-`command_timeout` applies separately to setup, pre-agent check and landing
+`format_command` runs without arguments before the review check, whenever that
+check runs. Tracked changes are committed even when `autocommit` is false; a
+failed formatter leaves its changes uncommitted. `autoformat` remains separate.
+`command_timeout` applies separately to format, setup, pre-agent check and landing
 validation commands. Timeouts follow the existing setup, check and landing
 failure routing; a check failure may still allow an unfinished work session.
 Before landing or selecting a ticket, `error_source` runs without a shell and
