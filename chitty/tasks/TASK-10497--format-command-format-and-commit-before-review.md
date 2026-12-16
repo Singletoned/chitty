@@ -1,6 +1,6 @@
 ---
 title: '`format_command`: format and commit before review'
-status: todo
+status: done
 priority: low
 created: 2026-12-12
 moved_from: TASK-K6XD2H
@@ -27,15 +27,38 @@ Out of scope: formatting at landing; the `chitty init` template; formatter chang
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_review_check.py::test_format_command_commits_exactly_what_it_changed`: with `autocommit` drawn true or false, `format_command` is a script that rewrites the body text of a generated subset (possibly empty) of tracked files, which may include the ticket being moved, and the check fails unless every file in that subset was rewritten. `chitty edit <ID> -s review` succeeds. No format commit exists when the subset is empty; otherwise exactly one commit has the message ``Format with `<format_command>` `` and changes exactly that subset, and if the subset includes the ticket, its rewritten text is still in the file after the move.
-- [ ] New test `tests/test_review_check.py::test_format_command_failures`: (a) a `format_command` that rewrites a tracked file and exits non-zero makes the move fail with a message naming the command; the rewritten contents remain uncommitted, no commit is added, the ticket stays `doing`, and the check does not run (it would write a marker file). (b) A `format_command` that rewrites a file and succeeds, followed by a failing check: the move fails, the ticket stays `doing`, and the format commit remains.
-- [ ] New test `tests/test_review_check.py::test_format_command_skipped_with_check`: in the runner workflow with HEAD already on main (the case `test_runner_main_skips_check` sets up), a `format_command` that would write a marker file does not run.
+- [x] New Hypothesis property test `tests/test_review_check.py::test_format_command_commits_exactly_what_it_changed`: with `autocommit` drawn true or false, `format_command` is a script that rewrites the body text of a generated subset (possibly empty) of tracked files, which may include the ticket being moved, and the check fails unless every file in that subset was rewritten. `chitty edit <ID> -s review` succeeds. No format commit exists when the subset is empty; otherwise exactly one commit has the message ``Format with `<format_command>` `` and changes exactly that subset, and if the subset includes the ticket, its rewritten text is still in the file after the move.
+- [x] New test `tests/test_review_check.py::test_format_command_failures`: (a) a `format_command` that rewrites a tracked file and exits non-zero makes the move fail with a message naming the command; the rewritten contents remain uncommitted, no commit is added, the ticket stays `doing`, and the check does not run (it would write a marker file). (b) A `format_command` that rewrites a file and succeeds, followed by a failing check: the move fails, the ticket stays `doing`, and the format commit remains.
+- [x] New test `tests/test_review_check.py::test_format_command_skipped_with_check`: in the runner workflow with HEAD already on main (the case `test_runner_main_skips_check` sets up), a `format_command` that would write a marker file does not run.
+
+## Plan
+
+Add optional formatter configuration and run it before review checks, committing tracked changes and reloading the ticket; cover generated subsets, failures, and skipped checks, then update guides.
 
 ## Notes
 
 ### 2026-12-12T21:48:23Z golden-jade-jay
 
 Suggestion origin: taidy
+
+### 2026-12-16T21:20:19Z zesty-white-dormouse
+
+Before implementation, formatter failure test failed because review succeeded without running the formatter. The initial property test also exposed its own dirty-worktree reset bug; correcting its isolation before verification.
+
+### 2026-12-16T21:21:26Z zesty-white-dormouse
+
+Verified the isolated property against the unfixed store: autocommit=false and subset={0} failed because the check saw the original file. The full review-check tests pass with the fix.
+
+### 2026-12-16T21:43:43Z upbeat-zinc-ibis
+
+Reviewed: implementation and complete diff inspected; make check and make test passed (2030 tests).
+1: pass - thorough property passes; on the merge-base with branch tests, HYPOTHESIS_PROFILE=thorough TEST_TIER=thorough pytest failed for autocommit=False, subset={0}, because the review check failed before formatting. The regular check profile exercises only the empty subset; filed a suggestion to strengthen it.
+2: pass - test_format_command_failures passes; on the merge-base it failed because the formatter was not run and the move succeeded instead of failing.
+3: pass - test_format_command_skipped_with_check passes; a detached HEAD mutant that removed the skip_check condition failed with marker.exists() == True.
+
+## Summary
+
+Added optional format_command before review checks, committing tracked formatting changes and reloading the ticket. Covered subsets, failure handling, timeouts, and skipped checks; make check and make test pass.
 
 ## History
 
@@ -83,3 +106,14 @@ Suggestion origin: taidy
 - 2026-12-14T21:19:36Z plan-loop cold-read → planning
 - 2026-12-14T21:19:48Z plan-loop planning → to-approve
 - 2026-12-14T21:39:25Z human to-approve → todo
+- 2026-12-16T21:16:43Z zesty-white-dormouse todo → doing
+- 2026-12-16T21:19:13Z zesty-white-dormouse: ran work with agent_command
+- 2026-12-16T21:19:25Z zesty-white-dormouse: wrote the plan
+- 2026-12-16T21:20:19Z zesty-white-dormouse: changed notes
+- 2026-12-16T21:21:26Z zesty-white-dormouse: changed notes
+- 2026-12-16T21:32:36Z zesty-white-dormouse: changed summary
+- 2026-12-16T21:35:09Z zesty-white-dormouse: changed owner
+- 2026-12-16T21:35:09Z zesty-white-dormouse doing → review
+- 2026-12-16T21:38:47Z upbeat-zinc-ibis: ran review with agent_command
+- 2026-12-16T21:43:43Z upbeat-zinc-ibis: changed notes; ticked acceptance criteria
+- 2026-12-16T21:43:43Z upbeat-zinc-ibis review → done
