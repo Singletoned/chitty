@@ -5,6 +5,7 @@ import math
 import pathlib
 import statistics
 import subprocess
+import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from typing import Protocol
 
 from coverage import CoverageData
 
-from chitty_dev.test_timings import read_run
+from chitty_dev.test_timings import read_runs
 
 MIN_SECONDS = 0.001
 
@@ -123,7 +124,9 @@ def main() -> None:
     directory = pathlib.Path(common) / "chitty" / "test-runs"
     if not directory.is_dir():
         raise FileNotFoundError(f"test reports directory does not exist: {directory}")
-    runs = [read_run(path) for path in sorted(directory.glob("*.xml"))]
+    runs, errors = read_runs(sorted(directory.glob("*.xml")))
+    for error in errors:
+        print(error, file=sys.stderr)
     coverage_path = pathlib.Path(".coverage").resolve()
     if not coverage_path.is_file():
         raise FileNotFoundError(f"coverage data does not exist: {coverage_path}")

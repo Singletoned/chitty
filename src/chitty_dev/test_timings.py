@@ -7,7 +7,9 @@ import pathlib
 import re
 import statistics
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 SLOWEST_TESTS = 20
@@ -74,6 +76,17 @@ def read_run(path: pathlib.Path) -> Run:
     return Run(time, tier, commit, results, tree)
 
 
+def read_runs(paths: Iterable[pathlib.Path]) -> tuple[list[Run], list[str]]:
+    runs: list[Run] = []
+    errors: list[str] = []
+    for path in paths:
+        try:
+            runs.append(read_run(path))
+        except ValueError as error:
+            errors.append(str(error))
+    return runs, errors
+
+
 def summarise(runs: list[Run]) -> Summary:
     tiers: dict[str, list[Run]] = collections.defaultdict(list)
     outcomes: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
@@ -124,7 +137,10 @@ def main() -> None:
     directory = pathlib.Path(common) / "chitty" / "test-runs"
     if not directory.is_dir():
         raise FileNotFoundError(f"test reports directory does not exist: {directory}")
-    summary = summarise([read_run(path) for path in sorted(directory.glob("*.xml"))])
+    runs, errors = read_runs(sorted(directory.glob("*.xml")))
+    for error in errors:
+        print(error, file=sys.stderr)
+    summary = summarise(runs)
     for tier, tests in summary.slowest.items():
         print(f"{tier}:")
         for test in tests:

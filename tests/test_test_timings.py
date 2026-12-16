@@ -1,6 +1,7 @@
 import statistics
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -131,9 +132,7 @@ def script(tmp_path):
 
 
 def test_reports_and_bad_filename(script):
-    """`chitty_dev.test_timings` reports slow and flaky tests and fails on a report with an
-    unexpected name, so stray files are not misread.
-    """
+    """The timing script reports slow and flaky tests even with a stray file."""
     script.report(
         "01",
         '<testcase classname="suite" name="flip" time="1"/>'
@@ -144,10 +143,14 @@ def test_reports_and_bad_filename(script):
     assert result.returncode == 0, result.stderr
     assert "suite.slow" in result.stdout.split("Pass and fail:")[0]
     assert f"suite.flip {script.commit}" in result.stdout.split("Pass and fail:")[1]
-    (script.reports / "notes.xml").write_text("<testsuite/>")
+    bad = script.reports / "notes.xml"
+    bad.write_text("<testsuite/>")
+    with pytest.raises(ValueError) as error:
+        module.read_run(bad)
     result = script.run()
-    assert result.returncode != 0
-    assert "notes.xml" in result.stderr
+    assert result.returncode == 0
+    assert str(error.value) in result.stderr
+    assert "suite.slow" in result.stdout
 
 
 def test_read_run_tree(script):
@@ -158,23 +161,49 @@ def test_read_run_tree(script):
     assert module.read_run(new).tree == "abc123"
 
 
+INVALID_BODIES = [
+    '<testcase classname="a" name="b"/>',
+    '<testcase classname="a" name="b" time="-1"/>',
+    '<testcase classname="a" name="b" time="nan"/>',
+    '<testcase classname="a" name="b" time="inf"/>',
+    '<testcase classname="a" name="b" time="1"/>' * 2,
+    "<broken>",
+]
+
+
+@given(st.lists(st.integers(min_value=0, max_value=len(INVALID_BODIES) + 1), max_size=20))
+def test_read_runs_properties(kinds):
+    with tempfile.TemporaryDirectory() as directory:
+        paths = []
+        expected_runs = []
+        expected_errors = []
+        for index, kind in enumerate(kinds):
+            name = f"20261201T{index:06d}Z-check-a.xml" if kind else f"notes{index}.xml"
+            path = Path(directory) / name
+            body = '<testcase classname="suite" name="valid" time="1"/>'
+            if 1 <= kind <= len(INVALID_BODIES):
+                body = INVALID_BODIES[kind - 1]
+            path.write_text(f"<testsuite>{body}</testsuite>")
+            paths.append(path)
+            try:
+                expected_runs.append(module.read_run(path))
+            except ValueError as error:
+                expected_errors.append(str(error))
+        assert module.read_runs(iter(paths)) == (expected_runs, expected_errors)
+
+
 def test_invalid_reports(script, subtests):
-    """The timing script fails naming the file for a malformed report, rather than skewing
-    the summary.
-    """
-    for body in [
-        '<testcase classname="a" name="b"/>',
-        '<testcase classname="a" name="b" time="-1"/>',
-        '<testcase classname="a" name="b" time="nan"/>',
-        '<testcase classname="a" name="b" time="inf"/>',
-        '<testcase classname="a" name="b" time="1"/>' * 2,
-        "<broken>",
-    ]:
+    """Malformed reports are reported without excluding valid results."""
+    script.report("02", '<testcase classname="suite" name="valid" time="1"/>')
+    for body in INVALID_BODIES:
         with subtests.test(body=body):
             path = script.report("01", body)
+            with pytest.raises(ValueError) as error:
+                module.read_run(path)
             result = script.run()
-            assert result.returncode != 0
-            assert path.name in result.stderr
+            assert result.returncode == 0
+            assert str(error.value) in result.stderr
+            assert "suite.valid" in result.stdout
             path.unlink()
 
 

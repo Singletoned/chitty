@@ -4,6 +4,7 @@ import sys
 from fractions import Fraction
 from html.parser import HTMLParser
 
+import pytest
 from coverage import CoverageData
 from hypothesis import given
 from hypothesis import strategies as st
@@ -185,6 +186,10 @@ def test_writes_page(tmp_path):
             '<testsuite><testcase classname="suite" name="test_a" time="1"/>'
             '<testcase classname="suite" name="test_b" time="2"/></testsuite>'
         )
+    bad = reports / "notes.xml"
+    bad.write_text("<testsuite/>")
+    with pytest.raises(ValueError) as error:
+        timings.read_run(bad)
     coverage_path = tmp_path / ".coverage"
     data = CoverageData(basename=str(coverage_path))
     for index, test in enumerate(["suite.test_a", "suite.test_b"]):
@@ -203,6 +208,7 @@ def test_writes_page(tmp_path):
 
     result = run()
     assert result.returncode == 0, result.stderr
+    assert str(error.value) in result.stderr
     assert result.stdout.strip() == "tmp/test-utility.html"
     page = parse_page((tmp_path / result.stdout.strip()).read_text())
     assert sorted(t.splitlines()[0] for t in page.titles) == sorted(
