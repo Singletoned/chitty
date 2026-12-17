@@ -7,25 +7,41 @@ from chitty.cli import classify_filter_tokens
 from tests.conftest import CliRepo
 
 
-@given(
-    st.lists(st.sampled_from(["+x", "#y", "epic:z", "@human"])),
-    st.lists(st.sampled_from(["x", "+y", "epic:z"])),
-    st.booleans(),
-)
-def test_classifier_matches_options(tokens, labels, has_owner):
-    owner = "human" if has_owner else None
+@st.composite
+def filter_inputs(draw):
+    name = st.text(min_size=1).filter(lambda value: not value.startswith(("+", "#", "@")))
+    owner = draw(name)
+    names = draw(st.lists(name, min_size=1, max_size=5))
+    positional_labels = [draw(st.sampled_from(("+", "#"))) + value for value in names]
+    positional_labels.append(draw(name) + ":" + draw(st.text()))
+    # Draw from a shared pool so aliases and repeats occur on both sides.
+    pool = positional_labels + names
+    labels = draw(st.lists(st.sampled_from(pool), max_size=8))
+    tokens = draw(st.lists(st.sampled_from(positional_labels + ["@" + owner]), max_size=8))
+    if draw(st.booleans()):
+        tokens.extend([positional_labels[0], positional_labels[0], "@" + owner, "@" + owner])
+        labels.extend([names[0], names[0]])
+    option_owner = draw(st.sampled_from((None, owner, "@" + owner)))
+    return tokens, option_owner, labels
+
+
+@given(filter_inputs())
+def test_classifier_matches_options(inputs):
+    tokens, owner, labels = inputs
     actual = classify_filter_tokens(tuple(tokens), owner, tuple(labels))
     expected_labels = (*labels, *(token for token in tokens if not token.startswith("@")))
-    expected_owner = "human" if has_owner or "@human" in tokens else None
+    token_owners = [token[1:] for token in tokens if token.startswith("@")]
+    expected_owner = owner if owner is not None else (token_owners[0] if token_owners else None)
     expected = classify_filter_tokens((), expected_owner, expected_labels)
     assert actual[0] == expected[0]
     assert set(actual[1]) == set(expected[1])
 
 
-@given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1))
+@given(st.text().filter(lambda value: not value.startswith(("@", "+", "#")) and ":" not in value))
 def test_classifier_rejects_bare_token(token):
-    with pytest.raises(click.UsageError, match=token):
+    with pytest.raises(click.UsageError) as error:
         classify_filter_tokens((token,), None, ())
+    assert repr(token) in str(error.value)
 
 
 def test_list_and_next_filters(cli: CliRepo):
