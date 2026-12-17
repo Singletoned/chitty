@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -218,3 +219,89 @@ def test_legacy_owner_on_another_branch(cli: CliRepo, source: SourceCopy):
     source.commit()
     source.git("checkout", "main")
     assert cli.json("show", "TASK-1")["owner"] == "human"
+
+
+@given(st.text(min_size=1).filter(lambda name: not name.startswith(("+", "#", "@"))))
+def test_parse_owner_property(name: str):
+    from chitty.model import parse_owner
+
+    assert parse_owner("@" + name) == parse_owner(name) == name
+
+
+@pytest.mark.parametrize("value", ["@", "@@x", "@#x", "@+x"])
+def test_parse_owner_rejects_invalid(value: str):
+    from chitty.model import parse_owner
+
+    with pytest.raises(ChittyError, match=re.escape(value)):
+        parse_owner(value)
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "cli_add",
+        "cli_edit",
+        "cli_list",
+        "cli_next",
+        "cli_run",
+        "mcp_add",
+        "mcp_edit",
+        "mcp_list",
+        "mcp_next",
+    ],
+)
+def test_owner_entry_points(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, entry: str):
+    from types import SimpleNamespace
+
+    from click.testing import CliRunner
+
+    from chitty import mcp
+    from chitty.cli import cli as command
+    from chitty.store import next_action
+
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text() + '\n[agent_commands]\ncodex = "fake"\n')
+    ticket_file(cli.root, "tasks", "TASK-1", owner="codex")
+
+    def fake_run(repo, ticket, args, *, agent, modes, owner):
+        action = next_action(repo, owner=owner)
+        return SimpleNamespace(action=action, old_status="todo", new_status="doing")
+
+    monkeypatch.setattr("chitty.cli.run_next", fake_run)
+
+    def call(owner: str):
+        if entry == "cli_add":
+            result = CliRunner().invoke(
+                command, ["add", "New", "-d", "Fixture", "--owner", owner, "--json"]
+            )
+            assert result.exit_code == 0, result.output
+            return json.loads(result.stdout)["owner"]
+        if entry == "mcp_add":
+            return mcp.add("New", description="Fixture", owner=owner)["owner"]
+        if entry == "cli_edit":
+            result = CliRunner().invoke(command, ["edit", "TASK-1", "--owner", owner, "--json"])
+            assert result.exit_code == 0, result.output
+            return json.loads(result.stdout)["owner"]
+        if entry == "mcp_edit":
+            return mcp.edit("TASK-1", owner=owner)["owner"]
+        if entry.startswith("cli_"):
+            result = CliRunner().invoke(command, [entry[4:], "--owner", owner])
+            return result.exit_code, result.output
+        if entry == "mcp_list":
+            return [item["id"] for item in mcp.list_(owner=owner)]
+        return mcp.next_(owner=owner)
+
+    plain = call("codex")
+    assert call("@codex") == plain
+
+
+def test_owner_edit_unset_and_invalid(cli: CliRepo):
+    from chitty import mcp
+
+    ticket_file(cli.root, "tasks", "TASK-1", owner="codex")
+    cli.run("edit", "TASK-1", "--owner", "")
+    assert cli.json("show", "TASK-1")["owner"] is None
+    cli.run("edit", "TASK-1", "--owner", "codex")
+    mcp.edit("TASK-1", owner="")
+    assert cli.json("show", "TASK-1")["owner"] is None
+    assert "@" in cli.run("edit", "TASK-1", "--owner", "@", exit_code=1).output

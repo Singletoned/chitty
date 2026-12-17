@@ -66,6 +66,7 @@ from chitty.model import (
     format_label,
     label_summary,
     parse_label,
+    parse_owner,
     parse_sections_file,
 )
 from chitty.page import serve as serve_page
@@ -673,6 +674,10 @@ def import_backlog_md(keep_source: bool) -> None:
         click.echo(report)
 
 
+def _owner_option(ctx: click.Context, param: click.Parameter, value: str | None) -> str | None:
+    return parse_owner(value) if value is not None else None
+
+
 @cli.command(cls=CriteriaOrderCommand)
 @click.argument("title")
 @click.option("-d", "--description", help="The Description section (required except for backlog).")
@@ -693,7 +698,9 @@ def import_backlog_md(keep_source: bool) -> None:
 @click.option("-p", "--priority")
 @click.option("--due", help="ISO date (YYYY-MM-DD).")
 @click.option("--difficulty", type=click.Choice(DIFFICULTIES))
-@click.option("--owner", help="Free text: human, a name, an agent.")
+@click.option(
+    "--owner", callback=_owner_option, help="Owner name or @name: human, a name, an agent."
+)
 @click.option("--depends-on", multiple=True, help="Task ID this is blocked on (repeatable).")
 @click.option("--note", "notes", multiple=True, help="Append a paragraph to Notes (repeatable).")
 @click.option(
@@ -810,7 +817,7 @@ def _due_before_option(
     ),
 )
 @click.option("-l", "--label", "labels", multiple=True, help="Only tasks with every label.")
-@click.option("--owner")
+@click.option("--owner", callback=_owner_option, help="Owner name or @name.")
 @click.option("--search", help="Case-insensitive match on title and body, including archives.")
 @click.option("--due-before", callback=_due_before_option, help="Due strictly before YYYY-MM-DD.")
 @click.option("--all", "all_", is_flag=True, help="Every status (archives only with search).")
@@ -1115,7 +1122,9 @@ def _shorten(title: str, room: int) -> str:
 
 
 @cli.command("next")
-@click.option("--owner", help="Choose tickets owned by this agent.")
+@click.option(
+    "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
+)
 @click.option("--count", type=click.IntRange(min=1), help="List up to this many queued tickets.")
 @mode_option
 @json_option
@@ -1172,7 +1181,9 @@ def worktree(
 
 @cli.command("run", context_settings={"allow_extra_args": True})
 @click.option("--ticket", metavar="ID", help="Run the next ticket, or the one named by --ticket.")
-@click.option("--owner", help="Choose tickets owned by this agent.")
+@click.option(
+    "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
+)
 @click.option("--agent", metavar="NAME", help="Use the named command from [agent_commands].")
 @click.option("--errors", is_flag=True, help="Repair error tickets only.")
 @click.option(
@@ -1416,7 +1427,7 @@ def _format_section(stored: StoredTask, name: SectionName) -> str | None:
 @click.option(
     "--difficulty", type=click.Choice([*DIFFICULTIES, ""]), help="low, medium, high; '' unsets."
 )
-@click.option("--owner", help="'' unsets.")
+@click.option("--owner", callback=_owner_option, help="Owner name or @name; '' unsets.")
 @click.option("--depends-on", multiple=True, help="Add a dependency (repeatable).")
 @click.option("--rm-depends-on", multiple=True, help="Remove a dependency (repeatable).")
 @click.option("-d", "--description", help="Replace the Description section.")

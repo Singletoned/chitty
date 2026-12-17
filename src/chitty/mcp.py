@@ -26,7 +26,7 @@ from chitty.inbox import list_waiting, suggestion_id
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.inbox import withdraw as withdraw_suggestion
-from chitty.model import DEFAULT_LIST_STATUSES, STATUSES, parse_label
+from chitty.model import DEFAULT_LIST_STATUSES, STATUSES, parse_label, parse_owner
 from chitty.store import (
     Change,
     Edit,
@@ -215,7 +215,7 @@ def add(
         "priority": priority,
         "due": due,
         "difficulty": difficulty,
-        "owner": owner,
+        "owner": parse_owner(owner) if owner is not None else None,
         "depends_on": depends_on or [],
     }
     change = target.repo.add(
@@ -239,6 +239,7 @@ def list_(
     due_before: str | None = None,
     all: bool = False,
 ) -> list[dict[str, Any]]:
+    owner = parse_owner(owner) if owner is not None else None
     label = list(dict.fromkeys(map(parse_label, label or [])))
     if due_before is not None:
         try:
@@ -260,7 +261,7 @@ def list_(
 
 @_tool("next", "Return the next ticket to work or review.")
 def next_(owner: str | None = None) -> dict[str, str]:
-    return next_action(_repo(), owner=owner).as_dict()
+    return next_action(_repo(), owner=parse_owner(owner) if owner is not None else None).as_dict()
 
 
 @_tool("show", "Show a task. Work on one task per session: start here.")
@@ -333,7 +334,7 @@ def edit(
         priority=priority,
         due=due,
         difficulty=difficulty,
-        owner=owner,
+        owner=parse_owner(owner) if owner is not None else None,
         depends_on=depends_on or (),
         rm_depends_on=rm_depends_on or (),
         description=description,

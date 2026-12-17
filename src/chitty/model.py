@@ -241,6 +241,13 @@ def parse_label(text: str) -> str:
     return text
 
 
+def parse_owner(text: str) -> str:
+    """Convert an optional owner short form to its stored name."""
+    if text.startswith("@"):
+        return parse_label(text)[6:]
+    return text
+
+
 def format_label(label: str) -> str:
     """Format a stored label in its input short form."""
     if label.startswith("owner:"):
