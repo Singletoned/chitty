@@ -87,9 +87,6 @@ from chitty.selection import (
     CONFLICT_GLYPH,
     NEEDS_HUMAN_ORDER,
 )
-from chitty.selection import (
-    needs_human as ticket_needs_human,
-)
 from chitty.store import (
     Change,
     Edit,
@@ -103,6 +100,7 @@ from chitty.store import (
     epic_groups,
     eventual_queue,
     guide,
+    human_tasks,
     init_from_cli,
     init_removed_context_keys,
     list_marker,
@@ -920,15 +918,15 @@ def list_(
         task
         for task in candidates
         if matches(task, selected_statuses, labels, owner, search, due_before)
-        and (
-            not needs_human
-            or ticket_needs_human(task.task.frontmatter.status, task.task.frontmatter.owner)
-        )
     ]
+    if needs_human:
+        tasks = human_tasks(tasks, repo.config.priority_names)
     rows = blocker_rows(repo, tasks) if blockers else []
     tasks = (
         [task for task, _ in rows]
         if blockers
+        else tasks
+        if needs_human
         else ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
     )
     if not tasks:
@@ -1157,7 +1155,9 @@ def _shorten(title: str, room: int) -> str:
 @click.argument("tokens", nargs=-1)
 @click.option("-l", "--label", "labels", multiple=True, help="Only tickets with every label.")
 @click.option(
-    "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
+    "--owner",
+    callback=_owner_option,
+    help="Choose an agent's tickets (name or @name), or human for tickets waiting on the person.",
 )
 @click.option("--count", type=click.IntRange(min=1), help="List up to this many queued tickets.")
 @mode_option

@@ -15,7 +15,7 @@
   `main-check-failed`, select only such tickets, in normal order. The hold
   applies even when none is eligible in the selected mode.
 - Skips:
-  - human-context tickets and tickets owned by `human`;
+  - human-context tickets and tickets owned by `human` on ordinary agent selection;
   - on plain runs, owned tickets, except `todo` and `doing` tickets owned by
     an agent in `[agent_commands]`;
   - `error` tickets, which require explicit repair selection;
@@ -24,6 +24,8 @@
   `🔗` waiting on a dependency, `💔` a broken dependency. It marks `🚧` on
   active chain endpoints that have waiting dependents and no unfinished or
   broken dependency of their own, independently of skip and dependency markers.
+- `--owner human` selects tickets waiting on the person, in the same order and
+  contexts as `list --needs-human`. Mode and label filters still apply.
 - Prints `work ID` or `review ID`. `--json` and the read-only MCP `next` tool
   give `{mode, id}`. `--count N` lists up to N currently eligible tickets in
   runner order as `mode ID title`, or a JSON list of `{mode, id, title}`. It

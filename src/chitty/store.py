@@ -78,6 +78,7 @@ from chitty.model import (
 )
 from chitty.renumbering import blocking_link, passed_over, plan_renumbering, rewrite_task
 from chitty.selection import (
+    NEEDS_HUMAN_ORDER,
     STATUSES,
     DependencyFact,
     TicketFacts,
@@ -87,6 +88,7 @@ from chitty.selection import (
     effective_rank,
     empty_queue_summary,
     held_up,
+    needs_human,
     priority_rank,
     ranked,
 )
@@ -3484,6 +3486,19 @@ def ordered(
     )
 
 
+def human_tasks(tasks: Sequence[StoredTask], priorities: Sequence[str]) -> list[StoredTask]:
+    """Select and order tickets waiting on a person."""
+    return ordered(
+        [
+            task
+            for task in tasks
+            if needs_human(task.task.frontmatter.status, task.task.frontmatter.owner)
+        ],
+        NEEDS_HUMAN_ORDER,
+        priorities=priorities,
+    )
+
+
 def epic_groups(
     tasks: Sequence[StoredTask], active: dict[str, StoredTask]
 ) -> list[tuple[str | None, StoredTask | None, list[StoredTask]]]:
@@ -3790,8 +3805,36 @@ def next_queue(
     labels: Sequence[str] = (),
 ) -> list[QueuedTicket]:
     """Return up to count currently eligible tickets in runner order."""
-    if owner in ("", "human"):
+    if owner == "":
         raise ChittyError("--owner must name an agent, not human or empty")
+    if owner == "human":
+        candidates = [
+            task for context in repo.discovered_contexts() for task in repo.tasks(context, "active")
+        ]
+        tasks = human_tasks(candidates, repo.config.priority_names)
+        statuses: set[str] = {"todo", "doing"} if "work" in modes else set()
+        if "review" in modes:
+            statuses.add("review")
+        labels = tuple(dict.fromkeys(map(parse_label, labels)))
+        tasks = [task for task in tasks if not modes or task.task.frontmatter.status in statuses]
+        excluded = sum(not set(labels) <= set(task.task.frontmatter.labels) for task in tasks)
+        tasks = [task for task in tasks if set(labels) <= set(task.task.frontmatter.labels)]
+        if not tasks:
+            message = (
+                "no next ticket" if not modes else f"no next ticket for --mode {' or '.join(modes)}"
+            )
+            if labels:
+                message += f"\n{excluded} eligible tickets excluded by labels"
+            raise NoNextTicket(message)
+        return [
+            QueuedTicket(
+                NextAction(
+                    "review" if task.task.frontmatter.status == "review" else "work", task.id
+                ),
+                task.task.frontmatter.title,
+            )
+            for task in tasks[:count]
+        ]
     facts, stored_by_id, order, agent_owners = _queue_inputs(repo)
     if "errors" in modes:
         order = ("error",)
