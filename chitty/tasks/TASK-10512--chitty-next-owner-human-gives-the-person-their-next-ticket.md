@@ -1,6 +1,6 @@
 ---
 title: '`chitty next --owner human` gives the person their next ticket'
-status: todo
+status: done
 labels:
   - epic:TASK-10513
 priority: medium
@@ -22,9 +22,30 @@ Out of scope: `chitty run --owner human`, which keeps its refusal; changing what
 
 ## Acceptance Criteria
 
-- [ ] A new Hypothesis property test in `tests/test_list_needs_human.py`, with random tickets across the `tasks` and unconfigured `human` contexts as `test_lists_exactly_tickets_needing_a_person` makes, shows: the IDs from `chitty next --owner human --count N --json` are the first N IDs of `chitty list --needs-human --json` (kept to the mode's statuses when `--mode` is given); each `mode` is `review` exactly when the ticket is in `review`; with nothing left it exits non-zero with `no next ticket`.
-- [ ] A test in `tests/test_list_needs_human.py`, with a human-owned `review` ticket first, shows plain `chitty next --owner human` prints `review <ID>` and the MCP `next` tool with `owner="human"` returns that ticket.
-- [ ] Regression tests: `chitty next --owner ''` and `chitty run --owner human` still refuse with `--owner must name an agent`.
+- [x] A new Hypothesis property test in `tests/test_list_needs_human.py`, with random tickets across the `tasks` and unconfigured `human` contexts as `test_lists_exactly_tickets_needing_a_person` makes, shows: the IDs from `chitty next --owner human --count N --json` are the first N IDs of `chitty list --needs-human --json` (kept to the mode's statuses when `--mode` is given); each `mode` is `review` exactly when the ticket is in `review`; with nothing left it exits non-zero with `no next ticket`.
+- [x] A test in `tests/test_list_needs_human.py`, with a human-owned `review` ticket first, shows plain `chitty next --owner human` prints `review <ID>` and the MCP `next` tool with `owner="human"` returns that ticket.
+- [x] Regression tests: `chitty next --owner ''` and `chitty run --owner human` still refuse with `--owner must name an agent`.
+
+## Plan
+
+Share the needs-human selection and ordering in store, use it for human next including mode and label filtering, and retain runner validation. Add property and CLI/MCP regression tests, verify failures before the fix, then update help and design documentation.
+
+## Notes
+
+### 2026-12-17T21:50:45Z youthful-silver-newt
+
+Before the fix, the new property failed for a blocked ticket and an empty queue because next refused human; the CLI/MCP example also failed at the CLI refusal. Empty-owner and run-human regression passed.
+
+### 2026-12-17T22:29:28Z able-russet-dormouse
+
+Reviewed: make check and focused tests pass.
+1: pass - test_human_next_matches_list passes; on the merge base with branch tests and PYTHONPATH=src it fails on human-owner refusal for both matching and empty queues.
+2: pass - test_human_next_cli_and_mcp passes; on the merge base with branch tests and PYTHONPATH=src it fails with --owner must name an agent.
+3: pass - test_next_empty_owner_and_run_human_refused passes.
+
+## Summary
+
+Human next shares needs-human selection and ordering with list, including discovered contexts, modes and labels; CLI and MCP coverage added. make check and make test passed.
 
 ## History
 
@@ -51,3 +72,12 @@ Out of scope: `chitty run --owner human`, which keeps its refusal; changing what
 - 2026-12-17T11:40:38Z plan-loop planning → to-approve
 - 2026-12-17T11:40:55Z plan-loop: changed owner
 - 2026-12-17T14:55:08Z human to-approve → todo
+- 2026-12-17T21:41:50Z youthful-silver-newt todo → doing
+- 2026-12-17T21:49:00Z youthful-silver-newt: ran work with agent_command
+- 2026-12-17T21:49:16Z youthful-silver-newt: wrote the plan
+- 2026-12-17T21:50:45Z youthful-silver-newt: changed notes
+- 2026-12-17T22:05:12Z youthful-silver-newt: changed owner, summary
+- 2026-12-17T22:05:12Z youthful-silver-newt doing → review
+- 2026-12-17T22:27:36Z able-russet-dormouse: ran review with agent_command
+- 2026-12-17T22:29:28Z able-russet-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-17T22:29:28Z able-russet-dormouse review → done
