@@ -1,6 +1,6 @@
 ---
 title: 'Cold-read setup: document `cold_read_command`'
-status: todo
+status: done
 priority: medium
 created: 2026-12-16
 moved_from: TASK-FQMN2J
@@ -19,7 +19,22 @@ Out of scope: adding the line to existing configs when `chitty init` upgrades th
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_init_workflow.py::test_init_writes_commented_cold_read_command`, run for both `chitty init` and `chitty init --workflow runner` in a fresh repository: the written `chitty.toml` has a commented `cold_read_command` line, and with its leading `#` removed the config loads with a `cold_read_command` containing `{prompt}`. It fails today because no such line is written. No property test: two fixed templates, both tested. Regression tests: the rest of `tests/test_init_workflow.py`.
+- [x] New test `tests/test_init_workflow.py::test_init_writes_commented_cold_read_command`, run for both `chitty init` and `chitty init --workflow runner` in a fresh repository: the written `chitty.toml` has a commented `cold_read_command` line, and with its leading `#` removed the config loads with a `cold_read_command` containing `{prompt}`. It fails today because no such line is written. No property test: two fixed templates, both tested. Regression tests: the rest of `tests/test_init_workflow.py`.
+
+## Notes
+
+### 2026-12-17T21:49:25Z able-silver-gannet
+
+Decided: `test_init_writes_tickets_config` asserts the exact tickets template, so its expected text gains the new line -> updated it, because the template change is the ticket. The runner template puts the line right after `agent_command`, where `standard_layout` (`CONFIG_LAYOUT`) orders it, so re-running `chitty init` does not move it. Criterion 1 test failed before the change (both params: no commented line).
+
+### 2026-12-17T22:49:37Z eager-quartz-crane
+
+Reviewed: Template and setup guide meet the requested behavior; make check passes.
+1: pass - .venv/bin/python -m pytest -q tests/test_init_workflow.py: 34 passed. Applied the new test to the merge base in a detached worktree and ran python -m pytest -q tests/test_init_workflow.py::test_init_writes_commented_cold_read_command: both parameters failed with assert 0 == 1 (no commented line).
+
+## Summary
+
+`chitty init` now writes `# cold_read_command = "pi -p {prompt}" # chitty cold-read runs it` in both new templates (`COLD_READ_LINE` in `src/chitty/config.py`); uncommented it loads as a valid setting (`tests/test_init_workflow.py::test_init_writes_commented_cold_read_command`). `chitty guide setup` gains step 4 on `cold_read_command`: `{prompt}`, repo-root `CHITTY_READ_ONLY=1` (does not limit agent tools), no `*_model` applies, cheap different model with read-only tools. `make check` and `make test` pass.
 
 ## History
 
@@ -39,3 +54,11 @@ Out of scope: adding the line to existing configs when `chitty init` upgrades th
 - 2026-12-17T11:35:51Z plan-loop planning → to-approve
 - 2026-12-17T11:36:12Z plan-loop: changed owner
 - 2026-12-17T17:33:07Z human to-approve → todo
+- 2026-12-17T21:40:17Z able-silver-gannet: changed owner
+- 2026-12-17T21:40:17Z able-silver-gannet todo → doing
+- 2026-12-17T21:49:25Z able-silver-gannet: changed notes
+- 2026-12-17T22:00:48Z able-silver-gannet: changed owner, summary
+- 2026-12-17T22:00:48Z able-silver-gannet doing → review
+- 2026-12-17T22:48:48Z eager-quartz-crane: ran review with agent_command
+- 2026-12-17T22:49:37Z eager-quartz-crane: changed notes; ticked acceptance criteria
+- 2026-12-17T22:49:37Z eager-quartz-crane review → done
