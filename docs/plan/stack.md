@@ -12,7 +12,7 @@
   tests. Tests using the inbox take the `repo` or `cli` fixture.
 - `Makefile` with mate conventions: `make check` (ruff, pyright), `make test`
   (tests), `make format`.
-- Developing Chitty: the global `chitty` comes from PyPI; each checkout has its
+- Developing chitty: the global `chitty` comes from PyPI; each checkout has its
   own `.venv`, and this repository runs `.venv/bin/chitty`, because `main` is
   usually ahead of PyPI.
 

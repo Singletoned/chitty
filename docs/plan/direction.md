@@ -2,7 +2,7 @@
 
 Stated by the human on 2026-11-10:
 
-- Chitty's original purpose is a plain, tickets-only task tracker. The runner
+- chitty's original purpose is a plain, tickets-only task tracker. The runner
   pipeline (worktrees, review, landing and role guides) is an optional layer
   selected by repository workflow.
 - Short term, in order: stabilise, have agents write property tests, then run
@@ -24,7 +24,7 @@ Stated by the human on 2026-11-16:
 
 Stated by the human on 2026-11-23:
 
-- Chitty avoids refusing to do things, because refusals make it annoying to
+- chitty avoids refusing to do things, because refusals make it annoying to
   use. Warn instead, and warn generously; make a rule stricter only once a
   real need shows. This supersedes earlier "refuse the write" decisions, such
   as the write guard planned in `TASK-385` (see `TASK-602`).

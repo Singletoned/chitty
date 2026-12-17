@@ -15,7 +15,7 @@ src/chitty/
   call_log.py        machine-local CLI and MCP call log writer
   inbox.py           machine-local suggestion inboxes
   import_backlog.py  pure conversion of one Backlog.md task file
-  upgrade.py         advice about newer Chitty releases
+  upgrade.py         advice about newer chitty releases
   actor.py           stable actor names from harness session IDs
   errors.py          ChittyError, base of every user-facing error
   cli.py             Click commands: thin

@@ -116,7 +116,7 @@
   Each prompt begins with `chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3`,
   then a blank line. Fields are ordered space-separated `key=value` pairs;
   role is `work`, `review`, `repair`, `rebase`, `cold-read` or `triage`, ticket
-  and project are omitted when absent, and version is the Chitty version.
+  and project are omitted when absent, and version is the chitty version.
   Continuations retain the session role. Commands without `{prompt}` and guides
   copied by hand have no marker. Without `{prompt}` the command must have
   `{mode}` and `{id}`.
@@ -124,7 +124,7 @@
 - `work_model`/`review_model`/`rebase_model`/`triage_model` add `--model MODEL`
   for that mode only when using `agent_command`, unless the command or forwarded
   arguments already give `--model`. Named agents use their own model. Triage
-  forwards no arguments. Chitty has no `--model` option of its own.
+  forwards no arguments. chitty has no `--model` option of its own.
 - Success means the ticket's committed status changed. An error repair must
   finish in `review` with committed work outside ticket directories, or `blocked`.
   Otherwise the runner blocks it on its branch, records the error, worktree,
@@ -187,7 +187,7 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
    `doing` with a one-line `Review failed (integration):` note naming the
    conflicts in `main` and the paths, followed by `the rebase session failed:`
    and the session error's first line. No reviewer starts after session failure.
-5. A branch that changes the Chitty config (`chitty.toml` or `[tool.chitty]`)
+5. A branch that changes the chitty config (`chitty.toml` or `[tool.chitty]`)
    or the managed block in `AGENTS.md`: move to `doing` with
    `Review failed (work): ...`.
 6. Run `setup`, then `check`. Files left uncommitted: block for `human`. Check
@@ -226,14 +226,14 @@ On a pass, under the landing lock:
   fast-forward. Landing takes locks in order: landing lock, then main-checkout
   lock; it does not hold the latter during setup, checks or rebase.
 - The main checkout must be on `main_branch` and clean.
-- Refused: uncommitted files in the worktree, a changed Chitty config, or a
+- Refused: uncommitted files in the worktree, a changed chitty config, or a
   changed managed block in `AGENTS.md`, before or after merging.
 - Rebase the branch onto `main_branch`, add task trailers and squash two or more
   bookkeeping commits into one, then run `setup` and `check`, fast-forward
   `main_branch`, and remove the worktree and branch. If fast-forward loses a
   race and the new commits touch only valid context ticket directories (whether
   configured or not),
-  Chitty rebases and retries without rerunning the check, assuming checks do not
+  chitty rebases and retries without rerunning the check, assuming checks do not
   depend on ticket files. Repositories whose check validates tickets (for
   example `chitty check`) or scans `chitty/` for conflict markers (this
   repository's `make check`) do not satisfy that assumption. Once main advances,

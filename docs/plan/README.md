@@ -1,4 +1,4 @@
-# Chitty design
+# chitty design
 
 Markdown-native task tracker for repos worked on by humans and coding agents.
 A clean-room reimplementation of the idea behind Backlog.md, in Python, with

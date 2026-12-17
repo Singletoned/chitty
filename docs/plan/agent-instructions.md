@@ -15,7 +15,7 @@
   runner-only roles refuse and the block leaves out the role list.
 - `chitty guide` prints the block without markers; `chitty --help` points
   agents at it; MCP serves it as `chitty://guide`.
-- The guides reach every repository that uses Chitty, so they name no
+- The guides reach every repository that uses chitty, so they name no
   language, library or repository.
 - Do not test guide phrases or impose word budgets: phrase checks constrain
   rewording without testing behavior, and budgets can be raised trivially.

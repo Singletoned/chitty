@@ -4,7 +4,7 @@
 - Tools mirror the CLI, with the same names and arguments: `add`, `suggest`,
   `inbox`, `whoami`, `list`, `show`, `edit`, `note`, `renumber`,
   `archive`, `check`, `fix`, `path`, and read-only `next`. They return the
-  CLI's `--json` output; a Chitty error is a tool error.
+  CLI's `--json` output; a chitty error is a tool error.
 - One resource, `chitty://guide`: the managed `AGENTS.md` block.
 - An optional extra, `chitty[mcp]`, because `mcp` pulls in starlette, uvicorn
   and httpx. Agents with a shell use the CLI with `--json`. Without the extra,

@@ -11,7 +11,7 @@
   trailing zero parts ignored); later versions default to tickets-only. Release
   `0.5.0` upgraded existing runner repositories before init could record an
   explicit workflow, so it belongs on the runner side of the boundary. This
-  makes tickets-only Chitty the default for new setups without changing
+  makes tickets-only chitty the default for new setups without changing
   existing runner setups.
 - Settings with no safe default (`setup`, `check`, `agent_command`) fail where
   `chitty run` needs them.
@@ -34,7 +34,7 @@ review = true # done only through review → done; default follows workflow
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
-# idle_command = "terminal-notifier -title Chitty -message {message}" # once per idle streak in run --loop
+# idle_command = "terminal-notifier -title chitty -message {message}" # once per idle streak in run --loop
 # error_source = "sump new chitty" # triage source
 # agent_timeout = 7200 # seconds; 0 is no limit
 # agent_idle_timeout = 1800 # seconds without activity; 0 disables

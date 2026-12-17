@@ -54,7 +54,7 @@
   stale.
 - `next_action` skips locked tickets; a run that loses the race picks again;
   `--ticket` refuses a locked ticket.
-- Locks are machine-local: Chitty runs on one machine.
+- Locks are machine-local: chitty runs on one machine.
 - Sessions write the main checkout during setup and merges. A Git lock or
   dirty-file collision fails loudly; rerun that session.
 - Agents stop committing their own changes on `main` whenever a branch is
@@ -68,7 +68,7 @@
   below. `chitty land` also lands a ticket branch without review when its only
   changes are to its own valid ticket. `chitty land` lands `hotfix/` branches
   through the code landing checks, preserving their commits; they may change
-  the Chitty config. Chitty's own
+  the chitty config. chitty's own
   ticket writes on `main` are `TASK-340`'s concern.
 
 ## Ready ticket

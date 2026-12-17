@@ -77,7 +77,7 @@ uv tool install 'chitty[mcp]'     # CLI plus `chitty mcp`
 uvx chitty --help                 # run without installing
 ```
 
-To develop Chitty itself, use `make install` in its clone. Each checkout,
+To develop chitty itself, use `make install` in its clone. Each checkout,
 including a Git worktree, keeps its disposable virtual environment in `.venv`;
 create worktrees with `chitty worktree`, which runs `make install` there. Use
 `uv run chitty` to run a worktree's own code. Do not export
@@ -85,7 +85,7 @@ create worktrees with `chitty worktree`, which runs `make install` there. Use
 to worktrees, where `uv` would repoint a shared install at the worktree.
 
 Keep the global `chitty` on the latest PyPI release, as above, so other
-repositories run released code. In the Chitty clone itself, `main` is usually
+repositories run released code. In the chitty clone itself, `main` is usually
 ahead of PyPI, and the global `chitty` would refuse to write. Add this to the
 clone's ignored `.envrc`, so a bare `chitty` there, worktrees included, runs the
 main checkout's `.venv`:
@@ -150,7 +150,7 @@ from 0 to 65535 to choose its port; unset or 0 selects a free port.
 
 Every command takes `--json`. `chitty --help` and `chitty <command> --help`
 are the reference. `chitty guide` prints the managed `AGENTS.md` block; `chitty init` wraps that
-block in strict `chitty:begin` and `chitty:end` markers so only Chitty's text is
+block in strict `chitty:begin` and `chitty:end` markers so only chitty's text is
 replaced. Existing unmarked blocks are migrated on the next init.
 `chitty guide setup` prints a repository-independent checklist for configuring
 `chitty run` from the main checkout; `chitty guide --help` lists every guide
@@ -234,9 +234,9 @@ combined with `--ticket`. `chitty run` requires
 NAME` selects an entry from `[agent_commands]`. `landing_check` optionally
 replaces `check` when landing. Both commands are parsed without a shell; it
 must include `{mode}` and `{id}`, or `{prompt}`.
-Chitty replaces placeholders after splitting it;
+chitty replaces placeholders after splitting it;
 `{prompt}` contains `chitty guide <mode> <ID>` output as one argument.
-Each prompt Chitty sends starts with a marker line, followed by a blank line:
+Each prompt chitty sends starts with a marker line, followed by a blank line:
 
 ```text
 chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3
@@ -244,11 +244,11 @@ chitty-session: role=work ticket=TASK-12 project=chitty version=1.2.3
 
 Fields are space-separated `key=value` pairs in that order. `role` is `work`,
 `review`, `repair`, `rebase`, `cold-read` or `triage`; `ticket` and `project`
-are omitted when absent. `version` is the Chitty version. Continued sessions
+are omitted when absent. `version` is the chitty version. Continued sessions
 retain their role. Commands without `{prompt}` and guides copied by hand have no
 marker.
 
-If the agent exits 0 but leaves the ticket's status unchanged, Chitty continues
+If the agent exits 0 but leaves the ticket's status unchanged, chitty continues
 the same session when the command has `{prompt}`: it runs the command again with
 a continuation prompt in place of `{prompt}` and `-c` appended, up to five times
 per run, then fails with `was unchanged`. A command with only `{mode}` and `{id}`
@@ -359,7 +359,7 @@ and landing validation invocation. Setup and landing timeouts follow their
 existing error handling; check timeouts follow check failure routing, including
 continuing work on an unfinished ticket when appropriate.
 Optional `error_reporter` is a command, parsed without a shell like `agent_command`,
-that runs when `chitty run` exits with a Chitty error, crashes, or moves a ticket
+that runs when `chitty run` exits with a chitty error, crashes, or moves a ticket
 to `error`. `{message}` is the error text and `{context}` is JSON containing
 `actor`, `phase` and, where known, `project`, `ticket`, `mode`, `worktree`,
 `log`, `log_tail` and `traceback`. The tail contains up to 40 lines from the
@@ -387,13 +387,13 @@ Additional commands go in `[agent_commands]`; `chitty run --agent NAME` uses one
 for that run only. An unknown name lists available entries, and the selected
 entry is validated like `agent_command`. Optional root-level `work_model` and
 `review_model` (or keys directly in `[tool.chitty]` in `pyproject.toml`) set
-independent model defaults for unattended runs. Chitty appends `--model MODEL`
+independent model defaults for unattended runs. chitty appends `--model MODEL`
 only if neither the selected command nor forwarded arguments after `--` already
 specify `--model`; an agent receiving a default must accept that option.
-Existing model arguments take precedence, without Chitty rewriting them.
+Existing model arguments take precedence, without chitty rewriting them.
 Each word expands a leading `~`; `{mode}` and `{id}` become `work`, `review`,
 or `repair` for an error ticket, and the selected ticket ID. `{prompt}` can replace both placeholders when the
-agent accepts Chitty's role instructions as one argument. For example, this entry
+agent accepts chitty's role instructions as one argument. For example, this entry
 runs Claude Code unattended on Haiku with `chitty run --agent claude`:
 
 ```toml
@@ -415,12 +415,12 @@ completed task files at merge-request time instead of moving them to `archive/`;
 it also removes exact `depends_on` entries and requires complete Git history to
 avoid reusing IDs. The default, `archive = "move"`, retains task files.
 
-`chitty_version` records the Chitty release that last ran `init`. When a newer
-release is available, Chitty prints `chitty <version> is out: run uv tool
+`chitty_version` records the chitty release that last ran `init`. When a newer
+release is available, chitty prints `chitty <version> is out: run uv tool
 upgrade chitty` to stderr. The check is skipped for editable installs and
 completion requests. Reads work with stale setup, but writes without
 `autocommit` require `chitty init` first;
-with `autocommit = true`, Chitty commits the setup upgrade separately before
+with `autocommit = true`, chitty commits the setup upgrade separately before
 writing. `chitty run` also refreshes setup before starting the agent: in a main Git
 checkout it commits changed setup files separately. From a linked worktree it
 leaves setup alone, but refuses to run when the main checkout's setup is older
@@ -468,8 +468,8 @@ Tests that use the inbox take the `repo` or `cli` fixture.
 
 ## Pi
 
-Chitty no longer bundles or manages a Pi extension. Existing copies may still
+chitty no longer bundles or manages a Pi extension. Existing copies may still
 autoload; inspect and remove `~/.pi/agent/extensions/chitty.ts` and
 `~/.pi/agent/chitty-extension.sha256` if present, then restart Pi. Configure
-`agent_command = "pi -p {prompt}"` to pass Chitty's role instructions to Pi
+`agent_command = "pi -p {prompt}"` to pass chitty's role instructions to Pi
 when using `chitty run`.
