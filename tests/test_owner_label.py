@@ -5,12 +5,13 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty.config import CHITTY_VERSION, LAST_SHARED_PLANNING_VERSION
 from chitty.errors import ChittyError
 from chitty.model import TaskError, parse
 from chitty.store import owner_to_label
 from tests import examples
 from tests.conftest import CliRepo
-from tests.support import SourceCopy, ticket_file
+from tests.support import SourceCopy, commit_all, init_git, ticket_file
 
 
 @settings(
@@ -219,6 +220,96 @@ def test_legacy_owner_on_another_branch(cli: CliRepo, source: SourceCopy):
     source.commit()
     source.git("checkout", "main")
     assert cli.json("show", "TASK-1")["owner"] == "human"
+
+
+@settings(
+    max_examples=examples(30),
+    deadline=None,
+    suppress_health_check=[HealthCheck.function_scoped_fixture],
+)
+@given(
+    owner=st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789", min_size=1, max_size=12),
+    parent=st.integers(min_value=1, max_value=9999),
+    labels=st.lists(
+        st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=8),
+        unique=True,
+        max_size=4,
+    ),
+    layout=st.sampled_from(["block", "flow"]),
+    at_prefix=st.booleans(),
+    has_owner=st.booleans(),
+    has_epic=st.booleans(),
+)
+def test_legacy_owner_and_parent_read_together(
+    cli: CliRepo,
+    owner: str,
+    parent: int,
+    labels: list[str],
+    layout: str,
+    at_prefix: bool,
+    has_owner: bool,
+    has_epic: bool,
+):
+    owner_label, epic_label = f"owner:{owner}", f"epic:TASK-{parent}"
+    existing = list(labels)
+    if has_owner:
+        existing.insert(0, owner_label)
+    if has_epic:
+        existing.insert(0, epic_label)
+    field = (
+        f"labels: {json.dumps(existing)}"
+        if layout == "flow" or not existing
+        else "labels:\n" + "\n".join(f"  - {json.dumps(label)}" for label in existing)
+    )
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    legacy_owner = f"@{owner}" if at_prefix else owner
+    text = path.read_text().replace(
+        "status: todo\n",
+        f'status: todo\nowner: "{legacy_owner}"\nparent: TASK-{parent}\n{field}\n',
+    )
+    path.write_text(text)
+    expected = (
+        existing + ([owner_label] if not has_owner else []) + ([epic_label] if not has_epic else [])
+    )
+    assert cli.json("show", "TASK-1")["labels"] == expected
+    path.write_text(text.replace("status: todo\n", "status: todo\nunknown: value\n"))
+    cli.run("show", "TASK-1", exit_code=1)
+
+
+def test_legacy_owner_and_parent_on_another_branch(cli: CliRepo, source: SourceCopy):
+    source.setup_base()
+    source.git("checkout", "-b", "task-1")
+    path = source.file(1, "branch")
+    path.write_text(
+        path.read_text().replace("status: todo\n", "status: todo\nowner: human\nparent: TASK-2\n")
+    )
+    source.commit()
+    source.git("checkout", "main")
+    cli.run("list", "--all")
+    data = cli.json("show", "TASK-1")
+    assert data["owner"] == "human"
+    assert "epic:TASK-2" in data["labels"]
+
+
+@pytest.mark.parametrize("version", [CHITTY_VERSION, LAST_SHARED_PLANNING_VERSION])
+def test_legacy_owner_and_parent_init(cli: CliRepo, version: str):
+    init_git(cli.root)
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            f'chitty_version = "{CHITTY_VERSION}"', f'chitty_version = "{version}"'
+        )
+    )
+    path = ticket_file(cli.root, "tasks", "TASK-1")
+    path.write_text(
+        path.read_text().replace("status: todo\n", "status: todo\nowner: human\nparent: TASK-2\n")
+    )
+    commit_all(cli.root)
+    cli.run("init")
+    text = path.read_text()
+    assert "\nowner:" not in text and "\nparent:" not in text
+    assert parse(text).frontmatter.labels == ["owner:human", "epic:TASK-2"]
+    cli.run("check")
 
 
 @given(st.text(min_size=1).filter(lambda name: not name.startswith(("+", "#", "@"))))

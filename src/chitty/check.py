@@ -216,6 +216,7 @@ def fix(
                     migrated_owner = False
                     try:
                         task = parse(original)
+                    # Legacy migration code: remove once all repositories have been converted.
                     except LegacyOwnerError:
                         task = parse(owner_to_label(original))
                         migrated_owner = True

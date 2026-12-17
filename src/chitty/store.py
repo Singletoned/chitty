@@ -61,6 +61,7 @@ from chitty.model import (
     FieldValue,
     Frontmatter,
     LegacyOwnerError,
+    LegacyOwnerParentError,
     LegacyParentError,
     Task,
     TaskError,
@@ -865,7 +866,8 @@ class Repo:
         try:
             try:
                 task = parse(content)
-            except LegacyParentError:
+            # Legacy migration code: remove once all repositories have been converted.
+            except (LegacyParentError, LegacyOwnerParentError):
                 task = parse(parent_to_label(content))
             except LegacyOwnerError:
                 task = parse(owner_to_label(content))
@@ -3171,6 +3173,7 @@ def _managed_agents(existing: str, agents: Path, workflow: str) -> str:
     return (existing.rstrip("\n") + "\n\n" if existing.strip() else "") + rendered
 
 
+# Legacy migration code: remove once all repositories have been converted.
 def owner_to_label(text: str) -> str:
     """Move a legacy owner into a label."""
     lines = text.splitlines(keepends=True)
@@ -3179,6 +3182,7 @@ def owner_to_label(text: str) -> str:
     if "owner" not in data:
         return text
     owner = data.pop("owner")
+    data.pop("parent", None)
     if owner is not None and not isinstance(owner, str):
         raise ChittyError("legacy owner must be a string")
     if owner and owner.startswith("@"):
@@ -3243,6 +3247,7 @@ def owner_to_label(text: str) -> str:
     return f"---\n{frontmatter}---\n{''.join(lines[close + 1 :])}"
 
 
+# Legacy migration code: remove once all repositories have been converted.
 def parent_to_label(text: str) -> str:
     """Move a legacy parent into an epic label without parsing the legacy field."""
     lines = text.splitlines(keepends=True)
@@ -3252,6 +3257,11 @@ def parent_to_label(text: str) -> str:
     data: dict[str, Any] = yaml.load(frontmatter, Loader=_StringLoader)
     if "parent" not in data:
         return text
+    if "owner" in data:
+        try:
+            parse(text)
+        except LegacyOwnerParentError:
+            return parent_to_label(owner_to_label(text))
     parent = data.pop("parent")
     labels = data.setdefault("labels", [])
     label = f"epic:{parent}"
@@ -3390,6 +3400,7 @@ def init_repo(
                         if problem:
                             raise ChittyError(f"{path}: {problem}")
                         original = path.read_text()
+                        # Legacy migration code: remove once all repositories have been converted.
                         migrated = parent_to_label(original)
                         if migrated != original:
                             originals.setdefault(path, _file_state(path))

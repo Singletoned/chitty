@@ -188,12 +188,19 @@ class TaskError(ChittyError):
     """A task file, or an edit to one, is invalid."""
 
 
+# Legacy migration code: remove once all repositories have been converted.
 class LegacyParentError(TaskError):
     """The only frontmatter error is a valid legacy parent ID."""
 
 
+# Legacy migration code: remove once all repositories have been converted.
 class LegacyOwnerError(TaskError):
     """The only frontmatter error is a legacy owner key."""
+
+
+# Legacy migration code: remove once all repositories have been converted.
+class LegacyOwnerParentError(TaskError):
+    """Both legacy keys are the only frontmatter errors."""
 
 
 def _note_reference(line: str) -> str | None:
@@ -1032,6 +1039,15 @@ def _load_frontmatter(fm_lines: list[str], fields: list[_FieldSpan]) -> Frontmat
     except ValidationError as error:
         details = error.errors()
         parent = data_keys.get("parent")
+        # Legacy migration code: remove once all repositories have been converted.
+        if (
+            len(details) == 2
+            and {(d["loc"], d["type"]) for d in details}
+            == {(("owner",), "extra_forbidden"), (("parent",), "extra_forbidden")}
+            and isinstance(parent, str)
+            and ID_RE.fullmatch(parent)
+        ):
+            raise LegacyOwnerParentError(_describe(error)) from None
         if (
             len(details) == 1
             and details[0]["loc"] == ("owner",)
