@@ -73,28 +73,31 @@ def signal_process(pid: int, sig: signal.Signals) -> None:
         pass
 
 
-def with_exclude_line(text: str | None) -> str:
-    """Return exclude-file text with exactly one run-log exclusion."""
+def with_exclude_line(text: str | None, exclusion: str) -> str:
+    """Return exclude-file text with exactly one copy of the exclusion."""
     lines = [] if text is None or text == "" else text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
-    if RUN_LOG_EXCLUDE not in lines:
-        lines.append(RUN_LOG_EXCLUDE)
+    if exclusion not in lines:
+        lines.append(exclusion)
     else:
-        first = lines.index(RUN_LOG_EXCLUDE)
-        lines = [
-            line for index, line in enumerate(lines) if line != RUN_LOG_EXCLUDE or index == first
-        ]
+        first = lines.index(exclusion)
+        lines = [line for index, line in enumerate(lines) if line != exclusion or index == first]
     return "\n".join(lines) + "\n"
 
 
 def ignore_run_log(worktree: Path) -> None:
     """Ignore the run log using Git's shared exclude file."""
+    add_git_exclude(worktree, RUN_LOG_EXCLUDE)
+
+
+def add_git_exclude(worktree: Path, exclusion: str) -> None:
+    """Add an exclusion to Git's shared exclude file."""
     exclude = Path(run_git(worktree, "rev-parse", "--git-path", "info/exclude").strip())
     if not exclude.is_absolute():
         exclude = worktree / exclude
     existing = exclude.read_text() if exclude.exists() else None
-    updated = with_exclude_line(existing)
+    updated = with_exclude_line(existing, exclusion)
     if updated != existing:
         exclude.parent.mkdir(parents=True, exist_ok=True)
         exclude.write_text(updated)

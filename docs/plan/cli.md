@@ -74,6 +74,8 @@ main checkout, which will not be included in the worktree.
 - `worktree plan NAME` and `worktree hotfix NAME` create a new branch from the
   configured main branch and run the same setup. Existing branches are refused;
   worktree directories are `.worktrees/plan-NAME` and `.worktrees/hotfix-NAME`.
+  Plan worktrees add `/tmp/` to Git's shared exclude file, ignoring untracked
+  scratch files there across all worktrees unless repository rules unignore them.
   Names start with an ASCII letter or digit and otherwise contain only ASCII
   letters, digits, `.`, `_` or `-`; Git also validates the resulting branch.
 - `worktree detached NAME [--at COMMIT]` creates `.worktrees/detached-NAME`

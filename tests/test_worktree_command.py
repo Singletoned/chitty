@@ -37,6 +37,21 @@ def test_warns_about_uncommitted_main_files(runner: RunnerRepo, kind: str) -> No
     assert "will not be in the worktree" in result.stderr
 
 
+def test_plan_worktrees_ignore_tmp(runner: RunnerRepo) -> None:
+    runner.run("worktree", "plan", "first")
+    path = runner.root / ".worktrees/plan-first"
+    (path / "tmp").mkdir()
+    (path / "tmp/scratch.txt").write_text("scratch\n")
+    assert git(path, "status", "--porcelain") == ""
+    exclude = Path(runner.git("rev-parse", "--git-path", "info/exclude"))
+    if not exclude.is_absolute():
+        exclude = runner.root / exclude
+    before = exclude.read_text()
+    runner.run("worktree", "plan", "second")
+    assert exclude.read_text() == before
+    assert before.splitlines().count("/tmp/") == 1
+
+
 def test_clean_main_gives_no_warning(runner: RunnerRepo) -> None:
     result = runner.run("worktree", "plan", "x")
     assert result.stderr == ""

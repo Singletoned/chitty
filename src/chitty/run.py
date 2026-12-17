@@ -27,6 +27,7 @@ from chitty.actor import actor, run_actor
 from chitty.commands import (
     RUN_LOG,
     CommandTimedOut,
+    add_git_exclude,
     code_block,
     command_environment,
     run_git,
@@ -1978,6 +1979,8 @@ def create_worktree(
             str(worktree),
             main_repo.config.main_branch,
         )
+        if kind == "plan":
+            add_git_exclude(worktree, "/tmp/")
         return _prepare_worktree(main_repo, worktree)
     owner = actor()
     task_id = main_repo.resolve(name)
