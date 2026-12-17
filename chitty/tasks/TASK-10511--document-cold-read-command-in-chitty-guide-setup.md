@@ -1,6 +1,8 @@
 ---
 title: Document cold_read_command in chitty guide setup
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-FQMN2J
@@ -27,3 +29,5 @@ Triage: `TASK-10205` (done) already makes the unconfigured error name both route
 - 2026-12-16T20:59:22Z golden-white-urchin: changed priority, notes
 - 2026-12-16T20:59:22Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-FQMN2J
+- 2026-12-17T11:31:42Z plan-loop: changed owner
+- 2026-12-17T11:31:42Z plan-loop to-plan → planning
