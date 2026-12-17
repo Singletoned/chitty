@@ -1,6 +1,6 @@
 ---
 title: 'PyPI metadata: add author, match summary'
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ PyPI shows no author for chitty 0.14.0. Set authors = [{name = 'Ed Singleton'}] 
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: pyproject sets author name, lowercase GitHub URLs and a changelog link. PyPI shows them from the next release.
+
 ## History
 
 - 2026-12-17T20:20:48Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:44Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:54Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-PZ5345
+- 2026-12-17T20:53:52Z human: changed summary
+- 2026-12-17T20:53:52Z human backlog → done

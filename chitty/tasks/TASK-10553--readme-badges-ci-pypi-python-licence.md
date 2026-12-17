@@ -1,6 +1,6 @@
 ---
 title: 'README badges: CI, PyPI, Python, licence'
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ The README has no badges. Add a single row under the title: CI status for the ch
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: CI, PyPI, Python versions and licence badges; the check workflow also runs on pull requests.
+
 ## History
 
 - 2026-12-17T20:20:54Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:49Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:59Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-ZTRV2D
+- 2026-12-17T20:53:58Z human: changed summary
+- 2026-12-17T20:53:58Z human backlog → done

@@ -1,6 +1,6 @@
 ---
 title: Public-project checklist and sprint review
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ Ed wants one checklist every project follows so its public GitHub/PyPI face stay
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: docs/public-project-checklist.md and scripts/public_check.py (deterministic items). taidy, make-mate and sump were sent suggestions to adopt it.
+
 ## History
 
 - 2026-12-17T20:20:51Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:41Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:52Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-BGSP6S
+- 2026-12-17T20:54:03Z human: changed summary
+- 2026-12-17T20:54:03Z human backlog → done

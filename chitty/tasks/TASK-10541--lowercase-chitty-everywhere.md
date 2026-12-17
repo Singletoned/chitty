@@ -1,6 +1,6 @@
 ---
 title: Lowercase `chitty` everywhere
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ Ed has standardised on lowercase names unless there is a good reason not to: 'ch
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: lowercase chitty in the README, design docs, PyPI URLs and GitHub description.
+
 ## History
 
 - 2026-12-17T20:21:01Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:50Z able-zinc-jay: changed labels
 - 2026-12-17T20:23:00Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-MPZ9KP
+- 2026-12-17T20:54:00Z human: changed summary
+- 2026-12-17T20:54:00Z human backlog → done

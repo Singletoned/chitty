@@ -1,6 +1,6 @@
 ---
 title: 'Public face: add the sprint check to release'
-status: backlog
+status: done
 labels:
   - epic:public-face
 depends_on:
@@ -21,6 +21,10 @@ Ed wants each project to have an end-of-sprint session (possibly part of the rel
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: make release runs scripts/public_check.py last and fails loudly if the public face is not presentable.
+
 ## History
 
 - 2026-12-17T20:20:48Z able-zinc-jay → backlog
@@ -28,3 +32,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:43Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:53Z able-zinc-jay: changed title, dependencies
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-JGZBVQ
+- 2026-12-17T20:54:04Z human: changed summary
+- 2026-12-17T20:54:04Z human backlog → done

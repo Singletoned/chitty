@@ -1,6 +1,6 @@
 ---
 title: 'GitHub About box: description and topics'
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ The repo's About box has no homepage or topics and no description. Set them with
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Set with gh repo edit: description matching PyPI, homepage the PyPI page, seven topics.
+
 ## History
 
 - 2026-12-17T20:20:58Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:47Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:57Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-T3TPGB
+- 2026-12-17T20:53:57Z human: changed summary
+- 2026-12-17T20:53:57Z human backlog → done

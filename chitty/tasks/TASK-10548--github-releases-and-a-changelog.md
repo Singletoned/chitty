@@ -1,6 +1,6 @@
 ---
 title: GitHub Releases and a CHANGELOG
-status: backlog
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -19,6 +19,10 @@ Check and release workflows are green, but there are no GitHub Releases and no C
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+Done on hotfix/public-face: make release writes CHANGELOG.md from Task trailers (src/chitty_dev/release_notes.py); the release workflow creates each tag's GitHub Release. Releases were created for all 38 existing tags.
+
 ## History
 
 - 2026-12-17T20:21:00Z able-zinc-jay → backlog
@@ -26,3 +30,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:46Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:56Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-SNCFJS
+- 2026-12-17T20:53:56Z human: changed summary
+- 2026-12-17T20:53:56Z human backlog → done
