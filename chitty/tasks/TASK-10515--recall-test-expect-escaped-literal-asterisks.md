@@ -4,7 +4,6 @@ status: to-approve
 labels:
   - bug
   - epic:TASK-10152
-  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-Q6Q8SN
@@ -45,3 +44,4 @@ No new property: this fixes an existing property test, and the explicit example 
 - 2026-12-17T11:03:58Z plan-loop: cold read
 - 2026-12-17T11:03:59Z plan-loop cold-read → planning
 - 2026-12-17T11:04:03Z plan-loop planning → to-approve
+- 2026-12-17T11:04:22Z plan-loop: changed owner
