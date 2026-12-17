@@ -23,9 +23,14 @@ On 2026-12-17 at 17:55 UTC, loop occurrence `1bf8aff75ff844e3a9eb61c824deb82a` r
 
 Recurred at 19:06 UTC on 2026-12-17: loop occurrence `6d641dc117a14858b8e6ece853eba93d` reports only exit 1. The separate child occurrence `cc756784b2db4cd28fcf649a5130dca8`, captured 100 ms earlier on the same release, identifies the `TASK-10510` preflight coverage-floor failure and gives the saved log path. The loop report still has no link to the diagnostic. Coverage variation is tracked in `TASK-10530`.
 
+### 2026-12-17T19:52:44Z nimble-pearl-newt
+
+On 2026-12-17 at 19:49:24 UTC, loop occurrence `4e445d4643e94ca0868efc3ccbcba574` again reported only exit 1. On the same release (`3cc04cd23`), the child occurrence `633cb087e7184f9297a3c443af82e503`, captured 117 ms earlier, identifies the `TASK-10532` preflight coverage-floor failure and links to `.git/chitty/run/TASK-10532-20261217194516952794Z.log`. The loop report still does not link to that diagnostic. The coverage failure itself was fixed separately (`TASK-10530`).
+
 ## History
 
 - 2026-12-12T22:45:26Z calm-quartz-eel → backlog
 - 2026-12-12T22:45:38Z calm-quartz-eel: renumbered from TASK-CV4DCE
 - 2026-12-17T19:03:32Z intrepid-russet-heron: changed notes
 - 2026-12-17T19:45:02Z friendly-dusky-badger: changed notes
+- 2026-12-17T19:52:44Z nimble-pearl-newt: changed notes
