@@ -1,6 +1,6 @@
 ---
 title: 'Missing old ID: name the ticket it became'
-status: to-approve
+status: todo
 priority: medium
 created: 2026-12-16
 moved_from: TASK-C2ZHD6
@@ -47,3 +47,4 @@ Out of scope: resolving the old ID to the new ticket automatically (an edit coul
 - 2026-12-17T11:30:17Z plan-loop cold-read → planning
 - 2026-12-17T11:30:20Z plan-loop planning → to-approve
 - 2026-12-17T11:30:37Z plan-loop: changed owner
+- 2026-12-17T17:25:09Z human to-approve → todo
