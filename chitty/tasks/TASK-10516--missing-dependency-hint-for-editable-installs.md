@@ -1,6 +1,6 @@
 ---
 title: Missing-dependency hint for editable installs
-status: to-approve
+status: todo
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QCG6M3
@@ -61,3 +61,4 @@ Suggestion origin: echonomicon
 - 2026-12-17T12:46:34Z plan-loop: changed description
 - 2026-12-17T12:46:34Z plan-loop planning → to-approve
 - 2026-12-17T12:47:06Z plan-loop: changed owner
+- 2026-12-17T23:08:51Z human to-approve → todo
