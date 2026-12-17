@@ -64,10 +64,14 @@ def test_release_lists_done_tickets_landed_since_the_previous_tag(
             capture_output=True,
         )
 
-    def land(ticket_id: str, text: str) -> None:
+    def land(ticket_id: str, text: str, touched: str = "src/chitty/app.py") -> None:
         path = tmp_path / "chitty" / "tasks" / f"{ticket_id}--slug.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+        if touched:
+            changed = tmp_path / touched
+            changed.parent.mkdir(parents=True, exist_ok=True)
+            changed.write_text(f"# {ticket_id}\n")
         git("add", ".")
         git("commit", "-q", "-m", f"Land {ticket_id}\n\nTask: {ticket_id}")
 
@@ -78,6 +82,9 @@ def test_release_lists_done_tickets_landed_since_the_previous_tag(
     land("TASK-3", ticket("Crash fix", "done", ["bug"]))
     land("TASK-4", ticket("Group of work", "done", ["parent"]))
     land("TASK-5", ticket("Still open", "doing", []))
+    land("TASK-6", ticket("Internal script", "done", []), touched="scripts/dev.py")
+    land("TASK-7", ticket("Internal cleanup", "done", ["internal"]))
+    land("TASK-8", ticket("Epic wrapper (parent)", "done", []))
     git("tag", "v0.2.0")
     monkeypatch.chdir(tmp_path)
 

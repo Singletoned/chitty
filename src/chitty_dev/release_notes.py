@@ -1,9 +1,11 @@
-"""Write CHANGELOG.md from the tickets each release landed.
+"""Write CHANGELOG.md from the user-facing tickets each release landed.
 
 Each landed commit carries a `Task: <ID>` trailer. A release's entries are the
-done tickets named by trailers between the previous tag and its own, with titles
-read from the ticket files at that tag. Tickets labelled `bug` are listed under
-Fixed, the rest under Changed; parent tickets only group others and are left out.
+done tickets named by trailers between the previous tag and its own whose
+commits changed the shipped package (`src/chitty/` or `pyproject.toml`), with
+titles read from the ticket files at that tag. Tickets labelled `bug` are
+listed under Fixed, the rest under Changed; `parent` and `internal` tickets are
+left out.
 
     python -m chitty_dev.release_notes changelog [--next VERSION]
         Rewrite CHANGELOG.md from every v* tag; --next adds HEAD as VERSION.
@@ -33,7 +35,9 @@ HEADER = (
 TICKET_PATH_RE = re.compile(r"^chitty/.*/([A-Z]+-[0-9A-Z]+)--[^/]*\.md$")
 SECTION_RE = re.compile(r"^## (v\S+)", re.MULTILINE)
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
-TICKET_ID_RE = re.compile(r"^([A-Z]+)-(\d+)$")
+SHIPPED_PREFIXES = ("src/chitty/",)
+SHIPPED_FILES = frozenset({"pyproject.toml"})
+EXCLUDED_LABELS = frozenset({"parent", "internal"})
 
 
 @dataclass(frozen=True)
@@ -50,6 +54,13 @@ class Release:
     entries: tuple[Entry, ...]
 
 
+TICKET_ID_RE = re.compile(r"^([A-Z]+)-(\d+)$")
+
+
+def is_shipped_path(path: str) -> bool:
+    return path in SHIPPED_FILES or path.startswith(SHIPPED_PREFIXES)
+
+
 def ticket_sort_key(ticket: str) -> tuple[str, int, str]:
     match = TICKET_ID_RE.match(ticket)
     if match is None:
@@ -64,7 +75,7 @@ def render_release(release: Release) -> str:
         ("Changed", [entry for entry in release.entries if not entry.fixed]),
     ]
     if not release.entries:
-        lines += ["No ticket records for this release; see the commit log.", ""]
+        lines += ["No user-facing changes recorded; see the commit log.", ""]
     for heading, entries in groups:
         if not entries:
             continue
@@ -98,9 +109,18 @@ def version_tags() -> list[str]:
     return sorted(tags, key=lambda tag: tuple(int(part) for part in tag[1:].split(".")))
 
 
-def trailer_tickets(rev_range: str) -> set[str]:
-    output = git("log", "--format=%(trailers:key=Task,valueonly)", rev_range)
-    return {line.strip() for line in output.splitlines() if line.strip()}
+def trailer_ticket_paths(rev_range: str) -> dict[str, set[str]]:
+    output = git("log", "--format=COMMIT %(trailers:key=Task,valueonly)", "--name-only", rev_range)
+    paths: dict[str, set[str]] = {}
+    current: list[str] = []
+    for line in output.splitlines():
+        if line.startswith("COMMIT "):
+            current = [item.strip() for item in line[7:].split() if item.strip()]
+        elif line.strip() and current:
+            path = line.strip()
+            for ticket in current:
+                paths.setdefault(ticket, set()).add(path)
+    return paths
 
 
 def ticket_files(ref: str) -> dict[str, str]:
@@ -142,7 +162,11 @@ def entry(ticket: str, text: str) -> Entry | None:
     if not isinstance(raw_labels, list):
         raise TypeError(f"{ticket}: labels must be a list")
     labels = [str(label) for label in cast("list[object]", raw_labels)]
-    if frontmatter.get("status") != "done" or "parent" in labels:
+    if (
+        frontmatter.get("status") != "done"
+        or any(label in EXCLUDED_LABELS for label in labels)
+        or str(frontmatter["title"]).endswith("(parent)")
+    ):
         return None
     return Entry(ticket=ticket, title=str(frontmatter["title"]), fixed="bug" in labels)
 
@@ -150,7 +174,12 @@ def entry(ticket: str, text: str) -> Entry | None:
 def release(tag: str, ref: str, previous: str | None, date: str) -> Release:
     rev_range = f"{previous}..{ref}" if previous else ref
     files = ticket_files(ref)
-    found = sorted(ticket for ticket in trailer_tickets(rev_range) if ticket in files)
+    paths_by_ticket = trailer_ticket_paths(rev_range)
+    found = sorted(
+        ticket
+        for ticket, changed in paths_by_ticket.items()
+        if ticket in files and any(is_shipped_path(path) for path in changed)
+    )
     blobs = read_blobs(ref, [files[ticket] for ticket in found])
     entries = [entry(ticket, blobs[files[ticket]]) for ticket in found]
     return Release(tag, date, tuple(item for item in entries if item is not None))
