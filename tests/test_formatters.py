@@ -29,6 +29,16 @@ VALUE = (
     )
     .filter(lambda value: not value.startswith("##"))
 )
+# Labels cannot start with "-" or hold whitespace, so they get YAML-awkward text without either.
+LABEL_VALUE = (
+    st.sampled_from([":", "#", '"', "'"])
+    .flatmap(
+        lambda prefix: st.text(alphabet="abc:#'\"-\\", max_size=12).map(
+            lambda suffix: prefix + suffix + "x"
+        )
+    )
+    .filter(lambda value: not value.startswith(("##", "#-")))
+)
 
 FORMATTERS = {
     "prettier": [str(PRETTIER), "--no-config", "--write"],
@@ -88,30 +98,31 @@ def test_tool_output_is_unchanged(subtests):
 
 
 @settings(max_examples=examples(5000))
-@given(VALUE)
+@given(LABEL_VALUE)
 def test_formatter_values_are_valid_labels(value):
     parse_label(value)
 
 
-@example(value="a: \"both' quotes", label="#tag", owner="- dash")
+@example(value="a: \"both' quotes", label_value="a:\"both'quotes", label="#tag", owner="- dash")
 @given(
     value=VALUE,
-    label=st.sampled_from(["a: b", "#tag", "- dash", '"quoted"', "it's: quoted"]),
+    label_value=LABEL_VALUE,
+    label=st.sampled_from(["a:b", "#tag", "x-dash", '"quoted"', "it's:quoted"]),
     owner=st.sampled_from(["a: b", "tag", "- dash", '"quoted"', "it's: quoted"]),
 )
-def test_mdformat_leaves_generated_tickets_unchanged(value, label, owner):
+def test_mdformat_leaves_generated_tickets_unchanged(value, label_value, label, owner):
     task = new_task(
         title=value,
         created=date(2026, 10, 23),
         description="Description.",
         criteria=["First criterion", "Second criterion", "Third criterion"],
-        fields={"labels": [label, value], "owner": owner},
+        fields={"labels": [label, label_value], "owner": owner},
     )
     rendered = task.render()
     assert mdformat.text(rendered, options={"number": True}, extensions={"frontmatter"}) == rendered
     assert parse(rendered).frontmatter.title == value
     assert parse(rendered).frontmatter.labels == list(
-        dict.fromkeys([label.removeprefix("#"), value.removeprefix("#"), f"owner:{owner}"])
+        dict.fromkeys([label.removeprefix("#"), label_value.removeprefix("#"), f"owner:{owner}"])
     )
     assert parse(rendered).frontmatter.owner == owner
 

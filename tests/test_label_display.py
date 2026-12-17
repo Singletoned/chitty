@@ -20,12 +20,17 @@ def stored_labels(draw):
         alphabet=st.characters(blacklist_characters="\n", blacklist_categories=("Cs",)), min_size=1
     )
     label = text.filter(
-        lambda value: value.strip() and not value.startswith(("+", "#", "@", "owner:"))
+        lambda value: (
+            not value.startswith(("+", "#", "@", "owner:", "-"))
+            and not any(c.isspace() for c in value)
+        )
     )
     labels = draw(st.lists(label, unique=True, max_size=8))
     owner = text.filter(
         lambda value: (
-            not value.startswith(("+", "#", "@")) and not any(c in value for c in "\r\n\0")
+            not value.startswith(("+", "#", "@", "-"))
+            and not value[:1].isspace()
+            and not any(c in value for c in "\r\n\0")
         )
     )
     if draw(st.booleans()):
@@ -34,7 +39,7 @@ def stored_labels(draw):
 
 
 @given(stored_labels())
-@example(["owner: "])
+@example(["owner:a "])
 def test_format_label_round_trip(labels):
     task = model.new_task("Example", date(2026, 1, 1), "Description", [], {"labels": labels})
     for label in task.frontmatter.labels:
