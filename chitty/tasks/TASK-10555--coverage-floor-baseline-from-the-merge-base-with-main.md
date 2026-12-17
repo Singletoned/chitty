@@ -1,6 +1,7 @@
 ---
 title: 'Coverage floor: baseline from the merge base with `main`'
 status: todo
+priority: high
 created: 2026-12-17
 moved_from: TASK-DHMBSD
 ---
@@ -36,3 +37,4 @@ Out of scope: changing what is recorded or when; `make thorough`.
 - 2026-12-17T22:40:12Z able-silver-gannet: replaced notes
 - 2026-12-17T22:40:12Z able-silver-gannet planning → todo
 - 2026-12-17T22:40:14Z able-silver-gannet: renumbered from TASK-DHMBSD
+- 2026-12-17T22:41:57Z able-silver-gannet: changed priority
