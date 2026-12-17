@@ -1,6 +1,6 @@
 ---
 title: 'Sections list error: name the bad line'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -53,3 +53,4 @@ Regression tests: `tests/test_sections_file.py`.
 - 2026-12-17T22:00:44Z plan-loop: replaced notes
 - 2026-12-17T22:00:44Z plan-loop planning → to-approve
 - 2026-12-17T22:01:08Z plan-loop: changed owner
+- 2026-12-17T23:16:36Z human to-approve → todo
