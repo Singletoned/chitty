@@ -1,6 +1,6 @@
 ---
 title: 'Suggest to a near-miss name: point to the real project'
-status: to-approve
+status: todo
 labels:
   - epic:cross-project
   - owner:plan-loop
@@ -53,3 +53,4 @@ Out of scope: refusing the send; merging inboxes (`TASK-10518`); `chitty insist`
 - 2026-12-17T12:55:28Z plan-loop cold-read → planning
 - 2026-12-17T12:56:16Z plan-loop planning → to-approve
 - 2026-12-17T12:56:24Z plan-loop: renumbered from TASK-S7TVS8
+- 2026-12-17T23:09:40Z human to-approve → todo
