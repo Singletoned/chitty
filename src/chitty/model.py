@@ -231,14 +231,18 @@ def _check_single_line(value: str) -> str:
     return value
 
 
-def parse_label(text: str) -> str:
-    """Convert a label short form to its stored representation."""
-    stored = text
+def _expand_short_form(text: str) -> str:
     if text.startswith(("+", "#", "@")):
         name = text[1:]
         if not name or name.startswith(("+", "#", "@")):
             raise TaskError(f"invalid label {text!r}")
-        stored = f"owner:{name}" if text[0] == "@" else name
+        return f"owner:{name}" if text[0] == "@" else name
+    return text
+
+
+def parse_label(text: str) -> str:
+    """Convert a label short form to its stored representation."""
+    stored = _expand_short_form(text)
     # Owner names may hold inner spaces (`owner:Ed Singleton`); keywords may not.
     # A leading `-` or space is an unsplit shell variable, never a real label.
     if stored.startswith("owner:"):
@@ -253,7 +257,7 @@ def parse_label(text: str) -> str:
 def parse_owner(text: str) -> str:
     """Convert an optional owner short form to its stored name."""
     if text.startswith("@"):
-        return parse_label(text)[6:]
+        return _expand_short_form(text)[6:]
     return text
 
 
