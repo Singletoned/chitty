@@ -1,8 +1,6 @@
 ---
 title: 'Cold-read setup: document `cold_read_command`'
 status: to-approve
-labels:
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-FQMN2J
@@ -39,3 +37,4 @@ Out of scope: adding the line to existing configs when `chitty init` upgrades th
 - 2026-12-17T11:35:29Z plan-loop cold-read → planning
 - 2026-12-17T11:35:36Z plan-loop: changed description
 - 2026-12-17T11:35:51Z plan-loop planning → to-approve
+- 2026-12-17T11:36:12Z plan-loop: changed owner
