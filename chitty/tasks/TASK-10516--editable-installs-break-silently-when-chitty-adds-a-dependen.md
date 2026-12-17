@@ -1,6 +1,8 @@
 ---
 title: Editable installs break silently when chitty adds a dependency
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QCG6M3
@@ -27,3 +29,5 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:59:18Z golden-white-urchin: changed priority
 - 2026-12-16T20:59:18Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-QCG6M3
+- 2026-12-17T12:11:41Z plan-loop: changed owner
+- 2026-12-17T12:11:41Z plan-loop to-plan → planning
