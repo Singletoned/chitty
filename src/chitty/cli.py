@@ -605,9 +605,8 @@ def insist(
 ) -> None:
     """Send a request to another project.
 
-    Write a short summary: what you need, why, and the evidence (an error, a
-    command, what it blocks). Leave planning, criteria and design to the
-    receiving project.
+    Summarise the need, why, and evidence (error, command, what it blocks).
+    Leave planning, criteria and design to the receiver.
     """
     description, description_file = _stdin_text(description, description_file, "description")
     _check_stdin_files(description_file=description_file)
@@ -645,9 +644,8 @@ def suggest(
     PROJECT is a registered name unless it contains `/`, is `.`, or starts with
     `~` or `.`; paths resolve their Chitty configuration before sending.
 
-    Write a short summary: what you need, why, and the evidence (an error, a
-    command, what it blocks). Leave planning, criteria and design to the
-    receiving project.
+    Summarise the need, why, and evidence (error, command, what it blocks).
+    Leave planning, criteria and design to the receiver.
     """
     if withdraw_id is not None:
         if (

@@ -172,8 +172,8 @@ def inbox(
 @_tool(
     "suggest",
     "Send a suggestion to a project's machine-local inbox. "
-    "Write a short summary: what you need, why, and the evidence (an error, a command, "
-    "what it blocks); leave planning, criteria and design to the receiving project.",
+    "Summarise the need, why, and evidence (error, command, what it blocks); "
+    "leave planning, criteria and design to the receiver.",
 )
 def suggest(
     project: str,
