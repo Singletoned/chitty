@@ -1,6 +1,6 @@
 ---
 title: '`chitty insist` refuses registered Chitty projects'
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:cross-project
@@ -70,3 +70,4 @@ Out of scope: writing shared records at other times, the MCP server (it has no
 - 2026-12-17T11:09:15Z plan-loop: replaced notes
 - 2026-12-17T11:09:15Z plan-loop planning → to-approve
 - 2026-12-17T11:09:36Z plan-loop: changed owner
+- 2026-12-17T14:54:42Z human to-approve → todo
