@@ -48,7 +48,7 @@ Strict: unknown keys are an error.
 | ------------ | ------------------- | -------- | --------------------------------------- |
 | `title`      | string              | yes      | non-empty, one line                     |
 | `status`     | see below           | yes      |                                         |
-| `labels`     | list[string]        | no       | absent means `[]`; input `#name` stores `name`, `@name` stores `owner:name`; stored labels cannot start with `#` or `@` |
+| `labels`     | list[string]        | no       | absent means `[]`; input `+name` or `#name` stores `name`, `@name` stores `owner:name`; stored labels and owner names cannot start with `+`, `#` or `@` |
 | `priority`   | any non-empty name | no       | absent means unset; configured names are checked on write and by `chitty check` (TASK-10038) |
 | `difficulty` | `low\|medium\|high` | no       | absent means unset |
 | `depends_on` | list[ID]            | no       | local ticket IDs or cross-project request IDs |
@@ -63,7 +63,7 @@ Strict: unknown keys are an error.
 - An `owner:<name>` label reserves `todo` and `doing` tickets for that agent: see
   [Next action and runner](next-action-and-runner.md). `chitty run --ticket ID`
   ignores non-human owners. `show` and plain `list` display this label as
-  `@name`, keywords as `#name`, and other key-value labels unchanged. Terminal
+  `@name`, keywords as `+name`, and other key-value labels unchanged. Terminal
   `list` hides owners and uses glyphs for recognised labels.
 - No `updated` field: Git has it, and the field would conflict on every merge.
 - YAML scalars all load as strings, so `status: on`

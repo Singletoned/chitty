@@ -73,7 +73,7 @@ def test_label_summary(labels, open_questions):
     other = sorted(
         label for label in labels if label not in LABEL_GLYPHS and not label.startswith("epic:")
     )
-    expected = " ".join(filter(None, (glyphs, " ".join("#" + label for label in other))))
+    expected = " ".join(filter(None, (glyphs, " ".join("+" + label for label in other))))
     result = label_summary(labels, open_questions=open_questions)
     assert result == expected
     assert result.count("❓") == int("question" in labels or open_questions)
@@ -88,7 +88,7 @@ def test_list_shows_label_glyphs(cli: CliRepo):
     cli.run("add", "Labelled ticket", "-d", "x", *args)
     with patch("chitty.cli._terminal_columns", return_value=80):
         line = cli.run("list").stdout.splitlines()[0]
-    assert line.endswith("🐞🧩 #cli")
+    assert line.endswith("🐞🧩 +cli")
     items = json.loads(cli.run("list", "--json").stdout)
     assert Counter(items[0]["labels"]) == Counter(labels)
 

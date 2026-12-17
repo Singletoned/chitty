@@ -233,11 +233,11 @@ def _check_single_line(value: str) -> str:
 
 def parse_label(text: str) -> str:
     """Convert a label short form to its stored representation."""
-    if text.startswith(("#", "@")):
+    if text.startswith(("+", "#", "@")):
         name = text[1:]
-        if not name or name.startswith(("#", "@")):
+        if not name or name.startswith(("+", "#", "@")):
             raise TaskError(f"invalid label {text!r}")
-        return name if text[0] == "#" else f"owner:{name}"
+        return f"owner:{name}" if text[0] == "@" else name
     return text
 
 
@@ -245,7 +245,7 @@ def format_label(label: str) -> str:
     """Format a stored label in its input short form."""
     if label.startswith("owner:"):
         return "@" + label[6:]
-    return label if ":" in label else "#" + label
+    return label if ":" in label else "+" + label
 
 
 def label_owner(
@@ -324,14 +324,14 @@ class Frontmatter(BaseModel):
     def _labels(cls, value: list[str]) -> list[str]:
         for label in value:
             _check_single_line(label)
-            if label.startswith(("#", "@")):
+            if label.startswith(("+", "#", "@")):
                 raise ValueError(f"invalid stored label {label!r}")
         owners = [label[6:] for label in value if label.startswith("owner:")]
         if len(owners) > 1:
             raise ValueError("multiple owner labels")
         if owners and (not owners[0] or any(c in owners[0] for c in "\r\n\0")):
             raise ValueError("owner must be non-empty and contain no CR, LF or NUL")
-        if owners and owners[0].startswith(("#", "@")):
+        if owners and owners[0].startswith(("+", "#", "@")):
             raise ValueError(f"invalid owner {owners[0]!r}")
         if len(set(value)) != len(value):
             raise ValueError("contains duplicates")

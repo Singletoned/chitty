@@ -14,7 +14,7 @@ from tests.support import call, ticket_file
 @st.composite
 def label_inputs(draw):
     names = st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1).filter(
-        lambda text: text.strip() and not text.startswith(("#", "@"))
+        lambda text: text.strip() and not text.startswith(("+", "#", "@"))
     )
     keywords = names.filter(lambda text: not text.startswith("owner:"))
     owner = draw(names)
@@ -38,19 +38,36 @@ def label_inputs(draw):
 
 @given(st.text(), label_inputs())
 def test_parse_label(name, inputs):
-    for prefix in ("#", "@"):
+    for prefix in ("+", "#", "@"):
         text = prefix + name
-        if not name or name.startswith(("#", "@")):
+        if not name or name.startswith(("+", "#", "@")):
             with pytest.raises(ChittyError) as error:
                 model.parse_label(text)
             assert repr(text) in str(error.value)
         else:
             parsed = model.parse_label(text)
-            assert parsed == (name if prefix == "#" else "owner:" + name)
+            assert parsed == ("owner:" + name if prefix == "@" else name)
             assert model.parse_label(parsed) == parsed
     expected = list(dict.fromkeys(model.parse_label(value) for value in inputs))
     task = model.new_task("Example", date(2026, 1, 1), "Description", [], {"labels": inputs})
     assert task.frontmatter.labels == expected
+
+
+@pytest.mark.parametrize("label", ["+", "++x", "+@x", "#+x", "@+x"])
+def test_invalid_prefixes(label):
+    with pytest.raises(ChittyError):
+        model.parse_label(label)
+
+
+def test_plus_label_cli(cli: CliRepo):
+    cli.run("add", "Labelled", "-d", "Description", "-l", "+x")
+    cli.run("add", "Other", "-d", "Description")
+    assert cli.json("show", "TASK-1")["labels"] == ["x"]
+    line = next(line for line in cli.run("list").output.splitlines() if "TASK-1" in line)
+    assert line.endswith(" +x")
+    output = cli.run("list", "-l", "+x").output
+    assert "TASK-1" in output
+    assert "TASK-2" not in output
 
 
 def test_label_short_forms(cli: CliRepo):
