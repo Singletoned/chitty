@@ -8,6 +8,24 @@
 Markdown-native task tracker for repos worked on by humans and coding agents.
 Put in a chitty; an agent (or you) picks it up; the file is the record.
 
+![chitty terminal demo](https://raw.githubusercontent.com/singletoned/chitty/main/docs/demo.gif)
+
+Each task is one markdown file with YAML frontmatter under `chitty/tasks/`.
+There is no database or index: the files are the only state. chitty only
+rewrites the lines it means to, so `prettier` and `mdformat` leave its output
+alone and diffs stay small.
+
+## Install
+
+```sh
+uv tool install chitty            # CLI
+uv tool install 'chitty[mcp]'     # CLI plus `chitty mcp`
+uvx chitty --help                 # run without installing
+```
+
+<details>
+<summary>Demo text transcript</summary>
+
 ```console
 $ chitty init --autocommit
 updated chitty.toml
@@ -61,18 +79,7 @@ d137174 chitty: add TASK-1 Add search
 d29adeb Start app
 ```
 
-Each task is one markdown file with YAML frontmatter under `chitty/tasks/`.
-There is no database or index: the files are the only state. chitty only
-rewrites the lines it means to, so `prettier` and `mdformat` leave its output
-alone and diffs stay small.
-
-## Install
-
-```sh
-uv tool install chitty            # CLI
-uv tool install 'chitty[mcp]'     # CLI plus `chitty mcp`
-uvx chitty --help                 # run without installing
-```
+</details>
 
 ## Quick start
 
