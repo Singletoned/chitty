@@ -4,7 +4,6 @@ status: to-approve
 labels:
   - untestable
   - epic:cross-project
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-BG6Q2Q
@@ -39,3 +38,4 @@ Out of scope: any length limit or check on descriptions (a fixed limit would ref
 - 2026-12-17T11:25:15Z plan-loop: cold read
 - 2026-12-17T11:25:17Z plan-loop cold-read → planning
 - 2026-12-17T11:25:21Z plan-loop planning → to-approve
+- 2026-12-17T11:25:37Z plan-loop: changed owner
