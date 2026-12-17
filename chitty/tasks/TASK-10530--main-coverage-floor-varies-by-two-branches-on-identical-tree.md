@@ -21,7 +21,14 @@ Evidence: failing report `.worktrees/task-10510/tmp/coverage.json` (may be overw
 
 - [ ] A regression test exercises the identified branches deterministically, and repeated full checks on the same source and test trees pass against the existing floor.
 
+## Notes
+
+### 2026-12-17T19:45:00Z friendly-dusky-badger
+
+Recurred on 2026-12-17 at 19:06 UTC before `TASK-10510` started. All 2,064 tests and 767 subtests passed, but the floor rejected 93.43991970174936% against 93.45425867507886%, the same values as the earlier stop. Sump occurrence `cc756784b2db4cd28fcf649a5130dca8` (release `927d2752e6c5ddefe7d9d180b0d2ded861c36c21`); saved run log `.git/chitty/run/TASK-10510-20261217190345925095Z.log`. `TASK-10531` tracks runner recovery separately.
+
 ## History
 
 - 2026-12-17T19:03:31Z intrepid-russet-heron → backlog
 - 2026-12-17T19:03:34Z intrepid-russet-heron: renumbered from TASK-P8WRQ5
+- 2026-12-17T19:45:00Z friendly-dusky-badger: changed notes

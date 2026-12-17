@@ -19,8 +19,13 @@ On 2026-12-12 at 21:55 UTC, Sump reported `chitty run --loop stopped: exit 1` fr
 
 On 2026-12-17 at 17:55 UTC, loop occurrence `1bf8aff75ff844e3a9eb61c824deb82a` reported only exit 1. A separate child report (`2d664e0b8a3a4ca99b8b0f99b4b83f55`), captured 100 ms earlier on the same release, names the `TASK-10510` coverage-floor failure and its log. The loop report does not link to it.
 
+### 2026-12-17T19:45:02Z friendly-dusky-badger
+
+Recurred at 19:06 UTC on 2026-12-17: loop occurrence `6d641dc117a14858b8e6ece853eba93d` reports only exit 1. The separate child occurrence `cc756784b2db4cd28fcf649a5130dca8`, captured 100 ms earlier on the same release, identifies the `TASK-10510` preflight coverage-floor failure and gives the saved log path. The loop report still has no link to the diagnostic. Coverage variation is tracked in `TASK-10530`.
+
 ## History
 
 - 2026-12-12T22:45:26Z calm-quartz-eel → backlog
 - 2026-12-12T22:45:38Z calm-quartz-eel: renumbered from TASK-CV4DCE
 - 2026-12-17T19:03:32Z intrepid-russet-heron: changed notes
+- 2026-12-17T19:45:02Z friendly-dusky-badger: changed notes
