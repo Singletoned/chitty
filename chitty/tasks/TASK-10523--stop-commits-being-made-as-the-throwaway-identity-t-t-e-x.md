@@ -64,6 +64,12 @@ Suggestion origin: echonomicon
 
 The person wants a dedicated session to discuss this before planning (2026-12-17). It will probably split into tickets answering: how it happened (which command wrote `user.name = T` / `user.email = t@e.x` into the main checkout's `.git/config` on 2026-11-21); how to fix it; why nobody noticed an obviously wrong name for 5,000+ commits; and how to reduce the risk of it happening again. Do not unset the local config until the cause is found: it is evidence. Decided with the person: investigate first.
 
+### 2026-12-17T14:51:53Z calm-dusky-vole
+
+Investigation (2026-12-17). Cause: Claude Code session `d0f46741` (planning TASK-378), 2026-11-21. At 09:01:16 UTC its unguarded scratch script (`setup()`: `rm -rf; mkdir -p; cd <scratch>; git init; git config user.email t@e.x; git config user.name T`, no `set -e`, no top-level check) ran with the shell still in `.worktrees/spike-378`, so `git config` wrote the shared main `.git/config`. It also made junk branches `task-1` and `feature`. At 09:04 the agent saw the stray paths, checked only branches and commits, declared main "untouched" and never checked config. First `T` commit: its spike `ab2ac7bfe` at 09:06:35. Not caused by tests (they use `test@example.com`) or `GIT_DIR` (none set). `t@e.x` is an agent habit in ad hoc scratch repos across about 20 sessions. Unnoticed because every Claude Code session shows `Git user: T` in its context and no agent flagged it; one session at 12:05 copied it deliberately with `git -c`.
+
+Decided with the person: unset the local identity and rewrite history to the owner's identity; no Chitty identity guard for now (see if it recurs); no conftest guard (tests were not the cause); add agent guidance for scratch repos (identity via env or `git -c`, `set -eu`, check `git rev-parse --show-toplevel`, include `.git/config` in damage checks). Commits are already SSH-signed; signing did not prevent this.
+
 ## History
 
 - 2026-12-16T20:54:57Z golden-white-urchin → backlog
@@ -72,3 +78,4 @@ The person wants a dedicated session to discuss this before planning (2026-12-17
 - 2026-12-16T20:58:34Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-Z2NBXJ
 - 2026-12-17T10:16:43Z golden-white-urchin: changed owner, notes
+- 2026-12-17T14:51:53Z calm-dusky-vole: changed notes
