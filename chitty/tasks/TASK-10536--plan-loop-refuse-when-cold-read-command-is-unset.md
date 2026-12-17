@@ -3,7 +3,6 @@ title: 'Plan loop: refuse when `cold_read_command` is unset'
 status: to-approve
 labels:
   - epic:plan-loop
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-DJSBDR
 ---
@@ -46,3 +45,4 @@ Out of scope: a `chitty check` warning (`TASK-10511` excludes it, as it would na
 - 2026-12-17T22:12:13Z plan-loop: cold read
 - 2026-12-17T22:12:15Z plan-loop cold-read → planning
 - 2026-12-17T22:12:23Z plan-loop planning → to-approve
+- 2026-12-17T22:12:42Z plan-loop: changed owner
