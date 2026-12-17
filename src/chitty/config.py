@@ -93,10 +93,13 @@ RUNNER_SETTING_LINES: dict[str, str] = {
     ),
 }
 AGENT_COMMANDS_COMMENT = "# named alternatives chosen with chitty run --agent <name>"
+# Doubled braces: the templates below go through str.format.
+COLD_READ_LINE = '# cold_read_command = "pi -p {{prompt}}" # chitty cold-read runs it\n'
 TICKETS_CONFIG = (
     'format = 1\nprefix = "TASK"\nproject = {project}\n'
     'chitty_version = "{version}"\nworkflow = "tickets"\nautocommit = false\n\n'
-    '# autoformat = "taidy format" # run on every written task file\n\n'
+    '# autoformat = "taidy format" # run on every written task file\n'
+    f"{COLD_READ_LINE}\n"
     '# "move" keeps completed task files in the archive; "delete" removes them\n'
     'archive = "move"\n'
 )
@@ -113,6 +116,7 @@ INITIAL_CONFIG = (
     f"{RUNNER_SETTING_LINES['setup']}\n"
     f"{RUNNER_SETTING_LINES['check']}\n"
     f"{RUNNER_SETTING_LINES['agent_command'].replace('{prompt}', '{{prompt}}')}\n"
+    f"{COLD_READ_LINE}"
     "\n"
     f"{RUNNER_SETTING_LINES['work_model']}\n"
     f"{RUNNER_SETTING_LINES['review_model']}\n"

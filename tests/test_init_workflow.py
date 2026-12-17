@@ -122,6 +122,7 @@ def test_init_writes_tickets_config(cli: CliRepo, args: tuple[str, ...]):
         'format = 1\nprefix = "TASK"\nproject = "repo"\n'
         f'chitty_version = "{CHITTY_VERSION}"\nworkflow = "tickets"\n'
         'autocommit = false\n\n# autoformat = "taidy format" # run on every written task file\n'
+        '# cold_read_command = "pi -p {prompt}" # chitty cold-read runs it\n'
         '\n# "move" keeps completed task files in the archive; "delete" removes them\n'
         'archive = "move"\n'
     )
@@ -808,3 +809,17 @@ def test_autocommit_upgrade_precedes_add(upgrade: UpgradeRepo):
     subject = upgrade.output("show", "-s", "--format=%s", "HEAD~1")
     assert subject == "chitty: upgrade repository setup"
     assert 'workflow = "runner"' in commit
+
+
+@pytest.mark.parametrize("args", [(), ("--workflow", "runner")])
+def test_init_writes_commented_cold_read_command(cli: CliRepo, args: tuple[str, ...]):
+    prepare_init(cli)
+    cli.run("init", *args)
+    config = cli.root / "chitty.toml"
+    lines = config.read_text().splitlines()
+    commented = [line for line in lines if line.startswith("# cold_read_command = ")]
+    assert len(commented) == 1
+    config.write_text("\n".join(line[2:] if line in commented else line for line in lines) + "\n")
+    cold_read = config_module.load_repo_config(cli.root).cold_read_command
+    assert cold_read is not None
+    assert "{prompt}" in cold_read
