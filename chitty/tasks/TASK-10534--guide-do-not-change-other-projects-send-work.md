@@ -1,9 +1,10 @@
 ---
 title: 'Guide: do not change other projects; send work'
-status: to-approve
+status: todo
 labels:
   - epic:cross-project
   - untestable
+  - owner:agy
 depends_on:
   - TASK-10506
 created: 2026-12-17
@@ -43,3 +44,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T22:03:49Z plan-loop cold-read → planning
 - 2026-12-17T22:03:53Z plan-loop planning → to-approve
 - 2026-12-17T22:06:33Z plan-loop: changed owner
+- 2026-12-17T23:10:03Z human: changed owner
+- 2026-12-17T23:10:03Z human to-approve → todo
