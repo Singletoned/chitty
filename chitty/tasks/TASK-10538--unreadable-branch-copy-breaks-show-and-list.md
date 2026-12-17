@@ -1,6 +1,6 @@
 ---
 title: Unreadable branch copy breaks `show` and `list`
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -66,3 +66,4 @@ of the parse error.
 - 2026-12-17T21:27:06Z plan-loop cold-read → planning
 - 2026-12-17T21:27:09Z plan-loop planning → to-approve
 - 2026-12-17T21:28:19Z plan-loop: changed owner
+- 2026-12-17T23:13:15Z human to-approve → todo
