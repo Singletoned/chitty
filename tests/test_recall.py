@@ -12,6 +12,7 @@ from hypothesis import strategies as st
 
 from chitty import locks, mcp, planning, recall
 from chitty.errors import ChittyError
+from chitty.markdown import escape_literal_asterisks
 from chitty.model import STATUSES, parse
 from tests import examples
 from tests.conftest import CliRepo
@@ -35,6 +36,7 @@ def setup_ticket(cli: CliRepo) -> None:
     reason=st.text(max_size=100),
 )
 @example(status="planning", reason="**Bold** and `code`\n\n- café 🐙")
+@example(status="backlog", reason="0*")
 def test_recall_unheld_ticket(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch, status: str, reason: str
 ) -> None:
@@ -46,9 +48,9 @@ def test_recall_unheld_ticket(
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     task = parse(path.read_text()).with_field("status", status)
     try:
-        expected_notes = task.with_stamped_note([reason], datetime.now(UTC), "test-agent").section(
-            "Notes"
-        )
+        expected_notes = task.with_stamped_note(
+            [escape_literal_asterisks(reason)], datetime.now(UTC), "test-agent"
+        ).section("Notes")
     except ChittyError:
         assume(False)
     task = task.with_history(datetime.now(UTC), "previous-planner", "to-plan", "planning")
