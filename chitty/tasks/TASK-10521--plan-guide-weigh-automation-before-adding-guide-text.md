@@ -1,8 +1,9 @@
 ---
 title: 'Plan guide: weigh automation before adding guide text'
-status: to-approve
+status: todo
 labels:
   - untestable
+  - owner:agy
 priority: medium
 created: 2026-12-16
 moved_from: TASK-WG4BKZ
@@ -46,3 +47,5 @@ Keep the addition to about one sentence, folded into the existing rule rather th
 - 2026-12-17T13:00:30Z plan-loop cold-read → planning
 - 2026-12-17T13:00:35Z plan-loop planning → to-approve
 - 2026-12-17T13:01:32Z plan-loop: changed owner
+- 2026-12-17T17:34:27Z human: changed owner
+- 2026-12-17T17:34:27Z human to-approve → todo
