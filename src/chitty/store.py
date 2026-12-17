@@ -757,9 +757,12 @@ class Repo:
             content = copies[0][1] if copies else None
             if content == main_content:
                 continue
-            source = self._parse_source_copy(task_id, ref, copies)
+            try:
+                status = parse(content).frontmatter.status if content is not None else None
+            except TaskError:
+                status = "unreadable"
             branch = ref.removeprefix("refs/heads/").removeprefix("refs/remotes/")
-            changes.append(BranchChange(branch, source.task.frontmatter.status if source else None))
+            changes.append(BranchChange(branch, status))
         return sorted(changes, key=lambda change: change.branch)
 
     def _build_branch_changes_index(self, main_tip: str) -> None:

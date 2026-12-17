@@ -59,7 +59,7 @@ def fixture(cli: CliRepo):
     st.lists(
         st.tuples(
             st.integers(min_value=0, max_value=2),
-            st.sampled_from(["todo", "doing", "backlog", "delete", "leave"]),
+            st.sampled_from(["todo", "doing", "backlog", "delete", "leave", "unreadable"]),
         ),
         min_size=1,
         max_size=4,
@@ -101,6 +101,8 @@ def test_branch_changes_property(cli: CliRepo, branches):
             git("switch", "-c", name, commits[split])
             if action == "delete":
                 path.unlink()
+            elif action == "unreadable":
+                path.write_text(path.read_text().replace("title:", "unknown: value\ntitle:", 1))
             elif action != "leave":
                 ticket(action)
             (root / f"other{number}").write_text("other")
@@ -114,6 +116,30 @@ def test_branch_changes_property(cli: CliRepo, branches):
         repo = Repo(root, Repo.open(cli.root).config)
         actual = repo.branch_changes(TaskId.parse("TASK-1"))
         assert [(c.branch, c.status) for c in actual] == expected
+
+
+def test_unreadable_branch_copy(cli: CliRepo):
+    init_git(cli)
+    path = cli.root / "chitty/tasks/TASK-1--example.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "---\ntitle: example\nstatus: backlog\ncreated: 2026-01-01\n---\n"
+        "\n## Description\n\nFixture.\n"
+    )
+    commit(cli)
+    branch = "backup/task-1-pre-rebase"
+    git(cli, "switch", "-c", branch)
+    path.write_text(path.read_text().replace("title:", "owner: someone\nparent: TASK-2\ntitle:", 1))
+    commit(cli)
+    git(cli, "switch", "main")
+
+    assert f"changed on {branch}: unreadable" in cli.run("show", "TASK-1").stdout
+    expected = [{"branch": branch, "status": "unreadable"}]
+    assert json.loads(cli.run("show", "TASK-1", "--json").stdout)["changed_on"] == expected
+    with patch.object(mcp, "_repo", return_value=Repo.open(cli.root)):
+        assert mcp.show("TASK-1")["changed_on"] == expected
+    lines = cli.run("list", "--all", "--search", "example").stdout.splitlines()
+    assert next(line for line in lines if "TASK-1" in line).endswith("🌿")
 
 
 def test_text(cli: CliRepo):

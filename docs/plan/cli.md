@@ -87,7 +87,9 @@ main checkout, which will not be included in the worktree.
 - Accepts one or more IDs, resolves them all before output, and prints them in
   order separated by a blank line. JSON returns an array for multiple IDs.
 - Text puts branch changes before the ticket, naming the worktree when a local
-  branch is checked out. JSON keeps its existing `changed_on` data.
+  branch is checked out. JSON keeps its existing `changed_on` data. A branch
+  copy that cannot be parsed has status `unreadable`; a deleted copy has null
+  status in JSON.
 - Piped text summarises History; `--history` or terminal output shows it in full.
   JSON and all other sections remain unchanged.
 - `--section NAME` prints only the named section body, case-insensitively;
