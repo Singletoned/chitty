@@ -44,13 +44,16 @@ rules, and parts are old: update it when a decision changes.
 - Releases: `make release` refuses while any ticket labelled `blocks-release`
   is neither `done` nor `dropped`. It works in a temporary worktree at `main` (`scripts/release.sh`),
   so the main checkout may be dirty and runners may keep landing: it bumps and
-  checks the version there, runs the Linux check, pushes the release commit and
+  checks the version there, rewrites `CHANGELOG.md` from the tickets landed
+  since the last tag, runs the Linux check, pushes the release commit and
   tag, then merges the
   tag into the local `main`.
   `.github/workflows/release.yml` checks, builds and publishes to PyPI by
   trusted publishing (environment `pypi`). `make release` then waits for that
   run (`scripts/watch_release.py`): on success it installs the released version
-  as the global `chitty`. All output is also written to
+  as the global `chitty`, and last runs `scripts/public_check.py`
+  (`docs/public-project-checklist.md`). The workflow also creates the tag's
+  GitHub Release from its `CHANGELOG.md` section. All output is also written to
   `tmp/release/<UTC time>.log`; on any failure, local or in the workflow, it
   prints that path, records the failure with `sump capture chitty` and exits
   non-zero. `chitty run` failures go to the same queue (`error_reporter` in

@@ -7,7 +7,8 @@
 # choose the version, bump `src/chitty/__init__.py`, run `make check test`,
 # rewrite `CHANGELOG.md`, commit, run the Linux check, and tag there; push the
 # commit to `origin/main` and the tag atomically; merge the tag into the local
-# `main`; remove the worktree; wait for the publish workflow.
+# `main`; remove the worktree; wait for the publish workflow; run
+# `scripts/public_check.py` (`docs/public-project-checklist.md`).
 #
 # All output also goes to `tmp/release/<UTC time>.log`. On any failure the
 # script prints that path and captures the failure in Sump, with the log's tail.
@@ -90,3 +91,6 @@ pending="${XDG_DATA_HOME:-$HOME/.local/share}/chitty/pending-release"
 mkdir -p "$(dirname "$pending")"
 echo "$version" >"$pending"
 python3 "$root/scripts/watch_release.py" "$version"
+# The public face (About box, CI, GitHub Release, PyPI metadata) is checked
+# last, once the release workflow has published everything it touches.
+python3 "$root/scripts/public_check.py" "$root"

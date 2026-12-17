@@ -80,6 +80,10 @@ class ReleaseRepo:
             f'git log -1 --format=%s >> "{self.tmp}/linux-ran"\nsh "{self.linux_script}"\n'
         )
         (self.root / "scripts" / "watch_release.py").write_text(WATCH)
+        checked = str(self.tmp / "public-checked")
+        (self.root / "scripts" / "public_check.py").write_text(
+            f"import sys\nfrom pathlib import Path\nPath({checked!r}).write_text(sys.argv[1])\n"
+        )
         (self.root / "src" / "chitty").mkdir(parents=True)
         (self.root / "src" / "chitty" / "__init__.py").write_text('__version__ = "0.1.0"\n')
         (self.root / "chitty" / "tasks").mkdir(parents=True)
@@ -229,6 +233,7 @@ def test_releases_while_main_moves_and_the_checkout_is_dirty(release_repo: Relea
     assert (release_repo.root / "untracked.txt").exists()
     assert not (release_repo.root / ".worktrees" / "detached-release").exists()
     assert release_repo.watched.read_text() == "0.1.1"
+    assert (release_repo.tmp / "public-checked").read_text() == str(release_repo.root)
     assert (release_repo.tmp / "linux-ran").read_text() == "Release 0.1.1\n"
     pending = release_repo.tmp / "data" / "chitty" / "pending-release"
     assert pending.read_text().strip() == "0.1.1"
