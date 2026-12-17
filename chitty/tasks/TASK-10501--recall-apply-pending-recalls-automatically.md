@@ -1,6 +1,6 @@
 ---
 title: 'Recall: apply pending recalls automatically'
-status: to-approve
+status: todo
 labels:
   - epic:recall
 depends_on:
@@ -133,3 +133,4 @@ Applying is safe to repeat: after an interruption at any committed step, for a b
 - 2026-12-12T23:44:03Z plan-loop cold-read → planning
 - 2026-12-12T23:45:50Z plan-loop: replaced notes
 - 2026-12-12T23:45:50Z plan-loop planning → to-approve
+- 2026-12-17T17:35:00Z human to-approve → todo
