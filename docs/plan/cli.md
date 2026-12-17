@@ -93,6 +93,12 @@ main checkout, which will not be included in the worktree.
 - `--section NAME` prints only the named section body, case-insensitively;
   History is always full. Empty sections error, and it cannot be used with `--json`.
 
+## Filter tokens
+
+`list`, `next` and `run` accept positional `@owner`, `+label`, `#label` and
+`key:value` filters alongside options. Labels must all match; different owners
+conflict. For `run`, only arguments after `--` are passed to the agent.
+
 ## `list`
 
 - Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,

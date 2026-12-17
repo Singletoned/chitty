@@ -33,7 +33,7 @@ def test_run_selects_label(cli: CliRepo, monkeypatch):
         "#!" + sys.executable + "\n"
         "import subprocess, sys\n"
         "from pathlib import Path\n"
-        "Path('invocation').write_text(sys.argv[1])\n"
+        "Path('invocation').write_text(repr(sys.argv[1:]))\n"
         "id = next(arg for arg in sys.argv if arg.startswith('TASK-'))\n"
         "path = next(Path('chitty/tasks').glob(f'{id}--*.md'))\n"
         "path.write_text(path.read_text().replace('status: doing', 'status: blocked'))\n"
@@ -46,8 +46,13 @@ def test_run_selects_label(cli: CliRepo, monkeypatch):
     git("commit", "--quiet", "-m", "setup")
     cli.json("add", "Higher", "-d", "Description", "--priority", "high")
     ticket = cli.json("add", "Matching", "-d", "Description", "-l", "x")["id"]
-    cli.run("run", "-l", "x")
-    assert (cli.root / ".worktrees" / ticket.lower() / "invocation").read_text() == "default"
+    cli.run("run", "+x", "--", "+y", "@codex")
+    import ast
+
+    invocation = ast.literal_eval(
+        (cli.root / ".worktrees" / ticket.lower() / "invocation").read_text()
+    )
+    assert invocation == ["default", "work", ticket, "+y", "@codex"]
 
 
 def test_run_label_options(cli: CliRepo):
@@ -58,3 +63,7 @@ def test_run_label_options(cli: CliRepo):
     with patch("chitty.cli.run_loop", return_value=0) as loop:
         cli.run("run", "--loop", "-l", "x", "-l", "y")
     assert loop.call_args.args[1] == ("--label", "x", "--label", "y")
+    with patch("chitty.cli.run_loop", return_value=0) as loop:
+        cli.run("run", "--loop", "+x")
+    assert loop.call_args.args[1] == ("--label", "x")
+    cli.run("run", "@codex", "--errors", exit_code=2)

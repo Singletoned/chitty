@@ -137,6 +137,18 @@ class _Command(click.Command):
         return remaining
 
 
+class RunCommand(_Command):
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        if "--" in args:
+            index = args.index("--")
+            filters, agent_args = args[:index], args[index + 1 :]
+        else:
+            filters, agent_args = args, []
+        remaining = super().parse_args(ctx, filters)
+        ctx.args = agent_args
+        return remaining
+
+
 class CriteriaOrderCommand(_Command):
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
         _, _, order = self.make_parser(ctx).parse_args(args.copy())
@@ -803,7 +815,29 @@ def _due_before_option(
         raise click.BadParameter(f"{value!r}: expected YYYY-MM-DD", ctx=ctx, param=param) from None
 
 
+def classify_filter_tokens(
+    tokens: tuple[str, ...], owner: str | None, labels: tuple[str, ...]
+) -> tuple[str | None, tuple[str, ...]]:
+    """Merge positional filters with their option equivalents."""
+    owner = parse_owner(owner) if owner is not None else None
+    merged = list(map(parse_label, labels))
+    for token in tokens:
+        if token.startswith("@"):
+            candidate = parse_owner(token)
+            if owner is not None and owner != candidate:
+                raise click.UsageError(f"conflicting owners: {owner!r} and {candidate!r}")
+            owner = candidate
+        elif token.startswith(("+", "#")) or ":" in token:
+            merged.append(parse_label(token))
+        else:
+            raise click.UsageError(
+                f"invalid filter {token!r}; expected @owner, +label, #label or key:value"
+            )
+    return owner, tuple(dict.fromkeys(merged))
+
+
 @cli.command("list")
+@click.argument("tokens", nargs=-1)
 @click.option(
     "-s",
     "--status",
@@ -833,6 +867,7 @@ def _due_before_option(
 )
 @json_option
 def list_(
+    tokens: tuple[str, ...],
     statuses: tuple[str, ...],
     labels: tuple[str, ...],
     owner: str | None,
@@ -845,8 +880,8 @@ def list_(
     queue: bool,
     as_json: bool,
 ) -> None:
-    """List tasks from every context, one per line."""
-    labels = tuple(dict.fromkeys(map(parse_label, labels)))
+    """List tasks; filter with @owner, +label, #label or key:value tokens."""
+    owner, labels = classify_filter_tokens(tokens, owner, labels)
     if queue:
         for option, enabled in (
             ("--status", statuses),
@@ -1122,6 +1157,7 @@ def _shorten(title: str, room: int) -> str:
 
 
 @cli.command("next")
+@click.argument("tokens", nargs=-1)
 @click.option("-l", "--label", "labels", multiple=True, help="Only tickets with every label.")
 @click.option(
     "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
@@ -1130,13 +1166,15 @@ def _shorten(title: str, room: int) -> str:
 @mode_option
 @json_option
 def next_(
+    tokens: tuple[str, ...],
     modes: tuple[Literal["work", "review"], ...],
     as_json: bool,
     owner: str | None,
     count: int | None,
     labels: tuple[str, ...],
 ) -> None:
-    """Print the next ticket to work or review."""
+    """Print the next ticket; filter with @owner, +label, #label or key:value."""
+    owner, labels = classify_filter_tokens(tokens, owner, labels)
     if count is not None:
         queue = next_queue(_repo(), modes=modes, owner=owner, count=count, labels=labels)
         if as_json:
@@ -1181,7 +1219,8 @@ def worktree(
     click.echo(path)
 
 
-@cli.command("run", context_settings={"allow_extra_args": True})
+@cli.command("run", cls=RunCommand)
+@click.argument("tokens", nargs=-1)
 @click.option("-l", "--label", "labels", multiple=True, help="Only tickets with every label.")
 @click.option("--ticket", metavar="ID", help="Run the next ticket, or the one named by --ticket.")
 @click.option(
@@ -1208,6 +1247,7 @@ def worktree(
 @click.pass_context
 def run(
     ctx: click.Context,
+    tokens: tuple[str, ...],
     ticket: str | None,
     owner: str | None,
     labels: tuple[str, ...],
@@ -1217,10 +1257,10 @@ def run(
     forever: bool,
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
-    """Run the next ticket, or the one named by --ticket; arguments after -- go to the agent."""
+    """Run a ticket; filter with @owner or +label. Arguments after -- go to the agent."""
+    owner, labels = classify_filter_tokens(tokens, owner, labels)
     if labels and (ticket is not None or errors or "plan" in modes):
         raise click.UsageError("--label cannot be combined with --ticket, --errors or --mode plan")
-    labels = tuple(dict.fromkeys(map(parse_label, labels)))
     if "plan" in modes and (owner is not None or errors or ticket is not None):
         raise click.UsageError("--mode plan cannot be combined with --owner, --errors or --ticket")
     if "plan" in modes and (agent is not None or ctx.args):
