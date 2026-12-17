@@ -1,8 +1,9 @@
 ---
 title: Suggestions to a repo-less project name are stranded
-status: to-plan
+status: planning
 labels:
   - epic:cross-project
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QQXP7P
@@ -27,3 +28,5 @@ Suggestion origin: make-mate
 - 2026-12-16T20:59:13Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:59:13Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-QQXP7P
+- 2026-12-17T12:48:09Z plan-loop: changed owner
+- 2026-12-17T12:48:09Z plan-loop to-plan → planning
