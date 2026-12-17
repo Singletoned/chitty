@@ -1,8 +1,9 @@
 ---
 title: Malformed task on `main` blocks every command on a branch
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QQDN9X
@@ -30,3 +31,5 @@ Triage: check first whether `TASK-10455` and `TASK-10456` (legacy owner reads, b
 - 2026-12-16T20:58:54Z golden-white-urchin: changed labels, priority, notes
 - 2026-12-16T20:58:54Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-QQDN9X
+- 2026-12-17T11:12:23Z plan-loop: changed owner
+- 2026-12-17T11:12:23Z plan-loop to-plan → planning
