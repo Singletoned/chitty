@@ -3,7 +3,6 @@ title: 'Plan commands setup: document `[plan_commands]`'
 status: to-approve
 labels:
   - epic:plan-loop
-  - owner:plan-loop
 depends_on:
   - TASK-10511
 created: 2026-12-17
@@ -45,3 +44,4 @@ Out of scope: adding the table to existing configs when `chitty init` upgrades t
 - 2026-12-17T22:20:29Z plan-loop: cold read
 - 2026-12-17T22:20:31Z plan-loop cold-read → planning
 - 2026-12-17T22:20:42Z plan-loop planning → to-approve
+- 2026-12-17T22:20:54Z plan-loop: changed owner
