@@ -1,0 +1,27 @@
+---
+title: Main coverage floor varies by two branches on identical trees
+status: backlog
+labels:
+  - bug
+  - epic:TASK-10152
+priority: high
+created: 2026-12-17
+moved_from: TASK-P8WRQ5
+---
+
+## Description
+
+On 2026-12-17, the runner stopped before working on `TASK-10510`: all 2,064 tests and 767 subtests passed, but `make test` rejected 93.43991970174936% against 93.45425867507886%. The failing test tree (`f2a59330d55d0614b2bba8357739d5ee8fb4b962`) and `main` at the stop have the same `src` and `tests` hashes. Both reports cover 9,397 of 9,956 statements; the failing run covers 3,636 of 3,992 branches versus 3,638 in the saved baseline. This differs from the statement variation fixed in `TASK-10505`; which branch arcs vary and why is not yet known.
+
+Compare full coverage reports from the same source and test trees to identify the varying arcs, then make their exercise deterministic. Keep the strict floor and saved baseline intact. `TASK-10522` tracks better diagnostics, not this coverage variation.
+
+Evidence: failing report `.worktrees/task-10510/tmp/coverage.json` (may be overwritten), runner log `.git/chitty/run/TASK-10510-20261217175226144786Z.log`, and totals record `.git/chitty/coverage/1da2c65655ffeb929150fc6fc1edffc8ac53de54-3b7e3e413dfb3964acdb5c5c20c8ffa3164b1058.json`.
+
+## Acceptance Criteria
+
+- [ ] A regression test exercises the identified branches deterministically, and repeated full checks on the same source and test trees pass against the existing floor.
+
+## History
+
+- 2026-12-17T19:03:31Z intrepid-russet-heron → backlog
+- 2026-12-17T19:03:34Z intrepid-russet-heron: renumbered from TASK-P8WRQ5

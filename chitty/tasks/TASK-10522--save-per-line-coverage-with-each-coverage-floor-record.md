@@ -18,9 +18,14 @@ When the runner stopped because main failed the coverage floor (93.36% vs 93.38%
 
 Suggestion origin: chitty
 
+### 2026-12-17T19:03:33Z intrepid-russet-heron
+
+Another stop on 2026-12-17 lost two covered branches on identical source and test trees, with no change in covered statements. Save and diff executed branch arcs as well as executed lines so the diagnostic works for this case.
+
 ## History
 
 - 2026-12-16T20:54:32Z golden-white-urchin → backlog
 - 2026-12-16T20:54:34Z golden-white-urchin: changed notes
 - 2026-12-16T20:59:36Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-XFRK4T
+- 2026-12-17T19:03:33Z intrepid-russet-heron: changed notes
