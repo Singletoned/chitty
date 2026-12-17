@@ -3,7 +3,6 @@ title: 'Inbox pull: one bad suggestion aborts all'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-RK9H8C
 ---
@@ -59,3 +58,4 @@ Regression tests: `tests/test_inbox.py::test_pull_releases_invalid_suggestion_an
 - 2026-12-17T21:43:33Z plan-loop cold-read → planning
 - 2026-12-17T21:43:48Z plan-loop: changed description, acceptance criteria
 - 2026-12-17T21:43:48Z plan-loop planning → to-approve
+- 2026-12-17T21:44:34Z plan-loop: changed owner
