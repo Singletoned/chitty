@@ -1,6 +1,6 @@
 ---
 title: 'Landing: run `setup` in the main checkout after fast-forward'
-status: todo
+status: done
 labels:
   - bug
   - epic:TASK-10153
@@ -25,9 +25,38 @@ No property test: this runs an external command in a fixed place, with no pure l
 
 ## Acceptance Criteria
 
-- [ ] A new test in `tests/test_land.py` shows that after `chitty land` lands a ticket branch, `setup` has run in the main checkout and saw the landed commit (for example, a setup script that copies a file only the branch adds into a marker).
-- [ ] A new test in `tests/test_land.py` shows that when `setup` succeeds in the worktree but fails in the main checkout, `chitty land` exits non-zero with an error naming the main checkout and the setup output location, while `main` contains the branch, the ticket is `done`, and the worktree is gone.
-- [ ] A new test in `tests/test_run_main_setup.py` shows that under `chitty run`, the same failure reaches `error_reporter` and the landed ticket stays `done`.
+- [x] A new test in `tests/test_land.py` shows that after `chitty land` lands a ticket branch, `setup` has run in the main checkout and saw the landed commit (for example, a setup script that copies a file only the branch adds into a marker).
+- [x] A new test in `tests/test_land.py` shows that when `setup` succeeds in the worktree but fails in the main checkout, `chitty land` exits non-zero with an error naming the main checkout and the setup output location, while `main` contains the branch, the ticket is `done`, and the worktree is gone.
+- [x] A new test in `tests/test_run_main_setup.py` shows that under `chitty run`, the same failure reaches `error_reporter` and the landed ticket stays `done`.
+
+## Plan
+
+Add failing landing and runner integration tests for main-checkout setup, then run setup after cleanup under the landing lock with a clear post-landing error; update landing documentation and verify.
+
+## Notes
+
+### 2026-12-17T17:55:04Z eager-teal-crane
+
+Not started: `main` fails the check: check exited with status 2; output in `.worktrees/task-10510/.chitty/check.log` (saved in `/Users/singletoned/src/singletoned/chitty/.git/chitty/run/TASK-10510-20261217175226144786Z.log`)
+
+### 2026-12-17T19:06:09Z intrepid-russet-heron
+
+Not started: `main` fails the check: check exited with status 2; output in `.worktrees/task-10510/.chitty/check.log` (saved in `/Users/singletoned/src/singletoned/chitty/.git/chitty/run/TASK-10510-20261217190345925095Z.log`)
+
+### 2026-12-17T20:32:41Z sunny-navy-kestrel
+
+Before the fix, all three new tests failed as expected: no main marker, and both land and run exited successfully instead of reporting main setup failure.
+
+### 2026-12-17T21:26:49Z jolly-indigo-crane
+
+Reviewed:
+1: pass - test_land_refreshes_main_setup passes; with branch tests applied to merge base and PYTHONPATH set to its src, pytest fails with missing marker.
+2: pass - test_land_main_setup_failure_keeps_landing passes; same base pytest fails because land exits 0 instead of 1.
+3: pass - test_runner_reports_main_setup_failure_after_landing passes; same base pytest fails because run exits 0 instead of 1. make check passes.
+
+## Summary
+
+Code landings refresh setup in the main checkout after cleanup under the landing lock. Failures report the checkout and log without changing the landed ticket; runner failures reach error_reporter. Three integration tests failed before the fix and pass after it; make check and make test pass.
 
 ## History
 
@@ -59,3 +88,19 @@ No property test: this runs an external command in a fixed place, with no pure l
 - 2026-12-17T11:01:05Z plan-loop planning → to-approve
 - 2026-12-17T11:01:27Z plan-loop: changed owner
 - 2026-12-17T14:53:21Z human to-approve → todo
+- 2026-12-17T17:52:26Z eager-teal-crane todo → doing
+- 2026-12-17T17:55:04Z eager-teal-crane: changed notes
+- 2026-12-17T17:55:04Z eager-teal-crane doing → todo
+- 2026-12-17T19:03:46Z intrepid-russet-heron todo → doing
+- 2026-12-17T19:06:09Z intrepid-russet-heron: changed notes
+- 2026-12-17T19:06:09Z intrepid-russet-heron doing → todo
+- 2026-12-17T20:26:58Z sunny-navy-kestrel todo → doing
+- 2026-12-17T20:31:36Z sunny-navy-kestrel: ran work with agent_command
+- 2026-12-17T20:31:46Z sunny-navy-kestrel: wrote the plan
+- 2026-12-17T20:32:41Z sunny-navy-kestrel: changed notes
+- 2026-12-17T20:37:02Z sunny-navy-kestrel: changed summary
+- 2026-12-17T20:40:38Z sunny-navy-kestrel: changed owner
+- 2026-12-17T20:40:38Z sunny-navy-kestrel doing → review
+- 2026-12-17T21:25:06Z jolly-indigo-crane: ran review with agent_command
+- 2026-12-17T21:26:49Z jolly-indigo-crane: changed notes; ticked acceptance criteria
+- 2026-12-17T21:26:49Z jolly-indigo-crane review → done
