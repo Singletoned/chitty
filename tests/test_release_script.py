@@ -220,6 +220,8 @@ def test_releases_while_main_moves_and_the_checkout_is_dirty(release_repo: Relea
         "rev-parse", "main"
     )
     assert '__version__ = "0.1.1"' in (release_repo.root / "src/chitty/__init__.py").read_text()
+    changelog = release_repo.origin_git("show", "v0.1.1:CHANGELOG.md")
+    assert changelog.index("## v0.1.1") < changelog.index("## v0.1.0")
     local = release_repo.git("log", "--format=%s", "main").splitlines()
     assert "Release 0.1.1" in local
     assert "landed during release" in local

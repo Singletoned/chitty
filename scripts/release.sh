@@ -5,7 +5,7 @@
 #
 # Steps: fetch; create and set up a detached worktree at `main` with Chitty;
 # choose the version, bump `src/chitty/__init__.py`, run `make check test`,
-# commit, run the Linux check, and tag there; push the
+# rewrite `CHANGELOG.md`, commit, run the Linux check, and tag there; push the
 # commit to `origin/main` and the tag atomically; merge the tag into the local
 # `main`; remove the worktree; wait for the publish workflow.
 #
@@ -65,7 +65,8 @@ if ! make check test; then
 	echo "release: checks failed at $version; nothing was committed" >&2
 	exit 1
 fi
-git add src/chitty/__init__.py
+uv run python -m chitty_dev.release_notes changelog --next "$version"
+git add src/chitty/__init__.py CHANGELOG.md
 git commit --quiet -m "Release $version"
 if ! sh scripts/check_linux.sh; then
 	echo "release: Linux check failed at $version; nothing was pushed" >&2
