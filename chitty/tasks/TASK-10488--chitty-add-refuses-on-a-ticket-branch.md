@@ -1,6 +1,6 @@
 ---
 title: '`chitty add` refuses on a ticket branch'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -26,13 +26,34 @@ No property test: branch classification is `ticket_branch_id`, already property-
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_provisional_ids.py::test_add_on_ticket_branch_is_refused`: with the `git_repo` fixture plus `old_prefixes = ["OLD"]` in the existing `[contexts.tasks]` table, on branch `task-1` and on branch `old-7`, `chitty add` exits non-zero with an error naming `chitty suggest` and `chitty worktree plan`, and leaves `HEAD` and `git status --porcelain` as they were before the command. On branch `backlog-1` (`BACKLOG` is only in the ignored `[contexts.backlog]` table), `chitty add` still succeeds with a provisional ID.
-- [ ] Regression tests: `tests/test_provisional_ids.py::test_add_on_main_is_sequential_and_feature_is_provisional`, `tests/test_provisional_ids.py::test_main_checkout_switched_to_feature_and_detached_head_are_provisional`, `tests/test_provisional_ids.py::test_linked_worktree_uses_default_context_with_provisional_id` and `tests/test_land.py::test_ticket_branch_id` pass (update that test's import if the function moves).
-- [ ] `src/chitty/roles/review.md` still tells reviewers to file unrelated work and bugs, now with `chitty suggest`, and no longer mentions `chitty add`.
+- [x] New test `tests/test_provisional_ids.py::test_add_on_ticket_branch_is_refused`: with the `git_repo` fixture plus `old_prefixes = ["OLD"]` in the existing `[contexts.tasks]` table, on branch `task-1` and on branch `old-7`, `chitty add` exits non-zero with an error naming `chitty suggest` and `chitty worktree plan`, and leaves `HEAD` and `git status --porcelain` as they were before the command. On branch `backlog-1` (`BACKLOG` is only in the ignored `[contexts.backlog]` table), `chitty add` still succeeds with a provisional ID.
+- [x] Regression tests: `tests/test_provisional_ids.py::test_add_on_main_is_sequential_and_feature_is_provisional`, `tests/test_provisional_ids.py::test_main_checkout_switched_to_feature_and_detached_head_are_provisional`, `tests/test_provisional_ids.py::test_linked_worktree_uses_default_context_with_provisional_id` and `tests/test_land.py::test_ticket_branch_id` pass (update that test's import if the function moves).
+- [x] `src/chitty/roles/review.md` still tells reviewers to file unrelated work and bugs, now with `chitty suggest`, and no longer mentions `chitty add`.
 
 ## Plan
 
 Move branch classification to the shared IDs module, add an early Repo.add guard and CLI regression test, and update reviewer guidance. Verify the new test fails before the fix, then run the requested regressions and project checks.
+
+## Notes
+
+### 2026-12-17T17:35:02Z jolly-violet-gannet
+
+Before the fix, .venv/bin/pytest -q tests/test_provisional_ids.py::test_add_on_ticket_branch_is_refused failed: add succeeded on task-1 and created a provisional ticket instead of refusing.
+
+### 2026-12-17T17:38:39Z jolly-violet-gannet
+
+Full suite exposed two consequences of the guard: missing Git changed the prerequisite error, and a source-copy fixture added on a ticket branch. Preserve the existing prerequisite error and create that fixture on a feature branch before renaming it.
+
+### 2026-12-17T17:50:16Z lively-yellow-yellowhammer
+
+Reviewed:
+1: pass - make test passes; applying the new test to the merge base and running pytest -q tests/test_provisional_ids.py::test_add_on_ticket_branch_is_refused failed because add exited 0 and created TASK-ZPTJBR instead of refusing.
+2: pass - make test passed all requested regression tests (2064 tests passed); make check passed.
+3: pass - inspected src/chitty/roles/review.md: unrelated work and bugs are directed to chitty suggest; chitty add is absent.
+
+## Summary
+
+Refuse adding tickets on configured ticket branches, including old prefixes; direct users and reviewers to suggest or a plan worktree. The new test failed before the fix; make check and make test pass.
 
 ## History
 
@@ -83,3 +104,12 @@ Move branch classification to the shared IDs module, add an early Repo.add guard
 - 2026-12-14T22:40:58Z plan-loop planning → to-approve
 - 2026-12-14T22:41:15Z plan-loop: changed owner
 - 2026-12-17T14:52:56Z human to-approve → todo
+- 2026-12-17T17:31:52Z jolly-violet-gannet todo → doing
+- 2026-12-17T17:34:22Z jolly-violet-gannet: ran work with agent_command
+- 2026-12-17T17:35:02Z jolly-violet-gannet: changed notes
+- 2026-12-17T17:38:39Z jolly-violet-gannet: changed notes
+- 2026-12-17T17:43:31Z jolly-violet-gannet: changed owner, summary
+- 2026-12-17T17:43:31Z jolly-violet-gannet doing → review
+- 2026-12-17T17:47:10Z lively-yellow-yellowhammer: ran review with agent_command
+- 2026-12-17T17:50:16Z lively-yellow-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-17T17:50:16Z lively-yellow-yellowhammer review → done
