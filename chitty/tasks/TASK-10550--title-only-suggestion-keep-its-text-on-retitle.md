@@ -3,7 +3,6 @@ title: 'Title-only suggestion: keep its text on retitle'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-TWXR2W
 ---
@@ -43,3 +42,4 @@ Out of scope: suggestion files already waiting in inboxes; `chitty add -s backlo
 - 2026-12-17T21:49:04Z plan-loop: cold read
 - 2026-12-17T21:49:06Z plan-loop cold-read → planning
 - 2026-12-17T21:49:09Z plan-loop planning → to-approve
+- 2026-12-17T21:49:26Z plan-loop: changed owner
