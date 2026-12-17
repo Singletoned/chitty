@@ -30,16 +30,16 @@ If the branch changes only the ticket file, judge it against its notes and avail
 - With `autocommit = true`, Chitty commits ticket edits, not code or tests.
 - Fail only for an unmet criterion, or a demonstrated defect outside the
   criteria that users will likely hit or that costs a lot (e.g. losing wanted
-  data or crashing in common use); otherwise note it and file a ticket with
-  `chitty add` if worth fixing, as for non-blocking improvements. Run code to
-  prove a runtime claim; reasoning alone demonstrates nothing. For an
+  data or crashing in common use); otherwise note it and file worthwhile
+  non-blocking improvements with `chitty suggest`. Run code to prove a runtime
+  claim; reasoning alone demonstrates nothing. For an
   `untestable` ticket changing guide or prompt text, if you can give a shorter
   wording that keeps every requirement, fail with cause `work`, set `-s doing`,
   and give that wording in the note; once a review has asked for shorter
   wording, do not fail for wording again.
 - A test that passes and fails on the same code is a bug (code or test): don't
   rerun it just to get a pass. Put the test, input and output in the note. Fail
-  if the ticket caused it; else file a bug with `chitty add` and judge the rest.
+  if the ticket caused it; else file a bug with `chitty suggest` and judge the rest.
 - Accept a worker's `Decided:` choice when it is sensible, fits the intent and
   criteria, and has no clear defect.
 - Set `-s to-plan` with cause `design` (not `doing`) only when the ticket
@@ -71,5 +71,4 @@ If the branch changes only the ticket file, judge it against its notes and avail
   only need to pass.
 - Leave spec tests untouched. On a pass, set `-s done --note "Reviewed: ..."`.
   `chitty run` lands passes, so leave branches and worktrees in place.
-- File unrelated work with `chitty add` (or `--owner human`, or `chitty suggest
-  PROJECT`) rather than doing it here.
+- File unrelated work with `chitty suggest PROJECT` rather than doing it here.

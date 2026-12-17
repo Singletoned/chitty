@@ -1252,6 +1252,13 @@ class Repo:
         notes: Sequence[str] = (),
     ) -> Change:
         """Create a task. References in depends_on may be shorthand."""
+        branch = self._current_branch() if shutil.which("git") is not None else None
+        prefixes = {prefix for ctx in self.contexts() for prefix in ctx.prefixes}
+        if branch is not None and ids.ticket_branch_id(prefixes, branch):
+            raise ChittyError(
+                "cannot add a ticket on a ticket branch; send it with chitty suggest <project> "
+                "or file it from a worktree made by chitty worktree plan <name>"
+            )
         if fields.get("status") == "dropped":
             raise ChittyError(
                 "create the ticket, then drop it with chitty edit -s dropped --summary"

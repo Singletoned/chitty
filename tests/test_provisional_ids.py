@@ -30,6 +30,27 @@ def git(cli: CliRepo, *args: str, cwd: Path | None = None):
 
 
 @pytest.mark.usefixtures("git_repo")
+def test_add_on_ticket_branch_is_refused(cli: CliRepo):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace("[contexts.tasks]", '[contexts.tasks]\nold_prefixes = ["OLD"]')
+    )
+    for branch in ("task-1", "old-7"):
+        git(cli, "switch", "-c", branch)
+        head = git(cli, "rev-parse", "HEAD")
+        status = git(cli, "status", "--porcelain")
+        result = cli.run("add", "Follow-up", "-d", "Description.", exit_code=1)
+        assert "chitty suggest" in result.output
+        assert "chitty worktree plan" in result.output
+        assert git(cli, "rev-parse", "HEAD") == head
+        assert git(cli, "status", "--porcelain") == status
+    git(cli, "switch", "-c", "backlog-1")
+    ticket = cli.json("add", "Backlog branch", "-d", "Description.")
+    assert ticket["provisional"]
+    assert re.fullmatch(r"TASK-[A-Z0-9]*[A-Z][A-Z0-9]*", ticket["id"])
+
+
+@pytest.mark.usefixtures("git_repo")
 def test_add_on_main_is_sequential_and_feature_is_provisional(cli: CliRepo):
     """`chitty add` gives sequential IDs on `main` and provisional ones on a feature branch, so
     branches never claim numbers that `main` may hand out too.

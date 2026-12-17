@@ -94,13 +94,14 @@ def test_provisional_in_linked_worktree(cli: CliRepo, subtests: pytest.Subtests)
     """
     support.init_git(cli.root)
     worktree = cli.root / "linked"
-    support.git(cli.root, "worktree", "add", "-b", "task-5", str(worktree))
+    support.git(cli.root, "worktree", "add", "-b", "feature", str(worktree))
     previous = Path.cwd()
     try:
         os.chdir(worktree)
         cli.run("add", "provisional fixture", "-d", "Fixture.")
     finally:
         os.chdir(previous)
+    support.git(worktree, "branch", "-m", "task-5")
     path = next((worktree / "chitty/tasks").glob("TASK-*--*.md"))
     task_id = TaskId.parse(path.name.split("--")[0])
     repo = Repo.open(worktree)

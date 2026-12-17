@@ -43,12 +43,12 @@ def test_land_message(numbers, subjects):
 def test_ticket_branch_id(prefix, suffix, others, invalid):
     task_id = ids.TaskId(prefix, suffix)
     name = str(task_id).lower()
-    assert landing_module.ticket_branch_id(others | {prefix}, name) == task_id
-    assert landing_module.ticket_branch_id(others - {prefix}, name) is None
-    assert landing_module.ticket_branch_id(others | {prefix}, name.upper()) is None
-    assert landing_module.ticket_branch_id(others | {prefix}, name[0].upper() + name[1:]) is None
-    assert landing_module.ticket_branch_id(others | {prefix}, "plan/" + name) is None
-    assert landing_module.ticket_branch_id(others | {prefix}, invalid) is None
+    assert ids.ticket_branch_id(others | {prefix}, name) == task_id
+    assert ids.ticket_branch_id(others - {prefix}, name) is None
+    assert ids.ticket_branch_id(others | {prefix}, name.upper()) is None
+    assert ids.ticket_branch_id(others | {prefix}, name[0].upper() + name[1:]) is None
+    assert ids.ticket_branch_id(others | {prefix}, "plan/" + name) is None
+    assert ids.ticket_branch_id(others | {prefix}, invalid) is None
 
 
 def test_land_ticket_branch_other_prefix(tmp_path, monkeypatch):

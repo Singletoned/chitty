@@ -1,7 +1,7 @@
 """Land ticket-only planning branches."""
 
 import subprocess
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 from pathlib import PurePosixPath
 
 from chitty import git, ids, locks
@@ -22,15 +22,6 @@ def land_message(ticket_ids: Sequence[str], subjects: Sequence[str]) -> str:
         subject += f" and {len(ordered) - LAND_SUBJECT_ID_LIMIT} more"
     body = "\n".join(dict.fromkeys(subjects))
     return subject + "\n\n" + body if body else subject
-
-
-def ticket_branch_id(prefixes: Collection[str], branch: str) -> ids.TaskId | None:
-    if not ids.ID_RE.fullmatch(branch):
-        return None
-    task_id = ids.TaskId.parse(branch)
-    if task_id.prefix in prefixes and branch == str(task_id).lower():
-        return task_id
-    return None
 
 
 def is_ticket_path(path: PurePosixPath) -> bool:
@@ -57,7 +48,7 @@ def land(repo: Repo) -> str:
     root = repo.root
     branch = git.current_branch(root)
     prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
-    task_id = ticket_branch_id(prefixes, branch) if branch is not None else None
+    task_id = ids.ticket_branch_id(prefixes, branch) if branch is not None else None
     if branch is None or (task_id is None and not branch.startswith("plan/")):
         raise ChittyError("landing requires a plan/ or ticket branch")
     if dirty := git.uncommitted_paths(root):

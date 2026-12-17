@@ -57,6 +57,15 @@ class TaskId:
         return cls(match["prefix"].upper(), number)
 
 
+def ticket_branch_id(prefixes: Collection[str], branch: str) -> TaskId | None:
+    if not ID_RE.fullmatch(branch):
+        return None
+    task_id = TaskId.parse(branch)
+    if task_id.prefix in prefixes and branch == str(task_id).lower():
+        return task_id
+    return None
+
+
 def provisional_suffix(draw: Callable[[int], int]) -> str:
     """Draw a six-character suffix containing a letter, without retrying."""
     alphabet = PROVISIONAL_LETTERS + PROVISIONAL_DIGITS

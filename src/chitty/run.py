@@ -46,8 +46,8 @@ from chitty.config import (
 )
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, NoNextTicket
 from chitty.git import has_work_beyond_tickets
-from chitty.ids import ID_RE, IdError, TaskId
-from chitty.land import is_ticket_path, land, ticket_branch_id
+from chitty.ids import ID_RE, IdError, TaskId, ticket_branch_id
+from chitty.land import is_ticket_path, land
 from chitty.planning import run_plan
 from chitty.store import (
     AGENTS_FILE,
