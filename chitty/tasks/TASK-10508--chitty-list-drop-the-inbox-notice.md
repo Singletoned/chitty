@@ -1,6 +1,6 @@
 ---
 title: '`chitty list`: drop the inbox notice'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: medium
@@ -39,3 +39,4 @@ Out of scope: `chitty inbox` and its own messages, such as `no suggestions waiti
 - 2026-12-17T17:33:08Z plan-loop cold-read → planning
 - 2026-12-17T17:33:15Z plan-loop planning → to-approve
 - 2026-12-17T17:33:30Z plan-loop: changed owner
+- 2026-12-17T17:36:01Z human to-approve → todo
