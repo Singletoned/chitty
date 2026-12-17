@@ -54,7 +54,7 @@ def ticket(title: str, status: str, labels: list[str]) -> str:
 
 
 def test_release_lists_done_tickets_landed_since_the_previous_tag(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
     def git(*args: str) -> None:
         subprocess.run(
@@ -86,3 +86,17 @@ def test_release_lists_done_tickets_landed_since_the_previous_tag(
         "2026-12-17",
         (Entry("TASK-2", "New feature", fixed=False), Entry("TASK-3", "Crash fix", fixed=True)),
     )
+    release_notes.main(["changelog", "--next", "0.3.0"])
+    changelog = (tmp_path / "CHANGELOG.md").read_text()
+    assert (
+        changelog.index("## v0.3.0") < changelog.index("## v0.2.0") < changelog.index("## v0.1.0")
+    )
+    release_notes.main(["notes", "v0.2.0"])
+    assert capsys.readouterr().out == release_notes.section(changelog, "v0.2.0")
+
+
+def test_entry_refuses_tickets_it_cannot_read():
+    with pytest.raises(ValueError, match="TASK-1 has no frontmatter"):
+        release_notes.entry("TASK-1", "no frontmatter\n")
+    with pytest.raises(TypeError, match="TASK-1: labels must be a list"):
+        release_notes.entry("TASK-1", "---\ntitle: x\nstatus: done\nlabels: bug\n---\n")
