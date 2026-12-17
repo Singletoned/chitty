@@ -1,6 +1,8 @@
 ---
 title: '`chitty serve` emojis: tooltips or a legend'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: low
 created: 2026-12-16
 moved_from: TASK-PGT796
@@ -23,3 +25,5 @@ Suggestion origin: chitty
 - 2026-12-16T20:59:34Z golden-white-urchin: changed title, priority
 - 2026-12-16T20:59:34Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-PGT796
+- 2026-12-17T13:02:48Z plan-loop: changed owner
+- 2026-12-17T13:02:48Z plan-loop to-plan → planning
