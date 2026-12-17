@@ -4,7 +4,6 @@ status: to-approve
 labels:
   - bug
   - epic:TASK-10153
-  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-FDZ9BK
@@ -58,3 +57,4 @@ No property test: this runs an external command in a fixed place, with no pure l
 - 2026-12-17T11:00:58Z plan-loop cold-read → planning
 - 2026-12-17T11:01:05Z plan-loop: changed description
 - 2026-12-17T11:01:05Z plan-loop planning → to-approve
+- 2026-12-17T11:01:27Z plan-loop: changed owner
