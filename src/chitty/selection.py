@@ -385,7 +385,7 @@ def ranked(
     for fact in facts:
         if fact.archived or fact.status not in order:
             continue
-        if hold and "main-check-failed" not in fact.labels:
+        if hold and (fact.status in {"done", "dropped"} or "main-check-failed" not in fact.labels):
             continue
         if statuses is not None and fact.status not in statuses:
             continue
