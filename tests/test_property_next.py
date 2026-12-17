@@ -556,3 +556,44 @@ def test_skip_reason_agrees_with_single_ticket_choice(facts):
             )
         if fact.status in {"done", "backlog", "blocked"}:
             assert skip_reason(fact) is None
+
+
+@settings(max_examples=examples(150))
+@given(eventual_facts(), st.sets(st.sampled_from(("bug", "cli", "bugs")), min_size=1))
+def test_label_queue_is_order_preserving_filter(facts, labels):
+    from types import SimpleNamespace
+    from typing import cast
+    from unittest.mock import patch
+
+    import pytest
+
+    from chitty.errors import NoNextTicket
+    from chitty.store import Repo, next_queue
+
+    repo = cast(Repo, SimpleNamespace(config=SimpleNamespace(priority_names=CONFIG_PRIORITIES)))
+    stored = {
+        fact.id: SimpleNamespace(
+            id=TaskId.parse(fact.id),
+            task=SimpleNamespace(frontmatter=SimpleNamespace(status=fact.status, title=fact.id)),
+        )
+        for fact in facts
+    }
+    snapshot = (facts, stored, PICK_ORDER, frozenset())
+    with patch("chitty.store._queue_inputs", return_value=snapshot):
+        try:
+            full = next_queue(repo, modes=(), owner=None, count=100)
+        except NoNextTicket:
+            full = []
+        by_id = {fact.id: fact for fact in facts}
+        expected = [item for item in full if labels <= set(by_id[str(item.action.id)].labels)]
+        if expected:
+            assert (
+                next_queue(repo, modes=(), owner=None, count=100, labels=tuple(labels)) == expected
+            )
+            assert (
+                next_queue(repo, modes=(), owner=None, count=1, labels=tuple(labels))
+                == expected[:1]
+            )
+        else:
+            with pytest.raises(NoNextTicket):
+                next_queue(repo, modes=(), owner=None, count=100, labels=tuple(labels))

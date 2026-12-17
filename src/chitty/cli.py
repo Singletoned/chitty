@@ -1122,6 +1122,7 @@ def _shorten(title: str, room: int) -> str:
 
 
 @cli.command("next")
+@click.option("-l", "--label", "labels", multiple=True, help="Only tickets with every label.")
 @click.option(
     "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
 )
@@ -1133,17 +1134,18 @@ def next_(
     as_json: bool,
     owner: str | None,
     count: int | None,
+    labels: tuple[str, ...],
 ) -> None:
     """Print the next ticket to work or review."""
     if count is not None:
-        queue = next_queue(_repo(), modes=modes, owner=owner, count=count)
+        queue = next_queue(_repo(), modes=modes, owner=owner, count=count, labels=labels)
         if as_json:
             _print_json([ticket.as_dict() for ticket in queue])
         else:
             for ticket in queue:
                 click.echo(f"{ticket.action.mode} {ticket.action.id} {ticket.title}")
         return
-    action = next_action(_repo(), modes=modes, owner=owner)
+    action = next_action(_repo(), modes=modes, owner=owner, labels=labels)
     if as_json:
         _print_json(action.as_dict())
     else:
@@ -1180,6 +1182,7 @@ def worktree(
 
 
 @cli.command("run", context_settings={"allow_extra_args": True})
+@click.option("-l", "--label", "labels", multiple=True, help="Only tickets with every label.")
 @click.option("--ticket", metavar="ID", help="Run the next ticket, or the one named by --ticket.")
 @click.option(
     "--owner", callback=_owner_option, help="Choose tickets owned by this agent (name or @name)."
@@ -1207,6 +1210,7 @@ def run(
     ctx: click.Context,
     ticket: str | None,
     owner: str | None,
+    labels: tuple[str, ...],
     agent: str | None,
     errors: bool,
     loop: bool,
@@ -1214,6 +1218,9 @@ def run(
     modes: tuple[Literal["work", "review", "plan"], ...],
 ) -> None:
     """Run the next ticket, or the one named by --ticket; arguments after -- go to the agent."""
+    if labels and (ticket is not None or errors or "plan" in modes):
+        raise click.UsageError("--label cannot be combined with --ticket, --errors or --mode plan")
+    labels = tuple(dict.fromkeys(map(parse_label, labels)))
     if "plan" in modes and (owner is not None or errors or ticket is not None):
         raise click.UsageError("--mode plan cannot be combined with --owner, --errors or --ticket")
     if "plan" in modes and (agent is not None or ctx.args):
@@ -1228,6 +1235,8 @@ def run(
             options: list[str] = []
             if owner is not None:
                 options.extend(("--owner", owner))
+            for label in labels:
+                options.extend(("--label", label))
             if agent is not None:
                 options.extend(("--agent", agent))
             if errors:
@@ -1259,6 +1268,7 @@ def run(
             agent=agent,
             modes=("errors",) if errors else work_modes,
             owner=owner,
+            labels=labels,
         )
     except RunInterrupted as interrupted:
         click.echo(f"interrupted during {interrupted.phase}", err=True)

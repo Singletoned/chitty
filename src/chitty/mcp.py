@@ -260,8 +260,10 @@ def list_(
 
 
 @_tool("next", "Return the next ticket to work or review.")
-def next_(owner: str | None = None) -> dict[str, str]:
-    return next_action(_repo(), owner=parse_owner(owner) if owner is not None else None).as_dict()
+def next_(owner: str | None = None, label: list[str] | None = None) -> dict[str, str]:
+    return next_action(
+        _repo(), owner=parse_owner(owner) if owner is not None else None, labels=label or ()
+    ).as_dict()
 
 
 @_tool("show", "Show a task. Work on one task per session: start here.")

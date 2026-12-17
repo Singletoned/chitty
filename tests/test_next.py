@@ -2988,3 +2988,17 @@ def test_error_tickets_need_explicit_repair_and_repair_updates_main_state(next_r
     result = next_repo.run("run", "--errors")
     assert result.stdout == "TASK-1: error → review\n", result.stderr
     assert next_repo.json("show", "TASK-1")["status"] == "review"
+
+
+def test_next_label_cli_and_mcp(next_repo: NextRepo):
+    next_repo.add("Higher", priority="high")
+    chosen = next_repo.add("Matching", labels=["x"])
+    assert chosen in next_repo.run("next", "-l", "x").output
+    result = asyncio.run(create_server(Path.cwd()).call_tool("next", {"label": ["x"]}))
+    assert isinstance(result, CallToolResult)
+    assert result.structured_content is not None
+    assert result.structured_content.get("result", result.structured_content)["id"] == chosen
+    assert (
+        "2 eligible tickets excluded by labels"
+        in next_repo.run("next", "-l", "missing", exit_code=3).stderr
+    )

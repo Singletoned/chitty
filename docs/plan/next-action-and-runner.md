@@ -25,6 +25,9 @@
   give `{mode, id}`. `--count N` lists up to N currently eligible tickets in
   runner order as `mode ID title`, or a JSON list of `{mode, id, title}`. It
   does not predict tickets that may become eligible later.
+- Repeat `-l` / `--label` to select tickets carrying every given label, without
+  changing their relative order. On an empty result, report how many eligible
+  tickets the labels excluded. The MCP `next` tool accepts a `label` list.
 - `--mode review` allows `review`; `--mode work` allows `doing` and `todo`.
   Repeat to allow several; none allows all. Mode filtering comes before the
   dependency check, so a bad reference in the other mode cannot block this one.
@@ -50,7 +53,7 @@
   Combined with review or work, those modes run first, including their preflight,
   triage and pending landing; planning runs only when selection is idle. Idle
   exits 3; `--loop` stops and `--forever` waits and tries again. Plan cannot be
-  combined with `--owner`, `--errors`, `--ticket`, `--agent` or extra arguments.
+  combined with `--owner`, `--label`, `--errors`, `--ticket`, `--agent` or extra arguments.
 
 - Before starting, preflight reports every missing required setting in one error;
   it does not run setup, select a ticket, or launch an agent until the error is
@@ -85,6 +88,8 @@
   `--owner NAME` takes only that agent's tickets, at any active status. `--errors` selects only
   `error` tickets and supplies a repair prompt; it cannot be combined with
   `--ticket`, `--mode`, or `--owner`.
+- Repeat `-l` / `--label` to filter selection as in `next`; loop children receive
+  the same labels. Labels cannot be combined with `--ticket` or `--errors`.
 - Refused: `--mode` or `--owner` with `--ticket`, `--owner human`, empty
   `--owner`, and the `--errors` combinations described above.
 - After selecting a ticket and until its attempt ends, inhibit idle sleep using

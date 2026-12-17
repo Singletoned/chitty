@@ -3737,9 +3737,10 @@ def next_action(
     *,
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
+    labels: Sequence[str] = (),
 ) -> NextAction:
     """Select the next ticket to review or work across every context."""
-    return next_queue(repo, modes=modes, owner=owner, count=1)[0].action
+    return next_queue(repo, modes=modes, owner=owner, count=1, labels=labels)[0].action
 
 
 def _queue_inputs(
@@ -3779,6 +3780,7 @@ def next_queue(
     modes: tuple[Literal["work", "review", "errors"], ...],
     owner: str | None,
     count: int,
+    labels: Sequence[str] = (),
 ) -> list[QueuedTicket]:
     """Return up to count currently eligible tickets in runner order."""
     if owner in ("", "human"):
@@ -3796,6 +3798,9 @@ def next_queue(
         held=held_up(facts),
         priority_of={fact.id: fact.priority for fact in facts},
     )
+    labels = tuple(dict.fromkeys(map(parse_label, labels)))
+    excluded = sum(not set(labels) <= set(fact.labels) for fact in selected)
+    selected = [fact for fact in selected if set(labels) <= set(fact.labels)]
     if not selected:
         message = (
             "no error ticket"
@@ -3811,6 +3816,10 @@ def next_queue(
             order=order,
             agent_owners=agent_owners,
         )
+        if labels:
+            summary = "\n".join(
+                filter(None, (summary, f"{excluded} eligible tickets excluded by labels"))
+            )
         raise NoNextTicket(f"{message}\n{summary}" if summary else message)
     result: list[QueuedTicket] = []
     for fact in selected[:count]:

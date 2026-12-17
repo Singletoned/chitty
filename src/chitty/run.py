@@ -288,6 +288,7 @@ def run(
     agent: str | None = None,
     modes: tuple[Literal["work", "review", "errors"], ...] = (),
     owner: str | None = None,
+    labels: tuple[str, ...] = (),
 ) -> RunResult:
     """Prepare the selected ticket and run Pi with inherited streams."""
     # Set identity before validating arguments or selecting a ticket so this
@@ -345,7 +346,7 @@ def run(
 
         with ExitStack() as held:
             context["phase"] = "selection"
-            action = _lock_ticket(held, main_repo, ticket, modes, owner)
+            action = _lock_ticket(held, main_repo, ticket, modes, owner, labels)
             held.enter_context(keep_awake())
             context.update(ticket=str(action.id), mode=action.mode, phase="ticket")
             task = main_repo.find(action.id).task.frontmatter
@@ -835,6 +836,7 @@ def _lock_ticket(
     ticket: str | None,
     modes: tuple[Literal["work", "review", "errors"], ...],
     owner: str | None,
+    labels: tuple[str, ...],
 ) -> NextAction:
     """Choose the ticket and take its run lock, which `held` releases."""
     if ticket is not None:
@@ -844,7 +846,7 @@ def _lock_ticket(
         )
         return action
     for _ in range(RUN_LOCK_ATTEMPTS - 1):
-        action = next_action(main_repo, modes=modes, owner=owner)
+        action = next_action(main_repo, modes=modes, owner=owner, labels=labels)
         try:
             held.enter_context(
                 locks.run_lock(main_repo.root, str(action.id), actor=actor(), mode=action.mode)
@@ -853,7 +855,7 @@ def _lock_ticket(
             # Another run locked it after `next_action` looked; it skips it now.
             continue
         return action
-    action = next_action(main_repo, modes=modes, owner=owner)
+    action = next_action(main_repo, modes=modes, owner=owner, labels=labels)
     held.enter_context(
         locks.run_lock(main_repo.root, str(action.id), actor=actor(), mode=action.mode)
     )
