@@ -8,6 +8,61 @@
 Markdown-native task tracker for repos worked on by humans and coding agents.
 Put in a chitty; an agent (or you) picks it up; the file is the record.
 
+```console
+$ chitty init --autocommit
+updated chitty.toml
+updated chitty/tasks
+updated ~/.local/share/chitty/inbox/app
+updated .gitignore
+updated AGENTS.md
+updated CLAUDE.md
+
+$ chitty add "Add search" -d "Search titles and bodies." --ac "Matches words in the title" --ac "Ignores case"
+added TASK-1 chitty/tasks/TASK-1--add-search.md
+
+$ chitty add "Fix crash on empty files" -d "Opening an empty file raises IndexError." -l bug
+added TASK-2 chitty/tasks/TASK-2--fix-crash-on-empty-files.md
+
+$ chitty list
+## todo (2)
+TASK-2 Fix crash on empty files | labels: +bug
+TASK-1 Add search
+
+$ chitty edit 1 -s doing --check 1
+updated TASK-1 chitty/tasks/TASK-1--add-search.md actor ed
+
+$ cat chitty/tasks/TASK-1--add-search.md
+---
+title: Add search
+status: doing
+created: 2026-12-17
+---
+
+## Description
+
+Search titles and bodies.
+
+## Acceptance Criteria
+
+- [x] Matches words in the title
+- [ ] Ignores case
+
+## History
+
+- 2026-12-17T20:32:24Z ed → todo
+- 2026-12-17T20:32:25Z ed: ticked acceptance criteria
+- 2026-12-17T20:32:25Z ed todo → doing
+
+$ git log --oneline
+0e27eb8 chitty: edit TASK-1 Add search
+f0067d7 chitty: add TASK-2 Fix crash on empty files
+d137174 chitty: add TASK-1 Add search
+3cca8c1 chitty: initialize and enable autocommit
+d29adeb Start app
+```
+
+Agents run the same commands, and `chitty run` hands tickets to them one at a time.
+
 Each task is one markdown file with YAML frontmatter under
 `chitty/tasks/`, e.g. `chitty/tasks/TASK-12--add-search.md`. The files are
 the only state: no database, no index. The tool only ever changes the lines
@@ -395,6 +450,11 @@ review and commit the generated tasks. Clean converted source files, including
 non-task files or folders when accepted.
 
 ## Develop
+
+chitty tracks its own work with chitty: the tickets are in `chitty/tasks/`, and
+`AGENTS.md` holds the instructions its coding agents follow. `package.json`
+only pins the prettier version that the formatter round-trip tests run against;
+chitty itself has no JavaScript.
 
 ```sh
 make install    # uv sync --all-extras; npm ci (pinned prettier)
