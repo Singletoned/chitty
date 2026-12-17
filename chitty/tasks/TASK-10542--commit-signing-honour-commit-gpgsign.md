@@ -1,8 +1,9 @@
 ---
 title: 'Commit signing: honour `commit.gpgsign`'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-NXWSP7
 ---
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:31Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-NXWSP7
 - 2026-12-17T20:29:56Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:29:39Z plan-loop: changed owner
+- 2026-12-17T21:29:39Z plan-loop to-plan → planning
