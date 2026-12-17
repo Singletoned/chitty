@@ -28,6 +28,21 @@ def dirs(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> RepoDirs:
     return repo
 
 
+def test_list_does_not_report_waiting_suggestions(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    suggest(str(dirs.root), "Waiting", None, False, dirs.root)
+    monkeypatch.chdir(dirs.root)
+    result = CliRunner().invoke(cli, ["list"])
+    assert result.exit_code == 0, result.output
+    assert "suggestions waiting" not in result.stdout
+    assert "suggestions waiting" not in result.stderr
+
+
 def test_dismiss_validates_before_creating_files(dirs: RepoDirs):
     repo = Repo(dirs.root, load_repo_config(dirs.root))
     for ids, reason in (([], "reason"), (["a" * 32], "  "), (["a" * 32], "a\nb")):

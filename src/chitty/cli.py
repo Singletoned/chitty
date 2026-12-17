@@ -45,7 +45,6 @@ from chitty.inbox import (
     list_waiting,
     similar_for_repo,
     suggestion_id,
-    waiting,
     withdraw,
 )
 from chitty.inbox import pull as pull_suggestions
@@ -938,8 +937,6 @@ def list_(
             f"statuses={','.join(selected_statuses)}",
             err=True,
         )
-    if repo.config.project and waiting(repo.config.project):
-        click.echo("suggestions waiting: run chitty inbox --pull in a plan worktree", err=True)
     if blockers:
         if as_json:
             _print_json(
