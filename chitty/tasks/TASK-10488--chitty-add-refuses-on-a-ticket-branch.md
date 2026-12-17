@@ -1,6 +1,6 @@
 ---
 title: '`chitty add` refuses on a ticket branch'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -82,3 +82,4 @@ Move branch classification to the shared IDs module, add an early Repo.add guard
 - 2026-12-14T22:40:55Z plan-loop cold-read → planning
 - 2026-12-14T22:40:58Z plan-loop planning → to-approve
 - 2026-12-14T22:41:15Z plan-loop: changed owner
+- 2026-12-17T14:52:56Z human to-approve → todo
