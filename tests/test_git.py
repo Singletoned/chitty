@@ -292,6 +292,16 @@ def test_conflicting_rebase_preserves_paths_containing_spaces(rebase_root: Path)
     ]
 
 
+def test_worktree_for_branch_passes_over_detached_worktree_not_rebasing(rebase_root: Path):
+    """A detached worktree with no rebase in progress is not taken as any branch's worktree."""
+    root = rebase_root
+    detached = root.parent / "detached"
+    run_git(root, "worktree", "add", "--detach", str(detached), "main")
+
+    assert git.worktree_for_branch(root, "task-1") == root
+    assert git.worktree_for_branch(root, "main") is None
+
+
 @pytest.fixture
 def tips_root(repo: RepoDirs) -> Path:
     init_main(repo.root)
