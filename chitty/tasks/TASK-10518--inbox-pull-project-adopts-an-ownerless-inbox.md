@@ -3,7 +3,6 @@ title: '`inbox --pull PROJECT` adopts an ownerless inbox'
 status: to-approve
 labels:
   - epic:cross-project
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QQXP7P
@@ -65,3 +64,4 @@ Out of scope: warning about misnamed projects when sending (`TASK-10529`); `chit
 - 2026-12-17T12:56:03Z plan-loop: cold read
 - 2026-12-17T12:56:06Z plan-loop cold-read → planning
 - 2026-12-17T12:56:12Z plan-loop planning → to-approve
+- 2026-12-17T12:56:59Z plan-loop: changed owner
