@@ -1,8 +1,9 @@
 ---
 title: 'Criteria missing `[ ]`: misleading error'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-ZWGJCR
 ---
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:27Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-ZWGJCR
 - 2026-12-17T20:30:24Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:55:10Z plan-loop: changed owner
+- 2026-12-17T21:55:10Z plan-loop to-plan → planning
