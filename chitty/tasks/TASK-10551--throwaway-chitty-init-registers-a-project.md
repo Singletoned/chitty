@@ -1,8 +1,9 @@
 ---
 title: Throwaway `chitty init` registers a project
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-X7PC33
 ---
@@ -29,3 +30,5 @@ Related: TASK-310 stopped tests doing this; this case is an agent running init b
 - 2026-12-17T20:22:30Z able-zinc-jay: changed title, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-X7PC33
 - 2026-12-17T20:30:17Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:50:39Z plan-loop: changed owner
+- 2026-12-17T21:50:39Z plan-loop to-plan → planning
