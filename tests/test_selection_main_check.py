@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from chitty.selection import DependencyFact, TicketFacts, held_up, ranked
@@ -28,6 +28,13 @@ def test_hold_excludes_other_and_closed_tickets():
     )
 
 
+@example(
+    rows=[
+        ("todo", None, None, False, False, False, False, "done"),
+        ("todo", None, None, False, False, True, False, "done"),
+    ],
+    modes=(),
+)
 @given(
     rows=st.lists(
         st.tuples(
