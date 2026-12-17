@@ -3,7 +3,6 @@ title: '`chitty list`: drop the inbox notice'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-DMQPW9
@@ -39,3 +38,4 @@ Out of scope: `chitty inbox` and its own messages, such as `no suggestions waiti
 - 2026-12-17T17:33:06Z plan-loop: cold read
 - 2026-12-17T17:33:08Z plan-loop cold-read → planning
 - 2026-12-17T17:33:15Z plan-loop planning → to-approve
+- 2026-12-17T17:33:30Z plan-loop: changed owner
