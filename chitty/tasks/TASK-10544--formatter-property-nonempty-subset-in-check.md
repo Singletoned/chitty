@@ -1,6 +1,8 @@
 ---
 title: 'Formatter property: nonempty subset in check'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-PHVRWZ
 ---
@@ -22,3 +24,5 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:34Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-PHVRWZ
 - 2026-12-17T20:30:51Z able-zinc-jay backlog → to-plan
+- 2026-12-17T22:22:28Z plan-loop: changed owner
+- 2026-12-17T22:22:28Z plan-loop to-plan → planning
