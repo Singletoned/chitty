@@ -158,13 +158,19 @@ def test_uses_libyaml_when_available():
         lambda value: not value.startswith(("#", "@")) and not any(c in value for c in "\r\n\0")
     ),
     st.lists(
-        SINGLE_LINE.filter(lambda value: not value.startswith(("owner:", "#", "@"))),
+        SINGLE_LINE.filter(
+            lambda value: (
+                not value.startswith(("owner:", "#", "@", "-"))
+                and not any(c.isspace() for c in value)
+            )
+        ),
         max_size=5,
         unique=True,
     ),
 )
-@example("a\x7f", "a\x85", ["a\u2028", "a\u2029", "a\ufffe", "a\uffff"])
-@example('"\r', '"ok', ['"\x0b', '"\x7f', '"\x85'])
+# Labels cannot hold whitespace, so odd whitespace rides in the owner name.
+@example("a\x7f", "a\x85\u2028\u2029", ["a\ufffe", "a\uffff"])
+@example('"\r', '"\x0b\x85', ['"\x7f'])
 def test_rendered_frontmatter_matches_safe_loader(title, owner, labels):
     """Rendered frontmatter reads back unchanged, and Chitty's loader agrees with a plain-string
     YAML loader, so odd characters survive a round trip.

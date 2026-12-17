@@ -9,11 +9,13 @@ from tests.conftest import CliRepo
 
 @st.composite
 def filter_inputs(draw):
-    name = st.text(min_size=1).filter(lambda value: not value.startswith(("+", "#", "@")))
+    # Labels cannot start with "-" or hold whitespace; owner names cannot start with either.
+    text = st.text(st.characters(exclude_categories=("Zs", "Zl", "Zp", "Cc")))
+    name = text.filter(lambda value: value and not value.startswith(("+", "#", "@", "-")))
     owner = draw(name)
     names = draw(st.lists(name, min_size=1, max_size=5))
     positional_labels = [draw(st.sampled_from(("+", "#"))) + value for value in names]
-    positional_labels.append(draw(name) + ":" + draw(st.text()))
+    positional_labels.append(draw(name) + ":" + draw(text))
     # Draw from a shared pool so aliases and repeats occur on both sides.
     pool = positional_labels + names
     labels = draw(st.lists(st.sampled_from(pool), max_size=8))
