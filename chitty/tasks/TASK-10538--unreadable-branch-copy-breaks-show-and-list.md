@@ -3,7 +3,6 @@ title: Unreadable branch copy breaks `show` and `list`
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-H49J7J
 ---
@@ -66,3 +65,4 @@ of the parse error.
 - 2026-12-17T21:27:04Z plan-loop: cold read
 - 2026-12-17T21:27:06Z plan-loop cold-read → planning
 - 2026-12-17T21:27:09Z plan-loop planning → to-approve
+- 2026-12-17T21:28:19Z plan-loop: changed owner
