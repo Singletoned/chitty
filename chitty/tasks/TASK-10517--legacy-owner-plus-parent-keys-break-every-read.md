@@ -3,7 +3,6 @@ title: Legacy `owner` plus `parent` keys break every read
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QQDN9X
@@ -46,3 +45,4 @@ Regression tests: `tests/test_owner_label.py`.
 - 2026-12-17T11:17:21Z plan-loop: cold read
 - 2026-12-17T11:17:22Z plan-loop cold-read → planning
 - 2026-12-17T11:17:26Z plan-loop planning → to-approve
+- 2026-12-17T11:17:51Z plan-loop: changed owner
