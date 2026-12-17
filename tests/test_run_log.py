@@ -31,10 +31,7 @@ def test_tail_and_paths(reason, check_log, logs, output):
     message = main_check_failure_message(reason, check_log, logs, output)
     first, separator, tail = message.partition("\n\n")
     assert "main fails the check" in first
-    assert first == (
-        f"main fails the check ({reason}; output in `{check_log}`, "
-        f"saved in `{logs}`); fix `main`, then restart `chitty run`"
-    )
+    assert first == (f"main fails the check ({reason}; output in `{check_log}`, saved in `{logs}`)")
     assert f"`{check_log}`" in first
     assert f"`{logs}`" in first
     if output.splitlines():

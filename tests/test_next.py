@@ -1565,11 +1565,17 @@ def test_run_setup_failure_does_not_start_pi_or_claim_ticket(next_repo: NextRepo
     )
 
 
-def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
+def test_run_check_failure_on_todo_ticket_files_fix(next_repo: NextRepo):
     """When `main` fails the check, `run` leaves a `todo` ticket unclaimed, records why on its
     branch and saves the log, so agents never start on a broken base.
     """
     config = next_repo.root / "chitty.toml"
+    reporter = next_repo.root / "reporter.py"
+    reports = next_repo.tmp / "reports"
+    reporter.write_text(
+        f"from pathlib import Path\np = Path({str(reports)!r})\n"
+        "with p.open('a') as f: f.write('reported\\n')\n"
+    )
     checker = next_repo.root / "check.py"
     checker.write_text(
         "from pathlib import Path\n"
@@ -1582,7 +1588,10 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     config.write_text(
         config.read_text()
         .replace('check = "true"', f"check = \"{sys.executable} {checker} 'quoted argument'\"")
-        .replace("autocommit = false", 'autocommit = true\nsetup = "true"')
+        .replace(
+            "autocommit = false",
+            f'autocommit = true\nsetup = "true"\nerror_reporter = "{sys.executable} {reporter}"',
+        )
     )
     next_repo.git("init", "--quiet")
     next_repo.git("branch", "-M", "main")
@@ -1596,8 +1605,7 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     next_repo.git("commit", "--allow-empty", "--quiet", "-m", "setup")
 
     next_repo.install_fake_pi("from pathlib import Path\nPath('started').write_text('yes')\n")
-    main_before = next_repo.git("rev-parse", "main").strip()
-    result = next_repo.run("run", exit_code=1)
+    result = next_repo.run("run", exit_code=0)
 
     assert result.stderr.count("main fails the check") == 1
     checked = (next_repo.root / ".worktrees/task-1/check-args").read_text()
@@ -1608,14 +1616,24 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     repo = Repo.open(next_repo.root)
     task = repo.find(repo.resolve("TASK-1")).task
     assert task.frontmatter.status == "todo"
-    assert str(next_action(repo).id) == "TASK-1"
+    fix = repo.find(repo.resolve("TASK-2")).task
+    assert reports.read_text() == "reported\n"
+    description = fix.render()
+    assert str(checker) in description
+    assert "check exited with status 1" in description
+    assert "check line 12" in description and "check line 11\n" not in description
+    assert ".git/chitty/run/TASK-1-" in description
+    assert "lowering thresholds" in description
+    assert "TASK-2" in result.stderr
+    assert set(fix.frontmatter.labels) == {"bug", "main-check-failed"}
+    assert fix.frontmatter.priority == "high"
+    assert str(next_action(repo).id) == "TASK-2"
     worktree = next_repo.root / ".worktrees/task-1"
     detail = next_repo.assert_saved_main_check(result, worktree)
     ticket_path = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
     relative_ticket_path = str(ticket_path.relative_to(worktree))
     main_ticket = next_repo.git("show", f"main:{relative_ticket_path}")
     assert "status: todo" in main_ticket
-    assert next_repo.git("rev-parse", "main").strip() == main_before
     branch_commits = next_repo.git("rev-list", "--reverse", "main..task-1").splitlines()
     assert "status: doing" in next_repo.git("show", f"{branch_commits[0]}:{relative_ticket_path}")
     branch_ticket = next_repo.git("show", f"task-1:{relative_ticket_path}")
@@ -1647,6 +1665,32 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     assert changed_paths == [relative_ticket_path]
 
 
+def test_file_main_check_failure_reuses_open_ticket(next_repo: NextRepo):
+    from chitty.run import _file_main_check_failure
+
+    next_repo.check_project("false")
+    next_repo.commit_ticket("Todo", "todo")
+    repo = Repo.open(next_repo.root)
+    first = _file_main_check_failure(repo, "false", "first failure")
+    second = _file_main_check_failure(repo, "false", "second failure")
+    assert first == second
+    tasks = Repo.open(next_repo.root).all_tasks()
+    assert len([t for t in tasks if "main-check-failed" in t.task.frontmatter.labels]) == 1
+    assert "second failure" in Repo.open(next_repo.root).find(first).task.render()
+
+
+def test_loop_starts_main_check_fix(next_repo: NextRepo):
+    next_repo.write_failing_checker()
+    next_repo.commit_ticket("Todo", "todo")
+    marker = next_repo.tmp / "agent-started"
+    next_repo.install_fake_pi(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text(str(Path.cwd()))\n"
+    )
+    with patch("chitty.run.time.sleep"):
+        next_repo.run("run", "--loop", exit_code=1)
+    assert marker.read_text().endswith("task-2")
+
+
 def test_run_check_failure_on_main_check_fix_starts_agent(next_repo: NextRepo):
     next_repo.write_failing_checker()
     next_repo.add("Fix main", labels=["main-check-failed"])
@@ -1676,8 +1720,9 @@ def test_run_names_title_when_checking(next_repo: NextRepo):
     next_repo.commit_ticket(title, "todo")
     next_repo.install_fake_pi("pass\n")
 
-    result = next_repo.run("run", exit_code=1)
+    result = next_repo.run("run")
 
+    assert "TASK-2" in result.stderr
     assert f"TASK-1 ({title}): running check in" in result.stderr
 
 
@@ -1709,9 +1754,7 @@ def test_run_check_failure_on_todo_ticket_with_uncommitted_work_starts_agent(nex
 
 
 def test_run_check_failure_records_markdown_like_output(next_repo: NextRepo):
-    """Check output goes only to the log file, never into the ticket, so output that looks like
-    Markdown cannot corrupt it.
-    """
+    """Markdown-like output cannot corrupt either the original or fix ticket."""
     config = next_repo.root / "chitty.toml"
     checker = next_repo.root / "check.py"
     checker.write_text(
@@ -1737,7 +1780,9 @@ def test_run_check_failure_records_markdown_like_output(next_repo: NextRepo):
     next_repo.git("commit", "--quiet", "-m", "setup")
 
     next_repo.install_fake_pi("from pathlib import Path\nPath('started').write_text('yes')\n")
-    next_repo.run("run", exit_code=1)
+    next_repo.run("run")
+    fix = Repo.open(next_repo.root).find(TaskId.parse("TASK-2")).task
+    assert "# not a heading" in fix.render()
 
     repo = Repo.open(next_repo.root / ".worktrees/task-1")
     task = repo.find(repo.resolve("TASK-1")).task
@@ -1779,10 +1824,8 @@ def test_run_check_failure_on_todo_ticket_with_work_starts_agent(next_repo: Next
     assert "Check failed before this session" in seen.read_text()
 
 
-def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run(next_repo: NextRepo):
-    """Commits that only touch the ticket file do not count as work, so a failing check still stops
-    the run instead of starting an agent.
-    """
+def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_files_fix(next_repo: NextRepo):
+    """Ticket-only commits do not count as work, so a failing check files a fix."""
     next_repo.write_failing_checker()
     next_repo.commit_ticket("Todo", "todo")
     next_repo.run("init")
@@ -1800,15 +1843,14 @@ def test_run_check_failure_on_todo_ticket_with_only_ticket_commits_stops_run(nex
     next_repo.install_fake_pi(
         f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n"
     )
-    main_before = next_repo.git("rev-parse", "main").strip()
-    result = next_repo.run("run", exit_code=1)
+    result = next_repo.run("run")
+    assert "TASK-2" in result.stderr
     assert result.stderr.count("main fails the check") == 1, result.stderr
     detail = next_repo.assert_saved_main_check(result, next_repo.root / ".worktrees/task-1")
     assert not marker.exists()
-    assert next_repo.git("rev-parse", "main").strip() == main_before
     repo = Repo.open(next_repo.root)
     assert repo.find(repo.resolve("TASK-1")).task.frontmatter.status == "todo"
-    assert str(next_action(repo).id) == "TASK-1"
+    assert str(next_action(repo).id) == "TASK-2"
     branch_ticket = next_repo.git("show", f"task-1:{ticket.relative_to(next_repo.root)}")
     assert "status: todo" in branch_ticket
     assert "Not started: `main` fails the check" in branch_ticket

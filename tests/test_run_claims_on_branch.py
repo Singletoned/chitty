@@ -49,8 +49,12 @@ def assert_failure_leaves_main_unchanged(claims: ClaimsRepo, phase: str):
     claims.git("add", "chitty.toml")
     claims.git("commit", "--quiet", "-m", f"fail {phase}")
     main = claims.git("rev-parse", "main").strip()
-    claims.run("run", exit_code=1 if phase == "check" else 0)
-    assert claims.git("rev-parse", "main").strip() == main
+    claims.run("run")
+    if phase == "check":
+        assert claims.git("rev-parse", "main").strip() != main
+        assert list((claims.root / "chitty/tasks").glob("TASK-2--*.md"))
+    else:
+        assert claims.git("rev-parse", "main").strip() == main
     status = "todo" if phase == "check" else "error"
     assert f"status: {status}" in claims.ticket(claims.root / ".worktrees/task-1").read_text()
     assert not (claims.logs / "agent").exists()
@@ -63,8 +67,8 @@ def test_setup_failure_leaves_main_unchanged(claims: ClaimsRepo):
     assert_failure_leaves_main_unchanged(claims, "setup")
 
 
-def test_check_failure_leaves_main_unchanged(claims: ClaimsRepo):
-    """A failing pre-work check leaves the ticket `todo`, `main` alone and the agent unstarted."""
+def test_check_failure_files_fix_on_main(claims: ClaimsRepo):
+    """A failing pre-work check files a fix without starting an agent."""
     assert_failure_leaves_main_unchanged(claims, "check")
 
 

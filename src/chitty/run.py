@@ -122,10 +122,6 @@ class LandingCheckFailed(ChittyError):
     """The landing check ran and exited unsuccessfully."""
 
 
-class MainCheckFailed(ChittyError):
-    """The check failed before a new ticket had any work."""
-
-
 def _rebase_work_worktree(
     worktree: Path, task_id: TaskId, main_branch: str, *, stop_on_conflict: bool
 ) -> bool:
@@ -2437,12 +2433,43 @@ def display_path(path: Path, main_root: Path) -> str:
 
 
 def main_check_failure_message(reason: str, check_log: str, run_log: Path, output: str) -> str:
-    message = (
-        f"main fails the check ({reason}; output in `{check_log}`, "
-        f"saved in `{run_log}`); fix `main`, then restart `chitty run`"
-    )
+    message = f"main fails the check ({reason}; output in `{check_log}`, saved in `{run_log}`)"
     lines = output.splitlines()
     return message + "\n\n" + "\n".join(lines[-MAIN_CHECK_TAIL_LINES:]) if lines else message
+
+
+def _file_main_check_failure(repo: Repo, command: str, detail: str) -> TaskId:
+    description = (
+        f"Check command:\n\n{code_block(command)}\n\n{code_block(detail)}\n\n"
+        "Fix the cause without lowering thresholds, changing saved coverage records, "
+        "or skipping or deleting tests."
+    )
+    with locks.main_checkout_lock(repo.root):
+        repo = Repo.open(repo.root)
+        for stored in (
+            task for context in repo.contexts() for task in repo.tasks(context, "active")
+        ):
+            fm = stored.task.frontmatter
+            if (
+                not stored.archived
+                and fm.status not in {"done", "dropped"}
+                and "main-check-failed" in fm.labels
+            ):
+                repo.edit(stored.id, Edit(note=description))
+                return stored.id
+        priority = repo.config.priority_names[0]
+        fields: dict[str, Any] = {"labels": ["main-check-failed", "bug"]}
+        if priority:
+            fields["priority"] = priority
+        change = repo.add(
+            repo.context(repo.config.default_context),
+            "`main` fails the check",
+            description,
+            [],
+            fields,
+            datetime.now(UTC).date(),
+        )
+        return change.task.id
 
 
 def _run_check(
@@ -2514,11 +2541,14 @@ def _run_check(
                 skip_current_version=True,
             ),
         )
-        raise MainCheckFailed(
-            main_check_failure_message(
-                reason, check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")
-            )
+        message = main_check_failure_message(
+            reason, check_log, run_log_path, raw_bytes.decode("utf-8", errors="replace")
         )
+        main_repo = Repo.open(main_root)
+        fix_id = _file_main_check_failure(main_repo, command, message)
+        report_error(main_repo, message, context)
+        print(f"{message}\n\nFix ticket: {fix_id}", file=sys.stderr)
+        return RunResult(action, selected_status, "todo")
     return _handle_check_failure(
         branch_repo,
         action,

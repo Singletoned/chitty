@@ -210,7 +210,8 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
   if a `todo` ticket has no work outside `chitty/` and no uncommitted changes,
   a non-zero check restores it to `todo` with a note pointing to the
   worktree check log and persistent run log, reports that `main` fails with the
-  last 30 lines, and stops the run. A missing
+  last 30 lines, and creates or updates an open `main-check-failed` bug ticket
+  on main. The step succeeds so the loop can start the fix ticket. A missing
   check command moves the ticket to `error` with a note naming it; no agent starts.
 - Entering `review`, or `review → done`, needs a clean worktree; `blocked` does
   not. `chitty check` reports dirty files on a branch in review.

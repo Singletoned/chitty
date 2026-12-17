@@ -74,14 +74,15 @@ def test_todo_setup_timeout(timeout_repo: NextRepo):
     assert_todo_timeout(timeout_repo, "setup")
 
 
-def test_todo_check_timeout_stops_run(timeout_repo: NextRepo):
+def test_todo_check_timeout_files_fix(timeout_repo: NextRepo):
     slow_project(timeout_repo, "check")
     timeout_repo.commit_ticket("Todo", "todo")
     marker = timeout_repo.tmp / "agent-started"
     timeout_repo.install_fake_pi(
         f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n"
     )
-    result = timeout_repo.run("run", "--mode", "work", exit_code=1)
+    result = timeout_repo.run("run", "--mode", "work")
+    assert "TASK-2" in result.stderr
     assert "main fails the check" in result.stderr
     assert "check timed out after 1 seconds" in result.stderr
     assert not marker.exists()
@@ -95,7 +96,7 @@ def test_todo_check_timeout_stops_run(timeout_repo: NextRepo):
     check_log = (worktree / ".chitty/check.log").read_bytes()
     assert logs[0].read_bytes() == check_log
     assert check_log.endswith(b"# timed out after 1 seconds\n")
-    assert str(next_action(Repo.open(timeout_repo.root)).id) == "TASK-1"
+    assert str(next_action(Repo.open(timeout_repo.root)).id) == "TASK-2"
 
 
 def assert_todo_timeout(timeout_repo: NextRepo, phase):
