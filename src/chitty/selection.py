@@ -375,9 +375,17 @@ def ranked(
 ) -> list[TicketFacts]:
     """Return eligible tickets by status, bug, priority, dependents, and ID."""
     statuses = mode_statuses(modes)
+    hold = any(
+        not fact.archived
+        and fact.status not in {"done", "dropped"}
+        and "main-check-failed" in fact.labels
+        for fact in facts
+    )
     candidates: list[TicketFacts] = []
     for fact in facts:
         if fact.archived or fact.status not in order:
+            continue
+        if hold and "main-check-failed" not in fact.labels:
             continue
         if statuses is not None and fact.status not in statuses:
             continue

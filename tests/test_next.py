@@ -1647,6 +1647,29 @@ def test_run_check_failure_on_todo_ticket_stops_run(next_repo: NextRepo):
     assert changed_paths == [relative_ticket_path]
 
 
+def test_run_check_failure_on_main_check_fix_starts_agent(next_repo: NextRepo):
+    next_repo.write_failing_checker()
+    next_repo.add("Fix main", labels=["main-check-failed"])
+    next_repo.git("add", "--all")
+    next_repo.git("commit", "--quiet", "-m", "setup")
+    seen = next_repo.root / "seen"
+    next_repo.install_fake_pi(
+        "from pathlib import Path\n"
+        "import subprocess\n"
+        f"seen = Path({str(seen)!r})\n"
+        "path = next(Path('chitty/tasks').glob('*.md'))\n"
+        "seen.write_text(path.read_text())\n"
+        "path.write_text(path.read_text().replace('status: doing', 'status: review'))\n"
+        "subprocess.run(['git', 'add', str(path)], check=True)\n"
+        "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
+    )
+    result = next_repo.run("run")
+    assert result.stdout == "TASK-1: doing → review\n", result.stderr
+    assert "Check failed before this session" in seen.read_text()
+    repo = Repo.open(next_repo.root / ".worktrees/task-1")
+    assert repo.find(repo.resolve("TASK-1")).task.frontmatter.status == "review"
+
+
 def test_run_names_title_when_checking(next_repo: NextRepo):
     next_repo.write_failing_checker()
     title = "Fix the parser without shortening this title"

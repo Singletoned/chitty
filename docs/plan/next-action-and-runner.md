@@ -11,6 +11,9 @@
     (default `high`, `medium`, unset, `low`); unlisted names come last;
   - number of distinct tickets held up, larger first;
   - ID.
+- While any non-archived ticket outside `done` and `dropped` has the label
+  `main-check-failed`, select only such tickets, in normal order. The hold
+  applies even when none is eligible in the selected mode.
 - Skips:
   - human-context tickets and tickets owned by `human`;
   - on plain runs, owned tickets, except `todo` and `doing` tickets owned by
@@ -203,7 +206,7 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
   note pointing to the full output in `.chitty/check.log`, leaves the status
   unchanged, and starts the agent; an `error` ticket's agent is the repair agent.
   A `todo` ticket whose branch, or whose uncommitted changes, touch files outside
-  `chitty/` is treated the same way. If a `todo` ticket has no work outside
+  `chitty/`, or labelled `main-check-failed`, is treated the same way. If a `todo` ticket has no work outside
   `chitty/` and no uncommitted changes, a non-zero check restores it to `todo` with a note pointing to the
   worktree check log and persistent run log, reports that `main` fails with the
   last 30 lines, and stops the run. A missing

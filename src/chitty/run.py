@@ -2482,6 +2482,7 @@ def _run_check(
         not uncommitted
         and action.mode == "work"
         and selected_status == "todo"
+        and "main-check-failed" not in branch_repo.find(action.id).task.frontmatter.labels
         and not _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
     ):
         raw_bytes = (branch_repo.root / RUN_LOG).read_bytes()
@@ -2537,7 +2538,8 @@ def _handle_check_failure(
             or (
                 selected_status == "todo"
                 and (
-                    _has_work([PurePosixPath(path) for path in uncommitted])
+                    "main-check-failed" in branch_repo.find(action.id).task.frontmatter.labels
+                    or _has_work([PurePosixPath(path) for path in uncommitted])
                     or _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
                 )
             )
