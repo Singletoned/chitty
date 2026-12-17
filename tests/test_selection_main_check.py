@@ -6,6 +6,28 @@ from hypothesis import strategies as st
 from chitty.selection import DependencyFact, TicketFacts, held_up, ranked
 
 
+def test_hold_excludes_other_and_closed_tickets():
+    facts = (
+        TicketFacts(
+            "TASK-1", "tasks", "blocked", None, None, False, False, labels=("main-check-failed",)
+        ),
+        TicketFacts("TASK-2", "tasks", "todo", None, None, False, False),
+        TicketFacts(
+            "TASK-3", "tasks", "done", None, None, False, False, labels=("main-check-failed",)
+        ),
+    )
+    assert (
+        ranked(
+            facts,
+            priorities=(),
+            held=held_up(facts),
+            priority_of={f.id: f.priority for f in facts},
+            order=("todo", "done"),
+        )
+        == []
+    )
+
+
 @given(
     rows=st.lists(
         st.tuples(
