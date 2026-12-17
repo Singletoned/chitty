@@ -1,6 +1,6 @@
 ---
 title: 'Recall test: expect escaped literal asterisks'
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-10152
@@ -45,3 +45,4 @@ No new property: this fixes an existing property test, and the explicit example 
 - 2026-12-17T11:03:59Z plan-loop cold-read → planning
 - 2026-12-17T11:04:03Z plan-loop planning → to-approve
 - 2026-12-17T11:04:22Z plan-loop: changed owner
+- 2026-12-17T14:54:00Z human to-approve → todo
