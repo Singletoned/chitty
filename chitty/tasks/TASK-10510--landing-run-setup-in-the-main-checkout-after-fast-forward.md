@@ -1,6 +1,6 @@
 ---
 title: 'Landing: run `setup` in the main checkout after fast-forward'
-status: to-approve
+status: todo
 labels:
   - bug
   - epic:TASK-10153
@@ -58,3 +58,4 @@ No property test: this runs an external command in a fixed place, with no pure l
 - 2026-12-17T11:01:05Z plan-loop: changed description
 - 2026-12-17T11:01:05Z plan-loop planning → to-approve
 - 2026-12-17T11:01:27Z plan-loop: changed owner
+- 2026-12-17T14:53:21Z human to-approve → todo
