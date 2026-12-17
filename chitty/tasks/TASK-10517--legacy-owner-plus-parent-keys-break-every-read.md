@@ -14,6 +14,8 @@ Chitty 0.12.0 and older could write a ticket with both a legacy `owner:` key and
 
 Fix: treat a file whose only frontmatter errors are a valid legacy `owner` and a valid legacy `parent` like a file with one of them. Reads migrate both in memory, on any ref and in the working tree. On `main`, `chitty init` rewrites such a file with both keys moved to labels, so the error message's advice works. In both cases the result is an `owner:<owner>` label (one leading `@` stripped, as today) and an `epic:<parent>` label, without duplicating a label already present.
 
+Mark the legacy handling with a code comment: on the definitions and migration branches for legacy `owner` and `parent` keys, new and existing (such as `LegacyOwnerError`, `LegacyParentError`, `owner_to_label`, `parent_to_label`, and the branches that call them in `model.py`, `store.py` and `check.py`), not on imports. The comment says it is legacy migration code, to be removed once all repositories have been converted.
+
 Out of scope: letting commands go on past an unrelated ticket that is malformed in some other way (suggestion 1 of the report); changing the error's wording; `chitty init` migrating a legacy `owner` key on its own (`chitty fix` does that).
 
 Regression tests: `tests/test_owner_label.py`.
@@ -46,3 +48,10 @@ Regression tests: `tests/test_owner_label.py`.
 - 2026-12-17T11:17:22Z plan-loop cold-read → planning
 - 2026-12-17T11:17:26Z plan-loop planning → to-approve
 - 2026-12-17T11:17:51Z plan-loop: changed owner
+- 2026-12-17T17:34:44Z plan-loop: changed description
+- 2026-12-17T17:34:48Z plan-loop to-approve → planning
+- 2026-12-17T17:34:49Z plan-loop planning → cold-read
+- 2026-12-17T17:35:16Z plan-loop: cold read
+- 2026-12-17T17:35:17Z plan-loop cold-read → planning
+- 2026-12-17T17:35:22Z plan-loop: changed description
+- 2026-12-17T17:35:23Z plan-loop planning → to-approve
