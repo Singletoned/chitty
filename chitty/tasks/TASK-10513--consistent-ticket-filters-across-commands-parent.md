@@ -1,34 +1,33 @@
 ---
 title: Consistent ticket filters across commands (parent)
-status: planning
+status: to-plan
 labels:
   - parent
-  - owner:plan-loop
 priority: medium
+depends_on:
+  - TASK-10512
+  - TASK-10525
+  - TASK-10526
+  - TASK-10527
+  - TASK-10528
 created: 2026-12-16
 moved_from: TASK-J9SXCK
 ---
 
 ## Description
 
-The person wants one filter vocabulary wherever Chitty selects tickets (decided 2026-12-17):
+Grouping ticket, with no work of its own. The person wants one filter vocabulary wherever Chitty selects tickets (decided 2026-12-17): `@name` wherever an owner is given, `+name` wherever a label is given, and owner and label filters on every command that picks or lists tickets (`chitty list`, `chitty next`, `chitty run`, and the MCP `list` and `next` tools).
 
-- `@name` works wherever an owner is given (`--owner @human` as well as `--owner human`), and `+name` wherever a label is given (`#name` needs quoting, because an unquoted `#` starts a shell comment).
-- Label and owner filters exist on every command that picks or lists tickets, not only `chitty list`. Today `chitty next` and `chitty run` take `--owner` but no label, and the MCP `next` tool takes only `owner`.
-- `--needs-human` is probably obsolete once `--owner human` means "waiting on the person" (see `TASK-10512`).
+Children (label `epic:TASK-10513`):
 
-Findings (2026-12-17):
+- `TASK-10524`: label short form `+name` (done).
+- `TASK-10526`: `--owner` and MCP `owner` accept `@name`.
+- `TASK-10527`: `next`, `run` and MCP `next` filter by label.
+- `TASK-10512`: `chitty next --owner human` gives the person their next ticket.
+- `TASK-10528`: `chitty list --owner human` replaces `--needs-human`.
+- `TASK-10525`: positional filter tokens (`chitty list @human +bug`).
 
-- `chitty list --owner @human` silently returns no tickets, while `chitty list -l @human` works.
-- In bash and in the person's zsh, an unquoted `#bug` starts a shell comment: `chitty list #bug` silently runs `chitty list`. So `#name` only works quoted or as an option value.
-
-Child tickets carry `epic:TASK-10513`.
-
-## Notes
-
-### 2026-12-16T20:54:36Z golden-white-urchin
-
-Suggestion origin: chitty
+When every child is `done` or `dropped`, move this ticket to `backlog` and close it with `chitty edit TASK-10513 -s done --summary "<what shipped>"`.
 
 ## History
 
@@ -40,3 +39,13 @@ Suggestion origin: chitty
 - 2026-12-17T10:45:42Z golden-white-urchin: changed description
 - 2026-12-17T11:42:01Z plan-loop: changed owner
 - 2026-12-17T11:42:01Z plan-loop to-plan → planning
+- 2026-12-17T11:43:06Z plan-loop: changed description
+- 2026-12-17T11:43:08Z plan-loop planning → cold-read
+- 2026-12-17T11:43:36Z plan-loop: cold read
+- 2026-12-17T11:43:37Z plan-loop cold-read → planning
+- 2026-12-17T11:43:44Z plan-loop: changed description
+- 2026-12-17T11:43:45Z plan-loop planning → cold-read
+- 2026-12-17T12:00:35Z plan-loop: cold read
+- 2026-12-17T12:00:38Z plan-loop cold-read → planning
+- 2026-12-17T12:09:57Z plan-loop: replaced notes; changed owner, dependencies
+- 2026-12-17T12:09:57Z plan-loop planning → to-plan
