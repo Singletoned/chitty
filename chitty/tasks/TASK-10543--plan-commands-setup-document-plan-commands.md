@@ -1,8 +1,9 @@
 ---
 title: 'Plan commands setup: document `[plan_commands]`'
-status: to-plan
+status: planning
 labels:
   - epic:plan-loop
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-PC8N9Z
 ---
@@ -30,3 +31,5 @@ Sister ticket to TASK-10511, which does the same for cold_read_command.
 - 2026-12-17T20:22:19Z able-zinc-jay: changed title, labels, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-PC8N9Z
 - 2026-12-17T20:30:38Z able-zinc-jay backlog → to-plan
+- 2026-12-17T22:18:24Z plan-loop: changed owner
+- 2026-12-17T22:18:24Z plan-loop to-plan → planning
