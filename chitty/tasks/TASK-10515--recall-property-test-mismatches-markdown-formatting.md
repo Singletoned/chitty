@@ -1,9 +1,10 @@
 ---
 title: Recall property test mismatches Markdown formatting
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:TASK-10152
+  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-Q6Q8SN
@@ -26,3 +27,5 @@ Suggestion origin: chitty
 - 2026-12-16T20:58:38Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:58:38Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-Q6Q8SN
+- 2026-12-17T11:02:31Z plan-loop: changed owner
+- 2026-12-17T11:02:31Z plan-loop to-plan → planning
