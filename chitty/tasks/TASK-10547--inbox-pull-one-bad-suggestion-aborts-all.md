@@ -1,6 +1,6 @@
 ---
 title: 'Inbox pull: one bad suggestion aborts all'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -59,3 +59,4 @@ Regression tests: `tests/test_inbox.py::test_pull_releases_invalid_suggestion_an
 - 2026-12-17T21:43:48Z plan-loop: changed description, acceptance criteria
 - 2026-12-17T21:43:48Z plan-loop planning → to-approve
 - 2026-12-17T21:44:34Z plan-loop: changed owner
+- 2026-12-17T23:15:40Z human to-approve → todo
