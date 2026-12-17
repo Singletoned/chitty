@@ -1,6 +1,8 @@
 ---
 title: '`chitty next --owner human` gives the person their next ticket'
 status: to-plan
+labels:
+  - epic:TASK-10513
 priority: medium
 created: 2026-12-16
 moved_from: TASK-GZ36RP
@@ -27,3 +29,4 @@ Suggestion origin: chitty
 - 2026-12-16T20:58:58Z golden-white-urchin: changed priority
 - 2026-12-16T20:58:58Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-GZ36RP
+- 2026-12-17T10:16:52Z golden-white-urchin: changed labels

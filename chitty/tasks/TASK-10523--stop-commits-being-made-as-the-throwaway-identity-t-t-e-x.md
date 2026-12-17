@@ -3,6 +3,7 @@ title: Stop commits being made as the throwaway identity T <t@e.x>
 status: to-plan
 labels:
   - bug
+  - owner:human
 priority: high
 created: 2026-12-16
 moved_from: TASK-Z2NBXJ
@@ -59,6 +60,10 @@ Current tests do write identity with plain `git config` in temp repos
 
 Suggestion origin: echonomicon
 
+### 2026-12-17T10:16:43Z golden-white-urchin
+
+The person wants a dedicated session to discuss this before planning (2026-12-17). It will probably split into tickets answering: how it happened (which command wrote `user.name = T` / `user.email = t@e.x` into the main checkout's `.git/config` on 2026-11-21); how to fix it; why nobody noticed an obviously wrong name for 5,000+ commits; and how to reduce the risk of it happening again. Do not unset the local config until the cause is found: it is evidence. Decided with the person: investigate first.
+
 ## History
 
 - 2026-12-16T20:54:57Z golden-white-urchin → backlog
@@ -66,3 +71,4 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:58:34Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:58:34Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-Z2NBXJ
+- 2026-12-17T10:16:43Z golden-white-urchin: changed owner, notes
