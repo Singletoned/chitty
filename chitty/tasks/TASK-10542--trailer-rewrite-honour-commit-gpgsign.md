@@ -3,7 +3,6 @@ title: 'Trailer rewrite: honour `commit.gpgsign`'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-NXWSP7
 ---
@@ -52,3 +51,4 @@ No property test: this is a call to an external process with no pure core.
 - 2026-12-17T21:37:29Z plan-loop: cold read
 - 2026-12-17T21:37:30Z plan-loop cold-read → planning
 - 2026-12-17T21:37:33Z plan-loop planning → to-approve
+- 2026-12-17T21:37:50Z plan-loop: changed owner
