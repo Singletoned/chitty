@@ -220,6 +220,19 @@ def test_other_filters_apply(root: Path):
     ]
 
 
+def test_human_list_positional_and_views(root: Path):
+    ticket_file(
+        root, "tasks", "TASK-1", "Description", title="Blocked", status="blocked", owner="codex"
+    )
+    blockers = invoke("list", "@human", "--blockers")
+    assert blockers.exit_code == 0
+    assert blockers.stdout == ""
+    assert "Blocked" in invoke("list", "@human", "--by-epic").stdout
+    assert json.loads(invoke("list", "@human", "--due-before", "2030-01-01", "--json").stdout) == []
+    for option in (("-s", "todo"), ("--all",), ("--queue",)):
+        assert invoke("list", "@human", *option).exit_code == 2
+
+
 def test_rejects_incompatible_options(root: Path, subtests: pytest.Subtests):
     for args in [
         ("--needs-human",),
