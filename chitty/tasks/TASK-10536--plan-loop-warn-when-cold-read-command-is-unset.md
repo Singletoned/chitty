@@ -1,8 +1,9 @@
 ---
 title: 'Plan loop: warn when cold_read_command is unset'
-status: to-plan
+status: planning
 labels:
   - epic:plan-loop
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-DJSBDR
 ---
@@ -28,3 +29,5 @@ Also reported as TASK-TFGNZQ (dropped as duplicate). Related: TASK-10511 documen
 - 2026-12-17T20:22:18Z able-zinc-jay: changed title, labels, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-DJSBDR
 - 2026-12-17T20:30:31Z able-zinc-jay backlog → to-plan
+- 2026-12-17T22:08:01Z plan-loop: changed owner
+- 2026-12-17T22:08:01Z plan-loop to-plan → planning
