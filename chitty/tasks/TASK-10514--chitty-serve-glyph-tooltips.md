@@ -1,6 +1,6 @@
 ---
 title: '`chitty serve` glyph tooltips'
-status: to-approve
+status: todo
 priority: low
 created: 2026-12-16
 moved_from: TASK-PGT796
@@ -56,3 +56,4 @@ no glyphs).
 - 2026-12-17T13:05:16Z plan-loop cold-read → planning
 - 2026-12-17T13:05:21Z plan-loop: changed owner
 - 2026-12-17T13:05:21Z plan-loop planning → to-approve
+- 2026-12-17T17:35:11Z human to-approve → todo
