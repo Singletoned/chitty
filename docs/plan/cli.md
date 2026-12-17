@@ -108,13 +108,13 @@ conflict. For `run`, only arguments after `--` are passed to the agent.
   `--blockers` and `--queue` always exclude archives.
 - `--queue` shows the eventual `run --loop` queue in order, without headings or
   markers, on terminals and pipes alike. JSON uses the normal list entries.
-  It cannot be combined with `--status`, `--all`, `--needs-human`, `--blockers`
+  It cannot be combined with `--status`, `--all`, `--owner human`, `--blockers`
   or `--by-epic`; an empty queue reports `nothing queued` on stderr.
-- `--needs-human` selects errors, blocked tickets and approvals in any context,
-  plus default-status tickets in the human context or owned by `human` or
-  `untestable`. It orders statuses as error, blocked, to-approve, to-plan,
-  planning, cold-read, todo, doing, review; it cannot be combined with `-s` or
-  `--all`. Other filters still apply.
+- `--owner human` (or `@human`) selects errors, blocked tickets and approvals in
+  any context, plus default-status tickets owned by `human` or `untestable`. It
+  orders statuses as error, blocked, to-approve, to-plan, planning, cold-read,
+  todo, doing, review; it cannot be combined with `-s`, `--all` or `--queue`.
+  Label and search filters still apply.
 - `--blockers` lists only chain ends, ordered by effective priority (including
   all transitive dependents), then descending dependent count and ID. Filters
   select chain ends, but dependents come from all active tickets. Text always

@@ -32,7 +32,7 @@ from chitty.store import (
     Edit,
     Repo,
     dependency_reason,
-    matches,
+    list_tasks,
     next_action,
     renumbered_dict,
     repository_guide,
@@ -255,7 +255,9 @@ def list_(
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
     scope = "all" if search is not None else "active"
     tasks = [task for selected in contexts for task in repo.tasks(selected, scope)]
-    found = [t for t in tasks if matches(t, statuses, label or [], owner, search, parsed_due)]
+    found = list_tasks(
+        tasks, statuses, label or [], owner, search, parsed_due, repo.config.priority_names
+    )
     return [{**task.as_dict(), "skipped": skip_reason(repo, task)} for task in found]
 
 

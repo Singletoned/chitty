@@ -25,7 +25,7 @@
   active chain endpoints that have waiting dependents and no unfinished or
   broken dependency of their own, independently of skip and dependency markers.
 - `--owner human` selects tickets waiting on the person, in the same order and
-  contexts as `list --needs-human`. Mode and label filters still apply.
+  contexts as `list --owner human`. Mode and label filters still apply.
 - Prints `work ID` or `review ID`. `--json` and the read-only MCP `next` tool
   give `{mode, id}`. `--count N` lists up to N currently eligible tickets in
   runner order as `mode ID title`, or a JSON list of `{mode, id, title}`. It

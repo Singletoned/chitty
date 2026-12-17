@@ -1469,7 +1469,7 @@ def test_list_queue(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     assert [entry["id"] for entry in entries] == [a, b]
     normal = {entry["id"]: entry for entry in cli.json("list")}
     assert entries == [normal[a], normal[b]]
-    for option in ("--all", "--needs-human", "--blockers", "--by-epic", "--status"):
+    for option in ("--all", "--blockers", "--by-epic", "--status"):
         args = (option, "todo") if option == "--status" else (option,)
         result = cli.run("list", "--queue", *args, exit_code=2)
         assert option in result.stderr

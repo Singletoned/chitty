@@ -43,7 +43,7 @@ def invoke(*args):
     )
 )
 def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
-    """`chitty list --needs-human` shows exactly the tickets `needs_human` picks, in
+    """`chitty list --owner human` shows exactly the tickets `needs_human` picks, in
     status, bug, then priority order, so people see the most urgent first.
     """
     shutil.rmtree(root / "chitty", ignore_errors=True)
@@ -63,11 +63,19 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
         )
         if needs_human(status, owner):
             expected.add(f"Ticket {i}")
-    result = invoke("list", "--needs-human", "--json")
+    result = invoke("list", "--owner", "human", "--json")
     assert result.exit_code == 0, result.output
     tasks = json.loads(result.stdout)
     assert len(tasks) == len(expected)
     assert {task["title"] for task in tasks} == expected
+    alias = invoke("list", "--owner", "@human", "--json")
+    assert alias.exit_code == 0, alias.output
+    assert [t["id"] for t in json.loads(alias.stdout)] == [t["id"] for t in tasks]
+    response = asyncio.run(create_server(root).call_tool("list", {"owner": "human"}))
+    assert isinstance(response, CallToolResult)
+    assert response.structured_content is not None
+    mcp_tasks = response.structured_content.get("result", response.structured_content)
+    assert [t["id"] for t in mcp_tasks] == [t["id"] for t in tasks]
     priorities = load_repo_config(root).priority_names
     keys = [
         (
@@ -109,7 +117,7 @@ def test_human_next_matches_list(root: Path, cases, count: int, mode: str | None
             labels=["bug"] if bug else [],
             priority=priority,
         )
-    listed = invoke("list", "--needs-human", "--json")
+    listed = invoke("list", "--owner", "human", "--json")
     assert listed.exit_code == 0, listed.output
     tasks = json.loads(listed.stdout)
     if mode:
@@ -186,34 +194,39 @@ def test_needs_human_rule():
 
 
 def test_other_filters_apply(root: Path):
-    """`--needs-human` combines with label, owner and search filters."""
-    for context, title, owner, label in [
-        ("tasks", "Needle match", "human", "bug"),
-        ("tasks", "Needle other owner", "untestable", "bug"),
-        ("tasks", "Needle other label", "human", "cli"),
-        ("tasks", "Different title", "human", "bug"),
-    ]:
-        result = invoke("add", title, "-d", "Description", "--owner", owner, "-l", label)
-        assert result.exit_code == 0, result.output
-    result = invoke(
-        "list",
-        "--needs-human",
-        "-l",
-        "bug",
-        "--owner",
-        "human",
-        "--search",
-        "Needle",
-        "--json",
-    )
+    for i, (title, owner, status, label) in enumerate(
+        [
+            ("Needle match", "human", "todo", "bug"),
+            ("Needle other owner", "codex", "blocked", "bug"),
+            ("Needle other label", "human", "todo", "cli"),
+            ("Different title", "human", "todo", "bug"),
+        ]
+    ):
+        ticket_file(
+            root,
+            "tasks",
+            f"TASK-{i + 1}",
+            "Description",
+            title=title,
+            status=status,
+            owner=owner,
+            labels=[label],
+        )
+    result = invoke("list", "--owner", "human", "-l", "bug", "--search", "Needle", "--json")
     assert result.exit_code == 0, result.output
-    assert [task["title"] for task in json.loads(result.stdout)] == ["Needle match"]
+    assert [task["title"] for task in json.loads(result.stdout)] == [
+        "Needle other owner",
+        "Needle match",
+    ]
 
 
-def test_rejects_status_and_all(root: Path, subtests: pytest.Subtests):
-    """`--needs-human` refuses `--status` and `--all`, which would contradict it."""
-    for args in [("-s", "todo"), ("--all",)]:
+def test_rejects_incompatible_options(root: Path, subtests: pytest.Subtests):
+    for args in [
+        ("--needs-human",),
+        ("--owner", "human", "-s", "todo"),
+        ("--owner", "human", "--all"),
+        ("--owner", "human", "--queue"),
+    ]:
         with subtests.test(args=args):
-            result = invoke("list", "--needs-human", *args)
+            result = invoke("list", *args)
             assert result.exit_code == 2, result.output
-            assert "--needs-human cannot be combined with --status or --all" in result.output

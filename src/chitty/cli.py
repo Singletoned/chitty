@@ -100,11 +100,10 @@ from chitty.store import (
     epic_groups,
     eventual_queue,
     guide,
-    human_tasks,
     init_from_cli,
     init_removed_context_keys,
     list_marker,
-    matches,
+    list_tasks,
     next_action,
     next_queue,
     ordered,
@@ -848,13 +847,14 @@ def classify_filter_tokens(
     ),
 )
 @click.option("-l", "--label", "labels", multiple=True, help="Only tasks with every label.")
-@click.option("--owner", callback=_owner_option, help="Owner name or @name.")
+@click.option(
+    "--owner",
+    callback=_owner_option,
+    help="Owner name or @name; human lists tickets awaiting a person.",
+)
 @click.option("--search", help="Case-insensitive match on title and body, including archives.")
 @click.option("--due-before", callback=_due_before_option, help="Due strictly before YYYY-MM-DD.")
 @click.option("--all", "all_", is_flag=True, help="Every status (archives only with search).")
-@click.option(
-    "--needs-human", is_flag=True, help="Tickets waiting on the person, most urgent first."
-)
 @click.option("--blockers", is_flag=True, help="Show chain ends and the tickets they hold up.")
 @click.option("--by-epic", is_flag=True, help="Group tickets by epic.")
 @click.option(
@@ -871,7 +871,6 @@ def list_(
     search: str | None,
     due_before: date | None,
     all_: bool,
-    needs_human: bool,
     blockers: bool,
     by_epic: bool,
     queue: bool,
@@ -879,11 +878,12 @@ def list_(
 ) -> None:
     """List tasks; filter with @owner, +label, #label or key:value tokens."""
     owner, labels = classify_filter_tokens(tokens, owner, labels)
+    if owner == "human" and (statuses or all_ or queue):
+        raise click.UsageError("--owner human cannot be combined with --status, --all or --queue")
     if queue:
         for option, enabled in (
             ("--status", statuses),
             ("--all", all_),
-            ("--needs-human", needs_human),
             ("--blockers", blockers),
             ("--by-epic", by_epic),
         ):
@@ -900,33 +900,28 @@ def list_(
             for task in tasks:
                 click.echo(_plain_row(task, None, None, today))
         return
-    if needs_human and (statuses or all_):
-        raise click.UsageError("--needs-human cannot be combined with --status or --all")
     if by_epic and (as_json or blockers):
         raise click.UsageError(
             f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}"
         )
     repo = _repo()
     selected = repo.discovered_contexts()
-    if needs_human:
-        selected_statuses = NEEDS_HUMAN_ORDER
-    else:
-        selected_statuses = STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES
+    selected_statuses = (
+        NEEDS_HUMAN_ORDER
+        if owner == "human"
+        else (STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES)
+    )
     scope = "all" if search is not None and not blockers else "active"
     candidates = [task for context in selected for task in repo.tasks(context, scope)]
-    tasks = [
-        task
-        for task in candidates
-        if matches(task, selected_statuses, labels, owner, search, due_before)
-    ]
-    if needs_human:
-        tasks = human_tasks(tasks, repo.config.priority_names)
+    tasks = list_tasks(
+        candidates, selected_statuses, labels, owner, search, due_before, repo.config.priority_names
+    )
     rows = blocker_rows(repo, tasks) if blockers else []
     tasks = (
         [task for task, _ in rows]
         if blockers
         else tasks
-        if needs_human
+        if owner == "human"
         else ordered(tasks, selected_statuses, priorities=repo.config.priority_names)
     )
     if not tasks:

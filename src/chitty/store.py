@@ -3499,6 +3499,32 @@ def human_tasks(tasks: Sequence[StoredTask], priorities: Sequence[str]) -> list[
     )
 
 
+def list_tasks(
+    tasks: Sequence[StoredTask],
+    statuses: Sequence[str],
+    labels: Sequence[str],
+    owner: str | None,
+    search: str | None,
+    due_before: date | None,
+    priorities: Sequence[str],
+) -> list[StoredTask]:
+    """Filter list candidates, applying the shared human-owner selection."""
+    human = owner == "human"
+    selected = [
+        task
+        for task in tasks
+        if matches(
+            task,
+            NEEDS_HUMAN_ORDER if human else statuses,
+            labels,
+            None if human else owner,
+            search,
+            due_before,
+        )
+    ]
+    return human_tasks(selected, priorities) if human else selected
+
+
 def epic_groups(
     tasks: Sequence[StoredTask], active: dict[str, StoredTask]
 ) -> list[tuple[str | None, StoredTask | None, list[StoredTask]]]:
