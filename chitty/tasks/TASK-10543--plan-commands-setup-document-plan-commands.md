@@ -1,6 +1,6 @@
 ---
 title: 'Plan commands setup: document `[plan_commands]`'
-status: to-approve
+status: todo
 labels:
   - epic:plan-loop
 depends_on:
@@ -45,3 +45,4 @@ Out of scope: adding the table to existing configs when `chitty init` upgrades t
 - 2026-12-17T22:20:31Z plan-loop cold-read → planning
 - 2026-12-17T22:20:42Z plan-loop planning → to-approve
 - 2026-12-17T22:20:54Z plan-loop: changed owner
+- 2026-12-17T23:14:43Z human to-approve → todo
