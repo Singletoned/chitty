@@ -1,9 +1,10 @@
 ---
 title: chitty insist cannot reach projects that chitty suggest can
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:cross-project
+  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-QS96RR
@@ -26,3 +27,5 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:58:48Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:58:48Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-QS96RR
+- 2026-12-17T11:05:26Z plan-loop: changed owner
+- 2026-12-17T11:05:26Z plan-loop to-plan → planning
