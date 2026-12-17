@@ -1,6 +1,6 @@
 ---
 title: 'Trailer rewrite: honour `commit.gpgsign`'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -52,3 +52,4 @@ No property test: this is a call to an external process with no pure core.
 - 2026-12-17T21:37:30Z plan-loop cold-read → planning
 - 2026-12-17T21:37:33Z plan-loop planning → to-approve
 - 2026-12-17T21:37:50Z plan-loop: changed owner
+- 2026-12-17T23:14:24Z human to-approve → todo
