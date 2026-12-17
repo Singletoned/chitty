@@ -1,9 +1,10 @@
 ---
 title: 'Cross-project tickets: send short summaries, receiver plans'
-status: to-plan
+status: planning
 labels:
   - untestable
   - epic:cross-project
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-BG6Q2Q
@@ -26,3 +27,5 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:59:32Z golden-white-urchin: changed title, labels, priority
 - 2026-12-16T20:59:32Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-BG6Q2Q
+- 2026-12-17T11:23:02Z plan-loop: changed owner
+- 2026-12-17T11:23:02Z plan-loop to-plan → planning
