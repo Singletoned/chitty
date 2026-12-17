@@ -3,7 +3,6 @@ title: 'Plan worktree tmp/: ensure it is ignored'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-DD6KHS
 ---
@@ -43,3 +42,4 @@ Regression tests: `tests/test_property_run_log_exclude.py::test_exclude_line_is_
 - 2026-12-17T21:23:02Z plan-loop: cold read
 - 2026-12-17T21:23:04Z plan-loop cold-read → planning
 - 2026-12-17T21:23:08Z plan-loop planning → to-approve
+- 2026-12-17T21:23:30Z plan-loop: changed owner
