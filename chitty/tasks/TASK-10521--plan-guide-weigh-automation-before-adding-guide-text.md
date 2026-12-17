@@ -3,7 +3,6 @@ title: 'Plan guide: weigh automation before adding guide text'
 status: to-approve
 labels:
   - untestable
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-WG4BKZ
@@ -46,3 +45,4 @@ Keep the addition to about one sentence, folded into the existing rule rather th
 - 2026-12-17T13:00:27Z plan-loop: cold read
 - 2026-12-17T13:00:30Z plan-loop cold-read → planning
 - 2026-12-17T13:00:35Z plan-loop planning → to-approve
+- 2026-12-17T13:01:32Z plan-loop: changed owner
