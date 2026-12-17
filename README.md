@@ -1,4 +1,9 @@
-# Chitty
+# chitty
+
+[![Check](https://github.com/singletoned/chitty/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/singletoned/chitty/actions/workflows/check.yml)
+[![PyPI](https://img.shields.io/pypi/v/chitty)](https://pypi.org/project/chitty/)
+[![Python versions](https://img.shields.io/pypi/pyversions/chitty)](https://pypi.org/project/chitty/)
+[![Licence: MIT](https://img.shields.io/pypi/l/chitty)](LICENSE)
 
 Markdown-native task tracker for repos worked on by humans and coding agents.
 Put in a chitty; an agent (or you) picks it up; the file is the record.
