@@ -1,8 +1,9 @@
 ---
 title: 'Plan worktree tmp/: ensure it is ignored'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-DD6KHS
 ---
@@ -28,3 +29,5 @@ Also reported from sump in TASK-TFGNZQ (dropped as duplicate).
 - 2026-12-17T20:22:17Z able-zinc-jay: changed title, labels, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-DD6KHS
 - 2026-12-17T20:29:41Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:20:41Z plan-loop: changed owner
+- 2026-12-17T21:20:41Z plan-loop to-plan → planning
