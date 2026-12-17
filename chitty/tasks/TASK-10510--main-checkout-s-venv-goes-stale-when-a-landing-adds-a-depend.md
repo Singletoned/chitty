@@ -1,9 +1,10 @@
 ---
 title: Main checkout's `.venv` goes stale when a landing adds a dependency
-status: to-plan
+status: planning
 labels:
   - bug
   - epic:TASK-10153
+  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-FDZ9BK
@@ -26,3 +27,5 @@ Suggestion origin: chitty
 - 2026-12-16T20:58:42Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:58:42Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-FDZ9BK
+- 2026-12-17T10:56:27Z plan-loop: changed owner
+- 2026-12-17T10:56:27Z plan-loop to-plan → planning
