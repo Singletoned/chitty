@@ -233,6 +233,30 @@ def test_human_list_positional_and_views(root: Path):
         assert invoke("list", "@human", *option).exit_code == 2
 
 
+def test_other_owner_remains_an_exact_match(root: Path):
+    ticket_file(root, "tasks", "TASK-1", title="Codex", owner="codex")
+    ticket_file(root, "tasks", "TASK-2", title="Human", owner="human")
+    result = invoke("list", "--owner", "codex", "--json")
+    assert result.exit_code == 0, result.output
+    assert [task["title"] for task in json.loads(result.stdout)] == ["Codex"]
+
+
+def test_human_list_reports_broken_dependencies(root: Path):
+    ticket_file(
+        root,
+        "tasks",
+        "TASK-1",
+        title="Broken",
+        status="planning",
+        owner="human",
+        depends_on=["TASK-99"],
+    )
+    result = invoke("list", "--owner", "human")
+    assert result.exit_code == 0, result.output
+    assert "Broken" in result.stdout
+    assert "warning: TASK-1 depends on TASK-99" in result.stderr
+
+
 def test_rejects_incompatible_options(root: Path, subtests: pytest.Subtests):
     for args in [
         ("--needs-human",),
