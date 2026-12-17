@@ -1,6 +1,8 @@
 ---
 title: 'Human ticket: close when done in one step'
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-JGF5Z8
 ---
@@ -26,3 +28,5 @@ Related: TASK-10022 lets --human close untestable tickets from todo or doing wit
 - 2026-12-17T20:22:33Z able-zinc-jay: changed title, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-JGF5Z8
 - 2026-12-17T20:30:45Z able-zinc-jay backlog → to-plan
+- 2026-12-17T22:13:49Z plan-loop: changed owner
+- 2026-12-17T22:13:49Z plan-loop to-plan → planning
