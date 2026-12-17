@@ -1,6 +1,8 @@
 ---
 title: Say when a provisional ID was renumbered
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-C2ZHD6
@@ -23,3 +25,5 @@ Suggestion origin: plinth
 - 2026-12-16T20:59:09Z golden-white-urchin: changed priority
 - 2026-12-16T20:59:09Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-C2ZHD6
+- 2026-12-17T11:26:44Z plan-loop: changed owner
+- 2026-12-17T11:26:44Z plan-loop to-plan → planning
