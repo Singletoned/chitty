@@ -1,6 +1,6 @@
 ---
 title: Main coverage floor varies by two branches on identical trees
-status: backlog
+status: dropped
 labels:
   - bug
   - epic:TASK-10152
@@ -27,8 +27,14 @@ Evidence: failing report `.worktrees/task-10510/tmp/coverage.json` (may be overw
 
 Recurred on 2026-12-17 at 19:06 UTC before `TASK-10510` started. All 2,064 tests and 767 subtests passed, but the floor rejected 93.43991970174936% against 93.45425867507886%, the same values as the earlier stop. Sump occurrence `cc756784b2db4cd28fcf649a5130dca8` (release `927d2752e6c5ddefe7d9d180b0d2ded861c36c21`); saved run log `.git/chitty/run/TASK-10510-20261217190345925095Z.log`. `TASK-10531` tracks runner recovery separately.
 
+## Summary
+
+Already fixed on main by the hotfix 'Cover worktree lookup past a detached worktree deterministically' (c38d91f8e): a new test in tests/test_git.py always covers the two worktree_for_branch branches that only a racy test reached. The 19:45 failure ran before that fix landed at 19:50.
+
 ## History
 
 - 2026-12-17T19:03:31Z intrepid-russet-heron → backlog
 - 2026-12-17T19:03:34Z intrepid-russet-heron: renumbered from TASK-P8WRQ5
 - 2026-12-17T19:45:00Z friendly-dusky-badger: changed notes
+- 2026-12-17T19:51:50Z friendly-indigo-yellowhammer: changed summary
+- 2026-12-17T19:51:50Z friendly-indigo-yellowhammer backlog → dropped
