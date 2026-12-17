@@ -1,6 +1,6 @@
 ---
 title: '`chitty next --owner human` gives the person their next ticket'
-status: planning
+status: to-approve
 labels:
   - epic:TASK-10513
   - owner:plan-loop
@@ -11,17 +11,21 @@ moved_from: TASK-GZ36RP
 
 ## Description
 
-A person asking for their next ticket ran `chitty next --owner human` and got `--owner must name an agent, not human or empty`. `next` answers "what do I do now?", and a person needs that answer as much as an agent does.
+A person asking for their next ticket runs `chitty next --owner human` and gets `--owner must name an agent, not human or empty`. `next` answers "what do I do now?", and a person needs that answer as much as an agent.
 
-The refusal comes from "Reserve owned tickets for their agents" (8be465622). It makes sense in `chitty run` (`run.py` ~312): an agent cannot be launched as human. But it was copied into `next_queue` (`store.py` ~3759), where nothing is launched.
+The refusal belongs in `chitty run` (`run.py`), which cannot launch a person. `next_queue` in `store.py` copies it, though nothing is launched there.
 
-Fix: remove the human refusal from `next_queue`, keeping it in `run`. With `--owner human`, `next` picks from the tickets `selection.needs_human()` matches (`error`, `blocked`, `to-approve`, or owned by `human`), in the same order as `chitty list --needs-human`, with `--count` and `--json` working as they do now. Update the `--owner` help: "Choose tickets owned by this agent, or `human` for tickets waiting on the person." Keep refusing an empty owner.
+Change: with `--owner human`, `chitty next` (and the MCP `next` tool, which shares `next_queue`) gives the tickets `chitty list --needs-human` lists, in the same order, from the same contexts (discovered ones too, such as an unconfigured `human` directory). Share that selection and ordering in `store.py` so `list` and `next` cannot drift. `--count`, `--json` and `--mode` (`work`: `todo`, `doing`; `review`: `review`) work as they do now. With no matching ticket, `next` fails as it does for an empty queue, starting `no next ticket`. Output keeps its shape: the mode word is `review` for a ticket in `review`, otherwise `work`.
 
-## Notes
+Update the `--owner` help, and the `chitty next` section of `docs/plan/next-action-and-runner.md` (which says `next` skips human tickets), to say `--owner human` picks tickets waiting on the person. Keep refusing an empty owner.
 
-### 2026-12-16T20:54:52Z golden-white-urchin
+Out of scope: `chitty run --owner human`, which keeps its refusal; changing what `needs_human` matches.
 
-Suggestion origin: chitty
+## Acceptance Criteria
+
+- [ ] A new Hypothesis property test in `tests/test_list_needs_human.py`, with random tickets across the `tasks` and unconfigured `human` contexts as `test_lists_exactly_tickets_needing_a_person` makes, shows: the IDs from `chitty next --owner human --count N --json` are the first N IDs of `chitty list --needs-human --json` (kept to the mode's statuses when `--mode` is given); each `mode` is `review` exactly when the ticket is in `review`; with nothing left it exits non-zero with `no next ticket`.
+- [ ] A test in `tests/test_list_needs_human.py`, with a human-owned `review` ticket first, shows plain `chitty next --owner human` prints `review <ID>` and the MCP `next` tool with `owner="human"` returns that ticket.
+- [ ] Regression tests: `chitty next --owner ''` and `chitty run --owner human` still refuse with `--owner must name an agent`.
 
 ## History
 
@@ -33,3 +37,16 @@ Suggestion origin: chitty
 - 2026-12-17T10:16:52Z golden-white-urchin: changed labels
 - 2026-12-17T11:37:17Z plan-loop: changed owner
 - 2026-12-17T11:37:17Z plan-loop to-plan → planning
+- 2026-12-17T11:38:21Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-17T11:38:36Z plan-loop planning → cold-read
+- 2026-12-17T11:38:59Z plan-loop: cold read
+- 2026-12-17T11:39:01Z plan-loop cold-read → planning
+- 2026-12-17T11:39:15Z plan-loop: changed description, acceptance criteria
+- 2026-12-17T11:39:17Z plan-loop planning → cold-read
+- 2026-12-17T11:39:46Z plan-loop: cold read
+- 2026-12-17T11:39:47Z plan-loop cold-read → planning
+- 2026-12-17T11:40:04Z plan-loop: changed description, acceptance criteria
+- 2026-12-17T11:40:06Z plan-loop planning → cold-read
+- 2026-12-17T11:40:32Z plan-loop: cold read
+- 2026-12-17T11:40:33Z plan-loop cold-read → planning
+- 2026-12-17T11:40:38Z plan-loop planning → to-approve
