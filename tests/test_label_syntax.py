@@ -1,4 +1,5 @@
 from datetime import date
+from pathlib import Path
 
 import pytest
 from hypothesis import given
@@ -16,8 +17,10 @@ def label_inputs(draw):
     names = st.text(alphabet=st.characters(blacklist_categories=("Cc", "Cs")), min_size=1).filter(
         lambda text: text.strip() and not text.startswith(("+", "#", "@"))
     )
-    keywords = names.filter(lambda text: not text.startswith("owner:"))
-    owner = draw(names)
+    keywords = names.filter(
+        lambda text: not text.startswith("owner:") and stored_label_refusal(text) is None
+    )
+    owner = draw(names.filter(lambda text: stored_label_refusal("owner:" + text) is None))
     keyword_inputs = st.tuples(keywords, st.booleans()).map(
         lambda pair: ("#" if pair[1] else "") + pair[0]
     )
@@ -36,17 +39,46 @@ def label_inputs(draw):
     return inputs
 
 
-@given(st.text(), label_inputs())
+def stored_label_refusal(stored):
+    """Say why the label rules refuse a stored label, or None if they accept it."""
+    if stored.startswith("owner:"):
+        name = stored[6:]
+        return "owner name" if name.startswith("-") or name[:1].isspace() else None
+    if stored.startswith("-") or any(char.isspace() for char in stored):
+        return "keyword"
+    return None
+
+
+LABEL_TEXT = st.one_of(
+    st.text(),
+    st.builds(
+        lambda prefix, body, suffix: prefix + body + suffix,
+        st.sampled_from(["", " ", "-", "--", "\t", "owner:", "owner: ", "owner:-"]),
+        st.text(),
+        st.sampled_from(["", " ", " -s planning", "\n"]),
+    ),
+)
+
+
+@given(LABEL_TEXT, label_inputs())
 def test_parse_label(name, inputs):
-    for prefix in ("+", "#", "@"):
+    for prefix in ("+", "#", "@", ""):
         text = prefix + name
-        if not name or name.startswith(("+", "#", "@")):
+        if prefix and (not name or name.startswith(("+", "#", "@"))):
+            with pytest.raises(ChittyError) as error:
+                model.parse_label(text)
+            assert repr(text) in str(error.value)
+            continue
+        if prefix == "" and name.startswith(("+", "#", "@")):
+            continue
+        stored = "owner:" + name if prefix == "@" else name
+        if stored_label_refusal(stored):
             with pytest.raises(ChittyError) as error:
                 model.parse_label(text)
             assert repr(text) in str(error.value)
         else:
             parsed = model.parse_label(text)
-            assert parsed == ("owner:" + name if prefix == "@" else name)
+            assert parsed == stored
             assert model.parse_label(parsed) == parsed
     expected = list(dict.fromkeys(model.parse_label(value) for value in inputs))
     task = model.new_task("Example", date(2026, 1, 1), "Description", [], {"labels": inputs})
@@ -102,3 +134,19 @@ def test_label_short_form_refusals(cli: CliRepo):
     for label in ("#x", "@x", "", "owner:#x", "owner:@x"):
         path.write_text(original.replace("status: todo\n", f"status: todo\nlabels: ['{label}']\n"))
         assert "TASK-1" in cli.run("check", exit_code=1).output
+
+
+def test_refuses_option_like_labels_cli(cli: CliRepo):
+    bad = " epic:x -s planning -p medium"
+    assert repr(bad) in cli.run("add", "Bad", "-d", "Description", "-l", bad, exit_code=1).output
+    assert not list((cli.root / "chitty").rglob("TASK-*.md"))
+    cli.run("add", "Good", "-d", "Description")
+    path = Path(cli.json("show", "TASK-1")["path"])
+    before = path.read_bytes()
+    assert "'a b'" in cli.run("edit", "TASK-1", "--add-label", "a b", exit_code=1).output
+    assert path.read_bytes() == before
+
+
+def test_owner_label_with_inner_space_cli(cli: CliRepo):
+    cli.run("add", "Owned", "-d", "Description", "-l", "@Ed Singleton")
+    assert cli.json("show", "TASK-1")["labels"] == ["owner:Ed Singleton"]
