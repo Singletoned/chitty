@@ -1,6 +1,6 @@
 ---
 title: Refuse labels containing spaces or option-like text
-status: todo
+status: done
 labels:
   - bug
 priority: medium
@@ -23,9 +23,34 @@ Out of scope: checking labels already stored in ticket files (`Frontmatter` vali
 
 ## Acceptance Criteria
 
-- [ ] Property test in `tests/test_label_syntax.py` (Hypothesis): over label inputs in every short form that `model.parse_label` accepts today, it now raises `ChittyError` with `repr` of the input in the message when the rules above refuse the stored form, and otherwise returns the same result as today. Update existing tests in the file that expect refused inputs to succeed.
-- [ ] CLI test in `tests/test_label_syntax.py`: `chitty add` with `-l ' epic:x -s planning -p medium'` exits 1 and creates no ticket, and `chitty edit <ID> --add-label 'a b'` exits 1 and leaves the ticket file unchanged. Both outputs name the refused label.
-- [ ] Regression test in `tests/test_label_syntax.py`: `chitty add -l '@Ed Singleton'` still succeeds and stores `owner:Ed Singleton`.
+- [x] Property test in `tests/test_label_syntax.py` (Hypothesis): over label inputs in every short form that `model.parse_label` accepts today, it now raises `ChittyError` with `repr` of the input in the message when the rules above refuse the stored form, and otherwise returns the same result as today. Update existing tests in the file that expect refused inputs to succeed.
+- [x] CLI test in `tests/test_label_syntax.py`: `chitty add` with `-l ' epic:x -s planning -p medium'` exits 1 and creates no ticket, and `chitty edit <ID> --add-label 'a b'` exits 1 and leaves the ticket file unchanged. Both outputs name the refused label.
+- [x] Regression test in `tests/test_label_syntax.py`: `chitty add -l '@Ed Singleton'` still succeeds and stores `owner:Ed Singleton`.
+
+## Plan
+
+After the short-form conversion in `model.parse_label`, check the stored form: `owner:` labels refuse a name starting with `-` or whitespace (`str.isspace`); other labels refuse a leading `-` or any whitespace. Raise `TaskError` with `repr` of the input. Tests in `tests/test_label_syntax.py`: rewrite `test_parse_label` to compute the expected refusal itself over every short form and plain input; keep `label_inputs` to valid labels; add the CLI refusal test and the `@Ed Singleton` regression test.
+
+## Notes
+
+### 2026-12-17T22:04:42Z able-silver-gannet
+
+Without the fix, `test_parse_label` failed (DID NOT RAISE) and `test_refuses_option_like_labels_cli` failed; `test_owner_label_with_inner_space_cli` passed (regression test). Decided: "whitespace" means `str.isspace`, so `\x0b`, `\x85`, `\u2028` and `\u2029` are refused in keyword labels -> because a label must be one shell word. Decided: `tests/test_model.py::test_rendered_frontmatter_matches_safe_loader` and `tests/test_filter_tokens.py::test_classifier_matches_options` drew labels the rule now refuses -> restricted their strategies to valid labels and moved the odd whitespace characters in the round-trip examples into the owner name, which still allows inner whitespace.
+
+### 2026-12-17T22:21:13Z able-silver-gannet
+
+Without the fix, `test_parse_label` failed (DID NOT RAISE) and `test_refuses_option_like_labels_cli` failed; `test_owner_label_with_inner_space_cli` passed (regression test). Decided: "whitespace" means `str.isspace`, so `\x0b`, `\x85`, `\u2028` and `\u2029` are refused in keyword labels -> because a label must be one shell word. Decided: `parse_owner` (`--owner @name`) keeps only the short-form prefix checks -> because `--owner` is not a label input and `--owner -x` without `@` was already accepted; refusing only the `@` form would be inconsistent. Decided: property tests in `test_model.py`, `test_filter_tokens.py`, `test_formatters.py` and `test_label_display.py` drew labels the rule now refuses -> restricted their label strategies to valid labels; odd whitespace and YAML-awkward `: `/`- ` values still ride in titles and owner names. Thorough-profile failures for owner/label `+` in `test_model.py` and `test_owner_label.py` predate this change (`chitty edit --owner +` fails on `main`); sent as a suggestion.
+
+### 2026-12-17T22:40:50Z quick-white-dormouse
+
+Reviewed: make check and make test passed (2086 tests, 767 subtests).
+1: pass - test_parse_label passed; on the merge base with the branch test applied, pytest failed with DID NOT RAISE for name='-'.
+2: pass - test_refuses_option_like_labels_cli passed; on the merge base it failed because add exited 0, and separately isolating the edit assertion failed because edit exited 0.
+3: pass - test_owner_label_with_inner_space_cli passed in make test.
+
+## Summary
+
+`model.parse_label` now refuses, after short-form conversion, an `owner:` name starting with `-` or whitespace, and any other label starting with `-` or holding whitespace (`str.isspace`); the error carries `repr` of the input and is raised before anything is written, so `add`, `edit --add-label/--rm-label` and `list -l` on CLI and MCP all refuse. `parse_owner` keeps only the prefix checks (shared `_expand_short_form`). Tests in `tests/test_label_syntax.py`: `test_parse_label` (property, expected refusal computed independently), `test_refuses_option_like_labels_cli`, `test_owner_label_with_inner_space_cli`. Four other test files' label strategies now draw only valid labels.
 
 ## History
 
@@ -51,3 +76,13 @@ Out of scope: checking labels already stored in ticket files (`Frontmatter` vali
 - 2026-12-17T11:21:38Z plan-loop planning → to-approve
 - 2026-12-17T11:21:54Z plan-loop: changed owner
 - 2026-12-17T17:31:42Z human to-approve → todo
+- 2026-12-17T21:40:21Z able-silver-gannet: changed owner
+- 2026-12-17T21:40:21Z able-silver-gannet todo → doing
+- 2026-12-17T21:54:03Z able-silver-gannet: wrote the plan
+- 2026-12-17T22:04:42Z able-silver-gannet: changed notes
+- 2026-12-17T22:21:13Z able-silver-gannet: changed notes
+- 2026-12-17T22:27:34Z able-silver-gannet: changed owner, summary
+- 2026-12-17T22:27:34Z able-silver-gannet doing → review
+- 2026-12-17T22:36:57Z quick-white-dormouse: ran review with agent_command
+- 2026-12-17T22:40:50Z quick-white-dormouse: changed notes; ticked acceptance criteria
+- 2026-12-17T22:40:50Z quick-white-dormouse review → done
