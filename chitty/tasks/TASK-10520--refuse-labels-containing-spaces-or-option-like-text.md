@@ -1,8 +1,9 @@
 ---
 title: Refuse labels containing spaces or option-like text
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-RMT953
@@ -25,3 +26,5 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:59:02Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:59:02Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-RMT953
+- 2026-12-17T11:18:57Z plan-loop: changed owner
+- 2026-12-17T11:18:57Z plan-loop to-plan → planning
