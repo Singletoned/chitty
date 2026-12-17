@@ -114,6 +114,10 @@ def keep_awake() -> Generator[None]:
         process.wait()
 
 
+class MainSetupFailed(ChittyError):
+    """The code landed, but refreshing the main checkout failed."""
+
+
 class LandingCheckFailed(ChittyError):
     """The landing check ran and exited unsuccessfully."""
 
@@ -1223,6 +1227,8 @@ def _run_ticket_with_log(
         raise
     except AgentStartFailed:
         raise
+    except MainSetupFailed:
+        raise
     except LandingCheckFailed as error:
         old = branch_repo.find(action.id).task.frontmatter.status
         tail = "\n".join(
@@ -2206,6 +2212,13 @@ def _land_code_locked(
         raise ChittyError(f"cannot land {label}; branch has no commits ahead of {main_branch}")
     _land_code_attempts(main_repo, worktree, branch, label, ticket, setup, check)
     _remove_landed_worktree(main_root, worktree, branch, label)
+    try:
+        _setup(setup, main_root, main_repo.config.command_timeout)
+    except ChittyError as error:
+        raise MainSetupFailed(
+            f"{label} landed, but setup in main checkout `{main_root}` failed: {error}; "
+            f"output in `{main_root / '.chitty/check.log'}`"
+        ) from error
     return True
 
 

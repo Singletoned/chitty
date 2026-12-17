@@ -290,6 +290,43 @@ def test_land_done_task_branch_with_code_change(
     assert "task-1" not in landing.git("branch", "--list")
 
 
+def test_land_refreshes_main_setup(landing: LandingRepo, monkeypatch):
+    script = landing.tmp / "setup.sh"
+    script.write_text('if test -f work.txt; then cp work.txt "$PWD/../marker"; fi\n')
+    config = landing.root / "chitty.toml"
+    config.write_text(config.read_text().replace('setup = "true"', f'setup = "sh {script}"'))
+    landing.git("add", "chitty.toml")
+    landing.git("commit", "--quiet", "-m", "configure setup")
+    landing.finish_ticket()
+    (landing.worktree / "work.txt").write_text("landed\n")
+    landing.git("add", "work.txt", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "work", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    landing.run("land")
+    assert (landing.root.parent / "marker").read_text() == "landed\n"
+
+
+def test_land_main_setup_failure_keeps_landing(landing: LandingRepo, monkeypatch):
+    script = landing.tmp / "setup.sh"
+    script.write_text(f'test "$PWD" != "{landing.root}" || {{ echo setup-failed; exit 7; }}\n')
+    config = landing.root / "chitty.toml"
+    config.write_text(config.read_text().replace('setup = "true"', f'setup = "sh {script}"'))
+    landing.git("add", "chitty.toml")
+    landing.git("commit", "--quiet", "-m", "configure setup")
+    landing.finish_ticket()
+    (landing.worktree / "work.txt").write_text("landed\n")
+    landing.git("add", "work.txt", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "work", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land", exit_code=1)
+    assert str(landing.root) in result.output
+    assert str(landing.root / ".chitty/check.log") in result.output
+    assert "setup-failed" in (landing.root / ".chitty/check.log").read_text()
+    assert (landing.root / "work.txt").read_text() == "landed\n"
+    assert "status: done" in next((landing.root / "chitty/tasks").glob("TASK-1--*.md")).read_text()
+    assert not landing.worktree.exists()
+
+
 def test_land_task_branch_with_code_change_refuses(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):

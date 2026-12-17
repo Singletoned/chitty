@@ -238,7 +238,10 @@ On a pass, under the landing lock:
   example `chitty check`) or scans `chitty/` for conflict markers (this
   repository's `make check`) do not satisfy that assumption. Once main advances,
   cleanup errors leave the ticket landed and report the remaining worktree and/or
-  branch on stderr; a later run retries merged-branch cleanup.
+  branch on stderr; a later run retries merged-branch cleanup. After cleanup,
+  run `setup` in the main checkout under the landing lock. If it fails, the
+  landing remains done; report the main checkout and setup output path, exit
+  non-zero, and notify `error_reporter` under `chitty run`.
 - A ticket-scoped setup, check, agent, or landing failure moves the ticket to
   `error`, records the phase, output, worktree, and agent log path in Notes, and preserves its
   branch and worktree. The exception is the work-mode non-zero `check` exit on
