@@ -238,6 +238,71 @@ def test_requests_cannot_be_dismissed(cli: CliRepo):
     assert len(waiting_requests("plinth")) == 1
 
 
+@given(
+    state=st.sampled_from(["record", "record_inbox", "owned", "mismatch", "ownerless", "unknown"]),
+    by_path=st.booleans(),
+    suffix=st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=8),
+)
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
+def test_insist_targets(monkeypatch: pytest.MonkeyPatch, state: str, by_path: bool, suffix: str):
+    with tempfile.TemporaryDirectory() as directory, monkeypatch.context() as mp:
+        cli = make_cli(make_repo(Path(directory), mp), mp)
+        config = cli.root / "chitty.toml"
+        config.write_text(
+            config.read_text().replace(
+                'default_context = "tasks"', 'default_context = "tasks"\nproject = "app"'
+            )
+        )
+        name = "target" + suffix
+        owner = Path(directory) / "owner"
+        if state in ("record", "record_inbox"):
+            record_project(name, "TARGET")
+        if state in ("record_inbox", "ownerless"):
+            register_project(name, None)
+        if state in ("owned", "mismatch"):
+            owner.mkdir()
+            actual = name if state == "owned" else "other" + suffix
+            (owner / "chitty.toml").write_text(
+                config.read_text().replace('project = "app"', f'project = "{actual}"')
+            )
+            register_project(name, owner)
+        target = str(owner) if by_path and state in ("owned", "mismatch") else name
+        destination = "other" + suffix if target == str(owner) and state == "mismatch" else name
+        succeeds = state in ("record", "record_inbox", "owned") or (
+            state == "mismatch" and target == str(owner)
+        )
+        result = CliRunner().invoke(command, ["insist", target, "Title", "-d", "Description"])
+        assert (result.exit_code == 0) == succeeds, result.output
+        assert len(waiting_requests(destination)) == int(succeeds)
+        if destination != name:
+            assert not waiting_requests(name)
+
+
+def test_insist_refuses_inbox_without_checkout(cli: CliRepo):
+    config = cli.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "app"'
+        )
+    )
+    register_project("ownerless", None)
+    owner = cli.tmp / "owner"
+    owner.mkdir()
+    (owner / "chitty.toml").write_text(
+        config.read_text().replace('project = "app"', 'project = "owned"')
+    )
+    register_project("owned", owner)
+    error = cli.run("insist", "ownerless", "Title", "-d", "Description", exit_code=1).output
+    assert "cannot receive requests" in error and "chitty suggest" in error
+    assert "owned" in cli.run("insist", "unknown", "Title", "-d", "Description", exit_code=1).output
+    assert (
+        "current project"
+        in cli.run("insist", str(cli.root), "Title", "-d", "Description", exit_code=1).output
+    )
+    for name in ("ownerless", "owned", "app"):
+        assert not waiting_requests(name)
+
+
 def test_insist_refusals(cli: CliRepo):
     setup_projects(cli)
     for arguments, error in [

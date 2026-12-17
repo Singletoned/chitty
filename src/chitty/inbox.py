@@ -21,6 +21,7 @@ from chitty.config import (
     dismissed_path,
     inbox_path,
     load_repo_config,
+    read_inbox_owner,
     register_project,
     registered_projects,
 )
@@ -227,17 +228,33 @@ def _project(repo: Repo) -> str:
     return repo.config.project
 
 
+def _has_project_checkout(project: str) -> bool:
+    owner = inbox_path(project) / "repo"
+    if not owner.is_file():
+        return False
+    root = read_inbox_owner(owner)
+    if not root or not Path(root).is_dir() or config_source(Path(root)) is None:
+        return False
+    return load_repo_config(Path(root)).project == project
+
+
 def insist(repo: Repo, project: str, title: str, description: str | None) -> str:
     sender = _project(repo)
     if description is None:
         raise ChittyError("description is required unless status is backlog")
     new_task(title, date.today(), description, (), {})
-    projects = sorted(slug for slugs in shared_state.project_prefixes().values() for slug in slugs)
+    projects = {slug for slugs in shared_state.project_prefixes().values() for slug in slugs}
+    is_path = _is_project_path(project)
+    if is_path:
+        project = resolve_project(project)
     if project == sender:
         raise ChittyError("cannot send a request to the current project")
-    if project not in projects:
+    if not is_path and project not in projects and not _has_project_checkout(project):
+        if inbox_path(project).is_dir():
+            raise ChittyError(f"project {project!r} cannot receive requests; use chitty suggest")
+        projects.update(name for name in registered_projects() if _has_project_checkout(name))
         raise ChittyError(
-            f"unknown project {project!r}; known projects: {', '.join(projects) or 'none'}"
+            f"unknown project {project!r}; known projects: {', '.join(sorted(projects)) or 'none'}"
         )
     return shared_state.send_request(project, sender, title, description)
 
