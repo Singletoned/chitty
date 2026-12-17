@@ -3,7 +3,6 @@ title: 'Guide: do not change other projects; send work'
 status: to-approve
 labels:
   - epic:cross-project
-  - owner:plan-loop
   - untestable
 depends_on:
   - TASK-10506
@@ -43,3 +42,4 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T22:03:47Z plan-loop: cold read
 - 2026-12-17T22:03:49Z plan-loop cold-read → planning
 - 2026-12-17T22:03:53Z plan-loop planning → to-approve
+- 2026-12-17T22:06:33Z plan-loop: changed owner
