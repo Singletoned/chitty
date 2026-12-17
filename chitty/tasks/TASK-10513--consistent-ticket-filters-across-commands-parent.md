@@ -1,8 +1,9 @@
 ---
 title: Consistent ticket filters across commands (parent)
-status: to-plan
+status: planning
 labels:
   - parent
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-J9SXCK
@@ -37,3 +38,5 @@ Suggestion origin: chitty
 - 2026-12-17T10:16:51Z golden-white-urchin: changed title, labels, priority, description
 - 2026-12-17T10:16:51Z golden-white-urchin backlog → to-plan
 - 2026-12-17T10:45:42Z golden-white-urchin: changed description
+- 2026-12-17T11:42:01Z plan-loop: changed owner
+- 2026-12-17T11:42:01Z plan-loop to-plan → planning
