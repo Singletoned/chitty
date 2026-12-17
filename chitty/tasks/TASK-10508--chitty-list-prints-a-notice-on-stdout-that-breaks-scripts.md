@@ -1,8 +1,9 @@
 ---
 title: chitty list prints a notice on stdout that breaks scripts
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-DMQPW9
@@ -25,3 +26,5 @@ Suggestion origin: echonomicon
 - 2026-12-16T20:59:05Z golden-white-urchin: changed labels, priority
 - 2026-12-16T20:59:05Z golden-white-urchin backlog → to-plan
 - 2026-12-16T20:59:58Z golden-white-urchin: renumbered from TASK-DMQPW9
+- 2026-12-17T11:10:41Z plan-loop: changed owner
+- 2026-12-17T11:10:41Z plan-loop to-plan → planning
