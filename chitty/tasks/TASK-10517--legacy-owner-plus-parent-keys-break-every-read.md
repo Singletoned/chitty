@@ -1,6 +1,6 @@
 ---
 title: Legacy `owner` plus `parent` keys break every read
-status: todo
+status: done
 labels:
   - bug
 priority: medium
@@ -22,9 +22,30 @@ Regression tests: `tests/test_owner_label.py`.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_owner_label.py::test_legacy_owner_and_parent_read_together`: for generated owners (`<owner>` or `"@<owner>"`), a ticket ID as `parent`, other labels (sometimes already holding the matching `owner:` or `epic:` label) and block or flow label layouts, reading a working-tree file with both keys keeps the existing labels in place and ends with exactly one `owner:<owner>` and one `epic:<parent>` label; the same file with an extra unknown key still fails to read.
-- [ ] New test `tests/test_owner_label.py::test_legacy_owner_and_parent_on_another_branch`, built like `test_legacy_owner_on_another_branch` with both `owner: human` and `parent: TASK-2`: `chitty list --all` exits 0, and `chitty show TASK-1 --json` gives owner `human` and an `epic:TASK-2` label.
-- [ ] New test `tests/test_owner_label.py::test_legacy_owner_and_parent_init`, run both with the current `chitty_version` in `chitty.toml` and with one at or below `LAST_SHARED_PLANNING_VERSION`: on `main` with a committed `todo` ticket holding `owner: human` and `parent: TASK-2`, `chitty init` exits 0, and the file then has neither key, has labels `owner:human` and `epic:TASK-2`, and `chitty check` reports no problem for it.
+- [x] New Hypothesis property test `tests/test_owner_label.py::test_legacy_owner_and_parent_read_together`: for generated owners (`<owner>` or `"@<owner>"`), a ticket ID as `parent`, other labels (sometimes already holding the matching `owner:` or `epic:` label) and block or flow label layouts, reading a working-tree file with both keys keeps the existing labels in place and ends with exactly one `owner:<owner>` and one `epic:<parent>` label; the same file with an extra unknown key still fails to read.
+- [x] New test `tests/test_owner_label.py::test_legacy_owner_and_parent_on_another_branch`, built like `test_legacy_owner_on_another_branch` with both `owner: human` and `parent: TASK-2`: `chitty list --all` exits 0, and `chitty show TASK-1 --json` gives owner `human` and an `epic:TASK-2` label.
+- [x] New test `tests/test_owner_label.py::test_legacy_owner_and_parent_init`, run both with the current `chitty_version` in `chitty.toml` and with one at or below `LAST_SHARED_PLANNING_VERSION`: on `main` with a committed `todo` ticket holding `owner: human` and `parent: TASK-2`, `chitty init` exits 0, and the file then has neither key, has labels `owner:human` and `epic:TASK-2`, and `chitty check` reports no problem for it.
+
+## Plan
+
+Add regression coverage for combined legacy fields, then classify the combined validation error and migrate both fields in order for reads and init while retaining existing single-field behavior. Mark migration code for eventual removal and run checks.
+
+## Notes
+
+### 2026-12-17T23:24:07Z honest-silver-eel
+
+Before the fix, the new working-tree and branch tests failed on the combined unknown-key error; both init version cases failed with the parent migration validation traceback. The initial init fixture lacked Git initialization; corrected it before confirming those failures.
+
+### 2026-12-17T23:42:31Z zesty-hazel-stoat
+
+Reviewed: Combined migration and regression coverage verified; make check and make test passed (2095 tests).
+1: pass - test_legacy_owner_and_parent_read_together passed in make test, covering generated labels, layouts, prefixes and unknown keys.
+2: pass - test_legacy_owner_and_parent_on_another_branch passed in make test.
+3: pass - both versions of test_legacy_owner_and_parent_init passed in make test, including chitty check.
+
+## Summary
+
+Combined legacy owner and parent keys now migrate on reads and init, preserving existing labels. Added generated working-tree coverage and branch and init regressions. make check and make test pass; the new tests were confirmed failing before the fix.
 
 ## History
 
@@ -56,3 +77,12 @@ Regression tests: `tests/test_owner_label.py`.
 - 2026-12-17T17:35:22Z plan-loop: changed description
 - 2026-12-17T17:35:23Z plan-loop planning → to-approve
 - 2026-12-17T23:09:12Z human to-approve → todo
+- 2026-12-17T23:20:06Z honest-silver-eel todo → doing
+- 2026-12-17T23:23:02Z honest-silver-eel: ran work with agent_command
+- 2026-12-17T23:23:20Z honest-silver-eel: wrote the plan
+- 2026-12-17T23:24:07Z honest-silver-eel: changed notes
+- 2026-12-17T23:33:20Z honest-silver-eel: changed owner, summary
+- 2026-12-17T23:33:20Z honest-silver-eel doing → review
+- 2026-12-17T23:39:09Z zesty-hazel-stoat: ran review with agent_command
+- 2026-12-17T23:42:31Z zesty-hazel-stoat: changed notes; ticked acceptance criteria
+- 2026-12-17T23:42:31Z zesty-hazel-stoat review → done
