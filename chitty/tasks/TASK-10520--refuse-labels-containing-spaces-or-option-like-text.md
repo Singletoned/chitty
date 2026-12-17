@@ -1,6 +1,6 @@
 ---
 title: Refuse labels containing spaces or option-like text
-status: to-approve
+status: todo
 labels:
   - bug
 priority: medium
@@ -50,3 +50,4 @@ Out of scope: checking labels already stored in ticket files (`Frontmatter` vali
 - 2026-12-17T11:21:35Z plan-loop cold-read → planning
 - 2026-12-17T11:21:38Z plan-loop planning → to-approve
 - 2026-12-17T11:21:54Z plan-loop: changed owner
+- 2026-12-17T17:31:42Z human to-approve → todo
