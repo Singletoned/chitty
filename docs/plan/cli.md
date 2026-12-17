@@ -19,6 +19,9 @@ file holds the decisions behind them.
   creating tickets; interrupted claims remain visible in the inbox. `inbox PROJECT`
   can pull suggestions or dismiss selected items from a registered ownerless inbox;
   it never claims that project's requests and removes an empty registration.
+  Senders write a short summary (the need, why and evidence) and leave planning,
+  criteria and design to the receiving project; descriptions have no length
+  limit so valid evidence is not refused.
 - `contexts.toml` is ignored with a warning.
 - `suggest` uses the trimmed title as the description when none is given (also
   for observations), escaping literal asterisks as in other descriptions. If

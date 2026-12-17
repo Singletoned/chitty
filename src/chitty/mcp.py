@@ -169,7 +169,12 @@ def inbox(
     return list_waiting(project if project is not None else _repo())
 
 
-@_tool("suggest", "Send a suggestion to a project's machine-local inbox.")
+@_tool(
+    "suggest",
+    "Send a suggestion to a project's machine-local inbox. "
+    "Write a short summary: what you need, why, and the evidence (an error, a command, "
+    "what it blocks); leave planning, criteria and design to the receiving project.",
+)
 def suggest(
     project: str,
     title: str | None = None,
