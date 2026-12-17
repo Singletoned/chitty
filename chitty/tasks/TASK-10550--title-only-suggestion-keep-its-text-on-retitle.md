@@ -1,6 +1,6 @@
 ---
 title: 'Title-only suggestion: keep its text on retitle'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -43,3 +43,4 @@ Out of scope: suggestion files already waiting in inboxes; `chitty add -s backlo
 - 2026-12-17T21:49:06Z plan-loop cold-read → planning
 - 2026-12-17T21:49:09Z plan-loop planning → to-approve
 - 2026-12-17T21:49:26Z plan-loop: changed owner
+- 2026-12-17T23:16:09Z human to-approve → todo
