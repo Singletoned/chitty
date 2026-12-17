@@ -44,7 +44,13 @@ configure the runner.
    identities; a worker must not review its own ticket. Recoverable runner
    failures enter `error`; a stronger repair agent can process them with
    `chitty run --errors --agent NAME`.
-4. Check the config and Git changes in the main checkout, and commit any manual
+4. To cold-read tickets with `chitty cold-read`, set `cold_read_command`, such
+   as `cold_read_command = "pi -p {prompt}"`; it must contain `{prompt}`.
+   Chitty runs it from the repository root with `CHITTY_READ_ONLY=1`, which
+   makes Chitty refuse writes but does not limit the agent's own tools, so give
+   the reader read-only tools. No `*_model` setting applies: name the model in
+   the command, a cheap one different from the planner's.
+5. Check the config and Git changes in the main checkout, and commit any manual
    configuration changes. Then:
 
    - Before declaring the runner ready, run the configured `setup` and `check`
