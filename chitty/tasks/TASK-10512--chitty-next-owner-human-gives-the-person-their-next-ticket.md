@@ -1,6 +1,6 @@
 ---
 title: '`chitty next --owner human` gives the person their next ticket'
-status: to-approve
+status: todo
 labels:
   - epic:TASK-10513
 priority: medium
@@ -50,3 +50,4 @@ Out of scope: `chitty run --owner human`, which keeps its refusal; changing what
 - 2026-12-17T11:40:33Z plan-loop cold-read → planning
 - 2026-12-17T11:40:38Z plan-loop planning → to-approve
 - 2026-12-17T11:40:55Z plan-loop: changed owner
+- 2026-12-17T14:55:08Z human to-approve → todo
