@@ -1,8 +1,9 @@
 ---
 title: 'Title-only suggestion: keep its text on retitle'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-TWXR2W
 ---
@@ -25,3 +26,5 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:28Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-TWXR2W
 - 2026-12-17T20:30:10Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:46:12Z plan-loop: changed owner
+- 2026-12-17T21:46:12Z plan-loop to-plan → planning
