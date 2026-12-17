@@ -3,7 +3,6 @@ title: 'Sections list error: name the bad line'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-ZWGJCR
 ---
@@ -53,3 +52,4 @@ Regression tests: `tests/test_sections_file.py`.
 - 2026-12-17T22:00:32Z plan-loop cold-read → planning
 - 2026-12-17T22:00:44Z plan-loop: replaced notes
 - 2026-12-17T22:00:44Z plan-loop planning → to-approve
+- 2026-12-17T22:01:08Z plan-loop: changed owner
