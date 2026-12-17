@@ -301,7 +301,8 @@ def test_owner_edit_unset_and_invalid(cli: CliRepo):
     ticket_file(cli.root, "tasks", "TASK-1", owner="codex")
     cli.run("edit", "TASK-1", "--owner", "")
     assert cli.json("show", "TASK-1")["owner"] is None
-    cli.run("edit", "TASK-1", "--owner", "codex")
+    cli.run("edit", "TASK-1", "--owner", "@codex")
+    assert cli.json("show", "TASK-1")["owner"] == "codex"
     mcp.edit("TASK-1", owner="")
     assert cli.json("show", "TASK-1")["owner"] is None
     assert "@" in cli.run("edit", "TASK-1", "--owner", "@", exit_code=1).output
