@@ -3,7 +3,6 @@ title: Refuse labels containing spaces or option-like text
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 priority: medium
 created: 2026-12-16
 moved_from: TASK-RMT953
@@ -50,3 +49,4 @@ Out of scope: checking labels already stored in ticket files (`Frontmatter` vali
 - 2026-12-17T11:21:34Z plan-loop: cold read
 - 2026-12-17T11:21:35Z plan-loop cold-read → planning
 - 2026-12-17T11:21:38Z plan-loop planning → to-approve
+- 2026-12-17T11:21:54Z plan-loop: changed owner
