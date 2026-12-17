@@ -1,8 +1,9 @@
 ---
 title: 'Inbox pull: one bad suggestion aborts all'
-status: to-plan
+status: planning
 labels:
   - bug
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-RK9H8C
 ---
@@ -27,3 +28,5 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:29Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-RK9H8C
 - 2026-12-17T20:30:02Z able-zinc-jay backlog → to-plan
+- 2026-12-17T21:38:59Z plan-loop: changed owner
+- 2026-12-17T21:38:59Z plan-loop to-plan → planning
