@@ -1,6 +1,6 @@
 ---
 title: Push main to GitHub
-status: backlog
+status: done
 labels:
   - epic:public-face
   - owner:human
@@ -20,6 +20,10 @@ Local main was 210 commits ahead of origin/main on 2026-12-17; GitHub shows much
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
 
+## Summary
+
+The person pushed main and tags on 2026-12-17; origin/main..main is 0.
+
 ## History
 
 - 2026-12-17T20:20:54Z able-zinc-jay → backlog
@@ -27,3 +31,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:22:48Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:58Z able-zinc-jay: changed title, owner
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-XWMWBQ
+- 2026-12-17T20:30:59Z human: changed summary
+- 2026-12-17T20:30:59Z human backlog → done

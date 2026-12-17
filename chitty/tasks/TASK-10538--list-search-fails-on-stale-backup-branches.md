@@ -1,6 +1,6 @@
 ---
 title: '`list --search` fails on stale backup branches'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -23,3 +23,4 @@ Suggestion origin: taidy
 - 2026-12-17T20:21:00Z able-zinc-jay: changed notes
 - 2026-12-17T20:22:20Z able-zinc-jay: changed labels
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-H49J7J
+- 2026-12-17T20:29:49Z able-zinc-jay backlog → to-plan

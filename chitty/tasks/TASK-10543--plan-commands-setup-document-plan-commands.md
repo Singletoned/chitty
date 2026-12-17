@@ -1,6 +1,6 @@
 ---
 title: 'Plan commands setup: document `[plan_commands]`'
-status: backlog
+status: to-plan
 labels:
   - epic:plan-loop
 created: 2026-12-17
@@ -29,3 +29,4 @@ Sister ticket to TASK-10511, which does the same for cold_read_command.
 - 2026-12-17T20:20:52Z able-zinc-jay: changed notes
 - 2026-12-17T20:22:19Z able-zinc-jay: changed title, labels, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-PC8N9Z
+- 2026-12-17T20:30:38Z able-zinc-jay backlog → to-plan

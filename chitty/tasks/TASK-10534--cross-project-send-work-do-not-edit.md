@@ -1,6 +1,6 @@
 ---
 title: 'Cross-project: send work, do not edit'
-status: backlog
+status: to-plan
 labels:
   - epic:cross-project
 created: 2026-12-17
@@ -27,3 +27,4 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T20:20:57Z able-zinc-jay: changed notes
 - 2026-12-17T20:22:35Z able-zinc-jay: changed title, labels, description
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-DCZXB9
+- 2026-12-17T20:30:57Z able-zinc-jay backlog → to-plan

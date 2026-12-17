@@ -1,6 +1,6 @@
 ---
 title: 'Formatter property: nonempty subset in check'
-status: backlog
+status: to-plan
 created: 2026-12-17
 moved_from: TASK-PHVRWZ
 ---
@@ -21,3 +21,4 @@ Suggestion origin: chitty
 - 2026-12-17T20:20:50Z able-zinc-jay: changed notes
 - 2026-12-17T20:22:34Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-PHVRWZ
+- 2026-12-17T20:30:51Z able-zinc-jay backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: 'Title-only suggestion: keep its text on retitle'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -24,3 +24,4 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:25Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:28Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-TWXR2W
+- 2026-12-17T20:30:10Z able-zinc-jay backlog → to-plan

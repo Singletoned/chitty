@@ -1,6 +1,6 @@
 ---
 title: 'Criteria missing `[ ]`: misleading error'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -24,3 +24,4 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:24Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:27Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-ZWGJCR
+- 2026-12-17T20:30:24Z able-zinc-jay backlog → to-plan

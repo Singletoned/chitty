@@ -1,6 +1,6 @@
 ---
 title: 'Commit signing: honour `commit.gpgsign`'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -24,3 +24,4 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:22Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:31Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-NXWSP7
+- 2026-12-17T20:29:56Z able-zinc-jay backlog → to-plan

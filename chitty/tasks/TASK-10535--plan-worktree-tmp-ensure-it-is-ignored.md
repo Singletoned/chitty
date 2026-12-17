@@ -1,6 +1,6 @@
 ---
 title: 'Plan worktree tmp/: ensure it is ignored'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -27,3 +27,4 @@ Also reported from sump in TASK-TFGNZQ (dropped as duplicate).
 - 2026-12-17T20:20:48Z able-zinc-jay: changed notes
 - 2026-12-17T20:22:17Z able-zinc-jay: changed title, labels, notes
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-DD6KHS
+- 2026-12-17T20:29:41Z able-zinc-jay backlog → to-plan

@@ -1,6 +1,6 @@
 ---
 title: 'Inbox pull: one bad suggestion aborts all'
-status: backlog
+status: to-plan
 labels:
   - bug
 created: 2026-12-17
@@ -26,3 +26,4 @@ Suggestion origin: chitty
 - 2026-12-17T20:22:23Z able-zinc-jay: changed labels
 - 2026-12-17T20:22:29Z able-zinc-jay: changed title
 - 2026-12-17T20:23:11Z able-zinc-jay: renumbered from TASK-RK9H8C
+- 2026-12-17T20:30:02Z able-zinc-jay backlog → to-plan
