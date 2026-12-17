@@ -1,6 +1,6 @@
 ---
 title: 'Formatter property: run a nonempty subset in `make test`'
-status: to-approve
+status: todo
 created: 2026-12-17
 moved_from: TASK-PHVRWZ
 ---
@@ -43,3 +43,4 @@ Out of scope: other property tests, and the example-count scaling in
 - 2026-12-17T22:37:18Z plan-loop cold-read → planning
 - 2026-12-17T22:37:28Z plan-loop planning → to-approve
 - 2026-12-17T22:37:44Z plan-loop: changed owner
+- 2026-12-17T23:15:14Z human to-approve → todo
