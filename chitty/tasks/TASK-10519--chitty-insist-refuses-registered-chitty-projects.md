@@ -4,7 +4,6 @@ status: to-approve
 labels:
   - bug
   - epic:cross-project
-  - owner:plan-loop
 priority: high
 created: 2026-12-16
 moved_from: TASK-QS96RR
@@ -70,3 +69,4 @@ Out of scope: writing shared records at other times, the MCP server (it has no
 - 2026-12-17T11:09:12Z plan-loop cold-read → planning
 - 2026-12-17T11:09:15Z plan-loop: replaced notes
 - 2026-12-17T11:09:15Z plan-loop planning → to-approve
+- 2026-12-17T11:09:36Z plan-loop: changed owner
