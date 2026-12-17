@@ -1,9 +1,10 @@
 ---
 title: 'Cross-project sends: state the need, receiver plans'
-status: to-approve
+status: todo
 labels:
   - untestable
   - epic:cross-project
+  - owner:agy
 priority: medium
 created: 2026-12-16
 moved_from: TASK-BG6Q2Q
@@ -39,3 +40,5 @@ Out of scope: any length limit or check on descriptions (a fixed limit would ref
 - 2026-12-17T11:25:17Z plan-loop cold-read → planning
 - 2026-12-17T11:25:21Z plan-loop planning → to-approve
 - 2026-12-17T11:25:37Z plan-loop: changed owner
+- 2026-12-17T17:35:41Z human: changed owner
+- 2026-12-17T17:35:41Z human to-approve → todo
