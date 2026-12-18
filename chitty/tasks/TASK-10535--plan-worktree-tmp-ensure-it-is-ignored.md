@@ -1,6 +1,6 @@
 ---
 title: 'Plan worktree tmp/: ensure it is ignored'
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-17
@@ -21,8 +21,32 @@ Regression tests: `tests/test_property_run_log_exclude.py::test_exclude_line_is_
 
 ## Acceptance Criteria
 
-- [ ] A new test in `tests/test_worktree_command.py` shows that, in a repository whose `.gitignore` does not ignore `tmp/`, after `chitty worktree plan <name>` and writing a file under the worktree's `tmp/`, `git status --porcelain` in the worktree prints nothing; and a second `chitty worktree plan` with another name leaves exactly one `/tmp/` line in the exclude file.
-- [ ] A Hypothesis property test in `tests/test_property_run_log_exclude.py` shows that for any existing exclude text, including missing or empty, the update gives exactly one `/tmp/` line, keeps all other lines in order, ends with a newline, and is unchanged by a second update.
+- [x] A new test in `tests/test_worktree_command.py` shows that, in a repository whose `.gitignore` does not ignore `tmp/`, after `chitty worktree plan <name>` and writing a file under the worktree's `tmp/`, `git status --porcelain` in the worktree prints nothing; and a second `chitty worktree plan` with another name leaves exactly one `/tmp/` line in the exclude file.
+- [x] A Hypothesis property test in `tests/test_property_run_log_exclude.py` shows that for any existing exclude text, including missing or empty, the update gives exactly one `/tmp/` line, keeps all other lines in order, ends with a newline, and is unchanged by a second update.
+
+## Plan
+
+Generalise shared Git exclude updates, apply the tmp exclusion when creating plan worktrees, and cover the pure update and real worktree behavior with regression tests.
+
+## Notes
+
+### 2026-12-17T23:40:10Z brisk-bronze-zander
+
+Before the fix, the new worktree regression failed with git status reporting ?? tmp/; the property test failed because the existing exclude updater does not accept a target line.
+
+### 2026-12-17T23:47:10Z brisk-bronze-zander
+
+Review check: all 2093 tests and 769 subtests passed, but make test rejected coverage 93.54402448572853% against the recorded 93.54723961297667% baseline. All lines and branches in the changed exclude and worktree code are covered. The first review attempt was interrupted by the command timeout; the second completed.
+
+### 2026-12-18T08:53:52Z brisk-khaki-eel
+
+Retry review: rebased onto main, which now takes the coverage-floor baseline from the merge base (TASK-10555); the earlier 0.003% shortfall came from a baseline newer than the branch.
+
+### 2026-12-18T09:11:51Z calm-fawn-lapwing
+
+Reviewed: make check and make test passed (2136 tests, 769 subtests).
+1: pass - test_plan_worktrees_ignore_tmp passed; applying the test to the merge base and running with PYTHONPATH=src failed with git status reporting '?? tmp/'.
+2: pass - test_tmp_exclude_line_is_unique_and_idempotent passed; applying the test to the merge base and running with PYTHONPATH=src failed with TypeError because the old updater has no exclusion argument.
 
 ## History
 
@@ -44,3 +68,14 @@ Regression tests: `tests/test_property_run_log_exclude.py::test_exclude_line_is_
 - 2026-12-17T21:23:08Z plan-loop planning → to-approve
 - 2026-12-17T21:23:30Z plan-loop: changed owner
 - 2026-12-17T23:12:09Z human to-approve → todo
+- 2026-12-17T23:34:28Z brisk-bronze-zander todo → doing
+- 2026-12-17T23:39:13Z brisk-bronze-zander: ran work with agent_command
+- 2026-12-17T23:39:27Z brisk-bronze-zander: wrote the plan
+- 2026-12-17T23:40:10Z brisk-bronze-zander: changed notes
+- 2026-12-17T23:47:10Z brisk-bronze-zander: changed notes, summary
+- 2026-12-17T23:47:10Z brisk-bronze-zander doing → blocked
+- 2026-12-18T08:53:52Z brisk-khaki-eel: changed owner, notes
+- 2026-12-18T08:53:52Z brisk-khaki-eel blocked → review
+- 2026-12-18T09:08:12Z calm-fawn-lapwing: ran review with agent_command
+- 2026-12-18T09:11:51Z calm-fawn-lapwing: changed notes, summary; ticked acceptance criteria
+- 2026-12-18T09:11:51Z calm-fawn-lapwing review → done
