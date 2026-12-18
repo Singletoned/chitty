@@ -1,5 +1,7 @@
 import re
 import threading
+from concurrent.futures import Future
+from contextlib import contextmanager
 from datetime import date
 from unittest.mock import patch
 
@@ -9,14 +11,14 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import chitty.land as landing_module
-from chitty import git, ids
+from chitty import git, ids, locks
 from chitty.errors import ChittyError
 from chitty.land import land
 from chitty.store import Repo
 from tests import examples
 from tests.conftest import LandingRepo, new_landing
 
-JOIN_TIMEOUT = 2
+DEADLOCK_TIMEOUT = 30
 
 
 @given(
@@ -362,23 +364,53 @@ def test_land_waits_for_main_checkout_lock(landing: LandingRepo):
     landing.git("commit", "--quiet", "-m", "plan change", cwd=landing.worktree)
     main_repo = Repo.open(landing.root)
 
-    def write_main():
-        main_repo.add(main_repo.context("tasks"), "Other write", "Body.", [], {}, date.today())
+    reached_lock = threading.Event()
+    excluded = []
+    result: Future[None] = Future()
+    real_lock = locks.main_checkout_lock
 
-    thread = threading.Thread(target=write_main)
+    @contextmanager
+    def observed_lock(root):
+        if threading.current_thread() is thread:
+            acquired = locks._MAIN_CHECKOUT_LOCK_GUARD.acquire(blocking=False)
+            if acquired:
+                locks._MAIN_CHECKOUT_LOCK_GUARD.release()
+            excluded.append(not acquired)
+            reached_lock.set()
+        with real_lock(root):
+            yield
+
+    def write_main():
+        try:
+            main_repo.add(main_repo.context("tasks"), "Other write", "Body.", [], {}, date.today())
+        except BaseException as exc:  # noqa: BLE001 - propagate thread failures to the test
+            result.set_exception(exc)
+        else:
+            result.set_result(None)
+        finally:
+            reached_lock.set()
+
+    thread = threading.Thread(target=write_main, daemon=True)
     real_rebase = git.rebase_onto
 
     def concurrent_rebase(root, base):
         thread.start()
-        thread.join(timeout=JOIN_TIMEOUT)
+        assert reached_lock.wait(DEADLOCK_TIMEOUT), "writer did not reach the main checkout lock"
+        if not excluded:
+            result.result()
+            pytest.fail("writer finished without reaching the main checkout lock")
+        assert excluded == [True], "landing did not exclude the writer"
         return real_rebase(root, base)
 
-    try:
-        with patch.object(git, "rebase_onto", wraps=concurrent_rebase):
-            land(Repo.open(landing.worktree))
-    finally:
-        thread.join(timeout=JOIN_TIMEOUT)
-    assert not thread.is_alive()
+    with patch.object(locks, "main_checkout_lock", observed_lock):
+        try:
+            with patch.object(git, "rebase_onto", wraps=concurrent_rebase):
+                land(Repo.open(landing.worktree))
+        finally:
+            if thread.ident is not None:
+                thread.join(timeout=DEADLOCK_TIMEOUT)
+        assert not thread.is_alive(), "writer did not finish after landing"
+        result.result()
     assert "Plan change." in (landing.root / ticket.relative_to(landing.worktree)).read_text()
     assert list((landing.root / "chitty/tasks").glob("*--other-write.md"))
 
