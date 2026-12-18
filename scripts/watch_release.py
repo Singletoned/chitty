@@ -41,10 +41,15 @@ def upgrade(version: str) -> None:
 
     `uv tool upgrade` does nothing for a tool installed with an exact pin, so
     install the released version directly. Until PyPI serves it, the install
-    fails (uv prints why) and is retried.
+    fails (uv prints why) and is retried. uv caches PyPI's package listing for
+    up to ten minutes, so each attempt refreshes it; otherwise every retry
+    reads the listing from before the release.
     """
     for attempt in range(UPGRADE_ATTEMPTS):
-        subprocess.run(["uv", "tool", "install", f"chitty=={version}"], check=False)
+        subprocess.run(
+            ["uv", "tool", "install", "--refresh-package", "chitty", f"chitty=={version}"],
+            check=False,
+        )
         installed = subprocess.run(
             ["uv", "tool", "list"], check=True, capture_output=True, text=True
         ).stdout

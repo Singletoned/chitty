@@ -52,7 +52,7 @@ def test_success_upgrades_global_chitty(tmp_path: Path) -> None:
     assert completed.returncode == 0, completed.stderr
     assert "gh run list --workflow release.yml --branch v1.2.3" in calls
     assert "gh run watch 7 --exit-status" in calls
-    assert "uv tool install chitty==1.2.3" in calls
+    assert "uv tool install --refresh-package chitty chitty==1.2.3" in calls
     assert "sump" not in calls
 
 
