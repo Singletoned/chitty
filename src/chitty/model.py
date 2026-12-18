@@ -1158,25 +1158,29 @@ _SECTION_FIELDS = {
 
 def parse_sections_file(text: str) -> SectionsInput:
     """Parse a file containing independently editable task sections."""
-    _, sections = _split_sections(text.replace("\r\n", "\n").splitlines(keepends=True), 1)
+    preamble, sections = _split_sections(text.replace("\r\n", "\n").splitlines(keepends=True), 1)
     values: dict[str, Any] = {}
+    next_line = len(preamble) + 1
     for section in sections:
+        first_item_line = next_line + 1
+        next_line += len(section.lines)
         if section.name == HISTORY:
             raise TaskError("'## History' is not allowed in a sections file")
-        lines = list(section.lines[1:])
-        while lines and not lines[0].strip():
+        lines = list(enumerate(section.lines[1:], start=first_item_line))
+        while lines and not lines[0][1].strip():
             lines.pop(0)
-        while lines and not lines[-1].strip():
+        while lines and not lines[-1][1].strip():
             lines.pop()
         if not lines:
             raise TaskError(f"'## {section.name}' must not be empty")
         field = _SECTION_FIELDS[section.name]
         if field in ("criteria", "questions"):
             items: list[str] = []
-            for line in lines:
+            for number, line in lines:
                 if not line.strip():
                     continue
-                match = re.fullmatch(r"(?:- |\* |\d+\. )(.+)", line.rstrip("\r\n"))
+                line = line.rstrip("\r\n")
+                match = re.fullmatch(r"(?:[-*+] |[0-9]+[.)] )(.+)", line)
                 item = match[1] if match else ""
                 if field == "criteria":
                     if item.startswith(("[x] ", "[X] ")):
@@ -1186,11 +1190,14 @@ def parse_sections_file(text: str) -> SectionsInput:
                     if item == "[ ]" or item.startswith("[ ] "):
                         item = item[4:]
                 if not item.strip():
-                    raise TaskError(f"'## {section.name}' may only contain one-line list items")
+                    raise TaskError(
+                        f"line {number}: '## {section.name}' may only contain one-line list items: "
+                        f"{line!r}"
+                    )
                 items.append(item)
             values[field] = tuple(items)
         else:
-            values[field] = "".join(lines).rstrip("\r\n")
+            values[field] = "".join(line for _, line in lines).rstrip("\r\n")
     return SectionsInput(**values)
 
 

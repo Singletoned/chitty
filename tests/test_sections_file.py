@@ -74,10 +74,12 @@ def invoke(args, input_text):
 @settings(max_examples=examples(5), deadline=None)
 @given(values=st.lists(line, min_size=1, max_size=3), number=st.integers(min_value=1))
 def test_criteria_checkbox_prefix(cli, values, number):
-    for marker in ("- ", "* ", f"{number}. "):
+    for marker in ("- ", "* ", "+ ", f"{number}. ", f"{number}) "):
         plain = "## Acceptance Criteria\n" + "".join(f"{marker}{v}\n" for v in values)
         unchecked = "## Acceptance Criteria\n" + "".join(f"{marker}[ ] {v}\n" for v in values)
         assert parse_sections_file(unchecked) == parse_sections_file(plain)
+        questions = "## Questions\n" + "".join(f"{marker}{v}\n" for v in values)
+        assert parse_sections_file(questions).questions == tuple(values)
         result = invoke(["add", "T", "-d", "description", "--sections-file", "-"], unchecked)
         assert result.exit_code == 0, result.output
         assert "checkbox is kept as text" not in result.output
@@ -86,6 +88,32 @@ def test_criteria_checkbox_prefix(cli, values, number):
                 parse_sections_file(f"## Acceptance Criteria\n{marker}[{tick}] {values[0]}\n")
     with pytest.raises(TaskError, match="may only contain one-line list items"):
         parse_sections_file("## Acceptance Criteria\n- [ ]\n")
+
+
+@given(
+    section=st.sampled_from(["Acceptance Criteria", "Questions"]),
+    leading=st.integers(min_value=0, max_value=4),
+    blanks=st.integers(min_value=0, max_value=4),
+    items=st.lists(line, max_size=4),
+    previous=st.booleans(),
+    bad=st.sampled_from(["  continuation", "paragraph", "3.", "- [ ]"]),
+    crlf=st.booleans(),
+)
+def test_list_item_error_names_line(section, leading, blanks, items, previous, bad, crlf):
+    if section == "Questions" and bad == "- [ ]":
+        bad = "paragraph"
+    lines = [""] * leading
+    if previous:
+        lines += ["## Description", "description", ""]
+    lines += [f"## {section}"] + [""] * blanks
+    for value in items:
+        lines += [f"- {value}", ""]
+    lines.append(bad)
+    ending = "\r\n" if crlf else "\n"
+    with pytest.raises(TaskError) as error:
+        parse_sections_file(ending.join(lines) + ending)
+    assert str(error.value).startswith(f"line {len(lines)}:")
+    assert repr(bad) in str(error.value)
 
 
 def test_checkbox_prefix_only_applies_to_spaced_criteria():
