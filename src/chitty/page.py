@@ -13,7 +13,7 @@ from markdown_it import MarkdownIt
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
-from chitty.model import STATUS_GLYPHS, label_summary
+from chitty.model import STATUS_GLYPHS, label_glyphs, label_text
 from chitty.planning import (
     WAITING_STATUSES,
     main_checkout,  # pyright: ignore[reportUnknownVariableType]
@@ -390,14 +390,18 @@ def _render_card(
     task_id = record["id"]
     path = "/tickets/" + quote(task_id, safe="")
     _, count, open_questions = rank
+    labels = ticket.get("labels", [])
+
+    def span(glyph: str, title: str) -> str:
+        return f'<span title="{escape(title, quote=True)}">{escape(glyph)}</span>'
+
+    status = span(STATUS_GLYPHS[ticket["status"]], f"Status: {ticket['status']}")
+    label_spans = "".join(
+        span(glyph, title) for glyph, title in label_glyphs(labels, open_questions=open_questions)
+    )
+    blocker = span(f"{BLOCKER_GLYPH}{count}", f"Tickets waiting: {count}") if count else ""
     glyphs = " ".join(
-        part
-        for part in (
-            STATUS_GLYPHS[ticket["status"]],
-            label_summary(ticket.get("labels", []), open_questions=open_questions),
-            f"{BLOCKER_GLYPH}{count}" if count else "",
-        )
-        if part
+        part for part in (status, label_spans, escape(label_text(labels)), blocker) if part
     )
     outcome = record["outcome"]
     outcome_label, outcome_class = OUTCOME_BADGES[outcome]
@@ -433,7 +437,7 @@ def _render_card(
         'border-b border-base-200">'
         '<h2 class="card-title text-lg leading-snug">'
         f'<span class="font-mono text-base-content/70">{escape(task_id)}:</span> '
-        f"{escape(ticket['title'])} {escape(glyphs)}</h2>"
+        f"{escape(ticket['title'])} {glyphs}</h2>"
         '<div class="flex flex-wrap items-center gap-1.5">'
         f'<span data-role="outcome-badge" class="badge {outcome_class} badge-sm font-medium" '
         f'title="Outcome: {escape(outcome, quote=True)}">{outcome_label}</span>'

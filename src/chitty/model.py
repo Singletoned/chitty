@@ -78,22 +78,34 @@ LABEL_GLYPHS = {
 }
 
 
-def label_summary(labels: list[str], *, open_questions: bool) -> str:
-    """Summarise known labels as glyphs and retain other labels as text."""
-    glyphs = "".join(
-        glyph
-        for label, glyph in LABEL_GLYPHS.items()
-        if label in labels or (label == "question" and open_questions)
-    )
-    if any(label.startswith("epic:") for label in labels):
-        glyphs += EPIC_GLYPH
+def label_glyphs(labels: list[str], *, open_questions: bool) -> list[tuple[str, str]]:
+    """Return ordered glyphs and their meanings for a set of labels."""
+    result: list[tuple[str, str]] = []
+    for label, glyph in LABEL_GLYPHS.items():
+        meanings = [f"Label: {label}"] if label in labels else []
+        if label == "question" and open_questions:
+            meanings.append("Open questions")
+        if meanings:
+            result.append((glyph, "; ".join(meanings)))
+    epics = sorted(label for label in labels if label.startswith("epic:"))
+    if epics:
+        result.append((EPIC_GLYPH, "Labels: " + ", ".join(epics)))
+    return result
+
+
+def label_text(labels: list[str]) -> str:
     remaining = sorted(
         format_label(label)
         for label in labels
         if label not in LABEL_GLYPHS and not label.startswith(("epic:", "owner:"))
     )
-    text = " ".join(remaining)
-    return " ".join(part for part in (glyphs, text) if part)
+    return " ".join(remaining)
+
+
+def label_summary(labels: list[str], *, open_questions: bool) -> str:
+    """Summarise known labels as glyphs and retain other labels as text."""
+    glyphs = "".join(glyph for glyph, _ in label_glyphs(labels, open_questions=open_questions))
+    return " ".join(part for part in (glyphs, label_text(labels)) if part)
 
 
 STATUS_LABELS = {

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -23,6 +24,7 @@ from chitty import planning
 from chitty.config import PlanCommands
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError
 from chitty.ids import TaskId
+from chitty.model import EPIC_GLYPH, LABEL_GLYPHS, STATUS_GLYPHS
 from chitty.page import (
     answers_from_form,
     button_reply,
@@ -46,6 +48,7 @@ from chitty.planning import (
     validate_record,
     waiting_count,
 )
+from chitty.selection import BLOCKER_GLYPH
 
 VALID = {
     "id": "TASK-1",
@@ -1629,14 +1632,60 @@ def test_render_page_orders_cards_by_rank(numbers, data):
     assert page.index('<article id="HUMAN-1"') < page.index('<article id="TASK-')
 
 
-@given(count=st.integers(0, 10), questions=st.booleans())
-def test_card_shows_glyphs(count, questions):
-    tickets = {"TASK-1": {"title": "T", "status": "to-approve", "labels": ["bug"]}}
-    page = render_page([VALID], tickets, [], {"TASK-1": (0, count, questions)})
-    title = _card_html(page, "TASK-1").split("</h2>")[0]
-    assert "🛂" in title and "🐞" in title
-    assert (f"🚧{count}" in title) == (count > 0)
-    assert ("❓" in title) == questions
+@given(
+    status=st.sampled_from(list(STATUS_GLYPHS)),
+    labels=st.lists(
+        st.one_of(
+            st.sampled_from(list(LABEL_GLYPHS)),
+            st.sampled_from(["epic:TASK-1", 'epic:A&"B', "other", "owner:someone"]),
+        ),
+        unique=True,
+    ),
+    count=st.integers(min_value=0, max_value=100000),
+    questions=st.booleans(),
+)
+def test_card_shows_glyphs(status, labels, count, questions):
+    class HeadingParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.heading = False
+            self.title = None
+            self.glyphs = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "h2":
+                self.heading = True
+            if self.heading and tag == "span":
+                self.title = dict(attrs).get("title")
+
+        def handle_data(self, data):
+            if self.heading and self.title is not None:
+                self.glyphs.append((data, self.title))
+
+        def handle_endtag(self, tag):
+            if tag == "span":
+                self.title = None
+            if tag == "h2":
+                self.heading = False
+
+    tickets = {"TASK-1": {"title": "T", "status": status, "labels": labels}}
+    with patch("chitty.page.WAITING_STATUSES", set(STATUS_GLYPHS)):
+        page = render_page([VALID], tickets, [], {"TASK-1": (0, count, questions)})
+    parser = HeadingParser()
+    parser.feed(_card_html(page, "TASK-1"))
+    expected = [(STATUS_GLYPHS[status], f"Status: {status}")]
+    for label, glyph in LABEL_GLYPHS.items():
+        meanings = [f"Label: {label}"] if label in labels else []
+        if label == "question" and questions:
+            meanings.append("Open questions")
+        if meanings:
+            expected.append((glyph, "; ".join(meanings)))
+    epics = sorted(label for label in labels if label.startswith("epic:"))
+    if epics:
+        expected.append((EPIC_GLYPH, "Labels: " + ", ".join(epics)))
+    if count:
+        expected.append((f"{BLOCKER_GLYPH}{count}", f"Tickets waiting: {count}"))
+    assert parser.glyphs == expected
 
 
 def test_page_requires_waiting_rank():
