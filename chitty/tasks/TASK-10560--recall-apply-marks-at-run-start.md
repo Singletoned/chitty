@@ -1,6 +1,6 @@
 ---
 title: 'Recall: apply marks at run start'
-status: to-approve
+status: todo
 labels:
   - epic:recall
   - owner:plan-loop
@@ -39,3 +39,4 @@ Out of scope: applying marks when a session exits (separate tickets).
 - 2026-12-18T08:59:11Z plan-loop cold-read → planning
 - 2026-12-18T09:08:37Z plan-loop planning → to-approve
 - 2026-12-18T09:08:51Z plan-loop: renumbered from TASK-SP5BT2
+- 2026-12-18T15:15:27Z human to-approve → todo
