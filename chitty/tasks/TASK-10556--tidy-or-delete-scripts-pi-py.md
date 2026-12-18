@@ -1,6 +1,8 @@
 ---
 title: Tidy or delete `scripts/pi_*.py`
-status: to-plan
+status: planning
+labels:
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-VBBK9P
 ---
@@ -15,3 +17,5 @@ Check references across the repository (including `scripts/README.md`, `docs/pi-
 
 - 2026-12-17T23:26:02Z eager-white-puffin → to-plan
 - 2026-12-17T23:26:25Z eager-white-puffin: renumbered from TASK-VBBK9P
+- 2026-12-18T09:10:49Z plan-loop: changed owner
+- 2026-12-18T09:10:49Z plan-loop to-plan → planning
