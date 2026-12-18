@@ -1,6 +1,6 @@
 ---
 title: Unreadable branch copy breaks `show` and `list`
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-17
@@ -42,8 +42,28 @@ of the parse error.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_show_branch_changes.py::test_branch_changes_property` also draws a branch action that writes a copy that fails to parse (for example an unknown frontmatter key). For every mix of actions, `branch_changes` does not raise, and reports each such branch with status `unreadable`, alongside the existing expectations.
-- [ ] A new test in `tests/test_show_branch_changes.py`: with a branch `backup/task-1-pre-rebase` whose `TASK-1` copy has the extra frontmatter keys `owner` and `parent`, `chitty show TASK-1` exits 0 and prints `changed on backup/task-1-pre-rebase: unreadable`; `chitty show TASK-1 --json` and MCP `show` give that branch status `unreadable`; and `chitty list --all --search` with a word from the title exits 0 and its `TASK-1` line ends with the 🌿 marker. Regression tests: the rest of `tests/test_show_branch_changes.py` and `tests/test_list_branch_changes.py`.
+- [x] `tests/test_show_branch_changes.py::test_branch_changes_property` also draws a branch action that writes a copy that fails to parse (for example an unknown frontmatter key). For every mix of actions, `branch_changes` does not raise, and reports each such branch with status `unreadable`, alongside the existing expectations.
+- [x] A new test in `tests/test_show_branch_changes.py`: with a branch `backup/task-1-pre-rebase` whose `TASK-1` copy has the extra frontmatter keys `owner` and `parent`, `chitty show TASK-1` exits 0 and prints `changed on backup/task-1-pre-rebase: unreadable`; `chitty show TASK-1 --json` and MCP `show` give that branch status `unreadable`; and `chitty list --all --search` with a word from the title exits 0 and its `TASK-1` line ends with the 🌿 marker. Regression tests: the rest of `tests/test_show_branch_changes.py` and `tests/test_list_branch_changes.py`.
+
+## Plan
+
+Extend the branch-change property and add a CLI/MCP regression for malformed branch copies; verify they fail before the fix. Catch ticket parse errors only when reading branch-change status, report unreadable, then run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-17T23:51:40Z able-dusky-otter
+
+Before the fix both new tests failed: the property raised for unknown frontmatter; the legacy owner/parent copy was auto-migrated and reported backlog rather than unreadable. Branch-change status will parse the original copy without source migration, preserving migration for selected sources.
+
+### 2026-12-18T00:03:42Z witty-lilac-badger
+
+Reviewed: Branch status handling and regression coverage pass.
+1: pass - targeted pytest passes; on the merge base with the test diff, `uv run --all-extras pytest -q tests/test_show_branch_changes.py::test_branch_changes_property` fails for `[(0, 'unreadable')]` with unknown frontmatter key.
+2: pass - targeted show and list test files pass (11 tests); on the merge base with the test diff, `test_unreadable_branch_copy` fails because the branch reports backlog rather than unreadable. `make check` passes.
+
+## Summary
+
+Branch-change reporting now marks unparseable copies unreadable without affecting selected ticket sources. Added property and CLI/MCP regression coverage; make check and make test pass (2096 tests).
 
 ## History
 
@@ -67,3 +87,12 @@ of the parse error.
 - 2026-12-17T21:27:09Z plan-loop planning → to-approve
 - 2026-12-17T21:28:19Z plan-loop: changed owner
 - 2026-12-17T23:13:15Z human to-approve → todo
+- 2026-12-17T23:48:21Z able-dusky-otter todo → doing
+- 2026-12-17T23:50:57Z able-dusky-otter: ran work with agent_command
+- 2026-12-17T23:51:09Z able-dusky-otter: wrote the plan
+- 2026-12-17T23:51:40Z able-dusky-otter: changed notes
+- 2026-12-17T23:57:20Z able-dusky-otter: changed owner, summary
+- 2026-12-17T23:57:20Z able-dusky-otter doing → review
+- 2026-12-18T00:02:19Z witty-lilac-badger: ran review with agent_command
+- 2026-12-18T00:03:42Z witty-lilac-badger: changed notes; ticked acceptance criteria
+- 2026-12-18T00:03:42Z witty-lilac-badger review → done
