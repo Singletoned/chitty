@@ -1,10 +1,10 @@
 ---
 title: 'Guide: do not change other projects; send work'
-status: todo
+status: done
 labels:
   - epic:cross-project
   - untestable
-  - owner:agy
+  - owner:human
 depends_on:
   - TASK-10506
 created: 2026-12-17
@@ -23,11 +23,31 @@ This depends on TASK-10506, which rewrites the same line; edit it after that lan
 
 Out of scope: any check or refusal in the CLI (Chitty cannot see where an agent writes); reading another project's files; the role guides in `src/chitty/roles/`; editing the managed block in `AGENTS.md`, which `chitty init` refreshes after landing.
 
+## Plan
+
+Update line 7 of `src/chitty/guide.md` (no new paragraph, no `AGENTS.md` or `src/chitty/roles/` changes) to merge the cross-project rule into the existing `chitty insist` line as one coherent sentence:
+
+- Tell agents not to change another project's files or repo unless the person asks.
+- Tell them to send work with `chitty insist` (keeping `state need, why, evidence; receiver plans` and adding `the request ID` to `depends_on` from `TASK-10506`) or `chitty suggest` if optional.
+- Cut the redundant `When a ticket needs another project's work, use` lead-in so the line stays tight.
+
+Verify with `make check`, `make test`, and inspecting `chitty guide` output, then hand off to `review`.
+
 ## Notes
 
 ### 2026-12-17T20:20:57Z able-zinc-jay
 
 Suggestion origin: /Users/singletoned/src/singletoned/cv
+
+### 2026-12-18T15:42:27Z lively-quartz-puffin
+
+Reviewed: the person approved the wording after moving the `depends_on` step out of the parentheses in `src/chitty/guide.md`.
+
+## Summary
+
+Updated line 7 of `src/chitty/guide.md` to tell agents not to change another project's files or repo unless the person asks, and to send work with `chitty insist` (keeping `state need, why, evidence; receiver plans` and `add the request ID to depends_on` from `TASK-10506`) or `chitty suggest` if optional. Kept it as one coherent sentence with no new paragraph by cutting the old `When a ticket needs another project's work, use` lead-in, and left `AGENTS.md`, `src/chitty/roles/`, and the CLI untouched.
+
+Verified with `.venv/bin/chitty guide`, `make check`, and `make test` (`2144 passed, 769 subtests passed`, coverage `93.63%`).
 
 ## History
 
@@ -46,3 +66,11 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T22:06:33Z plan-loop: changed owner
 - 2026-12-17T23:10:03Z human: changed owner
 - 2026-12-17T23:10:03Z human to-approve → todo
+- 2026-12-18T14:57:27Z calm-white-raven: changed owner
+- 2026-12-18T14:57:27Z calm-white-raven todo → doing
+- 2026-12-18T15:00:06Z calm-white-raven: ran work with agent_commands.agy
+- 2026-12-18T15:02:04Z calm-white-raven: wrote the plan
+- 2026-12-18T15:07:42Z calm-white-raven: changed owner, summary
+- 2026-12-18T15:07:42Z calm-white-raven doing → review
+- 2026-12-18T15:42:27Z lively-quartz-puffin: changed notes
+- 2026-12-18T15:42:27Z lively-quartz-puffin review → done
