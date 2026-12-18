@@ -1,6 +1,6 @@
 ---
 title: Missing-dependency hint for editable installs
-status: todo
+status: done
 priority: medium
 created: 2026-12-16
 moved_from: TASK-QCG6M3
@@ -24,14 +24,32 @@ Out of scope: limiting Chitty to standard-library dependencies (rejected: it wou
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in a new `tests/test_import_hint.py` calls the pure function with an `ImportError` (both `ModuleNotFoundError` and a plain `ImportError` as from `from x import y`) and a `direct_url.json` text. For any module outside the `chitty` package and any editable `file:` URL, including percent-encoded spaces and shell characters, the hint names the module and holds a reinstall command that `shlex.split` turns back into the decoded source directory as one argument. For a `chitty` or `chitty.*` module, or a `direct_url.json` that is missing or not editable, there is no hint.
-- [ ] A test in `tests/test_import_hint.py` finds the `chitty` console script's entry point from the installed package metadata (not a hard-coded name) and runs it in a subprocess where importing `click` fails: it exits non-zero with stderr holding the traceback and the hint line. Run the same way with a `chitty` module failing to import instead, stderr holds the traceback and no hint. The test environment's own Chitty is an editable install, so its real `direct_url.json` can serve.
+- [x] A Hypothesis property test in a new `tests/test_import_hint.py` calls the pure function with an `ImportError` (both `ModuleNotFoundError` and a plain `ImportError` as from `from x import y`) and a `direct_url.json` text. For any module outside the `chitty` package and any editable `file:` URL, including percent-encoded spaces and shell characters, the hint names the module and holds a reinstall command that `shlex.split` turns back into the decoded source directory as one argument. For a `chitty` or `chitty.*` module, or a `direct_url.json` that is missing or not editable, there is no hint.
+- [x] A test in `tests/test_import_hint.py` finds the `chitty` console script's entry point from the installed package metadata (not a hard-coded name) and runs it in a subprocess where importing `click` fails: it exits non-zero with stderr holding the traceback and the hint line. Run the same way with a `chitty` module failing to import instead, stderr holds the traceback and no hint. The test environment's own Chitty is an editable install, so its real `direct_url.json` can serve.
+
+## Plan
+
+Add a standard-library startup entry point and pure editable-install hint formatter, then exercise URL quoting and real subprocess import failures; verify checks and tests.
 
 ## Notes
 
 ### 2026-12-16T20:55:01Z golden-white-urchin
 
 Suggestion origin: echonomicon
+
+### 2026-12-18T01:28:46Z honest-dusky-falcon
+
+The new test failed before the fix during collection because chitty.import_hint did not exist; after implementation all 15 cases passed. Decided: use uv pip install -e for the hint, because the ticket describes editable installs using uv.
+
+### 2026-12-18T01:39:42Z open-violet-toad
+
+Reviewed:
+1: pass - tests/test_import_hint.py property and exclusions pass; on the merge base, pytest -q tests/test_import_hint.py fails during collection with ModuleNotFoundError: No module named 'chitty.import_hint'.
+2: pass - pytest -q tests/test_import_hint.py passes both subprocess cases; on the merge base with the new helper copied only to allow collection, pytest -q tests/test_import_hint.py::test_console_entrypoint_import_failure fails for click because stderr has no Reinstall line (1 failed, 1 passed). make check and make test pass (2126 tests).
+
+## Summary
+
+Added a standard-library console entry point that appends an editable-install dependency hint to import tracebacks, with quoted source paths. Property and subprocess tests cover external and internal failures. make check and make test passed (2124 tests).
 
 ## History
 
@@ -62,3 +80,11 @@ Suggestion origin: echonomicon
 - 2026-12-17T12:46:34Z plan-loop planning → to-approve
 - 2026-12-17T12:47:06Z plan-loop: changed owner
 - 2026-12-17T23:08:51Z human to-approve → todo
+- 2026-12-18T01:16:21Z honest-dusky-falcon todo → doing
+- 2026-12-18T01:20:44Z honest-dusky-falcon: ran work with agent_command
+- 2026-12-18T01:21:05Z honest-dusky-falcon: wrote the plan
+- 2026-12-18T01:28:46Z honest-dusky-falcon: changed owner, notes, summary
+- 2026-12-18T01:28:46Z honest-dusky-falcon doing → review
+- 2026-12-18T01:34:35Z open-violet-toad: ran review with agent_command
+- 2026-12-18T01:39:42Z open-violet-toad: changed notes; ticked acceptance criteria
+- 2026-12-18T01:39:42Z open-violet-toad review → done
