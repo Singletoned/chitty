@@ -11,11 +11,12 @@ from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import locks, mcp, planning, recall
+from chitty import run as runner
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import STATUSES, parse
-from chitty.run import _return_to_planning
+from chitty.run import _return_to_planning, apply_recalls
 from chitty.store import Repo
 from tests import examples
 from tests.conftest import CliRepo
@@ -71,6 +72,297 @@ def test_recall_unheld_ticket(
     monkeypatch.setenv("CHITTY_ACTOR", "previous-planner")
     assert "test-agent" in cli.run("edit", "TASK-1", "--note", "Denied", exit_code=1).output
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
+
+
+@pytest.mark.parametrize("status", ["doing", "review", "blocked", "done"])
+@pytest.mark.parametrize("kind", ["code", "ticket", "no-worktree"])
+def test_apply_recall_branch(cli: CliRepo, status: str, kind: str) -> None:
+    setup_ticket(cli)
+    worktree = cli.tmp / "worker"
+    git(cli.root, "worktree", "add", "-b", "task-1", str(worktree))
+    path = next((worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    path.write_text(parse(path.read_text()).with_field("status", status).render())
+    if kind == "code":
+        (worktree / "feature.txt").write_text("feature")
+    git(worktree, "add", "--all")
+    git(worktree, "commit", "--quiet", "-m", "work", "--allow-empty")
+    if kind == "no-worktree":
+        git(cli.root, "worktree", "remove", str(worktree))
+    cli.run("edit", "TASK-1", "--recall", "--note", "Reconsider")
+    repo = Repo.open(cli.root)
+    common = cli.root / ".git" / "chitty"
+    for lock in (common / "run" / "TASK-1.lock", common / "plan" / "TASK-1.lock"):
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        script = (
+            "import fcntl, sys; "
+            "f = open(sys.argv[1], 'a'); fcntl.flock(f, fcntl.LOCK_EX); "
+            "print('ready', flush=True); sys.stdin.read()"
+        )
+        with subprocess.Popen(
+            [sys.executable, "-c", script, str(lock)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        ) as holder:
+            assert holder.stdout is not None and holder.stdout.readline().strip() == "ready"
+            try:
+                apply_recalls(repo)
+                assert recall.read_mark(cli.root, "TASK-1") is not None
+            finally:
+                assert holder.stdin is not None
+                holder.stdin.close()
+    apply_recalls(repo)
+    data = cli.json("show", "TASK-1")
+    assert data["status"] == "planning" and data["owner"] == "test-agent"
+    assert data["notes"].count("Reconsider") == 1
+    assert not (cli.root / "feature.txt").exists()
+    assert not git(cli.root, "branch", "--list", "task-1").strip()
+    assert not worktree.exists()
+    assert recall.read_mark(cli.root, "TASK-1") is None
+
+
+def test_apply_recall_plan_worktree(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> None:
+    setup_ticket(cli)
+    tree = cli.tmp / "plan-loop-task-1"
+    git(cli.root, "worktree", "add", "-b", "plan/loop-task-1", str(tree))
+    directory = planning.plan_directory(cli.root)
+    directory.mkdir(parents=True)
+    (directory / "TASK-1.yaml").write_text(f"cwd: {tree}\n")
+    (directory / "TASK-1.session").write_text(f"cwd: {tree}\n")
+    (directory / "TASK-2.yaml").write_text("other")
+    with planning.hold_session_lock(directory, "TASK-1"):
+        cli.run("edit", "TASK-1", "--recall", "--note", "Reconsider plan")
+    monkeypatch.setenv("CHITTY_ACTOR", "applying-agent")
+    apply_recalls(Repo.open(cli.root))
+    data = cli.json("show", "TASK-1")
+    assert data["status"] == "planning" and data["owner"] == "test-agent"
+    assert "test-agent" in cli.run("edit", "TASK-1", "--note", "Denied", exit_code=1).output
+    assert "Reconsider plan" in data["notes"] and str(tree) in data["notes"]
+    assert tree.is_dir() and (directory / "TASK-2.yaml").exists()
+    assert not (directory / "TASK-1.yaml").exists()
+    assert not (directory / "TASK-1.session").exists()
+    assert recall.read_mark(cli.root, "TASK-1") is None
+
+
+@pytest.mark.parametrize("kind", ["code", "ticket"])
+@pytest.mark.parametrize("point", ["edit", "code-note", "copy", "worktree", "branch", "mark"])
+def test_apply_recall_recovery(
+    cli: CliRepo, monkeypatch: pytest.MonkeyPatch, kind: str, point: str
+) -> None:
+    setup_ticket(cli)
+    tree = cli.tmp / "worker"
+    git(cli.root, "worktree", "add", "-b", "task-1", str(tree))
+    ticket = next((tree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(parse(ticket.read_text()).with_field("status", "doing").render())
+    git(tree, "add", str(ticket))
+    git(tree, "commit", "--quiet", "-m", "start")
+    if kind == "code":
+        (tree / "feature.txt").write_text("feature")
+        git(tree, "add", "feature.txt")
+        git(tree, "commit", "--quiet", "-m", "feature")
+    cli.run("edit", "TASK-1", "--recall", "--note", "Return")
+    repo = Repo.open(cli.root)
+
+    with monkeypatch.context() as patch:
+        if point == "edit" or (point == "code-note" and kind == "ticket"):
+            original = runner._apply_recall_edit
+
+            def stop_edit(*args, **kwargs):
+                original(*args, **kwargs)
+                raise RuntimeError("interrupted")
+
+            patch.setattr(runner, "_apply_recall_edit", stop_edit)
+        elif point == "code-note":
+            original_commit = runner._commit_recall_task
+
+            def stop_note(repo, stored, task):
+                original_commit(repo, stored, task)
+                if "Branch removed on return" in (task.section("Notes") or ""):
+                    raise RuntimeError("interrupted")
+
+            patch.setattr(runner, "_commit_recall_task", stop_note)
+        elif point == "copy":
+
+            def stop_copy(root, path):
+                raise RuntimeError("interrupted")
+
+            patch.setattr(runner.git, "remove_worktree", stop_copy)
+        elif point == "worktree":
+            original_remove = runner.git.remove_worktree
+
+            def stop_worktree(root, path):
+                original_remove(root, path)
+                raise RuntimeError("interrupted")
+
+            patch.setattr(runner.git, "remove_worktree", stop_worktree)
+        elif point == "branch":
+            original_delete = runner.git.force_delete_branch
+
+            def stop_branch(root, branch):
+                original_delete(root, branch)
+                raise RuntimeError("interrupted")
+
+            patch.setattr(runner.git, "force_delete_branch", stop_branch)
+        else:
+            original_unlink = Path.unlink
+
+            def stop_mark(path, *args, **kwargs):
+                if path == recall.mark_path(cli.root, "TASK-1"):
+                    raise RuntimeError("interrupted")
+                return original_unlink(path, *args, **kwargs)
+
+            patch.setattr(Path, "unlink", stop_mark)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            apply_recalls(repo)
+    apply_recalls(repo)
+    data = cli.json("show", "TASK-1")
+    assert data["status"] == "planning" and data["owner"] == "test-agent"
+    assert data["notes"].count("Return") == 1
+    assert data["notes"].count("Branch removed on return") == (kind == "code")
+    assert not (cli.root / "feature.txt").exists()
+    assert not git(cli.root, "branch", "--list", "task-1").strip()
+    assert recall.read_mark(cli.root, "TASK-1") is None
+
+
+@pytest.mark.parametrize("obstacle", ["dirty", "rebase"])
+def test_apply_recall_failures(cli: CliRepo, obstacle: str) -> None:
+    setup_ticket(cli)
+    cli.run("add", "Landed", "-d", "description")
+    cli.run("add", "Clean", "-d", "description")
+    (cli.root / "conflict.txt").write_text("base\n")
+    git(cli.root, "add", "conflict.txt")
+    git(cli.root, "commit", "--quiet", "-m", "base")
+    tree = cli.tmp / "worker"
+    git(cli.root, "worktree", "add", "-b", "task-1", str(tree))
+    if obstacle == "dirty":
+        (tree / "dirty.txt").write_text("unfinished")
+    else:
+        (tree / "conflict.txt").write_text("branch\n")
+        git(tree, "add", "conflict.txt")
+        git(tree, "commit", "--quiet", "-m", "branch")
+        (cli.root / "conflict.txt").write_text("main\n")
+        git(cli.root, "add", "conflict.txt")
+        git(cli.root, "commit", "--quiet", "-m", "main")
+        result = subprocess.run(
+            ["git", "rebase", "main"], cwd=tree, capture_output=True, check=False
+        )
+        assert result.returncode != 0 and runner.git.rebase_in_progress(tree)
+    landed = next((cli.root / "chitty/tasks").glob("TASK-2--*.md"))
+    landed.write_text(parse(landed.read_text()).with_field("status", "done").render())
+    git(cli.root, "add", str(landed))
+    git(cli.root, "commit", "--quiet", "-m", "landed")
+    before = landed.read_text()
+    for task_id in ("TASK-1", "TASK-2", "TASK-3"):
+        recall.write_mark(cli.root, task_id, "Reason", "recaller", datetime.now(UTC))
+    with pytest.raises(ChittyError) as error:
+        apply_recalls(Repo.open(cli.root))
+    message = str(error.value)
+    assert all(
+        value in message
+        for value in ("TASK-1", "TASK-2", "recaller", "Reason", "revert", "replacement")
+    )
+    assert ("dirty.txt" if obstacle == "dirty" else "rebase") in message
+    assert landed.read_text() == before
+    assert recall.read_mark(cli.root, "TASK-1") is not None
+    assert recall.read_mark(cli.root, "TASK-2") is None
+    assert recall.read_mark(cli.root, "TASK-3") is None
+    assert cli.json("show", "TASK-3")["status"] == "planning"
+
+
+@settings(max_examples=examples(25), suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(reason=st.text(max_size=100))
+@example(reason="**Bold** and `code`\n\n- café 🐙")
+def test_apply_recall_note_text(cli: CliRepo, reason: str) -> None:
+    base = cli.root / ".git" / "recall-property-base"
+    if not base.exists():
+        setup_ticket(cli)
+        base.write_text(git(cli.root, "rev-parse", "HEAD").strip())
+    git(cli.root, "reset", "--hard", base.read_text())
+    task = parse(next((cli.root / "chitty/tasks").glob("TASK-1--*.md")).read_text())
+    try:
+        task.with_stamped_note([escape_literal_asterisks(reason)], datetime.now(UTC), "test-agent")
+    except ChittyError:
+        assume(False)
+    assume(bool(reason.strip()))
+    cli.run("edit", "TASK-1", "--recall", "--note", reason)
+    expected = cli.json("show", "TASK-1")["notes"].split("\n", 1)[1]
+    git(cli.root, "reset", "--hard", base.read_text())
+    with locks.run_lock(cli.root, "TASK-1", actor="worker", mode="work"):
+        cli.run("edit", "TASK-1", "--recall", "--note", reason)
+    apply_recalls(Repo.open(cli.root))
+    actual = cli.json("show", "TASK-1")
+    assert actual["notes"].split("\n", 1)[1] == expected
+    assert actual["owner"] == "test-agent"
+
+
+def test_apply_recall_plan_worktree_without_record(cli: CliRepo) -> None:
+    setup_ticket(cli)
+    tree = cli.tmp / "plan-loop-task-1"
+    git(cli.root, "worktree", "add", "-b", "plan/loop-task-1", str(tree))
+    recall.write_mark(cli.root, "TASK-1", "Reason", "person", datetime.now(UTC))
+    apply_recalls(Repo.open(cli.root))
+    assert str(tree) in cli.json("show", "TASK-1")["notes"]
+    assert tree.is_dir()
+
+
+@pytest.mark.parametrize("record", ["[]", "cwd: 42", "cwd: /does/not/exist", "["])
+def test_apply_recall_invalid_plan_record(cli: CliRepo, record: str) -> None:
+    setup_ticket(cli)
+    directory = planning.plan_directory(cli.root)
+    directory.mkdir(parents=True)
+    (directory / "TASK-1.yaml").write_text(record)
+    recall.write_mark(cli.root, "TASK-1", "Reason", "person", datetime.now(UTC))
+    if record == "cwd: /does/not/exist":
+        apply_recalls(Repo.open(cli.root))
+        assert recall.read_mark(cli.root, "TASK-1") is None
+    else:
+        with pytest.raises(ChittyError, match="invalid planning record"):
+            apply_recalls(Repo.open(cli.root))
+        assert recall.read_mark(cli.root, "TASK-1") is not None
+
+
+def test_apply_recall_missing_ticket(cli: CliRepo) -> None:
+    setup_ticket(cli)
+    recall.write_mark(cli.root, "TASK-99", "Reason", "person", datetime.now(UTC))
+    with pytest.raises(ChittyError, match="TASK-99.*no copy on main"):
+        apply_recalls(Repo.open(cli.root), TaskId.parse("TASK-99"))
+    assert recall.read_mark(cli.root, "TASK-99") is not None
+
+
+def test_apply_recall_existing_note_reference(cli: CliRepo) -> None:
+    setup_ticket(cli)
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
+    task = parse(path.read_text()).with_stamped_note(["Earlier"], when, "person")
+    path.write_text(task.render())
+    git(cli.root, "add", str(path))
+    git(cli.root, "commit", "--quiet", "-m", "earlier note")
+    recall.write_mark(cli.root, "TASK-1", "Recall reason", "person", when)
+    apply_recalls(Repo.open(cli.root))
+    data = cli.json("show", "TASK-1")
+    assert data["status"] == "planning" and data["owner"] == "person"
+    assert "Earlier" in data["notes"] and "Recall reason" in data["notes"]
+
+
+def test_apply_recall_repeated_identical_mark(cli: CliRepo) -> None:
+    setup_ticket(cli)
+    when = datetime(2026, 1, 1, tzinfo=UTC)
+    for _ in range(2):
+        recall.write_mark(cli.root, "TASK-1", "Reason", "person", when)
+        apply_recalls(Repo.open(cli.root))
+    assert cli.json("show", "TASK-1")["notes"].count("Reason") == 2
+
+
+def test_apply_recall_without_autocommit(cli: CliRepo) -> None:
+    setup_ticket(cli)
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
+    git(cli.root, "add", str(config))
+    git(cli.root, "commit", "--quiet", "-m", "disable autocommit")
+    recall.write_mark(cli.root, "TASK-1", "Reason", "person", datetime.now(UTC))
+    apply_recalls(Repo.open(cli.root), TaskId.parse("TASK-1"))
+    assert cli.json("show", "TASK-1")["owner"] == "person"
+    assert not git(cli.root, "status", "--porcelain").strip()
 
 
 def test_recall_held_ticket(cli: CliRepo) -> None:

@@ -19,10 +19,12 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
-from typing import Any, BinaryIO, Literal
+from typing import Any, BinaryIO, Literal, cast
 from uuid import uuid4
 
-from chitty import __version__, git, locks
+import yaml
+
+from chitty import __version__, git, locks, planning, recall
 from chitty.actor import actor, run_actor
 from chitty.commands import (
     RUN_LOG,
@@ -49,6 +51,7 @@ from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, N
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, IdError, TaskId, ticket_branch_id
 from chitty.land import is_ticket_path, land
+from chitty.model import Task
 from chitty.planning import run_plan
 from chitty.store import (
     AGENTS_FILE,
@@ -170,7 +173,9 @@ def _only_ticket_paths(paths: Sequence[str]) -> bool:
     return all(is_ticket_path(PurePosixPath(path)) for path in paths)
 
 
-def _return_to_planning(main_repo: Repo, worktree: Path, task_id: TaskId) -> None:
+def _return_to_planning(
+    main_repo: Repo, worktree: Path, task_id: TaskId, *, recalled: bool = False
+) -> None:
     if dirty := git.uncommitted_paths(worktree):
         raise ChittyError(f"uncommitted changes: {', '.join(dirty)}")
     main = main_repo.config.main_branch
@@ -189,7 +194,7 @@ def _return_to_planning(main_repo: Repo, worktree: Path, task_id: TaskId) -> Non
         )
     ]
     repo = Repo(worktree, main_repo.config)
-    if not code:
+    if not code and not recalled:
         with locks.landing_lock(main_repo.root):
             land(repo)
         return
@@ -197,11 +202,16 @@ def _return_to_planning(main_repo: Repo, worktree: Path, task_id: TaskId) -> Non
         "Branch removed on return to planning. Earlier work, oldest first "
         "(git cherry-pick if useful):\n" + "\n".join(code)
     )
-    if note not in (repo.find(task_id).task.section("Notes") or ""):
-        repo.edit(
-            task_id,
-            Edit(note=note, skip_verdicts=True, skip_current_version=True),
-        )
+    if code and note not in (repo.find(task_id).task.section("Notes") or ""):
+        if recalled:
+            stored = repo.find(task_id)
+            task = stored.task.with_stamped_note([note], datetime.now(UTC), actor())
+            _commit_recall_task(repo, stored, task)
+        else:
+            repo.edit(
+                task_id,
+                Edit(note=note, skip_verdicts=True, skip_current_version=True),
+            )
     path = repo.find(task_id).path.relative_to(worktree)
     with locks.landing_lock(main_repo.root), locks.main_checkout_lock(main_repo.root):
         content = git.file_at(worktree, "HEAD", path)
@@ -220,6 +230,124 @@ def _return_to_planning(main_repo: Repo, worktree: Path, task_id: TaskId) -> Non
             )
     git.remove_worktree(main_repo.root, worktree)
     git.force_delete_branch(main_repo.root, str(task_id).lower())
+
+
+def _commit_recall_task(repo: Repo, stored: StoredTask, task: Task) -> None:
+    with repo._all_or_nothing():  # pyright: ignore[reportPrivateUsage]
+        change = repo._save(stored, task, allow_stale=True)  # pyright: ignore[reportPrivateUsage]
+        repo._commit(change, "edit")  # pyright: ignore[reportPrivateUsage]
+        if change.paths and not repo.config.autocommit:
+            git.commit(repo.root, change.paths, f"chitty: recall {stored.id}")
+
+
+def _plan_recall_worktree(root: Path, directory: Path, task_id: TaskId) -> Path | None:
+    for suffix in ("yaml", "session"):
+        path = directory / f"{task_id}.{suffix}"
+        if path.exists():
+            try:
+                data: Any = yaml.safe_load(path.read_text())
+            except yaml.YAMLError as error:
+                raise ChittyError(f"invalid planning record {path}: {error}") from error
+            if not isinstance(data, dict):
+                raise ChittyError(f"invalid planning record: {path}")
+            cwd = cast(dict[str, Any], data).get("cwd")
+            if not isinstance(cwd, str):
+                raise ChittyError(f"invalid planning record: {path}")
+            worktree = Path(cwd)
+            if worktree.is_dir():
+                return worktree
+    return git.worktree_for_branch(root, f"plan/loop-{str(task_id).lower()}")
+
+
+def _apply_recall_edit(
+    repo: Repo, task_id: TaskId, mark: str, plan_tree: Path | None, mark_key: str
+) -> None:
+    heading, text = mark.rstrip("\n").split("\n\n", 1)
+    timestamp, name = heading.removeprefix("### ").split(" ", 1)
+    when = datetime.fromisoformat(timestamp)
+    stored = repo._working_task(task_id)  # pyright: ignore[reportPrivateUsage]
+    if stored is None:
+        raise ChittyError(f"{task_id} has no copy in {repo.root}")
+    task = stored.task
+    event = f"- {timestamp} {name}: applied recall {mark_key}"
+    if event not in (task.section("History") or "").splitlines():
+        task = task.with_stamped_note([text], when, name)
+        if plan_tree is not None:
+            task = task.with_note(f"Planning worktree kept: `{plan_tree}`")
+        old_status = task.frontmatter.status
+        task = task.with_field("status", "planning").with_owner(name)
+        task = task.with_history(when, name, old_status, "planning")
+        task = task.with_history_event(when, name, f"applied recall {mark_key}")
+        _commit_recall_task(repo, stored, task)
+
+
+def _apply_one_recall(repo: Repo, task_id: TaskId, mark: str) -> None:
+    stored = repo._working_task(task_id)  # pyright: ignore[reportPrivateUsage]
+    if stored is None:
+        raise ChittyError(f"{task_id} has no copy on main")
+    if stored.task.frontmatter.status == "done":
+        recall.mark_path(repo.root, str(task_id)).unlink()
+        raise ChittyError(
+            f"{task_id} has landed; recalled by {mark.strip()}; "
+            "revert the landed commit or add a replacement ticket"
+        )
+    directory = planning.plan_directory(repo.root)
+    # Distinguish separate identical recalls while recognizing this mark after a crash.
+    mark_stat = recall.mark_path(repo.root, str(task_id)).stat()
+    mark_key = f"{mark_stat.st_ino:x}-{mark_stat.st_mtime_ns:x}"
+    plan_tree = _plan_recall_worktree(repo.root, directory, task_id)
+    branch = str(task_id).lower()
+    if git.has_local_branch(repo.root, branch):
+        worktree = git.worktree_for_branch(repo.root, branch)
+        if worktree is not None:
+            if git.rebase_in_progress(worktree):
+                raise ChittyError(f"{task_id}: unfinished rebase in {worktree}")
+            if dirty := git.uncommitted_paths(worktree):
+                raise ChittyError(
+                    f"{task_id}: uncommitted changes in {worktree}: {', '.join(dirty)}"
+                )
+        else:
+            worktree = repo.root / ".worktrees" / branch
+            worktree_git(repo.root, "add", str(worktree), branch)
+        branch_repo = Repo(worktree, repo.config)
+        _apply_recall_edit(branch_repo, task_id, mark, plan_tree, mark_key)
+        _return_to_planning(repo, worktree, task_id, recalled=True)
+    else:
+        _apply_recall_edit(repo, task_id, mark, plan_tree, mark_key)
+    for suffix in ("yaml", "session"):
+        (directory / f"{task_id}.{suffix}").unlink(missing_ok=True)
+    recall.mark_path(repo.root, str(task_id)).unlink()
+
+
+def apply_recalls(repo: Repo, task_id: TaskId | None = None) -> None:
+    """Apply available recall marks, skipping tickets held by another session."""
+    directory = recall.mark_path(repo.root, "placeholder").parent
+    names = (
+        [str(task_id)]
+        if task_id is not None
+        else (
+            sorted(path.name for path in directory.iterdir() if not path.name.startswith("."))
+            if directory.exists()
+            else []
+        )
+    )
+    failures: list[str] = []
+    for name in names:
+        try:
+            with (
+                locks.run_lock(repo.root, name, actor=actor(), mode="work"),
+                planning.hold_session_lock(  # pyright: ignore[reportUnknownMemberType]
+                    planning.plan_directory(repo.root), name
+                ) as acquired,
+            ):
+                if acquired and (mark := recall.read_mark(repo.root, name)) is not None:
+                    _apply_one_recall(repo, TaskId.parse(name), mark)
+        except locks.TicketLocked:
+            continue
+        except ChittyError as error:
+            failures.append(f"{name}: {error}")
+    if failures:
+        raise ChittyError("\n".join(failures))
 
 
 def agent_exit(
