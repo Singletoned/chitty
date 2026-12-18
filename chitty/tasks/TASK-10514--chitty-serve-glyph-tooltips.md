@@ -1,6 +1,6 @@
 ---
 title: '`chitty serve` glyph tooltips'
-status: todo
+status: done
 priority: low
 created: 2026-12-16
 moved_from: TASK-PGT796
@@ -34,8 +34,36 @@ no glyphs).
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in `tests/test_planning.py` renders a card with `render_page` for any status, any mix of glyph labels, epic labels and other labels, open questions on or off, and any waiting count. Working out the expected glyphs itself, it parses the card heading and shows that those glyphs appear in the same order as today, each in its own element whose decoded `title` gives the meaning listed in the description.
-- [ ] `chitty list` output is unchanged. Regression tests: `tests/test_list_glyphs.py::test_label_summary` and `tests/test_list_glyphs.py::test_glyphs_are_single_wide_characters`.
+- [x] A Hypothesis property test in `tests/test_planning.py` renders a card with `render_page` for any status, any mix of glyph labels, epic labels and other labels, open questions on or off, and any waiting count. Working out the expected glyphs itself, it parses the card heading and shows that those glyphs appear in the same order as today, each in its own element whose decoded `title` gives the meaning listed in the description.
+- [x] `chitty list` output is unchanged. Regression tests: `tests/test_list_glyphs.py::test_label_summary` and `tests/test_list_glyphs.py::test_glyphs_are_single_wide_characters`.
+
+## Plan
+
+Extract ordered label glyphs with their meanings into a pure model helper; retain the existing text summary and render escaped tooltip spans on planning cards. Add an independent property test of parsed headings and run list regressions and project checks.
+
+## Notes
+
+### 2026-12-18T02:57:01Z rosy-coral-dormouse
+
+Decided: tooltip wording -> Label: name, Open questions, combined with a semicolon when both apply, and Tickets waiting: count; epic labels retain their full names, because these are explicit and readable.
+
+### 2026-12-18T02:58:34Z rosy-coral-dormouse
+
+Decided: property test all statuses -> temporarily extend the page waiting-status filter in the test, because render_page normally excludes non-waiting statuses and the criterion explicitly requires every status.
+
+### 2026-12-18T03:06:41Z rosy-coral-dormouse
+
+The heading property fails against the original model and page: backlog with no labels yields no titled glyph instead of Status: backlog. It passes with the implementation.
+
+### 2026-12-18T03:15:19Z kind-indigo-puffin
+
+Reviewed: tooltips and shared glyph selection are sound.
+1: pass - make test passes the heading property; applying its test diff to the merge base and running pytest tests/test_planning.py::test_card_shows_glyphs -q failed with [] instead of [('💤', 'Status: backlog')].
+2: pass - make test passes both list glyph regression tests; make check passes.
+
+## Summary
+
+Added escaped tooltips to planning card glyphs and shared ordered label glyph selection with list summaries. Property and list regression tests pass; make check and make test pass.
 
 ## History
 
@@ -57,3 +85,12 @@ no glyphs).
 - 2026-12-17T13:05:21Z plan-loop: changed owner
 - 2026-12-17T13:05:21Z plan-loop planning → to-approve
 - 2026-12-17T17:35:11Z human to-approve → todo
+- 2026-12-18T02:52:13Z rosy-coral-dormouse todo → doing
+- 2026-12-18T02:56:34Z rosy-coral-dormouse: ran work with agent_command
+- 2026-12-18T02:57:01Z rosy-coral-dormouse: changed notes; wrote the plan
+- 2026-12-18T02:58:34Z rosy-coral-dormouse: changed notes
+- 2026-12-18T03:06:41Z rosy-coral-dormouse: changed owner, notes, summary
+- 2026-12-18T03:06:41Z rosy-coral-dormouse doing → review
+- 2026-12-18T03:12:04Z kind-indigo-puffin: ran review with agent_command
+- 2026-12-18T03:15:19Z kind-indigo-puffin: changed notes; ticked acceptance criteria
+- 2026-12-18T03:15:19Z kind-indigo-puffin review → done
