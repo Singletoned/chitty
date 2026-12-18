@@ -1,6 +1,6 @@
 ---
 title: 'Coverage floor: baseline from the merge base with `main`'
-status: todo
+status: done
 priority: high
 created: 2026-12-17
 moved_from: TASK-DHMBSD
@@ -18,8 +18,28 @@ Out of scope: changing what is recorded or when; `make thorough`.
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_coverage_floor.py::test_floor_ignores_main_commits_the_branch_lacks`, in a temporary Git repository as `test_floor` builds: record 90.0 on `main`, branch from that commit, then commit and record 95.0 on `main`. A new `src/` tree on the branch at 91.0 passes and prints `90.00%` as the baseline; at 89.0 it exits non-zero. It fails today because the baseline is 95.0. A fixed example: the module's pure part (`baseline`, `passes`) already has a property test, and the rest is Git history.
-- [ ] Regression tests: `tests/test_coverage_floor.py`.
+- [x] New test `tests/test_coverage_floor.py::test_floor_ignores_main_commits_the_branch_lacks`, in a temporary Git repository as `test_floor` builds: record 90.0 on `main`, branch from that commit, then commit and record 95.0 on `main`. A new `src/` tree on the branch at 91.0 passes and prints `90.00%` as the baseline; at 89.0 it exits non-zero. It fails today because the baseline is 95.0. A fixed example: the module's pure part (`baseline`, `passes`) already has a property test, and the rest is Git history.
+- [x] Regression tests: `tests/test_coverage_floor.py`.
+
+## Plan
+
+Add a temporary Git history regression test and confirm it fails; start the first-parent baseline search at the HEAD/main merge base, update the coverage documentation, and run checks.
+
+## Notes
+
+### 2026-12-18T00:58:15Z calm-bronze-dormouse
+
+Regression test failed before the fix: 91.0 was rejected against the newer main baseline of 95.0 instead of 90.0.
+
+### 2026-12-18T01:09:09Z witty-jade-kestrel
+
+Reviewed: Merge-base coverage baseline and documentation match the requested behavior; make check passed.
+1: pass - pytest tests/test_coverage_floor.py passed; applying the new test to the merge base and running it failed with Coverage fell: 91.0 < 95.0, as expected.
+2: pass - .venv/bin/python -m pytest tests/test_coverage_floor.py -q: 3 passed.
+
+## Summary
+
+Coverage baseline now starts at the HEAD/main merge base; the divergent-branch regression test failed before the fix and passes afterwards. Coverage floor tests and make check pass.
 
 ## History
 
@@ -38,3 +58,13 @@ Out of scope: changing what is recorded or when; `make thorough`.
 - 2026-12-17T22:40:12Z able-silver-gannet planning → todo
 - 2026-12-17T22:40:14Z able-silver-gannet: renumbered from TASK-DHMBSD
 - 2026-12-17T22:41:57Z able-silver-gannet: changed priority
+- 2026-12-18T00:53:07Z calm-bronze-dormouse todo → doing
+- 2026-12-18T00:57:35Z calm-bronze-dormouse: ran work with agent_command
+- 2026-12-18T00:57:46Z calm-bronze-dormouse: wrote the plan
+- 2026-12-18T00:58:15Z calm-bronze-dormouse: changed notes
+- 2026-12-18T00:58:54Z calm-bronze-dormouse: changed summary
+- 2026-12-18T01:02:51Z calm-bronze-dormouse: changed owner
+- 2026-12-18T01:02:51Z calm-bronze-dormouse doing → review
+- 2026-12-18T01:08:12Z witty-jade-kestrel: ran review with agent_command
+- 2026-12-18T01:09:09Z witty-jade-kestrel: changed notes; ticked acceptance criteria
+- 2026-12-18T01:09:09Z witty-jade-kestrel review → done
