@@ -42,7 +42,7 @@ Changelog = "https://github.com/singletoned/chitty/blob/main/CHANGELOG.md"
 mcp = ["mcp>=2", "opentelemetry-api>=1.45.2"]
 
 [project.scripts]
-chitty = "chitty.cli:main"
+chitty = "chitty.import_hint:main"
 
 [dependency-groups]
 dev = [
