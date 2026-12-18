@@ -20,7 +20,8 @@ from chitty.config import (
 )
 from chitty.errors import ChittyError
 from chitty.inbox import pull, suggest
-from chitty.store import BACKLOG_DESCRIPTION, Repo, _default_project
+from chitty.model import escape_literal_asterisks
+from chitty.store import Repo, _default_project
 from tests import examples
 from tests.conftest import RepoDirs
 
@@ -41,11 +42,9 @@ DESCRIPTION_LINES = st.one_of(
 DESCRIPTIONS = st.one_of(st.none(), st.lists(DESCRIPTION_LINES, max_size=6).map("\n".join))
 
 
-def _expected_description(description: str | None) -> str:
-    text = (description or "").strip()
-    if not text:
-        return BACKLOG_DESCRIPTION
-    return "\n".join(line.rstrip() for line in text.split("\n"))
+def _expected_description(title: str, description: str | None) -> str:
+    text = (description or "").strip() or title.strip()
+    return escape_literal_asterisks("\n".join(line.rstrip() for line in text.split("\n")))
 
 
 @pytest.fixture
@@ -339,6 +338,8 @@ def test_dismiss_record_round_trip(store: Repo, title, description, reason):
 
 @settings(max_examples=examples(EXAMPLES), deadline=None)
 @example(title="valid", description="evidence")
+@example(title="a*b", description=None)
+@example(title="Plain words", description=" ")
 @given(title=TITLES, description=DESCRIPTIONS)
 def test_observation_is_listed_and_never_pulled(store: Repo, title, description):
     """Observations are listed with their title, task and description but never pulled."""
@@ -358,7 +359,7 @@ def test_observation_is_listed_and_never_pulled(store: Repo, title, description)
         item = next(item for item in observations if item not in before)
         assert item["title"] == title
         assert item["task"] == "TASK-1"
-        assert item["description"] == _expected_description(description)
+        assert item["description"] == _expected_description(title, description)
         assert inbox.list_waiting(store) == waiting
         assert pull(store, ()).task_ids == []
         assert inbox.list_observations(store) == observations
@@ -367,6 +368,8 @@ def test_observation_is_listed_and_never_pulled(store: Repo, title, description)
 
 
 @settings(max_examples=examples(EXAMPLES), deadline=None)
+@example(title="a*b", description=None)
+@example(title="Plain words", description=" ")
 @example(title="0\x85", description="evidence")
 @example(title="0\u2028\x85", description="evidence")
 @example(title="valid", description="## Notes")
@@ -398,7 +401,23 @@ def test_accepted_suggestion_pulls_with_the_same_title_and_description(
     assert len(_suggestion_files()) == 0
     task = store.find(store.resolve(task_ids[0])).task
     assert task.frontmatter.title == title
-    assert task.section("Description") == _expected_description(description)
+    assert task.section("Description") == _expected_description(title, description)
+
+
+@pytest.mark.parametrize("observation", [False, True])
+@pytest.mark.parametrize("title", ["a*b", "Plain words", "# x"])
+def test_title_only_suggestion_examples(store: Repo, title: str, observation: bool):
+    before = set(inbox_path("target").glob("*.md"))
+    if title == "# x":
+        with pytest.raises(ChittyError, match="description"):
+            suggest("target", title, None, False, store.root, observation=observation)
+        assert set(inbox_path("target").glob("*.md")) == before
+        return
+    path = suggest("target", title, None, False, store.root, observation=observation)
+    try:
+        assert inbox._read_suggestion(path)["description"] == _expected_description(title, None)
+    finally:
+        path.unlink()
 
 
 @settings(max_examples=examples(10), deadline=None)

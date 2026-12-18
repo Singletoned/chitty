@@ -20,6 +20,9 @@ file holds the decisions behind them.
   can pull suggestions or dismiss selected items from a registered ownerless inbox;
   it never claims that project's requests and removes an empty registration.
 - `contexts.toml` is ignored with a warning.
+- `suggest` uses the trimmed title as the description when none is given (also
+  for observations), escaping literal asterisks as in other descriptions. If
+  the title cannot be stored as a description, it asks for one instead.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it and `inbox --observations --id ID --dismiss REASON` clears it.
 
 ## `add` and `edit`

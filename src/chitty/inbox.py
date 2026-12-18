@@ -126,18 +126,27 @@ def suggest(
     # Avoid ambiguous delimiter-like titles in the human-readable suggestion file.
     if title.endswith("---"):
         raise ChittyError("suggestion title cannot end in '---'")
-    normalized = (description or "").strip()
-    normalized = "\n".join(line.rstrip() for line in normalized.split("\n"))
-    if not normalized:
-        normalized = BACKLOG_DESCRIPTION
-    normalized = escape_literal_asterisks(normalized)
+    title_only = not (description or "").strip()
+    normalized = (title if title_only else description or "").strip()
+    normalized = escape_literal_asterisks(
+        "\n".join(line.rstrip() for line in normalized.split("\n"))
+    )
     if problems := code_span_problems(normalized):
         raise ChittyError(markdown_error("Description", problems))
     # Validate against the same model pull uses before persisting an unimportable suggestion.
-    candidate = new_task(title, date.today(), normalized, (), {})
+    try:
+        candidate = new_task(title, date.today(), normalized, (), {})
+    except ChittyError as error:
+        if title_only:
+            raise ChittyError(
+                "title cannot be stored as a description; provide a description"
+            ) from error
+        raise
     if candidate.frontmatter.title != title:
         raise ChittyError("suggestion title does not round-trip through task storage")
     if candidate.section("Description") != normalized:
+        if title_only:
+            raise ChittyError("title cannot be stored as a description; provide a description")
         raise ChittyError("suggestion Description does not round-trip through task storage")
     if _is_project_path(project):
         target = Path(project).expanduser()
@@ -171,8 +180,7 @@ def suggest(
         f"{key}: {render_scalar(value)}\n" for key, value in frontmatter.items()
     )
     text += "---\n\n"
-    if description:
-        text += f"## Description\n\n{normalized}\n"
+    text += f"## Description\n\n{normalized}\n"
     fd, temporary = tempfile.mkstemp(prefix=".suggest-", dir=directory, text=True)
     with os.fdopen(fd, "w") as output:
         output.write(text)
