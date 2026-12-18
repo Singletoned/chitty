@@ -3,7 +3,6 @@ title: 'Recall: apply a pending mark'
 status: to-approve
 labels:
   - epic:recall
-  - owner:plan-loop
 created: 2026-12-12
 moved_from: TASK-P5ZXRR
 ---
@@ -181,3 +180,4 @@ Trace run and planning session lifecycle and existing return-to-planning recover
 - 2026-12-18T09:08:25Z plan-loop: cold read
 - 2026-12-18T09:08:27Z plan-loop cold-read → planning
 - 2026-12-18T09:08:35Z plan-loop planning → to-approve
+- 2026-12-18T09:09:44Z plan-loop: changed owner
