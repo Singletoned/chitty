@@ -3,7 +3,6 @@ title: '`chitty forget` removes a registration'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-X7PC33
 ---
@@ -68,3 +67,4 @@ Out of scope: shell completion, requests to or from the project, dismissal and u
 - 2026-12-18T15:27:48Z plan-loop: cold read
 - 2026-12-18T15:27:50Z plan-loop cold-read → planning
 - 2026-12-18T15:27:55Z plan-loop planning → to-approve
+- 2026-12-18T15:28:16Z plan-loop: changed owner
