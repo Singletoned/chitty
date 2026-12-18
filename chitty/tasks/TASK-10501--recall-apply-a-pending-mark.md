@@ -1,6 +1,6 @@
 ---
 title: 'Recall: apply a pending mark'
-status: todo
+status: done
 labels:
   - epic:recall
 created: 2026-12-12
@@ -26,15 +26,43 @@ Out of scope: callers (separate tickets).
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_recall.py::test_apply_recall_branch`: for a ticket in `doing`, `review`, `blocked`, and `done` on its branch, with a code branch, a ticket-only branch, and a branch with no worktree, applying leaves it `planning` on `main`, owned and claimed by the recaller, with the note; code not on `main`; branch, worktree and mark gone. A ticket whose run or planning lock another process holds is skipped, no error, mark kept.
-- [ ] `tests/test_recall.py::test_apply_recall_plan_worktree`: a `planning` ticket with a plan worktree and record ends `planning` on `main`, claimed by the recaller, with the note and worktree path; worktree kept; its record, session file and mark gone; another ticket's record stays.
-- [ ] `tests/test_recall.py::test_apply_recall_recovery`: parametrised over each interruption point (after the branch recall edit, after the code-commit note, after the copy to `main`, after worktree removal, after branch deletion, before mark deletion), for a code branch and a ticket-only branch, applying again ends as in criterion 1 with one recall note and the right number of code-commit notes. Not a property test: the points are a small fixed set.
-- [ ] `tests/test_recall.py::test_apply_recall_failures`: with three marks (a ticket worktree that is dirty, or in a second run stopped mid-rebase, a ticket `done` on `main`, and a clean ticket), one error names the dirty paths and the landed ticket's recaller, reason and revert-or-replace; the dirty ticket is unchanged with its mark kept; the landed ticket is unchanged with its mark deleted; the clean ticket is recalled.
-- [ ] `tests/test_recall.py::test_apply_recall_note_text`: a Hypothesis property test over valid note text (Markdown, asterisks, Unicode): a held recall then applied leaves the same note text and actor, once, as an unheld recall of the same text.
+- [x] `tests/test_recall.py::test_apply_recall_branch`: for a ticket in `doing`, `review`, `blocked`, and `done` on its branch, with a code branch, a ticket-only branch, and a branch with no worktree, applying leaves it `planning` on `main`, owned and claimed by the recaller, with the note; code not on `main`; branch, worktree and mark gone. A ticket whose run or planning lock another process holds is skipped, no error, mark kept.
+- [x] `tests/test_recall.py::test_apply_recall_plan_worktree`: a `planning` ticket with a plan worktree and record ends `planning` on `main`, claimed by the recaller, with the note and worktree path; worktree kept; its record, session file and mark gone; another ticket's record stays.
+- [x] `tests/test_recall.py::test_apply_recall_recovery`: parametrised over each interruption point (after the branch recall edit, after the code-commit note, after the copy to `main`, after worktree removal, after branch deletion, before mark deletion), for a code branch and a ticket-only branch, applying again ends as in criterion 1 with one recall note and the right number of code-commit notes. Not a property test: the points are a small fixed set.
+- [x] `tests/test_recall.py::test_apply_recall_failures`: with three marks (a ticket worktree that is dirty, or in a second run stopped mid-rebase, a ticket `done` on `main`, and a clean ticket), one error names the dirty paths and the landed ticket's recaller, reason and revert-or-replace; the dirty ticket is unchanged with its mark kept; the landed ticket is unchanged with its mark deleted; the clean ticket is recalled.
+- [x] `tests/test_recall.py::test_apply_recall_note_text`: a Hypothesis property test over valid note text (Markdown, asterisks, Unicode): a held recall then applied leaves the same note text and actor, once, as an unheld recall of the same text.
 
 ## Plan
 
-Trace run and planning session lifecycle and existing return-to-planning recovery, then implement locked, idempotent pending recall application at startup and session exit. Add integration tests for session outcomes, startup, recovery and failures; verify failing baseline, format and run checks.
+Cherry-pick return-to-planning recovery; implement nonblocking locked mark application with resumable branch cleanup and preserved stamped notes, then exercise branch, plan, failure and interruption cases.
+
+## Notes
+
+### 2026-12-18T15:12:35Z lively-ginger-wren
+
+Cherry-picked cd1302172 as 76c68a234; make check passes. Pending recall application and acceptance tests remain unimplemented.
+
+### 2026-12-18T15:22:32Z lively-ginger-wren
+
+Decided: the code-commit-note interruption for a ticket-only branch -> interrupt after its recall edit, because no code-commit note exists for that branch. The new branch test failed against the pre-implementation code at import: apply_recalls did not exist.
+
+### 2026-12-18T15:32:12Z lively-ginger-wren
+
+Decided: record an applied-recall history event keyed by the mark file identity, because the same actor can create multiple recalls in one second and note headings alone cannot distinguish a retry from a new recall. Plan-loop worktrees are also found by their conventional branch when the record has not yet been written.
+
+### 2026-12-18T15:52:07Z sunny-silver-zander
+
+Reviewed: checks and full suite pass; pre-implementation tests fail to collect because apply_recalls is absent.
+1: pass - test_apply_recall_branch covers statuses, branch kinds and both locks; pytest tests/test_recall.py passed.
+2: pass - test_apply_recall_plan_worktree verifies claim, retained worktree and record cleanup.
+3: pass - test_apply_recall_recovery covers all specified interruption points for both branch kinds.
+4: pass - test_apply_recall_failures covers dirty and rebasing branches alongside landed and clean tickets.
+5: pass - test_apply_recall_note_text compares held and unheld recalls across generated text.
+Baseline: applied test diff to detached 26b4e9fff; pytest tests/test_recall.py -q failed collection with ImportError: cannot import name apply_recalls. make check passed; make test passed (2183 tests).
+
+## Summary
+
+Implemented nonblocking application of one or all pending recalls, including resumable branch return, planning-session cleanup, and aggregated failures. Added branch, lock, recovery, failure, note-text and planning-worktree tests. Verified make check and make test (2182 passed; coverage 93.69%).
 
 ## History
 
@@ -182,3 +210,15 @@ Trace run and planning session lifecycle and existing return-to-planning recover
 - 2026-12-18T09:08:35Z plan-loop planning → to-approve
 - 2026-12-18T09:09:44Z plan-loop: changed owner
 - 2026-12-18T15:07:41Z human to-approve → todo
+- 2026-12-18T15:08:58Z lively-ginger-wren todo → doing
+- 2026-12-18T15:11:38Z lively-ginger-wren: ran work with agent_command
+- 2026-12-18T15:12:04Z lively-ginger-wren: wrote the plan
+- 2026-12-18T15:12:35Z lively-ginger-wren: changed notes
+- 2026-12-18T15:22:32Z lively-ginger-wren: changed notes
+- 2026-12-18T15:32:12Z lively-ginger-wren: changed notes
+- 2026-12-18T15:34:48Z lively-ginger-wren: changed summary
+- 2026-12-18T15:37:24Z lively-ginger-wren: changed owner
+- 2026-12-18T15:37:24Z lively-ginger-wren doing → review
+- 2026-12-18T15:45:15Z sunny-silver-zander: ran review with agent_command
+- 2026-12-18T15:52:07Z sunny-silver-zander: changed notes; ticked acceptance criteria
+- 2026-12-18T15:52:07Z sunny-silver-zander review → done
