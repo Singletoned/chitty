@@ -136,6 +136,8 @@ def suggest(
     # Validate against the same model pull uses before persisting an unimportable suggestion.
     try:
         candidate = new_task(title, date.today(), normalized, (), {})
+        if candidate.section("Description") != normalized:
+            raise ChittyError("suggestion Description does not round-trip through task storage")
     except ChittyError as error:
         if title_only:
             raise ChittyError(
@@ -144,10 +146,6 @@ def suggest(
         raise
     if candidate.frontmatter.title != title:
         raise ChittyError("suggestion title does not round-trip through task storage")
-    if candidate.section("Description") != normalized:
-        if title_only:
-            raise ChittyError("title cannot be stored as a description; provide a description")
-        raise ChittyError("suggestion Description does not round-trip through task storage")
     if _is_project_path(project):
         target = Path(project).expanduser()
         if not target.is_dir():
