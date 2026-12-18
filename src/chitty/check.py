@@ -127,6 +127,10 @@ def code_span_problems(text: str) -> list[str]:
     return problems
 
 
+def markdown_error(field: str, problems: list[str]) -> str:
+    return f"{field} has broken backticks: {'; '.join(problems)}; check the pairs"
+
+
 def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
     """Report Markdown that formatters will rewrite unexpectedly."""
     fields: list[tuple[str, str | None]] = [(name, task.section(name)) for name in MARKDOWN_FIELDS]
@@ -142,7 +146,7 @@ def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
             warnings.append(
                 Problem(
                     path,
-                    f"{field} has broken backticks: {'; '.join(problems)}; check the pairs",
+                    markdown_error(field, problems),
                     "error",
                 )
             )

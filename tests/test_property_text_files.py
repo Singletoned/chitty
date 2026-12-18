@@ -136,10 +136,16 @@ def test_suggest_bare_stdin(text_repo: TextRepo, text):
         (root / "chitty.toml").write_text(CONFIG)
         with mock.patch("pathlib.Path.cwd", return_value=root):
             text_repo.run_cli("init")
-            for option in ("--description", "--description-file"):
-                text_repo.run_cli("suggest", str(root), "T", option, "-", input=text)
-            items = text_repo.run_cli("inbox", "--json")
-            assert items[0]["description"] == items[1]["description"]
+            results = [
+                CliRunner().invoke(cli, ["suggest", str(root), "T", option, "-"], input=text)
+                for option in ("--description", "--description-file")
+            ]
+            assert results[0].exit_code == results[1].exit_code
+            if results[0].exit_code:
+                assert results[0].output == results[1].output
+            else:
+                items = text_repo.run_cli("inbox", "--json")
+                assert items[0]["description"] == items[1]["description"]
 
 
 def test_bare_stdin_conflicts(text_repo: TextRepo, subtests):

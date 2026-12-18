@@ -156,7 +156,7 @@ def inbox(
     project: str | None = None,
     ids: list[str] | None = None,
     dismiss: str | None = None,
-) -> list[dict[str, object]] | list[str]:
+) -> list[dict[str, object]] | list[str] | dict[str, object]:
     if ids is not None and not pull and dismiss is None:
         raise ChittyError("ids requires pull=true or dismiss")
     if dismiss is not None:
@@ -166,7 +166,8 @@ def inbox(
     if pull and project is not None:
         raise ChittyError("pull cannot be combined with project")
     if pull:
-        return pull_suggestions(_repo(), ids or ())
+        result = pull_suggestions(_repo(), ids or ())
+        return {"task_ids": result.task_ids, "skipped": result.skipped}
     return list_waiting(project if project is not None else _repo())
 
 

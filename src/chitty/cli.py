@@ -540,15 +540,20 @@ def inbox(
     if import_suggestions:
         repo = _repo()
         click.echo(f"actor {actor()}")
-        task_ids = pull_suggestions(repo, ids)
+        result = pull_suggestions(repo, ids)
+        task_ids = result.task_ids
         if task_ids:
             for task_id in task_ids:
                 click.echo(f"pulled {task_id}")
                 task = repo.find(repo.resolve(task_id)).task
                 text = f"{task.frontmatter.title}\n{task.section('Description') or ''}"
                 _print_similar(similar_for_repo(repo, text, task_ids))
-        else:
+        elif not result.skipped:
             click.echo("no suggestions waiting", err=True)
+        for ident, message in result.skipped.items():
+            click.echo(f"{ident}: {message}", err=True)
+        if result.skipped:
+            raise click.exceptions.Exit(1)
         return
     target = project if project is not None else _repo()
     items = list_observations(target) if observations else list_waiting(target)

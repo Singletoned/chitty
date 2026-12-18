@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
+from uuid import uuid4
 
 import pytest
 from hypothesis import example, given, settings
@@ -204,7 +205,7 @@ def test_withdraw_subset_before_pull(store: Repo, withdrawn):
             inbox.withdraw("target", path.name)
             with pytest.raises(ChittyError):
                 inbox.withdraw("target", path.name)
-    ids = pull(store, ())
+    ids = pull(store, ()).task_ids
     titles = {store.find(store.resolve(task_id)).task.frontmatter.title for task_id in ids}
     assert titles == {f"Item {i}" for i, remove in enumerate(withdrawn) if not remove}
 
@@ -228,7 +229,7 @@ def test_pull_selected_ids_imports_only_those(store: Repo, count, data):
             pull(store, [*selected, missing])
         assert set((store.root / "chitty").rglob("*.md")) == before
         assert {item["id"] for item in inbox.list_waiting(store)} == set(ids)
-        result = pull(store, selected)
+        result = pull(store, selected).task_ids
         assert len(result) == len(set(selected))
         titles = {store.find(store.resolve(task_id)).task.frontmatter.title for task_id in result}
         assert titles == {f"Selected {i}" for i, ident in enumerate(ids) if ident in selected}
@@ -358,7 +359,7 @@ def test_observation_is_listed_and_never_pulled(store: Repo, title, description)
         assert item["task"] == "TASK-1"
         assert item["description"] == _expected_description(description)
         assert inbox.list_waiting(store) == waiting
-        assert pull(store, ()) == []
+        assert pull(store, ()).task_ids == []
         assert inbox.list_observations(store) == observations
     finally:
         path.unlink()
@@ -387,7 +388,7 @@ def test_accepted_suggestion_pulls_with_the_same_title_and_description(
 
     assert len(_suggestion_files()) == len(before) + 1
     try:
-        task_ids = pull(store, ())
+        task_ids = pull(store, ()).task_ids
     except BaseException:
         for path in set(_suggestion_files()) - before:
             path.unlink(missing_ok=True)
@@ -397,3 +398,47 @@ def test_accepted_suggestion_pulls_with_the_same_title_and_description(
     task = store.find(store.resolve(task_ids[0])).task
     assert task.frontmatter.title == title
     assert task.section("Description") == _expected_description(description)
+
+
+@settings(max_examples=examples(10), deadline=None)
+@given(
+    valid=st.integers(0, 3),
+    bad=st.lists(
+        st.sampled_from(
+            [
+                ("an odd ` here", "unpaired backtick"),
+                ("see foo`bar` here", "code span starts inside a word"),
+            ]
+        ),
+        min_size=1,
+        max_size=3,
+    ),
+)
+def test_pull_skips_suggestion_with_markdown_errors(store, valid, bad):
+    paths = []
+    try:
+        for i in range(valid):
+            paths.append(suggest("target", f"Good {i}", "valid", False, store.root))
+        invalid = {}
+        for i, (description, message) in enumerate(bad):
+            path = inbox_path("target") / f"suggestion-{uuid4().hex}.md"
+            paths.append(path)
+            path.write_text(
+                f"---\ntitle: Bad {i}\ncreated: 2026-01-01\n---\n\n"
+                f"## Description\n\n{description}\n"
+            )
+            invalid[inbox.suggestion_id(path)] = (path, message)
+        result = pull(store, ())
+        assert len(result.task_ids) == valid
+        assert {task.task.frontmatter.title for task in store.all_tasks()} == {
+            f"Good {i}" for i in range(valid)
+        }
+        assert set(result.skipped) == set(invalid)
+        for ident, (path, message) in invalid.items():
+            assert message in result.skipped[ident]
+            assert path.exists() and not path.with_suffix(".processing").exists()
+    finally:
+        for path in paths:
+            path.unlink(missing_ok=True)
+        for task in store.all_tasks():
+            task.path.unlink()

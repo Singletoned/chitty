@@ -281,7 +281,7 @@ def test_suggestion_description_escapes_literal_asterisks(dirs: RepoDirs):
     )
     (dirs.root / "chitty.toml").write_text(config)
     store = Repo(dirs.root, load_repo_config(dirs.root))
-    assert pull(store, ()) == ["TASK-1"]
+    assert pull(store, ()).task_ids == ["TASK-1"]
     assert store.find(store.resolve("TASK-1")).task.section("Description") == expected
 
 
@@ -293,7 +293,7 @@ def test_create_with_path_is_pulled_after_init(dirs: RepoDirs):
     suggest(str(directory), "A suggestion", None, True, dirs.root)
     init_repo(directory, False, None, workflow=None)
     store = Repo(directory, load_repo_config(directory))
-    ids = pull(store, ())
+    ids = pull(store, ()).task_ids
     assert len(ids) == 1
     assert store.find(store.resolve(ids[0])).task.frontmatter.title == "A suggestion"
 
@@ -359,7 +359,7 @@ def test_pull_keeps_sequential_default_context_with_backlog_configured(dirs: Rep
     (dirs.root / "chitty.toml").write_text(config)
 
     store = Repo(dirs.root, load_repo_config(dirs.root))
-    assert pull(store, ()) == ["TASK-1"]
+    assert pull(store, ()).task_ids == ["TASK-1"]
     assert not path.exists()
     assert (dirs.root / "chitty/tasks/TASK-1--inbox-task.md").exists()
 
@@ -377,7 +377,7 @@ def test_pull_creates_backlog_task_and_removes_suggestion(dirs: RepoDirs):
     (dirs.root / "chitty.toml").write_text(config)
 
     store = Repo(dirs.root, load_repo_config(dirs.root))
-    ids = pull(store, ())
+    ids = pull(store, ()).task_ids
 
     assert ids == ["TASK-1"]
     assert not path.exists()
@@ -584,3 +584,42 @@ def test_path_resolves_project_config(dirs: RepoDirs):
     path = suggest(str(other), "By path", None, False, dirs.root)
 
     assert "other" in str(path)
+
+
+@pytest.mark.parametrize("observation", [False, True])
+@pytest.mark.parametrize(
+    "description, message",
+    [
+        ("see foo`bar` here", "code span starts inside a word"),
+        ("an odd ` here", "unpaired backtick"),
+    ],
+)
+def test_suggest_refuses_description_markdown_errors(dirs, observation, description, message):
+    register_project("target", dirs.root)
+    before = set(inbox_path("target").iterdir())
+    with pytest.raises(ChittyError, match=message):
+        suggest("target", "Bad", description, False, dirs.root, observation=observation)
+    assert set(inbox_path("target").iterdir()) == before
+
+
+def test_cli_pull_reports_skipped_suggestion(dirs, monkeypatch):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    good = suggest("target", "Good", "valid", True, dirs.root)
+    bad = suggest("target", "Bad", "valid", False, dirs.root)
+    bad.write_text(bad.read_text().replace("valid", "an odd ` here"))
+    monkeypatch.chdir(dirs.root)
+    result = CliRunner().invoke(cli, ["inbox", "--pull"])
+    assert result.exit_code != 0
+    assert "pulled TASK-1" in result.stdout
+    assert suggestion_id(bad) in result.stderr
+    assert "unpaired backtick" in result.stderr
+    assert not good.exists() and bad.exists()
+    result = CliRunner().invoke(cli, ["inbox", "--pull"])
+    assert result.exit_code != 0
+    assert "no suggestions waiting" not in result.output
+    assert suggestion_id(bad) in result.stderr

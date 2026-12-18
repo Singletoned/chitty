@@ -58,7 +58,7 @@ def test_inbox_pull_with_ids(cli: CliRepo):
     second = call("suggest", project=cli.root.name, title="Second").split("  ")[0]
     with pytest.raises(ToolError):
         call("inbox", ids=[second])
-    assert call("inbox", pull=True, ids=[first]) == ["TASK-1"]
+    assert call("inbox", pull=True, ids=[first]) == {"task_ids": ["TASK-1"], "skipped": {}}
     assert [item["id"] for item in call("inbox")] == [second]
 
 
@@ -470,3 +470,16 @@ def test_inbox_similar(cli: CliRepo):
         {"id": "TASK-1", "status": "todo", "title": "quartz zephyr"}
     ]
     assert "similar" not in call("inbox", project=cli.root.name)[0]
+
+
+def test_mcp_pull_reports_skipped_suggestion(cli: CliRepo):
+    cli.run("init")
+    call("suggest", project=cli.root.name, title="Good", description="valid")
+    sent = call("suggest", project=cli.root.name, title="Bad", description="valid")
+    ident, filename = sent.split("  ")
+    path = Path(filename)
+    path.write_text(path.read_text().replace("valid", "an odd ` here"))
+    result = call("inbox", pull=True)
+    assert result["task_ids"] == ["TASK-1"]
+    assert "unpaired backtick" in result["skipped"][ident]
+    assert path.exists()

@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any, cast
@@ -15,6 +16,7 @@ from uuid import uuid4
 import yaml
 
 from chitty import git, shared_state
+from chitty.check import code_span_problems, markdown_error
 from chitty.config import (
     check_project_owner,
     config_source,
@@ -129,6 +131,8 @@ def suggest(
     if not normalized:
         normalized = BACKLOG_DESCRIPTION
     normalized = escape_literal_asterisks(normalized)
+    if problems := code_span_problems(normalized):
+        raise ChittyError(markdown_error("Description", problems))
     # Validate against the same model pull uses before persisting an unimportable suggestion.
     candidate = new_task(title, date.today(), normalized, (), {})
     if candidate.frontmatter.title != title:
@@ -259,7 +263,13 @@ def insist(repo: Repo, project: str, title: str, description: str | None) -> str
     return shared_state.send_request(project, sender, title, description)
 
 
-def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
+@dataclass
+class PullResult:
+    task_ids: list[str]
+    skipped: dict[str, str]
+
+
+def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
     """Turn claimed suggestions into backlog tasks in one repository."""
     require_writable("inbox --pull")
     if (
@@ -275,6 +285,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
     register_project(project, repo.root)
     cleanup_completed(project)
     task_ids: list[str] = []
+    skipped: dict[str, str] = {}
     changes: list[Change] = []
     created_paths: list[Path] = []
     configured = repo.config
@@ -314,7 +325,13 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                 changes.append(created)
                 task_ids.append(str(created.task.id))
                 request_tickets.append((item["id"], str(created.task.id)))
-            for _, item in claimed:
+            valid_claims: list[tuple[Path, dict[str, object]]] = []
+            for path, item in claimed:
+                if problems := code_span_problems(str(item["description"])):
+                    skipped[str(item["id"])] = markdown_error("Description", problems)
+                    release([path])
+                    continue
+                valid_claims.append((path, item))
                 created = repo.add(
                     repo.default_context,
                     str(item["title"]),
@@ -343,10 +360,10 @@ def pull(repo: Repo, ids: Sequence[str]) -> list[str]:
                         f"could not mark request {ident} pulled after "
                         f"creating ticket {ticket}: {error}"
                     ) from error
-            for path, _ in claimed:
+            for path, _ in valid_claims:
                 path.replace(path.with_suffix(".done"))
             cleanup_completed(project)
-            return task_ids
+            return PullResult(task_ids, skipped)
         except BaseException:
             if not finalized:
                 for path in created_paths:
