@@ -3,6 +3,37 @@
 Written by `make release` from the tickets each release landed
 (`src/chitty_dev/release_notes.py`). Do not edit by hand.
 
+## v0.16.0 (2026-12-18)
+
+### Fixed
+
+- `chitty add` refuses on a ticket branch (TASK-10488)
+- `chitty list`: drop the inbox notice (TASK-10508)
+- Landing: run `setup` in the main checkout after fast-forward (TASK-10510)
+- Legacy `owner` plus `parent` keys break every read (TASK-10517)
+- `chitty insist` refuses registered Chitty projects (TASK-10519)
+- Refuse labels containing spaces or option-like text (TASK-10520)
+- Broken main: runner files a fix ticket and keeps going (TASK-10531)
+- Hold selection for open main-check-failed tickets (TASK-10532)
+- Plan worktree tmp/: ensure it is ignored (TASK-10535)
+- Unreadable branch copy breaks `show` and `list` (TASK-10538)
+- Trailer rewrite: honour `commit.gpgsign` (TASK-10542)
+- Inbox pull: one bad suggestion aborts all (TASK-10547)
+- Title-only suggestion: keep its text on retitle (TASK-10550)
+- Sections list error: name the bad line (TASK-10554)
+
+### Changed
+
+- Missing old ID: name the ticket it became (TASK-10507)
+- Cold-read setup: document `cold_read_command` (TASK-10511)
+- `chitty next --owner human` gives the person their next ticket (TASK-10512)
+- `chitty serve` glyph tooltips (TASK-10514)
+- Missing-dependency hint for editable installs (TASK-10516)
+- `inbox --pull PROJECT` adopts an ownerless inbox (TASK-10518)
+- `--owner human` lists waiting tickets (TASK-10528)
+- Plan loop: refuse when `cold_read_command` is unset (TASK-10536)
+- Plan commands setup: document `[plan_commands]` (TASK-10543)
+
 ## v0.15.0 (2026-12-17)
 
 ### Fixed
