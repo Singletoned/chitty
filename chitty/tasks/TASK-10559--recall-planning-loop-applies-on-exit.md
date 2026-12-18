@@ -1,6 +1,6 @@
 ---
 title: 'Recall: planning loop applies on exit'
-status: to-approve
+status: todo
 labels:
   - epic:recall
   - owner:plan-loop
@@ -47,3 +47,4 @@ Out of scope: `chitty join` sessions (the next run's start applies their marks);
 - 2026-12-18T09:03:14Z plan-loop cold-read → planning
 - 2026-12-18T09:08:41Z plan-loop planning → to-approve
 - 2026-12-18T09:08:51Z plan-loop: renumbered from TASK-SJZT23
+- 2026-12-18T15:14:22Z human to-approve → todo
