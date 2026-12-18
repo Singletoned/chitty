@@ -1,6 +1,6 @@
 ---
 title: 'Plan commands setup: document `[plan_commands]`'
-status: todo
+status: done
 labels:
   - epic:plan-loop
 depends_on:
@@ -24,7 +24,26 @@ Out of scope: adding the table to existing configs when `chitty init` upgrades t
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_init_workflow.py::test_init_writes_commented_plan_commands`: after `chitty init --workflow runner` in a fresh repository, `chitty.toml` contains a commented `[plan_commands]` table; with the leading `# ` removed from that table's header and its `start`, `resume` and `join` lines, the config loads with `plan_commands` equal to the example in `plan_commands_error`. It fails today because no such table is written. No property test: one fixed template. Regression tests: the rest of `tests/test_init_workflow.py`, updated for the new template text.
+- [x] New test `tests/test_init_workflow.py::test_init_writes_commented_plan_commands`: after `chitty init --workflow runner` in a fresh repository, `chitty.toml` contains a commented `[plan_commands]` table; with the leading `# ` removed from that table's header and its `start`, `resume` and `join` lines, the config loads with `plan_commands` equal to the example in `plan_commands_error`. It fails today because no such table is written. No property test: one fixed template. Regression tests: the rest of `tests/test_init_workflow.py`, updated for the new template text.
+
+## Plan
+
+Add a failing init test that uncomments and loads the exact planning examples, then append the commented table to the runner template and document planning setup. Run formatting, checks and init regression tests before handoff.
+
+## Notes
+
+### 2026-12-18T02:37:28Z honest-bronze-badger
+
+Confirmed the new init test fails before the fix: the generated runner config lacks the commented [plan_commands] header.
+
+### 2026-12-18T02:48:08Z kind-umber-puffin
+
+Reviewed: Runner template and setup guide match the requested examples and planning requirements.
+1: pass - `uv run pytest tests/test_init_workflow.py -q` passed all 35 tests; in a detached merge-base worktree with the new test applied, `uv run --all-extras pytest tests/test_init_workflow.py::test_init_writes_commented_plan_commands -q` failed on the missing `# [plan_commands]` header. `make check` passed.
+
+## Summary
+
+Added commented planning command examples to new runner configs and documented unattended planning setup. The new test failed before the change and all 35 init workflow tests pass; make check passes.
 
 ## History
 
@@ -46,3 +65,12 @@ Out of scope: adding the table to existing configs when `chitty init` upgrades t
 - 2026-12-17T22:20:42Z plan-loop planning → to-approve
 - 2026-12-17T22:20:54Z plan-loop: changed owner
 - 2026-12-17T23:14:43Z human to-approve → todo
+- 2026-12-18T02:32:11Z honest-bronze-badger todo → doing
+- 2026-12-18T02:36:41Z honest-bronze-badger: ran work with agent_command
+- 2026-12-18T02:36:59Z honest-bronze-badger: wrote the plan
+- 2026-12-18T02:37:28Z honest-bronze-badger: changed notes
+- 2026-12-18T02:41:08Z honest-bronze-badger: changed owner, summary
+- 2026-12-18T02:41:08Z honest-bronze-badger doing → review
+- 2026-12-18T02:46:46Z kind-umber-puffin: ran review with agent_command
+- 2026-12-18T02:48:08Z kind-umber-puffin: changed notes; ticked acceptance criteria
+- 2026-12-18T02:48:08Z kind-umber-puffin review → done
