@@ -1,8 +1,9 @@
 ---
 title: 'Recall: apply pending recalls automatically'
-status: to-plan
+status: planning
 labels:
   - epic:recall
+  - owner:plan-loop
 depends_on:
   - TASK-10502
 created: 2026-12-12
@@ -162,3 +163,5 @@ cd13021723f492e6d40f9cf8948a3841cf4711fc
 - 2026-12-18T02:18:38Z plucky-jade-badger: changed owner, notes
 - 2026-12-18T02:18:38Z plucky-jade-badger doing → to-plan
 - 2026-12-18T02:18:54Z plucky-jade-badger: changed notes
+- 2026-12-18T08:46:50Z plan-loop: changed owner
+- 2026-12-18T08:46:50Z plan-loop to-plan → planning
