@@ -420,6 +420,21 @@ def test_title_only_suggestion_examples(store: Repo, title: str, observation: bo
         path.unlink()
 
 
+def test_waiting_observation_without_description_lists_placeholder(store: Repo):
+    # Observations written by older versions may have no description at all.
+    path = inbox_path("target") / f"observation-{uuid4().hex}.md"
+    path.write_text("---\ntitle: Old\ncreated: 2026-01-01\n---\n")
+    try:
+        (item,) = [
+            item
+            for item in inbox.list_observations(store)
+            if item["id"] == inbox.suggestion_id(path)
+        ]
+        assert item["description"] == inbox.BACKLOG_DESCRIPTION
+    finally:
+        path.unlink()
+
+
 @settings(max_examples=examples(10), deadline=None)
 @given(
     valid=st.integers(0, 3),
