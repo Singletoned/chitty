@@ -1,6 +1,7 @@
 import io
 import os
 import shutil
+import subprocess
 import sys
 from contextlib import redirect_stderr
 
@@ -95,6 +96,32 @@ def test_landing_adds_trailers_and_preserves_commit_data(landing: LandingRepo):
             == author
         )
         assert landing.git("rev-parse", f"{sha}^{{tree}}").strip() == tree
+
+
+@pytest.mark.parametrize(("signing", "signature"), [("true", "G"), ("false", "N"), (None, "N")])
+def test_add_task_trailers_respects_git_signing(landing: LandingRepo, signing, signature):
+    key = landing.tmp / "signing-key"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    allowed = landing.tmp / "allowed-signers"
+    allowed.write_text(f"test@example.com {key.with_suffix('.pub').read_text()}")
+    for setting, value in (
+        ("gpg.format", "ssh"),
+        ("user.signingkey", str(key)),
+        ("gpg.ssh.allowedSignersFile", str(allowed)),
+    ):
+        landing.git("config", setting, value, cwd=landing.worktree)
+    for index in range(2):
+        landing.git(
+            "commit", "--allow-empty", "--quiet", "-m", f"work {index}", cwd=landing.worktree
+        )
+    if signing is not None:
+        landing.git("config", "commit.gpgsign", signing, cwd=landing.worktree)
+
+    assert add_task_trailers(landing.worktree, "main", landing.branch, TaskId.parse("TASK-1")) == 2
+    assert landing.git("log", "--format=%G?", "main..HEAD", cwd=landing.worktree).splitlines() == [
+        signature,
+        signature,
+    ]
 
 
 def test_add_task_trailers_noop_and_merge_rejection(landing: LandingRepo):

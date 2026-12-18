@@ -267,6 +267,7 @@ def add_task_trailers(root: Path, main_branch: str, branch: str, task_id: TaskId
         return 0
     old_tip = _git(root, "rev-parse", "HEAD").strip()
     parent = _git(root, "rev-parse", main_branch).strip()
+    sign = _git(root, "config", "--bool", "--default", "false", "--get", "commit.gpgsign").strip()
     for commit in commits:
         metadata = (
             _git(root, "show", "-s", "--format=%an%x00%ae%x00%ad", "--date=raw", commit.sha)
@@ -284,6 +285,7 @@ def add_task_trailers(root: Path, main_branch: str, branch: str, task_id: TaskId
             [
                 "git",
                 "commit-tree",
+                *(["-S"] if sign == "true" else []),
                 _git(root, "show", "-s", "--format=%T", commit.sha).strip(),
                 "-p",
                 parent,
