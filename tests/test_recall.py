@@ -12,8 +12,11 @@ from hypothesis import strategies as st
 
 from chitty import locks, mcp, planning, recall
 from chitty.errors import ChittyError
+from chitty.ids import TaskId
 from chitty.markdown import escape_literal_asterisks
 from chitty.model import STATUSES, parse
+from chitty.run import _return_to_planning
+from chitty.store import Repo
 from tests import examples
 from tests.conftest import CliRepo
 from tests.support import git
@@ -96,6 +99,35 @@ def test_recall_newer_branch(cli: CliRepo, branch_status: str) -> None:
     assert "Return branch" in (recall.read_mark(cli.root, "TASK-1") or "")
     main_path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     assert parse(main_path.read_text()).frontmatter.status == "todo"
+
+
+def test_return_to_planning_recovers_after_ticket_copy(
+    cli: CliRepo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    setup_ticket(cli)
+    worktree = cli.tmp / "worker"
+    git(cli.root, "worktree", "add", "-b", "task-1", str(worktree))
+    (worktree / "feature.txt").write_text("work\n")
+    git(worktree, "add", "feature.txt")
+    git(worktree, "commit", "--quiet", "-m", "feature")
+    repo = Repo.open(cli.root)
+    from chitty import git as chitty_git
+
+    remove = chitty_git.remove_worktree
+    with monkeypatch.context() as patch:
+
+        def interrupted(root: Path, path: Path) -> None:
+            raise RuntimeError("interrupted after copying ticket")
+
+        patch.setattr(chitty_git, "remove_worktree", interrupted)
+        with pytest.raises(RuntimeError, match="interrupted"):
+            _return_to_planning(repo, worktree, TaskId.parse("TASK-1"))
+    _return_to_planning(repo, worktree, TaskId.parse("TASK-1"))
+    assert not worktree.exists()
+    text = next((cli.root / "chitty/tasks").glob("TASK-1--*.md")).read_text()
+    assert text.count("Branch removed on return to planning") == 1
+    assert not (cli.root / "feature.txt").exists()
+    assert remove is chitty_git.remove_worktree
 
 
 def test_planning_session_recall(cli: CliRepo) -> None:
