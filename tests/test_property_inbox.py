@@ -489,7 +489,12 @@ def test_adopt_ownerless_inbox(store: Repo, count, observations, operation, extr
             suggest("orphan", f"Observation {i}", None, False, store.root, observation=True)
             for i in range(observations)
         ]
-        own = suggest("target", "Own", None, True, store.root)
+        suggest("target", "Own", None, True, store.root)
+        own_directory = inbox_path("target")
+        own_before = {
+            p.relative_to(own_directory): p.read_bytes() if p.is_file() else None
+            for p in own_directory.rglob("*")
+        }
         shared_state.send_request("orphan", "sender", "Request", "Description")
         shared_state.send_request("target", "sender", "Request", "Description")
         requests = {
@@ -510,19 +515,24 @@ def test_adopt_ownerless_inbox(store: Repo, count, observations, operation, extr
         if operation in ("all", "subset"):
             result = inbox.pull(store, [] if operation == "all" else ids, project="orphan")
             assert len(result.task_ids) == len(set(chosen))
-            for ident in result.task_ids:
-                task = store.find(store.resolve(ident)).task
-                assert task.frontmatter.title in {
-                    p.stem and f"Suggestion {suggestions.index(p)}" for p in chosen
-                }
-                assert "Suggestion origin:" in (task.section("Notes") or "")
+            tasks = list(store.all_tasks())
+            assert sorted(task.task.frontmatter.title for task in tasks) == sorted(
+                f"Suggestion {suggestions.index(p)}" for p in set(chosen)
+            )
+            for task in tasks:
+                assert "Suggestion origin:" in (task.task.section("Notes") or "")
         else:
             inbox.dismiss(
                 store, ids, "reason", observations=operation == "observations", project="orphan"
             )
             for path in set(chosen):
                 assert "reason: reason" in (dismissed_path("orphan") / path.name).read_text()
+            assert not list(store.all_tasks())
         assert all(p.exists() == (p not in chosen) for p in suggestions + observed)
-        assert own.exists()
+        assert own_directory.exists()
+        assert {
+            p.relative_to(own_directory): p.read_bytes() if p.is_file() else None
+            for p in own_directory.rglob("*")
+        } == own_before
         assert all(p.read_bytes() == content for p, content in requests.items())
         assert directory.exists() == (extra or any(p.exists() for p in suggestions + observed))

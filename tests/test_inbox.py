@@ -637,6 +637,15 @@ def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.M
     ident = suggestion_id(path)
     monkeypatch.chdir(dirs.root)
     runner = CliRunner()
+    inboxes = inbox_path("orphan").parent
+
+    def snapshot():
+        return {
+            p.relative_to(inboxes): p.read_bytes() if p.is_file() else None
+            for p in inboxes.rglob("*")
+        }
+
+    before = snapshot()
     for project, cause in (
         ("target", str(dirs.root)),
         ("owned", str(other)),
@@ -646,13 +655,13 @@ def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.M
         for args in (("--pull",), ("--id", ident, "--dismiss", "reason")):
             result = runner.invoke(cli, ["inbox", project, *args])
             assert result.exit_code != 0 and cause in result.output
-            assert path.exists()
+            assert snapshot() == before
     for ids in (("REQ-1",), (ident, "REQ-1")):
         for operation in (("--pull",), ("--dismiss", "reason")):
             args = [part for value in ids for part in ("--id", value)]
             result = runner.invoke(cli, ["inbox", "orphan", *operation, *args])
             assert result.exit_code != 0 and "request" in result.output
-            assert path.exists()
+            assert snapshot() == before
     result = runner.invoke(cli, ["inbox", "orphan", "--id", ident, "--dismiss", "reason"])
     assert result.exit_code == 0, result.output
     result = runner.invoke(cli, ["suggest", "orphan", "Again"])
