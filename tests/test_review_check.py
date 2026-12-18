@@ -3,7 +3,7 @@ import sys
 import tomllib
 
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from chitty.ids import TaskId
@@ -46,6 +46,7 @@ def configure_format(review_repo: ReviewMergeRepo, body: str) -> str:
     deadline=None,
     suppress_health_check=[HealthCheck.function_scoped_fixture],
 )
+@example(autocommit=False, subset={0})
 @given(autocommit=st.booleans(), subset=st.sets(st.integers(min_value=0, max_value=2)))
 def test_format_command_commits_exactly_what_it_changed(review_repo, autocommit, subset):
     if not review_repo.git("tag", "--list", "test-base").strip():
