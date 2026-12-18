@@ -1,6 +1,6 @@
 ---
 title: 'Recall: runner applies on exit'
-status: to-approve
+status: todo
 labels:
   - epic:recall
   - owner:plan-loop
@@ -53,3 +53,4 @@ Out of scope: the planning loop and marks found at run start (separate tickets).
 - 2026-12-18T09:05:46Z plan-loop cold-read → planning
 - 2026-12-18T09:08:39Z plan-loop planning → to-approve
 - 2026-12-18T09:08:51Z plan-loop: renumbered from TASK-B573TZ
+- 2026-12-18T15:13:58Z human to-approve → todo
