@@ -10,7 +10,8 @@ Label a ticket `untestable` when no test or check can show it is done (wording
 in guides, docs, prompts, or content). State what must be true, where it goes,
 and why — leave the exact wording to the worker; criteria are optional. Agents
 read guides and prompts in every session, so a ticket adding guide or prompt
-text says what it cuts to make room, or why they should grow.
+text says what it cuts to make room, or why they should grow. If a command,
+check, or code change can do the step, plan it instead; otherwise say why not.
 
 - Put paths, globs, commands, IDs, and code in backticks in titles,
   descriptions, criteria, and notes. Pass text with backticks or apostrophes
