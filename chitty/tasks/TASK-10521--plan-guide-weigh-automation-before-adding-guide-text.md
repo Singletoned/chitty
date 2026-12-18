@@ -1,9 +1,9 @@
 ---
 title: 'Plan guide: weigh automation before adding guide text'
-status: todo
+status: done
 labels:
   - untestable
-  - owner:agy
+  - owner:human
 priority: medium
 created: 2026-12-16
 moved_from: TASK-WG4BKZ
@@ -28,6 +28,24 @@ Keep the addition to about one sentence, folded into the existing rule rather th
 - Moving existing guide rules into code (tracked in separate tickets).
 - Any code or `chitty check` warning.
 
+## Plan
+
+Extend the `untestable` / guide-text paragraph in `src/chitty/roles/plan.md` by adding one concise sentence requiring planners to plan a command, check, or code change instead when one can do the step, and otherwise state in the ticket why not. Leave the general "prefer automation" line, other guides, and code untouched. Verify with `make check` and `make test`, then move to `review`.
+
+## Notes
+
+### 2026-12-18T14:55:22Z lively-quartz-puffin
+
+Reviewed: the person approved the one-sentence addition to `src/chitty/roles/plan.md`.
+
+## Summary
+
+Extended the guide-text rule in the `untestable` paragraph of `src/chitty/roles/plan.md` by one sentence (+18 words, +1 wrapped line):
+
+> If a command, check, or code change can do the step, plan it instead; otherwise say why not.
+
+Left the general "prefer automation" line, other guides, and code untouched.
+
 ## History
 
 - 2026-12-16T20:54:28Z golden-white-urchin → backlog
@@ -49,3 +67,11 @@ Keep the addition to about one sentence, folded into the existing rule rather th
 - 2026-12-17T13:01:32Z plan-loop: changed owner
 - 2026-12-17T17:34:27Z human: changed owner
 - 2026-12-17T17:34:27Z human to-approve → todo
+- 2026-12-18T01:51:18Z able-bronze-quail: changed owner
+- 2026-12-18T01:51:18Z able-bronze-quail todo → doing
+- 2026-12-18T01:55:26Z able-bronze-quail: ran work with agent_commands.agy
+- 2026-12-18T01:57:05Z able-bronze-quail: wrote the plan
+- 2026-12-18T02:00:17Z able-bronze-quail: changed owner, summary
+- 2026-12-18T02:00:17Z able-bronze-quail doing → review
+- 2026-12-18T14:55:22Z lively-quartz-puffin: changed notes
+- 2026-12-18T14:55:22Z lively-quartz-puffin review → done
