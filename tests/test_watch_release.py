@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import subprocess
 import sys
@@ -54,6 +55,43 @@ def test_success_upgrades_global_chitty(tmp_path: Path) -> None:
     assert "gh run watch 7 --exit-status" in calls
     assert "uv tool install --refresh-package chitty chitty==1.2.3" in calls
     assert "sump" not in calls
+
+
+def test_install_retries_with_fresh_package_metadata(tmp_path: Path, monkeypatch) -> None:
+    uv = tmp_path / "uv"
+    uv.write_text(
+        """#!/bin/sh
+ echo "uv $*" >> "$CALLS"
+ if [ "$2" = list ]; then
+   if [ -f "$READY" ]; then echo 'chitty v1.2.3'; else echo 'chitty v1.2.2'; fi
+ elif [ "$2" = install ]; then
+   if [ ! -f "$ATTEMPTED" ]; then touch "$ATTEMPTED"; exit 1; fi
+   if [ "$3" = --refresh-package ] && [ "$4" = chitty ] && [ "$5" = chitty==1.2.3 ]; then
+     touch "$READY"
+   fi
+ fi
+"""
+    )
+    uv.chmod(0o755)
+    calls = tmp_path / "calls"
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("CALLS", str(calls))
+    monkeypatch.setenv("ATTEMPTED", str(tmp_path / "attempted"))
+    monkeypatch.setenv("READY", str(tmp_path / "ready"))
+    spec = importlib.util.spec_from_file_location("watch_release", SCRIPT)
+    assert spec and spec.loader
+    watcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(watcher)
+    monkeypatch.setattr(watcher.time, "sleep", lambda _: None)
+
+    watcher.upgrade("1.2.3")
+
+    assert calls.read_text().splitlines() == [
+        "uv tool install --refresh-package chitty chitty==1.2.3",
+        "uv tool list",
+        "uv tool install --refresh-package chitty chitty==1.2.3",
+        "uv tool list",
+    ]
 
 
 def test_failure_names_the_run_and_exits_non_zero(tmp_path: Path) -> None:
