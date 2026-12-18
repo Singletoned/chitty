@@ -387,6 +387,54 @@ def test_unconfigured_link_skips_provisional(cli: CliRepo):
     assert "provisional: true" in blocked.read_text()
 
 
+@settings(max_examples=examples(3), deadline=None)
+@given(provisional=st.integers(min_value=1, max_value=3))
+def test_old_id_error_names_new_id(cli: CliRepo, provisional):
+    root = Path(tempfile.mkdtemp(dir=cli.tmp))
+    previous = Path.cwd()
+    try:
+        os.chdir(root)
+        build_provisional_repo(root, provisional)
+        items = json.loads(cli.run("renumber", "--json").stdout)
+        git(root, "add", "chitty.toml")
+        git(root, "commit", "-m", "Track fixture configuration")
+        plan = root.parent / f"{root.name}-plan"
+        git(root, "worktree", "add", "-b", "plan/test", str(plan), "main")
+        for directory in (root, plan):
+            os.chdir(directory)
+            before = {
+                p.relative_to(directory): p.read_bytes()
+                for p in directory.rglob("*")
+                if p.is_file() and ".git" not in p.relative_to(directory).parts
+            }
+            for item in items:
+                old, new = item["moved_from"], item["id"]
+                for args in (
+                    ("show", old),
+                    ("note", old, "test"),
+                    ("edit", old, "--title", "changed"),
+                ):
+                    result = cli.run(*args, exit_code=1)
+                    assert old in result.stderr and new in result.stderr
+                    assert before == {
+                        p.relative_to(directory): p.read_bytes()
+                        for p in directory.rglob("*")
+                        if p.is_file() and ".git" not in p.relative_to(directory).parts
+                    }
+    finally:
+        os.chdir(previous)
+
+
+def test_old_id_error_names_every_match(cli: CliRepo):
+    build_provisional_repo(cli.root, 2)
+    items = json.loads(cli.run("renumber", "--json").stdout)
+    old = items[0]["moved_from"]
+    path = next((cli.root / "chitty/tasks").glob(f"{items[1]['id']}--*.md"))
+    path.write_text(path.read_text().replace(items[1]["moved_from"], old))
+    result = cli.run("show", old, exit_code=1)
+    assert all(item["id"] in result.stderr for item in items)
+
+
 @settings(max_examples=examples(5), deadline=None)
 @given(provisional=st.integers(min_value=0, max_value=3))
 def test_renumber_is_idempotent(cli: CliRepo, provisional):

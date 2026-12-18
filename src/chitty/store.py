@@ -1111,6 +1111,16 @@ class Repo:
                     references.append((task_id, result))
         return references
 
+    def _missing_task_error(self, task_id: TaskId, message: str) -> ChittyError:
+        matches = sorted(
+            str(task.id)
+            for task in self.all_tasks()
+            if task.task.frontmatter.moved_from == str(task_id)
+        )
+        if matches:
+            return ChittyError(f"{message}: it is now {', '.join(matches)}")
+        return ChittyError(message)
+
     def find(self, task_id: TaskId) -> StoredTask:
         """Return the parsed ticket from `lookup`, or raise if absent.
 
@@ -1120,7 +1130,7 @@ class Repo:
         task = self.lookup(task_id)
         if task is None:
             context = self.context_of(task_id)
-            raise ChittyError(f"no task {task_id} in {context.directory}")
+            raise self._missing_task_error(task_id, f"no task {task_id} in {context.directory}")
         return task
 
     def for_human_edit(self, task_id: TaskId) -> "Repo":
@@ -1460,7 +1470,9 @@ class Repo:
     def _branch_task(self, task_id: TaskId, branch: str) -> tuple[StoredTask, list[str]]:
         draft = self._working_task(task_id)
         if draft is None:
-            raise ChittyError(f"no local draft for {task_id} in {self.root / BACKLOG_DIR}")
+            raise self._missing_task_error(
+                task_id, f"no local draft for {task_id} in {self.root / BACKLOG_DIR}"
+            )
         return draft, self._planning_conflict_warnings(task_id, branch)
 
     def run_warning(self, task_id: TaskId) -> str | None:
