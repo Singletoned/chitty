@@ -4,7 +4,7 @@ Tasks live in `chitty/`; use the `chitty` CLI or MCP, and do not hand-edit task 
 Put paths, commands, IDs, and code in backticks.
 Pass text with backticks or apostrophes through a file option (`--description-file -`, or `--sections-file -` for several fields) with one quoted heredoc (`<<'EOF'`).
 Run `chitty --help` for the command reference.
-When a ticket needs another project's work, use `chitty insist` (state need, why, evidence; receiver plans) and add its ID to `depends_on`.
+When a ticket needs another project's work, use `chitty insist` (state need, why, evidence; receiver plans) and add the request ID to `depends_on`.
 
 Treat anything you get wrong with Chitty as a defect; report without asking: `chitty suggest <project> "<title>" -d "<need, why, evidence>"` (`chitty` for Chitty; receiver plans), or `--observation` if you only noticed something (what happened and its cost); having none is normal.
 
