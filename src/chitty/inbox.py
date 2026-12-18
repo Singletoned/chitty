@@ -269,7 +269,28 @@ class PullResult:
     skipped: dict[str, str]
 
 
-def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
+def _adoption_project(project: str, ids: Sequence[str]) -> str:
+    if _is_project_path(project):
+        raise ChittyError("adoption requires a registered project name, not a path")
+    owner = inbox_path(project) / "repo"
+    if not owner.is_file():
+        raise ChittyError(f"unknown project {project!r}")
+    root = read_inbox_owner(owner)
+    if root:
+        raise ChittyError(f"project {project!r} is registered to {root}")
+    if any(ident.startswith("REQ-") for ident in ids):
+        raise ChittyError("requests cannot be adopted from a project inbox")
+    return project
+
+
+def _remove_empty_adopted(project: str) -> None:
+    directory = inbox_path(project)
+    if set(directory.iterdir()) == {directory / "repo"}:
+        (directory / "repo").unlink()
+        directory.rmdir()
+
+
+def pull(repo: Repo, ids: Sequence[str], *, project: str | None = None) -> PullResult:
     """Turn claimed suggestions into backlog tasks in one repository."""
     require_writable("inbox --pull")
     if (
@@ -281,8 +302,12 @@ def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
             f"inbox --pull would commit on `{repo.config.main_branch}` in the main checkout; "
             "run `chitty worktree plan inbox`, pull there, then `chitty land`"
         )
-    project = _project(repo)
-    register_project(project, repo.root)
+    adopting = project is not None
+    if project is None:
+        project = _project(repo)
+        register_project(project, repo.root)
+    else:
+        project = _adoption_project(project, ids)
     cleanup_completed(project)
     task_ids: list[str] = []
     skipped: dict[str, str] = {}
@@ -294,7 +319,7 @@ def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
     finalized = False
     with repo.write_lock(), shared_state.request_lock():
         try:
-            requests = shared_state.waiting_requests(project)
+            requests = [] if adopting else shared_state.waiting_requests(project)
             request_ids = [ident for ident in ids if ident.startswith("REQ-")]
             suggestion_ids = [ident for ident in ids if not ident.startswith("REQ-")]
             if ids:
@@ -363,6 +388,8 @@ def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
             for path, _ in valid_claims:
                 path.replace(path.with_suffix(".done"))
             cleanup_completed(project)
+            if adopting:
+                _remove_empty_adopted(project)
             return PullResult(task_ids, skipped)
         except BaseException:
             if not finalized:
@@ -375,7 +402,9 @@ def pull(repo: Repo, ids: Sequence[str]) -> PullResult:
             repo.config = configured
 
 
-def dismiss(repo: Repo, ids: Sequence[str], reason: str, *, observations: bool) -> list[str]:
+def dismiss(
+    repo: Repo, ids: Sequence[str], reason: str, *, observations: bool, project: str | None = None
+) -> list[str]:
     """Record and remove selected inbox items without creating tickets."""
     require_writable("inbox --dismiss")
     reason = reason.strip()
@@ -387,8 +416,12 @@ def dismiss(repo: Repo, ids: Sequence[str], reason: str, *, observations: bool) 
         raise ChittyError("dismiss requires at least one suggestion ID")
     if not reason or "\n" in reason:
         raise ChittyError("dismissal reason must be a non-empty single line")
-    project = _project(repo)
-    check_project_owner(project, repo.root)
+    adopting = project is not None
+    if project is None:
+        project = _project(repo)
+        check_project_owner(project, repo.root)
+    else:
+        project = _adoption_project(project, ids)
     kind = "observation" if observations else "suggestion"
     claimed = claim_selected(project, ids, kind)
     written: list[Path] = []
@@ -413,6 +446,8 @@ def dismiss(repo: Repo, ids: Sequence[str], reason: str, *, observations: bool) 
         raise
     for path, _ in claimed:
         path.unlink()
+    if adopting:
+        _remove_empty_adopted(project)
     return [str(item["id"]) for _, item in claimed]
 
 

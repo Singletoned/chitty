@@ -1,4 +1,5 @@
 import os
+import subprocess
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -442,3 +443,86 @@ def test_pull_skips_suggestion_with_markdown_errors(store, valid, bad):
             path.unlink(missing_ok=True)
         for task in store.all_tasks():
             task.path.unlink()
+
+
+@settings(max_examples=examples(30), deadline=None)
+@given(
+    st.integers(min_value=1, max_value=4),
+    st.integers(min_value=0, max_value=3),
+    st.sampled_from(["all", "subset", "dismiss", "observations"]),
+    st.booleans(),
+    st.data(),
+)
+def test_adopt_ownerless_inbox(store: Repo, count, observations, operation, extra, data):
+    from chitty import shared_state
+
+    with TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_DATA_HOME": tmp}):
+        root = Path(tmp) / "checkout"
+        root.mkdir()
+        (root / "chitty.toml").write_text((store.root / "chitty.toml").read_text())
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run(["git", "-C", str(root), "add", "chitty.toml"], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.com",
+                "commit",
+                "-qm",
+                "init",
+            ],
+            check=True,
+        )
+        linked = Path(tmp) / "linked"
+        subprocess.run(
+            ["git", "-C", str(root), "worktree", "add", "-qb", "test", str(linked)], check=True
+        )
+        store = Repo(linked, load_repo_config(linked))
+        suggestions = [
+            suggest("orphan", f"Suggestion {i}", None, True, store.root) for i in range(count)
+        ]
+        observed = [
+            suggest("orphan", f"Observation {i}", None, False, store.root, observation=True)
+            for i in range(observations)
+        ]
+        own = suggest("target", "Own", None, True, store.root)
+        shared_state.send_request("orphan", "sender", "Request", "Description")
+        shared_state.send_request("target", "sender", "Request", "Description")
+        requests = {
+            p: p.read_bytes() for p in (Path(tmp) / "chitty" / "shared" / "requests").glob("*")
+        }
+        directory = inbox_path("orphan")
+        if extra:
+            (directory / "extra").write_text("keep")
+        candidates = observed if operation == "observations" else suggestions
+        if not candidates:
+            return
+        chosen = (
+            candidates
+            if operation == "all"
+            else data.draw(st.lists(st.sampled_from(candidates), min_size=1, max_size=4))
+        )
+        ids = [p.stem.split("-", 1)[1] for p in chosen]
+        if operation in ("all", "subset"):
+            result = inbox.pull(store, [] if operation == "all" else ids, project="orphan")
+            assert len(result.task_ids) == len(set(chosen))
+            for ident in result.task_ids:
+                task = store.find(store.resolve(ident)).task
+                assert task.frontmatter.title in {
+                    p.stem and f"Suggestion {suggestions.index(p)}" for p in chosen
+                }
+                assert "Suggestion origin:" in (task.section("Notes") or "")
+        else:
+            inbox.dismiss(
+                store, ids, "reason", observations=operation == "observations", project="orphan"
+            )
+            for path in set(chosen):
+                assert "reason: reason" in (dismissed_path("orphan") / path.name).read_text()
+        assert all(p.exists() == (p not in chosen) for p in suggestions + observed)
+        assert own.exists()
+        assert all(p.read_bytes() == content for p, content in requests.items())
+        assert directory.exists() == (extra or any(p.exists() for p in suggestions + observed))

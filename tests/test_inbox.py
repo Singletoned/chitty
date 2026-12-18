@@ -97,7 +97,7 @@ def test_inbox_lists_named_project_and_path_outside_repo(
     dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch
 ):
     """`chitty inbox <project>` lists a named project's or path's inbox from outside any
-    repo, and refuses unknown names or `--pull` with a project, so pulls stay local.
+    repo and refuses unknown names.
     """
     suggest("external", "Waiting", None, True, dirs.root)
     suggest("external", "Observed", None, False, dirs.root, observation=True)
@@ -121,11 +121,8 @@ def test_inbox_lists_named_project_and_path_outside_repo(
         assert title in result.stdout
         assert "--pull" not in result.stderr
     unknown = runner.invoke(cli, ["inbox", "missing"])
-    invalid = runner.invoke(cli, ["inbox", "--pull", "external"])
     assert unknown.exit_code == 1, unknown.output
     assert "known projects: external, target" in unknown.output
-    assert invalid.exit_code == 2, invalid.output
-    assert "--pull cannot be combined with PROJECT" in invalid.output
 
 
 def test_withdraw_paths_and_claim(dirs: RepoDirs):
@@ -623,3 +620,40 @@ def test_cli_pull_reports_skipped_suggestion(dirs, monkeypatch):
     assert result.exit_code != 0
     assert "no suggestions waiting" not in result.output
     assert suggestion_id(bad) in result.stderr
+
+
+def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    register_project("target", dirs.root)
+    other = dirs.tmp / "other"
+    other.mkdir()
+    register_project("owned", other)
+    path = suggest("orphan", "Waiting", None, True, dirs.root)
+    ident = suggestion_id(path)
+    monkeypatch.chdir(dirs.root)
+    runner = CliRunner()
+    for project, cause in (
+        ("target", str(dirs.root)),
+        ("owned", str(other)),
+        (str(dirs.root), "path"),
+        ("missing", "unknown"),
+    ):
+        for args in (("--pull",), ("--id", ident, "--dismiss", "reason")):
+            result = runner.invoke(cli, ["inbox", project, *args])
+            assert result.exit_code != 0 and cause in result.output
+            assert path.exists()
+    for ids in (("REQ-1",), (ident, "REQ-1")):
+        for operation in (("--pull",), ("--dismiss", "reason")):
+            args = [part for value in ids for part in ("--id", value)]
+            result = runner.invoke(cli, ["inbox", "orphan", *operation, *args])
+            assert result.exit_code != 0 and "request" in result.output
+            assert path.exists()
+    result = runner.invoke(cli, ["inbox", "orphan", "--id", ident, "--dismiss", "reason"])
+    assert result.exit_code == 0, result.output
+    result = runner.invoke(cli, ["suggest", "orphan", "Again"])
+    assert result.exit_code != 0 and "unknown project" in result.output

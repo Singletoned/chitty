@@ -521,17 +521,15 @@ def inbox(
     if ids and not import_suggestions and dismiss is None:
         raise click.UsageError("--id requires --pull or --dismiss")
     if dismiss is not None:
-        if not ids or import_suggestions or project is not None:
-            raise click.UsageError(
-                "--dismiss requires --id and cannot be combined with --pull or PROJECT"
-            )
+        if not ids or import_suggestions:
+            raise click.UsageError("--dismiss requires --id and cannot be combined with --pull")
         repo = _repo()
         click.echo(f"actor {actor()}")
-        for ident in dismiss_suggestions(repo, ids, dismiss, observations=observations):
+        for ident in dismiss_suggestions(
+            repo, ids, dismiss, observations=observations, project=project
+        ):
             click.echo(f"dismissed {ident}")
         return
-    if import_suggestions and project is not None:
-        raise click.UsageError("--pull cannot be combined with PROJECT")
     if import_suggestions and observations:
         raise click.UsageError(
             "observations never become tickets; file one with chitty add if needed, then run "
@@ -540,7 +538,7 @@ def inbox(
     if import_suggestions:
         repo = _repo()
         click.echo(f"actor {actor()}")
-        result = pull_suggestions(repo, ids)
+        result = pull_suggestions(repo, ids, project=project)
         task_ids = result.task_ids
         if task_ids:
             for task_id in task_ids:

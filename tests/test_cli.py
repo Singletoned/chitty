@@ -1285,9 +1285,9 @@ def test_inbox_dismiss(cli: CliRepo):
     for args in (
         ("--dismiss", "reason"),
         ("--dismiss", "reason", "--pull", "--id", ids[0]),
-        (cli.root.name, "--dismiss", "reason", "--id", ids[0]),
     ):
         cli.run("inbox", *args, exit_code=2)
+    cli.run("inbox", cli.root.name, "--dismiss", "reason", "--id", ids[0], exit_code=1)
     assert len(cli.json("inbox")) == 3
     before = set((cli.root / "chitty").rglob("*.md"))
     result = cli.run("inbox", "--id", ids[0], "--id", ids[1], "--dismiss", "reason")

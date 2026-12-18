@@ -19,14 +19,22 @@ from tests.support import call, ticket_file
 def test_inbox_lists_named_project_and_refuses_pull_with_project(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
-    """MCP `inbox` reads another project's inbox by name but refuses `pull` with it, since pulled
-    tickets must land in this repository.
-    """
+    """MCP lists named inboxes outside a repository; pulling needs a repository."""
     call("suggest", project="external", title="Waiting", create=True)
     monkeypatch.chdir(cli.tmp)
     assert call("inbox", project="external")[0]["title"] == "Waiting"
-    with pytest.raises(ToolError, match="pull cannot be combined with project"):
+    with pytest.raises(ToolError):
         call("inbox", project="external", pull=True)
+
+
+def test_inbox_adopts_ownerless_project(cli: CliRepo):
+    cli.run("init")
+    call("suggest", project="external", title="First", create=True)
+    second = call("suggest", project="external", title="Second").split("  ")[0]
+    result = call("inbox", project="external", pull=True, ids=[second])
+    assert len(result["task_ids"]) == 1
+    remaining = call("inbox", project="external")[0]["id"]
+    assert call("inbox", project="external", ids=[remaining], dismiss="reason") == [remaining]
 
 
 def test_inbox_dismiss(cli: CliRepo):

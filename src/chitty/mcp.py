@@ -160,13 +160,11 @@ def inbox(
     if ids is not None and not pull and dismiss is None:
         raise ChittyError("ids requires pull=true or dismiss")
     if dismiss is not None:
-        if not ids or pull or project is not None:
-            raise ChittyError("dismiss requires ids and cannot be combined with pull or project")
-        return dismiss_suggestions(_repo(), ids, dismiss, observations=False)
-    if pull and project is not None:
-        raise ChittyError("pull cannot be combined with project")
+        if not ids or pull:
+            raise ChittyError("dismiss requires ids and cannot be combined with pull")
+        return dismiss_suggestions(_repo(), ids, dismiss, observations=False, project=project)
     if pull:
-        result = pull_suggestions(_repo(), ids or ())
+        result = pull_suggestions(_repo(), ids or (), project=project)
         return {"task_ids": result.task_ids, "skipped": result.skipped}
     return list_waiting(project if project is not None else _repo())
 
