@@ -480,6 +480,11 @@ def run_plan(repo: Repo) -> None:
     if missing:
         raise ChittyError(plan_commands_error(missing))
     assert commands is not None and commands.start is not None and commands.resume is not None
+    if repo.config.cold_read_command is None:
+        raise ChittyError(
+            "cold_read_command is not configured. Add to chitty.toml:\n"
+            '  cold_read_command = "pi -p {prompt}"'
+        )
     directory = plan_directory(repo.root)
     env = agent_environment()
     chitty = str(Path(sys.executable).parent / "chitty")

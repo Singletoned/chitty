@@ -781,7 +781,8 @@ path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome="
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
@@ -819,7 +820,8 @@ def test_run_all_modes_works_before_planning(runner):
 def test_run_plan_reports_skipped_owned_tickets(runner):
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
         + 'resume = "true {session} {prompt}"\n'
     )
@@ -842,6 +844,37 @@ def test_run_plan_skips_ticket_with_unfinished_dependencies(runner):
     runner.git("commit", "-m", "finish dependency")
     runner.run("run", "--mode", "plan")
     assert (runner.root / ".git/chitty/plan/TASK-2.yaml").exists()
+
+
+@pytest.mark.parametrize("modes", [("--mode", "plan"), ("--mode", "work", "--mode", "plan")])
+def test_run_plan_needs_cold_read_command(runner, modes):
+    marker = runner.tmp / "marker"
+    script = runner.tmp / "marker.py"
+    script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    result = runner.run("run", *modes, exit_code=1)
+    assert 'cold_read_command = "pi -p {prompt}"' in result.stderr
+    assert "chitty.toml" in result.stderr
+    assert not marker.exists()
+    assert runner.json("show", "TASK-1")["status"] == "to-plan"
+
+
+def test_run_work_with_plan_fallback_needs_no_cold_read_command(runner):
+    runner.write_fake(
+        "subprocess.run(['chitty', 'edit', sys.argv[2], '-s', 'blocked', "
+        "'--note', 'Stopped'], check=True)"
+    )
+    runner.run("add", "Work this", "-s", "todo", "-d", "Work it")
+    runner.run("run", "--mode", "work", "--mode", "plan")
+    assert runner.invocations_seen()[0][1] == "TASK-1"
 
 
 def test_run_plan_needs_plan_commands(cli):
@@ -960,7 +993,8 @@ if mode == "start":
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
     )
@@ -1054,7 +1088,8 @@ record.write_text(yaml.safe_dump(dict(id='TASK-1', session=session, cwd=os.getcw
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
     )
@@ -1075,7 +1110,8 @@ def test_run_plan_reports_interrupted_without_session(runner):
     config = runner.root / "chitty.toml"
     marker = runner.tmp / "agent-ran"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "touch {marker} {{session}} {{prompt}}"\n'
         + f'resume = "touch {marker} {{session}} {{prompt}}"\n'
     )
@@ -1114,7 +1150,8 @@ path.write_text(yaml.safe_dump(record))
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
     )
@@ -1152,7 +1189,8 @@ path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome='
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} start {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} resume {{session}} {{prompt}}"\n'
     )
@@ -1194,7 +1232,8 @@ def test_run_plan_skips_records_of_tickets_not_waiting(runner, status):
     )
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + '\n[plan_commands]\nstart = "unused {session} {prompt}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
@@ -1232,7 +1271,8 @@ def test_run_plan_skips_missing_legacy_worktree(runner):
     )
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + '\n[plan_commands]\nstart = "unused {session} {prompt}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
@@ -1255,7 +1295,8 @@ path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome="
 """)
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
@@ -1292,7 +1333,8 @@ def test_run_plan_blocks_unpreparable_ticket(runner):
     script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
@@ -1321,7 +1363,8 @@ def test_run_plan_blocks_unpreparable_new_plan(runner):
     script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
     config = runner.root / "chitty.toml"
     config.write_text(
-        config.read_text()
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
         + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
         + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
     )
