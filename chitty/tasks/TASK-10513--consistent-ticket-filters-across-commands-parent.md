@@ -1,9 +1,8 @@
 ---
 title: Consistent ticket filters across commands (parent)
-status: planning
+status: blocked
 labels:
   - parent
-  - owner:plan-loop
 priority: medium
 depends_on:
   - TASK-10512
@@ -30,6 +29,13 @@ Children (label `epic:TASK-10513`):
 
 When every child is `done` or `dropped`, move this ticket to `backlog` and close it with `chitty edit TASK-10513 -s done --summary "<what shipped>"`.
 
+## Notes
+
+### 2026-12-18T08:45:44Z plan-loop
+
+Plan loop could not prepare the worktree:
+Error: branch plan/loop-task-10513 already exists
+
 ## History
 
 - 2026-12-16T20:54:34Z golden-white-urchin → backlog
@@ -52,3 +58,5 @@ When every child is `done` or `dropped`, move this ticket to `backlog` and close
 - 2026-12-17T12:09:57Z plan-loop planning → to-plan
 - 2026-12-18T08:45:43Z plan-loop: changed owner
 - 2026-12-18T08:45:43Z plan-loop to-plan → planning
+- 2026-12-18T08:45:44Z plan-loop: changed owner, notes
+- 2026-12-18T08:45:44Z plan-loop planning → blocked
