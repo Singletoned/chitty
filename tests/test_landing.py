@@ -124,6 +124,18 @@ def test_add_task_trailers_respects_git_signing(landing: LandingRepo, signing, s
     ]
 
 
+def test_add_task_trailers_signing_failure_leaves_branch_unchanged(landing: LandingRepo):
+    landing.git("commit", "--allow-empty", "--quiet", "-m", "work", cwd=landing.worktree)
+    head = landing.git("rev-parse", "HEAD", cwd=landing.worktree)
+    landing.git("config", "gpg.format", "ssh", cwd=landing.worktree)
+    landing.git("config", "user.signingkey", str(landing.tmp / "missing"), cwd=landing.worktree)
+    landing.git("config", "commit.gpgsign", "true", cwd=landing.worktree)
+
+    with pytest.raises(ChittyError, match="git commit-tree.*failed"):
+        add_task_trailers(landing.worktree, "main", landing.branch, TaskId.parse("TASK-1"))
+    assert landing.git("rev-parse", "HEAD", cwd=landing.worktree) == head
+
+
 def test_add_task_trailers_noop_and_merge_rejection(landing: LandingRepo):
     """`add_task_trailers` leaves a branch alone when every commit has its trailer, and
     refuses merge commits it cannot rewrite safely.
