@@ -1,6 +1,6 @@
 ---
 title: 'Trailer rewrite: honour `commit.gpgsign`'
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-17
@@ -21,8 +21,36 @@ No property test: this is a call to an external process with no pure core.
 
 ## Acceptance Criteria
 
-- [ ] A new test in `tests/test_landing.py` configures SSH signing with a temporary key (`gpg.format ssh`, `user.signingkey`, and `gpg.ssh.allowedSignersFile` listing that key) and runs `add_task_trailers` on a branch it must rewrite. With `commit.gpgsign true`, every rewritten commit shows `G` from `git log --format=%G?`; with it unset or `false`, every one shows `N`.
-- [ ] Regression tests: `tests/test_landing.py::test_landing_adds_trailers_and_preserves_commit_data` and `tests/test_landing.py::test_add_task_trailers_noop_and_merge_rejection` pass.
+- [x] A new test in `tests/test_landing.py` configures SSH signing with a temporary key (`gpg.format ssh`, `user.signingkey`, and `gpg.ssh.allowedSignersFile` listing that key) and runs `add_task_trailers` on a branch it must rewrite. With `commit.gpgsign true`, every rewritten commit shows `G` from `git log --format=%G?`; with it unset or `false`, every one shows `N`.
+- [x] Regression tests: `tests/test_landing.py::test_landing_adds_trailers_and_preserves_commit_data` and `tests/test_landing.py::test_add_task_trailers_noop_and_merge_rejection` pass.
+
+## Plan
+
+Add an SSH-signing integration test covering true, false and unset settings; confirm it fails before the fix. Read the worktree Git boolean setting when rewriting commits and pass -S only when enabled, then run the landing regression tests and project checks.
+
+## Notes
+
+### 2026-12-18T00:03:35Z quick-ebony-quail
+
+Before the fix, the new SSH signing test failed for true: expected G, G but got N, N; false and unset passed.
+
+### 2026-12-18T00:07:04Z quick-ebony-quail
+
+Full make test: 2098 tests and 769 subtests passed, but the coverage floor failed at 93.54769865547414% versus 93.54861654456221% baseline.
+
+### 2026-12-18T00:10:00Z quick-ebony-quail
+
+Review gate failed solely on the coverage floor despite passing tests. Added a focused signing-failure regression to exercise the existing error path and verify the branch remains unchanged.
+
+### 2026-12-18T00:19:19Z able-zinc-vole
+
+Reviewed: Signing behavior and landing regressions verified; make check passed.
+1: pass - pytest test_add_task_trailers_respects_git_signing passed all three settings; on the merge base with the new test applied, true failed with ['N', 'N'] rather than ['G', 'G'], while false and unset passed.
+2: pass - pytest test_landing_adds_trailers_and_preserves_commit_data and test_add_task_trailers_noop_and_merge_rejection passed; signing-failure test also passed.
+
+## Summary
+
+Trailer rewrites honor commit.gpgsign using git commit-tree -S. SSH signing integration covers true, false and unset, and signing failure leaves the branch unchanged. The named landing regressions pass; the pre-fix true-signing test failed as expected.
 
 ## History
 
@@ -53,3 +81,14 @@ No property test: this is a call to an external process with no pure core.
 - 2026-12-17T21:37:33Z plan-loop planning → to-approve
 - 2026-12-17T21:37:50Z plan-loop: changed owner
 - 2026-12-17T23:14:24Z human to-approve → todo
+- 2026-12-17T23:58:30Z quick-ebony-quail todo → doing
+- 2026-12-18T00:02:43Z quick-ebony-quail: ran work with agent_command
+- 2026-12-18T00:02:55Z quick-ebony-quail: wrote the plan
+- 2026-12-18T00:03:35Z quick-ebony-quail: changed notes
+- 2026-12-18T00:07:04Z quick-ebony-quail: changed notes
+- 2026-12-18T00:10:00Z quick-ebony-quail: changed notes
+- 2026-12-18T00:12:39Z quick-ebony-quail: changed owner, summary
+- 2026-12-18T00:12:39Z quick-ebony-quail doing → review
+- 2026-12-18T00:18:19Z able-zinc-vole: ran review with agent_command
+- 2026-12-18T00:19:19Z able-zinc-vole: changed notes; ticked acceptance criteria
+- 2026-12-18T00:19:19Z able-zinc-vole review → done
