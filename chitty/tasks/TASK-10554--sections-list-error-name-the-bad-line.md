@@ -1,6 +1,6 @@
 ---
 title: 'Sections list error: name the bad line'
-status: todo
+status: done
 labels:
   - bug
 created: 2026-12-17
@@ -21,8 +21,28 @@ Regression tests: `tests/test_sections_file.py`.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/test_sections_file.py::test_list_item_error_names_line`: for generated sections files, with blank lines before the first heading and inside the list section, where `## Acceptance Criteria` or `## Questions` holds valid items and then one bad line at a varying position, possibly after other sections, `parse_sections_file` raises `TaskError` whose message starts `line <N>:` with N the bad line's 1-based number in the input, and contains `repr` of that line without its line ending. Bad lines: an indented continuation, a bare paragraph line, a numbered marker with no text (`3.`), or in criteria `- [ ]` with no text.
-- [ ] Extend `tests/test_sections_file.py::test_criteria_checkbox_prefix` so its markers include `+ ` and `<number>) `: plain and `[ ]` criteria with those markers parse the same as with `- `, and `## Questions` items with those markers parse to the same questions as with `- `.
+- [x] New Hypothesis property test `tests/test_sections_file.py::test_list_item_error_names_line`: for generated sections files, with blank lines before the first heading and inside the list section, where `## Acceptance Criteria` or `## Questions` holds valid items and then one bad line at a varying position, possibly after other sections, `parse_sections_file` raises `TaskError` whose message starts `line <N>:` with N the bad line's 1-based number in the input, and contains `repr` of that line without its line ending. Bad lines: an indented continuation, a bare paragraph line, a numbered marker with no text (`3.`), or in criteria `- [ ]` with no text.
+- [x] Extend `tests/test_sections_file.py::test_criteria_checkbox_prefix` so its markers include `+ ` and `<number>) `: plain and `[ ]` criteria with those markers parse the same as with `- `, and `## Questions` items with those markers parse to the same questions as with `- `.
+
+## Plan
+
+Preserve original line positions while processing sections, report invalid list lines with their number and repr, and accept all requested markers. Add property coverage and verify it fails before the fix, then run formatting and checks.
+
+## Notes
+
+### 2026-12-18T00:46:15Z zesty-ginger-ibis
+
+Before the fix, both focused tests failed: the error omitted line 2 for an indented continuation, and the parser rejected + checkbox items.
+
+### 2026-12-18T01:00:33Z upbeat-jade-vole
+
+Reviewed: implementation and complete diff checked; make check and make test passed (2108 tests, 769 subtests).
+1: pass - test_list_item_error_names_line exercises original line numbers and repr for both list sections, varying blank lines, prior sections, invalid lines and line endings; regression test passes in make test.
+2: pass - test_criteria_checkbox_prefix exercises plus and numbered-parenthesis markers for plain and unchecked criteria and questions; regression test passes in make test.
+
+## Summary
+
+Sections-file list errors now identify the original line and its repr; criteria and questions also accept plus and numbered parenthesis markers. Property tests failed before the fix and pass afterward; make check and make test pass.
 
 ## History
 
@@ -54,3 +74,12 @@ Regression tests: `tests/test_sections_file.py`.
 - 2026-12-17T22:00:44Z plan-loop planning → to-approve
 - 2026-12-17T22:01:08Z plan-loop: changed owner
 - 2026-12-17T23:16:36Z human to-approve → todo
+- 2026-12-18T00:42:22Z zesty-ginger-ibis todo → doing
+- 2026-12-18T00:45:09Z zesty-ginger-ibis: ran work with agent_command
+- 2026-12-18T00:45:23Z zesty-ginger-ibis: wrote the plan
+- 2026-12-18T00:46:15Z zesty-ginger-ibis: changed notes
+- 2026-12-18T00:51:57Z zesty-ginger-ibis: changed owner, summary
+- 2026-12-18T00:51:57Z zesty-ginger-ibis doing → review
+- 2026-12-18T00:56:59Z upbeat-jade-vole: ran review with agent_command
+- 2026-12-18T01:00:33Z upbeat-jade-vole: changed notes; ticked acceptance criteria
+- 2026-12-18T01:00:33Z upbeat-jade-vole review → done
