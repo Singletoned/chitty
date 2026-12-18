@@ -204,7 +204,7 @@ role.
   `$XDG_DATA_HOME/chitty/usage/<project>.jsonl`.
 - Call logs live at `$XDG_DATA_HOME/chitty/calls/<YYYY-MM>.jsonl` (grouped by
   UTC month). Spend by model is not in the session log; use
-  `scripts/pi_tokens.py` on Pi session directories instead.
+  `scripts/pi/tokens.py` on Pi session directories instead.
 - `agent_timeout` (seconds, default `7200`, `0` disables) stops the agent and
   its child processes on timeout.
 - `command_timeout` (seconds, default `3600`, `0` disables) applies separately

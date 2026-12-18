@@ -5,7 +5,7 @@ Session logs do not store the system prompt or tool definitions. This runs Pi
 against a stub on 127.0.0.1 that records each request and answers 400, so no
 provider is contacted and nothing is spent. Installed extensions do still load.
 
-Usage: pi_capture_prompt.py OUT_DIR [pi options...]
+Usage: scripts/pi/capture_prompt.py OUT_DIR [pi options...]
 Requests are saved as OUT_DIR/request.N.json, in order. It prints a size
 breakdown of every request that carries more than a couple of tools.
 """

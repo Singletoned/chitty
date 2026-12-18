@@ -272,4 +272,4 @@ main checkout when possible; runner error notes use the absolute path.
   the platform data directory): ticket, mode, actor, start, elapsed seconds,
   statuses.
 - No token or cost data. Spend by model comes from the agent's session files,
-  for Pi via `scripts/pi_tokens.py`.
+  for Pi via `scripts/pi/tokens.py`.
