@@ -29,6 +29,45 @@ def test_baseline_properties(keys, values, current):
         assert passes(current, result) == (expected is None or current >= expected[1])
 
 
+def test_floor_ignores_main_commits_the_branch_lacks(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    def run(total):
+        report.write_text(json.dumps({"totals": {"percent_covered": total}}))
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent / "src")
+        return subprocess.run(
+            [sys.executable, "-m", "chitty_dev.coverage_floor", git("write-tree"), str(report)],
+            cwd=tmp_path,
+            env=env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    git("init", "-b", "main")
+    for directory in ("src", "tests"):
+        (tmp_path / directory).mkdir()
+        (tmp_path / directory / "file").write_text("initial")
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "initial")
+    report = tmp_path / "report.json"
+    assert run(90.0).returncode == 0
+    git("branch", "ticket")
+    (tmp_path / "src/file").write_text("main")
+    git("add", "src")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "main")
+    assert run(95.0).returncode == 0
+    git("checkout", "ticket")
+    (tmp_path / "src/file").write_text("ticket")
+    git("add", "src")
+    result = run(91.0)
+    assert result.returncode == 0, result.stderr
+    assert "baseline: 90.00%" in result.stdout
+    assert run(89.0).returncode != 0
+
+
 def test_floor(tmp_path):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()

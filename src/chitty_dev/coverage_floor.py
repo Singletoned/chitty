@@ -1,4 +1,4 @@
-"""Compare coverage with the newest recorded first-parent main tree."""
+"""Compare coverage with the newest recorded tree in merge-base history."""
 
 import json
 import subprocess
@@ -44,7 +44,10 @@ def main(tree: str, coverage_json: Path) -> None:
         ).returncode
         == 0
     )
-    trees = git("log", "--first-parent", "--format=%T", "main").splitlines() if has_main else []
+    merge_base = git("merge-base", "HEAD", "main") if has_main else None
+    trees = (
+        git("log", "--first-parent", "--format=%T", merge_base).splitlines() if merge_base else []
+    )
     base = baseline(historical_keys(trees), records)
     totals = json.loads(coverage_json.read_text())["totals"]
     current = totals["percent_covered"]

@@ -11,7 +11,8 @@ a tree hash have an unknown tree, not necessarily a clean one.
 # Coverage floor
 
 `make test` reports coverage and fails if it falls below the newest recorded
-first-parent tree on `main`. Records are local to the shared Git directory,
+tree in the first-parent history of the merge base of `HEAD` and `main`.
+Records are local to the shared Git directory,
 keyed by the `src` and `tests` trees; a missing baseline allows the run.
 CI and fresh clones therefore start without a baseline.
 
