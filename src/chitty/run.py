@@ -613,7 +613,7 @@ def _activity_snapshot(
     cwd: Path, log: BinaryIO
 ) -> tuple[int, str | None, bytes, tuple[int | None, ...]]:
     status = subprocess.run(
-        ["git", "status", "--porcelain", "-z", "--untracked-files=all"],
+        ["git", "--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all"],
         cwd=cwd,
         check=True,
         capture_output=True,
