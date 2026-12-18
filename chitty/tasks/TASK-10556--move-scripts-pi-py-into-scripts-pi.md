@@ -1,8 +1,6 @@
 ---
 title: Move `scripts/pi_*.py` into `scripts/pi/`
 status: to-approve
-labels:
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-VBBK9P
 ---
@@ -44,3 +42,4 @@ Out of scope: changing what the scripts do, adding tests, moving them into `src/
 - 2026-12-18T09:14:17Z plan-loop: cold read
 - 2026-12-18T09:14:19Z plan-loop cold-read → planning
 - 2026-12-18T09:14:27Z plan-loop planning → to-approve
+- 2026-12-18T09:14:53Z plan-loop: changed owner
