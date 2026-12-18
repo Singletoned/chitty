@@ -1,8 +1,9 @@
 ---
 title: Consistent ticket filters across commands (parent)
-status: to-plan
+status: planning
 labels:
   - parent
+  - owner:plan-loop
 priority: medium
 depends_on:
   - TASK-10512
@@ -49,3 +50,5 @@ When every child is `done` or `dropped`, move this ticket to `backlog` and close
 - 2026-12-17T12:00:38Z plan-loop cold-read → planning
 - 2026-12-17T12:09:57Z plan-loop: replaced notes; changed owner, dependencies
 - 2026-12-17T12:09:57Z plan-loop planning → to-plan
+- 2026-12-18T08:45:43Z plan-loop: changed owner
+- 2026-12-18T08:45:43Z plan-loop to-plan → planning
