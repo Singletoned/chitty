@@ -1,6 +1,6 @@
 ---
 title: 'Recall: apply pending recalls automatically'
-status: todo
+status: to-plan
 labels:
   - epic:recall
 depends_on:
@@ -28,6 +28,27 @@ Applying is safe to repeat: after an interruption at any committed step, for a b
 - [ ] `tests/test_recall.py::test_apply_recalls_planning`: with a fake planning agent, a recall recorded during a new, an interrupted-and-resumed, or an answered-and-resumed session (succeeding or exiting non-zero) ends with the ticket `planning` on `main`, claimed by the recaller, with the note and the plan worktree's path; its record and the mark removed; a split-off ticket's record kept.
 - [ ] `tests/test_recall.py::test_apply_recalls_at_start`: with no session running, `chitty run` first applies pending marks for tickets in `doing`, `review`, `blocked` and `planning` (with a plan worktree), skips a ticket another run holds, and applies a mark before landing a `done`-on-branch ticket or selecting work.
 - [ ] `tests/test_recall.py::test_apply_recalls_recovery`: interrupted after each committed step, for a branch with code and a ticket-only branch, a fresh `chitty run` completes the recall with one note; uncommitted changes in the ticket worktree are reported and kept, with the mark; a mark for a ticket `done` on `main` is reported as a failure naming revert or replace, then deleted.
+
+## Plan
+
+Trace run and planning session lifecycle and existing return-to-planning recovery, then implement locked, idempotent pending recall application at startup and session exit. Add integration tests for session outcomes, startup, recovery and failures; verify failing baseline, format and run checks.
+
+## Notes
+
+### 2026-12-18T02:16:35Z plucky-jade-badger
+
+Investigation: no implementation changes yet. `_return_to_planning` in `src/chitty/run.py` commits a code-branch note before copying the ticket to main, and on retry rejects the already-copied ticket as changed on main; recall recovery needs to make both steps idempotent. Runner sessions are held inside the selection lock and continuations run inside `_agent_sessions`; planning sessions handle results inside `hold_session_lock` in all three paths. Recall must be applied after releasing those holds and before failure or continuation handling. Plan-only runs bypass `run.run`, so startup application also needs the plan entry point.
+
+### 2026-12-18T02:18:38Z plucky-jade-badger
+
+This ticket needs a split into independently testable changes rather than one session: (1) a crash-safe recall transaction covering both code and ticket-only branches, durable progress, duplicate notes and the landed-done case; (2) startup application with both run and planning locks and error reporting; (3) runner session-exit integration including failures and continuations; (4) planning session-exit integration for new and both resume paths, preserving plan worktrees and split records. The transaction must land before the three callers. Please split and specify how their integration is verified, keeping the end-to-end acceptance tests with the relevant caller tickets.
+
+Partial work committed as cd1302172: returning a code branch to planning now resumes after the ticket has been copied to main without duplicating its code-commit note. The focused test failed before the fix with `ticket changed on main` and passes after it; `make check` passes. This does not implement pending recall application, and ticket-only branches and interruption after worktree removal still need recovery coverage.
+
+### 2026-12-18T02:18:54Z plucky-jade-badger
+
+Branch removed on return to planning. Earlier work, oldest first (git cherry-pick if useful):
+cd13021723f492e6d40f9cf8948a3841cf4711fc
 
 ## History
 
@@ -134,3 +155,10 @@ Applying is safe to repeat: after an interruption at any committed step, for a b
 - 2026-12-12T23:45:50Z plan-loop: replaced notes
 - 2026-12-12T23:45:50Z plan-loop planning → to-approve
 - 2026-12-17T17:35:00Z human to-approve → todo
+- 2026-12-18T02:11:04Z plucky-jade-badger todo → doing
+- 2026-12-18T02:15:04Z plucky-jade-badger: ran work with agent_command
+- 2026-12-18T02:15:29Z plucky-jade-badger: wrote the plan
+- 2026-12-18T02:16:35Z plucky-jade-badger: changed notes
+- 2026-12-18T02:18:38Z plucky-jade-badger: changed owner, notes
+- 2026-12-18T02:18:38Z plucky-jade-badger doing → to-plan
+- 2026-12-18T02:18:54Z plucky-jade-badger: changed notes
