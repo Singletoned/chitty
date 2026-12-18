@@ -132,6 +132,30 @@ def test_init_writes_tickets_config(cli: CliRepo, args: tuple[str, ...]):
     assert (config.read_bytes(), agents.read_bytes()) == before
 
 
+def test_init_writes_commented_plan_commands(cli: CliRepo):
+    prepare_init(cli)
+    cli.run("init", "--workflow", "runner")
+    config = cli.root / "chitty.toml"
+    text = config.read_text()
+    lines = [
+        "[plan_commands]",
+        'start = "claude --session-id {session} -p {prompt}"',
+        'resume = "claude --resume {session} -p {prompt}"',
+        'join = "claude --resume {session}"',
+    ]
+    for line in lines:
+        assert f"# {line}\n" in text
+        text = text.replace(f"# {line}\n", f"{line}\n")
+    config.write_text(text)
+    commands = config_module.load_repo_config(cli.root).plan_commands
+    assert commands is not None
+    assert commands.model_dump() == {
+        "start": "claude --session-id {session} -p {prompt}",
+        "resume": "claude --resume {session} -p {prompt}",
+        "join": "claude --resume {session}",
+    }
+
+
 def test_init_workflow_new(cli: CliRepo):
     prepare_init(cli)
     cli.run("init", "--workflow", "runner")

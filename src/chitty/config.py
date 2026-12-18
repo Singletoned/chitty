@@ -126,6 +126,11 @@ INITIAL_CONFIG = (
     'archive = "move"\n'
     "\n"
     f"[agent_commands]\n{AGENT_COMMANDS_COMMENT}\n"
+    "\n# chitty run --mode plan uses these commands\n"
+    "# [plan_commands]\n"
+    '# start = "claude --session-id {{session}} -p {{prompt}}"\n'
+    '# resume = "claude --resume {{session}} -p {{prompt}}"\n'
+    '# join = "claude --resume {{session}}"\n'
 )
 
 

@@ -50,7 +50,14 @@ configure the runner.
    makes Chitty refuse writes but does not limit the agent's own tools, so give
    the reader read-only tools. No `*_model` setting applies: name the model in
    the command, a cheap one different from the planner's.
-5. Check the config and Git changes in the main checkout, and commit any manual
+5. For `chitty run --mode plan`, configure `[plan_commands]` (or
+   `[tool.chitty.plan_commands]` in `pyproject.toml`). `start` and `resume` are
+   required and must contain `{session}` and `{prompt}`; `join` is optional,
+   must contain `{session}`, and is used by `chitty join`. Planning also needs
+   `cold_read_command` from step 4. Sessions run in a plan worktree with nobody
+   watching, so the agent command must allow writing files and running commands
+   without asking for permission.
+6. Check the config and Git changes in the main checkout, and commit any manual
    configuration changes. Then:
 
    - Before declaring the runner ready, run the configured `setup` and `check`
