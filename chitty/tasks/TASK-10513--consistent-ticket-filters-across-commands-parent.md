@@ -1,6 +1,6 @@
 ---
 title: Consistent ticket filters across commands (parent)
-status: blocked
+status: done
 labels:
   - parent
 priority: medium
@@ -36,6 +36,14 @@ When every child is `done` or `dropped`, move this ticket to `backlog` and close
 Plan loop could not prepare the worktree:
 Error: branch plan/loop-task-10513 already exists
 
+### 2026-12-18T15:06:08Z brisk-khaki-eel
+
+All children are done. The block was a leftover plan-loop branch from the previous session, now removed.
+
+## Summary
+
+One filter vocabulary wherever Chitty selects tickets: `@name` for owners and `+name` for labels, including positional tokens (`chitty list @human +bug`); label filters on `next`, `run` and MCP `next`; `--owner human` on `list` and `next`, replacing `--needs-human`.
+
 ## History
 
 - 2026-12-16T20:54:34Z golden-white-urchin → backlog
@@ -60,3 +68,7 @@ Error: branch plan/loop-task-10513 already exists
 - 2026-12-18T08:45:43Z plan-loop to-plan → planning
 - 2026-12-18T08:45:44Z plan-loop: changed owner, notes
 - 2026-12-18T08:45:44Z plan-loop planning → blocked
+- 2026-12-18T15:06:08Z brisk-khaki-eel: changed notes
+- 2026-12-18T15:06:08Z brisk-khaki-eel blocked → backlog
+- 2026-12-18T15:06:11Z brisk-khaki-eel: changed summary
+- 2026-12-18T15:06:11Z brisk-khaki-eel backlog → done
