@@ -1,6 +1,6 @@
 ---
 title: 'Planning page: show to-approve tickets with no plan record'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -29,6 +29,31 @@ Out of scope: `planning` and `cold-read` tickets with no record (someone is stil
 - [ ] `tests/test_planning.py::test_unrecorded_ticket_actions`: for a `to-approve` ticket with an owner and no record, a POST of approve moves it to `todo`, backlog moves it to `backlog` with no owner and no new note, and drop moves it to `dropped` with summary `Dropped from the planning page`. The same three POSTs for a `todo` ticket with no record change nothing and return an error; POSTs of `answers`, `feedback` and `discuss` for a record-less ticket return 404.
 - [ ] Regression tests: the existing page tests in `tests/test_planning.py` pass, including `test_page_ticket_actions`, `test_page_shows_every_record`, `test_page_hides_tickets_not_waiting` and `test_render_page_orders_cards_by_rank`.
 
+## Plan
+
+Include unrecorded approval tickets in the existing ranked page, render their limited actions, and allow those edits only while awaiting approval. Add served-page property and action tests, confirm failures before fixing, then run checks.
+
+## Notes
+
+### 2026-12-19T21:10:44Z able-violet-quail
+
+Before the fix, the new page property failed for one unrecorded to-approve ticket, and all three action cases returned 404 instead of 200.
+
+### 2026-12-19T21:15:28Z able-violet-quail
+
+Decided: unrecorded approval cards use the Ready filter, because they are ready for the same approval decision and have no planner outcome.
+
+### 2026-12-19T21:29:30Z brisk-pearl-lapwing
+
+Reviewed: complete diff inspected; make check and make test passed (2187 tests, 769 subtests).
+1: pass - served-page property passed; on the merge base, pytest test_page_shows_unrecorded_to_approve failed for [('to-approve', False, 0, 0)] with [] instead of ['TASK-1'].
+2: pass - test_unrecorded_ticket_actions passed for all three actions. On the merge base, the test initially failed because the card was missing; bypassing that preliminary card assertion in the temporary detached worktree made all three action cases fail with 404 Not found instead of 200.
+3: pass - make test passed the existing planning-page regression tests.
+
+## Summary
+
+The planning page ranks unrecorded approval tickets with recorded plans and offers their three applicable actions. Added served-page property and action coverage; make check, make test and the planning tests pass.
+
 ## History
 
 - 2026-12-19T19:07:46Z tidy-yellow-vole → planning
@@ -51,3 +76,13 @@ Out of scope: `planning` and `cold-read` tickets with no record (someone is stil
 - 2026-12-19T19:09:47Z tidy-yellow-vole planning → to-approve
 - 2026-12-19T19:09:48Z tidy-yellow-vole: renumbered from TASK-BPP66D
 - 2026-12-19T20:47:56Z human to-approve → todo
+- 2026-12-19T21:05:14Z able-violet-quail todo → doing
+- 2026-12-19T21:09:24Z able-violet-quail: ran work with agent_command
+- 2026-12-19T21:09:40Z able-violet-quail: wrote the plan
+- 2026-12-19T21:10:44Z able-violet-quail: changed notes
+- 2026-12-19T21:15:28Z able-violet-quail: changed notes
+- 2026-12-19T21:19:14Z able-violet-quail: changed owner, summary
+- 2026-12-19T21:19:14Z able-violet-quail doing → review
+- 2026-12-19T21:24:22Z brisk-pearl-lapwing: ran review with agent_command
+- 2026-12-19T21:29:30Z brisk-pearl-lapwing: changed notes
+- 2026-12-19T21:29:30Z brisk-pearl-lapwing review → done
