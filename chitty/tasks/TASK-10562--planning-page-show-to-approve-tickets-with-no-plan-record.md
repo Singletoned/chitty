@@ -1,6 +1,6 @@
 ---
 title: 'Planning page: show to-approve tickets with no plan record'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -50,3 +50,4 @@ Out of scope: `planning` and `cold-read` tickets with no record (someone is stil
 - 2026-12-19T19:09:42Z tidy-yellow-vole cold-read → planning
 - 2026-12-19T19:09:47Z tidy-yellow-vole planning → to-approve
 - 2026-12-19T19:09:48Z tidy-yellow-vole: renumbered from TASK-BPP66D
+- 2026-12-19T20:47:56Z human to-approve → todo
