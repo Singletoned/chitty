@@ -49,13 +49,18 @@ def test_forget_refuses_waiting_inbox(repo: RepoDirs, suggestions: int, observat
 
 def test_forget_invalid_and_unknown_leave_registration_alone(repo: RepoDirs):
     directory = register_project("orphan", repo.tmp / "gone")
-    before = {p.name: p.read_bytes() for p in directory.iterdir()}
+    record_project("registered", "REG")
+    roots = [chitty_data_path() / "shared" / "projects", directory]
     for name in ("../x", "unknown"):
+        before = {p: p.read_bytes() for root in roots for p in root.rglob("*") if p.is_file()}
+        assert any(p.is_file() for p in roots[0].iterdir())
         result = CliRunner().invoke(cli, ["forget", name])
         assert result.exit_code != 0
         if name == "unknown":
             assert "orphan" in result.output
-        assert before == {p.name: p.read_bytes() for p in directory.iterdir()}
+        assert before == {
+            p: p.read_bytes() for root in roots for p in root.rglob("*") if p.is_file()
+        }
 
 
 @pytest.fixture
