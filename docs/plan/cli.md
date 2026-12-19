@@ -26,6 +26,9 @@ file holds the decisions behind them.
 - `suggest` uses the trimmed title as the description when none is given (also
   for observations), escaping literal asterisks as in other descriptions. If
   the title cannot be stored as a description, it asks for one instead.
+- `suggest` hints at live registered projects whose name parts contain an unknown
+  name. A suggestion sent to an ownerless inbox warns about such near misses
+  and gives its withdraw command; observations and path sends do not warn.
 - `suggest --observation` records evidence without creating a ticket; `inbox --observations` lists it and `inbox --observations --id ID --dismiss REASON` clears it.
 
 ## `add` and `edit`

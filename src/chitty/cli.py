@@ -45,6 +45,7 @@ from chitty.inbox import (
     list_waiting,
     similar_for_repo,
     suggestion_id,
+    suggestion_warning,
     withdraw,
 )
 from chitty.inbox import pull as pull_suggestions
@@ -666,6 +667,8 @@ def suggest(
         project, title, description, create, Path.cwd(), task, observation=observation
     )
     click.echo(f"{suggestion_id(path)}  {path}")
+    if warning := suggestion_warning(project, path, observation):
+        click.echo(warning, err=True)
 
 
 @cli.group("import")

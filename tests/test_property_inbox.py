@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 from datetime import date
 from pathlib import Path
@@ -117,6 +118,68 @@ def test_registered_projects_hides_only_dead_inboxes(store: Repo, registrations)
         before = snapshot()
         assert registered_projects() == sorted(expected)
         assert snapshot() == before
+
+
+PART = st.text(alphabet="abABxyzXYZ", min_size=1, max_size=4)
+NAME = (
+    st.lists(PART, min_size=1, max_size=3)
+    .flatmap(
+        lambda parts: st.tuples(
+            st.just(parts),
+            st.lists(st.sampled_from(["-", "_"]), min_size=len(parts) - 1, max_size=len(parts) - 1),
+        )
+    )
+    .map(
+        lambda pair: "".join(
+            p + (pair[1][i] if i < len(pair[1]) else "") for i, p in enumerate(pair[0])
+        )
+    )
+)
+
+
+@settings(max_examples=examples(EXAMPLES), deadline=None)
+@example(
+    {
+        "make-mate": "live",
+        "mate_cli": "live",
+        "mate": "live",
+        "material": "live",
+        "x-mate": "missing",
+        "mate-z": "empty",
+    },
+    "MATE",
+)
+@given(st.dictionaries(NAME, st.sampled_from(["live", "missing", "empty"]), max_size=15), NAME)
+def test_near_miss_projects(store: Repo, registrations, name):
+    def parts(value):
+        return re.split("[-_]", value.lower())
+
+    wanted = parts(name)
+    expected = sorted(
+        candidate
+        for candidate, live in registrations.items()
+        if live == "live"
+        and candidate != name
+        and any(
+            parts(candidate)[i : i + len(wanted)] == wanted for i in range(len(parts(candidate)))
+        )
+    )
+    assert (
+        inbox.near_miss_projects(
+            name, {key: value == "live" for key, value in registrations.items()}
+        )
+        == expected
+    )
+    with TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XDG_DATA_HOME": tmp}):
+        live = Path(tmp) / "live"
+        live.mkdir()
+        for candidate, owner in registrations.items():
+            directory = inbox_path(candidate)
+            directory.mkdir(parents=True)
+            (directory / "repo").write_text(
+                {"live": str(live), "missing": str(Path(tmp) / "missing"), "empty": ""}[owner]
+            )
+        assert inbox._near_misses(name) == expected
 
 
 @settings(max_examples=examples(EXAMPLES), deadline=None)

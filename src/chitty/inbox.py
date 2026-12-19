@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import shlex
 import tempfile
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -110,6 +111,43 @@ def similar_for_repo(repo: Repo, text: str, exclude: Sequence[str]) -> list[dict
     ]
 
 
+def near_miss_projects(name: str, registrations: dict[str, bool]) -> list[str]:
+    """Find names containing the query as a consecutive run of name parts."""
+    query = re.split(r"[-_]", name.casefold())
+    matches: list[str] = []
+    for candidate, live in registrations.items():
+        parts = re.split(r"[-_]", candidate.casefold())
+        if (
+            live
+            and candidate != name
+            and any(parts[i : i + len(query)] == query for i in range(len(parts)))
+        ):
+            matches.append(candidate)
+    return sorted(matches)
+
+
+def _has_owner(project: str) -> bool:
+    owner = inbox_path(project) / "repo"
+    value = read_inbox_owner(owner) if owner.is_file() else ""
+    return bool(value) and Path(value).is_dir()
+
+
+def _near_misses(project: str) -> list[str]:
+    return near_miss_projects(project, {name: _has_owner(name) for name in registered_projects()})
+
+
+def suggestion_warning(project: str, path: Path, observation: bool) -> str:
+    if observation or _is_project_path(project) or _has_owner(project):
+        return ""
+    matches = _near_misses(project)
+    if not matches:
+        return ""
+    return (
+        f"warning: did you mean {', '.join(matches)}? "
+        f"Withdraw with: chitty suggest {shlex.quote(project)} --withdraw {suggestion_id(path)}"
+    )
+
+
 def suggest(
     project: str,
     title: str,
@@ -163,7 +201,11 @@ def suggest(
     elif not inbox_path(project).is_dir():
         if not create:
             known = ", ".join(registered_projects()) or "none"
-            raise ChittyError(f"unknown project {project!r}; known projects: {known}; use --create")
+            matches = _near_misses(project)
+            hint = f" did you mean {', '.join(matches)}?" if matches else ""
+            raise ChittyError(
+                f"unknown project {project!r};{hint} known projects: {known}; use --create"
+            )
         register_project(project, None)
     directory = inbox_path(project)
     origin = _origin(cwd)

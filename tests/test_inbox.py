@@ -666,3 +666,33 @@ def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.M
     assert result.exit_code == 0, result.output
     result = runner.invoke(cli, ["suggest", "orphan", "Again"])
     assert result.exit_code != 0 and "unknown project" in result.output
+
+
+def test_suggest_warns_about_near_miss_name(dirs: RepoDirs, tmp_path: Path):
+    from chitty import mcp
+
+    register_project("make-mate", dirs.root)
+    runner = CliRunner()
+    for options in ([], ["--observation"]):
+        result = runner.invoke(cli, ["suggest", "mate", "T", *options])
+        assert result.exit_code != 0
+        assert "did you mean make-mate?" in result.stderr
+        assert result.stderr.index("make-mate?") < result.stderr.index("known projects:")
+    result = runner.invoke(cli, ["suggest", "mate", "T", "--create"])
+    assert result.exit_code == 0, result.output
+    ident = result.stdout.split()[0]
+    assert "make-mate" in result.stderr
+    assert f"chitty suggest mate --withdraw {ident}" in result.stderr
+    assert runner.invoke(cli, ["suggest", "mate", "--withdraw", ident]).exit_code == 0
+    assert not (inbox_path("mate") / f"suggestion-{ident}.md").exists()
+    assert "make-mate" in runner.invoke(cli, ["suggest", "mate", "T"]).stderr
+    (inbox_path("mate") / "repo").write_text(str(tmp_path / "missing"))
+    assert "make-mate" in runner.invoke(cli, ["suggest", "mate", "T"]).stderr
+    assert "make-mate" in mcp.suggest("mate", "T")
+    assert "make-mate" not in runner.invoke(cli, ["suggest", "mate", "T", "--observation"]).stderr
+    second = tmp_path / "second"
+    second.mkdir()
+    register_project("mate", second)
+    result = runner.invoke(cli, ["suggest", "mate", "T"])
+    assert result.exit_code == 0
+    assert "make-mate" not in result.stderr

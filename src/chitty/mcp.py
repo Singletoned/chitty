@@ -22,7 +22,7 @@ from chitty.check import fix as fix_repo
 from chitty.config import configured_workflow, find_root, search_root
 from chitty.errors import ChittyError
 from chitty.inbox import dismiss as dismiss_suggestions
-from chitty.inbox import list_waiting, suggestion_id
+from chitty.inbox import list_waiting, suggestion_id, suggestion_warning
 from chitty.inbox import pull as pull_suggestions
 from chitty.inbox import suggest as send_suggestion
 from chitty.inbox import withdraw as withdraw_suggestion
@@ -194,7 +194,9 @@ def suggest(
     path = send_suggestion(
         project, title, description, create, Path.cwd(), task, observation=observation
     )
-    return f"{suggestion_id(path)}  {path}"
+    result = f"{suggestion_id(path)}  {path}"
+    warning = suggestion_warning(project, path, observation)
+    return f"{result}\n{warning}" if warning else result
 
 
 @_tool("add", "Create a task with status todo in this repository.")
