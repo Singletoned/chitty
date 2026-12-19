@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
@@ -20,6 +21,7 @@ import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
+from chitty import page as page_module
 from chitty import planning
 from chitty.config import PlanCommands
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError
@@ -1729,6 +1731,170 @@ def test_serve_ranks_using_all_active_tickets(cli):
         assert page.index('<article id="TASK-2"') < page.index('<article id="TASK-4"')
         assert "🚧2" in _card_html(page, "TASK-1")
         assert "🚧1" in _card_html(page, "TASK-2")
+        connection.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=5)
+        if server.stdout is not None:
+            server.stdout.close()
+
+
+@given(
+    st.lists(
+        st.tuples(
+            st.sampled_from(["planning", "to-approve", "todo", "cold-read"]),
+            st.booleans(),
+            st.integers(0, 5),
+            st.integers(0, 5),
+        ),
+        min_size=1,
+        max_size=10,
+    )
+)
+def test_page_shows_unrecorded_to_approve(cases):
+    tickets = {
+        f"TASK-{i}": {
+            "title": f"Title {i}",
+            "status": status,
+            "description": f"Description {i}",
+            "acceptance_criteria": [{"text": f"Criterion {i}"}],
+        }
+        for i, (status, _, _, _) in enumerate(cases, 1)
+    }
+    records = [
+        dict(VALID, id=f"TASK-{i}") for i, (_, recorded, _, _) in enumerate(cases, 1) if recorded
+    ]
+    ranks = {f"TASK-{i}": (rank, count, False) for i, (_, _, rank, count) in enumerate(cases, 1)}
+
+    class OneRequestServer(page_module.ThreadingHTTPServer):
+        def serve_forever(self, poll_interval=0.5):
+            self.handle_request()
+
+    tasks = [
+        SimpleNamespace(
+            id=task_id,
+            task=SimpleNamespace(
+                frontmatter=SimpleNamespace(status=ticket["status"]), open_questions=[]
+            ),
+            as_dict=lambda ticket=ticket: ticket,
+        )
+        for task_id, ticket in tickets.items()
+    ]
+    facts = [SimpleNamespace(id=task_id, priority=None) for task_id in tickets]
+    repo = SimpleNamespace(
+        discovered_contexts=lambda: [None],
+        tasks=lambda context, state: tasks,
+        selection_facts=lambda: facts,
+        config=SimpleNamespace(priority_names=[]),
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        for record in records:
+            (directory / f"{record['id']}.yaml").write_text(yaml.safe_dump(record))
+        server_ready = threading.Event()
+        servers = []
+
+        def server_factory(address, handler):
+            server = OneRequestServer(address, handler)
+            servers.append(server)
+            server_ready.set()
+            return server
+
+        with (
+            patch.object(page_module, "main_checkout", return_value=directory),
+            patch.object(page_module, "plan_directory", return_value=directory),
+            patch.object(page_module.Repo, "open", return_value=repo),
+            patch.object(
+                page_module, "held_up", return_value={id: [None] * ranks[id][1] for id in tickets}
+            ),
+            patch.object(
+                page_module, "effective_rank", side_effect=lambda fact, *_: ranks[fact.id][0]
+            ),
+            patch.object(page_module, "ThreadingHTTPServer", side_effect=server_factory),
+            patch.dict(os.environ, {"CHITTY_SERVE_PORT": "0"}),
+        ):
+            thread = threading.Thread(target=page_module.serve)
+            thread.start()
+            assert server_ready.wait(timeout=10)
+            connection = http.client.HTTPConnection("127.0.0.1", servers[0].server_port, timeout=10)
+            try:
+                connection.request("GET", "/")
+                response = connection.getresponse()
+                assert response.status == 200
+                page = response.read().decode()
+            finally:
+                connection.close()
+                thread.join(timeout=10)
+                assert not thread.is_alive()
+    expected = [
+        f"TASK-{i}"
+        for i, (status, recorded, _, _) in enumerate(cases, 1)
+        if status == "to-approve" or (status == "planning" and recorded)
+    ]
+    expected.sort(key=lambda id: (ranks[id][0], -ranks[id][1], TaskId.parse(id)))
+    assert re.findall(r'<article id="(TASK-[0-9]+)"', page) == expected
+    for i, (status, recorded, _, _) in enumerate(cases, 1):
+        if status == "to-approve" and not recorded:
+            card = _card_html(page, f"TASK-{i}")
+            for text in (
+                f"Title {i}",
+                f"Description {i}",
+                f"Criterion {i}",
+                ">Approve</button>",
+                ">Back to backlog</button>",
+                ">Drop</button>",
+            ):
+                assert text in card
+            assert all(f'data-action="{a}"' not in card for a in ("answers", "feedback", "discuss"))
+
+
+@pytest.mark.parametrize(
+    "action,status", [("approve", "todo"), ("backlog", "backlog"), ("drop", "dropped")]
+)
+def test_unrecorded_ticket_actions(runner, action, status):
+    runner.run("add", "Manual", "-s", "to-approve", "-d", "Manual plan", "--owner", "somebody")
+    runner.run("add", "Settled", "-s", "todo", "-d", "Already approved", "--owner", "somebody")
+    before = runner.json("show", "TASK-2")
+    server = subprocess.Popen(
+        [sys.executable, "-c", "from chitty.page import serve; serve()"],
+        cwd=runner.root,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert server.stdout is not None
+        port = int(server.stdout.readline().strip().rsplit(":", 1)[1].rstrip("/"))
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        assert response.status == 200
+        assert "Manual plan" in _card_html(response.read().decode(), "TASK-1")
+        for other in ("approve", "backlog", "drop"):
+            connection.request("POST", f"/tickets/TASK-2/{other}")
+            response = connection.getresponse()
+            assert response.status >= 400
+            response.read()
+        assert runner.json("show", "TASK-2") == before
+        for other in ("answers", "feedback", "discuss"):
+            connection.request("POST", f"/tickets/TASK-1/{other}")
+            response = connection.getresponse()
+            assert response.status == 404
+            response.read()
+        connection.request("POST", f"/tickets/TASK-1/{action}")
+        response = connection.getresponse()
+        assert response.status == 200, response.read().decode()
+        response.read()
+        shown = runner.json("show", "TASK-1")
+        assert shown["status"] == status
+        if action == "backlog":
+            assert not shown.get("owner")
+            assert not shown.get("notes")
+        if action == "drop":
+            assert shown["summary"] == "Dropped from the planning page"
+        connection.request("POST", f"/tickets/TASK-1/{action}")
+        response = connection.getresponse()
+        assert response.status >= 400
+        response.read()
         connection.close()
     finally:
         server.terminate()

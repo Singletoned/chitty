@@ -250,7 +250,22 @@ def _render_invalid_card(task_id: str, error: str) -> str:
     )
 
 
-def _render_actions(path: str, record: dict[str, Any], status: str) -> str:
+def _render_actions(path: str, record: dict[str, Any] | None, status: str) -> str:
+    if record is None:
+        return (
+            '<div class="flex flex-wrap items-center gap-2 pt-1">'
+            + "".join(
+                f'<form method="post" action="{path}/{action}" data-action="{action}"'
+                f'{confirm} class="inline"><button type="submit" class="btn btn-sm">'
+                f"{label}</button></form>"
+                for action, label, confirm in (
+                    ("approve", "Approve", ""),
+                    ("backlog", "Back to backlog", ""),
+                    ("drop", "Drop", ' data-confirm="Confirm drop?"'),
+                )
+            )
+            + "</div>"
+        )
     if needs_resume(record):
         command = recovery_command(record)
         if command:
@@ -384,10 +399,10 @@ def _render_ticket_details(ticket: dict[str, Any]) -> str:
 
 
 def _render_card(
-    record: dict[str, Any], ticket: dict[str, Any], rank: tuple[int, int, bool]
+    record: dict[str, Any] | None, ticket: dict[str, Any], rank: tuple[int, int, bool]
 ) -> str:
     escape = html.escape
-    task_id = record["id"]
+    task_id = record["id"] if record is not None else ticket["id"]
     path = "/tickets/" + quote(task_id, safe="")
     _, count, open_questions = rank
     labels = ticket.get("labels", [])
@@ -403,6 +418,17 @@ def _render_card(
     glyphs = " ".join(
         part for part in (status, label_spans, escape(label_text(labels)), blocker) if part
     )
+    if record is None:
+        return (
+            f'<article id="{escape(task_id, quote=True)}" data-category="ready" '
+            'class="card bg-base-100 border border-base-300 shadow-sm">'
+            '<div class="card-body gap-4"><h2 class="card-title">'
+            f"{escape(task_id)}: {escape(ticket['title'])} {glyphs}</h2>"
+            '<div class="card-details space-y-4">'
+            f"{_render_ticket_details(ticket)}{_render_actions(path, None, ticket['status'])}"
+            '</div><p class="reply hidden alert text-sm py-2" role="status"></p>'
+            "</div></article>"
+        )
     outcome = record["outcome"]
     outcome_label, outcome_class = OUTCOME_BADGES[outcome]
     category = "waiting" if needs_resume(record) else outcome
@@ -457,10 +483,10 @@ def _render_card(
     )
 
 
-def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
+def _render_header(waiting: list[dict[str, Any]], invalid_count: int, unrecorded: int) -> str:
     counts = {
         "questions": 0,
-        "ready": 0,
+        "ready": unrecorded,
         "drop": 0,
         "deferred": 0,
         "waiting": 0,
@@ -469,7 +495,7 @@ def _render_header(waiting: list[dict[str, Any]], invalid_count: int) -> str:
     for record in waiting:
         key = "waiting" if needs_resume(record) else record["outcome"]
         counts[key] += 1
-    total = len(waiting) + invalid_count
+    total = len(waiting) + invalid_count + unrecorded
     filters = [
         ("all", "All", total),
         ("questions", "Questions", counts["questions"]),
@@ -526,9 +552,23 @@ def render_page(
         ),
         key=lambda r: (ranks[r["id"]][0], -ranks[r["id"]][1], TaskId.parse(r["id"])),
     )
+    record_ids = {r["id"] for r in records} | {task_id for task_id, _ in invalid}
+    unrecorded = [
+        task_id
+        for task_id, ticket in tickets.items()
+        if ticket["status"] == "to-approve" and task_id not in record_ids
+    ]
+    by_id = {r["id"]: r for r in waiting}
+    ordered = sorted(
+        [*by_id, *unrecorded],
+        key=lambda task_id: (ranks[task_id][0], -ranks[task_id][1], TaskId.parse(task_id)),
+    )
     cards = [
         *invalid_cards,
-        *(_render_card(record, tickets[record["id"]], ranks[record["id"]]) for record in waiting),
+        *(
+            _render_card(by_id.get(task_id), dict(tickets[task_id], id=task_id), ranks[task_id])
+            for task_id in ordered
+        ),
     ]
     if cards:
         body = "".join(cards)
@@ -552,7 +592,7 @@ def render_page(
         f'<script src="{TAILWIND_JS}"></script>'
         f"<style>{PAGE_STYLE}</style>"
         '</head><body class="min-h-screen bg-base-200 text-base-content">'
-        f"{_render_header(waiting, len(invalid))}"
+        f"{_render_header(waiting, len(invalid), len(unrecorded))}"
         f'<main class="max-w-4xl mx-auto px-4 py-6 space-y-5">{body}</main>'
         f"<script>{PAGE_SCRIPT}</script>"
         "</body></html>"
@@ -620,11 +660,15 @@ def button_reply(action: str, task_id: str, error: str | None) -> tuple[int, str
     }[action]
 
 
-def page_edit(action: str, record: dict[str, Any], owner: str | None) -> Edit:
+def page_edit(action: str, record: dict[str, Any] | None, owner: str | None) -> Edit:
     if action == "approve":
         return Edit(status="todo", owner=None, human=True)
     if action not in {"drop", "backlog"}:
         raise ValueError(f"Unknown edit action: {action}")
+    if record is None:
+        if action == "drop":
+            return Edit(status="dropped", summary="Dropped from the planning page", human=True)
+        return Edit(status="backlog", owner="", human=True)
     summary = (
         record["summary"]
         if "summary" in record
@@ -750,21 +794,20 @@ def serve() -> None:
                 self.reply(404, "Not found")
                 return
             task_id, action = parts[2:]
-            if (
-                not task_id
-                or Path(task_id).name != task_id
-                or not (directory / f"{task_id}.yaml").is_file()
-            ):
+            if not task_id or Path(task_id).name != task_id:
                 self.reply(404, "Not found")
                 return
             path = directory / f"{task_id}.yaml"
-            record = read_record(path, task_id)
+            record = read_record(path, task_id) if path.is_file() else None
+            if record is None and action not in {"approve", "drop", "backlog"}:
+                self.reply(404, "Not found")
+                return
             if action in {"approve", "drop", "backlog"}:
                 try:
                     repo = Repo.open(main)
                     resolved_id = repo.resolve(task_id)
                     owner = None
-                    if action == "approve":
+                    if action == "approve" or record is None:
                         shown = repo.find_for_show(resolved_id).task.frontmatter
                         if shown.status != "to-approve":
                             self.reply(*button_reply(action, task_id, "Ticket is not to-approve"))
@@ -776,8 +819,10 @@ def serve() -> None:
                 except ChittyError as exc:
                     self.reply(*button_reply(action, task_id, str(exc)))
                     return
-                path.unlink()
+                if record is not None:
+                    path.unlink()
             else:
+                assert record is not None
                 if action == "answers":
                     length = int(self.headers.get("Content-Length", "0"))
                     answers = answers_from_form(
