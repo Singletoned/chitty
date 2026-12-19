@@ -1,6 +1,6 @@
 ---
 title: 'Human ticket: close from `todo` or `doing` in one step'
-status: to-approve
+status: todo
 created: 2026-12-17
 moved_from: TASK-JGF5Z8
 ---
@@ -49,3 +49,4 @@ Out of scope:
 - 2026-12-18T15:22:32Z plan-loop cold-read → planning
 - 2026-12-18T15:22:36Z plan-loop planning → to-approve
 - 2026-12-18T15:22:55Z plan-loop: changed owner
+- 2026-12-19T19:01:27Z human to-approve → todo
