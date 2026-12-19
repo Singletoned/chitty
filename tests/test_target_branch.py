@@ -60,24 +60,31 @@ def test_target_rejects_invalid_and_dirty(runner: RunnerRepo) -> None:
     assert runner.run("target").stdout.strip() == "none"
 
 
-def test_diverged_target_ticket_and_worktree_bases(
-    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runner.run("target", "feature/x")
-    feature_ticket = runner.json("add", "Feature only", "-d", "Description", "-s", "todo")["id"]
-    (runner.root / "feature-code").write_text("feature")
-    runner.git("add", "feature-code")
-    runner.git("commit", "-m", "feature code")
-    runner.git("switch", "main")
-    runner.json("add", "Main only", "-d", "Description")
+def diverged_target(runner: RunnerRepo) -> tuple[str, str]:
+    runner.git("branch", "feature/x")
+    assert runner.json("add", "Main only", "-d", "Description")["id"] == "TASK-1"
     (runner.root / "main-code").write_text("main")
     runner.git("add", "main-code")
     runner.git("commit", "-m", "main code")
     main_tip = runner.git("rev-parse", "main").strip()
-    runner.git("switch", "feature/x")
+    runner.run("target", "feature/x")
+    assert runner.json("add", "Feature first", "-d", "Description")["id"] == "TASK-1"
+    feature_ticket = runner.json("add", "Feature only", "-d", "Description", "-s", "todo")["id"]
+    assert feature_ticket == "TASK-2"
+    (runner.root / "feature-code").write_text("feature")
+    runner.git("add", "feature-code")
+    runner.git("commit", "-m", "feature code")
+    return feature_ticket, main_tip
+
+
+def test_diverged_target_ticket_and_worktree_bases(
+    runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    feature_ticket, main_tip = diverged_target(runner)
     assert "Feature only" in runner.run("show", feature_ticket).stdout
     runner.run("edit", feature_ticket, "--note", "Feature note")
-    assert runner.json("add", "Next", "-d", "Description")["id"] == "TASK-2"
+    assert "Feature note" in runner.run("show", feature_ticket).stdout
+    assert runner.json("add", "Next", "-d", "Description")["id"] == "TASK-3"
     feature_tip = runner.git("rev-parse", "feature/x").strip()
     task_path = runner.run("worktree", "task", feature_ticket).stdout.strip()
     plan_path = runner.run("worktree", "plan", "test").stdout.strip()
@@ -92,9 +99,8 @@ def test_diverged_target_ticket_and_worktree_bases(
 
 
 def test_runner_rebases_and_lands_on_target(runner: RunnerRepo) -> None:
-    runner.run("target", "feature/x")
+    _, main_tip = diverged_target(runner)
     ticket = runner.ticket()
-    main_tip = runner.git("rev-parse", "main").strip()
     runner.write_fake("""
 text = path.read_text().replace('status: doing', 'status: review')
 Path('work.txt').write_text('work')
@@ -107,6 +113,8 @@ subprocess.run(['git', 'add', 'work.txt'], check=True)
     base = runner.git("rev-parse", "feature/x").strip()
     runner.write_fake("""
 assert Path('feature-new').read_text() == 'new base'
+assert Path('feature-code').read_text() == 'feature'
+assert not Path('main-code').exists()
 text = path.read_text().replace('status: review', 'status: done')
 """)
     runner.run("run", "--mode", "review")
@@ -116,14 +124,14 @@ text = path.read_text().replace('status: review', 'status: done')
 
 
 def test_cleanup_uses_target(runner: RunnerRepo) -> None:
-    runner.run("target", "feature/x")
-    (runner.root / "feature-only").write_text("feature")
-    runner.git("add", "feature-only")
-    runner.git("commit", "-m", "feature only")
+    _, main_tip = diverged_target(runner)
+    feature_tip = runner.git("rev-parse", "feature/x").strip()
     runner.git("branch", "task-999")
     result = runner.run("run", "--errors", exit_code=3)
     assert "removed merged branch task-999" in result.stderr
     assert not runner.git("branch", "--list", "task-999").strip()
+    assert runner.git("rev-parse", "main").strip() == main_tip
+    assert runner.git("merge-base", feature_tip, "feature/x").strip() == feature_tip
 
 
 def test_clear_restores_main_landing(runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -174,9 +182,9 @@ def test_manual_landing_moves_target(runner: RunnerRepo, monkeypatch: pytest.Mon
 def test_manual_reviewed_ticket_lands_on_target(
     runner: RunnerRepo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    runner.run("target", "feature/x")
+    _, main = diverged_target(runner)
     ticket = runner.ticket()
-    main = runner.git("rev-parse", "main").strip()
+    base = runner.git("rev-parse", "feature/x").strip()
     runner.write_fake("""
 text = path.read_text().replace('status: doing', 'status: review')
 Path('work.txt').write_text('work')
@@ -189,4 +197,7 @@ subprocess.run(['git', 'add', 'work.txt'], check=True)
     runner.run("edit", ticket, "-s", "done", "--note", "Reviewed: passed.")
     runner.run("land")
     assert (runner.root / "work.txt").read_text() == "work"
+    assert (runner.root / "feature-code").read_text() == "feature"
+    assert not (runner.root / "main-code").exists()
+    assert runner.git("rev-parse", "feature/x").strip() != base
     assert runner.git("rev-parse", "main").strip() == main
