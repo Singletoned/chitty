@@ -19,8 +19,129 @@ from chitty.model import STATUSES, parse
 from chitty.run import _return_to_planning, apply_recalls
 from chitty.store import Repo
 from tests import examples
-from tests.conftest import CliRepo
+from tests.conftest import CliRepo, RunnerRepo
 from tests.support import git
+
+
+@pytest.mark.parametrize(
+    "case", ["success", "failure", "continuation", "stop-reason", "blocked", "review", "rebase"]
+)
+def test_runner_applies_recall_on_exit(runner: RunnerRepo, case: str) -> None:
+    ticket = runner.ticket()
+    mark = runner.root / ".git" / "chitty" / "recalls" / ticket
+    if case in {"review", "rebase"}:
+        shared = runner.root / "feature.txt"
+        shared.write_text("base\n")
+        runner.git("add", "feature.txt")
+        runner.git("commit", "-qm", "base")
+        runner.git("switch", "-qc", ticket.lower())
+        path = next((runner.root / "chitty" / "tasks").glob(f"{ticket}--*.md"))
+        path.write_text(parse(path.read_text()).with_field("status", "review").render())
+        shared.write_text("branch\n")
+        runner.git("add", "feature.txt", str(path))
+        runner.git("commit", "-qm", "work")
+        runner.git("switch", "-q", "main")
+        if case == "rebase":
+            shared.write_text("main\n")
+            runner.git("add", "feature.txt")
+            runner.git("commit", "-qm", "conflicting work")
+    mark_code = (
+        f"Path({str(mark.parent)!r}).mkdir(parents=True, exist_ok=True)\n"
+        f"Path({str(mark)!r}).write_text('### 2026-01-01T00:00:00Z recaller\\n\\nReason\\n')\n"
+    )
+    if case == "continuation":
+        mark_code = "if continued:\n" + "".join(f"    {line}\n" for line in mark_code.splitlines())
+    if case == "stop-reason":
+        mark_code = (
+            f"if len(Path({str(runner.invocations)!r}).read_text().splitlines()) == 3:\n"
+            + "".join(f"    {line}\n" for line in mark_code.splitlines())
+        )
+    if case == "review":
+        mark_code = (
+            "text = text.replace('status: review', 'status: done')\n"
+            "path.write_text(text)\n"
+            "subprocess.run(['git', 'add', str(path)], check=True)\n"
+            "subprocess.run(['git', 'commit', '-qm', 'done'], check=True)\n" + mark_code
+        )
+    if case == "blocked":
+        mark_code = (
+            "text = text.replace('status: doing', 'status: blocked')\n"
+            "path.write_text(text)\n"
+            "subprocess.run(['git', 'add', str(path)], check=True)\n"
+            "subprocess.run(['git', 'commit', '-qm', 'blocked'], check=True)\n" + mark_code
+        )
+    runner.write_fake(mark_code + ("sys.exit(1)\n" if case == "failure" else ""))
+    result = runner.run("run", "--ticket", ticket)
+    assert "recalled" in result.output
+    data = runner.json("show", ticket)
+    assert data["status"] == "planning"
+    assert data["owner"] == "recaller"
+    assert "Reason" in data["notes"]
+    assert not mark.exists()
+    seen = runner.invocations_seen()
+    assert len(seen) == {"continuation": 2, "stop-reason": 3}.get(case, 1)
+    if case in {"review", "rebase"}:
+        assert seen[0][0] == case
+        assert (runner.root / "feature.txt").read_text() == (
+            "main\n" if case == "rebase" else "base\n"
+        )
+    assert not (runner.root.parent / ".worktrees" / ticket.lower()).exists()
+    assert not runner.git("branch", "--list", ticket.lower()).strip()
+
+
+@pytest.mark.parametrize("obstacle", ["lock", "dirty"])
+def test_runner_recall_not_applied(runner: RunnerRepo, obstacle: str) -> None:
+    ticket = runner.ticket()
+    mark = runner.root / ".git" / "chitty" / "recalls" / ticket
+    report = runner.tmp / "report"
+    reporter = runner.bindir / "report"
+    reporter.write_text(
+        f"#!{sys.executable}\nimport sys\nopen({str(report)!r}, 'w').write(sys.argv[1])\n"
+    )
+    reporter.chmod(0o755)
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'setup = "true"', 'setup = "true"\nerror_reporter = "report {message}"'
+        )
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "configure reporter")
+    runner.write_fake(
+        f"Path({str(mark.parent)!r}).mkdir(parents=True, exist_ok=True)\n"
+        f"Path({str(mark)!r}).write_text('### 2026-01-01T00:00:00Z recaller\\n\\nReason\\n')\n"
+        + ("Path('uncommitted.txt').write_text('work')\n" if obstacle == "dirty" else "")
+    )
+    lock = runner.root / ".git" / "chitty" / "plan" / f"{ticket}.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    script = (
+        "import fcntl, sys; f = open(sys.argv[1], 'a'); "
+        "fcntl.flock(f, fcntl.LOCK_EX); print('ready', flush=True); sys.stdin.read()"
+    )
+    holder = None
+    try:
+        if obstacle == "lock":
+            holder = subprocess.Popen(
+                [sys.executable, "-c", script, str(lock)],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+            )
+            assert holder.stdout is not None and holder.stdout.readline().strip() == "ready"
+        result = runner.run("run", "--ticket", ticket, exit_code=1 if obstacle == "dirty" else 0)
+        if obstacle == "lock":
+            assert "left for the next run" in result.output
+            assert not report.exists()
+        else:
+            assert "uncommitted.txt" in report.read_text()
+        assert mark.exists()
+        assert len(runner.invocations_seen()) == 1
+        assert runner.json("show", ticket)["status"] == "doing"
+    finally:
+        if holder is not None:
+            assert holder.stdin is not None
+            holder.stdin.close()
+            holder.wait(timeout=10)
 
 
 def setup_ticket(cli: CliRepo) -> None:

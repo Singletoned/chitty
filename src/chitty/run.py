@@ -385,6 +385,13 @@ class RunInterrupted(Exception):
         self.phase = phase
 
 
+class TicketRecalled(Exception):
+    """A ticket agent stopped after a recall was requested."""
+
+    def __init__(self, worktree: Path) -> None:
+        self.worktree = worktree
+
+
 class AgentSessionFailed(ChittyError):
     """An agent session exited unsuccessfully."""
 
@@ -490,7 +497,19 @@ def run(
                 and task.owner in main_repo.config.agent_commands
             ):
                 agent = task.owner
-            return _run_ticket(main_repo, project, action, arguments, agent, context)
+            try:
+                return _run_ticket(main_repo, project, action, arguments, agent, context)
+            except TicketRecalled as recalled:
+                if git.rebase_in_progress(recalled.worktree):
+                    git.abort_rebase(recalled.worktree)
+                held.close()
+                context["phase"] = "recall"
+                apply_recalls(main_repo, action.id)
+                if recall.read_mark(main_repo.root, str(action.id)) is None:
+                    print(f"{action.id} was recalled", file=sys.stderr)
+                    return RunResult(action, task.status, "planning")
+                print(f"{action.id} recall mark left for the next run's start", file=sys.stderr)
+                return RunResult(action, task.status, task.status)
     except RunInterrupted as interrupted:
         report_error(
             main_repo,
@@ -1568,6 +1587,8 @@ def _run_session(
     except KeyboardInterrupt:
         raise RunInterrupted("agent") from None
     seconds = round(time.monotonic() - started)
+    if recall.read_mark(repo.root, str(action.id)) is not None:
+        raise TicketRecalled(worktree)
     if completed.stderr == b"idle":
         output = completed.stdout.decode(errors="replace") if completed.stdout else "(no output)"
         raise ChittyError(
