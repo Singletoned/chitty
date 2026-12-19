@@ -1128,7 +1128,7 @@ def test_run_plan_ignores_planning_without_session(runner):
         + f'\n[plan_commands]\nstart = "touch {marker} {{session}} {{prompt}}"\n'
         + f'resume = "touch {marker} {{session}} {{prompt}}"\n'
     )
-    runner.run("add", "Plan this", "-s", "planning", "-d", "Plan it")
+    runner.run("add", "Plan this", "-s", "planning", "-d", "Plan it", "--owner", "plan-loop")
     result = runner.run("run", "--mode", "plan", exit_code=3)
     assert "TASK-1" not in result.stderr
     assert not marker.exists()
