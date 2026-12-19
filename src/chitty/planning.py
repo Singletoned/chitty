@@ -154,19 +154,6 @@ def finish_deferred(data, record, main) -> None:
         record.unlink()
 
 
-def release_claim(task_id, env, main) -> None:
-    """End the plan loop's hold once its session has moved the ticket out of planning.
-
-    The loop claims a ticket with owner `plan-loop` while a session plans it. Left in
-    place after `to-approve`, that owner would follow the ticket to `todo`, where
-    selection skips owned tickets.
-    """
-    fm = Repo.open(main).find(TaskId.parse(task_id)).task.frontmatter
-    if fm.owner == PLAN_OWNER and fm.status not in ACTIVE_STATUSES:
-        chitty = str(Path(sys.executable).parent / "chitty")
-        subprocess.run([chitty, "edit", task_id, "--owner", ""], cwd=main, env=env, check=True)
-
-
 class UnrestorableWorktree(ValueError):
     """A missing saved worktree is not a plan-loop worktree."""
 
@@ -353,12 +340,12 @@ def choose_ticket(tickets):
     )
 
 
-def interrupted_ids(tickets, record_ids):
+def interrupted_ids(tickets, record_ids, session_ids):
     return [
         ticket["id"]
         for ticket in tickets
         if ticket["status"] in ACTIVE_STATUSES
-        and ticket.get("owner") == PLAN_OWNER
+        and ticket["id"] in session_ids
         and ticket["id"] not in record_ids
     ]
 
@@ -366,7 +353,8 @@ def interrupted_ids(tickets, record_ids):
 def resume_interrupted(directory, tickets, template, env, main) -> str | None:
     """Finish one session that stopped before writing its record; return its ticket."""
     record_ids = {path.stem for path in directory.glob("*.yaml")}
-    for task_id in interrupted_ids(tickets, record_ids):
+    session_ids = {path.stem for path in directory.glob("*.session")}
+    for task_id in interrupted_ids(tickets, record_ids, session_ids):
         with hold_session_lock(directory, task_id) as acquired:
             if not acquired:
                 continue
@@ -375,7 +363,6 @@ def resume_interrupted(directory, tickets, template, env, main) -> str | None:
                 continue
             session_file = directory / f"{task_id}.session"
             if not session_file.exists():
-                print(f"{task_id}: no saved session; release it by hand.", file=sys.stderr)
                 continue
             data = yaml.safe_load(session_file.read_text())
             restore_cwd(data, lambda plan_name: create_worktree(plan_name, env))
@@ -392,6 +379,7 @@ def resume_interrupted(directory, tickets, template, env, main) -> str | None:
             )
             finished = read_record(record, task_id)
             check_new_record(finished, task_id, data["session"], Path(data["cwd"]), record)
+            session_file.unlink()
             finish_deferred(finished, record, main)
             return task_id
     return None
@@ -515,7 +503,6 @@ def run_plan(repo: Repo) -> None:
     waiting_ids = {ticket["id"] for ticket in waiting_tickets}
     resumed = resume_answered(directory, commands.resume, env, waiting_ids, main)
     if resumed is not None:
-        release_claim(resumed, env, main)
         return
 
     interrupted = json.loads(
@@ -523,7 +510,6 @@ def run_plan(repo: Repo) -> None:
     )
     resumed = resume_interrupted(directory, interrupted, commands.resume, env, main)
     if resumed is not None:
-        release_claim(resumed, env, main)
         return
 
     waiting = waiting_count(
@@ -545,7 +531,7 @@ def run_plan(repo: Repo) -> None:
         raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
     (directory / f"{task_id}.session").unlink(missing_ok=True)
-    command(chitty, "edit", task_id, "-s", "planning", "--owner", PLAN_OWNER)
+    command(chitty, "edit", task_id, "-s", "planning")
     try:
         worktree = Path(
             command(
@@ -560,7 +546,7 @@ def run_plan(repo: Repo) -> None:
     except subprocess.CalledProcessError as error:
         note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
 
-        command(chitty, "edit", task_id, "-s", "blocked", "--owner", "", "--note", note)
+        command(chitty, "edit", task_id, "-s", "blocked", "--note", note)
         return
     branch = f"plan/loop-{task_id.lower()}"
     status_before = command(
@@ -607,12 +593,17 @@ def run_plan(repo: Repo) -> None:
             if clean:
                 command("git", "worktree", "remove", str(worktree))
                 command("git", "branch", "-d", branch)
-                command(chitty, "edit", task_id, "-s", "to-plan", "--owner", "")
-            raise ChittyError(message)
-        data = read_record(record, task_id)
-        check_new_record(data, task_id, session, worktree, record)
-        finish_deferred(data, record, main)
-        for other in record.parent.glob("*.yaml"):
-            if other != record and other.stat().st_mtime >= started:
-                read_record(other, other.stem)
-    release_claim(task_id, env, main)
+                (directory / f"{task_id}.session").unlink()
+            else:
+                raise ChittyError(message)
+        else:
+            data = read_record(record, task_id)
+            check_new_record(data, task_id, session, worktree, record)
+            (directory / f"{task_id}.session").unlink()
+            finish_deferred(data, record, main)
+            for other in record.parent.glob("*.yaml"):
+                if other != record and other.stat().st_mtime >= started:
+                    read_record(other, other.stem)
+            return
+    command(chitty, "edit", task_id, "-s", "to-plan")
+    raise ChittyError(message)

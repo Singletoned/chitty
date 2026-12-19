@@ -50,7 +50,7 @@
 - `--mode plan` resumes one answered planning session whose ticket is `planning`
   or `to-approve` first, then recovers an
   unlocked interrupted session using its saved session and worktree. If there is
-  no saved session, it reports the ticket for manual release. Otherwise it stops
+  no saved session, it leaves the ticket alone as a hand-planned ticket. Otherwise it stops
   at the waiting limit or claims the first unowned `to-plan` ticket and runs one
   planning session. Records, session metadata and locks live in the Git common
   directory under `chitty/plan/`. It requires `[plan_commands]` start and resume, and does not

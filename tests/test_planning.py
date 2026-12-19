@@ -908,21 +908,23 @@ def test_run_plan_needs_plan_commands(cli):
         max_size=20,
     ),
     st.sets(st.integers(0, 19)),
+    st.sets(st.integers(0, 19)),
 )
-def test_interrupted_ids(items, recorded):
+def test_interrupted_ids(items, recorded, saved):
     tickets = [
         {"id": f"TASK-{i}", "status": status, "owner": owner}
         for i, (status, owner) in enumerate(items)
     ]
     records = {f"TASK-{i}" for i in recorded}
+    sessions = {f"TASK-{i}" for i in saved}
     expected = [
         t["id"]
         for t in tickets
         if t["status"] in ("planning", "cold-read")
-        and t["owner"] == "plan-loop"
+        and t["id"] in sessions
         and t["id"] not in records
     ]
-    assert planning.interrupted_ids(tickets, records) == expected
+    assert planning.interrupted_ids(tickets, records, sessions) == expected
 
 
 @given(
@@ -942,8 +944,6 @@ def test_check_deferred_ticket(status, owner, reason):
 def deferred_setup(runner, path, wrong):
     runner.run("add", "Dependent", "-s", "to-plan" if path == "start" else "planning", "-d", "Plan")
     runner.run("add", "Dependency", "-s", "todo", "-d", "Work")
-    if path == "interrupted":
-        runner.run("edit", "TASK-1", "--owner", "plan-loop")
     directory = runner.root / ".git/chitty/plan"
     directory.mkdir(parents=True, exist_ok=True)
     record = directory / "TASK-1.yaml"
@@ -1108,10 +1108,11 @@ record.write_text(yaml.safe_dump(dict(id='TASK-1', session=session, cwd=os.getcw
     assert saved["session"] and Path(saved["cwd"]).is_dir()
     runner.run("run", "--mode", "plan")
     assert yaml.safe_load(record.read_text())["session"] == saved["session"]
+    assert not record.with_suffix(".session").exists()
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
-def test_run_plan_reports_interrupted_without_session(runner):
+def test_run_plan_ignores_planning_without_session(runner):
     config = runner.root / "chitty.toml"
     marker = runner.tmp / "agent-ran"
     config.write_text(
@@ -1121,14 +1122,8 @@ def test_run_plan_reports_interrupted_without_session(runner):
         + f'resume = "touch {marker} {{session}} {{prompt}}"\n'
     )
     runner.run("add", "Plan this", "-s", "planning", "-d", "Plan it")
-    runner.run("edit", "TASK-1", "--owner", "plan-loop")
     result = runner.run("run", "--mode", "plan", exit_code=3)
-    assert "TASK-1" in result.stderr and "no saved session" in result.stderr
-    assert not marker.exists()
-    directory = runner.root / ".git/chitty/plan"
-    with hold_session_lock(directory, "TASK-1"):
-        result = runner.run("run", "--mode", "plan", exit_code=3)
-    assert "no saved session" not in result.stderr
+    assert "TASK-1" not in result.stderr
     assert not marker.exists()
 
 
@@ -1187,6 +1182,7 @@ task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
 path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
 root = pathlib.Path({str(runner.root)!r})
 ticket = next((root / 'chitty/tasks').glob(task + '--*.md'))
+assert 'owner:plan-loop' not in ticket.read_text()
 ticket.write_text(ticket.read_text().replace('status: planning', 'status: to-approve'))
 subprocess.run(['git', 'commit', '-qam', 'land plan'], cwd=root, check=True)
 path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome='ready',
@@ -1205,6 +1201,24 @@ path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome='
     runner.run("run", "--mode", "plan")
     ticket = json.loads(runner.run("show", "TASK-1", "--json").stdout)
     assert (ticket["status"], ticket.get("owner")) == ("to-approve", None)
+    assert not (runner.root / ".git/chitty/plan/TASK-1.session").exists()
+
+
+def test_run_plan_clean_failure_removes_session(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + '\n[plan_commands]\nstart = "false {session} {prompt}"\n'
+        + 'resume = "false {session} {prompt}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("run", "--mode", "plan", exit_code=1)
+    ticket = json.loads(runner.run("show", "TASK-1", "--json").stdout)
+    assert (ticket["status"], ticket.get("owner")) == ("to-plan", None)
+    assert not (runner.root / ".git/chitty/plan/TASK-1.session").exists()
 
 
 @pytest.mark.parametrize("status", ["planning", "to-approve"])
