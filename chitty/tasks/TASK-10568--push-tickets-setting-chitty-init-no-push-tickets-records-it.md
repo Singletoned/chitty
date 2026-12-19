@@ -3,7 +3,6 @@ title: '`push_tickets` setting: `chitty init --no-push-tickets` records it'
 status: to-approve
 labels:
   - epic:mr-workflow
-  - owner:plan-loop
 created: 2026-12-19
 moved_from: TASK-T33CGZ
 ---
@@ -53,3 +52,4 @@ interactive questions in `init` (it has none).
 - 2026-12-19T20:58:38Z plan-loop: cold read
 - 2026-12-19T20:58:39Z plan-loop cold-read → planning
 - 2026-12-19T20:58:42Z plan-loop planning → to-approve
+- 2026-12-19T20:59:03Z plan-loop: changed owner
