@@ -25,6 +25,7 @@ from chitty.config import (
     config_source,
     configured_workflow,
     find_root,
+    inbox_path,
     load_repo_config,
     registered_projects,
     require_runner,
@@ -479,9 +480,28 @@ def init(enable_autocommit: bool, workflow: str | None) -> None:
     if not paths:
         click.echo("already up to date")
     for path in paths:
-        click.echo(f"updated {path}")
+        if config.project and path == inbox_path(config.project):
+            click.echo(
+                f"project {config.project} registered on this machine; "
+                f"chitty forget {config.project} removes it"
+            )
+        else:
+            click.echo(f"updated {path}")
     for key in removed:
         click.echo(f"removed {key} (ignored since contexts were removed)")
+
+
+@cli.command()
+@click.argument("project")
+def forget(project: str) -> None:
+    """Remove a project's machine-local registration.
+
+    A subsequent main-checkout init or whole-repository check records it again.
+    """
+    from chitty.shared_state import forget_project
+
+    for removed in forget_project(project):
+        click.echo(f"removed {removed}")
 
 
 @cli.command()

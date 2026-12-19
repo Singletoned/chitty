@@ -22,6 +22,9 @@ file holds the decisions behind them.
   Senders write a short summary (the need, why and evidence) and leave planning,
   criteria and design to the receiving project; descriptions have no length
   limit so valid evidence is not refused.
+- `forget PROJECT` removes its local shared project record and inbox, refusing
+  while suggestions or observations are waiting. A later main-checkout `init`
+  or whole-repository `check` records the project again.
 - `contexts.toml` is ignored with a warning.
 - `suggest` uses the trimmed title as the description when none is given (also
   for observations), escaping literal asterisks as in other descriptions. If

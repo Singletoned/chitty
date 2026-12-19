@@ -6,7 +6,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.check import check, code_span_problems, fix
-from chitty.config import CHITTY_VERSION
+from chitty.config import CHITTY_VERSION, inbox_path, register_project
 from chitty.errors import ChittyError
 from chitty.shared_state import project_prefixes, record_project
 from chitty.store import Repo
@@ -32,6 +32,39 @@ def test_check_warns_about_shared_prefix(cli: CliRepo):
     assert message not in cli.run("check", str(ticket)).output
     record_project("echo-b", "OTHER")
     assert "prefix ECHO is also used" not in cli.run("check").output
+
+
+def test_forget_deleted_checkout_clears_prefix(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    (cli.root / "chitty.toml").write_text(
+        'format = 1\nprefix = "ECHO"\nproject = "echo-a"\nautocommit = false\n'
+    )
+    init_git(cli.root)
+    cli.run("init")
+    other = cli.tmp / "other"
+    other.mkdir()
+    init_git(other)
+    (other / "chitty.toml").write_text(
+        'format = 1\nprefix = "ECHO"\nproject = "echo-b"\nautocommit = false\n'
+    )
+    monkeypatch.chdir(other)
+    cli.run("init")
+    monkeypatch.chdir(cli.root)
+    shutil.rmtree(other)
+    assert "prefix ECHO is also used by echo-b" in cli.run("check").output
+    output = cli.run("forget", "echo-b").output
+    assert "shared record" in output and "inbox" in output
+    assert not inbox_path("echo-b").exists()
+    assert "echo-b" not in project_prefixes().get("ECHO", [])
+    assert "prefix ECHO is also used" not in cli.run("check").output
+
+
+def test_forget_record_or_orphan_inbox(cli: CliRepo):
+    record_project("record-only", "REC")
+    assert "shared record" in cli.run("forget", "record-only").output
+    assert "record-only" not in project_prefixes().get("REC", [])
+    register_project("orphan", cli.tmp / "gone")
+    assert "inbox" in cli.run("forget", "orphan").output
+    assert not inbox_path("orphan").exists()
 
 
 def test_check_warns_from_recorded_projects(cli: CliRepo, monkeypatch):

@@ -313,7 +313,8 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     target.mkdir()
     (target / "AGENTS.md").write_text("# Agents\n\nBe nice.\n")
     monkeypatch.chdir(target)
-    cli.run("init", "--workflow", "runner")
+    first = cli.run("init", "--workflow", "runner")
+    assert "project fresh registered on this machine; chitty forget fresh" in first.output
     config = (target / "chitty.toml").read_text()
     assert 'prefix = "TASK"' in config
     assert '# autoformat = "taidy format" # run on every written task file' in config

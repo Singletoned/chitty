@@ -7,9 +7,12 @@ from unittest import mock
 
 import pytest
 from click.testing import CliRunner
+from hypothesis import given
+from hypothesis import strategies as st
 
 from chitty.cli import cli
 from chitty.config import (
+    chitty_data_path,
     dismissed_path,
     inbox_path,
     load_repo_config,
@@ -18,8 +21,41 @@ from chitty.config import (
 )
 from chitty.errors import ChittyError
 from chitty.inbox import dismiss, list_waiting, pull, suggest, suggestion_id
+from chitty.shared_state import record_project
 from chitty.store import Repo, _default_project, init_repo
 from tests.conftest import RepoDirs
+
+
+@given(suggestions=st.integers(0, 5), observations=st.integers(0, 5))
+def test_forget_refuses_waiting_inbox(repo: RepoDirs, suggestions: int, observations: int):
+    if not suggestions and not observations:
+        return
+    directory = inbox_path("waiting")
+    directory.mkdir(parents=True, exist_ok=True)
+    for path in directory.iterdir():
+        path.unlink()
+    record_project("waiting", "WAIT")
+    for kind, count in (("suggestion", suggestions), ("observation", observations)):
+        for i in range(count):
+            (directory / f"{kind}-{i}.md").write_text(f"{kind} {i}")
+    data = chitty_data_path()
+    roots = [data / "shared" / "projects", directory]
+    before = {p: p.read_bytes() for root in roots for p in root.rglob("*") if p.is_file()}
+    result = CliRunner().invoke(cli, ["forget", "waiting"])
+    assert result.exit_code != 0
+    assert str(suggestions + observations) in result.output
+    assert before == {p: p.read_bytes() for root in roots for p in root.rglob("*") if p.is_file()}
+
+
+def test_forget_invalid_and_unknown_leave_registration_alone(repo: RepoDirs):
+    directory = register_project("orphan", repo.tmp / "gone")
+    before = {p.name: p.read_bytes() for p in directory.iterdir()}
+    for name in ("../x", "unknown"):
+        result = CliRunner().invoke(cli, ["forget", name])
+        assert result.exit_code != 0
+        if name == "unknown":
+            assert "orphan" in result.output
+        assert before == {p.name: p.read_bytes() for p in directory.iterdir()}
 
 
 @pytest.fixture

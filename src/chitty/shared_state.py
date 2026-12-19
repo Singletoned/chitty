@@ -5,13 +5,14 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import tempfile
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import TypedDict
 
-from chitty.config import PROJECT_NAME_RE, chitty_data_path
+from chitty.config import PROJECT_NAME_RE, chitty_data_path, inbox_path
 from chitty.errors import ChittyError
 
 
@@ -221,6 +222,36 @@ def send_request(to: str, sender: str, title: str, description: str) -> str:
             if name is not None and os.path.exists(name):
                 os.unlink(name)
         return ident
+
+
+def forget_project(slug: str) -> list[str]:
+    """Remove a registration only when its inbox has no waiting feedback."""
+    if not PROJECT_NAME_RE.fullmatch(slug):
+        raise ChittyError(f"invalid project slug: {slug!r}")
+    directory = inbox_path(slug)
+    key = hashlib.sha256(slug.encode()).hexdigest()
+    record = chitty_data_path() / "shared" / "projects" / f"{key}.json"
+    if not record.is_file() and not directory.is_dir():
+        names = {name for names in project_prefixes().values() for name in names}
+        base = directory.parent
+        if base.is_dir():
+            names.update(path.name for path in base.iterdir() if path.is_dir())
+        raise ChittyError(
+            f"unknown project {slug!r}; known projects: {', '.join(sorted(names)) or 'none'}"
+        )
+    waiting = list(directory.glob("suggestion-*.md")) + list(directory.glob("observation-*.md"))
+    if waiting:
+        raise ChittyError(
+            f"project {slug!r} has {len(waiting)} waiting suggestions or observations"
+        )
+    removed: list[str] = []
+    if record.is_file():
+        record.unlink()
+        removed.append(f"shared record {record}")
+    if directory.is_dir():
+        shutil.rmtree(directory)
+        removed.append(f"inbox {directory}")
+    return removed
 
 
 def record_project(slug: str, prefix: str) -> None:
