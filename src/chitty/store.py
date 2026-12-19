@@ -169,6 +169,7 @@ def direct_done_refusal(
     previous_status: str,
     *,
     human: bool,
+    owner: str | None,
     has_note: bool,
     has_summary: bool,
     has_criteria: bool,
@@ -193,7 +194,9 @@ def direct_done_refusal(
             if has_note
             else "moving error → done requires --note with the reason" + SAME_COMMAND
         )
-    if previous_status in HUMAN_DONE_SUMMARY_STATUSES:
+    if previous_status in HUMAN_DONE_SUMMARY_STATUSES or (
+        owner == "human" and previous_status in {"todo", "doing"}
+    ):
         if has_summary:
             return None
         return (
@@ -1608,6 +1611,7 @@ class Repo:
             refusal = direct_done_refusal(
                 previous_status,
                 human=edit.human,
+                owner=stored.task.frontmatter.owner,
                 has_note=any(note and note.strip() for note in (edit.note, *edit.notes)),
                 has_summary=bool(edit.summary and edit.summary.strip()),
                 has_criteria=bool(

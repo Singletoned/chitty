@@ -1,6 +1,7 @@
 import os
 import subprocess
 from dataclasses import dataclass, field
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -132,6 +133,36 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
     result = edits.run("edit", task, "-s", "done", "--human", "--summary", "Fixed.", exit_code=1)
     assert "setting status done requires -s review first" in result.output
     assert "status: todo" in edits.ticket_path(edits.root, task).read_text()
+
+    for number, (status, owner, args) in enumerate(
+        product(
+            ("todo", "doing"),
+            ("human", "test-agent"),
+            (
+                ("--human", "--summary", "Done."),
+                ("--human", "--summary", "Done.", "--owner", "test-agent"),
+                ("--summary", "Done."),
+                ("--human",),
+                ("--human", "--summary", "Done.", "--owner", "human"),
+            ),
+        ),
+        len(cases) + 5,
+    ):
+        succeeds = owner == "human" and "--human" in args and "--summary" in args
+        with subtests.test(status=status, owner=owner, args=args):
+            task = f"TASK-{number}"
+            edits.run("add", "Direct close", "-d", "Description.")
+            edits.run("edit", task, "-s", status, "--owner", owner)
+            result = edits.run("edit", task, "-s", "done", *args, exit_code=0 if succeeds else 1)
+            content = edits.ticket_path(edits.root, task).read_text()
+            if succeeds:
+                assert "status: done" in content
+                assert "Done." in content
+                assert f"human {status} → done" in content
+            else:
+                assert f"status: {status}" in content
+                if owner == "human" and args == ("--human",):
+                    assert "--summary" in result.output and status in result.output
 
 
 def test_agent_closes_backlog_ticket_as_done(edits: HumanRepo, subtests: pytest.Subtests):

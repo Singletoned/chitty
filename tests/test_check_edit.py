@@ -84,12 +84,13 @@ def test_direct_done_refusal_matrix():
     for previous_status in MODEL_STATUSES:
         if previous_status in {"review", "done"}:
             continue
-        for human, has_note, has_summary, has_criteria, has_branch in product(
-            (False, True), repeat=5
+        for human, human_owner, has_note, has_summary, has_criteria, has_branch in product(
+            (False, True), repeat=6
         ):
             refusal = direct_done_refusal(
                 previous_status,
                 human=human,
+                owner="human" if human_owner else "agent",
                 has_note=has_note,
                 has_summary=has_summary,
                 has_criteria=has_criteria,
@@ -98,6 +99,7 @@ def test_direct_done_refusal_matrix():
             retry_refusal = direct_done_refusal(
                 previous_status,
                 human=human,
+                owner="human" if human_owner else "agent",
                 has_note=has_note,
                 has_summary=has_summary,
                 has_criteria=has_criteria,
@@ -111,13 +113,17 @@ def test_direct_done_refusal_matrix():
             if human and (
                 (previous_status == "error" and has_note)
                 or (previous_status in {"backlog", "to-plan", "planning"} and has_summary)
+                or (human_owner and previous_status in {"todo", "doing"} and has_summary)
             ):
                 assert refusal is None
             elif human and previous_status == "error":
                 assert refusal is not None
                 assert "--note" in refusal
                 assert previous_status in refusal
-            elif human and previous_status in {"backlog", "to-plan", "planning"}:
+            elif human and (
+                previous_status in {"backlog", "to-plan", "planning"}
+                or (human_owner and previous_status in {"todo", "doing"})
+            ):
                 assert refusal is not None
                 assert "--summary" in refusal
                 assert previous_status in refusal
