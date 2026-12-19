@@ -1,8 +1,9 @@
 ---
 title: '`push_tickets = false`: choose at `chitty init` to keep ticket files out of pushes'
-status: to-plan
+status: planning
 labels:
   - epic:mr-workflow
+  - owner:plan-loop
 created: 2026-12-19
 moved_from: TASK-T33CGZ
 ---
@@ -15,3 +16,5 @@ Design: `docs/plan/merge-requests.md`. Some projects will not accept a `chitty/`
 
 - 2026-12-19T20:52:50Z witty-umber-adder → to-plan
 - 2026-12-19T20:55:09Z witty-umber-adder: renumbered from TASK-T33CGZ
+- 2026-12-19T20:56:44Z plan-loop: changed owner
+- 2026-12-19T20:56:44Z plan-loop to-plan → planning
