@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: claim tickets by status, not owner'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -57,3 +57,4 @@ Out of scope: `choose_ticket` still skips `to-plan` tickets with any owner. Clea
 - 2026-12-12T17:09:42Z lively-bronze-quail: changed description
 - 2026-12-12T17:09:42Z lively-bronze-quail planning → to-approve
 - 2026-12-12T17:09:44Z lively-bronze-quail: renumbered from TASK-DPQMMK
+- 2026-12-19T19:06:36Z tidy-yellow-vole to-approve → todo
