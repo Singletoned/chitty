@@ -1,0 +1,50 @@
+# Merge requests
+
+For repositories owned by other people, where work reaches `main` through a
+merge request (MR) that someone else reviews and merges. Decided with the
+person on 2026-12-19; epic label `epic:mr-workflow`.
+
+## Flow
+
+1. `chitty target feature/x` makes `feature/x` the **target branch**. While a
+   target is set, it takes over everything `main_branch` does: tickets are
+   numbered, read and written on it, ticket branches start from it, and
+   landings fast-forward it. The main checkout is switched to it.
+2. Chitty's own work and review run as usual against the target.
+3. When the target is ready, `chitty mr` pushes it and opens or updates an MR
+   into `main_branch`. Chitty drafts the description from the tickets that
+   landed on the target, and a small agent checks it before it is used.
+4. A ticket is `done` when it lands on the target. The MR review is the other
+   person's process, outside chitty. Tickets show as `done` on `main` once the
+   MR merges upstream.
+5. `chitty target --clear` returns to `main_branch`.
+
+One target at a time per checkout. Several targets at once (a per-ticket
+target, with tickets kept on `main` and copied to and from target branches)
+was considered and set aside until real use shows the need.
+
+## Where the target is stored
+
+In the repository's local Git config, not in `chitty.toml`: the config file
+is pushed with the MR in the default mode, and the target is local state.
+`main_branch` in `chitty.toml` stays the upstream branch MRs merge into.
+
+## Pushing ticket files
+
+- Default: ticket files are pushed with the code, so `chitty/` appears in the
+  MR. This suits projects that accept the directory.
+- `push_tickets = false`, chosen at `chitty init`: `chitty mr` pushes a copy
+  of the target with chitty's files (`chitty/`, `chitty.toml`, and the managed
+  block in agent instruction files) removed, and commits that change only
+  those files dropped. The copy is deterministic: pushing again with no new
+  commits gives the same commit IDs, and new commits on the target only add
+  commits to the copy, so repeated pushes are fast-forwards and MR review
+  comments stay attached.
+- In that mode the local `main_branch` holds chitty's setup commits upstream
+  lacks. Keep it current with `git pull --rebase`; the stripped copy drops
+  those commits.
+
+## Who pushes
+
+`chitty mr` is the one command that pushes. Agents run it only when the
+person or a ticket explicitly tells them to.
