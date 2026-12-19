@@ -1,6 +1,6 @@
 ---
 title: 'Human ticket: close from `todo` or `doing` in one step'
-status: todo
+status: done
 created: 2026-12-17
 moved_from: TASK-JGF5Z8
 ---
@@ -20,8 +20,28 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_check_edit.py::test_direct_done_refusal_matrix` also varies whether the owner is `human`. It keeps its existing expected-result branches and adds: with `human`, owner `human`, `previous_status` in `{"todo", "doing"}` and `has_summary`, the result is `None`; the same without a summary gives a message naming `--summary` and the status. Fails without the change.
-- [ ] `tests/test_edit_human.py::test_direct_done_cases` covers, for `todo` and `doing`: a ticket owned by `human` moves to `done` with `chitty edit <ID> -s done --human --summary "Done."` (exit 0; the file has `status: done`, the summary, and `human <status> → done`), also when the same command passes `--owner <agent>`; omitting `--human` or `--summary`, the same ticket owned by an agent, or an agent-owned ticket closed with `--owner human` in the same command, exits 1 and leaves the status unchanged. The existing case refusing an `untestable` `todo` ticket stays. Fails without the change. Regression tests: `tests/test_edit_human.py::test_agent_closes_backlog_ticket_as_done` and `tests/test_edit_human.py::test_error_to_done_rejects_whitespace_note` pass; `make check` passes.
+- [x] `tests/test_check_edit.py::test_direct_done_refusal_matrix` also varies whether the owner is `human`. It keeps its existing expected-result branches and adds: with `human`, owner `human`, `previous_status` in `{"todo", "doing"}` and `has_summary`, the result is `None`; the same without a summary gives a message naming `--summary` and the status. Fails without the change.
+- [x] `tests/test_edit_human.py::test_direct_done_cases` covers, for `todo` and `doing`: a ticket owned by `human` moves to `done` with `chitty edit <ID> -s done --human --summary "Done."` (exit 0; the file has `status: done`, the summary, and `human <status> → done`), also when the same command passes `--owner <agent>`; omitting `--human` or `--summary`, the same ticket owned by an agent, or an agent-owned ticket closed with `--owner human` in the same command, exits 1 and leaves the status unchanged. The existing case refusing an `untestable` `todo` ticket stays. Fails without the change. Regression tests: `tests/test_edit_human.py::test_agent_closes_backlog_ticket_as_done` and `tests/test_edit_human.py::test_error_to_done_rejects_whitespace_note` pass; `make check` passes.
+
+## Plan
+
+Extend the direct-done decision matrix and CLI cases first, verify they fail, then pass the stored owner into the decision and allow the human-owned todo/doing shortcut. Run focused regressions and project checks.
+
+## Notes
+
+### 2026-12-19T22:42:05Z plucky-jade-adder
+
+Before the fix, the focused matrix failed because owner was not accepted, and CLI cases failed for both human-owned statuses with the review-first refusal instead of allowing closure or requesting a summary.
+
+### 2026-12-19T22:54:48Z lively-ginger-quail
+
+Reviewed: direct closure uses the owner stored before the edit.
+1: pass - test_direct_done_refusal_matrix passes; with branch tests applied to the merge base, pytest fails with unexpected keyword argument owner.
+2: pass - test_direct_done_cases and both named regression tests pass; on the merge base, pytest reports review-first refusals for human-owned todo and doing cases and fails the missing-summary message assertions. make check passes.
+
+## Summary
+
+Human-owned todo and doing tickets can be closed directly by a human with a summary, using the owner stored before the edit. Focused decision matrix and CLI cases pass, including existing direct-done regressions; make check passes.
 
 ## History
 
@@ -50,3 +70,13 @@ Out of scope:
 - 2026-12-18T15:22:36Z plan-loop planning → to-approve
 - 2026-12-18T15:22:55Z plan-loop: changed owner
 - 2026-12-19T19:01:27Z human to-approve → todo
+- 2026-12-19T22:35:52Z plucky-jade-adder todo → doing
+- 2026-12-19T22:40:59Z plucky-jade-adder: ran work with agent_command
+- 2026-12-19T22:41:11Z plucky-jade-adder: wrote the plan
+- 2026-12-19T22:42:05Z plucky-jade-adder: changed notes
+- 2026-12-19T22:43:21Z plucky-jade-adder: changed summary
+- 2026-12-19T22:48:17Z plucky-jade-adder: changed owner
+- 2026-12-19T22:48:17Z plucky-jade-adder doing → review
+- 2026-12-19T22:53:40Z lively-ginger-quail: ran review with agent_command
+- 2026-12-19T22:54:48Z lively-ginger-quail: changed notes; ticked acceptance criteria
+- 2026-12-19T22:54:48Z lively-ginger-quail review → done
