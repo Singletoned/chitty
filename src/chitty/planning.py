@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from chitty import recall
 from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
 from chitty.ids import TaskId
@@ -350,6 +351,15 @@ def interrupted_ids(tickets, record_ids, session_ids):
     ]
 
 
+class RecallPending(Exception):
+    """Unwind the planning session lock before applying a recall."""
+
+
+def check_agent_recall(main, task_id) -> None:
+    if recall.read_mark(main, task_id) is not None:
+        raise RecallPending(task_id)
+
+
 def resume_interrupted(directory, tickets, template, env, main) -> str | None:
     """Finish one session that stopped before writing its record; return its ticket."""
     record_ids = {path.stem for path in directory.glob("*.yaml")}
@@ -370,13 +380,15 @@ def resume_interrupted(directory, tickets, template, env, main) -> str | None:
                 "The session stopped before writing its record. Finish planning and write "
                 f"the record at `{record}`."
             )
-            subprocess.run(
+            result = subprocess.run(
                 plan_command(template, data["session"], prompt),
                 cwd=data["cwd"],
                 env=env,
                 stdin=subprocess.DEVNULL,
-                check=True,
+                check=False,
             )
+            check_agent_recall(main, task_id)
+            result.check_returncode()
             finished = read_record(record, task_id)
             check_new_record(finished, task_id, data["session"], Path(data["cwd"]), record)
             session_file.unlink()
@@ -421,7 +433,7 @@ def resume_answered(directory, template, env, waiting_ids, main) -> str | None:
                     file=sys.stderr,
                 )
                 continue
-            subprocess.run(
+            result = subprocess.run(
                 plan_command(
                     template,
                     data["session"],
@@ -432,8 +444,10 @@ def resume_answered(directory, template, env, waiting_ids, main) -> str | None:
                 cwd=data["cwd"],
                 env=env,
                 stdin=subprocess.DEVNULL,
-                check=True,
+                check=False,
             )
+            check_agent_recall(main, task_id)
+            result.check_returncode()
             updated = read_record(record, task_id)
             check_resumed_record(data, updated, record)
             finish_deferred(updated, record, main)
@@ -461,6 +475,21 @@ def prompt_template():
 
 
 def run_plan(repo: Repo) -> None:
+    try:
+        _run_plan(repo)
+    except RecallPending as pending:
+        from chitty.run import apply_recalls
+
+        task_id = TaskId.parse(str(pending.args[0]))
+        main = Repo.open(main_checkout(agent_environment()))
+        apply_recalls(main, task_id)
+        if recall.read_mark(main.root, str(task_id)) is None:
+            print(f"{task_id} was recalled.")
+        else:
+            print(f"{task_id}: recall mark left for the next run's start.")
+
+
+def _run_plan(repo: Repo) -> None:
     commands = repo.config.plan_commands
     missing = [
         name for name in ("start", "resume") if commands is None or getattr(commands, name) is None
@@ -572,6 +601,7 @@ def run_plan(repo: Repo) -> None:
             stdin=subprocess.DEVNULL,
             check=False,
         )
+        check_agent_recall(main, task_id)
         if result.returncode:
             clean = session_left_nothing(
                 record.exists(),

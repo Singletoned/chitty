@@ -659,3 +659,137 @@ def test_recall_refusals(cli: CliRepo) -> None:
         assert (
             expected in cli.run("edit", "TASK-1", "--recall", "--note", "Why", exit_code=1).output
         )
+
+
+@pytest.mark.parametrize("session_kind", ["new", "interrupted", "answered"])
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_planning_applies_recall_on_exit(runner, session_kind, exit_code, capsys):
+    import yaml
+
+    directory = runner.root / ".git/chitty/plan"
+    script = runner.tmp / "recall_agent.py"
+    script.write_text(
+        "import os, pathlib, subprocess, sys\n"
+        f"root = {str(runner.root)!r}\n"
+        f"directory = pathlib.Path({str(directory)!r})\n"
+        "env = dict(os.environ, CHITTY_ACTOR='recaller')\n"
+        "subprocess.run(['chitty', 'edit', 'TASK-1', '--recall', '--note', 'Reconsider'], "
+        "cwd=root, env=env, check=True)\n"
+        "(directory / 'TASK-2.yaml').write_text('split-off')\n"
+        f"sys.exit({exit_code})\n"
+    )
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    if session_kind != "new":
+        runner.run("edit", "TASK-1", "-s", "planning")
+        tree = runner.tmp / "plan-loop-task-1"
+        git(runner.root, "worktree", "add", "-b", "plan/loop-task-1", str(tree))
+        directory.mkdir(parents=True, exist_ok=True)
+        saved: dict[str, object] = {"id": "TASK-1", "session": "session", "cwd": str(tree)}
+        (directory / "TASK-1.session").write_text(yaml.safe_dump(saved))
+        if session_kind == "answered":
+            saved.update(
+                outcome="questions",
+                problem="P",
+                solution="S",
+                why="W",
+                changes="C",
+                cold_read="Passed",
+                questions=["Why?"],
+                answers=["Because"],
+            )
+            (directory / "TASK-1.yaml").write_text(yaml.safe_dump(saved))
+    planning.run_plan(Repo.open(runner.root))
+    assert "recalled" in capsys.readouterr().out
+    data = runner.json("show", "TASK-1")
+    assert data["status"] == "planning" and data["owner"] == "recaller"
+    assert "Reconsider" in data["notes"] and "Planning worktree kept:" in data["notes"]
+    tree = Path(data["notes"].split("Planning worktree kept: `", 1)[1].split("`", 1)[0])
+    assert tree.is_dir()
+    assert not (directory / "TASK-1.yaml").exists()
+    assert not (directory / "TASK-1.session").exists()
+    assert (directory / "TASK-2.yaml").read_text() == "split-off"
+    assert recall.read_mark(runner.root, "TASK-1") is None
+
+
+@pytest.mark.parametrize("obstacle", ["locked", "dirty"])
+def test_planning_recall_not_applied(runner, obstacle, capsys, monkeypatch):
+    from contextlib import ExitStack
+
+    directory = runner.root / ".git/chitty/plan"
+    tree = runner.tmp / "worker"
+    script = runner.tmp / "recall_agent.py"
+    script.write_text(
+        "import os, pathlib, subprocess\n"
+        f"root = {str(runner.root)!r}\n"
+        f"tree = pathlib.Path({str(tree)!r})\n"
+        "env = dict(os.environ, CHITTY_ACTOR='recaller')\n"
+        "subprocess.run(['chitty', 'edit', 'TASK-1', '--recall', '--note', 'Reconsider'], "
+        "cwd=root, env=env, check=True)\n"
+        + (
+            "subprocess.run(['git', 'worktree', 'add', '-b', 'task-1', str(tree)], "
+            "cwd=root, check=True)\n(tree / 'dirty').write_text('work')\n"
+            if obstacle == "dirty"
+            else ""
+        )
+    )
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    with ExitStack() as stack:
+        if obstacle == "locked":
+            lock = runner.root / ".git/chitty/run/TASK-1.lock"
+            lock.parent.mkdir(parents=True, exist_ok=True)
+            original = planning.check_agent_recall
+
+            def acquire_after_agent(main, task_id):
+                holder = stack.enter_context(
+                    subprocess.Popen(
+                        [
+                            sys.executable,
+                            "-c",
+                            (
+                                "import fcntl,sys; f=open(sys.argv[1], 'a'); "
+                                "fcntl.flock(f, fcntl.LOCK_EX); "
+                                "print('ready', flush=True); sys.stdin.read()"
+                            ),
+                            str(lock),
+                        ],
+                        stdin=subprocess.PIPE,
+                        stdout=subprocess.PIPE,
+                        text=True,
+                    )
+                )
+                assert holder.stdout is not None and holder.stdout.readline().strip() == "ready"
+                assert holder.stdin is not None
+                stack.callback(holder.stdin.close)
+                original(main, task_id)
+
+            monkeypatch.setattr(planning, "check_agent_recall", acquire_after_agent)
+            planning.run_plan(Repo.open(runner.root))
+            assert "left for the next run" in capsys.readouterr().out
+        else:
+            with pytest.raises(ChittyError, match=str(tree)):
+                planning.run_plan(Repo.open(runner.root))
+    assert recall.read_mark(runner.root, "TASK-1") is not None
+    saved = directory / "TASK-1.session"
+    assert saved.exists()
+    import yaml
+
+    assert Path(yaml.safe_load(saved.read_text())["cwd"]).is_dir()
+    assert runner.json("show", "TASK-1")["status"] == "planning"
