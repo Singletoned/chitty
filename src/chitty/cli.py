@@ -71,10 +71,11 @@ from chitty.model import (
     parse_sections_file,
 )
 from chitty.page import serve as serve_page
-from chitty.planning import join_session, run_plan
+from chitty.planning import join_session, run_plan, validate_plan_config
 from chitty.run import (
     RUN_LOOP_PAUSE_SECONDS,
     RunInterrupted,
+    apply_recalls,
     cold_read,
     create_worktree,
     land_branch,
@@ -1335,7 +1336,10 @@ def run(
                 tuple(mode for mode in modes if mode != "plan"),
             )
             if not work_modes:
-                run_plan(_repo(warn_setup_version=False))
+                repo = _repo(warn_setup_version=False)
+                validate_plan_config(repo)
+                apply_recalls(Repo.open(git.main_checkout(repo.root)))
+                run_plan(repo)
                 return
             result = run_with_plan_fallback(_repo(warn_setup_version=False), work_modes)
             if result is not None:

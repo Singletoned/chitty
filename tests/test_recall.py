@@ -144,6 +144,84 @@ def test_runner_recall_not_applied(runner: RunnerRepo, obstacle: str) -> None:
             holder.wait(timeout=10)
 
 
+@pytest.mark.parametrize("mode", [(), ("--mode", "plan")])
+def test_run_applies_recalls_first(runner: RunnerRepo, mode: tuple[str, ...]) -> None:
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'setup = "true"', 'setup = "true"\ncold_read_command = "true {prompt}"'
+        )
+        + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+        + 'resume = "true {session} {prompt}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "configure planning")
+    tickets = [runner.ticket() for _ in range(3)]
+    for ticket, status in zip(tickets[:2], ("doing", "done"), strict=True):
+        tree = runner.tmp / ticket.lower()
+        git(runner.root, "worktree", "add", "-b", ticket.lower(), str(tree))
+        path = next((tree / "chitty/tasks").glob(f"{ticket}--*.md"))
+        path.write_text(parse(path.read_text()).with_field("status", status).render())
+        git(tree, "add", "--all")
+        git(tree, "commit", "-qm", "work")
+    path = next((runner.root / "chitty/tasks").glob(f"{tickets[2]}--*.md"))
+    path.write_text(parse(path.read_text()).with_field("status", "planning").render())
+    runner.git("add", str(path))
+    runner.git("commit", "-qm", "planning")
+    tree = runner.tmp / "plan-tree"
+    git(runner.root, "worktree", "add", "-b", "plan/loop-task-3", str(tree))
+    directory = planning.plan_directory(runner.root)
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / f"{tickets[2]}.yaml").write_text(f"cwd: {tree}\n")
+    for ticket in tickets:
+        recall.write_mark(runner.root, ticket, "Reconsider", "person", datetime.now(UTC))
+    runner.run("run", *mode, exit_code=3)
+    assert not runner.invocations_seen()
+    for ticket in tickets:
+        assert recall.read_mark(runner.root, ticket) is None
+        assert runner.json("show", ticket)["status"] == "planning"
+    assert not runner.git("branch", "--list", tickets[1].lower()).strip()
+
+
+@pytest.mark.parametrize("mode", [(), ("--mode", "plan")])
+def test_run_recall_failure_reported(runner: RunnerRepo, mode: tuple[str, ...]) -> None:
+    ticket = runner.ticket()
+    tree = runner.tmp / "worker"
+    git(runner.root, "worktree", "add", "-b", ticket.lower(), str(tree))
+    path = next((tree / "chitty/tasks").glob(f"{ticket}--*.md"))
+    path.write_text(parse(path.read_text()).with_field("status", "doing").render())
+    git(tree, "add", "--all")
+    git(tree, "commit", "-qm", "work")
+    (tree / "uncommitted.txt").write_text("work")
+    report = runner.tmp / "report"
+    reporter = runner.bindir / "report"
+    reporter.write_text(
+        f"#!{sys.executable}\nimport sys\nopen({str(report)!r}, 'a').write(sys.argv[1] + '\\n')\n"
+    )
+    reporter.chmod(0o755)
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'setup = "true"',
+            'setup = "true"\nerror_reporter = "report {message}"\n'
+            'cold_read_command = "true {prompt}"',
+        )
+        + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+        + 'resume = "true {session} {prompt}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "reporter")
+    recall.write_mark(runner.root, ticket, "Reconsider", "person", datetime.now(UTC))
+    result = runner.run("run", *mode, exit_code=1)
+    assert str(tree) in result.output and "uncommitted.txt" in result.output
+    assert not runner.invocations_seen()
+    assert recall.read_mark(runner.root, ticket) is not None
+    if mode:
+        assert not report.exists()
+    else:
+        assert report.read_text().count("uncommitted.txt") == 1
+
+
 def setup_ticket(cli: CliRepo) -> None:
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))

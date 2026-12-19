@@ -469,6 +469,9 @@ def run(
             raise ChittyError("`chitty run` requires a project name after setup refresh")
         context["project"] = project
 
+        context["phase"] = "recall"
+        apply_recalls(main_repo)
+        main_repo = Repo(main_repo.root, main_repo.config)
         with locks.landing_lock(main_repo.root):
             _remove_merged_branches(main_repo)
 

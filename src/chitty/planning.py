@@ -489,7 +489,7 @@ def run_plan(repo: Repo) -> None:
             print(f"{task_id}: recall mark left for the next run's start.")
 
 
-def _run_plan(repo: Repo) -> None:
+def validate_plan_config(repo: Repo) -> None:
     commands = repo.config.plan_commands
     missing = [
         name for name in ("start", "resume") if commands is None or getattr(commands, name) is None
@@ -502,6 +502,12 @@ def _run_plan(repo: Repo) -> None:
             "cold_read_command is not configured. Add to chitty.toml:\n"
             '  cold_read_command = "pi -p {prompt}"'
         )
+
+
+def _run_plan(repo: Repo) -> None:
+    validate_plan_config(repo)
+    commands = repo.config.plan_commands
+    assert commands is not None and commands.start is not None and commands.resume is not None
     directory = plan_directory(repo.root)
     env = agent_environment()
     chitty = str(Path(sys.executable).parent / "chitty")
