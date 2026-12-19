@@ -3,7 +3,6 @@ title: 'Recall: planning loop applies on exit'
 status: todo
 labels:
   - epic:recall
-  - owner:plan-loop
 depends_on:
   - TASK-10501
 created: 2026-12-18
@@ -48,3 +47,4 @@ Out of scope: `chitty join` sessions (the next run's start applies their marks);
 - 2026-12-18T09:08:41Z plan-loop planning → to-approve
 - 2026-12-18T09:08:51Z plan-loop: renumbered from TASK-SJZT23
 - 2026-12-18T15:14:22Z human to-approve → todo
+- 2026-12-19T19:06:38Z tidy-yellow-vole: changed owner
