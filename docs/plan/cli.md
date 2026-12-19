@@ -64,6 +64,15 @@ It listens on `127.0.0.1`, prints the URL, and uses `CHITTY_SERVE_PORT`
 using `plan_commands.join`. It refuses a session held by the planning loop and
 restores a missing worktree before starting the configured command.
 
+## `target`
+
+`chitty target BRANCH` switches the main checkout to a working base, creating
+it from the configured `main_branch` if needed. The choice is stored in local
+Git config and shared by linked worktrees. `chitty target` prints the choice or
+`none`; `chitty target --clear` switches back to `main_branch` and clears it.
+Setting or clearing requires a main checkout without tracked changes. If the
+recorded branch is deleted, clear the target before continuing.
+
 ## `worktree`
 
 Task, plan and hotfix worktrees warn on stderr about uncommitted files in the

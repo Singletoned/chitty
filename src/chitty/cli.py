@@ -304,6 +304,22 @@ def cli() -> None:
 
 
 @cli.command()
+@click.argument("branch", required=False)
+@click.option("--clear", is_flag=True, help="Return to the configured main branch.")
+def target(branch: str | None, clear: bool) -> None:
+    """Show or set the working base branch in the main checkout."""
+    if branch is not None and clear:
+        raise click.UsageError("BRANCH and --clear cannot be combined")
+    repo = _repo()
+    if branch is None and not clear:
+        click.echo(git.local_target(repo.root) or "none")
+        return
+    created = repo.set_target(branch)
+    if created:
+        click.echo(f"created branch {branch} from {repo.config.main_branch}", err=True)
+
+
+@cli.command()
 def serve() -> None:
     """Serve the local planning page."""
     serve_page()

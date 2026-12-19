@@ -284,7 +284,7 @@ def _unfinished_landed_warnings(
         for context in repo.discovered_contexts()
         for directory in (context.directory, context.archive_directory)
     ]
-    main = repo.config.main_branch
+    main = repo.main_branch()
     landed = unfinished_landed(git.trailer_commits(repo.root, main), statuses, directories)
     return [
         Problem(
@@ -546,7 +546,7 @@ def check(
         and (repo.root / ".git").exists()
         and (branch := git.current_branch(repo.root))
     ):
-        if branch == repo.config.main_branch:
+        if branch == repo.main_branch():
             problems.extend(_unfinished_landed_warnings(repo, tasks, by_id))
         reviewed = [
             path

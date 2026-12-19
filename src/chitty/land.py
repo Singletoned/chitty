@@ -56,7 +56,7 @@ def land(repo: Repo) -> str:
     tip = git.ref_commit(root, "HEAD")
     if tip is None:
         raise ChittyError("branch has no HEAD commit")
-    main = repo.config.main_branch
+    main = repo.main_branch()
     main_root = git.main_checkout(root)
     with locks.main_checkout_lock(main_root):
         base = git.ref_commit(root, main)

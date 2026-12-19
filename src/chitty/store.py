@@ -720,11 +720,53 @@ class Repo:
     def _main_branch(self) -> str:
         if self._main_branch_value is None:
             main = self._main_checkout() if self._is_linked_worktree() else self.root
-            if main != self.root and config_source(main) is not None:
+            target = git.local_target(main) if self._is_repository() else None
+            if target is not None:
+                if git.ref_commit(main, f"refs/heads/{target}") is None:
+                    raise ChittyError(
+                        f"target branch {target} is missing; run `chitty target --clear`"
+                    )
+                self._main_branch_value = target
+            elif main != self.root and config_source(main) is not None:
                 self._main_branch_value = load_repo_config(main).main_branch
             else:
                 self._main_branch_value = self.config.main_branch
         return self._main_branch_value
+
+    def main_branch(self) -> str:
+        """Return the effective working base branch."""
+        return self._main_branch()
+
+    def set_target(self, branch: str | None) -> bool:
+        """Switch the main checkout and record its working base; return whether created."""
+        main = self._main_checkout()
+        if self.root != main:
+            raise ChittyError("run `chitty target` in the main checkout")
+        if commands.run_git(main, "status", "--porcelain", "--untracked-files=no"):
+            raise ChittyError("the main checkout has uncommitted tracked changes")
+        configured = self.config.main_branch
+        if branch is not None:
+            result = subprocess.run(
+                ["git", "check-ref-format", "--branch", branch],
+                cwd=main,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if result.returncode or result.stdout.rstrip("\n") != branch:
+                raise ChittyError(f"invalid branch name: {branch}")
+        destination = branch if branch is not None else configured
+        created = branch is not None and git.ref_commit(main, f"refs/heads/{branch}") is None
+        if created:
+            commands.run_git(main, "branch", "--", destination, configured)
+        commands.run_git(main, "switch", "--", destination)
+        if branch is None:
+            if git.local_target(main) is not None:
+                commands.run_git(main, "config", "--local", "--unset-all", "chitty.target")
+        else:
+            commands.run_git(main, "config", "--local", "--replace-all", "chitty.target", branch)
+        self._invalidate()
+        return created
 
     def _invalidate(self) -> None:
         self._discovered_contexts = None

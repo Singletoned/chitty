@@ -178,7 +178,7 @@ def _return_to_planning(
 ) -> None:
     if dirty := git.uncommitted_paths(worktree):
         raise ChittyError(f"uncommitted changes: {', '.join(dirty)}")
-    main = main_repo.config.main_branch
+    main = main_repo.main_branch()
     commits = run_git(worktree, "rev-list", "--reverse", f"{main}..HEAD").splitlines()
     code = [
         commit
@@ -834,7 +834,7 @@ def _remove_merged_branches(main_repo: Repo) -> None:
     prefixes = tuple(
         f"{prefix.lower()}-" for context in main_repo.contexts() for prefix in context.prefixes
     )
-    main_tip = main_repo.config.main_branch
+    main_tip = main_repo.main_branch()
     for branch in git.local_branches(root):
         is_plan = branch.startswith("plan/")
         if not is_plan and (not branch.startswith(prefixes) or not ID_RE.fullmatch(branch)):
@@ -905,7 +905,7 @@ def _reopen_failed_landings(main_repo: Repo) -> None:
         ):
             continue
         worktree = _worktree(
-            main_repo.root, NextAction("review", stored.id), main_repo.config.main_branch
+            main_repo.root, NextAction("review", stored.id), main_repo.main_branch()
         )
         Repo(worktree, main_repo.config).edit(
             stored.id,
@@ -946,7 +946,7 @@ def _land_pending(main_repo: Repo) -> RunResult | None:
     for stored in pending:
         task_id = stored.id
         action = NextAction("review", task_id)
-        worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
+        worktree = _worktree(main_repo.root, action, main_repo.main_branch())
         try:
             landed = _land(
                 main_repo,
@@ -1105,7 +1105,7 @@ def _run_ticket_with_log(
     relative_ticket = stored.path.relative_to(main_root)
     if existing_worktree is not None and git.dirty_paths(existing_worktree, relative_ticket):
         raise ChittyError(f"{existing_worktree / relative_ticket} has uncommitted changes")
-    worktree = _worktree(main_root, action, main_repo.config.main_branch)
+    worktree = _worktree(main_root, action, main_repo.main_branch())
     context["worktree"] = str(worktree)
     stopped = False
     if action.mode == "work":
@@ -1113,7 +1113,7 @@ def _run_ticket_with_log(
             stopped = _rebase_work_worktree(
                 worktree,
                 action.id,
-                main_repo.config.main_branch,
+                main_repo.main_branch(),
                 stop_on_conflict=not git.uncommitted_paths(worktree),
             )
         except ChittyError as error:
@@ -1183,7 +1183,7 @@ def _run_ticket_with_log(
             work_repo,
             worktree,
             action,
-            main_repo.config.main_branch,
+            main_repo.main_branch(),
             agent,
             project,
             agent_environment,
@@ -1288,7 +1288,7 @@ def _run_ticket_with_log(
                 elif (
                     action.mode == "work"
                     and new_status in {"blocked", "dropped"}
-                    and not _branch_has_work(worktree, main_repo.config.main_branch)
+                    and not _branch_has_work(worktree, main_repo.main_branch())
                 ):
                     with locks.landing_lock(main_repo.root):
                         land(Repo(worktree, main_repo.config))
@@ -1303,7 +1303,7 @@ def _run_ticket_with_log(
         if repairing:
             if new_status == "review":
                 changed = git.changed_paths(
-                    worktree, main_repo.config.main_branch, str(action.id).lower()
+                    worktree, main_repo.main_branch(), str(action.id).lower()
                 )
                 ticket_directories = (
                     PurePosixPath(context.directory.relative_to(main_root).as_posix())
@@ -1690,8 +1690,8 @@ def _preflight(repo: Repo, agent: str | None) -> None:
     if problems:
         details = "\n".join(f"- {problem}" for problem in problems)
         raise ChittyError(f"`chitty run` configuration is incomplete in {config_file}:\n{details}")
-    if git.current_branch(repo.root) != repo.config.main_branch:
-        raise ChittyError(f"the main checkout must be on branch {repo.config.main_branch}")
+    if git.current_branch(repo.root) != repo.main_branch():
+        raise ChittyError(f"the main checkout must be on branch {repo.main_branch()}")
 
 
 def session_model(session: Sequence[str]) -> str | None:
@@ -1961,7 +1961,7 @@ def _block_dirty_review(work_repo: Repo, worktree: Path, action: NextAction) -> 
 def _changed_agents_block(worktree: Path, main_branch: str | None = None) -> bool:
     """Return whether the branch changes or damages the managed guide block."""
     if main_branch is None:
-        main_branch = Repo.open(git.main_checkout(worktree)).config.main_branch
+        main_branch = Repo.open(git.main_checkout(worktree)).main_branch()
     agents = worktree / AGENTS_FILE
     branch_text = agents.read_text() if agents.exists() else None
     main_text = git.file_at_merge_base(worktree, main_branch, "HEAD", AGENTS_FILE)
@@ -2077,7 +2077,7 @@ def create_worktree(
     worktree_git(main_repo.root, "prune")
     if kind == "detached":
         directory = worktree_directory(kind, name)
-        ref = at if at is not None else main_repo.config.main_branch
+        ref = at if at is not None else main_repo.main_branch()
         try:
             commit = run_git(
                 repo.root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"
@@ -2110,7 +2110,7 @@ def create_worktree(
             "-b",
             branch,
             str(worktree),
-            main_repo.config.main_branch,
+            main_repo.main_branch(),
         )
         if kind == "plan":
             add_git_exclude(worktree, "/tmp/")
@@ -2127,13 +2127,13 @@ def create_worktree(
     with locks.run_lock(
         main_repo.root, str(task_id), actor=run_actor(str(uuid4())), mode=action.mode
     ):
-        worktree = _worktree(main_repo.root, action, main_repo.config.main_branch)
+        worktree = _worktree(main_repo.root, action, main_repo.main_branch())
         if action.mode == "review":
             _prepare_manual_review(main_repo, worktree, str(task_id))
         elif _rebase_work_worktree(
             worktree,
             task_id,
-            main_repo.config.main_branch,
+            main_repo.main_branch(),
             stop_on_conflict=not git.uncommitted_paths(worktree),
         ):
             raise ChittyError(
@@ -2186,7 +2186,7 @@ def _prepare_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
     if uncommitted := git.uncommitted_paths(worktree):
         refuse("uncommitted files: " + ", ".join(f"`{path}`" for path in uncommitted))
     try:
-        conflicts = git.rebase_onto(worktree, repo.config.main_branch)
+        conflicts = git.rebase_onto(worktree, repo.main_branch())
     except KeyboardInterrupt:
         if git.rebase_in_progress(worktree):
             git.abort_rebase(worktree)
@@ -2194,7 +2194,7 @@ def _prepare_manual_review(repo: Repo, worktree: Path, task_id: str) -> None:
     if conflicts:
         git.abort_rebase(worktree)
         refuse("rebase conflicts in " + ", ".join(f"`{path}`" for path in conflicts))
-    if refusal := review_refusal(worktree, repo.config.main_branch, repo.config.protected_paths):
+    if refusal := review_refusal(worktree, repo.main_branch(), repo.config.protected_paths):
         refuse(refusal)
 
 
@@ -2235,6 +2235,7 @@ def _worktree(main_root: Path, action: NextAction, main_branch: str) -> Path:
 
 def land_branch(repo: Repo) -> str:
     """Land code-changing task and hotfix branches, or delegate ticket-only landing."""
+    repo.main_branch()
     root = repo.root
     branch = git.current_branch(root)
     if branch and branch.startswith("hotfix/"):
@@ -2254,7 +2255,7 @@ def land_branch(repo: Repo) -> str:
     task_id = ticket_branch_id(prefixes, branch) if branch is not None else None
     if task_id is None:
         return land(repo)
-    paths = git.changed_paths(root, repo.config.main_branch, "HEAD")
+    paths = git.changed_paths(root, repo.main_branch(), "HEAD")
     if all(is_ticket_path(path) for path in paths):
         return land(repo)
     main_repo = Repo.open(git.main_checkout(root))
@@ -2320,7 +2321,7 @@ def _land_code_locked(
     check: str,
 ) -> bool:
     main_root = main_repo.root
-    main_branch = main_repo.config.main_branch
+    main_branch = main_repo.main_branch()
     if git.current_branch(main_root) != main_branch:
         raise ChittyError(f"the main checkout must be on branch {main_branch} to land {label}")
     with locks.main_checkout_lock(main_root):
@@ -2378,7 +2379,7 @@ def _land_code_attempts(
     check: str,
 ) -> None:
     main_root = main_repo.root
-    main_branch = main_repo.config.main_branch
+    main_branch = main_repo.main_branch()
     ticket_directories = (
         [
             PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
@@ -2659,7 +2660,7 @@ def _run_check(
         and action.mode == "work"
         and selected_status == "todo"
         and "main-check-failed" not in branch_repo.find(action.id).task.frontmatter.labels
-        and not _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
+        and not _branch_has_work(branch_repo.root, branch_repo.main_branch())
     ):
         raw_bytes = (branch_repo.root / RUN_LOG).read_bytes()
         log.write(raw_bytes)
@@ -2719,7 +2720,7 @@ def _handle_check_failure(
                 and (
                     "main-check-failed" in branch_repo.find(action.id).task.frontmatter.labels
                     or _has_work([PurePosixPath(path) for path in uncommitted])
-                    or _branch_has_work(branch_repo.root, branch_repo.config.main_branch)
+                    or _branch_has_work(branch_repo.root, branch_repo.main_branch())
                 )
             )
         )

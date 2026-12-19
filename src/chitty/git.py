@@ -537,6 +537,21 @@ def is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
     raise ChittyError(f"`{command}` failed in {root}:\n{result.stderr.decode().strip()}")
 
 
+def local_target(root: Path) -> str | None:
+    result = subprocess.run(
+        ["git", "config", "--local", "--get", "chitty.target"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 1:
+        return None
+    if result.returncode:
+        raise ChittyError(f"cannot read local chitty.target: {result.stderr.strip()}")
+    return result.stdout.rstrip("\n")
+
+
 def ref_commit(root: Path, ref: str) -> str | None:
     """Resolve a ref or commit-ish to a commit ID; return None if absent/unborn."""
     result = subprocess.run(

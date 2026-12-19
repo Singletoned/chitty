@@ -344,10 +344,10 @@ def pull(repo: Repo, ids: Sequence[str], *, project: str | None = None) -> PullR
     if (
         repo.config.autocommit
         and not git.is_linked_worktree(repo.root)
-        and git.current_branch(repo.root) == repo.config.main_branch
+        and git.current_branch(repo.root) == repo.main_branch()
     ):
         raise ChittyError(
-            f"inbox --pull would commit on `{repo.config.main_branch}` in the main checkout; "
+            f"inbox --pull would commit on `{repo.main_branch()}` in the main checkout; "
             "run `chitty worktree plan inbox`, pull there, then `chitty land`"
         )
     adopting = project is not None
