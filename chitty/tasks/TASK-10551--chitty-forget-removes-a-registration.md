@@ -1,6 +1,6 @@
 ---
 title: '`chitty forget` removes a registration'
-status: to-approve
+status: todo
 labels:
   - bug
 created: 2026-12-17
@@ -68,3 +68,4 @@ Out of scope: shell completion, requests to or from the project, dismissal and u
 - 2026-12-18T15:27:50Z plan-loop cold-read → planning
 - 2026-12-18T15:27:55Z plan-loop planning → to-approve
 - 2026-12-18T15:28:16Z plan-loop: changed owner
+- 2026-12-19T19:01:42Z human to-approve → todo
