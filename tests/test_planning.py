@@ -1112,6 +1112,13 @@ record.write_text(yaml.safe_dump(dict(id='TASK-1', session=session, cwd=os.getcw
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
+def test_resume_interrupted_skips_locked_session(tmp_path):
+    (tmp_path / "TASK-1.session").write_text("saved")
+    tickets = [{"id": "TASK-1", "status": "planning"}]
+    with hold_session_lock(tmp_path, "TASK-1"):
+        assert planning.resume_interrupted(tmp_path, tickets, "unused", {}, tmp_path) is None
+
+
 def test_run_plan_ignores_planning_without_session(runner):
     config = runner.root / "chitty.toml"
     marker = runner.tmp / "agent-ran"
