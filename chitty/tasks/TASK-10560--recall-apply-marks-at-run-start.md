@@ -1,6 +1,6 @@
 ---
 title: 'Recall: apply marks at run start'
-status: todo
+status: done
 labels:
   - epic:recall
 depends_on:
@@ -19,8 +19,32 @@ Out of scope: applying marks when a session exits (separate tickets).
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_recall.py::test_run_applies_recalls_first`: with marks for unheld tickets in `doing` (with a branch), `done` on a branch (awaiting landing) and `planning` (with a plan worktree), `chitty run` and `chitty run --mode plan` each recall all three before landing or selection: the `done` ticket is not landed and no work agent starts for the `doing` ticket.
-- [ ] `tests/test_recall.py::test_run_recall_failure_reported`: a mark whose ticket worktree has uncommitted changes makes `chitty run` and `chitty run --mode plan` exit non-zero naming the paths, start no agent and keep that mark; `chitty run` also calls `error_reporter` once.
+- [x] `tests/test_recall.py::test_run_applies_recalls_first`: with marks for unheld tickets in `doing` (with a branch), `done` on a branch (awaiting landing) and `planning` (with a plan worktree), `chitty run` and `chitty run --mode plan` each recall all three before landing or selection: the `done` ticket is not landed and no work agent starts for the `doing` ticket.
+- [x] `tests/test_recall.py::test_run_recall_failure_reported`: a mark whose ticket worktree has uncommitted changes makes `chitty run` and `chitty run --mode plan` exit non-zero naming the paths, start no agent and keep that mark; `chitty run` also calls `error_reporter` once.
+
+## Plan
+
+Apply pending recalls on the main checkout before landing and selection in run, and before plan-only selection at the CLI entry point. Exercise both modes with branch and planning worktrees and dirty-worktree failure, including error reporting.
+
+## Notes
+
+### 2026-12-19T23:42:14Z vivid-amber-puffin
+
+Regression tests fail before the fix: normal run lands the marked done branch; plan-only leaves marks untouched; both failure cases miss the dirty-worktree error.
+
+### 2026-12-19T23:49:11Z vivid-amber-puffin
+
+Decided: validate plan configuration before applying recalls, preserving the existing actionable configuration error for repositories without Git; valid plan runs apply recalls before selection.
+
+### 2026-12-20T00:02:51Z mellow-lilac-gannet
+
+Reviewed: make check and make test pass (2230 tests).
+1: pass - test_run_applies_recalls_first passes in both modes. With the test applied to merge base b30ddd2, pytest fails in work mode after landing TASK-2 and in plan mode when it reaches the unremoved planning record.
+2: pass - test_run_recall_failure_reported passes in both modes. With the test applied to merge base b30ddd2, pytest fails: work mode does not name the dirty worktree and plan mode exits 3 instead of 1.
+
+## Summary
+
+Apply unheld recall marks before landing or selection in work and plan-only runs. Dirty worktrees stop both modes and are reported by the work runner. Regression tests failed before the change; make check and make test pass (2222 tests).
 
 ## History
 
@@ -40,3 +64,13 @@ Out of scope: applying marks when a session exits (separate tickets).
 - 2026-12-18T09:08:51Z plan-loop: renumbered from TASK-SP5BT2
 - 2026-12-18T15:15:27Z human to-approve → todo
 - 2026-12-19T19:06:39Z tidy-yellow-vole: changed owner
+- 2026-12-19T23:35:28Z vivid-amber-puffin todo → doing
+- 2026-12-19T23:40:57Z vivid-amber-puffin: ran work with agent_command
+- 2026-12-19T23:41:19Z vivid-amber-puffin: wrote the plan
+- 2026-12-19T23:42:14Z vivid-amber-puffin: changed notes
+- 2026-12-19T23:49:11Z vivid-amber-puffin: changed notes, summary
+- 2026-12-19T23:52:02Z vivid-amber-puffin: changed owner
+- 2026-12-19T23:52:02Z vivid-amber-puffin doing → review
+- 2026-12-19T23:58:57Z mellow-lilac-gannet: ran review with agent_command
+- 2026-12-20T00:02:51Z mellow-lilac-gannet: changed notes; ticked acceptance criteria
+- 2026-12-20T00:02:51Z mellow-lilac-gannet review → done
