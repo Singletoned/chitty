@@ -8,7 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
-from chitty.mr import Ticket, draft, github_repository, select_tickets
+from chitty.mr import Ticket, draft, gh, github_repository, select_tickets, tickets_at
 from tests.conftest import RunnerRepo, write_executable
 
 
@@ -55,6 +55,32 @@ def test_repository(host: str, owner: str, name: str, ssh: bool) -> None:
     else:
         with pytest.raises(ChittyError, match=host):
             github_repository(url)
+
+
+def test_invalid_urls() -> None:
+    for url in ("not-a-url", "https://github.com/owner", "git@github.com:owner//repo"):
+        with pytest.raises(ChittyError):
+            github_repository(url)
+
+
+def test_bad_git_tree_and_gh_error(runner: RunnerRepo) -> None:
+    with pytest.raises(ChittyError, match="missing"):
+        tickets_at(runner.root, "missing")
+    task_id = runner.json("add", "Ticket", "-d", "Description", "-s", "todo")["id"]
+    original = next((runner.root / "chitty/tasks").glob(f"{task_id}--*.md"))
+    (runner.root / "chitty/tasks/not-a-ticket.md").write_text("ignored")
+    (runner.root / "chitty/other.txt").write_text("ignored")
+    runner.git("add", "chitty")
+    runner.git("commit", "-m", "extra files")
+    assert task_id in tickets_at(runner.root, "main")
+    original.with_name(f"{task_id}--duplicate.md").write_text(original.read_text())
+    runner.git("add", "chitty")
+    runner.git("commit", "-m", "duplicate")
+    with pytest.raises(ChittyError, match="duplicate ticket"):
+        tickets_at(runner.root, "main")
+    write_executable(runner.bindir / "gh", "#!/bin/sh\necho broken >&2\nexit 1\n")
+    with pytest.raises(ChittyError, match="broken"):
+        gh(runner.root, "pr", "list")
 
 
 def setup_remote(runner: RunnerRepo, name: str, repo: str) -> Path:
