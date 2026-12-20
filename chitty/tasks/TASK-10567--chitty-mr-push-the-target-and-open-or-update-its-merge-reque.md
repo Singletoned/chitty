@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: push the target and open or update its merge request'
-status: to-approve
+status: todo
 labels:
   - epic:mr-workflow
 depends_on:
@@ -60,3 +60,4 @@ Out of scope: GitLab (`TASK-10569`), editing the draft before use (`TASK-10565`)
 - 2026-12-20T09:43:51Z plan-loop cold-read → planning
 - 2026-12-20T09:43:57Z plan-loop: changed description, acceptance criteria
 - 2026-12-20T09:43:57Z plan-loop planning → to-approve
+- 2026-12-20T23:44:11Z human to-approve → todo
