@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: push the target and open or update its merge request'
-status: planning
+status: to-approve
 labels:
   - epic:mr-workflow
 depends_on:
@@ -11,10 +11,52 @@ moved_from: TASK-NJSM3H
 
 ## Description
 
-Design: `docs/plan/merge-requests.md`. `chitty mr` pushes the recorded target branch (from `chitty target`) to its remote and opens a merge request into the configured `main_branch`, or updates the existing one. It picks `gh` or `glab` from the remote URL and fails clearly for other hosts. It drafts the title and description from the tickets that landed on the target since `main_branch`. This is the one command that pushes; the guides should say agents run it only when the person or a ticket explicitly says to. To settle in planning: which remote (the target's upstream, else `origin`), and whether the draft can be edited before opening.
+Design: `docs/plan/merge-requests.md`. Tickets landed on the target branch (`chitty target`) must reach upstream as a merge request (MR) into `main_branch`; today that is manual.
+
+Add `chitty mr` for GitHub remotes:
+
+- Tickets: compare the local branch tips; take those `done` on the target and not `done` (or absent) on `main_branch`. A pure function picks them.
+- Fails, pushing nothing, when no target is recorded (naming `chitty target BRANCH`) or no ticket qualifies.
+- Remote: `branch.<target>.remote` if set, else `origin`.
+- Host from that remote's URL (HTTPS or SSH), via a pure function: `github.com` uses `gh`; other hosts fail, naming the host, before pushing. Every `gh` call names that remote's repository (`--repo`), never guessing from `origin`.
+- Pushes the target to the same-named remote branch, without force.
+- Draft (pure function): title is the ticket's title when there is one ticket, else the target branch name. Description has one entry per ticket in ID order: ID and title, then its `## Summary` if any.
+- One open pull request from the target into `main_branch`: replace its title and description. None: open one. Several: fail. Prints the URL. Host-side edits are lost on the next run.
+- Its `--help` says to run it only when the person or a ticket says to (help text, so the guides do not grow).
+- Document it in `docs/plan/cli.md`; record these decisions in `docs/plan/merge-requests.md`.
+
+Out of scope: GitLab (`TASK-10569`), editing the draft before use (`TASK-10565`), pushing without chitty's files (`TASK-10564`), an MCP tool, option flags.
+
+## Acceptance Criteria
+
+- [ ] Tests in `tests/test_mr.py`, with a local bare repository as remote and a stub `gh` on `PATH` logging its arguments, show: with `main` and target `feature/x` diverged, `chitty mr` makes the remote `feature/x` equal the local tip and opens a pull request from `feature/x` into `main` for the remote's repository, with entries for a ticket only on `feature/x` and one `todo` on `main` but `done` on `feature/x`, not for one `done` on both; it prints the URL. With one open pull request listed by the stub, a rerun updates it and opens none.
+- [ ] A test in `tests/test_mr.py` shows that `branch.feature/x.remote` set to another remote makes `chitty mr` push there and name its repository in the `gh` calls.
+- [ ] Tests in `tests/test_mr.py` show `chitty mr` exits non-zero and leaves the remote unchanged when no target is recorded, when no ticket qualifies, and when the host is not `github.com` (the stub does not run); and exits non-zero without opening or updating when the stub lists two open pull requests.
+- [ ] Hypothesis property tests in `tests/test_mr.py` call the pure functions: for any target and main ticket sets with varied statuses, selection is exactly the IDs `done` on the target and not `done` on main; for any selected tickets (Markdown-like titles and optional summaries) the description has one entry per ticket in ID order containing its title and summary, and the title follows the one-versus-many rule; for generated HTTPS and SSH URLs, host detection picks `gh` with the right repository for `github.com` and fails for other hosts.
 
 ## History
 
 - 2026-12-19T20:52:48Z witty-umber-adder → to-plan
 - 2026-12-19T20:55:09Z witty-umber-adder: renumbered from TASK-NJSM3H
 - 2026-12-20T09:38:53Z plan-loop to-plan → planning
+- 2026-12-20T09:40:08Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:40:20Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:40:25Z plan-loop planning → cold-read
+- 2026-12-20T09:40:59Z plan-loop: cold read
+- 2026-12-20T09:41:00Z plan-loop cold-read → planning
+- 2026-12-20T09:41:24Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:41:25Z plan-loop planning → cold-read
+- 2026-12-20T09:41:46Z plan-loop: cold read
+- 2026-12-20T09:41:47Z plan-loop cold-read → planning
+- 2026-12-20T09:42:03Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:42:04Z plan-loop planning → cold-read
+- 2026-12-20T09:42:26Z plan-loop: cold read
+- 2026-12-20T09:42:27Z plan-loop cold-read → planning
+- 2026-12-20T09:42:44Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:43:19Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:43:24Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:43:25Z plan-loop planning → cold-read
+- 2026-12-20T09:43:51Z plan-loop: cold read
+- 2026-12-20T09:43:51Z plan-loop cold-read → planning
+- 2026-12-20T09:43:57Z plan-loop: changed description, acceptance criteria
+- 2026-12-20T09:43:57Z plan-loop planning → to-approve
