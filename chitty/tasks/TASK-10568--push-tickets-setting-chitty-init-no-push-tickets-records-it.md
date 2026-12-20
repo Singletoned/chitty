@@ -1,6 +1,6 @@
 ---
 title: '`push_tickets` setting: `chitty init --no-push-tickets` records it'
-status: to-approve
+status: todo
 labels:
   - epic:mr-workflow
 created: 2026-12-19
@@ -53,3 +53,4 @@ interactive questions in `init` (it has none).
 - 2026-12-19T20:58:39Z plan-loop cold-read → planning
 - 2026-12-19T20:58:42Z plan-loop planning → to-approve
 - 2026-12-19T20:59:03Z plan-loop: changed owner
+- 2026-12-20T23:44:17Z human to-approve → todo
