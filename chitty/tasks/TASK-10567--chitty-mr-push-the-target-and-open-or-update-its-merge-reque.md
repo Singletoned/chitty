@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: push the target and open or update its merge request'
-status: to-plan
+status: planning
 labels:
   - epic:mr-workflow
 depends_on:
@@ -17,3 +17,4 @@ Design: `docs/plan/merge-requests.md`. `chitty mr` pushes the recorded target br
 
 - 2026-12-19T20:52:48Z witty-umber-adder → to-plan
 - 2026-12-19T20:55:09Z witty-umber-adder: renumbered from TASK-NJSM3H
+- 2026-12-20T09:38:53Z plan-loop to-plan → planning
