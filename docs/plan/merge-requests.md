@@ -29,6 +29,21 @@ In the repository's local Git config, not in `chitty.toml`: the config file
 is pushed with the MR in the default mode, and the target is local state.
 `main_branch` in `chitty.toml` stays the upstream branch MRs merge into.
 
+## GitHub pull requests
+
+`chitty mr` compares local target and `main_branch` tips, selecting tickets
+that are done on the target but not done on main. It refuses an empty selection
+or a missing target before pushing. It uses `branch.<target>.remote`, falling
+back to `origin`, and supports GitHub HTTPS and SSH URLs. It pushes the target
+without force to the same-named branch, then creates or updates the sole open
+pull request into `main_branch`, explicitly naming the remote repository in
+all `gh` calls. Multiple matches are an error.
+
+The title is the ticket title for one ticket, otherwise the target branch.
+The body lists ticket IDs and titles in ID order, with each ticket's Summary if
+present. Each run replaces the host title and body; host-side edits are lost.
+The later draft-review step is not yet implemented.
+
 ## Pushing ticket files
 
 - Default: ticket files are pushed with the code, so `chitty/` appears in the

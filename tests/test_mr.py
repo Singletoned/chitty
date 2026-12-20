@@ -1,0 +1,168 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from chitty.errors import ChittyError
+from chitty.mr import Ticket, draft, github_repository, select_tickets
+from tests.conftest import RunnerRepo, write_executable
+
+
+@given(
+    st.dictionaries(st.integers(1, 100), st.sampled_from(["done", "todo", "doing"])),
+    st.dictionaries(st.integers(1, 100), st.sampled_from(["done", "todo", "doing"])),
+)
+def test_selection(target: dict[int, str], main: dict[int, str]) -> None:
+    def make(values: dict[int, str]) -> dict[str, Ticket]:
+        return {str(k): Ticket(str(k), v, str(k), None) for k, v in values.items()}
+
+    assert {int(t.id) for t in select_tickets(make(target), make(main))} == {
+        k for k, v in target.items() if v == "done" and main.get(k) != "done"
+    }
+
+
+@given(
+    st.dictionaries(
+        st.integers(1, 100), st.tuples(st.text(), st.one_of(st.none(), st.text())), min_size=1
+    )
+)
+def test_draft(values: dict[int, tuple[str, str | None]]) -> None:
+    tickets = [
+        Ticket(f"TASK-{k}", "done", title, summary) for k, (title, summary) in values.items()
+    ]
+    title, body = draft("feature/x", tickets)
+    assert title == (tickets[0].title if len(tickets) == 1 else "feature/x")
+    assert body == "\n\n".join(
+        f"## {t.id}: {t.title}" + (f"\n\n{t.summary}" if t.summary else "")
+        for t in sorted(tickets, key=lambda t: t.id)
+    )
+
+
+@given(
+    st.sampled_from(["github.com", "gitlab.com"]),
+    st.from_regex(r"[a-z]{1,10}", fullmatch=True),
+    st.from_regex(r"[a-z]{1,10}", fullmatch=True),
+    st.booleans(),
+)
+def test_repository(host: str, owner: str, name: str, ssh: bool) -> None:
+    url = f"git@{host}:{owner}/{name}.git" if ssh else f"https://{host}/{owner}/{name}.git"
+    if host == "github.com":
+        assert github_repository(url) == f"github.com/{owner}/{name}"
+    else:
+        with pytest.raises(ChittyError, match=host):
+            github_repository(url)
+
+
+def setup_remote(runner: RunnerRepo, name: str, repo: str) -> Path:
+    bare = runner.tmp / f"{name}.git"
+    subprocess.run(["git", "init", "--bare", str(bare)], check=True, capture_output=True)
+    url = f"https://github.com/{repo}.git"
+    runner.git("remote", "add", name, url)
+    runner.git("config", f"url.{bare}.insteadOf", url)
+    return bare
+
+
+def stub_gh(runner: RunnerRepo) -> Path:
+    log = runner.tmp / "gh.log"
+    write_executable(
+        runner.bindir / "gh",
+        f"""#!{sys.executable}
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+with Path({str(log)!r}).open("a") as f:
+    f.write(json.dumps(args) + "\\n")
+if args[:2] == ["pr", "list"]:
+    print(Path({str(runner.tmp / "pulls")!r}).read_text())
+elif args[:2] == ["pr", "create"]:
+    print("https://github.com/acme/project/pull/1")
+""",
+    )
+    (runner.tmp / "pulls").write_text("[]")
+    return log
+
+
+def remote_tip(bare: Path) -> str:
+    return subprocess.run(
+        ["git", "--git-dir", str(bare), "rev-parse", "refs/heads/feature/x"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def mark_done(runner: RunnerRepo, task_id: str, summary: str = "") -> None:
+    path = next((runner.root / "chitty/tasks").glob(f"{task_id}--*.md"))
+    text = path.read_text().replace("status: todo", "status: done")
+    if summary:
+        text = text.replace("## History", f"## Summary\n\n{summary}\n\n## History")
+    path.write_text(text)
+    runner.git("add", str(path))
+    runner.git("commit", "-m", "finish ticket")
+
+
+def test_publish_and_update(runner: RunnerRepo) -> None:
+    bare = setup_remote(runner, "origin", "acme/project")
+    log = stub_gh(runner)
+    common = runner.json("add", "Common", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, common)
+    changed = runner.json("add", "Changed", "-d", "Description", "-s", "todo")["id"]
+    runner.git("branch", "feature/x")
+    (runner.root / "main-code").write_text("main")
+    runner.git("add", "main-code")
+    runner.git("commit", "-m", "main")
+    runner.run("target", "feature/x")
+    mark_done(runner, changed, "A summary")
+    new = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, new)
+    result = runner.run("mr")
+    assert "https://github.com/acme/project/pull/1" in result.stdout
+    assert remote_tip(bare) == runner.git("rev-parse", "feature/x").strip()
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    assert calls[0][:2] == ["pr", "list"] and "github.com/acme/project" in calls[0]
+    assert calls[1][:2] == ["pr", "create"]
+    assert "feature/x" in calls[1] and "main" in calls[1]
+    body = calls[1][calls[1].index("--body") + 1]
+    assert changed in body and new in body and common not in body and "A summary" in body
+    (runner.tmp / "pulls").write_text('[{"number": 1, "url": "https://example.test/1"}]')
+    assert "https://example.test/1" in runner.run("mr").stdout
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    assert calls[-1][:2] == ["pr", "edit"]
+    (runner.tmp / "pulls").write_text('[{"number": 1}, {"number": 2}]')
+    runner.run("mr", exit_code=1)
+    assert json.loads(log.read_text().splitlines()[-1])[:2] == ["pr", "list"]
+
+
+def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
+    origin = setup_remote(runner, "origin", "acme/other")
+    alternate = setup_remote(runner, "alternate", "acme/project")
+    log = stub_gh(runner)
+    assert "chitty target BRANCH" in runner.run("mr", exit_code=1).output
+    runner.run("target", "feature/x")
+    runner.run("mr", exit_code=1)
+    assert not log.exists()
+    task_id = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, task_id)
+    runner.git("config", "branch.feature/x.remote", "alternate")
+    runner.run("mr")
+    assert remote_tip(alternate) == runner.git("rev-parse", "feature/x").strip()
+    assert (
+        subprocess.run(
+            ["git", "--git-dir", str(origin), "rev-parse", "--verify", "refs/heads/feature/x"],
+            capture_output=True,
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert all(
+        "github.com/acme/project" in json.loads(line) for line in log.read_text().splitlines()
+    )
+    runner.git("remote", "set-url", "alternate", "https://gitlab.com/acme/project.git")
+    before = log.read_text()
+    assert "gitlab.com" in runner.run("mr", exit_code=1).output
+    assert log.read_text() == before
+    assert remote_tip(alternate) == runner.git("rev-parse", "feature/x").strip()

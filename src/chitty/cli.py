@@ -70,6 +70,7 @@ from chitty.model import (
     parse_owner,
     parse_sections_file,
 )
+from chitty.mr import publish as publish_mr
 from chitty.page import serve as serve_page
 from chitty.planning import join_session, run_plan, validate_plan_config
 from chitty.run import (
@@ -318,6 +319,16 @@ def target(branch: str | None, clear: bool) -> None:
     created = repo.set_target(branch)
     if created:
         click.echo(f"created branch {branch} from {repo.config.main_branch}", err=True)
+
+
+@cli.command()
+def mr() -> None:
+    """Push the target and open or update its pull request.
+
+    Run only when the person or a ticket explicitly says to.
+    """
+    repo = _repo()
+    click.echo(publish_mr(repo.root, repo.config.main_branch))
 
 
 @cli.command()

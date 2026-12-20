@@ -73,6 +73,13 @@ Git config and shared by linked worktrees. `chitty target` prints the choice or
 Setting or clearing requires a main checkout without tracked changes. If the
 recorded branch is deleted, clear the target before continuing.
 
+## `mr`
+
+`chitty mr` pushes the recorded target and creates or replaces its GitHub pull
+request into the configured `main_branch`. It compares local branch tips for
+completed tickets and uses the target branch's remote, defaulting to `origin`.
+Run it only when the person or a ticket explicitly says to.
+
 ## `worktree`
 
 Task, plan and hotfix worktrees warn on stderr about uncommitted files in the
