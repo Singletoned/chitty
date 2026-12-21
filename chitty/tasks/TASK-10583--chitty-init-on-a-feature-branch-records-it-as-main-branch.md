@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` on a feature branch records it as `main_branch`'
-status: to-plan
+status: planning
 labels:
   - bug
 priority: high
@@ -29,3 +29,4 @@ Suggestion origin: strigil
 - 2026-12-21T20:47:35Z quick-zinc-ibis: changed title, labels, priority
 - 2026-12-21T20:47:35Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-MQCQHZ
+- 2026-12-21T21:00:51Z plan-loop to-plan → planning
