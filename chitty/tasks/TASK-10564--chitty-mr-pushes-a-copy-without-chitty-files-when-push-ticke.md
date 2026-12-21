@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr` pushes a copy without chitty files when `push_tickets = false`'
-status: to-approve
+status: todo
 labels:
   - epic:mr-workflow
 depends_on:
@@ -59,3 +59,4 @@ Regression tests: the existing `tests/test_mr.py`.
 - 2026-12-21T12:17:20Z plan-loop: cold read
 - 2026-12-21T12:17:21Z plan-loop cold-read → planning
 - 2026-12-21T12:17:26Z plan-loop planning → to-approve
+- 2026-12-21T13:17:25Z human to-approve → todo
