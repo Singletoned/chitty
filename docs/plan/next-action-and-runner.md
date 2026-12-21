@@ -223,6 +223,9 @@ rebase like any other file; conflicts go to an agent, not a ticket merge.
 
 ## Landing
 
+A ticket blocked or dropped in a work or review session lands at once when its
+branch changes only that ticket's file.
+
 On a pass, under the landing lock:
 
 - A short main-checkout lock serializes writes and landing's clean-tree check plus

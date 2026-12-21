@@ -1308,7 +1308,7 @@ def _run_ticket_with_log(
                 if action.mode in {"work", "review"} and new_status == "to-plan":
                     _return_to_planning(main_repo, worktree, action.id)
                 elif (
-                    action.mode == "work"
+                    action.mode in {"work", "review"}
                     and new_status in {"blocked", "dropped"}
                     and not _branch_has_work(worktree, main_repo.main_branch())
                 ):

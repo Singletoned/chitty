@@ -39,7 +39,8 @@ class RunLandsTicketOnlyBranchRepo(CliRepo):
             "#!" + sys.executable + "\n"
             "import os, subprocess\n"
             "from pathlib import Path\n"
-            "subprocess.run(['chitty', 'edit', 'TASK-1', '-s', 'to-plan', "
+            "status = 'blocked' if os.environ.get('REVIEW_BLOCK') else 'to-plan'\n"
+            "subprocess.run(['chitty', 'edit', 'TASK-1', '-s', status, "
             "'--note', 'Needs a decision.'], check=True)\n"
             "if os.environ.get('COMMIT_CODE'):\n"
             "    Path('code.txt').write_text('code\\n')\n"
@@ -60,6 +61,17 @@ class RunLandsTicketOnlyBranchRepo(CliRepo):
             ["git", *args], cwd=self.root, capture_output=True, text=True, check=True
         ).stdout
 
+    def prepare_review(self, monkeypatch, *, code: bool):
+        worktree = self.tmp / "review-worktree"
+        self.git("worktree", "add", "-b", "task-1", str(worktree))
+        with monkeypatch.context() as context:
+            context.chdir(worktree)
+            self.run("edit", "TASK-1", "-s", "review")
+        if code:
+            (worktree / "code.txt").write_text("code\n")
+            subprocess.run(["git", "add", "code.txt"], cwd=worktree, check=True)
+            subprocess.run(["git", "commit", "-m", "code"], cwd=worktree, check=True)
+
     def main_ticket(self):
         path = next((self.root / "chitty/tasks").glob("TASK-1--*.md"))
         return self.git("show", f"main:{path.relative_to(self.root)}")
@@ -73,6 +85,27 @@ def landing_run(cli: CliRepo):
     yield case
     for function, args, kwargs in reversed(case.cleanups):
         function(*args, **kwargs)
+
+
+def test_ticket_only_blocked_review_lands(landing_run: RunLandsTicketOnlyBranchRepo, monkeypatch):
+    landing_run.prepare_review(monkeypatch, code=False)
+    with patch.dict(os.environ, {"REVIEW_BLOCK": "1"}):
+        landing_run.run("run", "--mode", "review")
+    assert "status: blocked" in landing_run.main_ticket()
+    assert "Needs a decision." in landing_run.main_ticket()
+    landing_run.run("edit", "TASK-1", "-s", "review")
+    assert "status: review" in landing_run.run("show", "TASK-1").stdout
+
+
+def test_blocked_review_with_code_stays_on_branch(
+    landing_run: RunLandsTicketOnlyBranchRepo, monkeypatch
+):
+    landing_run.prepare_review(monkeypatch, code=True)
+    with patch.dict(os.environ, {"REVIEW_BLOCK": "1"}):
+        landing_run.run("run", "--mode", "review")
+    assert "status: blocked" not in landing_run.main_ticket()
+    assert not (landing_run.root / "code.txt").exists()
+    assert "status: blocked" in landing_run.run("show", "TASK-1").stdout
 
 
 def test_ticket_only_return_lands(landing_run: RunLandsTicketOnlyBranchRepo):
