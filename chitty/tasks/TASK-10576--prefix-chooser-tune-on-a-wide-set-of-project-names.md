@@ -1,6 +1,6 @@
 ---
 title: 'Prefix chooser: tune on a wide set of project names'
-status: to-plan
+status: planning
 labels:
   - epic:cross-project
 depends_on:
@@ -26,3 +26,4 @@ Questions to settle with the person:
 
 - 2026-12-21T20:01:58Z friendly-violet-yellowhammer → to-plan
 - 2026-12-21T20:09:14Z friendly-violet-yellowhammer: renumbered from TASK-Z6SS5Z
+- 2026-12-21T22:58:17Z plan-loop to-plan → planning
