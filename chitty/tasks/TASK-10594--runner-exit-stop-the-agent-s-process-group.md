@@ -1,6 +1,6 @@
 ---
 title: "Runner exit: stop the agent's process group"
-status: to-plan
+status: planning
 labels:
   - bug
 priority: high
@@ -33,3 +33,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:34Z quick-zinc-ibis: changed title, labels, priority
 - 2026-12-21T20:47:34Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-VDFD72
+- 2026-12-21T21:23:08Z plan-loop to-plan → planning
