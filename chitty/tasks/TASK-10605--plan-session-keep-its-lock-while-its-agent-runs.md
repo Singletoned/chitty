@@ -3,6 +3,8 @@ title: 'Plan session: keep its lock while its agent runs'
 status: backlog
 labels:
   - bug
+depends_on:
+  - TASK-10606
 created: 2026-12-21
 moved_from: TASK-ZQ8K4N
 ---
@@ -17,3 +19,4 @@ Work and review sessions get two fixes that may suit planning too: the agent inh
 
 - 2026-12-21T21:26:17Z plan-loop → backlog
 - 2026-12-21T21:42:51Z plan-loop: renumbered from TASK-ZQ8K4N
+- 2026-12-21T23:05:25Z plan-loop: changed dependencies
