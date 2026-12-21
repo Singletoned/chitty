@@ -1,6 +1,6 @@
 ---
 title: '`chitty land`: print renumbered IDs'
-status: to-plan
+status: planning
 priority: medium
 created: 2026-12-21
 moved_from: TASK-F84NGH
@@ -23,3 +23,4 @@ Suggestion origin: plinth
 - 2026-12-21T20:47:48Z quick-zinc-ibis: changed title, priority
 - 2026-12-21T20:47:48Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-F84NGH
+- 2026-12-21T22:01:48Z plan-loop to-plan → planning
