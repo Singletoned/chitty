@@ -1,6 +1,6 @@
 ---
 title: 'Self-insist: file same-project blockers from a ticket branch'
-status: todo
+status: done
 labels:
   - epic:worker-tickets
 created: 2026-12-21
@@ -23,6 +23,27 @@ Out of scope: follow-ups that depend on the branch's ticket (a separate ticket a
 - [ ] New parametrised test `tests/test_requests.py::test_insist_to_own_project_follows_branch`: for each target form (project name, checkout path) and branch state (`task-1`, a branch named from an `old_prefixes` prefix, `main`, `plan/x`, detached HEAD), `chitty insist` to the current project succeeds on the two ticket branches and is refused on the rest, storing no request, with an error naming `chitty add`. Regression tests: the rest of `tests/test_requests.py` passes, with the current-project case in `test_insist_refusals` moved to this test.
 - [ ] `src/chitty/roles/work.md` directs same-project blockers to `chitty insist` with the `REQ-<n>` in `depends_on`, keeps unrelated work on `chitty suggest`, and is no longer than before.
 
+## Plan
+
+Use configured context prefixes and the current Git branch to permit self-requests only on ticket branches; test branch and target combinations plus the request lifecycle, and update the worker guide.
+
+## Notes
+
+### 2026-12-21T12:16:41Z honest-zinc-otter
+
+Before the fix, the new branch test failed on task-1: insist refused the current project instead of returning REQ-1.
+
+### 2026-12-21T12:38:50Z zesty-indigo-zander
+
+Reviewed: make check passed; make test passed (2252 tests, 789 subtests).
+1: pass - lifecycle test passes in make test; applying test diff at merge base and running pytest tests/test_requests.py::test_insist_to_own_project_from_ticket_branch failed with "cannot send a request to the current project".
+2: pass - branch matrix and request regressions pass in make test; pytest tests/test_requests.py::test_insist_to_own_project_follows_branch at merge base failed all 10 cases: ticket branches refused and other branches omitted chitty add.
+3: pass - inspected worker guide; wc reports 3904 bytes versus 3906 at merge base, and it describes blockers, dependency, blocked status and unrelated suggestions.
+
+## Summary
+
+Self-requests now work on ticket branches, including old prefixes and checkout paths; other branches direct users to chitty add. Added branch and end-to-end dependency tests and updated the worker guide. make check and make test pass.
+
 ## History
 
 - 2026-12-21T11:36:55Z brisk-indigo-wren → planning
@@ -44,3 +65,13 @@ Out of scope: follow-ups that depend on the branch's ticket (a separate ticket a
 - 2026-12-21T11:40:01Z brisk-indigo-wren cold-read → planning
 - 2026-12-21T11:40:15Z brisk-indigo-wren planning → todo
 - 2026-12-21T11:40:17Z brisk-indigo-wren: renumbered from TASK-F5J6SC
+- 2026-12-21T12:12:05Z honest-zinc-otter todo → doing
+- 2026-12-21T12:15:49Z honest-zinc-otter: ran work with agent_command
+- 2026-12-21T12:16:03Z honest-zinc-otter: wrote the plan
+- 2026-12-21T12:16:41Z honest-zinc-otter: changed notes
+- 2026-12-21T12:24:33Z honest-zinc-otter: changed summary
+- 2026-12-21T12:27:27Z honest-zinc-otter: changed owner
+- 2026-12-21T12:27:27Z honest-zinc-otter doing → review
+- 2026-12-21T12:32:15Z zesty-indigo-zander: ran review with agent_command
+- 2026-12-21T12:38:50Z zesty-indigo-zander: changed notes
+- 2026-12-21T12:38:50Z zesty-indigo-zander review → done
