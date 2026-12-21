@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` asks for project slug, title and prefix'
-status: todo
+status: done
 labels:
   - epic:cross-project
   - needs-minor
@@ -31,11 +31,47 @@ Document `title` and the prompts in `docs/plan/config.md`.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_init_project_identity.py::test_init_prompts_for_identity`: with `_interactive()` returning true, autocommit on, other projects recorded in shared state with prefixes `PLTH` and `TASK`, a repository with prefix `TASK`, `old_prefixes = ["OLD"]`, project `circuitry-lol` and ticket `TASK-1`, and beside it directories `circuitry` and `notes` and a file `README.md`: `chitty init` with three empty answers commits `title = "Circuitry Lol"`, a prefix equal to `suggest_prefix("Circuitry Lol", frozenset({"PLTH", "TASK", "OLD", "REQ"}), frozenset({"circuitry", "notes"}))`, and `old_prefixes` `["OLD", "TASK"]`; the chooser was called with exactly that `group`; `chitty show TASK-1` still works; a second `chitty init` asks nothing.
-- [ ] `tests/test_init_project_identity.py::test_init_refuses_bad_answers`: in the same setup, slug `other` is refused as a rename, title `   ` is refused, and prefix answers `PLTH`, `OLD`, `bad1` are each refused naming their rule; then `CIRC` is written.
-- [ ] `tests/test_init_project_identity.py::test_init_fresh_repository`: in a new repository with `_interactive()` returning true and project `taken-app` registered to another checkout, slug `taken-app` is refused, then answers `my-app`, `My App`, `MYAP` write `project = "my-app"`, `title = "My App"`, `prefix = "MYAP"`.
-- [ ] `tests/test_init_project_identity.py::test_init_interrupted_changes_nothing`: when input ends after the first answer, `chitty init` exits non-zero, and the repository's files, commits and the project registry are unchanged.
-- [ ] `tests/test_init_project_identity.py::test_init_without_terminal_does_not_prompt`: with `_interactive()` returning false, `chitty init` in a fresh repository and in an existing one leaves `prefix`, `title` and `old_prefixes` as init writes them today and prints the hint above.
+- [x] `tests/test_init_project_identity.py::test_init_prompts_for_identity`: with `_interactive()` returning true, autocommit on, other projects recorded in shared state with prefixes `PLTH` and `TASK`, a repository with prefix `TASK`, `old_prefixes = ["OLD"]`, project `circuitry-lol` and ticket `TASK-1`, and beside it directories `circuitry` and `notes` and a file `README.md`: `chitty init` with three empty answers commits `title = "Circuitry Lol"`, a prefix equal to `suggest_prefix("Circuitry Lol", frozenset({"PLTH", "TASK", "OLD", "REQ"}), frozenset({"circuitry", "notes"}))`, and `old_prefixes` `["OLD", "TASK"]`; the chooser was called with exactly that `group`; `chitty show TASK-1` still works; a second `chitty init` asks nothing.
+- [x] `tests/test_init_project_identity.py::test_init_refuses_bad_answers`: in the same setup, slug `other` is refused as a rename, title `   ` is refused, and prefix answers `PLTH`, `OLD`, `bad1` are each refused naming their rule; then `CIRC` is written.
+- [x] `tests/test_init_project_identity.py::test_init_fresh_repository`: in a new repository with `_interactive()` returning true and project `taken-app` registered to another checkout, slug `taken-app` is refused, then answers `my-app`, `My App`, `MYAP` write `project = "my-app"`, `title = "My App"`, `prefix = "MYAP"`.
+- [x] `tests/test_init_project_identity.py::test_init_interrupted_changes_nothing`: when input ends after the first answer, `chitty init` exits non-zero, and the repository's files, commits and the project registry are unchanged.
+- [x] `tests/test_init_project_identity.py::test_init_without_terminal_does_not_prompt`: with `_interactive()` returning false, `chitty init` in a fresh repository and in an existing one leaves `prefix`, `title` and `old_prefixes` as init writes them today and prints the hint above.
+
+## Plan
+
+Strengthen the reviewed identity tests to inspect the committed configuration, snapshot repository and registry contents across interrupted input, and cover non-terminal existing repositories; run focused and project checks.
+
+## Notes
+
+### 2026-12-21T21:15:43Z rosy-yellow-jay
+
+Initial full test run found four existing init output assertions that need the new non-terminal hint; updated those assertions. The identity group test initially included the fixture data directory, so it now places shared data inside the checkout.
+
+### 2026-12-21T21:40:29Z plucky-lilac-vole
+
+Review failed (tests): Required tests omit material assertions and cases.
+1: fail - `test_init_prompts_for_identity` checks the working file but never verifies the identity was committed; assert the commit contains those values. The test passes on the branch, and on the merge base fails at setup because `_interactive` does not exist, not yet demonstrating the commit assertion.
+2: pass - `pytest tests/test_init_project_identity.py` passes; the test checks each refusal and the resulting prefix. On the merge base it fails because `_interactive` is absent.
+3: pass - The same pytest run checks the registered slug refusal and all three persisted settings; on the merge base it fails because `_interactive` is absent.
+4: fail - `test_init_interrupted_changes_nothing` only compares top-level path names. It does not compare file contents, commits, or registry state, so it cannot establish the required no-change guarantee. Snapshot and compare those, including existing files and registry.
+5: fail - `test_init_without_terminal_does_not_prompt` exercises only a fresh repository and does not check `old_prefixes` or the complete hint; add the existing-repository case and assert unchanged prefix, title and old prefixes plus the exact hint.
+
+### 2026-12-21T21:44:25Z zesty-lilac-badger
+
+The first interrupted-input snapshot included CLI call telemetry, which legitimately records failed commands; restricted the registry comparison to the inbox owner records.
+
+### 2026-12-21T22:02:52Z brisk-silver-zander
+
+Reviewed: `make check` passed; `make test` passed (2291 tests, 789 subtests). In a detached merge-base worktree, copying the identity tests and running `uv run pytest -q tests/test_init_project_identity.py` for criteria 1–5 produced six failures because `_interactive` does not exist on the base; the detached worktree was removed.
+1: pass - `pytest -q tests/test_init_project_identity.py` passes; the test checks chooser arguments, committed identity, old-ID lookup and second init. The previous review's missing commit assertion is resolved.
+2: pass - The focused test checks each refusal and the final prefix.
+3: pass - The focused test checks the registered slug refusal and all three settings.
+4: pass - The focused test snapshots file contents, commit history and registry records across interruption, resolving the previous review finding.
+5: pass - The focused test checks the complete hint and unchanged identity settings for fresh and existing repositories, resolving the previous review finding.
+
+## Summary
+
+Interactive init collects and validates project identity before setup, preserves old prefixes, and records the title. Strengthened review tests verify committed identity, interruption leaves files, commits and registry unchanged, and non-terminal behavior for fresh and existing repositories. Verified make check and make test (2291 passed).
 
 ## History
 
@@ -73,3 +109,22 @@ Document `title` and the prompts in `docs/plan/config.md`.
 - 2026-12-21T20:07:37Z friendly-violet-yellowhammer cold-read → planning
 - 2026-12-21T20:09:11Z friendly-violet-yellowhammer: replaced notes
 - 2026-12-21T20:09:11Z friendly-violet-yellowhammer planning → todo
+- 2026-12-21T21:04:04Z rosy-yellow-jay todo → doing
+- 2026-12-21T21:07:19Z rosy-yellow-jay: ran work with agent_command
+- 2026-12-21T21:07:42Z rosy-yellow-jay: wrote the plan
+- 2026-12-21T21:15:43Z rosy-yellow-jay: changed notes
+- 2026-12-21T21:23:33Z rosy-yellow-jay: changed summary
+- 2026-12-21T21:28:40Z rosy-yellow-jay: changed owner
+- 2026-12-21T21:28:40Z rosy-yellow-jay doing → review
+- 2026-12-21T21:39:18Z plucky-lilac-vole: ran review with agent_command
+- 2026-12-21T21:40:29Z plucky-lilac-vole: changed acceptance criteria, notes
+- 2026-12-21T21:40:29Z plucky-lilac-vole review → doing
+- 2026-12-21T21:43:37Z zesty-lilac-badger: ran work with agent_command
+- 2026-12-21T21:43:48Z zesty-lilac-badger: wrote the plan
+- 2026-12-21T21:44:25Z zesty-lilac-badger: changed notes
+- 2026-12-21T21:47:44Z zesty-lilac-badger: changed summary
+- 2026-12-21T21:50:51Z zesty-lilac-badger: changed owner
+- 2026-12-21T21:50:51Z zesty-lilac-badger doing → review
+- 2026-12-21T21:56:48Z brisk-silver-zander: ran review with agent_command
+- 2026-12-21T22:02:52Z brisk-silver-zander: changed notes; ticked acceptance criteria
+- 2026-12-21T22:02:52Z brisk-silver-zander review → done
