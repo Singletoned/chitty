@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr` pushes a copy without chitty files when `push_tickets = false`'
-status: todo
+status: done
 labels:
   - epic:mr-workflow
 depends_on:
@@ -35,6 +35,28 @@ Regression tests: the existing `tests/test_mr.py`.
 - [ ] A Hypothesis property test in `tests/test_mr.py` calls a pure function stripping chitty's additions from file contents: for `AGENTS.md` text that is empty or ends in exactly one newline, is not whitespace only, and has no chitty markers or `## Chitty` heading, stripping what `chitty init` writes into it gives back the original (empty gives a removed file); the same for `.gitignore` text without `.worktrees/`.
 - [ ] Tests in `tests/test_mr.py` show that with `push_tickets = false`, a remote without `main_branch` and a target with a merge commit after the base each make `chitty mr` exit non-zero naming the cause, leaving the remote unchanged and the `gh` stub uncalled.
 
+## Plan
+
+Fetch the remote base, rebuild each linear target-only commit with stripped trees and preserved commit metadata, then push the resulting object without changing local branches. Add integration and property tests for deterministic incremental rewriting, stripping, and refusals; update the MR design docs.
+
+## Notes
+
+### 2026-12-21T13:31:16Z open-indigo-stoat
+
+Regression evidence: test_publish_stripped_history failed with stripping disabled (remote retained setup and ticket commits), then passed with the rewrite. Full make test initially caught a test decorator using a literal example count; fixed it to use the project profile helper.
+
+### 2026-12-21T13:51:52Z witty-ochre-lapwing
+
+Reviewed: make check and make test passed (2258 tests); inspected the full diff.
+1: pass - test_publish_stripped_history passes; with branch tests applied to the merge base and PYTHONPATH pointing there, it fails because the remote retains setup and ticket commits.
+2: pass - test_stripped_copy_linear_history passes; on the merge base it fails importing the absent rewrite helper.
+3: pass - test_strip_init_text passes; on the merge base it fails importing the absent stripping helper.
+4: pass - test_stripped_refuses_missing_base_and_merge passes; on the merge base it fails because missing main succeeds; removing the merge guard in a detached HEAD makes the merge case fail because mr succeeds.
+
+## Summary
+
+Implemented deterministic ticket-free target copies for merge requests, preserving local history and commit metadata, with missing-base and merge refusals. Added integration and property coverage and updated the MR design. make check and make test pass; the integration regression fails when stripping is disabled.
+
 ## History
 
 - 2026-12-19T20:52:51Z witty-umber-adder → to-plan
@@ -60,3 +82,13 @@ Regression tests: the existing `tests/test_mr.py`.
 - 2026-12-21T12:17:21Z plan-loop cold-read → planning
 - 2026-12-21T12:17:26Z plan-loop planning → to-approve
 - 2026-12-21T13:17:25Z human to-approve → todo
+- 2026-12-21T13:21:34Z open-indigo-stoat todo → doing
+- 2026-12-21T13:24:31Z open-indigo-stoat: ran work with agent_command
+- 2026-12-21T13:24:48Z open-indigo-stoat: wrote the plan
+- 2026-12-21T13:31:16Z open-indigo-stoat: changed notes
+- 2026-12-21T13:38:37Z open-indigo-stoat: changed summary
+- 2026-12-21T13:41:38Z open-indigo-stoat: changed owner
+- 2026-12-21T13:41:38Z open-indigo-stoat doing → review
+- 2026-12-21T13:46:31Z witty-ochre-lapwing: ran review with agent_command
+- 2026-12-21T13:51:52Z witty-ochre-lapwing: changed notes
+- 2026-12-21T13:51:52Z witty-ochre-lapwing review → done
