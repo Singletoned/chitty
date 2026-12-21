@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: GitLab remotes through `glab`'
-status: to-approve
+status: todo
 labels:
   - epic:mr-workflow
 depends_on:
@@ -55,3 +55,4 @@ Regression tests: `tests/test_mr.py::test_publish_and_update`, `tests/test_mr.py
 - 2026-12-21T12:27:35Z plan-loop: cold read
 - 2026-12-21T12:27:36Z plan-loop cold-read → planning
 - 2026-12-21T12:27:41Z plan-loop planning → to-approve
+- 2026-12-21T13:17:53Z human to-approve → todo
