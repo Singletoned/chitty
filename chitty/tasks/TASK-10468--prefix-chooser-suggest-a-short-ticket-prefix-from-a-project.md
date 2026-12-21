@@ -1,9 +1,8 @@
 ---
 title: 'Prefix chooser: suggest a short ticket prefix from a project name'
-status: planning
+status: todo
 labels:
   - epic:cross-project
-  - owner:human
 priority: high
 created: 2026-12-11
 moved_from: TASK-PXYJXE
@@ -11,31 +10,33 @@ moved_from: TASK-PXYJXE
 
 ## Description
 
-Every project uses the prefix `TASK`, so IDs mean nothing outside their repository. Cross-project dependencies and a later cross-project view need project prefixes such as `PLTH-812` and `ECHO-457`. `chitty init` will suggest one (the next ticket in `epic:cross-project`); this ticket provides the suggestion.
+Every project uses the prefix `TASK`, so IDs mean nothing outside their repository. `chitty init` will suggest a project prefix such as `PLTH` (`TASK-10466`). This ticket provides the suggestion.
 
-Wanted: a pure function in `src/chitty/ids.py`, `suggest_prefix(name: str, taken: frozenset[str]) -> str`. It returns a short prefix matching `[A-Z]+` that is not in `taken`, and the same output for the same input. `name` is a project slug or title, such as `plinth`, `circuitry-lol` or `Circuitry.lol`.
+Add a pure function to `src/chitty/ids.py`:
 
-The person is exploring the rule (with Jev). Starting idea: choose a subsequence of the name. With the first letter fixed, a 6-letter word has C(5,2)+C(5,3) = 20 candidates of length 3–4; generate them all and score each:
+`suggest_prefix(name: str, taken: frozenset[str], group: frozenset[str]) -> str`
 
-- It must start with the first letter.
-- Prefer consonants to vowels.
-- Give a bonus for keeping the last letter or final cluster.
-- Give a bonus for syllable onsets and word or camelCase boundaries.
-- Penalise splitting digraphs (th, ch, sh, ph, ck, ng).
-- Reject collisions with existing keys, and keep a blocklist for bad surface readings.
+- `name` is a project slug or title, such as `plinth` or `Circuitry.lol`.
+- `taken` holds prefixes the result must not equal, as `[A-Z]+` strings from already validated config.
+- `group` holds the names of related projects. The caller decides what the group is, and later callers may choose groups differently, so keep it a plain set of names.
+- It returns a `[A-Z]+` prefix, the same for the same input. It is only a suggestion, so there is no blocklist.
 
-Open: what to do when every candidate is taken or blocked (longer candidates, or raise `ChittyError`).
+The rule, agreed with the person on 2026-12-21:
 
-## Notes
+- Words split at punctuation and camelCase; only ASCII letters count, so `x2` gives `X`.
+- Candidates are the subsequences of those letters that keep the first letter: 3 and 4 letters, then 5, then 6 if all shorter ones are taken. A name with fewer than 3 letters gives all its letters (`cv` gives `CV`). When every candidate is taken, or the name has no letters, raise `IdError`; for the first, say to choose a prefix by hand.
+- Prefer consonants near the front of each word and adjacent pairs, especially clusters such as `st`, `ch` and `str`. Avoid vowels and splitting digraphs such as `th`. Each later word counts for less.
+- Avoid sharing two or more letters, after the first, in the same places as in a taken prefix that has the same first letter. Favour letters from words that set the name apart from names in `group` starting with the same word: beside `cde-apps` (`CDPP`), `cde-apps-tofu` gets something like `CDTF`, not `CDPS`.
 
-### 2026-12-21T19:14:20Z friendly-violet-yellowhammer
+Start from the four commits on branch `hotfix/prefix-chooser`, which implement this with the weights as module constants, then add what the criteria need.
 
-Prototype on branch `hotfix/prefix-chooser` (worktree `.worktrees/hotfix-prefix-chooser`), not landed: `suggest_prefix(name, taken, group)` in `src/chitty/ids.py`, tests in `tests/test_suggest_prefix.py`. Scoring favours consonants near the front of each word, adjacent pairs and clusters (`st`, `ch`, `str`), halves each later word, and penalises vowels and split digraphs. Within a group, a candidate loses points for sharing two or more same-position letters with a taken prefix, and words that set a name apart from related names (same first word) get a bonus, so `cde-apps-tofu` gets `CDTF` beside `cde-apps` `CDPP`.
+Out of scope: non-ASCII names and digits (`TASK-10575`); wider tuning and 2-letter prefixes (`TASK-10576`); `chitty init` (`TASK-10466`).
 
-Decided with the person (2026-12-21):
-- Prefixes must be distinct within a group. For `chitty init`, a project's group is the other repositories in the folder it sits in (for example everything in `~/src/efficio`). Good enough for now.
-- Order: existing prefixes stay put and only the new project adapts. Shorter names usually register first, and longer names have extra words to tell them apart, so order needs no handling.
-- Accepted prefixes, now a test: plinth PLTH; echonomicon ECHO/ECH/ECHN; strigil STRG; taidy TDY; circuitry CRCT/CIRC; shelfpath SHLF (SP also liked, but prefixes are 3+ letters); injustice-league INLG/INJS/INJL; singletoned-com SNG/SNGL; mullion MLLN.
+## Acceptance Criteria
+
+- [ ] `tests/test_suggest_prefix.py::test_suggests_an_accepted_prefix`, once per name, with empty `taken` and `group`: `plinth` gives `PLTH`; `echonomicon` `ECHO`, `ECH` or `ECHN`; `strigil` `STRG`; `taidy` `TDY`; `circuitry` `CRCT` or `CIRC`; `shelfpath` `SHLF`; `injustice-league` `INLG`, `INJS` or `INJL`; `singletoned-com` `SNG` or `SNGL`; `mullion` `MLLN`.
+- [ ] `tests/test_suggest_prefix.py::test_uses_the_word_that_tells_related_names_apart`: with `group` `{"cde-apps", "cde-apps-tofu"}`, `cde-apps` gets prefix P (`taken` empty), then `cde-apps-tofu` with `taken` `{P}` gets a prefix with `T` after its first letter and at most one letter after the first in the same place as in P.
+- [ ] A Hypothesis property test in `tests/test_suggest_prefix.py` varies names of ASCII letters, digits, spaces, `-`, `_` and `.`, `group`, and `taken` (`[A-Z]+` entries, often drawn from the name's own candidates so each length runs out). The result is a candidate as defined above, is not in `taken`, and repeats on a second call. A 5 or 6 letter result means every shorter candidate is taken. `IdError` is raised exactly when the name has no letters or every candidate is taken.
 
 ## History
 
@@ -43,3 +44,20 @@ Decided with the person (2026-12-21):
 - 2026-12-11T23:23:02Z youthful-russet-wren: renumbered from TASK-PXYJXE
 - 2026-12-21T19:14:20Z friendly-violet-yellowhammer: changed notes
 - 2026-12-21T20:01:38Z friendly-violet-yellowhammer to-plan → planning
+- 2026-12-21T20:02:20Z friendly-violet-yellowhammer: replaced notes; changed labels, owner, description, acceptance criteria
+- 2026-12-21T20:02:38Z friendly-violet-yellowhammer planning → cold-read
+- 2026-12-21T20:03:05Z friendly-violet-yellowhammer: cold read
+- 2026-12-21T20:03:06Z friendly-violet-yellowhammer cold-read → planning
+- 2026-12-21T20:03:25Z friendly-violet-yellowhammer: changed description, acceptance criteria
+- 2026-12-21T20:03:27Z friendly-violet-yellowhammer planning → cold-read
+- 2026-12-21T20:04:08Z friendly-violet-yellowhammer: cold read
+- 2026-12-21T20:04:09Z friendly-violet-yellowhammer cold-read → planning
+- 2026-12-21T20:04:18Z friendly-violet-yellowhammer: changed description, acceptance criteria
+- 2026-12-21T20:04:19Z friendly-violet-yellowhammer planning → cold-read
+- 2026-12-21T20:04:42Z friendly-violet-yellowhammer: cold read
+- 2026-12-21T20:04:43Z friendly-violet-yellowhammer cold-read → planning
+- 2026-12-21T20:04:51Z friendly-violet-yellowhammer: changed description, acceptance criteria
+- 2026-12-21T20:07:42Z friendly-violet-yellowhammer planning → cold-read
+- 2026-12-21T20:09:06Z friendly-violet-yellowhammer: cold read
+- 2026-12-21T20:09:06Z friendly-violet-yellowhammer cold-read → planning
+- 2026-12-21T20:09:12Z friendly-violet-yellowhammer planning → todo
