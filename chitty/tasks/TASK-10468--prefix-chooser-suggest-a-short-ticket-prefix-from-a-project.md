@@ -26,7 +26,19 @@ The person is exploring the rule (with Jev). Starting idea: choose a subsequence
 
 Open: what to do when every candidate is taken or blocked (longer candidates, or raise `ChittyError`).
 
+## Notes
+
+### 2026-12-21T19:14:20Z friendly-violet-yellowhammer
+
+Prototype on branch `hotfix/prefix-chooser` (worktree `.worktrees/hotfix-prefix-chooser`), not landed: `suggest_prefix(name, taken, group)` in `src/chitty/ids.py`, tests in `tests/test_suggest_prefix.py`. Scoring favours consonants near the front of each word, adjacent pairs and clusters (`st`, `ch`, `str`), halves each later word, and penalises vowels and split digraphs. Within a group, a candidate loses points for sharing two or more same-position letters with a taken prefix, and words that set a name apart from related names (same first word) get a bonus, so `cde-apps-tofu` gets `CDTF` beside `cde-apps` `CDPP`.
+
+Decided with the person (2026-12-21):
+- Prefixes must be distinct within a group. For `chitty init`, a project's group is the other repositories in the folder it sits in (for example everything in `~/src/efficio`). Good enough for now.
+- Order: existing prefixes stay put and only the new project adapts. Shorter names usually register first, and longer names have extra words to tell them apart, so order needs no handling.
+- Accepted prefixes, now a test: plinth PLTH; echonomicon ECHO/ECH/ECHN; strigil STRG; taidy TDY; circuitry CRCT/CIRC; shelfpath SHLF (SP also liked, but prefixes are 3+ letters); injustice-league INLG/INJS/INJL; singletoned-com SNG/SNGL; mullion MLLN.
+
 ## History
 
 - 2026-12-11T23:12:21Z youthful-russet-wren → to-plan
 - 2026-12-11T23:23:02Z youthful-russet-wren: renumbered from TASK-PXYJXE
+- 2026-12-21T19:14:20Z friendly-violet-yellowhammer: changed notes
