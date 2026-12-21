@@ -1,6 +1,6 @@
 ---
 title: 'Reviewer blocks a ticket: land it on `main` when its branch has no code'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -26,8 +26,28 @@ Out of scope:
 
 ## Acceptance Criteria
 
-- [ ] In `tests/test_run_lands_ticket_only_branch.py`, a new test runs `chitty run --mode review` on a ticket in `review` whose `task-1` branch changes only the ticket file, with a fake reviewer that sets `blocked`. Afterwards `main`'s copy is `blocked` with the reviewer's note, and after `chitty edit TASK-1 -s review` in the main checkout, `chitty show TASK-1` says `review`. The test fails without the change. (No property test: this is one condition around real Git and an agent process, and `tests/test_property_branch_work.py` already covers the ticket-only rule.)
-- [ ] Regression tests: a second new test in that file does the same with a code file also committed on `task-1`. Afterwards `main`'s copy is not `blocked`, the code file is not on `main`, and `chitty show TASK-1` says `blocked`. The existing tests in that file still pass.
+- [x] In `tests/test_run_lands_ticket_only_branch.py`, a new test runs `chitty run --mode review` on a ticket in `review` whose `task-1` branch changes only the ticket file, with a fake reviewer that sets `blocked`. Afterwards `main`'s copy is `blocked` with the reviewer's note, and after `chitty edit TASK-1 -s review` in the main checkout, `chitty show TASK-1` says `review`. The test fails without the change. (No property test: this is one condition around real Git and an agent process, and `tests/test_property_branch_work.py` already covers the ticket-only rule.)
+- [x] Regression tests: a second new test in that file does the same with a code file also committed on `task-1`. Afterwards `main`'s copy is not `blocked`, the code file is not on `main`, and `chitty show TASK-1` says `blocked`. The existing tests in that file still pass.
+
+## Plan
+
+Add real Git runner tests for blocked reviews with and without code, confirm the ticket-only test fails, then extend the existing landing condition and update runner documentation.
+
+## Notes
+
+### 2026-12-21T22:14:40Z lively-ebony-stoat
+
+Before the fix, the new ticket-only blocked review test failed: main remained todo instead of blocked; the code-branch regression passed.
+
+### 2026-12-21T22:29:08Z golden-amber-eel
+
+Reviewed:
+1: pass - `pytest -q tests/test_run_lands_ticket_only_branch.py` passed; applying the test to the merge base and running `pytest -q tests/test_run_lands_ticket_only_branch.py::test_ticket_only_blocked_review_lands` failed because main remained `todo` instead of `blocked`.
+2: pass - `pytest -q tests/test_run_lands_ticket_only_branch.py` passed all five tests, including the code-branch regression. `make check` passed.
+
+## Summary
+
+Blocked or dropped reviews now land ticket-only branches like work sessions; code-bearing branches remain untouched. Added real Git runner coverage and updated the runner plan. The new landing test failed before the fix and all five focused tests pass; make check passes.
 
 ## History
 
@@ -47,3 +67,13 @@ Out of scope:
 - 2026-12-21T20:59:20Z plan-loop cold-read → planning
 - 2026-12-21T20:59:26Z plan-loop planning → to-approve
 - 2026-12-21T21:44:33Z human to-approve → todo
+- 2026-12-21T22:07:58Z lively-ebony-stoat todo → doing
+- 2026-12-21T22:13:36Z lively-ebony-stoat: ran work with agent_command
+- 2026-12-21T22:13:48Z lively-ebony-stoat: wrote the plan
+- 2026-12-21T22:14:40Z lively-ebony-stoat: changed notes
+- 2026-12-21T22:15:23Z lively-ebony-stoat: changed summary
+- 2026-12-21T22:22:59Z lively-ebony-stoat: changed owner
+- 2026-12-21T22:22:59Z lively-ebony-stoat doing → review
+- 2026-12-21T22:27:43Z golden-amber-eel: ran review with agent_command
+- 2026-12-21T22:29:08Z golden-amber-eel: changed notes; ticked acceptance criteria
+- 2026-12-21T22:29:08Z golden-amber-eel review → done
