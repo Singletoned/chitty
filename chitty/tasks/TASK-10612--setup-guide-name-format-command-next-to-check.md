@@ -1,8 +1,9 @@
 ---
 title: 'Setup guide: name `format_command` next to `check`'
-status: to-approve
+status: todo
 labels:
   - untestable
+  - owner:agy
 created: 2026-12-21
 moved_from: TASK-DNM8KF
 ---
@@ -33,3 +34,5 @@ Out of scope: the review refusal message (TASK-M3KGBM), other guides, and `docs/
 - 2026-12-21T22:46:02Z plan-loop cold-read → planning
 - 2026-12-21T22:46:57Z plan-loop planning → to-approve
 - 2026-12-21T22:47:01Z plan-loop: renumbered from TASK-DNM8KF
+- 2026-12-21T23:28:02Z human: changed owner
+- 2026-12-21T23:28:02Z human to-approve → todo
