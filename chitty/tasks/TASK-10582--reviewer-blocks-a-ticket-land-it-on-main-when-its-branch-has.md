@@ -1,6 +1,6 @@
 ---
 title: 'Reviewer blocks a ticket: land it on `main` when its branch has no code'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -46,3 +46,4 @@ Out of scope:
 - 2026-12-21T20:59:18Z plan-loop: cold read
 - 2026-12-21T20:59:20Z plan-loop cold-read → planning
 - 2026-12-21T20:59:26Z plan-loop planning → to-approve
+- 2026-12-21T21:44:33Z human to-approve → todo
