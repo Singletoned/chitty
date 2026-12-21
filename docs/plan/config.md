@@ -21,6 +21,7 @@ format = 1
 prefix = "TASK"
 # old_prefixes = ["OLD"] # preserve resolution after changing prefix
 autocommit = false # required; true commits each write
+# push_tickets = true # init --no-push-tickets sets false; false requires chitty.toml
 # project = "name" # registered name; `chitty run` needs it, `init` derives it
 # main_branch = "main" # init writes it only for a new repo on another branch
 chitty_version = "0.1.2" # written by init; warns when setup is stale

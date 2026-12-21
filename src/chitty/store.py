@@ -3355,16 +3355,25 @@ def init_removed_context_keys(directory: Path) -> list[str]:
     ]
 
 
-def init_from_cli(directory: Path, enable_autocommit: bool, *, workflow: str | None) -> list[Path]:
+def init_from_cli(
+    directory: Path, enable_autocommit: bool, *, workflow: str | None, no_push_tickets: bool
+) -> list[Path]:
     """Initialize explicitly, respecting an existing autocommit setting."""
+    source = config_source(directory)
+    if no_push_tickets and source is not None and source.name == "pyproject.toml":
+        raise ChittyError(f"{source}: push_tickets = false requires moving settings to chitty.toml")
     if enable_autocommit:
         return init_repo(
-            directory, True, "chitty: initialize and enable autocommit", workflow=workflow
+            directory,
+            True,
+            "chitty: initialize and enable autocommit",
+            workflow=workflow,
+            no_push_tickets=no_push_tickets,
         )
     if git.is_linked_worktree(directory):
-        return init_repo(directory, False, None, workflow=workflow)
+        return init_repo(directory, False, None, workflow=workflow, no_push_tickets=no_push_tickets)
     if config_source(directory) is None or not load_repo_config(directory).autocommit:
-        return init_repo(directory, False, None, workflow=workflow)
+        return init_repo(directory, False, None, workflow=workflow, no_push_tickets=no_push_tickets)
     with locks.main_checkout_lock(directory):
         dirty = _dirty_setup_files(directory)
         if dirty:
@@ -3372,11 +3381,22 @@ def init_from_cli(directory: Path, enable_autocommit: bool, *, workflow: str | N
                 "repository setup files have uncommitted changes; commit or stash these first: "
                 + ", ".join(dirty)
             )
-        return init_repo(directory, False, "chitty: upgrade repository setup", workflow=workflow)
+        return init_repo(
+            directory,
+            False,
+            "chitty: upgrade repository setup",
+            workflow=workflow,
+            no_push_tickets=no_push_tickets,
+        )
 
 
 def init_repo(
-    directory: Path, enable_autocommit: bool, commit_message: str | None, *, workflow: str | None
+    directory: Path,
+    enable_autocommit: bool,
+    commit_message: str | None,
+    *,
+    workflow: str | None,
+    no_push_tickets: bool = False,
 ) -> list[Path]:
     """Create or non-destructively upgrade the repository's Chitty setup."""
     main = git.main_checkout(directory) if git.is_linked_worktree(directory) else directory
@@ -3435,6 +3455,10 @@ def init_repo(
                 )
             if enable_autocommit:
                 text = _set_autocommit(text, False)
+            if no_push_tickets:
+                document = tomlkit.parse(text)
+                document["push_tickets"] = False
+                text = standard_layout(tomlkit.dumps(document), False)
             config = validate_repo_config(text, config_path)
             config_path.write_text(text)
             written.append(config_path)
@@ -3489,6 +3513,10 @@ def init_repo(
                                 written.append(path)
             if enable_autocommit:
                 updated = _set_autocommit(updated, source == pyproject_path)
+            if no_push_tickets and tomllib.loads(updated).get("push_tickets") is not False:
+                document = tomlkit.parse(updated)
+                document["push_tickets"] = False
+                updated = standard_layout(tomlkit.dumps(document), False)
             if updated != text:
                 tomllib.loads(updated)
                 source.write_text(updated)

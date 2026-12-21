@@ -51,6 +51,7 @@ CONFIG_LAYOUT = (
         "chitty_version",
         "workflow",
         "autocommit",
+        "push_tickets",
         "review",
     ),
     (
@@ -218,6 +219,7 @@ class RepoConfig(BaseModel):
     chitty_version: str | None = None
     workflow: str
     autocommit: bool
+    push_tickets: bool = True
     review: bool
     autoformat: str | None = None
     setup: str | None = None
@@ -568,6 +570,8 @@ def load_repo_config(root: Path) -> RepoConfig:
             settings.setdefault(name, value)
         data = settings
     config = _validate_data(data, source, RepoConfig)
+    if source.name == PYPROJECT_NAME and not config.push_tickets:
+        raise ChittyError(f"{source}: push_tickets = false requires moving settings to chitty.toml")
     for label, steps in config.label_owners.items():
         for step, owner in steps.items():
             entry = f"label_owners.{label}.{step}"

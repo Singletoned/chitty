@@ -485,10 +485,13 @@ def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) ->
     help="Enable autocommit and commit this clean setup change.",
 )
 @click.option("--workflow", type=click.Choice(["tickets", "runner"]))
-def init(enable_autocommit: bool, workflow: str | None) -> None:
+@click.option("--no-push-tickets", is_flag=True, help="Do not push Chitty ticket files.")
+def init(enable_autocommit: bool, workflow: str | None, no_push_tickets: bool) -> None:
     """Create or upgrade Chitty configuration and agent instructions."""
     removed = init_removed_context_keys(Path.cwd())
-    paths = init_from_cli(Path.cwd(), enable_autocommit, workflow=workflow)
+    paths = init_from_cli(
+        Path.cwd(), enable_autocommit, workflow=workflow, no_push_tickets=no_push_tickets
+    )
     config = load_repo_config(Path.cwd())
     if workflow == "runner" and not config.review:
         click.echo(f"reviews stay off until review = true is set in {config_source(Path.cwd())}")
