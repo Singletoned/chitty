@@ -17,9 +17,8 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - Change files only in the ticket's worktree, your own extra worktrees, or temp
   dirs; remove extra worktrees before handoff. Never change the main checkout or
   another agent's worktree. Reading other branches via Git or `chitty` is fine.
-- Keep the design simple and ship a clean working version. Prefer boundary
-  validation to defensive error handling — loud early failures are cheap to fix
-  later, while defensive branches add complexity to maintain.
+- Ship a simple, clean version. Prefer boundary validation to defensive error
+  handling: early failures are cheap to fix; defensive branches add complexity.
 - Before writing code, write your approach with `chitty edit <ID> --plan`. Wait
   for approval if the human asked for it.
 - Commit code and tests in small logical commits (`autocommit = true` commits
@@ -57,5 +56,6 @@ Optimise for less human work first, then cost-effective simplicity (automation
   to read with zero prior context — what the ticket is for, why it stopped, the
   options if a decision is needed, and your preferred option and why — then set
   `-s blocked`. Never block for time, token, or context budget.
-- Leave `human` tickets in `todo`. Do not do unrelated work: `chitty suggest`
-  if small, return to `to-plan` if big; never add tickets on a ticket branch.
+- Leave `human` tickets in `todo`. Send unrelated work with `chitty suggest`
+  if small, or return to `to-plan` if big. Add a follow-up with
+  `chitty add --depends-on <ID>` for the current ticket.

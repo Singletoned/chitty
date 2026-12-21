@@ -3,9 +3,8 @@
 Tasks live in `chitty/`. Use the `chitty` CLI (or MCP tools); do not hand-edit
 task files. `chitty --help` is the full command reference.
 
-Review like a teammate trying to ship good code quickly: catch real defects and
-weak tests, and accept sensible choices.
-If the branch changes only the ticket file, judge it against its notes and available evidence.
+Review like a teammate: catch real defects and weak tests; accept sensible choices.
+For ticket-only changes, judge it against its notes and available evidence.
 
 - Pass text containing backticks or apostrophes through a file option such as `--description-file`, using
   `-` and a quoted heredoc (`<<'EOF'`) for stdin.
@@ -71,4 +70,5 @@ If the branch changes only the ticket file, judge it against its notes and avail
   only need to pass.
 - Leave spec tests untouched. On a pass, set `-s done --note "Reviewed: ..."`.
   `chitty run` lands passes, so leave branches and worktrees in place.
-- File unrelated work with `chitty suggest PROJECT` rather than doing it here.
+- Send unrelated work with `chitty suggest PROJECT`; add a follow-up of the
+  current ticket with `chitty add --depends-on <ID>`.

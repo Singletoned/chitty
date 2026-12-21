@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from tests.conftest import CliRepo
 
@@ -27,6 +29,34 @@ def git(cli: CliRepo, *args: str, cwd: Path | None = None):
     return subprocess.run(
         ["git", *args], cwd=cwd or cli.root, check=True, capture_output=True, text=True
     ).stdout.strip()
+
+
+@pytest.fixture
+def ticket_branch(cli: CliRepo, git_repo: None) -> None:
+    for title in ("Branch ticket", "Other ticket", "Third ticket"):
+        cli.json("add", title, "-d", "Description.")
+    git(cli, "add", "chitty.toml", "chitty")
+    git(cli, "commit", "--quiet", "-m", "tickets")
+    git(cli, "switch", "-c", "task-1")
+
+
+@pytest.mark.usefixtures("ticket_branch")
+@given(st.lists(st.sampled_from(["1", "TASK-1", "task-1", "2", "TASK-2", "3"]), max_size=5))
+def test_add_on_ticket_branch_requires_branch_dependency(cli: CliRepo, references: list[str]):
+    head = git(cli, "rev-parse", "HEAD")
+    status = git(cli, "status", "--porcelain")
+    args = [arg for reference in references for arg in ("--depends-on", reference)]
+    expected = {f"TASK-{reference[-1]}" for reference in references}
+    if "TASK-1" in expected:
+        ticket = cli.json("add", "Follow-up", "-d", "Description.", *args)
+        assert set(ticket["depends_on"]) == expected
+        git(cli, "reset", "--hard", head)
+        git(cli, "clean", "-fd")
+    else:
+        result = cli.run("add", "Follow-up", "-d", "Description.", *args, exit_code=1)
+        assert "--depends-on" in result.output
+        assert git(cli, "rev-parse", "HEAD") == head
+        assert git(cli, "status", "--porcelain") == status
 
 
 @pytest.mark.usefixtures("git_repo")

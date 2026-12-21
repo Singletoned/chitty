@@ -1316,23 +1316,28 @@ class Repo:
         """Create a task. References in depends_on may be shorthand."""
         branch = self._current_branch() if shutil.which("git") is not None else None
         prefixes = {prefix for ctx in self.contexts() for prefix in ctx.prefixes}
-        if branch is not None and ids.ticket_branch_id(prefixes, branch):
-            raise ChittyError(
-                "cannot add a ticket on a ticket branch; send it with chitty suggest <project> "
-                "or file it from a worktree made by chitty worktree plan <name>"
-            )
+        branch_id = ids.ticket_branch_id(prefixes, branch) if branch is not None else None
+        fields = dict(fields)
+        depends_on = fields.get("depends_on")
+        if branch_id is not None:
+            resolved = self._references(depends_on) if isinstance(depends_on, list) else []
+            if str(branch_id) not in resolved:
+                raise ChittyError(
+                    "cannot add a ticket on a ticket branch; send it with chitty suggest <project> "
+                    "or file it from a worktree made by chitty worktree plan <name>; "
+                    f"a follow-up is allowed with --depends-on {branch_id}"
+                )
         if fields.get("status") == "dropped":
             raise ChittyError(
                 "create the ticket, then drop it with chitty edit -s dropped --summary"
             )
         self._prepare_write()
-        fields = dict(fields)
         priority = fields.get("priority")
         if isinstance(priority, str):
             self._validate_priority(priority)
         depends_on = fields.get("depends_on")
         if isinstance(depends_on, list):
-            fields["depends_on"] = self._references(depends_on)
+            fields["depends_on"] = list(dict.fromkeys(self._references(depends_on)))
             self.check_dependencies(fields["depends_on"])
         status = fields.get("status", "todo")
         if status == "done" and self.config.review:
