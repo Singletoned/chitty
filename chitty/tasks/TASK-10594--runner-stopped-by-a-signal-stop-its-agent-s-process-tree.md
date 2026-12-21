@@ -1,6 +1,6 @@
 ---
 title: "Runner stopped by a signal: stop its agent's process tree"
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -86,3 +86,4 @@ No property test: the three signals are a fixed set, each tested directly.
 - 2026-12-21T21:40:45Z plan-loop: cold read
 - 2026-12-21T21:40:46Z plan-loop cold-read → planning
 - 2026-12-21T21:42:42Z plan-loop planning → to-approve
+- 2026-12-21T23:21:34Z human to-approve → todo
