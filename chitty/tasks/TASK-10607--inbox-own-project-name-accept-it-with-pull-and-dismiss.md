@@ -1,6 +1,6 @@
 ---
 title: 'Inbox own project name: accept it with `--pull` and `--dismiss`'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: low
@@ -49,3 +49,4 @@ Out of scope: other project names, paths as `PROJECT`, listing, and the refusal 
 - 2026-12-21T22:12:15Z plan-loop cold-read → planning
 - 2026-12-21T22:12:36Z plan-loop: changed title, acceptance criteria
 - 2026-12-21T22:12:36Z plan-loop planning → to-approve
+- 2026-12-21T23:29:06Z human to-approve → todo
