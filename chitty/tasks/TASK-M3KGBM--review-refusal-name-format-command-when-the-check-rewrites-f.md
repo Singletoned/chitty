@@ -1,6 +1,6 @@
 ---
 title: 'Review refusal: name `format_command` when the check rewrites files'
-status: to-approve
+status: todo
 priority: medium
 created: 2026-12-21
 provisional: true
@@ -50,3 +50,4 @@ Out of scope: other refusals, including a check that exits non-zero, and the set
 - 2026-12-21T22:46:41Z plan-loop: cold read
 - 2026-12-21T22:46:43Z plan-loop cold-read → planning
 - 2026-12-21T22:46:55Z plan-loop planning → to-approve
+- 2026-12-21T23:26:52Z human to-approve → todo
