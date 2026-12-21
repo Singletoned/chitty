@@ -1,6 +1,6 @@
 ---
 title: 'Inbox pull: naming the project fails in a plan worktree'
-status: to-plan
+status: planning
 labels:
   - bug
 priority: low
@@ -27,3 +27,4 @@ Suggestion origin: chitty
 - 2026-12-21T22:02:14Z quick-zinc-ibis: changed labels, priority
 - 2026-12-21T22:02:14Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T22:02:23Z quick-zinc-ibis: renumbered from TASK-JTD86W
+- 2026-12-21T22:07:41Z plan-loop to-plan → planning
