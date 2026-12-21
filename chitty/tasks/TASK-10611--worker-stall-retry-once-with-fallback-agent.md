@@ -1,6 +1,6 @@
 ---
 title: 'Worker stall: retry once with `fallback_agent`'
-status: to-approve
+status: dropped
 labels:
   - epic:agent-refusals
 priority: medium
@@ -40,6 +40,18 @@ No property test: the cases are a small fixed set and the behaviour is in extern
 - [ ] `tests/test_run_fallback.py::test_failed_work_fallback`, parametrized over a fallback that stalls with its own stop reason and one that prints a message and exits non-zero: when neither agent commits anything, the fallback was started, the run exits 1 with the ticket back in `todo`, and its error output contains the first agent's stop reason and the fallback's stop reason or message. When either agent (one case each) added a note, the ticket ends in `error` and its error note contains both.
 - [ ] Regression tests: `tests/test_run_fallback.py::test_no_second_work_attempt` shows that a stalled work agent selected with `--agent` that is also the `fallback_agent` is not started again as a fallback. `tests/test_run_continue.py::test_stall_without_commits_stops_and_leaves_todo` and `tests/test_run_continue.py::test_notes_are_not_progress` still pass unchanged, with `fallback_agent` unset.
 
+## Summary
+
+When a work agent stops without finishing, for example because it declines the work, `chitty run` moves the ticket to `error` or stops the loop. The ticket then waits for a person, although another model could often do it.
+
+
+When a work agent stalls, the runner starts one fresh work session with the `fallback_agent`, in the same run and worktree. If that fails too, the ticket is handled as a failed work agent is today, with both agents' reasons in the message.
+
+
+Work carries on without a person, as the "Reviewer refusal" ticket (TASK-10585) does for reviews, and it uses the same setting.
+
+Confirmed refusals by workers are rare: I found one in about 2,400 runner logs. The same retry also covers workers that give up for no good reason, which appears in about ten more logs, mostly from November. I rejected a separate setting for work, because nothing yet needs a different agent for each.
+
 ## History
 
 - 2026-12-21T22:32:20Z plan-loop → planning
@@ -60,3 +72,5 @@ No property test: the cases are a small fixed set and the behaviour is in extern
 - 2026-12-21T22:36:27Z plan-loop cold-read → planning
 - 2026-12-21T22:36:37Z plan-loop planning → to-approve
 - 2026-12-21T22:36:40Z plan-loop: renumbered from TASK-JJ8H44
+- 2026-12-21T23:26:26Z human: changed summary
+- 2026-12-21T23:26:26Z human to-approve → dropped
