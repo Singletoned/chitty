@@ -1,6 +1,6 @@
 ---
 title: 'Prefix chooser: unicode, emoji and digits in names'
-status: to-plan
+status: planning
 labels:
   - epic:cross-project
 depends_on:
@@ -30,3 +30,4 @@ Untrusted text, so a property test fits: for any Unicode name, it returns a `[A-
 
 - 2026-12-21T20:01:57Z friendly-violet-yellowhammer → to-plan
 - 2026-12-21T20:09:14Z friendly-violet-yellowhammer: renumbered from TASK-DQRV34
+- 2026-12-21T22:56:08Z plan-loop to-plan → planning
