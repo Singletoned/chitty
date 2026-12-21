@@ -1,9 +1,10 @@
 ---
 title: 'Worker refusal: leave a note and stop, not `blocked`'
-status: to-approve
+status: todo
 labels:
   - epic:agent-refusals
   - untestable
+  - owner:agy
 priority: medium
 created: 2026-12-21
 moved_from: TASK-PGGPXX
@@ -44,3 +45,5 @@ Out of scope: retrying with another agent (TASK-10585 for reviewers; a separate 
 - 2026-12-21T22:34:36Z plan-loop: cold read
 - 2026-12-21T22:34:37Z plan-loop cold-read → planning
 - 2026-12-21T22:36:34Z plan-loop planning → to-approve
+- 2026-12-21T23:24:22Z human: changed owner
+- 2026-12-21T23:24:22Z human to-approve → todo
