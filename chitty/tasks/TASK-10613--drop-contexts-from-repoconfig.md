@@ -1,6 +1,6 @@
 ---
 title: Drop `contexts` from `RepoConfig`
-status: to-approve
+status: todo
 depends_on:
   - TASK-10574
 created: 2026-12-21
@@ -40,3 +40,4 @@ Keep `ignored_context_keys`, `_remove_context_settings` and `init_removed_contex
 - 2026-12-21T22:53:53Z plan-loop: changed acceptance criteria
 - 2026-12-21T22:54:47Z plan-loop planning → to-approve
 - 2026-12-21T22:54:50Z plan-loop: renumbered from TASK-Q7X9KF
+- 2026-12-21T23:28:07Z human to-approve → todo
