@@ -1,6 +1,6 @@
 ---
 title: Remove "context" from user-facing text
-status: to-plan
+status: planning
 created: 2026-12-21
 moved_from: TASK-SK54QR
 ---
@@ -22,3 +22,4 @@ Related: "Rename the internal `Context` class" and "Retire the old `HUMAN-` and 
 
 - 2026-12-21T19:41:10Z friendly-violet-yellowhammer → to-plan
 - 2026-12-21T19:41:18Z friendly-violet-yellowhammer: renumbered from TASK-SK54QR
+- 2026-12-21T22:48:18Z plan-loop to-plan → planning
