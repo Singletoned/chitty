@@ -3,10 +3,9 @@
 - `<PREFIX>-<n>`, such as `TASK-13`. The ID is not repeated in frontmatter.
 - `PREFIX` is `[A-Z]+` for `tasks/` (`TASK` for new repositories; custom
   prefixes keep working). It does not name a type: a ticket's type can change
-  but its ID cannot, so type is a label. Tickets in other `chitty/`
-  directories, such as `HUMAN-` and `BACKLOG-` tickets, keep their IDs and can
-  be shown, listed, edited and archived, but `chitty next` and `chitty run`
-  never select them.
+  but its ID cannot, so type is a label. `chitty init` moves tickets from old
+  directories into `tasks/` without changing IDs, and records their prefixes
+  in `old_prefixes`.
 - `n` is unpadded: one above the highest number in the ticket files of the
   main checkout with the current prefix, active or archived, committed or not (with
   `archive = "delete"`, also numbers deleted on any branch). Only `main`

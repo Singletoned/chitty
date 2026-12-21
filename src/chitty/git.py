@@ -366,24 +366,30 @@ def commit(root: Path, paths: Sequence[Path], message: str) -> None:
     """
     relative = [str(path.relative_to(root)) for path in paths]
     present = [p for p in relative if (root / p).exists()]
-    tracked = set(_git(root, "ls-files", "--", *relative).splitlines())
-    staged = _git(root, "diff", "--cached", "--binary", "--", *relative)
+    tracked = set(_git(root, "ls-files", "-z", "--", *relative).split("\0"))
+    index = root / _git(root, "rev-parse", "--git-path", "index").strip()
+    original_index = index.read_bytes() if index.exists() else None
     # A path-limited commit needs both sides of a staged rename. Disable rename
     # detection so Git reports its deletion and addition separately.
     staged_paths = set(
-        _git(root, "diff", "--cached", "--no-renames", "--name-only", "--", *relative).splitlines()
+        _git(root, "diff", "--cached", "--no-renames", "--name-only", "-z", "--", *relative).split(
+            "\0"
+        )
     )
     included = [p for p in relative if p in present or p in tracked or p in staged_paths]
     # Init can intentionally manage an ignored CLAUDE.md; limit force-add to
     # these explicit paths so other ignored files remain untouched.
-    _git(root, "add", "--force", "--", *present)
     try:
+        _git(root, "add", "--force", "--", *present)
         _git(root, "commit", "--quiet", "--only", "-m", message, "--", *included)
-    except ChittyError as error:
-        _git(root, "reset", "--", *relative)
-        if staged:
-            _apply_cached(root, staged)
-        raise ChittyError(f"autocommit failed: {error}") from error
+    except BaseException as error:
+        if original_index is None:
+            index.unlink(missing_ok=True)
+        else:
+            index.write_bytes(original_index)
+        if isinstance(error, ChittyError):
+            raise ChittyError(f"autocommit failed: {error}") from error
+        raise
 
 
 def move(root: Path, old: Path, new: Path) -> None:
@@ -822,10 +828,17 @@ def dirty_paths(root: Path, directory: Path) -> set[Path]:
     """Return changed or untracked paths below ``directory`` in this worktree."""
     if not is_repository(root):
         return set()
-    lines = _git(
-        root, "status", "--porcelain", "--untracked-files=all", "--", str(directory)
-    ).splitlines()
-    return {Path(line[3:]) for line in lines if len(line) > 3}
+    records = _git(
+        root,
+        "status",
+        "--porcelain",
+        "-z",
+        "--no-renames",
+        "--untracked-files=all",
+        "--",
+        str(directory),
+    ).split("\0")
+    return {Path(record[3:]) for record in records if len(record) > 3}
 
 
 def read_blobs(

@@ -243,9 +243,11 @@ role.
 
 Repository settings live in `chitty.toml` or `[tool.chitty]` in
 `pyproject.toml` (not both). Only the default `tasks` context is selected by
-`next` and `run`; tickets in other `chitty/` directories (such as `HUMAN-` or
-`BACKLOG-`) can still be shown, listed, edited, and archived. Unknown keys warn
-and are ignored.
+`next` and `run`. `chitty init` moves tickets from older directories into
+`chitty/tasks/`, preserving IDs and archive state and adding their prefixes to
+`old_prefixes`. Open unowned active tickets from `human/` become human-owned.
+Init refuses conflicting destination paths; with autocommit it also refuses
+uncommitted changes in the old directories. Unknown keys warn and are ignored.
 
 - `autocommit = true`: commit task edits automatically. `chitty init
   --autocommit` enables this and commits the setup files (`chitty.toml` or

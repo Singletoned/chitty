@@ -565,17 +565,17 @@ def shared(repo: RepoDirs) -> PlanningRepo:
 
 
 def test_old_setup_migrates_active_planning_and_commits_it(shared: PlanningRepo):
-    """Upgrading from an old setup moves active `planning` tickets to `to-plan` and
-    commits them, leaving other and archived tickets alone.
-    """
+    """Upgrading moves active `planning` tickets to `to-plan` and preserves archived status."""
     shared.commit_version("0.7.1")
-    untouched = shared.todo.read_bytes(), shared.archived.read_bytes()
+    archived = shared.archived.read_bytes()
     written = init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     task = parse(shared.planning.read_text())
     assert task.frontmatter.status == "to-plan"
     assert task.frontmatter.owner is None
     assert re.search(r"chitty planning → to-plan", task.section("History") or "")
-    assert (shared.todo.read_bytes(), shared.archived.read_bytes()) == untouched
+    moved = shared.root / "chitty/tasks" / shared.todo.name
+    assert parse(moved.read_text()).frontmatter.owner == "human"
+    assert shared.archived.read_bytes() == archived
     assert shared.planning in written
     assert str(shared.planning.relative_to(shared.root)) in shared.git("log", "-1", "--name-only")
 
@@ -613,14 +613,14 @@ def test_current_version_migrates_parents_in_active_and_archive(shared: Planning
     for path in (shared.planning, shared.archived):
         path.write_text(path.read_text().replace("created:", "parent: TASK-1\ncreated:"))
     shared.commit_version(config_module.CHITTY_VERSION)
-    untouched = shared.todo.read_bytes()
     written = init_repo(shared.root, False, "chitty: upgrade repository setup", workflow=None)
     for path in (shared.planning, shared.archived):
         task = parse(path.read_text())
         assert "parent:" not in path.read_text()
         assert task.frontmatter.labels == ["owner:planner", "epic:TASK-1"]
         assert path in written
-    assert shared.todo.read_bytes() == untouched
+    moved = shared.root / "chitty/tasks" / shared.todo.name
+    assert parse(moved.read_text()).frontmatter.owner == "human"
 
 
 def test_failed_upgrade_restores_before_both_migrations(shared: PlanningRepo):

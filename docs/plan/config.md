@@ -137,13 +137,15 @@ validates and writes repository configuration without copying machine defaults.
 - To restart numbering under a new prefix, on `main` set the top-level `prefix`
   to the new prefix and add the old prefix to top-level `old_prefixes` (a list
   of strings). Old IDs remain resolvable, and all prefixes must be unique.
-- Tickets in other `chitty/` directories, such as `HUMAN-` and `BACKLOG-`
-  tickets, keep their IDs and can be shown, listed, edited and archived, but
-  `chitty next` and `chitty run` never select them.
-- `chitty init` creates only `chitty/tasks/`. For existing configurations it
-  copies the default context's prefix and old prefixes to the top level when
-  `prefix` is missing, then removes ignored context keys and empty context tables.
-  It reports each removed key.
+- `chitty init` moves tickets from other directories into `chitty/tasks/`,
+  preserving filenames, IDs and archive state. It adds moved prefixes to
+  `old_prefixes`; open, unowned active tickets from `human/` become human-owned.
+  It refuses colliding paths and, with autocommit, dirty old folders. Empty old
+  folders are removed. Until moved, old-folder tickets are not selected by
+  `chitty next` or `chitty run`.
+- For existing configurations init copies the default context's prefix and old
+  prefixes to the top level when `prefix` is missing, then removes ignored
+  context keys and empty context tables. It reports each removed key.
 - Whole-repository `chitty check` warns when another recorded project uses the
   same prefix. Main-checkout `chitty init` and whole-repository checks record the
   current prefix in machine-local shared state; checks in worktrees and read-only

@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -119,7 +120,13 @@ SETUP_FILES = (CONFIG_NAME, "pyproject.toml", AGENTS_FILE, ".gitignore")
 
 
 def _dirty_setup_files(root: Path) -> list[str]:
-    return [name for name in SETUP_FILES if git.dirty_paths(root, Path(name))]
+    setup = [name for name in SETUP_FILES if git.dirty_paths(root, Path(name))]
+    old = sorted(
+        str(path)
+        for path in git.dirty_paths(root, Path(BACKLOG_DIR))
+        if len(path.parts) >= 3 and path.parts[0] == BACKLOG_DIR and path.parts[1] != "tasks"
+    )
+    return setup + old
 
 
 CLAUDE_FILE = "CLAUDE.md"
@@ -3181,26 +3188,30 @@ def _restore_task_files(contexts: Sequence[Context], before: Mapping[Path, bytes
             path.write_bytes(content)
 
 
-def _file_state(path: Path) -> tuple[str, bytes | Path] | None:
+FileState = tuple[str, bytes | Path, int] | None
+
+
+def _file_state(path: Path) -> FileState:
     if path.is_symlink():
-        return "symlink", path.readlink()
+        return "symlink", path.readlink(), 0
     if path.exists():
-        return "file", path.read_bytes()
+        return "file", path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
     return None
 
 
-def _restore_file(path: Path, state: tuple[str, bytes | Path] | None) -> None:
+def _restore_file(path: Path, state: FileState) -> None:
     if path.exists() or path.is_symlink():
         path.unlink()
     if state is None:
         return
-    kind, content = state
+    kind, content, mode = state
     if kind == "symlink":
         assert isinstance(content, Path)
         path.symlink_to(content)
     else:
         assert isinstance(content, bytes)
         path.write_bytes(content)
+        path.chmod(mode)
 
 
 def managed_block(existing: str) -> str | None:
@@ -3476,6 +3487,95 @@ def default_branch_choice(
     return current
 
 
+def _legacy_ticket_moves(directory: Path) -> list[tuple[Path, Path]]:
+    """Plan all moves before changing anything, rejecting destination collisions."""
+    backlog = directory / BACKLOG_DIR
+    if not backlog.is_dir():
+        return []
+    destinations: dict[Path, Path] = {}
+    moves: list[tuple[Path, Path]] = []
+    for folder in sorted(backlog.iterdir()):
+        if not folder.is_dir() or folder.name == "tasks":
+            continue
+        for archived in (False, True):
+            source_dir = folder / ARCHIVE_DIR if archived else folder
+            if not source_dir.is_dir():
+                continue
+            target_dir = backlog / "tasks" / ARCHIVE_DIR if archived else backlog / "tasks"
+            for source in sorted(source_dir.iterdir()):
+                if not source.is_file() or ids.is_hidden_entry(source.name):
+                    continue
+                try:
+                    ids.parse_filename(source.name)
+                except ids.IdError:
+                    continue
+                target = target_dir / source.name
+                other = destinations.get(target)
+                if other is None and (target.exists() or target.is_symlink()):
+                    other = target
+                if other is not None:
+                    raise ChittyError(f"cannot move {source}: destination collision with {other}")
+                destinations[target] = source
+                moves.append((source, target))
+    return moves
+
+
+def _add_moved_prefixes(text: str, pyproject: bool, prefixes: set[str]) -> str:
+    document = tomlkit.parse(text)
+    settings = cast(Any, document["tool"]["chitty"] if pyproject else document)
+    current = str(settings["prefix"])
+    old = cast(list[str], settings.get("old_prefixes", []))
+    added = sorted(prefixes - {current} - set(old))
+    if not added:
+        return text
+    settings["old_prefixes"] = [*old, *added]
+    return standard_layout(tomlkit.dumps(document), pyproject)
+
+
+def _move_legacy_tickets(
+    moves: list[tuple[Path, Path]],
+    originals: dict[Path, FileState],
+    created_directories: set[Path],
+) -> list[Path]:
+    written: list[Path] = []
+    for old, new in moves:
+        originals.setdefault(old, _file_state(old))
+        originals.setdefault(new, _file_state(new))
+        parent = new.parent
+        missing: list[Path] = []
+        while not parent.exists():
+            missing.append(parent)
+            parent = parent.parent
+        created_directories.update(missing)
+        new.parent.mkdir(parents=True, exist_ok=True)
+        if old.parent.name == "human":
+            task = parse(old.read_text())
+            if (
+                task.frontmatter.status not in ("done", "dropped")
+                and task.frontmatter.owner is None
+            ):
+                old.write_text(task.with_owner("human").render())
+        old.rename(new)
+        written.extend((old, new))
+    return written
+
+
+def _remove_empty_legacy_directories(directory: Path, removed: set[Path]) -> None:
+    backlog = directory / BACKLOG_DIR
+    if not backlog.is_dir():
+        return
+    for folder in sorted(backlog.iterdir()):
+        if not folder.is_dir() or folder.name == "tasks":
+            continue
+        archive = folder / ARCHIVE_DIR
+        if archive.is_dir() and not any(archive.iterdir()):
+            archive.rmdir()
+            removed.add(archive)
+        if not any(folder.iterdir()):
+            folder.rmdir()
+            removed.add(folder)
+
+
 def init_repo(
     directory: Path,
     enable_autocommit: bool,
@@ -3518,10 +3618,12 @@ def init_repo(
     else:
         selected_workflow = resolve_workflow(None, CHITTY_VERSION)
     updated_agents = _managed_agents(existing_agents, agents, selected_workflow)
+    moves = _legacy_ticket_moves(directory)
     originals = {
         path: _file_state(path) for path in (config_path, pyproject_path, agents, claude, gitignore)
     }
     created_directories: set[Path] = set()
+    removed_directories: set[Path] = set()
     try:
         written: list[Path] = []
         if not config_path.exists() and not has_pyproject_config:
@@ -3619,6 +3721,17 @@ def init_repo(
                 source.write_text(updated)
                 written.append(source)
                 config = load_repo_config(directory)
+        if moves:
+            source = config_path if config_path.exists() else pyproject_path
+            text = source.read_text()
+            prefixes = {ids.parse_filename(old.name)[0].prefix for old, _ in moves}
+            updated = _add_moved_prefixes(text, source == pyproject_path, prefixes)
+            if updated != text:
+                source.write_text(updated)
+                if source not in written:
+                    written.append(source)
+                config = load_repo_config(directory)
+            written.extend(_move_legacy_tickets(moves, originals, created_directories))
         for name in config.contexts:
             path = directory / BACKLOG_DIR / name
             if not path.exists():
@@ -3652,6 +3765,7 @@ def init_repo(
         ]
         if commit_message is not None and committed:
             git.commit(directory, committed, commit_message)
+        _remove_empty_legacy_directories(directory, removed_directories)
         if (
             config.project
             and not git.is_linked_worktree(directory)
@@ -3660,6 +3774,8 @@ def init_repo(
             record_project(config.project, config.contexts[config.default_context].prefix)
         return written
     except BaseException:
+        for path in sorted(removed_directories, key=lambda item: len(item.parts)):
+            path.mkdir(exist_ok=True)
         for path, state in originals.items():
             _restore_file(path, state)
         for path in sorted(created_directories, key=lambda item: len(item.parts), reverse=True):
