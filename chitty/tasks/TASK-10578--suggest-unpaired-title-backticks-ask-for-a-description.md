@@ -1,6 +1,6 @@
 ---
 title: 'Suggest: unpaired title backticks, ask for a description'
-status: to-plan
+status: planning
 priority: low
 created: 2026-12-21
 moved_from: TASK-CGPN2R
@@ -23,3 +23,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:56Z quick-zinc-ibis: changed title, priority
 - 2026-12-21T20:47:56Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-CGPN2R
+- 2026-12-21T23:13:17Z plan-loop to-plan → planning
