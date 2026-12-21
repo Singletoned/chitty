@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: a small agent checks the description before it is used'
-status: todo
+status: done
 labels:
   - epic:mr-workflow
 depends_on:
@@ -28,9 +28,26 @@ Regression tests: the existing `tests/test_mr.py`, with `mr_check_command` set (
 
 ## Acceptance Criteria
 
-- [ ] A test in `tests/test_mr.py` (bare remote and stub `gh`, as the existing tests) with `mr_check_command` set to a stub on `PATH` that prints a fixed description and logs its arguments, working directory, `CHITTY_READ_ONLY` and what it reads from stdin shows: the prompt contains the draft description and each selected ticket ID; the stub ran in the repository root with `CHITTY_READ_ONLY=1` and empty stdin; `gh pr create` gets the fixed description, stripped, as `--body` and the draft title as `--title`; with one open pull request listed, a rerun's `gh pr edit` gets the same body and title.
-- [ ] Tests in `tests/test_mr.py` show `chitty mr` exits non-zero with the remote unchanged and the `gh` stub uncalled when `mr_check_command` is unset (output names `mr_check_command`), lacks `{prompt}`, exits non-zero, or prints only whitespace.
-- [ ] A Hypothesis property test in `tests/test_mr.py` calls the pure prompt function: for any selected tickets (Markdown-like titles, optional summaries) and their draft, the prompt contains the draft title, the draft description verbatim and every ticket ID.
+- [x] A test in `tests/test_mr.py` (bare remote and stub `gh`, as the existing tests) with `mr_check_command` set to a stub on `PATH` that prints a fixed description and logs its arguments, working directory, `CHITTY_READ_ONLY` and what it reads from stdin shows: the prompt contains the draft description and each selected ticket ID; the stub ran in the repository root with `CHITTY_READ_ONLY=1` and empty stdin; `gh pr create` gets the fixed description, stripped, as `--body` and the draft title as `--title`; with one open pull request listed, a rerun's `gh pr edit` gets the same body and title.
+- [x] Tests in `tests/test_mr.py` show `chitty mr` exits non-zero with the remote unchanged and the `gh` stub uncalled when `mr_check_command` is unset (output names `mr_check_command`), lacks `{prompt}`, exits non-zero, or prints only whitespace.
+- [x] A Hypothesis property test in `tests/test_mr.py` calls the pure prompt function: for any selected tickets (Markdown-like titles, optional summaries) and their draft, the prompt contains the draft title, the draft description verbatim and every ticket ID.
+
+## Plan
+
+Add a required configured description checker before push, using a pure prompt builder and the existing command conventions; cover create, edit, refusal and generated prompts, then update the design docs and run checks.
+
+## Notes
+
+### 2026-12-21T14:22:25Z calm-navy-falcon
+
+Reviewed: make check and make test passed (2265 tests, 789 subtests).
+1: pass - test_checked_description_create_and_edit passes; on the merge base with branch tests and import shims, PYTHONPATH=.:src pytest tests/test_mr.py::test_checked_description_create_and_edit fails because the checker log is absent.
+2: pass - test_check_refuses_before_push passes for all four cases; on the merge base with branch tests and import shims, PYTHONPATH=.:src pytest tests/test_mr.py::test_check_refuses_before_push fails all four because mr exits 0 and calls gh.
+3: pass - test_check_prompt passes; on the merge base with an empty prompt shim, PYTHONPATH=.:src pytest tests/test_mr.py::test_check_prompt fails for a generated ticket because the draft body is absent.
+
+## Summary
+
+Added required read-only merge request description checking before push, with create/update, refusal and property coverage. make check and make test pass (2260 tests, 789 subtests).
 
 ## History
 
@@ -48,3 +65,12 @@ Regression tests: the existing `tests/test_mr.py`, with `mr_check_command` set (
 - 2026-12-21T12:21:46Z plan-loop cold-read → planning
 - 2026-12-21T12:21:52Z plan-loop planning → to-approve
 - 2026-12-21T13:17:35Z human to-approve → todo
+- 2026-12-21T13:42:48Z tidy-dusky-marten todo → doing
+- 2026-12-21T13:48:05Z tidy-dusky-marten: ran work with agent_command
+- 2026-12-21T13:48:20Z tidy-dusky-marten: wrote the plan
+- 2026-12-21T13:56:31Z tidy-dusky-marten: changed summary
+- 2026-12-21T13:59:22Z tidy-dusky-marten: changed owner
+- 2026-12-21T13:59:22Z tidy-dusky-marten doing → review
+- 2026-12-21T14:15:07Z calm-navy-falcon: ran review with agent_command
+- 2026-12-21T14:22:25Z calm-navy-falcon: changed notes; ticked acceptance criteria
+- 2026-12-21T14:22:25Z calm-navy-falcon review → done
