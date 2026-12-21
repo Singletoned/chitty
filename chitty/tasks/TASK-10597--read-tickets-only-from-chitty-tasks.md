@@ -1,6 +1,6 @@
 ---
 title: Read tickets only from `chitty/tasks/`
-status: to-approve
+status: todo
 labels:
   - needs-minor
 depends_on:
@@ -47,3 +47,4 @@ No property test: this removes code, and the new error has a small fixed set of 
 - 2026-12-21T20:48:25Z plan-loop: changed acceptance criteria
 - 2026-12-21T20:48:28Z plan-loop planning → to-approve
 - 2026-12-21T20:48:32Z plan-loop: renumbered from TASK-SD6H97
+- 2026-12-21T21:50:56Z human to-approve → todo
