@@ -1,12 +1,13 @@
 import subprocess
 import tomllib
 from datetime import date
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from chitty.cli import cli as command
-from chitty.config import register_project, validate_repo_config
+from chitty.config import inbox_path, register_project, validate_repo_config
 from chitty.errors import ChittyError
 from chitty.ids import suggest_prefix
 from chitty.model import new_task
@@ -33,23 +34,58 @@ def test_init_fresh_repository(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     assert (data["project"], data["title"], data["prefix"]) == ("my-app", "My App", "MYAP")
 
 
+def files_under(root: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(root)): path.read_bytes()
+        for path in root.rglob("*")
+        if path.is_file() and ".git" not in path.relative_to(root).parts
+    }
+
+
 def test_init_interrupted_changes_nothing(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     prepare_init(cli)
+    (cli.root / "chitty.toml").write_text(
+        'format = 1\nprefix = "TASK"\nproject = "my-app"\nautocommit = true\n'
+    )
+    (cli.root / "existing.txt").write_text("keep this content\n")
+    subprocess.run(["git", "add", "."], cwd=cli.root, check=True)
+    subprocess.run(
+        ["git", "commit", "-m", "existing"], cwd=cli.root, check=True, capture_output=True
+    )
+    other = cli.tmp / "other"
+    other.mkdir()
+    register_project("other", other)
+    registry = inbox_path("_").parent
+    before_files = files_under(cli.root)
+    before_registry = files_under(registry)
+    before_commits = subprocess.check_output(["git", "rev-list", "--all"], cwd=cli.root)
     monkeypatch.setattr("chitty.cli._interactive", lambda: True)
-    before = set(cli.root.iterdir())
     result = invoke("my-app\n")
     assert result.exit_code != 0
-    assert set(cli.root.iterdir()) == before
+    assert files_under(cli.root) == before_files
+    assert files_under(registry) == before_registry
+    assert subprocess.check_output(["git", "rev-list", "--all"], cwd=cli.root) == before_commits
 
 
-def test_init_without_terminal_does_not_prompt(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+@pytest.mark.parametrize("existing", [False, True])
+def test_init_without_terminal_does_not_prompt(
+    cli: CliRepo, monkeypatch: pytest.MonkeyPatch, existing: bool
+):
     prepare_init(cli)
+    if existing:
+        (cli.root / "chitty.toml").write_text(
+            'format = 1\nprefix = "CIRC"\nold_prefixes = ["OLD"]\n'
+            'project = "my-app"\nautocommit = false\n'
+        )
     monkeypatch.setattr("chitty.cli._interactive", lambda: False)
     result = invoke("")
     assert result.exit_code == 0, result.output
-    assert "run chitty init in a terminal" in result.output
+    assert (
+        "run chitty init in a terminal to set the project title and ticket prefix" in result.output
+    )
     data = tomllib.loads((cli.root / "chitty.toml").read_text())
-    assert data["prefix"] == "TASK"
+    assert data["prefix"] == ("CIRC" if existing else "TASK")
+    assert data.get("old_prefixes", []) == (["OLD"] if existing else [])
     assert "title" not in data
 
 
@@ -89,6 +125,12 @@ def test_init_prompts_for_identity(cli: CliRepo, monkeypatch: pytest.MonkeyPatch
     assert data["title"] == "Circuitry Lol"
     assert data["prefix"] == suggest_prefix("Circuitry Lol", taken, group)
     assert data["old_prefixes"] == ["OLD", "TASK"]
+    committed = tomllib.loads(
+        subprocess.check_output(["git", "show", "HEAD:chitty.toml"], cwd=cli.root, text=True)
+    )
+    assert committed["title"] == data["title"]
+    assert committed["prefix"] == data["prefix"]
+    assert committed["old_prefixes"] == data["old_prefixes"]
     assert "Example" in cli.run("show", "TASK-1").output
     assert "Project slug" not in invoke("").output
 
