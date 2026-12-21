@@ -1,6 +1,6 @@
 ---
 title: 'Prefix chooser: suggest a short ticket prefix from a project name'
-status: to-plan
+status: planning
 labels:
   - epic:cross-project
   - owner:human
@@ -42,3 +42,4 @@ Decided with the person (2026-12-21):
 - 2026-12-11T23:12:21Z youthful-russet-wren → to-plan
 - 2026-12-11T23:23:02Z youthful-russet-wren: renumbered from TASK-PXYJXE
 - 2026-12-21T19:14:20Z friendly-violet-yellowhammer: changed notes
+- 2026-12-21T20:01:38Z friendly-violet-yellowhammer to-plan → planning
