@@ -1,6 +1,6 @@
 ---
 title: 'Loop stopped by a signal: let the attempt stop its agent'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -60,3 +60,4 @@ No property test: the three signals are a fixed set, each tested directly.
 - 2026-12-21T21:39:22Z plan-loop cold-read → planning
 - 2026-12-21T21:42:43Z plan-loop planning → to-approve
 - 2026-12-21T21:42:51Z plan-loop: renumbered from TASK-PSN3MV
+- 2026-12-21T23:23:03Z human to-approve → todo
