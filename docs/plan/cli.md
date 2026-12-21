@@ -82,6 +82,9 @@ With `push_tickets = false`, it fetches remote main and pushes a deterministic
 copy without Chitty setup or ticket files, refusing missing remote main and
 merge commits to rewrite. The local target is unchanged. Run it only when the
 person or a ticket explicitly says to.
+Before pushing, it runs the required `mr_check_command` with a draft-checking
+prompt; its output replaces the description. Run it only when the person or a
+ticket explicitly says to.
 
 ## `worktree`
 

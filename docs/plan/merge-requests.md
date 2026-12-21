@@ -41,8 +41,10 @@ all `gh` calls. Multiple matches are an error.
 
 The title is the ticket title for one ticket, otherwise the target branch.
 The body lists ticket IDs and titles in ID order, with each ticket's Summary if
-present. Each run replaces the host title and body; host-side edits are lost.
-The later draft-review step is not yet implemented.
+present. Before pushing, the required `mr_check_command` receives a prompt with
+the draft and selected IDs, runs read-only in the repository root with closed
+stdin, and prints the checked description. Failure or empty output stops the
+push. Each run replaces the host title and body; host-side edits are lost.
 
 ## Pushing ticket files
 

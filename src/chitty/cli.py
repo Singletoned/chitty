@@ -328,7 +328,7 @@ def mr() -> None:
     Run only when the person or a ticket explicitly says to.
     """
     repo = _repo()
-    click.echo(publish_mr(repo.root, repo.config.main_branch))
+    click.echo(publish_mr(repo.root, repo.config.main_branch, repo.config.mr_check_command))
 
 
 @cli.command()

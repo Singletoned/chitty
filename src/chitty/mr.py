@@ -1,7 +1,9 @@
 """Draft and publish a pull request for the recorded target branch."""
 
 import json
+import os
 import re
+import shlex
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,6 +42,48 @@ def draft(branch: str, tickets: list[Ticket]) -> tuple[str, str]:
             entry += f"\n\n{ticket.summary}"
         entries.append(entry)
     return title, "\n\n".join(entries)
+
+
+def check_prompt(title: str, body: str, tickets: list[Ticket]) -> str:
+    ids_text = ", ".join(ticket.id for ticket in tickets)
+    return (
+        "Check the draft description against the selected tickets; you may read them "
+        "with chitty show. Fix mistakes and unclear wording, keep one entry per ticket, "
+        "and add no facts. Print only the final Markdown description.\n\n"
+        f"Selected tickets: {ids_text}\n\nDraft title:\n{title}\n\nDraft description:\n{body}"
+    )
+
+
+def check_description(root: Path, command: str | None, prompt: str) -> str:
+    example = 'mr_check_command = "pi -p {prompt}"'
+    if not command:
+        raise ChittyError(f"mr_check_command is not configured. Add to chitty.toml:\n  {example}")
+    try:
+        words = shlex.split(command)
+    except ValueError as exc:
+        raise ChittyError(f"invalid mr_check_command: {exc}. Example: {example}") from exc
+    if not any("{prompt}" in word for word in words):
+        raise ChittyError(f"mr_check_command must contain {{prompt}}. Example: {example}")
+    try:
+        result = subprocess.run(
+            [word.replace("{prompt}", prompt) for word in words],
+            cwd=root,
+            env={**os.environ, "CHITTY_READ_ONLY": "1"},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        raise ChittyError(f"mr_check_command could not run: {exc}. Example: {example}") from exc
+    if result.returncode:
+        raise ChittyError(
+            f"mr_check_command exited with status {result.returncode}. Example: {example}"
+        )
+    body = result.stdout.strip()
+    if not body:
+        raise ChittyError(f"mr_check_command printed an empty description. Example: {example}")
+    return body
 
 
 def github_repository(url: str) -> str:
@@ -90,7 +134,7 @@ def gh(root: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def publish(root: Path, main: str) -> str:
+def publish(root: Path, main: str, check_command: str | None) -> str:
     target = git.local_target(root)
     if not target:
         raise ChittyError("no target recorded; run `chitty target BRANCH`")
@@ -110,6 +154,7 @@ def publish(root: Path, main: str) -> str:
     url = commands.run_git(root, "config", "--get", f"remote.{remote}.url").strip()
     repo = github_repository(url)
     title, body = draft(target, selected)
+    body = check_description(root, check_command, check_prompt(title, body, selected))
     source = f"refs/heads/{target}"
     if not load_repo_config(root).push_tickets:
         try:

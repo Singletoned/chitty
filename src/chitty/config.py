@@ -62,6 +62,7 @@ CONFIG_LAYOUT = (
         "landing_check",
         "agent_command",
         "cold_read_command",
+        "mr_check_command",
         "error_reporter",
         "idle_command",
         "error_source",
@@ -228,6 +229,7 @@ class RepoConfig(BaseModel):
     landing_check: str | None = None
     agent_command: str | None = None
     cold_read_command: str | None = None
+    mr_check_command: str | None = None
     error_reporter: str | None = None
     idle_command: str | None = None
     error_source: str | None = None

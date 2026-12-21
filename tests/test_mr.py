@@ -9,7 +9,16 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
-from chitty.mr import Ticket, draft, gh, github_repository, select_tickets, tickets_at
+from chitty.mr import (
+    Ticket,
+    check_description,
+    check_prompt,
+    draft,
+    gh,
+    github_repository,
+    select_tickets,
+    tickets_at,
+)
 from tests import examples
 from tests.conftest import RunnerRepo, write_executable
 
@@ -45,6 +54,21 @@ def test_draft(values: dict[int, tuple[str, str | None]]) -> None:
 
 
 @given(
+    st.dictionaries(
+        st.integers(1, 100), st.tuples(st.text(), st.one_of(st.none(), st.text())), min_size=1
+    )
+)
+def test_check_prompt(values: dict[int, tuple[str, str | None]]) -> None:
+    tickets = [
+        Ticket(f"TASK-{k}", "done", title, summary) for k, (title, summary) in values.items()
+    ]
+    title, body = draft("feature/x", tickets)
+    prompt = check_prompt(title, body, tickets)
+    assert title in prompt and body in prompt
+    assert all(ticket.id in prompt for ticket in tickets)
+
+
+@given(
     st.sampled_from(["github.com", "gitlab.com"]),
     st.from_regex(r"[a-z]{1,10}", fullmatch=True),
     st.from_regex(r"[a-z]{1,10}", fullmatch=True),
@@ -57,6 +81,13 @@ def test_repository(host: str, owner: str, name: str, ssh: bool) -> None:
     else:
         with pytest.raises(ChittyError, match=host):
             github_repository(url)
+
+
+def test_invalid_check_commands(runner: RunnerRepo) -> None:
+    with pytest.raises(ChittyError, match="invalid mr_check_command"):
+        check_description(runner.root, "'", "prompt")
+    with pytest.raises(ChittyError, match="could not run"):
+        check_description(runner.root, "missing-mr-check {prompt}", "prompt")
 
 
 def test_invalid_urls() -> None:
@@ -133,7 +164,26 @@ def mark_done(runner: RunnerRepo, task_id: str, summary: str = "") -> None:
     runner.git("commit", "-m", "finish ticket")
 
 
+def configure_check(runner: RunnerRepo, command: str = "check-mr {prompt}") -> None:
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            "format = 1", f"format = 1\nmr_check_command = {json.dumps(command)}"
+        )
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure check")
+    write_executable(
+        runner.bindir / "check-mr",
+        f"""#!{sys.executable}
+import sys
+print(sys.argv[1].split("Draft description:\\n", 1)[1])
+""",
+    )
+
+
 def test_publish_and_update(runner: RunnerRepo) -> None:
+    configure_check(runner)
     bare = setup_remote(runner, "origin", "acme/project")
     log = stub_gh(runner)
     common = runner.json("add", "Common", "-d", "Description", "-s", "todo")["id"]
@@ -180,6 +230,7 @@ def test_publish_and_update(runner: RunnerRepo) -> None:
 
 
 def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
+    configure_check(runner)
     origin = setup_remote(runner, "origin", "acme/other")
     alternate = setup_remote(runner, "alternate", "acme/project")
     log = stub_gh(runner)
@@ -420,3 +471,66 @@ def test_strip_edges_and_copy_unchanged(runner: RunnerRepo) -> None:
     assert stripped_copy(runner.root, base, base) == base
     with pytest.raises(ChittyError):
         stripped_copy(runner.root, "missing", base)
+def test_checked_description_create_and_edit(runner: RunnerRepo) -> None:
+    configure_check(runner)
+    bare = setup_remote(runner, "origin", "acme/project")
+    log = stub_gh(runner)
+    check_log = runner.tmp / "check.jsonl"
+    write_executable(
+        runner.bindir / "check-mr",
+        f"""#!{sys.executable}
+import json, os, sys
+from pathlib import Path
+with Path({str(check_log)!r}).open("a") as f:
+    record = [sys.argv[1:], os.getcwd(), os.environ.get("CHITTY_READ_ONLY"), sys.stdin.read()]
+    f.write(json.dumps(record) + "\\n")
+print("  checked description  ")
+""",
+    )
+    runner.run("target", "feature/x")
+    first = runner.json("add", "First", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, first, "Summary text")
+    second = runner.json("add", "Second", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, second)
+    runner.run("mr")
+    assert remote_tip(bare) == runner.git("rev-parse", "feature/x").strip()
+    (runner.tmp / "pulls").write_text('[{"number": 1, "url": "https://example.test/1"}]')
+    runner.run("mr")
+    records = [json.loads(line) for line in check_log.read_text().splitlines()]
+    assert len(records) == 2
+    for args, cwd, readonly, stdin in records:
+        assert len(args) == 1
+        assert first in args[0] and second in args[0]
+        assert f"## {first}: First\n\nSummary text" in args[0]
+        assert f"## {second}: Second" in args[0]
+        assert (cwd, readonly, stdin) == (str(runner.root), "1", "")
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    for call, action in ((calls[1], "create"), (calls[3], "edit")):
+        assert call[:2] == ["pr", action]
+        assert call[call.index("--title") + 1] == "feature/x"
+        assert call[call.index("--body") + 1] == "checked description"
+
+
+@pytest.mark.parametrize(
+    "command", [None, "check-mr", "check-mr {prompt} fail", "check-mr {prompt} empty"]
+)
+def test_check_refuses_before_push(runner: RunnerRepo, command: str | None) -> None:
+    if command is not None:
+        configure_check(runner, command)
+        write_executable(
+            runner.bindir / "check-mr",
+            '#!/bin/sh\nif [ "$2" = fail ]; then exit 7; fi\nprintf "   \\\n"\n',
+        )
+    bare = setup_remote(runner, "origin", "acme/project")
+    log = stub_gh(runner)
+    runner.run("target", "feature/x")
+    ticket = runner.json("add", "First", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, ticket)
+    result = runner.run("mr", exit_code=1)
+    assert "mr_check_command" in result.output
+    assert "pi -p {prompt}" in result.output
+    assert not log.exists()
+    refs = subprocess.run(
+        ["git", "--git-dir", str(bare), "for-each-ref"], capture_output=True, text=True, check=True
+    )
+    assert not refs.stdout

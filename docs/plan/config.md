@@ -34,6 +34,7 @@ review = true # done only through review → done; default follows workflow
 # landing_check = "sh scripts/check_linux.sh" # replaces check on landing only
 # agent_command = "pi -p {prompt}" # pass the role guide as one argument
 # cold_read_command = "pi -p {prompt}" # run by chitty cold-read
+# mr_check_command = "pi -p {prompt}" # required by chitty mr; prints the checked description
 # error_reporter = "sump capture chitty --message {message} --context-json {context}"
 # idle_command = "terminal-notifier -title chitty -message {message}" # once per idle streak in run --loop
 # error_source = "sump new chitty" # triage source
