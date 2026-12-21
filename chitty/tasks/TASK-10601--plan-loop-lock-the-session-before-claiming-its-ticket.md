@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: lock the session before claiming its ticket'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -56,3 +56,4 @@ No property test: there is one fixed sequence of steps, with the lock held or fr
 - 2026-12-21T23:08:01Z plan-loop cold-read → planning
 - 2026-12-21T23:09:11Z plan-loop: changed owner
 - 2026-12-21T23:09:11Z plan-loop planning → to-approve
+- 2026-12-21T23:29:19Z human to-approve → todo
