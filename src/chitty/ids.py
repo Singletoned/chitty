@@ -4,6 +4,7 @@ import re
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from functools import total_ordering
+from itertools import combinations, pairwise
 
 from chitty.errors import ChittyError
 
@@ -144,3 +145,105 @@ def parse_filename(name: str) -> tuple[TaskId, str]:
 
 def next_number(existing: Iterable[int]) -> int:
     return max(existing, default=0) + 1
+
+
+# Prefix suggestion: score every subsequence of a project name that keeps its
+# first letter and pick the best one that is neither taken nor blocked.
+PREFIX_LENGTHS = (3, 4)
+PREFIX_FALLBACK_MAX_LENGTH = 6
+PREFERRED_PREFIX_LENGTH = 4
+PREFIX_SCORE_CONSONANT = 2
+PREFIX_SCORE_WORD_START = 3
+PREFIX_SCORE_ONSET = 1
+PREFIX_SCORE_FINAL_CLUSTER = 2
+PREFIX_FINAL_CLUSTER_MAX = 2
+PREFIX_SCORE_PREFERRED_LENGTH = 1
+PREFIX_PENALTY_SPLIT_DIGRAPH = 3
+PREFIX_PENALTY_DOUBLE_LETTER = 2
+PREFIX_VOWELS = frozenset("aeiou")
+PREFIX_CONSONANTS = "bcdfghjklmnpqrstvwxyz"
+PREFIX_DIGRAPHS = frozenset({"th", "ch", "sh", "ph", "ck", "ng"})
+PREFIX_BLOCKLIST = frozenset(
+    {
+        "ANAL", "ANUS", "ARSE", "COCK", "CRAP", "CUM", "CUNT", "DICK", "FAG",
+        "FUCK", "KKK", "NAZI", "PISS", "PORN", "POO", "RAPE", "SEX", "SHIT",
+        "SLUT", "TIT", "TITS", "TWAT", "WANK",
+    }
+)  # fmt: skip
+PREFIX_WORD_RE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
+
+
+@dataclass(frozen=True)
+class _Letter:
+    char: str
+    score: int
+    digraph_with_next: bool
+
+
+def _name_letters(name: str) -> list[_Letter]:
+    """Score each letter of the name's words; camelCase and punctuation split words."""
+    letters: list[_Letter] = []
+    for word in (w.lower() for w in PREFIX_WORD_RE.findall(name)):
+        final_start = max(len(word.rstrip(PREFIX_CONSONANTS)), len(word) - PREFIX_FINAL_CLUSTER_MAX)
+        for i, char in enumerate(word):
+            vowel = char in PREFIX_VOWELS or (char == "y" and i > 0)
+            score = 0 if vowel else PREFIX_SCORE_CONSONANT
+            if i == 0:
+                score += PREFIX_SCORE_WORD_START
+            elif not vowel and i + 1 < len(word) and word[i + 1] in PREFIX_VOWELS:
+                score += PREFIX_SCORE_ONSET
+            if i >= final_start and not vowel:
+                score += PREFIX_SCORE_FINAL_CLUSTER
+            digraph = word[i : i + 2] in PREFIX_DIGRAPHS
+            letters.append(_Letter(char, score, digraph))
+    return letters
+
+
+def _candidate_score(letters: list[_Letter], picks: tuple[int, ...]) -> int:
+    chosen = set(picks)
+    score = sum(letters[i].score for i in picks)
+    for i, letter in enumerate(letters[:-1]):
+        if letter.digraph_with_next and (i in chosen) != (i + 1 in chosen):
+            score -= PREFIX_PENALTY_SPLIT_DIGRAPH
+    for a, b in pairwise(picks):
+        if letters[a].char == letters[b].char:
+            score -= PREFIX_PENALTY_DOUBLE_LETTER
+    if len(picks) == PREFERRED_PREFIX_LENGTH:
+        score += PREFIX_SCORE_PREFERRED_LENGTH
+    return score
+
+
+def _best_prefix(
+    letters: list[_Letter], length: int, taken: frozenset[str]
+) -> tuple[int, str] | None:
+    best: dict[str, int] = {}
+    for rest in combinations(range(1, len(letters)), length - 1):
+        picks = (0, *rest)
+        text = "".join(letters[i].char for i in picks).upper()
+        if text in taken or text in PREFIX_BLOCKLIST:
+            continue
+        best[text] = max(best.get(text, -(10**9)), _candidate_score(letters, picks))
+    if not best:
+        return None
+    # Highest score wins; ties go to the alphabetically first so output is stable.
+    text = min(best, key=lambda text: (-best[text], text))
+    return best[text], text
+
+
+def suggest_prefix(name: str, taken: frozenset[str]) -> str:
+    """Suggest a short ticket prefix for a project name, avoiding taken ones."""
+    letters = _name_letters(name)
+    if not letters:
+        raise IdError(f"cannot suggest a prefix for {name!r}: it has no letters")
+    lengths = [n for n in PREFIX_LENGTHS if n <= len(letters)] or [len(letters)]
+    scored = [best for n in lengths if (best := _best_prefix(letters, n, taken)) is not None]
+    if scored:
+        return min(scored, key=lambda best: (-best[0], best[1]))[1]
+    longest = min(PREFIX_FALLBACK_MAX_LENGTH, len(letters))
+    for length in range(max(lengths) + 1, longest + 1):
+        if (best := _best_prefix(letters, length, taken)) is not None:
+            return best[1]
+    raise IdError(
+        f"cannot suggest a prefix for {name!r}: every candidate is taken or blocked;"
+        " choose one by hand"
+    )
