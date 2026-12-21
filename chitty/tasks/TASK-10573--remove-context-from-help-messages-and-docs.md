@@ -1,6 +1,6 @@
 ---
 title: Remove "context" from help, messages and docs
-status: to-approve
+status: todo
 depends_on:
   - TASK-10597
 created: 2026-12-21
@@ -47,3 +47,4 @@ Out of scope: names, comments and docstrings that only developers see (`TASK-105
 - 2026-12-21T22:49:57Z plan-loop: cold read
 - 2026-12-21T22:49:58Z plan-loop cold-read → planning
 - 2026-12-21T22:50:10Z plan-loop planning → to-approve
+- 2026-12-21T23:26:59Z human to-approve → todo
