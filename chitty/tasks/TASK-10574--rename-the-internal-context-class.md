@@ -1,6 +1,6 @@
 ---
 title: Rename the internal `Context` class
-status: to-plan
+status: planning
 created: 2026-12-21
 moved_from: TASK-ZDD6QJ
 ---
@@ -17,3 +17,4 @@ Recommended on 2026-12-21: low priority. It is a large change for a name only th
 
 - 2026-12-21T19:41:11Z friendly-violet-yellowhammer → to-plan
 - 2026-12-21T19:41:18Z friendly-violet-yellowhammer: renumbered from TASK-ZDD6QJ
+- 2026-12-21T22:51:24Z plan-loop to-plan → planning
