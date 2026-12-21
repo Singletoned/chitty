@@ -1,6 +1,6 @@
 ---
 title: 'Follow-up tickets: guides name `chitty add`, which refuses on ticket branches'
-status: to-plan
+status: planning
 labels:
   - bug
 priority: high
@@ -37,3 +37,4 @@ Since TASK-10488, `chitty add` refuses on a ticket branch, but `src/chitty/roles
 - 2026-12-21T20:47:39Z quick-zinc-ibis: changed title, labels, priority, notes
 - 2026-12-21T20:47:39Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-NMNCR2
+- 2026-12-21T21:10:33Z plan-loop to-plan → planning
