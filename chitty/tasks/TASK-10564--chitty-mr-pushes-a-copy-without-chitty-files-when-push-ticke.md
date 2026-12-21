@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr` pushes a copy without chitty files when `push_tickets = false`'
-status: to-plan
+status: planning
 labels:
   - epic:mr-workflow
 depends_on:
@@ -19,3 +19,4 @@ Design: `docs/plan/merge-requests.md`, "Pushing ticket files". With `push_ticket
 - 2026-12-19T20:52:51Z witty-umber-adder → to-plan
 - 2026-12-19T20:53:02Z witty-umber-adder: changed dependencies
 - 2026-12-19T20:55:09Z witty-umber-adder: renumbered from TASK-G334RP
+- 2026-12-21T12:12:01Z plan-loop to-plan → planning
