@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: replace its own merged branch instead of blocking'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -74,3 +74,4 @@ Suggestion origin: chitty
 - 2026-12-21T21:21:17Z plan-loop: cold read
 - 2026-12-21T21:21:18Z plan-loop cold-read → planning
 - 2026-12-21T21:21:33Z plan-loop planning → to-approve
+- 2026-12-21T21:48:54Z human to-approve → todo
