@@ -1,6 +1,6 @@
 ---
 title: 'Repair with no code change: keep the ticket in `review`'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: medium
@@ -46,3 +46,4 @@ No property test: the cases are a small fixed set and the behaviour is in Git an
 - 2026-12-21T22:41:20Z plan-loop cold-read → planning
 - 2026-12-21T22:41:32Z plan-loop: changed description
 - 2026-12-21T22:41:32Z plan-loop planning → to-approve
+- 2026-12-21T23:25:32Z human to-approve → todo
