@@ -281,6 +281,7 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
 
 
 def setup_stripped_remote(runner: RunnerRepo) -> Path:
+    configure_check(runner)
     bare = setup_remote(runner, "origin", "acme/project")
     tree = runner.git("mktree").strip()
     base = runner.git("commit-tree", tree, "-m", "upstream").strip()
@@ -471,6 +472,8 @@ def test_strip_edges_and_copy_unchanged(runner: RunnerRepo) -> None:
     assert stripped_copy(runner.root, base, base) == base
     with pytest.raises(ChittyError):
         stripped_copy(runner.root, "missing", base)
+
+
 def test_checked_description_create_and_edit(runner: RunnerRepo) -> None:
     configure_check(runner)
     bare = setup_remote(runner, "origin", "acme/project")
