@@ -1,6 +1,6 @@
 ---
 title: 'Land follow-up tickets: `chitty land` refuses them on a ticket branch without code'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -54,3 +54,4 @@ Out of scope: branches that change code, and `plan/` and `hotfix/` branches.
 - 2026-12-21T21:14:18Z plan-loop: cold read
 - 2026-12-21T21:14:19Z plan-loop cold-read → planning
 - 2026-12-21T21:14:29Z plan-loop planning → to-approve
+- 2026-12-21T21:45:06Z human to-approve → todo
