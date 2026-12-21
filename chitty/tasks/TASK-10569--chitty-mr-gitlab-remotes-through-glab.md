@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: GitLab remotes through `glab`'
-status: to-plan
+status: planning
 labels:
   - epic:mr-workflow
 depends_on:
@@ -17,3 +17,4 @@ Design: `docs/plan/merge-requests.md`. Split from `TASK-10567`, which adds `chit
 
 - 2026-12-20T09:43:10Z plan-loop → to-plan
 - 2026-12-20T09:43:59Z plan-loop: renumbered from TASK-Q3G3QV
+- 2026-12-21T12:23:17Z plan-loop to-plan → planning
