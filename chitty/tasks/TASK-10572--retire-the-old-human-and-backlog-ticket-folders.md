@@ -1,6 +1,6 @@
 ---
 title: Retire the old `HUMAN-` and `BACKLOG-` ticket folders
-status: to-plan
+status: planning
 created: 2026-12-21
 moved_from: TASK-H66BJF
 ---
@@ -22,3 +22,4 @@ Recommended on 2026-12-21: do this after "Remove \"context\" from user-facing te
 
 - 2026-12-21T19:41:12Z friendly-violet-yellowhammer → to-plan
 - 2026-12-21T19:41:18Z friendly-violet-yellowhammer: renumbered from TASK-H66BJF
+- 2026-12-21T20:42:06Z plan-loop to-plan → planning
