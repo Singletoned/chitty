@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: a small agent checks the description before it is used'
-status: to-approve
+status: todo
 labels:
   - epic:mr-workflow
 depends_on:
@@ -47,3 +47,4 @@ Regression tests: the existing `tests/test_mr.py`, with `mr_check_command` set (
 - 2026-12-21T12:21:45Z plan-loop: cold read
 - 2026-12-21T12:21:46Z plan-loop cold-read → planning
 - 2026-12-21T12:21:52Z plan-loop planning → to-approve
+- 2026-12-21T13:17:35Z human to-approve → todo
