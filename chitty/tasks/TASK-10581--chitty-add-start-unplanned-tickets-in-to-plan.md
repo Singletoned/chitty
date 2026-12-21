@@ -1,6 +1,6 @@
 ---
 title: '`chitty add`: start unplanned tickets in `to-plan`'
-status: to-plan
+status: planning
 priority: high
 created: 2026-12-21
 moved_from: TASK-JSRTDV
@@ -33,3 +33,4 @@ Merged from TASK-Q6T6PK (same echonomicon incident): also make the next step vis
 - 2026-12-21T20:47:28Z quick-zinc-ibis: changed title, priority, notes
 - 2026-12-21T20:47:28Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-JSRTDV
+- 2026-12-21T21:52:55Z plan-loop to-plan → planning
