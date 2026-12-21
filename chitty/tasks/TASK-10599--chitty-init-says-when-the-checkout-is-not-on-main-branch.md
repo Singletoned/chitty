@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` says when the checkout is not on `main_branch`'
-status: to-approve
+status: todo
 priority: high
 depends_on:
   - TASK-10583
@@ -49,3 +49,4 @@ No property test: the cases are a small fixed set, all listed below.
 - 2026-12-21T21:09:01Z plan-loop: changed owner
 - 2026-12-21T21:09:01Z plan-loop planning → to-approve
 - 2026-12-21T21:09:07Z plan-loop: renumbered from TASK-HQD3SK
+- 2026-12-21T21:49:16Z human to-approve → todo
