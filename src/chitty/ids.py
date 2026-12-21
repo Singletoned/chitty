@@ -148,7 +148,8 @@ def next_number(existing: Iterable[int]) -> int:
 
 
 # Prefix suggestion: score every subsequence of a project name that keeps its
-# first letter and pick the best one that is neither taken nor blocked. Letters
+# first letter and pick the best one that is not taken. It is only a suggestion:
+# people can choose any prefix, so there is no blocklist. Letters
 # near the front of the first word count most; later words count less.
 PREFIX_LENGTHS = (3, 4)
 PREFIX_FALLBACK_MAX_LENGTH = 6
@@ -172,13 +173,6 @@ PREFIX_CLUSTERS = PREFIX_DIGRAPHS | frozenset(
     {
         "bl", "br", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "sc",
         "sk", "sl", "sm", "sn", "sp", "st", "sw", "tr", "tw", "str",
-    }
-)  # fmt: skip
-PREFIX_BLOCKLIST = frozenset(
-    {
-        "ANAL", "ANUS", "ARSE", "COCK", "CRAP", "CUM", "CUNT", "DICK", "FAG",
-        "FUCK", "KKK", "NAZI", "PISS", "PORN", "POO", "RAPE", "SEX", "SHIT",
-        "SLUT", "TIT", "TITS", "TWAT", "WANK",
     }
 )  # fmt: skip
 PREFIX_WORD_RE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
@@ -281,7 +275,7 @@ def _best_prefix(
     for rest in combinations(range(1, len(letters)), length - 1):
         picks = (0, *rest)
         text = "".join(letters[i].char for i in picks).upper()
-        if text in taken or text in PREFIX_BLOCKLIST:
+        if text in taken:
             continue
         score = _candidate_score(letters, picks) - PREFIX_PENALTY_SIMILAR * _similarity(text, taken)
         best[text] = max(best.get(text, float("-inf")), score)
@@ -310,6 +304,5 @@ def suggest_prefix(name: str, taken: frozenset[str], group: frozenset[str]) -> s
         if (best := _best_prefix(letters, length, taken)) is not None:
             return best[1]
     raise IdError(
-        f"cannot suggest a prefix for {name!r}: every candidate is taken or blocked;"
-        " choose one by hand"
+        f"cannot suggest a prefix for {name!r}: every candidate is taken; choose one by hand"
     )

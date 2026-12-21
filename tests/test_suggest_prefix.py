@@ -1,6 +1,6 @@
 import pytest
 
-from chitty.ids import PREFIX_BLOCKLIST, PREFIX_RE, IdError, suggest_prefix
+from chitty.ids import PREFIX_RE, IdError, suggest_prefix
 
 # Prefixes the person judged good for real project names.
 ACCEPTED = {
@@ -27,10 +27,6 @@ def test_avoids_taken_prefixes():
     assert second != first
     assert PREFIX_RE.fullmatch(second)
     assert second.startswith("P")
-
-
-def test_never_suggests_blocked_prefix():
-    assert suggest_prefix("shit", frozenset(), frozenset()) not in PREFIX_BLOCKLIST
 
 
 def test_splits_words_on_punctuation_and_camel_case():
