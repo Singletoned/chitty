@@ -1,6 +1,6 @@
 ---
 title: 'Removed directory: say so instead of a traceback'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: medium
@@ -44,3 +44,4 @@ No property test: there is one condition and one fixed message, seen only by run
 - 2026-12-21T22:05:38Z plan-loop: changed description
 - 2026-12-21T22:06:13Z plan-loop planning → to-approve
 - 2026-12-21T22:06:20Z plan-loop: renumbered from TASK-S2BQKZ
+- 2026-12-21T23:25:55Z human to-approve → todo
