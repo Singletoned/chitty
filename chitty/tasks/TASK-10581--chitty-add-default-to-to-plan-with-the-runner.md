@@ -1,6 +1,6 @@
 ---
 title: '`chitty add`: default to `to-plan` with the runner'
-status: to-approve
+status: todo
 labels:
   - needs-minor
 priority: high
@@ -56,3 +56,4 @@ No property test: there are two workflows and a short fixed list of statuses, al
 - 2026-12-21T21:59:46Z plan-loop: cold read
 - 2026-12-21T21:59:51Z plan-loop cold-read → planning
 - 2026-12-21T22:00:10Z plan-loop planning → to-approve
+- 2026-12-21T23:22:36Z human to-approve → todo
