@@ -170,6 +170,14 @@ def test_task_land_guards(
     ):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
+            if reason == "invalid-follow-up":
+                config = case.root / "chitty.toml"
+                config.write_text(
+                    config.read_text().replace("autocommit = true", "autocommit = false")
+                )
+                case.git("add", "chitty.toml")
+                case.git("commit", "--quiet", "-m", "disable autocommit")
+                case.git("rebase", "main", cwd=case.worktree)
             if reason == "existing-follow-up":
                 path = case.root / "chitty/tasks/TASK-2--existing.md"
                 path.write_text(
@@ -190,7 +198,7 @@ def test_task_land_guards(
                     "priority: nonexistent\nprovisional: true\ndepends_on: [TASK-1]\n"
                     "---\n\n## Description\n\nBody.\n"
                 )
-                expected = "priority 'nonexistent' is not configured"
+                expected = "ticket check failed:"
             elif reason == "existing-follow-up":
                 path = case.worktree / "chitty/tasks/TASK-2--existing.md"
                 path.write_text(path.read_text().replace("Body.", "Edited."))
@@ -219,6 +227,8 @@ def test_task_land_guards(
                 assert case.git("rev-parse", "main") != before
             else:
                 assert expected in result.output
+                if reason == "invalid-follow-up":
+                    assert "priority 'nonexistent' is not configured" in result.output
                 assert case.git("rev-parse", "main") == before
                 assert case.git("rev-parse", "HEAD", cwd=case.worktree) == tip
                 assert not case.git("status", "--porcelain", cwd=case.worktree)
