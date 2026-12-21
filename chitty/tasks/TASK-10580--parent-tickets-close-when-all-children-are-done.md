@@ -1,6 +1,6 @@
 ---
 title: 'Parent tickets: close when all children are done'
-status: to-plan
+status: planning
 priority: medium
 created: 2026-12-21
 moved_from: TASK-J9G6KR
@@ -25,3 +25,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:51Z quick-zinc-ibis: changed title, priority
 - 2026-12-21T20:47:51Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-J9G6KR
+- 2026-12-21T22:13:58Z plan-loop to-plan → planning
