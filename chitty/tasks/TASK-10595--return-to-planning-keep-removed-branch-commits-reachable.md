@@ -1,6 +1,6 @@
 ---
 title: 'Return to planning: keep removed branch commits reachable'
-status: to-plan
+status: planning
 labels:
   - bug
 priority: medium
@@ -25,3 +25,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:41Z quick-zinc-ibis: changed labels, priority
 - 2026-12-21T20:47:41Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-VT4BHV
+- 2026-12-21T21:49:24Z plan-loop to-plan → planning
