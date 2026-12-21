@@ -1,6 +1,6 @@
 ---
 title: '`chitty mr`: a small agent checks the description before it is used'
-status: to-plan
+status: planning
 labels:
   - epic:mr-workflow
 depends_on:
@@ -18,3 +18,4 @@ Design: `docs/plan/merge-requests.md`. The person wants an agent to sanity-check
 - 2026-12-19T20:52:49Z witty-umber-adder → to-plan
 - 2026-12-19T20:53:00Z witty-umber-adder: changed dependencies
 - 2026-12-19T20:55:09Z witty-umber-adder: renumbered from TASK-G7BZSK
+- 2026-12-21T12:18:53Z plan-loop to-plan → planning
