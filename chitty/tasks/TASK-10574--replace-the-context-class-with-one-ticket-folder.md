@@ -1,6 +1,6 @@
 ---
 title: Replace the `Context` class with one ticket folder
-status: to-approve
+status: todo
 depends_on:
   - TASK-10597
   - TASK-10573
@@ -54,3 +54,4 @@ No property test: this removes code that existing tests cover.
 - 2026-12-21T22:54:29Z plan-loop: cold read
 - 2026-12-21T22:54:31Z plan-loop cold-read → planning
 - 2026-12-21T22:54:45Z plan-loop planning → to-approve
+- 2026-12-21T23:27:30Z human to-approve → todo
