@@ -1,6 +1,6 @@
 ---
 title: Property strategies draw owners and labels starting with +
-status: to-plan
+status: planning
 labels:
   - bug
 priority: medium
@@ -25,3 +25,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:49Z quick-zinc-ibis: changed labels, priority
 - 2026-12-21T20:47:49Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-RKSJC7
+- 2026-12-21T21:44:17Z plan-loop to-plan → planning
