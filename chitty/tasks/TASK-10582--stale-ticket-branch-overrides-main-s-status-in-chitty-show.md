@@ -1,6 +1,6 @@
 ---
 title: Stale ticket branch overrides main's status in chitty show
-status: to-plan
+status: planning
 labels:
   - bug
 priority: high
@@ -29,3 +29,4 @@ Suggestion origin: plinth
 - 2026-12-21T20:47:37Z quick-zinc-ibis: changed labels, priority
 - 2026-12-21T20:47:37Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-MQ5NMW
+- 2026-12-21T20:50:01Z plan-loop to-plan → planning
