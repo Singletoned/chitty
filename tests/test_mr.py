@@ -320,6 +320,7 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
 
 
 def test_publish_gitlab(runner: RunnerRepo) -> None:
+    configure_check(runner)
     bare = runner.tmp / "gitlab.git"
     subprocess.run(["git", "init", "--bare", str(bare)], check=True, capture_output=True)
     url = "https://gitlab.example.com/acme/team/project.git"
