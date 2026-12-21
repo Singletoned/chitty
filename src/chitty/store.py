@@ -3434,6 +3434,23 @@ def init_from_cli(
         )
 
 
+def default_branch_choice(
+    origin_head: str | None,
+    current: str | None,
+    local_branches: set[str],
+    origin_branches: set[str],
+) -> str | None:
+    """Choose the integration branch from locally available Git facts."""
+    if origin_head is not None and origin_head in origin_branches:
+        return origin_head
+    if current in ("main", "master"):
+        return current
+    for branch in ("main", "master"):
+        if branch in local_branches or branch in origin_branches:
+            return branch
+    return current
+
+
 def init_repo(
     directory: Path,
     enable_autocommit: bool,
@@ -3488,10 +3505,16 @@ def init_repo(
             text = template.format(project=json.dumps(project), version=CHITTY_VERSION)
             if selected_workflow == "runner" and workflow is not None:
                 text = set_workflow(text, workflow, False)
-            branch = git.current_branch(main)
+            branch = None
+            if git.is_repository(main):
+                origin_head, origin_branches = git.origin_branch_facts(main)
+                branch = default_branch_choice(
+                    origin_head,
+                    git.current_branch(main),
+                    set(git.local_branches(main)),
+                    origin_branches,
+                )
             if branch is not None and branch != "main":
-                # New repositories preserve a non-main integration branch; existing
-                # configs are upgrades and deliberately remain unchanged.
                 project_line = f"project = {json.dumps(project)}\n"
                 text = text.replace(
                     project_line,

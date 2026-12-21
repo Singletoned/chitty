@@ -773,6 +773,23 @@ def worktree_for_branch(root: Path, branch: str) -> Path | None:
     return None
 
 
+def origin_branch_facts(root: Path) -> tuple[str | None, set[str]]:
+    """Return the origin HEAD target and existing origin tracking branches."""
+    output = _git(root, "for-each-ref", "--format=%(refname) %(symref)", "refs/remotes/origin")
+    prefix = "refs/remotes/origin/"
+    head = None
+    branches: set[str] = set()
+    for line in output.splitlines():
+        ref, _, target = line.partition(" ")
+        name = ref.removeprefix(prefix)
+        if name == "HEAD":
+            if target.startswith(prefix):
+                head = target.removeprefix(prefix)
+        else:
+            branches.add(name)
+    return head, branches
+
+
 def local_branches(root: Path) -> list[str]:
     """Return local branch names, excluding remote refs."""
     output = _git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads")

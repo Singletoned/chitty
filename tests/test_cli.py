@@ -260,9 +260,9 @@ def test_init_writes_main_branch_for_new_non_main_repository(
     """
     target = cli.tmp / "fresh"
     target.mkdir()
+    subprocess.run(["git", "init", "-b", "master"], cwd=target, check=True, capture_output=True)
     monkeypatch.chdir(target)
-    with patch("chitty.store.git.current_branch", return_value="master"):
-        cli.run("init")
+    cli.run("init")
     config = (target / "chitty.toml").read_text()
     assert 'main_branch = "master"' in config
     assert config.count("main_branch") == 1
@@ -281,16 +281,36 @@ def test_init_does_not_add_main_branch_to_existing_config(cli: CliRepo):
 def test_init_does_not_write_main_branch_on_main_or_detached_head(
     cli: CliRepo, subtests: pytest.Subtests, monkeypatch: pytest.MonkeyPatch
 ):
-    """`init` omits `main_branch` on `main` or a detached `HEAD`, since the default is right or
-    nothing can be learned.
-    """
-    for name, branch in (("main", "main"), ("detached", None)):
+    """On main or detached with only a local main, the default needs no setting."""
+    for name in ("main", "detached"):
         with subtests.test(name=name):
             target = cli.tmp / name
             target.mkdir()
+            subprocess.run(
+                ["git", "init", "-b", "main"], cwd=target, check=True, capture_output=True
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.com",
+                    "commit",
+                    "--allow-empty",
+                    "-m",
+                    "base",
+                ],
+                cwd=target,
+                check=True,
+                capture_output=True,
+            )
+            if name == "detached":
+                subprocess.run(
+                    ["git", "checkout", "--detach"], cwd=target, check=True, capture_output=True
+                )
             monkeypatch.chdir(target)
-            with patch("chitty.store.git.current_branch", return_value=branch):
-                cli.run("init")
+            cli.run("init")
             assert "main_branch" not in (target / "chitty.toml").read_text()
 
 

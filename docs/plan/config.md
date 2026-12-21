@@ -24,7 +24,8 @@ autocommit = false # required; true commits each write
 # push_tickets = true # init --no-push-tickets sets false; false requires chitty.toml
 # project = "name" # registered name; `chitty run` needs it, `init` derives it
 # title = "Name" # nonblank human-readable project title
-# main_branch = "main" # init writes it only for a new repo on another branch
+# main_branch = "main" # init selects origin/HEAD, current main/master, local or origin
+#                      # main/master, then current branch; writes only if not main
 chitty_version = "0.1.2" # written by init; warns when setup is stale
 # workflow = "tickets" # or "runner"; init --workflow sets it; absent resolves from chitty_version
 review = true # done only through review → done; default follows workflow
