@@ -162,6 +162,9 @@ PREFIX_SCORE_FINAL = 2
 PREFIX_SCORE_FOUR_LETTERS = -2
 PREFIX_LATER_WORD_DIVISOR = 2
 PREFIX_PENALTY_SPLIT_DIGRAPH = 4
+PREFIX_PENALTY_SIMILAR = 3
+PREFIX_SIMILAR_ALLOWED = 1
+PREFIX_SCORE_DISTINCT = 4
 PREFIX_VOWELS = frozenset("aeiou")
 PREFIX_DIGRAPHS = frozenset({"th", "ch", "sh", "ph", "ck", "ng", "wh"})
 # Consonant pairs that read as one sound or a common onset: keeping both scores.
@@ -188,15 +191,36 @@ class _Letter:
     position: int
     vowel: bool
     final: bool
+    distinct: bool
 
 
-def _name_letters(name: str) -> list[_Letter]:
-    """Split the name into words at punctuation and camelCase, then into letters."""
+def _words(name: str) -> list[str]:
+    """Split a name into lowercase words at punctuation and camelCase."""
+    return [w.lower() for w in PREFIX_WORD_RE.findall(name)]
+
+
+def _distinct_words(words: list[str], group: frozenset[str]) -> set[str]:
+    """Words that set this name apart from related names in its group.
+
+    A related name starts with the same word, as `cde-apps` and `cde-apps-tofu`
+    do; a word none of them has (`tofu`) is what tells the two projects apart.
+    """
+    related = [_words(other) for other in group]
+    related = [w for w in related if w and w[0] == words[0] and w != words]
+    if not related:
+        return set()
+    return {word for word in words if not any(word in other for other in related)}
+
+
+def _name_letters(name: str, group: frozenset[str]) -> list[_Letter]:
+    words = _words(name)
+    distinct: set[str] = _distinct_words(words, group) if words else set()
     letters: list[_Letter] = []
-    for word_index, word in enumerate(w.lower() for w in PREFIX_WORD_RE.findall(name)):
+    for word_index, word in enumerate(words):
         for i, char in enumerate(word):
             vowel = char in PREFIX_VOWELS
-            letters.append(_Letter(char, word_index, i, vowel, i == len(word) - 1))
+            final = i == len(word) - 1
+            letters.append(_Letter(char, word_index, i, vowel, final, word in distinct))
     return letters
 
 
@@ -209,6 +233,8 @@ def _letter_score(letter: _Letter) -> float:
         score += PREFIX_SCORE_WORD_START
     if letter.final:
         score += PREFIX_SCORE_FINAL
+    if letter.distinct:
+        return score / PREFIX_LATER_WORD_DIVISOR + PREFIX_SCORE_DISTINCT
     return score / PREFIX_LATER_WORD_DIVISOR**letter.word
 
 
@@ -230,6 +256,24 @@ def _candidate_score(letters: list[_Letter], picks: tuple[int, ...]) -> float:
     return score
 
 
+def _similarity(text: str, taken: frozenset[str]) -> int:
+    """Count letters after the first that sit where a taken prefix has them, past one.
+
+    Prefixes in a group should be told apart at a glance, not only be distinct,
+    so a near copy of a taken prefix loses points. Only prefixes with the same
+    first letter are compared: a different first letter already reads as distinct.
+    """
+    shared = max(
+        (
+            sum(a == b for a, b in zip(text[1:], other[1:]))
+            for other in taken
+            if other[0] == text[0]
+        ),
+        default=0,
+    )
+    return max(0, shared - PREFIX_SIMILAR_ALLOWED)
+
+
 def _best_prefix(
     letters: list[_Letter], length: int, taken: frozenset[str]
 ) -> tuple[float, str] | None:
@@ -239,7 +283,8 @@ def _best_prefix(
         text = "".join(letters[i].char for i in picks).upper()
         if text in taken or text in PREFIX_BLOCKLIST:
             continue
-        best[text] = max(best.get(text, float("-inf")), _candidate_score(letters, picks))
+        score = _candidate_score(letters, picks) - PREFIX_PENALTY_SIMILAR * _similarity(text, taken)
+        best[text] = max(best.get(text, float("-inf")), score)
     if not best:
         return None
     # Highest score wins; ties go to the alphabetically first so output is stable.
@@ -247,9 +292,13 @@ def _best_prefix(
     return best[text], text
 
 
-def suggest_prefix(name: str, taken: frozenset[str]) -> str:
-    """Suggest a short ticket prefix for a project name, avoiding taken ones."""
-    letters = _name_letters(name)
+def suggest_prefix(name: str, taken: frozenset[str], group: frozenset[str]) -> str:
+    """Suggest a short ticket prefix for a project name.
+
+    `taken` holds the prefixes already used in the project's group, and `group`
+    the names of the group's other projects; prefixes in one group must differ.
+    """
+    letters = _name_letters(name, group)
     if not letters:
         raise IdError(f"cannot suggest a prefix for {name!r}: it has no letters")
     lengths = [n for n in PREFIX_LENGTHS if n <= len(letters)] or [len(letters)]
