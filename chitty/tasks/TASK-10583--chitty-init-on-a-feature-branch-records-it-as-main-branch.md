@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` on a feature branch records it as `main_branch`'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -75,3 +75,4 @@ Out of scope: existing configs, whose handling stays as it is; telling the user 
 - 2026-12-21T21:08:54Z plan-loop: cold read
 - 2026-12-21T21:08:55Z plan-loop cold-read → planning
 - 2026-12-21T21:09:02Z plan-loop planning → to-approve
+- 2026-12-21T21:42:10Z human to-approve → todo
