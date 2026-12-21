@@ -1,6 +1,6 @@
 ---
 title: 'Reviewer refusal: retry once with `fallback_agent`'
-status: to-approve
+status: dropped
 labels:
   - epic:agent-refusals
 priority: medium
@@ -44,6 +44,18 @@ No property test: the cases are a small fixed set and the behaviour is in extern
 - [ ] `tests/test_run_fallback.py::test_failed_fallback_moves_to_error`, parametrized over a fallback that stalls with its own, different stop reason and one that prints a message and exits non-zero: the fallback was started, the ticket ends in `error`, and its note contains both the first agent's stop reason and the fallback's stop reason or message.
 - [ ] `tests/test_config.py::test_unknown_fallback_agent`: loading a config whose `fallback_agent` is not in `[agent_commands]` raises `ChittyError` naming the setting and the value. Regression tests: `tests/test_run_fallback.py::test_no_second_attempt`, parametrized over `fallback_agent` unset and `--agent` selecting the fallback itself, shows a stalled review moves to `error` with no further agent started.
 
+## Summary
+
+When a review agent refuses to review a change, `chitty run` moves the ticket to `error`, although nothing needs repairing. Tickets that depend on it then wait until a person notices.
+
+
+A new optional setting, `fallback_agent`, names one of the `[agent_commands]`. When a reviewer stops without giving a verdict, the runner starts one fresh review with that agent in the same run. The ticket goes to `error` only if the fallback fails too.
+
+
+A second model can often review what the first refused, as happened with echonomicon's "Remove invites" ticket (`TASK-280`), so work continues without a person.
+
+The benefit is modest: I found one clear review refusal, among about 2,400 runner logs from chitty, echonomicon and plinth. I rejected detecting refusal wording, because it differs between models, and handing the ticket to a person, because that still stalls the work.
+
 ## History
 
 - 2026-12-21T20:41:43Z quick-zinc-ibis → backlog
@@ -69,3 +81,5 @@ No property test: the cases are a small fixed set and the behaviour is in extern
 - 2026-12-21T22:28:57Z plan-loop: cold read
 - 2026-12-21T22:28:58Z plan-loop cold-read → planning
 - 2026-12-21T22:29:11Z plan-loop planning → to-approve
+- 2026-12-21T23:23:33Z human: changed summary
+- 2026-12-21T23:23:33Z human to-approve → dropped
