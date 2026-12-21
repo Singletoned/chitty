@@ -1,6 +1,6 @@
 ---
 title: 'One lock per ticket: planning sessions take the run lock'
-status: to-approve
+status: todo
 depends_on:
   - TASK-10601
 created: 2026-12-21
@@ -63,3 +63,4 @@ No property test: the lock modes and the commands that check them are a small fi
 - 2026-12-21T23:09:02Z plan-loop cold-read → planning
 - 2026-12-21T23:09:14Z plan-loop: changed owner
 - 2026-12-21T23:09:14Z plan-loop planning → to-approve
+- 2026-12-21T23:27:09Z human to-approve → todo
