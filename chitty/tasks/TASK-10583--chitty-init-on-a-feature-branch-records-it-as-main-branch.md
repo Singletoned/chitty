@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` on a feature branch records it as `main_branch`'
-status: planning
+status: to-approve
 labels:
   - bug
 priority: high
@@ -10,17 +10,32 @@ moved_from: TASK-MQCQHZ
 
 ## Description
 
-In `strigil`, `chitty init --autocommit` was run while the checkout was on a feature branch (`fix-pneumatic-notes`). It wrote `main_branch = "fix-pneumatic-notes"` to `chitty.toml` and committed it there, even though the repository has a `main` branch. A later `chitty init --workflow runner` on `main` kept the wrong value, and `chitty check` reported nothing. The runner would have landed tickets onto the feature branch. I only found it by reading `chitty.toml` by hand.
+The first `chitty init` in a repository writes the main checkout's current branch as `main_branch` in the new `chitty.toml` whenever that branch is not `main` (`init_repo` in `src/chitty/store.py`). Run on a feature branch, it records the feature branch even though `main` exists. The runner then lands tickets on the feature branch. This happened in `strigil` with `fix-pneumatic-notes`.
 
-Suggested fix: when a `main` or `master` branch exists (or `origin/HEAD` names one), `init` should use it, or refuse to run off the main branch, as `chitty guide setup` already says it should. `chitty check` should warn when `main_branch` is not the repository's default branch, and `init` on the main branch should offer to correct it.
+Choose `main_branch` for a new config with the first rule that gives a branch:
 
-Separately, `chitty --help` does not list `run` while `workflow = "tickets"`, yet `chitty guide setup` is built around `chitty run`. Listing it, with a note that it needs the runner workflow, would make the setup path easier to find.
+1. the branch `refs/remotes/origin/HEAD` points to, if that remote-tracking branch exists;
+2. the main checkout's current branch, if it is `main` or `master`;
+3. `main`, then `master`, if it exists locally or on `origin`;
+4. the main checkout's current branch.
 
-## Notes
+As today, write the setting only when the choice is not `main`, and write nothing outside Git or when no rule gives a branch. Read local refs only; do not contact the remote. Make the choice in a pure function that takes these facts as arguments.
 
-### 2026-12-21T20:41:50Z quick-zinc-ibis
+Update the `main_branch` comment in `docs/plan/config.md`, and the two tests in `tests/test_cli.py` that contradict the rules: `test_init_writes_main_branch_for_new_non_main_repository` fakes a `master` branch outside Git, so give it a real repository; `test_init_does_not_write_main_branch_on_main_or_detached_head` says a detached `HEAD` never gives a value, which now holds only when rules 1 and 3 give nothing or `main`.
 
-Suggestion origin: strigil
+Decisions:
+
+- `init` still runs on a feature branch: first-time setup on a branch is allowed (`TASK-10127`).
+- The chosen branch may exist only on `origin`, for example in a clone made with `git clone -b feature/x`. Commands that need it locally then fail with an error naming it, until the user checks it out. That is better than silently landing on the feature branch, so `init` creates no branch and needs no extra handling.
+- No `chitty check` warning. Some repositories use another main branch on purpose (`tiro` does), and would be warned on every check.
+
+Out of scope: existing configs, whose handling stays as it is; telling the user about a mismatch (a separate ticket depends on this one), and which commands `chitty --help` lists.
+
+## Acceptance Criteria
+
+- [ ] A Hypothesis property test, `tests/test_init_main_branch.py::test_default_branch_choice`, calls the pure function with varied `origin/HEAD` (including none and one whose branch no longer exists), current branch (including none), local branches and `origin` branches, and shows that the result is always the branch given by the first of the four rules that applies, or none.
+- [ ] `tests/test_init_main_branch.py::test_init_on_feature_branch` uses real Git repositories with the main checkout on `feature/x`, and shows what `chitty init` writes in each case: a local `main` gives no `main_branch`; `origin/HEAD` pointing to an existing `origin/trunk` gives `main_branch = "trunk"`; `origin/HEAD` pointing to a remote-tracking branch that no longer exists, with a local `main`, gives no `main_branch`; no `origin/HEAD`, with `master` only on `origin`, gives `main_branch = "master"`.
+- [ ] Regression tests: `tests/test_init_workflow.py::test_init_records_nondefault_main_checkout_branch` (rule 4 uses the main checkout's branch, not the linked worktree's) and `tests/test_cli.py::test_init_does_not_add_main_branch_to_existing_config` pass.
 
 ## History
 
@@ -30,3 +45,33 @@ Suggestion origin: strigil
 - 2026-12-21T20:47:35Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-MQCQHZ
 - 2026-12-21T21:00:51Z plan-loop to-plan → planning
+- 2026-12-21T21:02:12Z plan-loop: replaced notes; changed title, description, acceptance criteria
+- 2026-12-21T21:02:14Z plan-loop planning → cold-read
+- 2026-12-21T21:02:45Z plan-loop: cold read
+- 2026-12-21T21:02:46Z plan-loop cold-read → planning
+- 2026-12-21T21:02:53Z plan-loop: changed description, acceptance criteria
+- 2026-12-21T21:02:55Z plan-loop: changed acceptance criteria
+- 2026-12-21T21:02:56Z plan-loop planning → cold-read
+- 2026-12-21T21:03:21Z plan-loop: cold read
+- 2026-12-21T21:03:22Z plan-loop cold-read → planning
+- 2026-12-21T21:03:46Z plan-loop: changed description, acceptance criteria
+- 2026-12-21T21:03:51Z plan-loop planning → cold-read
+- 2026-12-21T21:05:22Z plan-loop: cold read
+- 2026-12-21T21:05:24Z plan-loop cold-read → planning
+- 2026-12-21T21:05:34Z plan-loop: changed description, acceptance criteria
+- 2026-12-21T21:05:37Z plan-loop planning → cold-read
+- 2026-12-21T21:06:48Z plan-loop: cold read
+- 2026-12-21T21:06:49Z plan-loop cold-read → planning
+- 2026-12-21T21:06:57Z plan-loop: changed description
+- 2026-12-21T21:07:01Z plan-loop planning → cold-read
+- 2026-12-21T21:07:42Z plan-loop: cold read
+- 2026-12-21T21:07:43Z plan-loop cold-read → planning
+- 2026-12-21T21:07:50Z plan-loop: changed description
+- 2026-12-21T21:07:51Z plan-loop planning → cold-read
+- 2026-12-21T21:08:27Z plan-loop: cold read
+- 2026-12-21T21:08:28Z plan-loop cold-read → planning
+- 2026-12-21T21:08:34Z plan-loop: changed acceptance criteria
+- 2026-12-21T21:08:36Z plan-loop planning → cold-read
+- 2026-12-21T21:08:54Z plan-loop: cold read
+- 2026-12-21T21:08:55Z plan-loop cold-read → planning
+- 2026-12-21T21:09:02Z plan-loop planning → to-approve
