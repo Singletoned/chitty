@@ -76,7 +76,9 @@ recorded branch is deleted, clear the target before continuing.
 ## `mr`
 
 `chitty mr` pushes the recorded target and creates or replaces its GitHub pull
-request into the configured `main_branch`. It compares local branch tips for
+request or GitLab merge request into the configured `main_branch`, using `gh`
+or `glab` respectively. It supports HTTPS and SSH remotes, including nested
+GitLab groups. It compares local branch tips for
 completed tickets and uses the target branch's remote, defaulting to `origin`.
 With `push_tickets = false`, it fetches remote main and pushes a deterministic
 copy without Chitty setup or ticket files, refusing missing remote main and

@@ -15,7 +15,7 @@ from chitty.mr import (
     check_prompt,
     draft,
     gh,
-    github_repository,
+    repository,
     select_tickets,
     tickets_at,
 )
@@ -69,18 +69,50 @@ def test_check_prompt(values: dict[int, tuple[str, str | None]]) -> None:
 
 
 @given(
-    st.sampled_from(["github.com", "gitlab.com"]),
+    st.one_of(
+        st.just("github.com"),
+        st.tuples(
+            st.from_regex(r"[a-z]{0,8}", fullmatch=True),
+            st.from_regex(r"[a-z]{0,8}", fullmatch=True),
+        ).map(lambda parts: f"{parts[0]}gitlab{parts[1]}.com"),
+        st.from_regex(r"[a-z]{1,10}\.example\.com", fullmatch=True).filter(
+            lambda host: "gitlab" not in host
+        ),
+    ),
+    st.lists(st.from_regex(r"[a-z]{1,10}", fullmatch=True), min_size=1, max_size=4),
     st.from_regex(r"[a-z]{1,10}", fullmatch=True),
-    st.from_regex(r"[a-z]{1,10}", fullmatch=True),
+    st.sampled_from(["https", "ssh", "scp"]),
+    st.one_of(st.none(), st.from_regex(r"[a-z]{1,8}", fullmatch=True)),
+    st.one_of(st.none(), st.integers(1, 65535)),
     st.booleans(),
 )
-def test_repository(host: str, owner: str, name: str, ssh: bool) -> None:
-    url = f"git@{host}:{owner}/{name}.git" if ssh else f"https://{host}/{owner}/{name}.git"
-    if host == "github.com":
-        assert github_repository(url) == f"github.com/{owner}/{name}"
+def test_repository(
+    host: str,
+    groups: list[str],
+    name: str,
+    form: str,
+    user: str | None,
+    port: int | None,
+    suffix: bool,
+) -> None:
+    path = "/".join([*groups, name])
+    ending = ".git" if suffix else ""
+    authority = (f"{user}@" if user and form != "https" else "") + host
+    if form == "scp":
+        url = f"{authority}:{path}{ending}"
     else:
-        with pytest.raises(ChittyError, match=host):
-            github_repository(url)
+        url = f"{form}://{authority}{f':{port}' if port else ''}/{path}{ending}"
+    if host == "github.com" and len(groups) == 1:
+        assert repository(url) == ("gh", f"github.com/{path}")
+    elif host == "github.com":
+        with pytest.raises(ChittyError, match="invalid GitHub repository URL"):
+            repository(url)
+    elif "gitlab" in host:
+        web_port = f":{port}" if form == "https" and port else ""
+        assert repository(url) == ("glab", f"https://{host}{web_port}/{path}")
+    else:
+        with pytest.raises(ChittyError, match=f"unsupported remote host: {host}"):
+            repository(url)
 
 
 def test_invalid_check_commands(runner: RunnerRepo) -> None:
@@ -91,9 +123,16 @@ def test_invalid_check_commands(runner: RunnerRepo) -> None:
 
 
 def test_invalid_urls() -> None:
-    for url in ("not-a-url", "https://github.com/owner", "git@github.com:owner//repo"):
+    for url in (
+        "not-a-url",
+        "https://github.com/owner",
+        "git@github.com:owner//repo",
+        "https://gitlab.com/group//repo",
+        "git@gitlab.com:project",
+        "https://gitlab.com/group/repo/",
+    ):
         with pytest.raises(ChittyError):
-            github_repository(url)
+            repository(url)
 
 
 def test_bad_git_tree_and_gh_error(runner: RunnerRepo) -> None:
@@ -266,7 +305,7 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
     assert all(
         "github.com/acme/project" in json.loads(line) for line in log.read_text().splitlines()
     )
-    url = "https://gitlab.com/acme/project.git"
+    url = "https://bitbucket.org/acme/project.git"
     runner.git("remote", "set-url", "alternate", url)
     runner.git("config", f"url.{alternate}.insteadOf", url)
     (runner.root / "more-code").write_text("advance target")
@@ -275,9 +314,87 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
     before_refs = (refs(origin), refs(alternate))
     assert remote_tip(alternate) != runner.git("rev-parse", "feature/x").strip()
     before = log.read_text()
-    assert "unsupported remote host: gitlab.com" in runner.run("mr", exit_code=1).output
+    assert "unsupported remote host: bitbucket.org" in runner.run("mr", exit_code=1).output
     assert log.read_text() == before
     assert (refs(origin), refs(alternate)) == before_refs
+
+
+def test_publish_gitlab(runner: RunnerRepo) -> None:
+    bare = runner.tmp / "gitlab.git"
+    subprocess.run(["git", "init", "--bare", str(bare)], check=True, capture_output=True)
+    url = "https://gitlab.example.com/acme/team/project.git"
+    repo = url.removesuffix(".git")
+    runner.git("remote", "add", "origin", url)
+    runner.git("config", f"url.{bare}.insteadOf", url)
+    gh_log = stub_gh(runner)
+    log = runner.tmp / "glab.log"
+    pulls = runner.tmp / "gitlab-pulls"
+    pulls.write_text("[]")
+    write_executable(
+        runner.bindir / "glab",
+        f"""#!{sys.executable}
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+with Path({str(log)!r}).open("a") as f:
+    f.write(json.dumps(args) + "\\n")
+if args[:2] == ["mr", "list"]:
+    print(Path({str(pulls)!r}).read_text())
+elif args[:2] == ["mr", "create"]:
+    print("Creating merge request\\n!1 Title (feature/x)\\nhttps://gitlab.example.com/acme/team/project/-/merge_requests/1")
+""",
+    )
+    runner.run("target", "feature/x")
+    task = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, task, "Summary")
+    result = runner.run("mr")
+    assert result.stdout.strip() == repo + "/-/merge_requests/1"
+    assert remote_tip(bare) == runner.git("rev-parse", "feature/x").strip()
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    body = f"## {task}: New\n\nSummary"
+    listing = [
+        "mr",
+        "list",
+        "--repo",
+        repo,
+        "--source-branch",
+        "feature/x",
+        "--target-branch",
+        "main",
+        "-F",
+        "json",
+    ]
+    assert calls == [
+        listing,
+        [
+            "mr",
+            "create",
+            "--repo",
+            repo,
+            "--source-branch",
+            "feature/x",
+            "--target-branch",
+            "main",
+            "--title",
+            "New",
+            "--description",
+            body,
+            "--yes",
+        ],
+    ]
+    pulls.write_text('[{"iid": 7, "web_url": "https://example.test/7"}]')
+    assert runner.run("mr").stdout.strip() == "https://example.test/7"
+    updated = calls + [
+        listing,
+        ["mr", "update", "7", "--repo", repo, "--title", "New", "--description", body],
+    ]
+    assert [json.loads(line) for line in log.read_text().splitlines()] == updated
+    pulls.write_text('[{"iid": 1}, {"iid": 2}]')
+    assert "multiple open" in runner.run("mr", exit_code=1).output
+    assert [json.loads(line) for line in log.read_text().splitlines()] == updated + [listing]
+    write_executable(runner.bindir / "glab", "#!/bin/sh\necho glab-broken >&2\nexit 1\n")
+    assert "glab-broken" in runner.run("mr", exit_code=1).output
+    assert not gh_log.exists()
 
 
 def setup_stripped_remote(runner: RunnerRepo) -> Path:

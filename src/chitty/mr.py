@@ -86,21 +86,29 @@ def check_description(root: Path, command: str | None, prompt: str) -> str:
     return body
 
 
-def github_repository(url: str) -> str:
+def repository(url: str) -> tuple[str, str]:
+    port = ""
     if "://" in url:
         parsed = urlsplit(url)
-        host, path = parsed.hostname, parsed.path.lstrip("/")
+        host, path = parsed.hostname, parsed.path.removeprefix("/")
+        if parsed.scheme == "https" and parsed.port is not None:
+            port = f":{parsed.port}"
     else:
         match = re.fullmatch(r"(?:[^@/]+@)?([^:/]+):(.+)", url)
         if not match:
             raise ChittyError(f"unsupported remote URL: {url}")
         host, path = match.groups()
-    if host != "github.com":
+    if host != "github.com" and (not host or "gitlab" not in host):
         raise ChittyError(f"unsupported remote host: {host}")
-    path = path.removesuffix(".git").strip("/")
-    if len(path.split("/")) != 2 or any(not part for part in path.split("/")):
-        raise ChittyError(f"invalid GitHub repository URL: {url}")
-    return f"github.com/{path}"
+    path = path.removesuffix(".git")
+    parts = path.split("/")
+    if host == "github.com":
+        if len(parts) != 2 or any(not part for part in parts):
+            raise ChittyError(f"invalid GitHub repository URL: {url}")
+        return "gh", f"github.com/{path}"
+    if len(parts) < 2 or any(not part for part in parts):
+        raise ChittyError(f"invalid GitLab repository URL: {url}")
+    return "glab", f"https://{host}{port}/{path}"
 
 
 def tickets_at(root: Path, branch: str) -> dict[str, Ticket]:
@@ -127,11 +135,69 @@ def tickets_at(root: Path, branch: str) -> dict[str, Ticket]:
     return tickets
 
 
-def gh(root: Path, *args: str) -> str:
-    result = subprocess.run(["gh", *args], cwd=root, capture_output=True, text=True, check=False)
+def tool_call(root: Path, tool: str, *args: str) -> str:
+    result = subprocess.run([tool, *args], cwd=root, capture_output=True, text=True, check=False)
     if result.returncode:
-        raise ChittyError(result.stderr.strip() or "gh failed")
+        raise ChittyError(result.stderr.strip() or f"{tool} failed")
     return result.stdout.strip()
+
+
+def gh(root: Path, *args: str) -> str:
+    return tool_call(root, "gh", *args)
+
+
+def publish_gitlab(root: Path, repo: str, target: str, main: str, title: str, body: str) -> str:
+    pulls = json.loads(
+        tool_call(
+            root,
+            "glab",
+            "mr",
+            "list",
+            "--repo",
+            repo,
+            "--source-branch",
+            target,
+            "--target-branch",
+            main,
+            "-F",
+            "json",
+        )
+    )
+    if len(pulls) > 1:
+        raise ChittyError("multiple open merge requests match the target and base")
+    if pulls:
+        tool_call(
+            root,
+            "glab",
+            "mr",
+            "update",
+            str(pulls[0]["iid"]),
+            "--repo",
+            repo,
+            "--title",
+            title,
+            "--description",
+            body,
+        )
+        return str(pulls[0]["web_url"])
+    output = tool_call(
+        root,
+        "glab",
+        "mr",
+        "create",
+        "--repo",
+        repo,
+        "--source-branch",
+        target,
+        "--target-branch",
+        main,
+        "--title",
+        title,
+        "--description",
+        body,
+        "--yes",
+    )
+    return output.splitlines()[-1]
 
 
 def publish(root: Path, main: str, check_command: str | None) -> str:
@@ -152,7 +218,7 @@ def publish(root: Path, main: str, check_command: str | None) -> str:
         raise ChittyError(result.stderr.strip())
     remote = result.stdout.strip() if result.returncode == 0 else "origin"
     url = commands.run_git(root, "config", "--get", f"remote.{remote}.url").strip()
-    repo = github_repository(url)
+    tool, repo = repository(url)
     title, body = draft(target, selected)
     body = check_description(root, check_command, check_prompt(title, body, selected))
     source = f"refs/heads/{target}"
@@ -165,6 +231,8 @@ def publish(root: Path, main: str, check_command: str | None) -> str:
         tip = commands.run_git(root, "rev-parse", source).strip()
         source = stripped_copy(root, tip, base)
     commands.run_git(root, "push", remote, f"{source}:refs/heads/{target}")
+    if tool == "glab":
+        return publish_gitlab(root, repo, target, main, title, body)
     pulls = json.loads(
         gh(
             root,
