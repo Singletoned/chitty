@@ -3,7 +3,6 @@ title: 'Plan loop: lock the session before claiming its ticket'
 status: to-approve
 labels:
   - bug
-  - owner:plan-loop
 priority: high
 difficulty: low
 created: 2026-12-21
@@ -42,3 +41,4 @@ No property test: there is one fixed sequence of steps, with the lock held or fr
 - 2026-12-21T21:20:47Z plan-loop cold-read → planning
 - 2026-12-21T21:21:37Z plan-loop planning → to-approve
 - 2026-12-21T21:21:43Z plan-loop: renumbered from TASK-F4WHVZ
+- 2026-12-21T21:21:55Z plan-loop: changed owner
