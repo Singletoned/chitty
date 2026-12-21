@@ -1,6 +1,6 @@
 ---
 title: 'Setup: make projects find `format_command`'
-status: to-plan
+status: planning
 priority: medium
 created: 2026-12-21
 provisional: true
@@ -32,3 +32,4 @@ Suggestion origin: echonomicon
 - 2026-12-21T20:46:53Z quick-zinc-ibis backlog → dropped
 - 2026-12-21T22:02:16Z quick-zinc-ibis: changed title, priority, description, summary
 - 2026-12-21T22:02:16Z quick-zinc-ibis dropped → to-plan
+- 2026-12-21T22:42:46Z plan-loop to-plan → planning
