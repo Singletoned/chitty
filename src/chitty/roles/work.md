@@ -25,7 +25,7 @@ Optimise for less human work first, then cost-effective simplicity (automation
 - Commit code and tests in small logical commits (`autocommit = true` commits
   ticket edits only). Chitty adds a `Task: <ID>` trailer on landing.
 - Confirm a bug-fix test fails without the fix; note the result.
-- A test passing and failing on the same code is a bug: don't rerun for a pass.
+- A test passing and failing on the same code is a bug: don't rerun to pass.
   Note test, input and output with `--note`; fix yours. For a same-project
   blocker, `chitty insist <project>`, add `REQ-<n>` to `depends_on`, and set
   `-s blocked`; `chitty suggest` unrelated work.
