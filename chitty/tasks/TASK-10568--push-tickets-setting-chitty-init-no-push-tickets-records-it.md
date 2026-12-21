@@ -1,6 +1,6 @@
 ---
 title: '`push_tickets` setting: `chitty init --no-push-tickets` records it'
-status: todo
+status: done
 labels:
   - epic:mr-workflow
 created: 2026-12-19
@@ -32,9 +32,26 @@ interactive questions in `init` (it has none).
 
 ## Acceptance Criteria
 
-- [ ] Hypothesis property test `tests/test_push_tickets.py::test_push_tickets_loads_by_source`: for generated valid configs (`tests/config_strategies.py`) in either source, with `push_tickets` absent, `true` or `false`, loading gives the value written (absent gives `true`), except `false` in `pyproject.toml`, which raises `ChittyError` naming `push_tickets` and `chitty.toml`.
-- [ ] Hypothesis property test `tests/test_push_tickets.py::test_init_no_push_tickets`: for a new repository and for generated valid existing `chitty.toml` configs with `push_tickets` absent, `true` or `false`, `chitty init --no-push-tickets` gives the same loaded settings as plain `chitty init` on an identical repository, except that `push_tickets` is false; plain `chitty init` keeps an existing `push_tickets` value; running `init --no-push-tickets` a second time leaves `chitty.toml` byte-for-byte unchanged.
-- [ ] `tests/test_push_tickets.py::test_init_no_push_tickets_refuses_pyproject`: when the settings live in `pyproject.toml` (`[tool.chitty]`, no `chitty.toml`), `chitty init --no-push-tickets` exits non-zero with the error from criterion 1 and leaves every file unchanged.
+- [x] Hypothesis property test `tests/test_push_tickets.py::test_push_tickets_loads_by_source`: for generated valid configs (`tests/config_strategies.py`) in either source, with `push_tickets` absent, `true` or `false`, loading gives the value written (absent gives `true`), except `false` in `pyproject.toml`, which raises `ChittyError` naming `push_tickets` and `chitty.toml`.
+- [x] Hypothesis property test `tests/test_push_tickets.py::test_init_no_push_tickets`: for a new repository and for generated valid existing `chitty.toml` configs with `push_tickets` absent, `true` or `false`, `chitty init --no-push-tickets` gives the same loaded settings as plain `chitty init` on an identical repository, except that `push_tickets` is false; plain `chitty init` keeps an existing `push_tickets` value; running `init --no-push-tickets` a second time leaves `chitty.toml` byte-for-byte unchanged.
+- [x] `tests/test_push_tickets.py::test_init_no_push_tickets_refuses_pyproject`: when the settings live in `pyproject.toml` (`[tool.chitty]`, no `chitty.toml`), `chitty init --no-push-tickets` exits non-zero with the error from criterion 1 and leaves every file unchanged.
+
+## Plan
+
+Add a strict boolean repository setting and reject false in pyproject at configuration loading; thread the init flag through setup and update only the top-level TOML value before writes. Add generated source and init comparisons plus a no-write refusal test, then document and verify.
+
+## Notes
+
+### 2026-12-21T00:23:45Z daring-jade-badger
+
+Reviewed: make check and .venv/bin/pytest -q tests/test_push_tickets.py pass (3 tests). Applied the test file to a detached merge-base worktree and ran .venv/bin/pytest -q tests/test_push_tickets.py --hypothesis-seed=1; all three failed before the change.
+1: pass - generated source and value cases pass; base fails with missing RepoConfig.push_tickets and missing pyproject rejection.
+2: pass - generated init comparisons and byte-for-byte repeat pass; base fails with missing RepoConfig.push_tickets.
+3: pass - pyproject refusal and unchanged files pass; base fails because the option is unknown.
+
+## Summary
+
+Added push_tickets configuration and init flag, including pyproject refusal and property tests. make check and make test pass (2233 tests).
 
 ## History
 
@@ -54,3 +71,11 @@ interactive questions in `init` (it has none).
 - 2026-12-19T20:58:42Z plan-loop planning → to-approve
 - 2026-12-19T20:59:03Z plan-loop: changed owner
 - 2026-12-20T23:44:17Z human to-approve → todo
+- 2026-12-21T00:02:07Z eager-yellow-vole todo → doing
+- 2026-12-21T00:07:06Z eager-yellow-vole: ran work with agent_command
+- 2026-12-21T00:07:22Z eager-yellow-vole: wrote the plan
+- 2026-12-21T00:18:01Z eager-yellow-vole: changed owner, summary
+- 2026-12-21T00:18:01Z eager-yellow-vole doing → review
+- 2026-12-21T00:22:39Z daring-jade-badger: ran review with agent_command
+- 2026-12-21T00:23:45Z daring-jade-badger: changed notes; ticked acceptance criteria
+- 2026-12-21T00:23:45Z daring-jade-badger review → done
