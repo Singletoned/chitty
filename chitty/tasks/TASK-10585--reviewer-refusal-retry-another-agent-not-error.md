@@ -1,6 +1,6 @@
 ---
 title: 'Reviewer refusal: retry another agent, not `error`'
-status: to-plan
+status: planning
 labels:
   - epic:agent-refusals
 priority: medium
@@ -29,3 +29,4 @@ Suggestion origin: echonomicon
 - 2026-12-21T20:47:44Z quick-zinc-ibis: changed title, labels, priority
 - 2026-12-21T20:47:44Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-P8VF5N
+- 2026-12-21T22:23:24Z plan-loop to-plan → planning
