@@ -1,6 +1,6 @@
 ---
 title: 'Suggest: unpaired title backticks, ask for a description'
-status: to-approve
+status: todo
 priority: low
 created: 2026-12-21
 moved_from: TASK-CGPN2R
@@ -53,3 +53,4 @@ Out of scope: which titles are accepted, the error for a description the sender 
 - 2026-12-21T23:17:03Z plan-loop: cold read
 - 2026-12-21T23:17:11Z plan-loop cold-read → planning
 - 2026-12-21T23:17:27Z plan-loop planning → to-approve
+- 2026-12-21T23:28:43Z human to-approve → todo
