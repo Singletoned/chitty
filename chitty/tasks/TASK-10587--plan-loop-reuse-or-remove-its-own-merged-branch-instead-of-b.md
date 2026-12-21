@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: reuse or remove its own merged branch instead of blocking'
-status: to-plan
+status: planning
 labels:
   - bug
 priority: high
@@ -27,3 +27,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:32Z quick-zinc-ibis: changed labels, priority
 - 2026-12-21T20:47:32Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-PGNHG5
+- 2026-12-21T21:15:40Z plan-loop to-plan → planning
