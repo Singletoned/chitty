@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` moves tickets from old folders into `chitty/tasks/`'
-status: to-approve
+status: todo
 labels:
   - needs-minor
 created: 2026-12-21
@@ -56,3 +56,4 @@ Out of scope: removing the code that reads other folders (a later ticket), and f
 - 2026-12-21T20:48:16Z plan-loop: cold read
 - 2026-12-21T20:48:17Z plan-loop cold-read → planning
 - 2026-12-21T20:48:27Z plan-loop planning → to-approve
+- 2026-12-21T21:49:33Z human to-approve → todo
