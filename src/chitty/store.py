@@ -3360,8 +3360,31 @@ def init_removed_context_keys(directory: Path) -> list[str]:
     ]
 
 
+@dataclass(frozen=True)
+class ProjectIdentity:
+    project: str
+    title: str
+    prefix: str
+    old_prefixes: list[str]
+
+
+def _identity_config(text: str, pyproject: bool, identity: ProjectIdentity) -> str:
+    document = tomlkit.parse(text)
+    settings = document["tool"]["chitty"] if pyproject else document
+    settings["project"] = identity.project
+    settings["title"] = identity.title
+    settings["prefix"] = identity.prefix
+    settings["old_prefixes"] = identity.old_prefixes
+    return standard_layout(tomlkit.dumps(document), pyproject)
+
+
 def init_from_cli(
-    directory: Path, enable_autocommit: bool, *, workflow: str | None, no_push_tickets: bool
+    directory: Path,
+    enable_autocommit: bool,
+    *,
+    workflow: str | None,
+    no_push_tickets: bool,
+    identity: ProjectIdentity | None = None,
 ) -> list[Path]:
     """Initialize explicitly, respecting an existing autocommit setting."""
     source = config_source(directory)
@@ -3374,11 +3397,26 @@ def init_from_cli(
             "chitty: initialize and enable autocommit",
             workflow=workflow,
             no_push_tickets=no_push_tickets,
+            identity=identity,
         )
     if git.is_linked_worktree(directory):
-        return init_repo(directory, False, None, workflow=workflow, no_push_tickets=no_push_tickets)
+        return init_repo(
+            directory,
+            False,
+            None,
+            workflow=workflow,
+            no_push_tickets=no_push_tickets,
+            identity=identity,
+        )
     if config_source(directory) is None or not load_repo_config(directory).autocommit:
-        return init_repo(directory, False, None, workflow=workflow, no_push_tickets=no_push_tickets)
+        return init_repo(
+            directory,
+            False,
+            None,
+            workflow=workflow,
+            no_push_tickets=no_push_tickets,
+            identity=identity,
+        )
     with locks.main_checkout_lock(directory):
         dirty = _dirty_setup_files(directory)
         if dirty:
@@ -3392,6 +3430,7 @@ def init_from_cli(
             "chitty: upgrade repository setup",
             workflow=workflow,
             no_push_tickets=no_push_tickets,
+            identity=identity,
         )
 
 
@@ -3402,6 +3441,7 @@ def init_repo(
     *,
     workflow: str | None,
     no_push_tickets: bool = False,
+    identity: ProjectIdentity | None = None,
 ) -> list[Path]:
     """Create or non-destructively upgrade the repository's Chitty setup."""
     main = git.main_checkout(directory) if git.is_linked_worktree(directory) else directory
@@ -3464,6 +3504,8 @@ def init_repo(
                 document = tomlkit.parse(text)
                 document["push_tickets"] = False
                 text = standard_layout(tomlkit.dumps(document), False)
+            if identity is not None:
+                text = _identity_config(text, False, identity)
             config = validate_repo_config(text, config_path)
             config_path.write_text(text)
             written.append(config_path)
@@ -3522,6 +3564,8 @@ def init_repo(
                 document = tomlkit.parse(updated)
                 document["push_tickets"] = False
                 updated = standard_layout(tomlkit.dumps(document), False)
+            if identity is not None:
+                updated = _identity_config(updated, source == pyproject_path, identity)
             if updated != text:
                 tomllib.loads(updated)
                 source.write_text(updated)

@@ -348,7 +348,7 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     assert "chitty guide plan" in agents
     assert "Run `chitty --help` for the command reference." in agents
     result = cli.run("init")
-    assert result.stdout == "already up to date\n"
+    assert result.stdout.endswith("already up to date\n")
     (target / "chitty.toml").unlink()
     cli.run("init", "--workflow", "runner")
     refreshed_agents = (target / "AGENTS.md").read_text()
@@ -392,7 +392,7 @@ def test_init_replaces_only_a_marked_guide(cli: CliRepo):
         assert updated.count("chitty:begin") == 1
         assert updated.count("chitty:end") == 1
         assert "A backslash: \\ path" in updated
-        assert cli.run("init").stdout == "already up to date\n"
+        assert cli.run("init").stdout.endswith("already up to date\n")
         assert agents.read_text() == updated
 
     prettier = Path(__file__).resolve().parent.parent / "node_modules" / ".bin" / "prettier"
@@ -471,7 +471,7 @@ def test_init_adds_missing_runner_settings(cli: CliRepo):
     assert '# agent_command = "pi -p {prompt}"' in config.read_text()
     assert settings.get("setup") is None
     assert settings.get("agent_command") is None
-    assert cli.run("init").stdout == "already up to date\n"
+    assert cli.run("init").stdout.endswith("already up to date\n")
 
 
 def test_init_refuses_a_linked_worktree_without_changes(
@@ -576,7 +576,7 @@ def test_init_autocommit_commits_only_setup_files_and_is_idempotent(
         check=True,
         text=True,
     ).stdout
-    assert cli.run("init", "--autocommit").stdout == "already up to date\n"
+    assert cli.run("init", "--autocommit").stdout.endswith("already up to date\n")
     assert (
         subprocess.run(
             ["git", "rev-list", "--count", "HEAD"],

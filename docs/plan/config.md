@@ -23,6 +23,7 @@ prefix = "TASK"
 autocommit = false # required; true commits each write
 # push_tickets = true # init --no-push-tickets sets false; false requires chitty.toml
 # project = "name" # registered name; `chitty run` needs it, `init` derives it
+# title = "Name" # nonblank human-readable project title
 # main_branch = "main" # init writes it only for a new repo on another branch
 chitty_version = "0.1.2" # written by init; warns when setup is stale
 # workflow = "tickets" # or "runner"; init --workflow sets it; absent resolves from chitty_version
@@ -104,6 +105,16 @@ must include `{prompt}`. Both settings must be non-blank. The optional non-blank
 `idle_command` runs once on the first empty attempt of each `chitty run --loop`
 idle streak, with `{message}` replaced by the full no-ticket explanation. A
 successful attempt ends the streak. Command failures warn without stopping the loop.
+
+## Project identity
+
+When stdin and stdout are terminals, explicit `chitty init` asks for the project
+slug, title and ticket prefix if `title` is missing. Enter accepts the displayed
+default; invalid or already registered choices are refused. Existing slugs cannot
+be renamed. The suggested prefix avoids other registered projects, reserved and
+old prefixes, and takes sibling directory names into account. Changing the prefix
+preserves the old one in `old_prefixes`. Answers are collected before setup writes
+anything. Non-interactive init prints a hint instead; automatic upgrades never ask.
 
 ## Machine-wide runner defaults
 

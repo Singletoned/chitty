@@ -13,7 +13,7 @@ from typing import Any, Literal, TextIO, cast
 import click
 from click.shell_completion import CompletionItem
 
-from chitty import git, locks, recall
+from chitty import git, ids, locks, recall, shared_state
 from chitty.actor import actor, pi_session_environment_missing
 from chitty.call_log import call_project, record_call
 from chitty.check import check as check_repo
@@ -21,7 +21,9 @@ from chitty.check import check_paths, errors
 from chitty.check import fix as fix_repo
 from chitty.config import (
     CHITTY_VERSION,
+    PROJECT_NAME_RE,
     agent_command_warnings,
+    check_project_owner,
     config_source,
     configured_workflow,
     find_root,
@@ -94,8 +96,10 @@ from chitty.selection import (
 from chitty.store import (
     Change,
     Edit,
+    ProjectIdentity,
     Repo,
     StoredTask,
+    _default_project,  # pyright: ignore[reportPrivateUsage]
     blocker_reason,
     blocker_rows,
     blocking_ids_for,
@@ -488,6 +492,77 @@ def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) ->
     return sections
 
 
+def _interactive() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _prompt_identity(directory: Path) -> ProjectIdentity | None:
+    source = config_source(directory)
+    config = load_repo_config(directory) if source is not None else None
+    if config is not None and config.title is not None:
+        return None
+    if not _interactive():
+        click.echo("run chitty init in a terminal to set the project title and ticket prefix")
+        return None
+    existing = config.project if config else None
+    default = existing or _default_project(directory.name)
+    while True:
+        project = click.prompt("Project slug", default=default)
+        if existing and project != existing:
+            click.echo("renaming a project is not supported")
+        elif not PROJECT_NAME_RE.fullmatch(project):
+            click.echo(
+                "project must use lowercase letters, digits, '.', '_' or '-' "
+                "and start/end alphanumeric"
+            )
+        else:
+            try:
+                check_project_owner(project, directory)
+            except ChittyError as error:
+                click.echo(str(error))
+            else:
+                break
+    while True:
+        title = click.prompt(
+            "Project title", default=project.replace("-", " ").replace("_", " ").title()
+        )
+        if title.strip():
+            break
+        click.echo("title must not be blank")
+    context = config.contexts[config.default_context] if config else None
+    current = context.prefix if context else "TASK"
+    old = list(context.old_prefixes) if context else []
+    taken = frozenset(
+        {"TASK", "REQ", *old}
+        | {
+            prefix
+            for prefix, projects in shared_state.project_prefixes().items()
+            if any(name != project for name in projects)
+        }
+    )
+    group = frozenset(
+        path.name for path in directory.parent.iterdir() if path != directory and path.is_dir()
+    )
+    if current not in taken:
+        prefix_default = current
+    else:
+        try:
+            prefix_default = ids.suggest_prefix(title, taken, group)
+        except ChittyError:
+            prefix_default = None
+    while True:
+        prefix = click.prompt("Ticket prefix", default=prefix_default)
+        if not ids.PREFIX_RE.fullmatch(prefix):
+            click.echo("prefix must be upper-case letters only")
+        elif prefix != current and prefix in taken:
+            click.echo("prefix is reserved or already taken")
+        else:
+            break
+    if prefix != current:
+        old.append(current)
+    return ProjectIdentity(project, title, prefix, old)
+
+
 @cli.command()
 @click.option(
     "--autocommit",
@@ -500,8 +575,13 @@ def _sections(file: TextIO | None, options: dict[str, tuple[str, str, bool]]) ->
 def init(enable_autocommit: bool, workflow: str | None, no_push_tickets: bool) -> None:
     """Create or upgrade Chitty configuration and agent instructions."""
     removed = init_removed_context_keys(Path.cwd())
+    identity = _prompt_identity(Path.cwd())
     paths = init_from_cli(
-        Path.cwd(), enable_autocommit, workflow=workflow, no_push_tickets=no_push_tickets
+        Path.cwd(),
+        enable_autocommit,
+        workflow=workflow,
+        no_push_tickets=no_push_tickets,
+        identity=identity,
     )
     config = load_repo_config(Path.cwd())
     if workflow == "runner" and not config.review:

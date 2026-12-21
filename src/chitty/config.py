@@ -47,6 +47,7 @@ CONFIG_LAYOUT = (
         "old_prefixes",
         "default_context",
         "project",
+        "title",
         "main_branch",
         "chitty_version",
         "workflow",
@@ -216,6 +217,7 @@ class RepoConfig(BaseModel):
     old_prefixes: list[str] = []
     default_context: str
     project: str | None = None
+    title: str | None = None
     main_branch: str = "main"
     chitty_version: str | None = None
     workflow: str
@@ -334,6 +336,13 @@ class RepoConfig(BaseModel):
             raise ValueError(
                 "must use lowercase letters, digits, '.', '_' or '-' and start/end alphanumeric"
             )
+        return value
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("must not be blank")
         return value
 
     @field_validator("autoformat")
