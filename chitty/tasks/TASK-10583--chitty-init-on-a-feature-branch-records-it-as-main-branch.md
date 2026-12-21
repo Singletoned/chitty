@@ -1,6 +1,6 @@
 ---
 title: '`chitty init` on a feature branch records it as `main_branch`'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -33,9 +33,30 @@ Out of scope: existing configs, whose handling stays as it is; telling the user 
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test, `tests/test_init_main_branch.py::test_default_branch_choice`, calls the pure function with varied `origin/HEAD` (including none and one whose branch no longer exists), current branch (including none), local branches and `origin` branches, and shows that the result is always the branch given by the first of the four rules that applies, or none.
-- [ ] `tests/test_init_main_branch.py::test_init_on_feature_branch` uses real Git repositories with the main checkout on `feature/x`, and shows what `chitty init` writes in each case: a local `main` gives no `main_branch`; `origin/HEAD` pointing to an existing `origin/trunk` gives `main_branch = "trunk"`; `origin/HEAD` pointing to a remote-tracking branch that no longer exists, with a local `main`, gives no `main_branch`; no `origin/HEAD`, with `master` only on `origin`, gives `main_branch = "master"`.
-- [ ] Regression tests: `tests/test_init_workflow.py::test_init_records_nondefault_main_checkout_branch` (rule 4 uses the main checkout's branch, not the linked worktree's) and `tests/test_cli.py::test_init_does_not_add_main_branch_to_existing_config` pass.
+- [x] A Hypothesis property test, `tests/test_init_main_branch.py::test_default_branch_choice`, calls the pure function with varied `origin/HEAD` (including none and one whose branch no longer exists), current branch (including none), local branches and `origin` branches, and shows that the result is always the branch given by the first of the four rules that applies, or none.
+- [x] `tests/test_init_main_branch.py::test_init_on_feature_branch` uses real Git repositories with the main checkout on `feature/x`, and shows what `chitty init` writes in each case: a local `main` gives no `main_branch`; `origin/HEAD` pointing to an existing `origin/trunk` gives `main_branch = "trunk"`; `origin/HEAD` pointing to a remote-tracking branch that no longer exists, with a local `main`, gives no `main_branch`; no `origin/HEAD`, with `master` only on `origin`, gives `main_branch = "master"`.
+- [x] Regression tests: `tests/test_init_workflow.py::test_init_records_nondefault_main_checkout_branch` (rule 4 uses the main checkout's branch, not the linked worktree's) and `tests/test_cli.py::test_init_does_not_add_main_branch_to_existing_config` pass.
+
+## Plan
+
+Gather local Git refs and main checkout branch, choose the default with a pure priority function, and cover the rules with property and real-repository tests. Update existing tests and config guidance, then run checks and tests.
+
+## Notes
+
+### 2026-12-21T22:06:47Z kind-lilac-adder
+
+Before the fix, all four real-repository feature-branch cases failed: init chose feature/x instead of the expected branch. After the fix, the focused tests and make test pass (2287 tests, 789 subtests); make check passes.
+
+### 2026-12-21T22:19:20Z friendly-ginger-jay
+
+Reviewed: branch selection follows the specified priority; complete diff inspected.
+1: pass - focused pytest passes; on the merge base the new function is absent, and a baseline stub returning the current branch fails the property with origin={main}, current=None.
+2: pass - focused pytest passes all four real-Git cases; on the merge base with the baseline stub, pytest fails all four, recording feature/x instead of the expected branch.
+3: pass - both named regression tests pass in focused pytest. make check passes.
+
+## Summary
+
+Init chooses the integration branch from origin HEAD, current main/master, local or origin main/master, then the main checkout branch. Added property and real-Git coverage and updated configuration guidance.
 
 ## History
 
@@ -76,3 +97,11 @@ Out of scope: existing configs, whose handling stays as it is; telling the user 
 - 2026-12-21T21:08:55Z plan-loop cold-read → planning
 - 2026-12-21T21:09:02Z plan-loop planning → to-approve
 - 2026-12-21T21:42:10Z human to-approve → todo
+- 2026-12-21T21:52:01Z kind-lilac-adder todo → doing
+- 2026-12-21T21:57:24Z kind-lilac-adder: ran work with agent_command
+- 2026-12-21T21:57:40Z kind-lilac-adder: wrote the plan
+- 2026-12-21T22:06:47Z kind-lilac-adder: changed owner, notes, summary
+- 2026-12-21T22:06:47Z kind-lilac-adder doing → review
+- 2026-12-21T22:18:01Z friendly-ginger-jay: ran review with agent_command
+- 2026-12-21T22:19:20Z friendly-ginger-jay: changed notes; ticked acceptance criteria
+- 2026-12-21T22:19:20Z friendly-ginger-jay review → done
