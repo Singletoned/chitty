@@ -1,6 +1,6 @@
 ---
 title: 'One lock per ticket: merge the planning session lock into the run lock'
-status: to-plan
+status: planning
 created: 2026-12-21
 ---
 
@@ -38,3 +38,4 @@ Out of scope: the landing, triage, main-checkout and worktree locks, which prote
 ## History
 
 - 2026-12-21T21:54:42Z able-hazel-newt → to-plan
+- 2026-12-21T23:00:41Z plan-loop to-plan → planning
