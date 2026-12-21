@@ -151,25 +151,51 @@ def test_publish_and_update(runner: RunnerRepo) -> None:
     calls = [json.loads(line) for line in log.read_text().splitlines()]
     assert calls[0][:2] == ["pr", "list"] and "github.com/acme/project" in calls[0]
     assert calls[1][:2] == ["pr", "create"]
+    assert calls[1][calls[1].index("--repo") + 1] == "github.com/acme/project"
     assert "feature/x" in calls[1] and "main" in calls[1]
     body = calls[1][calls[1].index("--body") + 1]
     assert changed in body and new in body and common not in body and "A summary" in body
     (runner.tmp / "pulls").write_text('[{"number": 1, "url": "https://example.test/1"}]')
     assert "https://example.test/1" in runner.run("mr").stdout
-    calls = [json.loads(line) for line in log.read_text().splitlines()]
-    assert calls[-1][:2] == ["pr", "edit"]
+    updated_calls = [json.loads(line) for line in log.read_text().splitlines()]
+    assert updated_calls == calls + [
+        calls[0],
+        [
+            "pr",
+            "edit",
+            "1",
+            "--repo",
+            "github.com/acme/project",
+            "--title",
+            "feature/x",
+            "--body",
+            body,
+        ],
+    ]
     (runner.tmp / "pulls").write_text('[{"number": 1}, {"number": 2}]')
-    runner.run("mr", exit_code=1)
-    assert json.loads(log.read_text().splitlines()[-1])[:2] == ["pr", "list"]
+    assert "multiple open pull requests" in runner.run("mr", exit_code=1).output
+    assert [json.loads(line) for line in log.read_text().splitlines()] == updated_calls + [calls[0]]
 
 
 def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
     origin = setup_remote(runner, "origin", "acme/other")
     alternate = setup_remote(runner, "alternate", "acme/project")
     log = stub_gh(runner)
+
+    def refs(bare: Path) -> str:
+        return subprocess.run(
+            ["git", "--git-dir", str(bare), "for-each-ref"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+    initial_refs = (refs(origin), refs(alternate))
     assert "chitty target BRANCH" in runner.run("mr", exit_code=1).output
+    assert (refs(origin), refs(alternate)) == initial_refs
     runner.run("target", "feature/x")
-    runner.run("mr", exit_code=1)
+    assert "no completed tickets qualify" in runner.run("mr", exit_code=1).output
+    assert (refs(origin), refs(alternate)) == initial_refs
     assert not log.exists()
     task_id = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
     mark_done(runner, task_id)
@@ -187,8 +213,15 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
     assert all(
         "github.com/acme/project" in json.loads(line) for line in log.read_text().splitlines()
     )
-    runner.git("remote", "set-url", "alternate", "https://gitlab.com/acme/project.git")
+    url = "https://gitlab.com/acme/project.git"
+    runner.git("remote", "set-url", "alternate", url)
+    runner.git("config", f"url.{alternate}.insteadOf", url)
+    (runner.root / "more-code").write_text("advance target")
+    runner.git("add", "more-code")
+    runner.git("commit", "-m", "advance target")
+    before_refs = (refs(origin), refs(alternate))
+    assert remote_tip(alternate) != runner.git("rev-parse", "feature/x").strip()
     before = log.read_text()
-    assert "gitlab.com" in runner.run("mr", exit_code=1).output
+    assert "unsupported remote host: gitlab.com" in runner.run("mr", exit_code=1).output
     assert log.read_text() == before
-    assert remote_tip(alternate) == runner.git("rev-parse", "feature/x").strip()
+    assert (refs(origin), refs(alternate)) == before_refs
