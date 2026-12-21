@@ -1,6 +1,6 @@
 ---
 title: '`chitty land`: print renumbered IDs'
-status: to-approve
+status: todo
 priority: medium
 created: 2026-12-21
 moved_from: TASK-F84NGH
@@ -58,3 +58,4 @@ No property test: the line is fixed text built from pairs that existing code alr
 - 2026-12-21T22:06:05Z plan-loop cold-read → planning
 - 2026-12-21T22:06:11Z plan-loop: changed description
 - 2026-12-21T22:06:11Z plan-loop planning → to-approve
+- 2026-12-21T23:23:48Z human to-approve → todo
