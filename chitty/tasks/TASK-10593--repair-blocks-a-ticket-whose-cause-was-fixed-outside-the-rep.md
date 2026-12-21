@@ -1,6 +1,6 @@
 ---
 title: Repair blocks a ticket whose cause was fixed outside the repo
-status: to-plan
+status: planning
 priority: medium
 created: 2026-12-21
 moved_from: TASK-V7R5Z2
@@ -25,3 +25,4 @@ Suggestion origin: plinth
 - 2026-12-21T20:47:43Z quick-zinc-ibis: changed priority
 - 2026-12-21T20:47:43Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-V7R5Z2
+- 2026-12-21T22:38:06Z plan-loop to-plan → planning
