@@ -1,0 +1,46 @@
+---
+title: 'Removed directory: say so instead of a traceback'
+status: to-approve
+labels:
+  - bug
+priority: medium
+created: 2026-12-21
+moved_from: TASK-S2BQKZ
+---
+
+## Description
+
+`chitty land` normally removes the worktree it was run in, so a shell that was there is left in a directory that no longer exists. The next `chitty` command run from that shell, for example `chitty suggest`, `chitty list` or `chitty --help`, fails with a long traceback ending in `FileNotFoundError: [Errno 2] No such file or directory`. It does not say which file or directory is missing.
+
+Change: before running any command, `main` in `src/chitty/cli.py` checks that the current directory exists. If it does not, `chitty` prints one line on stderr and exits with status 1:
+
+`Error: the current directory no longer exists; change to another directory and run the command again`
+
+The check covers every command, including `chitty --version`, which works from a removed directory today. One rule is simpler than a list of exceptions.
+
+Out of scope:
+
+- Any other `FileNotFoundError`. The check looks only at the current directory, before the command starts; it does not catch errors from commands.
+- A directory that disappears while a command runs, as in `chitty land` itself, which must still succeed.
+
+No property test: there is one condition and one fixed message, seen only by running a real process.
+
+## Acceptance Criteria
+
+- [ ] New test `tests/test_cli.py::test_removed_current_directory`: running the installed `chitty` as a process from a directory that has been removed, with `list`, `suggest` (valid arguments), `--help` and `--version`, exits 1 each time with exactly the line above on stderr and nothing on stdout.
+- [ ] Regression tests: a new test `tests/test_land.py::test_land_process_removes_own_directory` runs the installed `chitty land` as a process inside a `plan/` worktree; it exits 0, prints the `landed` line and removes the worktree.
+
+## History
+
+- 2026-12-21T22:03:27Z plan-loop → planning
+- 2026-12-21T22:03:33Z plan-loop planning → cold-read
+- 2026-12-21T22:04:01Z plan-loop: cold read
+- 2026-12-21T22:04:05Z plan-loop cold-read → planning
+- 2026-12-21T22:04:29Z plan-loop: changed description, acceptance criteria
+- 2026-12-21T22:04:32Z plan-loop: changed acceptance criteria
+- 2026-12-21T22:04:35Z plan-loop planning → cold-read
+- 2026-12-21T22:05:17Z plan-loop: cold read
+- 2026-12-21T22:05:19Z plan-loop cold-read → planning
+- 2026-12-21T22:05:38Z plan-loop: changed description
+- 2026-12-21T22:06:13Z plan-loop planning → to-approve
+- 2026-12-21T22:06:20Z plan-loop: renumbered from TASK-S2BQKZ
