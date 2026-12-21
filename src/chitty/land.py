@@ -4,7 +4,7 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import PurePosixPath
 
-from chitty import git, ids, locks
+from chitty import git, ids, locks, model
 from chitty.check import check, errors
 from chitty.config import CONTEXT_NAME_RE, RESERVED_CONTEXT_NAMES
 from chitty.errors import ChittyError
@@ -44,6 +44,41 @@ def _ticket_id(path: PurePosixPath) -> str:
     return str(task_id)
 
 
+def _check_ticket_branch_paths(repo: Repo, base: str, task_id: ids.TaskId) -> None:
+    root = repo.root
+    base_files = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", "-z", base],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    ).stdout.split(b"\0")
+    base_ids: set[str] = set()
+    for name in base_files:
+        if name:
+            try:
+                base_ids.add(_ticket_id(PurePosixPath(name.decode())))
+            except ChittyError:
+                pass
+    other: list[str] = []
+    for path in git.changed_paths(root, base, "HEAD"):
+        try:
+            changed_id = _ticket_id(path)
+        except ChittyError:
+            other.append(str(path))
+            continue
+        if changed_id == str(task_id):
+            continue
+        file = root / path
+        parsed_id, _ = ids.parse_filename(path.name)
+        if isinstance(parsed_id.number, str) and changed_id not in base_ids and file.is_file():
+            task = model.parse(file.read_text())
+            if task.frontmatter.provisional and str(task_id) in task.frontmatter.depends_on:
+                continue
+        other.append(str(path))
+    if other:
+        raise ChittyError(f"changes outside {task_id}: {', '.join(other)}")
+
+
 def land(repo: Repo) -> str:
     root = repo.root
     branch = git.current_branch(root)
@@ -80,6 +115,8 @@ def land(repo: Repo) -> str:
             if conflicts:
                 git.abort_rebase(root)
                 raise ChittyError(f"rebase conflicts: {', '.join(conflicts)}")
+            if task_id is not None:
+                _check_ticket_branch_paths(repo, base, task_id)
             subjects = [
                 commit.message.split("\n", 1)[0] for commit in git.branch_commits(root, base)
             ]
@@ -112,16 +149,6 @@ def land(repo: Repo) -> str:
             if not changed:
                 raise ChittyError("branch has no ticket changes after rebasing")
             if task_id is not None:
-                other: list[str] = []
-                for path in changed:
-                    try:
-                        matches = _ticket_id(path) == str(task_id)
-                    except ChittyError:
-                        matches = False
-                    if not matches:
-                        other.append(str(path))
-                if other:
-                    raise ChittyError(f"changes outside {task_id}: {', '.join(other)}")
                 current = [root / path for path in changed if (root / path).is_file()]
                 if not current:
                     raise ChittyError(f"no current ticket file for {task_id}")

@@ -11,7 +11,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import chitty.land as landing_module
-from chitty import git, ids, locks
+from chitty import git, ids, locks, model
 from chitty.errors import ChittyError
 from chitty.land import land
 from chitty.store import Repo
@@ -104,20 +104,98 @@ def test_land_ticket_branch(
                 assert ticket.name == "TASK-1--renamed-landing.md"
 
 
+@settings(max_examples=examples(8), deadline=None)
+@given(dependencies=st.lists(st.tuples(st.booleans(), st.booleans()), min_size=1, max_size=4))
+def test_land_ticket_branch_follow_ups(tmp_path_factory, monkeypatch, dependencies):
+    case = new_landing(tmp_path_factory.mktemp("follow-ups"), monkeypatch)
+    existing = case.root / "chitty/tasks/TASK-2--existing.md"
+    existing.write_text(
+        "---\ntitle: Existing\nstatus: todo\ncreated: 2026-01-01\n---\n\n## Description\n\nBody.\n"
+    )
+    case.git("add", "chitty/tasks")
+    case.git("commit", "--quiet", "-m", "existing")
+    case.git("rebase", "main", cwd=case.worktree)
+    ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Changed."))
+    refused = []
+    for index, (own, other) in enumerate(dependencies):
+        path = case.worktree / f"chitty/tasks/TASK-ABC{index}--follow-{index}.md"
+        refs = [ref for ref, include in (("TASK-1", own), ("TASK-2", other)) if include]
+        path.write_text(
+            f"---\ntitle: Follow {index}\nstatus: todo\ncreated: 2026-01-01\n"
+            f"provisional: true\ndepends_on: {refs!r}\n---\n\n## Description\n\nBody.\n"
+        )
+        if not own:
+            refused.append(str(path.relative_to(case.worktree)))
+    case.git("add", "chitty/tasks", cwd=case.worktree)
+    case.git("commit", "--quiet", "-m", "follow-ups", cwd=case.worktree)
+    tip = case.git("rev-parse", "HEAD", cwd=case.worktree)
+    before = case.git("rev-parse", "main")
+    if refused:
+        with pytest.raises(ChittyError) as exc:
+            land(Repo.open(case.worktree))
+        assert str(exc.value) == f"changes outside TASK-1: {', '.join(sorted(refused))}"
+        assert case.git("rev-parse", "main") == before
+        assert case.git("rev-parse", "HEAD", cwd=case.worktree) == tip
+        assert not case.git("status", "--porcelain", cwd=case.worktree)
+    else:
+        land(Repo.open(case.worktree))
+        for index, (own, other) in enumerate(dependencies):
+            path = next((case.root / "chitty/tasks").glob(f"TASK-*--follow-{index}.md"))
+            task_id, _ = ids.parse_filename(path.name)
+            assert isinstance(task_id.number, int)
+            assert model.parse(path.read_text()).frontmatter.depends_on == [
+                ref for ref, include in (("TASK-1", own), ("TASK-2", other)) if include
+            ]
+        assert sorted(
+            int(ids.parse_filename(p.name)[0].number)
+            for p in (case.root / "chitty/tasks").glob("TASK-*--follow-*.md")
+        ) == list(range(3, 3 + len(dependencies)))
+
+
 def test_task_land_guards(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch, subtests
 ):
     """`chitty land` on a ticket branch refuses other tickets, other files, an invalid
     ticket or a dirty main, and leaves both branches untouched.
     """
-    for reason in ("pass", "other-ticket", "non-ticket", "invalid", "main-dirty"):
+    for reason in (
+        "pass",
+        "other-ticket",
+        "non-ticket",
+        "invalid",
+        "main-dirty",
+        "invalid-follow-up",
+        "existing-follow-up",
+    ):
         with subtests.test(reason=reason):
             case = new_landing(tmp_path_factory.mktemp("landing"), monkeypatch)
+            if reason == "existing-follow-up":
+                path = case.root / "chitty/tasks/TASK-2--existing.md"
+                path.write_text(
+                    "---\ntitle: Existing\nstatus: todo\ncreated: 2026-01-01\n"
+                    "depends_on: [TASK-1]\n---\n\n## Description\n\nBody.\n"
+                )
+                case.git("add", "chitty/tasks")
+                case.git("commit", "--quiet", "-m", "existing")
+                case.git("rebase", "main", cwd=case.worktree)
             monkeypatch.chdir(case.worktree)
             case.run("edit", "TASK-1", "-s", "to-plan", "--note", "Needs planning.")
             ticket = next((case.worktree / "chitty/tasks").glob("TASK-1--*.md"))
             expected = ""
-            if reason == "other-ticket":
+            if reason == "invalid-follow-up":
+                path = case.worktree / "chitty/tasks/TASK-ABCDEF--follow.md"
+                path.write_text(
+                    "---\ntitle: Follow\nstatus: todo\ncreated: 2026-01-01\n"
+                    "priority: nonexistent\nprovisional: true\ndepends_on: [TASK-1]\n"
+                    "---\n\n## Description\n\nBody.\n"
+                )
+                expected = "priority 'nonexistent' is not configured"
+            elif reason == "existing-follow-up":
+                path = case.worktree / "chitty/tasks/TASK-2--existing.md"
+                path.write_text(path.read_text().replace("Body.", "Edited."))
+                expected = "TASK-2--existing.md"
+            elif reason == "other-ticket":
                 path = case.worktree / "chitty/tasks/TASK-2--other.md"
                 path.write_text(ticket.read_text())
                 expected = "TASK-2--other.md"
