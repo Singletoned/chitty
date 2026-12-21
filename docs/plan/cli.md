@@ -78,7 +78,10 @@ recorded branch is deleted, clear the target before continuing.
 `chitty mr` pushes the recorded target and creates or replaces its GitHub pull
 request into the configured `main_branch`. It compares local branch tips for
 completed tickets and uses the target branch's remote, defaulting to `origin`.
-Run it only when the person or a ticket explicitly says to.
+With `push_tickets = false`, it fetches remote main and pushes a deterministic
+copy without Chitty setup or ticket files, refusing missing remote main and
+merge commits to rewrite. The local target is unchanged. Run it only when the
+person or a ticket explicitly says to.
 
 ## `worktree`
 

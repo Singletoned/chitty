@@ -8,8 +8,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from chitty import commands, git, ids
+from chitty.config import load_repo_config
 from chitty.errors import ChittyError
 from chitty.model import SUMMARY, parse
+from chitty.mr_copy import stripped_copy
 from chitty.store import _ticket_path_id  # pyright: ignore[reportPrivateUsage]
 
 
@@ -108,7 +110,16 @@ def publish(root: Path, main: str) -> str:
     url = commands.run_git(root, "config", "--get", f"remote.{remote}.url").strip()
     repo = github_repository(url)
     title, body = draft(target, selected)
-    commands.run_git(root, "push", remote, f"refs/heads/{target}:refs/heads/{target}")
+    source = f"refs/heads/{target}"
+    if not load_repo_config(root).push_tickets:
+        try:
+            commands.run_git(root, "fetch", remote, f"refs/heads/{main}")
+        except ChittyError as error:
+            raise ChittyError(f"failed to fetch remote main_branch {main!r}: {error}") from error
+        base = commands.run_git(root, "rev-parse", "FETCH_HEAD").strip()
+        tip = commands.run_git(root, "rev-parse", source).strip()
+        source = stripped_copy(root, tip, base)
+    commands.run_git(root, "push", remote, f"{source}:refs/heads/{target}")
     pulls = json.loads(
         gh(
             root,

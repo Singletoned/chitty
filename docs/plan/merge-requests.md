@@ -48,13 +48,16 @@ The later draft-review step is not yet implemented.
 
 - Default: ticket files are pushed with the code, so `chitty/` appears in the
   MR. This suits projects that accept the directory.
-- `push_tickets = false`, chosen at `chitty init`: `chitty mr` pushes a copy
-  of the target with chitty's files (`chitty/`, `chitty.toml`, and the managed
-  block in agent instruction files) removed, and commits that change only
-  those files dropped. The copy is deterministic: pushing again with no new
-  commits gives the same commit IDs, and new commits on the target only add
-  commits to the copy, so repeated pushes are fast-forwards and MR review
-  comments stay attached.
+- `push_tickets = false`, chosen at `chitty init`: `chitty mr` fetches remote
+  `main_branch` and rewrites only target commits not reachable from it, on
+  their rewritten parents, without rebasing onto the remote tip. It removes
+  `chitty/`, `chitty.toml`, the managed `AGENTS.md` block, the `.worktrees/`
+  ignore line, and a `CLAUDE.md` symlink to a removed `AGENTS.md`; empty files
+  and commits are dropped. Metadata is preserved. The deterministic copy is
+  pushed without force, leaving the local target unchanged; adding commits
+  extends the copy even if remote main advances. Rebasing the target may make
+  the push non-fast-forward. Missing remote main and merge commits to rewrite
+  are refused before pushing.
 - In that mode the local `main_branch` holds chitty's setup commits upstream
   lacks. Keep it current with `git pull --rebase`; the stripped copy drops
   those commits.

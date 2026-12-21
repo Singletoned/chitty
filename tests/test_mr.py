@@ -1,14 +1,16 @@
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.mr import Ticket, draft, gh, github_repository, select_tickets, tickets_at
+from tests import examples
 from tests.conftest import RunnerRepo, write_executable
 
 
@@ -225,3 +227,196 @@ def test_alternate_remote_and_refusals(runner: RunnerRepo) -> None:
     assert "unsupported remote host: gitlab.com" in runner.run("mr", exit_code=1).output
     assert log.read_text() == before
     assert (refs(origin), refs(alternate)) == before_refs
+
+
+def setup_stripped_remote(runner: RunnerRepo) -> Path:
+    bare = setup_remote(runner, "origin", "acme/project")
+    tree = runner.git("mktree").strip()
+    base = runner.git("commit-tree", tree, "-m", "upstream").strip()
+    setup_tree = runner.git("rev-parse", "HEAD^{tree}").strip()
+    setup = runner.git("commit-tree", setup_tree, "-p", base, "-m", "setup").strip()
+    runner.git("reset", "--hard", setup)
+    runner.git("push", "origin", f"{base}:refs/heads/main")
+    config = runner.root / "chitty.toml"
+    config.write_text("push_tickets = false\n" + config.read_text())
+    (runner.root / "AGENTS.md").write_text(
+        "<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->\n"
+        "\n## Chitty\n\n<!-- chitty:end -->\n"
+    )
+    (runner.root / "CLAUDE.md").symlink_to("AGENTS.md")
+    (runner.root / ".gitignore").write_text(".worktrees/\n")
+    runner.git("add", "-A")
+    runner.git("commit", "-m", "configure")
+    return bare
+
+
+def test_publish_stripped_history(runner: RunnerRepo) -> None:
+    bare = setup_stripped_remote(runner)
+    stub_gh(runner)
+    runner.run("target", "feature/x")
+    (runner.root / "code").write_text("one")
+    runner.git("add", "code")
+    runner.git("commit", "-m", "first code")
+    first = runner.git("rev-parse", "HEAD").strip()
+    task = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, task)
+    (runner.root / "code").write_text("two")
+    (runner.root / "chitty" / "extra").write_text("ticket")
+    runner.git("add", "code", "chitty")
+    runner.git("commit", "-m", "second code")
+    local = runner.git("rev-parse", "HEAD").strip()
+    runner.run("mr")
+    tip = remote_tip(bare)
+    assert runner.git("rev-parse", "HEAD").strip() == local
+    assert runner.git("log", "--format=%s", f"origin/main..{tip}").splitlines() == [
+        "second code",
+        "first code",
+    ]
+    assert runner.git("ls-tree", "--name-only", tip).splitlines() == ["code"]
+    for source, copy in ((local, tip), (first, f"{tip}^")):
+        assert runner.git("show", "-s", "--format=%an <%ae> %aI %cn <%ce> %cI", copy) == (
+            runner.git("show", "-s", "--format=%an <%ae> %aI %cn <%ce> %cI", source)
+        )
+    runner.run("mr")
+    assert remote_tip(bare) == tip
+    (runner.root / "code").write_text("three")
+    runner.git("add", "code")
+    runner.git("commit", "-m", "third code")
+    upstream = runner.git(
+        "commit-tree", runner.git("mktree").strip(), "-p", "origin/main", "-m", "upstream change"
+    ).strip()
+    runner.git("push", "origin", f"{upstream}:refs/heads/main")
+    runner.run("mr")
+    runner.git("merge-base", "--is-ancestor", tip, remote_tip(bare))
+
+
+def test_stripped_refuses_missing_base_and_merge(runner: RunnerRepo) -> None:
+    bare = setup_stripped_remote(runner)
+    log = stub_gh(runner)
+    runner.run("target", "feature/x")
+    task = runner.json("add", "New", "-d", "Description", "-s", "todo")["id"]
+    mark_done(runner, task)
+    subprocess.run(
+        ["git", "--git-dir", str(bare), "update-ref", "-d", "refs/heads/main"], check=True
+    )
+    assert "main" in runner.run("mr", exit_code=1).output
+    assert not subprocess.run(
+        ["git", "--git-dir", str(bare), "for-each-ref"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert not log.exists()
+    runner.git("push", "origin", "refs/remotes/origin/main:refs/heads/main")
+    runner.git("branch", "side")
+    (runner.root / "code").write_text("target")
+    runner.git("add", "code")
+    runner.git("commit", "-m", "target")
+    runner.git("checkout", "side")
+    (runner.root / "other").write_text("side")
+    runner.git("add", "other")
+    runner.git("commit", "-m", "side")
+    runner.git("checkout", "feature/x")
+    runner.git("merge", "--no-ff", "side", "-m", "merge")
+    before = subprocess.run(
+        ["git", "--git-dir", str(bare), "for-each-ref"], capture_output=True, text=True, check=True
+    ).stdout
+    assert "merge commit" in runner.run("mr", exit_code=1).output
+    assert (
+        subprocess.run(
+            ["git", "--git-dir", str(bare), "for-each-ref"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        == before
+    )
+    assert not log.exists()
+
+
+@given(
+    st.text(
+        alphabet=st.characters(blacklist_characters="\r", blacklist_categories=("Cs",)),
+        max_size=80,
+    )
+)
+def test_strip_init_text(text: str) -> None:
+    from chitty.mr_copy import strip_additions
+    from chitty.store import _managed_agents
+
+    original = text.rstrip("\n") + "\n" if text.strip() else ""
+    if "## Chitty" in original or "<!-- chitty:" in original:
+        return
+    installed = _managed_agents(original, Path("AGENTS.md"), "tickets")
+    assert strip_additions("AGENTS.md", installed) == (original or None)
+    if ".worktrees/" not in original.splitlines():
+        assert strip_additions(".gitignore", original + ".worktrees/\n") == (original or None)
+
+
+@settings(max_examples=examples(15), deadline=None)
+@given(
+    st.lists(
+        st.tuples(
+            st.integers(0, 2), st.integers(0, 2), st.booleans(), st.booleans(), st.booleans()
+        ),
+        min_size=1,
+        max_size=6,
+    )
+)
+def test_stripped_copy_linear_history(changes: list[tuple[int, int, bool, bool, bool]]) -> None:
+    from chitty.mr_copy import stripped_copy
+    from chitty.store import _managed_agents
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", *args], cwd=root, check=True, capture_output=True, text=True
+            ).stdout.strip()
+
+        git("init", "-b", "main")
+        git("config", "user.name", "Test")
+        git("config", "user.email", "test@example.com")
+        git("commit", "--allow-empty", "-m", "base")
+        base = git("rev-parse", "HEAD")
+        previous = base
+        for index, (code, ticket, config, agents, ignore) in enumerate(changes):
+            (root / "code").write_text(str(code))
+            (root / "chitty").mkdir(exist_ok=True)
+            (root / "chitty" / "task").write_text(str(ticket))
+            (root / "chitty.toml").write_text(str(config))
+            (root / "AGENTS.md").write_text(
+                _managed_agents("Existing\n", root / "AGENTS.md", "tickets")
+                if agents
+                else "Existing\n"
+            )
+            (root / ".gitignore").write_text("ignored\n" + (".worktrees/\n" if ignore else ""))
+            git("add", "-A")
+            git("commit", "--allow-empty", "-m", f"change {index}")
+            target = git("rev-parse", "HEAD")
+            copied = stripped_copy(root, target, base)
+            assert stripped_copy(root, target, base) == copied
+            assert git("merge-base", "--is-ancestor", previous, copied) == ""
+            assert git("ls-tree", "--name-only", copied).splitlines() == [
+                ".gitignore",
+                "AGENTS.md",
+                "code",
+            ]
+            expected = index == 0 or code != changes[index - 1][0]
+            assert (copied != previous) == expected
+            previous = copied
+
+
+def test_strip_edges_and_copy_unchanged(runner: RunnerRepo) -> None:
+    from chitty.mr_copy import strip_additions, stripped_copy
+    from chitty.store import GUIDE_BEGIN, GUIDE_END
+
+    assert strip_additions("other", "content") == "content"
+    assert strip_additions("AGENTS.md", GUIDE_BEGIN + "\n" + GUIDE_END) is None
+    with pytest.raises(ChittyError, match="markers"):
+        strip_additions("AGENTS.md", GUIDE_BEGIN)
+    base = runner.git("rev-parse", "HEAD").strip()
+    assert stripped_copy(runner.root, base, base) == base
+    with pytest.raises(ChittyError):
+        stripped_copy(runner.root, "missing", base)
