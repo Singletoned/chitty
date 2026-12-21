@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import yaml
 
-from chitty import git, shared_state
+from chitty import git, ids, shared_state
 from chitty.check import code_span_problems, markdown_error
 from chitty.config import (
     check_project_owner,
@@ -300,8 +300,16 @@ def insist(repo: Repo, project: str, title: str, description: str | None) -> str
     if is_path:
         project = resolve_project(project)
     if project == sender:
-        raise ChittyError("cannot send a request to the current project")
-    if not is_path and project not in projects and not _has_project_checkout(project):
+        branch = git.current_branch(repo.root)
+        prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+        if branch is None or not ids.ticket_branch_id(prefixes, branch):
+            raise ChittyError("cannot send a request to the current project; use chitty add")
+    if (
+        project != sender
+        and not is_path
+        and project not in projects
+        and not _has_project_checkout(project)
+    ):
         if inbox_path(project).is_dir():
             raise ChittyError(f"project {project!r} cannot receive requests; use chitty suggest")
         projects.update(name for name in registered_projects() if _has_project_checkout(name))

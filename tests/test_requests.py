@@ -303,10 +303,74 @@ def test_insist_refuses_inbox_without_checkout(cli: CliRepo):
         assert not waiting_requests(name)
 
 
+@pytest.mark.parametrize("by_path", [False, True])
+@pytest.mark.parametrize("branch", ["task-1", "old-1", "main", "plan/x", "detached"])
+def test_insist_to_own_project_follows_branch(runner, by_path, branch):
+    setup_projects(runner)
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace('prefix = "TASK"', 'prefix = "TASK"\nold_prefixes = ["OLD"]')
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "configure project")
+    if branch == "detached":
+        runner.git("checkout", "-q", "--detach")
+    elif branch != "main":
+        runner.git("checkout", "-qb", branch)
+    target = str(runner.root) if by_path else "app"
+    succeeds = branch in ("task-1", "old-1")
+    result = runner.run(
+        "insist", target, "Title", "-d", "Description", exit_code=0 if succeeds else 1
+    )
+    if succeeds:
+        assert result.stdout.splitlines()[0] == "REQ-1"
+    else:
+        assert "chitty add" in result.output
+    assert len(waiting_requests("app")) == int(succeeds)
+
+
+def test_insist_to_own_project_from_ticket_branch(runner, monkeypatch):
+    setup_projects(runner)
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-qm", "configure project")
+    ticket = runner.json("add", "Waiting", "-d", "Description", "-s", "todo")["id"]
+    worktree = runner.tmp / "task"
+    runner.git("worktree", "add", "-qb", "task-1", str(worktree))
+    monkeypatch.chdir(worktree)
+    before = runner.git("status", "--porcelain")
+    result = runner.run("insist", "app", "Blocker", "-d", "Description")
+    assert result.stdout.splitlines()[0] == "REQ-1"
+    assert not before and not runner.git("status", "--porcelain")
+    assert not subprocess.check_output(["git", "status", "--porcelain"], text=True)
+    assert "request REQ-1 from app  Blocker" in runner.run("inbox").stdout
+    monkeypatch.chdir(runner.root)
+    runner.run("edit", ticket, "--depends-on", "REQ-1")
+    assert ticket not in runner.run("next", exit_code=3).output
+    plan = runner.tmp / "plan"
+    runner.git("worktree", "add", "-qb", "plan/pull", str(plan))
+    monkeypatch.chdir(plan)
+    runner.run("inbox", "--pull")
+    imported = next(
+        path for path in (plan / "chitty/tasks").glob("*.md") if "Blocker" in path.read_text()
+    )
+    assert parse(imported.read_text()).as_dict()["status"] == "to-plan"
+    runner.run("land")
+    monkeypatch.chdir(runner.root)
+    assert ticket not in runner.run("next", exit_code=3).output
+    imported_ticket = shared_state.request_status("REQ-1")["ticket"]
+    assert imported_ticket is not None
+    imported_id = imported_ticket["id"]
+    runner.run("edit", imported_id, "-s", "review")
+    monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
+    runner.run(
+        "edit", imported_id, "-s", "done", "--summary", "Finished", "--note", "Reviewed: passed"
+    )
+    assert ticket in runner.run("next").stdout
+
+
 def test_insist_refusals(cli: CliRepo):
     setup_projects(cli)
     for arguments, error in [
-        (("app", "Title", "-d", "Description"), "current project"),
         (
             ("unknown", "Title", "-d", "Description"),
             "unknown project 'unknown'; known projects: app, plinth",
