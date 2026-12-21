@@ -108,6 +108,7 @@ from chitty.store import (
     epic_groups,
     eventual_queue,
     guide,
+    init_branch_advice,
     init_from_cli,
     init_removed_context_keys,
     list_marker,
@@ -600,6 +601,8 @@ def init(enable_autocommit: bool, workflow: str | None, no_push_tickets: bool) -
             click.echo(f"updated {path}")
     for key in removed:
         click.echo(f"removed {key} (ignored since contexts were removed)")
+    if advice := init_branch_advice(Path.cwd()):
+        click.echo(advice, err=True)
 
 
 @cli.command()

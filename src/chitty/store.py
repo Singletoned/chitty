@@ -3434,6 +3434,21 @@ def init_from_cli(
         )
 
 
+def init_branch_advice(directory: Path) -> str | None:
+    """Describe a mismatch with the primary checkout after explicit init."""
+    if not git.is_repository(directory) or git.local_target(directory) is not None:
+        return None
+    branch = git.current_branch(git.main_checkout(directory))
+    config = load_repo_config(directory)
+    if branch is None or branch == config.main_branch:
+        return None
+    source = config_source(directory)
+    return (
+        f"main checkout is on {branch}; main_branch is {config.main_branch}. "
+        f"edit main_branch in {source} if it is wrong."
+    )
+
+
 def default_branch_choice(
     origin_head: str | None,
     current: str | None,

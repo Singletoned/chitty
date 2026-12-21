@@ -75,3 +75,76 @@ def test_init_on_feature_branch(
     monkeypatch.chdir(root)
     cli.run("init")
     assert tomllib.loads((root / "chitty.toml").read_text()).get("main_branch") == expected
+
+
+def setup_git(root: Path) -> None:
+    git(root, "init", "-b", "main")
+    git(
+        root,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+
+
+@pytest.mark.parametrize("case", ["chitty.toml", "pyproject.toml", "worktree"])
+def test_init_reports_branch_mismatch(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, case: str):
+    root = cli.root
+    setup_git(root)
+    config = root / "chitty.toml"
+    if case == "worktree":
+        config.unlink()
+        git(root, "switch", "-c", "feature/x")
+        worktree = cli.tmp / "worktree"
+        git(root, "worktree", "add", "-b", "plan/setup", str(worktree))
+        monkeypatch.chdir(worktree)
+        config = worktree / "chitty.toml"
+        current, configured = "feature/x", "main"
+    else:
+        config.write_text('main_branch = "feature/x"\n' + config.read_text())
+        if case == "pyproject.toml":
+            config.unlink()
+            config = root / "pyproject.toml"
+            config.write_text(
+                '[tool.chitty]\nformat = 1\nprefix = "TASK"\n'
+                'autocommit = false\nmain_branch = "feature/x"\n'
+            )
+        current, configured = "main", "feature/x"
+    result = cli.run("init")
+    lines = [line for line in result.stderr.splitlines() if "main_branch" in line]
+    assert len(lines) == 1
+    assert all(value in lines[0] for value in (current, configured, config.name, "edit", "wrong"))
+    data = tomllib.loads(config.read_text())
+    if case == "pyproject.toml":
+        data = data["tool"]["chitty"]
+    assert data.get("main_branch", "main") == configured
+
+
+@pytest.mark.parametrize("case", ["match", "outside", "detached", "target"])
+def test_init_silent_without_mismatch(cli: CliRepo, case: str):
+    root = cli.root
+    if case != "outside":
+        setup_git(root)
+    if case == "detached":
+        git(root, "checkout", "--detach")
+    if case == "target":
+        cli.run("init")
+        git(root, "add", ".")
+        git(
+            root,
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-m",
+            "setup",
+        )
+        cli.run("target", "feature/x")
+    result = cli.run("init")
+    assert not [line for line in result.stderr.splitlines() if "main_branch" in line]
