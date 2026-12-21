@@ -1602,7 +1602,9 @@ class Repo:
                 raise ChittyError(f"{task_id} is held by a run; use --recall to take it back")
             if self._is_repository():
                 common = recall.mark_path(self.root, str(task_id)).parent.parent
-                if locks.file_is_locked(common / "plan" / f"{task_id}.lock"):
+                if actor() != "plan-loop" and locks.file_is_locked(
+                    common / "plan" / f"{task_id}.lock"
+                ):
                     raise ChittyError(
                         f"{task_id} is held by a planning session; use --recall to take it back"
                     )

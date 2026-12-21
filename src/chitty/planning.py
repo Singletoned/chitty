@@ -565,37 +565,37 @@ def _run_plan(repo: Repo) -> None:
     if ticket is None:
         raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
-    (directory / f"{task_id}.session").unlink(missing_ok=True)
-    command(chitty, "edit", task_id, "-s", "planning")
-    try:
-        worktree = Path(
-            command(
-                chitty,
-                "worktree",
-                "plan",
-                f"loop-{task_id.lower()}",
-                capture=True,
-                capture_error=True,
-            ).removesuffix("\n")
-        )
-    except subprocess.CalledProcessError as error:
-        note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
-
-        command(chitty, "edit", task_id, "-s", "blocked", "--note", note)
-        return
-    branch = f"plan/loop-{task_id.lower()}"
-    status_before = command(
-        "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
-    )
-    head_before = command("git", "-C", str(worktree), "rev-parse", "HEAD", capture=True).strip()
-    session = str(uuid.uuid4())
-    record = directory / f"{task_id}.yaml"
-    record.parent.mkdir(parents=True, exist_ok=True)
-    prompt = build_prompt(task_id, session, worktree, record)
-    prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
-    with hold_session_lock(record.parent, task_id) as acquired:
+    with hold_session_lock(directory, task_id) as acquired:
         if not acquired:
-            raise RuntimeError(f"Session is locked: {record.parent / (task_id + '.lock')}")
+            raise NoNextTicket(f"{task_id} session is locked.")
+        (directory / f"{task_id}.session").unlink(missing_ok=True)
+        command(chitty, "edit", task_id, "-s", "planning")
+        try:
+            worktree = Path(
+                command(
+                    chitty,
+                    "worktree",
+                    "plan",
+                    f"loop-{task_id.lower()}",
+                    capture=True,
+                    capture_error=True,
+                ).removesuffix("\n")
+            )
+        except subprocess.CalledProcessError as error:
+            note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
+
+            command(chitty, "edit", task_id, "-s", "blocked", "--note", note)
+            return
+        branch = f"plan/loop-{task_id.lower()}"
+        status_before = command(
+            "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
+        )
+        head_before = command("git", "-C", str(worktree), "rev-parse", "HEAD", capture=True).strip()
+        session = str(uuid.uuid4())
+        record = directory / f"{task_id}.yaml"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        prompt = build_prompt(task_id, session, worktree, record)
+        prompt += "\n\n" + command(chitty, "guide", "plan", capture=True)
         (directory / f"{task_id}.session").write_text(
             yaml.safe_dump({"session": session, "cwd": str(worktree)})
         )

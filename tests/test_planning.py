@@ -1922,3 +1922,65 @@ def test_unrecorded_ticket_actions(runner, action, status):
         server.wait(timeout=5)
         if server.stdout is not None:
             server.stdout.close()
+
+
+def test_run_plan_leaves_locked_ticket(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + '\n[plan_commands]\nstart = "true {session} {prompt}"\n'
+        + 'resume = "true {session} {prompt}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True, exist_ok=True)
+    session = directory / "TASK-1.session"
+    session.write_text("original session")
+    with hold_session_lock(directory, "TASK-1") as acquired:
+        assert acquired
+        result = runner.run("run", "--mode", "plan", exit_code=3)
+    assert "session" in result.stderr.lower() and "locked" in result.stderr.lower()
+    assert runner.json("show", "TASK-1")["status"] == "to-plan"
+    assert session.read_text() == "original session"
+    assert "plan/loop-task-1" not in runner.git("branch", "--list")
+    assert not (runner.root / ".worktrees/plan-loop-task-1").exists()
+
+
+def test_run_plan_holds_lock_throughout(runner):
+    script = runner.tmp / "check_lock.py"
+    lock = runner.root / ".git/chitty/plan/TASK-1.lock"
+    markers = runner.tmp / "markers"
+    script.write_text(f"""import fcntl, pathlib, re, sys, yaml
+mode = sys.argv[1]
+with open({str(lock)!r}, "a") as stream:
+    try:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        pass
+    else:
+        raise AssertionError("session lock is free during " + mode)
+with open({str(markers)!r}, "a") as stream:
+    stream.write(mode + "\\n")
+if mode == "agent":
+    session, prompt = sys.argv[2:]
+    task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+    path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+    path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd,
+        outcome="questions", problem="P", solution="S", why="W", changes="C",
+        cold_read="Passed", questions=["Why?"])))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text().replace('setup = "true"', f'setup = "{sys.executable} {script} setup"')
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} agent {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} agent {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.run("run", "--mode", "plan")
+    assert markers.read_text().splitlines() == ["setup", "agent"]

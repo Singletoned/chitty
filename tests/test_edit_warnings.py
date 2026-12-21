@@ -126,3 +126,17 @@ def test_run_warning_on_mcp(runner: RunnerRepo, monkeypatch):
         monkeypatch.setenv("CHITTY_ACTOR", "another-agent")
         with pytest.raises(ChittyError, match="--recall"):
             mcp.note("TASK-1", "note")
+
+
+def test_planning_lock_allows_plan_loop_edit(runner: RunnerRepo, monkeypatch):
+    from chitty.planning import hold_session_lock
+
+    runner.ticket()
+    directory = runner.root / ".git/chitty/plan"
+    with hold_session_lock(directory, "TASK-1") as acquired:
+        assert acquired
+        monkeypatch.setenv("CHITTY_ACTOR", "other")
+        result = runner.run("edit", "TASK-1", "--note", "refused", exit_code=1)
+        assert "planning session" in result.stderr
+        monkeypatch.setenv("CHITTY_ACTOR", "plan-loop")
+        runner.run("edit", "TASK-1", "--note", "allowed")
