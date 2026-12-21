@@ -1,6 +1,6 @@
 ---
 title: 'Runner killed: its agent keeps the ticket locked'
-status: to-approve
+status: todo
 labels:
   - bug
 priority: high
@@ -82,3 +82,4 @@ No property test: this is process and kernel lock behaviour, with no pure logic.
 - 2026-12-21T21:42:17Z plan-loop cold-read → planning
 - 2026-12-21T21:42:45Z plan-loop planning → to-approve
 - 2026-12-21T21:42:51Z plan-loop: renumbered from TASK-V496DD
+- 2026-12-21T23:22:13Z human to-approve → todo
