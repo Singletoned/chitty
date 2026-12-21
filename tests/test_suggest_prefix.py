@@ -2,9 +2,23 @@ import pytest
 
 from chitty.ids import PREFIX_BLOCKLIST, PREFIX_RE, IdError, suggest_prefix
 
+# Prefixes the person judged good for real project names.
+ACCEPTED = {
+    "plinth": {"PLTH"},
+    "echonomicon": {"ECHO", "ECH", "ECHN"},
+    "strigil": {"STRG"},
+    "taidy": {"TDY"},
+    "circuitry": {"CRCT", "CIRC"},
+    "shelfpath": {"SHLF"},
+    "injustice-league": {"INLG", "INJS", "INJL"},
+    "singletoned-com": {"SNG", "SNGL"},
+    "mullion": {"MLLN"},
+}
 
-def test_suggests_consonant_prefix_keeping_final_cluster():
-    assert suggest_prefix("plinth", frozenset()) == "PLTH"
+
+@pytest.mark.parametrize("name", sorted(ACCEPTED))
+def test_suggests_an_accepted_prefix(name):
+    assert suggest_prefix(name, frozenset()) in ACCEPTED[name]
 
 
 def test_avoids_taken_prefixes():

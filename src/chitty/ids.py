@@ -148,21 +148,29 @@ def next_number(existing: Iterable[int]) -> int:
 
 
 # Prefix suggestion: score every subsequence of a project name that keeps its
-# first letter and pick the best one that is neither taken nor blocked.
+# first letter and pick the best one that is neither taken nor blocked. Letters
+# near the front of the first word count most; later words count less.
 PREFIX_LENGTHS = (3, 4)
 PREFIX_FALLBACK_MAX_LENGTH = 6
-PREFERRED_PREFIX_LENGTH = 4
 PREFIX_SCORE_CONSONANT = 2
-PREFIX_SCORE_WORD_START = 3
-PREFIX_SCORE_ONSET = 1
-PREFIX_SCORE_FINAL_CLUSTER = 2
-PREFIX_FINAL_CLUSTER_MAX = 2
-PREFIX_SCORE_PREFERRED_LENGTH = 1
-PREFIX_PENALTY_SPLIT_DIGRAPH = 3
-PREFIX_PENALTY_DOUBLE_LETTER = 2
+PREFIX_SCORE_VOWEL = -2
+PREFIX_SCORE_EARLY = 6
+PREFIX_SCORE_WORD_START = 2
+PREFIX_SCORE_ADJACENT = 3
+PREFIX_SCORE_CLUSTER = 3
+PREFIX_SCORE_FINAL = 2
+PREFIX_SCORE_FOUR_LETTERS = -2
+PREFIX_LATER_WORD_DIVISOR = 2
+PREFIX_PENALTY_SPLIT_DIGRAPH = 4
 PREFIX_VOWELS = frozenset("aeiou")
-PREFIX_CONSONANTS = "bcdfghjklmnpqrstvwxyz"
-PREFIX_DIGRAPHS = frozenset({"th", "ch", "sh", "ph", "ck", "ng"})
+PREFIX_DIGRAPHS = frozenset({"th", "ch", "sh", "ph", "ck", "ng", "wh"})
+# Consonant pairs that read as one sound or a common onset: keeping both scores.
+PREFIX_CLUSTERS = PREFIX_DIGRAPHS | frozenset(
+    {
+        "bl", "br", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "pr", "sc",
+        "sk", "sl", "sm", "sn", "sp", "st", "sw", "tr", "tw", "str",
+    }
+)  # fmt: skip
 PREFIX_BLOCKLIST = frozenset(
     {
         "ANAL", "ANUS", "ARSE", "COCK", "CRAP", "CUM", "CUNT", "DICK", "FAG",
@@ -176,53 +184,62 @@ PREFIX_WORD_RE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 @dataclass(frozen=True)
 class _Letter:
     char: str
-    score: int
-    digraph_with_next: bool
+    word: int
+    position: int
+    vowel: bool
+    final: bool
 
 
 def _name_letters(name: str) -> list[_Letter]:
-    """Score each letter of the name's words; camelCase and punctuation split words."""
+    """Split the name into words at punctuation and camelCase, then into letters."""
     letters: list[_Letter] = []
-    for word in (w.lower() for w in PREFIX_WORD_RE.findall(name)):
-        final_start = max(len(word.rstrip(PREFIX_CONSONANTS)), len(word) - PREFIX_FINAL_CLUSTER_MAX)
+    for word_index, word in enumerate(w.lower() for w in PREFIX_WORD_RE.findall(name)):
         for i, char in enumerate(word):
-            vowel = char in PREFIX_VOWELS or (char == "y" and i > 0)
-            score = 0 if vowel else PREFIX_SCORE_CONSONANT
-            if i == 0:
-                score += PREFIX_SCORE_WORD_START
-            elif not vowel and i + 1 < len(word) and word[i + 1] in PREFIX_VOWELS:
-                score += PREFIX_SCORE_ONSET
-            if i >= final_start and not vowel:
-                score += PREFIX_SCORE_FINAL_CLUSTER
-            digraph = word[i : i + 2] in PREFIX_DIGRAPHS
-            letters.append(_Letter(char, score, digraph))
+            vowel = char in PREFIX_VOWELS
+            letters.append(_Letter(char, word_index, i, vowel, i == len(word) - 1))
     return letters
 
 
-def _candidate_score(letters: list[_Letter], picks: tuple[int, ...]) -> int:
+def _letter_score(letter: _Letter) -> float:
+    if letter.vowel:
+        score = PREFIX_SCORE_VOWEL
+    else:
+        score = PREFIX_SCORE_CONSONANT + max(0, PREFIX_SCORE_EARLY - letter.position)
+    if letter.position == 0:
+        score += PREFIX_SCORE_WORD_START
+    if letter.final:
+        score += PREFIX_SCORE_FINAL
+    return score / PREFIX_LATER_WORD_DIVISOR**letter.word
+
+
+def _candidate_score(letters: list[_Letter], picks: tuple[int, ...]) -> float:
     chosen = set(picks)
-    score = sum(letters[i].score for i in picks)
-    for i, letter in enumerate(letters[:-1]):
-        if letter.digraph_with_next and (i in chosen) != (i + 1 in chosen):
-            score -= PREFIX_PENALTY_SPLIT_DIGRAPH
+    score = sum(_letter_score(letters[i]) for i in picks)
     for a, b in pairwise(picks):
-        if letters[a].char == letters[b].char:
-            score -= PREFIX_PENALTY_DOUBLE_LETTER
-    if len(picks) == PREFERRED_PREFIX_LENGTH:
-        score += PREFIX_SCORE_PREFERRED_LENGTH
+        if b == a + 1 and letters[a].word == letters[b].word:
+            pair = letters[a].char + letters[b].char
+            score += PREFIX_SCORE_ADJACENT + (
+                PREFIX_SCORE_CLUSTER if pair in PREFIX_CLUSTERS else 0
+            )
+    for i in range(len(letters) - 1):
+        pair = letters[i].char + letters[i + 1].char
+        if pair in PREFIX_DIGRAPHS and (i in chosen) != (i + 1 in chosen):
+            score -= PREFIX_PENALTY_SPLIT_DIGRAPH
+    if len(picks) == 4:
+        score += PREFIX_SCORE_FOUR_LETTERS
     return score
 
 
 def _best_prefix(
     letters: list[_Letter], length: int, taken: frozenset[str]
-) -> tuple[int, str] | None:
-    best: dict[str, int] = {}
+) -> tuple[float, str] | None:
+    best: dict[str, float] = {}
     for rest in combinations(range(1, len(letters)), length - 1):
         picks = (0, *rest)
         text = "".join(letters[i].char for i in picks).upper()
         if text in taken or text in PREFIX_BLOCKLIST:
             continue
-        best[text] = max(best.get(text, -(10**9)), _candidate_score(letters, picks))
+        best[text] = max(best.get(text, float("-inf")), _candidate_score(letters, picks))
     if not best:
         return None
     # Highest score wins; ties go to the alphabetically first so output is stable.
