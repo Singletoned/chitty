@@ -132,9 +132,9 @@
   arguments already give `--model`. Named agents use their own model. Triage
   forwards no arguments. chitty has no `--model` option of its own.
 - Success means the ticket's committed status changed. An error repair must
-  finish in `review` with committed work outside ticket directories, or `blocked`.
-  Otherwise the runner blocks it on its branch, records the error, worktree,
-  branch HEAD and run log, and continues the loop.
+  finish in committed `review` or `blocked`. Otherwise the runner blocks it on
+  its branch, records the error, worktree, branch HEAD and run log, and continues
+  the loop.
 - Exit 0 with the status unchanged, and the command has `{prompt}`: run again
   with the continuation prompt and `-c` appended, up to `MAX_CONTINUATIONS`
   (1) time. Before failing, ask in one final continued session why it stopped

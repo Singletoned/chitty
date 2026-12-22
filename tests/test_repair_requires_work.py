@@ -5,14 +5,11 @@ import pytest
 from tests.conftest import RunnerRepo
 
 
-@pytest.mark.parametrize("case_name", ["edit", "uncommitted", "code", "blocked"])
-def test_repair_requires_committed_work_outside_ticket_directories(
-    runner: RunnerRepo, case_name: str
-):
-    """A repair agent's ticket reaches review only with committed work outside ticket files;
-    otherwise it is blocked with a note naming the worktree and commit, so empty repairs never
-    get reviewed.
-    """
+@pytest.mark.parametrize(
+    "case_name", ["edit", "uncommitted", "uncommitted_code", "code", "blocked"]
+)
+def test_repair_requires_committed_review(runner: RunnerRepo, case_name: str):
+    """A review outcome must be committed, whether or not the repair changes code."""
     ticket = runner.json("add", "Broken", "-d", "Description.", "-s", "error")["id"]
     runner.git("branch", ticket.lower())
     script = (
@@ -22,19 +19,23 @@ def test_repair_requires_committed_work_outside_ticket_directories(
     )
     if case_name == "edit":
         script += f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', 'review'], check=True)\n"
-    elif case_name == "code":
-        script += (
-            "Path('repair.py').write_text('fixed = True\\n')\n"
-            "subprocess.run(['git', 'add', 'repair.py'], check=True)\n"
-            "subprocess.run(['git', 'commit', '--quiet', '-m', 'Repair', "
-            f"'-m', 'Task: {ticket}'], "
-            "check=True)\n"
-            f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', 'review'], check=True)\n"
-        )
-    elif case_name == "uncommitted":
-        script += (
-            "ticket.write_text(ticket.read_text().replace('status: error', 'status: review'))\n"
-        )
+    elif case_name in {"code", "uncommitted_code", "uncommitted"}:
+        if case_name != "uncommitted":
+            script += (
+                "Path('repair.py').write_text('fixed = True\\n')\n"
+                "subprocess.run(['git', 'add', 'repair.py'], check=True)\n"
+                "subprocess.run(['git', 'commit', '--quiet', '-m', 'Repair', "
+                f"'-m', 'Task: {ticket}'], "
+                "check=True)\n"
+            )
+        if case_name == "code":
+            script += (
+                f"subprocess.run(['chitty', 'edit', {ticket!r}, '-s', 'review'], check=True)\n"
+            )
+        else:
+            script += (
+                "ticket.write_text(ticket.read_text().replace('status: error', 'status: review'))\n"
+            )
     else:
         script += (
             "ticket.write_text(ticket.read_text().replace("
@@ -45,11 +46,11 @@ def test_repair_requires_committed_work_outside_ticket_directories(
     fake = runner.bindir / "fake-agent"
     fake.write_text(f"#!{__import__('sys').executable}\n" + script)
     fake.chmod(fake.stat().st_mode | __import__("stat").S_IXUSR)
-    if case_name in {"uncommitted", "edit"}:
+    if case_name in {"uncommitted", "uncommitted_code"}:
         result = runner.run("run", "--errors")
         task = runner.json("show", ticket)
         assert task["status"] == "blocked", result.stderr
-        message = f"repair agent returned {ticket} to review with no change beyond its ticket files"
+        message = f"repair agent set {ticket} to review without committing it"
         note = task["notes"].rsplit("\n### ", 1)[-1]
         assert message in note
         worktree = runner.root / ".worktrees" / ticket.lower()
@@ -63,3 +64,5 @@ def test_repair_requires_committed_work_outside_ticket_directories(
         result = runner.run("run", "--errors")
         expected = "blocked" if case_name == "blocked" else "review"
         assert runner.json("show", ticket)["status"] == expected, result.stderr
+        if expected == "review":
+            assert f"{ticket}: error → review" in result.stdout

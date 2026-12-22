@@ -51,7 +51,7 @@ from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError, ManagedGuideError, N
 from chitty.git import has_work_beyond_tickets
 from chitty.ids import ID_RE, IdError, TaskId, ticket_branch_id
 from chitty.land import is_ticket_path, land
-from chitty.model import Task
+from chitty.model import Task, parse
 from chitty.planning import run_plan
 from chitty.store import (
     AGENTS_FILE,
@@ -1329,18 +1329,11 @@ def _run_ticket_with_log(
             )
         if repairing:
             if new_status == "review":
-                changed = git.changed_paths(
-                    worktree, main_repo.main_branch(), str(action.id).lower()
-                )
-                ticket_directories = (
-                    PurePosixPath(context.directory.relative_to(main_root).as_posix())
-                    for context in main_repo.discovered_contexts()
-                )
-                if not has_work_beyond_tickets(changed, ticket_directories):
-                    repair_failure = (
-                        f"repair agent returned {action.id} to review with no change beyond "
-                        "its ticket files"
-                    )
+                ticket_path = Repo(worktree, main_repo.config).find(action.id).path
+                relative = ticket_path.relative_to(worktree).as_posix()
+                committed = parse(run_git(worktree, "show", f"HEAD:{relative}"))
+                if committed.frontmatter.status != "review":
+                    repair_failure = f"repair agent set {action.id} to review without committing it"
             if repair_failure:
                 agent_head = run_git(worktree, "rev-parse", "HEAD").strip()
                 note = (
