@@ -151,8 +151,9 @@
   time of a listed path resets the idle clock. On expiry, stop the process tree
   and record an error with the agent output. The total timeout takes precedence.
 - `command_timeout` (default 3600 seconds, `0` no limit) applies separately to
-  each setup, pre-agent check and landing validation command. Setup and landing
-  timeouts use their existing error paths; check timeouts use the usual check
+  each setup, pre-agent check and landing validation command. On expiry, stop
+  the command and its descendants with SIGTERM, then SIGKILL after the grace
+  period. Setup and landing timeouts use their existing error paths; check timeouts use the usual check
   failure routing, including continuing an unfinished work session. A timeout on
   a `todo` ticket with no work stops the run, as a non-zero exit does.
 - If an agent session fails before any commit, restore the selected ticket status,

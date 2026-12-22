@@ -34,7 +34,7 @@ def terminate_process_tree(process: subprocess.Popen[bytes]) -> None:
     while time.monotonic() < grace_deadline:
         if not running_processes([*descendants, process.pid]):
             break
-        time.sleep(min(0.05, grace_deadline - time.monotonic()))
+        time.sleep(max(0, min(0.05, grace_deadline - time.monotonic())))
     for pid in running_processes([*descendants, process.pid]):
         signal_process(pid, signal.SIGKILL)
     process.wait()
