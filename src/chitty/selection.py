@@ -20,7 +20,6 @@ class DependencyFact:
 @dataclass(frozen=True)
 class TicketFacts:
     id: str
-    context: str
     status: str
     priority: str | None
     owner: str | None

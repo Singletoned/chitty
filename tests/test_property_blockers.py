@@ -32,7 +32,6 @@ def ticket_facts(draw):
         facts.append(
             TicketFacts(
                 f"TASK-{number}",
-                draw(st.sampled_from(("work", "human"))),
                 draw(st.sampled_from(STATUSES)),
                 None,
                 draw(st.sampled_from((None, "agent", "human", "untestable"))),
@@ -131,7 +130,6 @@ def raw_reference_mutant(facts):
 CHAIN = [
     TicketFacts(
         "TASK-1",
-        "work",
         "todo",
         None,
         None,
@@ -141,7 +139,6 @@ CHAIN = [
     ),
     TicketFacts(
         "TASK-2",
-        "work",
         "todo",
         None,
         None,

@@ -65,7 +65,6 @@ def facts_strategy(draw):
     fact = st.builds(
         TicketFacts,
         id=st.integers(min_value=1, max_value=999).map(lambda n: f"TASK-{n}"),
-        context=st.sampled_from(("work", "human", "other")),
         status=st.sampled_from(STATUSES),
         priority=st.sampled_from(PRIORITIES),
         owner=st.sampled_from((None, "agent", "human", "untestable")),
@@ -78,7 +77,6 @@ def facts_strategy(draw):
     preferred = st.builds(
         TicketFacts,
         id=st.integers(min_value=1, max_value=999).map(lambda n: f"TASK-{n}"),
-        context=st.just("work"),
         status=st.sampled_from(("review", "doing", "todo")),
         priority=st.sampled_from(PRIORITIES),
         owner=st.none(),
@@ -188,11 +186,10 @@ def choose(facts, **kwargs):
 @settings(max_examples=examples(300))
 @example(
     [
-        TicketFacts("TASK-900", "work", "todo", "low", None, False, False),
-        TicketFacts("TASK-1", "work", "todo", "medium", None, False, False),
+        TicketFacts("TASK-900", "todo", "low", None, False, False),
+        TicketFacts("TASK-1", "todo", "medium", None, False, False),
         TicketFacts(
             "TASK-2",
-            "work",
             "todo",
             "high",
             None,
@@ -244,7 +241,7 @@ def test_ranked_matches_choose(facts, modes, owner, order):
 @settings(max_examples=examples(300))
 @example(
     [
-        TicketFacts(f"TASK-{i}", "work", "todo", None, "human" if i % 2 else "agent", False, False)
+        TicketFacts(f"TASK-{i}", "todo", None, "human" if i % 2 else "agent", False, False)
         for i in range(1, 2 * (MAX_EMPTY_QUEUE_BLOCKERS + 2) + 1)
     ],
     [],
@@ -255,7 +252,7 @@ def test_ranked_matches_choose(facts, modes, owner, order):
     PICK_ORDER,
 )
 @example(
-    [TicketFacts("TASK-1", "work", "review", None, "untestable", False, False)],
+    [TicketFacts("TASK-1", "review", None, "untestable", False, False)],
     [],
     [],
     0,
@@ -264,7 +261,7 @@ def test_ranked_matches_choose(facts, modes, owner, order):
     PICK_ORDER,
 )
 @example(
-    [TicketFacts("TASK-1", "work", "doing", None, None, False, False)],
+    [TicketFacts("TASK-1", "doing", None, None, False, False)],
     [[(1, False)]],
     [],
     0,
@@ -406,7 +403,6 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
     """
     blocked = TicketFacts(
         "TASK-1",
-        "work",
         "todo",
         "high",
         None,
@@ -416,7 +412,6 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
     )
     broken = TicketFacts(
         "TASK-2",
-        "work",
         "todo",
         "high",
         None,
@@ -424,7 +419,7 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
         False,
         (DependencyFact("TASK-901", "broken", "missing"),),
     )
-    ready = TicketFacts("TASK-3", "work", "todo", "low", None, False, False)
+    ready = TicketFacts("TASK-3", "todo", "low", None, False, False)
     assert choose((ready, blocked, broken), order=PICK_ORDER, priorities=CONFIG_PRIORITIES) == ready
 
 
@@ -433,7 +428,6 @@ def test_unfinished_and_broken_todo_dependencies_are_excluded():
     [
         TicketFacts(
             "TASK-1",
-            "work",
             "review",
             None,
             None,
@@ -506,7 +500,6 @@ def test_dependency_marker_matches_independent_expectation(facts):
     [
         TicketFacts(
             "TASK-1",
-            "work",
             "todo",
             None,
             None,

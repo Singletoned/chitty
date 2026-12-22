@@ -3874,7 +3874,6 @@ def _selection_facts(
             )
     return TicketFacts(
         str(stored.id),
-        stored.context,
         fm.status,
         fm.priority,
         fm.owner,

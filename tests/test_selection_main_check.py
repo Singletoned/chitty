@@ -8,13 +8,9 @@ from chitty.selection import DependencyFact, TicketFacts, held_up, ranked
 
 def test_hold_excludes_other_and_closed_tickets():
     facts = (
-        TicketFacts(
-            "TASK-1", "tasks", "blocked", None, None, False, False, labels=("main-check-failed",)
-        ),
-        TicketFacts("TASK-2", "tasks", "todo", None, None, False, False),
-        TicketFacts(
-            "TASK-3", "tasks", "done", None, None, False, False, labels=("main-check-failed",)
-        ),
+        TicketFacts("TASK-1", "blocked", None, None, False, False, labels=("main-check-failed",)),
+        TicketFacts("TASK-2", "todo", None, None, False, False),
+        TicketFacts("TASK-3", "done", None, None, False, False, labels=("main-check-failed",)),
     )
     assert (
         ranked(
@@ -56,7 +52,6 @@ def test_main_check_hold_matches_normal_ranking(rows, modes):
     facts = tuple(
         TicketFacts(
             f"TASK-{i + 1}",
-            "tasks",
             status,
             priority,
             owner,

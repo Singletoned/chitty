@@ -169,7 +169,7 @@ def test_ordering(priorities, status, values) -> None:
             "\n## Description\n\nTest.\n"
         )
         tasks.append(StoredTask(TaskId("TASK", number), "tasks", Path(str(number)), False, task))
-        facts.append(TicketFacts(f"TASK-{number}", "tasks", status, value, None, False, False))
+        facts.append(TicketFacts(f"TASK-{number}", status, value, None, False, False))
 
     def rank(value):
         return priorities.index("" if value is None else value)

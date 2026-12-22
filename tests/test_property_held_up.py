@@ -35,7 +35,6 @@ def fact_sets(draw):
         facts.append(
             TicketFacts(
                 f"TASK-{n}",
-                "tasks",
                 draw(st.sampled_from(("todo", "doing", "review", "done", "planning"))),
                 draw(st.sampled_from(("high", "medium", "low", None, "other"))),
                 None,
