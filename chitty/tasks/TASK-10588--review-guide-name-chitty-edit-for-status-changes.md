@@ -1,6 +1,6 @@
 ---
 title: 'Review guide: name `chitty edit` for status changes'
-status: to-plan
+status: planning
 labels:
   - untestable
 priority: low
@@ -29,3 +29,4 @@ Four reviewers (sump, plinth, chitty twice) tried `chitty update`: `src/chitty/r
 - 2026-12-21T20:47:30Z quick-zinc-ibis: changed title, labels, priority, notes
 - 2026-12-21T20:47:30Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-PJT5JW
+- 2026-12-22T15:51:24Z plan-loop to-plan → planning
