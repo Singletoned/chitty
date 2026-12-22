@@ -16,6 +16,7 @@ from tests.conftest import CliRepo
 from tests.test_mcp import call
 
 WAIT_SECONDS = 60
+CLEANUP_SECONDS = 60
 POLL_SECONDS = 0.05
 
 # Records whether its ticket is locked, optionally waits for `go`, then moves
@@ -91,7 +92,7 @@ class RunLock(CliRepo):
                         process.kill()
                 details = []
                 for process in processes:
-                    stdout, stderr = process.communicate(timeout=WAIT_SECONDS)
+                    stdout, stderr = process.communicate(timeout=CLEANUP_SECONDS)
                     details.append(
                         f"exit code: {process.returncode}\nstdout:\n{stdout}\nstderr:\n{stderr}"
                     )
@@ -297,9 +298,14 @@ def test_wait_for_timeout_kills_and_reports_running_process(
     )
     try:
         monkeypatch.setattr("tests.test_run_lock.WAIT_SECONDS", 0.1)
-        with pytest.raises(AssertionError, match="timed out") as error:
-            lock.wait_for(lock.logs / "never", processes=(process,))
+        with mock.patch.object(process, "communicate", wraps=process.communicate) as communicate:
+            with pytest.raises(AssertionError, match="timed out") as error:
+                lock.wait_for(lock.logs / "never", processes=(process,))
+            communicate.assert_called_once()
+            assert communicate.call_args.kwargs["timeout"] > 0.1
         assert f"exit code: {process.returncode}" in str(error.value)
+        assert "stdout:\n" in str(error.value)
+        assert "stderr:\n" in str(error.value)
         assert process.returncode is not None
         assert process.communicate(timeout=1) == ("", "")
     finally:
