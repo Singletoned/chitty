@@ -370,6 +370,15 @@ def summary(hours: int) -> None:
 
 def main() -> None:
     try:
+        os.getcwd()
+    except FileNotFoundError:
+        click.echo(
+            "Error: the current directory no longer exists; "
+            "change to another directory and run the command again",
+            err=True,
+        )
+        raise SystemExit(1) from None
+    try:
         cli()
     finally:
         if "_CHITTY_COMPLETE" not in os.environ:

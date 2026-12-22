@@ -1,8 +1,11 @@
 import re
+import subprocess
+import sys
 import threading
 from concurrent.futures import Future
 from contextlib import contextmanager
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -253,6 +256,24 @@ def test_land_plan_branch_removes_worktree(
             retained = branch.startswith("plan/loop-")
             assert case.worktree.exists() == retained
             assert bool(case.git("branch", "--list", branch).strip()) == retained
+
+
+def test_land_process_removes_own_directory(landing: LandingRepo):
+    landing.git("branch", "-m", "plan/example", cwd=landing.worktree)
+    ticket = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    ticket.write_text(ticket.read_text().replace("Description.", "Plan change."))
+    landing.git("add", str(ticket), cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "plan change", cwd=landing.worktree)
+    result = subprocess.run(
+        [str(Path(sys.executable).parent / "chitty"), "land"],
+        cwd=landing.worktree,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "landed" in result.stdout
+    assert not landing.worktree.exists()
 
 
 @pytest.mark.parametrize("branch", ["plan/example", "hotfix/example"])

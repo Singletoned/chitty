@@ -3,6 +3,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tomllib
 from datetime import UTC, date, datetime
 from functools import partial
@@ -85,6 +86,53 @@ On a ticket branch, never edit `chitty.toml` or Chitty's block in `AGENTS.md`, o
   Suggest work for another project without touching its checkout using
   `chitty suggest PROJECT "title" -d "why"`. Don't do it in this session.
 """
+
+
+@pytest.mark.parametrize(
+    "args", [["list"], ["suggest", "example", "A title"], ["--help"], ["--version"]]
+)
+def test_removed_current_directory(tmp_path: Path, args: list[str]):
+    directory = tmp_path / "removed"
+    directory.mkdir()
+    executable = Path(sys.executable).parent / "chitty"
+    result = subprocess.run(
+        [
+            "sh",
+            "-c",
+            'cd "$1" && rmdir "$1" && shift && exec "$@"',
+            "sh",
+            str(directory),
+            str(executable),
+            *args,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == (
+        "Error: the current directory no longer exists; "
+        "change to another directory and run the command again\n"
+    )
+
+
+def test_main_removed_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    from chitty.cli import main
+
+    directory = tmp_path / "removed"
+    directory.mkdir()
+    monkeypatch.chdir(directory)
+    directory.rmdir()
+    try:
+        with pytest.raises(SystemExit, match="1"):
+            main()
+    finally:
+        monkeypatch.chdir(tmp_path)
+    assert capsys.readouterr().err == (
+        "Error: the current directory no longer exists; "
+        "change to another directory and run the command again\n"
+    )
 
 
 def test_warns_for_missing_older_and_newer_setup_versions(cli: CliRepo, subtests: pytest.Subtests):
