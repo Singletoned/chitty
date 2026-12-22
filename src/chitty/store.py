@@ -280,7 +280,6 @@ class SourceCopy:
 @dataclass(frozen=True)
 class StoredTask:
     id: TaskId
-    context: str
     path: Path
     archived: bool
     task: Task
@@ -294,7 +293,7 @@ class StoredTask:
     def as_dict(self) -> dict[str, Any]:
         return {
             "id": str(self.id),
-            "context": self.context,
+            "context": "tasks",
             "archived": self.archived,
             "path": str(self.path),
             **({"branch": self.branch} if self.branch else {}),
@@ -638,7 +637,6 @@ class Repo:
                 result.append(
                     StoredTask(
                         task_id,
-                        context.name,
                         self.root / source.path,
                         archived,
                         source.task,
@@ -1115,7 +1113,6 @@ class Repo:
             return None
         return StoredTask(
             task_id,
-            copy.path.parts[1],
             self.root / copy.path,
             copy.path.parts[2] == ARCHIVE_DIR,
             copy.task,
@@ -1349,7 +1346,7 @@ class Repo:
         path = context.directory / ids.filename(task_id, ids.slugify(title))
         with self._all_or_nothing():
             self._write(path, task.render())
-            stored = StoredTask(task_id, context.name, path, False, task)
+            stored = StoredTask(task_id, path, False, task)
             return self._commit(
                 Change(
                     stored,
@@ -1875,7 +1872,7 @@ class Repo:
                 git.move(self.root, path, target)
                 self._invalidate()
                 path = target
-        updated = StoredTask(stored.id, stored.context, path, stored.archived, task)
+        updated = StoredTask(stored.id, path, stored.archived, task)
         if task.render() == stored.task.render() and original == path:
             return Change(updated, (), ())
         self._write(path, task.render())
@@ -2157,7 +2154,7 @@ class Repo:
                     old.path.unlink()
             self._invalidate()
             final = tuple(
-                StoredTask(mapping.get(old.id, old.id), old.context, path, old.archived, task)
+                StoredTask(mapping.get(old.id, old.id), path, old.archived, task)
                 for old, task, path in prepared
             )
             changes = tuple(
@@ -2328,7 +2325,7 @@ class Repo:
         self._write(new_path, task.render())
         stored.path.unlink()
         self._invalidate()
-        return StoredTask(new_id, context.name, new_path, stored.archived, task)
+        return StoredTask(new_id, new_path, stored.archived, task)
 
     # -- helpers ---------------------------------------------------------
 
@@ -2434,7 +2431,7 @@ class Repo:
         stored.path.rename(new_path)
         self._invalidate()
         self._write(new_path, task.render())
-        moved = StoredTask(stored.id, stored.context, new_path, archived, task)
+        moved = StoredTask(stored.id, new_path, archived, task)
         return Change(moved, (stored.path, new_path), (moved,), actor_name)
 
     def _require_current_version(self, stored: StoredTask) -> None:
@@ -2479,7 +2476,7 @@ class Repo:
             task = parse(path.read_text())
         except TaskError as error:
             raise ChittyError(f"{path}: {error}") from None
-        return StoredTask(task_id, context.name, path, archived, task)
+        return StoredTask(task_id, path, archived, task)
 
     def _write(self, path: Path, text: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -4080,7 +4077,7 @@ def _queue_inputs(
     facts: list[TicketFacts] = []
     stored_by_id: dict[str, StoredTask] = {}
     for stored in repo.all_tasks():
-        if stored.archived or stored.context not in repo.config.contexts:
+        if stored.archived:
             continue
         is_locked = str(stored.id) in locked
         fact = _selection_facts(repo, stored, locked=is_locked, dependencies=True)

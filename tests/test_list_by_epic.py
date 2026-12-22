@@ -16,7 +16,7 @@ def ticket(number: int, label: str | None) -> StoredTask:
         f"---\ntitle: Test {number}\nstatus: todo\ncreated: 2026-01-01\n"
         f"{labels}---\n\n## Description\n\nTest.\n"
     )
-    return StoredTask(TaskId("TASK", number), "tasks", Path(str(number)), False, task)
+    return StoredTask(TaskId("TASK", number), Path(str(number)), False, task)
 
 
 @given(

@@ -46,7 +46,7 @@ def test_format_label_round_trip(labels):
         assert model.parse_label(model.format_label(label)) == label
         if ":" not in label:
             assert model.format_label(label) == "+" + label
-    stored = StoredTask(TaskId("TASK", 1), "tasks", Path("task.md"), False, task)
+    stored = StoredTask(TaskId("TASK", 1), Path("task.md"), False, task)
     output = _format(stored, full_history=False)
     if labels:
         assert "labels: " + " ".join(sorted(map(model.format_label, labels))) + "\n" in output

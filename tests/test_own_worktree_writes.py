@@ -54,7 +54,7 @@ def git(cwd, *args):
 def stored(own: OwnWorktree, root, branch):
     path = root / own.relative
     return StoredTask(
-        ids.parse_filename(path.name)[0], "tasks", path, False, parse(path.read_text()), branch
+        ids.parse_filename(path.name)[0], path, False, parse(path.read_text()), branch
     )
 
 

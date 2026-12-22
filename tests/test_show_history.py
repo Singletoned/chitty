@@ -35,7 +35,6 @@ def test_summary_replaces_only_history(cli: CliRepo, description, notes, plan, e
         id=TaskId.parse("TASK-1"),
         task=task,
         path=Path("task.md"),
-        context="default",
         archived=False,
     )
     full = _format(stored, full_history=True)
@@ -55,7 +54,6 @@ def test_without_history_has_no_summary(cli: CliRepo):
         id=TaskId.parse("TASK-1"),
         task=task,
         path=Path("task.md"),
-        context="default",
         archived=False,
     )
     assert "## History" not in _format(stored, full_history=False)

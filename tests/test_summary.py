@@ -38,7 +38,7 @@ def line(when: datetime, old: str | None, new: str, actor: str = "tester") -> st
 
 def stored(number: int, history: list[str], title: str = "Title") -> StoredTask:
     task = chitty.model.parse(ticket_text(title, history))
-    return StoredTask(TaskId("TASK", number), "tasks", Path("chitty/tasks/x.md"), False, task)
+    return StoredTask(TaskId("TASK", number), Path("chitty/tasks/x.md"), False, task)
 
 
 def hours_ago(hours: float) -> datetime:

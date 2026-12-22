@@ -556,8 +556,6 @@ def test_lookup_matches_the_files_on_disk(repo: RepoDirs, drawn):
             stored = store.lookup(task_id)
             assert stored is not None
             assert stored.task.frontmatter.title == found[0].stem
-            expected_context = str(found[0].parent.relative_to(root / "chitty").parts[0])
-            assert stored.context == expected_context
         else:
             with pytest.raises(ChittyError) as raised:
                 store.lookup(task_id)

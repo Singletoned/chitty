@@ -168,7 +168,7 @@ def test_ordering(priorities, status, values) -> None:
             f"---\ntitle: Test\nstatus: {status}\n{field}created: 2026-01-01\n---\n"
             "\n## Description\n\nTest.\n"
         )
-        tasks.append(StoredTask(TaskId("TASK", number), "tasks", Path(str(number)), False, task))
+        tasks.append(StoredTask(TaskId("TASK", number), Path(str(number)), False, task))
         facts.append(TicketFacts(f"TASK-{number}", status, value, None, False, False))
 
     def rank(value):

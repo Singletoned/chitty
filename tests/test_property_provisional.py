@@ -66,7 +66,6 @@ def test_field_round_trips(task, provisional):
             id=TaskId.parse("TASK-1"),
             task=reparsed,
             path=Path("task.md"),
-            context="default",
             archived=False,
         ),
         full_history=True,

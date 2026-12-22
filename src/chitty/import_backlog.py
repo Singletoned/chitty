@@ -298,7 +298,7 @@ def import_directory(
                 directory.mkdir(parents=True, exist_ok=True)
                 written_paths.append(path)
                 path.write_text(task.render())
-                stored.append(StoredTask(task_id, destination.name, path, archived, task))
+                stored.append(StoredTask(task_id, path, archived, task))
             agent_path = agents if stored and agents and agents.exists() else None
             if agent_path:
                 previous_agents = agent_path.read_text()
