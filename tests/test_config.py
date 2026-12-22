@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from chitty import config as config_module
@@ -436,6 +436,7 @@ def test_context_prefixes_are_valid_and_unique(
 
 
 @settings(max_examples=examples(300))
+@example(prefix=None, old=None, default="tasks", tables={"tasks": ("A", ["B"])})
 @given(
     st.one_of(st.none(), st.sampled_from(["A", "B", "bad"])),
     st.one_of(st.none(), st.lists(st.sampled_from(["A", "B", "bad"]), max_size=2)),
