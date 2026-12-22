@@ -1,6 +1,6 @@
 ---
 title: 'Plan guide: say design docs go on a hotfix branch, not the plan branch'
-status: to-plan
+status: planning
 priority: low
 created: 2026-12-21
 moved_from: TASK-ZNH636
@@ -23,3 +23,4 @@ Suggestion origin: chitty
 - 2026-12-21T20:47:53Z quick-zinc-ibis: changed priority
 - 2026-12-21T20:47:53Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-ZNH636
+- 2026-12-22T15:56:36Z plan-loop to-plan → planning
