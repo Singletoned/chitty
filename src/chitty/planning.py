@@ -3,7 +3,6 @@
 # pyright: basic
 # Existing script functions are moved unchanged; typing can follow their integration.
 # ruff: noqa: ANN001, ANN201
-import fcntl
 import json
 import os
 import re
@@ -12,13 +11,13 @@ import subprocess
 import sys
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from importlib.resources import files
 from pathlib import Path
 
 import yaml
 
-from chitty import recall
+from chitty import locks, recall
 from chitty.config import git_common_dir
 from chitty.errors import ChittyError, NoNextTicket
 from chitty.ids import TaskId
@@ -214,16 +213,14 @@ def failure_message(task_id, returncode, clean, worktree, resume_command):
 
 
 @contextmanager
-def hold_session_lock(directory, task_id):
-    directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"{task_id}.lock"
-    with path.open("a") as lock:
+def available_plan_lock(root, task_id):
+    with ExitStack() as stack:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            stack.enter_context(locks.run_lock(root, task_id, actor=PLAN_OWNER, mode="plan"))
+        except locks.TicketLocked:
             yield False
-        else:
-            yield True
+            return
+        yield True
 
 
 def agent_environment():
@@ -301,11 +298,7 @@ def join_session(repo: Repo, task_id: str) -> int:
     if commands is None or commands.join is None:
         raise ChittyError(plan_commands_error(["join"]))
     env = agent_environment()
-    with hold_session_lock(directory, task_id) as acquired:
-        if not acquired:
-            raise ChittyError(
-                f"The loop is running that session: {directory / (task_id + '.lock')}"
-            )
+    with locks.run_lock(repo.root, task_id, actor=PLAN_OWNER, mode="plan"):
         try:
             data = read_record(record, task_id)
             main = Repo.open(main_checkout(env))
@@ -365,7 +358,7 @@ def resume_interrupted(directory, tickets, template, env, main) -> str | None:
     record_ids = {path.stem for path in directory.glob("*.yaml")}
     session_ids = {path.stem for path in directory.glob("*.session")}
     for task_id in interrupted_ids(tickets, record_ids, session_ids):
-        with hold_session_lock(directory, task_id) as acquired:
+        with available_plan_lock(main, task_id) as acquired:
             if not acquired:
                 continue
             record = directory / f"{task_id}.yaml"
@@ -417,7 +410,7 @@ def resume_answered(directory, template, env, waiting_ids, main) -> str | None:
     for record in sorted(directory.glob("*.yaml"), key=lambda path: path.stat().st_mtime):
         if record.stem not in waiting_ids:
             continue
-        with hold_session_lock(directory, record.stem) as acquired:
+        with available_plan_lock(main, record.stem) as acquired:
             if not acquired:
                 continue
             data = read_record(record, record.stem)
@@ -565,7 +558,7 @@ def _run_plan(repo: Repo) -> None:
     if ticket is None:
         raise NoNextTicket(no_ticket_message(tickets))
     task_id = ticket["id"]
-    with hold_session_lock(directory, task_id) as acquired:
+    with available_plan_lock(main, task_id) as acquired:
         if not acquired:
             raise NoNextTicket(f"{task_id} session is locked.")
         (directory / f"{task_id}.session").unlink(missing_ok=True)

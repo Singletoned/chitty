@@ -335,13 +335,8 @@ def apply_recalls(repo: Repo, task_id: TaskId | None = None) -> None:
     failures: list[str] = []
     for name in names:
         try:
-            with (
-                locks.run_lock(repo.root, name, actor=actor(), mode="work"),
-                planning.hold_session_lock(  # pyright: ignore[reportUnknownMemberType]
-                    planning.plan_directory(repo.root), name
-                ) as acquired,
-            ):
-                if acquired and (mark := recall.read_mark(repo.root, name)) is not None:
+            with locks.run_lock(repo.root, name, actor=actor(), mode="work"):
+                if (mark := recall.read_mark(repo.root, name)) is not None:
                     _apply_one_recall(repo, TaskId.parse(name), mark)
         except locks.TicketLocked:
             continue

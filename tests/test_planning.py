@@ -21,8 +21,8 @@ import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
+from chitty import locks, planning
 from chitty import page as page_module
-from chitty import planning
 from chitty.config import PlanCommands
 from chitty.errors import NO_NEXT_TICKET_EXIT, ChittyError
 from chitty.ids import TaskId
@@ -42,7 +42,6 @@ from chitty.planning import (
     check_resumed_record,
     choose_ticket,
     failure_message,
-    hold_session_lock,
     needs_resume,
     read_record,
     resume_prompt,
@@ -242,7 +241,7 @@ def test_restore_cwd_refuses_task_worktree(tmp_path):
     assert not calls
 
 
-def test_resume_propagates_other_restoration_errors(tmp_path):
+def test_resume_propagates_other_restoration_errors(tmp_path, runner):
     record = tmp_path / "TASK-1.yaml"
     record.write_text(
         yaml.safe_dump(dict(VALID, cwd=str(tmp_path / "plan-loop-task-1"), feedback="Revise"))
@@ -251,7 +250,7 @@ def test_resume_propagates_other_restoration_errors(tmp_path):
         patch.object(planning, "create_worktree", return_value=tmp_path / "wrong"),
         pytest.raises(ValueError, match="expected .* created"),
     ):
-        planning.resume_answered(tmp_path, "unused", {}, {"TASK-1"}, tmp_path)
+        planning.resume_answered(tmp_path, "unused", {}, {"TASK-1"}, runner.root)
 
 
 def test_prompt_land_step():
@@ -696,6 +695,7 @@ def test_join_command(words, session):
         )
         with (
             patch.object(planning, "plan_directory", return_value=directory),
+            patch.object(locks, "_directory", return_value=root / "locks"),
             patch.object(planning, "main_checkout", return_value=root),
             patch.object(planning.Repo, "open", return_value=repo),
             patch.object(
@@ -751,13 +751,74 @@ def test_join_session_cli(runner):
     record = directory / "TASK-1.yaml"
     record.write_text(yaml.safe_dump(dict(VALID, cwd=str(cli.root))))
     cli.run("join", "TASK-1", exit_code=7)
-    with hold_session_lock(directory, "TASK-1"):
+    with locks.run_lock(cli.root, "TASK-1", actor="plan-loop", mode="plan"):
         result = cli.run("join", "TASK-1", exit_code=1)
-        assert "running that session" in result.stderr
+        assert "being run by process" in result.stderr
     result = cli.run("join", "missing", exit_code=1)
     assert str(directory / "missing.yaml") in result.stderr
     result = cli.run("join", "../bad", exit_code=1)
     assert "../bad.yaml" in result.stderr
+
+
+def test_joined_session_locks_ticket(runner):
+    runner.ticket()
+    script = runner.tmp / "join-agent.py"
+    script.write_text(f"""import json, subprocess, sys
+chitty = {str(Path(sys.executable).parent / "chitty")!r}
+show = subprocess.run([chitty, "show", "TASK-1", "--json"],
+                      capture_output=True, text=True, check=True)
+assert json.loads(show.stdout)["running"]["mode"] == "plan"
+run = subprocess.run([chitty, "run", "--ticket", "TASK-1"], capture_output=True, text=True)
+assert run.returncode == 1 and "being run by process" in run.stderr, run.stderr
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        config.read_text() + f'\n[plan_commands]\njoin = "{sys.executable} {script} {{session}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure join")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True)
+    (directory / "TASK-1.yaml").write_text(yaml.safe_dump(dict(VALID, cwd=str(runner.root))))
+    runner.run("join", "TASK-1")
+    assert runner.json("show", "TASK-1")["running"] is None
+
+
+def test_run_lock_stops_join(runner):
+    config = runner.root / "chitty.toml"
+    config.write_text(config.read_text() + '\n[plan_commands]\njoin = "true {session}"\n')
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True)
+    (directory / "TASK-1.yaml").write_text(yaml.safe_dump(dict(VALID, cwd=str(runner.root))))
+    with locks.run_lock(runner.root, "TASK-1", actor="worker", mode="work"):
+        result = runner.run("join", "TASK-1", exit_code=1)
+    assert f"being run by process {os.getpid()}" in result.stderr
+
+
+@pytest.mark.parametrize("case", ["new", "answered", "interrupted"])
+def test_run_lock_stops_planning(runner, case):
+    config = runner.root / "chitty.toml"
+    marker = runner.tmp / "agent-ran"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + f'\n[plan_commands]\nstart = "touch {marker} {{session}} {{prompt}}"\n'
+        + f'resume = "touch {marker} {{session}} {{prompt}}"\n'
+    )
+    runner.run("add", "Plan", "-s", "to-plan" if case == "new" else "planning", "-d", "x")
+    directory = runner.root / ".git/chitty/plan"
+    directory.mkdir(parents=True, exist_ok=True)
+    if case == "answered":
+        (directory / "TASK-1.yaml").write_text(
+            yaml.safe_dump(dict(VALID, cwd=str(runner.root), feedback="Revise"))
+        )
+    elif case == "interrupted":
+        (directory / "TASK-1.session").write_text(
+            yaml.safe_dump({"session": "session", "cwd": str(runner.root)})
+        )
+    with locks.run_lock(runner.root, "TASK-1", actor="worker", mode="work"):
+        runner.run("run", "--mode", "plan", exit_code=3)
+    assert not marker.exists()
 
 
 def test_run_plan_mode_refusals(cli):
@@ -1112,11 +1173,13 @@ record.write_text(yaml.safe_dump(dict(id='TASK-1', session=session, cwd=os.getcw
     runner.run("run", "--mode", "plan", exit_code=3)
 
 
-def test_resume_interrupted_skips_locked_session(tmp_path):
-    (tmp_path / "TASK-1.session").write_text("saved")
+def test_resume_interrupted_skips_locked_session(runner):
+    directory = runner.tmp / "sessions"
+    directory.mkdir()
+    (directory / "TASK-1.session").write_text("saved")
     tickets = [{"id": "TASK-1", "status": "planning"}]
-    with hold_session_lock(tmp_path, "TASK-1"):
-        assert planning.resume_interrupted(tmp_path, tickets, "unused", {}, tmp_path) is None
+    with locks.run_lock(runner.root, "TASK-1", actor="plan-loop", mode="plan"):
+        assert planning.resume_interrupted(directory, tickets, "unused", {}, runner.root) is None
 
 
 def test_run_plan_ignores_planning_without_session(runner):
@@ -1465,15 +1528,6 @@ def test_run_plan_blocks_unpreparable_new_plan(runner, state, reason):
     if state == "dirty":
         assert (worktree / "uncommitted").read_text() == "keep"
     runner.run("run", "--mode", "plan", exit_code=3)
-
-
-def test_session_lock(tmp_path):
-    with hold_session_lock(tmp_path, "TASK-42") as acquired:
-        assert acquired is True
-        with hold_session_lock(tmp_path, "TASK-42") as second:
-            assert second is False
-    with hold_session_lock(tmp_path, "TASK-42") as acquired:
-        assert acquired is True
 
 
 @given(st.text(min_size=1).filter(lambda s: bool(s.strip())))
@@ -1998,8 +2052,7 @@ def test_run_plan_leaves_locked_ticket(runner):
     directory.mkdir(parents=True, exist_ok=True)
     session = directory / "TASK-1.session"
     session.write_text("original session")
-    with hold_session_lock(directory, "TASK-1") as acquired:
-        assert acquired
+    with locks.run_lock(runner.root, "TASK-1", actor="plan-loop", mode="plan"):
         result = runner.run("run", "--mode", "plan", exit_code=3)
     assert "session" in result.stderr.lower() and "locked" in result.stderr.lower()
     assert runner.json("show", "TASK-1")["status"] == "to-plan"
@@ -2010,7 +2063,7 @@ def test_run_plan_leaves_locked_ticket(runner):
 
 def test_run_plan_holds_lock_throughout(runner):
     script = runner.tmp / "check_lock.py"
-    lock = runner.root / ".git/chitty/plan/TASK-1.lock"
+    lock = runner.root / ".git/chitty/run/TASK-1.lock"
     markers = runner.tmp / "markers"
     script.write_text(f"""import fcntl, pathlib, re, sys, yaml
 mode = sys.argv[1]

@@ -89,8 +89,7 @@ def test_runner_applies_recall_on_exit(runner: RunnerRepo, case: str) -> None:
     assert not runner.git("branch", "--list", ticket.lower()).strip()
 
 
-@pytest.mark.parametrize("obstacle", ["lock", "dirty"])
-def test_runner_recall_not_applied(runner: RunnerRepo, obstacle: str) -> None:
+def test_runner_recall_not_applied(runner: RunnerRepo) -> None:
     ticket = runner.ticket()
     mark = runner.root / ".git" / "chitty" / "recalls" / ticket
     report = runner.tmp / "report"
@@ -110,38 +109,13 @@ def test_runner_recall_not_applied(runner: RunnerRepo, obstacle: str) -> None:
     runner.write_fake(
         f"Path({str(mark.parent)!r}).mkdir(parents=True, exist_ok=True)\n"
         f"Path({str(mark)!r}).write_text('### 2026-01-01T00:00:00Z recaller\\n\\nReason\\n')\n"
-        + ("Path('uncommitted.txt').write_text('work')\n" if obstacle == "dirty" else "")
+        "Path('uncommitted.txt').write_text('work')\n"
     )
-    lock = runner.root / ".git" / "chitty" / "plan" / f"{ticket}.lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    script = (
-        "import fcntl, sys; f = open(sys.argv[1], 'a'); "
-        "fcntl.flock(f, fcntl.LOCK_EX); print('ready', flush=True); sys.stdin.read()"
-    )
-    holder = None
-    try:
-        if obstacle == "lock":
-            holder = subprocess.Popen(
-                [sys.executable, "-c", script, str(lock)],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                text=True,
-            )
-            assert holder.stdout is not None and holder.stdout.readline().strip() == "ready"
-        result = runner.run("run", "--ticket", ticket, exit_code=1 if obstacle == "dirty" else 0)
-        if obstacle == "lock":
-            assert "left for the next run" in result.output
-            assert not report.exists()
-        else:
-            assert "uncommitted.txt" in report.read_text()
-        assert mark.exists()
-        assert len(runner.invocations_seen()) == 1
-        assert runner.json("show", ticket)["status"] == "doing"
-    finally:
-        if holder is not None:
-            assert holder.stdin is not None
-            holder.stdin.close()
-            holder.wait(timeout=10)
+    runner.run("run", "--ticket", ticket, exit_code=1)
+    assert "uncommitted.txt" in report.read_text()
+    assert mark.exists()
+    assert len(runner.invocations_seen()) == 1
+    assert runner.json("show", ticket)["status"] == "doing"
 
 
 @pytest.mark.parametrize("mode", [(), ("--mode", "plan")])
@@ -290,7 +264,7 @@ def test_apply_recall_branch(cli: CliRepo, status: str, kind: str) -> None:
     cli.run("edit", "TASK-1", "--recall", "--note", "Reconsider")
     repo = Repo.open(cli.root)
     common = cli.root / ".git" / "chitty"
-    for lock in (common / "run" / "TASK-1.lock", common / "plan" / "TASK-1.lock"):
+    for lock in (common / "run" / "TASK-1.lock",):
         lock.parent.mkdir(parents=True, exist_ok=True)
         script = (
             "import fcntl, sys; "
@@ -329,7 +303,7 @@ def test_apply_recall_plan_worktree(cli: CliRepo, monkeypatch: pytest.MonkeyPatc
     (directory / "TASK-1.yaml").write_text(f"cwd: {tree}\n")
     (directory / "TASK-1.session").write_text(f"cwd: {tree}\n")
     (directory / "TASK-2.yaml").write_text("other")
-    with planning.hold_session_lock(directory, "TASK-1"):
+    with locks.run_lock(cli.root, "TASK-1", actor="plan-loop", mode="plan"):
         cli.run("edit", "TASK-1", "--recall", "--note", "Reconsider plan")
     monkeypatch.setenv("CHITTY_ACTOR", "applying-agent")
     apply_recalls(Repo.open(cli.root))
@@ -623,7 +597,7 @@ def test_return_to_planning_recovers_after_ticket_copy(
 
 def test_planning_session_recall(cli: CliRepo) -> None:
     setup_ticket(cli)
-    with planning.hold_session_lock(planning.plan_directory(cli.root), "TASK-1"):
+    with locks.run_lock(cli.root, "TASK-1", actor="plan-loop", mode="plan"):
         cli.run("edit", "TASK-1", "--recall", "--note", "Planning in progress")
     assert "Planning in progress" in (recall.read_mark(cli.root, "TASK-1") or "")
     assert cli.json("show", "TASK-1")["status"] == "todo"
@@ -798,10 +772,7 @@ def test_planning_applies_recall_on_exit(runner, session_kind, exit_code, capsys
     assert recall.read_mark(runner.root, "TASK-1") is None
 
 
-@pytest.mark.parametrize("obstacle", ["locked", "dirty"])
-def test_planning_recall_not_applied(runner, obstacle, capsys, monkeypatch):
-    from contextlib import ExitStack
-
+def test_planning_recall_not_applied(runner):
     directory = runner.root / ".git/chitty/plan"
     tree = runner.tmp / "worker"
     script = runner.tmp / "recall_agent.py"
@@ -812,12 +783,8 @@ def test_planning_recall_not_applied(runner, obstacle, capsys, monkeypatch):
         "env = dict(os.environ, CHITTY_ACTOR='recaller')\n"
         "subprocess.run(['chitty', 'edit', 'TASK-1', '--recall', '--note', 'Reconsider'], "
         "cwd=root, env=env, check=True)\n"
-        + (
-            "subprocess.run(['git', 'worktree', 'add', '-b', 'task-1', str(tree)], "
-            "cwd=root, check=True)\n(tree / 'dirty').write_text('work')\n"
-            if obstacle == "dirty"
-            else ""
-        )
+        "subprocess.run(['git', 'worktree', 'add', '-b', 'task-1', str(tree)], "
+        "cwd=root, check=True)\n(tree / 'dirty').write_text('work')\n"
     )
     config = runner.root / "chitty.toml"
     config.write_text(
@@ -829,41 +796,8 @@ def test_planning_recall_not_applied(runner, obstacle, capsys, monkeypatch):
     runner.git("add", "chitty.toml")
     runner.git("commit", "-m", "configure planning")
     runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
-    with ExitStack() as stack:
-        if obstacle == "locked":
-            lock = runner.root / ".git/chitty/run/TASK-1.lock"
-            lock.parent.mkdir(parents=True, exist_ok=True)
-            original = planning.check_agent_recall
-
-            def acquire_after_agent(main, task_id):
-                holder = stack.enter_context(
-                    subprocess.Popen(
-                        [
-                            sys.executable,
-                            "-c",
-                            (
-                                "import fcntl,sys; f=open(sys.argv[1], 'a'); "
-                                "fcntl.flock(f, fcntl.LOCK_EX); "
-                                "print('ready', flush=True); sys.stdin.read()"
-                            ),
-                            str(lock),
-                        ],
-                        stdin=subprocess.PIPE,
-                        stdout=subprocess.PIPE,
-                        text=True,
-                    )
-                )
-                assert holder.stdout is not None and holder.stdout.readline().strip() == "ready"
-                assert holder.stdin is not None
-                stack.callback(holder.stdin.close)
-                original(main, task_id)
-
-            monkeypatch.setattr(planning, "check_agent_recall", acquire_after_agent)
-            planning.run_plan(Repo.open(runner.root))
-            assert "left for the next run" in capsys.readouterr().out
-        else:
-            with pytest.raises(ChittyError, match=str(tree)):
-                planning.run_plan(Repo.open(runner.root))
+    with pytest.raises(ChittyError, match=str(tree)):
+        planning.run_plan(Repo.open(runner.root))
     assert recall.read_mark(runner.root, "TASK-1") is not None
     saved = directory / "TASK-1.session"
     assert saved.exists()

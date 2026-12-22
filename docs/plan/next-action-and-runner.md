@@ -52,8 +52,10 @@
   unlocked interrupted session using its saved session and worktree. If there is
   no saved session, it leaves the ticket alone as a hand-planned ticket. Otherwise it stops
   at the waiting limit or claims the first unowned `to-plan` ticket and runs one
-  planning session. Records, session metadata and locks live in the Git common
-  directory under `chitty/plan/`. It requires `[plan_commands]` start and resume, and does not
+  planning session. Records and session metadata live in the Git common
+  directory under `chitty/plan/`; planning takes the ticket's run lock in `plan`
+  mode. Stop planning sessions started before upgrading, as their old locks are
+  not observed. It requires `[plan_commands]` start and resume, and does not
   perform work-run preflight, triage, landing, branch cleanup or log pruning.
   Combined with review or work, those modes run first, including their preflight,
   triage and pending landing; planning runs only when selection is idle. Idle

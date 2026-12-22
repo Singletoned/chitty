@@ -50,8 +50,9 @@
 - Any number of workers and reviewers may run at once.
 - `chitty run` holds an exclusive, non-blocking `flock` on
   `<git common dir>/chitty/run/<ID>.lock` from choosing a ticket until it
-  returns. Never committed; the kernel frees it on exit, so it never goes
-  stale.
+  returns. Planning runs and planning joins take the same lock with mode `plan`
+  and actor `plan-loop`. Never committed; the kernel frees it on exit, so it
+  never goes stale.
 - `next_action` skips locked tickets; a run that loses the race picks again;
   `--ticket` refuses a locked ticket.
 - Locks are machine-local: chitty runs on one machine.

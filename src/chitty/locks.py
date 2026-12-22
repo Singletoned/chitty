@@ -1,4 +1,4 @@
-"""Per-ticket run locks, so concurrent `chitty run` sessions take different tickets.
+"""Per-ticket locks shared by runs and planning sessions.
 
 A lock is an exclusive `flock` on `<git common dir>/chitty/run/<ID>.lock`, so
 every worktree of a clone sees the same locks and nothing is committed. The
@@ -42,7 +42,7 @@ def run_lock(
     task_id: str,
     *,
     actor: str,
-    mode: Literal["work", "review", "errors"],
+    mode: Literal["work", "review", "errors", "plan"],
 ) -> Generator[None]:
     """Hold `task_id`'s run lock for the block, or raise `TicketLocked`."""
     directory = _directory(root)

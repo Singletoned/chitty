@@ -130,13 +130,19 @@ def test_run_warning_on_mcp(runner: RunnerRepo, monkeypatch):
             mcp.note("TASK-1", "note")
 
 
-def test_planning_lock_allows_plan_loop_edit(runner: RunnerRepo, monkeypatch):
-    from chitty.planning import hold_session_lock
-
+def test_planning_session_edit_on_main(runner: RunnerRepo, monkeypatch):
     runner.ticket()
-    directory = runner.root / ".git/chitty/plan"
-    with hold_session_lock(directory, "TASK-1") as acquired:
-        assert acquired
+    monkeypatch.setenv("CHITTY_ACTOR", "other")
+    with locks.run_lock(runner.root, "TASK-1", actor="plan-loop", mode="plan"):
+        result = runner.run("edit", "TASK-1", "--note", "refused", exit_code=1)
+    assert "warning:" in result.stderr
+    assert "task-1" not in result.stderr
+    assert "planning session" in result.stderr
+
+
+def test_planning_lock_allows_plan_loop_edit(runner: RunnerRepo, monkeypatch):
+    runner.ticket()
+    with locks.run_lock(runner.root, "TASK-1", actor="plan-loop", mode="plan"):
         monkeypatch.setenv("CHITTY_ACTOR", "other")
         result = runner.run("edit", "TASK-1", "--note", "refused", exit_code=1)
         assert "planning session" in result.stderr

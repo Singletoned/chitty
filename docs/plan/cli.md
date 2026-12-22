@@ -64,8 +64,9 @@ It listens on `127.0.0.1`, prints the URL, and uses `CHITTY_SERVE_PORT`
 ## `join`
 
 `chitty join ID` joins a recorded planning session with the terminal attached,
-using `plan_commands.join`. It refuses a session held by the planning loop and
-restores a missing worktree before starting the configured command.
+using `plan_commands.join`. It holds the ticket's run lock in `plan` mode,
+refuses any held run lock, and restores a missing worktree before starting the
+configured command. Joining a work session does not take the lock.
 
 ## `target`
 

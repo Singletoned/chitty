@@ -1539,14 +1539,14 @@ class Repo:
         holder = locks.holder(self.root, str(task_id))
         if holder is None or holder["you"]:
             return None
+        actor = holder.get("actor") or f"pid {holder.get('pid', 'unknown')}"
+        warning = f"warning: {task_id} has runner {holder.get('mode', 'unknown')} by {actor}"
+        if holder.get("mode") == "plan":
+            return warning
         branch = str(task_id).lower()
         worktree = git.worktree_for_branch(self.root, branch)
         location = f" (worktree {worktree})" if worktree else ""
-        actor = holder.get("actor") or f"pid {holder.get('pid', 'unknown')}"
-        return (
-            f"warning: {task_id} has runner {holder.get('mode', 'unknown')} "
-            f"by {actor} on branch {branch}{location}"
-        )
+        return f"{warning} on branch {branch}{location}"
 
     def recall(self, task_id: TaskId, reason: str) -> bool:
         """Recall immediately or publish a request for the holder to apply."""
@@ -1571,10 +1571,7 @@ class Repo:
         name = actor()
         # Validate the reason using the same rules as an ordinary note.
         stored.task.with_stamped_note([escape_literal_asterisks(reason)], now, name)
-        common = recall.mark_path(self.root, str(task_id)).parent.parent
-        held = locks.is_locked(self.root, str(task_id)) or locks.file_is_locked(
-            common / "plan" / f"{task_id}.lock"
-        )
+        held = locks.is_locked(self.root, str(task_id))
         if held or self.source_of(task_id) not in (None, self._main_branch()):
             recall.write_mark(self.root, str(task_id), reason, name, now)
             return False
@@ -1605,17 +1602,14 @@ class Repo:
         if edit.is_empty():
             raise ChittyError("nothing to change")
         holder = locks.holder(self.root, str(task_id))
-        if self._current_branch() == self._main_branch():
-            if holder and not holder["you"]:
-                raise ChittyError(f"{task_id} is held by a run; use --recall to take it back")
-            if self._is_repository():
-                common = recall.mark_path(self.root, str(task_id)).parent.parent
-                if actor() != "plan-loop" and locks.file_is_locked(
-                    common / "plan" / f"{task_id}.lock"
-                ):
+        if self._current_branch() == self._main_branch() and holder and not holder["you"]:
+            if holder.get("mode") == "plan":
+                if actor() != "plan-loop":
                     raise ChittyError(
                         f"{task_id} is held by a planning session; use --recall to take it back"
                     )
+            else:
+                raise ChittyError(f"{task_id} is held by a run; use --recall to take it back")
         return self._edit_stored(self.find(task_id), edit)
 
     def record_cold_read(self, task_id: TaskId) -> Change:
