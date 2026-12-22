@@ -22,7 +22,6 @@ def ticket(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     return store.add(
-        store.context("tasks"),
         "Ticket",
         "Description",
         [],
@@ -98,7 +97,6 @@ def test_finds_plan_worktree(monkeypatch: pytest.MonkeyPatch, statuses, main_has
         def add_ticket(root: Path, status: str) -> Path:
             store = Repo.open(root)
             return store.add(
-                store.context("tasks"),
                 "Ticket",
                 "Description",
                 [],

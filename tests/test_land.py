@@ -491,7 +491,7 @@ def test_land_waits_for_main_checkout_lock(landing: LandingRepo):
 
     def write_main():
         try:
-            main_repo.add(main_repo.context("tasks"), "Other write", "Body.", [], {}, date.today())
+            main_repo.add("Other write", "Body.", [], {}, date.today())
         except BaseException as exc:  # noqa: BLE001 - propagate thread failures to the test
             result.set_exception(exc)
         else:

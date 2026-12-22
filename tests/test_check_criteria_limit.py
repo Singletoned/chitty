@@ -38,11 +38,10 @@ def test_warning_paths_and_messages_match_property(
         else:
             directory.unlink()
     store = Repo.open(repo.root)
-    context = store.context("tasks")
+    context = store.ticket_folder
     expected = {}
     for index, (status, criteria, archived) in enumerate(examples, start=1):
         task = store.add(
-            context,
             f"Ticket {index}",
             "Description.",
             criteria,
@@ -63,7 +62,7 @@ def test_warning_paths_and_messages_match_property(
         ):
             expected[path] = f"{len(criteria)} acceptance criteria; split tickets above 5"
 
-    problems = check(store, store.contexts(), [])
+    problems = check(store, [])
     actual = [
         (problem.path, problem.message)
         for problem in problems

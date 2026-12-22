@@ -301,7 +301,7 @@ def insist(repo: Repo, project: str, title: str, description: str | None) -> str
         project = resolve_project(project)
     if project == sender:
         branch = git.current_branch(repo.root)
-        prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+        prefixes = set(repo.ticket_folder.prefixes)
         if branch is None or not ids.ticket_branch_id(prefixes, branch):
             raise ChittyError("cannot send a request to the current project; use chitty add")
     if (
@@ -396,7 +396,6 @@ def pull(repo: Repo, ids: Sequence[str], *, project: str | None = None) -> PullR
             request_tickets: list[tuple[str, str]] = []
             for item in request_claims:
                 created = repo.add(
-                    repo.default_context,
                     item["title"],
                     item["description"],
                     [],
@@ -416,7 +415,6 @@ def pull(repo: Repo, ids: Sequence[str], *, project: str | None = None) -> PullR
                     continue
                 valid_claims.append((path, item))
                 created = repo.add(
-                    repo.default_context,
                     str(item["title"]),
                     str(item["description"]) or None,
                     [],

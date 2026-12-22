@@ -180,7 +180,7 @@ class TestDueList:
         today = date(2026, 12, 1)
         write_tickets(cli, [date(2026, 11, 30), today, date(2026, 12, 2), None])
         repo = Repo.open(cli.root)
-        tickets = list(repo.tasks(repo.context("tasks"), "active"))
+        tickets = list(repo.tasks("active"))
         output = plain_list(tickets, [None] * 4, [None] * 4, today)
         assert "TASK-1 Ticket 1 | overdue: 2026-11-30" in output
         assert "TASK-2 Ticket 2 | due: 2026-12-01" in output

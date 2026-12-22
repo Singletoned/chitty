@@ -1514,7 +1514,7 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 def test_add_errors(cli: CliRepo):
     """`add` rejects unknown dependencies and requires a description."""
     result = cli.run("add", "-s", "todo", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
-    assert "prefix 'HUMAN' is not configured" in result.stderr
+    assert "no task HUMAN-4 in" in result.stderr
     cli.run("add", "-s", "todo", "X", exit_code=2)
 
 

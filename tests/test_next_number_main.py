@@ -84,11 +84,11 @@ def test_direct_sequential_allocation_refuses_feature_and_detached_head(cli: Cli
     git(cli, "switch", "--quiet", "-c", "feature")
     repo = Repo.open(cli.root)
     with pytest.raises(ChittyError, match="only be allocated on main"):
-        repo.next_number(repo.context("tasks"))
+        repo.next_number()
     git(cli, "checkout", "--quiet", "--detach")
     repo = Repo.open(cli.root)
     with pytest.raises(ChittyError, match="only be allocated on main"):
-        repo.next_number(repo.context("tasks"))
+        repo.next_number()
 
 
 def test_linked_worktree_refuses_sequential_allocation(
@@ -101,7 +101,7 @@ def test_linked_worktree_refuses_sequential_allocation(
     request.addfinalizer(lambda: git(cli, "worktree", "remove", "--force", str(worktree)))
     repo = Repo.open(worktree)
     with pytest.raises(ChittyError, match="only be allocated on main"):
-        repo.next_number(repo.context("tasks"))
+        repo.next_number()
 
 
 def test_delete_mode_counts_a_number_deleted_on_another_branch(cli: CliRepo):
@@ -124,4 +124,4 @@ def test_delete_mode_counts_a_number_deleted_on_another_branch(cli: CliRepo):
         config.read_text().replace("default_context", 'archive = "delete"\ndefault_context')
     )
     repo = Repo.open(cli.root)
-    assert repo.next_number(repo.context("tasks")) == 10
+    assert repo.next_number() == 10

@@ -82,7 +82,7 @@ def _check_ticket_branch_paths(repo: Repo, base: str, task_id: ids.TaskId) -> No
 def land(repo: Repo) -> str:
     root = repo.root
     branch = git.current_branch(root)
-    prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+    prefixes = set(repo.ticket_folder.prefixes)
     task_id = ids.ticket_branch_id(prefixes, branch) if branch is not None else None
     if branch is None or (task_id is None and not branch.startswith("plan/")):
         raise ChittyError("landing requires a plan/ or ticket branch")
@@ -152,7 +152,7 @@ def land(repo: Repo) -> str:
                 current = [root / path for path in changed if (root / path).is_file()]
                 if not current:
                     raise ChittyError(f"no current ticket file for {task_id}")
-                if blocking := errors(check(repo, repo.contexts(), current)):
+                if blocking := errors(check(repo, current)):
                     raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
             ticket_ids = sorted({_ticket_id(path) for path in changed})
             subprocess.run(

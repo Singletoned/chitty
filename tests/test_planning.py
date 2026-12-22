@@ -1916,8 +1916,7 @@ def test_page_shows_unrecorded_to_approve(cases):
     ]
     facts = [SimpleNamespace(id=task_id, priority=None) for task_id in tickets]
     repo = SimpleNamespace(
-        contexts=lambda: [None],
-        tasks=lambda context, state: tasks,
+        tasks=lambda state: tasks,
         selection_facts=lambda: facts,
         config=SimpleNamespace(priority_names=[]),
     )

@@ -53,7 +53,7 @@ def generated_mismatches(parent: Path, case) -> list[str]:
             ):
                 mismatches.append(f"{number}: unexpected find result {found}")
     try:
-        listed = repo.tasks(repo.context("tasks"), "all")
+        listed = repo.tasks("all")
     except ChittyError as exc:
         if not any(item.errors for _, item in expected):
             mismatches.append(f"unexpected tasks error {exc}")
@@ -87,7 +87,7 @@ def placement_mismatches(parent: Path) -> list[str]:
             prefix = f"{placement} edit={edit}"
             for name, action in (
                 ("find", lambda repo=repo, task_id=task_id: repo.find(task_id)),
-                ("tasks", lambda repo=repo: repo.tasks(repo.context("tasks"), "all")),
+                ("tasks", lambda repo=repo: repo.tasks("all")),
             ):
                 errors = (
                     expected.errors
@@ -151,7 +151,7 @@ def own_worktree_mismatches(parent: Path) -> list[str]:
             prefix = f"{placement} edit={bool(edit)}"
             for name, action in (
                 ("find", lambda repo=repo, task_id=task_id: repo.find(task_id)),
-                ("tasks", lambda repo=repo: repo.tasks(repo.context("tasks"), "all")),
+                ("tasks", lambda repo=repo: repo.tasks("all")),
             ):
                 errors = expected.errors or (
                     ("no task",) if expected.title is None and name == "find" else ()
@@ -246,29 +246,17 @@ def test_linked_worktree_placements(repo: RepoDirs, subtests: pytest.Subtests):
                             linked_repo.find(task_id)
                         for text in expected.errors:
                             assert text in str(caught.value)
-                        listed = [
-                            t
-                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
-                            if t.id == task_id
-                        ]
+                        listed = [t for t in linked_repo.tasks("all") if t.id == task_id]
                         assert len(listed) == 1
                         for text in expected.errors:
                             assert text in (listed[0].conflict or "")
                     elif expected.title is None:
                         with pytest.raises(ChittyError, match="no task"):
                             linked_repo.find(task_id)
-                        assert [
-                            t
-                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
-                            if t.id == task_id
-                        ] == []
+                        assert [t for t in linked_repo.tasks("all") if t.id == task_id] == []
                     else:
                         found = linked_repo.find(task_id)
-                        listed = [
-                            t
-                            for t in linked_repo.tasks(linked_repo.context("tasks"), "all")
-                            if t.id == task_id
-                        ]
+                        listed = [t for t in linked_repo.tasks("all") if t.id == task_id]
                         assert (found.task.frontmatter.title, found.archived) == (
                             expected.title,
                             expected.archived,

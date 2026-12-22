@@ -27,7 +27,7 @@ from chitty.model import (
     TaskError,
     new_task,
 )
-from chitty.store import Change, Context, Repo, StoredTask, managed_guide
+from chitty.store import Change, Repo, StoredTask, managed_guide
 
 STATUS = {"To Do": "todo", "In Progress": "doing", "Done": "done"}
 SECTIONS: dict[str, SectionName] = {
@@ -218,7 +218,6 @@ def _rewrite(value: str, mapping: Mapping[str, str], reports: list[str], old_id:
 def import_directory(
     source: Path,
     repo: Repo,
-    destination: Context,
     agents: Path | None = None,
     keep_source: bool = False,
 ) -> list[str]:
@@ -226,6 +225,7 @@ def import_directory(
     with repo.write_lock():
         repo.prepare_write()
         git.require_clean(repo.root)
+        destination = repo.ticket_folder
         prefix = destination.prefix
         locations = (
             ("tasks", False, False),

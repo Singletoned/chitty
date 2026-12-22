@@ -30,11 +30,11 @@ def test_warns_only_when_every_dependency_is_done(
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     shutil.rmtree(repo.root / "chitty", ignore_errors=True)
     store = Repo.open(repo.root)
-    context = store.context("tasks")
+    context = store.ticket_folder
     ids = []
     for index, (dep_status, archived) in enumerate(dependencies):
         stored = store.add(
-            context, f"Dependency {index}", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
+            f"Dependency {index}", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
         ).task
         ids.append(str(stored.id))
         path = stored.path
@@ -43,7 +43,6 @@ def test_warns_only_when_every_dependency_is_done(
             context.archive_directory.mkdir(parents=True, exist_ok=True)
             path.rename(context.archive_directory / path.name)
     stored = store.add(
-        context,
         "Waiting",
         "Description.",
         [],
@@ -56,7 +55,7 @@ def test_warns_only_when_every_dependency_is_done(
         stored.path.write_text(stored.path.read_text().replace("status: todo", f"status: {status}"))
     warnings = [
         p
-        for p in check(store, store.contexts(), [])
+        for p in check(store, [])
         if p.path == stored.path and p.severity == "warning" and p.message == MESSAGE
     ]
     assert len(warnings) == int(
@@ -74,13 +73,11 @@ def test_unresolved_unparseable_and_duplicate_dependencies_do_not_warn(
     """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
-    context = store.context("tasks")
     dependency = store.add(
-        context, "Dependency", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
+        "Dependency", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
     ).task
     dependency.path.write_text(dependency.path.read_text().replace("status: todo", "status: done"))
     waiting = store.add(
-        context,
         "Waiting",
         "Description.",
         [],
@@ -90,10 +87,7 @@ def test_unresolved_unparseable_and_duplicate_dependencies_do_not_warn(
     store.edit(waiting.id, Edit(status="blocked", note="Waiting."))
 
     def warns():
-        return any(
-            p.path == waiting.path and p.message == MESSAGE
-            for p in check(store, store.contexts(), [])
-        )
+        return any(p.path == waiting.path and p.message == MESSAGE for p in check(store, []))
 
     assert warns()
     original = dependency.path.read_text()
@@ -118,7 +112,6 @@ def test_dependency_in_another_context_is_resolved_for_path_filter(
     store = Repo.open(repo.root)
     ticket_file(repo.root, "tasks/archive", "HUMAN-1", title="Other")
     waiting = store.add(
-        store.context("tasks"),
         "Waiting",
         "Description.",
         [],
@@ -127,6 +120,5 @@ def test_dependency_in_another_context_is_resolved_for_path_filter(
     ).task
     store.edit(waiting.id, Edit(status="blocked", note="Waiting."))
     assert any(
-        p.path == waiting.path and p.message == MESSAGE
-        for p in check(store, [store.context("tasks")], [waiting.path])
+        p.path == waiting.path and p.message == MESSAGE for p in check(store, [waiting.path])
     )

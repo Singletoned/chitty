@@ -62,9 +62,8 @@ def test_retitle_resets_warning(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
     """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
-    context = store.context("tasks")
     path = store.add(
-        context, "Ticket", "description", [], {"status": "planning"}, date(2026, 1, 1)
+        "Ticket", "description", [], {"status": "planning"}, date(2026, 1, 1)
     ).task.path
     task = parse(path.read_text())
     transition = "- 2026-01-01T00:00:00Z a: cold read"
@@ -72,11 +71,7 @@ def test_retitle_resets_warning(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
     for retitled in (False, True):
         lines = [transition] * 3 + ([event] if retitled else []) + [transition]
         path.write_text(task.with_section("History", "\n".join(lines)).render())
-        warnings = [
-            p
-            for p in check(store, store.contexts(), [])
-            if p.path == path and "cold reads;" in p.message
-        ]
+        warnings = [p for p in check(store, []) if p.path == path and "cold reads;" in p.message]
         assert bool(warnings) == (not retitled)
 
 
@@ -101,9 +96,7 @@ def test_file_size_warning(
         else:
             directory.unlink()
     store = Repo.open(repo.root)
-    context = store.context("tasks")
     path = store.add(
-        context,
         "Ticket",
         character * description_size,
         [],
@@ -118,11 +111,7 @@ def test_file_size_warning(
     sizes = {name: len((task.section(name) or "").encode("utf-8")) for name in SECTION_ORDER}
     largest = max(SECTION_ORDER, key=sizes.__getitem__)
     size = path.stat().st_size
-    warnings = [
-        p
-        for p in check(store, store.contexts(), [])
-        if p.path == path and "ticket file is" in p.message
-    ]
+    warnings = [p for p in check(store, []) if p.path == path and "ticket file is" in p.message]
     expected = (
         status in {"to-plan", "planning", "cold-read", "to-approve", "todo"} and size > 20_000
     )
@@ -164,10 +153,9 @@ def test_limits(
         else:
             directory.unlink()
     store = Repo.open(repo.root)
-    context = store.context("tasks")
+    context = store.ticket_folder
     criteria = ["word " * criterion_words] if criterion_words else []
     path = store.add(
-        context,
         "Ticket",
         "word " * description_words,
         criteria,
@@ -191,7 +179,7 @@ def test_limits(
         path.rename(target)
         path = target
 
-    problems = check(store, store.contexts(), [])
+    problems = check(store, [])
     warnings = [problem for problem in problems if problem.path == path]
     spec = [p for p in warnings if "specification has" in p.message]
     notes = [p for p in warnings if "notes have" in p.message]

@@ -31,22 +31,19 @@ def test_asks_git_once(repo: RepoDirs, linked: bool, operations: list[str]) -> N
         else:
             checkout = root
         store = Repo.open(checkout)
-        context = store.default_context
         with ExitStack() as stack:
             stack.enter_context(patch.dict("os.environ", {"CHITTY_ACTOR": "test"}))
             calls = wrapped_git(stack)
-            task = store.add(context, "Initial", "Description", [], {}, date(2026, 1, 1)).task
+            task = store.add("Initial", "Description", [], {}, date(2026, 1, 1)).task
             for i, operation in enumerate(operations):
                 if operation == "add":
-                    task = store.add(
-                        context, f"Task {i}", "Description", [], {}, date(2026, 1, 1)
-                    ).task
+                    task = store.add(f"Task {i}", "Description", [], {}, date(2026, 1, 1)).task
                 elif operation == "edit":
                     store.edit(task.id, Edit(note=f"Note {i}"))
                 elif operation == "find":
                     store.find(task.id)
                 else:
-                    store.tasks(context, "all")
+                    store.tasks("all")
         counts = Counter(name for name, args, _ in calls if args and args[0] == checkout)
         assert counts["is_repository"] <= 2, counts
         assert counts["is_linked_worktree"] <= 1, counts
@@ -63,5 +60,5 @@ def test_main_branch_config_is_reread_after_write(repo: RepoDirs) -> None:
     assert store._main_branch() == "main"
     (root / "chitty.toml").write_text('main_branch = "other"\n' + CONFIG)
     with patch.dict("os.environ", {"CHITTY_ACTOR": "test"}):
-        store.add(store.default_context, "Task", "Description", [], {}, date(2026, 1, 1))
+        store.add("Task", "Description", [], {}, date(2026, 1, 1))
     assert store._main_branch() == "other"

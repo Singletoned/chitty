@@ -511,7 +511,7 @@ def test_context_old_prefixes(repo: RepoDirs):
     path = repo.root / "chitty.toml"
     path.write_text(CONFIG.replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]'))
     store = Repo.open(repo.root)
-    assert store.context("tasks").old_prefixes == ("TASK",)
+    assert store.ticket_folder.old_prefixes == ("TASK",)
     assert set(store.config.contexts) == {"tasks"}
 
 

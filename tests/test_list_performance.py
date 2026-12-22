@@ -514,7 +514,7 @@ def test_writes_clear_the_index(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
     archived = store.lookup(task_id)
     assert archived is not None
     assert archived.archived
-    change = store.add(store.context("tasks"), "New", "Description.", [], {}, date(2026, 11, 23))
+    change = store.add("New", "Description.", [], {}, date(2026, 11, 23))
     assert store.lookup(change.task.id) is not None
 
 
@@ -610,12 +610,11 @@ def test_tasks_and_find_see_an_edit_on_the_same_repo(
     """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
-    context = store.context("tasks")
-    change = store.add(context, "A task", "Description.", [], {"status": "todo"}, date(2026, 11, 8))
+    change = store.add("A task", "Description.", [], {"status": "todo"}, date(2026, 11, 8))
     task_id = change.task.id
     assert store.find(task_id).task.frontmatter.status == "todo"
 
     store.edit(task_id, Edit(status="doing"))
 
     assert store.find(task_id).task.frontmatter.status == "doing"
-    assert store.tasks(context, "active")[0].task.frontmatter.status == "doing"
+    assert store.tasks("active")[0].task.frontmatter.status == "doing"

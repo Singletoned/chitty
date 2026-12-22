@@ -199,7 +199,7 @@ def test_backlog_import_holds_lock_until_commit(cli: CliRepo):
         mock.patch("chitty.git.remove_sources", side_effect=remove_spy),
         mock.patch("chitty.git.commit", side_effect=commit_spy),
     ):
-        import_directory(source, repo, repo.default_context)
+        import_directory(source, repo)
     assert events == [("remove", "held"), ("commit", "held")]
     assert lock_state(cli) == "free"
 

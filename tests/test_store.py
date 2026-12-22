@@ -11,7 +11,7 @@ from hypothesis import strategies as st
 
 from chitty.errors import ChittyError
 from chitty.ids import TaskId
-from chitty.store import GUIDE_BEGIN, GUIDE_END, Context, Edit, Repo, managed_block
+from chitty.store import GUIDE_BEGIN, GUIDE_END, Edit, Repo, TicketFolder, managed_block
 from tests.conftest import RepoDirs
 from tests.support import ticket_file
 
@@ -20,23 +20,22 @@ TODAY = date(2026, 10, 23)
 
 @dataclass
 class Store:
-    """A `repo` fixture opened as a `Repo`, with its tasks context and `CHITTY_ACTOR` set."""
+    """A `repo` fixture opened as a `Repo`, with its ticket folder and `CHITTY_ACTOR` set."""
 
     tmp: Path
     root: Path
     repo: Repo
-    tasks: Context
+    tasks: TicketFolder
 
-    def add(self, title, context=None, **fields):
-        context = context or self.tasks
+    def add(self, title, **fields):
         fields.setdefault("status", "todo")
-        return self.repo.add(context, title, "Describe.", [], fields, TODAY).task
+        return self.repo.add(title, "Describe.", [], fields, TODAY).task
 
 
 def open_store(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Store:
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     repo = Repo.open(dirs.root)
-    return Store(dirs.tmp, dirs.root, repo, repo.context("tasks"))
+    return Store(dirs.tmp, dirs.root, repo, repo.ticket_folder)
 
 
 @pytest.fixture
@@ -81,8 +80,8 @@ def test_managed_block_reads_marked_and_legacy_files(store: Store):
 
 
 def test_missing_directory_is_empty(store: Store):
-    """A context whose directory does not exist lists no tickets and is not created by reading."""
-    assert store.repo.tasks(store.tasks, "all") == []
+    """A missing ticket folder lists no tickets and is not created by reading."""
+    assert store.repo.tasks("all") == []
     assert not store.tasks.directory.exists()
 
 
@@ -95,7 +94,7 @@ def test_add_numbers_sequentially_and_names_files(store: Store):
     assert first.id == TaskId("TASK", 1)
     assert first.path == store.root / "chitty/tasks/TASK-1--add-search.md"
     assert second.path.name == "TASK-2.md"
-    assert [t.id.number for t in store.repo.tasks(store.tasks, "active")] == [1, 2]
+    assert [t.id.number for t in store.repo.tasks("active")] == [1, 2]
     assert re.search(
         r"^- \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z test-agent → todo$",
         first.task.section("History") or "",
@@ -113,7 +112,7 @@ def test_delete_mode_requires_git_history_for_new_ids(store: Store):
     repo = Repo.open(store.root)
 
     with pytest.raises(ChittyError, match="git history is unavailable"):
-        repo.add(repo.context("tasks"), "One", "Describe.", [], {}, TODAY)
+        repo.add("One", "Describe.", [], {}, TODAY)
 
 
 def test_numbers_count_archived_tasks(store: Store):
@@ -132,12 +131,12 @@ def test_sequential_numbers_refuse_non_main_git_checkouts(store: Store):
     run_git(store.root, "commit", "--quiet", "-m", "setup")
     run_git(store.root, "switch", "--quiet", "-c", "feature")
     with pytest.raises(ChittyError, match="only be allocated on main"):
-        store.repo.next_number(store.tasks)
+        store.repo.next_number()
 
 
 def test_sequential_numbers_work_outside_git(store: Store):
     """Sequential numbering works in a directory that is not a Git repository."""
-    assert store.repo.next_number(store.tasks) == 1
+    assert store.repo.next_number() == 1
 
 
 def test_numbers_ignore_committed_tasks_on_another_branch(
@@ -166,9 +165,7 @@ def test_numbers_ignore_committed_tasks_on_another_branch(
     run_git(store.root, "worktree", "remove", "--force", str(worktree))
 
     main_repo = Repo.open(store.root)
-    task = main_repo.add(
-        main_repo.context("tasks"), "Main branch task", "Describe.", [], {}, TODAY
-    ).task
+    task = main_repo.add("Main branch task", "Describe.", [], {}, TODAY).task
     assert task.id.number == 1
 
 
@@ -217,7 +214,7 @@ def test_find_and_resolve(store: Store):
     assert store.repo.find(store.repo.resolve("1")).task.frontmatter.title == "One"
     with pytest.raises(ChittyError, match="no task TASK-9"):
         store.repo.find(TaskId("TASK", 9))
-    with pytest.raises(ChittyError, match="prefix 'NOPE'"):
+    with pytest.raises(ChittyError, match="no task NOPE-1 in"):
         store.repo.find(TaskId("NOPE", 1))
 
 
@@ -477,8 +474,8 @@ def test_archive_and_restore(store: Store):
     stored = store.add("One")
     archived = store.repo.archive(stored.id).task
     assert archived.path == store.root / "chitty/tasks/archive/TASK-1--one.md"
-    assert store.repo.tasks(store.tasks, "active") == []
-    assert len(store.repo.tasks(store.tasks, "archived")) == 1
+    assert store.repo.tasks("active") == []
+    assert len(store.repo.tasks("archived")) == 1
     timestamp = rf"{date.today().isoformat()}T\d{{2}}:\d{{2}}:\d{{2}}Z"
     assert re.search(
         rf"^- {timestamp} test-agent → todo\n- {timestamp} test-agent todo → archived$",
@@ -496,18 +493,18 @@ def test_unexpected_files_are_errors(store: Store):
     store.add("One")
     (store.tasks.directory / "notes.txt").write_text("hi")
     with pytest.raises(ChittyError, match="notes.txt"):
-        store.repo.tasks(store.tasks, "active")
+        store.repo.tasks("active")
 
 
 def test_another_prefix_is_allowed_in_a_context_directory(store: Store):
-    """A ticket with another context's prefix is read from a context directory, not refused."""
+    """A ticket with another prefix is read from the ticket folder, not refused."""
     store.tasks.directory.mkdir(parents=True)
     path = store.tasks.directory / "HUMAN-1--person-needed.md"
     path.write_text(
         "---\ntitle: Person needed\nstatus: todo\ncreated: 2026-11-11\n---\n"
         "\n## Description\n\nHelp\n"
     )
-    tasks = store.repo.tasks(store.tasks, "active")
+    tasks = store.repo.tasks("active")
     assert [str(task.id) for task in tasks] == ["HUMAN-1"]
 
 

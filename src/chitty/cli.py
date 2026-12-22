@@ -828,13 +828,12 @@ def import_backlog_md(keep_source: bool) -> None:
     included, so Git history can restore anything the import removes.
     """
     repo = _repo()
-    selected = repo.context(repo.config.default_context)
-    if repo.tasks(selected, "all"):
-        raise ChittyError(f"{selected.name} already contains tasks; refusing to import")
+    if repo.tasks("all"):
+        raise ChittyError("tasks already contains tasks; refusing to import")
     source = repo.root / "backlog"
     if not source.is_dir():
         raise ChittyError(f"{source} does not exist")
-    for report in import_directory(source, repo, selected, repo.root / "AGENTS.md", keep_source):
+    for report in import_directory(source, repo, repo.root / "AGENTS.md", keep_source):
         click.echo(report)
 
 
@@ -949,9 +948,7 @@ def add(
     }
     if note_file is not None:
         notes = (*notes, note_file.read())
-    change = target.repo.add(
-        target.context, title, description, criteria, fields, date.today(), notes
-    )
+    change = target.add(title, description, criteria, fields, date.today(), notes)
     _report(change, as_json, "added")
     if not as_json:
         if status is None and change.task.task.frontmatter.status == "to-plan":
@@ -1071,14 +1068,13 @@ def list_(
             f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}"
         )
     repo = _repo()
-    selected = repo.contexts()
     selected_statuses = (
         NEEDS_HUMAN_ORDER
         if owner == "human"
         else (STATUSES if all_ else statuses or DEFAULT_LIST_STATUSES)
     )
     scope = "all" if search is not None and not blockers else "active"
-    candidates = [task for context in selected for task in repo.tasks(context, scope)]
+    candidates = repo.tasks(scope)
     tasks = list_tasks(
         candidates, selected_statuses, labels, owner, search, due_before, repo.config.priority_names
     )
@@ -2004,8 +2000,7 @@ def check_(paths: tuple[str, ...], as_json: bool) -> None:
     With IDs or paths, only those files are checked; otherwise all tickets.
     """
     repo = _repo()
-    contexts = repo.contexts()
-    problems = check_repo(repo, contexts, check_paths(repo, paths))
+    problems = check_repo(repo, check_paths(repo, paths))
     if as_json:
         _print_json(
             [{"path": str(p.path), "message": p.message, "severity": p.severity} for p in problems]
@@ -2023,8 +2018,7 @@ def check_(paths: tuple[str, ...], as_json: bool) -> None:
 def fix_(paths: tuple[Path, ...], as_json: bool) -> None:
     """Repair safe task-file problems; exits non-zero for unresolved problems."""
     repo = _repo()
-    contexts = repo.contexts()
-    fixed, problems = fix_repo(repo, contexts, paths)
+    fixed, problems = fix_repo(repo, paths)
     if as_json:
         _print_json(
             {

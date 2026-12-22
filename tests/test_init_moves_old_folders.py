@@ -289,4 +289,4 @@ def test_pyproject_prefixes_and_empty_directories(repo: RepoDirs):
     (repo.root / "chitty/backlog/archive").mkdir()
     init_repo(repo.root, False, None, workflow=None)
     assert not (repo.root / "chitty/backlog").exists()
-    assert set(Repo.open(repo.root).default_context.old_prefixes) == {"OLD", "HUMAN"}
+    assert set(Repo.open(repo.root).ticket_folder.old_prefixes) == {"OLD", "HUMAN"}

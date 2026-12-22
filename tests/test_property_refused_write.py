@@ -51,9 +51,8 @@ def store(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Repo:
     ):
         subprocess.run(["git", *args], cwd=repo.root, check=True, capture_output=True)
     store = Repo(repo.root, load_repo_config(repo.root))
-    tasks = store.context("tasks")
-    store.add(tasks, "First", "Describe.", [], {}, date(2026, 10, 23))
-    store.add(tasks, "Second", "Describe.", [], {"depends_on": ["TASK-1"]}, date(2026, 10, 23))
+    store.add("First", "Describe.", [], {}, date(2026, 10, 23))
+    store.add("Second", "Describe.", [], {"depends_on": ["TASK-1"]}, date(2026, 10, 23))
     subprocess.run(
         ["git", "add", "chitty.toml"],
         cwd=repo.root,

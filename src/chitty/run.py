@@ -172,7 +172,7 @@ def _branch_has_work(worktree: Path, main_branch: str) -> bool:
 
 
 def _only_ticket_paths(paths: Sequence[str]) -> bool:
-    """Whether paths are all beneath valid context directories."""
+    """Whether paths are all beneath valid ticket directories."""
     return all(is_ticket_path(PurePosixPath(path)) for path in paths)
 
 
@@ -919,9 +919,7 @@ def _remove_merged_branches(main_repo: Repo) -> None:
     root = main_repo.root
     # A missing worktree directory leaves stale metadata; prune before looking up branches.
     worktree_git(root, "prune")
-    prefixes = tuple(
-        f"{prefix.lower()}-" for context in main_repo.contexts() for prefix in context.prefixes
-    )
+    prefixes = tuple(f"{prefix.lower()}-" for prefix in main_repo.ticket_folder.prefixes)
     main_tip = main_repo.main_branch()
     for branch in git.local_branches(root):
         is_plan = branch.startswith("plan/")
@@ -1531,8 +1529,7 @@ def _agent_sessions(
     continuations = 0
     progress: list[bool] = []
     ticket_directories = [
-        PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-        for context in main_repo.contexts()
+        PurePosixPath(main_repo.ticket_folder.directory.relative_to(main_repo.root).as_posix())
     ]
     command = agent_command
     while True:
@@ -2339,7 +2336,7 @@ def land_branch(repo: Repo) -> str:
             if not branch.startswith("plan/loop-"):
                 _remove_landed_worktree(main_root, root, branch, branch)
         return result
-    prefixes = {prefix for context in repo.contexts() for prefix in context.prefixes}
+    prefixes = set(repo.ticket_folder.prefixes)
     task_id = ticket_branch_id(prefixes, branch) if branch is not None else None
     if task_id is None:
         return land(repo)
@@ -2473,10 +2470,7 @@ def _land_code_attempts(
     main_root = main_repo.root
     main_branch = main_repo.main_branch()
     ticket_directories = (
-        [
-            PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-            for context in main_repo.contexts()
-        ]
+        [PurePosixPath(main_repo.ticket_folder.directory.relative_to(main_repo.root).as_posix())]
         if ticket is not None
         else []
     )
@@ -2675,9 +2669,7 @@ def _file_main_check_failure(repo: Repo, command: str, detail: str) -> TaskId:
     )
     with locks.main_checkout_lock(repo.root):
         repo = Repo.open(repo.root)
-        for stored in (
-            task for context in repo.contexts() for task in repo.tasks(context, "active")
-        ):
+        for stored in repo.tasks("active"):
             fm = stored.task.frontmatter
             if (
                 not stored.archived
@@ -2691,7 +2683,6 @@ def _file_main_check_failure(repo: Repo, command: str, detail: str) -> TaskId:
         if priority:
             fields["priority"] = priority
         change = repo.add(
-            repo.context(repo.config.default_context),
             "`main` fails the check",
             description,
             [],

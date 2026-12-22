@@ -26,7 +26,6 @@ from chitty.model import (
 from chitty.shared_state import project_prefixes, record_project
 from chitty.store import (
     ARCHIVE_DIR,
-    Context,
     Repo,
     _managed_agents,  # pyright: ignore[reportPrivateUsage]
     managed_block,
@@ -194,7 +193,6 @@ def _markdown_warnings(path: Path, task: Task) -> list[Problem]:
 
 def fix(
     repo: Repo,
-    contexts: Sequence[Context],
     paths: Sequence[Path],
     *,
     include_worktree_state: bool = True,
@@ -205,65 +203,57 @@ def fix(
     fixed: list[Problem] = []
     skipped: list[Problem] = []
     counts: dict[TaskId, int] = defaultdict(int)
-    for context in repo.contexts():
-        for archived in (False, True):
-            for path, problem in scan(context, archived, allow_any_prefix=True):
-                if not problem:
-                    counts[ids.parse_filename(path.name)[0]] += 1
-    for context in contexts:
-        for archived in (False, True):
-            for path, problem in scan(context, archived, allow_any_prefix=True):
-                if problem or (wanted and path.resolve() not in wanted):
-                    continue
+    for archived in (False, True):
+        for path, problem in scan(repo, archived, allow_any_prefix=True):
+            if not problem:
+                counts[ids.parse_filename(path.name)[0]] += 1
+    for archived in (False, True):
+        for path, problem in scan(repo, archived, allow_any_prefix=True):
+            if problem or (wanted and path.resolve() not in wanted):
+                continue
+            try:
+                original = path.read_text()
+                migrated_owner = False
                 try:
-                    original = path.read_text()
-                    migrated_owner = False
-                    try:
-                        task = parse(original)
-                    # Legacy migration code: remove once all repositories have been converted.
-                    except LegacyOwnerError:
-                        task = parse(owner_to_label(original))
-                        migrated_owner = True
-                    task_id, _slug = ids.parse_filename(path.name)
-                except ChittyError:
+                    task = parse(original)
+                # Legacy migration code: remove once all repositories have been converted.
+                except LegacyOwnerError:
+                    task = parse(owner_to_label(original))
+                    migrated_owner = True
+                task_id, _slug = ids.parse_filename(path.name)
+            except ChittyError:
+                continue
+            source = repo.source_of(task_id)
+            if source is not None and not (wanted and repo.planning_branch() is not None):
+                _, copies = repo._source_files(task_id)  # pyright: ignore[reportPrivateUsage]
+                same_copy = copies == [(path.relative_to(repo.root), original)]
+                if not (migrated_owner and same_copy):
+                    skipped.append(Problem(path, f"skipped: read from {source}", "warning"))
                     continue
-                source = repo.source_of(task_id)
-                if source is not None and not (wanted and repo.planning_branch() is not None):
-                    _, copies = repo._source_files(task_id)  # pyright: ignore[reportPrivateUsage]
-                    same_copy = copies == [(path.relative_to(repo.root), original)]
-                    if not (migrated_owner and same_copy):
-                        skipped.append(Problem(path, f"skipped: read from {source}", "warning"))
-                        continue
-                if counts[task_id] > 1:
-                    skipped.append(
-                        Problem(
-                            path, f"skipped: {task_id} is used by more than one file", "warning"
-                        )
-                    )
-                    continue
-                try:
-                    target = path.with_name(
-                        ids.filename(task_id, ids.slugify(task.frontmatter.title))
-                    )
-                    if target != path:
-                        if target.exists():
-                            raise ChittyError(f"cannot rename to existing task file {target}")
-                        git.move(repo.root, path, target)
-                        fixed.append(Problem(path, f"renamed to {target.name}"))
-                        path = target
-                    canonical = [str(TaskId.parse(item)) for item in task.frontmatter.depends_on]
-                    if canonical != task.frontmatter.depends_on:
-                        task = task.with_field("depends_on", canonical)
-                        fixed.append(Problem(path, "rewrote depends_on IDs as upper-case"))
-                    if task.render() != original:
-                        path.write_text(task.render())
-                        if migrated_owner:
-                            fixed.append(Problem(path, "migrated legacy owner to label"))
-                except ChittyError:
-                    continue
-    return fixed, skipped + check(
-        repo, contexts, paths, include_worktree_state=include_worktree_state
-    )
+            if counts[task_id] > 1:
+                skipped.append(
+                    Problem(path, f"skipped: {task_id} is used by more than one file", "warning")
+                )
+                continue
+            try:
+                target = path.with_name(ids.filename(task_id, ids.slugify(task.frontmatter.title)))
+                if target != path:
+                    if target.exists():
+                        raise ChittyError(f"cannot rename to existing task file {target}")
+                    git.move(repo.root, path, target)
+                    fixed.append(Problem(path, f"renamed to {target.name}"))
+                    path = target
+                canonical = [str(TaskId.parse(item)) for item in task.frontmatter.depends_on]
+                if canonical != task.frontmatter.depends_on:
+                    task = task.with_field("depends_on", canonical)
+                    fixed.append(Problem(path, "rewrote depends_on IDs as upper-case"))
+                if task.render() != original:
+                    path.write_text(task.render())
+                    if migrated_owner:
+                        fixed.append(Problem(path, "migrated legacy owner to label"))
+            except ChittyError:
+                continue
+    return fixed, skipped + check(repo, paths, include_worktree_state=include_worktree_state)
 
 
 def _unfinished_landed_warnings(
@@ -276,8 +266,7 @@ def _unfinished_landed_warnings(
     }
     directories = [
         PurePosixPath(directory.relative_to(repo.root).as_posix())
-        for context in repo.contexts()
-        for directory in (context.directory, context.archive_directory)
+        for directory in (repo.ticket_folder.directory, repo.ticket_folder.archive_directory)
     ]
     main = repo.main_branch()
     landed = unfinished_landed(git.trailer_commits(repo.root, main), statuses, directories)
@@ -388,9 +377,8 @@ def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
             continue
         matches = [
             path
-            for context in repo.contexts()
             for archived in (False, True)
-            for path, problem in scan(context, archived, allow_any_prefix=True)
+            for path, problem in scan(repo, archived, allow_any_prefix=True)
             if problem is None and ids.parse_filename(path.name)[0] == task_id
         ]
         if not matches:
@@ -415,12 +403,11 @@ def _has_ticket_files(directory: Path) -> bool:
 
 def check(
     repo: Repo,
-    contexts: Sequence[Context],
     paths: Sequence[Path],
     *,
     include_worktree_state: bool = True,
 ) -> list[Problem]:
-    """Problems in the given contexts, or only in the given paths if any are given.
+    """Problems in the ticket folder, or only in the given paths if any are given.
 
     References are always resolved against the whole repo.
     """
@@ -451,112 +438,109 @@ def check(
     wanted = {path.resolve() for path in paths}
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}
-    in_context: dict[Path, Context] = {}
-    for context in repo.contexts():
-        for archived in (False, True):
-            for path, problem in scan(context, archived, allow_any_prefix=True):
-                in_context[path] = context
-                if problem:
-                    problems.append(Problem(path, problem))
+    ticket_paths: set[Path] = set()
+    for archived in (False, True):
+        for path, problem in scan(repo, archived, allow_any_prefix=True):
+            ticket_paths.add(path)
+            if problem:
+                problems.append(Problem(path, problem))
+                continue
+            by_id[ids.parse_filename(path.name)[0]].append(path)
+            try:
+                task = parse(path.read_text())
+                tasks[path] = task
+                if wanted and path.resolve() not in wanted:
                     continue
-                by_id[ids.parse_filename(path.name)[0]].append(path)
-                try:
-                    task = parse(path.read_text())
-                    tasks[path] = task
-                    if wanted and path.resolve() not in wanted:
-                        continue
-                    priority = task.frontmatter.priority
-                    if priority is not None and priority not in repo.config.priority_names:
-                        problems.append(Problem(path, f"priority {priority!r} is not configured"))
-                    markdown_problems = _markdown_warnings(path, task)
-                    if archived:
-                        markdown_problems = [
-                            replace(p, severity="warning") for p in markdown_problems
-                        ]
-                    problems += markdown_problems
-                    for reference, count in Counter(task.note_references()).items():
-                        if count > 1:
-                            problems.append(Problem(path, f"duplicate note reference: {reference}"))
-                    if (
-                        task.frontmatter.status
-                        in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
-                        and len(task.criteria) > MAX_CRITERIA
-                    ):
-                        problems.append(
-                            Problem(
-                                path,
-                                f"{len(task.criteria)} acceptance criteria; "
-                                f"split tickets above {MAX_CRITERIA}",
-                                "warning",
-                            )
+                priority = task.frontmatter.priority
+                if priority is not None and priority not in repo.config.priority_names:
+                    problems.append(Problem(path, f"priority {priority!r} is not configured"))
+                markdown_problems = _markdown_warnings(path, task)
+                if archived:
+                    markdown_problems = [replace(p, severity="warning") for p in markdown_problems]
+                problems += markdown_problems
+                for reference, count in Counter(task.note_references()).items():
+                    if count > 1:
+                        problems.append(Problem(path, f"duplicate note reference: {reference}"))
+                if (
+                    task.frontmatter.status
+                    in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                    and len(task.criteria) > MAX_CRITERIA
+                ):
+                    problems.append(
+                        Problem(
+                            path,
+                            f"{len(task.criteria)} acceptance criteria; "
+                            f"split tickets above {MAX_CRITERIA}",
+                            "warning",
                         )
-                    status = task.frontmatter.status
-                    spec_words = len((task.section("Description") or "").split()) + sum(
-                        len(criterion.text.split()) for criterion in task.criteria
                     )
-                    if (
-                        status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
-                        and spec_words > MAX_SPEC_WORDS
-                    ):
+                status = task.frontmatter.status
+                spec_words = len((task.section("Description") or "").split()) + sum(
+                    len(criterion.text.split()) for criterion in task.criteria
+                )
+                if (
+                    status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                    and spec_words > MAX_SPEC_WORDS
+                ):
+                    problems.append(
+                        Problem(
+                            path,
+                            f"specification has {spec_words} words; simplify or split "
+                            f"tickets above {MAX_SPEC_WORDS} words",
+                            "warning",
+                        )
+                    )
+                if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}:
+                    size = path.stat().st_size
+                    if size > MAX_TICKET_BYTES:
+                        section_sizes = {
+                            name: len((task.section(name) or "").encode("utf-8"))
+                            for name in SECTION_ORDER
+                        }
+                        largest = max(SECTION_ORDER, key=section_sizes.__getitem__)
                         problems.append(
                             Problem(
                                 path,
-                                f"specification has {spec_words} words; simplify or split "
-                                f"tickets above {MAX_SPEC_WORDS} words",
+                                f"ticket file is {size} bytes; trim it below "
+                                f"{MAX_TICKET_BYTES} "
+                                f"(largest section: {largest}, {section_sizes[largest]} bytes)",
                                 "warning",
                             )
                         )
-                    if status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}:
-                        size = path.stat().st_size
-                        if size > MAX_TICKET_BYTES:
-                            section_sizes = {
-                                name: len((task.section(name) or "").encode("utf-8"))
-                                for name in SECTION_ORDER
-                            }
-                            largest = max(SECTION_ORDER, key=section_sizes.__getitem__)
-                            problems.append(
-                                Problem(
-                                    path,
-                                    f"ticket file is {size} bytes; trim it below "
-                                    f"{MAX_TICKET_BYTES} "
-                                    f"(largest section: {largest}, {section_sizes[largest]} bytes)",
-                                    "warning",
-                                )
-                            )
-                    notes_words = len((task.section("Notes") or "").split())
-                    if status in {"to-approve", "todo"} and notes_words > MAX_TODO_NOTES_WORDS:
-                        problems.append(
-                            Problem(
-                                path,
-                                f"notes have {notes_words} words; clear resolved notes with "
-                                "--set-notes ''",
-                                "warning",
-                            )
+                notes_words = len((task.section("Notes") or "").split())
+                if status in {"to-approve", "todo"} and notes_words > MAX_TODO_NOTES_WORDS:
+                    problems.append(
+                        Problem(
+                            path,
+                            f"notes have {notes_words} words; clear resolved notes with "
+                            "--set-notes ''",
+                            "warning",
                         )
-                    cold_reads = cold_reads_since_retitle(task.section(HISTORY) or "")
-                    if (
-                        status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
-                        and cold_reads > MAX_COLD_READS
-                    ):
-                        problems.append(
-                            Problem(
-                                path,
-                                f"{cold_reads} cold reads; if reads keep finding "
-                                "blockers, simplify or split the ticket",
-                                "warning",
-                            )
+                    )
+                cold_reads = cold_reads_since_retitle(task.section(HISTORY) or "")
+                if (
+                    status in {"to-plan", "planning", "cold-read", "to-approve", "todo"}
+                    and cold_reads > MAX_COLD_READS
+                ):
+                    problems.append(
+                        Problem(
+                            path,
+                            f"{cold_reads} cold reads; if reads keep finding "
+                            "blockers, simplify or split the ticket",
+                            "warning",
                         )
-                    task_id, _slug = ids.parse_filename(path.name)
-                    expected_name = ids.filename(task_id, ids.slugify(task.frontmatter.title))
-                    if path.name != expected_name:
-                        problems.append(
-                            Problem(
-                                path,
-                                f"filename slug is stale; expected {expected_name}",
-                            )
+                    )
+                task_id, _slug = ids.parse_filename(path.name)
+                expected_name = ids.filename(task_id, ids.slugify(task.frontmatter.title))
+                if path.name != expected_name:
+                    problems.append(
+                        Problem(
+                            path,
+                            f"filename slug is stale; expected {expected_name}",
                         )
-                except ChittyError as error:
-                    problems.append(Problem(path, str(error)))
+                    )
+            except ChittyError as error:
+                problems.append(Problem(path, str(error)))
     problems.extend(_blocked_warnings(tasks, by_id))
     # A working branch may be dirty during development, but not while its
     # ticket is in review. Do not report other worktrees' changes from main.
@@ -619,13 +603,10 @@ def check(
 
     if paths:
         problems += [
-            Problem(p, "not a task file in chitty/tasks/") for p in sorted(wanted - set(in_context))
+            Problem(p, "not a task file in chitty/tasks/") for p in sorted(wanted - ticket_paths)
         ]
         return [p for p in problems if p.path in wanted]
-    names = {c.name for c in contexts}
-    if not names:
-        names = {context.name for context in repo.contexts()}
-    return [p for p in problems if p.path not in in_context or in_context[p.path].name in names]
+    return problems
 
 
 def _cycles(graph: dict[TaskId, set[TaskId]]) -> list[tuple[TaskId, ...]]:

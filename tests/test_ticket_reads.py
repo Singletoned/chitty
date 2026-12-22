@@ -169,28 +169,6 @@ def test_malformed_branch_copy(cli: CliRepo):
 
 
 @pytest.mark.usefixtures("ticket_reads_setup")
-def test_malformed_branch_context(cli: CliRepo):
-    """The context of a ticket is known even when its branch copy is malformed."""
-    branch(cli)
-    path = cli.root / "chitty/tasks/TASK-1--example.md"
-    path.write_text("not frontmatter\n")
-    commit(cli)
-    main(cli)
-    assert Repo.open(cli.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
-
-
-@pytest.mark.usefixtures("ticket_reads_setup")
-def test_malformed_main_working_tree_context(cli: CliRepo):
-    """The context of a ticket is known even when its working copy on `main` is malformed."""
-    branch(cli)
-    file(cli, "1", "branch")
-    commit(cli)
-    main(cli)
-    (cli.root / "chitty/tasks/TASK-1--example.md").write_text("not frontmatter\n")
-    assert Repo.open(cli.root).context_of(TaskId.parse("TASK-1")).name == "tasks"
-
-
-@pytest.mark.usefixtures("ticket_reads_setup")
 def test_malformed_main_working_tree_find(cli: CliRepo):
     """`find` reads the branch copy when the `main` working copy is malformed, since the
     branch copy is the one in use.

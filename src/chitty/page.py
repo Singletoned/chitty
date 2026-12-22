@@ -744,8 +744,7 @@ def serve() -> None:
                 repo = Repo.open(main)
                 waiting = [
                     task
-                    for context in repo.contexts()
-                    for task in repo.tasks(context, "active")
+                    for task in repo.tasks("active")
                     if task.task.frontmatter.status in WAITING_STATUSES
                 ]
                 tickets = {str(task.id): task.as_dict() for task in waiting}

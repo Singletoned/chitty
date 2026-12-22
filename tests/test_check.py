@@ -144,9 +144,8 @@ def store(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch) -> Store:
     return open_store(repo, monkeypatch)
 
 
-def check_problems(store: Store, contexts=None, paths=()):
-    contexts = store.repo.contexts() if contexts is None else contexts
-    return [str(p) for p in check(store.repo, contexts, list(paths))]
+def check_problems(store: Store, paths=()):
+    return [str(p) for p in check(store.repo, list(paths))]
 
 
 @settings(deadline=None)
@@ -175,9 +174,8 @@ def test_check_paths_matches_filtered_full_check(
         paths.append(ticket_file(repo.root, "tasks", "TASK-1", title="Duplicate"))
     selected = data.draw(st.sets(st.sampled_from(paths), min_size=1))
     store = Repo.open(repo.root)
-    contexts = store.contexts()
-    full = check(store, contexts, [], include_worktree_state=False)
-    partial = check(store, contexts, list(selected), include_worktree_state=False)
+    full = check(store, [], include_worktree_state=False)
+    partial = check(store, list(selected), include_worktree_state=False)
     assert Counter(partial) == Counter(problem for problem in full if problem.path in selected)
 
 
@@ -194,7 +192,7 @@ def test_check_paths_parses_markdown_only_for_given_paths(repo: RepoDirs, monkey
         return original(path, task)
 
     monkeypatch.setattr(check_module, "_markdown_warnings", counted)
-    check(store, store.contexts(), [paths[0]], include_worktree_state=False)
+    check(store, [paths[0]], include_worktree_state=False)
     assert calls == [paths[0]]
 
 
@@ -205,7 +203,7 @@ def test_fix_reports_unresolved_problems_without_writing(store: Store):
     stored = store.add("Broken")
     stored.path.write_text("nope\n")
 
-    fixed, problems = fix(store.repo, store.repo.contexts(), [])
+    fixed, problems = fix(store.repo, [])
 
     assert fixed == []
     assert len(problems) == 1
@@ -252,12 +250,12 @@ def test_reports_duplicate_note_references_without_repairing(store: Store):
     original = stored.path.read_text().replace("## History\n", f"## Notes\n\n{notes}\n## History\n")
     stored.path.write_text(original)
 
-    problems = check(store.repo, store.repo.contexts(), [])
+    problems = check(store.repo, [])
 
     assert len(problems) == 1
     assert problems[0].severity == "error"
     assert reference in problems[0].message
-    fixed, remaining = fix(store.repo, store.repo.contexts(), [])
+    fixed, remaining = fix(store.repo, [])
     assert fixed == []
     assert remaining == problems
     assert stored.path.read_text() == original
@@ -275,7 +273,7 @@ def test_fix_refuses_stale_setup_before_repairing(store: Store):
     stale_repo = Repo.open(store.root)
 
     with pytest.raises(ChittyError, match="run `chitty init`"):
-        fix(stale_repo, stale_repo.contexts(), [])
+        fix(stale_repo, [])
 
     assert stale_path.exists()
 
@@ -293,7 +291,7 @@ def test_reports_and_repairs_stale_filename_slug(store: Store):
         f"{stale_path}: filename slug is stale; expected {expected_path.name}"
     ]
 
-    fixed, problems = fix(store.repo, store.repo.contexts(), [])
+    fixed, problems = fix(store.repo, [])
 
     assert problems == []
     assert [problem.message for problem in fixed] == [f"renamed to {expected_path.name}"]
@@ -309,7 +307,7 @@ def test_warns_for_indented_line_inside_notes_paragraph(store: Store):
     notes = "Pasted output:\n  Using cached ad detection: true\n"
     stored.path.write_text(text.replace("## History\n", f"## Notes\n\n{notes}\n## History\n"))
 
-    problems = check(store.repo, store.repo.contexts(), [])
+    problems = check(store.repo, [])
 
     assert [problem.severity for problem in problems] == ["warning"]
     assert [problem.message for problem in problems] == [
@@ -347,7 +345,7 @@ def test_warns_only_for_literal_delimiters_formatters_escape(store: Store):
         )
     )
 
-    problems = check(store.repo, store.repo.contexts(), [])
+    problems = check(store.repo, [])
 
     assert [problem.severity for problem in problems] == ["warning"]
     assert [problem.message for problem in problems] == [
@@ -371,7 +369,7 @@ def test_escaped_and_unescaped_delimiters(store: Store, subtests):
     for description, expected in cases:
         with subtests.test(description=description):
             stored.path.write_text(original.replace("Describe.", description))
-            problems = check(store.repo, store.repo.contexts(), [])
+            problems = check(store.repo, [])
             assert [problem.message for problem in problems] == [
                 f"Description contains literal '{delimiter}' Markdown delimiter; "
                 "use backticks for code"
@@ -449,7 +447,7 @@ def test_errors_for_broken_code_spans(store: Store, subtests):
     for description, expected in cases:
         with subtests.test(description=description):
             stored.path.write_text(original.replace("Describe.", description))
-            problems = check(store.repo, store.repo.contexts(), [])
+            problems = check(store.repo, [])
             assert len(problems) == int(expected)
             if expected:
                 assert problems[0].severity == "error"
@@ -462,14 +460,14 @@ def test_archived_broken_code_spans_warn(cli: CliRepo):
         cli.root, "tasks/archive", "TASK-1", text="Unpaired ` backtick", status="done"
     )
     repo = Repo.open(cli.root)
-    problems = check(repo, repo.contexts(), [])
+    problems = check(repo, [])
     assert [(p.path, p.severity) for p in problems] == [(archived, "warning")]
     assert "broken backticks" in problems[0].message
     assert "warning:" in cli.run("check").output
 
     invalid = ticket_file(cli.root, "tasks/archive", "TASK-2", status="done")
     invalid.write_text("---\ntitle: [invalid\n---\n\n## Description\n\nText.\n")
-    problems = check(repo, repo.contexts(), [])
+    problems = check(repo, [])
     assert any(p.path == invalid and p.severity == "error" for p in problems)
     cli.run("check", exit_code=1)
 
@@ -482,7 +480,7 @@ def test_fix_leaves_markdown_warnings(store: Store):
     original = stored.path.read_text().replace("Describe.", "static/photos/*.jpg")
     stored.path.write_text(original)
 
-    fixed, problems = fix(store.repo, store.repo.contexts(), [])
+    fixed, problems = fix(store.repo, [])
 
     assert fixed == []
     assert [problem.severity for problem in problems] == ["warning"]
@@ -501,7 +499,7 @@ def test_fix_canonicalizes_dependency_ids(store: Store):
 
     assert "must be upper-case" in "\n".join(check_problems(store))
     history_before_fix = store.repo.find(dependent.id).task.section("History")
-    fixed, problems = fix(store.repo, store.repo.contexts(), [])
+    fixed, problems = fix(store.repo, [])
 
     assert problems == []
     assert [problem.message for problem in fixed] == ["rewrote depends_on IDs as upper-case"]
@@ -538,15 +536,13 @@ def test_reports_each_dependency_cycle_once(store: Store):
         assert f"{stored.path}: depends_on cycle: TASK-1, TASK-2, TASK-3" in problems
 
 
-def test_scoped_to_context_and_paths(store: Store):
-    """`check` limits itself to given contexts or paths, and a path outside every context is
-    reported as such.
-    """
+def test_scoped_to_ticket_folder_and_paths(store: Store):
+    """`check` limits itself to given paths and reports paths outside the ticket folder."""
     bad_task = store.add("Bad")
     bad_human = ticket_file(store.root, "tasks", "HUMAN-1", title="Bad")
     for path in (bad_task.path, bad_human):
         path.write_text("nope\n")
-    assert len(check_problems(store, contexts=[store.tasks])) == 2
+    assert len(check_problems(store)) == 2
     assert len(check_problems(store, paths=[bad_task.path])) == 1
     outside = store.root / "README.md"
     outside.write_text("")

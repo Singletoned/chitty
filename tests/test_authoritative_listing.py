@@ -10,7 +10,7 @@ def test_standalone_does_not_read_history(source: SourceCopy):
     """Without Git, listing reads only the files on disk, so Chitty works in a plain directory."""
     source.file(1)
     repo = Repo.open(source.root)
-    tasks = repo.tasks(repo.default_context, "active")
+    tasks = repo.tasks("active")
     assert [str(task.id) for task in tasks] == ["TASK-1"]
 
 
@@ -49,13 +49,11 @@ def check_placement(cli: CliRepo, source: SourceCopy):
         found = repo.lookup(TaskId.parse(f"TASK-{number}"))
         assert found is not None
         assert found.task.frontmatter.title == title
-    assert {t.task.frontmatter.title for t in repo.tasks(repo.default_context, "active")} == {
+    assert {t.task.frontmatter.title for t in repo.tasks("active")} == {
         "branch two",
         "branch three",
     }
-    assert [t.task.frontmatter.title for t in repo.tasks(repo.default_context, "archived")] == [
-        "archived branch"
-    ]
+    assert [t.task.frontmatter.title for t in repo.tasks("archived")] == ["archived branch"]
 
     expected = {"archived branch", "branch two", "branch three"}
     assert len(repo.all_tasks()) == 3

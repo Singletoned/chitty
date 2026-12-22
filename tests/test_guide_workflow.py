@@ -90,7 +90,6 @@ def test_planning_guides(tickets_repo: RepoDirs, subtests):
     with patch.dict(os.environ, {"CHITTY_ACTOR": "test-agent"}):
         for status in ("cold-read", "todo"):
             store.add(
-                store.context("tasks"),
                 status,
                 "Description",
                 [],
