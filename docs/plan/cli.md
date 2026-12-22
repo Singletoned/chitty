@@ -17,8 +17,9 @@ file holds the decisions behind them.
   that the receiving project must pull into a ticket. Both appear in `inbox`,
   requests first. Requests cannot be dismissed. Pulling claims requests before
   creating tickets; interrupted claims remain visible in the inbox. `inbox PROJECT`
-  can pull suggestions or dismiss selected items from a registered ownerless inbox;
-  it never claims that project's requests and removes an empty registration.
+  with the current project's name behaves like `inbox` without a name. With another
+  name it can pull suggestions or dismiss selected items from a registered ownerless
+  inbox; it never claims that project's requests and removes an empty registration.
   Senders write a short summary (the need, why and evidence) and leave planning,
   criteria and design to the receiving project; descriptions have no length
   limit so valid evidence is not refused.

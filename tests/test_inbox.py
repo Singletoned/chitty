@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from unittest import mock
@@ -21,7 +22,7 @@ from chitty.config import (
 )
 from chitty.errors import ChittyError
 from chitty.inbox import dismiss, list_waiting, pull, suggest, suggestion_id
-from chitty.shared_state import record_project
+from chitty.shared_state import record_project, send_request
 from chitty.store import Repo, _default_project, init_repo
 from tests.conftest import RepoDirs
 
@@ -663,6 +664,53 @@ def test_cli_pull_reports_skipped_suggestion(dirs, monkeypatch):
     assert suggestion_id(bad) in result.stderr
 
 
+@pytest.mark.parametrize("owner", ["ownerless", "own", "other"])
+@pytest.mark.parametrize("operation", ["all", "suggestion", "request", "dismiss"])
+def test_own_project_name_matches_no_name(dirs: RepoDirs, owner: str, operation: str):
+    config = dirs.root / "chitty.toml"
+    config.write_text(
+        config.read_text().replace(
+            'default_context = "tasks"', 'default_context = "tasks"\nproject = "target"'
+        )
+    )
+    path = suggest("target", "Waiting", None, True, dirs.root)
+    ident = suggestion_id(path)
+    request = send_request("target", "sender", "Request", "Description")
+    owner_file = inbox_path("target") / "repo"
+    if owner != "ownerless":
+        other = dirs.tmp / "other"
+        other.mkdir()
+        owner_file.write_text(str(dirs.root if owner == "own" else other))
+
+    data = chitty_data_path()
+    backup = dirs.tmp / "backup"
+    shutil.copytree(data, backup / "data")
+    shutil.copytree(dirs.root, backup / "root")
+
+    def run(project):
+        repo = Repo(dirs.root, load_repo_config(dirs.root))
+        try:
+            if operation == "dismiss":
+                result = dismiss(repo, [ident], "reason", observations=False, project=project)
+            else:
+                ids = {"all": [], "suggestion": [ident], "request": [request]}[operation]
+                result = pull(repo, ids, project=project)
+            outcome = ("success", result)
+        except ChittyError as error:
+            outcome = ("error", str(error))
+        tickets = sorted(p.read_text() for p in (dirs.root / "chitty/tasks").glob("*.md"))
+        remaining = list_waiting(repo)
+        owner_text = owner_file.read_text() if owner_file.exists() else None
+        return outcome, tickets, remaining, owner_text
+
+    unnamed = run(None)
+    shutil.rmtree(data)
+    shutil.rmtree(dirs.root)
+    shutil.copytree(backup / "data", data)
+    shutil.copytree(backup / "root", dirs.root)
+    assert run("target") == unnamed
+
+
 def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch):
     config = dirs.root / "chitty.toml"
     config.write_text(
@@ -688,7 +736,6 @@ def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.M
 
     before = snapshot()
     for project, cause in (
-        ("target", str(dirs.root)),
         ("owned", str(other)),
         (str(dirs.root), "path"),
         ("missing", "unknown"),

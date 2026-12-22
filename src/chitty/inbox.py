@@ -358,6 +358,8 @@ def pull(repo: Repo, ids: Sequence[str], *, project: str | None = None) -> PullR
             f"inbox --pull would commit on `{repo.main_branch()}` in the main checkout; "
             "run `chitty worktree plan inbox`, pull there, then `chitty land`"
         )
+    if project is not None and project == repo.config.project:
+        project = None
     adopting = project is not None
     if project is None:
         project = _project(repo)
@@ -472,6 +474,8 @@ def dismiss(
         raise ChittyError("dismiss requires at least one suggestion ID")
     if not reason or "\n" in reason:
         raise ChittyError("dismissal reason must be a non-empty single line")
+    if project is not None and project == repo.config.project:
+        project = None
     adopting = project is not None
     if project is None:
         project = _project(repo)

@@ -46,13 +46,13 @@ def test_inbox_dismiss(cli: CliRepo):
     for kwargs in (
         {"dismiss": "reason"},
         {"dismiss": "reason", "ids": [ids[0]], "pull": True},
-        {"dismiss": "reason", "ids": [ids[0]], "project": cli.root.name},
     ):
         with pytest.raises(ToolError):
             call("inbox", **kwargs)
     assert len(call("inbox")) == 3
     before = set((cli.root / "chitty").rglob("*.md"))
-    assert call("inbox", ids=ids[:2], dismiss="reason") == ids[:2]
+    assert call("inbox", project=cli.root.name, ids=ids[:1], dismiss="reason") == ids[:1]
+    assert call("inbox", ids=ids[1:2], dismiss="reason") == ids[1:2]
     assert [item["id"] for item in call("inbox")] == ids[2:]
     assert set((cli.root / "chitty").rglob("*.md")) == before
 

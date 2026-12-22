@@ -1346,6 +1346,25 @@ def test_inbox_pull_refuses_main_checkout(cli: CliRepo, monkeypatch: pytest.Monk
     assert cli.json("inbox") == []
 
 
+def test_inbox_accepts_own_project_name(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
+    cli.run("init")
+    for args in (
+        ("init", "--quiet", "-b", "main"),
+        ("config", "user.email", "test@example.com"),
+        ("config", "user.name", "Test"),
+    ):
+        subprocess.run(["git", *args], cwd=cli.root, check=True)
+    config = cli.root / "chitty.toml"
+    config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
+    subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
+    subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
+    cli.run("suggest", cli.root.name, "Waiting")
+    cli.run("worktree", "plan", "inbox")
+    monkeypatch.chdir(cli.root / ".worktrees/plan-inbox")
+    assert "pulled TASK-" in cli.run("inbox", cli.root.name, "--pull").stdout
+    assert [item["title"] for item in cli.json("list", "--all")] == ["Waiting"]
+
+
 def test_inbox_dismiss(cli: CliRepo):
     cli.run("init")
     for title in ("First", "Second", "Third"):
@@ -1356,12 +1375,12 @@ def test_inbox_dismiss(cli: CliRepo):
         ("--dismiss", "reason", "--pull", "--id", ids[0]),
     ):
         cli.run("inbox", *args, exit_code=2)
-    cli.run("inbox", cli.root.name, "--dismiss", "reason", "--id", ids[0], exit_code=1)
-    assert len(cli.json("inbox")) == 3
     before = set((cli.root / "chitty").rglob("*.md"))
-    result = cli.run("inbox", "--id", ids[0], "--id", ids[1], "--dismiss", "reason")
+    result = cli.run("inbox", cli.root.name, "--dismiss", "reason", "--id", ids[0])
+    assert f"dismissed {ids[0]}" in result.stdout
+    result = cli.run("inbox", "--id", ids[1], "--dismiss", "reason")
     assert "actor " in result.stdout
-    assert all(f"dismissed {ident}" in result.stdout for ident in ids[:2])
+    assert f"dismissed {ids[1]}" in result.stdout
     assert [item["id"] for item in cli.json("inbox")] == ids[2:]
     assert set((cli.root / "chitty").rglob("*.md")) == before
 
