@@ -32,6 +32,7 @@ from chitty.commands import (
     add_git_exclude,
     code_block,
     command_environment,
+    managed_process,
     run_git,
     run_logged,
     terminate_process_tree,
@@ -810,28 +811,29 @@ def _run_agent(
         command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT
     )
     reason = None
-    while True:
-        now = time.monotonic()
-        wait = AGENT_POLL_SECONDS
-        if timeout:
-            wait = min(wait, max(0, timeout - (now - started)))
-        if idle_timeout:
-            wait = min(wait, max(0, idle_timeout - (now - last_activity)))
-        try:
-            process.wait(timeout=wait)
-            break
-        except subprocess.TimeoutExpired:
-            pass
-        now = time.monotonic()
-        if idle_timeout:
-            current = _activity_snapshot(cwd, log)
-            if current != snapshot:
-                snapshot = current
-                last_activity = now
-        reason = session_stop(now - started, now - last_activity, timeout, idle_timeout)
-        if reason:
-            terminate_process_tree(process)
-            break
+    with managed_process(process):
+        while True:
+            now = time.monotonic()
+            wait = AGENT_POLL_SECONDS
+            if timeout:
+                wait = min(wait, max(0, timeout - (now - started)))
+            if idle_timeout:
+                wait = min(wait, max(0, idle_timeout - (now - last_activity)))
+            try:
+                process.wait(timeout=wait)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            now = time.monotonic()
+            if idle_timeout:
+                current = _activity_snapshot(cwd, log)
+                if current != snapshot:
+                    snapshot = current
+                    last_activity = now
+            reason = session_stop(now - started, now - last_activity, timeout, idle_timeout)
+            if reason:
+                terminate_process_tree(process)
+                break
 
     end = os.fstat(log.fileno()).st_size
     log.seek(offset)

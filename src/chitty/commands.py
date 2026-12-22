@@ -3,8 +3,13 @@ import re
 import shlex
 import signal
 import subprocess
+import threading
 import time
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
+from types import FrameType
+from typing import cast
 
 from chitty.errors import ChittyError
 
@@ -33,6 +38,40 @@ def terminate_process_tree(process: subprocess.Popen[bytes]) -> None:
     for pid in running_processes([*descendants, process.pid]):
         signal_process(pid, signal.SIGKILL)
     process.wait()
+
+
+@contextmanager
+def managed_process(process: subprocess.Popen[bytes]) -> Generator[None]:
+    """Stop the process tree on interruption or failure, restoring signal handlers."""
+    signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+    previous: dict[signal.Signals, int | Callable[[int, FrameType | None], object]] = {}
+    main_thread = threading.current_thread() is threading.main_thread()
+
+    def interrupt(signum: int, frame: object) -> None:
+        for sig in previous:
+            signal.signal(sig, signal.SIG_IGN)
+        raise KeyboardInterrupt
+
+    try:
+        if main_thread:
+            for sig in signals:
+                handler = cast(
+                    int | Callable[[int, FrameType | None], object], signal.getsignal(sig)
+                )
+                if sig == signal.SIGHUP and handler == signal.SIG_IGN:
+                    continue
+                previous[sig] = handler
+                signal.signal(sig, interrupt)
+        yield
+    except BaseException:
+        if main_thread:
+            for sig in previous:
+                signal.signal(sig, signal.SIG_IGN)
+        terminate_process_tree(process)
+        raise
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def process_descendants(parent: int) -> list[int]:
@@ -119,23 +158,22 @@ def run_logged(phase: str, command: str, worktree: Path, timeout: int) -> int:
         log.write(f"# chitty {phase}: {command}\n".encode())
         log.flush()
         timed_out = False
-        with subprocess.Popen(
-            argv,
-            cwd=worktree,
-            stdin=subprocess.DEVNULL,
-            env=command_environment(),
-            stdout=log,
-            stderr=subprocess.STDOUT,
-        ) as process:
+        with (
+            subprocess.Popen(
+                argv,
+                cwd=worktree,
+                stdin=subprocess.DEVNULL,
+                env=command_environment(),
+                stdout=log,
+                stderr=subprocess.STDOUT,
+            ) as process,
+            managed_process(process),
+        ):
             try:
-                try:
-                    process.wait(timeout=timeout or None)
-                except subprocess.TimeoutExpired:
-                    timed_out = True
-                    terminate_process_tree(process)
-            except BaseException:
-                process.kill()
-                raise
+                process.wait(timeout=timeout or None)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                terminate_process_tree(process)
         log.seek(0, os.SEEK_END)
         end = log.tell()
         log.seek(end - 1 if end else 0)

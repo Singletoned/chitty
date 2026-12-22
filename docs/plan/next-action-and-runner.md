@@ -158,7 +158,12 @@
 - If an agent session fails before any commit, restore the selected ticket status,
   leave uncommitted files untouched, and stop the loop with an error.
 - The agent stays in the runner's process group and session, so the terminal
-  and Ctrl-C work. Never `start_new_session`.
+  and Ctrl-C work. Never `start_new_session`. During agent, setup and check
+  commands, SIGINT, SIGTERM and SIGHUP stop the command and its descendants,
+  then report an interruption and exit 130. An already ignored SIGHUP remains
+  ignored. Exceptions during a command also stop its process tree. Earlier
+  signal handlers are restored after the command; calls outside the main thread
+  do not install handlers.
 
 ### `--loop`
 
