@@ -1796,11 +1796,18 @@ class Repo:
                         )
                     if uncommitted := git.uncommitted_paths(self.root):
                         listed = ", ".join(f"`{path}`" for path in uncommitted)
-                        raise ChittyError(
+                        message = (
                             f"cannot move {task_id} to review; the check command changed files: "
                             f"{listed}. They are probably unformatted or generated on main; "
                             "fix them there."
                         )
+                        if not self.config.format_command:
+                            message += (
+                                " If a formatter changed them, set `format_command` in the main "
+                                "checkout's Chitty configuration; Chitty then formats and commits "
+                                "before the check."
+                            )
+                        raise ChittyError(message)
                     self._require_current_version(stored)
             except ChittyError as error:
                 message = str(error)

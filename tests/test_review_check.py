@@ -361,6 +361,33 @@ def test_dirty(review_repo: ReviewMergeRepo):
     assert "never set up" not in result.output
 
 
+@pytest.mark.parametrize("format_configured", [False, True])
+def test_check_changes_files_names_format_command(review_repo: ReviewMergeRepo, format_configured):
+    if format_configured:
+        configure_format(review_repo, "pass\n")
+    prepare(
+        review_repo,
+        script(
+            review_repo, "from pathlib import Path\nPath('tracked.txt').write_text('changed')\n"
+        ),
+    )
+    (review_repo.root / "tracked.txt").write_text("original")
+    review_repo.git("add", "tracked.txt")
+    review_repo.git("commit", "--quiet", "-m", "add tracked file")
+    result = review_repo.run("edit", "1", "-s", "review", exit_code=1)
+    message = (
+        "cannot move TASK-1 to review; the check command changed files: `tracked.txt`. "
+        "They are probably unformatted or generated on main; fix them there."
+    )
+    guidance = (
+        " If a formatter changed them, set `format_command` in the main checkout's Chitty "
+        "configuration; Chitty then formats and commits before the check."
+    )
+    expected = message + ("" if format_configured else guidance)
+    assert expected + " Nothing from this edit was saved." in result.output
+    assert_refused_review(review_repo, result)
+
+
 def test_check_changes_tracked_file(review_repo: ReviewMergeRepo):
     """A check that rewrites a tracked file also refuses review and names the file."""
     prepare(
