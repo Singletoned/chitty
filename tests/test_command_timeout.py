@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
+from chitty import run as runner
 from chitty.commands import CommandTimedOut, run_logged
 from chitty.run import next_action
 from chitty.store import Repo
@@ -61,9 +62,12 @@ def slow_project(timeout_repo: NextRepo, phase):
     script.write_text("import time\nprint('slow', flush=True)\ntime.sleep(5)\n")
     timeout_repo.check_project(f"{sys.executable} {script}" if phase == "check" else "true")
     config = timeout_repo.root / "chitty.toml"
-    text = config.read_text().replace("autocommit = true", "autocommit = true\ncommand_timeout = 1")
+    text = config.read_text()
     if phase == "setup":
+        text = text.replace("autocommit = true", "autocommit = true\ncommand_timeout = 1")
         text = text.replace('setup = "true"', f"setup = {json.dumps(f'{sys.executable} {script}')}")
+    else:
+        text = text.replace('setup = "true"', 'setup = "sleep 2"')
     config.write_text(text)
 
 
@@ -81,7 +85,15 @@ def test_todo_check_timeout_files_fix(timeout_repo: NextRepo):
     timeout_repo.install_fake_pi(
         f"from pathlib import Path\nPath({str(marker)!r}).write_text('yes')\n"
     )
-    result = timeout_repo.run("run", "--mode", "work")
+    check = runner._run_check
+    with patch.object(
+        runner,
+        "_run_check",
+        side_effect=lambda repo, root, action, command, status, timeout, log, path, context: check(
+            repo, root, action, command, status, 1, log, path, context
+        ),
+    ):
+        result = timeout_repo.run("run", "--mode", "work")
     assert "TASK-2" in result.stderr
     assert "main fails the check" in result.stderr
     assert "check timed out after 1 seconds" in result.stderr
@@ -131,7 +143,15 @@ def test_doing_check_timeout_continues(timeout_repo: NextRepo):
         "subprocess.run(['git', 'add', str(path)], check=True)\n"
         "subprocess.run(['git', 'commit', '--quiet', '-m', 'review'], check=True)\n"
     )
-    result = timeout_repo.run("run", "--mode", "work")
+    check = runner._run_check
+    with patch.object(
+        runner,
+        "_run_check",
+        side_effect=lambda repo, root, action, command, status, timeout, log, path, context: check(
+            repo, root, action, command, status, 1, log, path, context
+        ),
+    ):
+        result = timeout_repo.run("run", "--mode", "work")
     assert result.stdout == "TASK-1: doing → review\n", result.stderr
     assert marker.exists()
     ticket = timeout_repo.git("show", "task-1:chitty/tasks/TASK-1--doing.md")

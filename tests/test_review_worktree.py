@@ -10,7 +10,7 @@ from tests.conftest import ReviewMergeRepo
 from tests.test_protected_paths import protect
 
 
-def configure_check(repo: ReviewMergeRepo, body: str, *, timeout: bool = False) -> None:
+def configure_check(repo: ReviewMergeRepo, body: str) -> None:
     script = repo.tmp / "manual_check.py"
     script.write_text("from pathlib import Path\nimport time\n" + body)
     config = repo.root / "chitty.toml"
@@ -19,9 +19,6 @@ def configure_check(repo: ReviewMergeRepo, body: str, *, timeout: bool = False) 
         f'check = "{sys.executable} {script}"' if line.startswith("check = ") else line
         for line in lines
     ]
-    if timeout:
-        lines = [line for line in lines if not line.startswith(("command_timeout = ", "setup = "))]
-        lines[0:0] = ["command_timeout = 1", 'setup = "true"']
     config.write_text("\n".join(lines) + "\n")
     repo.git("add", "chitty.toml")
     repo.git("commit", "--quiet", "-m", "configure check")
@@ -53,7 +50,9 @@ def test_refuses_on_check(review_repo: ReviewMergeRepo, case: str):
     }
     # The review transition also runs the check; fail only in a linked worktree.
     configure_check(
-        review_repo, f"if Path('.git').is_file():\n    {bodies[case]}\n", timeout=case == "timeout"
+        review_repo,
+        f"if Path('.git').is_file():\n    {bodies[case]}\n"
+        + ("else:\n    time.sleep(2)\n" if case == "timeout" else ""),
     )
     executable = review_repo.tmp / "bin" / "missing-chitty-test-command"
     if case == "missing":
@@ -72,7 +71,18 @@ def test_refuses_on_check(review_repo: ReviewMergeRepo, case: str):
     review_repo.branch_for_review()
     if case == "missing":
         executable.unlink()
-    result = review_repo.run("worktree", "task", "1", exit_code=1)
+    if case == "timeout":
+        from chitty.run import run_logged
+
+        with mock.patch(
+            "chitty.run.run_logged",
+            side_effect=lambda phase, command, worktree, timeout: run_logged(
+                phase, command, worktree, 1
+            ),
+        ):
+            result = review_repo.run("worktree", "task", "1", exit_code=1)
+    else:
+        result = review_repo.run("worktree", "task", "1", exit_code=1)
     assert result.stdout == ""
     assert "cannot prepare TASK-1 for review" in result.stderr
     assert str(review_repo.worktree) in result.stderr
