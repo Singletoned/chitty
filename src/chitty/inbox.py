@@ -170,6 +170,11 @@ def suggest(
         "\n".join(line.rstrip() for line in normalized.split("\n"))
     )
     if problems := code_span_problems(normalized):
+        if title_only:
+            raise ChittyError(
+                f"title cannot be stored as a description: {'; '.join(problems)}; "
+                "provide a description"
+            )
         raise ChittyError(markdown_error("Description", problems))
     # Validate against the same model pull uses before persisting an unimportable suggestion.
     try:

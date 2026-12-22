@@ -627,6 +627,42 @@ def test_path_resolves_project_config(dirs: RepoDirs):
 
 
 @pytest.mark.parametrize("observation", [False, True])
+@pytest.mark.parametrize("description", [None, "  "])
+@pytest.mark.parametrize(
+    "title, problem",
+    [
+        ("an odd ` here", "unpaired backtick on line 1"),
+        ("see foo`bar` here", "code span starts inside a word on line 1"),
+    ],
+)
+def test_suggest_title_only_markdown_errors(dirs, observation, description, title, problem):
+    register_project("target", dirs.root)
+    before = set(inbox_path("target").iterdir())
+    with pytest.raises(ChittyError) as error:
+        suggest("target", title, description, False, dirs.root, observation=observation)
+    assert (
+        str(error.value)
+        == f"title cannot be stored as a description: {problem}; provide a description"
+    )
+    assert set(inbox_path("target").iterdir()) == before
+
+
+def test_suggest_keeps_other_refusal_messages(dirs):
+    register_project("target", dirs.root)
+    for title, description, message in [
+        ("# x", None, "title cannot be stored as a description; provide a description"),
+        (
+            "Valid",
+            "an odd ` here",
+            "Description has broken backticks: unpaired backtick on line 1; check the pairs",
+        ),
+    ]:
+        with pytest.raises(ChittyError) as error:
+            suggest("target", title, description, False, dirs.root)
+        assert str(error.value) == message
+
+
+@pytest.mark.parametrize("observation", [False, True])
 @pytest.mark.parametrize(
     "description, message",
     [
