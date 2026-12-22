@@ -224,7 +224,21 @@ def test_agent_changing_worktree_is_not_idle(repo: RepoDirs):
         "    open('activity', 'w').write(str(i))\n"
         "    time.sleep(0.5)\n"
     )
-    with tempfile.TemporaryFile() as log, patch("chitty.run.AGENT_POLL_SECONDS", 0.1):
+    started = time.monotonic()
+    first_activity = None
+
+    def clock():
+        nonlocal first_activity
+        if first_activity is None and (repo.root / "activity").exists():
+            first_activity = time.monotonic()
+        return started if first_activity is None else started + time.monotonic() - first_activity
+
+    with (
+        tempfile.TemporaryFile() as log,
+        patch("chitty.run.AGENT_POLL_SECONDS", 0.1),
+        patch("chitty.run.time") as runner_time,
+    ):
+        runner_time.monotonic.side_effect = clock
         result = _run_agent(
             [sys.executable, "-c", script],
             cwd=repo.root,

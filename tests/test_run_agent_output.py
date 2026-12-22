@@ -85,22 +85,65 @@ def test_output_is_appended_and_results_are_per_call(repo: RepoDirs, subtests: p
 
 def check_descendant_behavior(root: Path, function):
     pid_file = root / "descendant.pid"
+    release = root / "release-descendant"
+    pid_file.unlink(missing_ok=True)
+    release.unlink(missing_ok=True)
+    child_script = (
+        "import pathlib, time\n"
+        f"release = pathlib.Path({str(release)!r})\n"
+        "while not release.exists(): time.sleep(0.05)\n"
+        "print('LATE', flush=True)\n"
+    )
     script = (
         "import subprocess, sys\n"
-        "child = subprocess.Popen([sys.executable, '-c', "
-        "'import time; time.sleep(4); print(\\\"LATE\\\", flush=True)'])\n"
+        f"child = subprocess.Popen([sys.executable, '-c', {child_script!r}])\n"
         f"open({str(pid_file)!r}, 'w').write(str(child.pid))\n"
     )
     with tempfile.TemporaryFile() as log:
         log.write(b"earlier\n")
         pid = None
         try:
-            started = time.monotonic()
             result = call_agent(root, function, script, log)
-            assert time.monotonic() - started < 3
+            pid = int(pid_file.read_text())
+            state = subprocess.run(
+                ["ps", "-o", "stat=", "-p", str(pid)],
+                check=False,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            assert state and not state.startswith("Z"), "descendant already exited"
             assert b"LATE" not in result.stdout
             assert b"earlier" not in result.stdout
-            pid = int(pid_file.read_text())
+            release.touch()
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                log.seek(0)
+                if b"LATE" in log.read():
+                    break
+                time.sleep(0.05)
+            else:
+                pytest.fail("descendant did not write after release")
+        finally:
+            release.touch()
+            if pid is None and pid_file.exists():
+                pid = int(pid_file.read_text())
+            if pid is not None:
+                subprocess.run(["kill", "-9", str(pid)], check=False, capture_output=True)
+
+
+def test_descendant_does_not_hold_call_open(repo: RepoDirs):
+    """A running descendant must not keep the call open."""
+    check_descendant_behavior(repo.root, _run_agent)
+
+    def waits_for_descendant(*args, **kwargs):
+        import threading
+
+        release = repo.root / "release-descendant"
+        result = _run_agent(*args, **kwargs)
+        timer = threading.Timer(1, release.touch)
+        timer.start()
+        try:
+            pid = int((repo.root / "descendant.pid").read_text())
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
                 state = subprocess.run(
@@ -110,43 +153,14 @@ def check_descendant_behavior(root: Path, function):
                     text=True,
                 ).stdout.strip()
                 if not state or state.startswith("Z"):
-                    break
+                    return result
                 time.sleep(0.05)
-            else:
-                pytest.fail("descendant did not exit")
-            log.seek(0)
-            assert b"LATE" in log.read()
+            raise AssertionError("descendant did not exit after release")
         finally:
-            if pid is None and pid_file.exists():
-                pid = int(pid_file.read_text())
-            if pid is not None:
-                subprocess.run(["kill", "-9", str(pid)], check=False)
+            timer.cancel()
+            timer.join()
 
-
-def test_descendant_does_not_hold_call_open(repo: RepoDirs):
-    """`_run_agent` returns when the agent exits even if a child it spawned still runs, so a stray
-    process cannot hang the runner.
-    """
-    check_descendant_behavior(repo.root, _run_agent)
-
-    def waits_for_descendant(*args, **kwargs):
-        result = _run_agent(*args, **kwargs)
-        pid = int((repo.root / "descendant.pid").read_text())
-        subprocess.run(["kill", "-0", str(pid)], check=False)
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            state = subprocess.run(
-                ["ps", "-o", "stat=", "-p", str(pid)],
-                check=False,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            if not state or state.startswith("Z"):
-                break
-            time.sleep(0.05)
-        return result
-
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="descendant already exited"):
         check_descendant_behavior(repo.root, waits_for_descendant)
 
 
