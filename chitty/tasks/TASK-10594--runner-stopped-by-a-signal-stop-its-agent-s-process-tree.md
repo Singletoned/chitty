@@ -45,6 +45,12 @@ No property test: the three signals are a fixed set, each tested directly.
 - [ ] Regression tests: a run started with `SIGHUP` ignored carries on to a normal finish after `SIGHUP`: `tests/test_run_interrupt.py::test_ignored_hangup_stays_ignored`.
 - [ ] Regression tests: after `_run_agent` and `run_logged` return, and after they raise, the handlers for the three signals are the ones set before the call: `tests/test_run_interrupt.py::test_signal_handlers_are_restored`. `run_logged` still runs a command when called outside the main thread: `tests/test_run_interrupt.py::test_run_logged_works_in_a_thread`.
 
+## Notes
+
+### 2026-12-22T10:41:22Z vivid-hazel-yellowhammer
+
+Triaged the 10:38 UTC review preflight failure in `.worktrees/task-10594/.chitty/check.log`: the only failing test was `tests/test_run_lock.py::test_wait_for_timeout_kills_and_reports_running_process` (2340 passed, plus 791 subtests). The test reduced `WAIT_SECONDS` to 0.1 to force a readiness timeout, but the helper reused that budget for `communicate()` after killing the child and raised `subprocess.TimeoutExpired` before reporting diagnostics. This helper is unchanged by the signal-handling branch. The separate fix and deterministic regression are tracked in `TASK-10617` (Give run-lock tests a separate subprocess cleanup timeout). Retry the review check after that fix lands.
+
 ## History
 
 - 2026-12-21T20:41:51Z quick-zinc-ibis → backlog
@@ -87,3 +93,4 @@ No property test: the three signals are a fixed set, each tested directly.
 - 2026-12-21T21:40:46Z plan-loop cold-read → planning
 - 2026-12-21T21:42:42Z plan-loop planning → to-approve
 - 2026-12-21T23:21:34Z human to-approve → todo
+- 2026-12-22T10:41:22Z vivid-hazel-yellowhammer: changed notes
