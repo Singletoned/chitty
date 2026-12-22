@@ -88,7 +88,9 @@ def test_managed_process_stops_tree(tmp_path, sig):
         "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
         "child = subprocess.Popen([sys.executable, '-c', "
         "'import signal,time; signal.signal(signal.SIGINT, signal.SIG_IGN); time.sleep(60)'])\n"
-        f"open({str(ready)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
+        f"with open({str(ready)!r} + '.tmp', 'w') as f: "
+        "f.write('%s %s' % (os.getpid(), child.pid))\n"
+        f"os.replace({str(ready)!r} + '.tmp', {str(ready)!r})\n"
         "time.sleep(60)\n"
     )
     supervisor = tmp_path / "supervisor.py"
@@ -140,7 +142,9 @@ def run_interrupted_agent(cli, sig, second):
         f"signal.signal(signal.SIGTERM, lambda *_: open({str(terminated)!r}, 'w').close())\n"
         f"child = subprocess.Popen([sys.executable, '-c', {child_code!r}])\n"
         f"while not os.path.exists({str(child_ready)!r}): time.sleep(0.01)\n"
-        f"open({str(ready)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
+        f"with open({str(ready)!r} + '.tmp', 'w') as f: "
+        "f.write('%s %s' % (os.getpid(), child.pid))\n"
+        f"os.replace({str(ready)!r} + '.tmp', {str(ready)!r})\n"
         "time.sleep(60)\n"
     )
     config = cli.root / "chitty.toml"
@@ -218,7 +222,9 @@ def test_signal_stops_command_tree(cli, phase, sig):
         "import os, signal, subprocess, sys, time\n"
         "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
         "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-        f"open({str(ready)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
+        f"with open({str(ready)!r} + '.tmp', 'w') as f: "
+        "f.write('%s %s' % (os.getpid(), child.pid))\n"
+        f"os.replace({str(ready)!r} + '.tmp', {str(ready)!r})\n"
         "time.sleep(60)\n"
     )
     config = cli.root / "chitty.toml"
@@ -265,7 +271,9 @@ def test_idle_check_error_stops_agent(tmp_path, monkeypatch):
     script.write_text(
         "import os, subprocess, sys, time\n"
         "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
-        f"open({str(ready)!r}, 'w').write(str(os.getpid()) + ' ' + str(child.pid))\n"
+        f"with open({str(ready)!r} + '.tmp', 'w') as f: "
+        "f.write('%s %s' % (os.getpid(), child.pid))\n"
+        f"os.replace({str(ready)!r} + '.tmp', {str(ready)!r})\n"
         "time.sleep(60)\n"
     )
     calls = 0
