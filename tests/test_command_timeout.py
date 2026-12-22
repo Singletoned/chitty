@@ -14,6 +14,7 @@ from chitty.run import next_action
 from chitty.store import Repo
 from tests.conftest import CliRepo
 from tests.test_next import NextRepo
+from tests.timeout_support import command_timeout_after
 
 
 @pytest.fixture
@@ -43,7 +44,7 @@ def test_logged_timeout_and_disabled_timeout(timeout_repo: NextRepo):
         "raise SystemExit(7)\n"
     )
     command = shlex.join([sys.executable, str(script), str(pids)])
-    with pytest.raises(CommandTimedOut) as raised:
+    with command_timeout_after(b"marker", script), pytest.raises(CommandTimedOut) as raised:
         run_logged("setup", command, timeout_repo.root, 1)
     assert str(raised.value) == "setup timed out after 1 seconds; output in `.chitty/check.log`"
     log = (timeout_repo.root / ".chitty/check.log").read_bytes()

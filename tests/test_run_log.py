@@ -14,6 +14,7 @@ from chitty.ids import TaskId
 from chitty.run import log_path
 from tests import support
 from tests.conftest import CliRepo
+from tests.timeout_support import agent_timeout_after, log_contains
 
 
 @given(
@@ -289,7 +290,8 @@ def test_continuation(logs: RunLogRepo):
 def test_timeout(logs: RunLogRepo):
     """A timed-out agent's error note names its log, which holds the agent's output."""
     ticket = logs.fixture("print('timeout-marker', flush=True)\ntime.sleep(60)\n", timeout=2)["id"]
-    result = logs.run("run", "--ticket", ticket)
+    with agent_timeout_after(lambda log: log_contains(log, b"timeout-marker")):
+        result = logs.run("run", "--ticket", ticket)
     assert result.stdout == f"{ticket}: doing → error\n"
     assert "timed out" in logs.json("show", ticket)["notes"]
     logs.assert_error_log(ticket, result, "timeout-marker")

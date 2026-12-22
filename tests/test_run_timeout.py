@@ -12,6 +12,7 @@ from hypothesis import strategies as st
 from chitty.commands import terminate_process_tree
 from chitty.run import _run_agent
 from tests.conftest import CliRepo, RepoDirs
+from tests.timeout_support import agent_timeout_after
 
 
 def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
@@ -124,8 +125,8 @@ def test_timeout_terminates_agent_and_child_but_preserves_process_group(repo: Re
         "time.sleep(60)\n"
     )
     started_group = os.getpgid(0)
-    with tempfile.TemporaryFile() as log:
-        result = _run_agent(
+    with agent_timeout_after(lambda log: record.exists()) as run, tempfile.TemporaryFile() as log:
+        result = run(
             [sys.executable, "-c", script],
             cwd=repo.root,
             env=os.environ.copy(),

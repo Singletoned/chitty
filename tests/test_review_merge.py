@@ -11,6 +11,7 @@ from chitty.git import rebase_in_progress
 from chitty.run import _changed_agents_block
 from chitty.store import Repo
 from tests.conftest import ReviewMergeRepo
+from tests.timeout_support import command_timeout_after
 
 
 def test_agents_file_present_only_on_branch_is_detected(review_repo: ReviewMergeRepo):
@@ -436,10 +437,13 @@ def test_landing_check_timeout_records_error_without_advancing_main(review_repo:
     main_head = review_repo.git("rev-parse", "main").strip()
 
     landing_check = runner._landing_check
-    with mock.patch.object(
-        runner,
-        "_landing_check",
-        side_effect=lambda command, worktree, timeout: landing_check(command, worktree, 1),
+    with (
+        command_timeout_after(b"\nlanding\n", slow),
+        mock.patch.object(
+            runner,
+            "_landing_check",
+            side_effect=lambda command, worktree, timeout: landing_check(command, worktree, 1),
+        ),
     ):
         result = review_repo.run("run", "--mode", "review")
 

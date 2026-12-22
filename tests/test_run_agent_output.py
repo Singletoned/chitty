@@ -9,6 +9,7 @@ import pytest
 
 from chitty.run import _run_agent
 from tests.conftest import RepoDirs
+from tests.timeout_support import agent_timeout_after, log_contains
 
 
 def call_agent(root: Path, function, script, log, timeout=10):
@@ -168,12 +169,13 @@ def test_timeout_retains_output(repo: RepoDirs):
     """A timed-out agent's output is kept in the result and the log, so the error note shows what it
     was doing.
     """
-    check_timeout_behavior(repo.root, _run_agent)
+    with agent_timeout_after(lambda log: log_contains(log, b"TIMEOUT_MARKER")) as run:
+        check_timeout_behavior(repo.root, run)
 
-    def drops_timeout_output(*args, **kwargs):
-        result = _run_agent(*args, **kwargs)
-        result.stdout = b""
-        return result
+        def drops_timeout_output(*args, **kwargs):
+            result = run(*args, **kwargs)
+            result.stdout = b""
+            return result
 
-    with pytest.raises(AssertionError):
-        check_timeout_behavior(repo.root, drops_timeout_output)
+        with pytest.raises(AssertionError):
+            check_timeout_behavior(repo.root, drops_timeout_output)
