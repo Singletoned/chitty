@@ -1,6 +1,6 @@
 ---
 title: 'Loop stopped by a signal: let the attempt stop its agent'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -41,6 +41,33 @@ No property test: the three signals are a fixed set, each tested directly.
 - [ ] A second `SIGTERM` to the loop, sent while the attempt is stopping an agent that ignores `SIGTERM`, still ends with the loop, attempt and agent all gone: `tests/test_run_loop.py::test_second_signal_still_stops_agent`.
 - [ ] Regression tests: a loop started with `SIGHUP` ignored carries on after `SIGHUP`: `tests/test_run_loop.py::test_ignored_hangup_stays_ignored`.
 
+## Plan
+
+Install temporary loop signal handlers, forward termination to an active attempt and wait for its cleanup, restore handlers on exit, and cover live process and pause signals with integration tests. Update the runner design.
+
+## Notes
+
+### 2026-12-22T15:48:20Z friendly-teal-badger
+
+Before the fix, test_signal_stops_attempt_and_agent[SIGINT] failed: the loop exited 130 but the agent was still running. The first fixture attempt exposed a missing executable bit; corrected before confirming the bug.
+
+### 2026-12-22T16:00:51Z friendly-teal-badger
+
+The first full test run found an existing loop mock in test_next.py that needed updating for Popen; the next run passed tests but fell below the coverage floor. Added direct spawn and handler-restoration tests; make check and make test now pass (2383 tests, 791 subtests).
+
+### 2026-12-22T16:34:42Z sunny-maroon-yellowhammer
+
+Reviewed: make check and make test passed (2386 tests, 791 subtests). Verified new tests on the merge base with the branch test file, removing only the two new LoopSignals unit tests and their import.
+1: pass - test_signal_stops_attempt_and_agent passed; on the base SIGINT left the agent running and SIGTERM/SIGHUP timed out.
+2: pass - test_ctrl_c_stops_attempt_and_agent passed; on the base the agent remained running.
+3: pass - test_signal_during_pause_stops_loop passed; on the base SIGTERM and SIGHUP returned -15 and -1 rather than 130 (SIGINT already passed).
+4: pass - test_second_signal_still_stops_agent passed; on the base the loop exited -15 without forwarding termination.
+5: pass - test_ignored_hangup_stays_ignored passed in make test.
+
+## Summary
+
+Loop signals now terminate the active attempt and wait for its agent cleanup, including repeated signals; idle interruptions exit 130 and ignored SIGHUP stays ignored. Added live process and pause tests and updated the runner design.
+
 ## History
 
 - 2026-12-21T21:26:29Z plan-loop → planning
@@ -61,3 +88,13 @@ No property test: the three signals are a fixed set, each tested directly.
 - 2026-12-21T21:42:43Z plan-loop planning → to-approve
 - 2026-12-21T21:42:51Z plan-loop: renumbered from TASK-PSN3MV
 - 2026-12-21T23:23:03Z human to-approve → todo
+- 2026-12-22T15:40:25Z friendly-teal-badger todo → doing
+- 2026-12-22T15:45:52Z friendly-teal-badger: ran work with agent_command
+- 2026-12-22T15:46:08Z friendly-teal-badger: wrote the plan
+- 2026-12-22T15:48:20Z friendly-teal-badger: changed notes
+- 2026-12-22T16:00:51Z friendly-teal-badger: changed notes, summary
+- 2026-12-22T16:07:28Z friendly-teal-badger: changed owner
+- 2026-12-22T16:07:28Z friendly-teal-badger doing → review
+- 2026-12-22T16:26:21Z sunny-maroon-yellowhammer: ran review with agent_command
+- 2026-12-22T16:34:42Z sunny-maroon-yellowhammer: changed notes
+- 2026-12-22T16:34:42Z sunny-maroon-yellowhammer review → done
