@@ -1,6 +1,6 @@
 ---
 title: '`chitty add`: default to `to-plan` with the runner'
-status: todo
+status: done
 labels:
   - needs-minor
 priority: high
@@ -39,9 +39,30 @@ No property test: there are two workflows and a short fixed list of statuses, al
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_workflow_commands.py::test_add_default_status`: with no status given, `chitty add` and the MCP `add` tool both create a `to-plan` ticket under `workflow = "runner"` and a `todo` ticket under `workflow = "tickets"`. In both workflows, an explicit `backlog`, `to-plan`, `planning` or `todo` is kept.
-- [ ] New test `tests/test_workflow_commands.py::test_add_names_next_step`: under `runner`, `chitty add` without `-s` prints a line naming `to-plan` and `chitty guide plan` on stderr, and only the usual `added` line on stdout. Stderr is empty with `-s to-plan`, with `--json`, and under `tickets`.
-- [ ] Regression tests: `tests/test_next.py::test_run_check_failure_on_todo_ticket_files_fix` passes with its assertions unchanged, so the runner still picks its own "`main` fails the check" ticket next. The rest of `make test` passes.
+- [x] New test `tests/test_workflow_commands.py::test_add_default_status`: with no status given, `chitty add` and the MCP `add` tool both create a `to-plan` ticket under `workflow = "runner"` and a `todo` ticket under `workflow = "tickets"`. In both workflows, an explicit `backlog`, `to-plan`, `planning` or `todo` is kept.
+- [x] New test `tests/test_workflow_commands.py::test_add_names_next_step`: under `runner`, `chitty add` without `-s` prints a line naming `to-plan` and `chitty guide plan` on stderr, and only the usual `added` line on stdout. Stderr is empty with `-s to-plan`, with `--json`, and under `tickets`.
+- [x] Regression tests: `tests/test_next.py::test_run_check_failure_on_todo_ticket_files_fix` passes with its assertions unchanged, so the runner still picks its own "`main` fails the check" ticket next. The rest of `make test` passes.
+
+## Plan
+
+Resolve omitted statuses in Repo.add from the target workflow, keep explicit statuses, and add the CLI-only planning hint. Cover both front ends and output, preserve existing tests with explicit todo, update the runner and documentation, then run checks and tests.
+
+## Notes
+
+### 2026-12-22T09:42:18Z youthful-khaki-badger
+
+The new default and hint tests failed on the original code (todo instead of to-plan; empty stderr), then passed after the fix. A mechanical test update accidentally passed CLI arguments to TextRepo.compare_option; Hypothesis exposed TypeError for text="1". Correcting the update.
+
+### 2026-12-22T10:02:09Z witty-hazel-otter
+
+Reviewed: Defaults and planning hint match both workflows; documentation and runner handling are consistent.
+1: pass - test_add_default_status passes in make test; on merge base with branch test applied and PYTHONPATH pointing to base src, pytest fails with todo != to-plan.
+2: pass - test_add_names_next_step passes in make test; on the same base, pytest fails because stderr is empty.
+3: pass - make test: 2322 passed, 791 subtests passed; test_next.py is unchanged. make check passes.
+
+## Summary
+
+Runner additions now default to to-plan across CLI and MCP, with a CLI planning hint; tickets workflow remains todo. Explicit statuses and runner check-failure tickets stay unchanged. Updated existing tests and documentation. make check and make test passed (2322 tests); new tests failed before the fix and passed afterward.
 
 ## History
 
@@ -57,3 +78,13 @@ No property test: there are two workflows and a short fixed list of statuses, al
 - 2026-12-21T21:59:51Z plan-loop cold-read → planning
 - 2026-12-21T22:00:10Z plan-loop planning → to-approve
 - 2026-12-21T23:22:36Z human to-approve → todo
+- 2026-12-22T09:26:56Z youthful-khaki-badger todo → doing
+- 2026-12-22T09:31:20Z youthful-khaki-badger: ran work with agent_command
+- 2026-12-22T09:31:37Z youthful-khaki-badger: wrote the plan
+- 2026-12-22T09:42:18Z youthful-khaki-badger: changed notes
+- 2026-12-22T09:46:05Z youthful-khaki-badger: changed summary
+- 2026-12-22T09:49:07Z youthful-khaki-badger: changed owner
+- 2026-12-22T09:49:07Z youthful-khaki-badger doing → review
+- 2026-12-22T09:55:40Z witty-hazel-otter: ran review with agent_command
+- 2026-12-22T10:02:09Z witty-hazel-otter: changed notes; ticked acceptance criteria
+- 2026-12-22T10:02:09Z witty-hazel-otter review → done
