@@ -1,6 +1,6 @@
 ---
 title: 'Runner killed: its agent keeps the ticket locked'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -35,8 +35,29 @@ No property test: this is process and kernel lock behaviour, with no pure logic.
 
 ## Acceptance Criteria
 
-- [ ] With an agent that has a child process holding the inherited descriptor: after `SIGKILL` to the runner, `chitty run --ticket <ID>` refuses the ticket as already being run. It still refuses after the agent exits, and the ticket is unlocked once the child exits: `tests/test_run_lock.py::test_agent_keeps_lock_after_runner_is_killed`.
-- [ ] Regression tests: a run leaves the ticket unlocked although its agent left behind a background process that holds the descriptor, both when the agent succeeds and when it exits with an error: `tests/test_run_lock.py::test_background_process_does_not_keep_lock`.
+- [x] With an agent that has a child process holding the inherited descriptor: after `SIGKILL` to the runner, `chitty run --ticket <ID>` refuses the ticket as already being run. It still refuses after the agent exits, and the ticket is unlocked once the child exits: `tests/test_run_lock.py::test_agent_keeps_lock_after_runner_is_killed`.
+- [x] Regression tests: a run leaves the ticket unlocked although its agent left behind a background process that holds the descriptor, both when the agent succeeds and when it exits with an error: `tests/test_run_lock.py::test_background_process_does_not_keep_lock`.
+
+## Plan
+
+Expose the scoped ticket lock descriptor to agent launches, explicitly unlock on normal scope exit, and add real-process tests for runner death and surviving background children. Verify the new failure against the unfixed code, then run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-22T15:30:34Z honest-russet-yellowhammer
+
+Before the fix, test_agent_keeps_lock_after_runner_is_killed failed at is_locked after SIGKILL. The first test attempt hung because an unfixed runner started a second waiting agent; added a direct lock assertion before exercising refusal.
+
+### 2026-12-22T15:49:24Z upbeat-ginger-yellowhammer
+
+Reviewed: Checks and full test suite pass.
+1: pass - `make test` passed `tests/test_run_lock.py::test_agent_keeps_lock_after_runner_is_killed`; applying the test to the merge base and running it with pytest failed at `assert is_locked(lock.root, ticket)` (False after SIGKILL).
+2: pass - `make test` passed both parametrizations of `tests/test_run_lock.py::test_background_process_does_not_keep_lock`.
+`make check` passed; `make test` passed 2375 tests and 791 subtests.
+
+## Summary
+
+Agent sessions inherit the ticket lock, keeping it held after a killed runner; normal and failed runs explicitly unlock despite surviving children. Added real-process lifetime and regression tests.
 
 ## History
 
@@ -83,3 +104,13 @@ No property test: this is process and kernel lock behaviour, with no pure logic.
 - 2026-12-21T21:42:45Z plan-loop planning → to-approve
 - 2026-12-21T21:42:51Z plan-loop: renumbered from TASK-V496DD
 - 2026-12-21T23:22:13Z human to-approve → todo
+- 2026-12-22T14:54:00Z honest-russet-yellowhammer todo → doing
+- 2026-12-22T15:20:59Z honest-russet-yellowhammer: ran work with agent_command
+- 2026-12-22T15:21:43Z honest-russet-yellowhammer: wrote the plan
+- 2026-12-22T15:30:34Z honest-russet-yellowhammer: changed notes
+- 2026-12-22T15:36:09Z honest-russet-yellowhammer: changed summary
+- 2026-12-22T15:39:15Z honest-russet-yellowhammer: changed owner
+- 2026-12-22T15:39:15Z honest-russet-yellowhammer doing → review
+- 2026-12-22T15:45:40Z upbeat-ginger-yellowhammer: ran review with agent_command
+- 2026-12-22T15:49:24Z upbeat-ginger-yellowhammer: changed notes; ticked acceptance criteria
+- 2026-12-22T15:49:24Z upbeat-ginger-yellowhammer review → done
