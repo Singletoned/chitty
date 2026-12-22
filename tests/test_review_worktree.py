@@ -72,12 +72,15 @@ def test_refuses_on_check(review_repo: ReviewMergeRepo, case: str):
     if case == "missing":
         executable.unlink()
     if case == "timeout":
+        # Setup takes longer than the check's limit, so the limit must not apply to it.
+        setup = review_repo.tmp / "setup.py"
+        setup.write_text("import time\ntime.sleep(2)\n" + setup.read_text())
         from chitty.run import run_logged
 
         with mock.patch(
             "chitty.run.run_logged",
             side_effect=lambda phase, command, worktree, timeout: run_logged(
-                phase, command, worktree, 1
+                phase, command, worktree, 1 if phase == "check" else timeout
             ),
         ):
             result = review_repo.run("worktree", "task", "1", exit_code=1)
