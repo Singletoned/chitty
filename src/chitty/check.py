@@ -348,7 +348,7 @@ def _context_warnings(repo: Repo) -> list[Problem]:
 
 
 def _prefix_warnings(repo: Repo) -> list[Problem]:
-    prefix = repo.config.contexts[repo.config.default_context].prefix
+    prefix = repo.config.prefix
     others = [name for name in project_prefixes().get(prefix, []) if name != repo.config.project]
     if not others:
         return []
@@ -417,9 +417,7 @@ def check(
         and os.environ.get("CHITTY_READ_ONLY") != "1"
         and not git.is_linked_worktree(repo.root)
     ):
-        record_project(
-            repo.config.project, repo.config.contexts[repo.config.default_context].prefix
-        )
+        record_project(repo.config.project, repo.config.prefix)
     problems: list[Problem] = (
         _guide_warnings(repo) + _context_warnings(repo) + _prefix_warnings(repo)
         if not paths

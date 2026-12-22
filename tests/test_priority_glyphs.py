@@ -9,7 +9,7 @@ from hypothesis import strategies as st
 from pydantic import ValidationError
 
 from chitty.cli import cli
-from chitty.config import ContextConfig, RepoConfig, split_priority
+from chitty.config import RepoConfig, split_priority
 from tests.conftest import RepoDirs
 from tests.support import CONFIG
 
@@ -52,11 +52,10 @@ def test_validation_and_properties(subtests) -> None:
     def config(priorities: list[str]) -> RepoConfig:
         return RepoConfig(
             format=1,
-            default_context="tasks",
+            prefix="TASK",
             autocommit=False,
             workflow="tickets",
             review=False,
-            contexts={"tasks": ContextConfig(prefix="TASK")},
             priorities=priorities,
         )
 

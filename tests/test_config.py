@@ -14,7 +14,6 @@ from chitty.config import (
     CHITTY_VERSION,
     find_root,
     load_repo_config,
-    load_user_contexts,
     search_root,
 )
 from chitty.errors import ChittyError
@@ -67,9 +66,7 @@ def test_ignored_context_keys_partition(has_prefix, selected, contexts):
 def test_loads(repo: RepoDirs):
     """`chitty.toml` loads with its contexts and documented defaults, so a minimal config works."""
     config = load_repo_config(repo.root)
-    assert config.default_context == "tasks"
-    assert set(config.contexts) == {"tasks"}
-    assert config.contexts["tasks"].prefix == "TASK"
+    assert config.prefix == "TASK"
     assert config.archive == "move"
     assert config.review
     assert config.agent_command == "pi --chitty-{mode} {id}"
@@ -237,9 +234,7 @@ def test_loads_pyproject_tool_table(repo: RepoDirs):
 
     config = load_repo_config(repo.root)
 
-    assert config.default_context == "tasks"
-    assert set(config.contexts) == {"tasks"}
-    assert config.contexts["tasks"].prefix == "TASK"
+    assert config.prefix == "TASK"
     assert config.agent_command == "pi --chitty-{mode} {id}"
 
 
@@ -311,11 +306,25 @@ def test_unknown_keys_warn_and_load_from_both_sources(repo: RepoDirs, subtests):
                     config = load_repo_config(repo.root)
                     load_repo_config(repo.root)
 
-                assert config.default_context == "tasks"
+                assert config.prefix == "TASK"
                 assert (
                     stderr.getvalue() == f"{config_path}: ignoring unknown configuration key(s) "
                     "colour; check the spelling or upgrade Chitty\n"
                 )
+
+
+@pytest.mark.parametrize("top_level", [True, False])
+def test_old_context_settings_do_not_warn(repo: RepoDirs, capsys, top_level: bool):
+    path = repo.root / "chitty.toml"
+    prefix = 'prefix = "TOP"\n' if top_level else ""
+    path.write_text(
+        'format = 1\nautocommit = false\ndefault_context = "tasks"\n'
+        + prefix
+        + '[contexts.tasks]\nprefix = "TASK"\n'
+    )
+    config = load_repo_config(repo.root)
+    assert config.prefix == ("TOP" if top_level else "TASK")
+    assert "unknown configuration key" not in capsys.readouterr().err
 
 
 def test_context_tables_are_ignored_silently(repo: RepoDirs, capsys):
@@ -471,10 +480,8 @@ def test_top_level_prefix_resolution(repo: RepoDirs, prefix, old, default, table
             load_repo_config(repo.root)
     else:
         config = load_repo_config(repo.root)
-        assert config.default_context == "tasks"
-        assert set(config.contexts) == {"tasks"}
-        assert config.contexts["tasks"].prefix == current
-        assert config.contexts["tasks"].old_prefixes == (previous or [])
+        assert config.prefix == current
+        assert config.old_prefixes == (previous or [])
 
 
 def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subtests):
@@ -495,15 +502,13 @@ def test_top_level_prefix_errors_and_ignored_context_values(repo: RepoDirs, subt
         'format = 1\nautocommit = false\nprefix = "A"\n'
         "[contexts.tasks]\nprefix = 42\nold_prefixes = false\nreview = false\n"
     )
-    context = load_repo_config(repo.root).contexts["tasks"]
+    context = load_repo_config(repo.root)
     assert context.prefix == "A"
     assert context.old_prefixes == []
     for ignored in ('contexts = "not a table"', "default_context = 42\ncontexts = false"):
         path.write_text(f'format = 1\nautocommit = false\nprefix = "A"\n{ignored}\n')
         config = load_repo_config(repo.root)
-        assert config.default_context == "tasks"
-        assert set(config.contexts) == {"tasks"}
-        assert config.contexts["tasks"].prefix == "A"
+        assert config.prefix == "A"
 
 
 def test_context_old_prefixes(repo: RepoDirs):
@@ -512,7 +517,7 @@ def test_context_old_prefixes(repo: RepoDirs):
     path.write_text(CONFIG.replace('prefix = "TASK"', 'prefix = "TK"\nold_prefixes = ["TASK"]'))
     store = Repo.open(repo.root)
     assert store.ticket_folder.old_prefixes == ("TASK",)
-    assert set(store.config.contexts) == {"tasks"}
+    assert store.config.prefix == "TK"
 
 
 def test_rejections(repo: RepoDirs, subtests):
@@ -614,21 +619,6 @@ def test_missing(repo: RepoDirs):
     """With no config anywhere up the tree, the error points to `chitty init`."""
     with pytest.raises(ChittyError, match="chitty init"):
         find_root(repo.tmp)
-
-
-def test_absent_file_is_empty(repo: RepoDirs):
-    """A missing user `contexts.toml` means no user contexts, not an error."""
-    assert load_user_contexts().contexts == {}
-
-
-def test_user_contexts_loads(repo: RepoDirs):
-    """User contexts load from `contexts.toml` in the config home, so personal repos are reachable
-    from anywhere.
-    """
-    path = repo.config_home / "chitty" / "contexts.toml"
-    path.parent.mkdir(parents=True)
-    path.write_text('[contexts.notes]\nrepo = "~/notes"\n')
-    assert load_user_contexts().contexts["notes"].repo == "~/notes"
 
 
 def test_agent_idle_timeout_defaults_to_1800_and_requires_nonnegative_integer(repo: RepoDirs):

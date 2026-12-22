@@ -16,16 +16,16 @@ def test_upgrade_moves_prefix_to_top_level(repo: RepoDirs, case):
     (repo.root / ("chitty.toml" if pyproject else "pyproject.toml")).unlink(missing_ok=True)
     path.write_text(text)
     config = load_repo_config(repo.root)
-    selected = config.contexts[config.default_context]
+    selected = config
     updated = upgrade_config(text, pyproject, "example", config, workflow=config.workflow)
     path.write_text(updated)
     result = load_repo_config(repo.root)
     new_data = tomllib.loads(updated)
     new = new_data["tool"]["chitty"] if pyproject else new_data
     assert new["prefix"] == selected.prefix
-    assert result.contexts[result.default_context].old_prefixes == selected.old_prefixes
+    assert result.old_prefixes == selected.old_prefixes
     assert not ignored_context_keys(new)
-    assert result.contexts[result.default_context].prefix == selected.prefix
+    assert result.prefix == selected.prefix
     assert (
         upgrade_config(updated, pyproject, "example", result, workflow=result.workflow) == updated
     )

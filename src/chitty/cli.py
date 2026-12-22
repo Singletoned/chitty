@@ -539,9 +539,8 @@ def _prompt_identity(directory: Path) -> ProjectIdentity | None:
         if title.strip():
             break
         click.echo("title must not be blank")
-    context = config.contexts[config.default_context] if config else None
-    current = context.prefix if context else "TASK"
-    old = list(context.old_prefixes) if context else []
+    current = config.prefix if config else "TASK"
+    old = list(config.old_prefixes) if config else []
     taken = frozenset(
         {"TASK", "REQ", *old}
         | {

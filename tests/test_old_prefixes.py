@@ -42,8 +42,8 @@ def old_prefixes_setup(cli: CliRepo):
     text = text.replace('default_context = "tasks"', 'prefix = "TK"\nold_prefixes = ["TASK"]')
     config.write_text(text)
     loaded = load_repo_config(cli.root)
-    assert loaded.contexts["tasks"].prefix == "TK"
-    assert loaded.contexts["tasks"].old_prefixes == ["TASK"]
+    assert loaded.prefix == "TK"
+    assert loaded.old_prefixes == ["TASK"]
     git(cli, "add", "chitty.toml")
     git(cli, "commit", "--quiet", "-m", "change prefix")
 

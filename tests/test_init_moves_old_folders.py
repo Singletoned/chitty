@@ -120,7 +120,7 @@ def test_moves_property(repo: RepoDirs, cases):
                 expected = expected.with_owner("human")
             assert dest.read_text() == expected.render()
         assert set((root / "chitty" / "tasks").rglob("*.md")) == set(destinations)
-        config = Repo.open(root).config.contexts["tasks"]
+        config = Repo.open(root).config
         moved_prefixes = {
             parse_id.name.split("-")[0]
             for parse_id, (_, folder, _, _) in source.items()

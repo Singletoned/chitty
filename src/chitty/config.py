@@ -166,29 +166,6 @@ def split_priority(entry: str) -> tuple[str, str]:
     return glyph, name
 
 
-class ContextConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-
-    prefix: str
-    old_prefixes: list[str] = []
-
-    @field_validator("prefix")
-    @classmethod
-    def _prefix(cls, value: str) -> str:
-        if not PREFIX_RE.fullmatch(value):
-            raise ValueError(f"{value!r} must be upper-case letters only, e.g. TASK")
-        if value == "REQ":
-            raise ValueError("REQ is reserved for cross-project requests")
-        return value
-
-    @field_validator("old_prefixes")
-    @classmethod
-    def _old_prefixes(cls, values: list[str]) -> list[str]:
-        for value in values:
-            cls._prefix(value)
-        return values
-
-
 class PlanCommands(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -213,9 +190,8 @@ class RepoConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     format: Literal[1]
-    prefix: str | None = None
+    prefix: str
     old_prefixes: list[str] = []
-    default_context: str
     project: str | None = None
     title: str | None = None
     main_branch: str = "main"
@@ -251,7 +227,6 @@ class RepoConfig(BaseModel):
     priorities: list[str] = ["⏫high", "➖medium", "", "⏬low"]
     protected_paths: list[str] = []
     list_width: int = Field(default=LIST_WIDTH, gt=0)
-    contexts: dict[str, ContextConfig]
 
     @property
     def priority_names(self) -> list[str]:
@@ -294,22 +269,20 @@ class RepoConfig(BaseModel):
             if not isinstance(selected, str) or selected not in contexts:
                 raise ValueError(f"default_context {selected!r} is not in [contexts]")
             context = cast(Mapping[str, object], contexts)[selected]
-            if isinstance(context, ContextConfig):
-                context = context.model_dump()
             if not isinstance(context, Mapping):
                 raise ValueError(f"contexts.{selected} must be a table")
             legacy = cast(Mapping[str, object], context)
-            table = {key: legacy[key] for key in ("prefix", "old_prefixes") if key in legacy}
-        else:
-            table = {"prefix": settings["prefix"], "old_prefixes": settings.get("old_prefixes", [])}
-        settings["default_context"] = "tasks"
-        settings["contexts"] = {"tasks": table}
+            settings.update(
+                {key: legacy[key] for key in ("prefix", "old_prefixes") if key in legacy}
+            )
+        settings.pop("default_context", None)
+        settings.pop("contexts", None)
         return settings
 
     @field_validator("prefix")
     @classmethod
-    def _prefix(cls, value: str | None) -> str | None:
-        if value is not None and not PREFIX_RE.fullmatch(value):
+    def _prefix(cls, value: str) -> str:
+        if not PREFIX_RE.fullmatch(value):
             raise ValueError(f"{value!r} must be upper-case letters only, e.g. TASK")
         if value == "REQ":
             raise ValueError("REQ is reserved for cross-project requests")
@@ -436,12 +409,7 @@ class RepoConfig(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> "RepoConfig":
-        for name in self.contexts:
-            if not CONTEXT_NAME_RE.fullmatch(name) or name in RESERVED_CONTEXT_NAMES:
-                raise ValueError(f"context name {name!r} is not allowed")
-        if self.default_context not in self.contexts:
-            raise ValueError(f"default_context {self.default_context!r} is not in [contexts]")
-        prefixes = [p for c in self.contexts.values() for p in (c.prefix, *c.old_prefixes)]
+        prefixes = [self.prefix, *self.old_prefixes]
         duplicates = sorted({p for p in prefixes if prefixes.count(p) > 1})
         if duplicates:
             raise ValueError(f"prefix {duplicates[0]!r} is repeated")
@@ -471,19 +439,6 @@ class MachineConfig(BaseModel):
         if any(not name.strip() or not command.strip() for name, command in value.items()):
             raise ValueError("names and commands must not be blank")
         return value
-
-
-class UserContext(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-
-    repo: str
-    context: str | None = None
-
-
-class UserContexts(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-
-    contexts: dict[str, UserContext] = {}
 
 
 def landing_command(check: str | None, landing_check: str | None) -> str:
@@ -600,7 +555,9 @@ def _remove_unknown_configuration_keys(data: object, source: Path) -> object:
     if not isinstance(data, Mapping):
         return data
     settings = cast(Mapping[str, object], data)
-    top_level_unknown = sorted(set(settings) - RepoConfig.model_fields.keys())
+    top_level_unknown = sorted(
+        set(settings) - RepoConfig.model_fields.keys() - {"default_context", "contexts"}
+    )
     cleaned = {key: value for key, value in settings.items() if key not in top_level_unknown}
     names = top_level_unknown
     if names and source not in _WARNED_UNKNOWN_KEYS:
@@ -830,13 +787,6 @@ def git_common_dir(root: Path) -> Path | None:
 def user_contexts_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
     return Path(base).expanduser() / "chitty" / "contexts.toml"
-
-
-def load_user_contexts() -> UserContexts:
-    path = user_contexts_path()
-    if not path.exists():
-        return UserContexts()
-    return _load(path, UserContexts)
 
 
 def validate_repo_config(text: str, source: Path) -> RepoConfig:

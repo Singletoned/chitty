@@ -555,7 +555,7 @@ class Repo:
 
     @property
     def ticket_folder(self) -> TicketFolder:
-        config = self.config.contexts[self.config.default_context]
+        config = self.config
         return TicketFolder(
             config.prefix, self.root / BACKLOG_DIR / "tasks", tuple(config.old_prefixes)
         )
@@ -2962,12 +2962,11 @@ def upgrade_config(
     data = tomllib.loads(text)
     settings = data["tool"]["chitty"] if pyproject else data
     if "prefix" not in settings:
-        folder = config.contexts[config.default_context]
         _, position = _chitty_section(text, pyproject)
         separator = "\n" if position and text[position - 1] != "\n" else ""
-        additions = f"prefix = {json.dumps(folder.prefix)}\n"
-        if folder.old_prefixes:
-            additions += f"old_prefixes = {json.dumps(folder.old_prefixes)}\n"
+        additions = f"prefix = {json.dumps(config.prefix)}\n"
+        if config.old_prefixes:
+            additions += f"old_prefixes = {json.dumps(config.old_prefixes)}\n"
         text = text[:position] + separator + additions + text[position:]
     updated = _add_missing_settings(text, settings, pyproject, project, workflow=workflow)
     recorded_version = settings.get("chitty_version")
@@ -3645,17 +3644,16 @@ def init_repo(
                     written.append(source)
                 config = load_repo_config(directory)
             written.extend(_move_legacy_tickets(moves, originals, created_directories))
-        for name in config.contexts:
-            path = directory / BACKLOG_DIR / name
-            if not path.exists():
-                missing: list[Path] = []
-                parent = path
-                while not parent.exists():
-                    missing.append(parent)
-                    parent = parent.parent
-                created_directories.update(missing)
-                path.mkdir(parents=True)
-                written.append(path)
+        path = directory / BACKLOG_DIR / "tasks"
+        if not path.exists():
+            missing: list[Path] = []
+            parent = path
+            while not parent.exists():
+                missing.append(parent)
+                parent = parent.parent
+            created_directories.update(missing)
+            path.mkdir(parents=True)
+            written.append(path)
         if config.project:
             inbox = inbox_path(config.project)
             owner = inbox / "repo"
@@ -3684,7 +3682,7 @@ def init_repo(
             and not git.is_linked_worktree(directory)
             and os.environ.get("CHITTY_READ_ONLY") != "1"
         ):
-            record_project(config.project, config.contexts[config.default_context].prefix)
+            record_project(config.project, config.prefix)
         return written
     except BaseException:
         for path in sorted(removed_directories, key=lambda item: len(item.parts)):
