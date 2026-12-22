@@ -1,6 +1,6 @@
 ---
 title: Remove "context" from help, messages and docs
-status: todo
+status: done
 depends_on:
   - TASK-10597
 created: 2026-12-21
@@ -37,6 +37,27 @@ Out of scope: names, comments and docstrings that only developers see (`TASK-105
 - [ ] The existing tests that check the old messages expect the new wording and pass, such as `test_check.py`, `test_cli.py` and `test_renumber.py` in `tests/`. `make check test` passes.
 - [ ] Every line that `git grep -niw -e context -e contexts -- README.md docs` still prints is one of the uses listed under "Keep". So is every message to users that still says "context" in `src/chitty/`.
 
+## Plan
+
+Add a fixed-set CLI and MCP wording regression test, update user-visible messages and their existing assertions, then revise current documentation while preserving upgrade and agent-context references. Run formatting, checks and tests before handoff.
+
+## Notes
+
+### 2026-12-22T18:29:01Z upbeat-fawn-dormouse
+
+Regression test failed before the fix: test_help_and_tool_descriptions_do_not_mention_contexts found context in top-level help.
+
+### 2026-12-22T18:52:04Z intrepid-khaki-eel
+
+Reviewed: User-facing wording and exhaustive help coverage meet the criteria.
+1: pass - make check test passes; applying tests/test_context_wording.py at merge base and running .venv/bin/pytest -q tests/test_context_wording.py fails on top-level help containing context.
+2: pass - make check test: 2373 passed, 791 subtests passed; existing message assertions updated.
+3: pass - inspected git grep -niw -e context -e contexts -- README.md docs and src/chitty occurrences; remaining user-facing uses concern upgrades, agent context, or error reporter context.
+
+## Summary
+
+Reworded CLI help, diagnostics and documentation for the single ticket folder while preserving upgrade references. Added exhaustive CLI and MCP description coverage; confirmed it failed before the fix. make check test passes (2373 tests, 791 subtests).
+
 ## History
 
 - 2026-12-21T19:41:10Z friendly-violet-yellowhammer → to-plan
@@ -48,3 +69,13 @@ Out of scope: names, comments and docstrings that only developers see (`TASK-105
 - 2026-12-21T22:49:58Z plan-loop cold-read → planning
 - 2026-12-21T22:50:10Z plan-loop planning → to-approve
 - 2026-12-21T23:26:59Z human to-approve → todo
+- 2026-12-22T18:22:24Z upbeat-fawn-dormouse todo → doing
+- 2026-12-22T18:28:11Z upbeat-fawn-dormouse: ran work with agent_command
+- 2026-12-22T18:28:28Z upbeat-fawn-dormouse: wrote the plan
+- 2026-12-22T18:29:01Z upbeat-fawn-dormouse: changed notes
+- 2026-12-22T18:36:38Z upbeat-fawn-dormouse: changed summary
+- 2026-12-22T18:39:29Z upbeat-fawn-dormouse: changed owner
+- 2026-12-22T18:39:29Z upbeat-fawn-dormouse doing → review
+- 2026-12-22T18:46:09Z intrepid-khaki-eel: ran review with agent_command
+- 2026-12-22T18:52:04Z intrepid-khaki-eel: changed notes
+- 2026-12-22T18:52:04Z intrepid-khaki-eel review → done
