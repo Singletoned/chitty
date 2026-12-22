@@ -1,22 +1,26 @@
 import io
 import os
 import re
+import signal
 import stat
 import subprocess
 import sys
+import time
 from contextlib import redirect_stderr
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from chitty import commands
 from chitty.actor import _SESSION_IDENTITIES
 from chitty.errors import NO_NEXT_TICKET_EXIT
-from chitty.run import RUN_LOOP_PAUSE_SECONDS, run_loop
+from chitty.run import RUN_LOOP_PAUSE_SECONDS, LoopSignals, run_loop
 from chitty.store import Repo
-from tests.conftest import CliRepo
+from tests.conftest import CliRepo, RunnerRepo
 
 
 class RunLoopRepo(CliRepo):
@@ -80,6 +84,7 @@ def test_idle_command_runs_once_per_idle_streak(loop_repo: RunLoopRepo, codes: l
     with (
         patch("chitty.run.Path.is_file", return_value=True),
         patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.LoopSignals.attempt", side_effect=run),
         patch("chitty.run.subprocess.run", side_effect=run),
         patch("chitty.run.time.sleep"),
     ):
@@ -108,6 +113,7 @@ def test_failing_idle_command_warns_and_continues(loop_repo: RunLoopRepo, capsys
     with (
         patch("chitty.run.Path.is_file", return_value=True),
         patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.LoopSignals.attempt", side_effect=run),
         patch("chitty.run.subprocess.run", side_effect=run),
         patch("chitty.run.time.sleep"),
     ):
@@ -127,7 +133,7 @@ def test_missing_idle_summary_fails_loudly(loop_repo: RunLoopRepo):
         patch("chitty.run.Path.is_file", return_value=True),
         patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
         patch(
-            "chitty.run.subprocess.run",
+            "chitty.run.LoopSignals.attempt",
             return_value=subprocess.CompletedProcess([], NO_NEXT_TICKET_EXIT),
         ),
         pytest.raises(FileNotFoundError, match="idle-summary.txt"),
@@ -144,7 +150,7 @@ def test_stop_reports_once(loop_repo: RunLoopRepo):
         patch("chitty.run.report_error") as report,
         patch("chitty.run.Path.is_file", return_value=True),
         patch(
-            "chitty.run.subprocess.run",
+            "chitty.run.LoopSignals.attempt",
             side_effect=[
                 subprocess.CompletedProcess([], 0),
                 subprocess.CompletedProcess([], NO_NEXT_TICKET_EXIT),
@@ -172,7 +178,7 @@ def test_stop_reports_without_actor_environment(loop_repo: RunLoopRepo, monkeypa
     with (
         patch("chitty.run.report_error") as report,
         patch("chitty.run.Path.is_file", return_value=True),
-        patch("chitty.run.subprocess.run", return_value=subprocess.CompletedProcess([], 2)),
+        patch("chitty.run.LoopSignals.attempt", return_value=subprocess.CompletedProcess([], 2)),
     ):
         assert run_loop(repo, ()) == 2
     report.assert_called_once()
@@ -192,7 +198,7 @@ def test_loop_marks_attempts_and_outcomes_on_stderr(loop_repo: RunLoopRepo):
     ]
     with (
         patch("chitty.run.Path.is_file", return_value=True),
-        patch("chitty.run.subprocess.run", side_effect=children) as run,
+        patch("chitty.run.LoopSignals.attempt", side_effect=children) as run,
         patch("chitty.run.time.sleep"),
         patch("chitty.run.shutil.get_terminal_size", return_value=os.terminal_size((80, 24))),
         redirect_stderr(output),
@@ -217,7 +223,7 @@ def test_loop_marks_idle_queue_and_schedules_from_attempt_end(loop_repo: RunLoop
     with (
         patch("chitty.run.Path.is_file", return_value=True),
         patch(
-            "chitty.run.subprocess.run",
+            "chitty.run.LoopSignals.attempt",
             side_effect=[
                 subprocess.CompletedProcess([], NO_NEXT_TICKET_EXIT),
                 subprocess.CompletedProcess([], 2),
@@ -326,6 +332,7 @@ def test_loop_stops_when_idle(loop_repo: RunLoopRepo, forever: bool):
     with (
         patch("chitty.run.Path.is_file", return_value=True),
         patch("chitty.run.git_common_dir", return_value=loop_repo.root / ".git"),
+        patch("chitty.run.LoopSignals.attempt", side_effect=run),
         patch("chitty.run.subprocess.run", side_effect=run),
         patch("chitty.run.time.sleep") as sleep,
         patch("chitty.run.report_error") as report,
@@ -355,3 +362,166 @@ def test_forever_rejects_ticket(loop_repo: RunLoopRepo):
     with patch("chitty.cli.run_loop") as loop:
         loop_repo.run("run", "--forever", "--ticket", "1", exit_code=2)
     loop.assert_not_called()
+
+
+def test_loop_signal_handlers_restore_and_defer_during_spawn():
+    original = signal.getsignal(signal.SIGTERM)
+    process = Mock()
+    process.wait.return_value = 0
+    with LoopSignals() as signals:
+        assert signal.getsignal(signal.SIGTERM) == signals.handle
+
+        def spawn(argv):
+            signals.handle(signal.SIGTERM, None)
+            return process
+
+        with (
+            patch("chitty.run.subprocess.Popen", side_effect=spawn),
+            pytest.raises(KeyboardInterrupt),
+        ):
+            signals.attempt(["attempt"])
+        process.terminate.assert_called_once()
+    assert signal.getsignal(signal.SIGTERM) == original
+
+
+def test_loop_attempt_finishes_without_interruption():
+    with LoopSignals() as signals, patch("chitty.run.subprocess.Popen") as popen:
+        popen.return_value.wait.return_value = 7
+        assert signals.attempt(["attempt"]).returncode == 7
+
+
+def wait_for_file(path, proc):
+    deadline = time.monotonic() + 30
+    while not path.exists() and time.monotonic() < deadline:
+        assert proc.poll() is None, proc.communicate()[1].decode()
+        time.sleep(0.02)
+    assert path.exists()
+
+
+def exercise_signal(runner: RunnerRepo, sig, *, group=False, second=False):
+    runner.ticket()
+    ready = runner.tmp / "ready"
+    terminated = runner.tmp / "terminated"
+    agent = runner.bindir / "fake-agent"
+    agent.write_text(
+        f"#!{sys.executable}\n"
+        "import os, signal, time\n"
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        + (
+            f"signal.signal(signal.SIGTERM, lambda *_: open({str(terminated)!r}, 'w').close())\n"
+            if second
+            else ""
+        )
+        + f"open({str(ready)!r} + '.tmp', 'w').write(f'{{os.getppid()}} {{os.getpid()}}')\n"
+        f"os.replace({str(ready)!r} + '.tmp', {str(ready)!r})\n"
+        "time.sleep(60)\n"
+    )
+    agent.chmod(0o755)
+    proc = subprocess.Popen(
+        [str(Path(sys.executable).parent / "chitty"), "run", "--loop", "--mode", "work"],
+        cwd=runner.root,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    pids = []
+    try:
+        wait_for_file(ready, proc)
+        pids = [int(pid) for pid in ready.read_text().split()]
+        assert len(pids) == 2
+        if group:
+            os.killpg(proc.pid, sig)
+        else:
+            os.kill(proc.pid, sig)
+        if second:
+            wait_for_file(terminated, proc)
+            os.kill(proc.pid, signal.SIGTERM)
+        _, stderr = proc.communicate(timeout=15)
+        assert proc.returncode == 130, stderr
+        assert not commands.running_processes(pids)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        for pid in pids:
+            commands.signal_process(pid, signal.SIGKILL)
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+def test_signal_stops_attempt_and_agent(runner: RunnerRepo, sig):
+    exercise_signal(runner, sig)
+
+
+def test_ctrl_c_stops_attempt_and_agent(runner: RunnerRepo):
+    exercise_signal(runner, signal.SIGINT, group=True)
+
+
+def test_second_signal_still_stops_agent(runner: RunnerRepo):
+    exercise_signal(runner, signal.SIGTERM, second=True)
+
+
+def wait_for_pause(log, proc):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        assert proc.poll() is None
+        if log.exists() and "next run at" in log.read_text():
+            return
+        time.sleep(0.02)
+    pytest.fail("loop did not enter its pause")
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+def test_signal_during_pause_stops_loop(loop_repo: RunLoopRepo, sig):
+    loop_repo.setup_run()
+    log = loop_repo.tmp / "loop.log"
+    with log.open("w") as output:
+        proc = subprocess.Popen(
+            [str(Path(sys.executable).parent / "chitty"), "run", "--forever"],
+            cwd=loop_repo.root,
+            stdout=subprocess.DEVNULL,
+            stderr=output,
+            start_new_session=True,
+        )
+        try:
+            wait_for_pause(log, proc)
+            os.kill(proc.pid, sig)
+            assert proc.wait(timeout=10) == 130
+            assert log.read_text().count("chitty run ·") == 1
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+
+
+def test_ignored_hangup_stays_ignored(loop_repo: RunLoopRepo):
+    loop_repo.setup_run()
+    log = loop_repo.tmp / "loop.log"
+    with log.open("w") as output:
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import os, signal, sys; signal.signal(signal.SIGHUP, signal.SIG_IGN); "
+                    "os.execv(sys.argv[1], sys.argv[1:])"
+                ),
+                str(Path(sys.executable).parent / "chitty"),
+                "run",
+                "--forever",
+            ],
+            cwd=loop_repo.root,
+            stdout=subprocess.DEVNULL,
+            stderr=output,
+            start_new_session=True,
+        )
+        try:
+            wait_for_pause(log, proc)
+            os.kill(proc.pid, signal.SIGHUP)
+            time.sleep(0.2)
+            assert proc.poll() is None
+            os.kill(proc.pid, signal.SIGTERM)
+            assert proc.wait(timeout=10) == 130
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()

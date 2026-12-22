@@ -10,6 +10,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 import traceback
@@ -19,7 +20,8 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
-from typing import Any, BinaryIO, Literal, cast
+from types import FrameType
+from typing import Any, BinaryIO, Literal, Self, cast
 from uuid import uuid4
 
 import yaml
@@ -710,16 +712,76 @@ def _loop_rule(label: str) -> str:
     return title + "━" * max(0, shutil.get_terminal_size().columns - len(title))
 
 
+class LoopSignals:
+    """Forward interruptions to an attempt, which owns its agent cleanup."""
+
+    def __init__(self) -> None:
+        self.process: subprocess.Popen[bytes] | None = None
+        self.launching = False
+        self.interrupted = False
+        self.previous: dict[signal.Signals, Any] = {}
+
+    def handle(self, signum: int, frame: FrameType | None) -> None:
+        self.interrupted = True
+        if self.process is not None:
+            try:
+                self.process.terminate()
+            except ProcessLookupError:
+                pass
+        elif not self.launching:
+            raise KeyboardInterrupt
+
+    def __enter__(self) -> Self:
+        if threading.current_thread() is threading.main_thread():
+            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                handler = signal.getsignal(sig)
+                if sig == signal.SIGHUP and handler == signal.SIG_IGN:
+                    continue
+                self.previous[sig] = handler
+                signal.signal(sig, self.handle)
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        for sig, handler in self.previous.items():
+            signal.signal(sig, handler)
+
+    def attempt(self, argv: list[str]) -> subprocess.CompletedProcess[bytes]:
+        self.launching = True
+        try:
+            self.process = subprocess.Popen(argv)
+        finally:
+            self.launching = False
+        if self.interrupted:
+            self.process.terminate()
+        code = self.process.wait()
+        self.process = None
+        if self.interrupted:
+            raise KeyboardInterrupt
+        return subprocess.CompletedProcess(argv, code)
+
+
 def run_loop(repo: Repo, arguments: tuple[str, ...], *, forever: bool = False) -> int:
     """Run each attempt in a fresh process so newly landed code is used."""
     loop_actor = run_actor(str(uuid4()))
     executable = Path(sys.executable).parent / "chitty"
     if not executable.is_file():
         raise ChittyError(f"runner chitty executable not found: {executable}")
+    with LoopSignals() as signals:
+        return _run_loop(repo, arguments, forever, loop_actor, executable, signals)
+
+
+def _run_loop(
+    repo: Repo,
+    arguments: tuple[str, ...],
+    forever: bool,
+    loop_actor: str,
+    executable: Path,
+    signals: LoopSignals,
+) -> int:
     idle = False
     while True:
         print(_loop_rule(f"chitty run · {datetime.now():%H:%M:%S}"), file=sys.stderr)
-        completed = subprocess.run([str(executable), "run", *arguments], check=False)
+        completed = signals.attempt([str(executable), "run", *arguments])
         is_idle = completed.returncode == NO_NEXT_TICKET_EXIT
         if is_idle and not idle and repo.config.idle_command is not None:
             message = idle_summary_path(repo.root).read_text()

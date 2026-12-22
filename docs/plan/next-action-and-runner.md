@@ -177,7 +177,10 @@
 - Takes `--mode`, `--owner`, `--agent` and forwarded arguments; not
   `--ticket`.
 - Each attempt checks config and refreshes setup first. Config, setup or agent
-  failure stops the loop with exit 1; Ctrl-C with exit 130, no traceback.
+  failure stops the loop with exit 1. SIGINT, SIGTERM and SIGHUP stop the loop
+  with exit 130; an active attempt receives SIGTERM and is allowed to finish
+  stopping its agent before the loop exits. Further signals are forwarded too.
+  An already ignored SIGHUP remains ignored.
 - Prints rules to stderr: `chitty run · HH:MM:SS` before each attempt, then
   `finished · next run at …`, `no ticket · next run at …`,
   `no ticket · stopped`, or `stopped · exit N`.
