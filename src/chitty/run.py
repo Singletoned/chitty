@@ -886,26 +886,31 @@ def _remove_merged_branches(main_repo: Repo) -> None:
         if reason:
             print(f"kept merged branch {branch}: {reason}", file=sys.stderr)
             continue
-        worktree = git.worktree_for_branch(root, branch)
-        if worktree is not None and worktree.resolve() == root.resolve():
-            reason = "is the main checkout"
-        elif worktree is not None and git.uncommitted_paths(worktree):
-            reason = "worktree has uncommitted changes"
-        elif worktree is not None and git.rebase_in_progress(worktree):
-            reason = "rebase in progress"
-        elif worktree is not None and git.merge_in_progress(worktree):
-            reason = "merge in progress"
-        if reason:
-            print(f"kept merged branch {branch}: {reason}", file=sys.stderr)
-            continue
         try:
-            if worktree is not None:
-                git.remove_worktree(root, worktree)
-            git.delete_branch(root, branch)
+            _remove_merged_branch(main_repo, branch)
         except ChittyError as error:
             print(f"kept merged branch {branch}: {error}", file=sys.stderr)
             continue
         print(f"removed merged branch {branch}", file=sys.stderr)
+
+
+def _remove_merged_branch(main_repo: Repo, branch: str) -> None:
+    """Remove a merged branch and its clean worktree; caller holds the landing lock."""
+    root = main_repo.root
+    if not git.is_ancestor(root, branch, main_repo.main_branch()):
+        raise ChittyError(f"branch {branch} is not merged into {main_repo.main_branch()}")
+    worktree = git.worktree_for_branch(root, branch)
+    if worktree is not None:
+        if worktree.resolve() == root.resolve():
+            raise ChittyError("is the main checkout")
+        if git.uncommitted_paths(worktree):
+            raise ChittyError("worktree has uncommitted changes")
+        if git.rebase_in_progress(worktree):
+            raise ChittyError("rebase in progress")
+        if git.merge_in_progress(worktree):
+            raise ChittyError("merge in progress")
+        git.remove_worktree(root, worktree)
+    git.delete_branch(root, branch)
 
 
 def _report_dirty_main(task_id: TaskId, error: git.DirtyWorkingTree) -> None:

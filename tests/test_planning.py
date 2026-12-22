@@ -1383,7 +1383,52 @@ def test_run_plan_blocks_unpreparable_ticket(runner):
     assert "already exists" in note_body
 
 
-def test_run_plan_blocks_unpreparable_new_plan(runner):
+@pytest.mark.parametrize("has_worktree", [True, False])
+def test_run_plan_replaces_merged_branch(runner, has_worktree):
+    script = runner.tmp / "agent.py"
+    script.write_text("""import pathlib, re, subprocess, sys, yaml
+session, prompt = sys.argv[1:]
+task, cwd = re.search(r"Plan ticket (\\S+) in (.*), session ", prompt).groups()
+branch = subprocess.check_output(["git", "branch", "--show-current"], text=True).strip()
+assert branch == "plan/loop-task-1"
+assert pathlib.Path("later").read_text() == "later"
+path = pathlib.Path(re.search(r"record to (.*); put split-off", prompt).group(1))
+path.write_text(yaml.safe_dump(dict(id=task, session=session, cwd=cwd, outcome="ready",
+    problem="Problem", solution="Solution", why="Why", changes="Changes",
+    cold_read="Passed", questions=[])))
+""")
+    config = runner.root / "chitty.toml"
+    config.write_text(
+        'cold_read_command = "true {prompt}"\n'
+        + config.read_text()
+        + f'\n[plan_commands]\nstart = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+        + f'resume = "{sys.executable} {script} {{session}} {{prompt}}"\n'
+    )
+    runner.git("add", "chitty.toml")
+    runner.git("commit", "-m", "configure planning")
+    runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
+    runner.git("branch", "plan/loop-task-1")
+    if has_worktree:
+        runner.git(
+            "worktree", "add", str(runner.root / ".worktrees/plan-loop-task-1"), "plan/loop-task-1"
+        )
+    (runner.root / "later").write_text("later")
+    runner.git("add", "later")
+    runner.git("commit", "-m", "later commit")
+    runner.run("run", "--mode", "plan")
+    assert (runner.root / ".git/chitty/plan/TASK-1.yaml").exists()
+    assert "status: blocked" not in runner.run("show", "TASK-1").stdout
+
+
+@pytest.mark.parametrize(
+    "state, reason",
+    [
+        ("unmerged", "not merged"),
+        ("dirty", "worktree has uncommitted changes"),
+        ("locked", "locked"),
+    ],
+)
+def test_run_plan_blocks_unpreparable_new_plan(runner, state, reason):
     marker = runner.tmp / "agent-ran"
     script = runner.tmp / "agent.py"
     script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
@@ -1398,6 +1443,16 @@ def test_run_plan_blocks_unpreparable_new_plan(runner):
     runner.git("commit", "-m", "configure planning")
     runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
     runner.git("branch", "plan/loop-task-1")
+    worktree = runner.root / ".worktrees/plan-loop-task-1"
+    runner.git("worktree", "add", str(worktree), "plan/loop-task-1")
+    if state == "unmerged":
+        (worktree / "new").write_text("new")
+        runner.git("-C", str(worktree), "add", "new")
+        runner.git("-C", str(worktree), "commit", "-m", "unmerged")
+    elif state == "dirty":
+        (worktree / "uncommitted").write_text("keep")
+    else:
+        runner.git("worktree", "lock", str(worktree))
 
     runner.run("run", "--mode", "plan")
     assert not marker.exists()
@@ -1405,6 +1460,10 @@ def test_run_plan_blocks_unpreparable_new_plan(runner):
     assert "status: blocked" in shown
     assert "owner:" not in shown
     assert "Plan loop could not prepare the worktree:" in shown
+    assert reason in shown
+    assert "plan/loop-task-1" in runner.git("branch", "--list", "plan/loop-task-1")
+    if state == "dirty":
+        assert (worktree / "uncommitted").read_text() == "keep"
     runner.run("run", "--mode", "plan", exit_code=3)
 
 

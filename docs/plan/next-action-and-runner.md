@@ -85,6 +85,10 @@
   is over 24 hours old, subject to the same worktree checks; keep branches with
   no reflog. Ignored files do not make the worktree dirty. Emit
   `removed merged branch <b>` or `kept merged branch <b>: <reason>` to stderr.
+  Before starting a new planning session, the plan loop also removes that
+  ticket's merged `plan/loop-<id>` branch, regardless of age, under the landing
+  lock with the same worktree checks. Unsafe or failed removal blocks the ticket
+  with the reason.
 - A plain run first lands any non-archived `done` ticket that still has a
   branch named for its ID, in ID order. It lands one, then exits 0; the next
   run refreshes setup first. `--ticket` skips this.

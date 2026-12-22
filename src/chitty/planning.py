@@ -571,6 +571,14 @@ def _run_plan(repo: Repo) -> None:
         (directory / f"{task_id}.session").unlink(missing_ok=True)
         command(chitty, "edit", task_id, "-s", "planning")
         try:
+            from chitty import git, locks
+            from chitty.run import _remove_merged_branch, worktree_git
+
+            branch = f"plan/loop-{task_id.lower()}"
+            with locks.landing_lock(main_repo.root):
+                worktree_git(main_repo.root, "prune")
+                if branch in git.local_branches(main_repo.root):
+                    _remove_merged_branch(main_repo, branch)
             worktree = Path(
                 command(
                     chitty,
@@ -581,12 +589,14 @@ def _run_plan(repo: Repo) -> None:
                     capture_error=True,
                 ).removesuffix("\n")
             )
-        except subprocess.CalledProcessError as error:
-            note = f"Plan loop could not prepare the worktree:\n{error.stderr}"
+        except (subprocess.CalledProcessError, ChittyError) as error:
+            reason = (
+                error.stderr if isinstance(error, subprocess.CalledProcessError) else str(error)
+            )
+            note = f"Plan loop could not prepare the worktree:\n{reason}"
 
             command(chitty, "edit", task_id, "-s", "blocked", "--note", note)
             return
-        branch = f"plan/loop-{task_id.lower()}"
         status_before = command(
             "git", "-C", str(worktree), "status", "--porcelain", "--ignored", capture=True
         )
