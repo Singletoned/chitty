@@ -62,6 +62,52 @@ path.write_text(path.read_text().replace(f"status: {before}\\n", f"status: {afte
 subprocess.run(["git", "commit", "--quiet", "-am", "agent"], check=True)
 """
 
+# The child retains the ticket lock descriptor and signals when its agent
+# parent has exited, allowing the two lifetimes to be tested separately.
+BACKGROUND_AGENT = (
+    """\
+import os, subprocess, sys, time
+from pathlib import Path
+logs = Path(sys.argv[3])
+lock_stat = os.stat((logs / 'lock-path').read_text())
+fds = []
+for fd in range(3, 256):
+    try:
+        info = os.fstat(fd)
+    except OSError:
+        continue
+    if (info.st_dev, info.st_ino) == (lock_stat.st_dev, lock_stat.st_ino):
+        fds.append(fd)
+child = """
+    + repr("""import os, sys, time
+from pathlib import Path
+logs = Path(sys.argv[1])
+parent = os.getppid()
+fds = [int(fd) for fd in sys.argv[2:]]
+for fd in fds:
+    os.fstat(fd)
+(logs / 'child-ready.tmp').write_text(str(len(fds)))
+(logs / 'child-ready.tmp').rename(logs / 'child-ready')
+while os.getppid() == parent:
+    time.sleep(0.05)
+(logs / 'agent-exited').touch()
+while not (logs / 'child-go').exists():
+    time.sleep(0.05)
+(logs / 'child-exited').touch()
+""")
+    + """
+subprocess.Popen([sys.executable, '-c', child, str(logs), *map(str, fds)], pass_fds=fds,
+                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+while not (logs / 'child-ready').exists():
+    time.sleep(0.05)
+(logs / 'agent-ready').touch()
+if (logs / 'wait-agent').exists():
+    while not (logs / 'agent-go').exists():
+        time.sleep(0.05)
+"""
+    + AGENT
+)
+
 HOLDER = """\
 import sys
 from pathlib import Path
@@ -356,3 +402,64 @@ def test_concurrent_reviewers_take_different_tickets(lock: RunLock):
     assert sorted(stdout.splitlines()[-1] + "\n" for stdout, _ in outputs) == sorted(
         f"{ticket}: review → done\n" for ticket in tickets
     )
+
+
+def background_agent(lock: RunLock, ticket: str) -> None:
+    (lock.logs / "lock-path").write_text(str(lock.root / ".git/chitty/run" / f"{ticket}.lock"))
+    agent = lock.tmp / "bin" / "fake"
+    agent.write_text("#!" + sys.executable + "\n" + BACKGROUND_AGENT)
+
+
+def test_agent_keeps_lock_after_runner_is_killed(lock: RunLock):
+    ticket = lock.add("Surviving agent")
+    background_agent(lock, ticket)
+    (lock.logs / "wait-agent").touch()
+    runner = subprocess.Popen(
+        [sys.executable, "-c", "from chitty.cli import cli; cli()", "run", "--ticket", ticket],
+        cwd=lock.root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        lock.wait_for(lock.logs / "agent-ready", processes=(runner,))
+        runner.kill()
+        runner.communicate(timeout=WAIT_SECONDS)
+        assert is_locked(lock.root, ticket)
+        assert (lock.logs / "child-ready").read_text() == "1"
+        refused = lock.run("run", "--ticket", ticket, exit_code=1)
+        assert f"{ticket} is being run by process {runner.pid}" in refused.stderr
+        (lock.logs / "agent-go").touch()
+        lock.wait_for(lock.logs / "agent-exited")
+        assert is_locked(lock.root, ticket)
+        refused = lock.run("run", "--ticket", ticket, exit_code=1)
+        assert f"{ticket} is being run by process {runner.pid}" in refused.stderr
+        (lock.logs / "child-go").touch()
+        lock.wait_for(lock.logs / "child-exited")
+        deadline = time.monotonic() + WAIT_SECONDS
+        while is_locked(lock.root, ticket) and time.monotonic() < deadline:
+            time.sleep(POLL_SECONDS)
+        assert not is_locked(lock.root, ticket)
+    finally:
+        (lock.logs / "agent-go").touch()
+        (lock.logs / "child-go").touch()
+        if runner.poll() is None:
+            runner.kill()
+        runner.communicate(timeout=CLEANUP_SECONDS)
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_background_process_does_not_keep_lock(lock: RunLock, failed: bool):
+    ticket = lock.add("Background child")
+    background_agent(lock, ticket)
+    if failed:
+        (lock.logs / "fail").touch()
+    try:
+        lock.run("run", "--ticket", ticket)
+        lock.wait_for(lock.logs / "agent-exited")
+        assert (lock.logs / "child-ready").read_text() == "1"
+        assert not (lock.logs / "child-exited").exists()
+        assert not is_locked(lock.root, ticket)
+    finally:
+        (lock.logs / "child-go").touch()
+        lock.wait_for(lock.logs / "child-exited")

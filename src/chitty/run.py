@@ -802,8 +802,15 @@ def _run_agent(
     offset = log.tell()
     snapshot = _activity_snapshot(cwd, log) if idle_timeout else None
     started = last_activity = time.monotonic()
+    descriptor = locks.agent_lock_descriptor.get()
     process = subprocess.Popen(
-        command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT
+        command,
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        pass_fds=() if descriptor is None else (descriptor,),
     )
     reason = None
     with managed_process(process):

@@ -2,8 +2,9 @@
 
 A lock is an exclusive `flock` on `<git common dir>/chitty/run/<ID>.lock`, so
 every worktree of a clone sees the same locks and nothing is committed. The
-kernel releases a `flock` when its process exits, however it exits, so a lock
-is never stale. Locks are machine-local: Chitty runs on one machine today.
+kernel releases a `flock` when all holders of its descriptor exit. Agents
+inherit the ticket lock so they remain protected if the runner is killed.
+Locks are machine-local: Chitty runs on one machine today.
 """
 
 import fcntl
@@ -13,6 +14,7 @@ import subprocess
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -25,6 +27,9 @@ LANDING_LOCK = "landing.lock"
 TRIAGE_LOCK = "triage.lock"
 MAIN_CHECKOUT_LOCK = "main-checkout.lock"
 WORKTREE_LOCK = "worktree.lock"
+
+# Scoped to the runner's ticket; other commands do not inherit this descriptor.
+agent_lock_descriptor: ContextVar[int | None] = ContextVar("agent_lock_descriptor", default=None)
 
 
 class TicketLocked(ChittyError):
@@ -50,7 +55,7 @@ def run_lock(
         raise ChittyError(f"{root} is not in a Git repository")
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{task_id}{LOCK_SUFFIX}"
-    # `os.open` descriptors are not inherited, so the agent cannot keep the lock.
+    # Descriptors are non-inheritable except when explicitly passed to the agent.
     descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
     try:
         try:
@@ -72,7 +77,12 @@ def run_lock(
         }
         os.ftruncate(descriptor, 0)
         os.write(descriptor, (json.dumps(record) + "\n").encode())
-        yield
+        token = agent_lock_descriptor.set(descriptor)
+        try:
+            yield
+        finally:
+            agent_lock_descriptor.reset(token)
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
     finally:
         os.close(descriptor)
 
