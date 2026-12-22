@@ -1,6 +1,6 @@
 ---
 title: '`chitty land`: print renumbered IDs'
-status: todo
+status: done
 priority: medium
 created: 2026-12-21
 moved_from: TASK-F84NGH
@@ -31,9 +31,30 @@ No property test: the line is fixed text built from pairs that existing code alr
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_land.py::test_land_prints_renumbered_ids`: `chitty land` on a `plan/` branch with two provisional tickets and an edit to an existing ticket prints exactly two `renumbered <old ID> -> <new ID>` lines on stdout, then the `landed` line. Each new ID is the one that ticket has on `main`.
-- [ ] New test `tests/test_land.py::test_land_prints_renumbered_ids_on_failure`: when renaming planning records fails after `main` has moved, the `renumbered` line is still printed. When `land` refuses because a planning record already exists under the new ID, no `renumbered` line is printed.
-- [ ] Landing one provisional ticket prints its `renumbered` line once on stdout in both of these: `chitty land` on a `hotfix/` branch (new test `tests/test_land.py::test_land_hotfix_prints_renumbered_id`), and a ticket branch with code landed through `_land`, which `chitty run` uses (`tests/test_landing.py::test_landing_renumbers_provisional_ticket`, extended).
+- [x] New test `tests/test_land.py::test_land_prints_renumbered_ids`: `chitty land` on a `plan/` branch with two provisional tickets and an edit to an existing ticket prints exactly two `renumbered <old ID> -> <new ID>` lines on stdout, then the `landed` line. Each new ID is the one that ticket has on `main`.
+- [x] New test `tests/test_land.py::test_land_prints_renumbered_ids_on_failure`: when renaming planning records fails after `main` has moved, the `renumbered` line is still printed. When `land` refuses because a planning record already exists under the new ID, no `renumbered` line is printed.
+- [x] Landing one provisional ticket prints its `renumbered` line once on stdout in both of these: `chitty land` on a `hotfix/` branch (new test `tests/test_land.py::test_land_hotfix_prints_renumbered_id`), and a ticket branch with code landed through `_land`, which `chitty run` uses (`tests/test_landing.py::test_landing_renumbers_provisional_ticket`, extended).
+
+## Plan
+
+Add stdout reporting at the two specified renumbering commit points; exercise planning success and failure, hotfix landing, and runner landing with real Git fixtures, then document and run checks.
+
+## Notes
+
+### 2026-12-22T09:56:50Z sunny-jade-yellowhammer
+
+Before the fix, all four focused landing tests failed on missing renumbered stdout lines (pytest, 4 failed).
+
+### 2026-12-22T10:19:54Z mellow-teal-badger
+
+Reviewed: make check and make test passed (2325 tests). Applied the branch test diff to detached merge base 2a4dbe55 and ran the four named tests with uv run pytest -q; all four failed on missing output, as expected.
+1: pass - test_land_prints_renumbered_ids passes and verifies both mappings against main and the final landed line; it failed at the mapping assertion on the base.
+2: pass - test_land_prints_renumbered_ids_on_failure passes for retained mapping after rename failure and no output on collision; it failed on missing retained mapping on the base.
+3: pass - test_land_hotfix_prints_renumbered_id and test_landing_renumbers_provisional_ticket pass; both failed on missing mapping on the base.
+
+## Summary
+
+Landing now reports retained provisional-to-final ID mappings on stdout. Added planning, failure, hotfix and runner coverage; make check and make test pass (2323 tests).
 
 ## History
 
@@ -59,3 +80,13 @@ No property test: the line is fixed text built from pairs that existing code alr
 - 2026-12-21T22:06:11Z plan-loop: changed description
 - 2026-12-21T22:06:11Z plan-loop planning → to-approve
 - 2026-12-21T23:23:48Z human to-approve → todo
+- 2026-12-22T09:50:19Z sunny-jade-yellowhammer todo → doing
+- 2026-12-22T09:55:48Z sunny-jade-yellowhammer: ran work with agent_command
+- 2026-12-22T09:56:00Z sunny-jade-yellowhammer: wrote the plan
+- 2026-12-22T09:56:50Z sunny-jade-yellowhammer: changed notes
+- 2026-12-22T10:02:28Z sunny-jade-yellowhammer: changed summary
+- 2026-12-22T10:06:11Z sunny-jade-yellowhammer: changed owner
+- 2026-12-22T10:06:11Z sunny-jade-yellowhammer doing → review
+- 2026-12-22T10:13:44Z mellow-teal-badger: ran review with agent_command
+- 2026-12-22T10:19:54Z mellow-teal-badger: changed notes; ticked acceptance criteria
+- 2026-12-22T10:19:54Z mellow-teal-badger review → done
