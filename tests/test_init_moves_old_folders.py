@@ -194,7 +194,16 @@ def test_failed_commit_restores_everything(cli: CliRepo):
     unrelated.write_text("staged")
     git(cli.root, "add", "unrelated")
     hook = cli.root / ".git/hooks/pre-commit"
-    hook.write_text("#!/bin/sh\necho reached > .git/hook-reached\nexit 1\n")
+    hook.write_text(
+        "#!/bin/sh\n"
+        "if [ ! -e chitty/human/HUMAN-1--one.md ] && "
+        "[ ! -e chitty/human/archive/HUMAN-2--two.md ] && "
+        "[ -f chitty/tasks/HUMAN-1--one.md ] && "
+        "[ -f chitty/tasks/archive/HUMAN-2--two.md ]; then\n"
+        "  echo moved > .git/hook-reached\n"
+        "fi\n"
+        "exit 1\n"
+    )
     hook.chmod(0o755)
     before = (
         snapshot(cli.root),
