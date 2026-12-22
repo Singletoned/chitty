@@ -399,6 +399,20 @@ def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
     return result
 
 
+def _has_ticket_files(directory: Path) -> bool:
+    if not directory.is_dir():
+        return False
+    for path in directory.iterdir():
+        if not path.is_file() or ids.is_hidden_entry(path.name):
+            continue
+        try:
+            ids.parse_filename(path.name)
+        except ids.IdError:
+            continue
+        return True
+    return False
+
+
 def check(
     repo: Repo,
     contexts: Sequence[Context],
@@ -430,12 +444,8 @@ def check(
             for folder in sorted(root.iterdir()):
                 if not folder.is_dir() or folder.name == "tasks":
                     continue
-                context = Context(folder.name, "", folder)
                 if any(
-                    not problem
-                    for archived in (False, True)
-                    for path, problem in scan(context, archived, allow_any_prefix=True)
-                    if path.is_file()
+                    _has_ticket_files(directory) for directory in (folder, folder / ARCHIVE_DIR)
                 ):
                     problems.append(Problem(folder, "tickets in old folder; run `chitty init`"))
     wanted = {path.resolve() for path in paths}

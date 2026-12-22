@@ -26,8 +26,8 @@
   visible, so they can collide. `chitty check` reports the files;
   `chitty renumber PATH` gives one the next number ([CLI](cli.md)); a unique
   ticket can also be selected by ID.
-- Moving the highest-numbered ticket out of a context lets its number be
-  reused; accepted.
+- Moving the highest-numbered ticket out of `chitty/tasks/` lets its number be
+  reused; accepted. Old folders are not read; `chitty check` reports them.
 
 ## References
 

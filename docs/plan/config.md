@@ -141,8 +141,8 @@ validates and writes repository configuration without copying machine defaults.
   preserving filenames, IDs and archive state. It adds moved prefixes to
   `old_prefixes`; open, unowned active tickets from `human/` become human-owned.
   It refuses colliding paths and, with autocommit, dirty old folders. Empty old
-  folders are removed. Until moved, old-folder tickets are not selected by
-  `chitty next` or `chitty run`.
+  folders are removed. Tickets outside `tasks/` are not read; a whole-repository
+  `chitty check` reports old folders containing tickets and asks for `chitty init`.
 - For existing configurations init copies the default context's prefix and old
   prefixes to the top level when `prefix` is missing, then removes ignored
   context keys and empty context tables. It reports each removed key.

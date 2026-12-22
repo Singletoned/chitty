@@ -11,7 +11,9 @@ repo/
 ```
 
 - `chitty/` is the root; active tickets live in `chitty/tasks/`, with done
-  tickets in `chitty/tasks/archive/`.
+  tickets in `chitty/tasks/archive/`. Only these folders are read, including
+  when looking at Git branches. A whole-repository `chitty check` reports any
+  other folder containing tickets and asks for `chitty init`.
 - `chitty init` moves tickets from old directories such as `human/` and
   `backlog/` into `tasks/`, preserving IDs and archive state. Open unowned
   active tickets from `human/` become human-owned. Colliding paths are refused.

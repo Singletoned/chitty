@@ -242,8 +242,10 @@ role.
 ## Configuration
 
 Repository settings live in `chitty.toml` or `[tool.chitty]` in
-`pyproject.toml` (not both). Only the default `tasks` context is selected by
-`next` and `run`. `chitty init` moves tickets from older directories into
+`pyproject.toml` (not both). Tickets are read only from `chitty/tasks/` and
+`chitty/tasks/archive/`, including on Git branches. Whole-repository `chitty check`
+reports other folders containing tickets and asks you to run `chitty init`.
+`chitty init` moves tickets from older directories into
 `chitty/tasks/`, preserving IDs and archive state and adding their prefixes to
 `old_prefixes`. Open unowned active tickets from `human/` become human-owned.
 Init refuses conflicting destination paths; with autocommit it also refuses

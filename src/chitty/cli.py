@@ -2002,7 +2002,7 @@ def note(task_id: str, text: str | None, text_file: TextIO | None, as_json: bool
 def check_(paths: tuple[str, ...], as_json: bool) -> None:
     """Validate task files. Exits non-zero if there are any problems.
 
-    With IDs or paths, only those files are checked; otherwise every context.
+    With IDs or paths, only those files are checked; otherwise all tickets.
     """
     repo = _repo()
     contexts = repo.contexts()

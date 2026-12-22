@@ -151,11 +151,15 @@ def branch_change_warning(task_id: TaskId, ref: str, status: str | None) -> str:
     )
 
 
-def _ticket_path_id(path: Path) -> TaskId | None:
+def _ticket_directory_path(path: Path) -> bool:
     parts = path.parts
-    if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
-        return None
-    if parts[:2] != (BACKLOG_DIR, "tasks") or ids.is_hidden_entry(path.name):
+    return parts[:2] == (BACKLOG_DIR, "tasks") and (
+        len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)
+    )
+
+
+def _ticket_path_id(path: Path) -> TaskId | None:
+    if not _ticket_directory_path(path) or ids.is_hidden_entry(path.name):
         return None
     task_id, _ = ids.parse_filename(path.name)
     return task_id
@@ -856,11 +860,9 @@ class Repo:
         return [(path.relative_to(self.root), path.read_text()) for path in paths]
 
     def _working_ticket_index(self) -> dict[TaskId, list[Path]]:
-        """Every working-tree ticket path by id, from one walk of `chitty/`.
+        """Working-tree ticket paths by ID, active then archived and sorted by name.
 
-        Paths keep the walk order: context directories by name, each active
-        then archive, and by name within a directory. An invalid entry anywhere
-        raises `_files`'s error, whichever ticket is later asked for.
+        An invalid entry raises `_files`'s error, whichever ticket is later asked for.
         """
         if self._working_index is None:
             index: dict[TaskId, list[Path]] = {}
@@ -1067,9 +1069,12 @@ class Repo:
                             old_copy = True
                     except ids.IdError:
                         continue
+                # A move to an old folder must not masquerade as a ticket deletion.
                 if old_copy and not matching:
                     continue
                 entries = matching
+            else:
+                entries = [(path, obj) for path, obj in entries if _ticket_directory_path(path)]
             selected[ref] = entries
         objects = [
             (object_id, path) for entries in selected.values() for path, object_id in entries
@@ -3882,7 +3887,7 @@ def _selection_facts(
 
 
 def blocking_ids_for(repo: Repo) -> set[str]:
-    """Find active tickets named by a waiting dependent in any context."""
+    """Find active tickets named by a waiting dependent."""
     facts = (
         _selection_facts(repo, stored, locked=False, dependencies=True)
         for context in repo.contexts()
@@ -4064,7 +4069,7 @@ def next_action(
     owner: str | None = None,
     labels: Sequence[str] = (),
 ) -> NextAction:
-    """Select the next ticket to review or work across every context."""
+    """Select the next ticket to review or work."""
     return next_queue(repo, modes=modes, owner=owner, count=1, labels=labels)[0].action
 
 

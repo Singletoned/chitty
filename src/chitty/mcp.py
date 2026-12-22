@@ -232,7 +232,7 @@ def add(
 
 @_tool(
     "list",
-    "List tasks in every context. `status` is repeatable; it defaults to "
+    "List tasks. `status` is repeatable; it defaults to "
     "to-plan, planning, cold-read, to-approve, todo, doing, blocked, error, and review. "
     "`label`: all of; `search`: title and body, including archived tasks. "
     "`all` includes every status; archives require a search.",
@@ -400,7 +400,7 @@ def archive(id: str | None = None) -> dict[str, Any] | list[dict[str, Any]]:
     return [change.task.as_dict() for change in repo.archive_done()]
 
 
-@_tool("check", "Validate task files in every context, or only the IDs or paths in `paths`.")
+@_tool("check", "Validate task files, or only the IDs or paths in `paths`.")
 def check(paths: list[str] | None = None) -> list[dict[str, str]]:
     repo = _repo()
     contexts = repo.contexts()
