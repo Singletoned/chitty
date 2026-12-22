@@ -3,6 +3,7 @@ import os
 import re
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
@@ -703,12 +704,14 @@ def test_own_project_name_matches_no_name(dirs: RepoDirs, owner: str, operation:
         owner_text = owner_file.read_text() if owner_file.exists() else None
         return outcome, tickets, remaining, owner_text
 
-    unnamed = run(None)
-    shutil.rmtree(data)
-    shutil.rmtree(dirs.root)
-    shutil.copytree(backup / "data", data)
-    shutil.copytree(backup / "root", dirs.root)
-    assert run("target") == unnamed
+    with mock.patch("chitty.store.datetime") as clock:
+        clock.now.return_value = datetime(2026, 1, 1, tzinfo=UTC)
+        unnamed = run(None)
+        shutil.rmtree(data)
+        shutil.rmtree(dirs.root)
+        shutil.copytree(backup / "data", data)
+        shutil.copytree(backup / "root", dirs.root)
+        assert run("target") == unnamed
 
 
 def test_project_pull_and_dismiss_refusals(dirs: RepoDirs, monkeypatch: pytest.MonkeyPatch):
