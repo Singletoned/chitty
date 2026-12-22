@@ -744,7 +744,7 @@ def serve() -> None:
                 repo = Repo.open(main)
                 waiting = [
                     task
-                    for context in repo.discovered_contexts()
+                    for context in repo.contexts()
                     for task in repo.tasks(context, "active")
                     if task.task.frontmatter.status in WAITING_STATUSES
                 ]

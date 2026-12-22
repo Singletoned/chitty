@@ -1532,7 +1532,7 @@ def _agent_sessions(
     progress: list[bool] = []
     ticket_directories = [
         PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-        for context in main_repo.discovered_contexts()
+        for context in main_repo.contexts()
     ]
     command = agent_command
     while True:
@@ -2475,7 +2475,7 @@ def _land_code_attempts(
     ticket_directories = (
         [
             PurePosixPath(context.directory.relative_to(main_repo.root).as_posix())
-            for context in main_repo.discovered_contexts()
+            for context in main_repo.contexts()
         ]
         if ticket is not None
         else []

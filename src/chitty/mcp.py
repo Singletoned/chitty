@@ -257,7 +257,7 @@ def list_(
     else:
         parsed_due = None
     repo = _repo()
-    contexts = repo.discovered_contexts()
+    contexts = repo.contexts()
     statuses = list(STATUSES) if all else status or DEFAULT_LIST_STATUSES
     scope = "all" if search is not None else "active"
     tasks = [task for selected in contexts for task in repo.tasks(selected, scope)]
@@ -403,7 +403,7 @@ def archive(id: str | None = None) -> dict[str, Any] | list[dict[str, Any]]:
 @_tool("check", "Validate task files in every context, or only the IDs or paths in `paths`.")
 def check(paths: list[str] | None = None) -> list[dict[str, str]]:
     repo = _repo()
-    contexts = repo.discovered_contexts()
+    contexts = repo.contexts()
     problems = check_repo(repo, contexts, check_paths(repo, paths or []))
     return [
         {"path": str(problem.path), "message": problem.message, "severity": problem.severity}
@@ -414,7 +414,7 @@ def check(paths: list[str] | None = None) -> list[dict[str, str]]:
 @_tool("fix", "Repair safe task-file problems; reports unresolved problems.")
 def fix(paths: list[str] | None = None) -> dict[str, list[dict[str, str]]]:
     repo = _repo()
-    contexts = repo.discovered_contexts()
+    contexts = repo.contexts()
     fixed, problems = fix_repo(repo, contexts, [Path(path) for path in paths or []])
     return {
         "fixed": [{"path": str(problem.path), "message": problem.message} for problem in fixed],

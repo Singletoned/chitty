@@ -1071,7 +1071,7 @@ def list_(
             f"--by-epic cannot be combined with {'--json' if as_json else '--blockers'}"
         )
     repo = _repo()
-    selected = repo.discovered_contexts()
+    selected = repo.contexts()
     selected_statuses = (
         NEEDS_HUMAN_ORDER
         if owner == "human"
@@ -2005,7 +2005,7 @@ def check_(paths: tuple[str, ...], as_json: bool) -> None:
     With IDs or paths, only those files are checked; otherwise every context.
     """
     repo = _repo()
-    contexts = repo.discovered_contexts()
+    contexts = repo.contexts()
     problems = check_repo(repo, contexts, check_paths(repo, paths))
     if as_json:
         _print_json(
@@ -2024,7 +2024,7 @@ def check_(paths: tuple[str, ...], as_json: bool) -> None:
 def fix_(paths: tuple[Path, ...], as_json: bool) -> None:
     """Repair safe task-file problems; exits non-zero for unresolved problems."""
     repo = _repo()
-    contexts = repo.discovered_contexts()
+    contexts = repo.contexts()
     fixed, problems = fix_repo(repo, contexts, paths)
     if as_json:
         _print_json(

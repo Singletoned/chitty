@@ -155,7 +155,7 @@ def _ticket_path_id(path: Path) -> TaskId | None:
     parts = path.parts
     if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
         return None
-    if parts[0] != BACKLOG_DIR or ids.is_hidden_entry(path.name):
+    if parts[:2] != (BACKLOG_DIR, "tasks") or ids.is_hidden_entry(path.name):
         return None
     task_id, _ = ids.parse_filename(path.name)
     return task_id
@@ -471,7 +471,6 @@ class Repo:
     def __init__(self, root: Path, config: RepoConfig) -> None:
         self.root = root
         self.config = config
-        self._discovered_contexts: list[Context] | None = None
         self._ticket_ids: set[TaskId] | None = None
         self._ticket_ref_files: dict[str, list[tuple[Path, str]]] | None = None
         self._working_index: dict[TaskId, list[Path]] | None = None
@@ -500,7 +499,7 @@ class Repo:
         """Build dependency and priority facts for all active tickets."""
         return [
             _selection_facts(self, stored, locked=False, dependencies=True)
-            for context in self.discovered_contexts()
+            for context in self.contexts()
             for stored in self.tasks(context, "active")
         ]
 
@@ -512,7 +511,7 @@ class Repo:
             if fact.status == "review" and fact.owner == "human"
         }
         tickets: list[dict[str, Any]] = []
-        for context in self.discovered_contexts():
+        for context in self.contexts():
             for stored in self.tasks(context, "active"):
                 if str(stored.id) not in eligible:
                     continue
@@ -589,45 +588,13 @@ class Repo:
         _, copies = self._source_files(task_id)
         if copies:
             name = copies[0][0].parts[1]
-            for context in self.discovered_contexts():
+            for context in self.contexts():
                 if context.name == name:
                     return context
         for context in self.contexts():
             if task_id.prefix in context.prefixes:
                 return context
         raise ChittyError(f"{task_id}: no context in {self.root} has prefix {task_id.prefix!r}")
-
-    def discovered_contexts(self) -> list[Context]:
-        """Configured contexts plus on-disk directories containing ticket files."""
-        if self._discovered_contexts is not None:
-            return list(self._discovered_contexts)
-        root = self.root / BACKLOG_DIR
-        contexts = {context.name: context for context in self.contexts()}
-        if root.is_dir():
-            for directory in sorted(path for path in root.iterdir() if path.is_dir()):
-                contexts.setdefault(directory.name, Context(directory.name, "", directory))
-        names: set[str] = set()
-        files_by_ref = self._ref_files()
-        main_ref = f"refs/heads/{self._main_branch()}" if files_by_ref else ""
-        for ref, ref_files in files_by_ref.items():
-            for path, _ in ref_files:
-                parts = path.parts
-                if not (len(parts) == 3 or (len(parts) == 4 and parts[2] == ARCHIVE_DIR)):
-                    continue
-                if parts[0] != BACKLOG_DIR:
-                    continue
-                if ref != main_ref:
-                    try:
-                        task_id, _ = ids.parse_filename(path.name)
-                    except ids.IdError:
-                        continue
-                    if str(task_id).lower() != ref.rsplit("/", 1)[-1]:
-                        continue
-                names.add(parts[1])
-        for name in sorted(names):
-            contexts.setdefault(name, Context(name, "", root / name))
-        self._discovered_contexts = list(contexts.values())
-        return list(self._discovered_contexts)
 
     def resolve(self, text: str) -> TaskId:
         """`TASK-13`, or bare `13` for the default context."""
@@ -776,7 +743,6 @@ class Repo:
         return created
 
     def _invalidate(self) -> None:
-        self._discovered_contexts = None
         self._ticket_ids = None
         self._ticket_ref_files = None
         self._working_index = None
@@ -898,13 +864,10 @@ class Repo:
         """
         if self._working_index is None:
             index: dict[TaskId, list[Path]] = {}
-            root = self.root / BACKLOG_DIR
-            if root.is_dir():
-                for directory in sorted(path for path in root.iterdir() if path.is_dir()):
-                    context = Context(directory.name, "", directory)
-                    for archived in (False, True):
-                        for path in self._files(context, archived):
-                            index.setdefault(ids.parse_filename(path.name)[0], []).append(path)
+            for context in self.contexts():
+                for archived in (False, True):
+                    for path in self._files(context, archived):
+                        index.setdefault(ids.parse_filename(path.name)[0], []).append(path)
             self._working_index = index
         return self._working_index
 
@@ -1087,12 +1050,25 @@ class Repo:
             if ref != main_ref:
                 own_id = TaskId.parse(ref.rsplit("/", 1)[-1].upper())
                 matching: list[tuple[Path, str]] = []
+                old_copy = False
                 for path, object_id in entries:
                     try:
                         if _ticket_path_id(path) == own_id:
                             matching.append((path, object_id))
+                        elif (
+                            (
+                                len(path.parts) == 3
+                                or (len(path.parts) == 4 and path.parts[2] == ARCHIVE_DIR)
+                            )
+                            and path.parts[0] == BACKLOG_DIR
+                            and path.parts[1] != "tasks"
+                            and ids.parse_filename(path.name)[0] == own_id
+                        ):
+                            old_copy = True
                     except ids.IdError:
                         continue
+                if old_copy and not matching:
+                    continue
                 entries = matching
             selected[ref] = entries
         objects = [
@@ -1111,12 +1087,12 @@ class Repo:
         return self._ticket_ref_files
 
     def all_tasks(self) -> list[StoredTask]:
-        """List active and archived tickets in discovered contexts, or `[]` if none.
+        """List active and archived tickets in configured contexts, or `[]` if none.
 
         `_tasks_in_location` supplies the cached or parsed working-tree and
         history results; its listing errors propagate.
         """
-        return [t for context in self.discovered_contexts() for t in self.tasks(context, "all")]
+        return [t for context in self.contexts() for t in self.tasks(context, "all")]
 
     def lookup(self, task_id: TaskId) -> StoredTask | None:
         """Wrap the parsed `source_copy` as a stored task, or return `None` if absent.
@@ -1295,13 +1271,13 @@ class Repo:
     @contextmanager
     def _all_or_nothing(self) -> Generator[None, None, None]:
         with self.write_lock():
-            before = _task_file_bytes(self.discovered_contexts())
+            before = _task_file_bytes(self.contexts())
             index = _git_index_path(self.root) if self._is_repository() else None
             index_before = index.read_bytes() if index and index.exists() else None
             try:
                 yield
             except BaseException:
-                _restore_task_files(self.discovered_contexts(), before)
+                _restore_task_files(self.contexts(), before)
                 if index is not None:
                     if index_before is None:
                         index.unlink(missing_ok=True)
@@ -1962,7 +1938,7 @@ class Repo:
         disk_entries: list[tuple[Context, Path, bool]] = []
         writable: list[StoredTask] = []
         selected: list[TaskId] = []
-        for context in self.discovered_contexts():
+        for context in self.contexts():
             for archived in (False, True):
                 for path in self._files(context, archived):
                     disk_paths.append(path)
@@ -2128,7 +2104,7 @@ class Repo:
         self._require_renumber_main()
         changes: list[Change] = []
         references: dict[tuple[str, Path], StoredTask] = {}
-        for context in self.discovered_contexts():
+        for context in self.contexts():
             groups: dict[TaskId, list[StoredTask]] = {}
             for archived in (False, True):
                 for path in self._files(context, archived):
@@ -2197,11 +2173,7 @@ class Repo:
         """Archive every non-archived done task in one finalization."""
         self._prepare_write()
         with self._all_or_nothing():
-            tasks = [
-                task
-                for context in self.discovered_contexts()
-                for task in self.tasks(context, "active")
-            ]
+            tasks = [task for context in self.contexts() for task in self.tasks(context, "active")]
             for task in tasks:
                 if task.conflict is not None:
                     raise SourceConflict(
@@ -2332,7 +2304,7 @@ class Repo:
 
     def _locate_task_file(self, path: Path) -> tuple[Context, bool, Path]:
         """The context, archive flag and scanned path of a task file, without collapsing IDs."""
-        for context in self.discovered_contexts():
+        for context in self.contexts():
             for archived in (False, True):
                 for candidate, problem in scan(context, archived, allow_any_prefix=True):
                     if candidate.resolve() != path:
@@ -2375,9 +2347,7 @@ class Repo:
             # local import keeps the dependency one-directional at module load.
             from chitty.check import check, errors, fix
 
-            directories = tuple(
-                context.directory.resolve() for context in self.discovered_contexts()
-            )
+            directories = tuple(context.directory.resolve() for context in self.contexts())
             task_paths = [
                 path
                 for path in existing
@@ -2389,11 +2359,11 @@ class Repo:
             if task_paths:
                 if self.config.autoformat or self.config.autocommit:
                     _, problems = fix(
-                        self, self.discovered_contexts(), task_paths, include_worktree_state=False
+                        self, self.contexts(), task_paths, include_worktree_state=False
                     )
                 else:
                     problems = check(
-                        self, self.discovered_contexts(), task_paths, include_worktree_state=False
+                        self, self.contexts(), task_paths, include_worktree_state=False
                     )
                 if blocking := errors(problems):
                     details = "\n".join(str(problem) for problem in blocking)
@@ -3670,7 +3640,7 @@ def init_repo(
                 workflow=selected_workflow,
             )
             repo = Repo(directory, config)
-            for context in repo.discovered_contexts():
+            for context in repo.contexts():
                 for archived in (False, True):
                     for path, problem in scan(context, archived, allow_any_prefix=True):
                         if problem:
@@ -3688,7 +3658,7 @@ def init_repo(
                 or version_key(recorded_version) <= version_key(LAST_SHARED_PLANNING_VERSION)
             ):
                 repo = Repo(directory, config)
-                for context in repo.discovered_contexts():
+                for context in repo.contexts():
                     for path, problem in scan(context, False, allow_any_prefix=True):
                         if problem:
                             raise ChittyError(f"{path}: {problem}")
@@ -3915,7 +3885,7 @@ def blocking_ids_for(repo: Repo) -> set[str]:
     """Find active tickets named by a waiting dependent in any context."""
     facts = (
         _selection_facts(repo, stored, locked=False, dependencies=True)
-        for context in repo.discovered_contexts()
+        for context in repo.contexts()
         for stored in repo.tasks(context, "active")
     )
     return blocking_ids(facts)
@@ -4141,9 +4111,7 @@ def next_queue(
     if owner == "":
         raise ChittyError("--owner must name an agent, not human or empty")
     if owner == "human":
-        candidates = [
-            task for context in repo.discovered_contexts() for task in repo.tasks(context, "active")
-        ]
+        candidates = [task for context in repo.contexts() for task in repo.tasks(context, "active")]
         tasks = human_tasks(candidates, repo.config.priority_names)
         statuses: set[str] = {"todo", "doing"} if "work" in modes else set()
         if "review" in modes:

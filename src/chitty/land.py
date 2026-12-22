@@ -152,7 +152,7 @@ def land(repo: Repo) -> str:
                 current = [root / path for path in changed if (root / path).is_file()]
                 if not current:
                     raise ChittyError(f"no current ticket file for {task_id}")
-                if blocking := errors(check(repo, repo.discovered_contexts(), current)):
+                if blocking := errors(check(repo, repo.contexts(), current)):
                     raise ChittyError("ticket check failed:\n" + "\n".join(map(str, blocking)))
             ticket_ids = sorted({_ticket_id(path) for path in changed})
             subprocess.run(

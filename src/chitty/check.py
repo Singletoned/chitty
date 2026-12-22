@@ -205,7 +205,7 @@ def fix(
     fixed: list[Problem] = []
     skipped: list[Problem] = []
     counts: dict[TaskId, int] = defaultdict(int)
-    for context in repo.discovered_contexts():
+    for context in repo.contexts():
         for archived in (False, True):
             for path, problem in scan(context, archived, allow_any_prefix=True):
                 if not problem:
@@ -241,11 +241,6 @@ def fix(
                         )
                     )
                     continue
-                if context.name == "human" and not archived and task.frontmatter.owner is None:
-                    task = task.with_owner("human")
-                    path.write_text(task.render())
-                    original = task.render()
-                    fixed.append(Problem(path, "set human owner"))
                 try:
                     target = path.with_name(
                         ids.filename(task_id, ids.slugify(task.frontmatter.title))
@@ -281,7 +276,7 @@ def _unfinished_landed_warnings(
     }
     directories = [
         PurePosixPath(directory.relative_to(repo.root).as_posix())
-        for context in repo.discovered_contexts()
+        for context in repo.contexts()
         for directory in (context.directory, context.archive_directory)
     ]
     main = repo.main_branch()
@@ -393,7 +388,7 @@ def check_paths(repo: Repo, arguments: Sequence[str]) -> list[Path]:
             continue
         matches = [
             path
-            for context in repo.discovered_contexts()
+            for context in repo.contexts()
             for archived in (False, True)
             for path, problem in scan(context, archived, allow_any_prefix=True)
             if problem is None and ids.parse_filename(path.name)[0] == task_id
@@ -429,11 +424,25 @@ def check(
         if not paths
         else []
     )
+    if not paths:
+        root = repo.root / "chitty"
+        if root.is_dir():
+            for folder in sorted(root.iterdir()):
+                if not folder.is_dir() or folder.name == "tasks":
+                    continue
+                context = Context(folder.name, "", folder)
+                if any(
+                    not problem
+                    for archived in (False, True)
+                    for path, problem in scan(context, archived, allow_any_prefix=True)
+                    if path.is_file()
+                ):
+                    problems.append(Problem(folder, "tickets in old folder; run `chitty init`"))
     wanted = {path.resolve() for path in paths}
     by_id: dict[TaskId, list[Path]] = defaultdict(list)
     tasks: dict[Path, Task] = {}
     in_context: dict[Path, Context] = {}
-    for context in repo.discovered_contexts():
+    for context in repo.contexts():
         for archived in (False, True):
             for path, problem in scan(context, archived, allow_any_prefix=True):
                 in_context[path] = context
@@ -606,7 +615,7 @@ def check(
         return [p for p in problems if p.path in wanted]
     names = {c.name for c in contexts}
     if not names:
-        names = {context.name for context in repo.discovered_contexts()}
+        names = {context.name for context in repo.contexts()}
     return [p for p in problems if p.path not in in_context or in_context[p.path].name in names]
 
 
