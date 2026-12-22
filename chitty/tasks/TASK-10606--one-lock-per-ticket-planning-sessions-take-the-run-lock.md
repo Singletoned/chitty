@@ -1,6 +1,6 @@
 ---
 title: 'One lock per ticket: planning sessions take the run lock'
-status: todo
+status: done
 depends_on:
   - TASK-10601
 created: 2026-12-21
@@ -41,6 +41,41 @@ No property test: the lock modes and the commands that check them are a small fi
 - [ ] New test `tests/test_edit_warnings.py::test_planning_session_edit_on_main`: while the run lock is held in mode `plan`, `chitty edit` on `main` by another actor prints the `run_warning` warning, without the branch name `task-1`, and then refuses with a message that a planning session holds the ticket. Fails today because the warning names `task-1` and the message says a run holds the ticket.
 - [ ] Regression tests: `tests/test_planning.py`, `tests/test_recall.py` (including `test_planning_session_recall`), `tests/test_run_lock.py` and `tests/test_edit_warnings.py` pass, with tests that used `hold_session_lock` now taking the run lock in mode `plan`. `tests/test_planning.py::test_session_lock` goes with the function it tests.
 
+## Plan
+
+Replace planning session locks with ticket run locks in plan mode, adapt contention and edit warnings, add failing-first integration tests, update lock documentation, and run the specified regression suites and checks.
+
+## Notes
+
+### 2026-12-22T14:32:56Z quick-violet-otter
+
+The six new test cases fail against the pre-change checkout: joined session reports no running lock, all three planning cases start or attempt work, join ignores the run lock, and the warning names task-1. All six pass with the changes.
+
+### 2026-12-22T14:37:29Z quick-violet-otter
+
+The old planning recall contention test hung: it synchronously acquired the run lock while the same planning session already held it. Removed that obsolete two-lock scenario; retained dirty-worktree recall coverage. The earlier four-suite run timed out there.
+
+### 2026-12-22T14:44:55Z quick-violet-otter
+
+Review check ran all 2343 tests successfully but rejected coverage 94.18% below the 94.23% baseline. Restored recall-contention coverage by taking the competing run lock after the session releases it, exercising the real race without deadlock.
+
+### 2026-12-22T14:49:05Z quick-violet-otter
+
+The second full run passed 2345 tests but coverage was still 94.21%, below 94.23%; added focused coverage for incomplete plan-lock metadata.
+
+### 2026-12-22T15:28:03Z tidy-quartz-otter
+
+Reviewed: shared planning run locks and contention handling verified.
+1: pass - test_joined_session_locks_ticket passes; on the merge base it fails because running is null.
+2: pass - test_run_lock_stops_planning passes for new, answered and interrupted; on the merge base all three attempt planning and fail instead of exiting 3.
+3: pass - test_run_lock_stops_join passes; on the merge base join exits 0 instead of 1.
+4: pass - test_planning_session_edit_on_main passes; on the merge base the warning contains task-1 and the refusal says a run holds the ticket.
+5: pass - the four specified pytest files passed (201 tests); make check passed.
+
+## Summary
+
+Planning sessions and joins now share ticket run locks in plan mode; contention, recall and edit warnings use the same lock. Updated documentation and regression coverage. Six new cases failed before the fix and pass after it; the four requested suites passed (196 tests), and make check passed.
+
 ## History
 
 - 2026-12-21T21:54:42Z able-hazel-newt → to-plan
@@ -64,3 +99,16 @@ No property test: the lock modes and the commands that check them are a small fi
 - 2026-12-21T23:09:14Z plan-loop: changed owner
 - 2026-12-21T23:09:14Z plan-loop planning → to-approve
 - 2026-12-21T23:27:09Z human to-approve → todo
+- 2026-12-22T14:13:01Z quick-violet-otter todo → doing
+- 2026-12-22T14:16:49Z quick-violet-otter: ran work with agent_command
+- 2026-12-22T14:17:04Z quick-violet-otter: wrote the plan
+- 2026-12-22T14:32:56Z quick-violet-otter: changed notes
+- 2026-12-22T14:37:29Z quick-violet-otter: changed notes
+- 2026-12-22T14:40:55Z quick-violet-otter: changed summary
+- 2026-12-22T14:44:55Z quick-violet-otter: changed notes
+- 2026-12-22T14:49:05Z quick-violet-otter: changed notes
+- 2026-12-22T14:52:09Z quick-violet-otter: changed owner
+- 2026-12-22T14:52:09Z quick-violet-otter doing → review
+- 2026-12-22T15:17:11Z tidy-quartz-otter: ran review with agent_command
+- 2026-12-22T15:28:03Z tidy-quartz-otter: changed notes
+- 2026-12-22T15:28:03Z tidy-quartz-otter review → done
