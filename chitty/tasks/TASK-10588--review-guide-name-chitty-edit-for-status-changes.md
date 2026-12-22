@@ -1,6 +1,6 @@
 ---
 title: 'Review guide: name `chitty edit` for status changes'
-status: planning
+status: to-approve
 labels:
   - untestable
 priority: low
@@ -10,17 +10,17 @@ moved_from: TASK-PJT5JW
 
 ## Description
 
-During review I tried chitty update after the guide said to set status and note; the CLI rejected it and directed me to chitty edit. Naming the command in the review guide would avoid the extra lookup.
+Reviewers guess `chitty update` when they need to change a ticket, get an error, and have to try again. Three reviewers did this in sessions reported on 2026-12-21. The error already says to use `chitty edit`, so each guess costs one failed command.
 
-## Notes
+The cause is `src/chitty/roles/review.md`. It gives options such as `-s done`, `-s doing`, `--note`, `--summary` and `--uncheck`, but never names the command they belong to. The work and planning guides do name it.
 
-### 2026-12-21T20:41:49Z quick-zinc-ibis
+Name the command once, in the opening paragraph, so a reviewer reads it before the first of those options. Reword the sentence "Use the `chitty` CLI (or MCP tools); do not hand-edit task files" rather than adding a new rule, so the guide barely grows. Do not repeat the command at each option.
 
-Suggestion origin: sump
+Out of scope: other guides, and a `chitty update` alias. An alias would add a second name for one command to save a single retry.
 
-### 2026-12-21T20:47:30Z quick-zinc-ibis
+## Acceptance Criteria
 
-Four reviewers (sump, plinth, chitty twice) tried `chitty update`: `src/chitty/roles/review.md` says `-s done` and `-s doing` without naming the command. Merged TASK-M55XDS, TASK-T2KCZK, TASK-P8K2KD.
+- [ ] The opening paragraph of `src/chitty/roles/review.md` names `chitty edit <ID>` as the command that changes a ticket's status, notes, summary and criteria, and still says that MCP tools are allowed, that task files are not edited by hand, and that `chitty --help` is the command reference.
 
 ## History
 
@@ -30,3 +30,12 @@ Four reviewers (sump, plinth, chitty twice) tried `chitty update`: `src/chitty/r
 - 2026-12-21T20:47:30Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-PJT5JW
 - 2026-12-22T15:51:24Z plan-loop to-plan → planning
+- 2026-12-22T15:52:38Z plan-loop: replaced notes; changed description
+- 2026-12-22T15:52:44Z plan-loop planning → cold-read
+- 2026-12-22T15:53:01Z plan-loop: cold read
+- 2026-12-22T15:53:03Z plan-loop cold-read → planning
+- 2026-12-22T15:53:11Z plan-loop: changed description, acceptance criteria
+- 2026-12-22T15:53:13Z plan-loop planning → cold-read
+- 2026-12-22T15:53:25Z plan-loop: cold read
+- 2026-12-22T15:53:26Z plan-loop cold-read → planning
+- 2026-12-22T15:53:36Z plan-loop planning → to-approve
