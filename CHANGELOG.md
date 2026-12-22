@@ -3,6 +3,58 @@
 Written by `make release` from the tickets each release landed
 (`src/chitty_dev/release_notes.py`). Do not edit by hand.
 
+## v0.17.0 (2026-12-22)
+
+### Fixed
+
+- Plan loop: claim tickets by status, not owner (TASK-10492)
+- `chitty forget` removes a registration (TASK-10551)
+- Planning page: show to-approve tickets with no plan record (TASK-10562)
+- Reviewer blocks a ticket: land it on `main` when its branch has no code (TASK-10582)
+- `chitty init` on a feature branch records it as `main_branch` (TASK-10583)
+- Land follow-up tickets: `chitty land` refuses them on a ticket branch without code (TASK-10584)
+- Plan loop: replace its own merged branch instead of blocking (TASK-10587)
+- Repair with no code change: keep the ticket in `review` (TASK-10593)
+- Runner stopped by a signal: stop its agent's process tree (TASK-10594)
+- Plan loop: lock the session before claiming its ticket (TASK-10601)
+- Loop stopped by a signal: let the attempt stop its agent (TASK-10602)
+- Runner killed: its agent keeps the ticket locked (TASK-10603)
+- Inbox own project name: accept it with `--pull` and `--dismiss` (TASK-10607)
+- Removed directory: say so instead of a traceback (TASK-10608)
+
+### Changed
+
+- `chitty init` asks for project slug, title and prefix (TASK-10466)
+- Prefix chooser: suggest a short ticket prefix from a project name (TASK-10468)
+- Recall: apply a pending mark (TASK-10501)
+- Cross-project sends: state the need, receiver plans (TASK-10506)
+- Plan guide: weigh automation before adding guide text (TASK-10521)
+- Suggest to a near-miss name: point to the real project (TASK-10529)
+- Guide: do not change other projects; send work (TASK-10534)
+- Human ticket: close from `todo` or `doing` in one step (TASK-10539)
+- Recall: runner applies on exit (TASK-10558)
+- Recall: planning loop applies on exit (TASK-10559)
+- Recall: apply marks at run start (TASK-10560)
+- `chitty target BRANCH`: work on a feature branch in place of `main_branch` (TASK-10563)
+- `chitty mr` pushes a copy without chitty files when `push_tickets = false` (TASK-10564)
+- `chitty mr`: a small agent checks the description before it is used (TASK-10565)
+- `chitty mr`: push the target and open or update its merge request (TASK-10567)
+- `push_tickets` setting: `chitty init --no-push-tickets` records it (TASK-10568)
+- `chitty mr`: GitLab remotes through `glab` (TASK-10569)
+- Self-insist: file same-project blockers from a ticket branch (TASK-10570)
+- Ticket-branch add: allow follow-ups that depend on the branch ticket (TASK-10571)
+- `chitty init` moves tickets from old folders into `chitty/tasks/` (TASK-10572)
+- Remove "context" from help, messages and docs (TASK-10573)
+- Replace the `Context` class with one ticket folder (TASK-10574)
+- Suggest: unpaired title backticks, ask for a description (TASK-10578)
+- `chitty land`: print renumbered IDs (TASK-10579)
+- `chitty add`: default to `to-plan` with the runner (TASK-10581)
+- Read tickets only from `chitty/tasks/` (TASK-10597)
+- `chitty init` says when the checkout is not on `main_branch` (TASK-10599)
+- One lock per ticket: planning sessions take the run lock (TASK-10606)
+- Drop `contexts` from `RepoConfig` (TASK-10613)
+- Review refusal: name `format_command` when the check rewrites files (TASK-M3KGBM)
+
 ## v0.16.0 (2026-12-18)
 
 ### Fixed
