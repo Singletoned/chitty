@@ -1,6 +1,6 @@
 ---
 title: 'Suggest: unpaired title backticks, ask for a description'
-status: todo
+status: done
 priority: low
 created: 2026-12-21
 moved_from: TASK-CGPN2R
@@ -29,8 +29,32 @@ Out of scope: which titles are accepted, the error for a description the sender 
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_inbox.py::test_suggest_title_only_markdown_errors` shows that the titles ``an odd ` here`` and ``see foo`bar` here``, each sent with no description and with a blank one, as a suggestion and as an observation, are refused with the full message `title cannot be stored as a description: <problem>; provide a description`, and leave no file in the inbox. Fixed examples suit this: there are only two kinds of problem.
-- [ ] Regression tests: `tests/test_inbox.py::test_suggest_keeps_other_refusal_messages` (new) checks the full current messages for the title `# x` with no description, and for the description ``an odd ` here`` with a valid title.
+- [x] `tests/test_inbox.py::test_suggest_title_only_markdown_errors` shows that the titles ``an odd ` here`` and ``see foo`bar` here``, each sent with no description and with a blank one, as a suggestion and as an observation, are refused with the full message `title cannot be stored as a description: <problem>; provide a description`, and leave no file in the inbox. Fixed examples suit this: there are only two kinds of problem.
+- [x] Regression tests: `tests/test_inbox.py::test_suggest_keeps_other_refusal_messages` (new) checks the full current messages for the title `# x` with no description, and for the description ``an odd ` here`` with a valid title.
+
+## Plan
+
+Add fixed-example inbox tests for title-only markdown failures and existing refusal messages; verify the new cases fail, then report title-derived code span problems separately while preserving supplied-description errors. Run formatting, checks and tests.
+
+## Notes
+
+### 2026-12-22T20:02:48Z intrepid-white-newt
+
+Decided: multiple title problems -> join all problem messages with semicolons, because each diagnosis helps the sender fix the title.
+
+### 2026-12-22T20:03:33Z intrepid-white-newt
+
+Before the fix, the eight title-only cases failed with Description has broken backticks instead of the requested title message; the existing-message regression passed.
+
+### 2026-12-22T20:17:44Z brisk-teal-vole
+
+Reviewed:
+1: pass - `pytest tests/test_inbox.py::test_suggest_title_only_markdown_errors` passes all eight cases; on the merge base with the test applied, all eight fail with the old Description error instead of the requested title error.
+2: pass - `pytest tests/test_inbox.py::test_suggest_keeps_other_refusal_messages` passes. `make check` also passes.
+
+## Summary
+
+Title-only suggestions and observations now identify backtick problems in the title and ask for a description; supplied-description and other title errors remain unchanged. Inbox tests and make check pass.
 
 ## History
 
@@ -54,3 +78,13 @@ Out of scope: which titles are accepted, the error for a description the sender 
 - 2026-12-21T23:17:11Z plan-loop cold-read → planning
 - 2026-12-21T23:17:27Z plan-loop planning → to-approve
 - 2026-12-21T23:28:43Z human to-approve → todo
+- 2026-12-22T19:57:22Z intrepid-white-newt todo → doing
+- 2026-12-22T20:02:33Z intrepid-white-newt: ran work with agent_command
+- 2026-12-22T20:02:48Z intrepid-white-newt: changed notes; wrote the plan
+- 2026-12-22T20:03:33Z intrepid-white-newt: changed notes
+- 2026-12-22T20:04:04Z intrepid-white-newt: changed summary
+- 2026-12-22T20:10:42Z intrepid-white-newt: changed owner
+- 2026-12-22T20:10:42Z intrepid-white-newt doing → review
+- 2026-12-22T20:16:56Z brisk-teal-vole: ran review with agent_command
+- 2026-12-22T20:17:44Z brisk-teal-vole: changed notes; ticked acceptance criteria
+- 2026-12-22T20:17:44Z brisk-teal-vole review → done
