@@ -1,6 +1,6 @@
 ---
 title: 'Short test timeouts: limit only the command meant to time out'
-status: todo
+status: done
 labels:
   - request:REQ-1
   - bug
@@ -26,8 +26,32 @@ No property test: this is a small fixed set of tests.
 
 ## Acceptance Criteria
 
-- [ ] `tests/test_review_worktree.py::test_refuses_on_check[timeout]` makes the check that runs on the move to `review` take two seconds, and passes. With that delay and the old limit it fails.
-- [ ] `tests/test_command_timeout.py::test_todo_check_timeout_files_fix` and `tests/test_command_timeout.py::test_doing_check_timeout_continues` use a `setup` that takes two seconds, and pass. With that delay and the old limit they fail.
+- [x] `tests/test_review_worktree.py::test_refuses_on_check[timeout]` makes the check that runs on the move to `review` take two seconds, and passes. With that delay and the old limit it fails.
+- [x] `tests/test_command_timeout.py::test_todo_check_timeout_files_fix` and `tests/test_command_timeout.py::test_doing_check_timeout_continues` use a `setup` that takes two seconds, and pass. With that delay and the old limit they fail.
+
+## Plan
+
+Add two-second delays to the earlier successful commands and demonstrate the existing global timeout fails all three tests. Then scope a one-second timeout to the intended check invocation while retaining the real timeout implementation; run focused tests and project checks.
+
+## Notes
+
+### 2026-12-22T10:39:09Z daring-silver-wren
+
+With two-second earlier commands and the original global one-second limit, all three focused tests failed: review transition timed out, todo stopped during setup, and doing moved to error during setup.
+
+### 2026-12-22T10:41:04Z daring-silver-wren
+
+The first scoped wrapper shortened only run_logged, but the todo failure reports the timeout argument passed to _run_check, so its assertion failed. Scoped the timeout at _run_check instead; the real command timeout and reported value now agree. All eight focused cases pass.
+
+### 2026-12-22T13:32:13Z nimble-yellow-falcon
+
+Reviewed: focused tests and make check pass; verified test strength in a detached HEAD worktree by restoring the global one-second configuration.
+1: pass - pytest tests/test_review_worktree.py::test_refuses_on_check[timeout] passes; with command_timeout = 1 restored globally, it fails moving to review with check timed out after 1 seconds.
+2: pass - pytest tests/test_command_timeout.py::test_todo_check_timeout_files_fix tests/test_command_timeout.py::test_doing_check_timeout_continues passes; with command_timeout = 1 restored globally, both fail: missing TASK-2 and doing → error instead of review, respectively.
+
+## Summary
+
+Scoped the one-second timeout to the checks under test, while earlier setup and review-transition checks take two seconds. Confirmed all three fail with the old global limit; eight focused cases and make check pass.
 
 ## History
 
@@ -39,3 +63,14 @@ No property test: this is a small fixed set of tests.
 - 2026-12-22T10:12:29Z tidy-ochre-adder cold-read → planning
 - 2026-12-22T10:14:01Z tidy-ochre-adder planning → todo
 - 2026-12-22T10:14:05Z tidy-ochre-adder: renumbered from TASK-TDG7QH
+- 2026-12-22T10:29:49Z daring-silver-wren todo → doing
+- 2026-12-22T10:37:59Z daring-silver-wren: ran work with agent_command
+- 2026-12-22T10:38:21Z daring-silver-wren: wrote the plan
+- 2026-12-22T10:39:09Z daring-silver-wren: changed notes
+- 2026-12-22T10:41:04Z daring-silver-wren: changed notes
+- 2026-12-22T13:19:00Z able-silver-vole: ran work with agent_command
+- 2026-12-22T13:25:51Z able-silver-vole: changed owner, summary
+- 2026-12-22T13:25:51Z able-silver-vole doing → review
+- 2026-12-22T13:30:38Z nimble-yellow-falcon: ran review with agent_command
+- 2026-12-22T13:32:13Z nimble-yellow-falcon: changed notes; ticked acceptance criteria
+- 2026-12-22T13:32:13Z nimble-yellow-falcon review → done
