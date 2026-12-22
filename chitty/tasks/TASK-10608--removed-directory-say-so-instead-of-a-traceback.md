@@ -1,6 +1,6 @@
 ---
 title: 'Removed directory: say so instead of a traceback'
-status: todo
+status: done
 labels:
   - bug
 priority: medium
@@ -27,8 +27,36 @@ No property test: there is one condition and one fixed message, seen only by run
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_cli.py::test_removed_current_directory`: running the installed `chitty` as a process from a directory that has been removed, with `list`, `suggest` (valid arguments), `--help` and `--version`, exits 1 each time with exactly the line above on stderr and nothing on stdout.
-- [ ] Regression tests: a new test `tests/test_land.py::test_land_process_removes_own_directory` runs the installed `chitty land` as a process inside a `plan/` worktree; it exits 0, prints the `landed` line and removes the worktree.
+- [x] New test `tests/test_cli.py::test_removed_current_directory`: running the installed `chitty` as a process from a directory that has been removed, with `list`, `suggest` (valid arguments), `--help` and `--version`, exits 1 each time with exactly the line above on stderr and nothing on stdout.
+- [x] Regression tests: a new test `tests/test_land.py::test_land_process_removes_own_directory` runs the installed `chitty land` as a process inside a `plan/` worktree; it exits 0, prints the `landed` line and removes the worktree.
+
+## Plan
+
+Add subprocess tests for a removed working directory and for landing from a worktree; check os.getcwd before invoking Click and report only that startup failure. Run the new test before and after the fix, then format and verify.
+
+## Notes
+
+### 2026-12-22T03:46:26Z vivid-umber-falcon
+
+Before the fix, the removed-directory subprocess test failed for all four commands: list and suggest produced warnings and tracebacks, help a traceback, and version exited 0. The land subprocess regression passed.
+
+### 2026-12-22T03:53:39Z vivid-umber-falcon
+
+Full test suite passed 2318 tests but coverage floor failed (94.20% vs 94.22%): subprocess execution is not included in coverage. Added an in-process test using a real removed directory to cover the startup branch.
+
+### 2026-12-22T04:05:33Z vivid-umber-falcon
+
+The first review transition check was interrupted by the command timeout after five minutes, before the full suite completed; restarting the transition with a longer timeout.
+
+### 2026-12-22T04:26:41Z rosy-zinc-marten
+
+Reviewed:
+1: pass - .venv/bin/pytest tests/test_cli.py::test_removed_current_directory -q passed all four cases. With PYTHONPATH pointing at a detached merge-base checkout, the same test failed all four: list and suggest emitted warnings and tracebacks, help emitted a traceback, and version exited 0.
+2: pass - .venv/bin/pytest tests/test_land.py::test_land_process_removes_own_directory -q passed. make check passed.
+
+## Summary
+
+Check the current directory before invoking Click and report a single actionable error if it was removed. Subprocess tests cover list, suggest, help, version and landing from the removed worktree; make check and make test pass (2319 tests).
 
 ## History
 
@@ -45,3 +73,15 @@ No property test: there is one condition and one fixed message, seen only by run
 - 2026-12-21T22:06:13Z plan-loop planning → to-approve
 - 2026-12-21T22:06:20Z plan-loop: renumbered from TASK-S2BQKZ
 - 2026-12-21T23:25:55Z human to-approve → todo
+- 2026-12-22T03:34:56Z vivid-umber-falcon todo → doing
+- 2026-12-22T03:45:33Z vivid-umber-falcon: ran work with agent_command
+- 2026-12-22T03:45:50Z vivid-umber-falcon: wrote the plan
+- 2026-12-22T03:46:26Z vivid-umber-falcon: changed notes
+- 2026-12-22T03:53:39Z vivid-umber-falcon: changed notes
+- 2026-12-22T04:00:17Z vivid-umber-falcon: changed summary; ticked acceptance criteria
+- 2026-12-22T04:05:33Z vivid-umber-falcon: changed notes
+- 2026-12-22T04:12:56Z vivid-umber-falcon: changed owner
+- 2026-12-22T04:12:56Z vivid-umber-falcon doing → review
+- 2026-12-22T04:25:39Z rosy-zinc-marten: ran review with agent_command
+- 2026-12-22T04:26:41Z rosy-zinc-marten: changed notes
+- 2026-12-22T04:26:41Z rosy-zinc-marten review → done
