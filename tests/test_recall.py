@@ -89,7 +89,10 @@ def test_runner_applies_recall_on_exit(runner: RunnerRepo, case: str) -> None:
     assert not runner.git("branch", "--list", ticket.lower()).strip()
 
 
-def test_runner_recall_not_applied(runner: RunnerRepo) -> None:
+@pytest.mark.parametrize("obstacle", ["locked", "dirty"])
+def test_runner_recall_not_applied(runner: RunnerRepo, obstacle: str, monkeypatch) -> None:
+    from chitty import run
+
     ticket = runner.ticket()
     mark = runner.root / ".git" / "chitty" / "recalls" / ticket
     report = runner.tmp / "report"
@@ -109,10 +112,24 @@ def test_runner_recall_not_applied(runner: RunnerRepo) -> None:
     runner.write_fake(
         f"Path({str(mark.parent)!r}).mkdir(parents=True, exist_ok=True)\n"
         f"Path({str(mark)!r}).write_text('### 2026-01-01T00:00:00Z recaller\\n\\nReason\\n')\n"
-        "Path('uncommitted.txt').write_text('work')\n"
+        + ("Path('uncommitted.txt').write_text('work')\n" if obstacle == "dirty" else "")
     )
-    runner.run("run", "--ticket", ticket, exit_code=1)
-    assert "uncommitted.txt" in report.read_text()
+    if obstacle == "locked":
+        original = run.apply_recalls
+
+        def acquire_before_recall(repo, task_id=None):
+            if task_id is None:
+                return original(repo, task_id)
+            with locks.run_lock(repo.root, str(task_id), actor="other", mode="plan"):
+                return original(repo, task_id)
+
+        monkeypatch.setattr(run, "apply_recalls", acquire_before_recall)
+        result = runner.run("run", "--ticket", ticket)
+        assert "left for the next run" in result.output
+        assert not report.exists()
+    else:
+        runner.run("run", "--ticket", ticket, exit_code=1)
+        assert "uncommitted.txt" in report.read_text()
     assert mark.exists()
     assert len(runner.invocations_seen()) == 1
     assert runner.json("show", ticket)["status"] == "doing"
@@ -772,7 +789,10 @@ def test_planning_applies_recall_on_exit(runner, session_kind, exit_code, capsys
     assert recall.read_mark(runner.root, "TASK-1") is None
 
 
-def test_planning_recall_not_applied(runner):
+@pytest.mark.parametrize("obstacle", ["locked", "dirty"])
+def test_planning_recall_not_applied(runner, obstacle, capsys, monkeypatch):
+    from chitty import run
+
     directory = runner.root / ".git/chitty/plan"
     tree = runner.tmp / "worker"
     script = runner.tmp / "recall_agent.py"
@@ -783,8 +803,12 @@ def test_planning_recall_not_applied(runner):
         "env = dict(os.environ, CHITTY_ACTOR='recaller')\n"
         "subprocess.run(['chitty', 'edit', 'TASK-1', '--recall', '--note', 'Reconsider'], "
         "cwd=root, env=env, check=True)\n"
-        "subprocess.run(['git', 'worktree', 'add', '-b', 'task-1', str(tree)], "
-        "cwd=root, check=True)\n(tree / 'dirty').write_text('work')\n"
+        + (
+            "subprocess.run(['git', 'worktree', 'add', '-b', 'task-1', str(tree)], "
+            "cwd=root, check=True)\n(tree / 'dirty').write_text('work')\n"
+            if obstacle == "dirty"
+            else ""
+        )
     )
     config = runner.root / "chitty.toml"
     config.write_text(
@@ -796,8 +820,19 @@ def test_planning_recall_not_applied(runner):
     runner.git("add", "chitty.toml")
     runner.git("commit", "-m", "configure planning")
     runner.run("add", "Plan this", "-s", "to-plan", "-d", "Plan it")
-    with pytest.raises(ChittyError, match=str(tree)):
+    if obstacle == "locked":
+        original = run.apply_recalls
+
+        def acquire_before_recall(repo, task_id):
+            with locks.run_lock(repo.root, str(task_id), actor="other", mode="work"):
+                original(repo, task_id)
+
+        monkeypatch.setattr(run, "apply_recalls", acquire_before_recall)
         planning.run_plan(Repo.open(runner.root))
+        assert "left for the next run" in capsys.readouterr().out
+    else:
+        with pytest.raises(ChittyError, match=str(tree)):
+            planning.run_plan(Repo.open(runner.root))
     assert recall.read_mark(runner.root, "TASK-1") is not None
     saved = directory / "TASK-1.session"
     assert saved.exists()
