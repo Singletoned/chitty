@@ -1,6 +1,6 @@
 ---
 title: 'Review refusal: name `format_command` when the check rewrites files'
-status: todo
+status: done
 priority: medium
 created: 2026-12-21
 provisional: true
@@ -26,7 +26,26 @@ Out of scope: other refusals, including a check that exits non-zero, and the set
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/test_review_check.py::test_check_changes_files_names_format_command`: with a check that rewrites a tracked file and exits 0, `chitty edit 1 -s review` is refused with today's text. With `format_command` unset, the new sentence follows that text; with it set to a command that changes nothing, the sentence is absent. Two fixed cases, so no property test.
+- [x] New test `tests/test_review_check.py::test_check_changes_files_names_format_command`: with a check that rewrites a tracked file and exits 0, `chitty edit 1 -s review` is refused with today's text. With `format_command` unset, the new sentence follows that text; with it set to a command that changes nothing, the sentence is absent. Two fixed cases, so no property test.
+
+## Plan
+
+Add a parametrized CLI regression test for checks rewriting a tracked file with and without format_command, confirm the unset case fails, then conditionally append the prescribed guidance and run checks.
+
+## Notes
+
+### 2026-12-22T13:44:33Z able-hazel-jay
+
+Regression test before fix: unset format command fails because guidance is absent; configured case passes (1 failed, 1 passed).
+
+### 2026-12-22T14:02:42Z sunny-yellow-toad
+
+Reviewed: formatter guidance meets the requested behaviour.
+1: pass - `make check` passed; `pytest -q tests/test_review_check.py::test_check_changes_files_names_format_command` passed both cases. Applying the test to the merge base and running it with the base `src` on `PYTHONPATH` gave 1 failed, 1 passed: the unset case lacked the guidance.
+
+## Summary
+
+Review refusal now suggests format_command only when unset. Added two CLI regression cases; the unset case failed before the fix. make check and make test passed.
 
 ## History
 
@@ -51,3 +70,13 @@ Out of scope: other refusals, including a check that exits non-zero, and the set
 - 2026-12-21T22:46:43Z plan-loop cold-read → planning
 - 2026-12-21T22:46:55Z plan-loop planning → to-approve
 - 2026-12-21T23:26:52Z human to-approve → todo
+- 2026-12-22T13:37:57Z able-hazel-jay todo → doing
+- 2026-12-22T13:43:55Z able-hazel-jay: ran work with agent_command
+- 2026-12-22T13:44:05Z able-hazel-jay: wrote the plan
+- 2026-12-22T13:44:33Z able-hazel-jay: changed notes
+- 2026-12-22T13:49:50Z able-hazel-jay: changed summary
+- 2026-12-22T13:54:28Z able-hazel-jay: changed owner
+- 2026-12-22T13:54:28Z able-hazel-jay doing → review
+- 2026-12-22T14:01:04Z sunny-yellow-toad: ran review with agent_command
+- 2026-12-22T14:02:42Z sunny-yellow-toad: changed notes; ticked acceptance criteria
+- 2026-12-22T14:02:42Z sunny-yellow-toad review → done
