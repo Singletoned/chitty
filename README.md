@@ -88,7 +88,7 @@ chitty init --autocommit          # set up chitty.toml, AGENTS.md, and auto-comm
 chitty add "Add search" -d "Search titles and bodies." \
     --ac "Matches title" --ac "Ignores case" -l cli
 chitty list                       # active tickets across the repo
-chitty show 1                     # bare numbers mean the default context
+chitty show 1                     # bare numbers use the configured prefix
 chitty edit 1 -s doing --check 1  # update status and tick criteria
 chitty next                       # print the next ticket to work on or review
 chitty serve                      # open the local planning page

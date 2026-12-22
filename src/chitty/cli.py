@@ -303,8 +303,8 @@ class _Group(click.Group):
 def cli() -> None:
     """Markdown-native task tracker for humans and coding agents.
 
-    Tasks are markdown files under chitty/<context>/. IDs are PREFIX-N
-    (e.g. TASK-13); a bare number means the default context.
+    Tasks are markdown files under chitty/tasks/. IDs are PREFIX-N
+    (e.g. TASK-13); a bare number uses the configured prefix.
 
     Coding agents: run `chitty guide` for how to work with chitty.
     """
@@ -901,7 +901,7 @@ def add(
     sections_file: TextIO | None,
     as_json: bool,
 ) -> None:
-    """Create a task in the default context (runner: to-plan; tickets: todo).
+    """Create a task (runner: to-plan; tickets: todo).
 
     Use `chitty suggest` to send work to another repository.
     """
@@ -1092,8 +1092,7 @@ def list_(
     )
     if not tasks:
         click.echo(
-            f"no tasks: contexts={','.join(context.name for context in selected)}; "
-            f"statuses={','.join(selected_statuses)}",
+            f"no tasks: statuses={','.join(selected_statuses)}",
             err=True,
         )
     if blockers:
@@ -2070,10 +2069,10 @@ def path(task_id: str, as_json: bool) -> None:
 def renumber(ticket: str | None, as_json: bool) -> None:
     """Renumber shared and provisional IDs, or one TICKET (ID or path).
 
-    TICKET identifies a ticket. A unique ID is renumbered in a sequential context
+    TICKET identifies a ticket. A unique ID is renumbered sequentially
     on a branch containing main (or outside Git); its references are rewritten.
     For a shared ID,
-    the new ID follows the context's allocation rules; references are not
+    the new ID follows the repository's allocation rules; references are not
     rewritten because they are ambiguous, and tickets naming it are listed to
     check. Both forms record moved_from.
     """

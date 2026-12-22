@@ -2,7 +2,7 @@
 
 ## `chitty next`
 
-- Picks one active ticket across all contexts, ordered by:
+- Picks one active ticket, ordered by:
   - status, from `job_order` (default `review`, `doing`, `todo`); statuses left
     out are never picked;
   - bug-labelled tickets first;
@@ -15,7 +15,7 @@
   `main-check-failed`, select only such tickets, in normal order. The hold
   applies even when none is eligible in the selected mode.
 - Skips:
-  - human-context tickets and tickets owned by `human` on ordinary agent selection;
+  - tickets owned by `human` on ordinary agent selection;
   - on plain runs, owned tickets, except `todo` and `doing` tickets owned by
     an agent in `[agent_commands]`;
   - `error` tickets, which require explicit repair selection;
@@ -24,8 +24,7 @@
   `🔗` waiting on a dependency, `💔` a broken dependency. It marks `🚧` on
   active chain endpoints that have waiting dependents and no unfinished or
   broken dependency of their own, independently of skip and dependency markers.
-- `--owner human` selects tickets waiting on the person, in the same order and
-  contexts as `list --owner human`. Mode and label filters still apply.
+- `--owner human` selects tickets waiting on the person, in the same order as `list --owner human`. Mode and label filters still apply.
 - Prints `work ID` or `review ID`. `--json` and the read-only MCP `next` tool
   give `{mode, id}`. `--count N` lists up to N currently eligible tickets in
   runner order as `mode ID title`, or a JSON list of `{mode, id, title}`. It
@@ -252,8 +251,7 @@ On a pass, under the landing lock:
 - Rebase the branch onto `main_branch`, add task trailers and squash two or more
   bookkeeping commits into one, then run `setup` and `check`, fast-forward
   `main_branch`, and remove the worktree and branch. If fast-forward loses a
-  race and the new commits touch only valid context ticket directories (whether
-  configured or not),
+  race and the new commits touch only valid ticket directories,
   chitty rebases and retries without rerunning the check, assuming checks do not
   depend on ticket files. Repositories whose check validates tickets (for
   example `chitty check`) or scans `chitty/` for conflict markers (this

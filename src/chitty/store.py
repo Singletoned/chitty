@@ -572,7 +572,7 @@ class Repo:
         config = self.config.contexts.get(name)
         if config is None:
             known = ", ".join(self.config.contexts)
-            raise ChittyError(f"no context {name!r} in {self.root} (known: {known})")
+            raise ChittyError(f"no ticket folder {name!r} in {self.root} (known: {known})")
         return Context(
             name, config.prefix, self.root / BACKLOG_DIR / name, tuple(config.old_prefixes)
         )
@@ -598,7 +598,7 @@ class Repo:
         for context in self.contexts():
             if task_id.prefix in context.prefixes:
                 return context
-        raise ChittyError(f"{task_id}: no context in {self.root} has prefix {task_id.prefix!r}")
+        raise ChittyError(f"{task_id}: prefix {task_id.prefix!r} is not configured in {self.root}")
 
     def resolve(self, text: str) -> TaskId:
         """`TASK-13`, or bare `13` for the default context."""
@@ -1902,7 +1902,7 @@ class Repo:
                     if task_id.number not in used:
                         return task_id, True
                 raise ChittyError(
-                    f"no unused provisional ID in context {context.name} "
+                    f"no unused provisional ID for prefix {context.prefix} "
                     f"after {RANDOM_ID_ATTEMPTS} attempts"
                 )
         return TaskId(context.prefix, self.next_number(context)), False
@@ -2317,7 +2317,7 @@ class Repo:
                     if problem:
                         raise ChittyError(f"{path}: {problem}")
                     return context, archived, candidate
-        raise ChittyError(f"{path} is not a task file in a context of this repository")
+        raise ChittyError(f"{path} is not a task file in chitty/tasks/ of this repository")
 
     def _relocate(
         self, stored: StoredTask, new_id: TaskId, context: Context, directory: Path, task: Task
@@ -4225,7 +4225,7 @@ def scan(
         if path.is_dir():
             if not archived and path.name == ARCHIVE_DIR:
                 continue
-            entries.append((path, "unexpected directory in a chitty context"))
+            entries.append((path, "unexpected directory in the ticket folder"))
             continue
         try:
             task_id, _ = ids.parse_filename(path.name)
@@ -4233,7 +4233,7 @@ def scan(
             entries.append((path, str(error)))
             continue
         if not allow_any_prefix and task_id.prefix != context.prefix:
-            message = f"prefix {task_id.prefix!r} does not belong in context {context.name!r}"
+            message = f"prefix {task_id.prefix!r} does not match the ticket folder"
             entries.append((path, f"{message} (prefix {context.prefix!r})"))
             continue
         entries.append((path, None))

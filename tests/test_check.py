@@ -551,5 +551,5 @@ def test_scoped_to_context_and_paths(store: Store):
     outside = store.root / "README.md"
     outside.write_text("")
     assert check_problems(store, paths=[outside]) == [
-        f"{outside}: not a task file in any chitty context"
+        f"{outside}: not a task file in chitty/tasks/"
     ]

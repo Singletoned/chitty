@@ -25,7 +25,7 @@ chitty list
 chitty next                       # print the next `work ID` or `review ID` action
 chitty run --loop --mode work     # keep working until the queue is idle
 chitty serve                      # serve the local planning page
-chitty show 1                     # bare numbers mean the default context
+chitty show 1                     # bare numbers use the configured prefix
 chitty edit 1 -s doing --plan "Use casefold()." --check 1
 chitty edit 1 -s review
 chitty edit 1 -s done --note $'Reviewed: ready to merge.\n1: pass - tests/test_store.py'
@@ -50,7 +50,7 @@ chitty guide rebase TASK-12       # instructions for finishing a stopped rebase
 
 ### Task files, IDs, and history
 
-- Plain `chitty add` uses the default context (`tasks` in `chitty/tasks/`). It defaults
+- Plain `chitty add` writes to `chitty/tasks/`. It defaults
   to `to-plan` with the runner workflow and `todo` with the tickets workflow.
 - In Git, tickets get sequential numbers on the configured main branch and
   provisional IDs (such as `TASK-K7Q2M4`, with `provisional: true`) off it.
@@ -75,8 +75,7 @@ chitty guide rebase TASK-12       # instructions for finishing a stopped rebase
 ## Listing and statuses
 
 Plain `chitty list` shows non-archived `to-plan`, `planning`, `cold-read`,
-`to-approve`, `todo`, `doing`, `blocked`, and `review` tasks across every
-context. Repeat `-s` to filter, including `backlog` and `done`. Use `--all` for
+`to-approve`, `todo`, `doing`, `blocked`, and `review` tasks. Repeat `-s` to filter, including `backlog` and `done`. Use `--all` for
 every status (never archive folders) and `--parent TASK-1` for a parent's
 direct children. Empty lists explain their active filters on stderr while JSON
 stdout remains `[]`.
@@ -328,7 +327,7 @@ eval "$(_CHITTY_COMPLETE=zsh_source chitty)"
 ## Migrating from Backlog.md
 
 In a clean clone of the legacy repository, run `chitty init`, then
-`chitty import backlog-md`. It refuses non-empty contexts and dirty working
+`chitty import backlog-md`. It refuses a non-empty ticket folder and dirty working
 trees, and removes converted files (including `backlog/config.yml`) in its
 import commit; pass `--keep-source` to keep them.
 

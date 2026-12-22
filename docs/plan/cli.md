@@ -10,7 +10,7 @@ file holds the decisions behind them.
 - No prompts or wizards; flags specify everything.
 - Shell completion (Click's, bash and zsh) completes ticket IDs
   inside a repository, and nothing outside one.
-- IDs: `TASK-13` in any case, or bare `13` for the default context. Output and
+- IDs: `TASK-13` in any case, or bare `13` using the configured prefix. Output and
   writes use upper case. `check` reports lower-case `depends_on` entries; `fix`
   rewrites them.
 - `chitty suggest` sends optional feedback; `chitty insist` sends a request
@@ -148,7 +148,7 @@ conflict. For `run`, only arguments after `--` are passed to the agent.
 ## `list`
 
 - Default statuses: `to-plan`, `planning`, `cold-read`, `to-approve`,
-  `todo`, `doing`, `blocked`, `error`, `review`, from every context. `-s`
+  `todo`, `doing`, `blocked`, `error`, `review`. `-s`
   narrows and repeats; it can add `backlog` and `done`. `--all` is every
   status. A search includes archived tickets; otherwise they are excluded.
   `--blockers` and `--queue` always exclude archives.
@@ -156,8 +156,7 @@ conflict. For `run`, only arguments after `--` are passed to the agent.
   markers, on terminals and pipes alike. JSON uses the normal list entries.
   It cannot be combined with `--status`, `--all`, `--owner human`, `--blockers`
   or `--by-epic`; an empty queue reports `nothing queued` on stderr.
-- `--owner human` (or `@human`) selects errors, blocked tickets and approvals in
-  any context, plus default-status tickets owned by `human` or `untestable`. It
+- `--owner human` (or `@human`) selects errors, blocked tickets and approvals, plus default-status tickets owned by `human` or `untestable`. It
   orders statuses as error, blocked, to-approve, to-plan, planning, cold-read,
   todo, doing, review; it cannot be combined with `-s`, `--all` or `--queue`.
   Label and search filters still apply.
@@ -167,7 +166,7 @@ conflict. For `run`, only arguments after `--` are passed to the agent.
   shows full status, title, count and sorted IDs; JSON returns `id`, `status`,
   `title`, `priority` and `holds_up`.
 - `--by-epic` groups filtered tickets by their first `epic:` label, showing
-  active parent tickets from selected contexts even when filtered out. Heads
+  active parent tickets even when filtered out. Heads
   are not members, so groups are one level deep; unknown parents use the label
   as a heading, and unlabelled tickets come last. Groups and members follow list
   order. Piped headings show the parent and member count; terminal members are

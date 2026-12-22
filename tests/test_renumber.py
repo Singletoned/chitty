@@ -75,8 +75,8 @@ def test_refuses_without_changing_anything(cli: CliRepo, tasks: Path, subtests: 
     """`renumber` refuses a path that is not a ticket file in a context, and changes nothing."""
     before = snapshot(cli.root)
     cases = (
-        ("chitty.toml", "not a task file in a context"),
-        ("chitty/tasks/TASK-99--missing.md", "not a task file in a context"),
+        ("chitty.toml", "not a task file in chitty/tasks/"),
+        ("chitty/tasks/TASK-99--missing.md", "not a task file in chitty/tasks/"),
     )
     for path, message in cases:
         with subtests.test(path):

@@ -1514,7 +1514,7 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 def test_add_errors(cli: CliRepo):
     """`add` rejects unknown dependencies and requires a description."""
     result = cli.run("add", "-s", "todo", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
-    assert "has prefix 'HUMAN'" in result.stderr
+    assert "prefix 'HUMAN' is not configured" in result.stderr
     cli.run("add", "-s", "todo", "X", exit_code=2)
 
 
@@ -1834,7 +1834,7 @@ def test_list(cli: CliRepo):
     assert [t["id"] for t in cli.json("list", "-l", "cli", "-l", "search")] == ["TASK-1"]
     empty = cli.run("list", "-s", "blocked")
     assert empty.stdout == ""
-    assert "no tasks: contexts=tasks; statuses=blocked" in empty.stderr
+    assert "no tasks: statuses=blocked" in empty.stderr
     assert cli.json("list", "-s", "blocked") == []
     help_text = cli.run("list", "--help").stdout
     assert "--archived" not in help_text

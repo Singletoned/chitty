@@ -444,9 +444,7 @@ class RepoConfig(BaseModel):
         prefixes = [p for c in self.contexts.values() for p in (c.prefix, *c.old_prefixes)]
         duplicates = sorted({p for p in prefixes if prefixes.count(p) > 1})
         if duplicates:
-            raise ValueError(
-                f"prefix {duplicates[0]!r} is used by more than one context or repeated"
-            )
+            raise ValueError(f"prefix {duplicates[0]!r} is repeated")
         return self
 
 

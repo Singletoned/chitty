@@ -50,7 +50,7 @@ def test_ignores_directory_that_exists_only_on_an_unrelated_branch(
     git("switch", "--quiet", "main")
 
     result = unconfigured_directories.run("show", "OTHER-1", exit_code=1)
-    assert "no context" in result.output
+    assert "is not configured" in result.output
 
 
 def test_configured_directory_accepts_ticket_with_another_prefix(

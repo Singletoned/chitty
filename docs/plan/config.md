@@ -126,10 +126,10 @@ name independently. All values and command names must be non-blank; unknown keys
 and invalid TOML are errors. Other settings remain per repository, and `chitty init`
 validates and writes repository configuration without copying machine defaults.
 
-## Contexts
+## Ticket storage and upgrading
 
-- Every repository has one configured context, `tasks`, in `chitty/tasks/`.
-  When top-level `prefix` is set, its `prefix` and `old_prefixes` are used;
+- Every repository stores tickets in `chitty/tasks/`.
+  When top-level `prefix` is set, it and `old_prefixes` are used;
   otherwise those from the `default_context` table are used. Every other
   `[contexts.*]` setting (including `random_ids` and per-context `review`) is
   ignored. Whole-repository `chitty check` warns about ignored keys per table;

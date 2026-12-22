@@ -53,7 +53,7 @@ Strict: unknown keys are an error.
 | `difficulty` | `low\|medium\|high` | no       | absent means unset |
 | `depends_on` | list[ID]            | no       | local ticket IDs or cross-project request IDs |
 | `created`    | date                | yes      | ISO 8601, set once                      |
-| `moved_from` | ID                  | no       | set by `move`: the ID in the old context |
+| `moved_from` | ID                  | no       | set by `renumber`: the previous ID |
 | `provisional` | `true`              | no       | marks a provisional ID for renumbering |
 
 - Statuses: `backlog` (needs refining), `to-plan` (waiting for a planner),

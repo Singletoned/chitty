@@ -619,8 +619,7 @@ def check(
 
     if paths:
         problems += [
-            Problem(p, "not a task file in any chitty context")
-            for p in sorted(wanted - set(in_context))
+            Problem(p, "not a task file in chitty/tasks/") for p in sorted(wanted - set(in_context))
         ]
         return [p for p in problems if p.path in wanted]
     names = {c.name for c in contexts}
