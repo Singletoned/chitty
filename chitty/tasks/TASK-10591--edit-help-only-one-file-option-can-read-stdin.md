@@ -1,6 +1,6 @@
 ---
 title: 'Edit help: only one file option can read stdin'
-status: to-plan
+status: planning
 priority: low
 created: 2026-12-21
 moved_from: TASK-RRNHFN
@@ -23,3 +23,4 @@ Suggestion origin: sump
 - 2026-12-21T20:47:54Z quick-zinc-ibis: changed title, priority
 - 2026-12-21T20:47:54Z quick-zinc-ibis backlog → to-plan
 - 2026-12-21T20:48:12Z quick-zinc-ibis: renumbered from TASK-RRNHFN
+- 2026-12-22T15:54:48Z plan-loop to-plan → planning
