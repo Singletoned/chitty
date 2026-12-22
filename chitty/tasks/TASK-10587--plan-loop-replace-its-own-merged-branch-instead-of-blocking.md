@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: replace its own merged branch instead of blocking'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -35,11 +35,34 @@ No property test: the inputs are a small fixed set of Git states.
 - [ ] `tests/test_planning.py::test_run_plan_blocks_unpreparable_new_plan`, which today expects a merged branch to block, instead covers three leftover `plan/loop-task-1` branches: one with a commit not in `main`; a merged one whose worktree has an uncommitted file; and a merged one whose clean worktree Git refuses to remove because of `git worktree lock`. In each, the agent does not run, the ticket is `blocked` with a note giving the reason or Git's error, and the branch remains, as does the uncommitted file in the second case. Fails today because the note gives only `already exists`.
 - [ ] Regression tests: `tests/test_planning.py::test_run_plan_blocks_unpreparable_ticket` and all of `tests/test_run_removes_merged_branches.py`.
 
+## Plan
+
+Extract shared merged-branch safety and removal into a helper, invoke it under the landing lock before planning, and report failures in the existing blocked note. Add fixed-state regression tests and update the runner cleanup documentation.
+
 ## Notes
 
 ### 2026-12-21T20:41:43Z quick-zinc-ibis
 
 Suggestion origin: chitty
+
+### 2026-12-22T02:30:59Z youthful-violet-badger
+
+Before the fix, the two merged-branch replacement cases failed (pytest printed FF); the combined five-case run then exceeded 120 seconds before reporting details.
+
+### 2026-12-22T03:03:29Z youthful-violet-badger
+
+Confirmed against unfixed code: dirty-worktree case fails because the blocked note lacks the uncommitted-changes reason. With the fix, both replacement cases and all three unsafe cases pass, as do the requested cleanup regressions.
+
+### 2026-12-22T03:23:34Z friendly-umber-quail
+
+Reviewed: Implementation and complete diff checked; make check passed.
+1: pass - pytest test_run_plan_replaces_merged_branch passed both cases; in a detached merge-base checkout with branch tests and its own environment, both failed because the plan record was absent.
+2: pass - pytest test_run_plan_blocks_unpreparable_new_plan passed all three cases; on the merge base, unmerged and dirty cases failed on the missing reason, while locked passed because the existing Git error contains locked.
+3: pass - pytest test_run_plan_blocks_unpreparable_ticket and tests/test_run_removes_merged_branches.py passed; 23 targeted cases passed in total.
+
+## Summary
+
+The plan loop now replaces its own safely merged branch and clean worktree under the landing lock, reporting unsafe states or Git errors when blocked. Added fixed-state coverage and updated cleanup documentation. Verified 23 targeted and regression cases plus make check; the dirty-worktree test fails against the original code.
 
 ## History
 
@@ -75,3 +98,14 @@ Suggestion origin: chitty
 - 2026-12-21T21:21:18Z plan-loop cold-read → planning
 - 2026-12-21T21:21:33Z plan-loop planning → to-approve
 - 2026-12-21T21:48:54Z human to-approve → todo
+- 2026-12-22T01:15:11Z youthful-violet-badger todo → doing
+- 2026-12-22T01:34:21Z youthful-violet-badger: ran work with agent_command
+- 2026-12-22T01:34:50Z youthful-violet-badger: wrote the plan
+- 2026-12-22T02:30:59Z youthful-violet-badger: changed notes
+- 2026-12-22T03:03:29Z youthful-violet-badger: changed notes
+- 2026-12-22T03:04:21Z youthful-violet-badger: changed summary
+- 2026-12-22T03:12:31Z youthful-violet-badger: changed owner
+- 2026-12-22T03:12:31Z youthful-violet-badger doing → review
+- 2026-12-22T03:21:34Z friendly-umber-quail: ran review with agent_command
+- 2026-12-22T03:23:34Z friendly-umber-quail: changed notes
+- 2026-12-22T03:23:34Z friendly-umber-quail review → done
