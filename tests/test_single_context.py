@@ -37,7 +37,7 @@ def test_one_tasks_context(single_context: CliRepo):
 
 def test_backlog_ticket_leaves_backlog(single_context: CliRepo):
     path = ticket_file(
-        single_context.root, "backlog", "BACKLOG-12345678", title="y", status="backlog"
+        single_context.root, "tasks", "BACKLOG-12345678", title="y", status="backlog"
     )
     single_context.run("edit", "BACKLOG-12345678", "-s", "todo")
     assert "status: todo" in path.read_text()

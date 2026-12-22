@@ -17,8 +17,8 @@ Written directly by a test.
 class AlphanumericIdsRepo(CliRepo):
     def set_up(self) -> None:
         config = self.root / "chitty.toml"
-        config.write_text(config.read_text() + '\n[contexts.backlog]\nprefix = "BACKLOG"\n')
-        directory = self.root / "chitty" / "backlog"
+        config.write_text(config.read_text().replace('prefix = "TASK"', 'prefix = "BACKLOG"'))
+        directory = self.root / "chitty" / "tasks"
         directory.mkdir(parents=True)
         (directory / "BACKLOG-K3F9X2AB--x.md").write_text(TICKET)
 
@@ -56,14 +56,10 @@ def test_order_check_and_add_ignore_alphanumeric_for_allocation(
     """Alphanumeric IDs sort after numbered ones and never feed the next number, so `add` still
     allocates sequential IDs.
     """
-    (backlog.root / "chitty" / "backlog" / "BACKLOG-12--x.md").write_text(TICKET)
+    (backlog.root / "chitty" / "tasks" / "BACKLOG-12--x.md").write_text(TICKET)
     backlog.run("check")
     listed = backlog.run("list").stdout
     assert listed.index("BACKLOG-12") < listed.index("BACKLOG-K3F9X2AB")
-    config = backlog.root / "chitty.toml"
-    config.write_text(
-        config.read_text().replace('default_context = "tasks"', 'default_context = "backlog"')
-    )
     backlog.run("add", "Next", "-s", "backlog")
     backlog.run("check")
 

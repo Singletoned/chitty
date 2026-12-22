@@ -65,7 +65,7 @@ def test_non_hidden_file_remains_an_error(cli: CliRepo):
                 .map(lambda x: "." + x)
                 .filter(lambda x: x != ".." and not git_refuses(x)),
             ),
-            st.sampled_from(["tasks", "human", "tasks/archive", "human/archive"]),
+            st.sampled_from(["tasks", "tasks/archive"]),
             st.booleans(),
             st.booleans(),
         ),
@@ -93,7 +93,7 @@ def test_hidden_entries(cli: CliRepo, entries, contexts, archive):
             for context in contexts:
                 counts[context] += 1
                 ticket = f"{'TASK' if context == 'tasks' else 'HUMAN'}-{counts[context]}"
-                ticket_file(Path.cwd(), context, ticket, "x", title="One")
+                ticket_file(Path.cwd(), "tasks", ticket, "x", title="One")
                 tickets.append(ticket)
                 if context == "human" and archive:
                     cli.run("archive", ticket)

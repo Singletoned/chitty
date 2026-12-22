@@ -89,14 +89,10 @@ def test_unreadable_mention(cli: CliRepo):
 
 
 @pytest.mark.usefixtures("reference_isolation_setup")
-def test_unconfigured_context_reference(cli: CliRepo):
-    """A dependency on a ticket in an unconfigured context directory is accepted, so links to
-    stray folders do not fail.
-    """
-    directory = cli.root / "chitty/other"
-    directory.mkdir()
+def test_old_prefix_reference(cli: CliRepo):
+    """A dependency may name a ticket with another prefix in the tasks folder."""
     source = cli.root / "chitty/tasks/TASK-2--two.md"
-    (directory / "OTHER-1--two.md").write_text(source.read_text())
+    (source.parent / "OTHER-1--two.md").write_text(source.read_text())
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "other task")
     cli.run("edit", "TASK-2", "--depends-on", "OTHER-1")

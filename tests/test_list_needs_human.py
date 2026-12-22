@@ -52,7 +52,7 @@ def test_lists_exactly_tickets_needing_a_person(root: Path, cases):
         prefix = "TASK" if context == "tasks" else "HUMAN"
         ticket_file(
             root,
-            context,
+            "tasks",
             f"{prefix}-{i + 1}",
             "Description",
             title=f"Ticket {i}",
@@ -108,7 +108,7 @@ def test_human_next_matches_list(root: Path, cases, count: int, mode: str | None
         prefix = "TASK" if context == "tasks" else "HUMAN"
         ticket_file(
             root,
-            context,
+            "tasks",
             f"{prefix}-{i + 1}",
             "Description",
             title=f"Ticket {i}",
@@ -139,7 +139,7 @@ def test_human_next_matches_list(root: Path, cases, count: int, mode: str | None
 
 def test_human_next_cli_and_mcp(root: Path):
     ticket_file(
-        root, "human", "HUMAN-1", "Description", title="Review", status="review", owner="human"
+        root, "tasks", "HUMAN-1", "Description", title="Review", status="review", owner="human"
     )
     result = invoke("next", "--owner", "human")
     assert result.exit_code == 0, result.output

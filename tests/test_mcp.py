@@ -350,9 +350,9 @@ def test_same_json_as_cli(cli: CliRepo):
 
 
 def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
-    """MCP `archive` with no ID archives every done ticket in every context."""
+    """MCP `archive` with no ID archives every done ticket."""
     call("add", status="todo", title="Done", description="x")
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Human done")
     call("edit", id="1", status="review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     call("edit", id="1", status="done", note="Reviewed: ready.")
@@ -363,7 +363,7 @@ def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytes
 
     archived = call("archive")
 
-    assert [task["id"] for task in archived] == ["TASK-1", "HUMAN-1"]
+    assert [task["id"] for task in archived] == ["HUMAN-1", "TASK-1"]
 
 
 def test_adds_backlog_without_a_description(cli: CliRepo):

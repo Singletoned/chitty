@@ -239,14 +239,12 @@ def test_delete_mode_preserves_ids_from_git_history(autocommit: AutocommitRepo):
 
 
 def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
-    """Archiving done tickets across contexts makes one commit listing each ticket, keeping history
-    short.
-    """
+    """Archiving done tickets makes one commit listing each ticket, keeping history short."""
     autocommit.run("add", "-s", "todo", "Task done", "-d", "x")
     from tests.support import ticket_file
 
-    ticket_file(autocommit.root, "human", "HUMAN-1", "x", title="Human done")
-    autocommit.git("add", "chitty/human")
+    ticket_file(autocommit.root, "tasks", "HUMAN-1", "x", title="Human done")
+    autocommit.git("add", "chitty/tasks")
     autocommit.git("commit", "-m", "fixture human ticket")
     autocommit.run("edit", "1", "-s", "review")
     autocommit.run(
@@ -276,7 +274,7 @@ def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
     assert len(autocommit.last_commit()[1]) == 4
     assert (
         autocommit.last_message()
-        == "chitty: archive done tasks HUMAN-1 Human done\n\nTask: TASK-1\nTask: HUMAN-1"
+        == "chitty: archive done tasks TASK-1 Task done\n\nTask: HUMAN-1\nTask: TASK-1"
     )
 
 

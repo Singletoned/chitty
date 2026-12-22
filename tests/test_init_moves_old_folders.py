@@ -228,12 +228,15 @@ def test_failed_commit_restores_everything(cli: CliRepo):
 def test_uncommitted_ticket_is_not_moved(cli: CliRepo):
     setup_git(cli)
     one, _, _ = stale_tickets(cli)
+    unrelated = ticket(cli.root, "tasks", "TASK-2--unrelated.md", "todo", None)
+    git(cli.root, "add", str(unrelated.relative_to(cli.root)))
+    git(cli.root, "commit", "-m", "unrelated ticket")
     one.write_text(one.read_text() + "\nUncommitted.\n")
     result = cli.run("init", exit_code=1)
     assert "chitty/human/" in result.output
     with pytest.raises(ChittyError, match="chitty/human/"):
         Repo.open(cli.root).refresh_setup()
-    result = cli.run("note", "TASK-1", "x")
+    result = cli.run("note", "TASK-2", "x")
     assert "warning:" in result.output and "chitty/human/" in result.output
     assert one.exists() and "Uncommitted." in one.read_text()
     assert not (cli.root / "chitty/tasks" / one.name).exists()

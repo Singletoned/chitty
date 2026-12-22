@@ -223,7 +223,7 @@ def test_reports_every_problem(store: Store):
     instead of one per run.
     """
     good = store.add("Good")
-    blocker = ticket_file(store.root, "human", "HUMAN-1", title="Blocker")
+    blocker = ticket_file(store.root, "tasks", "HUMAN-1", title="Blocker")
     store.add("Blocked")
     broken = store.add("Broken")
     broken.path.write_text("nope\n")
@@ -543,10 +543,10 @@ def test_scoped_to_context_and_paths(store: Store):
     reported as such.
     """
     bad_task = store.add("Bad")
-    bad_human = ticket_file(store.root, "human", "HUMAN-1", title="Bad")
+    bad_human = ticket_file(store.root, "tasks", "HUMAN-1", title="Bad")
     for path in (bad_task.path, bad_human):
         path.write_text("nope\n")
-    assert len(check_problems(store, contexts=[store.tasks])) == 1
+    assert len(check_problems(store, contexts=[store.tasks])) == 2
     assert len(check_problems(store, paths=[bad_task.path])) == 1
     outside = store.root / "README.md"
     outside.write_text("")

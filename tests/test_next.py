@@ -71,7 +71,7 @@ class NextRepo(CliRepo):
             task_id = f"{prefix}-1"
             ticket_file(
                 self.root,
-                str(context),
+                "tasks",
                 task_id,
                 "Description.",
                 title=title,

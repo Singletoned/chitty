@@ -174,7 +174,7 @@ def test_numbers_ignore_committed_tasks_on_another_branch(
 
 def test_add_checks_dependencies(store: Store):
     """`add` refuses a dependency on a ticket that does not exist, so links never dangle."""
-    ticket_file(store.root, "human", "HUMAN-1", title="Password")
+    ticket_file(store.root, "tasks", "HUMAN-1", title="Password")
     with pytest.raises(ChittyError, match="no task TASK-999"):
         store.add("Blocked", depends_on=["TASK-999"])
     assert store.add("Blocked", depends_on=["HUMAN-1"]).task.frontmatter.depends_on == ["HUMAN-1"]

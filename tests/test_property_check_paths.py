@@ -20,14 +20,13 @@ from tests.support import CONFIG
         ),
     ),
     archived=st.booleans(),
-    configured=st.booleans(),
     case=st.data(),
 )
-def test_id_matches_path(suffix, archived, configured, case):
+def test_id_matches_path(suffix, archived, case):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "chitty.toml").write_text(CONFIG)
-        directory = root / "chitty" / ("tasks" if configured else "other")
+        directory = root / "chitty/tasks"
         if archived:
             directory /= "archive"
         directory.mkdir(parents=True)

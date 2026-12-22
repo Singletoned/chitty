@@ -179,13 +179,13 @@ def test_json_and_mcp(cli: CliRepo):
 
 
 def test_changed_path_with_newline_and_rename(cli: CliRepo):
-    """A branch that moves the ticket to a path with a newline is still found."""
+    """A renamed ticket is found even when another changed path contains a newline."""
     fixture(cli)
     git(cli, "switch", "plan/x")
     old = cli.root / "chitty/tasks/TASK-1--example.md"
-    new = cli.root / "chitty/line\nbreak/TASK-1--example.md"
-    new.parent.mkdir()
+    new = cli.root / "chitty/tasks/TASK-1--renamed.md"
     old.rename(new)
+    (cli.root / "line\nbreak").write_text("unrelated")
     commit(cli)
     git(cli, "switch", "main")
     changes = Repo.open(cli.root).branch_changes(TaskId.parse("TASK-1"))

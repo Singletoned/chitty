@@ -59,22 +59,18 @@ def test_archive_number(repo: RepoDirs):
     check_plan(repo, files, 5)
 
 
-def test_unconfigured_number(repo: RepoDirs):
-    """A number used in an unconfigured context directory is avoided, so tickets in stray folders
-    still reserve their IDs.
-    """
+def test_active_number(repo: RepoDirs):
+    """An active ticket reserves its number during renumbering."""
     files = base(repo)
-    ticket_file(repo.root, "other", "TASK-4")
+    files.add(ticket_file(repo.root, "tasks", "TASK-4"))
     commit_all(repo.root)
     check_plan(repo, files, 5)
 
 
-def test_unconfigured_archive_mention(repo: RepoDirs):
-    """A number mentioned in an unconfigured archive is avoided, so old references never point
-    at a new ticket.
-    """
+def test_archive_mention(repo: RepoDirs):
+    """A number mentioned in an archive is not reassigned to a new ticket."""
     files = base(repo)
-    ticket_file(repo.root, "other/archive", "TASK-CAAAAA", "Mentions TASK-4.", provisional=True)
+    files.add(ticket_file(repo.root, "tasks/archive", "OTHER-1", "Mentions TASK-4."))
     commit_all(repo.root)
     check_plan(repo, files, 5)
 

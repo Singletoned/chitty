@@ -116,7 +116,7 @@ def test_dependency_in_another_context_is_resolved_for_path_filter(
     """
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
-    ticket_file(repo.root, "human/archive", "HUMAN-1", title="Other")
+    ticket_file(repo.root, "tasks/archive", "HUMAN-1", title="Other")
     waiting = store.add(
         store.context("tasks"),
         "Waiting",

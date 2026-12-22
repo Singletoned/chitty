@@ -28,9 +28,9 @@ SCAN_CONFIG = (
     "[contexts.backlog]\n"
     'prefix = "BACK"\n'
 )
-# One or two scans of each of the fixture's 4 context directories.
+# One or two scans of each ticket directory (active and archive).
 GIT_CALLS_PER_TICKET_BRANCH = 5
-MIN_SCANS = 4
+MIN_SCANS = 2
 MAX_SCANS = 8
 COUNT_SCANS = (
     "import chitty.store as store\n"
@@ -58,7 +58,7 @@ LOOKUP_SCRIPT = COUNT_SCANS + (
     "print(len(calls))\n"
     "print(found.task.frontmatter.title)\n"
 )
-DIRECTORIES = ("backlog", "backlog/archive", "tasks", "tasks/archive")
+DIRECTORIES = ("tasks", "tasks/archive")
 PROPERTY_IDS = [TaskId("TASK", n) for n in range(1, 6)] + [TaskId("BACK", n) for n in range(1, 4)]
 
 
@@ -415,7 +415,7 @@ def _fixture(repo: RepoDirs, n: int) -> tuple[Path, Path]:
             ticket_text(f"Ticket {number}")
         )
     (root / "chitty/tasks/archive/TASK-1000--old.md").write_text(ticket_text("Old", "done"))
-    (root / "chitty/backlog/BACK-1--idea.md").write_text(ticket_text("Idea"))
+    (root / "chitty/tasks/BACK-1--idea.md").write_text(ticket_text("Idea"))
     git(root, "init", "-b", "main")
     git(root, "add", ".")
     git(root, "commit", "-m", "setup")
@@ -472,12 +472,12 @@ def test_invalid_archived_entry_raises_for_any_lookup(repo: RepoDirs):
     so archives are checked too.
     """
     root = _root(repo)
-    (root / "chitty/backlog/archive").mkdir()
-    (root / "chitty/backlog/archive/not-a-ticket.md").write_text("x\n")
+    (root / "chitty/tasks/archive").mkdir(exist_ok=True)
+    (root / "chitty/tasks/archive/not-a-ticket.md").write_text("x\n")
     with pytest.raises(ChittyError) as raised:
         Repo.open(root).lookup(TaskId("TASK", 1))
     assert (
-        str(raised.value) == f"{root / 'chitty/backlog/archive/not-a-ticket.md'}: invalid task ID "
+        str(raised.value) == f"{root / 'chitty/tasks/archive/not-a-ticket.md'}: invalid task ID "
         "'not-a-ticket': expected PREFIX-N or PREFIX-SUFFIX, e.g. TASK-13"
     )
 
@@ -529,7 +529,7 @@ def test_writes_clear_the_index(repo: RepoDirs, monkeypatch: pytest.MonkeyPatch)
     )
 )
 def test_lookup_matches_the_files_on_disk(repo: RepoDirs, drawn):
-    """Lookup finds a ticket in any context or archive directory and reports duplicates in a fixed
+    """Lookup finds a ticket in the active or archive directory and reports duplicates in a fixed
     order, so the index always matches the disk.
     """
     root = Path(tempfile.mkdtemp(dir=repo.tmp))

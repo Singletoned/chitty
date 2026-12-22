@@ -1444,7 +1444,7 @@ def test_add_and_show(cli: CliRepo):
     """`add` stores every field it is given and `show` displays them in text and JSON, with history
     and `path`.
     """
-    ticket_file(cli.root, "human", "HUMAN-1", "Prod DB.", title="Rotate password")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "Prod DB.", title="Rotate password")
     result = cli.run(
         "add",
         "-s",
@@ -1521,7 +1521,7 @@ def test_add_errors(cli: CliRepo):
 def test_dynamic_completion_lists_active_ids_first(cli: CliRepo):
     """Shell completion lists active IDs before archived ones."""
     cli.run("add", "-s", "todo", "Task", "-d", "x")
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Human")
     cli.run("archive", "HUMAN-1")
 
     assert [item.value for item in _complete_task_id(None, None, "")] == ["TASK-1", "HUMAN-1"]
@@ -1566,7 +1566,7 @@ def test_list_queue(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
-    """`list` shows active tickets in every context by default, and `-s` narrows it."""
+    """`list` shows active tickets by default, and `-s` narrows it."""
     cli.run("add", "Backlog", "-s", "backlog")
     cli.run("add", "-s", "todo", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
@@ -1579,8 +1579,8 @@ def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
         "Reviewed: ready.",
         "--override-review-independence",
     )
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human todo")
-    ticket_file(cli.root, "human", "HUMAN-2", "x", title="Human doing")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Human todo")
+    ticket_file(cli.root, "tasks", "HUMAN-2", "x", title="Human doing")
     cli.run("edit", "HUMAN-2", "-s", "doing")
 
     assert [task["id"] for task in cli.json("list")] == ["HUMAN-1", "HUMAN-2"]
@@ -1790,13 +1790,13 @@ def test_review_clears_owner_for_runner(cli: CliRepo):
     assert cli.run("next", "--mode", "review").stdout == "review TASK-1\n"
 
 
-def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo):
-    """Ties sort by context order then ID number, not as text, so `TASK-10` follows `TASK-9`."""
+def test_list_preserves_id_order_for_priority_ties(cli: CliRepo):
+    """Ties sort by prefix and numeric ID, so `TASK-10` follows `TASK-9`."""
     for number in range(1, 11):
         cli.run("add", "-s", "todo", f"Task {number}", "-d", "x")
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human task")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Human task")
 
-    expected = [*(f"TASK-{number}" for number in range(1, 11)), "HUMAN-1"]
+    expected = ["HUMAN-1", *(f"TASK-{number}" for number in range(1, 11))]
     assert [line.split()[0] for line in cli.run("list").stdout.splitlines()] == expected
     assert [task["id"] for task in cli.json("list")] == expected
 
@@ -2065,7 +2065,7 @@ def test_review_can_be_disabled(cli: CliRepo):
 
 @pytest.fixture
 def edit_path(cli: CliRepo) -> Path:
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Blocker")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Blocker")
     cli.run("add", "-s", "todo", "Task", "-d", "Describe.", "--ac", "One", "--ac", "Two", "-l", "a")
     return cli.root / "chitty/tasks/TASK-1--task.md"
 
@@ -2998,13 +2998,13 @@ def test_delete_mode_appends_no_history_to_the_deleted_task(cli: CliRepo):
 
 
 def test_archive_all_done_tasks(cli: CliRepo):
-    """Bare `archive` archives done tickets in every context and leaves `dropped` ones alone."""
+    """Bare `archive` archives done tickets and leaves `dropped` ones alone."""
     cli.run("add", "-s", "todo", "Task done", "-d", "x")
     cli.run("add", "-s", "todo", "Task dropped", "-d", "x")
     dropped = next((cli.root / "chitty" / "tasks").glob("TASK-2--*.md"))
     dropped.write_text(dropped.read_text().replace("status: todo\n", "status: dropped\n"))
     original = dropped.read_bytes()
-    ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done")
+    ticket_file(cli.root, "tasks", "HUMAN-1", "x", title="Human done")
     cli.run("edit", "1", "-s", "review")
     cli.run(
         "edit",
@@ -3029,8 +3029,8 @@ def test_archive_all_done_tasks(cli: CliRepo):
     result = cli.run("archive")
 
     assert result.stdout.splitlines() == [
-        "archived TASK-1 actor test-agent",
         "archived HUMAN-1 actor test-agent",
+        "archived TASK-1 actor test-agent",
     ]
     assert [task["id"] for task in cli.json("archive")] == []
     assert cli.json("show", "1")["archived"]

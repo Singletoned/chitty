@@ -19,7 +19,7 @@ from chitty.model import RENUMBERABLE_STATUSES, STATUSES
 from chitty.store import Repo
 from tests import examples
 from tests.conftest import CliRepo, RepoDirs
-from tests.support import CONFIG, commit_all, git, init_git
+from tests.support import CONFIG, commit_all, git, init_git, ticket_file
 
 
 def run_cli(*args: str, exit_code: int = 0) -> Result:
@@ -349,41 +349,24 @@ def test_explicit_done_provisional_is_refused_without_changes(cli: CliRepo):
     assert cli_git(cli, "status", "--porcelain") == ""
 
 
-def test_unconfigured_link_skips_provisional(cli: CliRepo):
-    """A provisional ticket linked from a context Chitty does not manage is left alone, since that
-    link could not be rewritten.
-    """
-    cli_git(cli, "init", "-b", "main")
-    cli_git(cli, "config", "user.name", "Tester")
-    cli_git(cli, "config", "user.email", "tester@example.com")
-
-    def put(location, task_id, provisional=False):
-        path = cli.root / "chitty" / location / f"{task_id}--example.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        flag = "provisional: true\n" if provisional else ""
-        path.write_text(
-            f"---\ntitle: example\nstatus: todo\ncreated: 2026-01-01\n{flag}---\n"
-            "\n## Description\n\nFixture.\n"
-        )
-        return path
-
-    put("tasks", "TASK-AAAAAA", provisional=True)
-    blocked = put("tasks", "TASK-BAAAAA", provisional=True)
-    other = put("other", "OTHER-1")
-    other.write_text(
-        other.read_text().replace("status: todo\n", "status: todo\ndepends_on: [TASK-BAAAAA]\n")
-    )
-    cli_git(cli, "add", ".")
-    cli_git(cli, "commit", "-m", "fixture")
+def test_branch_link_skips_provisional(cli: CliRepo):
+    """Renumber leaves a branch-linked provisional ticket alone but numbers unrelated ones."""
+    init_git(cli.root)
+    ticket_file(cli.root, "tasks", "TASK-AAAAAA", provisional=True)
+    blocked = ticket_file(cli.root, "tasks", "TASK-BAAAAA", provisional=True)
+    commit_all(cli.root)
+    git(cli.root, "switch", "-c", "task-3")
+    ticket_file(cli.root, "tasks", "TASK-3", depends_on=["TASK-BAAAAA"])
+    commit_all(cli.root)
+    git(cli.root, "switch", "main")
     repo = Repo.open(cli.root)
     with pytest.raises(
-        ChittyError, match="cannot renumber TASK-BAAAAA: OTHER-1 links to it in depends_on"
+        ChittyError, match="cannot renumber TASK-BAAAAA: TASK-3 links to it in depends_on"
     ):
         repo._plan_provisional_renumbering((TaskId.parse("TASK-BAAAAA"),))
     result = cli.run("renumber")
-    assert len(result.stdout.splitlines()) == 1
-    assert "renumbered TASK-AAAAAA -> TASK-1 " in result.stdout
-    assert "not renumbered TASK-BAAAAA: OTHER-1 links to it in depends_on" in result.stderr
+    assert "renumbered TASK-AAAAAA -> TASK-4 " in result.stdout
+    assert "not renumbered TASK-BAAAAA: TASK-3 links to it in depends_on" in result.stderr
     assert "provisional: true" in blocked.read_text()
 
 
