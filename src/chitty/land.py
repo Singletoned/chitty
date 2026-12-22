@@ -166,6 +166,8 @@ def land(repo: Repo) -> str:
             git.require_clean_tracked(main_root)
             git.fast_forward(main_root, branch)
             landed = True
+            for old, new in mapping.items():
+                print(f"renumbered {old} -> {new}")
             record_changed_tickets(main_root, changed)
             rename_records(directory, mapping)
         except BaseException:

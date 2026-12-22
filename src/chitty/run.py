@@ -2308,6 +2308,10 @@ def _land(main_repo: Repo, worktree: Path, action: NextAction, setup: str, check
 
 def _renumber_and_fast_forward(main_repo: Repo, worktree: Path, branch: str) -> None:
     result = Repo(worktree, main_repo.config).renumber_provisional()
+    for change in result.changes:
+        old = change.task.task.frontmatter.moved_from
+        assert old is not None
+        print(f"renumbered {old} -> {change.task.id}")
     for message in result.skipped:
         print(f"not renumbered {message}", file=sys.stderr)
     paths = git.changed_paths(main_repo.root, "HEAD", branch)

@@ -172,7 +172,7 @@ def test_missing_ticket_branch_is_noop_even_when_main_is_dirty(landing: LandingR
     assert (landing.root / "untracked").exists()
 
 
-def test_landing_renumbers_provisional_ticket(landing: LandingRepo):
+def test_landing_renumbers_provisional_ticket(landing: LandingRepo, capsys):
     """Landing renumbers a provisional ticket and its references, keeping
     `moved_from`, so tickets made on a branch get a real ID on main.
     """
@@ -185,6 +185,7 @@ def test_landing_renumbers_provisional_ticket(landing: LandingRepo):
     landing.git("commit", "--quiet", "-m", "add provisional", cwd=landing.worktree)
     landing.finish_ticket()
     landing.land()
+    assert capsys.readouterr().out.splitlines().count("renumbered TASK-ABCDEF -> TASK-2") == 1
     ticket = landing.root / "chitty/tasks/TASK-2--new.md"
     assert "moved_from: TASK-ABCDEF" in ticket.read_text()
     assert "See TASK-2." in ticket.read_text()

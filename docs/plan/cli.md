@@ -227,8 +227,9 @@ conflict. For `run`, only arguments after `--` are passed to the agent.
   `rebase onto main first; nothing changed` on stderr. Both cases exit 0.
   Tickets linked by an untouched disk or branch ticket stay provisional; each
   is reported on stderr as `not renumbered <old ID>: <ID> links to it in <field>`.
-  The runner reports the same warnings and renumbers under the landing lock
-  before fast-forwarding main.
+  Landing reports the same warnings and renumbers under the landing lock;
+  `chitty land` and the runner print `renumbered <old ID> -> <new ID>` on
+  stdout for each ticket when the renumbering is retained.
   With `--json`, stdout is a list of renumbered
   tickets, empty when nothing changes.
 - `renumber PATH` repairs two files sharing an ID, as a merge of two branches

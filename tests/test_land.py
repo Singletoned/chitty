@@ -524,6 +524,74 @@ def test_land_waits_for_main_checkout_lock(landing: LandingRepo):
     assert list((landing.root / "chitty/tasks").glob("*--other-write.md"))
 
 
+def _add_provisional(case, old, slug):
+    path = case.worktree / f"chitty/tasks/{old}--{slug}.md"
+    path.write_text(
+        f"---\ntitle: {slug}\nstatus: todo\ncreated: 2026-01-01\n"
+        "provisional: true\n---\n\n## Description\n\nBody.\n"
+    )
+
+
+def test_land_prints_renumbered_ids(landing, monkeypatch):
+    landing.git("branch", "-m", "plan/example", cwd=landing.worktree)
+    for old, slug in (("TASK-ABCDEF", "first"), ("TASK-ABCXYZ", "second")):
+        _add_provisional(landing, old, slug)
+    existing = next((landing.worktree / "chitty/tasks").glob("TASK-1--*.md"))
+    existing.write_text(existing.read_text().replace("Description.", "Edited."))
+    landing.git("add", "chitty/tasks", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "plan", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land")
+    lines = result.stdout.splitlines()
+    expected = {
+        f"renumbered {old} -> "
+        + next((landing.root / "chitty/tasks").glob(f"*--{slug}.md")).name.split("--")[0]
+        for old, slug in (("TASK-ABCDEF", "first"), ("TASK-ABCXYZ", "second"))
+    }
+    assert set(lines[:-1]) == expected
+    assert len(lines) == 3
+    assert lines[-1].startswith("landed ")
+
+
+def test_land_prints_renumbered_ids_on_failure(tmp_path_factory, monkeypatch, capsys):
+    for collision in (False, True):
+        case = new_landing(tmp_path_factory.mktemp("output-failure"), monkeypatch)
+        case.git("branch", "-m", "plan/example", cwd=case.worktree)
+        _add_provisional(case, "TASK-ABCDEF", "new")
+        case.git("add", "chitty/tasks", cwd=case.worktree)
+        case.git("commit", "--quiet", "-m", "new", cwd=case.worktree)
+        directory = case.root / ".git/chitty/plan"
+        directory.mkdir(parents=True)
+        (directory / "TASK-ABCDEF.yaml").write_text("id: TASK-ABCDEF\n")
+        if collision:
+            (directory / "TASK-2.yaml").write_text("id: TASK-2\n")
+            with pytest.raises(ChittyError):
+                land(Repo.open(case.worktree))
+            assert capsys.readouterr().out == ""
+        else:
+            with (
+                patch("chitty.land.rename_records", side_effect=OSError("write failed")),
+                pytest.raises(OSError, match="write failed"),
+            ):
+                land(Repo.open(case.worktree))
+            assert capsys.readouterr().out == "renumbered TASK-ABCDEF -> TASK-2\n"
+            assert list((case.root / "chitty/tasks").glob("TASK-2--new.md"))
+
+
+def test_land_hotfix_prints_renumbered_id(landing, monkeypatch):
+    landing.git("branch", "-m", "hotfix/example", cwd=landing.worktree)
+    _add_provisional(landing, "TASK-ABCDEF", "new")
+    landing.git("add", "chitty/tasks", cwd=landing.worktree)
+    landing.git("commit", "--quiet", "-m", "new", cwd=landing.worktree)
+    monkeypatch.chdir(landing.worktree)
+    result = landing.run("land")
+    assert result.stdout.splitlines() == [
+        "renumbered TASK-ABCDEF -> TASK-2",
+        "landed hotfix/example",
+    ]
+    assert (landing.root / "chitty/tasks/TASK-2--new.md").exists()
+
+
 def test_land_renames_planning_record(tmp_path_factory, monkeypatch):
     final_id = None
     for collision in (False, True):
