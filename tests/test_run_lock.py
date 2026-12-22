@@ -11,9 +11,18 @@ from unittest import mock
 
 import pytest
 
-from chitty.locks import is_locked, run_lock
-from tests.conftest import CliRepo
+from chitty.locks import holder, is_locked, run_lock
+from tests.conftest import CliRepo, RunnerRepo
 from tests.test_mcp import call
+
+
+@pytest.mark.parametrize(("content", "pid"), [("", "unknown"), ("broken", "broken"), ("[]", "[]")])
+def test_holder_with_unstructured_metadata(runner: RunnerRepo, content: str, pid: str):
+    with run_lock(runner.root, "TASK-1", actor="plan-loop", mode="plan"):
+        (runner.root / ".git/chitty/run/TASK-1.lock").write_text(content)
+        record = holder(runner.root, "TASK-1")
+        assert record is not None and record["pid"] == pid and not record["you"]
+
 
 WAIT_SECONDS = 60
 CLEANUP_SECONDS = 60
