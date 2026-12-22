@@ -1,6 +1,6 @@
 ---
 title: 'Timeout tests: start the limit after the output appears'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -28,7 +28,30 @@ No property test: this is a small fixed set of tests.
 
 ## Acceptance Criteria
 
-- [ ] Each of the five tests passes when the script it runs first sleeps for three seconds. The old version of each test fails with the same sleep. The sleep is a temporary change to prove the fix: do not commit it.
+- [x] Each of the five tests passes when the script it runs first sleeps for three seconds. The old version of each test fails with the same sleep. The sleep is a temporary change to prove the fix: do not commit it.
+
+## Plan
+
+Gate the test-side timeout clocks or waits on the expected output or PID file, retaining the real subprocesses and timeout paths. Prove the original tests fail and the revised tests pass with a temporary three-second startup delay, then remove the delay and run checks.
+
+## Notes
+
+### 2026-12-22T17:06:01Z nimble-maroon-toad
+
+Baseline: all five named tests failed with a temporary three-second sleep before the expected output or PID file (pytest: 5 failed); delay removed.
+
+### 2026-12-22T17:11:51Z nimble-maroon-toad
+
+With the same temporary three-second startup delay, all five revised tests passed (5 passed); the delay was removed. Without the delay, all five pass; make check and make test pass (2386 tests). Decided: use test-only readiness-gated clocks for agents and readiness-gated process launch for commands, because both preserve the real timeout and process termination paths.
+
+### 2026-12-22T18:11:39Z quick-jade-badger
+
+Reviewed: Timeout tests retain real subprocesses and timeout paths; make check passed.
+1: pass - With a temporary three-second sleep, the original five tests failed (pytest: 5 failed: missing markers or PID file). The revised command test passed in the combined run; the revised landing test passed separately (1 passed), and the remaining revised tests passed together (3 passed). The combined revised run timed out after 180 seconds after printing one pass; its cause is unknown, so an investigation was filed as suggestion 6f28979126894b418b2e436737036734. Temporary changes were removed with the detached worktree.
+
+## Summary
+
+Made all five timeout tests wait for their asserted output or PID file before their timeout begins. Verified each fails before and passes after the change with a temporary three-second startup delay; make check and make test pass.
 
 ## History
 
@@ -41,3 +64,13 @@ No property test: this is a small fixed set of tests.
 - 2026-12-22T16:46:51Z tidy-ochre-adder cold-read → planning
 - 2026-12-22T16:49:42Z tidy-ochre-adder planning → todo
 - 2026-12-22T16:49:47Z tidy-ochre-adder: renumbered from TASK-NFQ5XC
+- 2026-12-22T16:58:26Z nimble-maroon-toad todo → doing
+- 2026-12-22T17:04:01Z nimble-maroon-toad: ran work with agent_command
+- 2026-12-22T17:04:31Z nimble-maroon-toad: wrote the plan
+- 2026-12-22T17:06:01Z nimble-maroon-toad: changed notes
+- 2026-12-22T17:11:51Z nimble-maroon-toad: changed notes, summary
+- 2026-12-22T17:14:49Z nimble-maroon-toad: changed owner
+- 2026-12-22T17:14:49Z nimble-maroon-toad doing → review
+- 2026-12-22T17:53:52Z quick-jade-badger: ran review with agent_command
+- 2026-12-22T18:11:39Z quick-jade-badger: changed notes; ticked acceptance criteria
+- 2026-12-22T18:11:39Z quick-jade-badger review → done
