@@ -1,6 +1,6 @@
 ---
 title: 'Plan loop: lock the session before claiming its ticket'
-status: todo
+status: done
 labels:
   - bug
 priority: high
@@ -27,6 +27,28 @@ No property test: there is one fixed sequence of steps, with the lock held or fr
 - [ ] New test `tests/test_planning.py::test_run_plan_holds_lock_throughout`: during `chitty run --mode plan`, both the configured `setup` command (which runs while the worktree is made) and the planning agent find the ticket's session lock held. Fails today because the lock is free during `setup`.
 - [ ] New test `tests/test_edit_warnings.py::test_planning_lock_allows_plan_loop_edit`: while a planning session holds the ticket's lock, `chitty edit` on `main` succeeds with `CHITTY_ACTOR=plan-loop` and is refused for another actor. Fails today because both are refused.
 - [ ] Regression tests: the rest of `tests/test_planning.py`.
+
+## Plan
+
+Add three focused regression tests and confirm they fail; acquire the session lock before claiming or preparing a selected ticket, permit plan-loop edits under that lock, then run planning regression tests and checks.
+
+## Notes
+
+### 2026-12-21T23:46:48Z calm-russet-urchin
+
+Before fix: all three new tests fail: locked run raises RuntimeError after claiming, setup finds lock free and blocks preparation, and plan-loop edit is refused.
+
+### 2026-12-22T00:40:05Z jolly-maroon-zander
+
+Reviewed: implementation and complete diff inspected; make check passed. Full make test reached 99% but did not finish within 600 seconds.
+1: pass - test_run_plan_leaves_locked_ticket passes; on the merge base with the new tests applied, pytest fails with CalledProcessError instead of exit 3.
+2: pass - test_run_plan_holds_lock_throughout passes; on the merge base the same test fails with missing markers after setup finds the lock free.
+3: pass - test_planning_lock_allows_plan_loop_edit passes; on the merge base it fails because the plan-loop edit exits 1 with a planning session error.
+4: pass - .venv/bin/python -m pytest -q tests/test_planning.py tests/test_edit_warnings.py: 108 passed.
+
+## Summary
+
+Acquired the planning session lock before claiming or preparing a ticket; locked sessions now exit 3 unchanged, and plan-loop can edit while holding the lock. Added three regression tests; all failed before the fix and pass after it. Planning and edit-warning suites: 108 passed. make check passed.
 
 ## History
 
@@ -57,3 +79,13 @@ No property test: there is one fixed sequence of steps, with the lock held or fr
 - 2026-12-21T23:09:11Z plan-loop: changed owner
 - 2026-12-21T23:09:11Z plan-loop planning → to-approve
 - 2026-12-21T23:29:19Z human to-approve → todo
+- 2026-12-21T23:40:44Z calm-russet-urchin todo → doing
+- 2026-12-21T23:45:45Z calm-russet-urchin: ran work with agent_command
+- 2026-12-21T23:45:54Z calm-russet-urchin: wrote the plan
+- 2026-12-21T23:46:48Z calm-russet-urchin: changed notes
+- 2026-12-21T23:49:11Z calm-russet-urchin: changed summary
+- 2026-12-21T23:52:19Z calm-russet-urchin: changed owner
+- 2026-12-21T23:52:19Z calm-russet-urchin doing → review
+- 2026-12-22T00:24:12Z jolly-maroon-zander: ran review with agent_command
+- 2026-12-22T00:40:05Z jolly-maroon-zander: changed notes
+- 2026-12-22T00:40:05Z jolly-maroon-zander review → done
