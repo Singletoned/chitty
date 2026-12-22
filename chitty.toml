@@ -1,5 +1,6 @@
 format = 1
 prefix = "TASK"
+old_prefixes = ["BACKLOG", "HUMAN"]
 default_context = "tasks"
 project = "chitty"
 chitty_version = "0.16.0"
