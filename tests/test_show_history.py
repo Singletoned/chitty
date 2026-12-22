@@ -66,7 +66,7 @@ def test_piped_show_summarises_history_unless_asked(cli: CliRepo):
     """Piped `show` summarises the history unless `--history` is given, to save agents' context,
     while a terminal shows it all.
     """
-    cli.run("add", "Example", "-d", "Description")
+    cli.run("add", "-s", "todo", "Example", "-d", "Description")
     cli.run("edit", "TASK-1", "--note", "A note")
     with patch("chitty.cli._terminal_columns", return_value=None):
         summary = cli.run("show", "TASK-1").stdout

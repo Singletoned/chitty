@@ -26,7 +26,7 @@ class RunLandsTicketOnlyBranchRepo(CliRepo):
         self.git("add", "chitty.toml")
         self.git("commit", "--quiet", "-m", "configure")
         self.run("init")
-        self.run("add", "Decision needed", "-d", "Description.")
+        self.run("add", "-s", "todo", "Decision needed", "-d", "Description.")
         config.write_text(
             config.read_text().replace(
                 'agent_command = "pi --chitty-{mode} {id}"',

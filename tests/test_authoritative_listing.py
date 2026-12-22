@@ -136,6 +136,6 @@ def test_conflict_and_isolated_allocation(cli: CliRepo, source: SourceCopy):
     source.git("checkout", "-b", "feature")
     source.file(4).write_text("not frontmatter")
     with patch("chitty.store._provisional_draw", side_effect=[0] * 6 + [1] + [0] * 5):
-        added = cli.json("add", "new ticket", "-d", "description")
+        added = cli.json("add", "-s", "todo", "new ticket", "-d", "description")
     assert added["id"] == "TASK-CBBBBB"
     assert occupied.read_bytes() == original

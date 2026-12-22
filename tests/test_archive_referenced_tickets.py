@@ -65,8 +65,8 @@ def test_archive_ticket_named_as_parent(archiving: ArchiveReferencedTicketsRepo)
     """A done ticket another ticket names as its epic can still be archived in one clean commit, so
     parents don't block archiving.
     """
-    archiving.run("add", "One", "-d", "Description.")
-    archiving.run("add", "Two", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "One", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "Two", "-d", "Description.")
     path = archiving.root / "chitty/tasks/TASK-2--two.md"
     path.write_text(path.read_text().replace("status: ", "labels: [epic:TASK-1]\nstatus: ", 1))
     archiving.git("add", str(path))
@@ -82,8 +82,8 @@ def test_archive_ticket_named_in_depends_on(
     """A done ticket another ticket depends on can still be archived in one clean commit, so
     dependencies don't block archiving.
     """
-    archiving.run("add", "One", "-d", "Description.")
-    archiving.run("add", "Two", "-d", "Description.", "--depends-on", "TASK-1")
+    archiving.run("add", "-s", "todo", "One", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "Two", "-d", "Description.", "--depends-on", "TASK-1")
     archiving.done("TASK-1")
     archiving.run("archive", "TASK-1")
     archiving.assert_archived_commit()
@@ -95,8 +95,8 @@ def test_archive_all_done_when_one_is_a_parent(
     """Bulk `archive` archives a done parent and leaves its open child, without leaving the tree
     dirty.
     """
-    archiving.run("add", "One", "-d", "Description.")
-    archiving.run("add", "Two", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "One", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "Two", "-d", "Description.")
     path = archiving.root / "chitty/tasks/TASK-2--two.md"
     path.write_text(path.read_text().replace("status: ", "labels: [epic:TASK-1]\nstatus: ", 1))
     archiving.git("add", str(path))
@@ -114,8 +114,8 @@ def test_older_worktree_sees_ticket_archived_on_main(
     """A worktree branched before an archive still resolves the ticket as archived, so it can depend
     on it without a rebase.
     """
-    archiving.run("add", "One", "-d", "Description.")
-    archiving.run("add", "Two", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "One", "-d", "Description.")
+    archiving.run("add", "-s", "todo", "Two", "-d", "Description.")
     archiving.done("TASK-2")
     worktree = archiving.root / ".worktrees/task-1"
     archiving.git("worktree", "add", "--quiet", str(worktree), "-b", "task-1")

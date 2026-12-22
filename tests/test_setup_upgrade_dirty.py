@@ -77,7 +77,7 @@ def test_dirty_setup_file_skips_upgrade(root: Path, names: tuple[str, ...]):
         path = root / name
         path.write_text(path.read_text() + EDIT)
     before = count(root)
-    result = run_cli("add", "T", "-d", "x")
+    result = run_cli("add", "-s", "todo", "T", "-d", "x")
     assert warning(names) in result.stderr
     assert count(root) - before == 1
     assert set(git(root, "status", "--porcelain").splitlines()) == {f" M {name}" for name in names}
@@ -92,7 +92,7 @@ def test_untracked_pyproject(root: Path):
     setup_repo(root, False)
     (root / "pyproject.toml").write_text('[project]\nname = "x"\n')
     before = count(root)
-    result = run_cli("add", "T", "-d", "x")
+    result = run_cli("add", "-s", "todo", "T", "-d", "x")
     assert warning(("pyproject.toml",)) in result.stderr
     assert count(root) - before == 1
     assert git(root, "status", "--porcelain") == "?? pyproject.toml\n"
@@ -102,7 +102,7 @@ def test_clean_setup_upgrades(root: Path):
     """With clean setup files, a stale setup is upgraded in its own commit."""
     setup_repo(root, True)
     before = count(root)
-    run_cli("add", "T", "-d", "x")
+    run_cli("add", "-s", "todo", "T", "-d", "x")
     assert count(root) - before == 2
     assert git(root, "status", "--porcelain") == ""
 
@@ -116,7 +116,7 @@ def test_unrelated_dirty_file_does_not_block_upgrade(root: Path):
     git(root, "commit", "-qm", "notes")
     notes.write_text("changed\n")
     before = count(root)
-    run_cli("add", "T", "-d", "x")
+    run_cli("add", "-s", "todo", "T", "-d", "x")
     assert count(root) - before == 2
     assert "NOTES.md" not in git(root, "show", "--format=", "--name-only", "HEAD^")
     assert git(root, "status", "--porcelain") == " M NOTES.md\n"

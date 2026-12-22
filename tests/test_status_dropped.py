@@ -9,7 +9,7 @@ from tests.support import CONFIG
 
 class DroppedStatusRepo(CliRepo):
     def add_ticket(self, title: str):
-        self.run("add", title, "-d", "x")
+        self.run("add", "-s", "todo", title, "-d", "x")
         return next((self.root / "chitty" / "tasks").glob(f"TASK-*--{title.lower()}.md"))
 
 

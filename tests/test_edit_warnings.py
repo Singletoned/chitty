@@ -14,14 +14,14 @@ from tests.test_mcp import call
 
 class TestEditWarnings:
     def test_checkbox_criterion_text_warns_on_cli(self, cli: CliRepo):
-        cli.run("add", "Ticket", "-d", "x", "--ac", "One", "--ac", "Two")
+        cli.run("add", "-s", "todo", "Ticket", "-d", "x", "--ac", "One", "--ac", "Two")
         cli.run("edit", "1", "--set-ac", "2", "Reworded", "--check", "2")
         criterion = cli.json("show", "1")["acceptance_criteria"][1]
         assert (criterion["text"], criterion["checked"]) == ("Reworded", True)
         result = cli.run("edit", "1", "--set-ac", "2", "[x] Reworded")
         assert "warning:" in result.output and "--check" in result.output
         assert cli.json("show", "1")["acceptance_criteria"][1]["text"] == "[x] Reworded"
-        result = cli.run("add", "Other", "-d", "x", "--ac", "[x] Done")
+        result = cli.run("add", "-s", "todo", "Other", "-d", "x", "--ac", "[x] Done")
         assert "warning:" in result.output and "--check" in result.output
         assert cli.json("show", "2")["acceptance_criteria"][0]["text"] == "[x] Done"
         result = cli.run("edit", "1", "--ac", " [ ] *extra*")
@@ -29,11 +29,13 @@ class TestEditWarnings:
         assert "warning:" not in cli.run("edit", "1", "--ac", "[ ] extra", "--json").output
         assert (
             "warning:"
-            not in cli.run("add", "JSON", "-d", "x", "--ac", "[X] extra", "--json").output
+            not in cli.run(
+                "add", "-s", "todo", "JSON", "-d", "x", "--ac", "[X] extra", "--json"
+            ).output
         )
 
     def test_checkbox_criterion_text_warns_on_mcp(self, cli: CliRepo):
-        added = call("add", title="Ticket", description="x", ac=["[x] Done"])
+        added = call("add", status="todo", title="Ticket", description="x", ac=["[x] Done"])
         assert any("--check" in warning for warning in added["warnings"])
         edited = call("edit", id=added["id"], set_ac=[(1, "[x] Done")])
         assert any("--check" in warning for warning in edited["warnings"])

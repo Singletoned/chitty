@@ -77,7 +77,7 @@ def test_stale_setup_is_upgraded_in_a_separate_commit_before_a_write(autocommit:
     autocommit.git("add", "chitty.toml")
     autocommit.git("commit", "--quiet", "-m", "stale setup")
 
-    autocommit.run("add", "First", "-d", "x")
+    autocommit.run("add", "-s", "todo", "First", "-d", "x")
 
     subjects = autocommit.git("log", "-2", "--format=%s").splitlines()
     assert subjects == ["chitty: add TASK-1 First", "chitty: upgrade repository setup"]
@@ -113,7 +113,7 @@ def test_linked_worktree_write_does_not_upgrade_setup(autocommit: AutocommitRepo
     agents = (worktree / "AGENTS.md").read_text()
     before = autocommit.git("rev-parse", "HEAD").strip()
 
-    autocommit.run("add", "First", "-d", "x")
+    autocommit.run("add", "-s", "todo", "First", "-d", "x")
 
     assert (worktree / "chitty.toml").read_text() == config
     assert (worktree / "AGENTS.md").read_text() == agents
@@ -136,7 +136,7 @@ def test_linked_worktree_write_with_stale_setup_succeeds_without_autocommit(
     config = worktree / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = true", "autocommit = false"))
 
-    autocommit.run("add", "First", "-d", "x")
+    autocommit.run("add", "-s", "todo", "First", "-d", "x")
 
     assert list((worktree / "chitty" / "tasks").glob("TASK-*--first.md"))
 
@@ -147,13 +147,13 @@ def test_each_write_is_one_commit_of_its_own_paths(autocommit: AutocommitRepo):
     """
     (autocommit.root / "unrelated.txt").write_text("staged by the user\n")
     autocommit.git("add", "unrelated.txt")
-    autocommit.run("add", "Blocker", "-d", "x")
+    autocommit.run("add", "-s", "todo", "Blocker", "-d", "x")
     assert autocommit.last_commit() == (
         "chitty: add TASK-1 Blocker",
         ["A\tchitty/tasks/TASK-1--blocker.md"],
     )
     assert autocommit.last_message() == "chitty: add TASK-1 Blocker\n\nTask: TASK-1"
-    autocommit.run("add", "Blocked", "-d", "x", "--depends-on", "1")
+    autocommit.run("add", "-s", "todo", "Blocked", "-d", "x", "--depends-on", "1")
     autocommit.run("edit", "1", "-s", "doing")
     assert autocommit.last_commit()[0] == "chitty: edit TASK-1 Blocker"
     commits = int(autocommit.git("rev-list", "--count", "HEAD"))
@@ -169,7 +169,7 @@ def test_renaming_a_task_commits_both_paths_without_unrelated_staged_files(
     autocommit: AutocommitRepo,
 ):
     """A title change commits both old and new paths and leaves the user's staged files staged."""
-    autocommit.run("add", "Original", "-d", "x")
+    autocommit.run("add", "-s", "todo", "Original", "-d", "x")
     (autocommit.root / "unrelated.txt").write_text("staged by the user\n")
     autocommit.git("add", "unrelated.txt")
 
@@ -194,7 +194,7 @@ def test_failed_autocommit_restores_the_index(autocommit: AutocommitRepo):
     hook.write_text("#!/bin/sh\nexit 1\n")
     hook.chmod(0o755)
 
-    autocommit.run("add", "Blocked", "-d", "x", exit_code=1)
+    autocommit.run("add", "-s", "todo", "Blocked", "-d", "x", exit_code=1)
 
     assert autocommit.git("status", "--porcelain", "chitty") == ""
 
@@ -209,8 +209,8 @@ def test_delete_mode_preserves_ids_from_git_history(autocommit: AutocommitRepo):
     )
     autocommit.git("add", "chitty.toml")
     autocommit.git("commit", "--quiet", "-m", "configure delete mode")
-    autocommit.run("add", "First done", "-d", "x")
-    autocommit.run("add", "Second done", "-d", "x")
+    autocommit.run("add", "-s", "todo", "First done", "-d", "x")
+    autocommit.run("add", "-s", "todo", "Second done", "-d", "x")
     autocommit.run("edit", "1", "-s", "review")
     autocommit.run(
         "edit",
@@ -233,16 +233,16 @@ def test_delete_mode_preserves_ids_from_git_history(autocommit: AutocommitRepo):
     )
 
     autocommit.run("archive")
-    assert autocommit.run("add", "Third", "-d", "x").stdout.split()[1] == "TASK-3"
+    assert autocommit.run("add", "-s", "todo", "Third", "-d", "x").stdout.split()[1] == "TASK-3"
     (autocommit.root / "chitty/tasks/TASK-3--third.md").unlink()
-    assert autocommit.run("add", "Fourth", "-d", "x").stdout.split()[1] == "TASK-4"
+    assert autocommit.run("add", "-s", "todo", "Fourth", "-d", "x").stdout.split()[1] == "TASK-4"
 
 
 def test_archive_done_tasks_makes_one_commit(autocommit: AutocommitRepo):
     """Archiving done tickets across contexts makes one commit listing each ticket, keeping history
     short.
     """
-    autocommit.run("add", "Task done", "-d", "x")
+    autocommit.run("add", "-s", "todo", "Task done", "-d", "x")
     from tests.support import ticket_file
 
     ticket_file(autocommit.root, "human", "HUMAN-1", "x", title="Human done")
@@ -333,15 +333,15 @@ def test_autoformat_runs_before_autocommit(autocommit: AutocommitRepo):
         )
     )
 
-    autocommit.run("add", "Formatted", "-d", "Describe.")
+    autocommit.run("add", "-s", "todo", "Formatted", "-d", "Describe.")
 
     assert "Formatted." in autocommit.git("show", "HEAD:chitty/tasks/TASK-1--formatted.md")
 
 
 def test_fix_runs_before_autocommit(autocommit: AutocommitRepo):
     """Automatic fixes such as ID case run before the commit, so committed tickets are canonical."""
-    autocommit.run("add", "Blocker", "-d", "x")
-    autocommit.run("add", "Dependent", "-d", "x", "--depends-on", "1")
+    autocommit.run("add", "-s", "todo", "Blocker", "-d", "x")
+    autocommit.run("add", "-s", "todo", "Dependent", "-d", "x", "--depends-on", "1")
     path = autocommit.root / "chitty/tasks/TASK-2--dependent.md"
     path.write_text(path.read_text().replace("TASK-1", "task-1"))
 
@@ -357,6 +357,6 @@ def test_failure_is_loud(autocommit: AutocommitRepo):
     hook.parent.mkdir()
     hook.write_text("#!/bin/sh\necho nope >&2\nexit 1\n")
     hook.chmod(0o755)
-    result = autocommit.run("add", "X", "-d", "x", exit_code=1)
+    result = autocommit.run("add", "-s", "todo", "X", "-d", "x", exit_code=1)
     assert "autocommit failed" in result.stderr
     assert "nope" in result.stderr

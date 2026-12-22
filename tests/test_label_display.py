@@ -56,7 +56,7 @@ def test_format_label_round_trip(labels):
 
 @pytest.mark.parametrize("label", ["+x", "owner:+x"])
 def test_check_rejects_stored_prefix(cli: CliRepo, label):
-    cli.run("add", "Example", "-d", "Description")
+    cli.run("add", "-s", "todo", "Example", "-d", "Description")
     path = ticket_file(cli.root, "tasks", "TASK-1")
     path.write_text(
         path.read_text().replace("status: todo\n", f"status: todo\nlabels: ['{label}']\n")
@@ -67,7 +67,13 @@ def test_check_rejects_stored_prefix(cli: CliRepo, label):
 def test_label_display(cli: CliRepo):
     labels = ("x", "a:b", "epic:y", "guide", "owner:human")
     cli.run(
-        "add", "Example", "-d", "Description", *(arg for label in labels for arg in ("-l", label))
+        "add",
+        "-s",
+        "todo",
+        "Example",
+        "-d",
+        "Description",
+        *(arg for label in labels for arg in ("-l", label)),
     )
     expected = "labels: +guide +x @human a:b epic:y"
     assert expected in cli.run("show", "TASK-1").output

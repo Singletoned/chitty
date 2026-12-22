@@ -144,7 +144,9 @@ def test_cli_and_mcp_returns_preserve_work_and_expose_planning(
         for interface in ("cli", "mcp"):
             with subtests.test(source=source, interface=interface):
                 monkeypatch.setenv("CHITTY_ACTOR", "worker")
-                ticket = cli.json("add", "Return me", "-d", "Original", "--ac", "Contract")["id"]
+                ticket = cli.json(
+                    "add", "-s", "todo", "Return me", "-d", "Original", "--ac", "Contract"
+                )["id"]
                 cli.run("edit", ticket, "-s", "doing", "--owner", "worker")
                 if source == "review":
                     cli.run("edit", ticket, "-s", "review")
@@ -178,7 +180,7 @@ def test_invalid_review_verdict_does_not_write(cli: CliRepo, monkeypatch: pytest
     """A review verdict without per-criterion lines is refused by both CLI and MCP with no change to
     the ticket.
     """
-    cli.run("add", "Return me", "-d", "Original", "--ac", "Contract")
+    cli.run("add", "-s", "todo", "Return me", "-d", "Original", "--ac", "Contract")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     path = cli.root.joinpath(cli.json("show", "1")["path"])

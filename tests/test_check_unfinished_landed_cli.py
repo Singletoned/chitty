@@ -18,7 +18,7 @@ class UnfinishedLandedCliRepo(CliRepo):
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.git("branch", "-M", "main")
-        self.run("add", "Task", "-d", "Describe.")
+        self.run("add", "-s", "todo", "Task", "-d", "Describe.")
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "base")
 

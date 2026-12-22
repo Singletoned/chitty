@@ -14,9 +14,9 @@ from tests.test_renumber_provisional import build_provisional_repo
 def make_shared_id(cli: CliRepo) -> Path:
     tasks = cli.root / "chitty/tasks"
     for title in ("First", "Second"):
-        cli.run("add", title, "-d", "Description.")
-    cli.run("add", "Dependent", "-d", "Description.", "--depends-on", "1")
-    cli.run("add", "Child", "-d", "Description.")
+        cli.run("add", "-s", "todo", title, "-d", "Description.")
+    cli.run("add", "-s", "todo", "Dependent", "-d", "Description.", "--depends-on", "1")
+    cli.run("add", "-s", "todo", "Child", "-d", "Description.")
     child = tasks / "TASK-4--child.md"
     child.write_text(child.read_text().replace("status: ", "depends_on: [TASK-1]\nstatus: ", 1))
     # A merge left two files with `TASK-24`, and two tickets naming it.
@@ -196,7 +196,7 @@ def test_shared_and_provisional(cli: CliRepo):
         path.write_text(
             re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", timestamp, path.read_text(), count=1)
         )
-    provisional = Path(cli.json("add", "Provisional", "-d", "Description.")["path"])
+    provisional = Path(cli.json("add", "-s", "todo", "Provisional", "-d", "Description.")["path"])
     provisional.write_text(
         provisional.read_text().replace("status: todo\n", "status: todo\nprovisional: true\n")
     )
@@ -278,7 +278,7 @@ def test_bare_id_selects_archived_ticket_even_if_a_file_has_that_name(cli: CliRe
     """A bare number names a ticket, even an archived one, and never a same-named file in the
     working directory.
     """
-    task = cli.json("add", "Archived", "-d", "Description.")
+    task = cli.json("add", "-s", "todo", "Archived", "-d", "Description.")
     path = Path(task["path"])
     archive = path.parent / "archive"
     archive.mkdir()
@@ -297,9 +297,11 @@ def test_rewrites_references_for_numbered_and_provisional_tickets(
     """
     for provisional in (False, True):
         with subtests.test(provisional=provisional):
-            target = cli.json("add", f"Target {provisional}", "-d", "Description.")
+            target = cli.json("add", "-s", "todo", f"Target {provisional}", "-d", "Description.")
             old = target["id"]
-            cli.run("add", f"Uses {provisional}", "-d", f"See {old}.", "--depends-on", old)
+            cli.run(
+                "add", "-s", "todo", f"Uses {provisional}", "-d", f"See {old}.", "--depends-on", old
+            )
             path = Path(target["path"])
             if provisional:
                 path.write_text(
@@ -324,10 +326,12 @@ def test_rewrites_epic_labels_naming_the_renumbered_ticket(cli: CliRepo, subtest
     """
     for provisional in (False, True):
         with subtests.test(provisional=provisional):
-            target = cli.json("add", f"Epic {provisional}", "-d", "Description.")
+            target = cli.json("add", "-s", "todo", f"Epic {provisional}", "-d", "Description.")
             old = target["id"]
             child = cli.json(
                 "add",
+                "-s",
+                "todo",
                 f"Child {provisional}",
                 "-d",
                 "Description.",

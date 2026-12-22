@@ -10,5 +10,5 @@ def test_add_with_minimal_config(cli: CliRepo):
     (cli.root / "chitty.toml").write_text(
         f'format = 1\nchitty_version = "{CHITTY_VERSION}"\nprefix = "WORK"\nautocommit = false\n'
     )
-    cli.run("add", "x", "-d", "y")
+    cli.run("add", "-s", "todo", "x", "-d", "y")
     assert (cli.root / "chitty/tasks/WORK-1--x.md").is_file()

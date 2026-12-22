@@ -36,7 +36,7 @@ def existing_ticket(cli: CliRepo):
     git(cli.root, "config", "user.email", "test@example.com")
     git(cli.root, "config", "user.name", "Test")
     cli.run("init")
-    cli.run("add", "Existing", "-d", "Description")
+    cli.run("add", "-s", "todo", "Existing", "-d", "Description")
     return "TASK-1"
 
 
@@ -85,7 +85,7 @@ def test_outcome_logged(cli: CliRepo, monkeypatch: pytest.MonkeyPatch, subtests)
     git(cli.root, "config", "user.email", "test@example.com")
     git(cli.root, "config", "user.name", "Test")
     cli.run("init")
-    cli.run("add", "Existing", "-d", "Description")
+    cli.run("add", "-s", "todo", "Existing", "-d", "Description")
     with subtests.test(args=["import", "backlog-md"]):
         before = len(records())
         result = runner.invoke(command, ["import", "backlog-md"])

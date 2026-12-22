@@ -71,6 +71,6 @@ def test_edit_unicode_separator(cli: CliRepo):
     """`chitty edit --set-ac` keeps a `U+2028` inside a criterion, so it is stored and shown as one
     criterion.
     """
-    cli.run("add", "T", "-d", "x", "--ac", "one")
+    cli.run("add", "-s", "todo", "T", "-d", "x", "--ac", "one")
     cli.run("edit", "TASK-1", "--set-ac", "1", "a\u2028b")
     assert cli.json("show", "TASK-1")["acceptance_criteria"][0]["text"] == "a\u2028b"

@@ -46,6 +46,6 @@ def test_plain_add_in_a_linked_worktree_uses_default_context(random_ids: RandomI
     )
     os.chdir(worktree)
 
-    random_ids.run("add", "Idea", "-d", "Description.")
+    random_ids.run("add", "-s", "todo", "Idea", "-d", "Description.")
 
     assert list((worktree / "chitty/tasks").glob("TASK-*--idea.md"))

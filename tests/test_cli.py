@@ -246,7 +246,7 @@ def test_stale_setup_allows_reads_but_blocks_writes_without_autocommit(cli: CliR
     )
 
     cli.run("list")
-    result = cli.run("add", "Blocked", "-d", "x", exit_code=1)
+    result = cli.run("add", "-s", "todo", "Blocked", "-d", "x", exit_code=1)
 
     assert "run `chitty init`" in result.stderr
 
@@ -295,7 +295,7 @@ def test_newer_setup_blocks_writes(cli: CliRepo):
         )
     )
 
-    result = cli.run("add", "Blocked", "-d", "x", exit_code=1)
+    result = cli.run("add", "-s", "todo", "Blocked", "-d", "x", exit_code=1)
 
     assert "needs Chitty 99.0.0 or later" in result.stderr
 
@@ -421,7 +421,7 @@ def test_init(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     cli.run("init", "--workflow", "runner")
     refreshed_agents = (target / "AGENTS.md").read_text()
     assert refreshed_agents == agents
-    assert cli.json("add", "First", "-d", "x")["id"] == "TASK-1"
+    assert cli.json("add", "-s", "todo", "First", "-d", "x")["id"] == "TASK-1"
 
 
 def test_init_marks_and_migrates_the_managed_guide(cli: CliRepo):
@@ -514,7 +514,7 @@ def test_stale_writes_warn_and_skip_damaged_guide_upgrade(cli: CliRepo):
     git_output(cli, "init", "--quiet")
     git_output(cli, "config", "user.email", "test@example.com")
     git_output(cli, "config", "user.name", "Test")
-    result = cli.run("add", "Allowed", "-d", "x")
+    result = cli.run("add", "-s", "todo", "Allowed", "-d", "x")
     assert "skipping repository setup upgrade" in result.stderr
     assert "Allowed" in (cli.root / "chitty" / "tasks" / "TASK-1--allowed.md").read_text()
     assert 'chitty_version = "0.0.0"' in config.read_text()
@@ -904,7 +904,7 @@ def test_init_preserves_custom_context_prefixes(cli: CliRepo):
     cli.run("init")
 
     assert 'prefix = "CIRCUIT"' in config.read_text()
-    assert cli.json("add", "Default", "-d", "x")["id"] == "CIRCUIT-1"
+    assert cli.json("add", "-s", "todo", "Default", "-d", "x")["id"] == "CIRCUIT-1"
     assert 'prefix = "HUMAN"' not in config.read_text()
 
 
@@ -1428,6 +1428,8 @@ def test_add_and_show(cli: CliRepo):
     ticket_file(cli.root, "human", "HUMAN-1", "Prod DB.", title="Rotate password")
     result = cli.run(
         "add",
+        "-s",
+        "todo",
         "Add search",
         "-d",
         "Search things.",
@@ -1492,14 +1494,14 @@ def test_add_backlog_uses_a_default_description(cli: CliRepo):
 
 def test_add_errors(cli: CliRepo):
     """`add` rejects unknown dependencies and requires a description."""
-    result = cli.run("add", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
+    result = cli.run("add", "-s", "todo", "X", "-d", "x", "--depends-on", "HUMAN-4", exit_code=1)
     assert "has prefix 'HUMAN'" in result.stderr
-    cli.run("add", "X", exit_code=2)
+    cli.run("add", "-s", "todo", "X", exit_code=2)
 
 
 def test_dynamic_completion_lists_active_ids_first(cli: CliRepo):
     """Shell completion lists active IDs before archived ones."""
-    cli.run("add", "Task", "-d", "x")
+    cli.run("add", "-s", "todo", "Task", "-d", "x")
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human")
     cli.run("archive", "HUMAN-1")
 
@@ -1519,7 +1521,7 @@ def test_dynamic_completion_outside_a_repo_is_silent(
 
 def test_list_queue(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     def add(title: str, *options: str) -> str:
-        return cli.json("add", title, "-d", "Description.", *options)["id"]
+        return cli.json("add", "-s", "todo", title, "-d", "Description.", *options)["id"]
 
     d = add("D", "-s", "to-plan")
     empty = cli.run("list", "--queue")
@@ -1547,7 +1549,7 @@ def test_list_queue(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
 def test_list_defaults_to_active_tasks_in_all_contexts(cli: CliRepo):
     """`list` shows active tickets in every context by default, and `-s` narrows it."""
     cli.run("add", "Backlog", "-s", "backlog")
-    cli.run("add", "Done", "-d", "x")
+    cli.run("add", "-s", "todo", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
     cli.run(
         "edit",
@@ -1571,11 +1573,11 @@ def test_list_orders_and_displays_priority(cli: CliRepo):
     """`list` sorts by priority within a status and shows priority glyphs, so urgent work comes
     first.
     """
-    cli.run("add", "Unset", "-d", "x")
-    cli.run("add", "Low", "-d", "x", "-p", "low")
-    cli.run("add", "High", "-d", "x", "-p", "high")
-    cli.run("add", "Medium", "-d", "x", "-p", "medium")
-    cli.run("add", "Doing high", "-d", "x", "-p", "high")
+    cli.run("add", "-s", "todo", "Unset", "-d", "x")
+    cli.run("add", "-s", "todo", "Low", "-d", "x", "-p", "low")
+    cli.run("add", "-s", "todo", "High", "-d", "x", "-p", "high")
+    cli.run("add", "-s", "todo", "Medium", "-d", "x", "-p", "medium")
+    cli.run("add", "-s", "todo", "Doing high", "-d", "x", "-p", "high")
     cli.run("edit", "5", "-s", "doing")
 
     listed = cli.run("list")
@@ -1596,12 +1598,12 @@ def test_list_puts_bug_tickets_first_within_each_status(cli: CliRepo):
     """Tickets labelled exactly `bug` sort first within their status, so bugs come
     before features.
     """
-    cli.run("add", "High", "-d", "x", "-p", "high")
-    cli.run("add", "Bug low", "-d", "x", "-p", "low", "-l", "bug")
-    cli.run("add", "Bug unset", "-d", "x", "-l", "bug")
-    cli.run("add", "Doing high", "-d", "x", "-p", "high")
-    cli.run("add", "Doing bug", "-d", "x", "-l", "bug")
-    cli.run("add", "Near miss", "-d", "x", "-p", "high", "-l", "Bug", "-l", "bugs")
+    cli.run("add", "-s", "todo", "High", "-d", "x", "-p", "high")
+    cli.run("add", "-s", "todo", "Bug low", "-d", "x", "-p", "low", "-l", "bug")
+    cli.run("add", "-s", "todo", "Bug unset", "-d", "x", "-l", "bug")
+    cli.run("add", "-s", "todo", "Doing high", "-d", "x", "-p", "high")
+    cli.run("add", "-s", "todo", "Doing bug", "-d", "x", "-l", "bug")
+    cli.run("add", "-s", "todo", "Near miss", "-d", "x", "-p", "high", "-l", "Bug", "-l", "bugs")
     cli.run("edit", "4", "-s", "doing")
     cli.run("edit", "5", "-s", "doing")
     assert [task["id"] for task in cli.json("list")] == [
@@ -1617,7 +1619,7 @@ def test_list_puts_bug_tickets_first_within_each_status(cli: CliRepo):
 def test_list_shows_every_status_glyph(cli: CliRepo):
     """`list --all` shows a glyph and short name for every status."""
     cli.run("add", "Backlog", "-s", "backlog")
-    cli.run("add", "Todo", "-d", "x")
+    cli.run("add", "-s", "todo", "Todo", "-d", "x")
     cli.run("add", "Doing", "-d", "x", "-s", "doing")
     cli.run("add", "Blocked", "-d", "x", "-s", "blocked", "--note", "reason")
     cli.run("add", "Review", "-d", "x", "-s", "review")
@@ -1653,8 +1655,8 @@ def test_list_shows_every_status_glyph(cli: CliRepo):
 
 def test_list_shortens_titles_to_the_configured_width(cli: CliRepo):
     """`list_width` truncates titles with an ellipsis but keeps labels visible."""
-    cli.run("add", "A title long enough to need cutting", "-d", "x", "-l", "cli")
-    cli.run("add", "Short", "-d", "x")
+    cli.run("add", "-s", "todo", "A title long enough to need cutting", "-d", "x", "-l", "cli")
+    cli.run("add", "-s", "todo", "Short", "-d", "x")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace("format = 1", "format = 1\nlist_width = 40"))
 
@@ -1666,7 +1668,7 @@ def test_list_shortens_titles_to_the_configured_width(cli: CliRepo):
 def test_list_width_defaults_to_one_hundred_columns(cli: CliRepo):
     """Without `list_width`, rows fit 100 columns, counting the wide status glyph."""
     title = "word " * 30
-    cli.run("add", title.strip(), "-d", "x")
+    cli.run("add", "-s", "todo", title.strip(), "-d", "x")
 
     line = cli.run("list").stdout.splitlines()[0]
 
@@ -1679,7 +1681,7 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
     and warns about missing IDs.
     """
     cli.run("add", "Backlog", "-s", "backlog")
-    cli.run("add", "Done", "-d", "x")
+    cli.run("add", "-s", "todo", "Done", "-d", "x")
     cli.run("edit", "2", "-s", "review")
     cli.run(
         "edit",
@@ -1690,26 +1692,26 @@ def test_list_shows_status_glyphs_and_skip_reasons(cli: CliRepo):
         "Reviewed: ready.",
         "--override-review-independence",
     )
-    cli.run("add", "Waiting", "-d", "x", "--depends-on", "1")
-    cli.run("add", "Broken", "-d", "x")
+    cli.run("add", "-s", "todo", "Waiting", "-d", "x", "--depends-on", "1")
+    cli.run("add", "-s", "todo", "Broken", "-d", "x")
     broken_path = cli.root / "chitty/tasks/TASK-4--broken.md"
     broken_path.write_text(
         broken_path.read_text().replace("created:", "depends_on:\n  - TASK-99\ncreated:")
     )
-    cli.run("add", "Human", "-d", "x", "--owner", "human")
-    cli.run("add", "Doing", "-d", "x")
+    cli.run("add", "-s", "todo", "Human", "-d", "x", "--owner", "human")
+    cli.run("add", "-s", "todo", "Doing", "-d", "x")
     doing_path = cli.root / "chitty/tasks/TASK-6--doing.md"
     doing_path.write_text(
         doing_path.read_text().replace("created:", "depends_on:\n  - TASK-1\ncreated:")
     )
     cli.run("edit", "6", "-s", "doing")
-    cli.run("add", "Review", "-d", "x")
+    cli.run("add", "-s", "todo", "Review", "-d", "x")
     cli.run("edit", "7", "-s", "review")
     cli.run("add", "Planning", "-d", "x", "-s", "planning", "--depends-on", "1")
     cli.run("add", "Cold read", "-d", "x", "-s", "cold-read", "--depends-on", "1")
-    cli.run("add", "Doing waiting", "-d", "x", "--depends-on", "1")
+    cli.run("add", "-s", "todo", "Doing waiting", "-d", "x", "--depends-on", "1")
     cli.run("edit", "10", "-s", "doing")
-    cli.run("add", "Owned doing", "-d", "x", "--owner", "agent", "--depends-on", "1")
+    cli.run("add", "-s", "todo", "Owned doing", "-d", "x", "--owner", "agent", "--depends-on", "1")
     cli.run("edit", "11", "-s", "doing")
     cli.run("add", "Planning broken", "-d", "x", "-s", "planning")
     broken_planning = cli.root / "chitty/tasks/TASK-12--planning-broken.md"
@@ -1748,11 +1750,11 @@ def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
     """Tickets owned by an agent show as skipped and `next` passes over them, so owned work is left
     alone.
     """
-    cli.run("add", "Agent todo", "-d", "x", "--owner", "agent")
-    cli.run("add", "Agent doing", "-d", "x", "--owner", "agent")
+    cli.run("add", "-s", "todo", "Agent todo", "-d", "x", "--owner", "agent")
+    cli.run("add", "-s", "todo", "Agent doing", "-d", "x", "--owner", "agent")
     cli.run("edit", "2", "-s", "doing")
     cli.run("add", "Agent review", "-d", "x", "-s", "review", "--owner", "agent")
-    cli.run("add", "Ready", "-d", "x")
+    cli.run("add", "-s", "todo", "Ready", "-d", "x")
 
     lines = cli.run("list").stdout.splitlines()
     assert sum("🔒  Agent" in line for line in lines) == 3
@@ -1761,7 +1763,7 @@ def test_list_marks_nonhuman_owned_work_as_skipped(cli: CliRepo):
 
 
 def test_review_clears_owner_for_runner(cli: CliRepo):
-    cli.run("add", "Owned work", "-d", "x", "--owner", "agent-a")
+    cli.run("add", "-s", "todo", "Owned work", "-d", "x", "--owner", "agent-a")
     cli.run("edit", "1", "-s", "doing")
     assert cli.json("show", "1")["owner"] == "agent-a"
     cli.run("edit", "1", "-s", "review")
@@ -1772,7 +1774,7 @@ def test_review_clears_owner_for_runner(cli: CliRepo):
 def test_list_preserves_context_and_numeric_order_for_priority_ties(cli: CliRepo):
     """Ties sort by context order then ID number, not as text, so `TASK-10` follows `TASK-9`."""
     for number in range(1, 11):
-        cli.run("add", f"Task {number}", "-d", "x")
+        cli.run("add", "-s", "todo", f"Task {number}", "-d", "x")
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human task")
 
     expected = [*(f"TASK-{number}" for number in range(1, 11)), "HUMAN-1"]
@@ -1784,10 +1786,12 @@ def test_list(cli: CliRepo):
     """`list` filters by status, search, label and context, says why it is empty, and excludes
     archived tickets.
     """
-    cli.run("add", "Add search to the task list", "-d", "x", "-l", "search", "-l", "cli")
-    cli.run("add", "Fix login", "-d", "Broken on Safari")
+    cli.run(
+        "add", "-s", "todo", "Add search to the task list", "-d", "x", "-l", "search", "-l", "cli"
+    )
+    cli.run("add", "-s", "todo", "Fix login", "-d", "Broken on Safari")
     for n in range(3, 11):
-        cli.run("add", f"Task {n}", "-d", "x")
+        cli.run("add", "-s", "todo", f"Task {n}", "-d", "x")
     cli.run("edit", "1", "-s", "doing")
     cli.run("archive", "10")
     lines = cli.run("list").stdout.splitlines()
@@ -1823,7 +1827,7 @@ def test_blocked_requires_note_and_is_listed_by_default(cli: CliRepo):
     """Blocking needs a note and blocked tickets stay in the default list, so blockers
     stay visible.
     """
-    cli.run("add", "Wait", "-d", "x")
+    cli.run("add", "-s", "todo", "Wait", "-d", "x")
     failed = cli.run("edit", "1", "-s", "blocked", exit_code=1)
     assert "requires --note" in failed.stderr
     cli.run("edit", "1", "-s", "blocked", "--note", "Need a decision.")
@@ -1838,7 +1842,7 @@ def test_review_is_listed_and_required_before_done_by_default(
     """
     refused = cli.run("add", "Done immediately", "-d", "x", "-s", "done", exit_code=1)
     assert "requires -s review first" in refused.stderr
-    cli.run("add", "Review me", "-d", "x", "--ac", "Unfinished")
+    cli.run("add", "-s", "todo", "Review me", "-d", "x", "--ac", "Unfinished")
     refused = cli.run("edit", "1", "-s", "done", exit_code=1)
     assert "requires -s review first" in refused.stderr
     cli.run("edit", "1", "-s", "review")
@@ -1885,7 +1889,7 @@ def test_unblocking_escalated_ticket_clears_human_owner(
     """Unblocking an escalated ticket clears its `human` owner unless one is set again, so agents
     can pick it up.
     """
-    cli.run("add", "Bounce", "-d", "x", "--ac", "Reviewable")
+    cli.run("add", "-s", "todo", "Bounce", "-d", "x", "--ac", "Reviewable")
     for reason in ("First.", "Second.", "Third."):
         fail_review(cli, monkeypatch, reason)
     for status in ("cold-read", "planning", "todo"):
@@ -1901,7 +1905,7 @@ def test_third_failed_review_escalates_to_a_human(cli: CliRepo, monkeypatch: pyt
     """The third failed review blocks the ticket for a human with an explanatory note, so it can't
     bounce forever.
     """
-    cli.run("add", "Bounce", "-d", "x", "--ac", "Reviewable")
+    cli.run("add", "-s", "todo", "Bounce", "-d", "x", "--ac", "Reviewable")
     fail_review(cli, monkeypatch, "First.")
     fail_review(cli, monkeypatch, "Second.")
     assert cli.json("show", "1")["status"] == "doing"
@@ -1917,7 +1921,7 @@ def test_third_failed_review_escalates_to_a_human(cli: CliRepo, monkeypatch: pyt
 
 def test_third_planning_return_reports_escalation(cli: CliRepo):
     """The third return to planning escalates to a human and says so in the output."""
-    cli.run("add", "Bounce", "-d", "x")
+    cli.run("add", "-s", "todo", "Bounce", "-d", "x")
     cli.run("edit", "1", "-s", "doing")
     for _ in range(2):
         cli.run("edit", "1", "-s", "to-plan", "--note", "Needs a decision")
@@ -1934,7 +1938,7 @@ def test_escalation_count_restarts_after_a_human_unblocks(
     """Failure counts restart after a human unblocks, so one more failure doesn't escalate again at
     once.
     """
-    cli.run("add", "Bounce", "-d", "x")
+    cli.run("add", "-s", "todo", "Bounce", "-d", "x")
     for reason in ("First.", "Second.", "Third."):
         fail_review(cli, monkeypatch, reason)
     cli.run("edit", "1", "-s", "doing", "--note", "Human: try again.")
@@ -1948,7 +1952,7 @@ def test_review_verdict_requires_complete_matching_lines(
     """A passing review needs exactly one pass line per criterion, and a refused verdict changes
     nothing.
     """
-    cli.run("add", "Review me", "-d", "x", "--ac", "First", "--ac", "Second")
+    cli.run("add", "-s", "todo", "Review me", "-d", "x", "--ac", "First", "--ac", "Second")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     before = cli.json("show", "1")
@@ -1977,7 +1981,7 @@ def test_review_verdict_allows_a_failed_review_and_requires_a_failure(
     cli: CliRepo, monkeypatch: pytest.MonkeyPatch
 ):
     """Failing a review needs at least one fail line, and a `defect: fail` line counts."""
-    cli.run("add", "Review me", "-d", "x", "--ac", "First")
+    cli.run("add", "-s", "todo", "Review me", "-d", "x", "--ac", "First")
     cli.run("edit", "1", "-s", "review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     refused = cli.run("edit", "1", "-s", "doing", "--note", "Review\n1: pass - good", exit_code=1)
@@ -1992,7 +1996,7 @@ def test_self_review_requires_an_explicit_override_flag(cli: CliRepo):
     """An actor can't review their own work without `--override-review-independence`, and the
     override is recorded.
     """
-    cli.run("add", "Review me", "-d", "x", "--ac", "Reviewable")
+    cli.run("add", "-s", "todo", "Review me", "-d", "x", "--ac", "Reviewable")
     cli.run("edit", "1", "-s", "review")
 
     refused = cli.run(
@@ -2022,7 +2026,7 @@ def test_show_reports_the_callers_review_work(cli: CliRepo):
     """`show` tells the caller what they did on the ticket, so they know whether they
     may review it.
     """
-    cli.run("add", "Review me", "-d", "x")
+    cli.run("add", "-s", "todo", "Review me", "-d", "x")
     cli.run("edit", "1", "--plan", "Implement it.")
 
     shown = cli.run("show", "1").stdout
@@ -2036,14 +2040,14 @@ def test_review_can_be_disabled(cli: CliRepo):
     config.write_text(
         config.read_text().replace("autocommit = false", "autocommit = false\nreview = false")
     )
-    cli.run("add", "Done directly", "-d", "x")
+    cli.run("add", "-s", "todo", "Done directly", "-d", "x")
     cli.run("edit", "1", "-s", "done")
 
 
 @pytest.fixture
 def edit_path(cli: CliRepo) -> Path:
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Blocker")
-    cli.run("add", "Task", "-d", "Describe.", "--ac", "One", "--ac", "Two", "-l", "a")
+    cli.run("add", "-s", "todo", "Task", "-d", "Describe.", "--ac", "One", "--ac", "Two", "-l", "a")
     return cli.root / "chitty/tasks/TASK-1--task.md"
 
 
@@ -2210,8 +2214,8 @@ def _disallowed_edit_options():
 
 @pytest.mark.parametrize("option", _disallowed_edit_options(), ids=lambda p: p.opts[-1])
 def test_edit_several_ids_refuses_options(cli: CliRepo, option: click.Option):
-    cli.run("add", "First", "-d", "x")
-    cli.run("add", "Second", "-d", "x")
+    cli.run("add", "-s", "todo", "First", "-d", "x")
+    cli.run("add", "-s", "todo", "Second", "-d", "x")
     paths = sorted((cli.root / "chitty/tasks").glob("*.md"))
     before = [p.read_bytes() for p in paths]
 
@@ -2275,7 +2279,7 @@ def test_edit_several_ids_matches_single_edits(cli: CliRepo, order, option, fail
     git_output(cli, "config", "user.name", "Test")
     for name, extra_label in zip(("First", "Second", "Third"), labels, strict=True):
         extra = ("-l", "extra") if extra_label else ()
-        cli.run("add", name, "-d", "x", "-l", "triaged", *extra)
+        cli.run("add", "-s", "todo", name, "-d", "x", "-l", "triaged", *extra)
     if failure:
         cli.run("edit", "2", "--rm-label", "triaged")
         order = ["1", "2", "3"]
@@ -2319,8 +2323,8 @@ def test_edit_several_ids_matches_single_edits(cli: CliRepo, order, option, fail
 
 
 def test_edit_several_ids_warns_about_setup_once(cli: CliRepo):
-    cli.run("add", "First", "-d", "x")
-    cli.run("add", "Second", "-d", "x")
+    cli.run("add", "-s", "todo", "First", "-d", "x")
+    cli.run("add", "-s", "todo", "Second", "-d", "x")
     with patch("chitty.cli.setup_version_warning", return_value="test warning"):
         result = cli.run("edit", "1", "2", "--summary", "Updated")
     assert result.stderr.count("warning:") == 1
@@ -2447,7 +2451,7 @@ def test_edit_replaces_notes_and_records_history(cli: CliRepo, edit_path: Path):
     """`--set-notes` replaces the notes section and records it, and an empty value removes the
     section.
     """
-    cli.run("add", "Notes", "-d", "x", "--note", "First", "--note", "Second")
+    cli.run("add", "-s", "todo", "Notes", "-d", "x", "--note", "First", "--note", "Second")
     cli.run("edit", "2", "--set-notes", "Only this")
     shown = cli.run("show", "2").stdout
     assert "## Notes\n\nOnly this" in shown
@@ -2460,7 +2464,7 @@ def test_set_notes_rejects_append_and_review_without_writing(cli: CliRepo, edit_
     """`--set-notes` refuses to combine with `--note` and is refused during review,
     writing nothing.
     """
-    cli.run("add", "Notes", "-d", "x", "--note", "First")
+    cli.run("add", "-s", "todo", "Notes", "-d", "x", "--note", "First")
     before = cli.run("show", "2").stdout
     cli.run("edit", "2", "--set-notes", "Replacement", "--note", "Append", exit_code=1)
     assert cli.run("show", "2").stdout == before
@@ -2722,7 +2726,7 @@ def cross(cli: CliRepo) -> CrossBranch:
     cross.git("config", "user.email", "test@example.com")
     cross.git("config", "user.name", "Test")
     cross.git("branch", "-M", "main")
-    cli.run("add", "Task", "-d", "Describe.")
+    cli.run("add", "-s", "todo", "Task", "-d", "Describe.")
     cross.commit("main task")
     return cross
 
@@ -2838,7 +2842,7 @@ def test_check(cli: CliRepo):
     """
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
-    cli.run("add", "One", "-d", "x")
+    cli.run("add", "-s", "todo", "One", "-d", "x")
     assert cli.run("check").stdout == ""
     path = cli.root / "chitty/tasks/TASK-1--one.md"
     path.write_text(path.read_text().replace("status: todo", "status: unknown"))
@@ -2854,8 +2858,8 @@ def test_check(cli: CliRepo):
 
 
 def test_check_accepts_ids(cli: CliRepo):
-    cli.run("add", "Broken", "-d", "x")
-    cli.run("add", "Clean", "-d", "x")
+    cli.run("add", "-s", "todo", "Broken", "-d", "x")
+    cli.run("add", "-s", "todo", "Clean", "-d", "x")
     directory = cli.root / "chitty/tasks"
     broken = directory / "TASK-1--broken.md"
     broken.write_text(broken.read_text().replace("status: todo", "status: unknown"))
@@ -2873,6 +2877,8 @@ def test_criteria_warning_does_not_fail_check(cli: CliRepo):
     """A too-many-criteria warning is reported but `check` still passes."""
     cli.run(
         "add",
+        "-s",
+        "todo",
         "Many",
         "-d",
         "x",
@@ -2900,7 +2906,7 @@ def test_literal_asterisks_in_supplied_text(cli: CliRepo):
     """
     text = "files/*.jpg and `x*y`"
     expected = r"files/\*.jpg and `x*y`"
-    cli.run("add", "Glob", "-d", text)
+    cli.run("add", "-s", "todo", "Glob", "-d", text)
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     assert expected in path.read_text()
     for count, option in enumerate(("--note", "--ac", "--summary"), start=2):
@@ -2910,7 +2916,7 @@ def test_literal_asterisks_in_supplied_text(cli: CliRepo):
 
 def test_warning_does_not_fail_check(cli: CliRepo):
     """A Markdown warning is reported, with severity in `--json`, but `check` still passes."""
-    cli.run("add", "Glob", "-d", "placeholder")
+    cli.run("add", "-s", "todo", "Glob", "-d", "placeholder")
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     path.write_text(path.read_text().replace("placeholder", "static/photos/*.jpg"))
 
@@ -2923,8 +2929,8 @@ def test_warning_does_not_fail_check(cli: CliRepo):
 
 def test_delete_mode_removes_dependency_references(cli: CliRepo):
     """In delete mode, archiving removes references to the ticket without adding history to them."""
-    cli.run("add", "Done", "-d", "x")
-    cli.run("add", "Dependent", "-d", "x", "--depends-on", "1")
+    cli.run("add", "-s", "todo", "Done", "-d", "x")
+    cli.run("add", "-s", "todo", "Dependent", "-d", "x", "--depends-on", "1")
     dependent_history = cli.json("show", "2")["history"]
     config = cli.root / "chitty.toml"
     config.write_text(
@@ -2952,7 +2958,7 @@ def test_delete_mode_removes_dependency_references(cli: CliRepo):
 
 def test_delete_mode_appends_no_history_to_the_deleted_task(cli: CliRepo):
     """In delete mode the deleted ticket gets no extra history, since Git keeps the record."""
-    cli.run("add", "Done", "-d", "x")
+    cli.run("add", "-s", "todo", "Done", "-d", "x")
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text().replace("[contexts.tasks]", 'archive = "delete"\n\n[contexts.tasks]')
@@ -2974,8 +2980,8 @@ def test_delete_mode_appends_no_history_to_the_deleted_task(cli: CliRepo):
 
 def test_archive_all_done_tasks(cli: CliRepo):
     """Bare `archive` archives done tickets in every context and leaves `dropped` ones alone."""
-    cli.run("add", "Task done", "-d", "x")
-    cli.run("add", "Task dropped", "-d", "x")
+    cli.run("add", "-s", "todo", "Task done", "-d", "x")
+    cli.run("add", "-s", "todo", "Task dropped", "-d", "x")
     dropped = next((cli.root / "chitty" / "tasks").glob("TASK-2--*.md"))
     dropped.write_text(dropped.read_text().replace("status: todo\n", "status: dropped\n"))
     original = dropped.read_bytes()
@@ -3015,11 +3021,11 @@ def test_archive_all_done_tasks(cli: CliRepo):
 
 def test_archive_restore(cli: CliRepo):
     """Archived tickets stay visible to `show` and their IDs are not reused."""
-    cli.run("add", "One", "-d", "x")
+    cli.run("add", "-s", "todo", "One", "-d", "x")
     assert cli.json("archive", "1")["archived"]
     assert cli.json("show", "1")["archived"]
     assert "(archived)" in cli.run("show", "1").stdout
-    cli.run("add", "Two", "-d", "x")
+    cli.run("add", "-s", "todo", "Two", "-d", "x")
     assert cli.json("show", "2")["id"] == "TASK-2"
 
 
@@ -3030,7 +3036,7 @@ def test_contexts_file_warns_and_cannot_target_another_repo(cli: CliRepo):
     path = cli.config_home / "chitty" / "contexts.toml"
     path.parent.mkdir(parents=True)
     path.write_text("[contexts.notes]\nrepo = '/tmp/notes'\n")
-    result = cli.run("add", "Idea", "-d", "x")
+    result = cli.run("add", "-s", "todo", "Idea", "-d", "x")
     assert "contexts.toml is ignored" in result.stderr
 
 
@@ -3109,14 +3115,14 @@ def test_role_guides_omit_the_pi_session_diagnostic(
 
 def test_inbox_shows_similar_tickets(cli: CliRepo):
     cli.run("init")
-    cli.run("add", "quartz zephyr", "-d", "x")
-    cli.run("add", "Old record", "-d", "quartz zephyr")
+    cli.run("add", "-s", "todo", "quartz zephyr", "-d", "x")
+    cli.run("add", "-s", "todo", "Old record", "-d", "quartz zephyr")
     cli.run("edit", "2", "-s", "review")
     cli.run(
         "edit", "2", "-s", "done", "--note", "Reviewed: ready.", "--override-review-independence"
     )
     cli.run("archive", "2")
-    cli.run("add", "Unrelated", "-d", "nothing")
+    cli.run("add", "-s", "todo", "Unrelated", "-d", "nothing")
     cli.run("suggest", cli.root.name, "quartz zephyr", "-d", "x")
     output = cli.run("inbox").stdout
     assert "  similar: TASK-1 (todo) quartz zephyr" in output
@@ -3132,7 +3138,7 @@ def test_inbox_shows_similar_tickets(cli: CliRepo):
 
 def test_inbox_pull_shows_similar_tickets(cli: CliRepo):
     cli.run("init")
-    cli.run("add", "quartz zephyr", "-d", "x")
+    cli.run("add", "-s", "todo", "quartz zephyr", "-d", "x")
     cli.run("suggest", cli.root.name, "quartz zephyr first", "-d", "x")
     cli.run("suggest", cli.root.name, "quartz zephyr second", "-d", "x")
     output = cli.run("inbox", "--pull").stdout

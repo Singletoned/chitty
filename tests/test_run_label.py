@@ -44,8 +44,8 @@ def test_run_selects_label(cli: CliRepo, monkeypatch):
     monkeypatch.setenv("PATH", f"{fake.parent}:{os.environ.get('PATH', '')}")
     git("add", "--all")
     git("commit", "--quiet", "-m", "setup")
-    cli.json("add", "Higher", "-d", "Description", "--priority", "high")
-    ticket = cli.json("add", "Matching", "-d", "Description", "-l", "x")["id"]
+    cli.json("add", "-s", "todo", "Higher", "-d", "Description", "--priority", "high")
+    ticket = cli.json("add", "-s", "todo", "Matching", "-d", "Description", "-l", "x")["id"]
     cli.run("run", "+x", "--", "+y", "@codex")
     import ast
 

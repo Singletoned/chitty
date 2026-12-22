@@ -50,7 +50,7 @@ class RunErrorReporterRepo(CliRepo):
         return f"{script} {{message}} {{context}}", record
 
     def add_ticket(self) -> None:
-        self.run("add", "Work", "-d", "A task")
+        self.run("add", "-s", "todo", "Work", "-d", "A task")
 
     def run_failing_agent(self):
         bindir = self.tmp / "agentbin"

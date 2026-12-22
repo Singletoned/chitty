@@ -47,10 +47,10 @@ def test_classifier_rejects_bare_token(token):
 
 
 def test_list_and_next_filters(cli: CliRepo):
-    cli.json("add", "Match", "-d", "Description", "--owner", "human", "-l", "x")
-    cli.json("add", "Other", "-d", "Description")
+    cli.json("add", "-s", "todo", "Match", "-d", "Description", "--owner", "human", "-l", "x")
+    cli.json("add", "-s", "todo", "Other", "-d", "Description")
     assert cli.json("list", "@human", "+x") == cli.json("list", "--owner", "human", "-l", "x")
-    cli.json("add", "Runnable", "-d", "Description", "-l", "x")
+    cli.json("add", "-s", "todo", "Runnable", "-d", "Description", "-l", "x")
     assert cli.run("next", "+x").stdout == cli.run("next", "-l", "x").stdout
 
 

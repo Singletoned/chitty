@@ -25,7 +25,7 @@ def test_several_match_single(titles, choices, history):
     with TemporaryDirectory() as directory, pytest.MonkeyPatch.context() as monkeypatch:
         cli = make_cli(make_repo(Path(directory), monkeypatch), monkeypatch)
         for title in titles:
-            cli.run("add", title, "-d", "Description")
+            cli.run("add", "-s", "todo", title, "-d", "Description")
         ids = [f"TASK-{choice % len(titles) + 1}" for choice in choices]
         options = ["--history"] if history else []
         singles = [cli.run("show", task_id, *options).stdout for task_id in ids]
@@ -38,15 +38,15 @@ def test_several_match_single(titles, choices, history):
 
 @pytest.mark.parametrize("options", [(), ("--json",)])
 def test_unknown_id_prints_nothing(cli: CliRepo, options):
-    cli.run("add", "Known", "-d", "Description")
+    cli.run("add", "-s", "todo", "Known", "-d", "Description")
     result = cli.run("show", "TASK-1", "TASK-99999", *options, exit_code=1)
     assert result.stdout == ""
     assert "TASK-99999" in result.stderr
 
 
 def test_multiple_sections(cli: CliRepo):
-    cli.run("add", "First", "-d", "First description")
-    cli.run("add", "Second", "-d", "Second description")
+    cli.run("add", "-s", "todo", "First", "-d", "First description")
+    cli.run("add", "-s", "todo", "Second", "-d", "Second description")
     assert cli.run("show", "TASK-1", "TASK-2", "--section", "description").stdout == (
         "First description\n\nSecond description\n"
     )

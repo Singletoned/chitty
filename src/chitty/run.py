@@ -2617,7 +2617,7 @@ def _file_main_check_failure(repo: Repo, command: str, detail: str) -> TaskId:
                 repo.edit(stored.id, Edit(note=description))
                 return stored.id
         priority = repo.config.priority_names[0]
-        fields: dict[str, Any] = {"labels": ["main-check-failed", "bug"]}
+        fields: dict[str, Any] = {"labels": ["main-check-failed", "bug"], "status": "todo"}
         if priority:
             fields["priority"] = priority
         change = repo.add(

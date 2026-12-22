@@ -38,10 +38,10 @@ def build_provisional_repo(root: Path, provisional: int) -> None:
     git("init", "-b", "main")
     git("config", "user.name", "Tester")
     git("config", "user.email", "tester@example.com")
-    run_cli("add", "Numbered", "-d", "Fixture.")
+    run_cli("add", "-s", "todo", "Numbered", "-d", "Fixture.")
     git("switch", "-c", "feature")
     for i in range(provisional):
-        run_cli("add", f"P{i}", "-d", "Fixture.")
+        run_cli("add", "-s", "todo", f"P{i}", "-d", "Fixture.")
     git("switch", "main")
     git("merge", "feature")
 
@@ -65,7 +65,7 @@ def build_split_repo(
     before = {p: p.read_bytes() for p in (root / "chitty").rglob("*") if p.is_file()}
     subprocess.run(["git", "switch", "-c", "split"], cwd=root, check=True, capture_output=True)
     for i in range(branch_count):
-        run_cli("add", f"Branch {i}", "-d", "Fixture.")
+        run_cli("add", "-s", "todo", f"Branch {i}", "-d", "Fixture.")
     branch_ids = {p.name.split("--")[0] for p in tasks.glob("TASK-*--branch-*.md")}
     return branch_ids, before
 
@@ -257,8 +257,8 @@ def feature_fixture(cli: CliRepo) -> None:
     cli_git(cli, "add", ".")
     cli_git(cli, "commit", "-m", "fixture")
     cli_git(cli, "switch", "-c", "feature")
-    cli.run("add", "One", "-d", "Fixture.")
-    cli.run("add", "Two", "-d", "Fixture.")
+    cli.run("add", "-s", "todo", "One", "-d", "Fixture.")
+    cli.run("add", "-s", "todo", "Two", "-d", "Fixture.")
     cli_git(cli, "switch", "main")
     cli_git(cli, "merge", "feature")
 
@@ -497,7 +497,7 @@ def test_branch_containing_main_renumbers_and_commits(cli: CliRepo):
     """On an up-to-date branch, `renumber` commits there and stays on that branch."""
     feature_fixture(cli)
     cli_git(cli, "switch", "-c", "fresh")
-    cli.run("add", "Fresh", "-d", "Fixture.")
+    cli.run("add", "-s", "todo", "Fresh", "-d", "Fixture.")
     before = cli_git(cli, "rev-parse", "HEAD")
     result = cli.run("renumber")
     assert len(result.stdout.splitlines()) == 1
@@ -559,7 +559,7 @@ def test_outside_git_after_prefix_change(cli: CliRepo):
     ignoring old-prefix numbers.
     """
     for _ in range(3):
-        cli.run("add", "Old", "-d", "Text.")
+        cli.run("add", "-s", "todo", "Old", "-d", "Text.")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('prefix = "TASK"', 'prefix = "TK"'))
     provisional = cli.root / "chitty/tasks/TK-AAAAAA--alpha.md"

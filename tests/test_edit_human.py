@@ -40,7 +40,7 @@ def edits(cli: CliRepo) -> HumanRepo:
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
     (edits.root / ".gitignore").write_text(".worktrees/\n")
     for number in range(1, 4):
-        edits.run("add", f"Ticket {number}", "-d", "Description.")
+        edits.run("add", "-s", "todo", f"Ticket {number}", "-d", "Description.")
     edits.git("add", "--all")
     edits.git("commit", "-q", "-m", "base")
     edits.worktree = edits.root / ".worktrees/task-1"
@@ -113,7 +113,7 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
     for number, (status, earlier, args, refusal) in enumerate(cases, 4):
         with subtests.test(status=status, earlier=earlier, args=args):
             task = f"TASK-{number}"
-            edits.run("add", f"Ticket {number}", "-d", "Description.")
+            edits.run("add", "-s", "todo", f"Ticket {number}", "-d", "Description.")
             edits.run("edit", task, "-s", status)
             if earlier:
                 edits.run("edit", task, "--summary", earlier)
@@ -126,7 +126,7 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
                 assert "status: done" in content
                 assert f"human {status} → done" in content
 
-    edits.run("add", "Untestable ticket", "-d", "Description.")
+    edits.run("add", "-s", "todo", "Untestable ticket", "-d", "Description.")
     task = f"TASK-{len(cases) + 4}"
     edits.run("edit", task, "--add-label", "untestable")
     edits.run("edit", task, "-s", "todo")
@@ -151,7 +151,7 @@ def test_direct_done_cases(edits: HumanRepo, subtests: pytest.Subtests):
         succeeds = owner == "human" and "--human" in args and "--summary" in args
         with subtests.test(status=status, owner=owner, args=args):
             task = f"TASK-{number}"
-            edits.run("add", "Direct close", "-d", "Description.")
+            edits.run("add", "-s", "todo", "Direct close", "-d", "Description.")
             edits.run("edit", task, "-s", status, "--owner", owner)
             result = edits.run("edit", task, "-s", "done", *args, exit_code=0 if succeeds else 1)
             content = edits.ticket_path(edits.root, task).read_text()
@@ -178,7 +178,7 @@ def test_agent_closes_backlog_ticket_as_done(edits: HumanRepo, subtests: pytest.
     for number, (status, add_args, edit_args, refusal) in enumerate(cases, 4):
         with subtests.test(status=status, edit_args=edit_args):
             task = f"TASK-{number}"
-            edits.run("add", f"Ticket {number}", "-d", "Description.", *add_args)
+            edits.run("add", "-s", "todo", f"Ticket {number}", "-d", "Description.", *add_args)
             edits.run("edit", task, "-s", "backlog" if status == "branch" else status)
             if status == "branch":
                 edits.git("branch", task.lower(), "main")
@@ -196,7 +196,7 @@ def test_agent_closes_backlog_ticket_as_done(edits: HumanRepo, subtests: pytest.
 
 def test_error_to_done_rejects_whitespace_note(edits: HumanRepo):
     """A blank `--note` does not count as the reason for closing an `error` ticket."""
-    edits.run("add", "Ticket 4", "-d", "Description.")
+    edits.run("add", "-s", "todo", "Ticket 4", "-d", "Description.")
     edits.run("edit", "TASK-4", "-s", "error")
     result = edits.run("edit", "TASK-4", "-s", "done", "--human", "--note", "   ", exit_code=1)
     assert "moving error → done requires --note with the reason" in result.output

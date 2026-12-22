@@ -15,7 +15,7 @@ def test_list_width(cli: CliRepo):
 
 def test_list_fits_terminal(cli: CliRepo):
     """Long titles are cut with `…` to fit the terminal, so list lines never wrap."""
-    cli.run("add", "x" * 90, "-d", "x")
+    cli.run("add", "-s", "todo", "x" * 90, "-d", "x")
     with patch("chitty.cli._terminal_columns", return_value=60, create=True):
         line = cli.run("list").stdout.splitlines()[0]
     assert _columns(line) <= 60

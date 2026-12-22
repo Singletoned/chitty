@@ -178,7 +178,7 @@ def test_sections_file_option_refusals(cli, section, args, problem):
         )
     if section in {"Plan", "Summary", "Questions"}:
         return
-    cli.run("add", "Existing", "-d", "original")
+    cli.run("add", "-s", "todo", "Existing", "-d", "original")
     path = next((cli.root / "chitty/tasks").glob("*.md"))
     before = path.read_text()
     result = invoke(["edit", "1", "--sections-file", "-", *args], content)
@@ -224,7 +224,7 @@ def test_sections_criteria_replace_list(cli, existing, new):
     ],
 )
 def test_sections_criteria_refusals(cli, args, option):
-    cli.run("add", "T", "-d", "text", "--ac", "one")
+    cli.run("add", "-s", "todo", "T", "-d", "text", "--ac", "one")
     if option is None:
         cli.run("edit", "1", "-s", "review")
     path = next((cli.root / "chitty/tasks").glob("*.md"))

@@ -38,7 +38,7 @@ def own(cli: CliRepo) -> OwnWorktree:
     git(cli.root, "add", "--all")
     git(cli.root, "commit", "-m", "config")
     for number in range(1, 7):
-        cli.run("add", f"Task {number}", "-d", "Description.")
+        cli.run("add", "-s", "todo", f"Task {number}", "-d", "Description.")
     path = next((cli.root / "chitty/tasks").glob("TASK-6--*.md"))
     worktree = cli.tmp / "task-6"
     git(cli.root, "worktree", "add", "-b", "task-6", str(worktree), "main")

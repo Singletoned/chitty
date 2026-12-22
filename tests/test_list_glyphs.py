@@ -85,7 +85,7 @@ def test_list_shows_label_glyphs(cli: CliRepo):
     """
     labels = ["bug", "epic:TASK-1", "epic:TASK-2", "cli"]
     args = [arg for label in labels for arg in ("-l", label)]
-    cli.run("add", "Labelled ticket", "-d", "x", *args)
+    cli.run("add", "-s", "todo", "Labelled ticket", "-d", "x", *args)
     with patch("chitty.cli._terminal_columns", return_value=80):
         line = cli.run("list").stdout.splitlines()[0]
     assert line.endswith("🐞🧩 +cli")
@@ -104,8 +104,8 @@ def terminal_width(text):
 
 def test_priority_and_unset_titles_align(cli: CliRepo):
     """Titles start in the same column whether or not a ticket has a priority."""
-    cli.run("add", "High title", "-d", "x", "-p", "high")
-    cli.run("add", "Unset title", "-d", "x")
+    cli.run("add", "-s", "todo", "High title", "-d", "x", "-p", "high")
+    cli.run("add", "-s", "todo", "Unset title", "-d", "x")
     lines = cli.run("list").stdout.splitlines()
     offsets = [
         terminal_width(line[: line.index(title)])

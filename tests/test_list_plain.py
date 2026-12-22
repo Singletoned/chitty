@@ -82,8 +82,8 @@ def test_plain_list_shows_markers_as_words(cli: CliRepo):
     """Piped `chitty list` writes dependency markers as words such as `blocking` and `waits on`, so
     their meaning survives without emoji.
     """
-    cli.run("add", "Blocker", "-d", "x")
-    cli.run("add", "Dependent", "-d", "x", "--depends-on", "TASK-1")
+    cli.run("add", "-s", "todo", "Blocker", "-d", "x")
+    cli.run("add", "-s", "todo", "Dependent", "-d", "x", "--depends-on", "TASK-1")
     with patch("chitty.cli._terminal_columns", return_value=None):
         output = cli.run("list").stdout
     assert "TASK-1 Blocker | blocking" in output

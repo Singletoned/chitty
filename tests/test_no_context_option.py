@@ -22,7 +22,7 @@ def test_commands_have_no_context_option(cli: CliRepo, args: tuple[str, ...]):
 
 
 def test_add_has_no_context_option(cli: CliRepo):
-    result = cli.run("add", "x", "-d", "y", "-c", "tasks", exit_code=2)
+    result = cli.run("add", "-s", "todo", "x", "-d", "y", "-c", "tasks", exit_code=2)
     assert "No such option" in result.stderr
 
 

@@ -28,7 +28,7 @@ review = false
 
 
 def test_one_tasks_context(single_context: CliRepo):
-    single_context.run("add", "x", "-d", "y")
+    single_context.run("add", "-s", "todo", "x", "-d", "y")
     path = single_context.root / "chitty/tasks/WORK-1--x.md"
     assert "status: todo" in path.read_text()
     result = single_context.run("edit", "WORK-1", "-s", "done", exit_code=1)

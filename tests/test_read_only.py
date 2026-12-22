@@ -18,7 +18,7 @@ def prepared(cli: CliRepo) -> tuple[CliRepo, str]:
     git(cli.root, "config", "user.email", "test@example.com")
     git(cli.root, "config", "user.name", "Test")
     cli.run("init")
-    cli.run("add", "Existing", "-d", "Description")
+    cli.run("add", "-s", "todo", "Existing", "-d", "Description")
     git(cli.root, "add", ".")
     git(cli.root, "commit", "-qm", "setup")
     suggestion = cli.run("suggest", str(cli.root), "Waiting").output.split()[0]

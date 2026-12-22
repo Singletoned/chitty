@@ -92,8 +92,8 @@ def test_invalid_prefixes(label):
 
 
 def test_plus_label_cli(cli: CliRepo):
-    cli.run("add", "Labelled", "-d", "Description", "-l", "+x")
-    cli.run("add", "Other", "-d", "Description")
+    cli.run("add", "-s", "todo", "Labelled", "-d", "Description", "-l", "+x")
+    cli.run("add", "-s", "todo", "Other", "-d", "Description")
     assert cli.json("show", "TASK-1")["labels"] == ["x"]
     line = next(line for line in cli.run("list").output.splitlines() if "TASK-1" in line)
     assert line.endswith(" +x")
@@ -103,8 +103,10 @@ def test_plus_label_cli(cli: CliRepo):
 
 
 def test_label_short_forms(cli: CliRepo):
-    cli.run("add", "CLI", "-d", "Description", "-l", "#x", "-l", "@human")
-    other = call("add", title="MCP", description="Description", label=["#x", "@human"])["id"]
+    cli.run("add", "-s", "todo", "CLI", "-d", "Description", "-l", "#x", "-l", "@human")
+    other = call(
+        "add", status="todo", title="MCP", description="Description", label=["#x", "@human"]
+    )["id"]
     for ident in ("TASK-1", other):
         assert cli.json("show", ident)["labels"] == ["x", "owner:human"]
         for label in ("#x", "@human"):
@@ -127,7 +129,9 @@ def test_label_short_form_refusals(cli: CliRepo):
     assert "#" in cli.run("list", "--queue", "-l", "#", exit_code=1).output
     with pytest.raises(ToolError, match="#"):
         call("list", label=["#"])
-    cli.run("add", "Bad", "-d", "Description", "-l", "@a", "--owner", "b", exit_code=1)
+    cli.run(
+        "add", "-s", "todo", "Bad", "-d", "Description", "-l", "@a", "--owner", "b", exit_code=1
+    )
     path = ticket_file(cli.root, "tasks", "TASK-1")
     assert "#@x" in cli.run("edit", "TASK-1", "--add-label", "#@x", exit_code=1).output
     original = path.read_text()
@@ -138,9 +142,12 @@ def test_label_short_form_refusals(cli: CliRepo):
 
 def test_refuses_option_like_labels_cli(cli: CliRepo):
     bad = " epic:x -s planning -p medium"
-    assert repr(bad) in cli.run("add", "Bad", "-d", "Description", "-l", bad, exit_code=1).output
+    assert (
+        repr(bad)
+        in cli.run("add", "-s", "todo", "Bad", "-d", "Description", "-l", bad, exit_code=1).output
+    )
     assert not list((cli.root / "chitty").rglob("TASK-*.md"))
-    cli.run("add", "Good", "-d", "Description")
+    cli.run("add", "-s", "todo", "Good", "-d", "Description")
     path = Path(cli.json("show", "TASK-1")["path"])
     before = path.read_bytes()
     assert "'a b'" in cli.run("edit", "TASK-1", "--add-label", "a b", exit_code=1).output
@@ -148,5 +155,5 @@ def test_refuses_option_like_labels_cli(cli: CliRepo):
 
 
 def test_owner_label_with_inner_space_cli(cli: CliRepo):
-    cli.run("add", "Owned", "-d", "Description", "-l", "@Ed Singleton")
+    cli.run("add", "-s", "todo", "Owned", "-d", "Description", "-l", "@Ed Singleton")
     assert cli.json("show", "TASK-1")["labels"] == ["owner:Ed Singleton"]

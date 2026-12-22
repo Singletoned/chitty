@@ -21,7 +21,7 @@ def test_removes_done_and_unknown_branches(landing: LandingRepo):
     """
     landing.git("worktree", "remove", str(landing.worktree))
     landing.git("branch", "-D", landing.branch)
-    second = landing.json("add", "Done too", "-d", "Description.")["id"]
+    second = landing.json("add", "-s", "todo", "Done too", "-d", "Description.")["id"]
     for ticket in (landing.ticket, second):
         task = next((landing.root / "chitty/tasks").glob(f"{ticket}--*.md"))
         task.write_text(task.read_text().replace("status: todo", "status: done"))

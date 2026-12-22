@@ -271,7 +271,7 @@ def test_with_questions_refusals():
 
 
 def test_edit_question_and_answer_files(cli):
-    cli.run("add", "T", "-d", "x")
+    cli.run("add", "-s", "todo", "T", "-d", "x")
     question = cli.tmp / "question.txt"
     answer = cli.tmp / "answer.txt"
     question.write_text("Is `make check` enough?")
@@ -288,7 +288,7 @@ def test_edit_question_and_answer_files(cli):
 
 
 def test_question_file_options_follow_text_options(cli):
-    cli.run("add", "T", "-d", "x")
+    cli.run("add", "-s", "todo", "T", "-d", "x")
     question = cli.tmp / "question.txt"
     answer = cli.tmp / "answer.txt"
     question.write_text("File question?")
@@ -306,7 +306,7 @@ def test_question_file_options_follow_text_options(cli):
 
 
 def test_edit_question_and_answer(cli):
-    cli.run("add", "T", "-d", "x")
+    cli.run("add", "-s", "todo", "T", "-d", "x")
     cli.run("edit", "TASK-1", "--question", "Who owns it?")
     cli.run("edit", "TASK-1", "--answer", "1", "The platform team.")
     assert json.loads(cli.run("show", "TASK-1", "--json").output)["questions"] == [

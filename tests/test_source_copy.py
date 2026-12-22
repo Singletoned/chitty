@@ -98,7 +98,7 @@ def test_provisional_in_linked_worktree(cli: CliRepo, subtests: pytest.Subtests)
     previous = Path.cwd()
     try:
         os.chdir(worktree)
-        cli.run("add", "provisional fixture", "-d", "Fixture.")
+        cli.run("add", "-s", "todo", "provisional fixture", "-d", "Fixture.")
     finally:
         os.chdir(previous)
     support.git(worktree, "branch", "-m", "task-5")

@@ -245,7 +245,7 @@ def test_loop_runs_agent_then_waits_for_idle_work(loop_repo: RunLoopRepo):
     agent.
     """
     loop_repo.setup_run()
-    loop_repo.run("add", "Work", "-d", "A task")
+    loop_repo.run("add", "-s", "todo", "Work", "-d", "A task")
     fake = loop_repo.root / "bin" / "pi"
     fake.parent.mkdir()
     fake.write_text(

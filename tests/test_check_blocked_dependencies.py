@@ -34,7 +34,7 @@ def test_warns_only_when_every_dependency_is_done(
     ids = []
     for index, (dep_status, archived) in enumerate(dependencies):
         stored = store.add(
-            context, f"Dependency {index}", "Description.", [], {}, date(2026, 1, 1)
+            context, f"Dependency {index}", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
         ).task
         ids.append(str(stored.id))
         path = stored.path
@@ -43,7 +43,12 @@ def test_warns_only_when_every_dependency_is_done(
             context.archive_directory.mkdir(parents=True, exist_ok=True)
             path.rename(context.archive_directory / path.name)
     stored = store.add(
-        context, "Waiting", "Description.", [], {"depends_on": ids}, date(2026, 1, 1)
+        context,
+        "Waiting",
+        "Description.",
+        [],
+        {"status": "todo", "depends_on": ids},
+        date(2026, 1, 1),
     ).task
     if status == "blocked":
         store.edit(stored.id, Edit(status="blocked", note="Waiting for dependencies."))
@@ -70,7 +75,9 @@ def test_unresolved_unparseable_and_duplicate_dependencies_do_not_warn(
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     context = store.context("tasks")
-    dependency = store.add(context, "Dependency", "Description.", [], {}, date(2026, 1, 1)).task
+    dependency = store.add(
+        context, "Dependency", "Description.", [], {"status": "todo"}, date(2026, 1, 1)
+    ).task
     dependency.path.write_text(dependency.path.read_text().replace("status: todo", "status: done"))
     waiting = store.add(
         context,

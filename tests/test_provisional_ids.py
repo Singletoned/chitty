@@ -34,7 +34,7 @@ def git(cli: CliRepo, *args: str, cwd: Path | None = None):
 @pytest.fixture
 def ticket_branch(cli: CliRepo, git_repo: None) -> None:
     for title in ("Branch ticket", "Other ticket", "Third ticket"):
-        cli.json("add", title, "-d", "Description.")
+        cli.json("add", "-s", "todo", title, "-d", "Description.")
     git(cli, "add", "chitty.toml", "chitty")
     git(cli, "commit", "--quiet", "-m", "tickets")
     git(cli, "switch", "-c", "task-1")
@@ -48,12 +48,12 @@ def test_add_on_ticket_branch_requires_branch_dependency(cli: CliRepo, reference
     args = [arg for reference in references for arg in ("--depends-on", reference)]
     expected = {f"TASK-{reference[-1]}" for reference in references}
     if "TASK-1" in expected:
-        ticket = cli.json("add", "Follow-up", "-d", "Description.", *args)
+        ticket = cli.json("add", "-s", "todo", "Follow-up", "-d", "Description.", *args)
         assert set(ticket["depends_on"]) == expected
         git(cli, "reset", "--hard", head)
         git(cli, "clean", "-fd")
     else:
-        result = cli.run("add", "Follow-up", "-d", "Description.", *args, exit_code=1)
+        result = cli.run("add", "-s", "todo", "Follow-up", "-d", "Description.", *args, exit_code=1)
         assert "--depends-on" in result.output
         assert git(cli, "rev-parse", "HEAD") == head
         assert git(cli, "status", "--porcelain") == status
@@ -69,13 +69,13 @@ def test_add_on_ticket_branch_is_refused(cli: CliRepo):
         git(cli, "switch", "-c", branch)
         head = git(cli, "rev-parse", "HEAD")
         status = git(cli, "status", "--porcelain")
-        result = cli.run("add", "Follow-up", "-d", "Description.", exit_code=1)
+        result = cli.run("add", "-s", "todo", "Follow-up", "-d", "Description.", exit_code=1)
         assert "chitty suggest" in result.output
         assert "chitty worktree plan" in result.output
         assert git(cli, "rev-parse", "HEAD") == head
         assert git(cli, "status", "--porcelain") == status
     git(cli, "switch", "-c", "backlog-1")
-    ticket = cli.json("add", "Backlog branch", "-d", "Description.")
+    ticket = cli.json("add", "-s", "todo", "Backlog branch", "-d", "Description.")
     assert ticket["provisional"]
     assert re.fullmatch(r"TASK-[A-Z0-9]*[A-Z][A-Z0-9]*", ticket["id"])
 
@@ -85,12 +85,12 @@ def test_add_on_main_is_sequential_and_feature_is_provisional(cli: CliRepo):
     """`chitty add` gives sequential IDs on `main` and provisional ones on a feature branch, so
     branches never claim numbers that `main` may hand out too.
     """
-    main = cli.json("add", "Main ticket", "-d", "Description.")
+    main = cli.json("add", "-s", "todo", "Main ticket", "-d", "Description.")
     assert main["id"] == "TASK-1"
     assert main["provisional"] is None
     assert "provisional:" not in (cli.root / "chitty/tasks/TASK-1--main-ticket.md").read_text()
     git(cli, "switch", "-c", "feature")
-    branch = cli.json("add", "Branch ticket", "-d", "Description.")
+    branch = cli.json("add", "-s", "todo", "Branch ticket", "-d", "Description.")
     assert re.search(r"^TASK-[A-Z0-9]*[A-Z][A-Z0-9]*$", branch["id"])
     assert branch["provisional"]
 
@@ -101,11 +101,11 @@ def test_main_checkout_switched_to_feature_and_detached_head_are_provisional(cli
     rule follows the branch, not the directory.
     """
     git(cli, "switch", "-c", "feature")
-    switched = cli.json("add", "Switched", "-d", "Description.")
+    switched = cli.json("add", "-s", "todo", "Switched", "-d", "Description.")
     assert re.search(r"^TASK-[A-Z0-9]*[A-Z][A-Z0-9]*$", switched["id"])
     assert switched["provisional"]
     git(cli, "checkout", "--detach")
-    detached = cli.json("add", "Detached", "-d", "Description.")
+    detached = cli.json("add", "-s", "todo", "Detached", "-d", "Description.")
     assert re.search(r"^TASK-[A-Z0-9]*[A-Z][A-Z0-9]*$", detached["id"])
     assert detached["provisional"]
 
@@ -138,7 +138,7 @@ def test_linked_worktree_uses_default_context_with_provisional_id(
     previous = Path.cwd()
     try:
         os.chdir(worktree)
-        ticket = cli.json("add", "Linked", "-d", "Description.")
+        ticket = cli.json("add", "-s", "todo", "Linked", "-d", "Description.")
     finally:
         os.chdir(previous)
     assert re.search(r"^TASK-[A-Z0-9]*[A-Z][A-Z0-9]*$", ticket["id"])
@@ -156,7 +156,7 @@ def test_outside_git_keeps_sequential_ids(cli: CliRepo):
     previous = Path.cwd()
     try:
         os.chdir(outside)
-        ticket = cli.json("add", "Outside", "-d", "Description.")
+        ticket = cli.json("add", "-s", "todo", "Outside", "-d", "Description.")
     finally:
         os.chdir(previous)
     assert ticket["id"] == "TASK-1"
@@ -171,7 +171,7 @@ def test_renumber_provisional_duplicate_on_main_clears_marker(cli: CliRepo):
     """
     git(cli, "switch", "-c", "feature")
     with mock.patch("chitty.store._provisional_draw", return_value=0):
-        provisional = cli.json("add", "Provisional", "-d", "Description.")
+        provisional = cli.json("add", "-s", "todo", "Provisional", "-d", "Description.")
     assert provisional["provisional"]
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "provisional")
@@ -193,7 +193,7 @@ def test_origin_main_ref_allows_provisional_ids_without_local_main(cli: CliRepo)
     git(cli, "switch", "-c", "feature")
     git(cli, "update-ref", "refs/remotes/origin/main", "HEAD")
     git(cli, "branch", "-D", "main")
-    ticket = cli.json("add", "Single branch", "-d", "Description.")
+    ticket = cli.json("add", "-s", "todo", "Single branch", "-d", "Description.")
     assert ticket["provisional"]
 
 
@@ -204,13 +204,13 @@ def test_collision_retries_and_exhaustion(cli: CliRepo):
     """
     git(cli, "switch", "-c", "feature")
     with mock.patch("chitty.store._provisional_draw", return_value=0):
-        first = cli.json("add", "Existing", "-d", "Description.")
+        first = cli.json("add", "-s", "todo", "Existing", "-d", "Description.")
     assert first["id"] == "TASK-BBBBBB"
     with mock.patch("chitty.store._provisional_draw", side_effect=[0] * 6 + [1] * 6):
-        second = cli.json("add", "Next", "-d", "Description.")
+        second = cli.json("add", "-s", "todo", "Next", "-d", "Description.")
     assert second["id"] == "TASK-CCCCCC"
     with mock.patch("chitty.store._provisional_draw", return_value=0):
-        failed = cli.run("add", "Exhausted", "-d", "Description.", exit_code=1)
+        failed = cli.run("add", "-s", "todo", "Exhausted", "-d", "Description.", exit_code=1)
     assert "no unused provisional ID" in failed.stderr
 
 
@@ -222,7 +222,7 @@ def test_missing_main_ref_fails_on_master(cli: CliRepo):
     """
     git(cli, "branch", "-m", "master")
     git(cli, "update-ref", "refs/heads/other/main", "HEAD")
-    result = cli.run("add", "No ticket", "-d", "Description.", exit_code=1)
+    result = cli.run("add", "-s", "todo", "No ticket", "-d", "Description.", exit_code=1)
     assert "main" in result.output
     assert "main_branch" in result.output
     assert list((cli.root / "chitty" / "tasks").glob("*.md")) == []

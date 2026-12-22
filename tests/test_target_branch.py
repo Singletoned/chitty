@@ -32,7 +32,7 @@ def test_target_ignores_global(runner: RunnerRepo, monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(runner.tmp / "global-gitconfig"))
     runner.git("config", "--global", "chitty.target", "missing")
     assert runner.run("target").stdout.strip() == "none"
-    runner.run("add", "Ticket", "-d", "Description")
+    runner.run("add", "-s", "todo", "Ticket", "-d", "Description")
 
 
 def test_missing_target(runner: RunnerRepo) -> None:
@@ -43,7 +43,7 @@ def test_missing_target(runner: RunnerRepo) -> None:
         result = runner.run(*args, exit_code=1)
         assert "chitty target --clear" in result.output
     runner.run("target", "--clear")
-    assert runner.json("add", "Ticket", "-d", "Description")["id"] == "TASK-1"
+    assert runner.json("add", "-s", "todo", "Ticket", "-d", "Description")["id"] == "TASK-1"
 
 
 def test_target_rejects_invalid_and_dirty(runner: RunnerRepo) -> None:
@@ -62,13 +62,13 @@ def test_target_rejects_invalid_and_dirty(runner: RunnerRepo) -> None:
 
 def diverged_target(runner: RunnerRepo) -> tuple[str, str]:
     runner.git("branch", "feature/x")
-    assert runner.json("add", "Main only", "-d", "Description")["id"] == "TASK-1"
+    assert runner.json("add", "-s", "todo", "Main only", "-d", "Description")["id"] == "TASK-1"
     (runner.root / "main-code").write_text("main")
     runner.git("add", "main-code")
     runner.git("commit", "-m", "main code")
     main_tip = runner.git("rev-parse", "main").strip()
     runner.run("target", "feature/x")
-    assert runner.json("add", "Feature first", "-d", "Description")["id"] == "TASK-1"
+    assert runner.json("add", "-s", "todo", "Feature first", "-d", "Description")["id"] == "TASK-1"
     feature_ticket = runner.json("add", "Feature only", "-d", "Description", "-s", "todo")["id"]
     assert feature_ticket == "TASK-2"
     (runner.root / "feature-code").write_text("feature")
@@ -84,7 +84,7 @@ def test_diverged_target_ticket_and_worktree_bases(
     assert "Feature only" in runner.run("show", feature_ticket).stdout
     runner.run("edit", feature_ticket, "--note", "Feature note")
     assert "Feature note" in runner.run("show", feature_ticket).stdout
-    assert runner.json("add", "Next", "-d", "Description")["id"] == "TASK-3"
+    assert runner.json("add", "-s", "todo", "Next", "-d", "Description")["id"] == "TASK-3"
     feature_tip = runner.git("rev-parse", "feature/x").strip()
     task_path = runner.run("worktree", "task", feature_ticket).stdout.strip()
     plan_path = runner.run("worktree", "plan", "test").stdout.strip()

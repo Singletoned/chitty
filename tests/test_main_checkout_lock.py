@@ -35,7 +35,7 @@ def main_checkout_lock_setup(cli: CliRepo):
     git(cli, "config", "user.name", "Test")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace("autocommit = false", "autocommit = true"))
-    cli.run("add", "One", "-d", "description")
+    cli.run("add", "-s", "todo", "One", "-d", "description")
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "seed")
 
@@ -293,7 +293,7 @@ def worktree_lock_path(worktree: Path) -> Path:
 
 @pytest.mark.usefixtures("main_checkout_lock_setup")
 def test_linked_worktree_write_waits_for_its_lock(cli: CliRepo, request: pytest.FixtureRequest):
-    cli.run("add", "Two", "-d", "description")
+    cli.run("add", "-s", "todo", "Two", "-d", "description")
     worktree = make_worktree(cli, "worker")
     held, release = cli.tmp / "worker-held", cli.tmp / "worker-release"
     holder = subprocess.Popen(

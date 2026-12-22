@@ -41,9 +41,11 @@ def init_git(cli: CliRepo) -> None:
 
 def test_unknown_request(cli: CliRepo):
     init_git(cli)
-    result = cli.run("add", "Dependent", "-d", "Description", "--depends-on", "REQ-9", exit_code=1)
+    result = cli.run(
+        "add", "-s", "todo", "Dependent", "-d", "Description", "--depends-on", "REQ-9", exit_code=1
+    )
     assert "no request REQ-9" in result.output
-    cli.run("add", "Dependent", "-d", "Description")
+    cli.run("add", "-s", "todo", "Dependent", "-d", "Description")
     path = next((cli.root / "chitty/tasks").glob("TASK-1--*.md"))
     path.write_text(path.read_text().replace("status: todo", "status: todo\ndepends_on: [REQ-9]"))
     assert "depends_on REQ-9: no request REQ-9" in cli.run("check", exit_code=1).output
@@ -78,7 +80,7 @@ def test_request_status_mapping(cli: CliRepo, status: str):
         mark_request_pulled("REQ-1", "PLINTH-1")
     elif status != "waiting":
         record_request_ticket("REQ-1", "PLINTH-1", status, None)
-    cli.run("add", "Dependent", "-d", "Description", "--depends-on", "REQ-1")
+    cli.run("add", "-s", "todo", "Dependent", "-d", "Description", "--depends-on", "REQ-1")
     output = cli.run("list", "--json").output
     if status == "done":
         assert "waits on REQ-1" not in output
@@ -109,7 +111,7 @@ def test_waits_until_request_done(runner, monkeypatch):
     output = runner.run("insist", "plinth", "Request", "-d", "Description").output
     assert "REQ-1" in output
     assert "add it with: chitty edit <your ticket> --depends-on REQ-1" in output
-    runner.run("add", "Dependent", "-d", "Description")
+    runner.run("add", "-s", "todo", "Dependent", "-d", "Description")
     runner.run("edit", "TASK-1", "--depends-on", "REQ-1")
 
     def assert_waiting():

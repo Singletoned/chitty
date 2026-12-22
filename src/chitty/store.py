@@ -1339,7 +1339,8 @@ class Repo:
         if isinstance(depends_on, list):
             fields["depends_on"] = list(dict.fromkeys(self._references(depends_on)))
             self.check_dependencies(fields["depends_on"])
-        status = fields.get("status", "todo")
+        status = fields.get("status") or ("to-plan" if self.config.workflow == "runner" else "todo")
+        fields["status"] = status
         if status == "done" and self.config.review:
             raise ChittyError("setting status done requires -s review first")
         if description is None:

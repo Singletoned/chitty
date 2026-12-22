@@ -45,7 +45,9 @@ def test_run_uses_owner_agent(cli: CliRepo, monkeypatch):
     git("add", "--all")
     git("commit", "--quiet", "-m", "setup")
     for expected, extra in [("writer", ()), ("other", ("--agent", "other"))]:
-        ticket = cli.json("add", "Writing", "-d", "Description", "--owner", "writer")["id"]
+        ticket = cli.json("add", "-s", "todo", "Writing", "-d", "Description", "--owner", "writer")[
+            "id"
+        ]
         cli.run("run", *extra)
         assert (cli.root / ".worktrees" / ticket.lower() / "invocation").read_text() == expected
 

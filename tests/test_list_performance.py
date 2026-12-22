@@ -613,7 +613,7 @@ def test_tasks_and_find_see_an_edit_on_the_same_repo(
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
     store = Repo.open(repo.root)
     context = store.context("tasks")
-    change = store.add(context, "A task", "Description.", [], {}, date(2026, 11, 8))
+    change = store.add(context, "A task", "Description.", [], {"status": "todo"}, date(2026, 11, 8))
     task_id = change.task.id
     assert store.find(task_id).task.frontmatter.status == "todo"
 

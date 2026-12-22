@@ -31,8 +31,8 @@ class PlanningWorktreesRepo(CliRepo):
         self.git("config", "user.email", "fixture@example.com")
         self.commit()
         self.run("init")
-        self.path = Path(self.json("add", "First", "-d", "Initial body.")["path"])
-        self.other = Path(self.json("add", "Second", "-d", "Other body.")["path"])
+        self.path = Path(self.json("add", "-s", "todo", "First", "-d", "Initial body.")["path"])
+        self.other = Path(self.json("add", "-s", "todo", "Second", "-d", "Other body.")["path"])
         self.plan = self.tmp / "plan"
         self.git("worktree", "add", "-b", "plan/one", str(self.plan))
         self.add_cleanup(self.git, "worktree", "remove", "--force", str(self.plan))
@@ -122,8 +122,8 @@ def test_sequential_renumber_rewrites_previously_renumbered_ticket(
     new ID, so links survive renumbering.
     """
     with chdir(planning_worktrees.plan):
-        b = planning_worktrees.json("add", "B", "-d", "Body")
-        a = planning_worktrees.json("add", "A", "-d", f"See {b['id']}.")
+        b = planning_worktrees.json("add", "-s", "todo", "B", "-d", "Body")
+        a = planning_worktrees.json("add", "-s", "todo", "A", "-d", f"See {b['id']}.")
         planning_worktrees.run("renumber", a["path"])
         planning_worktrees.run("renumber", b["path"])
         a_path = next((planning_worktrees.plan / "chitty/tasks").glob("TASK-*--a.md"))

@@ -4,8 +4,8 @@ from tests.conftest import CliRepo
 
 
 def test_list_marks_open_questions(cli: CliRepo):
-    cli.run("add", "A", "-d", "x")
-    cli.run("add", "B", "-d", "x")
+    cli.run("add", "-s", "todo", "A", "-d", "x")
+    cli.run("add", "-s", "todo", "B", "-d", "x")
     cli.run("edit", "TASK-1", "--question", "Who?", "--question", "When?")
 
     lines = cli.run("list").stdout.splitlines()

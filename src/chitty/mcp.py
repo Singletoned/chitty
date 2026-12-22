@@ -199,11 +199,11 @@ def suggest(
     return f"{result}\n{warning}" if warning else result
 
 
-@_tool("add", "Create a task with status todo in this repository.")
+@_tool("add", "Create a task: defaults to to-plan with runner, todo with tickets.")
 def add(
     title: str,
     description: str | None = None,
-    status: Status = "todo",
+    status: Status | None = None,
     ac: list[str] | None = None,
     label: list[str] | None = None,
     priority: Priority | None = None,

@@ -3,6 +3,7 @@
 import asyncio
 import re
 from pathlib import Path
+from typing import cast
 
 import pytest
 from click.testing import CliRunner
@@ -127,3 +128,38 @@ def test_mcp_outside_repository_lists_next(workflow_commands: WorkflowCommandsRe
     """Outside a Chitty repository, the MCP server still offers `next`."""
     (workflow_commands.root / "chitty.toml").unlink()
     assert "next" in tool_names(workflow_commands.root)
+
+
+def test_add_default_status(workflow_commands: WorkflowCommandsRepo):
+    from chitty import mcp
+    from chitty.mcp import Status
+
+    for workflow, default in (("runner", "to-plan"), ("tickets", "todo")):
+        workflow_commands.write_config(workflow)
+        for status in (None, "backlog", "to-plan", "planning", "todo"):
+            args = ["add", f"CLI {workflow} {status}", "-d", "Description"]
+            if status is not None:
+                args += ["-s", status]
+            assert workflow_commands.json(*args)["status"] == (status or default)
+            if status is None:
+                result = mcp.add(f"MCP {workflow}", description="Description")
+            else:
+                result = mcp.add(
+                    f"MCP {workflow} {status}",
+                    description="Description",
+                    status=cast(Status, status),
+                )
+            assert result["status"] == (status or default)
+
+
+def test_add_names_next_step(workflow_commands: WorkflowCommandsRepo):
+    workflow_commands.write_config("runner")
+    result = workflow_commands.run("add", "Default", "-d", "Description")
+    assert result.stdout.startswith("added ")
+    assert len(result.stdout.splitlines()) == 1
+    assert "to-plan" in result.stderr and "chitty guide plan" in result.stderr
+    for args in (("-s", "to-plan"), ("--json",)):
+        result = workflow_commands.run("add", "Explicit or JSON", "-d", "Description", *args)
+        assert result.stderr == ""
+    workflow_commands.write_config("tickets")
+    assert workflow_commands.run("add", "Tickets", "-d", "Description").stderr == ""

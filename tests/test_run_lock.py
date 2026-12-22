@@ -72,7 +72,7 @@ class RunLock(CliRepo):
         ).stdout
 
     def add(self, title: str) -> str:
-        return self.run("add", title, "-d", "Description.").stdout.split()[1]
+        return self.run("add", "-s", "todo", title, "-d", "Description.").stdout.split()[1]
 
     def add_review(self, title: str) -> str:
         ticket = self.add(title)

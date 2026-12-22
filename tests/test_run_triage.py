@@ -40,7 +40,7 @@ with open({str(self.calls)!r}, 'a') as f:
 if sys.argv[1] == 'triage':
     if {agent_exit}:
         sys.exit({agent_exit})
-    subprocess.run([{str(executable)!r}, 'add', 'Found bug', '-d', 'Error',
+    subprocess.run([{str(executable)!r}, 'add', 'Found bug', '-d', 'Error', '-s', 'todo',
                     '-l', 'bug'], check=True)
 else:
     subprocess.run([{str(executable)!r}, 'edit', 'TASK-1', '-s', 'blocked',
@@ -141,7 +141,7 @@ def test_failing_source_or_triage_session_stops_the_run(
 def test_blank_source_output_starts_no_triage_session(triage: RunTriageRepo):
     """Blank `error_source` output starts no triage session, so idle runs cost no agent."""
     triage.setup_runner(output="  ")
-    triage.run("add", "Work", "-d", "A task")
+    triage.run("add", "-s", "todo", "Work", "-d", "A task")
     triage.run("run")
     assert [call[1][0] for call in triage.calls_read()] == ["work"]
 
@@ -151,7 +151,7 @@ def test_triage_skipped_when_lock_held_or_ticket_named(triage: RunTriageRepo):
     errors are triaged once and named tickets start at once.
     """
     triage.setup_runner()
-    triage.run("add", "Work", "-d", "A task")
+    triage.run("add", "-s", "todo", "Work", "-d", "A task")
     with triage_lock(triage.root) as acquired:
         assert acquired
         triage.run("run")

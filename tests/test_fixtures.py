@@ -160,5 +160,5 @@ def test_cli_fixture(cli: CliRepo):
     """
     assert Path.cwd() == cli.root
     assert Path(os.environ["XDG_DATA_HOME"]).is_relative_to(cli.tmp)
-    ticket_id = cli.json("add", "Fixture ticket", "-d", "Description.")["id"]
+    ticket_id = cli.json("add", "-s", "todo", "Fixture ticket", "-d", "Description.")["id"]
     assert "Fixture ticket" in cli.run("show", ticket_id).output

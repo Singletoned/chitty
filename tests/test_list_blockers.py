@@ -8,7 +8,7 @@ def seed_blockers(cli: CliRepo, tickets):
     git(cli, "config", "user.email", "test@example.com")
     git(cli, "config", "user.name", "Test")
     for title, status, priority, dependencies in tickets:
-        cli.run("add", title, "-d", "Description.")
+        cli.run("add", "-s", "todo", title, "-d", "Description.")
     git(cli, "add", ".")
     git(cli, "commit", "--quiet", "-m", "seed tickets")
     for number, (title, status, priority, dependencies) in enumerate(tickets, 1):
@@ -112,7 +112,7 @@ def seed_list_blocker_fixture(cli: CliRepo):
         ("Blocked nine", "blocked", None),
     ]
     for title, status, owner in tickets:
-        command = ["add", title, "-d", "Description."]
+        command = ["add", title, "-d", "Description.", "-s", "todo"]
         if owner:
             command.extend(("--owner", owner))
         cli.run(*command)

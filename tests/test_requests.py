@@ -380,7 +380,7 @@ def test_insist_refusals(cli: CliRepo):
     ]:
         assert error in cli.run("insist", *arguments, exit_code=1).output
     for description in ("text\n---", "\u2028"):
-        add = cli.run("add", "Title", "-d", description, exit_code=1)
+        add = cli.run("add", "-s", "todo", "Title", "-d", description, exit_code=1)
         insist = cli.run("insist", "plinth", "Title", "-d", description, exit_code=1)
         assert insist.output == add.output
         assert not waiting_requests("plinth")

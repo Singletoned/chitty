@@ -23,7 +23,7 @@ def call(name: str, **arguments: Any) -> Any:
 class PlanningStatusesRepo(CliRepo):
     def add_planning_and_cold_read(self):
         self.run("add", "Plan me", "-s", "planning", "-d", "x")
-        self.run("add", "Read me", "-d", "x")
+        self.run("add", "-s", "todo", "Read me", "-d", "x")
         self.run("edit", "TASK-2", "-s", "cold-read")
 
 
@@ -52,7 +52,7 @@ def test_cli_add_and_edit_accept_both_statuses(planning_statuses: PlanningStatus
 
 def test_mcp_edit_accepts_both_statuses(planning_statuses: PlanningStatusesRepo):
     """The MCP `edit` tool accepts `planning` and `cold-read`, matching the CLI."""
-    planning_statuses.run("add", "Plan me", "-d", "x")
+    planning_statuses.run("add", "-s", "todo", "Plan me", "-d", "x")
     call("edit", id="TASK-1", status="planning")
     assert planning_statuses.json("show", "TASK-1")["status"] == "planning"
     call("edit", id="TASK-1", status="cold-read")
@@ -63,7 +63,7 @@ def test_list_without_status_shows_planning_and_cold_read(planning_statuses: Pla
     """`chitty list` shows planning and cold-read tickets by default but hides backlog and done."""
     planning_statuses.add_planning_and_cold_read()
     planning_statuses.run("add", "Idea", "-s", "backlog")
-    planning_statuses.run("add", "Finished", "-d", "x")
+    planning_statuses.run("add", "-s", "todo", "Finished", "-d", "x")
     planning_statuses.run("edit", "TASK-4", "-s", "review")
     planning_statuses.run(
         "edit",
@@ -87,7 +87,7 @@ def test_mcp_list_without_status_returns_planning_and_cold_read(
     """MCP `list` defaults to the same open tickets as the CLI, planning and cold-read included."""
     planning_statuses.add_planning_and_cold_read()
     planning_statuses.run("add", "Idea", "-s", "backlog")
-    planning_statuses.run("add", "Finished", "-d", "x")
+    planning_statuses.run("add", "-s", "todo", "Finished", "-d", "x")
     planning_statuses.run("edit", "TASK-4", "-s", "review")
     planning_statuses.run(
         "edit",

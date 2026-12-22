@@ -75,7 +75,7 @@ def test_commands_match_with_and_without_git(repo: RepoDirs, subtests: pytest.Su
     assert not git.is_repository(repo.root)
     added = CliRunner().invoke(
         cli,
-        ["add", "Sample", "-d", "Description"],
+        ["add", "Sample", "-d", "Description", "-s", "todo"],
         env={"CHITTY_ROOT": str(repo.root), "CHITTY_ACTOR": "test"},
     )
     assert added.exit_code == 0, added.output

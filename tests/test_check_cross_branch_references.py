@@ -13,7 +13,7 @@ class CrossBranchReferencesRepo(CliRepo):
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.git("branch", "-M", "main")
-        self.run("add", "One", "-d", "Describe.")
+        self.run("add", "-s", "todo", "One", "-d", "Describe.")
         self.commit("initial")
         self.initial_commit = self.git("rev-parse", "HEAD")
 
@@ -28,7 +28,7 @@ class CrossBranchReferencesRepo(CliRepo):
         self.git("commit", "--quiet", "--allow-empty", "-m", message)
 
     def add_second(self) -> None:
-        self.run("add", "Two", "-d", "Describe.")
+        self.run("add", "-s", "todo", "Two", "-d", "Describe.")
         self.commit("second task")
 
     def check_reference(

@@ -27,7 +27,7 @@ def init_git(cli: CliRepo):
 
 
 def write_ticket(cli: CliRepo, number: int):
-    cli.run("add", f"Seed {number}", "-d", "Description.")
+    cli.run("add", "-s", "todo", f"Seed {number}", "-d", "Description.")
     source = next((cli.root / "chitty/tasks").glob("TASK-*--seed-*.md"))
     target = source.with_name(f"TASK-{number}--seed-{number}.md")
     source.rename(target)
@@ -39,7 +39,7 @@ def test_add_ignores_other_local_and_remote_branches(cli: CliRepo):
     remote branches, so stray branch tickets do not inflate the sequence.
     """
     for number in range(1, 4):
-        cli.run("add", f"Seed {number}", "-d", "Description.")
+        cli.run("add", "-s", "todo", f"Seed {number}", "-d", "Description.")
     init_git(cli)
     source = next((cli.root / "chitty/tasks").glob("TASK-1--seed-1.md"))
     feature_file = source.with_name("TASK-50--feature.md")
@@ -57,14 +57,14 @@ def test_add_ignores_other_local_and_remote_branches(cli: CliRepo):
     git(cli, "switch", "--quiet", "main")
     git(cli, "branch", "-D", "temporary")
     git(cli, "update-ref", "refs/remotes/origin/other", remote_commit)
-    assert cli.run("add", "Next", "-d", "Description.").stdout.split()[1] == "TASK-4"
+    assert cli.run("add", "-s", "todo", "Next", "-d", "Description.").stdout.split()[1] == "TASK-4"
 
 
 def test_add_counts_uncommitted_and_archived_numbers(cli: CliRepo):
     """`chitty add` counts uncommitted and archived tickets in the checkout, so a new ticket never
     reuses a number already on disk.
     """
-    cli.run("add", "Seed", "-d", "Description.")
+    cli.run("add", "-s", "todo", "Seed", "-d", "Description.")
     init_git(cli)
     existing = next((cli.root / "chitty/tasks").glob("TASK-1--seed.md"))
     for number in (7, 9):
@@ -73,7 +73,7 @@ def test_add_counts_uncommitted_and_archived_numbers(cli: CliRepo):
     (cli.root / "chitty/tasks/archive").mkdir(parents=True)
     archived = cli.root / "chitty/tasks/TASK-9--seed-9.md"
     archived.rename(cli.root / "chitty/tasks/archive" / archived.name)
-    assert cli.run("add", "Next", "-d", "Description.").stdout.split()[1] == "TASK-10"
+    assert cli.run("add", "-s", "todo", "Next", "-d", "Description.").stdout.split()[1] == "TASK-10"
 
 
 def test_direct_sequential_allocation_refuses_feature_and_detached_head(cli: CliRepo):
@@ -108,7 +108,7 @@ def test_delete_mode_counts_a_number_deleted_on_another_branch(cli: CliRepo):
     """With `archive = "delete"`, numbering counts a ticket deleted on another branch, so a deleted
     ticket's number is never reused.
     """
-    cli.run("add", "Seed", "-d", "Description.")
+    cli.run("add", "-s", "todo", "Seed", "-d", "Description.")
     init_git(cli)
     source = next((cli.root / "chitty/tasks").glob("TASK-1--seed.md"))
     git(cli, "switch", "--quiet", "-c", "other")

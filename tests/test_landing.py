@@ -364,7 +364,7 @@ def test_pending_tickets_land_in_order_one_per_run(landing: LandingRepo):
     checked on its own.
     """
     landing.finish_ticket()
-    landing.run("add", "Second", "-d", "Description.")
+    landing.run("add", "-s", "todo", "Second", "-d", "Description.")
     second = landing.root / ".worktrees" / "task-2"
     landing.git("worktree", "add", "--quiet", "-b", "task-2", str(second))
     task = next((second / "chitty/tasks").glob("TASK-2--*.md"))
@@ -389,7 +389,7 @@ def test_pending_landing_failure_stops_before_later_ticket(landing: LandingRepo)
     so tickets land in order.
     """
     landing.finish_ticket()
-    landing.run("add", "Second", "-d", "Description.")
+    landing.run("add", "-s", "todo", "Second", "-d", "Description.")
     second = landing.root / ".worktrees" / "task-2"
     landing.git("worktree", "add", "--quiet", "-b", "task-2", str(second))
     task = next((second / "chitty/tasks").glob("TASK-2--*.md"))
@@ -413,7 +413,7 @@ def test_run_lands_pending_before_agent_and_next_run_selects_work(landing: Landi
     """`chitty run` lands a finished ticket before starting an agent, and the next
     run picks up new work.
     """
-    landing.run("add", "Next", "-d", "Description.")
+    landing.run("add", "-s", "todo", "Next", "-d", "Description.")
     landing.run("init")
     landing.git("add", "chitty.toml", "AGENTS.md", "CLAUDE.md")
     landing.git("commit", "--allow-empty", "--quiet", "-m", "setup")

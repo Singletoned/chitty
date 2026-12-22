@@ -120,8 +120,8 @@ DATES = st.dates(min_value=date(2000, 1, 1), max_value=date(2099, 12, 31))
 )
 @given(DATES, DATES)
 def test_add_and_edit_set_due(cli: CliRepo, first: date, second: date):
-    cli_id = cli.json("add", "CLI due", "-d", "Test", "--due", str(first))["id"]
-    mcp_id = call("add", title="MCP due", description="Test", due=str(first))["id"]
+    cli_id = cli.json("add", "-s", "todo", "CLI due", "-d", "Test", "--due", str(first))["id"]
+    mcp_id = call("add", status="todo", title="MCP due", description="Test", due=str(first))["id"]
     for ident in (cli_id, mcp_id):
         assert cli.json("show", ident)["due"] == str(first)
     cli.run("edit", cli_id, "--due", str(second))
@@ -136,15 +136,15 @@ def test_add_and_edit_set_due(cli: CliRepo, first: date, second: date):
 
 
 def test_malformed_due_is_refused(cli: CliRepo):
-    ident = cli.json("add", "Existing", "-d", "Test")["id"]
+    ident = cli.json("add", "-s", "todo", "Existing", "-d", "Test")["id"]
     directory = cli.root / "chitty/tasks"
     path = next(directory.glob(f"{ident}--*.md"))
     for value in ("01-12-2026", "2026-02-30", ""):
         before = set(directory.glob("*.md"))
-        result = cli.run("add", "Invalid", "-d", "Test", "--due", value, exit_code=1)
+        result = cli.run("add", "-s", "todo", "Invalid", "-d", "Test", "--due", value, exit_code=1)
         assert result.output.startswith("Error: due: ")
         with pytest.raises(ToolError, match=r"^Error executing tool add: due: "):
-            call("add", title="Invalid", description="Test", due=value)
+            call("add", status="todo", title="Invalid", description="Test", due=value)
         assert set(directory.glob("*.md")) == before
         if value:
             original = path.read_bytes()

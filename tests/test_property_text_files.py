@@ -49,7 +49,7 @@ class TextRepo:
                 file.write_text(text, encoding="utf-8")
                 with mock.patch("pathlib.Path.cwd", return_value=root):
                     if command == "edit":
-                        task_id = self.run_cli("add", "T", "-d", "x", "--json")["id"]
+                        task_id = self.run_cli("add", "-s", "todo", "T", "-d", "x", "--json")["id"]
                         args = ["edit", task_id]
                     else:
                         args = ["add", "T"]
@@ -90,7 +90,7 @@ def test_note_text_file_and_stdin(text_repo: TextRepo, text):
             file = root / "text.txt"
             file.write_text(text, encoding="utf-8")
             with mock.patch("pathlib.Path.cwd", return_value=root):
-                task_id = text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
+                task_id = text_repo.run_cli("add", "-s", "todo", "T", "-d", "x", "--json")["id"]
                 args = (
                     [text]
                     if mode == "inline"
@@ -210,7 +210,9 @@ def test_arbitrary_stdin_matches_file_twin(text_repo: TextRepo, text):
                 (root / "chitty.toml").write_text(CONFIG)
                 with mock.patch("pathlib.Path.cwd", return_value=root):
                     if command == "edit":
-                        task_id = text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
+                        task_id = text_repo.run_cli("add", "-s", "todo", "T", "-d", "x", "--json")[
+                            "id"
+                        ]
                         args = ["edit", task_id]
                     elif command == "add":
                         args = ["add", "T"]
@@ -267,7 +269,7 @@ def test_edit_stdin_aliases(text_repo: TextRepo, values):
     options = ("--description-file", "--plan-file", "--note-file", "--summary-file")
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         task_id = (
-            text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
+            text_repo.run_cli("add", "-s", "todo", "T", "-d", "x", "--json")["id"]
             if not list((text_repo.root / "chitty/tasks").glob("*.md"))
             else "TASK-1"
         )
@@ -366,7 +368,7 @@ def test_ac_and_ac_file_keep_command_line_order(text_repo: TextRepo, kinds):
                 options.extend(["--ac", "-" if kind == "stdin" else text])
         stdin = f"criterion {kinds.index('stdin')}" if "stdin" in kinds else None
         with mock.patch("pathlib.Path.cwd", return_value=root):
-            task_id = text_repo.run_cli("add", "Existing", "-d", "x", "--json")["id"]
+            task_id = text_repo.run_cli("add", "-s", "todo", "Existing", "-d", "x", "--json")["id"]
             for args in (("add", "New", "-d", "x"), ("edit", task_id, "--title", "Changed")):
                 result = text_repo.run_cli(*args, *options, "--json", input=stdin)
                 criteria = text_repo.run_cli("show", result["id"], "--json")["acceptance_criteria"]
@@ -391,7 +393,7 @@ def test_ac_file_repeatable_and_stdin_conflicts(text_repo: TextRepo, subtests):
     with mock.patch("pathlib.Path.cwd", return_value=text_repo.root):
         for command in ("add", "edit"):
             with subtests.test(command=command):
-                task_id = text_repo.run_cli("add", "T", "-d", "x", "--json")["id"]
+                task_id = text_repo.run_cli("add", "-s", "todo", "T", "-d", "x", "--json")["id"]
                 args = ["add", "New", "-d", "x"] if command == "add" else ["edit", task_id]
                 result = text_repo.run_cli(
                     *args,
@@ -441,7 +443,7 @@ def test_add_stdin_description_and_required_check(text_repo: TextRepo):
         assert result.exit_code == 2, result.output
         assert "--description is required unless --status backlog" in result.output
         created = text_repo.run_cli(
-            "add", "T", "--description-file", "-", "--json", input="description"
+            "add", "-s", "todo", "T", "--description-file", "-", "--json", input="description"
         )
         assert text_repo.run_cli("show", created["id"], "--json")["description"] == "description"
 

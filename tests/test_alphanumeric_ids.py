@@ -39,6 +39,8 @@ def test_show_edit_and_dependency_accept_suffix(backlog: AlphanumericIdsRepo):
     backlog.run("note", "backlog-k3f9x2ab", "Looked at it.")
     backlog.run(
         "add",
+        "-s",
+        "todo",
         "Dependent",
         "-d",
         "x",

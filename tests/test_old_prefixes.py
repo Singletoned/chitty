@@ -12,12 +12,12 @@ def test_new_tickets_start_at_one_after_prefix_change(cli: CliRepo):
     collide with the old ones.
     """
     for _ in range(3):
-        cli.run("add", "Old", "-d", "Text.")
+        cli.run("add", "-s", "todo", "Old", "-d", "Text.")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('prefix = "TASK"', 'prefix = "TK"'))
 
     for number in (1, 2):
-        result = cli.run("add", "New", "-d", "Text.")
+        result = cli.run("add", "-s", "todo", "New", "-d", "Text.")
         assert f"TK-{number}" in result.stdout
     assert not (cli.root / ".git").exists()
 
@@ -27,8 +27,8 @@ def old_prefixes_setup(cli: CliRepo):
     git(cli, "init", "--quiet", "-b", "main")
     git(cli, "config", "user.email", "test@example.com")
     git(cli, "config", "user.name", "Test")
-    cli.run("add", "First", "-d", "First description.")
-    cli.run("add", "Second", "-d", "Main description.")
+    cli.run("add", "-s", "todo", "First", "-d", "First description.")
+    cli.run("add", "-s", "todo", "Second", "-d", "Main description.")
     config = cli.root / "chitty.toml"
     config.write_text(
         config.read_text()

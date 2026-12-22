@@ -828,7 +828,7 @@ def test_autocommit_upgrade_precedes_add(upgrade: UpgradeRepo):
     """The first command in an outdated repo commits the setup upgrade before its own
     change, so the two never share a commit.
     """
-    upgrade.invoke("add", "First", "--description", "x")
+    upgrade.invoke("add", "-s", "todo", "First", "--description", "x")
     commit = upgrade.output("show", "HEAD~1:chitty.toml")
     subject = upgrade.output("show", "-s", "--format=%s", "HEAD~1")
     assert subject == "chitty: upgrade repository setup"

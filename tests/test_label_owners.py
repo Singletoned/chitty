@@ -41,7 +41,7 @@ def test_review_owner_from_label(cli: CliRepo):
     path = cli.root / "chitty.toml"
     path.write_text(path.read_text() + '\n[label_owners.untestable]\nreview = "human"\n')
     for owner in (None, "x", ""):
-        cli.run("add", "Example", "-d", "description", "--label", "untestable")
+        cli.run("add", "-s", "todo", "Example", "-d", "description", "--label", "untestable")
         task_id = str((None, "x", "").index(owner) + 1)
         cli.run("edit", task_id, "-s", "doing")
         args = ("--owner", owner) if owner is not None else ()

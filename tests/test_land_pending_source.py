@@ -53,7 +53,7 @@ class PendingSource:
 @pytest.fixture
 def pending(landing: LandingRepo) -> PendingSource:
     for number in range(2, 6):
-        landing.run("add", f"Ticket {number}", "-d", "Description.")
+        landing.run("add", "-s", "todo", f"Ticket {number}", "-d", "Description.")
     fifth = landing.root / ".worktrees" / "task-5"
     landing.git("worktree", "add", "--quiet", "-b", "task-5", str(fifth))
     task = next((fifth / "chitty/tasks").glob("TASK-5--*.md"))
@@ -108,7 +108,7 @@ def test_skipped_branch_does_not_stop_next(pending: PendingSource):
     `done` branch.
     """
     pending.remote_done_ahead()
-    pending.landing.run("add", "Sixth", "-d", "Description.")
+    pending.landing.run("add", "-s", "todo", "Sixth", "-d", "Description.")
     sixth = pending.landing.root / ".worktrees" / "task-6"
     pending.git("worktree", "add", "--quiet", "-b", "task-6", str(sixth))
     task = next((sixth / "chitty/tasks").glob("TASK-6--*.md"))

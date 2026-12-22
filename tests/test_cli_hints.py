@@ -5,7 +5,7 @@ from tests.conftest import CliRepo
 
 class CliHintsRepo(CliRepo):
     def set_up(self) -> None:
-        self.run("add", "Ticket", "-d", "Description.")
+        self.run("add", "-s", "todo", "Ticket", "-d", "Description.")
 
 
 @pytest.fixture

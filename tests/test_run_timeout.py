@@ -33,7 +33,7 @@ def test_run_timeout_records_usage_and_exits_one(cli: CliRepo):
     subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
     subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=cli.root, check=True)
     subprocess.run(["git", "config", "user.name", "Test"], cwd=cli.root, check=True)
-    cli.run("add", "Timeout test", "-d", "Exercise timeout")
+    cli.run("add", "-s", "todo", "Timeout test", "-d", "Exercise timeout")
     subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
     subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
 
@@ -84,7 +84,7 @@ def test_idle_agent_is_stopped_and_ticket_errors(cli: CliRepo):
     subprocess.run(["git", "init", "--quiet", "-b", "main"], cwd=cli.root, check=True)
     subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=cli.root, check=True)
     subprocess.run(["git", "config", "user.name", "Test"], cwd=cli.root, check=True)
-    cli.run("add", "Idle test", "-d", "Exercise idle timeout")
+    cli.run("add", "-s", "todo", "Idle test", "-d", "Exercise idle timeout")
     subprocess.run(["git", "add", "--all"], cwd=cli.root, check=True)
     subprocess.run(["git", "commit", "--quiet", "-m", "setup"], cwd=cli.root, check=True)
     bindir = cli.tmp / "bin"

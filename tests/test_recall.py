@@ -230,7 +230,7 @@ def setup_ticket(cli: CliRepo) -> None:
     git(cli.root, "config", "user.name", "Test")
     git(cli.root, "add", "--all")
     git(cli.root, "commit", "--quiet", "-m", "setup")
-    cli.run("add", "Example", "-d", "Example description")
+    cli.run("add", "-s", "todo", "Example", "-d", "Example description")
 
 
 @settings(max_examples=examples(25), suppress_health_check=[HealthCheck.function_scoped_fixture])
@@ -426,8 +426,8 @@ def test_apply_recall_recovery(
 @pytest.mark.parametrize("obstacle", ["dirty", "rebase"])
 def test_apply_recall_failures(cli: CliRepo, obstacle: str) -> None:
     setup_ticket(cli)
-    cli.run("add", "Landed", "-d", "description")
-    cli.run("add", "Clean", "-d", "description")
+    cli.run("add", "-s", "todo", "Landed", "-d", "description")
+    cli.run("add", "-s", "todo", "Clean", "-d", "description")
     (cli.root / "conflict.txt").write_text("base\n")
     git(cli.root, "add", "conflict.txt")
     git(cli.root, "commit", "--quiet", "-m", "base")

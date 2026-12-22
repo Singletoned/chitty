@@ -100,7 +100,7 @@ def test_status_literal_matches_model(cli: CliRepo):
 
 
 def test_edit_adds_and_answers_question(cli: CliRepo):
-    call("add", title="Task", description="x")
+    call("add", status="todo", title="Task", description="x")
     call("edit", id="1", question=["Who?"])
     edited = call("edit", id="1", answer=[(1, "Me.")])
     assert edited["questions"] == [{"index": 1, "checked": True, "text": "Who?", "answer": "Me."}]
@@ -108,7 +108,7 @@ def test_edit_adds_and_answers_question(cli: CliRepo):
 
 def test_edit_dropped_with_summary(cli: CliRepo):
     """MCP `edit` drops a ticket with a summary and writes both to the file, matching the CLI."""
-    call("add", title="Task", description="x")
+    call("add", status="todo", title="Task", description="x")
     edited = call("edit", id="1", status="dropped", summary="Superseded")
     assert edited["status"] == "dropped"
     assert edited["summary"] == "Superseded"
@@ -119,7 +119,7 @@ def test_edit_dropped_requires_summary_without_writing(cli: CliRepo):
     """MCP `edit` refuses to drop a ticket without a summary and leaves the file untouched, so every
     drop records why.
     """
-    call("add", title="Task", description="x")
+    call("add", status="todo", title="Task", description="x")
     path = cli.root / "chitty/tasks/TASK-1--task.md"
     before = path.read_bytes()
     with pytest.raises(ToolError, match="dropping TASK-1 needs a --summary saying why"):
@@ -129,7 +129,7 @@ def test_edit_dropped_requires_summary_without_writing(cli: CliRepo):
 
 def test_list_dropped(cli: CliRepo):
     """MCP `list` shows dropped tickets only when asked for them, with the same JSON as the CLI."""
-    call("add", title="Task", description="x")
+    call("add", status="todo", title="Task", description="x")
     call("edit", id="1", status="dropped", summary="Superseded")
     dropped = call("list", status=["dropped"])
     cli_dropped = cli.json("list", "-s", "dropped")
@@ -179,7 +179,7 @@ def test_plain_add_in_a_linked_worktree_uses_default_context(
     monkeypatch.chdir(worktree)
 
     with mock.patch("chitty.store._provisional_draw", return_value=0):
-        task = call("add", title="Idea", description="Description.")
+        task = call("add", status="todo", title="Idea", description="Description.")
 
     assert task["id"] == "TASK-BBBBBB"
     assert task["provisional"]
@@ -229,7 +229,7 @@ def test_inbox_without_a_project_name_is_actionable(cli: CliRepo):
 
 
 def test_check_accepts_ids(cli: CliRepo):
-    call("add", title="Warning", description="placeholder")
+    call("add", status="todo", title="Warning", description="placeholder")
     path = cli.root / "chitty/tasks/TASK-1--warning.md"
     path.write_text(path.read_text().replace("placeholder", "static/photos/*.jpg"))
     problems = call("check", paths=["1"])
@@ -241,7 +241,7 @@ def test_check_accepts_ids(cli: CliRepo):
 
 def test_check_and_fix_include_problem_severity(cli: CliRepo):
     """MCP `check` and `fix` return the CLI's JSON, including each problem's severity."""
-    call("add", title="Warning", description="static/photos/*.jpg")
+    call("add", status="todo", title="Warning", description="static/photos/*.jpg")
 
     assert call("check") == cli.json("check")
     assert call("fix") == cli.json("fix")
@@ -249,14 +249,14 @@ def test_check_and_fix_include_problem_severity(cli: CliRepo):
 
 def test_add_difficulty(cli: CliRepo):
     """MCP `add` writes `difficulty` to the ticket."""
-    call("add", title="Difficulty", description="x", difficulty="medium")
+    call("add", status="todo", title="Difficulty", description="x", difficulty="medium")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     assert "difficulty: medium" in path.read_text()
 
 
 def test_edit_unsets_difficulty(cli: CliRepo):
     """MCP `edit` with an empty `difficulty` removes the field from the ticket."""
-    call("add", title="Difficulty", description="x")
+    call("add", status="todo", title="Difficulty", description="x")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     path.write_text(path.read_text().replace("status: todo", "status: todo\ndifficulty: medium"))
     call("edit", id="1", difficulty="")
@@ -267,7 +267,7 @@ def test_edit_rejects_invalid_difficulty_without_writing(cli: CliRepo):
     """MCP `edit` refuses an unknown `difficulty` without writing, so bad values never reach the
     file.
     """
-    call("add", title="Difficulty", description="x")
+    call("add", status="todo", title="Difficulty", description="x")
     path = cli.root / "chitty/tasks/TASK-1--difficulty.md"
     before = path.read_bytes()
     with pytest.raises(ToolError, match="difficulty"):
@@ -279,7 +279,12 @@ def test_edit_replaces_text_in_description(cli: CliRepo):
     """`replace_in_description` applies each replacement in turn and logs one history entry, so
     agents can make small edits safely.
     """
-    call("add", title="Description", description="Keep this phrase; retain that phrase.")
+    call(
+        "add",
+        status="todo",
+        title="Description",
+        description="Keep this phrase; retain that phrase.",
+    )
     edited = call(
         "edit",
         id="1",
@@ -293,7 +298,7 @@ def test_edit_replaces_notes(cli: CliRepo):
     """`set_notes` replaces all notes and records it in history, so tidying notes keeps an audit
     trail.
     """
-    call("add", title="Notes", description="x", note=["First", "Second"])
+    call("add", status="todo", title="Notes", description="x", note=["First", "Second"])
     edited = call("edit", id="1", set_notes="Only this")
     assert edited["notes"] == "Only this"
     assert "replaced notes" in edited["history"]
@@ -301,7 +306,7 @@ def test_edit_replaces_notes(cli: CliRepo):
 
 def test_edit_replaces_criterion_in_place_and_keeps_tick(cli: CliRepo):
     """`set_ac` rewrites one criterion in place without changing its tick."""
-    call("add", title="Criteria", description="x", ac=["One", "Two", "Three"])
+    call("add", status="todo", title="Criteria", description="x", ac=["One", "Two", "Three"])
     call("edit", id="1", check=[2])
 
     call("edit", id="1", set_ac=[(2, "Reworded")])
@@ -319,7 +324,7 @@ def test_same_json_as_cli(cli: CliRepo):
     """
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('\n[contexts.human]\nprefix = "HUMAN"\n', "\n"))
-    added = call("add", title="Hi", description="x", ac=["One"], label=["cli"])
+    added = call("add", status="todo", title="Hi", description="x", ac=["One"], label=["cli"])
     shown = cli.json("show", "1")
     shown.pop("running")
     assert shown.pop("dependency_marker") is None
@@ -346,7 +351,7 @@ def test_same_json_as_cli(cli: CliRepo):
 
 def test_archives_every_done_task_without_an_id(cli: CliRepo, monkeypatch: pytest.MonkeyPatch):
     """MCP `archive` with no ID archives every done ticket in every context."""
-    call("add", title="Done", description="x")
+    call("add", status="todo", title="Done", description="x")
     ticket_file(cli.root, "human", "HUMAN-1", "x", title="Human done")
     call("edit", id="1", status="review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
@@ -377,7 +382,7 @@ def test_review_verdict_is_required_and_complete(cli: CliRepo, monkeypatch: pyte
     """Moving `review` to `done` needs a verdict line for every criterion, and a refused edit writes
     nothing, so reviews are complete.
     """
-    call("add", title="Review", description="x", ac=["One"])
+    call("add", status="todo", title="Review", description="x", ac=["One"])
     call("edit", id="1", status="review")
     monkeypatch.setenv("CHITTY_ACTOR", "reviewer")
     before = call("show", id="1")
@@ -396,7 +401,7 @@ def test_errors_reach_the_client(cli: CliRepo):
         call("show", id="9")
     with pytest.raises(ToolError, match="nothing to change"):
         call("edit", id="9")
-    call("add", title="Review", description="x")
+    call("add", status="todo", title="Review", description="x")
     call("edit", id="1", status="review")
     with pytest.raises(ToolError, match="review → doing requires --note"):
         call("edit", id="1", status="doing")
@@ -433,7 +438,7 @@ def test_cross_branch_write_error_matches_the_cli(cli: CliRepo):
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "Test")
     git("branch", "-M", "main")
-    call("add", title="Task", description="x")
+    call("add", status="todo", title="Task", description="x")
     commit("main task")
     git("checkout", "--quiet", "-b", "task-1")
     path = cli.root / "chitty/tasks/TASK-1--task.md"
@@ -472,7 +477,7 @@ def test_mcp_module_uses_no_underscore_names_from_the_library():
 
 def test_inbox_similar(cli: CliRepo):
     cli.run("init")
-    cli.run("add", "quartz zephyr", "-d", "x")
+    cli.run("add", "-s", "todo", "quartz zephyr", "-d", "x")
     cli.run("suggest", cli.root.name, "quartz zephyr", "-d", "x")
     assert call("inbox")[0]["similar"] == [
         {"id": "TASK-1", "status": "todo", "title": "quartz zephyr"}

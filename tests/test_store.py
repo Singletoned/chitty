@@ -29,6 +29,7 @@ class Store:
 
     def add(self, title, context=None, **fields):
         context = context or self.tasks
+        fields.setdefault("status", "todo")
         return self.repo.add(context, title, "Describe.", [], fields, TODAY).task
 
 

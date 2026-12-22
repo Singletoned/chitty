@@ -850,7 +850,12 @@ def _owner_option(ctx: click.Context, param: click.Parameter, value: str | None)
     type=click.File(encoding="utf-8"),
     help="Read description from a file ('-' for stdin).",
 )
-@click.option("-s", "--status", type=click.Choice(STATUSES), default="todo", show_default=True)
+@click.option(
+    "-s",
+    "--status",
+    type=click.Choice(STATUSES),
+    help="Default: to-plan with runner, todo with tickets.",
+)
 @click.option("--ac", "criteria", multiple=True, help="Acceptance criterion (repeatable).")
 @click.option(
     "--ac-file",
@@ -882,7 +887,7 @@ def add(
     title: str,
     description: str | None,
     description_file: TextIO | None,
-    status: str,
+    status: str | None,
     criteria: tuple[str, ...],
     ac_file: tuple[TextIO, ...],
     labels: tuple[str, ...],
@@ -896,7 +901,7 @@ def add(
     sections_file: TextIO | None,
     as_json: bool,
 ) -> None:
-    """Create a task in the default context with status todo.
+    """Create a task in the default context (runner: to-plan; tickets: todo).
 
     Use `chitty suggest` to send work to another repository.
     """
@@ -949,6 +954,11 @@ def add(
     )
     _report(change, as_json, "added")
     if not as_json:
+        if status is None and change.task.task.frontmatter.status == "to-plan":
+            click.echo(
+                "In to-plan, waiting for a planner; chitty guide plan explains how to plan it now.",
+                err=True,
+            )
         for warning in change.warnings:
             click.echo(warning)
 

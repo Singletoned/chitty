@@ -39,8 +39,8 @@ def test_deleting_archive_does_not_repair_unrelated_ticket(
     """Archiving by deletion commits only the archived ticket, so it never rewrites or commits
     unrelated tickets.
     """
-    empty_paths.run("add", "Archived", "-d", "x")
-    empty_paths.run("add", "Dependent", "-d", "x")
+    empty_paths.run("add", "-s", "todo", "Archived", "-d", "x")
+    empty_paths.run("add", "-s", "todo", "Dependent", "-d", "x")
     archived = empty_paths.root / "chitty/tasks/TASK-1--archived.md"
     other = empty_paths.root / "chitty/tasks/TASK-2--dependent.md"
     empty_paths.run("edit", "1", "-s", "review")
@@ -72,8 +72,8 @@ def test_fix_without_paths_still_repairs_lowercase_reference(
     """`chitty fix` with no paths still checks every ticket and upper-cases a lower-case ID
     reference.
     """
-    empty_paths.run("add", "First", "-d", "x")
-    empty_paths.run("add", "Second", "-d", "x")
+    empty_paths.run("add", "-s", "todo", "First", "-d", "x")
+    empty_paths.run("add", "-s", "todo", "Second", "-d", "x")
     path = empty_paths.root / "chitty/tasks/TASK-2--second.md"
     path.write_text(path.read_text().replace("created:", "depends_on: [task-1]\ncreated:"))
     empty_paths.run("fix")

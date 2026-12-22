@@ -19,7 +19,7 @@ def reference_isolation_setup(cli: CliRepo):
     git(cli, "config", "user.email", "test@example.com")
     git(cli, "config", "user.name", "Test")
     git(cli, "branch", "-M", "main")
-    cli.run("add", "One", "-d", "Describe.")
+    cli.run("add", "-s", "todo", "One", "-d", "Describe.")
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "initial")
     git(cli, "checkout", "-b", "task-1")
@@ -29,8 +29,8 @@ def reference_isolation_setup(cli: CliRepo):
     path.write_text(path.read_text().replace("Describe.", "Main change."))
     git(cli, "add", "--all")
     git(cli, "commit", "--quiet", "-m", "main change")
-    cli.run("add", "Two", "-d", "Describe.")
-    cli.run("add", "Three", "-d", "Describe.")
+    cli.run("add", "-s", "todo", "Two", "-d", "Describe.")
+    cli.run("add", "-s", "todo", "Three", "-d", "Describe.")
     cli.run("add", "Four", "-d", "TASK-1 and TASK-2", "-s", "planning")
 
 

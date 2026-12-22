@@ -114,7 +114,7 @@ def test_check_records_only_from_main_checkout(cli: CliRepo, monkeypatch):
 
 @pytest.mark.parametrize("pyproject", [False, True])
 def test_warns_about_ignored_context_keys(cli: CliRepo, pyproject):
-    cli.run("add", "Example", "-d", "Description.")
+    cli.run("add", "-s", "todo", "Example", "-d", "Description.")
     source = cli.root / "chitty.toml"
     text = (
         'format = 1\nprefix = "TASK"\nautocommit = false\n'

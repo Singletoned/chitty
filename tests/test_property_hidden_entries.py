@@ -45,7 +45,7 @@ def test_non_hidden_file_remains_an_error(cli: CliRepo):
     """A non-Markdown file in a ticket directory is still an error in `list` and `check`, so only
     hidden entries are ignored.
     """
-    cli.run("add", "One", "-d", "x")
+    cli.run("add", "-s", "todo", "One", "-d", "x")
     (cli.root / "chitty/tasks/notes.txt").write_text("x")
     assert "must end with .md" in cli.run("list", exit_code=1).output
     assert "must end with .md" in cli.run("check", exit_code=1).output
@@ -116,7 +116,7 @@ def test_hidden_entries(cli: CliRepo, entries, contexts, archive):
             for ticket, show in shows.items():
                 assert cli.run("show", ticket).stdout == show
             cli.run("check")
-            result = cli.run("add", "Two", "-d", "x")
+            result = cli.run("add", "-s", "todo", "Two", "-d", "x")
             assert f"TASK-{counts['tasks'] + 1}" in result.stdout
         finally:
             os.chdir(old)

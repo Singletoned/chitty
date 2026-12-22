@@ -36,6 +36,8 @@ file holds the decisions behind them.
 
 ## `add` and `edit`
 
+- `add` defaults to `to-plan` with the runner workflow and `todo` with tickets.
+
 - `edit` accepts several IDs for status, priority, label, owner, due, difficulty,
   summary and note changes. It applies them in order, stopping at the first error;
   earlier edits remain. File and stdin input is read once.

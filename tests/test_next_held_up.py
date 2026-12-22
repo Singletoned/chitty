@@ -5,8 +5,8 @@ def test_low_blocker_of_high_ticket_comes_first(cli: CliRepo):
     """`chitty next` picks a low-priority ticket first when a high-priority ticket waits on it, so
     blockers of urgent work go first.
     """
-    cli.json("add", "Low", "-d", "Description.", "--priority", "low")
-    cli.json("add", "Medium", "-d", "Description.", "--priority", "medium")
+    cli.json("add", "-s", "todo", "Low", "-d", "Description.", "--priority", "low")
+    cli.json("add", "-s", "todo", "Medium", "-d", "Description.", "--priority", "medium")
     cli.json(
         "add",
         "High",

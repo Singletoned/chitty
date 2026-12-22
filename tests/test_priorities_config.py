@@ -101,12 +101,12 @@ def test_mcp_configured_priorities(custom_root: Path, monkeypatch: pytest.Monkey
     from tests.test_mcp import call
 
     monkeypatch.setenv("CHITTY_ACTOR", "test-agent")
-    task = call("add", title="T", description="x", priority="now")
+    task = call("add", status="todo", title="T", description="x", priority="now")
     assert task["priority"] == "now"
     with pytest.raises(
         ToolError, match="priority 'high' is not configured; choose from now, soon, later"
     ):
-        call("add", title="T", description="x", priority="high")
+        call("add", status="todo", title="T", description="x", priority="high")
 
 
 def test_empty_priority_is_rejected() -> None:

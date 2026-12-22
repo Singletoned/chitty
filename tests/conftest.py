@@ -396,7 +396,7 @@ def review_repo(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> ReviewMergeRep
     (review.root / "shared.txt").write_text("original\n")
     review.git("add", "--all")
     review.git("commit", "--quiet", "-m", "setup")
-    review.run("add", "Review me", "-d", "Description.")
+    review.run("add", "Review me", "-d", "Description.", "-s", "todo")
     return review
 
 
@@ -432,7 +432,7 @@ def claims(cli: CliRepo, monkeypatch: pytest.MonkeyPatch) -> ClaimsRepo:
     git(root, "add", "chitty.toml")
     git(root, "commit", "--quiet", "-m", "configure")
     cli.run("init")
-    cli.run("add", "Claim me", "-d", "Description.")
+    cli.run("add", "Claim me", "-d", "Description.", "-s", "todo")
     logs = root / "logs"
     logs.mkdir()
     config.write_text(
@@ -519,7 +519,7 @@ def make_landing(cli: CliRepo, prefix: str) -> LandingRepo:
     run_git("config", "user.name", "Test")
     config = cli.root / "chitty.toml"
     config.write_text(config.read_text().replace('prefix = "TASK"', f'prefix = "{prefix}"'))
-    cli.run("add", "Landing", "-d", "Description.")
+    cli.run("add", "Landing", "-d", "Description.", "-s", "todo")
     config.write_text(
         config.read_text()
         .replace("autocommit = false", "autocommit = true")

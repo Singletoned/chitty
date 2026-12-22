@@ -50,7 +50,8 @@ chitty guide rebase TASK-12       # instructions for finishing a stopped rebase
 
 ### Task files, IDs, and history
 
-- Plain `chitty add` uses the default context (`tasks` in `chitty/tasks/`).
+- Plain `chitty add` uses the default context (`tasks` in `chitty/tasks/`). It defaults
+  to `to-plan` with the runner workflow and `todo` with the tickets workflow.
 - In Git, tickets get sequential numbers on the configured main branch and
   provisional IDs (such as `TASK-K7Q2M4`, with `provisional: true`) off it.
   Use a provisional ID like any other ID. Outside Git, tickets use numbers.
