@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from unittest import mock
 
+from chitty import run as runner
 from chitty.git import rebase_in_progress
 from chitty.run import _changed_agents_block
 from chitty.store import Repo
@@ -416,6 +417,8 @@ def test_landing_check_timeout_records_error_without_advancing_main(review_repo:
     """A landing check that times out records an error, logs it and leaves `main`, the branch and
     the worktree as they were.
     """
+    setup = review_repo.tmp / "setup.py"
+    setup.write_text("import time\ntime.sleep(2)\n" + setup.read_text())
     slow = review_repo.tmp / "slow-landing"
     slow.write_text(
         f"#!{sys.executable}\nimport time\nprint('landing', flush=True)\ntime.sleep(5)\n"
@@ -423,16 +426,22 @@ def test_landing_check_timeout_records_error_without_advancing_main(review_repo:
     slow.chmod(slow.stat().st_mode | stat.S_IXUSR)
     config = review_repo.root / "chitty.toml"
     config.write_text(
-        config.read_text()
-        .replace("agent_command = ", f'landing_check = "{slow}"\nagent_command = ')
-        .replace("\n\n# work_model", "\ncommand_timeout = 1\n\n# work_model")
+        config.read_text().replace(
+            "agent_command = ", f'landing_check = "{slow}"\nagent_command = '
+        )
     )
     review_repo.git("add", "chitty.toml")
     review_repo.git("commit", "--quiet", "-m", "configure landing timeout")
     review_repo.branch_for_review()
     main_head = review_repo.git("rev-parse", "main").strip()
 
-    result = review_repo.run("run", "--mode", "review")
+    landing_check = runner._landing_check
+    with mock.patch.object(
+        runner,
+        "_landing_check",
+        side_effect=lambda command, worktree, timeout: landing_check(command, worktree, 1),
+    ):
+        result = review_repo.run("run", "--mode", "review")
 
     assert "done → error" in result.stdout
     assert review_repo.git("rev-parse", "main").strip() == main_head
@@ -441,8 +450,11 @@ def test_landing_check_timeout_records_error_without_advancing_main(review_repo:
     assert "landing check timed out after 1 seconds" in branch_ticket
     log = (review_repo.worktree / ".chitty/check.log").read_text()
     assert log.startswith("# chitty landing check: ")
+    assert "\nlanding\n" in log
     assert log.endswith("# timed out after 1 seconds\n")
+    assert (review_repo.logs / "setup").exists()
     assert review_repo.worktree.exists()
+    assert not review_repo.git("status", "--porcelain", cwd=review_repo.worktree).strip()
     assert review_repo.git("branch", "--list", "task-1").strip()
 
 
